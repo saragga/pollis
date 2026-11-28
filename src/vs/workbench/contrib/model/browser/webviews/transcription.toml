@@ -11,8 +11,8 @@ viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 
 [[packages]]
-name = "MedievalATR.jl"
-github = "https://github.com/Trumpingtons/MedievalATR.jl"
+name = "HistoricalATR.jl"
+github = "https://github.com/Trumpingtons/HistoricalATR.jl"
 
 [[wikis]]
 name = "Overview"

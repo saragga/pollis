@@ -43,9 +43,9 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // Transcription, from Explore > Transcription (explore.contribution.ts). A page of the scaffold in the Time Arrow style,
 // in five steps: 1, Page, an ALTO or PAGE file with the baselines and polygons of its text lines and the image it names,
 // or a page image; 2, Lines, for a page image the Julia code that finds its lines with blla, Kraken's segmentation
-// model, through MedievalATR.jl, sent to the Julia REPL, which writes them to an ALTO or PAGE file next to the image,
-// and the lines of the page drawn on its image; 3, Model, CATMuS Medieval 1.6.2, which MedievalATR.jl downloads once,
-// or a Kraken model file of the user's own; 4, Transcribe, the Julia code that reads every line with MedievalATR.jl,
+// model, through HistoricalATR.jl, sent to the Julia REPL, which writes them to an ALTO or PAGE file next to the image,
+// and the lines of the page drawn on its image; 3, Model, CATMuS Medieval 1.6.2, which HistoricalATR.jl downloads once,
+// or a Kraken model file of the user's own; 4, Transcribe, the Julia code that reads every line with HistoricalATR.jl,
 // sent to the Julia REPL, which writes the text read to a results file next to the page file; 5, Text, the page image
 // with the outline of each line drawn on it, and the text read on each line beside it, read from the results file as
 // soon as the REPL writes it.
@@ -54,10 +54,10 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 export const TRANSCRIPTION_PAGE_COMMAND_ID = 'pollis.transcription';
 
 /**
- * Where MedievalATR.jl keeps CATMuS Medieval once downloaded, in its scratch space of the default Julia depot (the uuid
- * is MedievalATR's), from the user's home folder.
+ * Where HistoricalATR.jl keeps CATMuS Medieval once downloaded, in its scratch space of the default Julia depot (the uuid
+ * is HistoricalATR's), from the user's home folder.
  */
-const MODELS_FOLDER = ['.julia', 'scratchspaces', '4bd75f57-a54a-4714-ba94-bb195753c61d', 'models'];
+const MODELS_FOLDER = ['.julia', 'scratchspaces', 'c4158f39-fa67-4ebc-83e4-d9175d156aae', 'models'];
 const CATMUS_MODEL_FILE = 'catmus-medieval-1.6.0.mlmodel';
 const BLLA_MODEL_FILE = 'blla.mlmodel';
 
@@ -103,7 +103,7 @@ interface ILineShape {
 	readonly baseline: [number, number][];
 }
 
-/** A line of the results file that MedievalATR's `write_predictions` writes. */
+/** A line of the results file that HistoricalATR's `write_predictions` writes. */
 interface IResultLine {
 	readonly id: string;
 	readonly boundary: readonly (readonly [number, number])[] | null;
@@ -150,7 +150,7 @@ function layoutFile(image: URI, format: LayoutFormat): URI {
 /** The Julia code of step 2: find the lines of the page image with blla, and write them to the layout file. */
 function segmentCode(image: URI, format: LayoutFormat): string {
 	return [
-		'using MedievalATR',
+		'using HistoricalATR',
 		'segmenter = load_segmenter(:blla)',
 		`image = read_image(${juliaString(image.fsPath)})`,
 		`segmentation = segment(segmenter, image; path = ${juliaString(basename(image))})`,
@@ -166,7 +166,7 @@ function resultsFile(pageFile: URI): URI {
 /** The Julia code of step 3: read every line of the page file with the model, and write the results file. */
 function transcribeCode(pageFile: URI, model: URI | undefined): string {
 	return [
-		'using MedievalATR',
+		'using HistoricalATR',
 		`model = load_model(${model ? juliaString(model.fsPath) : ':catmus_medieval'})`,
 		`page = read_page(${juliaString(pageFile.fsPath)})`,
 		'predictions = recognize(model, page)',
@@ -538,7 +538,7 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 function pageHtml(): string {
 	const text = {
 		title: localize('transcription.title', "Transcription"),
-		intro: localize('transcription.intro', "Transcription reads the text of a manuscript page by automatic text recognition: a model reads each line of the page, cut out along its baseline and outline, as Kraken reads it, in the Julia REPL with {0}. The lines come from the page's layout, an ALTO or PAGE file, or are found on the page image by blla, Kraken's segmentation model.", '<span class="yellow">MedievalATR.jl</span>'),
+		intro: localize('transcription.intro', "Transcription reads the text of a manuscript page by automatic text recognition: a model reads each line of the page, cut out along its baseline and outline, as Kraken reads it, in the Julia REPL with {0}. The lines come from the page's layout, an ALTO or PAGE file, or are found on the page image by blla, Kraken's segmentation model.", '<span class="yellow">HistoricalATR.jl</span>'),
 		page: localize('transcription.page', "Page"),
 		pageIntro: localize('transcription.pageIntro', "Choose the ALTO or PAGE file of the page, which names the page image and gives the baseline and outline of each text line, as eScriptorium, Transkribus and Kraken write them; or choose the page image alone (JPEG or PNG), whose lines step 2 finds."),
 		choosePage: localize('transcription.choosePage', "Choose a Page File..."),

@@ -1,6 +1,6 @@
 # Overview
 
-**Transcription** reads the text of a manuscript page with an automatic text recognition model. The page image comes with its layout, an ALTO or PAGE file that gives the baseline and outline of each line of text, or alone, and then blla, the segmentation model of Kraken, finds its lines. The model reads each line, in the Julia REPL, with MedievalATR.jl.
+**Transcription** reads the text of a manuscript page with an automatic text recognition model. The page image comes with its layout, an ALTO or PAGE file that gives the baseline and outline of each line of text, or alone, and then blla, the segmentation model of Kraken, finds its lines. The model reads each line, in the Julia REPL, with HistoricalATR.jl.
 
 ## What the Transcription Page Does
 
@@ -12,15 +12,15 @@ The Transcription page reads a page image, as JPEG, PNG or TIFF, with its layout
 
 ## How blla Finds the Lines of a Page
 
-blla is the default segmentation model of Kraken ([Kiessling (2020)](#ref-Kie2020a)). It scales the page image to 1,800 pixels high and gives four maps of it: for each pixel, the probability that it lies on a baseline, at the start of a line, at the end of a line, or in a text region. Each baseline is traced along the thinned ridge of the baseline map, given its direction by the start and end maps, and simplified to a few points. The outline of a line is the band around its baseline, bounded above and below by the paths of least change in the image between it and the lines beside it. The text regions are the areas where the region map is above one half. The lines are put in reading order within each region, and the regions in turn. The `segment` function of MedievalATR.jl takes each of these steps as Kraken 7.2 takes it, and finds the same lines, with the same baselines and outlines.
+blla is the default segmentation model of Kraken ([Kiessling (2020)](#ref-Kie2020a)). It scales the page image to 1,800 pixels high and gives four maps of it: for each pixel, the probability that it lies on a baseline, at the start of a line, at the end of a line, or in a text region. Each baseline is traced along the thinned ridge of the baseline map, given its direction by the start and end maps, and simplified to a few points. The outline of a line is the band around its baseline, bounded above and below by the paths of least change in the image between it and the lines beside it. The text regions are the areas where the region map is above one half. The lines are put in reading order within each region, and the regions in turn. The `segment` function of HistoricalATR.jl takes each of these steps as Kraken 7.2 takes it, and finds the same lines, with the same baselines and outlines.
 
 ## How a Line Is Read from Its Image
 
 Each line is cut out of the page along its boundary polygon, straightened along its baseline, scaled to the height the model expects and turned into a sequence of columns. The recognition model is a neural network of convolutions and bidirectional long short-term memory layers ([Hochreiter and Schmidhuber (1997)](#ref-HS1997a)) that gives, for each column, the probability of each character and of no character. The text is the most probable character of each column, with repeated characters merged and the empty ones dropped: the greedy decoding of connectionist temporal classification ([Graves, Fernández, Gomez and Schmidhuber (2006)](#ref-GFGS2006a)), the loss such models are trained with.
 
-## How MedievalATR.jl Relates to Kraken
+## How HistoricalATR.jl Relates to Kraken
 
-Kraken is an automatic text recognition engine for historical and non-Latin documents, written in Python ([Kiessling (2019)](#ref-Kie2019a), [Kiessling (2025)](#ref-Kie2025a)). MedievalATR.jl reads the model files that Kraken saves and reads each line as Kraken 7.2 reads it, in Julia: the same lines from ALTO and PAGE files, the same line images, cut pixel for pixel as Kraken cuts them, the same network and the same decoding. It needs neither Python nor PyTorch. The text it reads on a line is the text Kraken reads with the same model.
+Kraken is an automatic text recognition engine for historical and non-Latin documents, written in Python ([Kiessling (2019)](#ref-Kie2019a), [Kiessling (2025)](#ref-Kie2025a)). HistoricalATR.jl reads the model files that Kraken saves and reads each line as Kraken 7.2 reads it, in Julia: the same lines from ALTO and PAGE files, the same line images, cut pixel for pixel as Kraken cuts them, the same network and the same decoding. It needs neither Python nor PyTorch. The text it reads on a line is the text Kraken reads with the same model.
 
 ## What a Diplomatic Transcription Is
 

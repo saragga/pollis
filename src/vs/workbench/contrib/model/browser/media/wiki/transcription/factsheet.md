@@ -1,6 +1,6 @@
 # Factsheet
 
-The Transcription page reads manuscript pages with MedievalATR.jl, a Julia package for automatic text recognition that reads the segmentation and recognition models of Kraken.
+The Transcription page reads manuscript pages with HistoricalATR.jl, a Julia package for automatic text recognition that reads the segmentation and recognition models of Kraken.
 
 ## The Recognition Model CATMuS Medieval 1.6.2
 
@@ -14,7 +14,7 @@ The Transcription page reads manuscript pages with MedievalATR.jl, a Julia packa
 | **Transcription** | Graphematic: abbreviations not expanded, each diacritic a character of its own (NFD) |
 | **Input** | A line image in grey, scaled to 120 pixels high |
 | **Network** | Four convolutions, three bidirectional LSTM layers of 200 units, 252 outputs |
-| **Downloaded to** | MedievalATR.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
+| **Downloaded to** | HistoricalATR.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
 
 ## The Segmentation Model blla
 
@@ -27,7 +27,7 @@ The Transcription page reads manuscript pages with MedievalATR.jl, a Julia packa
 | **Input** | A page image in colour, scaled to 1,800 pixels high |
 | **Network** | Six convolutions, four bidirectional LSTM layers of 32 units, four output maps |
 | **Output** | Baselines, the starts and ends of lines, and text regions |
-| **Downloaded to** | MedievalATR.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
+| **Downloaded to** | HistoricalATR.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
 
 ## The CATMuS Medieval Dataset
 
@@ -43,7 +43,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | **Model file** (`.mlmodel`) | Read | A Kraken recognition model, CATMuS Medieval 1.6.2 or a model of the user's own |
 | **Results file** (`.transcription.json`) | Written | Next to the page file: the image and, for each line, its id, baseline, polygon, the text read and the page file's own transcription |
 
-## Key Functions of MedievalATR.jl
+## Key Functions of HistoricalATR.jl
 
 | Function | Task |
 |---|---|
