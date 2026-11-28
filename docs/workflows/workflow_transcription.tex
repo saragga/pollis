@@ -549,6 +549,50 @@ The page image & JPEG, PNG or TIFF, at the path the page file gives, or next to 
 \end{tabularx}
 \end{center}
 
+\subsection{Learn More}
+The page's \ui{Learn More} has three pages, which the Training Corpora page shares: the \textbf{Overview}, what the
+page does, the files it reads and how a line is read from its image, with how blla finds the lines of a page; the
+\textbf{Factsheet}, the models and the functions of HistoricalATR.jl it calls; and \textbf{Training Corpora}, the
+corpora of manuscripts with their transcriptions that models of automatic transcription are trained and tested on.
+
+\section{Transcription and the rest of Pollis}\label{sec:related}
+Other parts of Pollis give the Transcription page pages to read and transcribed lines to train on, and one shows on
+images the idea behind fine-tuning.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}L@{}}
+\toprule
+\textbf{Where} & \textbf{What it gives transcription} \\
+\midrule
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & The corpora of \S\ref{sec:training}, CATMuS
+  Medieval, the test set of the ICDAR 2026 competition, TRIDIS and the PERO layout dataset, with their languages,
+  transcription, size and licence, each opening at its source \\
+\ui{Explore}\gt\ui{Access Data Libraries}\gt\ui{Hugging Face Datasets} & A search of the catalogue of the Hugging
+  Face Hub, where the lines of CATMuS Medieval are published, as \texttt{CATMuS/medieval} \\
+\ui{Extend}\gt\ui{Historical Geography}\gt\ui{Ancient and Medieval Scripts}\gt\ui{Paleography} & Pages to read and
+  lines to train on. \textbf{e-codices}: the manuscripts of Swiss collections, leaf by leaf in Pollis's browser, and
+  saved whole into \file{data/manuscripts} of the Pollis Workspace, each leaf a JPEG 2,000 pixels wide, which the Page
+  step takes as a page image (\ui{Choose a Page Image...}). \textbf{CATMuS Medieval}: the corpus the model CATMuS
+  Medieval was trained on, over 160,000 lines of 313 manuscripts, each with its image. \textbf{HTR-United}: the
+  catalogue of 138 data sets of transcribed manuscripts and prints, with the format of each, ALTO or PAGE, the files
+  \texttt{fine\_tune} trains on. \textbf{DIVA-HisDB}: the layout of three manuscripts drawn by hand, its regions of main
+  text and of glosses \\
+\ui{Extend}\gt\ui{Historical Geography}\gt\ui{Ancient and Medieval Scripts}\gt\ui{Papyrology} & \textbf{Zenon Papyri
+  for Handwritten Text Recognition}: Greek papyri of the archive of Zenon of Kaunos, transcribed line by line in PAGE
+  files made with Transkribus, with their images, which \texttt{read\_page} reads; a fine-tuning on them gives the
+  Greek characters a model has no label for labels of their own (\texttt{resize = :union} or \texttt{:new}) \\
+\ui{Extend}\gt\ui{Historical Geography}\gt\ui{Book Archives} & EEBO-TCP, ECCO-TCP, Evans-TCP, the Deutsches
+  Textarchiv, Project Gutenberg and Wikisource: printed books transcribed in full, as texts, without the images of
+  their lines that fine-tuning needs \\
+\ui{Model}\gt\ui{Neural Network Architectures}\gt\ui{Transfer Learning and Fine-Tuning} & The same idea on images:
+  ResNet-18, a network trained on ImageNet, taken to a new task with few labelled images, MNIST's handwritten digits.
+  \texttt{fine\_tune} does that for a Kraken recognition model, and \texttt{freeze\_backbone} trains its output layer
+  alone first \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The Paleography and Papyrology panels and the Book Archives are panels of the Historical Geography toolbox.
+
 \section{HistoricalATR.jl}\label{sec:historicalatr}
 HistoricalATR.jl is the Julia package behind the Transcription page. It reads Kraken's models, finds the lines of a page
 with blla, reads them with a recognition model such as CATMuS Medieval, fine-tunes a recognition model on
@@ -597,11 +641,7 @@ follows an LSTM along the height, where PyTorch sums in an order that depends on
     as the computer has cores, below), padded to the widest of the batch for the convolutions, and each read only up
     to its own length by the LSTM layers.
   \item \textbf{Augmentation}: with \texttt{augment = true}, as \texttt{-{}-augment}, each training line is
-    distorted at random before each step, as Kraken 7.2 distorts it: half the lines are left as they are, and the
-    others get up to 3 of 13 distortions (a warp, the ink thickened or thinned, show-through of the verso, ruled lines,
-    the strokes of the lines above and below, brightness, gamma, uneven light, a microfilm's contrast, noise, blur,
-    an erased patch), with Kraken's probabilities and ranges, drawn with Julia's random numbers, so like Kraken's in
-    kind but not value for value.
+    distorted at random before each step, as Kraken 7.2 distorts it (below).
   \item \textbf{Loss}: the CTC loss of the output (\S\ref{sec:recognition}), summed over the lines of the batch,
     computed in single precision as PyTorch computes it.
   \item \textbf{Gradient}: by the backward pass of each layer of the network, written in HistoricalATR, by default,
@@ -613,6 +653,45 @@ follows an LSTM along the height, where PyTorch sums in an order that depends on
   \item \textbf{Epochs}: after each epoch, the accuracies on the validation lines; training stops when the
     character accuracy has not improved for 10 epochs, and the model returned is that of the best epoch.
 \end{itemize}
+
+\textbf{Augmentation} makes a few transcribed pages go further: the network sees each line a little differently at
+each epoch, as another scribe, scan or page might give it. Kraken 7.2 has 13 distortions of a manuscript line, each
+with its probability ($p$). Half the lines are left as they are; for each of the others every distortion is drawn
+with its probability, at most 3 are kept (3 at random when more are drawn), and they are applied in the order of the
+table:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.16\linewidth}p{0.05\linewidth}L@{}}
+\toprule
+\textbf{Distortion} & \textbf{$p$} & \textbf{What it does} \\
+\midrule
+Warp & 0.25 & One of four, each as likely: an affine map (a shift of up to 2\% of the width and 4\% of the height, a
+  scale of 0.92 to 1.08 and a horizontal shear of up to 3 degrees); a perspective (each corner moved inwards by up to
+  15\% of half the width and half the height); a rotation of up to 2 degrees; or an elastic warp (each pixel moved by
+  a smooth random field, of strength 20 and smoothing 5 pixels) \\
+Morph & 0.20 & The ink dilated (blotted) or eroded (faded), each as likely, over 3 by 3 pixels, by half to all the
+  way \\
+Show-through & 0.20 & The verso: the line mirrored, blurred over 5 by 5 pixels, shifted by up to a sixth of the
+  height and by any amount across, and laid under the ink at 8\% to 25\% of its strength \\
+Ruling & 0.15 & One or two faint ruled lines, 1 to 2 pixels wide, at 10\% to 30\% of the ink, sloping by up to 2
+  pixels across the line \\
+Intrusion & 0.20 & The ascenders and descenders of the neighbouring lines: at the top, the bottom or both, a band of
+  8\% to 22\% of the height filled with the line itself, shifted by 65\% to 90\% of its height \\
+Greyscale & 0.25 & A colour line made grey; a grey line, the only kind HistoricalATR reads, is left as it is \\
+Colour & 0.30 & Brightness, contrast, saturation and hue of a colour line; on a grey line, the ink scaled by 0.6 to
+  1.15 \\
+Gamma & 0.25 & The line, dark on light, raised to a power of 0.6 to 1.6 \\
+Shading & 0.20 & An uneven light: the paper darkened smoothly by up to 10\% to 35\%, from a coarse random grid of two
+  rows and a column for about every 192 pixels \\
+Microfilm & 0.10 & A harsh contrast, an S-curve of steepness 6 to 14 about 0.45 to 0.7 of the light, and a film
+  grain of a standard deviation of 0.02 to 0.05 \\
+Noise & 0.20 & Gaussian noise of a standard deviation of 0.04 \\
+Blur & 0.20 & A Gaussian blur of 3 by 3 pixels, of a standard deviation of 0.1 to 1 pixel \\
+Erasing & 0.10 & A rectangle of 1\% to 8\% of the line, of an aspect ratio of 0.3 to 3.3, set to the paper \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\texttt{fine\_tune} draws its numbers with Julia's generator, where Kraken draws them with PyTorch's, so its
+distortions are Kraken's in kind, not value for value. The validation lines are not distorted.
 
 \textbf{AdamW.} Kraken's default optimiser is AdamW, of \dcite{LH2019a}{Loshchilov and Hutter (2019)}: the step of
 Adam (\dcite{KB2015a}{Kingma and Ba (2015)}), with a weight decay that is not scaled by it. \texttt{fine\_tune} takes
