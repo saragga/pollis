@@ -342,6 +342,68 @@ Post-processing brings the text read to the guidelines wanted: Unicode normalisa
 character is one the guidelines allow, abbreviations expanded, and corrections, by hand or with a language model,
 whose changes are best kept apart from the text read so that they can be checked.
 
+\section{Handling right-to-left text: Hebrew, Syriac and Arabic}\label{sec:rtl}
+Hebrew, Syriac and Arabic are written from right to left, while their numbers, and words of a left-to-right script
+quoted in them, run from left to right. Unicode keeps a text in \emph{logical order}, the order in which it is read,
+and leaves the order in which it is shown, the \emph{display order}, to the Unicode Bidirectional Algorithm (Unicode
+Standard Annex \#9, \url{https://www.unicode.org/reports/tr9/}): it gives each character a direction from its class,
+resolves the direction of each run of characters on the line, and orders the runs.
+
+\subsection{Two orders in Kraken}
+A recognition network such as Kraken's reads a line image as a sequence of columns from left to right, so the
+characters it gives come in display order, the leftmost first: on a line of Hebrew, the last character read comes
+first. Kraken therefore reorders twice, with the Bidirectional Algorithm:
+\begin{itemize}
+  \item \textbf{In training}: \texttt{ketos train} puts each transcription in display order before encoding it
+    (\texttt{-{}-reorder}, on by default), so that the network learns the characters in the order of the columns.
+    \texttt{-{}-base-dir} sets the direction of the line where the algorithm cannot find it from the characters:
+    \texttt{L}, \texttt{R} or \texttt{auto}, the default, which takes that of the first character with a direction of
+    its own.
+  \item \textbf{In recognition}: \texttt{kraken ocr} puts the text read back in logical order (\texttt{-{}-reorder},
+    on by default), moving with each character its place on the line and its confidence, so that the text read is in
+    the order of reading and each character still points to its stretch of the image. The base direction is that of
+    \texttt{-{}-base-dir}, or else that of the first character with a direction of its own.
+\end{itemize}
+Kraken 7.2 does both with its own implementation of the algorithm, after Unicode 17.0.0 (\texttt{kraken.lib.bidi}),
+which replaced that of python-bidi; it leaves out two of the algorithm's rules, P1, which splits a text into
+paragraphs, and L3, which puts a combining mark back after its letter once a run is reversed.
+
+\subsection{The scripts}
+\begin{itemize}
+  \item \textbf{Hebrew}: 22 letters, five of them with a final form at the end of a word, encoded apart; the vowel
+    points (\emph{niqqud}) and cantillation marks, when written, are combining marks, characters of their own after
+    their letter, as CATMuS Medieval's diacritics are.
+  \item \textbf{Arabic}: a joined script, each letter taking an initial, medial, final or isolated form by its place
+    in the word; Unicode encodes each letter once in its main block, the form being the font's, and a transcription
+    has the letter. The short vowels and other signs above and below the letters are combining marks.
+  \item \textbf{Syriac}: a joined script like Arabic, written in three styles, Estrangela, Serto and East Syriac, with
+    the same letters in Unicode; its vowel signs are combining marks too.
+\end{itemize}
+In all three, a letter and its marks are reversed together with the rest of their run, so that without rule L3,
+as in Kraken, a mark comes before its letter in display order, the order the network is trained on, and after it again
+once the text read is put back in logical order.
+
+\subsection{Layout}
+The lines of a right-to-left page are found as those of any other page, but they are read in another order: a page of
+two columns is read from its right column. blla's \texttt{text\_direction} gives Kraken's reading order of the lines and
+regions, \texttt{horizontal-rl} for a page written from right to left, and HistoricalATR.jl's \texttt{segment} takes
+the same values. On the Transcription page, \ui{Writing}\gt\ui{Right to Left} in step 1 adds
+\texttt{text\_direction = "horizontal-rl"} to the code of step 2, and \texttt{base\_direction = :R} to the
+\texttt{recognize} of step 4, so that a line that starts with a number or a word of Latin script is still read from
+the right.
+
+\subsection{Right-to-left text in Pollis}
+HistoricalATR.jl reorders as Kraken does, with a port of Kraken's implementation of the algorithm, rule by rule, and
+of its tables of Unicode 17.0.0: \texttt{recognize} puts each line read in logical order, each character keeping its
+place on the line and its confidence, and \texttt{fine\_tune} puts each transcription in display order before training
+on it, both with \texttt{reorder = true}, the default, and \texttt{base\_direction}, \texttt{:L}, \texttt{:R} or
+\texttt{nothing}, ketos's \texttt{auto}. A line of Latin script is the same in both orders, but for the characters of class BN,
+such as a soft hyphen or a zero-width joiner, which the algorithm leaves out, as Kraken's does. The Paleography panel of the Historical Geography toolbox lists corpora of these scripts:
+\textbf{BiblIA}, 202 pages of 94 medieval Hebrew manuscripts of the Bibliothèque nationale de France and the Vatican
+Library, 12,461 lines transcribed in ALTO files with their outlines, the files \texttt{read\_page} reads; and
+\textbf{Muharaf}, 1,216 pages of handwritten Arabic documents, letters, poems, histories, church and legal records,
+transcribed line by line.
+
 \section{Evaluation}\label{sec:evaluation}
 A model is measured on lines it was not trained on, against their ground truth.
 \begin{itemize}
@@ -467,7 +529,9 @@ recognition models of Kraken, in the Julia REPL, without Python.
 \begin{enumerate}
   \item \textbf{Page}: \ui{Choose a Page File...} chooses the ALTO or PAGE file of the page, and the step shows the
     file, the image it names and the number of its text lines; \ui{Choose a Page Image...} chooses the page image
-    alone, a JPEG or PNG file.
+    alone, a JPEG or PNG file. \ui{Writing} is \ui{Left to Right} or \ui{Right to Left}, for Hebrew, Syriac and Arabic
+    (\S\ref{sec:rtl}): step 2 then orders the lines from the right and step 4 puts the text read in the order of
+    reading.
   \item \textbf{Lines}: for a page image, \ui{ALTO} or \ui{PAGE}, the format of the layout file, and the Julia code
     that finds the lines with blla, which \ui{Find the Lines} sends to the Julia REPL. The REPL writes the lines to
     \file{<image>.alto.xml} or \file{<image>.page.xml}, next to the image, which eScriptorium and Transkribus open
@@ -767,7 +831,7 @@ ketos are not in \texttt{fine\_tune}:
 \bottomrule
 \end{tabularx}
 \end{center}
-Nor are texts written from right to left, which Kraken reorders. Recognition models with group normalisation, as
+Texts written from right to left are reordered as Kraken reorders them (\S\ref{sec:rtl}). Recognition models with group normalisation, as
 CATMuS-Print's are, are trained with HistoricalATR's own backward pass only, which has PyTorch's backward pass of group
 normalisation.
 

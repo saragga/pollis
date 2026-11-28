@@ -72,11 +72,15 @@ type ModelKind = 'catmus' | 'file';
 /** The format of the layout file that step 2 writes. */
 type LayoutFormat = 'alto' | 'page';
 
+/** The direction of the page's writing: right to left for Hebrew, Syriac and Arabic. */
+type WritingDirection = 'ltr' | 'rtl';
+
 type TranscriptionMessage =
 	| { readonly command: 'ready' }
 	| { readonly command: 'choosePage' }
 	| { readonly command: 'chooseImage' }
 	| { readonly command: 'layoutFormat'; readonly format: LayoutFormat }
+	| { readonly command: 'writingDirection'; readonly direction: WritingDirection }
 	| { readonly command: 'findLines' }
 	| { readonly command: 'chooseModel' }
 	| { readonly command: 'model'; readonly kind: ModelKind }
@@ -147,13 +151,17 @@ function layoutFile(image: URI, format: LayoutFormat): URI {
 	return joinPath(dirname(image), basename(image).replace(/\.[^.]*$/, '') + (format === 'alto' ? '.alto.xml' : '.page.xml'));
 }
 
-/** The Julia code of step 2: find the lines of the page image with blla, and write them to the layout file. */
-function segmentCode(image: URI, format: LayoutFormat): string {
+/**
+ * The Julia code of step 2: find the lines of the page image with blla, in Kraken's reading order from the right for a
+ * page written from right to left, and write them to the layout file.
+ */
+function segmentCode(image: URI, format: LayoutFormat, direction: WritingDirection): string {
+	const order = direction === 'rtl' ? ', text_direction = "horizontal-rl"' : '';
 	return [
 		'using HistoricalATR',
 		'segmenter = load_segmenter(:blla)',
 		`image = read_image(${juliaString(image.fsPath)})`,
-		`segmentation = segment(segmenter, image; path = ${juliaString(basename(image))})`,
+		`segmentation = segment(segmenter, image; path = ${juliaString(basename(image))}${order})`,
 		`${format === 'alto' ? 'write_alto' : 'write_page_xml'}(${juliaString(layoutFile(image, format).fsPath)}, segmentation)`,
 	].join('\n');
 }
@@ -163,13 +171,16 @@ function resultsFile(pageFile: URI): URI {
 	return joinPath(dirname(pageFile), basename(pageFile).replace(/\.xml$/i, '') + RESULTS_ENDING);
 }
 
-/** The Julia code of step 3: read every line of the page file with the model, and write the results file. */
-function transcribeCode(pageFile: URI, model: URI | undefined): string {
+/**
+ * The Julia code of step 4: read every line of the page file with the model, each put in the order of reading from the
+ * right for a page written from right to left, and write the results file.
+ */
+function transcribeCode(pageFile: URI, model: URI | undefined, direction: WritingDirection): string {
 	return [
 		'using HistoricalATR',
 		`model = load_model(${model ? juliaString(model.fsPath) : ':catmus_medieval'})`,
 		`page = read_page(${juliaString(pageFile.fsPath)})`,
-		'predictions = recognize(model, page)',
+		direction === 'rtl' ? 'predictions = recognize(model, page; base_direction = :R)' : 'predictions = recognize(model, page)',
 		`write_predictions(${juliaString(resultsFile(pageFile).fsPath)}, page, predictions)`,
 	].join('\n');
 }
@@ -241,6 +252,7 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 	/** The page image chosen in step 1, when step 2 finds its lines; the page file is then the layout file it writes. */
 	let pageImage: URI | undefined;
 	let format: LayoutFormat = 'alto';
+	let direction: WritingDirection = 'ltr';
 	/** Whether the code of step 2 was sent to the REPL and its layout file has not been read since. */
 	let segmenting = false;
 	let segmenterDownloaded = false;
@@ -280,8 +292,8 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 	const postState = () => {
 		const model = chosenModel();
 		const nextCodes = {
-			segment: pageImage ? segmentCode(pageImage, format) : '',
-			transcribe: page && model.ready ? transcribeCode(page.file, model.file) : '',
+			segment: pageImage ? segmentCode(pageImage, format, direction) : '',
+			transcribe: page && model.ready ? transcribeCode(page.file, model.file, direction) : '',
 		};
 		for (const box of ['segment', 'transcribe'] as const) {
 			if (nextCodes[box] !== codes[box]) {
@@ -296,6 +308,7 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 			pageError,
 			pageImage: pageImage && { name: basename(pageImage), path: pageImage.fsPath, layout: basename(layoutFile(pageImage, format)) },
 			format,
+			direction,
 			segmenting,
 			segmenterDownloaded,
 			shapes: page?.shapes ?? [],
@@ -483,6 +496,9 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 			} else {
 				postState();
 			}
+		} else if (message.command === 'writingDirection' && hasKey(message, { direction: true })) {
+			direction = message.direction === 'rtl' ? 'rtl' : 'ltr';
+			postState();
 		} else if (message.command === 'findLines') {
 			if (!pageImage) {
 				return;
@@ -500,7 +516,7 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 			}
 			segmenting = true;
 			postState();
-			await sendToJuliaRepl(segmentCode(pageImage, format), commandService);
+			await sendToJuliaRepl(segmentCode(pageImage, format, direction), commandService);
 		} else if (message.command === 'model' && hasKey(message, { kind: true })) {
 			modelKind = message.kind === 'file' ? 'file' : 'catmus';
 			postState();
@@ -525,7 +541,7 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 			}
 			sent = true;
 			postState();
-			await sendToJuliaRepl(transcribeCode(page.file, model.file), commandService);
+			await sendToJuliaRepl(transcribeCode(page.file, model.file, direction), commandService);
 		} else if (message.command === 'copyText') {
 			await clipboardService.writeText(results.map(line => line.text).join('\n'));
 			post({ command: 'copied' });
@@ -544,6 +560,10 @@ function pageHtml(): string {
 		choosePage: localize('transcription.choosePage', "Choose a Page File..."),
 		chooseImage: localize('transcription.chooseImage', "Choose a Page Image..."),
 		noPage: localize('transcription.noPage', "No page chosen."),
+		writing: localize('transcription.writing', "Writing:"),
+		writingIntro: localize('transcription.writingIntro', "Right to left for Hebrew, Syriac and Arabic: step 2 then orders the lines from the right, and step 4 puts the text read on each line in the order of reading, from the right, as Kraken does."),
+		leftToRight: localize('transcription.leftToRight', "Left to Right"),
+		rightToLeft: localize('transcription.rightToLeft', "Right to Left"),
 		pageImage: localize('transcription.pageImage', "Page Image"),
 		layoutFile: localize('transcription.layoutFile', "Layout File"),
 		layoutNotYet: localize('transcription.layoutNotYet', "{0}, written by step 2", '{0}'),
@@ -630,6 +650,12 @@ function pageHtml(): string {
 		<p class="hint">${text.pageIntro}</p>
 		<div class="row bar"><button class="action current" id="choosePage">${text.choosePage}</button><button class="action" id="chooseImage">${text.chooseImage}</button></div>
 		<div id="pageFacts"></div>
+		<div class="row choices">
+			<span class="small">${text.writing}</span>
+			<label><input type="radio" name="direction" value="ltr" id="directionLtr" checked> ${text.leftToRight}</label>
+			<label><input type="radio" name="direction" value="rtl" id="directionRtl"> ${text.rightToLeft}</label>
+		</div>
+		<p class="hint">${text.writingIntro}</p>
 		<div class="small status" id="pageStatus"></div>
 `,
 			},
@@ -730,6 +756,7 @@ function pageHtml(): string {
 
 	document.getElementById('choosePage').addEventListener('click', () => vscode.postMessage({ command: 'choosePage' }));
 	document.getElementById('chooseImage').addEventListener('click', () => vscode.postMessage({ command: 'chooseImage' }));
+	document.querySelectorAll('input[name=direction]').forEach(radio => radio.addEventListener('change', () => vscode.postMessage({ command: 'writingDirection', direction: document.querySelector('input[name=direction]:checked').value })));
 	document.querySelectorAll('input[name=format]').forEach(radio => radio.addEventListener('change', () => vscode.postMessage({ command: 'layoutFormat', format: document.querySelector('input[name=format]:checked').value })));
 	document.getElementById('findLines').addEventListener('click', () => {
 		const why = state ? linesProblem(state) : TEXT.needSource;
@@ -755,6 +782,8 @@ function pageHtml(): string {
 	document.getElementById('openResults').addEventListener('click', () => vscode.postMessage({ command: 'openResults' }));
 
 	function renderPage(message) {
+		document.getElementById('directionLtr').checked = message.direction !== 'rtl';
+		document.getElementById('directionRtl').checked = message.direction === 'rtl';
 		const facts = document.getElementById('pageFacts');
 		facts.textContent = '';
 		const page = message.page;
