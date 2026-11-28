@@ -590,17 +590,26 @@ follows an LSTM along the height, where PyTorch sums in an order that depends on
     the model's own were (NFD for CATMuS Medieval), runs of whitespace made one space and the ends stripped.
   \item \textbf{New characters}: by default, a character the model has no label for is an error; with
     \texttt{resize = :union}, as \texttt{ketos train -{}-resize union}, each such character gets a new label, and the
-    output layer a new row of weights for it.
+    output layer a new row of weights for it; with \texttt{resize = :new}, as \texttt{-{}-resize new}, the model
+    keeps only its labels of the characters of the training texts, for a narrower alphabet, and the characters it has
+    none for get new labels.
   \item \textbf{Batches}: the lines shuffled at each epoch, \texttt{batch\_size} lines to a batch (by default as many
     as the computer has cores, below), padded to the widest of the batch for the convolutions, and each read only up
     to its own length by the LSTM layers.
+  \item \textbf{Augmentation}: with \texttt{augment = true}, as \texttt{-{}-augment}, each training line is
+    distorted at random before each step, as Kraken 7.2 distorts it: half the lines are left as they are, and the
+    others get up to 3 of 13 distortions (a warp, the ink thickened or thinned, show-through of the verso, ruled lines,
+    the strokes of the lines above and below, brightness, gamma, uneven light, a microfilm's contrast, noise, blur,
+    an erased patch), with Kraken's probabilities and ranges, drawn with Julia's random numbers, so like Kraken's in
+    kind but not value for value.
   \item \textbf{Loss}: the CTC loss of the output (\S\ref{sec:recognition}), summed over the lines of the batch,
     computed in single precision as PyTorch computes it.
   \item \textbf{Gradient}: by the backward pass of each layer of the network, written in HistoricalATR, by default,
     or by reverse-mode automatic differentiation (below), each line of a batch on one of Julia's threads. Dropout is as the model
     specifies it: CATMuS Medieval drops a tenth of the channels, whole, after each convolution and each of its first
     two LSTM layers, and half of the values before its output layer.
-  \item \textbf{Step}: the gradient clipped to a norm of 1, then AdamW at a constant learning rate of 0.001.
+  \item \textbf{Step}: the gradient clipped to a norm of 1, then a step of the optimiser at a constant learning
+    rate: by default AdamW at 0.001, or any rule of Optimisers.jl (\texttt{optimiser}).
   \item \textbf{Epochs}: after each epoch, the accuracies on the validation lines; training stops when the
     character accuracy has not improved for 10 epochs, and the model returned is that of the best epoch.
 \end{itemize}
@@ -609,7 +618,23 @@ follows an LSTM along the height, where PyTorch sums in an order that depends on
 Adam (\dcite{KB2015a}{Kingma and Ba (2015)}), with a weight decay that is not scaled by it. \texttt{fine\_tune} takes
 it from Optimisers.jl, whose \texttt{AdamW} applies PyTorch's rule. Kraken's LSTM layers have two biases for each
 gate, which always add up, and HistoricalATR keeps their sum; AdamW is given half the sum and its step counted twice,
-which is what PyTorch's two steps add up to.
+which is what PyTorch's two steps add up to. \texttt{optimiser} takes any other rule of Optimisers.jl in place of
+AdamW, its learning rate and weight decay included, for example \texttt{Optimisers.Adam(1e-4)}, the optimiser and
+learning rate CATMuS Medieval was trained with. The doubled step of the summed biases is PyTorch's two steps exactly
+for every rule whose step is a function of the gradient and its state, plus a decay in proportion to the weight, as
+Adam's, SGD's with momentum and RMSProp's are; Kraken's Adam, SGD and RMSprop are rules of Optimisers.jl too, but
+only AdamW is checked against PyTorch.
+
+\textbf{Learning rate, warmup, schedules and a frozen backbone.} As in ketos, and off by default: \texttt{learning\_rate} sets
+the rule's learning rate (\texttt{-{}-lrate}); \texttt{warmup} raises it over that many steps (\texttt{-{}-warmup}),
+as Kraken does, its first step at the full rate and the next at $1/n$, $2/n$ and so on of it, since Kraken sets the
+rate of each step after the one before; \texttt{schedule = :cosine} lowers it along a cosine at the end of each epoch
+once the warmup is over (\texttt{-{}-schedule cosine}), to $10^{-6}$ over 10 epochs, Kraken's defaults, as PyTorch's
+cosine annealing, or along Kraken's other schedules, exponential, step, reduce-on-plateau (on the
+validation's character accuracy, which suits early stopping) and 1cycle, or as any function of the step that gives
+its learning rate, such as a schedule of ParameterSchedulers.jl; and \texttt{freeze\_backbone} trains only the output layer over that many steps
+(\texttt{-{}-freeze-backbone}), the layers before it keeping their weights, which makes those steps faster, since the
+pass back stops at the output layer.
 
 \textbf{Validation} measures what Kraken's does, after each epoch: the \emph{character accuracy}, 1 less the
 character error rate (\S\ref{sec:evaluation}), and the \emph{word accuracy}, 1 less the word error rate. The word
@@ -657,20 +682,15 @@ ketos are not in \texttt{fine\_tune}:
 \toprule
 \textbf{Option of ketos} & \textbf{What it does} \\
 \midrule
-\texttt{-{}-augment} & Random distortions of the line images; off by default \\
-\texttt{-{}-schedule} & Learning-rate schedules other than constant: cosine, exponential, step, 1cycle and
-  reduce-on-plateau \\
-\texttt{-{}-warmup} & A learning rate raised from 0 over the first steps \\
-\texttt{-{}-freeze-backbone} & Only the output layer trained over the first steps \\
 \texttt{-{}-accumulate-grad-batches} & The gradients of several batches added before a step, as a larger batch gives
   \\
-\texttt{-{}-optimizer} & Adam, AdamW with Muon, SGD and RMSprop \\
-\texttt{-{}-resize new} & The labels of the training texts only, the model's others dropped \\
+\texttt{-{}-optimizer} & AdamW with Muon, which Optimisers.jl does not have \\
 \bottomrule
 \end{tabularx}
 \end{center}
-Neither are recognition models with group normalisation, nor texts written from right to left, which Kraken
-reorders.
+Nor are texts written from right to left, which Kraken reorders. Recognition models with group normalisation, as
+CATMuS-Print's are, are trained with HistoricalATR's own backward pass only, which has PyTorch's backward pass of group
+normalisation.
 
 \subsection{Saving a fine-tuned model}
 \texttt{save\_model} writes a recognition model into the Kraken model file (\file{.mlmodel}, a Core ML file) it was
