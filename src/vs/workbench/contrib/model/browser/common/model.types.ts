@@ -246,8 +246,9 @@ export interface IModelStepView {
 	/**
 	 * `layout`: the text lines of an ALTO or PAGE file, the outline and baseline of each, drawn on the image. `lineText`:
 	 * the text read on each line, as HistoricalATR.jl's `write_predictions` writes it, beside the image, a line and its
-	 * outline lit together. `model`: a recognition model, as HistoricalATR.jl's `write_model_summary` writes it, its
-	 * layers drawn one after the other and its alphabet in a table.
+	 * outline lit together. `model`: a recognition or segmentation model, as HistoricalATR.jl's `write_model_summary`
+	 * writes it, in two windows side by side: its layers, one after the other and as a diagram, and its alphabet or the
+	 * kinds of object it finds, in a table.
 	 */
 	readonly kind: 'layout' | 'lineText' | 'model';
 	readonly file: string;

@@ -1002,7 +1002,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
-	group: '1_explore',
+	group: '1_files',
 	submenu: TranscriptionSubmenuId,
 	title: localize('showExplore.transcription', "Transcription"),
 	order: 7,

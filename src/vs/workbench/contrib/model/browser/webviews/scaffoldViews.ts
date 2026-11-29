@@ -37,9 +37,20 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 				${filePreviewHtml(input)}` : ''}`;
 }
 
-/** The preview of an image file input, in a window titled with the input's label, hidden until it has an image. */
+/** The preview of an image file input, in a window titled with the input's label, hidden until it has an image; a magnifying glass in its bar. */
 export function filePreviewHtml(input: IModelInput): string {
-	return `<div class="file-preview" data-file-preview="${input.id}" hidden>${detailWindowHtml(input.label, '<img class="preview-img" alt="">')}</div>`;
+	return `<div class="file-preview" data-file-preview="${input.id}" hidden>${detailWindowHtml(input.label, imageFrameHtml('preview-img'), [], true)}</div>`;
+}
+
+/** An image in the frame the magnifying glass reads, with the lines drawn over it in an `svg` when `withLines`. */
+function imageFrameHtml(imageClass: string, withLines = false): string {
+	return `<div class="view-image-wrap"><div class="view-image"><div class="view-frame"><img class="${imageClass}" alt="">${withLines ? '<svg preserveAspectRatio="none"></svg>' : ''}<div class="view-lens" hidden><div class="view-lens-inner"></div></div></div></div></div>`;
+}
+
+/** The button of the magnifying glass, in a window's bar beside Maximize, as the terminal's buttons are, with its tooltip. */
+function lensButtonHtml(): string {
+	const title = htmlEsc(localize('scaffoldViews.lens', "Magnifying Glass: on or off, as a click on the image. While it is on, the scroll wheel changes the zoom, and a click or Esc turns it off."));
+	return `<button class="detail-icon view-lens-btn" aria-pressed="false" title="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
 }
 
 const CHEVRON_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg>';
@@ -49,10 +60,10 @@ const RESTORE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="20" he
 
 /**
  * A window around `bodyHtml`: a bar with its title, which folds and unfolds it, its `tabs` (each shows the pane of the
- * body whose data-pane is its id), and a button that makes it fill the page and gives it back its place and size, as
- * the terminal's Maximize Panel and Restore Size do.
+ * body whose data-pane is its id), with `lens` the button of the magnifying glass, and a button that makes it fill the
+ * page and gives it back its place and size, as the terminal's Maximize Panel and Restore Size do.
  */
-function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = []): string {
+function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens = false): string {
 	const fold = htmlEsc(localize('scaffoldViews.fold', "Fold or unfold this window"));
 	const maximise = htmlEsc(localize('scaffoldViews.maximise', "Maximize"));
 	const tabsHtml = tabs.length
@@ -61,43 +72,51 @@ function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { read
 	return `<div class="detail-window">
 					<div class="detail-bar">
 						<button class="detail-toggle" aria-expanded="true" title="${fold}"><span class="illus-chevron">${CHEVRON_SVG}</span><span class="detail-title">${htmlEsc(title)}</span></button>${tabsHtml}
-						<span class="detail-actions"><button class="detail-max" aria-pressed="false" title="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button></span>
+						<span class="detail-actions">${lens ? lensButtonHtml() : ''}<button class="detail-icon detail-max" aria-pressed="false" title="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button></span>
 					</div>
 					<div class="detail-body">${bodyHtml}</div>
 				</div>`;
 }
 
 /**
- * The three panes of a model's window: its layers one after the other, the same as a diagram of nodes and links, and its
- * alphabet in a table that sorts and filters.
+ * The two windows of a model, side by side: on the left its layers one after the other and the same as a diagram of
+ * nodes and links, in two tabs; on the right, for a recognition model, its alphabet in a table that sorts and filters,
+ * for a segmentation model the kinds of object it finds, which the script shows once it knows the model's kind.
  */
-function modelViewHtml(): string {
+function modelViewHtml(title: string): string {
 	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Filter: a character, a code point (U+0061), a category or a kind"));
 	const sort = htmlEsc(sortHint());
 	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
-	return `<div class="model-pane" data-pane="layers"><div class="model-layers"></div><div class="small model-total"></div></div>
-					<div class="model-pane" data-pane="diagram" hidden><svg class="model-diagram" role="img" aria-label="${htmlEsc(localize('scaffoldViews.diagram', "Layers Diagram"))}"></svg></div>
-					<div class="model-pane" data-pane="alphabet" hidden>
+	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
+	const layers = `<div class="model-pane" data-pane="layers"><div class="model-layers"></div><div class="small model-total"></div></div>
+					<div class="model-pane" data-pane="diagram" hidden><svg class="model-diagram" role="img" aria-label="${htmlEsc(localize('scaffoldViews.diagram', "Layers Diagram"))}"></svg></div>`;
+	const side = `<div class="model-alphabet">
 						<input type="search" class="model-filter" placeholder="${filter}" aria-label="${filter}">
 						<div class="model-table-box"><table class="model-table stickyHead"><thead><tr>${heading('label', localize('scaffoldViews.label', "Label"))}${heading('text', localize('scaffoldViews.character', "Character"))}${heading('codepoints', localize('scaffoldViews.codePoints', "Code Points"))}${heading('category', localize('scaffoldViews.category', "Category"))}${heading('kind', localize('scaffoldViews.kind', "Kind"))}</tr></thead><tbody></tbody></table></div>
 						<div class="small model-count"></div>
+					</div>
+					<div class="model-classes" hidden>
+						<div class="model-table-box"><table class="model-table classes-table stickyHead"><thead><tr>${plain(localize('scaffoldViews.channel', "Channel"))}${plain(localize('scaffoldViews.objectName', "Name"))}${plain(localize('scaffoldViews.objectGroup', "Kind of Object"))}</tr></thead><tbody></tbody></table></div>
+						<div class="small model-classes-note"></div>
 					</div>`;
+	const tabs = [{ id: 'layers', label: localize('scaffoldViews.layers', "Layers List") }, { id: 'diagram', label: localize('scaffoldViews.diagram', "Layers Diagram") }];
+	return `<div class="model-windows">
+					<div class="model-main">${detailWindowHtml(title, layers, tabs)}</div>
+					<div class="model-side">${detailWindowHtml(localize('scaffoldViews.alphabet', "Alphabet"), side)}</div>
+				</div>`;
 }
 
 /** A view of a step, `key` naming it: its status, then the image with the lines drawn on it, and the text beside it. */
 export function stepViewHtml(view: IModelStepView, key: string): string {
 	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once the code of this step has run in the Julia REPL.");
-	const lensTitle = htmlEsc(localize('scaffoldViews.lens', "Magnifying Glass: on or off, as a click on the page image. While it is on, the scroll wheel changes the zoom, and a click or Esc turns it off."));
-	const lensIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model") : localize('scaffoldViews.textTitle', "Text Read"));
-	const frame = `<div class="view-image-wrap"><button class="view-lens-btn" aria-pressed="false" title="${lensTitle}" aria-label="${lensTitle}">${lensIcon}</button><div class="view-image"><div class="view-frame"><img alt=""><svg preserveAspectRatio="none"></svg><div class="view-lens" hidden><div class="view-lens-inner"></div></div></div></div></div>`;
-	const body = view.kind === 'model' ? modelViewHtml()
-		: view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`;
-	const tabs = view.kind === 'model' ? [{ id: 'layers', label: localize('scaffoldViews.layers', "Layers List") }, { id: 'diagram', label: localize('scaffoldViews.diagram', "Layers Diagram") }, { id: 'alphabet', label: localize('scaffoldViews.alphabet', "Alphabet") }] : [];
+	const frame = imageFrameHtml('view-img', true);
+	const body = view.kind === 'model' ? modelViewHtml(title)
+		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true);
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
 			<div class="small status step-view-status">${htmlEsc(empty)}</div>
-			<div class="step-view-body" hidden>${detailWindowHtml(title, body, tabs)}</div>
+			<div class="step-view-body" hidden>${body}</div>
 		</div>`;
 }
 
@@ -109,13 +128,16 @@ export const stepViewCss = `
 		.file-status { margin-top: 4px; }
 		.file-status.missing, .step-view-status.missing { color: var(--vscode-errorForeground); }
 		.file-preview { margin-top: 8px; max-width: 440px; }
-		.file-preview img { display: block; max-height: 280px; max-width: 100%; margin: 0 auto; }
+		/* The page image at most 280 pixels high, 420 beside the inputs, the height of the window when maximised: its frame
+		   as wide as that height gives at the image's proportions (--aspect, set once it has loaded) */
+		.file-preview .view-frame { max-width: calc(280px * var(--aspect, 1)); margin: 0 auto; }
+		.scaffold-inputs.with-preview .file-preview .view-frame { max-width: calc(420px * var(--aspect, 1)); }
+		.file-preview .detail-window.maximised .view-frame { max-width: calc((100vh - 50px) * var(--aspect, 1)); }
 		/* A step with an image file input, or a view beside its inputs: the inputs on the left half of the card, the window on the right */
 		.scaffold-inputs.with-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-bottom: 16px; }
 		.scaffold-inputs-beside { min-width: 0; }
 		.scaffold-inputs-beside .step-view { margin-top: 0; }
 		.scaffold-inputs.with-preview .file-preview { margin-top: 0; max-width: none; }
-		.scaffold-inputs.with-preview .file-preview img { max-height: 420px; }
 		/* The window of an image or a view: a bar with its title (which folds it), its tabs, and the button that makes it fill the panel */
 		.detail-window { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--vscode-widget-border); border-radius: 4px; background: var(--vscode-editor-background); }
 		.detail-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 2px 4px; border-bottom: 1px solid var(--vscode-widget-border); border-radius: 4px 4px 0 0; background: var(--vscode-editorWidget-background); }
@@ -128,10 +150,12 @@ export const stepViewCss = `
 		.detail-tab:hover { color: var(--vscode-foreground); }
 		.detail-tab[aria-selected="true"] { color: var(--vscode-foreground); background: var(--vscode-editor-background); border-color: var(--vscode-widget-border); }
 		.detail-actions { display: flex; margin-left: auto; }
-		/* As a button of the terminal's title bar: the icon alone, its background on hover */
-		.detail-max { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 4px; box-sizing: border-box; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; }
-		.detail-max:hover { background: var(--vscode-toolbar-hoverBackground); }
-		.detail-max:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		/* As the buttons of the terminal's title bar: the icon alone, its background on hover; the magnifying glass's, while on, that of a toggle that is on */
+		.detail-actions { gap: 2px; }
+		.detail-icon { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 4px; box-sizing: border-box; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; }
+		.detail-icon:hover { background: var(--vscode-toolbar-hoverBackground); }
+		.detail-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.view-lens-btn[aria-pressed="true"] { color: var(--vscode-inputOption-activeForeground, var(--vscode-icon-foreground)); background: var(--vscode-inputOption-activeBackground); box-shadow: inset 0 0 0 1px var(--vscode-inputOption-activeBorder, transparent); }
 		.detail-max .icon-restore, .detail-window.maximised .detail-max .icon-maximise { display: none; }
 		.detail-window.maximised .detail-max .icon-restore { display: block; }
 		.detail-body { min-height: 0; padding: 6px; }
@@ -143,34 +167,31 @@ export const stepViewCss = `
 		.detail-window.maximised .detail-bar { border-radius: 0; }
 		.detail-window.maximised .detail-body { flex: 1; overflow: auto; }
 		body.detail-maximised { overflow: hidden; }
-		.detail-window.maximised .preview-img { max-height: calc(100vh - 50px); }
 		.detail-window.maximised .view-image, .detail-window.maximised .view-lines-box { max-height: calc(100vh - 50px); }
 		.detail-window.maximised .model-layers { max-height: none; }
 		.detail-window.maximised .model-table-box { max-height: calc(100vh - 110px); }
 		/* A model's layers, one after the other, coloured by kind, the shape of what each gives on the right */
 		.model-layers { max-height: 280px; overflow: auto; }
-		.layer-block { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 5px 8px; border: 1px solid var(--vscode-widget-border); border-left: 4px solid var(--vscode-descriptionForeground); border-radius: 3px; }
+		/* The colour of each kind of layer, the same in the list and in the diagram */
+		.model-layers, .model-diagram { --kind-colour: var(--vscode-descriptionForeground); }
+		.kind-input { --kind-colour: #e8a33d; }
+		body.vscode-light .kind-input { --kind-colour: #a8650d; }
+		.kind-convolution { --kind-colour: var(--vscode-charts-blue); }
+		.kind-maxpool { --kind-colour: var(--vscode-charts-green); }
+		.kind-lstm { --kind-colour: var(--vscode-charts-purple); }
+		.kind-linear { --kind-colour: var(--vscode-charts-orange); }
+		.layer-block { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 5px 8px; border: 1px solid var(--vscode-widget-border); border-left: 4px solid var(--kind-colour); border-radius: 3px; }
 		.layer-block .layer-name { font-weight: 600; }
 		.layer-block .layer-detail { grid-column: 1; color: var(--vscode-descriptionForeground); font-size: 12px; }
 		.layer-block .layer-shape { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right; font-size: 12px; color: var(--vscode-descriptionForeground); white-space: nowrap; }
 		.layer-tag { margin-left: 8px; padding: 0 5px; font-size: 11px; font-weight: normal; border-radius: 8px; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
 		.layer-arrow { height: 12px; margin-left: 18px; border-left: 2px solid var(--vscode-widget-border); }
-		.layer-block.kind-input { border-left-color: #e8a33d; }
-		body.vscode-light .layer-block.kind-input { border-left-color: #a8650d; }
-		.layer-block.kind-convolution { border-left-color: var(--vscode-charts-blue); }
-		.layer-block.kind-maxpool { border-left-color: var(--vscode-charts-green); }
-		.layer-block.kind-lstm { border-left-color: var(--vscode-charts-purple); }
-		.layer-block.kind-linear { border-left-color: var(--vscode-charts-orange); }
-		/* The diagram of the layers, as the card Build Neural Networks of Discover Pollis draws a network */
+		/* The diagram of the layers, as the card Build Neural Networks of Discover Pollis draws a network, in the colours of the list: a column in its layer's, the links into it too */
 		.model-diagram { display: block; width: 100%; max-height: 280px; }
 		.detail-window.maximised .model-diagram { max-height: calc(100vh - 60px); }
-		.model-diagram .nn-edge { fill: none; stroke: #4daafc; }
-		.model-diagram .nn-edge.yellow { stroke: #e8a33d; }
-		body.vscode-light .model-diagram .nn-edge.yellow { stroke: #a8650d; }
-		.model-diagram .nn-node { fill: #4daafc; stroke: #4daafc; stroke-width: 1.5; }
-		.model-diagram .nn-node.yellow { fill: #e8a33d; stroke: #e8a33d; }
-		body.vscode-light .model-diagram .nn-node.yellow { fill: #a8650d; stroke: #a8650d; }
-		.model-diagram .nn-loop { fill: none; stroke: #4daafc; stroke-width: 1.3; }
+		.model-diagram .nn-edge { fill: none; stroke: var(--kind-colour); }
+		.model-diagram .nn-node { fill: var(--kind-colour); stroke: var(--kind-colour); stroke-width: 1.5; }
+		.model-diagram .nn-loop { fill: none; stroke: var(--kind-colour); stroke-width: 1.3; }
 		.model-diagram .nn-name { font-size: 10px; font-weight: 600; fill: var(--vscode-foreground); text-anchor: middle; }
 		.model-diagram .nn-size { font-size: 9.5px; fill: var(--vscode-descriptionForeground); text-anchor: middle; }
 		.model-diagram .nn-column:hover .nn-name { fill: var(--vscode-textLink-foreground); }
@@ -193,18 +214,26 @@ export const stepViewCss = `
 		.alpha-glyph { position: relative; }
 		table.model-table td.alpha-blank { font-size: 1em; font-style: italic; color: var(--vscode-descriptionForeground); }
 		table.model-table td.alpha-code { font-family: var(--vscode-editor-font-family); }
+		table.classes-table td.class-name { font-family: var(--vscode-editor-font-family); }
+		.model-classes-note { margin-top: 6px; color: var(--vscode-descriptionForeground); }
 		${stickyHeadCss}
 		${sortHeadingsCss}
 		.step-view { margin: 4px 0 12px 0; max-width: 900px; }
+		/* The lines on a page, alone in their card: a narrower window, in the middle */
+		.step-view[data-kind="layout"] { max-width: 600px; margin-inline: auto; }
+		/* A model under the code, some space below its buttons: its layers on the left half, its alphabet or kinds of object on the right */
+		.step-view[data-kind="model"] { max-width: none; margin-top: 24px; }
+		.scaffold-inputs-beside .step-view[data-kind="model"] { margin-top: 0; }
+		.model-windows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+		.scaffold-inputs-beside .model-windows { grid-template-columns: minmax(0, 1fr); }
+		.model-main, .model-side { min-width: 0; }
+		@media (max-width: 800px) { .model-windows { grid-template-columns: minmax(0, 1fr); } }
 		.step-view-body { margin-top: 8px; }
 		.view-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: none; }
 		.view-image { max-height: 75vh; overflow: auto; }
 		.view-frame { position: relative; }
-		/* The magnifying glass, turned on and off by the button in the image's top-right corner, which stays there as the image scrolls */
+		/* The magnifying glass, turned on and off by its button in the window's bar */
 		.view-image-wrap { position: relative; min-width: 0; }
-		.view-lens-btn { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; cursor: pointer; border-radius: 4px; color: var(--vscode-foreground); background: var(--vscode-editorWidget-background); border: 1px solid var(--vscode-widget-border); opacity: 0.85; }
-		.view-lens-btn:hover { opacity: 1; color: var(--vscode-button-foreground); background: var(--vscode-button-hoverBackground); }
-		.view-lens-btn[aria-pressed="true"] { opacity: 1; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border-color: var(--vscode-button-background); }
 		/* A click on the page image brings the lens, and a click on the lens takes it away */
 		.view-image-wrap.has-image .view-frame { cursor: zoom-in; }
 		.view-image-wrap.lens-on .view-frame { cursor: none; }
@@ -212,6 +241,7 @@ export const stepViewCss = `
 		.view-lens { position: fixed; z-index: 40; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; pointer-events: none; border: 2px solid var(--vscode-focusBorder); box-shadow: 0 2px 10px var(--vscode-widget-shadow); background: var(--vscode-editor-background); }
 		.view-lens[hidden] { display: none; }
 		.view-lens-inner { position: absolute; }
+		.view-lens-inner img { max-width: none; max-height: none; width: 100%; height: 100%; }
 		.view-frame img { display: block; width: 100%; height: auto; }
 		.view-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 		.view-frame polygon { fill: transparent; stroke: var(--vscode-focusBorder); stroke-width: 1.5; stroke-opacity: 0.5; vector-effect: non-scaling-stroke; }
@@ -250,6 +280,23 @@ export function stepViewJs(): string {
 		maximise: localize('scaffoldViews.maximise', "Maximize"),
 		restore: localize('scaffoldViews.restore', "Restore Size"),
 		model: localize('scaffoldViews.model', "{0} layers, {1} weights and {2} labels, in {3}"),
+		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights and {2} kinds of object, in {3}"),
+		alphabetTitle: localize('scaffoldViews.alphabet', "Alphabet"),
+		classesTitle: localize('scaffoldViews.classesTitle', "Kinds of Object"),
+		groups: {
+			aux: localize('scaffoldViews.groupAux', "Start or End of a Line"),
+			baselines: localize('scaffoldViews.groupBaselines', "Line"),
+			regions: localize('scaffoldViews.groupRegions', "Region"),
+		},
+		toplines: localize('scaffoldViews.toplines', "Its lines are traced along the tops of the letters."),
+		centrelines: localize('scaffoldViews.centrelines', "Its lines are traced through the middle of the letters."),
+		baselines: localize('scaffoldViews.baselines', "Its lines are traced along their baselines."),
+		bounding: localize('scaffoldViews.bounding', "The outlines of the lines stop at the edges of: {0}."),
+		pageInput: localize('scaffoldViews.pageInput', "Page Image"),
+		pageInputDetail: localize('scaffoldViews.pageInputDetail', "scaled to {0} pixels high, any width, {1}"),
+		output: localize('scaffoldViews.output', "Output"),
+		segmenterOutputDetail: localize('scaffoldViews.segmenterOutputDetail', "the probability of each kind of object at each point"),
+		maps: localize('scaffoldViews.maps', "height {0}, {1} maps"),
 		total: localize('scaffoldViews.total', "{0} weights in all."),
 		weights: localize('scaffoldViews.weights', "{0} weights"),
 		count: localize('scaffoldViews.count', "{0} of {1} labels."),
@@ -265,8 +312,10 @@ export function stepViewJs(): string {
 		maxpoolDetail: localize('scaffoldViews.maxpoolDetail', "{0} window"),
 		reshape: localize('scaffoldViews.reshape', "Reshape"),
 		reshapeDetail: localize('scaffoldViews.reshapeDetail', "each column of the line becomes one vector"),
-		lstm: localize('scaffoldViews.lstm', "Bidirectional LSTM"),
-		lstmDetail: localize('scaffoldViews.lstmDetail', "{0} units each way"),
+		lstm: localize('scaffoldViews.lstm', "Horizontal Bidirectional LSTM"),
+		lstmDetail: localize('scaffoldViews.lstmDetail', "{0} units each way, along the rows"),
+		verticalLstm: localize('scaffoldViews.verticalLstm', "Vertical Bidirectional LSTM"),
+		verticalLstmDetail: localize('scaffoldViews.verticalLstmDetail', "{0} units each way, down the columns"),
 		linear: localize('scaffoldViews.linear', "Output"),
 		linearDetail: localize('scaffoldViews.linearDetail', "the probability of each label at each column"),
 		dropout: localize('scaffoldViews.dropout', "dropout {0}"),
@@ -276,7 +325,8 @@ export function stepViewJs(): string {
 			groupnorm: localize('scaffoldViews.shortGroupnorm', "Norm"),
 			maxpool: localize('scaffoldViews.shortMaxpool', "Pool"),
 			reshape: localize('scaffoldViews.shortReshape', "Reshape"),
-			lstm: localize('scaffoldViews.shortLstm', "BiLSTM"),
+			lstm: localize('scaffoldViews.shortLstm', "BiLSTM \u2194"),
+			verticalLstm: localize('scaffoldViews.shortVerticalLstm', "BiLSTM \u2195"),
 			linear: localize('scaffoldViews.shortLinear', "Output"),
 		},
 		shape: localize('scaffoldViews.shape', "height {0}, {1} channels"),
@@ -369,9 +419,16 @@ export function stepViewJs(): string {
 			if (!image) {
 				preview.hidden = true;
 				img.removeAttribute('src');
+				preview.querySelector('.view-image-wrap').classList.remove('has-image');
+				lensSwitch(preview, false);
 				return;
 			}
-			img.onload = function() { preview.hidden = false; };
+			img.onload = function() {
+				preview.hidden = false;
+				// The frame takes the image's proportions, and a click on it brings the magnifying glass
+				preview.querySelector('.view-frame').style.setProperty('--aspect', String(img.naturalWidth / img.naturalHeight));
+				preview.querySelector('.view-image-wrap').classList.add('has-image');
+			};
 			img.onerror = function() { preview.hidden = true; };
 			// The same file written again is loaded again
 			img.setAttribute('src', image + (image.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now());
@@ -468,7 +525,8 @@ export function stepViewJs(): string {
 			var inner = lens.querySelector('.view-lens-inner');
 			inner.textContent = '';
 			inner.appendChild(frame.querySelector('img').cloneNode(false));
-			inner.appendChild(frame.querySelector('svg').cloneNode(true));
+			var lines = frame.querySelector('svg');
+			if (lines) { inner.appendChild(lines.cloneNode(true)); }
 		}
 		function lensMove(view, event) {
 			var frame = view.querySelector('.view-frame');
@@ -500,7 +558,9 @@ export function stepViewJs(): string {
 			view.querySelector('.view-image-wrap').classList.toggle('lens-on', on);
 			if (!on) { view.querySelector('.view-lens').hidden = true; }
 		}
-		stepViewBoxes.forEach(function(view) {
+		// The windows with a magnifying glass: the step views of images, and the previews of image file inputs
+		var lensHosts = stepViewBoxes.concat(Array.prototype.slice.call(document.querySelectorAll('.file-preview')));
+		lensHosts.forEach(function(view) {
 			var frame = view.querySelector('.view-frame');
 			if (!frame) { return; }
 			view.lensOn = false;
@@ -525,7 +585,7 @@ export function stepViewJs(): string {
 		// Esc takes the lens away
 		document.addEventListener('keydown', function(event) {
 			if (event.key === 'Escape') {
-				stepViewBoxes.forEach(function(view) { if (view.lensOn) { lensSwitch(view, false); } });
+				lensHosts.forEach(function(view) { if (view.lensOn) { lensSwitch(view, false); } });
 			}
 		});
 		function points(list) { return list.map(function(p) { return p[0] + ',' + p[1]; }).join(' '); }
@@ -582,29 +642,47 @@ export function stepViewJs(): string {
 			if (weights) { block.title = fillText(VIEW_TEXT.weights, { '0': numberText(weights) }); }
 			return block;
 		}
-		function layerShape(output, kind) {
+		function isSegmenter(model) { return model.modelType === 'segmentation'; }
+		// A segmentation model's last layer, a convolution of 1 by 1, is its output, coloured and named as a recognition model's
+		function isSegmenterOutput(model, layer) {
+			return isSegmenter(model) && layer.kind === 'convolution' && layer === model.layers.filter(function(l) { return l.kind !== 'dropout'; }).pop();
+		}
+		function layerShape(output, kind, model) {
 			if (!output) { return ''; }
-			var text = kind === 'linear' ? fillText(VIEW_TEXT.labels, { '0': output.channels })
+			var text = kind === 'linear' ? (isSegmenter(model) ? fillText(VIEW_TEXT.maps, { '0': output.height, '1': output.channels }) : fillText(VIEW_TEXT.labels, { '0': output.channels }))
 				: output.height === 1 ? fillText(VIEW_TEXT.features, { '0': output.channels })
 				: fillText(VIEW_TEXT.shape, { '0': output.height, '1': output.channels });
 			return output.width_divisor > 1 ? text + ', ' + fillText(VIEW_TEXT.width, { '0': output.width_divisor }) : text;
 		}
-		function layerDescription(layer) {
+		// The kind a layer is coloured and named by, its name, its detail and its short name in the diagram
+		function layerDescription(layer, model) {
+			if (isSegmenterOutput(model, layer)) { return { kind: 'linear', name: VIEW_TEXT.output, detail: fillText(VIEW_TEXT.convolutionDetail, { '0': sizeText(layer.kernel), '1': layer.filters }) + ': ' + VIEW_TEXT.segmenterOutputDetail, short: VIEW_TEXT.short.linear }; }
+			var described = function(name, detail) { return { kind: layer.kind, name: name, detail: detail, short: VIEW_TEXT.short[layer.kind] || String(layer.kind || '') }; };
 			switch (layer.kind) {
-				case 'convolution': return [VIEW_TEXT.convolution, fillText(VIEW_TEXT.convolutionDetail, { '0': sizeText(layer.kernel), '1': layer.filters }) + (layer.activation && layer.activation !== 'linear' ? ', ' + (layer.activation === 'relu' ? 'ReLU' : layer.activation) : '')];
-				case 'groupnorm': return [VIEW_TEXT.groupnorm, fillText(VIEW_TEXT.groupnormDetail, { '0': layer.groups })];
-				case 'maxpool': return [VIEW_TEXT.maxpool, fillText(VIEW_TEXT.maxpoolDetail, { '0': sizeText(layer.window) })];
-				case 'reshape': return [VIEW_TEXT.reshape, VIEW_TEXT.reshapeDetail];
-				case 'lstm': return [VIEW_TEXT.lstm, fillText(VIEW_TEXT.lstmDetail, { '0': layer.units })];
-				case 'linear': return [VIEW_TEXT.linear, VIEW_TEXT.linearDetail];
-				default: return [String(layer.kind || ''), ''];
+				case 'convolution': return described(VIEW_TEXT.convolution, fillText(VIEW_TEXT.convolutionDetail, { '0': sizeText(layer.kernel), '1': layer.filters }) + (layer.activation && layer.activation !== 'linear' ? ', ' + (layer.activation === 'relu' ? 'ReLU' : layer.activation) : ''));
+				case 'groupnorm': return described(VIEW_TEXT.groupnorm, fillText(VIEW_TEXT.groupnormDetail, { '0': layer.groups }));
+				case 'maxpool': return described(VIEW_TEXT.maxpool, fillText(VIEW_TEXT.maxpoolDetail, { '0': sizeText(layer.window) }));
+				case 'reshape': return described(VIEW_TEXT.reshape, VIEW_TEXT.reshapeDetail);
+				case 'lstm': return layer.vertical
+					? { kind: 'lstm', name: VIEW_TEXT.verticalLstm, detail: fillText(VIEW_TEXT.verticalLstmDetail, { '0': layer.units }), short: VIEW_TEXT.short.verticalLstm }
+					: described(VIEW_TEXT.lstm, fillText(VIEW_TEXT.lstmDetail, { '0': layer.units }));
+				case 'linear': return described(VIEW_TEXT.linear, VIEW_TEXT.linearDetail);
+				default: return described(String(layer.kind || ''), '');
 			}
+		}
+		// The input: a line image for a recognition model, the page scaled for a segmentation model
+		function inputDescription(model) {
+			var input = model.input || {};
+			var colour = input.channels === 3 ? VIEW_TEXT.colour : VIEW_TEXT.grey;
+			return isSegmenter(model)
+				? [VIEW_TEXT.pageInput, fillText(VIEW_TEXT.pageInputDetail, { '0': input.height, '1': colour })]
+				: [VIEW_TEXT.input, fillText(VIEW_TEXT.inputDetail, { '0': input.height, '1': colour })];
 		}
 		function renderLayers(view, model) {
 			var box = view.querySelector('.model-layers');
 			box.textContent = '';
-			var input = model.input || {};
-			var last = layerBlock('input', VIEW_TEXT.input, fillText(VIEW_TEXT.inputDetail, { '0': input.height, '1': input.channels === 3 ? VIEW_TEXT.colour : VIEW_TEXT.grey }), '', 0);
+			var input = inputDescription(model);
+			var last = layerBlock('input', input[0], input[1], '', 0);
 			box.appendChild(last);
 			model.layers.forEach(function(layer) {
 				// A dropout is a tag on the layer before it, as it changes nothing when the model reads
@@ -618,8 +696,8 @@ export function stepViewJs(): string {
 				var arrow = document.createElement('div');
 				arrow.className = 'layer-arrow';
 				box.appendChild(arrow);
-				var description = layerDescription(layer);
-				last = layerBlock(layer.kind, description[0], description[1], layerShape(layer.output, layer.kind), layer.weights);
+				var description = layerDescription(layer, model);
+				last = layerBlock(description.kind, description.name, description.detail, layerShape(layer.output, description.kind, model), layer.weights);
 				box.appendChild(last);
 			});
 			view.querySelector('.model-total').textContent = fillText(VIEW_TEXT.total, { '0': numberText(model.weights) });
@@ -637,14 +715,14 @@ export function stepViewJs(): string {
 			var svg = view.querySelector('.model-diagram');
 			svg.textContent = '';
 			var input = model.input || {};
-			var columns = [{ kind: 'input', size: input.height, label: input.height, detail: [VIEW_TEXT.input, fillText(VIEW_TEXT.inputDetail, { '0': input.height, '1': input.channels === 3 ? VIEW_TEXT.colour : VIEW_TEXT.grey })] }];
+			var columns = [{ kind: 'input', short: VIEW_TEXT.short.input, size: input.height, label: input.height, detail: inputDescription(model) }];
 			model.layers.forEach(function(layer) {
 				if (layer.kind === 'dropout') { return; }
 				var output = layer.output || {};
+				var description = layerDescription(layer, model);
 				var label = layer.kind === 'maxpool' ? sizeText(layer.window) : layer.kind === 'linear' ? layer.outputs : output.channels;
-				var detail = layerDescription(layer);
-				if (layer.weights) { detail = [detail[0], detail[1] + ' \u00b7 ' + fillText(VIEW_TEXT.weights, { '0': numberText(layer.weights) })]; }
-				columns.push({ kind: layer.kind, size: output.channels, label: label, detail: detail });
+				var detail = [description.name, description.detail + (layer.weights ? ' \u00b7 ' + fillText(VIEW_TEXT.weights, { '0': numberText(layer.weights) }) : '')];
+				columns.push({ kind: description.kind, short: description.short, size: output.channels, label: label, detail: detail });
 			});
 			var nodes = function(size) { return Math.min(7, Math.max(3, Math.round(Math.log2(Math.max(2, size || 2))))); };
 			var step = 56, gap = 24, radius = 7, top = 22, rows = 7;
@@ -670,25 +748,22 @@ export function stepViewJs(): string {
 					for (var j = 0; j < place.count; j++) {
 						if (oneToOne && i !== j) { continue; }
 						var strength = random();
-						var edge = svgElement('path', { d: 'M' + (before.x + radius) + ' ' + y(before, i) + ' L' + (place.x - radius) + ' ' + y(place, j), 'stroke-opacity': (0.1 + strength * 0.45).toFixed(2), 'stroke-width': (0.6 + strength * 1.4).toFixed(1) }, links);
-						edge.setAttribute('class', random() < 0.25 ? 'nn-edge yellow' : 'nn-edge');
+						svgElement('path', { class: 'nn-edge kind-' + place.column.kind, d: 'M' + (before.x + radius) + ' ' + y(before, i) + ' L' + (place.x - radius) + ' ' + y(place, j), 'stroke-opacity': (0.1 + strength * 0.45).toFixed(2), 'stroke-width': (0.6 + strength * 1.4).toFixed(1) }, links);
 					}
 				}
 			});
-			places.forEach(function(place, index) {
-				var group = svgElement('g', { class: 'nn-column' }, svg);
+			places.forEach(function(place) {
+				var group = svgElement('g', { class: 'nn-column kind-' + place.column.kind }, svg);
 				svgElement('title', {}, group).textContent = place.column.detail.filter(Boolean).join(': ');
-				var last = index === places.length - 1;
 				for (var i = 0; i < place.count; i++) {
-					var node = svgElement('circle', { cx: place.x, cy: y(place, i), r: radius, 'fill-opacity': (0.25 + random() * 0.75).toFixed(2) }, group);
-					node.setAttribute('class', last && i === place.count - 1 ? 'nn-node yellow' : 'nn-node');
+					svgElement('circle', { class: 'nn-node', cx: place.x, cy: y(place, i), r: radius, 'fill-opacity': (0.25 + random() * 0.75).toFixed(2) }, group);
 				}
 				// An LSTM feeds its state back to itself, from one column of the line to the next
 				if (place.column.kind === 'lstm') {
 					var y0 = y(place, 0) - radius;
 					svgElement('path', { class: 'nn-loop', d: 'M' + (place.x - 5) + ' ' + y0 + ' C' + (place.x - 12) + ' ' + (y0 - 14) + ' ' + (place.x + 12) + ' ' + (y0 - 14) + ' ' + (place.x + 5) + ' ' + y0 }, group);
 				}
-				svgElement('text', { class: 'nn-name', x: place.x, y: height - 26 }, group).textContent = VIEW_TEXT.short[place.column.kind] || place.column.kind;
+				svgElement('text', { class: 'nn-name', x: place.x, y: height - 26 }, group).textContent = place.column.short;
 				svgElement('text', { class: 'nn-size', x: place.x, y: height - 12 }, group).textContent = String(place.column.label == null ? '' : place.column.label);
 			});
 		}
@@ -710,7 +785,7 @@ export function stepViewJs(): string {
 		}
 		function renderAlphabet(view) {
 			var model = view.modelData;
-			if (!model) { return; }
+			if (!model || isSegmenter(model)) { return; }
 			var query = view.querySelector('.model-filter').value.trim().toLowerCase();
 			var single = Array.from(query).length === 1;
 			var rows = model.labels.filter(function(row) {
@@ -781,6 +856,28 @@ export function stepViewJs(): string {
 				});
 			});
 		});
+		// The kinds of object a segmentation model finds, in the order of the channels of its output, then how it traces lines
+		function renderClasses(view, model) {
+			var body = view.querySelector('table.classes-table tbody');
+			body.textContent = '';
+			model.classes.forEach(function(row) {
+				var tr = document.createElement('tr');
+				var channel = document.createElement('td');
+				channel.className = 'alpha-label';
+				channel.textContent = String(row.channel);
+				var name = document.createElement('td');
+				name.className = 'class-name';
+				name.textContent = String(row.name || '');
+				var group = document.createElement('td');
+				group.textContent = VIEW_TEXT.groups[row.group] || String(row.group || '');
+				tr.append(channel, name, group);
+				body.appendChild(tr);
+			});
+			var note = model.topline === true ? VIEW_TEXT.toplines : model.topline === null ? VIEW_TEXT.centrelines : VIEW_TEXT.baselines;
+			var bounding = Array.isArray(model.boundingRegions) ? model.boundingRegions.filter(function(region) { return typeof region === 'string'; }) : [];
+			if (bounding.length) { note += ' ' + fillText(VIEW_TEXT.bounding, { '0': bounding.join(', ') }); }
+			view.querySelector('.model-classes-note').textContent = note;
+		}
 		function renderModelView(view, msg) {
 			var status = view.querySelector('.step-view-status');
 			var body = view.querySelector('.step-view-body');
@@ -793,12 +890,16 @@ export function stepViewJs(): string {
 				return;
 			}
 			var shown = model.layers.filter(function(layer) { return layer.kind !== 'dropout'; }).length;
-			fillStatus(status, VIEW_TEXT.model, { '0': numberText(shown), '1': numberText(model.weights), '2': numberText(model.labels.length), '3': msg.name || '' }, ['3']);
+			var segmenter = isSegmenter(model);
+			fillStatus(status, segmenter ? VIEW_TEXT.segmenter : VIEW_TEXT.model, { '0': numberText(shown), '1': numberText(model.weights), '2': numberText(segmenter ? model.classes.length : model.labels.length), '3': msg.name || '' }, ['3']);
 			status.classList.remove('missing');
-			if (model.name) { view.querySelector('.detail-title').textContent = model.name; }
+			if (model.name) { view.querySelector('.model-main .detail-title').textContent = model.name; }
+			view.querySelector('.model-side .detail-title').textContent = segmenter ? VIEW_TEXT.classesTitle : VIEW_TEXT.alphabetTitle;
+			view.querySelector('.model-alphabet').hidden = segmenter;
+			view.querySelector('.model-classes').hidden = !segmenter;
 			renderLayers(view, model);
 			renderDiagram(view, model);
-			renderAlphabet(view);
+			if (segmenter) { renderClasses(view, model); } else { renderAlphabet(view); }
 			body.hidden = false;
 		}
 		function renderStepView(msg) {

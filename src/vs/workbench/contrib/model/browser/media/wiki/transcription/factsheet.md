@@ -55,7 +55,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `load_model(:catmus_medieval)` | The CATMuS Medieval model, downloaded the first time |
 | `load_model(path)` | A Kraken recognition model from its `.mlmodel` or `.safetensors` file |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
-| `write_model_summary(path, model)` | The layers and alphabet of a recognition model, as JSON, for the window of the Recognition Model step |
+| `write_model_summary(path, model)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, as JSON, for the windows of Steps 2.1 and 3 |
 | `read_page(path)` | The image and text lines of an ALTO or PAGE file |
 | `recognize(model, page)` | The text of each line, read on Julia's threads |
 | `write_predictions(path, page, predictions)` | The results file of the Transcribe step |

@@ -277,9 +277,10 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 });
 
 
-// Explore > PDF Files, below Access Files (explore.contribution.ts), with its items below
+// Explore > PDF Files, below Access Files (explore.contribution.ts) after a separator, in the group of the menus that
+// read documents (1_files), with its items below
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
-	group: '1_explore',
+	group: '1_files',
 	submenu: PdfFilesMenu,
 	title: localize('compose.pdfFiles', "PDF Files"),
 	order: 5,
@@ -404,7 +405,7 @@ MenuRegistry.appendMenuItem(PdfFilesMenu, {
 
 // Explore > OCR Files and Snippets, below PDF Files (ocrFilesPage.ts): each item opens the page at its step
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
-	group: '1_explore',
+	group: '1_files',
 	submenu: OcrFilesMenu,
 	title: localize('compose.ocrFiles', "OCR Files and Snippets"),
 	order: 6,

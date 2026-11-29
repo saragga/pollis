@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../nls.js';
+import { codeCopyButtonHtml } from './webviewScaffold.js';
 
 /**
  * The inputs and code of the steps of a Time Arrow panel. A step's code is what the later steps need, and its actions
@@ -37,7 +38,6 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 		restoreTip: localize('scaffoldSteps.restoreTip', "Move your version to the Trash and bring back the original code"),
 		save: localize('scaffoldSteps.save', "Save"),
 		cancel: localize('scaffoldSteps.cancel', "Cancel"),
-		copy: localize('scaffoldSteps.copy', "Copy"),
 		repl: localize('scaffoldSteps.repl', "Run"),
 		replTip: localize('scaffoldSteps.replTip', "Run the code in the Julia REPL, after the steps before it that have not run there as they are now"),
 		editor: localize('scaffoldSteps.editor', "Editor"),
@@ -51,6 +51,7 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 			<div class="step-code-title">${titleHtml}<span class="code-custom-tag" title="${text.customisedTip}">${text.customised}</span></div>${descHtml ? `\n\t\t\t<p class="hint">${descHtml}</p>` : ''}
 			<div class="code-preview-wrapper">
 				<div class="code-preview"></div>
+				${codeCopyButtonHtml('data-step-act="copy"')}
 				<div class="code-edit-wrap">
 					<textarea class="code-edit" id="step-edit-${key}" spellcheck="false" aria-label="${text.edit}"></textarea>
 					<span class="code-edit-label">${text.editing}</span>
@@ -64,7 +65,6 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 						<button class="code-action-btn" data-step-act="cancel" hidden>${text.cancel}</button>
 					</span>
 					<span class="code-btn-group">
-						<button class="code-action-btn" data-step-act="copy">${text.copy}</button>
 						<button class="code-action-btn" data-step-act="juliaRepl" title="${text.replTip}">${text.repl}</button>
 						<button class="code-action-btn" data-step-act="newFile" title="${text.editorTip}">${text.editor}</button>
 						<button class="code-action-btn" data-step-act="notebook" title="${text.notebookTip}">${text.notebook}</button>
@@ -90,8 +90,6 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
 export function stepCodeJs(): string {
 	// `</` cannot end the script element from inside a JSON text
 	const text = JSON.stringify({
-		copy: localize('scaffoldSteps.copy', "Copy"),
-		copied: localize('scaffoldSteps.copied', "Copied!"),
 		restore: localize('scaffoldSteps.restore', "Restore Default"),
 		confirm: localize('scaffoldSteps.confirm', "Confirm Restore"),
 		oneRuns: localize('scaffoldSteps.oneRuns', "Running Step {0} first, so that this code can use its results."),
@@ -207,10 +205,7 @@ export function stepCodeJs(): string {
 				} else if (act === 'wrap') {
 					setCodeWrap(!wrapCode, true);
 				} else if (act === 'copy') {
-					navigator.clipboard.writeText(box.shown).then(function() {
-						button.textContent = STEP_TEXT.copied;
-						setTimeout(function() { button.textContent = STEP_TEXT.copy; }, 2000);
-					});
+					copyCodeText(button, box.shown);
 				} else {
 					chooseRoute(box.entry);
 					vscode.postMessage({

@@ -349,8 +349,10 @@ The buttons below the code send it where you want it:
     which keeps the latest 50, and its maps on pages of Pollis's browser.
   \item \ui{Jupyter} opens it in a new Jupyter notebook, with the Julia kernel.
   \item \ui{Pluto} opens it in a new Pluto notebook, in Pollis's browser.
-  \item \ui{Editor} opens it in a new, unsaved Julia file, and \ui{Copy} copies it.
+  \item \ui{Editor} opens it in a new, unsaved Julia file.
 \end{itemize}
+The copy icon in the top-right corner of every code box copies its code; a tick takes its place for two seconds once
+the code is copied.
 Code sent to the Julia REPL or to a notebook starts with the line that installs any missing package.
 
 \newpage
@@ -1197,7 +1199,9 @@ puts a \texttt{pollis.toml} file in it and a folder for each kind of file, each 
 panels), \texttt{programs} (the programs and libraries compiled in Compilation Lab), \texttt{documents} (your own documents in LaTeX, which \ui{Help > Documentation > User Documents} lists and compiles) and \texttt{changes}, and opens it. Pollis looks in these
 folders first; \texttt{pollis.toml} names them, so a folder you rename is renamed there too. Next time, choose
 \ui{File > Open Pollis Workspace...}, or \ui{File > Open Recent}. Opened with it, a folder that is not a
-Pollis Workspace yet becomes one if you agree, keeping what it has.
+Pollis Workspace yet becomes one if you agree, keeping what it has. The Julia REPL and the notebooks know the
+folder as \texttt{ENV["POLLIS\_WORKSPACE"]}, and the panels' code names a file in it from there, as
+\texttt{joinpath(ENV["POLLIS\_WORKSPACE"], "data/examples/page.jpg")}, so the same code runs in anyone's Pollis.
 
 \subhead{Make a report or slides}
 \begin{enumerate}[label=\arabic*.]

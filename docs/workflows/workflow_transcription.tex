@@ -542,8 +542,9 @@ that reads the segmentation and recognition models of Kraken, in the Julia REPL,
 
 \subsection{The five steps}
 The panel is a Time Arrow panel: five numbered steps, each opened and closed by its title. A step with Julia code has
-the code under its inputs, written anew as the inputs change, with the bar of every code box of Pollis under it:
-\ui{Edit} and \ui{Wrap}, then \ui{Copy}, \ui{Run}, \ui{Editor}, \ui{Jupyter} and \ui{Pluto}. \ui{Run}
+the code under its inputs, written anew as the inputs change, with the copy icon in its top-right corner and the bar
+of every code box of Pollis under it: \ui{Edit} and \ui{Wrap}, then \ui{Run}, \ui{Editor}, \ui{Jupyter} and
+\ui{Pluto}. \ui{Run}
 sends the step's code to the Julia REPL, after the code of the steps before it that has not run there as it is now, so
 that any step can be run first; the code sent to the Editor, Jupyter or Pluto runs on its own in the same way.
 \begin{enumerate}
@@ -566,7 +567,14 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
         a \file{.mlmodel} or \file{.safetensors} file written or chosen in the field beside that choice, with
         \ui{OK} and \ui{Choose a Model...}, which \texttt{load\_segmenter} reads as it reads blla's.
         \ui{Target Layout Format}, \ui{ALTO} or \ui{PAGE}, the format of the lines file written in step 2.2.
-      \item[2.2] \textbf{Run Baseline Layout Neural Network Model}: the code reads the page image (downloading the
+        The code then writes, with \texttt{write\_model\_summary}, a description of the segmentation model
+        (\file{blla.model.json} next to the page image for blla, \file{<model>.model.json} next to a model of one's
+        own), which two windows under the code show, as those of step 3: on the left \ui{Layers List} and
+        \ui{Layers Diagram}, the page scaled to the model's height as the input and each LSTM named horizontal
+        (along the rows) or vertical (down the columns), the last convolution the output; on the right \ui{Kinds of
+        Object}, each kind of object the model finds, with the channel of the output that maps it and its kind, a start
+        or end of a line, a line or a region, then whether its lines are traced along their baselines.
+      \item[2.2] \textbf{Run the Segmentation Model}: the code reads the page image (downloading the
         example first, if it is not there), finds the lines with the model of step 2.1 (\S\ref{sec:blla}) and writes
         them next to the image, to \file{<image>.alto.xml} or \file{<image>.page.xml}, which eScriptorium and
         Transkribus open too.
@@ -581,12 +589,12 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
     \file{my\_model.safetensors}: CATMuS Medieval, saved in safetensors in \file{data/examples} the first time, which
     shows how a model of one's own is read. The code then writes, with \texttt{write\_model\_summary}, a description
     of the model next to its file (\file{catmus\_medieval.model.json} in \file{data/examples} for CATMuS Medieval),
-    which the window on the right half of the step shows in three tabs: \ui{Layers List}, the layers one after the other,
+    which two windows under the code show, side by side. The window on the left has two tabs: \ui{Layers List}, the layers one after the other,
     each coloured by its kind, with what it computes, the height and channels of what it gives and, when pointed to,
     its number of weights, a dropout a tag on the layer before it; \ui{Layers Diagram}, the same layers drawn as the
     card Build Neural Networks of Discover Pollis draws a network, a column of nodes for each layer, linked to the
-    next, its name and size under it, a pooling linking each node to its own and an LSTM with the loop of its state;
-    and \ui{Alphabet}, every label of the output, the
+    next, in the colour of its kind in \ui{Layers List}, its name and size under it, a pooling linking each node to its own and an LSTM with the loop of its state.
+    The window on the right, \ui{Alphabet}, has every label of the output, the
     blank first, with its character, its code points, its Unicode category and its kind, in a table that sorts by
     any column and filters as one writes: a character finds the labels that begin with it, anything longer a code
     point, a category or a kind. The network is described, layer by layer, in \S\ref{sec:historicalatr}.
@@ -598,12 +606,12 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
     Julia code that prints the text read in the Julia REPL, one line of the page to a line.
 \end{enumerate}
 The lines of step 2.4 and the text of step 5 are those of the files written, or chosen, since the panel was opened: a
-file left by an earlier use is not shown until it is written again. On either image, a click, or the magnifying glass
-in its top-right corner, brings a round lens under the pointer that shows the page and its lines three times larger;
-the scroll wheel changes the zoom from two to six times, and a click on the lens, the button again or Esc takes it
-away. The page image of step 1, the lines of step 2.4, the model of step 3 and the text of step 5 are each in a
-window: a click on its title folds it to its bar and unfolds it, and the button at the right of the bar,
-\ui{Maximize}, makes it fill the page, as \ui{Maximize Panel} makes the terminal fill the editor's place, and
+file left by an earlier use is not shown until it is written again. On the page image of step 1 and on the images of
+steps 2.4 and 5, a click, or the magnifying glass in the bar of its window, beside \ui{Maximize}, brings a round lens
+under the pointer that shows the page, and its lines, three times larger; the scroll wheel changes the zoom from two
+to six times, and a click on the lens, the button again or Esc takes it away. The page image of step 1, the lines of
+step 2.4, the model of step 3 and the text of step 5 are each in a window: a click on its title folds it to its bar
+and unfolds it, and the button at the right of the bar, \ui{Maximize}, makes it fill the page, as \ui{Maximize Panel} makes the terminal fill the editor's place, and
 \ui{Restore Size} gives it back its place and size. The text read and the characters of the alphabet are set in
 Junicode~2 (Peter S. Baker, SIL Open Font License) and, for the few characters it lacks, Pollis Medieval Supplement
 (\S\ref{sec:junicode}), fonts Pollis ships, so that the letters, abbreviation signs and combining marks of medieval

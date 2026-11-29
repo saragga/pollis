@@ -326,6 +326,7 @@ function viewerText(): Record<string, string> {
 		split: vscode.l10n.t("Extract Pages"),
 		juliaCode: vscode.l10n.t("Julia Code"),
 		copyCode: vscode.l10n.t("Copy"),
+		copied: vscode.l10n.t("Copied"),
 		working: vscode.l10n.t("Working..."),
 		poppler: vscode.l10n.t("Tools"),
 		popplerHint: vscode.l10n.t("Each tool reads the PDF or makes files from it with Poppler, a PDF library, in Julia, and shows its Julia code to copy or run in the REPL."),

@@ -10,12 +10,12 @@ title = "Transcription"
 viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
-intro = "Transcription reads the text of a manuscript page by automatic text recognition, with HistoricalATR.jl in the Julia REPL: the text lines of the page image are found by blla, or read from an ALTO or PAGE file of your own, and a model reads each line, cut out along its baseline and outline. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+intro = "Transcription reads the text of a manuscript page by automatic text recognition, with `HistoricalATR.jl` in the Julia REPL: the text lines of the page image are found by blla, or read from an ALTO or PAGE file of your own, and a model reads each line, cut out along its baseline and outline. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "HistoricalATR.jl"
 github = "https://github.com/Trumpingtons/HistoricalATR.jl"
-minimum = "0.2.2"
+minimum = "0.2.3"
 
 [[wikis]]
 name = "Overview"
@@ -110,6 +110,12 @@ code = '''
 using HistoricalATR
 {{?segmenter=blla}}segmenter = load_segmenter(:blla)  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}segmenter = load_segmenter(expanduser(raw"{{segmenterFile}}"))
+# The model's layers and the kinds of object it finds, shown under this code
+{{?segmenter=blla}}summary_file = joinpath(dirname(expanduser(raw"{{page}}")), "blla.model.json")
+{{?segmenter=own}}summary_file = splitext(expanduser(raw"{{segmenterFile}}"))[1] * ".model.json"
+mkpath(dirname(summary_file))
+{{?segmenter=blla}}write_model_summary(summary_file, segmenter; name = "Kraken (blla)")
+{{?segmenter=own}}write_model_summary(summary_file, segmenter; name = basename(raw"{{segmenterFile}}"))
 '''
 
 [[steps.substeps.inputs]]
@@ -167,11 +173,25 @@ chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "segmenter=own"
 
+[[steps.substeps.views]]
+kind = "model"
+title = "Segmentation Model"
+file = "{{page:dir}}/blla.model.json"
+when = "segmenter=blla"
+empty = "The layers of the model and the kinds of object it finds show here once the code of this step has run in the Julia REPL."
+
+[[steps.substeps.views]]
+kind = "model"
+title = "Segmentation Model"
+file = "{{segmenterFile:stem}}.model.json"
+when = "segmenter=own"
+empty = "The layers of the model and the kinds of object it finds show here once the code of this step has run in the Julia REPL."
+
 [[steps.substeps]]
 id = "find"
-title = "Run Baseline Layout Neural Network Model"
+title = "Run the Segmentation Model"
 sets = "lines=find"
-intro = "The network of Step 2.1, computed in Julia by HistoricalATR.jl, gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order."
+intro = "The network of Step 2.1, computed in Julia by `HistoricalATR.jl`, gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order."
 code = '''
 using Downloads: download
 image_file = expanduser(raw"{{page}}")
@@ -240,7 +260,7 @@ code = '''
 {{?recognizer=own}}end
 {{?recognizer=own}}model = load_model(model_file)
 {{?recognizer=own}}summary_file = splitext(model_file)[1] * ".model.json"
-# The model's layers and alphabet, shown beside its choice
+# The model's layers and alphabet, shown under this code
 mkpath(dirname(summary_file))
 {{?recognizer=catmus}}write_model_summary(summary_file, model; name = "CATMuS Medieval 1.6.2")
 {{?recognizer=own}}write_model_summary(summary_file, model; name = basename(model_file))
@@ -276,14 +296,12 @@ when = "recognizer=own"
 kind = "model"
 file = "{{modelFile:dir}}/catmus_medieval.model.json"
 when = "recognizer=catmus"
-beside = true
 empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
 
 [[steps.views]]
 kind = "model"
 file = "{{modelFile:stem}}.model.json"
 when = "recognizer=own"
-beside = true
 empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
 
 [[steps]]

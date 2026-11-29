@@ -137,7 +137,7 @@ function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
 	return new Set(inputs.flatMap(input => input.kind === 'radio' ? (input.options ?? []).flatMap(o => o.input ? [o.input] : []) : []));
 }
 
-/** A choice's label, each name of a file, format or package written in backticks shown in their yellow. */
+/** A choice's label or a paragraph of a step's introduction, each name of a file, format or package written in backticks shown in their yellow. */
 function namesLabelHtml(label: string): string {
 	return htmlEsc(label).replace(/`(?<name>[^`]+)`/g, '<span class="label-name">$<name></span>');
 }
@@ -262,7 +262,7 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 	if (step.intro) {
 		// A blank line in the intro starts a new paragraph
 		for (const paragraph of step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)) {
-			parts.push(`<p class="hint">${htmlEsc(paragraph)}</p>`);
+			parts.push(`<p class="hint">${namesLabelHtml(paragraph)}</p>`);
 		}
 	}
 	if (step.dataset || step.datasetText) {
@@ -385,7 +385,7 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		title: htmlEsc(title),
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
-		introHtml: htmlEsc(data.intro ?? ''),
+		introHtml: namesLabelHtml(data.intro ?? ''),
 		beforeStepsHtml: buildMatrixHtml(data.matrix),
 		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1) })),
 		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss : TIME_ARROW_CSS,
@@ -577,7 +577,7 @@ function buildMinimalHtml(panelId: string, data: IScaffoldPanelData, title: stri
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		omitLearnMore: !hasLearnMore,
-		introHtml: htmlEsc(data.intro ?? ''),
+		introHtml: namesLabelHtml(data.intro ?? ''),
 		bodyHtml: buildRowsHtml(data) + buildSeeAlsoHtml(data),
 		extraCss: hasCode ? MINIMAL_CSS + stepCodeCss : MINIMAL_CSS,
 		...(hasCode ? {

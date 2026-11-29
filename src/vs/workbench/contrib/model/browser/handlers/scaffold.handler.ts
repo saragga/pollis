@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { Schemas } from '../../../../../base/common/network.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
@@ -179,6 +180,14 @@ export function registerScaffoldWebviewHandlers(
 			webviewInput.webview.postMessage({ command: 'setInputDefault', input: input.id, value: folder.fsPath });
 		}
 	};
+	// The folder of the Pollis Workspace, from which the code names the files and folders in it, as the Julia REPL's
+	// ENV["POLLIS_WORKSPACE"]; without one, the code keeps their full paths
+	const postPollisWorkspace = async (): Promise<void> => {
+		const workspace = await findPollisWorkspace(workspaceContextService, fileService, configurationService);
+		if (workspace?.scheme === Schemas.file) {
+			webviewInput.webview.postMessage({ command: 'pollisWorkspace', path: workspace.fsPath });
+		}
+	};
 	const apiKey = apiKeyProvider ? createApiKeyWiring(webviewInput.webview, apiKeyProvider, secretStorageService, quickInputService, webviewService) : undefined;
 	// The file inputs and the views of the steps of a Time Arrow panel
 	const stepFiles = createStepFilesWiring(webviewInput.webview, disposables, data, fileService, pathService, workspaceContextService, configurationService, fileDialogService, requestService);
@@ -194,6 +203,7 @@ export function registerScaffoldWebviewHandlers(
 		webviewInput.webview.postMessage({ command: 'codeWrap', value: storageService.getBoolean(CODE_WRAP_KEY, StorageScope.PROFILE, false) });
 		void pkgStatus.postStatus();
 		void apiKey?.postStatus();
+		void postPollisWorkspace();
 		void postFolderDefaults();
 		void stepFiles.postDefaults();
 	}, 0);

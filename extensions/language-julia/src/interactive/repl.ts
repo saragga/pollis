@@ -34,7 +34,7 @@ import { compileDocumentsInBackground, pollisDBInstalled } from '../pollisDocume
 import { precompileInBackground } from '../pollisPrecompile'
 import { answerBrowseRequests } from '../pollisBrowse'
 import { answerLlamaServerRequests } from '../pollisLlamaServer'
-import { POLLIS_WINDOW } from '../pollisWindow'
+import { POLLIS_WINDOW, pollisWorkspaceEnv } from '../pollisWindow'
 import { activatePollisRepl } from './pollisTerminal'
 import { promise as fastq } from 'fastq'
 import { randomUUID } from 'crypto'
@@ -300,6 +300,7 @@ export async function startREPL(
         JULIA_EDITOR: getEditor(),
         JULIA_VSCODE_REPL: isPersistentSession ? null : '1',
         POLLIS_WINDOW: POLLIS_WINDOW,
+        ...pollisWorkspaceEnv(),
     }
 
     if (nthreads !== undefined && nthreads !== 'auto') {

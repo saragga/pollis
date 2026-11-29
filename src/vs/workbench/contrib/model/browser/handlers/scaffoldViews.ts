@@ -201,7 +201,8 @@ export function createStepFilesWiring(
 				const image = namedImage(name, file);
 				post({ found: true, shapes: lineShapes(text, alto), image: image && await fileService.exists(image) ? pageUri(image) : undefined });
 			} else if (kind === 'model') {
-				// A recognition model, as write_model_summary writes it: its layers and its alphabet, drawn by the page
+				// A recognition or segmentation model, as write_model_summary writes it: its layers, and its alphabet or the kinds
+				// of object it finds, drawn by the page
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
 				const tables = (value: unknown) => (Array.isArray(value) ? value : []).filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null);
@@ -211,7 +212,10 @@ export function createStepFilesWiring(
 					post({ found: false, error: localize('scaffoldViews.notModel', "{0} describes no layers of a model.", basename(file)) });
 					return;
 				}
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', input: record.input, weights: record.weights, layers, labels } });
+				const modelType = record.model_type === 'segmentation' ? 'segmentation' : 'recognition';
+				const classes = tables(record.classes);
+				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions } });
 			} else {
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};

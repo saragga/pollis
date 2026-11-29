@@ -340,9 +340,13 @@ html body {
 	padding-block: 0;
 }
 
+/* pdf.js's labels are columns: the tick box goes beside its name, not above it */
 #pollisSearchPane .toggleButton {
 	display: flex;
+	flex-direction: row;
 	align-items: center;
+	width: auto;
+	height: auto;
 	gap: 6px;
 	margin: 0;
 	padding: 3px 0;
@@ -845,9 +849,52 @@ body.vscode-high-contrast-light .pollisPath {
 	font-weight: 600;
 }
 
+/* The code, with the copy icon in its top-right corner, as on the panels' code */
+.pollisCodeBox {
+	position: relative;
+}
+
+.pollisCopyIcon {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	color: var(--vscode-icon-foreground);
+	background: none;
+	border: none;
+	border-radius: 5px;
+	cursor: pointer;
+	opacity: 0.8;
+}
+
+.pollisCopyIcon:hover {
+	opacity: 1;
+	background: var(--vscode-toolbar-hoverBackground);
+}
+
+.pollisCopyIcon:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: -1px;
+}
+
+.pollisCopyIcon .pollisIconCheck,
+.pollisCopyIcon.copied .pollisIconCopy {
+	display: none;
+}
+
+.pollisCopyIcon.copied .pollisIconCheck {
+	display: block;
+	color: var(--vscode-testing-iconPassed, var(--vscode-icon-foreground));
+}
+
 .pollisCode pre {
 	margin: 6px 0;
-	padding: 8px;
+	padding: 8px 32px 8px 8px;
 	overflow: auto;
 	font-family: var(--vscode-editor-font-family, monospace);
 	font-size: 11px;

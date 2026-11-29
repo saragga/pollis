@@ -88,6 +88,20 @@ const NEXT_STEP_GROUP_CODICONS: Readonly<Record<string, string>> = {
 	inspect: 'inspect',
 };
 
+// The codicons copy and check, for the copy button of a code box
+const COPY_SVG = '<svg class="icon-copy" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4l1-1h5.414L14 6.586V14l-1 1H5l-1-1V4zm9 3l-3-3H5v10h8V7z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M3 1L2 2v10l1 1V2h6.414l-1-1H3z"/></svg>';
+const CHECK_SVG = '<svg class="icon-check" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.431 3.323l-8.47 10-.79-.036-3.35-4.77.818-.574 2.978 4.24 8.051-9.506.764.646z"/></svg>';
+
+/**
+ * The copy button of a code box, in its top-right corner: the copy icon, which a tick replaces for two seconds once
+ * the code is copied (`copyCodeText` of the scaffold's script). `attributes` names it for the box's script.
+ */
+export function codeCopyButtonHtml(attributes: string): string {
+	const copy = localize('scaffold.copyCode', "Copy").replace(/"/g, '&quot;');
+	const copied = localize('scaffold.copiedCode', "Copied").replace(/"/g, '&quot;');
+	return `<button class="code-copy-icon" ${attributes} title="${copy}" aria-label="${copy}" data-copy-title="${copy}" data-copied-title="${copied}">${COPY_SVG}${CHECK_SVG}</button>`;
+}
+
 /** The icon SVG of a Next Steps group, or '' when its id has none. */
 export function nextStepIcon(groupId: string): string {
 	const codicon = NEXT_STEP_GROUP_CODICONS[groupId];
@@ -898,8 +912,13 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.hl-keyword { color: var(--vscode-symbolIcon-keywordForeground); }
 		.hl-fn      { color: var(--vscode-textPreformat-foreground); }
 		.hl-type    { color: var(--vscode-symbolIcon-classForeground); }
-		.copy-btn { position: absolute; top: 8px; right: 8px; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: none; box-shadow: inset 0 0 0 1px var(--vscode-button-background); border-radius: 4px; padding: 4px 10px; font-size: 11px; cursor: pointer; opacity: 0.7; }
-		.copy-btn:hover { opacity: 1; }
+		/* The copy button of a code box, its icon alone in the top-right corner, as the terminal's buttons; a tick once copied */
+		.code-copy-icon { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; opacity: 0.8; }
+		.code-copy-icon:hover:not(:disabled) { opacity: 1; background: var(--vscode-toolbar-hoverBackground); }
+		.code-copy-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.code-copy-icon:disabled { opacity: 0.35; cursor: default; }
+		.code-copy-icon .icon-check, .code-copy-icon.copied .icon-copy { display: none; }
+		.code-copy-icon.copied .icon-check { display: block; color: var(--vscode-testing-iconPassed, var(--vscode-icon-foreground)); }
 		.code-btn-bar { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 6px; }
 		.code-btn-bar-bottom { margin-bottom: 0; margin-top: 6px; }
 		.code-action-btn { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: none; box-shadow: inset 0 0 0 1px var(--vscode-button-background); border-radius: 4px; padding: 4px 10px; font-size: 11px; cursor: pointer; opacity: 0.7; white-space: nowrap; }
@@ -938,8 +957,8 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.scaffold-inputs .scaffold-input:has(> .radio-group) > .form-label { flex: 0 0 auto; }
 		.radio-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
 		/* A name of a file, format or package in a choice's label, written in backticks in the TOML */
-		.radio-option .label-name { color: #e8a33d; }
-		body.vscode-light .radio-option .label-name { color: #a8650d; }
+		.label-name { color: #e8a33d; }
+		body.vscode-light .label-name { color: #a8650d; }
 		/* The inputs sit in a card that continues the active tab, a little apart from the code below */
 		.scaffold-inputs { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 0 6px 6px 6px; padding: 16px 20px 4px; margin-bottom: 12px; }
 		.scaffold-inputs:not(:has(.form-row:not([hidden]))) { display: none; }
@@ -1031,6 +1050,7 @@ ${parts.togglesJs ?? ''}
 ${parts.inputsHtml ? `\t\t<div class="scaffold-inputs" id="scaffold-inputs">\n${parts.inputsHtml}\n\t\t</div>\n` : ''}${parts.subtabsHtml ? `${parts.subtabsHtml}\n` : ''}
 		<div class="code-preview-wrapper">
 			<div class="code-preview" id="code-preview"></div>
+			${codeCopyButtonHtml('id="btn-copy"')}
 			<div class="code-edit-wrap">
 				<textarea class="code-edit" id="code-edit" spellcheck="false" aria-label="Example code"></textarea>
 				<span class="code-edit-label">Editing</span>
@@ -1044,7 +1064,6 @@ ${parts.inputsHtml ? `\t\t<div class="scaffold-inputs" id="scaffold-inputs">\n${
 					<button class="code-action-btn" id="btn-cancel-code" hidden>Cancel</button>${parts.interactiveLabelHtml ? '\n\t\t\t\t\t' + parts.interactiveLabelHtml : ''}
 				</span>
 				<span class="code-btn-group">
-					<button class="code-action-btn" id="btn-copy">Copy</button>
 					<button class="code-action-btn" id="btn-julia-repl" title="Run the code in the Julia REPL, the Julia session in the terminal at the bottom of the window">Run</button>
 					<button class="code-action-btn" id="btn-new-file" title="Send the code to a new file in the editor">Editor</button>
 					<button class="code-action-btn" id="btn-notebook" title="Send the code to a Jupyter notebook">Jupyter</button>
@@ -1102,6 +1121,17 @@ ${parts.headScriptJs ?? ''}
 			return el.tagName === 'SELECT' ? el.value : (el.value.trim() || el.dataset.default || '');
 		}
 		// One line of declarative code: an optional {{?id=a|b}} / {{?id!=a|b}} guard, then {{id}} placeholders.
+		// The folder of the Pollis Workspace, once the panel's handler has sent it
+		var pollisWorkspace = '';
+		// The path of \`value\` inside the Pollis Workspace, with forward slashes ('' for the workspace itself), or null
+		function workspaceRelative(value) {
+			if (!pollisWorkspace || !value) { return null; }
+			var root = pollisWorkspace.replace(/[\\\\/]+$/, '');
+			if (value === root) { return ''; }
+			var head = value.slice(0, root.length + 1);
+			if (head !== root + '/' && head !== root + '\\\\') { return null; }
+			return value.slice(root.length + 1).replace(/\\\\/g, '/');
+		}
 		function holds(id, op, values) { return (values.split('|').indexOf(inputRaw(id)) >= 0) !== (op === '!='); }
 		function codeLine(s) {
 			// Guards stack: every leading {{?id=a|b}} must hold.
@@ -1111,6 +1141,13 @@ ${parts.headScriptJs ?? ''}
 				s = s.slice(m[0].length);
 			}
 			if (!s) { return blank(); }
+			// A file or folder in the Pollis Workspace is named from the Julia REPL's ENV["POLLIS_WORKSPACE"], the same on
+			// every computer; any other keeps its full path
+			s = s.replace(/expanduser[(]raw"[{][{]([\\w-]+)[}][}]"[)]|raw"[{][{]([\\w-]+)[}][}]"/g, function(all, inExpand, alone) {
+				var relative = workspaceRelative(inputRaw(inExpand || alone));
+				if (relative === null) { return all; }
+				return relative ? 'joinpath(ENV["POLLIS_WORKSPACE"], "' + relative.replace(/[\\\\"$]/g, '\\\\$&') + '")' : 'ENV["POLLIS_WORKSPACE"]';
+			});
 			// A multi-line value (a textarea) becomes one code line per line.
 			return s.replace(/[{][{]([\\w-]+)[}][}]/g, function(_, id) { return inputRaw(id); }).split('\\n').map(function(l) { return l ? line(esc(l)) : blank(); }).join('');
 		}
@@ -1652,6 +1689,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				+ '<div class="panel-code-desc">' + esc(action.desc) + '</div>'
 				+ '<div class="code-preview-wrapper">'
 				+ '<div class="code-preview" id="panel-code">' + action.code() + '</div>'
+				+ ${JSON.stringify(codeCopyButtonHtml('id="btn-panel-copy"'))}
 				+ '<div class="code-edit-wrap">'
 				+ '<textarea class="code-edit" id="panel-edit" spellcheck="false" aria-label="Example code"></textarea>'
 				+ '<span class="code-edit-label">Editing</span>'
@@ -1665,7 +1703,6 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				+ '<button class="code-action-btn" id="btn-panel-cancel" hidden>Cancel</button>'
 				+ '</span>'
 				+ '<span class="code-btn-group">'
-				+ '<button class="code-action-btn" data-act="copy">Copy</button>'
 				+ (sql
 					? '<button class="code-action-btn" data-act="duckdbRepl" title="Run the query in the DuckDB REPL, the duckdb&gt; terminal at the bottom of the window, where Pollis&#39;s databases are attached by their names">Run</button>'
 					+ '<button class="code-action-btn" data-act="newFile" title="Open the query in a new SQL file, to change it before running it">Editor</button>'
@@ -1724,17 +1761,13 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				vscode.postMessage({ command: 'restoreExample', step: action.id });
 				renderRightCode(action, actions, title);
 			});
+			document.getElementById('btn-panel-copy').addEventListener('click', function() { copyCodeText(this, extractCode('panel-code')); });
 			document.getElementById('panel-btn-bar').addEventListener('click', function(e) {
 				var b = e.target.closest('[data-act]');
 				if (!b || b.disabled) { return; }
 				var act = b.dataset.act;
 				var code = extractCode('panel-code');
-				if (act === 'copy') {
-					navigator.clipboard.writeText(code).then(function() {
-						b.textContent = 'Copied!';
-						setTimeout(function() { b.textContent = 'Copy'; }, 2000);
-					});
-				} else if (sql) {
+				if (sql) {
 					vscode.postMessage({ command: 'runCode', target: act, code: code, language: 'sql' });
 				} else {
 					// The Code Example of the tab goes with it, since the step uses its results: the host
@@ -1831,6 +1864,21 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 
 		${learnMoreWiringJs}
 
+		// Copies the code of a box, and shows a tick in place of the copy icon for two seconds
+		function copyCodeText(button, text) {
+			navigator.clipboard.writeText(text).then(function() {
+				button.classList.add('copied');
+				button.title = button.dataset.copiedTitle;
+				button.setAttribute('aria-label', button.title);
+				clearTimeout(button.copiedTimer);
+				button.copiedTimer = setTimeout(function() {
+					button.classList.remove('copied');
+					button.title = button.dataset.copyTitle;
+					button.setAttribute('aria-label', button.title);
+				}, 2000);
+			});
+		}
+
 		function extractCode(id) {
 			// When a box shows core-colorized HTML, the plain source is the truth, not the DOM.
 			if ((!id || id === 'code-preview') && currentPlainCode !== null) { return currentPlainCode; }
@@ -1839,13 +1887,7 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			return Array.from(lines).map(function(l) { return l.textContent || ''; }).join('\\n');
 		}
 
-${noExampleCode ? '' : `		document.getElementById('btn-copy').addEventListener('click', function() {
-			navigator.clipboard.writeText(extractCode()).then(function() {
-				var btn = document.getElementById('btn-copy');
-				btn.textContent = 'Copied!';
-				setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
-			});
-		});
+${noExampleCode ? '' : `		document.getElementById('btn-copy').addEventListener('click', function() { copyCodeText(this, extractCode()); });
 		document.getElementById('btn-new-file').addEventListener('click', function() {
 			vscode.postMessage({ command: 'runCode', target: 'newFile', code: extractCode() });
 		});
@@ -2028,6 +2070,10 @@ ${noExampleCode ? '' : `		document.getElementById('btn-copy').addEventListener('
 			}
 			// A default known only once the panel is open, as the folder of the open Pollis Workspace; a file input keeps
 			// the name of its default in grey (placeholder) and reads the file's path
+			if (msg.command === 'pollisWorkspace' && typeof msg.path === 'string') {
+				pollisWorkspace = msg.path;
+				onInputsChanged();
+			}
 			if (msg.command === 'setInputDefault') {
 				var defaultField = document.getElementById('in-' + msg.input);
 				if (defaultField) { defaultField.placeholder = msg.placeholder || msg.value; defaultField.dataset.default = msg.value; onInputsChanged(); }

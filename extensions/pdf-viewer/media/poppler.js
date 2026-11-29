@@ -198,6 +198,30 @@ export function popplerTools(parent, context) {
 
 	// ---- What a tool shows: its text, its files, a file by its kind
 
+	/** The copy button of a code box: the copy icon, a tick in its place for two seconds once `text()` is copied. */
+	function copyIcon(text) {
+		const icon = element('button', 'pollisCopyIcon');
+		icon.type = 'button';
+		icon.title = T.copyCode;
+		icon.setAttribute('aria-label', T.copyCode);
+		icon.innerHTML = '<svg class="pollisIconCopy" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4l1-1h5.414L14 6.586V14l-1 1H5l-1-1V4zm9 3l-3-3H5v10h8V7z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M3 1L2 2v10l1 1V2h6.414l-1-1H3z"/></svg>'
+			+ '<svg class="pollisIconCheck" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.431 3.323l-8.47 10-.79-.036-3.35-4.77.818-.574 2.978 4.24 8.051-9.506.764.646z"/></svg>';
+		let timer;
+		icon.addEventListener('click', () => {
+			post({ command: 'copy', text: text() });
+			icon.classList.add('copied');
+			icon.title = T.copied;
+			icon.setAttribute('aria-label', T.copied);
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				icon.classList.remove('copied');
+				icon.title = T.copyCode;
+				icon.setAttribute('aria-label', T.copyCode);
+			}, 2000);
+		});
+		return icon;
+	}
+
 	/** A text with Copy, Save... and Send to Ask Pollis. */
 	function textView(box, text, name, truncated) {
 		box.textContent = '';
@@ -381,9 +405,11 @@ export function popplerTools(parent, context) {
 		const codeFold = element('details', 'pollisFold pollisCode');
 		codeFold.appendChild(element('summary', '', T.juliaCode));
 		const codeBlock = element('pre');
+		// The copy icon in the code's top-right corner, as on the panels' code: a tick for two seconds once copied
+		const codeBox = element('div', 'pollisCodeBox');
+		codeBox.append(codeBlock, copyIcon(() => codeText));
 		const codeActions = element('div', 'pollisButtons');
 		codeActions.append(
-			button(T.copyCode, undefined, () => post({ command: 'copy', text: codeText })),
 			button(T.runInRepl, T.runInReplTitle, () => post({ command: 'runInRepl', code: codeText })),
 		);
 
@@ -420,7 +446,7 @@ export function popplerTools(parent, context) {
 				colorize();
 			}
 		});
-		codeFold.append(codeBlock, codeActions);
+		codeFold.append(codeBox, codeActions);
 		body.append(runRow, status, result, codeFold);
 		parent.appendChild(details);
 
