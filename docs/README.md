@@ -23,7 +23,7 @@ The LaTeX sources of the documents in Help > Documentation. Pollis ships these s
 | `workflows/workflow_transcription.tex` | `pollis-drilldown-transcription.pdf` (Drill-down: Automatic Transcription) |
 | `workflows/workflow_pollistex.tex` | `pollis-drilldown-pollistex.pdf` (Drill-down: PollisTeX and Tectonic) |
 
-`fonts/` holds the fonts the documents load by file that Tectonic's TeX bundle does not have, each with its licence: `Junicode-Regular.otf` (Junicode 2.226, SIL Open Font License), for the characters of medieval manuscripts in the Automatic Transcription drill-down, loaded with `\newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]`. Pollis ships them with the sources.
+`fonts/` holds the fonts the documents load by file that Tectonic's TeX bundle does not have, each with its licence: `Junicode-Regular.otf` (Junicode 2.226, SIL Open Font License), for the characters of medieval manuscripts in the Automatic Transcription drill-down, loaded with `\newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]`; and `PollisMedievalSupplement-Regular.otf` (SIL Open Font License), the characters of CATMuS Medieval's alphabet that Junicode lacks, built from Junicode's outlines. Pollis ships them with the sources. `fonts/source/pollis_medieval_supplement.py` builds the supplement with FontForge (`fontforge -lang=py -script docs/fonts/source/pollis_medieval_supplement.py`), both its `.otf` here and its `.woff2` for the Transcription page.
 
 `workflows/replication_flowchart.pdf`, a figure of the Tour and the Guide, is not kept here either: it is built from `replication_flowchart.tex` before them.
 

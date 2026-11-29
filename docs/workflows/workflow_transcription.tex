@@ -30,13 +30,14 @@
 \newcommand{\ui}[1]{\textbf{#1}}
 
 % Junicode 2 (Peter S. Baker, SIL Open Font License), shipped in docs/fonts, for the characters of medieval
-% manuscripts; DejaVu Sans, of Tectonic's bundle, for the few Junicode lacks
+% manuscripts; Pollis Medieval Supplement, beside it, for those of CATMuS Medieval's alphabet Junicode lacks
 \newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]
-\newfontfamily\dejavu{DejaVuSans.ttf}[Scale=MatchLowercase]
+\newfontfamily\supplement{PollisMedievalSupplement-Regular.otf}[Path={../fonts/}]
 % A character by its code point, in Junicode, on a dotted circle when it has no width (a combining mark of the Private
-% Use Area); in DejaVu Sans when Junicode lacks it; its code point, framed, when neither has it. Used inside {\junicode ...}
+% Use Area); in Pollis Medieval Supplement when Junicode lacks it; its code point, framed, when neither has it. Used
+% inside {\junicode ...}
 \newcommand{\achar}[1]{\iffontchar\font"#1\relax\setbox0\hbox{\char"#1}\ifdim\wd0=0pt\char"25CC\fi\char"#1\else
-  {\dejavu\iffontchar\font"#1\relax\char"#1\else\anone{#1}\fi}\fi}
+  {\supplement\iffontchar\font"#1\relax\char"#1\else\anone{#1}\fi}\fi}
 \newcommand{\anone}[1]{{\normalfont\tiny\fboxsep=1pt\fbox{U+#1}}}
 % A combining mark, on a dotted circle; the space, as an open box
 \newcommand{\amark}[1]{\char"25CC\char"#1}
@@ -604,8 +605,9 @@ away. The page image of step 1, the lines of step 2.4, the model of step 3 and t
 window: a click on its title folds it to its bar and unfolds it, and the button at the right of the bar,
 \ui{Maximize}, makes it fill the page, as \ui{Maximize Panel} makes the terminal fill the editor's place, and
 \ui{Restore Size} gives it back its place and size. The text read and the characters of the alphabet are set in
-Junicode~2 (Peter S. Baker, SIL Open Font License), which Pollis ships, so that the letters, abbreviation signs and
-combining marks of medieval manuscripts show on macOS, Windows and Linux alike, whatever fonts the system has.
+Junicode~2 (Peter S. Baker, SIL Open Font License) and, for the few characters it lacks, Pollis Medieval Supplement
+(\S\ref{sec:junicode}), fonts Pollis ships, so that the letters, abbreviation signs and combining marks of medieval
+manuscripts show on macOS, Windows and Linux alike, whatever fonts the system has.
 
 \subsection{Junicode 2}\label{sec:junicode}
 Junicode is a font for medievalists by Peter S. Baker, begun around 1998 as a Unicode version of his earlier Junius
@@ -621,6 +623,15 @@ XeTeX reads from Pollis's \file{docs/fonts}. The \texttt{junicode} package of Te
 that of TeX Live 2022, has only the earlier Junicode, which lacks 47 of the 251 characters of CATMuS Medieval's
 alphabet, among them all its Greek letters; how Pollis compiles its documents, and with which fonts, is in the drill-down PollisTeX and
 Tectonic.
+
+Junicode~2 lacks five characters of CATMuS Medieval's alphabet. Four of them are in Pollis Medieval Supplement, a small
+font of Pollis set after Junicode, by the Transcription page and this drill-down alike, and built from Junicode's own
+outlines with FontForge, so that they match it: the modifier letters small q and small eth, Junicode's q and eth scaled
+and placed as Junicode makes p and d into its modifier letters, their stems made as much heavier as Junicode's are;
+the capital R with an oblique stroke, Junicode's R with a bar of the weight of its thin strokes, rising as the bar of
+its s with an oblique stroke does; and the white heart, drawn in that weight. It also has the open box that shows the
+space where the alphabet is listed. Built from Junicode, it is under the SIL Open Font License too; its FontForge
+script is \file{docs/fonts/source/pollis\_medieval\_supplement.py}.
 
 \subsection{The same lines and text as Kraken}
 HistoricalATR.jl finds the lines of a page image as Kraken 7.2 finds them with blla, with the same baselines, outlines,
@@ -877,10 +888,10 @@ Signs & 44 & {\junicode\large \aspace\ \achar{0023}\ \achar{0026}\ \achar{0027}\
 \end{tabularx}
 \end{center}
 A combining mark, of Unicode or of the Private Use Area, is shown on a dotted circle, where the letter it is written over goes, and the space as an open box.
-Junicode~2 has 246 of the 251 characters. Three of the others, the modifier letter small eth (U+1D9E), the white heart
-(U+2661) and the capital R with an oblique stroke (U+A7A6), are set in DejaVu Sans; the modifier letter small q
-(U+107A5), added to Unicode in 2021, and U+F2DA, a character of the Private Use Area, are in neither font and are shown
-by their code points.
+Junicode~2 has 246 of the 251 characters. Four of the others, the modifier letters small q (U+107A5), added to Unicode
+in 2021, and small eth (U+1D9E), the capital R with an oblique stroke (U+A7A6) and the white heart (U+2661), are set in
+Pollis Medieval Supplement, a font of Pollis made from Junicode's own outlines (\S\ref{sec:junicode}); U+F2DA, a
+character of the Private Use Area that the CATMuS guidelines do not list, is shown by its code point.
 The model writes only these 251 characters: one it lacks is read only once the model is fine-tuned with a wider
 alphabet (\texttt{resize = :union}).
 

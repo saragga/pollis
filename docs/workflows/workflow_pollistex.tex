@@ -181,7 +181,8 @@ every computer. Their text is in Source Sans Pro, through the \texttt{sourcesans
 encoding of pdfLaTeX, which under XeTeX has no effect on that text: it is set in Unicode, as every text in XeTeX.
 
 A font that is not in the bundle goes with the sources. Pollis keeps such fonts in \file{docs/fonts}, with their
-licences, and ships them with the sources; its documents load them by file, with \texttt{Path}.
+licences, and ships them with the sources; its documents load them by file, with \texttt{Path}. The fonts it makes
+itself, such as Pollis Medieval Supplement, have their FontForge scripts in \file{docs/fonts/source}.
 
 \section{Characters a font lacks}\label{sec:characters}
 A character the font has no glyph for is left out of the PDF: XeTeX writes a warning in the log, \emph{Missing
@@ -197,15 +198,19 @@ alphabet, with the letters, abbreviation signs and combining marks of medieval m
   \item Junicode~2 (version 2.226, SIL Open Font License), which has every character of the Medieval Unicode Font
     Initiative's recommendation, is not in the bundle. Pollis ships its regular style, \file{Junicode-Regular.otf},
     in \file{docs/fonts}, and the drill-down loads it with \texttt{Path}; it has 246 of the 251 characters;
-  \item three of the other five, U+1D9E, U+2661 and U+A7A6, are in DejaVu Sans, which the bundle has: the drill-down
-    sets a character in DejaVu Sans when Junicode has no glyph for it. The last two, U+107A5, added to Unicode in
-    2021, and U+F2DA, of the Private Use Area, are in neither font, and the drill-down shows them by their code points.
+  \item four of the other five, U+107A5, U+1D9E, U+A7A6 and U+2661, are in Pollis Medieval Supplement, a small font
+    that Pollis builds from Junicode's own outlines with a FontForge script, \file{docs/fonts/source}, and ships
+    beside Junicode; the drill-down sets a character in it when Junicode has no glyph for it. The last, U+F2DA, of the
+    Private Use Area, is in neither font, and the drill-down shows it by its code point.
 \end{itemize}
+A supplement of this kind is the way to complete a font for a document: XeTeX does not look for a missing character
+in another font by itself, so the document chooses the second font, as below. A browser does: the Transcription page
+names both fonts in its CSS, Junicode first, and each character is taken from the first that has it.
 Which font has a character is asked with XeTeX's \verb|\iffontchar|, as in a macro like the drill-down's:
 \begin{lstlisting}[language=]
-% A character by its code point: in the current font, else in DejaVu Sans, else its code point, framed
+% A character by its code point: in the current font, else in the supplement, else its code point, framed
 \newcommand{\achar}[1]{\iffontchar\font"#1\relax\char"#1\else
-  {\dejavu\iffontchar\font"#1\relax\char"#1\else\fbox{U+#1}\fi}\fi}
+  {\supplement\iffontchar\font"#1\relax\char"#1\else\fbox{U+#1}\fi}\fi}
 \end{lstlisting}
 The same check, \verb|\iffontchar\font"A751\relax|, written in a small document with \verb|\typeout|, tells which of a
 list of characters a font has, before a document relies on it.

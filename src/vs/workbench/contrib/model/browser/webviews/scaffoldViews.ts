@@ -184,8 +184,9 @@ export const stepViewCss = `
 		table.model-table td { padding: 2px 8px 2px 0; border-bottom: 1px solid var(--vscode-widget-border); vertical-align: middle; }
 		table.model-table td.alpha-label { text-align: right; color: var(--vscode-descriptionForeground); font-variant-numeric: tabular-nums; }
 		table.model-table td.alpha-char { font-size: 1.5em; line-height: 1.3; }
-		/* The characters of medieval manuscripts in Junicode, which has them all on every system, the fonts of the system after it */
-		table.model-table td.alpha-char:not(.alpha-blank), .view-lines .view-text, .view-lines .view-file { font-family: "Junicode Pollis", var(--vscode-font-family); }
+		/* The characters of medieval manuscripts in Junicode, the same on every system; those it lacks in Pollis Medieval
+		   Supplement, built from its outlines; the fonts of the system after them */
+		table.model-table td.alpha-char:not(.alpha-blank), .view-lines .view-text, .view-lines .view-file { font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); }
 		/* A combining mark on a dotted circle drawn in CSS, the letter it would be written on */
 		.alpha-mark { position: relative; display: inline-block; width: 1em; height: 1.3em; line-height: 1.3em; text-align: center; }
 		.alpha-circle { position: absolute; left: 50%; top: 50%; width: 0.55em; height: 0.55em; margin: -0.2em 0 0 -0.3em; box-sizing: border-box; border: 1.5px dotted var(--vscode-descriptionForeground); border-radius: 50%; }
@@ -697,6 +698,16 @@ export function stepViewJs(): string {
 			return key === 'label' ? row.label : key === 'codepoints' ? (row.codepoints || []).join(' ')
 				: key === 'kind' ? VIEW_TEXT.kinds[row.kind] || row.kind : String(row[key] || '');
 		}
+		// Whether a character has no width in Junicode: a combining mark of the Private Use Area, which Unicode's categories
+		// cannot tell from its other characters; known once Junicode is loaded
+		var junicodeLoaded = false;
+		var widthContext = null;
+		function hasNoWidth(text) {
+			if (!junicodeLoaded || !text.trim()) { return false; }
+			widthContext = widthContext || document.createElement('canvas').getContext('2d');
+			widthContext.font = '40px "Junicode Pollis"';
+			return widthContext.measureText(text).width < 0.5;
+		}
 		function renderAlphabet(view) {
 			var model = view.modelData;
 			if (!model) { return; }
@@ -730,8 +741,9 @@ export function stepViewJs(): string {
 				var text = String(row.text || '');
 				character.className = row.kind === 'blank' || !text.trim() ? 'alpha-char alpha-blank' : 'alpha-char';
 				// A combining mark stands on a dotted circle, as in the charts of Unicode, the letter it would be written on: the
-				// circle is drawn, as the character U+25CC is in none of the page's fonts, and the mark is set on a no-break space
-				if (row.kind === 'mark') {
+				// circle is drawn, as the character U+25CC is in none of the page's fonts, and the mark is set on a no-break space.
+				// So does a character of no width, a combining mark of the Private Use Area
+				if (row.kind === 'mark' || hasNoWidth(text)) {
 					var holder = document.createElement('span');
 					holder.className = 'alpha-mark';
 					var circle = document.createElement('span');
@@ -855,12 +867,20 @@ export function stepViewJs(): string {
 				}
 			}
 			if (msg.command === 'stepViewData' && typeof msg.key === 'string') { renderStepView(msg); }
-			// Junicode, from Pollis's own files, for the text read and the characters of an alphabet
+			// Junicode and its supplement, from Pollis's own files, for the text read and the characters of an alphabet; once
+			// Junicode is loaded, the alphabets are drawn again, their characters of no width on a dotted circle
 			if (msg.command === 'viewFont' && typeof msg.url === 'string' && !document.getElementById('view-font')) {
 				var face = document.createElement('style');
 				face.id = 'view-font';
-				face.textContent = '@font-face { font-family: "Junicode Pollis"; src: url("' + msg.url.replace(/["\\\\]/g, '') + '") format("woff2"); font-weight: 300 700; font-display: swap; }';
+				face.textContent = '@font-face { font-family: "Junicode Pollis"; src: url("' + msg.url.replace(/["\\\\]/g, '') + '") format("woff2"); font-weight: 300 700; font-display: swap; }'
+					+ (typeof msg.supplement === 'string' ? '@font-face { font-family: "Pollis Medieval Supplement"; src: url("' + msg.supplement.replace(/["\\\\]/g, '') + '") format("woff2"); font-display: swap; }' : '');
 				document.head.appendChild(face);
+				document.fonts.load('40px "Junicode Pollis"').then(function() {
+					junicodeLoaded = true;
+					stepViewBoxes.forEach(function(view) {
+						if (view.dataset.kind === 'model' && view.modelData) { renderAlphabet(view); }
+					});
+				}, function() { });
 			}
 		});
 		refreshStepViews();

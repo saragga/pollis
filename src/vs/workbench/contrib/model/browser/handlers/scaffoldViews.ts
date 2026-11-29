@@ -27,6 +27,11 @@ import { FileAccess } from '../../../../../base/common/network.js';
 
 /** Junicode 2 (SIL Open Font License, media/fonts/Junicode-OFL.txt), for the text read and the alphabet of a model. */
 const JUNICODE = 'vs/workbench/contrib/model/browser/media/fonts/JunicodeVF-Roman.woff2';
+/**
+ * Pollis Medieval Supplement (SIL Open Font License, media/fonts/PollisMedievalSupplement-OFL.txt), the characters of
+ * CATMuS Medieval's alphabet that Junicode lacks, built from its outlines (docs/fonts/source/pollis_medieval_supplement.py).
+ */
+const SUPPLEMENT = 'vs/workbench/contrib/model/browser/media/fonts/PollisMedievalSupplement-Regular.woff2';
 
 /**
  * The file inputs and the views of the steps of a Time Arrow panel (webviews/scaffoldViews.ts): the default file of a
@@ -279,9 +284,10 @@ export function createStepFilesWiring(
 	return {
 		/** The default of each file input in its folder, its name in grey, and the image it shows when it is there. */
 		postDefaults: async () => {
-			// Junicode, for the characters of medieval manuscripts that the fonts of the system may lack, to a page with views
+			// Junicode and its supplement, for the characters of medieval manuscripts that the fonts of the system may lack,
+			// to a page with views
 			if (panelSteps(data).some(step => step.views?.length)) {
-				webview.postMessage({ command: 'viewFont', url: pageUri(FileAccess.asFileUri(JUNICODE)) });
+				webview.postMessage({ command: 'viewFont', url: pageUri(FileAccess.asFileUri(JUNICODE)), supplement: pageUri(FileAccess.asFileUri(SUPPLEMENT)) });
 			}
 			for (const input of inputs) {
 				const file = await defaultFile(input);
