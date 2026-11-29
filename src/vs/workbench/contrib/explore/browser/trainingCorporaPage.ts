@@ -21,6 +21,7 @@ import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcripti
 import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
+import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
@@ -45,6 +46,8 @@ interface ICorpus {
 	readonly licence: string;
 	/** The work that describes it, as cited in the Transcription page's references. */
 	readonly describedIn: string;
+	/** That work's open-access PDF, or, when there is none, the page where it is published. */
+	readonly describedInUrl: string;
 }
 
 function corpora(): ICorpus[] {
@@ -54,50 +57,55 @@ function corpora(): ICorpus[] {
 			url: 'https://huggingface.co/datasets/CATMuS/medieval',
 			where: 'Hugging Face',
 			holds: localize('trainingCorpora.catmusHolds', "Lines of more than 200 manuscripts and incunabula from the 8th to the 16th century, with their page images and layout"),
-			languages: localize('trainingCorpora.catmusLanguages', "10 languages, among them French, Latin, Spanish, Italian, Catalan, Dutch and English"),
+			languages: localize('trainingCorpora.catmusLanguages', "Old French, Middle French, Middle Dutch, Catalan, Spanish, Navarrese, Italian, Venetian, Old English and Latin"),
 			transcription: localize('trainingCorpora.catmusTranscription', "Graphematic, under the CATMuS guidelines"),
 			size: '26.5 GB',
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.catmusCite', "Clérice and 17 coauthors (2024)"),
+			describedInUrl: 'https://inria.hal.science/hal-04453952v1/document',
 		},
 		{
 			name: localize('trainingCorpora.icdarName', "ICDAR 2026 Competition Test Set"),
 			url: 'https://zenodo.org/records/19884972',
 			where: 'Zenodo',
 			holds: localize('trainingCorpora.icdarHolds', "The test pages of the three tasks of the Competition on Multilingual Medieval Handwriting Recognition, with their transcriptions"),
-			languages: localize('trainingCorpora.icdarLanguages', "Eight Romance languages (Task 1), Occitan (Task 2) and Czech (Task 3)"),
+			languages: localize('trainingCorpora.icdarLanguages', "Castilian, Catalan, French, Galician, Italian, Latin, Navarrese and Venetian (Task 1), Occitan (Task 2) and Czech (Task 3)"),
 			transcription: localize('trainingCorpora.icdarTranscription', "Graphematic, under the CATMuS guidelines"),
 			size: '236 MB',
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.icdarCite', "Clérice and Kiessling (2026)"),
+			describedInUrl: 'https://zenodo.org/records/19884972',
 		},
 		{
 			name: 'TRIDIS',
 			url: 'https://huggingface.co/datasets/magistermilitum/Tridis',
 			where: 'Hugging Face',
 			holds: localize('trainingCorpora.tridisHolds', "About 4,000 pages of documentary manuscripts, such as registers, charters, proceedings and accounts, from the 12th to the 17th century"),
-			languages: localize('trainingCorpora.tridisLanguages', "Latin, French, Spanish, German and Dutch, mainly from Spain, France and Germany"),
+			languages: localize('trainingCorpora.tridisLanguages', "Latin, French, Spanish, German and Dutch"),
 			transcription: localize('trainingCorpora.tridisTranscription', "Semi-diplomatic: abbreviations expanded, punctuation and letter forms normalised"),
 			size: '33.3 GB',
 			licence: 'MIT',
 			describedIn: localize('trainingCorpora.tridisCite', "Torres Aguilar (2025)"),
+			describedInUrl: 'https://arxiv.org/pdf/2503.22714',
 		},
 		{
 			name: localize('trainingCorpora.peroName', "PERO Layout Dataset"),
 			url: 'https://zenodo.org/records/19184850',
 			where: 'Zenodo',
 			holds: localize('trainingCorpora.peroHolds', "Pages of historical documents with their layout, for training and testing layout analysis"),
-			languages: '—',
+			languages: localize('trainingCorpora.peroLanguages', "Various, among them Arabic and Russian; the dataset does not list them"),
 			transcription: '—',
 			size: '1.6 GB',
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.peroCite', "Kodym and Hradiš (2021)"),
+			describedInUrl: 'https://arxiv.org/pdf/2102.11838',
 		},
 	];
 }
 
 type TrainingCorporaMessage =
-	| { readonly command: 'open'; readonly index: number };
+	| { readonly command: 'open'; readonly index: number }
+	| { readonly command: 'cite'; readonly index: number };
 
 /** The page, when it is open. */
 let openPage: WebviewInput | undefined;
@@ -143,11 +151,14 @@ async function openTrainingCorporaPage(accessor: ServicesAccessor): Promise<void
 	const list = corpora();
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: TrainingCorporaMessage }) => {
 		const message = e.message;
-		if (message.command === 'open' && typeof message.index === 'number') {
-			const corpus = list[message.index];
-			if (corpus) {
-				await openerService.open(URI.parse(corpus.url));
-			}
+		const corpus = typeof message.index === 'number' ? list[message.index] : undefined;
+		if (!corpus) {
+			return;
+		}
+		if (message.command === 'open') {
+			await openerService.open(URI.parse(corpus.url));
+		} else if (message.command === 'cite') {
+			await commandService.executeCommand(OPEN_LINK_COMMAND_ID, corpus.describedInUrl);
 		}
 	}));
 }
@@ -173,7 +184,7 @@ function pageHtml(): string {
 					<td>${escape(corpus.transcription)}</td>
 					<td class="tc-nowrap">${escape(corpus.size)}</td>
 					<td class="tc-nowrap">${escape(corpus.licence)}</td>
-					<td>${escape(corpus.describedIn)}</td>
+					<td><a href="#" class="tc-cite" data-cite="${index}">${escape(corpus.describedIn)}</a></td>
 				</tr>`).join('');
 	return buildWebviewHtml({
 		title: text.title,
@@ -187,6 +198,7 @@ function pageHtml(): string {
 		.trainingCorpora th { font-weight: 600; white-space: nowrap; }
 		.trainingCorpora a { color: var(--vscode-textLink-foreground); text-decoration: none; font-weight: 600; }
 		.trainingCorpora a:hover { text-decoration: underline; }
+		.trainingCorpora a.tc-cite { font-weight: normal; }
 		.trainingCorpora .tc-where { color: var(--vscode-descriptionForeground); font-size: 0.92em; }
 		.trainingCorpora .tc-nowrap { white-space: nowrap; }
 `,
@@ -206,6 +218,10 @@ function pageHtml(): string {
 	document.querySelectorAll('.trainingCorpora a[data-index]').forEach(link => link.addEventListener('click', event => {
 		event.preventDefault();
 		vscode.postMessage({ command: 'open', index: Number(link.dataset.index) });
+	}));
+	document.querySelectorAll('.trainingCorpora a[data-cite]').forEach(link => link.addEventListener('click', event => {
+		event.preventDefault();
+		vscode.postMessage({ command: 'cite', index: Number(link.dataset.cite) });
 	}));
 `,
 	});

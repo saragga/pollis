@@ -1,0 +1,295 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Antonio Saragga Seabra
+ *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { RunOnceScheduler } from '../../../../../base/common/async.js';
+import { streamToBuffer } from '../../../../../base/common/buffer.js';
+import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { isAbsolute } from '../../../../../base/common/path.js';
+import { basename, dirname, extname, isEqual, joinPath } from '../../../../../base/common/resources.js';
+import { URI } from '../../../../../base/common/uri.js';
+import { localize } from '../../../../../nls.js';
+import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { IFileService } from '../../../../../platform/files/common/files.js';
+import { IRequestService, isSuccess } from '../../../../../platform/request/common/request.js';
+import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { IPathService } from '../../../../services/path/common/pathService.js';
+import { findPollisWorkspace, PollisWorkspaceFolder, pollisWorkspaceFolderPath } from '../../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { asWebviewUri } from '../../../webview/common/webview.js';
+import { IWebview } from '../../../webview/browser/webview.js';
+import { IModelInput, IScaffoldPanelData } from '../common/model.types.js';
+
+/**
+ * The file inputs and the views of the steps of a Time Arrow panel (webviews/scaffoldViews.ts): the default file of a
+ * file input in its folder, OK and Choose..., the default downloaded when it is not there, the image taken shown under
+ * the input, and each view's file read and watched, drawn on the page image it names as soon as the REPL writes it.
+ */
+
+/** Messages of the file inputs and views. */
+export type StepFilesMessage =
+	| { command: 'takeFile'; input: string; value: string }
+	| { command: 'chooseFile'; input: string; value: string }
+	| { command: 'stepViews'; views: readonly { key: string; kind: string; file: string }[] };
+
+/** The outline and baseline of a text line, as points (x, y) on the image. */
+interface ILineShape {
+	readonly outline: [number, number][];
+	readonly baseline: [number, number][];
+}
+
+/** The points of an ALTO or PAGE attribute, in any of the forms `x0,y0 x1,y1` and `x0 y0 x1 y1`. */
+function attributePoints(value: string | undefined): [number, number][] {
+	const numbers = (value?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+	const points: [number, number][] = [];
+	for (let i = 0; i + 1 < numbers.length; i += 2) {
+		points.push([numbers[i], numbers[i + 1]]);
+	}
+	return points;
+}
+
+/** The outline and baseline of each text line of an ALTO or PAGE file, in reading order. */
+function lineShapes(text: string, alto: boolean): ILineShape[] {
+	const shapes: ILineShape[] = [];
+	for (const match of text.matchAll(/<(?:\w+:)?TextLine\b(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/(?:\w+:)?TextLine>/g)) {
+		const attributes = match.groups?.attributes ?? '';
+		const body = match.groups?.body ?? '';
+		const outline = attributePoints(alto
+			? /<(?:\w+:)?Polygon\b[^>]*\bPOINTS="(?<points>[^"]*)"/.exec(body)?.groups?.points
+			: /<(?:\w+:)?Coords\b[^>]*\bpoints="(?<points>[^"]*)"/.exec(body)?.groups?.points);
+		const baseline = attributePoints(alto
+			? /\bBASELINE="(?<points>[^"]*)"/.exec(attributes)?.groups?.points
+			: /<(?:\w+:)?Baseline\b[^>]*\bpoints="(?<points>[^"]*)"/.exec(body)?.groups?.points);
+		shapes.push({ outline, baseline });
+	}
+	return shapes;
+}
+
+/** A path as Julia's `expanduser` reads it, `~` being the home folder; a relative path is not one the page can find. */
+function pathUri(path: string, home: URI): URI | undefined {
+	const value = path.trim();
+	if (value === '~' || value.startsWith('~/')) {
+		return joinPath(home, value.slice(2));
+	}
+	return isAbsolute(value) ? URI.file(value) : undefined;
+}
+
+/** The image a lines or results file names: a path, or a name relative to the file's folder. */
+function namedImage(name: string, file: URI): URI | undefined {
+	return !name ? undefined : isAbsolute(name) ? URI.file(name) : joinPath(dirname(file), name);
+}
+
+export function createStepFilesWiring(
+	webview: IWebview,
+	disposables: DisposableStore,
+	data: IScaffoldPanelData,
+	fileService: IFileService,
+	pathService: IPathService,
+	workspaceContextService: IWorkspaceContextService,
+	configurationService: IConfigurationService,
+	fileDialogService: IFileDialogService,
+	requestService: IRequestService,
+): { postDefaults(): Promise<void>; handle(message: StepFilesMessage): Promise<void> } {
+	const inputs = [...data.steps ?? [], ...(data.rows ?? []).flatMap(row => row.steps)].flatMap(step => step.inputs).filter(input => input.fileTypes?.length);
+
+	/** The folders whose images the page shows: a new one is added to the roots, which changes nothing else of the page. */
+	const roots = new Map<string, URI>();
+	const imageUri = (image: URI): string => {
+		const folder = dirname(image);
+		if (!roots.has(folder.toString())) {
+			roots.set(folder.toString(), folder);
+			webview.localResourcesRoot = [...roots.values()];
+		}
+		return asWebviewUri(image).toString(true);
+	};
+
+	/** A folder named as `folder` inputs name one: in the open Pollis Workspace, otherwise in ~/.pollis. */
+	const namedFolder = async (name: string): Promise<URI> => {
+		const workspace = await findPollisWorkspace(workspaceContextService, fileService, configurationService);
+		const [kind, ...rest] = name.split('/');
+		return workspace
+			? joinPath(await pollisWorkspaceFolderPath(fileService, workspace, kind as PollisWorkspaceFolder), ...rest)
+			: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', name);
+	};
+	/** The default file of a file input: its name in its folder, or as written when it is a path. */
+	const defaultFile = async (input: IModelInput): Promise<URI | undefined> => {
+		const name = input.default ?? '';
+		if (!name) {
+			return undefined;
+		}
+		const home = await pathService.userHome({ preferLocal: true });
+		return pathUri(name, home) ?? (input.defaultFolder ? joinPath(await namedFolder(input.defaultFolder), name) : undefined);
+	};
+
+	/**
+	 * Takes the file of `input`: the path written, a name alone in the folder of the default, or the default when
+	 * nothing is written, downloaded when it is not there and the input says from where. The page shows it, or why not.
+	 */
+	const takeFile = async (input: IModelInput, value: string, fill: boolean): Promise<void> => {
+		const home = await pathService.userHome({ preferLocal: true });
+		const byDefault = await defaultFile(input);
+		const file = !value ? byDefault : pathUri(value, home) ?? (byDefault ? joinPath(dirname(byDefault), value) : undefined);
+		const post = (message: object) => webview.postMessage({ command: 'fileTaken', input: input.id, ...message });
+		if (!file) {
+			post({ error: localize('scaffoldViews.noFile', "Write the path of the file, or choose it.") });
+			return;
+		}
+		if (!input.fileTypes?.includes(extname(file).slice(1).toLowerCase())) {
+			post({ error: localize('scaffoldViews.wrongType', "{0} is not one of the files this field takes: {1}.", basename(file), input.fileTypes?.map(type => `.${type}`).join(', ') ?? '') });
+			return;
+		}
+		if (!await fileService.exists(file)) {
+			if (!input.downloadUrl || !byDefault || !isEqual(file, byDefault)) {
+				post({ error: localize('scaffoldViews.notThere', "{0} is not there.", value || file.fsPath) });
+				return;
+			}
+			post({ downloading: true, name: basename(file) });
+			try {
+				const context = await requestService.request({ type: 'GET', url: input.downloadUrl, callSite: 'scaffold.fileInput' }, CancellationToken.None);
+				if (!isSuccess(context)) {
+					post({ error: localize('scaffoldViews.downloadStatus', "{0} could not be downloaded: the server returned {1}.", basename(file), context.res.statusCode ?? '?') });
+					return;
+				}
+				await fileService.writeFile(file, await streamToBuffer(context.stream));
+			} catch (error) {
+				post({ error: localize('scaffoldViews.downloadFailed', "{0} could not be downloaded: {1}", basename(file), error instanceof Error ? error.message : String(error)) });
+				return;
+			}
+		}
+		post({ path: file.fsPath, fill: fill && !!value, image: input.preview ? imageUri(file) : undefined });
+	};
+
+	/** Each view's file read now and whenever it, or the image it names, changes. */
+	const views = disposables.add(new DisposableMap<string, DisposableStore>());
+	const readView = async (key: string, kind: string, file: URI): Promise<void> => {
+		const post = (message: object) => webview.postMessage({ command: 'stepViewData', key, name: basename(file), ...message });
+		if (!await fileService.exists(file)) {
+			post({ found: false });
+			return;
+		}
+		try {
+			const text = (await fileService.readFile(file)).value.toString();
+			if (kind === 'layout') {
+				const alto = /<(?:\w+:)?alto\b/.test(text);
+				if (!alto && !/<(?:\w+:)?PcGts\b/.test(text)) {
+					post({ found: false, error: localize('scaffoldViews.notLayout', "{0} is neither an ALTO nor a PAGE file.", basename(file)) });
+					return;
+				}
+				const name = (alto ? /<(?:\w+:)?fileName>\s*(?<name>[^<]*?)\s*<\//.exec(text) : /<(?:\w+:)?Page\b[^>]*\bimageFilename="(?<name>[^"]*)"/.exec(text))?.groups?.name ?? '';
+				const image = namedImage(name, file);
+				post({ found: true, shapes: lineShapes(text, alto), image: image && await fileService.exists(image) ? imageUri(image) : undefined });
+			} else {
+				const json: unknown = JSON.parse(text);
+				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
+				const lines = (Array.isArray(record.lines) ? record.lines : []).filter((line): line is Record<string, unknown> => typeof line === 'object' && line !== null);
+				const shapes = lines.map(line => ({ outline: Array.isArray(line.boundary) ? attributePoints(JSON.stringify(line.boundary)) : [], baseline: [] }));
+				const texts = lines.map(line => ({ text: typeof line.text === 'string' ? line.text : '', transcription: typeof line.transcription === 'string' ? line.transcription : '' }));
+				const image = namedImage(typeof record.image === 'string' ? record.image : '', file);
+				post({ found: true, shapes, lines: texts, image: image && await fileService.exists(image) ? imageUri(image) : undefined });
+			}
+		} catch (error) {
+			post({ found: false, error: localize('scaffoldViews.unreadable', "{0} cannot be read: {1}", basename(file), error instanceof Error ? error.message : String(error)) });
+		}
+	};
+	/**
+	 * Watches the folder of a view's file, where the REPL writes it; a folder not made yet (the example's, before its
+	 * page is downloaded) is watched for through the nearest folder above it that is there.
+	 */
+	const watchView = async (key: string, kind: string, file: URI): Promise<void> => {
+		const store = new DisposableStore();
+		views.set(key, store);
+		const reread = store.add(new RunOnceScheduler(() => readView(key, kind, file), 300));
+		let watched = dirname(file);
+		while (!await fileService.exists(watched) && !isEqual(dirname(watched), watched)) {
+			watched = dirname(watched);
+		}
+		const folderThere = isEqual(watched, dirname(file));
+		const watcher = store.add(fileService.createWatcher(watched, { recursive: !folderThere, excludes: [] }));
+		store.add(watcher.onDidChange(event => {
+			if (folderThere) {
+				if (event.affects(file) || event.affects(dirname(file))) {
+					reread.schedule();
+				}
+			} else if (event.affects(dirname(file))) {
+				// The folder is made: watched from now on as any other
+				void watchView(key, kind, file);
+			}
+		}));
+		await readView(key, kind, file);
+	};
+	const watchViews = async (message: Extract<StepFilesMessage, { command: 'stepViews' }>): Promise<void> => {
+		const home = await pathService.userHome({ preferLocal: true });
+		const shown = new Set<string>();
+		for (const view of Array.isArray(message.views) ? message.views : []) {
+			if (typeof view?.key !== 'string' || typeof view.file !== 'string') {
+				continue;
+			}
+			shown.add(view.key);
+			const file = pathUri(view.file, home);
+			if (!file) {
+				views.deleteAndDispose(view.key);
+				webview.postMessage({ command: 'stepViewData', key: view.key, found: false });
+				continue;
+			}
+			await watchView(view.key, view.kind === 'layout' ? 'layout' : 'lineText', file);
+		}
+		for (const key of [...views.keys()]) {
+			if (!shown.has(key)) {
+				views.deleteAndDispose(key);
+			}
+		}
+	};
+
+	return {
+		/** The default of each file input in its folder, its name in grey, and the image it shows when it is there. */
+		postDefaults: async () => {
+			for (const input of inputs) {
+				const file = await defaultFile(input);
+				if (!file) {
+					continue;
+				}
+				// The preview shows the image only once the file is taken with OK or chosen, never when the panel opens
+				webview.postMessage({ command: 'setInputDefault', input: input.id, value: file.fsPath, placeholder: input.default });
+			}
+		},
+		handle: async message => {
+			if (message.command === 'stepViews') {
+				await watchViews(message);
+				return;
+			}
+			const input = inputs.find(candidate => candidate.id === message.input);
+			if (!input) {
+				return;
+			}
+			if (message.command === 'takeFile') {
+				await takeFile(input, typeof message.value === 'string' ? message.value.trim() : '', true);
+				return;
+			}
+			// Choose...: opened at the folder of the file written, else where the input says, else at the folder of its default
+			const home = await pathService.userHome({ preferLocal: true });
+			const current = typeof message.value === 'string' ? pathUri(message.value, home) : undefined;
+			const byDefault = await defaultFile(input);
+			const candidates = [current && dirname(current), input.chooseFrom ? await namedFolder(input.chooseFrom) : undefined, byDefault && dirname(byDefault)];
+			let defaultUri = home;
+			for (const candidate of candidates) {
+				if (candidate && await fileService.exists(candidate)) {
+					defaultUri = candidate;
+					break;
+				}
+			}
+			const picked = await fileDialogService.showOpenDialog({
+				title: input.chooseLabel?.replace(/\.\.\.$/, '') || localize('scaffoldViews.chooseTitle', "Choose the File"),
+				canSelectFiles: true,
+				canSelectFolders: false,
+				canSelectMany: false,
+				defaultUri,
+				filters: [{ name: input.label, extensions: input.fileTypes ?? [] }],
+			});
+			if (picked?.[0]) {
+				await takeFile(input, picked[0].fsPath, true);
+			}
+		},
+	};
+}

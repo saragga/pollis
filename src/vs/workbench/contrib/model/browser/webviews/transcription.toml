@@ -1,5 +1,5 @@
 # Transcription Webview Configuration
-# A page of Explore in the Time Arrow style of the scaffold, not a panel: only its Powered by, Learn More and references.
+# A Time Arrow panel of Explore, in five steps: the page image, its lines, the model, the transcription, and the text read.
 # The Training Corpora page (trainingCorporaPage.ts) shares its Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/transcription.data.ts
@@ -9,6 +9,8 @@
 title = "Transcription"
 viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
+style = "timeArrow"
+intro = "Transcription reads the text of a manuscript page by automatic text recognition, with HistoricalATR.jl in the Julia REPL: the text lines of the page image are found by blla, or read from an ALTO or PAGE file of your own, and a model reads each line, cut out along its baseline and outline. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "HistoricalATR.jl"
@@ -76,3 +78,189 @@ key = "Kie2020a"
 
 [[references]]
 key = "MHCCC...2026a"
+
+[[steps]]
+id = "page"
+title = "Page"
+intro = "The image of the page, a JPEG or PNG file: write its path and click OK, or choose it. Left empty, the page is the example's, a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time. Right to left is for Hebrew, Syriac and Arabic: Step 2 then orders the lines from the right, and Step 4 puts the text read on each line in the order of reading."
+
+[[steps.inputs]]
+id = "page"
+label = "Page Image"
+tooltip = "A JPEG or PNG file of the page: its path, or a name alone in the folder of the example (data/examples of the open Pollis Workspace, otherwise in Pollis's own folder). Choose a Page... opens at data/manuscripts of the Pollis Workspace, where Paleography saves the pages of manuscripts."
+default = "bnf_fr_1728_f10.jpg"
+defaultFolder = "data/examples"
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a Page..."
+fileTypes = ["jpg", "jpeg", "png"]
+preview = true
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a105f6e8316a9b30d9ce5d98dda2ba947d7d4/data/bnf_fr_1728/btv1b84473026_f10.jpg"
+
+[[steps.inputs]]
+id = "direction"
+label = "Writing"
+kind = "radio"
+tooltip = "Right to Left for Hebrew, Syriac and Arabic: blla orders the lines from the right, and the text read on each line is put in the order of reading, from the right."
+default = "ltr"
+newRow = true
+
+[[steps.inputs.options]]
+value = "ltr"
+label = "Left to Right"
+
+[[steps.inputs.options]]
+value = "rtl"
+label = "Right to Left"
+
+[[steps]]
+id = "lines"
+title = "Lines"
+intro = "blla finds the text lines of the page image, the baseline and outline of each, and their reading order, and writes them next to the image in an ALTO or PAGE file of the image's name. Lines already made, with the baseline and outline of each and their reading order, are read from an ALTO or PAGE file of your own instead: A Lines File of Your Own. The lines are drawn on the page image as soon as their file is written."
+code = '''
+using HistoricalATR
+{{?lines=find}}using Downloads: download
+{{?lines=find}}image_file = expanduser(raw"{{page}}")
+{{?lines=find}}# The example: a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time
+{{?lines=find}}if !isfile(image_file) && basename(image_file) == "bnf_fr_1728_f10.jpg"
+{{?lines=find}}	mkpath(dirname(image_file))
+{{?lines=find}}	download("https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a105f6e8316a9b30d9ce5d98dda2ba947d7d4/data/bnf_fr_1728/btv1b84473026_f10.jpg", image_file)
+{{?lines=find}}end
+{{?lines=find}}segmenter = load_segmenter(:blla)  # downloaded the first time (5 MB), then kept
+{{?lines=find}}{{?direction=ltr}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file))
+{{?lines=find}}{{?direction=rtl}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction = "horizontal-rl")
+{{?lines=find}}lines_file = splitext(image_file)[1] * ".{{format}}.xml"
+{{?lines=find}}{{?format=alto}}write_alto(lines_file, segmentation)
+{{?lines=find}}{{?format=page}}write_page_xml(lines_file, segmentation)
+{{?lines=own}}lines_file = expanduser(raw"{{linesFile}}")
+page = read_page(lines_file)
+println(length(page.lines), " lines in ", basename(lines_file))
+'''
+
+[[steps.inputs]]
+id = "lines"
+label = "Lines"
+kind = "radio"
+tooltip = "Found by blla: blla finds the lines of the page image of Step 1. A Lines File of Your Own: an ALTO or PAGE file with the lines of a page, made by hand or by another program, next to the page image it names."
+default = "find"
+
+[[steps.inputs.options]]
+value = "find"
+label = "Found by blla"
+
+[[steps.inputs.options]]
+value = "own"
+label = "A Lines File of Your Own"
+
+[[steps.inputs]]
+id = "format"
+label = "Format"
+kind = "radio"
+tooltip = "The format of the file the lines are written to: ALTO (name.alto.xml) or PAGE (name.page.xml), the image's name with the ending of its format. Step 4 reads either."
+default = "alto"
+when = "lines=find"
+
+[[steps.inputs.options]]
+value = "alto"
+label = "ALTO"
+
+[[steps.inputs.options]]
+value = "page"
+label = "PAGE"
+
+[[steps.inputs]]
+id = "linesFile"
+label = "Lines File"
+tooltip = "An ALTO or PAGE file with the baseline and outline of each line of a page and their reading order, next to the page image it names."
+default = ""
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a Lines File..."
+fileTypes = ["xml"]
+when = "lines=own"
+
+[[steps.views]]
+kind = "layout"
+file = "{{page:stem}}.{{format}}.xml"
+when = "lines=find"
+empty = "The lines show here, drawn on the page image, once the code of this step has run in the Julia REPL."
+
+[[steps.views]]
+kind = "layout"
+file = "{{linesFile}}"
+when = "lines=own"
+empty = "The lines show here, drawn on the page image, once a lines file is chosen."
+
+[[steps]]
+id = "model"
+title = "Model"
+intro = "CATMuS Medieval reads Old and Middle French, Latin, Spanish and Italian manuscripts, graphematically: abbreviations are kept as written, each mark a character of its own. A recognition model of your own, a .mlmodel or .safetensors file, reads the lines in the same way."
+code = '''
+{{?recognizer=catmus}}model = load_model(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
+{{?recognizer=own}}model_file = expanduser(raw"{{modelFile}}")
+{{?recognizer=own}}# The example: CATMuS Medieval saved as a model file of your own, the first time. Replace it with a model file of yours
+{{?recognizer=own}}if !isfile(model_file) && basename(model_file) == "my_model.safetensors"
+{{?recognizer=own}}	mkpath(dirname(model_file))
+{{?recognizer=own}}	save_model(model_file, load_model(:catmus_medieval))
+{{?recognizer=own}}end
+{{?recognizer=own}}model = load_model(model_file)
+'''
+
+[[steps.inputs]]
+id = "recognizer"
+label = "Model"
+kind = "radio"
+tooltip = "CATMuS Medieval 1.6.2: trained on the CATMuS Medieval corpus, downloaded from Zenodo the first time. A Model File of Your Own: a recognition model saved as a .mlmodel (Core ML) or .safetensors file."
+default = "catmus"
+
+[[steps.inputs.options]]
+value = "catmus"
+label = "CATMuS Medieval 1.6.2"
+
+[[steps.inputs.options]]
+value = "own"
+label = "A Model File of Your Own"
+
+[[steps.inputs]]
+id = "modelFile"
+label = "Model File"
+tooltip = "A recognition model, a .mlmodel or .safetensors file. Left empty, the example: CATMuS Medieval, saved as my_model.safetensors in the folder of the example the first time."
+default = "my_model.safetensors"
+defaultFolder = "data/examples"
+chooseLabel = "Choose a Model..."
+fileTypes = ["mlmodel", "safetensors"]
+when = "recognizer=own"
+
+[[steps]]
+id = "transcribe"
+title = "Transcribe"
+intro = "The Julia REPL reads every line of the page with the model, on its threads, and writes the text read next to the lines file, in a file of its name ending .transcription.json, which Step 5 shows as soon as it is written."
+code = '''
+{{?direction=ltr}}predictions = recognize(model, page)
+{{?direction=rtl}}predictions = recognize(model, page; base_direction = :R)
+results_file = splitext(lines_file)[1] * ".transcription.json"
+write_predictions(results_file, page, predictions)
+'''
+
+[[steps]]
+id = "text"
+title = "Text"
+intro = "The text read on each line beside the page image: point to a line to see its outline on the image, or to an outline to find its line. A transcription in the lines file is shown under the text read, for comparison."
+
+[[steps.views]]
+kind = "lineText"
+file = "{{page:stem}}.{{format}}.transcription.json"
+when = "lines=find"
+empty = "The text shows here once the page is transcribed in Step 4."
+
+[[steps.views]]
+kind = "lineText"
+file = "{{linesFile:stem}}.transcription.json"
+when = "lines=own"
+empty = "The text shows here once the page is transcribed in Step 4."
+
+[[steps.actions]]
+id = "printText"
+label = "The Text Read"
+desc = "The text read on each line, in the Julia REPL, one line of the page to a line."
+code = '''
+foreach(p -> println(p.text), predictions)
+'''

@@ -6,7 +6,8 @@
 import { localize } from '../../../../../nls.js';
 import { compareCss } from '../../../compose/browser/compareShared.js';
 import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffoldSteps.js';
-import { buildWebviewHtml, nextStepIcon, WebviewParts } from './webviewScaffold.js';
+import { fileInputHtml, filePreviewHtml, stepViewCss, stepViewHtml, stepViewJs } from './scaffoldViews.js';
+import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 
 /**
@@ -112,12 +113,29 @@ function modelsAttr(models: string[] | undefined, when?: string): string {
 	return (models?.length ? ` data-models="${htmlEsc(models.join(' '))}"` : '') + (when ? ` data-when="${htmlEsc(when)}"` : '');
 }
 
-function buildInputHtml(input: IModelInput): string {
+/**
+ * A `radio` input: its choices in a row, each with a radio button before it, over a hidden select that holds the
+ * value, so that the input is read, shown for its models and conditions, and falls back as any select does.
+ */
+function radioGroupHtml(input: IModelInput): string {
+	const options = input.options ?? [];
+	const chosen = options.find(o => o.value === input.default && !o.disabled) ?? options.find(o => !o.disabled);
+	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
+	const radios = options.map(o => `\t\t\t\t\t<label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}> ${htmlEsc(o.label)}</label>`).join('\n');
+	return `<div class="radio-group" role="radiogroup" aria-label="${htmlEsc(input.label)}">
+					${select}
+${radios}
+				</div>`;
+}
+
+function buildInputHtml(input: IModelInput, previewBeside = false): string {
 	const tooltip = input.tooltip ? `\n\t\t\t\t\t<span class="tooltip-icon">?</span>\n\t\t\t\t\t<span class="tooltip-text">${htmlEsc(input.tooltip)}</span>` : '';
 	const field = input.kind === 'textarea'
 		? `<textarea id="in-${input.id}" class="form-input multiline" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false" data-default="${htmlEsc(input.default ?? '')}">${htmlEsc(input.default ?? '')}</textarea>`
 		: input.kind === 'select'
 		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
+		: input.kind === 'radio'
+		? radioGroupHtml(input)
 		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}">`;
 	// A symbol (or company) input with Alert Me... beside it, which opens Add Alert with its value
 	const alertTitle = input.alertMe === 'filings'
@@ -130,7 +148,9 @@ function buildInputHtml(input: IModelInput): string {
 	const modelTitle = input.modelFile === 'embedding'
 		? 'Choose an embedding model on this computer or from Hugging Face, or a GGUF file'
 		: 'Choose a chat model on this computer or from Hugging Face, or a GGUF file';
-	const fieldWithAction = input.alertMe && !input.kind
+	const fieldWithAction = input.fileTypes?.length && !input.kind
+		? fileInputHtml(input, previewBeside)
+		: input.alertMe && !input.kind
 		? `<div class="input-with-action">${field}<button class="input-action-btn alert-me-btn" data-input="${input.id}" data-alert="${input.alertMe}"${alertValue} title="${alertTitle}">Alert Me...</button></div>`
 		: input.modelFile && !input.kind
 		? `<div class="input-with-action">${field}<button class="input-action-btn choose-model-btn" data-input="${input.id}" data-model-kind="${input.modelFile}" title="${modelTitle}">Choose...</button></div>`
@@ -144,7 +164,7 @@ function buildInputHtml(input: IModelInput): string {
 			</div>`;
 }
 
-function buildInputsHtml(inputs: readonly IModelInput[]): string {
+function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false): string {
 	const rows: IModelInput[][] = [];
 	for (const input of inputs.filter(i => i.kind !== 'tabs')) {
 		if (!rows.length || input.newRow) {
@@ -152,7 +172,7 @@ function buildInputsHtml(inputs: readonly IModelInput[]): string {
 		}
 		rows[rows.length - 1].push(input);
 	}
-	return rows.map(r => `\t\t<div class="form-row">\n${r.map(buildInputHtml).join('\n')}\n\t\t</div>`).join('\n');
+	return rows.map(r => `\t\t<div class="form-row">\n${r.map(input => buildInputHtml(input, previewBeside)).join('\n')}\n\t\t</div>`).join('\n');
 }
 
 /** The `tabs` inputs: a hidden select (read like any other) driven by a row of tabs above the code box. */
@@ -183,8 +203,12 @@ const TIME_ARROW_CSS = `${compareCss}
 		button.link:hover { text-decoration: underline; }
 `;
 
-/** The script of a Time Arrow panel drawn from its TOML: a step's dataset link, which the scaffold's handler answers. */
+/**
+ * The script of a Time Arrow panel drawn from its TOML: one blue button in each row of buttons (OK and Choose... of a
+ * file input), and a step's dataset link, which the scaffold's handler answers.
+ */
 const TIME_ARROW_JS = `
+	${ONE_BLUE_BUTTON_JS}
 	document.addEventListener('click', event => {
 		const link = event.target.closest('button[data-dataset]');
 		if (link) {
@@ -225,12 +249,18 @@ function buildStepBodyHtml(step: IModelStep, number: number, key = stepKey(step)
 			parts.push(`<ul>${section.items.map(item => `<li>${htmlEsc(item)}</li>`).join('')}</ul>`);
 		}
 	}
-	if (step.inputs.length) {
+	// An image file input's preview takes the right half of the card, the inputs the left
+	const previewInput = step.inputs.find(input => input.preview && input.fileTypes?.length && !input.kind);
+	if (previewInput) {
+		parts.push(`<div class="scaffold-inputs with-preview">\n<div class="scaffold-inputs-fields">\n${buildInputsHtml(step.inputs, true)}\n</div>\n${filePreviewHtml(previewInput)}\n</div>`);
+	} else if (step.inputs.length) {
 		parts.push(`<div class="scaffold-inputs">\n${buildInputsHtml(step.inputs)}\n</div>`);
 	}
 	if (step.code.trim()) {
 		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(localize('scaffold.timeArrow.code', "Code of Step {0}", number)), ''));
 	}
+	// The files the step's code writes, drawn under it
+	(step.views ?? []).forEach((view, index) => parts.push(stepViewHtml(view, `${key}-view-${index + 1}`)));
 	for (const action of step.actions) {
 		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.label), htmlEsc(action.desc)));
 	}
@@ -280,11 +310,11 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		introHtml: htmlEsc(data.intro ?? ''),
 		beforeStepsHtml: buildMatrixHtml(data.matrix),
 		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1) })),
-		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss : TIME_ARROW_CSS,
+		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss : TIME_ARROW_CSS,
 		...(hasCode ? {
 			stepSetupJs,
-			inputsChangedJs: '\t\t\trefreshStepCode();\n',
-			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}`,
+			inputsChangedJs: '\t\t\trefreshStepCode();\n\t\t\trefreshStepViews();\n',
+			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}\n${stepViewJs()}`,
 		} : {}),
 		pageScriptJs: TIME_ARROW_JS,
 	});

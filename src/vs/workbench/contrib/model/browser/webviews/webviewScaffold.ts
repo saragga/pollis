@@ -926,6 +926,11 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.subtab-btn.active { color: var(--vscode-foreground); border-bottom-color: var(--vscode-focusBorder); }
 		.subtab-btn[hidden] { display: none; }
 		.scaffold-inputs .form-row[hidden], .scaffold-input[hidden] { display: none; }
+		/* A radio input: its choices in a row, each with its button before it */
+		.radio-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 26px; }
+		.radio-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+		.radio-option[hidden] { display: none; }
+		.radio-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
 		/* The inputs sit in a card that continues the active tab, a little apart from the code below */
 		.scaffold-inputs { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 0 6px 6px 6px; padding: 16px 20px 4px; margin-bottom: 12px; }
 		.scaffold-inputs:not(:has(.form-row:not([hidden]))) { display: none; }
@@ -1135,6 +1140,15 @@ ${parts.headScriptJs ?? ''}
 			// Visibility last, so conditions see each select's fallback choice
 			document.querySelectorAll('.scaffold-input').forEach(function(g) { g.hidden = !availableFor(g) || !whenHolds(g); });
 			document.querySelectorAll('.scaffold-inputs .form-row').forEach(function(r) { r.hidden = !r.querySelector('.scaffold-input:not([hidden])'); });
+			// Radio buttons mirror their hidden select too: the available choices, and the chosen one
+			document.querySelectorAll('.radio-group').forEach(function(group) {
+				var select = group.querySelector('select');
+				group.querySelectorAll('input[type=radio]').forEach(function(radio, i) {
+					radio.closest('.radio-option').hidden = select.options[i].hidden;
+					radio.disabled = select.options[i].disabled;
+					radio.checked = radio.value === select.value;
+				});
+			});
 			// Second-level tabs mirror their hidden select: the available choices, and the chosen one
 			document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {
 				var select = strip.querySelector('select');
@@ -1444,7 +1458,13 @@ ${noExampleCode ? '' : `		document.getElementById('model-group').addEventListene
 ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.getElementById('panel-code') && actionShown(panelAction)) { renderRightCode(panelAction, panelNav.actions, panelNav.title); }
 			refreshActionList();
 		}
-		// One box of inputs, or one for each step that has some; fires for text inputs and selects
+		// A radio button chosen sets its hidden select before the box below hears of it
+		document.querySelectorAll('.radio-group').forEach(function(group) {
+			group.addEventListener('input', function(e) {
+				if (e.target.type === 'radio') { group.querySelector('select').value = e.target.value; }
+			});
+		});
+		// One box of inputs, or one for each step that has some; fires for text inputs, selects and radio buttons
 		document.querySelectorAll('.scaffold-inputs').forEach(function(box) { box.addEventListener('input', onInputsChanged); });
 		document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {
 			strip.addEventListener('click', function(e) {
@@ -1997,10 +2017,11 @@ ${noExampleCode ? '' : `		document.getElementById('btn-copy').addEventListener('
 				var field = document.getElementById('in-' + msg.input);
 				if (field) { field.value = msg.value; onInputsChanged(); }
 			}
-			// A default known only once the panel is open, as the folder of the open Pollis Workspace
+			// A default known only once the panel is open, as the folder of the open Pollis Workspace; a file input keeps
+			// the name of its default in grey (placeholder) and reads the file's path
 			if (msg.command === 'setInputDefault') {
 				var defaultField = document.getElementById('in-' + msg.input);
-				if (defaultField) { defaultField.placeholder = msg.value; defaultField.dataset.default = msg.value; onInputsChanged(); }
+				if (defaultField) { defaultField.placeholder = msg.placeholder || msg.value; defaultField.dataset.default = msg.value; onInputsChanged(); }
 			}
 		});
 

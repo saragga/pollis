@@ -16,6 +16,7 @@ import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { disposableTimeout } from '../../../../../base/common/async.js';
 import { Event } from '../../../../../base/common/event.js';
+import { CellEditType, CellKind } from '../../../notebook/common/notebookCommon.js';
 import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
 import { INotebookKernelService, INotebookTextModelLike } from '../../../notebook/common/notebookKernelService.js';
@@ -29,6 +30,28 @@ import { IWorkspaceContextService } from '../../../../../platform/workspace/comm
 import { IReference, NoPollisWorkspaceError, ReferenceLibrary, referenceBibTeX, referenceOfBibTeX, referencePaper, referencesFolderOf } from '../common/referenceLibrary.js';
 import { normaliseBibText, parseBibTeX } from '../common/referenceImport.js';
 import { RUN_IN_DUCKDB_TERMINAL_COMMAND_ID } from '../../../databases/common/duckdbSql.js';
+
+/** Opens `code` as the one code cell of a new Jupyter notebook, with the Julia kernel selected. */
+export async function openInJuliaNotebook(code: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
+	const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
+	const notebook = ref.object.notebook;
+	notebook.applyEdits([{
+		editType: CellEditType.Replace,
+		index: 0,
+		count: notebook.cells.length,
+		cells: [{
+			cellKind: CellKind.Code,
+			source: code,
+			language: 'julia',
+			mime: undefined,
+			outputs: [],
+			metadata: {},
+		}],
+	}], true, undefined, () => undefined, undefined, false);
+	Event.once(notebook.onWillDispose)(() => ref.dispose());
+	await editorService.openEditor({ resource: notebook.uri, options: { override: 'jupyter-notebook' } });
+	autoSelectJuliaKernel(notebook, notebookKernelService);
+}
 
 /**
  * Auto-selects the Julia kernel for a notebook so the user does not have to pick from the kernel

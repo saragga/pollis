@@ -25,10 +25,8 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { tokenizeToString } from '../../../../../editor/common/languages/textToHtmlTokenizer.js';
 import { TokenizationRegistry } from '../../../../../editor/common/languages.js';
 import { generateTokensCSSForColorMap } from '../../../../../editor/common/languages/supports/tokenization.js';
-import { Event } from '../../../../../base/common/event.js';
 import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
-import { CellEditType, CellKind } from '../../../notebook/common/notebookCommon.js';
-import { openWikiByFile, openNotebookByFile, openInBrowser, autoSelectJuliaKernel, createPackageStatusWiring, createExampleCodeWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage } from './model.handler.js';
+import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { ADD_ALERT_COMMAND_ID } from '../../../monitor/browser/alertsPage.js';
@@ -41,6 +39,8 @@ import { IFileDialogService } from '../../../../../platform/dialogs/common/dialo
 import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { findPollisWorkspace, PollisWorkspaceFolder, pollisWorkspaceFolderPath } from '../../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { IRequestService } from '../../../../../platform/request/common/request.js';
+import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 
 /** The folder a path written in a folder input names: `~` is the home folder, as Julia's expanduser reads it. */
 export function folderUri(path: string, home: URI): URI {
@@ -69,7 +69,8 @@ type ScaffoldWebviewMessage =
 	| PanelAskMessage
 	| { command: 'voiceLanguage'; value: string }
 	| { command: 'voiceWriteIn'; value: string }
-	| { command: 'codeWrap'; value: boolean };
+	| { command: 'codeWrap'; value: boolean }
+	| StepFilesMessage;
 
 /**
  * Handle the messages of a panel built on the shared scaffold (see scaffoldParts.ts): Learn More,
@@ -143,6 +144,7 @@ export function registerScaffoldWebviewHandlers(
 	webviewService: IWebviewService,
 	storageService: IStorageService,
 	fileDialogService: IFileDialogService,
+	requestService: IRequestService,
 	apiKeyProvider: IApiKeyProvider | undefined,
 ): DisposableStore {
 	const disposables = new DisposableStore();
@@ -178,6 +180,8 @@ export function registerScaffoldWebviewHandlers(
 		}
 	};
 	const apiKey = apiKeyProvider ? createApiKeyWiring(webviewInput.webview, apiKeyProvider, secretStorageService, quickInputService, webviewService) : undefined;
+	// The file inputs and the views of the steps of a Time Arrow panel
+	const stepFiles = createStepFilesWiring(webviewInput.webview, disposables, data, fileService, pathService, workspaceContextService, configurationService, fileDialogService, requestService);
 
 	setTimeout(() => {
 		postLearnMoreData(webviewInput.webview, data);
@@ -191,6 +195,7 @@ export function registerScaffoldWebviewHandlers(
 		void pkgStatus.postStatus();
 		void apiKey?.postStatus();
 		void postFolderDefaults();
+		void stepFiles.postDefaults();
 	}, 0);
 
 	const open = {
@@ -244,24 +249,7 @@ export function registerScaffoldWebviewHandlers(
 					const prefix = apiKey ? await apiKey.replPrefix(msg.target) : '';
 					if (!await sendToJuliaRepl(prefix + code, commandService)) { break; }
 				} else if (msg.target === 'notebook') {
-					const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
-					const notebook = ref.object.notebook;
-					notebook.applyEdits([{
-						editType: CellEditType.Replace,
-						index: 0,
-						count: notebook.cells.length,
-						cells: [{
-							cellKind: CellKind.Code,
-							source: code,
-							language: 'julia',
-							mime: undefined,
-							outputs: [],
-							metadata: {},
-						}],
-					}], true, undefined, () => undefined, undefined, false);
-					Event.once(notebook.onWillDispose)(() => ref.dispose());
-					await editorService.openEditor({ resource: notebook.uri, options: { override: 'jupyter-notebook' } });
-					autoSelectJuliaKernel(notebook, notebookKernelService);
+					await openInJuliaNotebook(code, notebookEditorModelResolverService, editorService, notebookKernelService);
 				} else if (msg.target === 'pluto') {
 					await commandService.executeCommand('pollis.action.sendToPluto', code);
 				}
@@ -344,6 +332,11 @@ export function registerScaffoldWebviewHandlers(
 				break;
 			case 'codeWrap':
 				storageService.store(CODE_WRAP_KEY, msg.value === true, StorageScope.PROFILE, StorageTarget.USER);
+				break;
+			case 'takeFile':
+			case 'chooseFile':
+			case 'stepViews':
+				await stepFiles.handle(msg);
 				break;
 		}
 	}));

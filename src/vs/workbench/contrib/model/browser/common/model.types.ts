@@ -181,8 +181,8 @@ export interface IModelInput {
 	readonly id: string;
 	readonly label: string;
 	readonly tooltip?: string;
-	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. */
-	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs';
+	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. */
+	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio';
 	/** Placeholder and fallback value of a text input, the initial content of a textarea, or the initially selected choice of a select. */
 	readonly default?: string;
 	/** The choices of a select input; `default`, else the first one available for the model, is chosen initially. */
@@ -214,6 +214,44 @@ export interface IModelInput {
 	readonly folder?: string;
 	/** False leaves Choose... out beside a `folder` input: a plain text input, whose default still follows the Pollis Workspace. */
 	readonly chooseFolder?: boolean;
+	/**
+	 * A text input for a file of these extensions (`["jpg", "png"]`), of a step of a Time Arrow panel, with OK and
+	 * Choose... beside it: OK takes the path written, a name alone in the folder of the default, and Choose... opens the
+	 * file picker. The code reads it as `expanduser(raw"{{id}}")`.
+	 */
+	readonly fileTypes?: string[];
+	/**
+	 * The folder of the default file of a file input, as `folder` names one (`data/examples`): in the open Pollis
+	 * Workspace, otherwise in Pollis's own folder (~/.pollis). The default, a name, is shown in grey.
+	 */
+	readonly defaultFolder?: string;
+	/** Where Choose... of a file input opens when its file is not there, as `folder` names a folder (`data/manuscripts`). */
+	readonly chooseFrom?: string;
+	/** The label of Choose... beside a file input, as `Choose a Page...`. */
+	readonly chooseLabel?: string;
+	/** An image file input shows the image it takes, small and framed, under it, or why it cannot take it. */
+	readonly preview?: boolean;
+	/** Where the default file of a file input is downloaded from, when OK takes it and it is not there. */
+	readonly downloadUrl?: string;
+}
+
+/**
+ * A view of a step of a Time Arrow panel (`[[steps.views]]`): a file the step's code writes, drawn on the page image it
+ * names as soon as it is written. `file` is a path with `{{id}}` placeholders, `{{id:stem}}` being the path without
+ * its last extension.
+ */
+export interface IModelStepView {
+	/**
+	 * `layout`: the text lines of an ALTO or PAGE file, the outline and baseline of each, drawn on the image. `lineText`:
+	 * the text read on each line, as HistoricalATR.jl's `write_predictions` writes it, beside the image, a line and its
+	 * outline lit together.
+	 */
+	readonly kind: 'layout' | 'lineText';
+	readonly file: string;
+	/** Show the view only while another input matches, as `id=a|b` or `id!=a|b`; join several conditions with `&`. */
+	readonly when?: string;
+	/** What the view says until the file is written. */
+	readonly empty?: string;
 }
 
 /**
@@ -372,6 +410,8 @@ export interface IModelStep {
 	readonly needs?: readonly string[];
 	/** Further code of the step, as looking at or saving its results: no later step runs it. */
 	readonly actions: readonly IModelAction[];
+	/** The files the step's code writes, drawn on their page image under its code. */
+	readonly views?: readonly IModelStepView[];
 }
 
 /** A section of a step (`[[steps.sections]]`): a heading with a text or a list of items. */

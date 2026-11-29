@@ -63,11 +63,12 @@ import { JOURNAL_METRICS_COMMAND_ID, NEW_CONNECTION_COMMAND_ID, SHOW_CONNECTIONS
 import { ASK_POLLIS_OPEN_PDF_COMMAND_ID } from '../../compose/common/askPollis.js';
 import { PDF_VIEWER_OPEN_COMMAND_ID } from '../../../common/pdfViewer.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
-import { TRANSCRIPTION_PAGE_COMMAND_ID } from './transcriptionPage.js';
+import { TRANSCRIPTION_PANEL } from '../../model/browser/commands/transcription.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
 const DSTATS_ID = 'chiara.explore.dstats';
 const OA_ID = 'chiara.explore.oa';
+const TRANSCRIPTION_ID = 'pollis.transcription';
 const NOD_ID = 'chiara.explore.nod';
 const ANDE_ID = 'chiara.explore.ande';
 const NOVD_ID = 'chiara.explore.novd';
@@ -133,6 +134,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
+CommandsRegistry.registerCommand(TRANSCRIPTION_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, TRANSCRIPTION_PANEL));
 
 CommandsRegistry.registerCommand(NOD_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, NOD_PANEL));
 
@@ -995,7 +997,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 });
 
 // Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
-// line by automatic text recognition, with HistoricalATR.jl in the Julia REPL (transcriptionPage.ts), and the corpora
+// line by automatic text recognition, with HistoricalATR.jl in the Julia REPL (the Time Arrow panel transcription.toml), and the corpora
 // models of automatic transcription are trained and tested on (trainingCorporaPage.ts)
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 
@@ -1008,7 +1010,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcription',
-	command: { id: TRANSCRIPTION_PAGE_COMMAND_ID, title: localize('showExplore.transcribePage', "Transcribe a Page...") },
+	command: { id: TRANSCRIPTION_ID, title: localize('showExplore.transcribePage', "Transcribe a Page...") },
 	order: 1,
 });
 

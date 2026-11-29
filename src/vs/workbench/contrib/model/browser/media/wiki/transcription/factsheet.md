@@ -1,6 +1,6 @@
 # Factsheet
 
-The Transcription page reads manuscript pages with HistoricalATR.jl, a Julia package for automatic text recognition that reads the segmentation and recognition models of Kraken.
+The Transcription panel reads manuscript pages with HistoricalATR.jl, a Julia package for automatic text recognition that reads the segmentation and recognition models of Kraken.
 
 ## The Recognition Model CATMuS Medieval 1.6.2
 
@@ -33,28 +33,30 @@ The Transcription page reads manuscript pages with HistoricalATR.jl, a Julia pac
 
 The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described by Clérice and 17 coauthors ([2024](#ref-CPVCC...2024a)). The dataset brings together the transcriptions of more than 200 manuscripts and incunabula in 10 languages, from the 8th to the 16th century, more than 160,000 lines of text and 5 million characters. Every transcription follows the same guidelines, so that the dataset can serve as a benchmark of automatic text recognition across centuries, languages, genres and scripts, and for other tasks such as the classification of scripts and the dating of manuscripts.
 
-## The Files the Transcription Page Reads and Writes
+## The Files the Transcription Panel Reads and Writes
 
 | File | Read or Written | Content |
 |---|---|---|
-| **Page file** (`.xml`) | Read | ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon |
-| **Page image** | Read | JPEG, PNG or TIFF, at the path the page file gives, relative to its folder, or next to it; JPEG or PNG when chosen alone |
-| **Layout file** (`.alto.xml` or `.page.xml`) | Written | Next to a page image chosen alone, by the Lines step: the text lines blla finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
-| **Model file** (`.mlmodel`) | Read | A Kraken recognition model, CATMuS Medieval 1.6.2 or a model of the user's own |
-| **Results file** (`.transcription.json`) | Written | Next to the page file: the image and, for each line, its id, baseline, polygon, the text read and the page file's own transcription |
+| **Page image** (`.jpg`, `.jpeg` or `.png`) | Read | The page, taken in the Page step; left empty, the example, `bnf_fr_1728_f10.jpg`, downloaded to `data/examples` of the Pollis Workspace the first time |
+| **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by the Lines step: the text lines blla finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
+| **Lines file of one's own** (`.xml`) | Read | ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder |
+| **Model file** (`.mlmodel` or `.safetensors`) | Read | A Kraken recognition model of the user's own; left empty, the example, `my_model.safetensors`, CATMuS Medieval saved by the Model step the first time |
+| **Results file** (`.transcription.json`) | Written | Next to the lines file, by the Transcribe step: the image and, for each line, its id, baseline, polygon, the text read and the lines file's own transcription |
 
 ## Key Functions of HistoricalATR.jl
 
 | Function | Task |
 |---|---|
+| `read_image(path)` | The page image, read by the Lines step for blla |
 | `load_segmenter(:blla)` | The blla segmentation model, downloaded the first time |
 | `segment(segmenter, image)` | The text lines and regions of a page image, in reading order |
-| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The layout file of the Lines step, in ALTO or PAGE XML |
+| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of the Lines step, in ALTO or PAGE XML |
 | `load_model(:catmus_medieval)` | The CATMuS Medieval model, downloaded the first time |
-| `load_model(path)` | A Kraken recognition model from its `.mlmodel` file |
+| `load_model(path)` | A Kraken recognition model from its `.mlmodel` or `.safetensors` file |
+| `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
 | `read_page(path)` | The image and text lines of an ALTO or PAGE file |
 | `recognize(model, page)` | The text of each line, read on Julia's threads |
-| `write_predictions(path, page, predictions)` | The results file of the Text step |
+| `write_predictions(path, page, predictions)` | The results file of the Transcribe step |
 | `cut_line(image, baseline, boundary)` | The image of one line, straightened along its baseline |
 
 ## References

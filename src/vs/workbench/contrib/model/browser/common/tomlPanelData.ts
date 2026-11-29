@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // No runtime imports: the build (build/lib/toml-to-ts.ts) runs this file directly under Node.
-import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelStep, IModelWiki, IScaffoldPanelData } from './model.types.js';
+import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelStep, IModelStepView, IModelWiki, IScaffoldPanelData } from './model.types.js';
 
 /** A table of a parsed TOML file. */
 export interface TomlValue {
@@ -499,7 +499,7 @@ function asName(value: unknown): string {
 /** The `[[steps.inputs]]` of a step, those without a name left out. */
 function stepInputs(value: unknown): IModelInput[] {
 	return asTables(value).filter(input => asName(input.id)).map(input => {
-		const kind = input.kind === 'select' || input.kind === 'textarea' ? input.kind : undefined;
+		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'textarea' ? input.kind : undefined;
 		const initial = ['string', 'number', 'boolean'].includes(typeof input.default) ? String(input.default) : undefined;
 		return {
 			id: asName(input.id),
@@ -507,7 +507,7 @@ function stepInputs(value: unknown): IModelInput[] {
 			...(asText(input.tooltip) ? { tooltip: asText(input.tooltip) } : {}),
 			...(kind ? { kind } : {}),
 			...(initial === undefined ? {} : { default: initial }),
-			...(kind === 'select' ? {
+			...(kind === 'select' || kind === 'radio' ? {
 				options: asTables(input.options).map(option => ({
 					value: asText(option.value),
 					label: asText(option.label),
@@ -519,8 +519,25 @@ function stepInputs(value: unknown): IModelInput[] {
 			...(input.newRow === true ? { newRow: true } : {}),
 			...(asText(input.folder) ? { folder: asText(input.folder) } : {}),
 			...(input.chooseFolder === false ? { chooseFolder: false } : {}),
+			// A file input: its extensions, the folder of its default, where Choose... opens, and its preview
+			...(asTexts(input.fileTypes).length ? { fileTypes: asTexts(input.fileTypes).map(type => type.replace(/^\./, '').toLowerCase()) } : {}),
+			...(asText(input.defaultFolder) ? { defaultFolder: asText(input.defaultFolder) } : {}),
+			...(asText(input.chooseFrom) ? { chooseFrom: asText(input.chooseFrom) } : {}),
+			...(asText(input.chooseLabel) ? { chooseLabel: asText(input.chooseLabel) } : {}),
+			...(input.preview === true ? { preview: true } : {}),
+			...(/^https:\/\//.test(asText(input.downloadUrl)) ? { downloadUrl: asText(input.downloadUrl) } : {}),
 		};
 	});
+}
+
+/** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
+function stepViews(value: unknown): IModelStepView[] {
+	return asTables(value).filter(view => (view.kind === 'layout' || view.kind === 'lineText') && asText(view.file)).map(view => ({
+		kind: view.kind === 'layout' ? 'layout' : 'lineText',
+		file: asText(view.file),
+		...(asText(view.when) ? { when: asText(view.when) } : {}),
+		...(asText(view.empty) ? { empty: asText(view.empty) } : {}),
+	}));
 }
 
 /** The `[[steps.actions]]` of a step, those without a name or code left out. */
@@ -566,6 +583,7 @@ function modelSteps(value: unknown): IModelStep[] {
 		code: asText(step.code),
 		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
 		actions: stepActions(step.actions),
+		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
 	}));
 }
 
