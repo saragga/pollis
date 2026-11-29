@@ -138,7 +138,7 @@ function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
 }
 
 /** A choice's label or a paragraph of a step's introduction, each name of a file, format or package written in backticks shown in their yellow. */
-function namesLabelHtml(label: string): string {
+export function namesLabelHtml(label: string): string {
 	return htmlEsc(label).replace(/`(?<name>[^`]+)`/g, '<span class="label-name">$<name></span>');
 }
 
@@ -254,16 +254,21 @@ function buildMatrixHtml(matrix: IModelMatrix | undefined): string {
 }
 
 /**
+ * The introduction of a step, from its TOML: a paragraph for each part between blank lines, the names in backticks in
+ * their yellow. A Time Arrow page made in TypeScript puts it before the controls of its step.
+ */
+export function stepIntroHtml(step: IModelStep): string {
+	return step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(paragraph => `<p class="hint">${namesLabelHtml(paragraph)}</p>`).join('\n');
+}
+
+/**
  * The body of step `number` (3, or 2.1 of a sub-step): its text, its dataset, its sections, its inputs, its code (in the
  * box `key`), views and actions, then its sub-steps.
  */
 function buildStepBodyHtml(step: IModelStep, number: number | string, key = stepKey(step)): string {
 	const parts: string[] = [];
 	if (step.intro) {
-		// A blank line in the intro starts a new paragraph
-		for (const paragraph of step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)) {
-			parts.push(`<p class="hint">${namesLabelHtml(paragraph)}</p>`);
-		}
+		parts.push(stepIntroHtml(step));
 	}
 	if (step.dataset || step.datasetText) {
 		const name = htmlEsc(step.datasetText || step.dataset);

@@ -854,7 +854,8 @@ function pageHtml(language: string, writeIn: string): string {
 		.pill:focus-within { box-shadow: 0 0 0 1px var(--vscode-focusBorder); }
 		.pill.flash { box-shadow: 0 0 0 4px var(--vscode-focusBorder); }
 		.pill .top { display: flex; align-items: flex-start; gap: 6px; }
-		.pill .tools { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
+		/* The row of + and the arrow under a thin line across the pill, from edge to edge */
+		.pill .tools { display: flex; align-items: center; gap: 2px; margin: 6px -10px 0 -12px; padding: 4px 10px 0 12px; border-top: 1px solid var(--vscode-widget-border, var(--vscode-input-border, rgba(128, 128, 128, 0.35))); }
 		.pill .tools .add { margin-right: auto; }
 		.pill textarea { flex: 1; min-width: 0; display: block; resize: none; min-height: 24px; max-height: 160px; font: inherit; line-height: 1.4; padding: 5px 2px; color: inherit; background: transparent; border: none; outline: none; }
 		.pill textarea::placeholder { color: var(--vscode-input-placeholderForeground); }

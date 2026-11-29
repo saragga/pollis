@@ -432,7 +432,8 @@ export function chatPageHtml(language: string, writeIn: string): string {
 		#attachment img { max-height: 64px; border: 1px solid var(--vscode-widget-border); border-radius: 6px; }
 		.composer .top { display: flex; align-items: flex-start; gap: 6px; }
 		textarea { display: block; flex: 1; min-width: 0; width: 100%; resize: none; min-height: 24px; max-height: 160px; font: inherit; padding: 2px 2px; color: inherit; background: transparent; border: none; outline: none; }
-		.tools { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
+		/* The row of + and the arrow under a thin line across the composer, from edge to edge, as in Ask Pollis */
+		.tools { display: flex; align-items: center; gap: 2px; margin: 6px -10px 0 -10px; padding: 4px 10px 0 10px; border-top: 1px solid var(--vscode-widget-border, var(--vscode-input-border, rgba(128, 128, 128, 0.35))); }
 		.tools .add { margin-right: auto; }
 		button.icon { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; color: var(--vscode-foreground); background: transparent; }
 		button.icon:hover { background: var(--vscode-toolbar-hoverBackground); }

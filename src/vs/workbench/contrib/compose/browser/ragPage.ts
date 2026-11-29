@@ -28,6 +28,7 @@ import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { RAG_METADATA } from '../../model/browser/webviews/rag.data.js';
+import { namesLabelHtml, stepIntroHtml } from '../../model/browser/webviews/scaffoldParts.js';
 import { buildWebviewHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
@@ -483,14 +484,11 @@ async function openRagPage(accessor: ServicesAccessor): Promise<void> {
 function pageHtml(): string {
 	const text = {
 		title: localize('rag.title', "Retrieval-Augmented Generation"),
-		intro: localize('rag.intro', "A model answers from the passages of a collection of your documents: the documents are read and cut into passages, each passage is embedded, the passages nearest to a question are found, and the model answers from them. Each collection has its own index, in {0}.", '<span class="yellow">~/.pollis/rag</span>'),
 		collection: localize('rag.collection', "Collection"),
 		newCollection: localize('rag.newCollection', "New Collection..."),
 		rename: localize('rag.rename', "Rename..."),
 		delete: localize('rag.delete', "Delete..."),
 		noCollection: localize('rag.noCollection', "No collection yet: New Collection... makes one."),
-		ingestion: localize('rag.ingestion', "Document Ingestion"),
-		ingestionIntro: localize('rag.ingestionIntro', "The documents of the collection: PDF, Markdown and text files. They stay where they are; the collection keeps their paths. A click on a title opens the document."),
 		addFiles: localize('rag.addFiles', "Add Files..."),
 		noDocuments: localize('rag.noDocuments', "No documents in this collection yet: Add Files... puts them in."),
 		titleColumn: localize('rag.titleColumn', "Title"),
@@ -500,8 +498,6 @@ function pageHtml(): string {
 		present: localize('rag.present', "Found"),
 		missing: localize('rag.missing', "Missing"),
 		remove: localize('rag.remove', "Remove"),
-		chunking: localize('rag.chunking', "Chunking"),
-		chunkingIntro: localize('rag.chunkingIntro', "Each document is cut into passages of about the same number of words. Shorter passages are found more precisely; longer ones give the model more to answer from."),
 		passageLength: localize('rag.passageLength', "Passage Length"),
 		aboutWords: localize('rag.aboutWords', "About {0} words", '{0}'),
 		notCut: localize('rag.notCut', "The passages are cut when the index is built, in step 3; then the passages of each document are shown here."),
@@ -512,8 +508,6 @@ function pageHtml(): string {
 		hide: localize('rag.hide', "Hide"),
 		firstPassages: localize('rag.firstPassages', "The first {0} passages of {1}", SHOWN_PASSAGES, '{1}'),
 		page: localize('rag.page', "Page {0}", '{0}'),
-		embedding: localize('rag.embedding', "Embedding"),
-		embeddingIntro: localize('rag.embeddingIntro', "An embedding model turns each passage into a vector, so that the passages nearest in meaning to a question are found. Each passage is embedded once by each model, ever: building again, or another collection, takes it from {0}.", '<span class="yellow">~/.pollis/documents/embeddings.duckdb</span>'),
 		embeddingModel: localize('rag.embeddingModel', "Embedding Model"),
 		noModels: localize('rag.noModels', "No embedding model on this computer yet: Compose > Local AI Models downloads them."),
 		build: localize('rag.build', "Build the Index"),
@@ -533,8 +527,6 @@ function pageHtml(): string {
 			noDuckDB: localize('rag.errorNoDuckDB', "DuckDB.jl could not be installed."),
 			failed: localize('rag.errorFailed', "The index could not be built."),
 		},
-		retrieval: localize('rag.retrieval', "Retrieval"),
-		retrievalIntro: localize('rag.retrievalIntro', "A question is searched in the index by its words (BM25) and by its meaning (the cosine of its embedding with each passage's), the two lists fused by their ranks: the passages a model would answer from. Try questions here to see what the collection gives."),
 		question: localize('rag.question', "Question"),
 		questionPlaceholder: localize('rag.questionPlaceholder', "Ask about the documents of the collection"),
 		passagesFound: localize('rag.passagesFound', "Passages"),
@@ -548,8 +540,6 @@ function pageHtml(): string {
 			modelNotStarted: localize('rag.wordsOnlyModelNotStarted', "Searched by words only: the embedding model did not start."),
 		},
 		score: localize('rag.score', "Score {0}", '{0}'),
-		reranking: localize('rag.reranking', "Reranking"),
-		rerankingIntro: localize('rag.rerankingIntro', "Optional. A reranker reads the question together with each passage found in step 4 and scores how well the passage answers it: more precise than the search, but too slow for a whole collection. So find more passages in step 4, say 30, and keep the best of them here."),
 		rerankOn: localize('rag.rerankOn', "Answer from the passages kept"),
 		reranker: localize('rag.reranker', "Reranker"),
 		keep: localize('rag.keep', "Keep"),
@@ -563,8 +553,6 @@ function pageHtml(): string {
 			searchFirst: localize('rag.rerankSearchFirst', "Search a question first, in step 4."),
 			failed: localize('rag.rerankFailed', "The reranker did not answer. {0}", '{0}'),
 		},
-		generation: localize('rag.generation', "Generation"),
-		generationIntro: localize('rag.generationIntro', "A model answers the question of step 4 from the passages found there, or from those kept in step 5, citing them by their numbers. A local model runs on this computer; a cloud model needs its key, set in Ask Pollis."),
 		answeringModel: localize('rag.answeringModel', "Answering Model"),
 		onThisComputer: localize('rag.onThisComputer', "On This Computer"),
 		cloud: localize('rag.cloud', "Cloud"),
@@ -576,29 +564,9 @@ function pageHtml(): string {
 		stopped: localize('rag.stopped', "Stopped."),
 		kinds: { pdf: 'PDF', markdown: 'Markdown', text: localize('rag.text', "Text") },
 	};
-	return buildWebviewHtml({
-		title: text.title,
-		introHtml: text.intro,
-		extraCss: `
-		${compareCss}
-		.missing { color: var(--vscode-errorForeground); }
-		input[type=text], input[type=number] { font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border-radius: 2px; padding: 3px 6px; }
-		/* Every field in the blue of a field chosen, chosen or not */
-		input[type=text], input[type=number], select, textarea { border: 1px solid var(--vscode-focusBorder); }
-		input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; }
-		input::placeholder { color: var(--vscode-input-placeholderForeground); }
-		.passage { margin: 8px 0; padding: 8px 12px; border-left: 2px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); max-width: 900px; }
-		.passage .small { margin-bottom: 4px; }
-		.passage .text { white-space: pre-wrap; line-height: 1.4; }
-		${askAnswerCss}
-		.answering { max-width: 900px; margin-top: 8px; }
-`,
-		steps: [
-			{
-				id: 'step-ingestion',
-				title: text.ingestion,
-				bodyHtml: `
-		<p class="hint">${text.ingestionIntro}</p>
+	// The controls of each step, by its id in rag.toml
+	const controls: Record<string, string> = {
+		ingestion: `
 		<div class="row">
 			<span class="small">${text.collection}</span> <select id="collections"></select>
 			<span class="bar">
@@ -615,12 +583,7 @@ function pageHtml(): string {
 			<tbody id="documentsBody"></tbody>
 		</table>
 `,
-			},
-			{
-				id: 'step-chunking',
-				title: text.chunking,
-				bodyHtml: `
-		<p class="hint">${text.chunkingIntro}</p>
+		chunking: `
 		<div class="row"><span class="small">${text.passageLength}</span> <select id="words">${PASSAGE_WORDS.map(words => `<option value="${words}">${text.aboutWords.replace('{0}', String(words))}</option>`).join('')}</select></div>
 		<p class="hint" id="otherWords" hidden></p>
 		<p class="hint" id="notCut" hidden>${text.notCut}</p>
@@ -633,24 +596,14 @@ function pageHtml(): string {
 			<div id="shownPassages"></div>
 		</div>
 `,
-			},
-			{
-				id: 'step-embedding',
-				title: text.embedding,
-				bodyHtml: `
-		<p class="hint">${text.embeddingIntro}</p>
+		embedding: `
 		<p class="hint" id="noModels" hidden>${text.noModels}</p>
 		<div class="row"><span class="small">${text.embeddingModel}</span> <select id="model"></select></div>
 		<p class="hint" id="otherModel" hidden>${text.otherModel}</p>
 		<div class="settings"><span class="bar"><button class="action current" id="build" disabled>${text.build}</button></span></div>
 		<div class="small status" id="buildStatus"></div>
 `,
-			},
-			{
-				id: 'step-retrieval',
-				title: text.retrieval,
-				bodyHtml: `
-		<p class="hint">${text.retrievalIntro}</p>
+		retrieval: `
 		<div class="row">
 			<span class="small">${text.question}</span>
 			<input type="text" class="grow" id="question" placeholder="${text.questionPlaceholder}">
@@ -661,12 +614,7 @@ function pageHtml(): string {
 		<div class="small status" id="searchStatus"></div>
 		<div id="foundPassages"></div>
 `,
-			},
-			{
-				id: 'step-reranking',
-				title: text.reranking,
-				bodyHtml: `
-		<p class="hint">${text.rerankingIntro}</p>
+		reranking: `
 		<p class="hint" id="noRerankers" hidden>${text.noRerankers}</p>
 		<div class="row">
 			<span class="small">${text.reranker}</span> <select id="reranker"></select>
@@ -678,12 +626,7 @@ function pageHtml(): string {
 		<div class="small status" id="rerankStatus"></div>
 		<div id="rerankedPassages"></div>
 `,
-			},
-			{
-				id: 'step-generation',
-				title: text.generation,
-				bodyHtml: `
-		<p class="hint">${text.generationIntro}</p>
+		generation: `
 		<div class="row">
 			<span class="small">${text.answeringModel}</span> <select id="answerModel"></select>
 			<span class="bar"><button class="action current" id="answer" disabled>${text.answer}</button></span>
@@ -694,8 +637,26 @@ function pageHtml(): string {
 			<div class="sources" id="answerSources"></div>
 		</div>
 `,
-			},
-		],
+	};
+	return buildWebviewHtml({
+		title: text.title,
+		introHtml: namesLabelHtml(RAG_METADATA.rag.intro ?? ''),
+		extraCss: `
+		${compareCss}
+		.missing { color: var(--vscode-errorForeground); }
+		input[type=text], input[type=number] { font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border-radius: 2px; padding: 3px 6px; }
+		/* Every field in the blue of a field chosen, chosen or not */
+		input[type=text], input[type=number], select, textarea { border: 1px solid var(--vscode-focusBorder); }
+		input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; }
+		input::placeholder { color: var(--vscode-input-placeholderForeground); }
+		.passage { margin: 8px 0; padding: 8px 12px; border-left: 2px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); max-width: 900px; }
+		.passage .small { margin-bottom: 4px; }
+		.passage .text { white-space: pre-wrap; line-height: 1.4; }
+		${askAnswerCss}
+		.answering { max-width: 900px; margin-top: 8px; }
+`,
+		// Each step's title and introduction from rag.toml, then its controls
+		steps: (RAG_METADATA.rag.steps ?? []).map(step => ({ id: `step-${step.id}`, title: step.title, bodyHtml: stepIntroHtml(step) + (controls[step.id] ?? '') })),
 		pageScriptJs: `
 	const TEXT = ${JSON.stringify(text)};
 	const SPINNER = '${spinnerSvg}';

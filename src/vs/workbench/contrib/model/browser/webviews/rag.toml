@@ -1,6 +1,8 @@
 # Retrieval-Augmented Generation Webview Configuration
-# A page of Compose in the Time Arrow style of the scaffold, not a panel: only its Powered by and Learn More. `pageCommand` is the command
-# that opens it, which a panel's contribution file would say. The build script generates:
+# A page of Compose in the Time Arrow style of the scaffold: its introduction, its six steps' titles and introductions,
+# its Powered by and Learn More are here; the controls of each step (collections, documents, models, the search and the
+# answer) are made by compose/browser/ragPage.ts and put in the step of the same id. `pageCommand` is the command that
+# opens it. Names in backticks are shown in yellow. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/rag.data.ts
 # Run: npm run gulp compile-toml
 
@@ -8,6 +10,38 @@
 title = "Retrieval-Augmented Generation"
 viewType = "pollis.retrievalAugmentedGeneration"
 pageCommand = "pollis.retrievalAugmentedGeneration"
+style = "timeArrow"
+intro = "A model answers from the passages of a collection of your documents: the documents are read and cut into passages, each passage is embedded, the passages nearest to a question are found, and the model answers from them. Each collection has its own index, in `~/.pollis/rag`."
+
+[[steps]]
+id = "ingestion"
+title = "Document Ingestion"
+intro = "The documents of the collection: PDF, Markdown and text files. They stay where they are; the collection keeps their paths. A click on a title opens the document."
+
+[[steps]]
+id = "chunking"
+title = "Chunking"
+intro = "Each document is cut into passages of about the same number of words. Shorter passages are found more precisely; longer ones give the model more to answer from."
+
+[[steps]]
+id = "embedding"
+title = "Embedding"
+intro = "An embedding model turns each passage into a vector, so that the passages nearest in meaning to a question are found. Each passage is embedded once by each model, ever: building again, or another collection, takes it from `~/.pollis/documents/embeddings.duckdb`."
+
+[[steps]]
+id = "retrieval"
+title = "Retrieval"
+intro = "A question is searched in the index by its words (BM25) and by its meaning (the cosine of its embedding with each passage's), the two lists fused by their ranks: the passages a model would answer from. Try questions here to see what the collection gives."
+
+[[steps]]
+id = "reranking"
+title = "Reranking"
+intro = "Optional. A reranker reads the question together with each passage found in step 4 and scores how well the passage answers it: more precise than the search, but too slow for a whole collection. So find more passages in step 4, say 30, and keep the best of them here."
+
+[[steps]]
+id = "generation"
+title = "Generation"
+intro = "A model answers the question of step 4 from the passages found there, or from those kept in step 5, citing them by their numbers. A local model runs on this computer; a cloud model needs its key, set in Ask Pollis."
 
 [[packages]]
 name = "DuckDB.jl"
