@@ -1,6 +1,6 @@
 % Pollis drill-down: Automatic Transcription, reading manuscripts and early printed books with a model: the phases of a
 % transcription, from the page image to the text and its evaluation, the models and methods behind each, the corpora
-% they are trained on, what Explore > Transcription does in Pollis, and HistoricalATR.jl (28 November 2026).
+% they are trained on, what Explore > Transcription does in Pollis, and HistoricalATR.jl (29 November 2026).
 % Compile with: latexmk -pdf workflow_transcription.tex
 \input{workflow_style}
 
@@ -1119,15 +1119,17 @@ new characters added (\texttt{resize = :union}), on 8 threads of an Apple M4:
  & \multicolumn{2}{c}{\textbf{CER}} & \multicolumn{2}{c}{\textbf{WER}} \\
 \textbf{Lines} & before & after & before & after \\
 \midrule
-Held out, pages 9, 306, 478 (95 lines) & @HB@ & @HA@ & @HWB@ & @HWA@ \\
-Diagram, page 37 (27 lines) & @DB@ & @DA@ & @DWB@ & @DWA@ \\
-Mathematics, page 141 (13 lines) & @MB@ & @MA@ & @MWB@ & @MWA@ \\
+Held out, pages 9, 306, 478 (95 lines) & 1.30\% & 0.29\% & 8.43\% & 1.98\% \\
+Diagram, page 37 (27 lines) & 1.44\% & 0.33\% & 9.68\% & 1.94\% \\
+Mathematics, page 141 (13 lines) & 3.04\% & 2.58\% & 17.14\% & 16.19\% \\
 \bottomrule
 \end{tabularx}
 \end{center}
-@RUN@ The rates are those of the lines kept, the same lines before and after, against TCP's text as the model
+One character the model had no label for, $\times$, was added. The best epoch was the first, with a validation
+character error rate of 0.29\% (word error rate 1.88\%); training stopped after 10 more without a better one, in
+0.44 hours. The rates are those of the lines kept, the same lines before and after, against TCP's text as the model
 normalises it; the lines the alignment leaves out, the hardest, are not in them. The model learns TCP's conventions
-where they are not the page's: s for ſ, and Q.E.D. for Q. E. D.
+where they are not the page's: s for ſ, and Q.E.D. for Q.~E.~D.
 
 \section{Menu items}\label{sec:menu}
 \begin{center}\small
