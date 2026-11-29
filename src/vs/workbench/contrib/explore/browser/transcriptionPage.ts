@@ -527,7 +527,7 @@ async function openTranscriptionPage(accessor: ServicesAccessor): Promise<void> 
 				canSelectFiles: true,
 				canSelectFolders: false,
 				canSelectMany: false,
-				filters: [{ name: localize('transcription.modelFiles', "Kraken Model"), extensions: ['mlmodel'] }],
+				filters: [{ name: localize('transcription.modelFiles', "Kraken Model"), extensions: ['mlmodel', 'safetensors'] }],
 			});
 			if (files?.length) {
 				modelFile = files[0];
@@ -592,7 +592,7 @@ function pageHtml(): string {
 		chooseModel: localize('transcription.chooseModel', "Choose..."),
 		downloaded: localize('transcription.downloaded', "Downloaded."),
 		notDownloaded: localize('transcription.notDownloaded', "Downloaded from Zenodo (16 MB) the first time it is used, then kept."),
-		needModel: localize('transcription.needModel', "Choose the model file, a Kraken .mlmodel."),
+		needModel: localize('transcription.needModel', "Choose the model file, a Kraken .mlmodel or .safetensors file."),
 		transcribe: localize('transcription.transcribe', "Transcribe"),
 		transcribeIntro: localize('transcription.transcribeIntro', "The Julia REPL reads every line of the page with the model and writes the text read to {0}, next to the page file, which step 5 shows as soon as it is written. The lines are read on the REPL's threads.", '{0}'),
 		code: localize('transcription.code', "Julia Code"),

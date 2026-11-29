@@ -539,7 +539,7 @@ recognition models of Kraken, in the Julia REPL, without Python.
     repository (5 MB) the first time it is used, then kept. The step draws the outline and baseline of each line on
     the image, those of a chosen page file too.
   \item \textbf{Model}: \ui{CATMuS Medieval 1.6.2}, downloaded from Zenodo (16 MB) the first time it is used, then
-    kept, or \ui{A Model File of Your Own}, a Kraken \file{.mlmodel}.
+    kept, or \ui{A Model File of Your Own}, a Kraken \file{.mlmodel} or \file{.safetensors} file.
   \item \textbf{Transcribe}: the Julia code that reads every line, which \ui{Transcribe} sends to the Julia REPL. The
     lines are read on the REPL's threads.
   \item \textbf{Text}: the page image with the outline of each line drawn on it, and the text read beside each line;
@@ -586,7 +586,8 @@ write_predictions("page.transcription.json", page, predictions)
 \texttt{write\_page\_xml(path, segmentation)} & The layout file of step 2, in PAGE \\
 \texttt{load\_model(:catmus\_medieval)} & The CATMuS Medieval model, downloaded the first time and checked by its
   SHA-256 checksum \\
-\texttt{load\_model(path)} & A Kraken recognition model from its \file{.mlmodel} file \\
+\texttt{load\_model(path)} & A Kraken recognition model from its file, Core ML (\file{.mlmodel}) or safetensors
+  (\file{.safetensors}, Kraken 7.2's default) \\
 \texttt{read\_page(path)} & The image and text lines of an ALTO or PAGE file \\
 \texttt{recognize(model, page)} & The text of each line, read on Julia's threads \\
 \texttt{write\_predictions(path, page, predictions)} & The results file of step 5 \\
@@ -836,10 +837,19 @@ CATMuS-Print's are, are trained with HistoricalATR's own backward pass only, whi
 normalisation.
 
 \subsection{Saving a fine-tuned model}
-\texttt{save\_model} writes a recognition model into the Kraken model file (\file{.mlmodel}, a Core ML file) it was
-read from: the weights of each layer, the number of output labels, the codec, the VGSL specification of the network
-and Kraken's metadata, as they now are. A model saved unchanged gives that file again, byte for byte. Kraken, HistoricalATR
-and the Model step of the Transcription page read the file.
+\texttt{save\_model} writes a recognition model in the format of the file's extension. As \file{.safetensors},
+Kraken 7.2's default, it writes the weights of each layer in PyTorch's layout, named as Kraken names them, with
+Kraken's metadata, the codec and the VGSL specification as they now are, whatever file the model was read from, so
+that a Core ML model is converted as Kraken's \texttt{convert\_models} converts it. As \file{.mlmodel}, for a model
+read from a Core ML file, it writes that file with the weights of each layer, the number of output labels, the codec,
+the VGSL specification of the network and Kraken's metadata as they now are; a model saved unchanged gives that file
+again, byte for byte. Kraken, HistoricalATR and the Model step of the Transcription page read either file.
+
+\texttt{recognize}, \texttt{fine\_tune} and \texttt{segment} work with any model that implements HistoricalATR's
+interface, \texttt{AbstractRecognizer} or \texttt{AbstractSegmenter}: how a line image (or a page) is prepared, the
+network's output, how that output is decoded, and, for training, the network's layers with their weights and the
+model with new layers and labels, and a writer. Kraken's models, from either format, are \texttt{KrakenRecognizer}
+and \texttt{KrakenSegmenter}.
 
 The model \texttt{fine\_tune} returns carries the metadata Kraken gives a model it has trained: the validation
 accuracies of each epoch up to the best, the image mode of the training lines, and the codec and VGSL specification,
