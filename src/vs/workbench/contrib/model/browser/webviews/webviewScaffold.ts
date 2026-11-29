@@ -793,7 +793,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'${parts.allowWebAssembly ? ` 'wasm-unsafe-eval'` : ''} https://*.vscode-resource.vscode-cdn.net; img-src data: https://*.vscode-resource.vscode-cdn.net${parts.imgSrc ? ` ${parts.imgSrc}` : ''}; font-src data:;${parts.connectSrc ? ` connect-src ${parts.connectSrc};` : ''}">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'${parts.allowWebAssembly ? ` 'wasm-unsafe-eval'` : ''} https://*.vscode-resource.vscode-cdn.net; img-src data: https://*.vscode-resource.vscode-cdn.net${parts.imgSrc ? ` ${parts.imgSrc}` : ''}; font-src data: https://*.vscode-resource.vscode-cdn.net;${parts.connectSrc ? ` connect-src ${parts.connectSrc};` : ''}">
 	<title>${parts.title}</title>
 	<style>
 		${pageBaseCss}
@@ -937,6 +937,9 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.scaffold-inputs .form-row > .scaffold-input:has(> .radio-group) { flex: 0 1 auto; }
 		.scaffold-inputs .scaffold-input:has(> .radio-group) > .form-label { flex: 0 0 auto; }
 		.radio-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		/* A name of a file, format or package in a choice's label, written in backticks in the TOML */
+		.radio-option .label-name { color: #e8a33d; }
+		body.vscode-light .radio-option .label-name { color: #a8650d; }
 		/* The inputs sit in a card that continues the active tab, a little apart from the code below */
 		.scaffold-inputs { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 0 6px 6px 6px; padding: 16px 20px 4px; margin-bottom: 12px; }
 		.scaffold-inputs:not(:has(.form-row:not([hidden]))) { display: none; }
@@ -1042,7 +1045,7 @@ ${parts.inputsHtml ? `\t\t<div class="scaffold-inputs" id="scaffold-inputs">\n${
 				</span>
 				<span class="code-btn-group">
 					<button class="code-action-btn" id="btn-copy">Copy</button>
-					<button class="code-action-btn" id="btn-julia-repl">Julia REPL</button>
+					<button class="code-action-btn" id="btn-julia-repl" title="Run the code in the Julia REPL, the Julia session in the terminal at the bottom of the window">Run</button>
 					<button class="code-action-btn" id="btn-new-file" title="Send the code to a new file in the editor">Editor</button>
 					<button class="code-action-btn" id="btn-notebook" title="Send the code to a Jupyter notebook">Jupyter</button>
 					<button class="code-action-btn" id="btn-pluto" title="Send the code to a Pluto notebook">Pluto</button>
@@ -1664,9 +1667,9 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				+ '<span class="code-btn-group">'
 				+ '<button class="code-action-btn" data-act="copy">Copy</button>'
 				+ (sql
-					? '<button class="code-action-btn" data-act="duckdbRepl" title="Run the query in the duckdb&gt; terminal, where Pollis&#39;s databases are attached by their names">DuckDB REPL</button>'
+					? '<button class="code-action-btn" data-act="duckdbRepl" title="Run the query in the DuckDB REPL, the duckdb&gt; terminal at the bottom of the window, where Pollis&#39;s databases are attached by their names">Run</button>'
 					+ '<button class="code-action-btn" data-act="newFile" title="Open the query in a new SQL file, to change it before running it">Editor</button>'
-					: '<button class="code-action-btn" data-act="juliaRepl">Julia REPL</button>'
+					: '<button class="code-action-btn" data-act="juliaRepl" title="Run the code in the Julia REPL, the Julia session in the terminal at the bottom of the window">Run</button>'
 					+ '<button class="code-action-btn" data-act="newFile" title="Send the code to a new file in the editor">Editor</button>'
 					+ '<button class="code-action-btn" data-act="notebook" title="Send the code to a Jupyter notebook">Jupyter</button>'
 					+ '<button class="code-action-btn" data-act="pluto" title="Send the code to a Pluto notebook">Pluto</button>')

@@ -240,16 +240,21 @@ export interface IModelInput {
 /**
  * A view of a step of a Time Arrow panel (`[[steps.views]]`): a file the step's code writes, drawn on the page image it
  * names as soon as it is written. `file` is a path with `{{id}}` placeholders, `{{id:stem}}` being the path without
- * its last extension.
+ * its last extension and `{{id:dir}}` its folder. It is shown in a window that folds to its bar and fills the panel.
  */
 export interface IModelStepView {
 	/**
 	 * `layout`: the text lines of an ALTO or PAGE file, the outline and baseline of each, drawn on the image. `lineText`:
 	 * the text read on each line, as HistoricalATR.jl's `write_predictions` writes it, beside the image, a line and its
-	 * outline lit together.
+	 * outline lit together. `model`: a recognition model, as HistoricalATR.jl's `write_model_summary` writes it, its
+	 * layers drawn one after the other and its alphabet in a table.
 	 */
-	readonly kind: 'layout' | 'lineText';
+	readonly kind: 'layout' | 'lineText' | 'model';
 	readonly file: string;
+	/** The title of its window, when not that of its kind. */
+	readonly title?: string;
+	/** Shown on the right half of the card, beside the step's inputs, rather than under its code. */
+	readonly beside?: boolean;
 	/** Show the view only while another input matches, as `id=a|b` or `id!=a|b`; join several conditions with `&`. */
 	readonly when?: string;
 	/** What the view says until the file is written. */

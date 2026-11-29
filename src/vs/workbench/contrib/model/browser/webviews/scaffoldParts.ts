@@ -121,10 +121,10 @@ function modelsAttr(models: string[] | undefined, when?: string): string {
 function radioGroupHtml(input: IModelInput, inputs: readonly IModelInput[], previewBeside: boolean): string {
 	const options = input.options ?? [];
 	const chosen = options.find(o => o.value === input.default && !o.disabled) ?? options.find(o => !o.disabled);
-	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
+	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label.replace(/`/g, ''))}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
 	const radios = options.map(o => {
 		const beside = o.input ? inputs.find(i => i.id === o.input && i.kind !== 'radio') : undefined;
-		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}> ${htmlEsc(o.label)}</label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
+		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="radio-label">${namesLabelHtml(o.label)}</span></label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
 	}).join('\n');
 	return `<div class="radio-group" role="radiogroup" aria-label="${htmlEsc(input.label)}">
 					${select}
@@ -135,6 +135,11 @@ ${radios}
 /** The ids of the inputs that `radio` inputs show beside one of their choices. */
 function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
 	return new Set(inputs.flatMap(input => input.kind === 'radio' ? (input.options ?? []).flatMap(o => o.input ? [o.input] : []) : []));
+}
+
+/** A choice's label, each name of a file, format or package written in backticks shown in their yellow. */
+function namesLabelHtml(label: string): string {
+	return htmlEsc(label).replace(/`(?<name>[^`]+)`/g, '<span class="label-name">$<name></span>');
 }
 
 /** An input with its label above it, or, `withLabel` false, beside a choice of a `radio` input, which names it. */
@@ -276,10 +281,12 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 			parts.push(`<ul>${section.items.map(item => `<li>${htmlEsc(item)}</li>`).join('')}</ul>`);
 		}
 	}
-	// An image file input's preview takes the right half of the card, the inputs the left
+	// An image file input's preview, and the views shown beside the inputs, take the right half of the card, the inputs the left
 	const previewInput = step.inputs.find(input => input.preview && input.fileTypes?.length && !input.kind);
-	if (previewInput) {
-		parts.push(`<div class="scaffold-inputs with-preview">\n<div class="scaffold-inputs-fields">\n${buildInputsHtml(step.inputs, true)}\n</div>\n${filePreviewHtml(previewInput)}\n</div>`);
+	const views = (step.views ?? []).map((view, index) => ({ view, html: stepViewHtml(view, `${key}-view-${index + 1}`) }));
+	const beside = [...previewInput ? [filePreviewHtml(previewInput)] : [], ...views.filter(({ view }) => view.beside).map(({ html }) => html)];
+	if (beside.length) {
+		parts.push(`<div class="scaffold-inputs with-preview">\n<div class="scaffold-inputs-fields">\n${buildInputsHtml(step.inputs, !!previewInput)}\n</div>\n<div class="scaffold-inputs-beside">\n${beside.join('\n')}\n</div>\n</div>`);
 	} else if (step.inputs.length) {
 		parts.push(`<div class="scaffold-inputs">\n${buildInputsHtml(step.inputs)}\n</div>`);
 	}
@@ -287,7 +294,7 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(localize('scaffold.timeArrow.code', "Code of Step {0}", number)), ''));
 	}
 	// The files the step's code writes, drawn under it
-	(step.views ?? []).forEach((view, index) => parts.push(stepViewHtml(view, `${key}-view-${index + 1}`)));
+	views.filter(({ view }) => !view.beside).forEach(({ html }) => parts.push(html));
 	for (const action of step.actions) {
 		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.label), htmlEsc(action.desc)));
 	}

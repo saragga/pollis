@@ -15,6 +15,7 @@ intro = "Transcription reads the text of a manuscript page by automatic text rec
 [[packages]]
 name = "HistoricalATR.jl"
 github = "https://github.com/Trumpingtons/HistoricalATR.jl"
+minimum = "0.2.2"
 
 [[wikis]]
 name = "Overview"
@@ -227,9 +228,10 @@ empty = "The lines show here, drawn on the page image, once a lines file is take
 [[steps]]
 id = "model"
 title = "Recognition Model: Layers, Weights and Alphabet"
-intro = "Loads the recognition model: its layers, its weights and its alphabet. CATMuS Medieval 1.6.2, downloaded from Zenodo the first time (16 MB), or a model of your own."
+intro = "Loads the recognition model's data: its layers, its weights and its alphabet. The data of CATMuS Medieval 1.6.2, downloaded from Zenodo the first time (16 MB), or of an alternative pre-trained model."
 code = '''
 {{?recognizer=catmus}}model = load_model(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
+{{?recognizer=catmus}}summary_file = joinpath(dirname(expanduser(raw"{{modelFile}}")), "catmus_medieval.model.json")
 {{?recognizer=own}}model_file = expanduser(raw"{{modelFile}}")
 {{?recognizer=own}}# The example: CATMuS Medieval saved as a model file of your own, the first time. Replace it with a model file of yours
 {{?recognizer=own}}if !isfile(model_file) && basename(model_file) == "my_model.safetensors"
@@ -237,22 +239,27 @@ code = '''
 {{?recognizer=own}}	save_model(model_file, load_model(:catmus_medieval))
 {{?recognizer=own}}end
 {{?recognizer=own}}model = load_model(model_file)
+{{?recognizer=own}}summary_file = splitext(model_file)[1] * ".model.json"
+# The model's layers and alphabet, shown beside its choice
+mkpath(dirname(summary_file))
+{{?recognizer=catmus}}write_model_summary(summary_file, model; name = "CATMuS Medieval 1.6.2")
+{{?recognizer=own}}write_model_summary(summary_file, model; name = basename(model_file))
 '''
 
 [[steps.inputs]]
 id = "recognizer"
-label = "Model"
+label = "Model Data"
 kind = "radio"
-tooltip = "CATMuS Medieval 1.6.2: a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. A Neural Network of Your Own: a recognition model saved as a .mlmodel (Core ML) or .safetensors file."
+tooltip = "CATMuS Medieval 1.6.2: a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. Alternative Neural Network: a pre-trained recognition model saved as a .mlmodel (Core ML) or .safetensors file."
 default = "catmus"
 
 [[steps.inputs.options]]
 value = "catmus"
-label = "CATMuS Medieval 1.6.2: a Neural Network Trained on More Than 200 Medieval Manuscripts"
+label = "CATMuS Medieval 1.6.2"
 
 [[steps.inputs.options]]
 value = "own"
-label = "A Neural Network of Your Own (.mlmodel or .safetensors)"
+label = "Alternative Neural Network (`.mlmodel` or `.safetensors`)"
 input = "modelFile"
 
 [[steps.inputs]]
@@ -264,6 +271,20 @@ defaultFolder = "data/examples"
 chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "recognizer=own"
+
+[[steps.views]]
+kind = "model"
+file = "{{modelFile:dir}}/catmus_medieval.model.json"
+when = "recognizer=catmus"
+beside = true
+empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
+
+[[steps.views]]
+kind = "model"
+file = "{{modelFile:stem}}.model.json"
+when = "recognizer=own"
+beside = true
+empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
 
 [[steps]]
 id = "transcribe"

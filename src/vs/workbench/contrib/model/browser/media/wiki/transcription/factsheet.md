@@ -41,6 +41,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 2.2: the text lines blla finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
 | **Lines file of one's own** (`.xml`) | Read | ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder |
 | **Model file** (`.mlmodel` or `.safetensors`) | Read | A Kraken recognition model of the user's own; left empty, the example, `my_model.safetensors`, CATMuS Medieval saved by the Recognition Model step the first time |
+| **Model summary** (`.model.json`) | Written | By the Recognition Model step, next to the model file, or `catmus_medieval.model.json` in the folder of the example: the model's layers, each with its output and number of weights, and its alphabet |
 | **Results file** (`.transcription.json`) | Written | Next to the lines file, by the Transcribe step: the image and, for each line, its id, baseline, polygon, the text read and the lines file's own transcription |
 
 ## Key Functions of HistoricalATR.jl
@@ -54,6 +55,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `load_model(:catmus_medieval)` | The CATMuS Medieval model, downloaded the first time |
 | `load_model(path)` | A Kraken recognition model from its `.mlmodel` or `.safetensors` file |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
+| `write_model_summary(path, model)` | The layers and alphabet of a recognition model, as JSON, for the window of the Recognition Model step |
 | `read_page(path)` | The image and text lines of an ALTO or PAGE file |
 | `recognize(model, page)` | The text of each line, read on Julia's threads |
 | `write_predictions(path, page, predictions)` | The results file of the Transcribe step |

@@ -5,12 +5,15 @@
 
 import { localize } from '../../../../../nls.js';
 import { IModelInput, IModelStepView } from '../common/model.types.js';
+import { sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss } from './webviewPager.js';
 
 /**
  * The file inputs and the views of the steps of a Time Arrow panel. A file input has OK and Choose... beside it, and
  * an image file input shows the image it takes, small and framed, under it. A view draws a file the step's code writes
  * on the page image the file names, as soon as the Julia REPL writes it: the lines of an ALTO or PAGE file, or the text
- * read on each line beside the image. The scaffold's handler (handlers/scaffoldViews.ts) reads and watches the files.
+ * read on each line beside the image, or the layers and alphabet of a recognition model. The image of a file input and
+ * every view are shown in a window, which folds to its bar and fills the panel. The scaffold's handler
+ * (handlers/scaffoldViews.ts) reads and watches the files.
  */
 
 /** Escape HTML special characters. */
@@ -34,9 +37,51 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 				${filePreviewHtml(input)}` : ''}`;
 }
 
-/** The preview of an image file input, small and framed, hidden until it has an image. */
+/** The preview of an image file input, in a window titled with the input's label, hidden until it has an image. */
 export function filePreviewHtml(input: IModelInput): string {
-	return `<div class="file-preview" data-file-preview="${input.id}" hidden><img alt=""></div>`;
+	return `<div class="file-preview" data-file-preview="${input.id}" hidden>${detailWindowHtml(input.label, '<img class="preview-img" alt="">')}</div>`;
+}
+
+const CHEVRON_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg>';
+// The codicons of the panel's own button, screen-full and screen-normal, as the terminal's Maximize Panel shows them
+const MAXIMISE_SVG = '<svg class="icon-maximise" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3.75 3C3.33579 3 3 3.33579 3 3.75V5.5C3 5.77614 2.77614 6 2.5 6C2.22386 6 2 5.77614 2 5.5V3.75C2 2.7835 2.7835 2 3.75 2H5.5C5.77614 2 6 2.22386 6 2.5C6 2.77614 5.77614 3 5.5 3H3.75ZM10 2.5C10 2.22386 10.2239 2 10.5 2H12.25C13.2165 2 14 2.7835 14 3.75V5.5C14 5.77614 13.7761 6 13.5 6C13.2239 6 13 5.77614 13 5.5V3.75C13 3.33579 12.6642 3 12.25 3H10.5C10.2239 3 10 2.77614 10 2.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12.25C3 12.6642 3.33579 13 3.75 13H5.5C5.77614 13 6 13.2239 6 13.5C6 13.7761 5.77614 14 5.5 14H3.75C2.7835 14 2 13.2165 2 12.25V10.5C2 10.2239 2.22386 10 2.5 10ZM13.5 10C13.7761 10 14 10.2239 14 10.5V12.25C14 13.2165 13.2165 14 12.25 14H10.5C10.2239 14 10 13.7761 10 13.5C10 13.2239 10.2239 13 10.5 13H12.25C12.6642 13 13 12.6642 13 12.25V10.5C13 10.2239 13.2239 10 13.5 10Z"/></svg>';
+const RESTORE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M11 4C11 4.55228 11.4477 5 12 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H12C10.8954 6 10 5.10457 10 4V2.5C10 2.22386 10.2239 2 10.5 2C10.7761 2 11 2.22386 11 2.5V4ZM11 12C11 11.4477 11.4477 11 12 11H13.5C13.7761 11 14 10.7761 14 10.5C14 10.2239 13.7761 10 13.5 10H12C10.8954 10 10 10.8954 10 12V13.5C10 13.7761 10.2239 14 10.5 14C10.7761 14 11 13.7761 11 13.5V12ZM4 11C4.55228 11 5 11.4477 5 12V13.5C5 13.7761 5.22386 14 5.5 14C5.77614 14 6 13.7761 6 13.5V12C6 10.8954 5.10457 10 4 10H2.5C2.22386 10 2 10.2239 2 10.5C2 10.7761 2.22386 11 2.5 11H4ZM5 4C5 4.55228 4.55228 5 4 5H2.5C2.22386 5 2 5.22386 2 5.5C2 5.77614 2.22386 6 2.5 6H4C5.10457 6 6 5.10457 6 4V2.5C6 2.22386 5.77614 2 5.5 2C5.22386 2 5 2.22386 5 2.5V4Z"/></svg>';
+
+/**
+ * A window around `bodyHtml`: a bar with its title, which folds and unfolds it, its `tabs` (each shows the pane of the
+ * body whose data-pane is its id), and a button that makes it fill the page and gives it back its place and size, as
+ * the terminal's Maximize Panel and Restore Size do.
+ */
+function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = []): string {
+	const fold = htmlEsc(localize('scaffoldViews.fold', "Fold or unfold this window"));
+	const maximise = htmlEsc(localize('scaffoldViews.maximise', "Maximize"));
+	const tabsHtml = tabs.length
+		? `<span class="detail-tabs" role="tablist">${tabs.map((tab, index) => `<button class="detail-tab" role="tab" data-tab="${htmlEsc(tab.id)}" aria-selected="${index === 0}">${htmlEsc(tab.label)}</button>`).join('')}</span>`
+		: '';
+	return `<div class="detail-window">
+					<div class="detail-bar">
+						<button class="detail-toggle" aria-expanded="true" title="${fold}"><span class="illus-chevron">${CHEVRON_SVG}</span><span class="detail-title">${htmlEsc(title)}</span></button>${tabsHtml}
+						<span class="detail-actions"><button class="detail-max" aria-pressed="false" title="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button></span>
+					</div>
+					<div class="detail-body">${bodyHtml}</div>
+				</div>`;
+}
+
+/**
+ * The three panes of a model's window: its layers one after the other, the same as a diagram of nodes and links, and its
+ * alphabet in a table that sorts and filters.
+ */
+function modelViewHtml(): string {
+	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Filter: a character, a code point (U+0061), a category or a kind"));
+	const sort = htmlEsc(sortHint());
+	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
+	return `<div class="model-pane" data-pane="layers"><div class="model-layers"></div><div class="small model-total"></div></div>
+					<div class="model-pane" data-pane="diagram" hidden><svg class="model-diagram" role="img" aria-label="${htmlEsc(localize('scaffoldViews.diagram', "Layers Diagram"))}"></svg></div>
+					<div class="model-pane" data-pane="alphabet" hidden>
+						<input type="search" class="model-filter" placeholder="${filter}" aria-label="${filter}">
+						<div class="model-table-box"><table class="model-table stickyHead"><thead><tr>${heading('label', localize('scaffoldViews.label', "Label"))}${heading('text', localize('scaffoldViews.character', "Character"))}${heading('codepoints', localize('scaffoldViews.codePoints', "Code Points"))}${heading('category', localize('scaffoldViews.category', "Category"))}${heading('kind', localize('scaffoldViews.kind', "Kind"))}</tr></thead><tbody></tbody></table></div>
+						<div class="small model-count"></div>
+					</div>`;
 }
 
 /** A view of a step, `key` naming it: its status, then the image with the lines drawn on it, and the text beside it. */
@@ -44,11 +89,15 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once the code of this step has run in the Julia REPL.");
 	const lensTitle = htmlEsc(localize('scaffoldViews.lens', "Magnifying Glass: on or off, as a click on the page image. While it is on, the scroll wheel changes the zoom, and a click or Esc turns it off."));
 	const lensIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
+		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = `<div class="view-image-wrap"><button class="view-lens-btn" aria-pressed="false" title="${lensTitle}" aria-label="${lensTitle}">${lensIcon}</button><div class="view-image"><div class="view-frame"><img alt=""><svg preserveAspectRatio="none"></svg><div class="view-lens" hidden><div class="view-lens-inner"></div></div></div></div></div>`;
-	const body = view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`;
+	const body = view.kind === 'model' ? modelViewHtml()
+		: view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`;
+	const tabs = view.kind === 'model' ? [{ id: 'layers', label: localize('scaffoldViews.layers', "Layers List") }, { id: 'diagram', label: localize('scaffoldViews.diagram', "Layers Diagram") }, { id: 'alphabet', label: localize('scaffoldViews.alphabet', "Alphabet") }] : [];
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
 			<div class="small status step-view-status">${htmlEsc(empty)}</div>
-			<div class="step-view-body" hidden>${body}</div>
+			<div class="step-view-body" hidden>${detailWindowHtml(title, body, tabs)}</div>
 		</div>`;
 }
 
@@ -59,16 +108,96 @@ export const stepViewCss = `
 		.file-status:empty { display: none; }
 		.file-status { margin-top: 4px; }
 		.file-status.missing, .step-view-status.missing { color: var(--vscode-errorForeground); }
-		.file-preview { align-self: flex-start; margin-top: 8px; padding: 4px; border: 1px solid var(--vscode-widget-border); border-radius: 3px; background: var(--vscode-editor-background); }
-		.file-preview img { display: block; max-height: 280px; max-width: min(100%, 420px); }
-		/* A step with an image file input: its inputs on the left half of the card, the image on the right */
+		.file-preview { margin-top: 8px; max-width: 440px; }
+		.file-preview img { display: block; max-height: 280px; max-width: 100%; margin: 0 auto; }
+		/* A step with an image file input, or a view beside its inputs: the inputs on the left half of the card, the window on the right */
 		.scaffold-inputs.with-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-bottom: 16px; }
-		.scaffold-inputs.with-preview .file-preview { margin-top: 0; justify-self: start; }
-		.scaffold-inputs.with-preview .file-preview img { max-width: 100%; max-height: 420px; }
+		.scaffold-inputs-beside { min-width: 0; }
+		.scaffold-inputs-beside .step-view { margin-top: 0; }
+		.scaffold-inputs.with-preview .file-preview { margin-top: 0; max-width: none; }
+		.scaffold-inputs.with-preview .file-preview img { max-height: 420px; }
+		/* The window of an image or a view: a bar with its title (which folds it), its tabs, and the button that makes it fill the panel */
+		.detail-window { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--vscode-widget-border); border-radius: 4px; background: var(--vscode-editor-background); }
+		.detail-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 2px 4px; border-bottom: 1px solid var(--vscode-widget-border); border-radius: 4px 4px 0 0; background: var(--vscode-editorWidget-background); }
+		.detail-toggle { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 4px; font: inherit; font-weight: 600; color: var(--vscode-foreground); background: none; border: none; cursor: pointer; }
+		.detail-toggle:hover .detail-title { text-decoration: underline; }
+		.detail-toggle .illus-chevron { display: inline-flex; transition: transform 0.15s; }
+		.detail-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.detail-tabs { display: flex; gap: 2px; }
+		.detail-tab { padding: 2px 10px; font: inherit; font-size: 12px; color: var(--vscode-descriptionForeground); background: none; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+		.detail-tab:hover { color: var(--vscode-foreground); }
+		.detail-tab[aria-selected="true"] { color: var(--vscode-foreground); background: var(--vscode-editor-background); border-color: var(--vscode-widget-border); }
+		.detail-actions { display: flex; margin-left: auto; }
+		/* As a button of the terminal's title bar: the icon alone, its background on hover */
+		.detail-max { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 4px; box-sizing: border-box; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; }
+		.detail-max:hover { background: var(--vscode-toolbar-hoverBackground); }
+		.detail-max:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.detail-max .icon-restore, .detail-window.maximised .detail-max .icon-maximise { display: none; }
+		.detail-window.maximised .detail-max .icon-restore { display: block; }
+		.detail-body { min-height: 0; padding: 6px; }
+		.detail-window.collapsed .detail-bar { border-bottom: none; border-radius: 4px; }
+		.detail-window.collapsed .detail-toggle .illus-chevron { transform: rotate(-90deg); }
+		.detail-window.collapsed .detail-body { display: none; }
+		/* Maximised, the window fills the page, as the terminal fills the editor's place; restored, it is back in its card at its size */
+		.detail-window.maximised { position: fixed; inset: 0; z-index: 30; border: none; border-radius: 0; }
+		.detail-window.maximised .detail-bar { border-radius: 0; }
+		.detail-window.maximised .detail-body { flex: 1; overflow: auto; }
+		body.detail-maximised { overflow: hidden; }
+		.detail-window.maximised .preview-img { max-height: calc(100vh - 50px); }
+		.detail-window.maximised .view-image, .detail-window.maximised .view-lines-box { max-height: calc(100vh - 50px); }
+		.detail-window.maximised .model-layers { max-height: none; }
+		.detail-window.maximised .model-table-box { max-height: calc(100vh - 110px); }
+		/* A model's layers, one after the other, coloured by kind, the shape of what each gives on the right */
+		.model-layers { max-height: 280px; overflow: auto; }
+		.layer-block { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 5px 8px; border: 1px solid var(--vscode-widget-border); border-left: 4px solid var(--vscode-descriptionForeground); border-radius: 3px; }
+		.layer-block .layer-name { font-weight: 600; }
+		.layer-block .layer-detail { grid-column: 1; color: var(--vscode-descriptionForeground); font-size: 12px; }
+		.layer-block .layer-shape { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right; font-size: 12px; color: var(--vscode-descriptionForeground); white-space: nowrap; }
+		.layer-tag { margin-left: 8px; padding: 0 5px; font-size: 11px; font-weight: normal; border-radius: 8px; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
+		.layer-arrow { height: 12px; margin-left: 18px; border-left: 2px solid var(--vscode-widget-border); }
+		.layer-block.kind-input { border-left-color: #e8a33d; }
+		body.vscode-light .layer-block.kind-input { border-left-color: #a8650d; }
+		.layer-block.kind-convolution { border-left-color: var(--vscode-charts-blue); }
+		.layer-block.kind-maxpool { border-left-color: var(--vscode-charts-green); }
+		.layer-block.kind-lstm { border-left-color: var(--vscode-charts-purple); }
+		.layer-block.kind-linear { border-left-color: var(--vscode-charts-orange); }
+		/* The diagram of the layers, as the card Build Neural Networks of Discover Pollis draws a network */
+		.model-diagram { display: block; width: 100%; max-height: 280px; }
+		.detail-window.maximised .model-diagram { max-height: calc(100vh - 60px); }
+		.model-diagram .nn-edge { fill: none; stroke: #4daafc; }
+		.model-diagram .nn-edge.yellow { stroke: #e8a33d; }
+		body.vscode-light .model-diagram .nn-edge.yellow { stroke: #a8650d; }
+		.model-diagram .nn-node { fill: #4daafc; stroke: #4daafc; stroke-width: 1.5; }
+		.model-diagram .nn-node.yellow { fill: #e8a33d; stroke: #e8a33d; }
+		body.vscode-light .model-diagram .nn-node.yellow { fill: #a8650d; stroke: #a8650d; }
+		.model-diagram .nn-loop { fill: none; stroke: #4daafc; stroke-width: 1.3; }
+		.model-diagram .nn-name { font-size: 10px; font-weight: 600; fill: var(--vscode-foreground); text-anchor: middle; }
+		.model-diagram .nn-size { font-size: 9.5px; fill: var(--vscode-descriptionForeground); text-anchor: middle; }
+		.model-diagram .nn-column:hover .nn-name { fill: var(--vscode-textLink-foreground); }
+		.model-total, .model-count { margin-top: 6px; color: var(--vscode-descriptionForeground); }
+		/* A model's alphabet: the table scrolls in its box, its headings staying on top */
+		.model-filter { width: 100%; margin: 0 0 6px 0; padding: 3px 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
+		.model-filter:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.model-table-box { max-height: 250px; overflow: auto; }
+		table.model-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+		table.model-table th { text-align: left; font-weight: 600; padding: 4px 8px 4px 0; color: var(--vscode-descriptionForeground); }
+		table.model-table td { padding: 2px 8px 2px 0; border-bottom: 1px solid var(--vscode-widget-border); vertical-align: middle; }
+		table.model-table td.alpha-label { text-align: right; color: var(--vscode-descriptionForeground); font-variant-numeric: tabular-nums; }
+		table.model-table td.alpha-char { font-size: 1.5em; line-height: 1.3; }
+		/* The characters of medieval manuscripts in Junicode, which has them all on every system, the fonts of the system after it */
+		table.model-table td.alpha-char:not(.alpha-blank), .view-lines .view-text, .view-lines .view-file { font-family: "Junicode Pollis", var(--vscode-font-family); }
+		/* A combining mark on a dotted circle drawn in CSS, the letter it would be written on */
+		.alpha-mark { position: relative; display: inline-block; width: 1em; height: 1.3em; line-height: 1.3em; text-align: center; }
+		.alpha-circle { position: absolute; left: 50%; top: 50%; width: 0.55em; height: 0.55em; margin: -0.2em 0 0 -0.3em; box-sizing: border-box; border: 1.5px dotted var(--vscode-descriptionForeground); border-radius: 50%; }
+		.alpha-glyph { position: relative; }
+		table.model-table td.alpha-blank { font-size: 1em; font-style: italic; color: var(--vscode-descriptionForeground); }
+		table.model-table td.alpha-code { font-family: var(--vscode-editor-font-family); }
+		${stickyHeadCss}
+		${sortHeadingsCss}
 		.step-view { margin: 4px 0 12px 0; max-width: 900px; }
 		.step-view-body { margin-top: 8px; }
 		.view-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: none; }
-		.view-image { max-height: 75vh; overflow: auto; border: 1px solid var(--vscode-widget-border); border-radius: 3px; }
+		.view-image { max-height: 75vh; overflow: auto; }
 		.view-frame { position: relative; }
 		/* The magnifying glass, turned on and off by the button in the image's top-right corner, which stays there as the image scrolls */
 		.view-image-wrap { position: relative; min-width: 0; }
@@ -79,7 +208,7 @@ export const stepViewCss = `
 		.view-image-wrap.has-image .view-frame { cursor: zoom-in; }
 		.view-image-wrap.lens-on .view-frame { cursor: none; }
 		/* The lens: round, under the pointer, the page and its lines larger in it */
-		.view-lens { position: fixed; z-index: 20; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; pointer-events: none; border: 2px solid var(--vscode-focusBorder); box-shadow: 0 2px 10px var(--vscode-widget-shadow); background: var(--vscode-editor-background); }
+		.view-lens { position: fixed; z-index: 40; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; pointer-events: none; border: 2px solid var(--vscode-focusBorder); box-shadow: 0 2px 10px var(--vscode-widget-shadow); background: var(--vscode-editor-background); }
 		.view-lens[hidden] { display: none; }
 		.view-lens-inner { position: absolute; }
 		.view-frame img { display: block; width: 100%; height: auto; }
@@ -112,15 +241,92 @@ export function stepViewJs(): string {
 	// '</' cannot end the script element from inside a JSON text
 	const text = JSON.stringify({
 		downloading: localize('scaffoldViews.downloading', "Downloading {0}..."),
-		lines: localize('scaffoldViews.lines', "{0} lines in {1}."),
+		lines: localize('scaffoldViews.lines', "{0} lines in {1}"),
 		noLines: localize('scaffoldViews.noLines', "{0} has no text lines."),
-		read: localize('scaffoldViews.read', "{0} lines read, in {1}."),
+		read: localize('scaffoldViews.read', "{0} lines read, in {1}"),
 		unread: localize('scaffoldViews.unread', "(not read)"),
 		inFile: localize('scaffoldViews.inFile', "In the lines file:"),
+		maximise: localize('scaffoldViews.maximise', "Maximize"),
+		restore: localize('scaffoldViews.restore', "Restore Size"),
+		model: localize('scaffoldViews.model', "{0} layers, {1} weights and {2} labels, in {3}"),
+		total: localize('scaffoldViews.total', "{0} weights in all."),
+		weights: localize('scaffoldViews.weights', "{0} weights"),
+		count: localize('scaffoldViews.count', "{0} of {1} labels."),
+		input: localize('scaffoldViews.input', "Line Image"),
+		inputDetail: localize('scaffoldViews.inputDetail', "{0} pixels high, any width, {1}"),
+		grey: localize('scaffoldViews.grey', "in grey"),
+		colour: localize('scaffoldViews.colour', "in colour"),
+		convolution: localize('scaffoldViews.convolution', "Convolution"),
+		convolutionDetail: localize('scaffoldViews.convolutionDetail', "{0} kernel, {1} filters"),
+		groupnorm: localize('scaffoldViews.groupnorm', "Group Normalisation"),
+		groupnormDetail: localize('scaffoldViews.groupnormDetail', "{0} groups"),
+		maxpool: localize('scaffoldViews.maxpool', "Max Pooling"),
+		maxpoolDetail: localize('scaffoldViews.maxpoolDetail', "{0} window"),
+		reshape: localize('scaffoldViews.reshape', "Reshape"),
+		reshapeDetail: localize('scaffoldViews.reshapeDetail', "each column of the line becomes one vector"),
+		lstm: localize('scaffoldViews.lstm', "Bidirectional LSTM"),
+		lstmDetail: localize('scaffoldViews.lstmDetail', "{0} units each way"),
+		linear: localize('scaffoldViews.linear', "Output"),
+		linearDetail: localize('scaffoldViews.linearDetail', "the probability of each label at each column"),
+		dropout: localize('scaffoldViews.dropout', "dropout {0}"),
+		short: {
+			input: localize('scaffoldViews.shortInput', "Input"),
+			convolution: localize('scaffoldViews.shortConvolution', "Conv"),
+			groupnorm: localize('scaffoldViews.shortGroupnorm', "Norm"),
+			maxpool: localize('scaffoldViews.shortMaxpool', "Pool"),
+			reshape: localize('scaffoldViews.shortReshape', "Reshape"),
+			lstm: localize('scaffoldViews.shortLstm', "BiLSTM"),
+			linear: localize('scaffoldViews.shortLinear', "Output"),
+		},
+		shape: localize('scaffoldViews.shape', "height {0}, {1} channels"),
+		features: localize('scaffoldViews.features', "{0} features"),
+		labels: localize('scaffoldViews.labels', "{0} labels"),
+		width: localize('scaffoldViews.width', "width ÷ {0}"),
+		blank: localize('scaffoldViews.blank', "blank: no character"),
+		space: localize('scaffoldViews.space', "a space"),
+		kinds: {
+			blank: localize('scaffoldViews.kindBlank', "Blank"),
+			latin: localize('scaffoldViews.kindLatin', "Latin Letter"),
+			letter: localize('scaffoldViews.kindLetter', "Other Letter"),
+			mark: localize('scaffoldViews.kindMark', "Combining Mark"),
+			digit: localize('scaffoldViews.kindDigit', "Digit"),
+			sign: localize('scaffoldViews.kindSign', "Punctuation or Sign"),
+		},
 	}).replace(/</g, '\\u003c');
 	return `
 		var VIEW_TEXT = ${text};
 		var SVG_NS = 'http://www.w3.org/2000/svg';
+		${sortHeadingsScript()}
+
+		// ── Windows: the bar's title folds and unfolds, a tab shows its pane, and the button fills the panel or restores ──
+		function detailFold(win, folded) {
+			win.classList.toggle('collapsed', folded);
+			win.querySelector('.detail-toggle').setAttribute('aria-expanded', folded ? 'false' : 'true');
+		}
+		function detailMaximise(win, on) {
+			if (on) { detailFold(win, false); }
+			win.classList.toggle('maximised', on);
+			var button = win.querySelector('.detail-max');
+			button.setAttribute('aria-pressed', on ? 'true' : 'false');
+			button.title = on ? VIEW_TEXT.restore : VIEW_TEXT.maximise;
+			button.setAttribute('aria-label', button.title);
+			document.body.classList.toggle('detail-maximised', !!document.querySelector('.detail-window.maximised'));
+		}
+		document.querySelectorAll('.detail-window').forEach(function(win) {
+			win.querySelector('.detail-toggle').addEventListener('click', function() {
+				var folded = !win.classList.contains('collapsed');
+				if (folded && win.classList.contains('maximised')) { detailMaximise(win, false); }
+				detailFold(win, folded);
+			});
+			win.querySelector('.detail-max').addEventListener('click', function() { detailMaximise(win, !win.classList.contains('maximised')); });
+			win.querySelectorAll('.detail-tab').forEach(function(tab) {
+				tab.addEventListener('click', function() {
+					detailFold(win, false);
+					win.querySelectorAll('.detail-tab').forEach(function(other) { other.setAttribute('aria-selected', other === tab ? 'true' : 'false'); });
+					win.querySelectorAll('.detail-body [data-pane]').forEach(function(pane) { pane.hidden = pane.dataset.pane !== tab.dataset.tab; });
+				});
+			});
+		});
 
 		// ── File inputs: OK takes the path written, Choose... the file picked; the handler answers with fileTaken ──
 		function takeFile(id) {
@@ -192,11 +398,11 @@ export function stepViewJs(): string {
 		var stepViewBoxes = Array.prototype.slice.call(document.querySelectorAll('.step-view'));
 		var stepViewsSent = '';
 		var stepViewsTimer = null;
-		// A view's path: {{id}} the input's value, {{id:stem}} that value without its last extension
+		// A view's path: {{id}} the input's value, {{id:stem}} that value without its last extension, {{id:dir}} its folder
 		function viewPath(template) {
-			return template.replace(/[{][{]([\\w-]+)(:stem)?[}][}]/g, function(_, id, stem) {
+			return template.replace(/[{][{]([\\w-]+)(:stem|:dir)?[}][}]/g, function(_, id, filter) {
 				var value = inputRaw(id);
-				return stem ? value.replace(/[.][^./\\\\]*$/, '') : value;
+				return filter === ':stem' ? value.replace(/[.][^./\\\\]*$/, '') : filter === ':dir' ? value.replace(/[\\/\\\\][^/\\\\]*$/, '') : value;
 			});
 		}
 		function sendStepViews() {
@@ -295,6 +501,7 @@ export function stepViewJs(): string {
 		}
 		stepViewBoxes.forEach(function(view) {
 			var frame = view.querySelector('.view-frame');
+			if (!frame) { return; }
 			view.lensOn = false;
 			view.lensZoom = 3;
 			view.querySelector('.view-lens-btn').addEventListener('click', function() { lensSwitch(view, !view.lensOn); });
@@ -314,6 +521,7 @@ export function stepViewJs(): string {
 				lensMove(view, event);
 			}, { passive: false });
 		});
+		// Esc takes the lens away
 		document.addEventListener('keydown', function(event) {
 			if (event.key === 'Escape') {
 				stepViewBoxes.forEach(function(view) { if (view.lensOn) { lensSwitch(view, false); } });
@@ -350,9 +558,244 @@ export function stepViewJs(): string {
 			});
 			lensFill(view);
 		}
+		// ── A model's window: its layers one after the other, and its alphabet ──
+		function fillText(template, values) {
+			return template.replace(/[{](\\d)[}]/g, function(_, key) { return key in values ? String(values[key]) : '{' + key + '}'; });
+		}
+		function numberText(n) { return typeof n === 'number' ? n.toLocaleString() : '?'; }
+		function sizeText(pair) { return Array.isArray(pair) ? pair.join('\u00d7') : '?'; }
+		// The block of a layer: its name and what it computes, the shape of what it gives on the right
+		function layerBlock(kind, name, detail, shape, weights) {
+			var block = document.createElement('div');
+			block.className = 'layer-block kind-' + kind;
+			var title = document.createElement('div');
+			title.className = 'layer-name';
+			title.textContent = name;
+			var text = document.createElement('div');
+			text.className = 'layer-detail';
+			text.textContent = detail;
+			var right = document.createElement('div');
+			right.className = 'layer-shape';
+			right.textContent = shape;
+			block.append(title, right, text);
+			if (weights) { block.title = fillText(VIEW_TEXT.weights, { '0': numberText(weights) }); }
+			return block;
+		}
+		function layerShape(output, kind) {
+			if (!output) { return ''; }
+			var text = kind === 'linear' ? fillText(VIEW_TEXT.labels, { '0': output.channels })
+				: output.height === 1 ? fillText(VIEW_TEXT.features, { '0': output.channels })
+				: fillText(VIEW_TEXT.shape, { '0': output.height, '1': output.channels });
+			return output.width_divisor > 1 ? text + ', ' + fillText(VIEW_TEXT.width, { '0': output.width_divisor }) : text;
+		}
+		function layerDescription(layer) {
+			switch (layer.kind) {
+				case 'convolution': return [VIEW_TEXT.convolution, fillText(VIEW_TEXT.convolutionDetail, { '0': sizeText(layer.kernel), '1': layer.filters }) + (layer.activation && layer.activation !== 'linear' ? ', ' + (layer.activation === 'relu' ? 'ReLU' : layer.activation) : '')];
+				case 'groupnorm': return [VIEW_TEXT.groupnorm, fillText(VIEW_TEXT.groupnormDetail, { '0': layer.groups })];
+				case 'maxpool': return [VIEW_TEXT.maxpool, fillText(VIEW_TEXT.maxpoolDetail, { '0': sizeText(layer.window) })];
+				case 'reshape': return [VIEW_TEXT.reshape, VIEW_TEXT.reshapeDetail];
+				case 'lstm': return [VIEW_TEXT.lstm, fillText(VIEW_TEXT.lstmDetail, { '0': layer.units })];
+				case 'linear': return [VIEW_TEXT.linear, VIEW_TEXT.linearDetail];
+				default: return [String(layer.kind || ''), ''];
+			}
+		}
+		function renderLayers(view, model) {
+			var box = view.querySelector('.model-layers');
+			box.textContent = '';
+			var input = model.input || {};
+			var last = layerBlock('input', VIEW_TEXT.input, fillText(VIEW_TEXT.inputDetail, { '0': input.height, '1': input.channels === 3 ? VIEW_TEXT.colour : VIEW_TEXT.grey }), '', 0);
+			box.appendChild(last);
+			model.layers.forEach(function(layer) {
+				// A dropout is a tag on the layer before it, as it changes nothing when the model reads
+				if (layer.kind === 'dropout') {
+					var tag = document.createElement('span');
+					tag.className = 'layer-tag';
+					tag.textContent = fillText(VIEW_TEXT.dropout, { '0': layer.probability });
+					last.querySelector('.layer-name').appendChild(tag);
+					return;
+				}
+				var arrow = document.createElement('div');
+				arrow.className = 'layer-arrow';
+				box.appendChild(arrow);
+				var description = layerDescription(layer);
+				last = layerBlock(layer.kind, description[0], description[1], layerShape(layer.output, layer.kind), layer.weights);
+				box.appendChild(last);
+			});
+			view.querySelector('.model-total').textContent = fillText(VIEW_TEXT.total, { '0': numberText(model.weights) });
+		}
+		// The layers as a diagram: a column of nodes for each, linked to the next column, its name and size under it. A
+		// pooling or a normalisation links each node to its own; the other layers link every node to every one. The
+		// number of nodes grows with the size of the layer, from 3 to 7; the links' strengths are drawn, not the weights'.
+		function svgElement(name, attributes, parent) {
+			var element = document.createElementNS(SVG_NS, name);
+			Object.keys(attributes).forEach(function(key) { element.setAttribute(key, String(attributes[key])); });
+			if (parent) { parent.appendChild(element); }
+			return element;
+		}
+		function renderDiagram(view, model) {
+			var svg = view.querySelector('.model-diagram');
+			svg.textContent = '';
+			var input = model.input || {};
+			var columns = [{ kind: 'input', size: input.height, label: input.height, detail: [VIEW_TEXT.input, fillText(VIEW_TEXT.inputDetail, { '0': input.height, '1': input.channels === 3 ? VIEW_TEXT.colour : VIEW_TEXT.grey })] }];
+			model.layers.forEach(function(layer) {
+				if (layer.kind === 'dropout') { return; }
+				var output = layer.output || {};
+				var label = layer.kind === 'maxpool' ? sizeText(layer.window) : layer.kind === 'linear' ? layer.outputs : output.channels;
+				var detail = layerDescription(layer);
+				if (layer.weights) { detail = [detail[0], detail[1] + ' \u00b7 ' + fillText(VIEW_TEXT.weights, { '0': numberText(layer.weights) })]; }
+				columns.push({ kind: layer.kind, size: output.channels, label: label, detail: detail });
+			});
+			var nodes = function(size) { return Math.min(7, Math.max(3, Math.round(Math.log2(Math.max(2, size || 2))))); };
+			var step = 56, gap = 24, radius = 7, top = 22, rows = 7;
+			var width = 40 + (columns.length - 1) * step + 40;
+			var height = top + (rows - 1) * gap + 52;
+			svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+			// A pseudo-random draw, the same every time, for the strengths of the links and the shades of the nodes
+			var seed = 7;
+			var random = function() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+			var places = columns.map(function(column, index) {
+				var count = column.kind === 'maxpool' || column.kind === 'groupnorm' ? null : nodes(column.size);
+				return { column: column, count: count, x: 40 + index * step };
+			});
+			// A pooling and a normalisation keep the nodes of the layer before them
+			places.forEach(function(place, index) { if (place.count === null) { place.count = places[index - 1].count; } });
+			var y = function(place, i) { return top + ((rows - place.count) / 2 + i) * gap; };
+			var links = svgElement('g', {}, svg);
+			places.forEach(function(place, index) {
+				if (!index) { return; }
+				var before = places[index - 1];
+				var oneToOne = place.column.kind === 'maxpool' || place.column.kind === 'groupnorm';
+				for (var i = 0; i < before.count; i++) {
+					for (var j = 0; j < place.count; j++) {
+						if (oneToOne && i !== j) { continue; }
+						var strength = random();
+						var edge = svgElement('path', { d: 'M' + (before.x + radius) + ' ' + y(before, i) + ' L' + (place.x - radius) + ' ' + y(place, j), 'stroke-opacity': (0.1 + strength * 0.45).toFixed(2), 'stroke-width': (0.6 + strength * 1.4).toFixed(1) }, links);
+						edge.setAttribute('class', random() < 0.25 ? 'nn-edge yellow' : 'nn-edge');
+					}
+				}
+			});
+			places.forEach(function(place, index) {
+				var group = svgElement('g', { class: 'nn-column' }, svg);
+				svgElement('title', {}, group).textContent = place.column.detail.filter(Boolean).join(': ');
+				var last = index === places.length - 1;
+				for (var i = 0; i < place.count; i++) {
+					var node = svgElement('circle', { cx: place.x, cy: y(place, i), r: radius, 'fill-opacity': (0.25 + random() * 0.75).toFixed(2) }, group);
+					node.setAttribute('class', last && i === place.count - 1 ? 'nn-node yellow' : 'nn-node');
+				}
+				// An LSTM feeds its state back to itself, from one column of the line to the next
+				if (place.column.kind === 'lstm') {
+					var y0 = y(place, 0) - radius;
+					svgElement('path', { class: 'nn-loop', d: 'M' + (place.x - 5) + ' ' + y0 + ' C' + (place.x - 12) + ' ' + (y0 - 14) + ' ' + (place.x + 12) + ' ' + (y0 - 14) + ' ' + (place.x + 5) + ' ' + y0 }, group);
+				}
+				svgElement('text', { class: 'nn-name', x: place.x, y: height - 26 }, group).textContent = VIEW_TEXT.short[place.column.kind] || place.column.kind;
+				svgElement('text', { class: 'nn-size', x: place.x, y: height - 12 }, group).textContent = String(place.column.label == null ? '' : place.column.label);
+			});
+		}
+		// The alphabet, sorted by the heading clicked and filtered by what is written: one character finds the labels
+		// that begin with it, anything longer a code point, a category or a kind
+		function alphabetKey(row, key) {
+			return key === 'label' ? row.label : key === 'codepoints' ? (row.codepoints || []).join(' ')
+				: key === 'kind' ? VIEW_TEXT.kinds[row.kind] || row.kind : String(row[key] || '');
+		}
+		function renderAlphabet(view) {
+			var model = view.modelData;
+			if (!model) { return; }
+			var query = view.querySelector('.model-filter').value.trim().toLowerCase();
+			var single = Array.from(query).length === 1;
+			var rows = model.labels.filter(function(row) {
+				if (!query) { return true; }
+				var text = String(row.text || '');
+				if (single) { return text.normalize('NFD').toLowerCase().indexOf(query.normalize('NFD')) === 0; }
+				return [String(row.label), text, alphabetKey(row, 'codepoints'), String(row.category || ''), alphabetKey(row, 'kind')].join(' ').toLowerCase().indexOf(query) >= 0;
+			});
+			var key = view.alphabetSort;
+			var sign = view.alphabetDescending ? -1 : 1;
+			rows.sort(function(a, b) {
+				var x = alphabetKey(a, key);
+				var y = alphabetKey(b, key);
+				var order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+				return (order || a.label - b.label) * sign;
+			});
+			view.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
+				setSortArrow(heading, heading.dataset.label, heading.dataset.sort === key, view.alphabetDescending);
+			});
+			var body = view.querySelector('table.model-table tbody');
+			body.textContent = '';
+			rows.forEach(function(row) {
+				var tr = document.createElement('tr');
+				var label = document.createElement('td');
+				label.className = 'alpha-label';
+				label.textContent = String(row.label);
+				var character = document.createElement('td');
+				var text = String(row.text || '');
+				character.className = row.kind === 'blank' || !text.trim() ? 'alpha-char alpha-blank' : 'alpha-char';
+				// A combining mark stands on a dotted circle, as in the charts of Unicode, the letter it would be written on: the
+				// circle is drawn, as the character U+25CC is in none of the page's fonts, and the mark is set on a no-break space
+				if (row.kind === 'mark') {
+					var holder = document.createElement('span');
+					holder.className = 'alpha-mark';
+					var circle = document.createElement('span');
+					circle.className = 'alpha-circle';
+					var glyph = document.createElement('span');
+					glyph.className = 'alpha-glyph';
+					glyph.textContent = '\u00a0' + text;
+					holder.append(circle, glyph);
+					character.appendChild(holder);
+				} else {
+					character.textContent = row.kind === 'blank' ? VIEW_TEXT.blank : !text.trim() ? VIEW_TEXT.space : text;
+				}
+				var code = document.createElement('td');
+				code.className = 'alpha-code';
+				code.textContent = alphabetKey(row, 'codepoints');
+				var category = document.createElement('td');
+				category.textContent = String(row.category || '');
+				var kind = document.createElement('td');
+				kind.textContent = alphabetKey(row, 'kind');
+				tr.append(label, character, code, category, kind);
+				body.appendChild(tr);
+			});
+			view.querySelector('.model-count').textContent = fillText(VIEW_TEXT.count, { '0': numberText(rows.length), '1': numberText(model.labels.length) });
+		}
+		stepViewBoxes.forEach(function(view) {
+			if (view.dataset.kind !== 'model') { return; }
+			view.alphabetSort = 'label';
+			view.alphabetDescending = false;
+			view.querySelector('.model-filter').addEventListener('input', function() { renderAlphabet(view); });
+			view.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
+				heading.addEventListener('click', function() {
+					view.alphabetDescending = view.alphabetSort === heading.dataset.sort ? !view.alphabetDescending : false;
+					view.alphabetSort = heading.dataset.sort;
+					renderAlphabet(view);
+				});
+			});
+		});
+		function renderModelView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			var model = msg.found ? msg.model : null;
+			view.modelData = model;
+			if (!model) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var shown = model.layers.filter(function(layer) { return layer.kind !== 'dropout'; }).length;
+			fillStatus(status, VIEW_TEXT.model, { '0': numberText(shown), '1': numberText(model.weights), '2': numberText(model.labels.length), '3': msg.name || '' }, ['3']);
+			status.classList.remove('missing');
+			if (model.name) { view.querySelector('.detail-title').textContent = model.name; }
+			renderLayers(view, model);
+			renderDiagram(view, model);
+			renderAlphabet(view);
+			body.hidden = false;
+		}
 		function renderStepView(msg) {
 			var view = stepViewBoxes.find(function(v) { return v.dataset.view === msg.key; });
 			if (!view) { return; }
+			if (view.dataset.kind === 'model') {
+				renderModelView(view, msg);
+				return;
+			}
 			view.viewData = msg;
 			var status = view.querySelector('.step-view-status');
 			var body = view.querySelector('.step-view-body');
@@ -412,6 +855,13 @@ export function stepViewJs(): string {
 				}
 			}
 			if (msg.command === 'stepViewData' && typeof msg.key === 'string') { renderStepView(msg); }
+			// Junicode, from Pollis's own files, for the text read and the characters of an alphabet
+			if (msg.command === 'viewFont' && typeof msg.url === 'string' && !document.getElementById('view-font')) {
+				var face = document.createElement('style');
+				face.id = 'view-font';
+				face.textContent = '@font-face { font-family: "Junicode Pollis"; src: url("' + msg.url.replace(/["\\\\]/g, '') + '") format("woff2"); font-weight: 300 700; font-display: swap; }';
+				document.head.appendChild(face);
+			}
 		});
 		refreshStepViews();
 `;

@@ -533,9 +533,11 @@ function stepInputs(value: unknown): IModelInput[] {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value: unknown): IModelStepView[] {
-	return asTables(value).filter(view => (view.kind === 'layout' || view.kind === 'lineText') && asText(view.file)).map(view => ({
-		kind: view.kind === 'layout' ? 'layout' : 'lineText',
+	return asTables(value).filter(view => (view.kind === 'layout' || view.kind === 'lineText' || view.kind === 'model') && asText(view.file)).map(view => ({
+		kind: view.kind === 'layout' ? 'layout' : view.kind === 'model' ? 'model' : 'lineText',
 		file: asText(view.file),
+		...(asText(view.title) ? { title: asText(view.title) } : {}),
+		...(view.beside === true ? { beside: true } : {}),
 		...(asText(view.when) ? { when: asText(view.when) } : {}),
 		...(asText(view.empty) ? { empty: asText(view.empty) } : {}),
 	}));

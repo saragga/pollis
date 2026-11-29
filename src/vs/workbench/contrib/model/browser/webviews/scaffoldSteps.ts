@@ -7,7 +7,7 @@ import { localize } from '../../../../../nls.js';
 
 /**
  * The inputs and code of the steps of a Time Arrow panel. A step's code is what the later steps need, and its actions
- * are further code of it. Each is a code box as that of Example Code, which Julia REPL, Editor, Notebook and Pluto send
+ * are further code of it. Each is a code box as that of Example Code, which Run (the Julia REPL), Editor, Notebook and Pluto send
  * with the code of the steps before it, as `before` (see `withStepsFirst` in model.handler.ts).
  */
 export const stepCodeCss = `
@@ -38,7 +38,7 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 		save: localize('scaffoldSteps.save', "Save"),
 		cancel: localize('scaffoldSteps.cancel', "Cancel"),
 		copy: localize('scaffoldSteps.copy', "Copy"),
-		repl: localize('scaffoldSteps.repl', "Julia REPL"),
+		repl: localize('scaffoldSteps.repl', "Run"),
 		replTip: localize('scaffoldSteps.replTip', "Run the code in the Julia REPL, after the steps before it that have not run there as they are now"),
 		editor: localize('scaffoldSteps.editor', "Editor"),
 		editorTip: localize('scaffoldSteps.editorTip', "Send the code to a new file in the editor, after that of the steps before it"),

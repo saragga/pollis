@@ -23,6 +23,10 @@ import { asWebviewUri } from '../../../webview/common/webview.js';
 import { IWebview } from '../../../webview/browser/webview.js';
 import { IModelInput, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
+import { FileAccess } from '../../../../../base/common/network.js';
+
+/** Junicode 2 (SIL Open Font License, media/fonts/Junicode-OFL.txt), for the text read and the alphabet of a model. */
+const JUNICODE = 'vs/workbench/contrib/model/browser/media/fonts/JunicodeVF-Roman.woff2';
 
 /**
  * The file inputs and the views of the steps of a Time Arrow panel (webviews/scaffoldViews.ts): the default file of a
@@ -98,13 +102,14 @@ export function createStepFilesWiring(
 
 	/** The folders whose images the page shows: a new one is added to the roots, which changes nothing else of the page. */
 	const roots = new Map<string, URI>();
-	const imageUri = (image: URI): string => {
-		const folder = dirname(image);
+	/** The address under which the page loads `file`, an image or the font, its folder added to the roots the page may read. */
+	const pageUri = (file: URI): string => {
+		const folder = dirname(file);
 		if (!roots.has(folder.toString())) {
 			roots.set(folder.toString(), folder);
 			webview.localResourcesRoot = [...roots.values()];
 		}
-		return asWebviewUri(image).toString(true);
+		return asWebviewUri(file).toString(true);
 	};
 
 	/** A folder named as `folder` inputs name one: in the open Pollis Workspace, otherwise in ~/.pollis. */
@@ -168,7 +173,7 @@ export function createStepFilesWiring(
 		}
 		// A file taken with OK or Choose... is shown by any view of it, as one the panel's code writes
 		current.add(file);
-		post({ path: file.fsPath, fill: fill && !!value, image: input.preview ? imageUri(file) : undefined });
+		post({ path: file.fsPath, fill: fill && !!value, image: input.preview ? pageUri(file) : undefined });
 	};
 
 	/** Each view's file read now and whenever it, or the image it names, changes. */
@@ -189,7 +194,19 @@ export function createStepFilesWiring(
 				}
 				const name = (alto ? /<(?:\w+:)?fileName>\s*(?<name>[^<]*?)\s*<\//.exec(text) : /<(?:\w+:)?Page\b[^>]*\bimageFilename="(?<name>[^"]*)"/.exec(text))?.groups?.name ?? '';
 				const image = namedImage(name, file);
-				post({ found: true, shapes: lineShapes(text, alto), image: image && await fileService.exists(image) ? imageUri(image) : undefined });
+				post({ found: true, shapes: lineShapes(text, alto), image: image && await fileService.exists(image) ? pageUri(image) : undefined });
+			} else if (kind === 'model') {
+				// A recognition model, as write_model_summary writes it: its layers and its alphabet, drawn by the page
+				const json: unknown = JSON.parse(text);
+				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
+				const tables = (value: unknown) => (Array.isArray(value) ? value : []).filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null);
+				const layers = tables(record.layers);
+				const labels = tables(record.labels);
+				if (!layers.length) {
+					post({ found: false, error: localize('scaffoldViews.notModel', "{0} describes no layers of a model.", basename(file)) });
+					return;
+				}
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', input: record.input, weights: record.weights, layers, labels } });
 			} else {
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
@@ -197,7 +214,7 @@ export function createStepFilesWiring(
 				const shapes = lines.map(line => ({ outline: Array.isArray(line.boundary) ? attributePoints(JSON.stringify(line.boundary)) : [], baseline: [] }));
 				const texts = lines.map(line => ({ text: typeof line.text === 'string' ? line.text : '', transcription: typeof line.transcription === 'string' ? line.transcription : '' }));
 				const image = namedImage(typeof record.image === 'string' ? record.image : '', file);
-				post({ found: true, shapes, lines: texts, image: image && await fileService.exists(image) ? imageUri(image) : undefined });
+				post({ found: true, shapes, lines: texts, image: image && await fileService.exists(image) ? pageUri(image) : undefined });
 			}
 		} catch (error) {
 			post({ found: false, error: localize('scaffoldViews.unreadable', "{0} cannot be read: {1}", basename(file), error instanceof Error ? error.message : String(error)) });
@@ -250,7 +267,7 @@ export function createStepFilesWiring(
 				webview.postMessage({ command: 'stepViewData', key: view.key, found: false });
 				continue;
 			}
-			await watchView(view.key, view.kind === 'layout' ? 'layout' : 'lineText', file);
+			await watchView(view.key, view.kind === 'layout' || view.kind === 'model' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {
@@ -262,6 +279,10 @@ export function createStepFilesWiring(
 	return {
 		/** The default of each file input in its folder, its name in grey, and the image it shows when it is there. */
 		postDefaults: async () => {
+			// Junicode, for the characters of medieval manuscripts that the fonts of the system may lack, to a page with views
+			if (panelSteps(data).some(step => step.views?.length)) {
+				webview.postMessage({ command: 'viewFont', url: pageUri(FileAccess.asFileUri(JUNICODE)) });
+			}
 			for (const input of inputs) {
 				const file = await defaultFile(input);
 				if (!file) {

@@ -529,7 +529,7 @@ that reads the segmentation and recognition models of Kraken, in the Julia REPL,
 \subsection{The five steps}
 The panel is a Time Arrow panel: five numbered steps, each opened and closed by its title. A step with Julia code has
 the code under its inputs, written anew as the inputs change, with the bar of every code box of Pollis under it:
-\ui{Edit} and \ui{Wrap}, then \ui{Copy}, \ui{Julia REPL}, \ui{Editor}, \ui{Jupyter} and \ui{Pluto}. \ui{Julia REPL}
+\ui{Edit} and \ui{Wrap}, then \ui{Copy}, \ui{Run}, \ui{Editor}, \ui{Jupyter} and \ui{Pluto}. \ui{Run}
 sends the step's code to the Julia REPL, after the code of the steps before it that has not run there as it is now, so
 that any step can be run first; the code sent to the Editor, Jupyter or Pluto runs on its own in the same way.
 \begin{enumerate}
@@ -562,13 +562,20 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
         and the step draws on the page image the outline and baseline of every line, as soon as the file is written,
         or, with step 2.3, once it has run.
     \end{enumerate}
-  \item \textbf{Recognition Model: Layers, Weights and Alphabet}: the recognition model, its layers, weights and alphabet loaded from its file. \ui{Model}, \ui{CATMuS Medieval 1.6.2: a Neural Network Trained on More Than
-    200 Medieval Manuscripts}, downloaded from Zenodo (16 MB) the first time and then kept, or \ui{A Neural Network
-    of Your Own (.mlmodel or .safetensors)}, a Kraken recognition model, whose file is written or chosen in the field
+  \item \textbf{Recognition Model: Layers, Weights and Alphabet}: the recognition model's data, its layers, weights and alphabet, loaded from its file. \ui{Model Data}, \ui{CATMuS Medieval 1.6.2}, downloaded from Zenodo (16 MB) the first time and then kept, or \ui{Alternative Neural Network (.mlmodel or .safetensors)}, a pre-trained Kraken recognition model, whose file is written or chosen in the field
     beside that choice, with \ui{OK} and \ui{Choose a Model...}. Left empty, that file is the example,
     \file{my\_model.safetensors}: CATMuS Medieval, saved in safetensors in \file{data/examples} the first time, which
-    shows how a model of one's own is read. The network is described, layer by layer, in
-    \S\ref{sec:historicalatr}.
+    shows how a model of one's own is read. The code then writes, with \texttt{write\_model\_summary}, a description
+    of the model next to its file (\file{catmus\_medieval.model.json} in \file{data/examples} for CATMuS Medieval),
+    which the window on the right half of the step shows in three tabs: \ui{Layers List}, the layers one after the other,
+    each coloured by its kind, with what it computes, the height and channels of what it gives and, when pointed to,
+    its number of weights, a dropout a tag on the layer before it; \ui{Layers Diagram}, the same layers drawn as the
+    card Build Neural Networks of Discover Pollis draws a network, a column of nodes for each layer, linked to the
+    next, its name and size under it, a pooling linking each node to its own and an LSTM with the loop of its state;
+    and \ui{Alphabet}, every label of the output, the
+    blank first, with its character, its code points, its Unicode category and its kind, in a table that sorts by
+    any column and filters as one writes: a character finds the labels that begin with it, anything longer a code
+    point, a category or a kind. The network is described, layer by layer, in \S\ref{sec:historicalatr}.
   \item \textbf{Transcribe}: the code that reads every line of the page with the model, on the Julia REPL's threads,
     and writes the text read next to the lines file, to \file{<lines file>.transcription.json}.
   \item \textbf{Display Transcribed Text}: the page image with the outline of each line drawn on it, and the text read beside it, a line
@@ -580,7 +587,12 @@ The lines of step 2.4 and the text of step 5 are those of the files written, or 
 file left by an earlier use is not shown until it is written again. On either image, a click, or the magnifying glass
 in its top-right corner, brings a round lens under the pointer that shows the page and its lines three times larger;
 the scroll wheel changes the zoom from two to six times, and a click on the lens, the button again or Esc takes it
-away.
+away. The page image of step 1, the lines of step 2.4, the model of step 3 and the text of step 5 are each in a
+window: a click on its title folds it to its bar and unfolds it, and the button at the right of the bar,
+\ui{Maximize}, makes it fill the page, as \ui{Maximize Panel} makes the terminal fill the editor's place, and
+\ui{Restore Size} gives it back its place and size. The text read and the characters of the alphabet are set in
+Junicode~2 (Peter S. Baker, SIL Open Font License), which Pollis ships, so that the letters, abbreviation signs and
+combining marks of medieval manuscripts show on macOS, Windows and Linux alike, whatever fonts the system has.
 
 \subsection{The same lines and text as Kraken}
 HistoricalATR.jl finds the lines of a page image as Kraken 7.2 finds them with blla, with the same baselines, outlines,
