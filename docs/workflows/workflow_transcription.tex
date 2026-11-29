@@ -554,17 +554,17 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
     \end{itemize}
     Either way, the code reads the lines file, and the step draws on the page image the outline and baseline of every
     line, as soon as the file is written or chosen.
-  \item \textbf{Model}: \ui{Recognition Model}, \ui{CATMuS Medieval 1.6.2: a Neural Network Trained on More Than
+  \item \textbf{Layers, Weights and Alphabet}: the recognition model, its layers, weights and alphabet loaded from its file. \ui{Recognition Model}, \ui{CATMuS Medieval 1.6.2: a Neural Network Trained on More Than
     200 Medieval Manuscripts}, downloaded from Zenodo (16 MB) the first time and then kept, or \ui{A Neural Network
     of Your Own (.mlmodel or .safetensors)}, a Kraken recognition model, whose file is written or chosen in the field
     beside that choice, with \ui{OK} and \ui{Choose a Model...}. Left empty, that file is the example,
     \file{my\_model.safetensors}: CATMuS Medieval, saved in safetensors in \file{data/examples} the first time, which
-    shows how a model of one's own is read. The step's text says what the network is, layer by layer, as
-    \S\ref{sec:historicalatr} does in full.
+    shows how a model of one's own is read. The network is described, layer by layer, in
+    \S\ref{sec:historicalatr}.
   \item \textbf{Transcribe}: the code that reads every line of the page with the model, on the Julia REPL's threads,
     and writes the text read next to the lines file, to \file{<lines file>.transcription.json}.
-  \item \textbf{Text}: the page image with the outline of each line drawn on it, and the text read beside it, a line
-    of the page to a line; pointing to a line shows its outline, and pointing to an outline finds its line. A
+  \item \textbf{Display Transcribed Text}: the page image with the outline of each line drawn on it, and the text read beside it, a line
+    of the page to a line; pointing to a line shows its outline, and pointing to an outline finds its line, framed in blue, the frame moving from line to line. A
     transcription already in the lines file is shown under the text read, for comparison. \ui{The Text Read} is the
     Julia code that prints the text read in the Julia REPL, one line of the page to a line.
 \end{enumerate}
@@ -795,7 +795,28 @@ CATMuS Medieval's specification is
 \end{tabularx}
 \end{center}
 
-\texttt{load\_model} builds the network from the description in the file, so that a Kraken model with other layers,
+\textbf{The alphabet.} The network does not output letters: for each column of the line image it outputs the
+probabilities of 252 numbered labels, and the codec, the model's alphabet, says which character each label stands
+for. Label 0 is the blank, no character at that column; labels 1 to 251 are CATMuS Medieval's 251 characters, among
+them label 57 for \emph{a} and label 228 for \emph{p} with a stroke through its descender (U+A751), the abbreviation
+of \emph{per}. They are:
+\begin{itemize}
+  \item the 52 Latin letters, A to Z and a to z;
+  \item 101 other letters: the medieval letters long s, thorn, eth, wynn, ash and l with a stroke; the letters of
+  abbreviation of \emph{per}, \emph{pro}, \emph{que}, \emph{con} and \emph{us}; superscript letters such as a, e and
+  o; and the Greek capital and small letters;
+  \item 40 combining marks, written over or through the letter before them: the tilde and macron of abbreviations,
+  letters written above a letter, accents and strokes, so that an abbreviation is read as it is written, each mark a
+  character of its own (NFD);
+  \item 13 digits, 0 to 9 and a few superscript digits;
+  \item 45 signs of punctuation and others, among them the full stop, comma, semicolon and colon, the pilcrow, the
+  Tironian \emph{et} (U+204A), the dagger, the hedera and several kinds of space.
+\end{itemize}
+The model writes only these 251 characters: one it lacks is read only once the model is fine-tuned with a wider
+alphabet (\texttt{resize = :union}).
+
+The file is thus the blueprint of the network, its layers; the numbers that fill it, its weights; and the key to its
+output, its alphabet. HistoricalATR.jl reads all three: \texttt{load\_model} builds the network from the description in the file, so that a Kraken model with other layers,
 such as a model file of one's own in the Transcription panel, is read in the same way; the network is not written into
 the package. Each layer computes as Kraken computes it with PyTorch:
 \begin{itemize}
@@ -965,7 +986,7 @@ Kraken's metadata, the codec and the VGSL specification as they now are, whateve
 that a Core ML model is converted as Kraken's \texttt{convert\_models} converts it. As \file{.mlmodel}, for a model
 read from a Core ML file, it writes that file with the weights of each layer, the number of output labels, the codec,
 the VGSL specification of the network and Kraken's metadata as they now are; a model saved unchanged gives that file
-again, byte for byte. Kraken, HistoricalATR and the Model step of the Transcription page read either file.
+again, byte for byte. Kraken, HistoricalATR and the Layers, Weights and Alphabet step of the Transcription panel read either file.
 
 \texttt{recognize}, \texttt{fine\_tune} and \texttt{segment} work with any model that implements HistoricalATR's
 interface, \texttt{AbstractRecognizer} or \texttt{AbstractSegmenter}: how a line image (or a page) is prepared, the

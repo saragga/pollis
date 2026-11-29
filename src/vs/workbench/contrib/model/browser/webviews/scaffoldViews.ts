@@ -45,7 +45,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 	const lensTitle = htmlEsc(localize('scaffoldViews.lens', "Magnifying Glass: on or off, as a click on the page image. While it is on, the scroll wheel changes the zoom, and a click or Esc turns it off."));
 	const lensIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 	const frame = `<div class="view-image-wrap"><button class="view-lens-btn" aria-pressed="false" title="${lensTitle}" aria-label="${lensTitle}">${lensIcon}</button><div class="view-image"><div class="view-frame"><img alt=""><svg preserveAspectRatio="none"></svg><div class="view-lens" hidden><div class="view-lens-inner"></div></div></div></div></div>`;
-	const body = view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<ol class="view-lines"></ol></div>`;
+	const body = view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`;
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
 			<div class="small status step-view-status">${htmlEsc(empty)}</div>
 			<div class="step-view-body" hidden>${body}</div>
@@ -88,9 +88,15 @@ export const stepViewCss = `
 		.view-frame polygon.on { fill: var(--vscode-focusBorder); fill-opacity: 0.2; stroke-opacity: 1; stroke-width: 2.5; }
 		.view-frame polyline { fill: none; stroke: #e8a33d; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 		body.vscode-light .view-frame polyline { stroke: #a8650d; }
-		.view-lines { max-height: 75vh; overflow: auto; margin: 0; padding-left: 3.2em; }
+		/* A file's name in a view's status line, in the yellow of names of files */
+		.view-filename { color: #e8a33d; }
+		body.vscode-light .view-filename { color: #a8650d; }
+		.view-lines-box { position: relative; max-height: 75vh; overflow: auto; }
+		.view-lines { margin: 0; padding-left: 3.2em; }
 		.view-lines li { padding: 3px 6px; border-radius: 3px; cursor: default; }
-		.view-lines li.on { background: var(--vscode-list-hoverBackground); }
+		/* The line pointed to, here or on the image, is framed in blue; the frame moves from line to line */
+		.view-lines-frame { position: absolute; pointer-events: none; border: 2px solid var(--vscode-focusBorder); border-radius: 4px; box-sizing: border-box; transition: top 120ms ease-out, height 120ms ease-out; }
+		.view-lines-frame[hidden] { display: none; }
 		.view-lines .view-text { font-size: 1.1em; }
 		.view-lines .view-file { color: var(--vscode-descriptionForeground); font-size: 0.92em; }
 		.view-lines .view-unread { color: var(--vscode-descriptionForeground); font-style: italic; }
@@ -126,6 +132,28 @@ export function stepViewJs(): string {
 			if (!status) { return; }
 			status.textContent = message || '';
 			status.classList.toggle('missing', !!missing);
+		}
+		// A status line from `message`, its {0} and {1} filled from `values`, those of `names` (file names) in yellow
+		function fillStatus(status, message, values, names) {
+			status.textContent = '';
+			var parts = (message || '').split('{');
+			status.appendChild(document.createTextNode(parts[0]));
+			for (var i = 1; i < parts.length; i++) {
+				var key = parts[i].charAt(0);
+				if (parts[i].charAt(1) !== '}' || !(key in values)) {
+					status.appendChild(document.createTextNode('{' + parts[i]));
+					continue;
+				}
+				if (names.indexOf(key) >= 0) {
+					var name = document.createElement('span');
+					name.className = 'view-filename';
+					name.textContent = values[key];
+					status.appendChild(name);
+				} else {
+					status.appendChild(document.createTextNode(values[key]));
+				}
+				status.appendChild(document.createTextNode(parts[i].slice(2)));
+			}
 		}
 		function filePreview(id, image) {
 			var preview = document.querySelector('[data-file-preview="' + id + '"]');
@@ -187,12 +215,41 @@ export function stepViewJs(): string {
 			clearTimeout(stepViewsTimer);
 			stepViewsTimer = setTimeout(sendStepViews, 300);
 		}
-		function viewHighlight(view, index, on, scroll) {
+		// Scrolls `box` the least that shows the whole of `rect` (a client rectangle of something inside it)
+		function revealInBox(box, rect) {
+			var shown = box.getBoundingClientRect();
+			if (rect.top < shown.top) {
+				box.scrollTop -= shown.top - rect.top + 8;
+			} else if (rect.bottom > shown.bottom) {
+				box.scrollTop += Math.min(rect.bottom - shown.bottom + 8, rect.top - shown.top - 8);
+			}
+		}
+		// Links line `index` of the text and its outline on the image; `reveal` is the side scrolled to show it, the one
+		// not pointed to: 'lines' when an outline is pointed to, 'image' when a line of the text is
+		function viewHighlight(view, index, on, reveal) {
 			var item = view.querySelector('.view-lines li[data-index="' + index + '"]');
 			var polygon = view.querySelector('svg polygon[data-index="' + index + '"]');
-			if (item) { item.classList.toggle('on', on); if (on && scroll) { item.scrollIntoView({ block: 'nearest' }); } }
+			if (item) { item.classList.toggle('on', on); }
 			if (polygon) { polygon.classList.toggle('on', on); }
+			if (on && reveal === 'lines' && item) { revealInBox(view.querySelector('.view-lines-box'), item.getBoundingClientRect()); }
+			if (on && reveal === 'image' && polygon) { revealInBox(view.querySelector('.view-image'), polygon.getBoundingClientRect()); }
+			linesFrame(view, on ? item : null);
 			lensFill(view);
+		}
+		// The blue frame of the line pointed to: it moves to the next line pointed to, and goes a moment after none is
+		function linesFrame(view, item) {
+			var frame = view.querySelector('.view-lines-frame');
+			if (!frame) { return; }
+			clearTimeout(view.linesFrameTimer);
+			if (!item) {
+				view.linesFrameTimer = setTimeout(function() { frame.hidden = true; }, 150);
+				return;
+			}
+			frame.style.left = (item.offsetLeft - 2) + 'px';
+			frame.style.width = (item.offsetWidth + 4) + 'px';
+			frame.style.top = (item.offsetTop - 1) + 'px';
+			frame.style.height = (item.offsetHeight + 2) + 'px';
+			frame.hidden = false;
 		}
 		// The magnifying glass, while its button is on: a copy of the page image and of its lines, view.lensZoom times
 		// larger (2 to 6, 3 at first, changed by the scroll wheel), moved under the pointer
@@ -280,8 +337,8 @@ export function stepViewJs(): string {
 					polygon.setAttribute('points', points(shape.outline));
 					polygon.dataset.index = String(index);
 					if (view.dataset.kind === 'lineText') {
-						polygon.addEventListener('mouseenter', function() { viewHighlight(view, index, true, true); });
-						polygon.addEventListener('mouseleave', function() { viewHighlight(view, index, false, false); });
+						polygon.addEventListener('mouseenter', function() { viewHighlight(view, index, true, 'lines'); });
+						polygon.addEventListener('mouseleave', function() { viewHighlight(view, index, false, null); });
 					}
 					svg.appendChild(polygon);
 				}
@@ -302,12 +359,14 @@ export function stepViewJs(): string {
 			var count = (msg.shapes || []).length;
 			var message = msg.error || (!msg.found ? view.dataset.empty
 				: view.dataset.kind === 'layout' ? (count ? VIEW_TEXT.lines : VIEW_TEXT.noLines) : VIEW_TEXT.read);
-			status.textContent = message.replace('{0}', msg.found && view.dataset.kind === 'layout' && !count ? msg.name : String(count)).replace('{1}', msg.name || '');
+			var nameFirst = msg.found && view.dataset.kind === 'layout' && !count;
+			fillStatus(status, message, { '0': nameFirst ? msg.name : String(count), '1': msg.name || '' }, nameFirst ? ['0', '1'] : ['1']);
 			status.classList.toggle('missing', !!msg.error || (msg.found && !count));
 			body.hidden = !msg.found || !msg.image;
 			if (view.dataset.kind === 'lineText') {
 				var list = view.querySelector('.view-lines');
 				list.textContent = '';
+				view.querySelector('.view-lines-frame').hidden = true;
 				(msg.lines || []).forEach(function(line, index) {
 					var item = document.createElement('li');
 					item.dataset.index = String(index);
@@ -321,8 +380,8 @@ export function stepViewJs(): string {
 						inFile.textContent = VIEW_TEXT.inFile + ' ' + line.transcription.trim();
 						item.appendChild(inFile);
 					}
-					item.addEventListener('mouseenter', function() { viewHighlight(view, index, true, false); });
-					item.addEventListener('mouseleave', function() { viewHighlight(view, index, false, false); });
+					item.addEventListener('mouseenter', function() { viewHighlight(view, index, true, 'image'); });
+					item.addEventListener('mouseleave', function() { viewHighlight(view, index, false, null); });
 					list.appendChild(item);
 				});
 			}
@@ -340,7 +399,9 @@ export function stepViewJs(): string {
 			if (!msg) { return; }
 			if (msg.command === 'fileTaken' && typeof msg.input === 'string') {
 				if (msg.downloading) {
-					fileStatus(msg.input, VIEW_TEXT.downloading.replace('{0}', msg.name || ''), false);
+					fileStatus(msg.input, '', false);
+					var downloading = document.querySelector('[data-file-status="' + msg.input + '"]');
+					if (downloading) { fillStatus(downloading, VIEW_TEXT.downloading, { '0': msg.name || '' }, ['0']); }
 					return;
 				}
 				fileStatus(msg.input, msg.error || '', !!msg.error);

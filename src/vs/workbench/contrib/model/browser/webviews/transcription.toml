@@ -191,8 +191,8 @@ empty = "The lines show here, drawn on the page image, once a lines file is chos
 
 [[steps]]
 id = "model"
-title = "Model"
-intro = "CATMuS Medieval is a neural network trained to read medieval handwriting, published on Zenodo under CC BY 4.0, downloaded the first time and checked by its SHA-256 checksum. Its file, catmus-medieval-1.6.0.mlmodel (16 MB), is data, not a program: the network's weights; its alphabet, 251 characters and a blank for no character; and the description of its layers.\n\nThe network reads each line image in grey, 120 pixels high. Four convolutions, the first three each followed by a max-pooling, turn it into a sequence of columns, each of 960 values; three bidirectional LSTM layers of 200 units read that sequence in both directions; and the output layer gives, for each column, the probability of each of the 252 labels. The text of the line is the most probable label of each column, repeats merged and blanks left out.\n\nHistoricalATR.jl builds the network from the description in the file and computes it in Julia: the convolutions with NNlib.jl, the LSTM layers with its own code. A model file of your own, .mlmodel or .safetensors, is read in the same way, whatever its layers.\n\nCATMuS Medieval was trained on the lines of more than 200 manuscripts, mainly in Old and Middle French, Latin, Spanish and Italian, and reads them graphematically: abbreviations kept as written, each mark a character of its own."
+title = "Layers, Weights and Alphabet"
+intro = "Loads the recognition model: its layers, its weights and its alphabet. CATMuS Medieval 1.6.2, downloaded from Zenodo the first time (16 MB), or a model of your own."
 code = '''
 {{?recognizer=catmus}}model = load_model(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recognizer=own}}model_file = expanduser(raw"{{modelFile}}")
@@ -243,7 +243,7 @@ write_predictions(results_file, page, predictions)
 
 [[steps]]
 id = "text"
-title = "Text"
+title = "Display Transcribed Text"
 intro = "The text read on each line beside the page image: point to a line to see its outline on the image, or to an outline to find its line. A transcription in the lines file is shown under the text read, for comparison."
 
 [[steps.views]]
@@ -263,5 +263,8 @@ id = "printText"
 label = "The Text Read"
 desc = "The text read on each line, in the Julia REPL, one line of the page to a line."
 code = '''
-foreach(p -> println(p.text), predictions)
+# predictions holds what Step 4 read, one entry per line of the page, in reading order
+for prediction in predictions
+	println(prediction.text)  # the text read on that line
+end
 '''
