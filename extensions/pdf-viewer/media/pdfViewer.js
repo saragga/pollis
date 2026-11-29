@@ -439,7 +439,6 @@ window.addEventListener('keydown', event => {
 
 const outer = document.getElementById('outerContainer');
 const viewerContainer = document.getElementById('viewerContainer');
-const toolbarRight = document.getElementById('toolbarViewerRight');
 
 // The arrows to the previous and the next page go; the page number moves beside the zoom, the two in the middle
 for (const id of ['previous', 'next']) {
@@ -539,15 +538,32 @@ new MutationObserver(() => {
 }).observe(outlineMenuItem, { attributes: true, attributeFilter: ['disabled'] });
 markLeftTabs();
 
+/** A button of the tools sidebar that turns every page a quarter turn, as Rotate of pdf.js's More menu did. */
+function rotateButton(label, className, eventName) {
+	const button = element('button', `toolbarButton ${className}`);
+	button.type = 'button';
+	button.title = label;
+	button.appendChild(element('span', '', label));
+	button.addEventListener('click', () => app()?.eventBus.dispatch(eventName, { source: window }));
+	return button;
+}
+const rotateGroup = element('div', 'toolbarHorizontalGroup pollisRotateGroup');
+rotateGroup.append(rotateButton(T.rotateCcw, 'pollisRotateCcw', 'rotateccw'), rotateButton(T.rotateCw, 'pollisRotateCw', 'rotatecw'));
+// Rotate is in the sidebar, so the More menu no longer lists it
+for (const id of ['pageRotateCw', 'pageRotateCcw']) {
+	document.getElementById(id).hidden = true;
+}
+
 /**
- * The sidebar at the right of the pages: on top, Select Area, the markup tools of pdf.js, Print, Save and the More menu
- * (>>), moved from the toolbar; below, the Area of Select Area and the Poppler tools, which scroll.
+ * The sidebar at the right of the pages: on top, Select Area, the markup tools of pdf.js, moved from the toolbar, and
+ * Rotate; below, the Area of Select Area and the Poppler tools, which scroll. Print, Save and the More menu (>>), which
+ * act on the whole document, stay at the right of the toolbar.
  */
 const tools = element('aside', 'pollisTools');
 tools.id = 'pollisTools';
 tools.hidden = true;
 const toolsBar = element('div', 'pollisToolsBar');
-toolsBar.append(selectButton, ...[...toolbarRight.children]);
+toolsBar.append(selectButton, document.getElementById('editorModeButtons'), document.getElementById('editorModeSeparator'), rotateGroup);
 document.getElementById('viewsManagerToggleButton').after(toolsToggle);
 const toolsBody = element('div', 'pollisToolsBody');
 tools.append(toolsBar, toolsBody);

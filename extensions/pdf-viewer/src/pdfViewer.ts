@@ -264,6 +264,8 @@ function viewerText(): Record<string, string> {
 		selectAreaTitle: vscode.l10n.t("Select Area: drag on a page to take the text, the table or the picture of an area"),
 		openFailed: vscode.l10n.t("{0} could not be opened: {1}"),
 		more: vscode.l10n.t("More"),
+		rotateCw: vscode.l10n.t("Rotate Clockwise"),
+		rotateCcw: vscode.l10n.t("Rotate Counterclockwise"),
 		showTools: vscode.l10n.t("Show the Tools"),
 		hideTools: vscode.l10n.t("Hide the Tools"),
 		pages: vscode.l10n.t("Pages"),

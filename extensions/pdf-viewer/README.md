@@ -4,7 +4,7 @@
 
 ## Features
 
-This extension opens PDF files (`.pdf`) in Pollis, with the viewer of PDF.js. Its toolbar has two toggles at the left, and the page number and the zoom centred over the pages: the first toggle shows or hides the sidebar of Pages, Outline and Search at the left; the second, the sidebar of Pollis tools at the right, with Select Area, the markup tools, Print, Save and More (>>) on top, then the area of Select Area and the ten Poppler tools. The viewer keeps the choice for the next PDF.
+This extension opens PDF files (`.pdf`) in Pollis, with the viewer of PDF.js. Its toolbar has two toggles at the left, the page number and the zoom centred over the pages, and Print, Save and More (>>) at the right: the first toggle shows or hides the sidebar of Pages, Outline and Search at the left; the second, the sidebar of Pollis tools at the right, with Select Area, the markup tools and Rotate on top, then the area of Select Area and the ten Poppler tools. The viewer keeps the choice for the next PDF.
 
 - **Viewer**: pages, outline, thumbnails, search, zoom, rotation, presentation mode, annotations and form fields, and Save As.
 - **Markup**: Highlight, Add or Edit Text, Add or Edit Images, and Draw, the tools of PDF.js; Save writes the PDF with the marks in a new file.
