@@ -4,8 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 // Pollis in the viewer of pdf.js: its options before it starts, the PDF from the extension, saving through it, the
-// modes of Explore > PDF Files, and the tools sidebar, shown or hidden by Tools: Show | Hide: Select Area with the
-// text, the table and the picture of an area, and the Poppler tools (poppler.js). Runs after pdf.mjs, before viewer.mjs.
+// modes of Explore > PDF Files, the toolbar (the sidebars' toggles, the zoom over the pages), the left sidebar with Pages,
+// Outline and Search, and the tools sidebar at the right: Select Area, the markup tools, Print, Save and More on top,
+// then the text, the table and the picture of an area, and the Poppler tools (poppler.js). Runs after pdf.mjs, before
+// viewer.mjs.
 
 import { areaCells, areaText, cellsCsv, cellsTabbed, pageWords } from './cells.js';
 import { popplerTools } from './poppler.js';
@@ -104,6 +106,13 @@ function onInitialized() {
 		outlineCount = event.outlineCount ?? 0;
 		setTimeout(applyMode);
 	});
+	// The tabs of the left sidebar follow the view pdf.js shows
+	eventBus.on('sidebarviewchanged', event => {
+		if (event.view === THUMBS_VIEW || event.view === OUTLINE_VIEW) {
+			leftView = event.view;
+			markLeftTabs();
+		}
+	});
 	eventBus.on('annotationeditormodechanged', event => {
 		editorMode = event.mode;
 		if (editorMode > 0 && selecting) {
@@ -120,7 +129,8 @@ const EDITOR_MODES = { highlight: 9, text: 3, image: 13, draw: 15 };
 const TOOL_MODES = { extract: ['split', 'one'], merge: ['merge'], convert: ['convert'] };
 /** No markup tool (AnnotationEditorType.NONE). */
 const NO_EDITOR = 0;
-/** The outline in the left pane of pdf.js (SidebarView.OUTLINE). */
+/** The pages and the outline in the left sidebar of pdf.js (SidebarView.THUMBS and SidebarView.OUTLINE). */
+const THUMBS_VIEW = 1;
 const OUTLINE_VIEW = 2;
 
 /** Whether the markup tools of pdf.js are ready for the document open, and the one that is on. */
@@ -144,7 +154,7 @@ function applyMode() {
 		return;
 	}
 	pendingMode = undefined;
-	const { eventBus, viewsManager } = app();
+	const { eventBus } = app();
 	const editor = EDITOR_MODES[mode] ?? NO_EDITOR;
 	if (editorReady && editor !== editorMode) {
 		eventBus.dispatch('switchannotationeditormode', { source: window, mode: editor });
@@ -153,14 +163,13 @@ function applyMode() {
 	if (mode === 'read') {
 		setToolsShown(false, true);
 		// The outline, else the thumbnails of the pages
-		if (outlineCount) {
-			viewsManager?.switchView(OUTLINE_VIEW, true);
-		} else {
-			viewsManager?.open();
-		}
+		showLeftView(outlineCount ? OUTLINE_VIEW : THUMBS_VIEW);
 	} else if (TOOL_MODES[mode]) {
 		setToolsShown(true, true);
 		poppler.openTool(...TOOL_MODES[mode]);
+	} else {
+		// Select Area and the markup tools are on top of the tools sidebar
+		setToolsShown(true, true);
 	}
 }
 
@@ -426,11 +435,19 @@ window.addEventListener('keydown', event => {
 	}
 }, true);
 
-// ---- The toolbar: Select Area, Tools: Show | Hide for the tools sidebar, and the More menu (>>)
+// ---- The toolbar: the toggles of the two sidebars at the left, and the page number and the zoom over the pages
 
 const outer = document.getElementById('outerContainer');
 const viewerContainer = document.getElementById('viewerContainer');
 const toolbarRight = document.getElementById('toolbarViewerRight');
+
+// The arrows to the previous and the next page go; the page number moves beside the zoom, the two in the middle
+for (const id of ['previous', 'next']) {
+	document.getElementById(id).parentElement.hidden = true;
+}
+const pageGroup = document.getElementById('numPages').parentElement;
+pageGroup.classList.add('pollisPageGroup');
+document.getElementById('toolbarViewerMiddle').prepend(pageGroup);
 
 const selectButton = element('button', 'toolbarButton pollisSelectArea');
 selectButton.type = 'button';
@@ -438,26 +455,7 @@ selectButton.title = T.selectAreaTitle;
 selectButton.setAttribute('aria-pressed', 'false');
 selectButton.appendChild(element('span', '', T.selectArea));
 
-// Tools: Show | Hide, the switch of the Welcome page: the side chosen in the foreground colour, the knob beside it
-const toolsSwitch = element('div', 'pollisToolsSwitch');
-toolsSwitch.title = T.toolsTitle;
-const showSide = element('button', 'pollisSwitchSide', T.show);
-const knob = element('button', 'pollisSwitchKnob');
-const hideSide = element('button', 'pollisSwitchSide', T.hide);
-for (const side of [showSide, knob, hideSide]) {
-	side.type = 'button';
-}
-toolsSwitch.append(element('span', 'pollisSwitchLabel', T.tools), showSide, knob, hideSide);
-showSide.addEventListener('click', () => setToolsShown(true, true));
-hideSide.addEventListener('click', () => setToolsShown(false, true));
-knob.addEventListener('click', () => setToolsShown(tools.hidden, true));
-
-// Select Area beside the markup tools of pdf.js, as it too works on the page; the switch at the right end, above
-// the sidebar it opens, after the More menu (>>)
-toolbarRight.insertBefore(selectButton, document.getElementById('editorModeButtons'));
-toolbarRight.append(element('div', 'verticalToolbarSeparator'), toolsSwitch);
-
-// The menu of >> is More: pdf.js calls it Tools, the name of the switch. Without its l10n ids, pdf.js leaves it as it is
+// The menu of >> is More: pdf.js calls it Tools, the name of the sidebar. Without its l10n ids, pdf.js leaves it as it is
 const moreButton = document.getElementById('secondaryToolbarToggleButton');
 moreButton.removeAttribute('data-l10n-id');
 moreButton.title = T.more;
@@ -465,10 +463,94 @@ const moreLabel = moreButton.querySelector('span');
 moreLabel.removeAttribute('data-l10n-id');
 moreLabel.textContent = T.more;
 
-/** The sidebar at the right of the pages: the Area of Select Area, and the tools. */
+// The toggle of the tools sidebar, beside that of the left sidebar
+const toolsToggle = element('button', 'toolbarButton pollisToolsToggle');
+toolsToggle.type = 'button';
+toolsToggle.setAttribute('aria-controls', 'pollisTools');
+toolsToggle.appendChild(element('span', '', T.showTools));
+toolsToggle.addEventListener('click', () => setToolsShown(tools.hidden, true));
+
+// ---- The left sidebar: Pages, Outline and Search, as tabs in place of the menu of pdf.js's views
+
+const viewsManager = document.getElementById('viewsManager');
+const outlineMenuItem = document.getElementById('outlinesViewMenu');
+const leftTabs = element('div', 'pollisLeftTabs');
+leftTabs.setAttribute('role', 'tablist');
+const leftTab = (label, view) => {
+	const tab = element('button', 'pollisLeftTab', label);
+	tab.type = 'button';
+	tab.setAttribute('role', 'tab');
+	tab.addEventListener('click', () => showLeftView(view));
+	leftTabs.appendChild(tab);
+	return tab;
+};
+const LEFT_TABS = { [THUMBS_VIEW]: leftTab(T.pages, THUMBS_VIEW), [OUTLINE_VIEW]: leftTab(T.outline, OUTLINE_VIEW), search: leftTab(T.search, 'search') };
+document.getElementById('viewsManagerTitle').prepend(leftTabs);
+
+// Search: the find bar of pdf.js, moved from below the magnifying glass into the left sidebar
+const searchPane = element('div', 'pollisSearchPane');
+searchPane.id = 'pollisSearchPane';
+document.getElementById('viewsManagerContent').appendChild(searchPane);
+const findButton = document.getElementById('viewFindButton');
+searchPane.appendChild(document.getElementById('findbar'));
+findButton.parentElement.hidden = true;
+
+/** The view of the left sidebar shown: pdf.js's Pages or Outline, or Search. */
+let leftView = THUMBS_VIEW;
+function markLeftTabs() {
+	viewsManager.classList.toggle('pollisSearching', leftView === 'search');
+	for (const [view, tab] of Object.entries(LEFT_TABS)) {
+		const selected = String(leftView) === view;
+		tab.classList.toggle('selected', selected);
+		tab.setAttribute('aria-selected', String(selected));
+	}
+}
+
+// Ctrl+F (Cmd+F on macOS) opens Search, as the magnifying glass of pdf.js did
+window.addEventListener('keydown', event => {
+	if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		showLeftView('search');
+	}
+}, true);
+
+/** Shows a view of the left sidebar, opening it; Search puts the cursor in the field to search. */
+function showLeftView(view) {
+	const manager = app()?.viewsManager;
+	if (!manager) {
+		return;
+	}
+	if (view === 'search') {
+		leftView = 'search';
+		markLeftTabs();
+		manager.open();
+		app().findBar?.open();
+	} else {
+		leftView = view;
+		markLeftTabs();
+		manager.switchView(view, true);
+	}
+}
+
+// Outline is off for a PDF without one, as its item of pdf.js's menu is
+new MutationObserver(() => {
+	LEFT_TABS[OUTLINE_VIEW].disabled = outlineMenuItem.disabled;
+}).observe(outlineMenuItem, { attributes: true, attributeFilter: ['disabled'] });
+markLeftTabs();
+
+/**
+ * The sidebar at the right of the pages: on top, Select Area, the markup tools of pdf.js, Print, Save and the More menu
+ * (>>), moved from the toolbar; below, the Area of Select Area and the Poppler tools, which scroll.
+ */
 const tools = element('aside', 'pollisTools');
 tools.id = 'pollisTools';
 tools.hidden = true;
+const toolsBar = element('div', 'pollisToolsBar');
+toolsBar.append(selectButton, ...[...toolbarRight.children]);
+document.getElementById('viewsManagerToggleButton').after(toolsToggle);
+const toolsBody = element('div', 'pollisToolsBody');
+tools.append(toolsBar, toolsBody);
 
 // In each row of buttons of the sidebar, the blue moves to the enabled button the pointer goes onto, and stays there
 tools.addEventListener('mouseover', event => {
@@ -497,12 +579,10 @@ const popplerPage = element('div', 'pollisPage');
 function setToolsShown(shown, remember) {
 	tools.hidden = !shown;
 	outer.classList.toggle('pollisToolsOpen', shown);
-	showSide.classList.toggle('active', shown);
-	hideSide.classList.toggle('active', !shown);
-	showSide.setAttribute('aria-pressed', String(shown));
-	hideSide.setAttribute('aria-pressed', String(!shown));
-	knob.classList.toggle('right', !shown);
-	knob.setAttribute('aria-label', shown ? T.hideTools : T.showTools);
+	toolsToggle.classList.toggle('toggled', shown);
+	toolsToggle.setAttribute('aria-expanded', String(shown));
+	toolsToggle.title = shown ? T.hideTools : T.showTools;
+	toolsToggle.firstChild.textContent = toolsToggle.title;
 	if (remember) {
 		post({ command: 'toolsShown', shown });
 	}
@@ -545,7 +625,7 @@ document.addEventListener('keydown', event => {
 
 // ---- The sections of the sidebar
 
-function section(title, parent = tools) {
+function section(title, parent = toolsBody) {
 	const box = element('section', 'pollisSection');
 	box.appendChild(element('h2', '', title));
 	parent.appendChild(box);
@@ -681,7 +761,7 @@ const areaBox = element('div', 'pollisAreaBox');
 const areaName = () => `${stem()} p${area.page}`;
 
 // The Poppler tools, the other page of the sidebar
-tools.appendChild(popplerPage);
+toolsBody.appendChild(popplerPage);
 const poppler = popplerTools(popplerPage, { T, config, post, app, element, button, format, table, stem, getArea: () => area });
 showAreaSection();
 setToolsShown(!!config.toolsShown, false);

@@ -201,88 +201,168 @@ html body {
 	mask-image: var(--pollis-select-area-icon);
 }
 
-/* Tools: Show | Hide, the switch of the Welcome page made to fit the toolbar: the side chosen in the foreground
-	colour, the knob on its side; the label goes when the editor is narrow */
-.pollisToolsSwitch {
+/* The toggle of the tools sidebar: the icon of the left sidebar's toggle, turned to face right. The icon is written
+	here: pdf.js's variable names a file relative to its own stylesheet, which a rule of this one does not find */
+.toolbarButton.pollisToolsToggle::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' d='M16 4V12.25C16 12.7804 15.7893 13.2891 15.4142 13.6642C15.0391 14.0393 14.5304 14.25 14 14.25H2C1.46957 14.25 0.960859 14.0393 0.585786 13.6642C0.210714 13.2891 0 12.7804 0 12.25V4C0 3.46957 0.210714 2.96086 0.585786 2.58579C0.960859 2.21071 1.46957 2 2 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4ZM1.25 3.85V12.4L1.85 13H6.75V3.25H1.85L1.25 3.85ZM14.15 13H8V3.25H14.15L14.75 3.85V12.4L14.15 13ZM5.35355 10.1464C5.44732 10.2402 5.5 10.3674 5.5 10.5C5.5 10.6326 5.44732 10.7598 5.35355 10.8536C5.25979 10.9473 5.13261 11 5 11H3C2.86739 11 2.74021 10.9473 2.64645 10.8536C2.55268 10.7598 2.5 10.6326 2.5 10.5C2.5 10.3674 2.55268 10.2402 2.64645 10.1464C2.74021 10.0527 2.86739 10 3 10H5C5.13261 10 5.25979 10.0527 5.35355 10.1464ZM5.5 8C5.5 7.86739 5.44732 7.74021 5.35355 7.64645C5.25979 7.55268 5.13261 7.5 5 7.5H3C2.86739 7.5 2.74021 7.55268 2.64645 7.64645C2.55268 7.74021 2.5 7.86739 2.5 8C2.5 8.13261 2.55268 8.25979 2.64645 8.35355C2.74021 8.44732 2.86739 8.5 3 8.5H5C5.13261 8.5 5.25979 8.44732 5.35355 8.35355C5.44732 8.25979 5.5 8.13261 5.5 8ZM5.35355 5.14645C5.44732 5.24021 5.5 5.36739 5.5 5.5C5.5 5.63261 5.44732 5.75979 5.35355 5.85355C5.25979 5.94732 5.13261 6 5 6H3C2.86739 6 2.74021 5.94732 2.64645 5.85355C2.55268 5.75979 2.5 5.63261 2.5 5.5C2.5 5.36739 2.55268 5.24021 2.64645 5.14645C2.74021 5.05268 2.86739 5 3 5H5C5.13261 5 5.25979 5.05268 5.35355 5.14645Z'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' d='M16 4V12.25C16 12.7804 15.7893 13.2891 15.4142 13.6642C15.0391 14.0393 14.5304 14.25 14 14.25H2C1.46957 14.25 0.960859 14.0393 0.585786 13.6642C0.210714 13.2891 0 12.7804 0 12.25V4C0 3.46957 0.210714 2.96086 0.585786 2.58579C0.960859 2.21071 1.46957 2 2 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4ZM1.25 3.85V12.4L1.85 13H6.75V3.25H1.85L1.25 3.85ZM14.15 13H8V3.25H14.15L14.75 3.85V12.4L14.15 13ZM5.35355 10.1464C5.44732 10.2402 5.5 10.3674 5.5 10.5C5.5 10.6326 5.44732 10.7598 5.35355 10.8536C5.25979 10.9473 5.13261 11 5 11H3C2.86739 11 2.74021 10.9473 2.64645 10.8536C2.55268 10.7598 2.5 10.6326 2.5 10.5C2.5 10.3674 2.55268 10.2402 2.64645 10.1464C2.74021 10.0527 2.86739 10 3 10H5C5.13261 10 5.25979 10.0527 5.35355 10.1464ZM5.5 8C5.5 7.86739 5.44732 7.74021 5.35355 7.64645C5.25979 7.55268 5.13261 7.5 5 7.5H3C2.86739 7.5 2.74021 7.55268 2.64645 7.64645C2.55268 7.74021 2.5 7.86739 2.5 8C2.5 8.13261 2.55268 8.25979 2.64645 8.35355C2.74021 8.44732 2.86739 8.5 3 8.5H5C5.13261 8.5 5.25979 8.44732 5.35355 8.35355C5.44732 8.25979 5.5 8.13261 5.5 8ZM5.35355 5.14645C5.44732 5.24021 5.5 5.36739 5.5 5.5C5.5 5.63261 5.44732 5.75979 5.35355 5.85355C5.25979 5.94732 5.13261 6 5 6H3C2.86739 6 2.74021 5.94732 2.64645 5.85355C2.55268 5.75979 2.5 5.63261 2.5 5.5C2.5 5.36739 2.55268 5.24021 2.64645 5.14645C2.74021 5.05268 2.86739 5 3 5H5C5.13261 5 5.25979 5.05268 5.35355 5.14645Z'/%3E%3C/svg%3E");
+	transform: scaleX(-1);
+}
+
+/* The page number beside the zoom, the two centred over the pages: between the sidebars that are open */
+#outerContainer.viewsManagerOpen {
+	--pollis-left-open: var(--viewsManager-width, 0px);
+}
+
+#outerContainer.pollisToolsOpen {
+	--pollis-right-open: var(--pollis-tools-width, 0px);
+}
+
+#toolbarContainer #toolbarViewer #toolbarViewerMiddle {
+	position: absolute;
+	inset-block: var(--toolbar-vertical-padding);
+	left: calc(50% + (var(--pollis-left-open, 0px) - var(--pollis-right-open, 0px)) / 2);
+	transform: translateX(-50%);
 	display: flex;
 	align-items: center;
-	gap: 6px;
-	margin-inline: 4px;
-	font-family: var(--vscode-font-family);
-	font-size: 12px;
-	white-space: nowrap;
 }
 
-.pollisSwitchLabel {
-	color: var(--vscode-foreground);
+#toolbarViewerMiddle > .pollisPageGroup {
+	margin-inline-end: 12px;
 }
 
-.pollisSwitchSide {
-	padding: 0;
+#toolbarViewerMiddle #numPages.toolbarLabel {
+	padding-inline-start: 3px;
+	flex: none;
+}
+
+/* The left sidebar: tabs Pages, Outline and Search in place of pdf.js's menu of views and its title */
+#viewsManagerSelector,
+#viewsManagerHeaderLabel {
+	display: none !important;
+}
+
+.pollisLeftTabs {
+	display: flex;
+	gap: 2px;
+}
+
+.pollisLeftTab {
+	padding: 4px 8px;
 	border: none;
+	border-bottom: 1px solid transparent;
 	background: none;
-	font: inherit;
+	font-family: var(--vscode-font-family);
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
 	color: var(--vscode-descriptionForeground);
 	cursor: pointer;
 }
 
-.pollisSwitchSide:hover,
-.pollisSwitchSide.active {
+.pollisLeftTab:hover:not(:disabled),
+.pollisLeftTab.selected {
 	color: var(--vscode-foreground);
 }
 
-.pollisSwitchKnob {
-	position: relative;
-	flex-shrink: 0;
-	width: 34px;
-	height: 18px;
-	padding: 0;
-	border: 1px solid color-mix(in srgb, var(--vscode-descriptionForeground) 70%, transparent);
-	border-radius: 9px;
-	background: var(--vscode-input-background);
-	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-	cursor: pointer;
-	transition: border-color 160ms ease;
+.pollisLeftTab.selected {
+	border-bottom-color: var(--vscode-panelTitle-activeBorder, var(--vscode-focusBorder));
 }
 
-.pollisSwitchKnob:hover {
-	border-color: var(--vscode-focusBorder);
+.pollisLeftTab:disabled {
+	opacity: 0.5;
+	cursor: default;
 }
 
-.pollisSwitchKnob::after {
-	content: "";
-	position: absolute;
-	top: 2px;
-	left: 2px;
-	width: 14px;
-	height: 12px;
-	border-radius: 6px;
-	background: var(--vscode-button-background, var(--vscode-focusBorder));
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-	transition: left 160ms ease;
-}
-
-.pollisSwitchKnob.right::after {
-	left: 16px;
-}
-
-.pollisSwitchSide:focus-visible,
-.pollisSwitchKnob:focus-visible {
+.pollisLeftTab:focus-visible {
 	outline: 1px solid var(--vscode-focusBorder);
-	outline-offset: 2px;
+	outline-offset: -1px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.pollisSwitchKnob,
-	.pollisSwitchKnob::after {
-		transition: none;
-	}
+/* Search: the find bar of pdf.js in the left sidebar, its parts one under the other, shown while Search is chosen */
+#viewsManager:not(.pollisSearching) #pollisSearchPane,
+#viewsManager.pollisSearching #viewsManagerContent > :not(#pollisSearchPane) {
+	display: none !important;
 }
 
-@media all and (max-width: 840px) {
-	.pollisSwitchLabel {
-		display: none;
-	}
+#pollisSearchPane {
+	padding: 4px 8px;
+}
+
+#pollisSearchPane #findbar {
+	position: static;
+	display: flex !important;
+	flex-direction: column;
+	align-items: stretch;
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	background: none;
+	border: none;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+#pollisSearchPane #findbar::before,
+#pollisSearchPane #findbar::after {
+	display: none;
+}
+
+#pollisSearchPane #findbar > * {
+	height: auto;
+	min-height: var(--toolbar-height);
+	flex-wrap: wrap;
+}
+
+#pollisSearchPane #findInputContainer {
+	display: flex;
+	margin-inline-start: 0;
+}
+
+#pollisSearchPane #findInputContainer > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+#pollisSearchPane #findInput {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* The four options one under the other, each a tick box with its name */
+#pollisSearchPane #findbarOptionsOneContainer,
+#pollisSearchPane #findbarOptionsTwoContainer {
+	flex-direction: column;
+	align-items: flex-start;
+	min-height: 0;
+	padding-block: 0;
+}
+
+#pollisSearchPane .toggleButton {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 3px 0;
+	background: none;
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	font-size: 12px;
+}
+
+#pollisSearchPane .toggleButton > input {
+	position: static;
+	opacity: 1;
+	width: 14px;
+	height: 14px;
+	margin: 0;
+	accent-color: var(--vscode-button-background);
+}
+
+#pollisSearchPane .toggleButton > label {
+	cursor: pointer;
 }
 
 /* Select Area: a cross over the pages, where dragging draws the box and does not select text */
@@ -327,14 +407,15 @@ html body {
 	inset-inline-end: var(--pollis-tools-width);
 }
 
+/* Its row of buttons stays on top, where their menus open over the pages; what is below it scrolls */
 .pollisTools {
 	position: absolute;
 	inset-block: var(--toolbar-height) 0;
 	inset-inline-end: 0;
 	width: var(--pollis-tools-width);
 	box-sizing: border-box;
-	overflow: auto;
-	padding: 4px 12px 16px;
+	display: flex;
+	flex-direction: column;
 	font-family: var(--vscode-font-family);
 	font-size: 12px;
 	color: var(--vscode-foreground);
@@ -344,6 +425,36 @@ html body {
 
 .pollisTools[hidden] {
 	display: none;
+}
+
+.pollisToolsBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--vscode-sideBar-border, var(--vscode-panel-border, transparent));
+}
+
+/* pdf.js sizes its buttons by the height of the toolbar; here they have that height of their own */
+.pollisToolsBar > *,
+.pollisToolsBar .toolbarHorizontalGroup {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	height: calc(var(--toolbar-height) - 4px);
+}
+
+/* Print and Save stay in the sidebar however narrow the editor: pdf.js hides them from a narrow toolbar */
+#outerContainer #pollisTools .hiddenMediumView {
+	display: flex !important;
+}
+
+.pollisToolsBody {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 4px 12px 16px;
 }
 
 /* The left edge of the sidebar, dragged to resize it: it stays at the edge while the sidebar scrolls */
