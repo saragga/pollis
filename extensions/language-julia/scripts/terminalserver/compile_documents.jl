@@ -48,15 +48,19 @@ const GROUPS = [
 		("workflows/workflow_ocr_files.tex", "pollis-drilldown-ocr-files.pdf"),
 		("workflows/workflow_localisation.tex", "pollis-drilldown-localisation.pdf"),
 		("workflows/workflow_transcription.tex", "pollis-drilldown-transcription.pdf"),
+		("workflows/workflow_pollistex.tex", "pollis-drilldown-pollistex.pdf"),
 	],
 ]
 const DOCUMENTS = [name for group in GROUPS for (_, name) in group if !isempty(name)]
 
 say(line) = (println(line); flush(stdout))
 
-"""The files the documents are made from, by their paths relative to docs/: the package vignettes have their own."""
+"""
+The files the documents are made from, by their paths relative to docs/: their sources, pictures and the fonts of
+docs/fonts, which a document loads by its path (fontspec's Path); the package vignettes have their own.
+"""
 sources() = sort!([relpath(joinpath(dir, file), SOURCES) for (dir, _, files) in walkdir(SOURCES) for file in files
-	if splitext(file)[2] in (".tex", ".png", ".jpg", ".pdf") && !startswith(relpath(dir, SOURCES), "vignettes")])
+	if splitext(file)[2] in (".tex", ".png", ".jpg", ".pdf", ".otf") && !startswith(relpath(dir, SOURCES), "vignettes")])
 
 Pkg.activate(ENVIRONMENT; io = devnull)
 if !any(info -> info.name == "PollisTeX" && info.is_direct_dep, values(Pkg.dependencies()))

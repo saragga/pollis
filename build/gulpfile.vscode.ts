@@ -464,8 +464,9 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 		const telemetry = gulp.src('.build/telemetry/**', { base: '.build/telemetry', dot: true });
 
 		// The LaTeX sources of Help > Documentation, which the Julia extension compiles into ~/.pollis/documents
-		// (compile_documents.jl); not the package vignettes, which their packages carry
-		const documents = gulp.src(['docs/**/*.{tex,png,jpg}', 'docs/**/images/*.pdf', '!docs/vignettes/**'], { base: '.' });
+		// (compile_documents.jl), and the fonts they load from docs/fonts with their licences; not the package
+		// vignettes, which their packages carry
+		const documents = gulp.src(['docs/**/*.{tex,png,jpg}', 'docs/**/images/*.pdf', 'docs/fonts/*.{otf,txt}', '!docs/vignettes/**'], { base: '.' });
 
 		const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
 		const root = path.resolve(path.join(import.meta.dirname, '..'));

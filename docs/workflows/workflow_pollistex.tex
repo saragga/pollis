@@ -1,0 +1,228 @@
+% Pollis drill-down: PollisTeX and Tectonic, how Pollis typesets LaTeX: Tectonic and its TeX bundle, PollisTeX.jl, the
+% documents Pollis compiles with it and where they go, fonts (by file, by folder, by name, through a package), the
+% characters a font lacks, with Junicode 2 as the example, and what to do when a document does not compile
+% (29 November 2026). For readers who write LaTeX in Pollis, and for whoever maintains Pollis.
+% Compile with: tectonic workflow_pollistex.tex
+\input{workflow_style}
+
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{listings}
+
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: PollisTeX and Tectonic}
+\fancyfoot[R]{\footnotesize\color{soft}\thepage}
+
+\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
+\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\parskip}{4pt}
+
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
+  backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
+  framexleftmargin=6pt, aboveskip=4pt, belowskip=4pt, upquote=true, tabsize=2}
+
+\usepackage{xurl}
+\newcommand{\file}[1]{{\small\nolinkurl{#1}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\ui}[1]{\textbf{#1}}
+
+% Junicode 2 (Peter S. Baker, SIL Open Font License), shipped in docs/fonts, for the example of Section 5
+\newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]
+
+\begin{document}
+
+\workflowhead[Drill-Down]{PollisTeX and Tectonic}
+  {How Pollis typesets LaTeX}
+  {One TeX engine for every document, downloaded by a Julia package: what it is, what Pollis compiles with it, and
+   how a document finds its fonts.}
+
+\begin{nbox}
+{\color{amber}\bfseries Drill-down.}\enspace
+Pollis typesets every LaTeX document with Tectonic, a self-contained TeX engine built on XeTeX, which the Julia
+package PollisTeX.jl downloads the first time it is needed. Nothing else is installed: no TeX Live, no MiKTeX, no
+MacTeX. The documents of \ui{Help}\gt\ui{Documentation}, the package and toolbox vignettes, the user's own
+documents and the reports made from notebooks are all compiled this way, on macOS, Windows and Linux alike.
+
+This drill-down describes Tectonic and its TeX bundle (\S\ref{sec:tectonic}), PollisTeX.jl (\S\ref{sec:pollistex}),
+what Pollis compiles with it and where the files go (\S\ref{sec:documents}), how a document finds its fonts
+(\S\ref{sec:fonts}), the characters a font lacks, with Junicode~2 as the example (\S\ref{sec:characters}), and what to
+do when a document does not compile (\S\ref{sec:problems}).
+\end{nbox}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+
+\section{What it is for}\label{sec:why}
+\begin{itemize}
+  \item \textbf{No TeX installation.} A full TeX distribution takes several gigabytes and its own installer on each
+    system. Tectonic is one program of about 22~MB, and it downloads only the TeX packages a document uses.
+  \item \textbf{The same PDF everywhere.} Every computer gets the same Tectonic, the same packages and, when a document
+    names its fonts by their files, the same fonts: a document compiled on Windows looks as it does on macOS.
+  \item \textbf{Unicode and OpenType.} XeTeX reads the source as Unicode and sets text in OpenType and TrueType fonts,
+    so a document can use any script and any font file, through the \texttt{fontspec} package.
+\end{itemize}
+
+\section{Tectonic}\label{sec:tectonic}
+Tectonic (\url{https://tectonic-typesetting.github.io}, MIT licence) is a TeX engine derived from XeTeX. Pollis uses
+version 0.17.0. Given a \file{.tex} file, it:
+\begin{itemize}
+  \item runs XeTeX, then BibTeX and makeindex when the document needs them, and XeTeX again as many times as the
+    cross-references, the contents and the citations need, so that one command gives the finished PDF;
+  \item takes every TeX file the document needs, packages, classes, fonts and their metrics, from its \emph{bundle}: an
+    indexed archive of a TeX distribution, on the web, from which it downloads each file the first time a document
+    asks for it and keeps it in a cache (on macOS, \file{~/Library/Caches/TectonicProject.Tectonic});
+  \item writes the PDF next to the source and, with \texttt{--keep-logs}, the log; LaTeX's other working files are
+    not left behind.
+\end{itemize}
+The bundle of Tectonic 0.17.0 is that of TeX Live 2022. Its packages are those of TeX Live 2022, at their versions
+of that year: a package or font released on CTAN later is not in it.
+
+The first document compiled on a computer downloads the files it needs, which takes a minute or more; the next
+documents take seconds, and compile without an Internet connection as long as they use only files already in the
+cache.
+
+\section{PollisTeX.jl}\label{sec:pollistex}
+PollisTeX.jl (version 0.2.0, MIT licence), in the Pollis registry, downloads Tectonic and runs it. The program, from
+Tectonic's own release builds for macOS (Apple Silicon and Intel), Linux (x86\_64 and aarch64) and Windows (x86\_64),
+is downloaded the first time it is needed, checked against the SHA-256 written in the package, and kept as a Julia
+artifact in \file{~/.julia/artifacts}.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}L@{}}
+\toprule
+\textbf{Function} & \textbf{What it does}\\
+\midrule
+\texttt{compile(file; outdir, searchpath)} & Typesets \texttt{file} and returns a \texttt{Result}: the PDF
+  (\texttt{nothing} when there is none), the log, and the errors and warnings, each with its file and line.
+  \texttt{searchpath} lists folders searched for the files the document reads after its own folder\\
+\texttt{tectonic()} & The path of the Tectonic program, downloaded first if needed\\
+\texttt{PollisTeX.version()} & The version of Tectonic\\
+\texttt{PollisTeX.warmup()} & Typesets a small article and beamer slides, so that the TeX files most documents need
+  are downloaded ahead of time\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[language=]
+using PollisTeX
+r = compile("report.tex")   # the PDF and the log go next to report.tex
+r.pdf                       # the PDF, or nothing if there were errors
+r.problems                  # the errors and warnings, each with its file and line
+\end{lstlisting}
+A failed compile returns its errors rather than throwing them. Tectonic itself, for a document compiled by hand, is
+run in Julia with
+\begin{lstlisting}[language=]
+run(`$(tectonic()) report.tex`)
+\end{lstlisting}
+or, in a terminal where it is on the path, with \texttt{tectonic report.tex}.
+
+\section{What Pollis compiles}\label{sec:documents}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}p{0.27\linewidth}L@{}}
+\toprule
+\textbf{Documents} & \textbf{When} & \textbf{From and to}\\
+\midrule
+The Tours, the Guides and the drill-downs of \ui{Help}\gt\ui{Documentation} & When the Julia REPL starts, or
+  at once with \ui{Compile the Documents Now} & From the LaTeX sources Pollis ships, its \file{docs} folder, to
+  \file{~/.pollis/documents}\\
+\ui{Package Vignettes} & The first time a vignette is opened & From the \file{vignette} folder of an installed
+  package, or of a package of the Pollis registry, fetched from GitHub\\
+\ui{Toolbox Vignettes} & The first time a vignette is opened & From the sources an installed toolbox carries\\
+\ui{User Documents} & When a document is opened and has changed since it was last compiled & From the
+  \file{documents} folder of the Pollis Workspace, the PDF beside its source\\
+\ui{Collate Documents...} & When the collated PDF or book is made & From the PDFs or the sources of the documents
+  chosen\\
+Reports: \ui{Export Notebook as LaTeX...}, \ui{Make Slides from a Notebook...}, \ui{Compile LaTeX} & When the report
+  is made, and again with \ui{Compile LaTeX} & In the Julia REPL, with \texttt{compile}, \file{pollis.bib}'s folder
+  in \texttt{searchpath}, so that \texttt{\textbackslash bibliography\{pollis\}} finds every reference of Pollis\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The documents of \ui{Help}\gt\ui{Documentation} are compiled in a hidden process of low priority, with an environment
+of its own, \file{~/.pollis/documents/julia/vX.Y}, which gets PollisTeX the first time; the user's environments are
+never touched. The status bar shows how many documents are ready. The sources are first copied to
+\file{~/.pollis/documents/build}: the app's folder may be read-only, and LaTeX's working files and the figures built go
+beside the copies. A stamp, \file{~/.pollis/documents/stamp}, records the sources and the version of Tectonic of the
+last compile, and nothing is compiled when both are unchanged. A document that does not compile leaves its log where
+its PDF would be, \file{~/.pollis/documents/NAME.log}.
+
+Beside each PDF goes \file{NAME.source}, a copy of the files Tectonic read for it (Tectonic lists them), and the PDF
+names that copy as its source. \ui{Edit the LaTeX Source}, in the title bar of the PDF Viewer, copies it into the
+\file{documents} folder of the Pollis Workspace, where it compiles as a document of the user's own: the main file,
+its \file{.bib} files, style files and pictures beside it, and everything else, fonts included, in \file{resources},
+the paths that name them changed to match.
+
+\section{Fonts}\label{sec:fonts}
+XeTeX sets text in OpenType (\file{.otf}) and TrueType (\file{.ttf}) fonts, which the \texttt{fontspec} package
+selects. Where it finds a font depends on how the document names it:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}p{0.43\linewidth}p{0.27\linewidth}L@{}}
+\toprule
+\textbf{How the document names it} & \textbf{Where XeTeX finds it} & \textbf{The same on every computer}\\
+\midrule
+By its file:\newline \texttt{\textbackslash newfontfamily\textbackslash dejavu\{DejaVuSans.ttf\}} & The document's folder, then Tectonic's bundle & Yes\\
+By its file and a folder:\newline \texttt{\textbackslash newfontfamily\textbackslash junicode}\newline \texttt{\{Junicode-Regular.otf\}[Path=\{../fonts/\}]}
+  & That folder, relative to the document & Yes, when the font goes with the sources\\
+Through a package:\newline \texttt{\textbackslash usepackage\{sourcesanspro\}} & The package's font files, in the bundle & Yes\\
+By its name:\newline \texttt{\textbackslash setmainfont\{Helvetica Neue\}} & The fonts installed on the computer & No: each system has its
+  own\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pollis's documents name their fonts by file or through a package, never by a name, so that they look the same on
+every computer. Their text is in Source Sans Pro, through the \texttt{sourcesanspro} package, which under XeTeX loads
+\texttt{fontspec} and the font's OpenType files. Their preambles also load \verb|\usepackage[T1]{fontenc}|, the 8-bit
+encoding of pdfLaTeX, which under XeTeX has no effect on that text: it is set in Unicode, as every text in XeTeX.
+
+A font that is not in the bundle goes with the sources. Pollis keeps such fonts in \file{docs/fonts}, with their
+licences, and ships them with the sources; its documents load them by file, with \texttt{Path}.
+
+\section{Characters a font lacks}\label{sec:characters}
+A character the font has no glyph for is left out of the PDF: XeTeX writes a warning in the log, \emph{Missing
+character: There is no~\ldots}, and goes on, so the document compiles without it. When a document uses characters
+beyond the usual letters, its log is worth a search for that warning.
+
+\textbf{An example: Junicode.} The Automatic Transcription drill-down prints the 251 characters of CATMuS Medieval's
+alphabet, with the letters, abbreviation signs and combining marks of medieval manuscripts, such as {\junicode ꝑ ꝓ ꝗ
+ꝯ ſ þ ð ƿ}. Junicode, a font for medievalists by Peter S. Baker, has them:
+\begin{itemize}
+  \item Tectonic's bundle has the \texttt{junicode} package of TeX Live 2022, with the earlier Junicode
+    (\file{Junicode.ttf}), which lacks 47 of the 251 characters, among them all the Greek letters;
+  \item Junicode~2 (version 2.226, SIL Open Font License), which has every character of the Medieval Unicode Font
+    Initiative's recommendation, is not in the bundle. Pollis ships its regular style, \file{Junicode-Regular.otf},
+    in \file{docs/fonts}, and the drill-down loads it with \texttt{Path}; it has 246 of the 251 characters;
+  \item three of the other five, U+1D9E, U+2661 and U+A7A6, are in DejaVu Sans, which the bundle has: the drill-down
+    sets a character in DejaVu Sans when Junicode has no glyph for it. The last two, U+107A5, added to Unicode in
+    2021, and U+F2DA, of the Private Use Area, are in neither font, and the drill-down shows them by their code points.
+\end{itemize}
+Which font has a character is asked with XeTeX's \verb|\iffontchar|, as in a macro like the drill-down's:
+\begin{lstlisting}[language=]
+% A character by its code point: in the current font, else in DejaVu Sans, else its code point, framed
+\newcommand{\achar}[1]{\iffontchar\font"#1\relax\char"#1\else
+  {\dejavu\iffontchar\font"#1\relax\char"#1\else\fbox{U+#1}\fi}\fi}
+\end{lstlisting}
+The same check, \verb|\iffontchar\font"A751\relax|, written in a small document with \verb|\typeout|, tells which of a
+list of characters a font has, before a document relies on it.
+
+\section{When a document does not compile}\label{sec:problems}
+\begin{itemize}
+  \item \textbf{The first compile is slow.} It downloads the TeX files the document uses; later compiles take seconds.
+  \item \textbf{No Internet connection.} A document that needs a file not yet in the cache does not compile until the
+    computer is online again.
+  \item \textbf{A package is not found.} The bundle is that of TeX Live 2022: a package newer than that, or one that is
+    not on CTAN, goes with the sources, as a \file{.sty} file beside the main file.
+  \item \textbf{A font is not found.} A font named by its name exists only on the computers where it is installed:
+    name it by its file, in the bundle or beside the sources.
+  \item \textbf{A character is missing.} See \S\ref{sec:characters}.
+  \item \textbf{The errors.} PollisTeX gives each with its file and line; the documents of \ui{Help}\gt\ui{Documentation}
+    leave their log in \file{~/.pollis/documents}. Overfull and underfull boxes are warnings, not errors: the PDF is
+    made.
+\end{itemize}
+
+\end{document}

@@ -21,6 +21,9 @@ The LaTeX sources of the documents in Help > Documentation. Pollis ships these s
 | `workflows/workflow_ocr_files.tex` | `pollis-drilldown-ocr-files.pdf` (Drill-down: OCR Files and Snippets, a draft) |
 | `workflows/workflow_localisation.tex` | `pollis-drilldown-localisation.pdf` (Drill-down: Localisation, a draft) |
 | `workflows/workflow_transcription.tex` | `pollis-drilldown-transcription.pdf` (Drill-down: Automatic Transcription) |
+| `workflows/workflow_pollistex.tex` | `pollis-drilldown-pollistex.pdf` (Drill-down: PollisTeX and Tectonic) |
+
+`fonts/` holds the fonts the documents load by file that Tectonic's TeX bundle does not have, each with its licence: `Junicode-Regular.otf` (Junicode 2.226, SIL Open Font License), for the characters of medieval manuscripts in the Automatic Transcription drill-down, loaded with `\newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]`. Pollis ships them with the sources.
 
 `workflows/replication_flowchart.pdf`, a figure of the Tour and the Guide, is not kept here either: it is built from `replication_flowchart.tex` before them.
 

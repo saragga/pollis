@@ -1,7 +1,7 @@
 % Pollis drill-down: Automatic Transcription, reading manuscripts and early printed books with a model: the phases of a
 % transcription, from the page image to the text and its evaluation, the models and methods behind each, the corpora
 % they are trained on, what Explore > Transcription does in Pollis, and HistoricalATR.jl (29 November 2026).
-% Compile with: latexmk -pdf workflow_transcription.tex
+% Compile with: tectonic workflow_transcription.tex
 \input{workflow_style}
 
 \usepackage{titlesec}
@@ -28,6 +28,19 @@
 \newcommand{\file}[1]{{\small\nolinkurl{#1}}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcommand{\ui}[1]{\textbf{#1}}
+
+% Junicode 2 (Peter S. Baker, SIL Open Font License), shipped in docs/fonts, for the characters of medieval
+% manuscripts; DejaVu Sans, of Tectonic's bundle, for the few Junicode lacks
+\newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]
+\newfontfamily\dejavu{DejaVuSans.ttf}[Scale=MatchLowercase]
+% A character by its code point, in Junicode, on a dotted circle when it has no width (a combining mark of the Private
+% Use Area); in DejaVu Sans when Junicode lacks it; its code point, framed, when neither has it. Used inside {\junicode ...}
+\newcommand{\achar}[1]{\iffontchar\font"#1\relax\setbox0\hbox{\char"#1}\ifdim\wd0=0pt\char"25CC\fi\char"#1\else
+  {\dejavu\iffontchar\font"#1\relax\char"#1\else\anone{#1}\fi}\fi}
+\newcommand{\anone}[1]{{\normalfont\tiny\fboxsep=1pt\fbox{U+#1}}}
+% A combining mark, on a dotted circle; the space, as an open box
+\newcommand{\amark}[1]{\char"25CC\char"#1}
+\newcommand{\aspace}{\achar{2423}}
 
 \begin{document}
 
@@ -594,6 +607,21 @@ window: a click on its title folds it to its bar and unfolds it, and the button 
 Junicode~2 (Peter S. Baker, SIL Open Font License), which Pollis ships, so that the letters, abbreviation signs and
 combining marks of medieval manuscripts show on macOS, Windows and Linux alike, whatever fonts the system has.
 
+\subsection{Junicode 2}\label{sec:junicode}
+Junicode is a font for medievalists by Peter S. Baker, begun around 1998 as a Unicode version of his earlier Junius
+fonts, whence its name, a contraction of ``Junius Unicode''. Its roman is modelled on the Pica Roman type bought by
+Oxford University in 1692 and used for the Latin of George Hickes's \emph{Linguarum veterum septentrionalium thesaurus}
+(Oxford, 1703--5); it also has the Pica Saxon of that book, for Old English, and a Gothic alphabet, types that
+Franciscus Junius (1591--1677) commissioned and left to the University, and two Greek faces. Junicode~2, the versions
+numbered 2.000 and higher, has every character of the recommendation of the Medieval Unicode Font Initiative (MUFI), its letters,
+abbreviation signs and combining marks, whether in Unicode or in its Private Use Area, OpenType features for medieval texts, and a variable version, whose
+weight and width change continuously. Pollis uses version 2.226, under the SIL Open Font License: the variable roman,
+as a web font, for the Transcription page, and the static regular, as an OpenType file, for this drill-down, which
+XeTeX reads from Pollis's \file{docs/fonts}. The \texttt{junicode} package of Tectonic's TeX bundle, which is
+that of TeX Live 2022, has only the earlier Junicode, which lacks 47 of the 251 characters of CATMuS Medieval's
+alphabet, among them all its Greek letters; how Pollis compiles its documents, and with which fonts, is in the drill-down PollisTeX and
+Tectonic.
+
 \subsection{The same lines and text as Kraken}
 HistoricalATR.jl finds the lines of a page image as Kraken 7.2 finds them with blla, with the same baselines, outlines,
 regions and reading order, and writes them to ALTO and PAGE files laid out as Kraken writes them. It reads a line as
@@ -818,20 +846,41 @@ CATMuS Medieval's specification is
 \textbf{The alphabet.} The network does not output letters: for each column of the line image it outputs the
 probabilities of 252 numbered labels, and the codec, the model's alphabet, says which character each label stands
 for. Label 0 is the blank, no character at that column; labels 1 to 251 are CATMuS Medieval's 251 characters, among
-them label 57 for \emph{a} and label 228 for \emph{p} with a stroke through its descender (U+A751), the abbreviation
+them label 57 for \emph{a} and label 228 for \emph{p} with a stroke through its descender, {\junicode ꝑ} (U+A751), the abbreviation
 of \emph{per}. They are:
 \begin{itemize}
   \item the 52 Latin letters, A to Z and a to z;
-  \item 101 other letters: the medieval letters long s, thorn, eth, wynn, ash and l with a stroke; the letters of
+  \item 102 other letters: the medieval letters long s, thorn, eth, wynn, ash and l with a stroke; the letters of
   abbreviation of \emph{per}, \emph{pro}, \emph{que}, \emph{con} and \emph{us}; superscript letters such as a, e and
   o; and the Greek capital and small letters;
   \item 40 combining marks, written over or through the letter before them: the tilde and macron of abbreviations,
   letters written above a letter, accents and strokes, so that an abbreviation is read as it is written, each mark a
   character of its own (NFD);
   \item 13 digits, 0 to 9 and a few superscript digits;
-  \item 45 signs of punctuation and others, among them the full stop, comma, semicolon and colon, the pilcrow, the
-  Tironian \emph{et} (U+204A), the dagger, the hedera and several kinds of space.
+  \item 44 signs of punctuation and others, among them the space, the full stop, comma, semicolon and colon, the
+  pilcrow, the Tironian \emph{et} (U+204A), the dagger, the hedera and eight characters of the Private Use Area, five of them combining marks.
 \end{itemize}
+They are, in the order of their code points, set in Junicode~2 (\S\ref{sec:junicode}):
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}p{0.15\linewidth}r>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Kind} & \textbf{Labels} & \textbf{Characters}\\
+\midrule
+Latin letters & 52 & {\junicode\large A\ B\ C\ D\ E\ F\ G\ H\ I\ J\ K\ L\ M\ N\ O\ P\ Q\ R\ S\ T\ U\ V\ W\ X\ Y\ Z\ a\ b\ c\ d\ e\ f\ g\ h\ i\ j\ k\ l\ m\ n\ o\ p\ q\ r\ s\ t\ u\ v\ w\ x\ y\ z}\\[2pt]
+Other letters & 102 & {\junicode\large \achar{00D8}\ \achar{00DE}\ \achar{00DF}\ \achar{00E6}\ \achar{00F0}\ \achar{00FE}\ \achar{0111}\ \achar{0127}\ \achar{0142}\ \achar{0167}\ \achar{017F}\ \achar{0180}\ \achar{01BF}\ \achar{01F7}\ \achar{0242}\ \achar{0268}\ \achar{02B0}\ \achar{02B3}\ \achar{02E1}\ \achar{02E2}\ \achar{02E3}\ \achar{0391}\ \achar{0392}\ \achar{0393}\ \achar{0394}\ \achar{0395}\ \achar{0396}\ \achar{0397}\ \achar{0398}\ \achar{0399}\ \achar{039A}\ \achar{039B}\ \achar{039C}\ \achar{039D}\ \achar{039E}\ \achar{039F}\ \achar{03A0}\ \achar{03A1}\ \achar{03A3}\ \achar{03A4}\ \achar{03A5}\ \achar{03A6}\ \achar{03A7}\ \achar{03A8}\ \achar{03A9}\ \achar{03B1}\ \achar{03B2}\ \achar{03B3}\ \achar{03B4}\ \achar{03B5}\ \achar{03B7}\ \achar{03B8}\ \achar{03B9}\ \achar{03BA}\ \achar{03BB}\ \achar{03BC}\ \achar{03BD}\ \achar{03BF}\ \achar{03C0}\ \achar{03C1}\ \achar{03C2}\ \achar{03C3}\ \achar{03C4}\ \achar{03C5}\ \achar{03C7}\ \achar{03C9}\ \achar{16DE}\ \achar{1D43}\ \achar{1D47}\ \achar{1D48}\ \achar{1D49}\ \achar{1D4D}\ \achar{1D50}\ \achar{1D52}\ \achar{1D56}\ \achar{1D57}\ \achar{1D58}\ \achar{1D9C}\ \achar{1D9E}\ \achar{1DA0}\ \achar{1DBB}\ \achar{1E9C}\ \achar{1E9E}\ \achar{2071}\ \achar{207F}\ \achar{A750}\ \achar{A751}\ \achar{A753}\ \achar{A757}\ \achar{A758}\ \achar{A759}\ \achar{A75E}\ \achar{A75F}\ \achar{A765}\ \achar{A76D}\ \achar{A76E}\ \achar{A76F}\ \achar{A770}\ \achar{A775}\ \achar{A777}\ \achar{A7A6}\ \achar{107A5}}\\[2pt]
+Combining marks & 40 & {\junicode\large \amark{0300}\ \amark{0301}\ \amark{0302}\ \amark{0303}\ \amark{0307}\ \amark{0308}\ \amark{030C}\ \amark{0313}\ \amark{0314}\ \amark{0327}\ \amark{0328}\ \amark{0335}\ \amark{0336}\ \amark{033D}\ \amark{033E}\ \amark{0342}\ \amark{0363}\ \amark{0364}\ \amark{0365}\ \amark{0366}\ \amark{0367}\ \amark{0368}\ \amark{0369}\ \amark{036A}\ \amark{036B}\ \amark{036C}\ \amark{036D}\ \amark{036E}\ \amark{036F}\ \amark{1DD1}\ \amark{1DD2}\ \amark{1DDA}\ \amark{1DDC}\ \amark{1DDD}\ \amark{1DE0}\ \amark{1DE4}\ \amark{1DE6}\ \amark{1DE8}\ \amark{1DEB}\ \amark{1DEE}}\\[2pt]
+Digits & 13 & {\junicode\large \achar{0030}\ \achar{0031}\ \achar{0032}\ \achar{0033}\ \achar{0034}\ \achar{0035}\ \achar{0036}\ \achar{0037}\ \achar{0038}\ \achar{0039}\ \achar{2070}\ \achar{2074}\ \achar{2079}}\\[2pt]
+Signs & 44 & {\junicode\large \aspace\ \achar{0023}\ \achar{0026}\ \achar{0027}\ \achar{0028}\ \achar{0029}\ \achar{002A}\ \achar{002B}\ \achar{002C}\ \achar{002D}\ \achar{002E}\ \achar{002F}\ \achar{003A}\ \achar{003B}\ \achar{003D}\ \achar{003F}\ \achar{005B}\ \achar{005D}\ \achar{005E}\ \achar{005F}\ \achar{007C}\ \achar{007E}\ \achar{00AC}\ \achar{00B0}\ \achar{00B6}\ \achar{00F7}\ \achar{2020}\ \achar{2038}\ \achar{204A}\ \achar{204B}\ \achar{205C}\ \achar{2125}\ \achar{2661}\ \achar{2767}\ \achar{27E6}\ \achar{27E7}\ \achar{E8B7}\ \achar{F012}\ \achar{F017}\ \achar{F025}\ \achar{F033}\ \achar{F038}\ \achar{F1AC}\ \achar{F2DA}}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+A combining mark, of Unicode or of the Private Use Area, is shown on a dotted circle, where the letter it is written over goes, and the space as an open box.
+Junicode~2 has 246 of the 251 characters. Three of the others, the modifier letter small eth (U+1D9E), the white heart
+(U+2661) and the capital R with an oblique stroke (U+A7A6), are set in DejaVu Sans; the modifier letter small q
+(U+107A5), added to Unicode in 2021, and U+F2DA, a character of the Private Use Area, are in neither font and are shown
+by their code points.
 The model writes only these 251 characters: one it lacks is read only once the model is fine-tuned with a wider
 alphabet (\texttt{resize = :union}).
 
