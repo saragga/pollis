@@ -1130,6 +1130,9 @@ character error rate of 0.29\% (word error rate 1.88\%); training stopped after 
 0.44 hours. The rates are those of the lines kept, the same lines before and after, against TCP's text as the model
 normalises it; the lines the alignment leaves out, the hardest, are not in them. The model learns TCP's conventions
 where they are not the page's: s for ſ, and Q.E.D. for Q.~E.~D.
+Kraken 7.2 reads the fine-tuned model, saved by \texttt{save\_model} as a Core ML file, with its 221 characters
+and the metadata of its training, and reads the 191 lines blla finds on pages 9, 37, 141, 306 and 478 with the same
+text as HistoricalATR, on every line.
 
 \section{Menu items}\label{sec:menu}
 \begin{center}\small
