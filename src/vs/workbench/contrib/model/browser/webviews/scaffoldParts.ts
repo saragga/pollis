@@ -7,6 +7,7 @@ import { localize } from '../../../../../nls.js';
 import { compareCss } from '../../../compose/browser/compareShared.js';
 import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffoldSteps.js';
 import { fileInputHtml, filePreviewHtml, stepViewCss, stepViewHtml, stepViewJs } from './scaffoldViews.js';
+import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 
@@ -151,6 +152,8 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
 		: input.kind === 'radio'
 		? radioGroupHtml(input, inputs, previewBeside)
+		: isConnectionInput(input)
+		? connectionInputHtml(input)
 		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}">`;
 	// A symbol (or company) input with Alert Me... beside it, which opens Add Alert with its value
 	const alertTitle = input.alertMe === 'filings'
@@ -393,11 +396,11 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		introHtml: namesLabelHtml(data.intro ?? ''),
 		beforeStepsHtml: buildMatrixHtml(data.matrix),
 		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1) })),
-		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss : TIME_ARROW_CSS,
+		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS,
 		...(hasCode ? {
 			stepSetupJs,
 			inputsChangedJs: '\t\t\trefreshStepCode();\n\t\t\trefreshStepViews();\n',
-			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}\n${stepViewJs()}`,
+			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}\n${stepViewJs()}\n${connectionInputJs()}`,
 		} : {}),
 		pageScriptJs: TIME_ARROW_JS,
 	});

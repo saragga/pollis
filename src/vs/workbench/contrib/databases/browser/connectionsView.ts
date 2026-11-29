@@ -44,7 +44,7 @@ import { IWorkbenchLayoutService } from '../../../services/layout/browser/layout
 import { IDataPackageUpdate, JULIA_REPL_VERSION_KEY, PollisDataPackages } from '../../compose/browser/pollisDataPackages.js';
 import { IDatabaseColumn, IDatabaseConnectionsService, IDatabaseSchema, IDatabaseSession, IDatabaseTable } from '../common/databaseConnections.js';
 import './media/connectionsView.css';
-import { BENCHMARKS_DATABASE_ID, COMPETITIONS_DATABASE_ID, databaseGroupOf, DatabaseGroup, describeConnection, DOCUMENTS_DATABASE_ID, getDatabaseDriver, IDatabaseConnectionProfile, isInMemoryConnection, isWritableConnection, JOURNALS_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
+import { BENCHMARKS_DATABASE_ID, COMPETITIONS_DATABASE_ID, databaseGroupOf, DatabaseGroup, describeConnection, DOCUMENTS_DATABASE_ID, getDatabaseDriver, IDatabaseConnectionProfile, isInMemoryConnection, isWritableConnection, JOURNALS_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
 
 /** The Databases container of the secondary side bar, with its Pollis Built-In and User views. */
 export const DATABASES_VIEW_CONTAINER_ID = 'workbench.view.pollis.databases';
@@ -75,7 +75,6 @@ export const CONNECT_DATABASE_COMMAND_ID = 'pollis.databases.connect';
 export const DISCONNECT_DATABASE_COMMAND_ID = 'pollis.databases.disconnect';
 export const REFRESH_DATABASE_COMMAND_ID = 'pollis.databases.refresh';
 /** Reads the tables of a schema listed without them, when it is opened. */
-export const OPEN_SCHEMA_COMMAND_ID = 'pollis.databases.openSchema';
 export const PREVIEW_TABLE_COMMAND_ID = 'pollis.databases.previewTable';
 export const BROWSE_TABLE_COMMAND_ID = 'pollis.databases.browseTable';
 

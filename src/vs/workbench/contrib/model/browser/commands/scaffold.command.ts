@@ -24,6 +24,7 @@ import { IWebviewService } from '../../../webview/browser/webview.js';
 import { IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
+import { IDatabaseConnectionsService } from '../../../databases/common/databaseConnections.js';
 import { registerScaffoldWebviewHandlers } from '../handlers/scaffold.handler.js';
 import { IApiKeyProvider } from '../handlers/model.handler.js';
 
@@ -80,6 +81,7 @@ export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffold
 		accessor.get(IStorageService),
 		accessor.get(IFileDialogService),
 		accessor.get(IRequestService),
+		accessor.get(IDatabaseConnectionsService),
 		panel.apiKey,
 	);
 }

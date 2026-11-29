@@ -5,6 +5,8 @@
 
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../../base/common/network.js';
+import { IDatabaseConnectionsService } from '../../../databases/common/databaseConnections.js';
+import { createConnectionInputsWiring } from './scaffoldConnections.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
@@ -71,6 +73,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'voiceLanguage'; value: string }
 	| { command: 'voiceWriteIn'; value: string }
 	| { command: 'codeWrap'; value: boolean }
+	| { command: 'connectionInputs'; values?: unknown }
 	| StepFilesMessage;
 
 /**
@@ -146,6 +149,7 @@ export function registerScaffoldWebviewHandlers(
 	storageService: IStorageService,
 	fileDialogService: IFileDialogService,
 	requestService: IRequestService,
+	databaseConnectionsService: IDatabaseConnectionsService,
 	apiKeyProvider: IApiKeyProvider | undefined,
 ): DisposableStore {
 	const disposables = new DisposableStore();
@@ -190,6 +194,8 @@ export function registerScaffoldWebviewHandlers(
 	};
 	const apiKey = apiKeyProvider ? createApiKeyWiring(webviewInput.webview, apiKeyProvider, secretStorageService, quickInputService, webviewService) : undefined;
 	// The file inputs and the views of the steps of a Time Arrow panel
+	// The inputs filled from a connection of the Databases view
+	const connectionInputs = createConnectionInputsWiring(webviewInput.webview, disposables, data, databaseConnectionsService, commandService);
 	const stepFiles = createStepFilesWiring(webviewInput.webview, disposables, data, fileService, pathService, workspaceContextService, configurationService, fileDialogService, requestService);
 
 	setTimeout(() => {
@@ -206,6 +212,7 @@ export function registerScaffoldWebviewHandlers(
 		void postPollisWorkspace();
 		void postFolderDefaults();
 		void stepFiles.postDefaults();
+		connectionInputs.post();
 	}, 0);
 
 	const open = {
@@ -347,6 +354,9 @@ export function registerScaffoldWebviewHandlers(
 			case 'chooseFile':
 			case 'stepViews':
 				await stepFiles.handle(msg);
+				break;
+			case 'connectionInputs':
+				connectionInputs.handle(msg);
 				break;
 		}
 	}));

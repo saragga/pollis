@@ -4,7 +4,7 @@
 
 ## What the Wharton Research Data Services (WRDS) Page Does
 
-The Wharton Research Data Services (WRDS) page, in Explore > Access Data Libraries, brings data from WRDS into Pollis in four steps. **Connect** asks for the WRDS username and how the password is given, and opens the connection in the Julia REPL, saved in the Databases view as `wrds`. **Choose Data** writes a query in SQL, from a common dataset or a table of a library. **Extract** counts the rows of the query, or runs it on WRDS and brings the result into a Julia variable and, if asked, a Parquet, CSV or DuckDB file. **Merge** joins CRSP stock data to Compustat accounting data on the computer, by an annual or a quarterly timing rule. The connection is the same as any PostgreSQL connection of the Databases view: the PostgreSQL tab of the connection form has a **Fill In for WRDS** button that writes the same settings, and **Edit in the Connection Form** opens the saved connection there.
+The Wharton Research Data Services (WRDS) page, in Explore > Access Data Libraries, brings data from WRDS into Pollis in four steps, each with its Julia code, which runs in the Julia REPL. **Connect** takes the WRDS username and how the password is given, opens the connection `wrds`, and shows WRDS in the Databases view while it is open. **Choose Data** writes a query in SQL, `sql`, from a common dataset or a table of a library, and **Count Rows** counts its rows on WRDS. **Extract** runs the query on WRDS and brings the result into a Julia variable and, if asked, a Parquet, CSV or DuckDB file. **Merge** joins CRSP stock data to Compustat accounting data on the computer, by an annual or a quarterly timing rule. A step first runs the steps before it that have not run in the Julia REPL as they are now. To keep WRDS among the saved connections of the Databases view, the PostgreSQL tab of the connection form has a **Fill In for WRDS** button that writes the same settings.
 
 ## Why WRDS Is Reached as a PostgreSQL Database
 
@@ -16,7 +16,7 @@ WRDS requires multi-factor authentication for every connection to its PostgreSQL
 
 ## Giving the WRDS Password: the Julia REPL or a Password File
 
-The Connect step offers two ways to give the WRDS password. **Ask for It in the Julia REPL** has the REPL ask for it when the connection opens; it is passed to libpq for that call only and never written to the code, the REPL history or a file. **Read It from ~/.pgpass** leaves it to libpq, which reads the password file of PostgreSQL: `~/.pgpass` on macOS and Linux, `%APPDATA%\postgresql\pgpass.conf` on Windows. The file suits a computer that connects often, as nothing is typed; its line for WRDS is in the Factsheet. Either way, the connection saved in the Databases view never holds the password.
+The Connect step offers two ways to give the WRDS password. **Ask for It in the Julia REPL** has the REPL ask for it when the connection opens; it is passed to libpq for that call only and never written to the code, the REPL history or a file. **Read It from ~/.pgpass** leaves it to libpq, which reads the password file of PostgreSQL: `~/.pgpass` on macOS and Linux, `%APPDATA%\postgresql\pgpass.conf` on Windows. The file suits a computer that connects often, as nothing is typed; its line for WRDS is in the Factsheet. Either way, the code of the Connect step never holds the password.
 
 ## How WRDS Libraries Appear in the Databases View
 

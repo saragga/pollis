@@ -4,7 +4,7 @@ The **Merge** step of the Wharton Research Data Services (WRDS) page joins stock
 
 ## What the Merge Step Does
 
-The Merge step gives each stock and month the accounting data of its firm that investors could know in that month. Its input is two tables of the Extract step: the **Stock Data**, stock-months with the columns `permno`, `gvkey` and `date`, as the CRSP Monthly with GVKEY dataset gives, and the **Firm Data**, Compustat rows with `gvkey` and `datadate`, and `rdq` for the quarterly rule. Each is a Julia variable or a Parquet or CSV file that the Extract step saved. **Timing** chooses how a month is matched to accounting data. The join runs in DuckDB in the Julia REPL, with `PollisDB.query_tables`, without WRDS: the step works offline, once the data is extracted. Its result goes into a Julia variable and, if asked, a Parquet, CSV or DuckDB file, as in the Extract step.
+The Merge step gives each stock and month the accounting data of its firm that investors could know in that month. Its input is two tables of the Extract step: the **Stock Data**, stock-months with the columns `permno`, `gvkey` and `date`, as the CRSP Monthly with GVKEY dataset gives, and the **Firm Data**, Compustat rows with `gvkey` and `datadate`, and `rdq` for the quarterly rule. Under **Data to Merge**, both are **Julia Variables** of the Extract step or **Files**, Parquet or CSV files it saved. **Timing** chooses how a month is matched to accounting data. The join runs in DuckDB in the Julia REPL, with `PollisDB.query_tables`, without WRDS: the step works offline, once the data is extracted. Its result goes into a Julia variable and, if asked, a Parquet, CSV or DuckDB file, as in the Extract step.
 
 ## Annual Timing Rule of Fama and French (1993)
 
@@ -16,7 +16,7 @@ Quarterly data is matched by the date the firm reported it, Compustat's `rdq`, r
 
 ## Merge Code in Julia
 
-The Julia code below the timing is what the Merge button sends to the Julia REPL. It holds the query of DuckDB in a raw string, `sql`, and names the stock data `stocks` and the firm data `firms` in that query: `PollisDB.query_tables(sql; stocks = crsp_monthly_gvkey, firms = compustat_annual)` registers each Julia variable, or reads each file, as a table of a DuckDB database in memory, runs the query and returns its result as a named tuple of column vectors. The query keeps every column of the stock data and every column of the firm data but `gvkey`, one row per `permno` and `date`. Copied into a script, the code joins the same tables again.
+The Julia code of the Merge step is what runs in the Julia REPL. It holds the query of DuckDB in a raw string, `sql`, and names the stock data `stocks` and the firm data `firms` in that query: `PollisDB.query_tables(sql; stocks = crsp_monthly_gvkey, firms = compustat_annual)` registers each Julia variable, or reads each file, as a table of a DuckDB database in memory, runs the query and returns its result as a named tuple of column vectors. The query keeps every column of the stock data and every column of the firm data but `gvkey`, one row per `permno` and `date`. Copied into a script, the code joins the same tables again.
 
 ## References
 

@@ -1,6 +1,7 @@
 # Wharton Research Data Services (WRDS) Webview Configuration
-# A page of Explore in the Time Arrow style of the scaffold, not a panel: only its Powered by and Learn More. `pageCommand`
-# is the command that opens it, which a panel's contribution file would say. The build script generates:
+# A Time Arrow panel of Explore, in four steps: connect to WRDS, choose the data, extract it, and merge CRSP with Compustat.
+# The inputs Library, Table, Columns and Date Column are filled from the connection WRDS of the Databases view.
+# `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/wrds.data.ts
 # Run: npm run gulp compile-toml
 
@@ -8,6 +9,8 @@
 title = "Wharton Research Data Services (WRDS)"
 viewType = "pollis.wrds"
 pageCommand = "pollis.wrds"
+style = "timeArrow"
+intro = "WRDS holds the databases of finance, accounting and economics research, such as CRSP and Compustat, on a PostgreSQL server, open to the users of a subscribing institution. The data comes into the Julia REPL with `LibPQ.jl`, and WRDS shows in the Databases view while it is connected. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "LibPQ.jl"
@@ -59,3 +62,606 @@ key = "HXZ2015a"
 
 [[references]]
 key = "SVW2023a"
+
+[[steps]]
+id = "connect"
+title = "Connect"
+intro = "Your WRDS account connects you to server `wrds-pgdata.wharton.upenn.edu`, port `9737`, database `wrds`, with SSL; the libraries you see are those of your institution's subscription. Each sign-in waits for a Duo push approved on your phone, which WRDS remembers for 30 days from the same IP address. Once connected, WRDS shows in the Databases view, and Step 2 lists its libraries."
+code = '''
+using LibPQ, DBInterface, Tables
+user = "{{user}}"
+isempty(user) && error("Type your WRDS username in Step 1.")
+settings = "host=wrds-pgdata.wharton.upenn.edu port=9737 dbname=wrds sslmode=require connect_timeout=120 user=$user"
+{{?password=ask}}password = Base.getpass("WRDS password of $user")
+println("WRDS: approve the Duo push on your phone to connect")
+{{?password=ask}}wrds = withenv("PGPASSWORD" => read(password, String)) do
+{{?password=ask}}	DBInterface.connect(LibPQ.Connection, settings)
+{{?password=ask}}end
+{{?password=ask}}Base.shred!(password)
+{{?password=pgpass}}wrds = DBInterface.connect(LibPQ.Connection, settings)  # its password read from ~/.pgpass
+# WRDS in the Databases view while it is connected, its libraries listed in Step 2
+PollisDB.show(wrds; name = "WRDS")
+'''
+
+[[steps.inputs]]
+id = "user"
+label = "WRDS Username"
+tooltip = "The username of your WRDS account."
+default = ""
+
+[[steps.inputs]]
+id = "password"
+label = "Password"
+kind = "radio"
+tooltip = "Ask for It in the Julia REPL: typed there, hidden, and never kept. Read It from ~/.pgpass: the line wrds-pgdata.wharton.upenn.edu:9737:wrds:username:password of that file, readable by you alone."
+default = "ask"
+
+[[steps.inputs.options]]
+value = "ask"
+label = "Ask for It in the Julia REPL"
+
+[[steps.inputs.options]]
+value = "pgpass"
+label = "Read It from `~/.pgpass`"
+
+[[steps]]
+id = "choose"
+title = "Choose Data"
+intro = "The data comes as a query in SQL, `sql`, which runs on WRDS in Step 3: start from a common dataset, with the filters research usually applies, or from a table of a library of your subscription. Count Rows tells how many rows the query gives before they are brought over."
+code = '''
+{{?source=dataset}}{{?dataset=crspMonthly|crspMonthlyGvkey|crspDaily|compustatAnnual|compustatQuarterly|optionPrices|ibesAnnouncements}}using Dates
+{{?source=dataset}}{{?dataset=crspMonthly|crspMonthlyGvkey|crspDaily|compustatAnnual|compustatQuarterly|optionPrices|ibesAnnouncements}}start_date, end_date = Date("{{startDate}}"), Date("{{endDate}}")
+{{?source=dataset}}{{?dataset=crspMonthly}}permnos = parse.(Int, split("{{permnos}}", r"[\s,;]+"; keepempty = false))  # empty for all
+{{?source=dataset}}{{?dataset=crspMonthly}}permno_filter = isempty(permnos) ? "" : "AND msf.permno IN ($(join(permnos, ", ")))"
+{{?source=dataset}}{{?dataset=crspMonthly}}sql = """
+{{?source=dataset}}{{?dataset=crspMonthly}}-- US common stocks of the NYSE, NYSE American and Nasdaq, while actively traded
+{{?source=dataset}}{{?dataset=crspMonthly}}SELECT msf.permno, msf.mthcaldt AS date, msf.mthret AS ret, msf.mthprc AS prc, msf.shrout,
+{{?source=dataset}}{{?dataset=crspMonthly}}   ssih.primaryexch, ssih.siccd
+{{?source=dataset}}{{?dataset=crspMonthly}}FROM crsp.msf_v2 AS msf
+{{?source=dataset}}{{?dataset=crspMonthly}}INNER JOIN crsp.stksecurityinfohist AS ssih
+{{?source=dataset}}{{?dataset=crspMonthly}}   ON msf.permno = ssih.permno AND ssih.secinfostartdt <= msf.mthcaldt AND msf.mthcaldt <= ssih.secinfoenddt
+{{?source=dataset}}{{?dataset=crspMonthly}}WHERE msf.mthcaldt BETWEEN '$start_date' AND '$end_date'
+{{?source=dataset}}{{?dataset=crspMonthly}}   AND ssih.sharetype = 'NS' AND ssih.securitytype = 'EQTY' AND ssih.securitysubtype = 'COM'
+{{?source=dataset}}{{?dataset=crspMonthly}}   AND ssih.usincflg = 'Y' AND ssih.issuertype IN ('ACOR', 'CORP') AND ssih.primaryexch IN ('N', 'A', 'Q')
+{{?source=dataset}}{{?dataset=crspMonthly}}   AND ssih.conditionaltype IN ('RW', 'NW') AND ssih.tradingstatusflg = 'A'
+{{?source=dataset}}{{?dataset=crspMonthly}}   $permno_filter
+{{?source=dataset}}{{?dataset=crspMonthly}}ORDER BY msf.permno, msf.mthcaldt
+{{?source=dataset}}{{?dataset=crspMonthly}}"""
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}permnos = parse.(Int, split("{{permnos}}", r"[\s,;]+"; keepempty = false))  # empty for all
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}permno_filter = isempty(permnos) ? "" : "AND msf.permno IN ($(join(permnos, ", ")))"
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}sql = """
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}-- US common stocks of the NYSE, NYSE American and Nasdaq, while actively traded
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}-- with the GVKEY of the CRSP-Compustat link of types LU and LC, primary securities, that holds in the month
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}SELECT msf.permno, link.gvkey, msf.mthcaldt AS date, msf.mthret AS ret, msf.mthprc AS prc, msf.shrout,
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   ssih.primaryexch, ssih.siccd
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}FROM crsp.msf_v2 AS msf
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}INNER JOIN crsp.stksecurityinfohist AS ssih
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   ON msf.permno = ssih.permno AND ssih.secinfostartdt <= msf.mthcaldt AND msf.mthcaldt <= ssih.secinfoenddt
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}LEFT JOIN crsp.ccmxpf_lnkhist AS link
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   ON link.lpermno = msf.permno AND link.linkdt <= msf.mthcaldt AND msf.mthcaldt <= COALESCE(link.linkenddt, CURRENT_DATE)
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   AND link.linktype IN ('LU', 'LC') AND link.linkprim IN ('P', 'C')
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}WHERE msf.mthcaldt BETWEEN '$start_date' AND '$end_date'
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   AND ssih.sharetype = 'NS' AND ssih.securitytype = 'EQTY' AND ssih.securitysubtype = 'COM'
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   AND ssih.usincflg = 'Y' AND ssih.issuertype IN ('ACOR', 'CORP') AND ssih.primaryexch IN ('N', 'A', 'Q')
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   AND ssih.conditionaltype IN ('RW', 'NW') AND ssih.tradingstatusflg = 'A'
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}   $permno_filter
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}ORDER BY msf.permno, msf.mthcaldt
+{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}"""
+{{?source=dataset}}{{?dataset=crspDaily}}permnos = parse.(Int, split("{{permnos}}", r"[\s,;]+"; keepempty = false))  # empty for all
+{{?source=dataset}}{{?dataset=crspDaily}}permno_filter = isempty(permnos) ? "" : "AND dsf.permno IN ($(join(permnos, ", ")))"
+{{?source=dataset}}{{?dataset=crspDaily}}sql = """
+{{?source=dataset}}{{?dataset=crspDaily}}-- US common stocks of the NYSE, NYSE American and Nasdaq, while actively traded
+{{?source=dataset}}{{?dataset=crspDaily}}SELECT dsf.permno, dsf.dlycaldt AS date, dsf.dlyret AS ret, dsf.dlycap
+{{?source=dataset}}{{?dataset=crspDaily}}FROM crsp.dsf_v2 AS dsf
+{{?source=dataset}}{{?dataset=crspDaily}}INNER JOIN crsp.stksecurityinfohist AS ssih
+{{?source=dataset}}{{?dataset=crspDaily}}   ON dsf.permno = ssih.permno AND ssih.secinfostartdt <= dsf.dlycaldt AND dsf.dlycaldt <= ssih.secinfoenddt
+{{?source=dataset}}{{?dataset=crspDaily}}WHERE dsf.dlycaldt BETWEEN '$start_date' AND '$end_date'
+{{?source=dataset}}{{?dataset=crspDaily}}   AND ssih.sharetype = 'NS' AND ssih.securitytype = 'EQTY' AND ssih.securitysubtype = 'COM'
+{{?source=dataset}}{{?dataset=crspDaily}}   AND ssih.usincflg = 'Y' AND ssih.issuertype IN ('ACOR', 'CORP') AND ssih.primaryexch IN ('N', 'A', 'Q')
+{{?source=dataset}}{{?dataset=crspDaily}}   AND ssih.conditionaltype IN ('RW', 'NW') AND ssih.tradingstatusflg = 'A'
+{{?source=dataset}}{{?dataset=crspDaily}}   $permno_filter
+{{?source=dataset}}{{?dataset=crspDaily}}ORDER BY dsf.permno, dsf.dlycaldt
+{{?source=dataset}}{{?dataset=crspDaily}}"""
+{{?source=dataset}}{{?dataset=compustatAnnual}}gvkeys = lpad.(split("{{gvkeys}}", r"[\s,;]+"; keepempty = false), 6, '0')  # six digits; empty for all
+{{?source=dataset}}{{?dataset=compustatAnnual}}gvkey_filter = isempty(gvkeys) ? "" : "AND gvkey IN ($(join("'" .* gvkeys .* "'", ", ")))"
+{{?source=dataset}}{{?dataset=compustatAnnual}}sql = """
+{{?source=dataset}}{{?dataset=compustatAnnual}}-- One row per firm and fiscal year: industrial format, standard data, domestic population, consolidated
+{{?source=dataset}}{{?dataset=compustatAnnual}}SELECT gvkey, datadate, fyear, at, lt, seq, ceq, sale, ni, oancf, capx
+{{?source=dataset}}{{?dataset=compustatAnnual}}FROM comp.funda
+{{?source=dataset}}{{?dataset=compustatAnnual}}WHERE indfmt = 'INDL' AND datafmt = 'STD' AND popsrc = 'D' AND consol = 'C'
+{{?source=dataset}}{{?dataset=compustatAnnual}}   AND datadate BETWEEN '$start_date' AND '$end_date'
+{{?source=dataset}}{{?dataset=compustatAnnual}}   $gvkey_filter
+{{?source=dataset}}{{?dataset=compustatAnnual}}ORDER BY gvkey, datadate
+{{?source=dataset}}{{?dataset=compustatAnnual}}"""
+{{?source=dataset}}{{?dataset=compustatQuarterly}}gvkeys = lpad.(split("{{gvkeys}}", r"[\s,;]+"; keepempty = false), 6, '0')  # six digits; empty for all
+{{?source=dataset}}{{?dataset=compustatQuarterly}}gvkey_filter = isempty(gvkeys) ? "" : "AND gvkey IN ($(join("'" .* gvkeys .* "'", ", ")))"
+{{?source=dataset}}{{?dataset=compustatQuarterly}}sql = """
+{{?source=dataset}}{{?dataset=compustatQuarterly}}-- One row per firm and fiscal quarter: industrial format, standard data, domestic population, consolidated;
+{{?source=dataset}}{{?dataset=compustatQuarterly}}-- rdq is the date the earnings of the quarter were reported
+{{?source=dataset}}{{?dataset=compustatQuarterly}}SELECT gvkey, datadate, fyearq, fqtr, rdq, atq, ceqq, saleq, niq
+{{?source=dataset}}{{?dataset=compustatQuarterly}}FROM comp.fundq
+{{?source=dataset}}{{?dataset=compustatQuarterly}}WHERE indfmt = 'INDL' AND datafmt = 'STD' AND popsrc = 'D' AND consol = 'C'
+{{?source=dataset}}{{?dataset=compustatQuarterly}}   AND datadate BETWEEN '$start_date' AND '$end_date'
+{{?source=dataset}}{{?dataset=compustatQuarterly}}   $gvkey_filter
+{{?source=dataset}}{{?dataset=compustatQuarterly}}ORDER BY gvkey, datadate
+{{?source=dataset}}{{?dataset=compustatQuarterly}}"""
+{{?source=dataset}}{{?dataset=ccmLinks}}gvkeys = lpad.(split("{{gvkeys}}", r"[\s,;]+"; keepempty = false), 6, '0')  # six digits; empty for all
+{{?source=dataset}}{{?dataset=ccmLinks}}gvkey_filter = isempty(gvkeys) ? "" : "AND gvkey IN ($(join("'" .* gvkeys .* "'", ", ")))"
+{{?source=dataset}}{{?dataset=ccmLinks}}sql = """
+{{?source=dataset}}{{?dataset=ccmLinks}}-- Links of types LU and LC to primary securities; a link still in force has no end date, given as today
+{{?source=dataset}}{{?dataset=ccmLinks}}SELECT gvkey, lpermno AS permno, linktype, linkprim, linkdt, COALESCE(linkenddt, CURRENT_DATE) AS linkenddt
+{{?source=dataset}}{{?dataset=ccmLinks}}FROM crsp.ccmxpf_lnkhist
+{{?source=dataset}}{{?dataset=ccmLinks}}WHERE linktype IN ('LU', 'LC') AND linkprim IN ('P', 'C')
+{{?source=dataset}}{{?dataset=ccmLinks}}   $gvkey_filter
+{{?source=dataset}}{{?dataset=ccmLinks}}ORDER BY gvkey, linkdt
+{{?source=dataset}}{{?dataset=ccmLinks}}"""
+{{?source=dataset}}{{?dataset=optionPrices}}secids = parse.(Int, split("{{secids}}", r"[\s,;]+"; keepempty = false))  # empty for all
+{{?source=dataset}}{{?dataset=optionPrices}}secid_filter = isempty(secids) ? "" : "AND secid IN ($(join(secids, ", ")))"
+{{?source=dataset}}{{?dataset=optionPrices}}# One table of option prices per year, optionm.opprcd followed by the year; strike_price is in thousandths of a dollar
+{{?source=dataset}}{{?dataset=optionPrices}}option_prices_of(y) = """
+{{?source=dataset}}{{?dataset=optionPrices}}SELECT secid, date, exdate, cp_flag, strike_price / 1000.0 AS strike, best_bid, best_offer,
+{{?source=dataset}}{{?dataset=optionPrices}}   volume, open_interest, impl_volatility, delta
+{{?source=dataset}}{{?dataset=optionPrices}}FROM optionm.opprcd$y
+{{?source=dataset}}{{?dataset=optionPrices}}WHERE date BETWEEN '$start_date' AND '$end_date'
+{{?source=dataset}}{{?dataset=optionPrices}}   $secid_filter
+{{?source=dataset}}{{?dataset=optionPrices}}"""
+{{?source=dataset}}{{?dataset=optionPrices}}sql = join(option_prices_of.(year(start_date):year(end_date)), "UNION ALL\n") * "ORDER BY secid, date, exdate, cp_flag, strike"
+{{?source=dataset}}{{?dataset=optionSecurities}}secids = parse.(Int, split("{{secids}}", r"[\s,;]+"; keepempty = false))  # empty for all
+{{?source=dataset}}{{?dataset=optionSecurities}}secid_filter = isempty(secids) ? "" : "WHERE secid IN ($(join(secids, ", ")))"
+{{?source=dataset}}{{?dataset=optionSecurities}}sql = """
+{{?source=dataset}}{{?dataset=optionSecurities}}-- Each SECID with its CUSIP and names from each effective date on
+{{?source=dataset}}{{?dataset=optionSecurities}}SELECT *
+{{?source=dataset}}{{?dataset=optionSecurities}}FROM optionm_all.secnmd
+{{?source=dataset}}{{?dataset=optionSecurities}}$secid_filter
+{{?source=dataset}}{{?dataset=optionSecurities}}ORDER BY secid, effect_date
+{{?source=dataset}}{{?dataset=optionSecurities}}"""
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}tickers = uppercase.(split("{{tickers}}", r"[\s,;]+"; keepempty = false))  # empty for all
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}ticker_filter = isempty(tickers) ? "" : "AND act.ticker IN ($(join("'" .* tickers .* "'", ", ")))"
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}sql = """
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}-- Earnings per share announced by US firms, quarterly (QTR) and annual (ANN), unadjusted for splits;
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}-- with the PERMNO of the IBES-CRSP link of score 1 or 2 that holds on the announcement date
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}SELECT act.ticker, link.permno, act.pends, act.pdicity, act.anndats, act.anntims, act.value
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}FROM ibes.actu_epsus AS act
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}LEFT JOIN wrdsapps_link_crsp_ibes.ibcrsphist AS link
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}   ON link.ticker = act.ticker AND link.sdate <= act.anndats AND act.anndats <= link.edate AND link.score <= 2
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}WHERE act.anndats BETWEEN '$start_date' AND '$end_date'
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}   $ticker_filter
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}ORDER BY act.ticker, act.anndats
+{{?source=dataset}}{{?dataset=ibesAnnouncements}}"""
+{{?source=dataset}}{{?dataset=keyDevelopments}}companyids = parse.(Int, split("{{companyids}}", r"[\s,;]+"; keepempty = false))  # empty for all
+{{?source=dataset}}{{?dataset=keyDevelopments}}companyid_filter = isempty(companyids) ? "" : "WHERE companyid IN ($(join(companyids, ", ")))"
+{{?source=dataset}}{{?dataset=keyDevelopments}}sql = """
+{{?source=dataset}}{{?dataset=keyDevelopments}}-- Corporate events of S&P Capital IQ; without company IDs, every company: count the rows first
+{{?source=dataset}}{{?dataset=keyDevelopments}}SELECT *
+{{?source=dataset}}{{?dataset=keyDevelopments}}FROM ciq.wrds_keydev
+{{?source=dataset}}{{?dataset=keyDevelopments}}$companyid_filter
+{{?source=dataset}}{{?dataset=keyDevelopments}}ORDER BY companyid
+{{?source=dataset}}{{?dataset=keyDevelopments}}"""
+{{?source=table}}isempty("{{table}}") && error("Choose a library and a table in Step 2.")
+{{?source=table}}{{?dateColumn!=}}using Dates
+{{?source=table}}{{?dateColumn!=}}start_date, end_date = Date("{{tableStart}}"), Date("{{tableEnd}}")
+{{?source=table}}sql = """
+{{?source=table}}SELECT {{columns}}
+{{?source=table}}FROM {{library}}.{{table}}
+{{?source=table}}{{?dateColumn!=}}WHERE {{dateColumn}} BETWEEN '$start_date' AND '$end_date'
+{{?source=table}}"""
+'''
+
+[[steps.inputs]]
+id = "source"
+label = "Data"
+kind = "radio"
+tooltip = "Common Dataset: CRSP, Compustat, OptionMetrics, IBES or Capital IQ, with the filters of Tidy Finance. A Table of a Library: any table of your subscription, once WRDS is connected in Step 1."
+default = "dataset"
+
+[[steps.inputs.options]]
+value = "dataset"
+label = "Common Dataset"
+
+[[steps.inputs.options]]
+value = "table"
+label = "A Table of a Library"
+
+[[steps.inputs]]
+id = "dataset"
+label = "Dataset"
+kind = "select"
+tooltip = "The tables each dataset reads are named in the first lines of its query."
+default = "crspMonthly"
+when = "source=dataset"
+newRow = true
+
+[[steps.inputs.options]]
+value = "crspMonthly"
+label = "CRSP Monthly Stock File"
+
+[[steps.inputs.options]]
+value = "crspMonthlyGvkey"
+label = "CRSP Monthly with GVKEY"
+
+[[steps.inputs.options]]
+value = "crspDaily"
+label = "CRSP Daily Stock File"
+
+[[steps.inputs.options]]
+value = "compustatAnnual"
+label = "Compustat Annual Fundamentals"
+
+[[steps.inputs.options]]
+value = "compustatQuarterly"
+label = "Compustat Quarterly Fundamentals"
+
+[[steps.inputs.options]]
+value = "ccmLinks"
+label = "CRSP-Compustat Link"
+
+[[steps.inputs.options]]
+value = "optionPrices"
+label = "OptionMetrics Option Prices"
+
+[[steps.inputs.options]]
+value = "optionSecurities"
+label = "OptionMetrics Securities"
+
+[[steps.inputs.options]]
+value = "ibesAnnouncements"
+label = "IBES Earnings Announcements"
+
+[[steps.inputs.options]]
+value = "keyDevelopments"
+label = "Capital IQ Key Developments"
+
+[[steps.inputs]]
+id = "permnos"
+label = "PERMNOs"
+tooltip = "Empty for all, or a list separated by commas."
+default = ""
+when = "source=dataset&dataset=crspMonthly|crspMonthlyGvkey|crspDaily"
+
+[[steps.inputs]]
+id = "gvkeys"
+label = "GVKEYs"
+tooltip = "Empty for all, or a list separated by commas."
+default = ""
+when = "source=dataset&dataset=compustatAnnual|compustatQuarterly|ccmLinks"
+
+[[steps.inputs]]
+id = "secids"
+label = "SECIDs"
+tooltip = "Empty for all, or a list separated by commas."
+default = ""
+when = "source=dataset&dataset=optionPrices|optionSecurities"
+
+[[steps.inputs]]
+id = "tickers"
+label = "IBES Tickers"
+tooltip = "Empty for all, or a list separated by commas."
+default = ""
+when = "source=dataset&dataset=ibesAnnouncements"
+
+[[steps.inputs]]
+id = "companyids"
+label = "Capital IQ Company IDs"
+tooltip = "Empty for all, or a list separated by commas."
+default = ""
+when = "source=dataset&dataset=keyDevelopments"
+
+[[steps.inputs]]
+id = "startDate"
+label = "From"
+tooltip = "The first date, YYYY-MM-DD."
+default = "2015-01-01"
+when = "source=dataset&dataset=crspMonthly|crspMonthlyGvkey|crspDaily|compustatAnnual|compustatQuarterly|optionPrices|ibesAnnouncements"
+
+[[steps.inputs]]
+id = "endDate"
+label = "To"
+tooltip = "The last date, YYYY-MM-DD."
+default = "2024-12-31"
+when = "source=dataset&dataset=crspMonthly|crspMonthlyGvkey|crspDaily|compustatAnnual|compustatQuarterly|optionPrices|ibesAnnouncements"
+
+[[steps.inputs]]
+id = "library"
+label = "Library"
+kind = "library"
+tooltip = "The libraries of your subscription, listed once WRDS is connected in Step 1."
+when = "source=table"
+newRow = true
+connection = "WRDS"
+
+[[steps.inputs]]
+id = "table"
+label = "Table"
+kind = "table"
+tooltip = "The tables of the library chosen, read in the Julia REPL the first time."
+when = "source=table"
+of = "library"
+
+[[steps.inputs]]
+id = "dateColumn"
+label = "Date Column"
+kind = "column"
+tooltip = "A date column of the table, to keep the rows between From and To; None for all of them."
+when = "source=table"
+of = "table"
+columnTypes = "date|time"
+
+[[steps.inputs]]
+id = "tableStart"
+label = "From"
+tooltip = "The first date, YYYY-MM-DD."
+default = "2015-01-01"
+when = "source=table&dateColumn!="
+
+[[steps.inputs]]
+id = "tableEnd"
+label = "To"
+tooltip = "The last date, YYYY-MM-DD."
+default = "2024-12-31"
+when = "source=table&dateColumn!="
+
+[[steps.inputs]]
+id = "columns"
+label = "Columns"
+kind = "columns"
+tooltip = "The columns brought over; all of them when none is ticked."
+when = "source=table"
+newRow = true
+of = "table"
+
+[[steps.actions]]
+id = "count"
+label = "Count Rows"
+desc = "The number of rows the query gives, counted on WRDS without bringing them over."
+code = '''
+n = first(Tables.columntable(DBInterface.execute(wrds, "SELECT count(*) AS n FROM ($sql) AS q")).n)
+println("The query gives ", n, " rows")
+'''
+
+[[steps]]
+id = "extract"
+title = "Extract"
+intro = "The query of Step 2 runs on WRDS, and only its result comes to your computer, as a named tuple of column vectors. Count Rows first: a query of daily data over many years can bring tens of millions of rows. A DuckDB database takes the data as a table named as the Julia variable, replaced if it is there."
+code = '''
+{{?destination!=variable}}PollisDB.install()  # DuckDB, which writes the file
+{{?destination!=variable}}folder = mkpath(expanduser(raw"{{folder}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthly}}crsp_monthly = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthly}}println(length(first(crsp_monthly)), " rows x ", length(crsp_monthly), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthly}}{{?destination=parquet|csv}}PollisDB.save(crsp_monthly, joinpath(folder, "crsp_monthly.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthly}}{{?destination=duckdb}}PollisDB.save(crsp_monthly, joinpath(folder, "wrds.duckdb"); table = "crsp_monthly")
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}crsp_monthly_gvkey = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}println(length(first(crsp_monthly_gvkey)), " rows x ", length(crsp_monthly_gvkey), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}{{?destination=parquet|csv}}PollisDB.save(crsp_monthly_gvkey, joinpath(folder, "crsp_monthly_gvkey.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=crspMonthlyGvkey}}{{?destination=duckdb}}PollisDB.save(crsp_monthly_gvkey, joinpath(folder, "wrds.duckdb"); table = "crsp_monthly_gvkey")
+{{?variable=}}{{?source=dataset}}{{?dataset=crspDaily}}crsp_daily = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=crspDaily}}println(length(first(crsp_daily)), " rows x ", length(crsp_daily), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=crspDaily}}{{?destination=parquet|csv}}PollisDB.save(crsp_daily, joinpath(folder, "crsp_daily.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=crspDaily}}{{?destination=duckdb}}PollisDB.save(crsp_daily, joinpath(folder, "wrds.duckdb"); table = "crsp_daily")
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatAnnual}}compustat_annual = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatAnnual}}println(length(first(compustat_annual)), " rows x ", length(compustat_annual), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatAnnual}}{{?destination=parquet|csv}}PollisDB.save(compustat_annual, joinpath(folder, "compustat_annual.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatAnnual}}{{?destination=duckdb}}PollisDB.save(compustat_annual, joinpath(folder, "wrds.duckdb"); table = "compustat_annual")
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatQuarterly}}compustat_quarterly = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatQuarterly}}println(length(first(compustat_quarterly)), " rows x ", length(compustat_quarterly), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatQuarterly}}{{?destination=parquet|csv}}PollisDB.save(compustat_quarterly, joinpath(folder, "compustat_quarterly.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=compustatQuarterly}}{{?destination=duckdb}}PollisDB.save(compustat_quarterly, joinpath(folder, "wrds.duckdb"); table = "compustat_quarterly")
+{{?variable=}}{{?source=dataset}}{{?dataset=ccmLinks}}ccm_links = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=ccmLinks}}println(length(first(ccm_links)), " rows x ", length(ccm_links), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=ccmLinks}}{{?destination=parquet|csv}}PollisDB.save(ccm_links, joinpath(folder, "ccm_links.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=ccmLinks}}{{?destination=duckdb}}PollisDB.save(ccm_links, joinpath(folder, "wrds.duckdb"); table = "ccm_links")
+{{?variable=}}{{?source=dataset}}{{?dataset=optionPrices}}option_prices = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=optionPrices}}println(length(first(option_prices)), " rows x ", length(option_prices), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=optionPrices}}{{?destination=parquet|csv}}PollisDB.save(option_prices, joinpath(folder, "option_prices.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=optionPrices}}{{?destination=duckdb}}PollisDB.save(option_prices, joinpath(folder, "wrds.duckdb"); table = "option_prices")
+{{?variable=}}{{?source=dataset}}{{?dataset=optionSecurities}}option_securities = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=optionSecurities}}println(length(first(option_securities)), " rows x ", length(option_securities), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=optionSecurities}}{{?destination=parquet|csv}}PollisDB.save(option_securities, joinpath(folder, "option_securities.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=optionSecurities}}{{?destination=duckdb}}PollisDB.save(option_securities, joinpath(folder, "wrds.duckdb"); table = "option_securities")
+{{?variable=}}{{?source=dataset}}{{?dataset=ibesAnnouncements}}ibes_announcements = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=ibesAnnouncements}}println(length(first(ibes_announcements)), " rows x ", length(ibes_announcements), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=ibesAnnouncements}}{{?destination=parquet|csv}}PollisDB.save(ibes_announcements, joinpath(folder, "ibes_announcements.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=ibesAnnouncements}}{{?destination=duckdb}}PollisDB.save(ibes_announcements, joinpath(folder, "wrds.duckdb"); table = "ibes_announcements")
+{{?variable=}}{{?source=dataset}}{{?dataset=keyDevelopments}}key_developments = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=dataset}}{{?dataset=keyDevelopments}}println(length(first(key_developments)), " rows x ", length(key_developments), " columns")
+{{?variable=}}{{?source=dataset}}{{?dataset=keyDevelopments}}{{?destination=parquet|csv}}PollisDB.save(key_developments, joinpath(folder, "key_developments.{{destination}}"))
+{{?variable=}}{{?source=dataset}}{{?dataset=keyDevelopments}}{{?destination=duckdb}}PollisDB.save(key_developments, joinpath(folder, "wrds.duckdb"); table = "key_developments")
+{{?variable=}}{{?source=table}}{{table}} = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable=}}{{?source=table}}println(length(first({{table}})), " rows x ", length({{table}}), " columns")
+{{?variable=}}{{?source=table}}{{?destination=parquet|csv}}PollisDB.save({{table}}, joinpath(folder, "{{table}}.{{destination}}"))
+{{?variable=}}{{?source=table}}{{?destination=duckdb}}PollisDB.save({{table}}, joinpath(folder, "wrds.duckdb"); table = "{{table}}")
+{{?variable!=}}{{variable}} = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
+{{?variable!=}}println(length(first({{variable}})), " rows x ", length({{variable}}), " columns")
+{{?variable!=}}{{?destination=parquet|csv}}PollisDB.save({{variable}}, joinpath(folder, "{{variable}}.{{destination}}"))
+{{?variable!=}}{{?destination=duckdb}}PollisDB.save({{variable}}, joinpath(folder, "wrds.duckdb"); table = "{{variable}}")
+'''
+
+[[steps.inputs]]
+id = "variable"
+label = "Julia Variable"
+tooltip = "Empty: named after the dataset, as crsp_monthly, or after the table."
+default = ""
+
+[[steps.inputs]]
+id = "destination"
+label = "Also Save To"
+kind = "radio"
+tooltip = "A Parquet or CSV file named as the Julia variable, or the database wrds.duckdb, in the folder below."
+default = "variable"
+
+[[steps.inputs.options]]
+value = "variable"
+label = "Nothing Else"
+
+[[steps.inputs.options]]
+value = "parquet"
+label = "Parquet File"
+
+[[steps.inputs.options]]
+value = "csv"
+label = "CSV File"
+
+[[steps.inputs.options]]
+value = "duckdb"
+label = "DuckDB Database"
+
+[[steps.inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Where the files are saved: data/wrds of the open Pollis Workspace, otherwise in your Documents."
+default = "~/Documents/WRDS"
+when = "destination!=variable"
+newRow = true
+folder = "data/wrds"
+
+[[steps]]
+id = "merge"
+title = "Merge"
+intro = "Join stock data from CRSP to accounting data from Compustat, both extracted in Step 3, so that each stock and month has the accounting data investors could know by then. The join runs on this computer, in DuckDB, without WRDS. The stock data needs the columns `permno`, `gvkey` and `date`, as CRSP Monthly with GVKEY has; the firm data needs `gvkey` and `datadate`, and `rdq` for the quarterly rule."
+code = '''
+PollisDB.install()  # DuckDB, which joins the tables on this computer
+{{?sources=variables}}stocks = {{stocks}}
+{{?sources=variables}}{{?rule=annual}}firms = {{firmsAnnual}}
+{{?sources=variables}}{{?rule=quarterly}}firms = {{firmsQuarterly}}
+{{?sources=files}}stocks = expanduser(raw"{{stocksFile}}")
+{{?sources=files}}firms = expanduser(raw"{{firmsFile}}")
+sql = """
+{{?rule=annual}}-- Fama and French (1993): the fiscal year ending in calendar year t is used from July of t+1 to June of t+2;
+{{?rule=annual}}-- of two fiscal years ending in the same calendar year, the later
+{{?rule=annual}}SELECT s.*, f.* EXCLUDE (gvkey)
+{{?rule=annual}}FROM stocks AS s
+{{?rule=annual}}LEFT JOIN firms AS f
+{{?rule=annual}}   ON f.gvkey = s.gvkey
+{{?rule=annual}}   AND year(f.datadate) = year(s.date) - CASE WHEN month(s.date) >= 7 THEN 1 ELSE 2 END
+{{?rule=annual}}QUALIFY row_number() OVER (PARTITION BY s.permno, s.date ORDER BY f.datadate DESC) = 1
+{{?rule=annual}}ORDER BY s.permno, s.date
+{{?rule=quarterly}}-- Hou, Xue and Zhang (2015): the latest quarter reported (rdq) in an earlier month,
+{{?rule=quarterly}}-- if its fiscal quarter ended at most six months before the month
+{{?rule=quarterly}}SELECT s.*, f.* EXCLUDE (gvkey)
+{{?rule=quarterly}}FROM stocks AS s
+{{?rule=quarterly}}LEFT JOIN firms AS f
+{{?rule=quarterly}}   ON f.gvkey = s.gvkey
+{{?rule=quarterly}}   AND date_trunc('month', f.rdq) < date_trunc('month', s.date)
+{{?rule=quarterly}}   AND f.datadate >= date_trunc('month', s.date) - INTERVAL 6 MONTH
+{{?rule=quarterly}}QUALIFY row_number() OVER (PARTITION BY s.permno, s.date ORDER BY f.rdq DESC, f.datadate DESC) = 1
+{{?rule=quarterly}}ORDER BY s.permno, s.date
+"""
+{{mergeVariable}} = PollisDB.query_tables(sql; stocks, firms)
+println(length(first({{mergeVariable}})), " rows x ", length({{mergeVariable}}), " columns")
+{{?mergeDestination!=variable}}folder = mkpath(expanduser(raw"{{mergeFolder}}"))
+{{?mergeDestination=parquet|csv}}PollisDB.save({{mergeVariable}}, joinpath(folder, "{{mergeVariable}}.{{mergeDestination}}"))
+{{?mergeDestination=duckdb}}PollisDB.save({{mergeVariable}}, joinpath(folder, "wrds.duckdb"); table = "{{mergeVariable}}")
+'''
+
+[[steps.inputs]]
+id = "rule"
+label = "Timing"
+kind = "radio"
+tooltip = "Annual: each month from July of year t+1 to June of year t+2 takes the Compustat Annual Fundamentals of the fiscal year that ended in calendar year t. Quarterly: each month takes the Compustat Quarterly Fundamentals of the latest quarter reported (rdq) in an earlier month, as long as that fiscal quarter ended at most six months before."
+default = "annual"
+
+[[steps.inputs.options]]
+value = "annual"
+label = "Annual: Fama and French (1993)"
+
+[[steps.inputs.options]]
+value = "quarterly"
+label = "Quarterly: Hou, Xue and Zhang (2015)"
+
+[[steps.inputs]]
+id = "sources"
+label = "Data to Merge"
+kind = "radio"
+tooltip = "Julia Variables: those of Step 3. Files: Parquet or CSV files that Step 3 saved."
+default = "variables"
+newRow = true
+
+[[steps.inputs.options]]
+value = "variables"
+label = "Julia Variables"
+
+[[steps.inputs.options]]
+value = "files"
+label = "Files"
+
+[[steps.inputs]]
+id = "stocks"
+label = "Stock Data"
+tooltip = "A Julia variable with permno, gvkey and date."
+default = "crsp_monthly_gvkey"
+when = "sources=variables"
+newRow = true
+
+[[steps.inputs]]
+id = "firmsAnnual"
+label = "Firm Data"
+tooltip = "A Julia variable with gvkey and datadate."
+default = "compustat_annual"
+when = "sources=variables&rule=annual"
+
+[[steps.inputs]]
+id = "firmsQuarterly"
+label = "Firm Data"
+tooltip = "A Julia variable with gvkey, datadate and rdq."
+default = "compustat_quarterly"
+when = "sources=variables&rule=quarterly"
+
+[[steps.inputs]]
+id = "stocksFile"
+label = "Stock Data"
+tooltip = "A Parquet or CSV file with permno, gvkey and date: its path, or a name alone in data/wrds of the Pollis Workspace."
+default = "crsp_monthly_gvkey.parquet"
+when = "sources=files"
+newRow = true
+fileTypes = ["parquet", "csv"]
+defaultFolder = "data/wrds"
+chooseFrom = "data/wrds"
+
+[[steps.inputs]]
+id = "firmsFile"
+label = "Firm Data"
+tooltip = "A Parquet or CSV file with gvkey and datadate, and rdq for the quarterly rule: its path, or a name alone in data/wrds of the Pollis Workspace."
+default = "compustat_annual.parquet"
+when = "sources=files"
+newRow = true
+fileTypes = ["parquet", "csv"]
+defaultFolder = "data/wrds"
+chooseFrom = "data/wrds"
+
+[[steps.inputs]]
+id = "mergeVariable"
+label = "Julia Variable"
+tooltip = "The variable the merged data goes into."
+default = "crsp_compustat"
+newRow = true
+
+[[steps.inputs]]
+id = "mergeDestination"
+label = "Also Save To"
+kind = "radio"
+tooltip = "A Parquet or CSV file named as the Julia variable, or the database wrds.duckdb, in the folder below."
+default = "variable"
+
+[[steps.inputs.options]]
+value = "variable"
+label = "Nothing Else"
+
+[[steps.inputs.options]]
+value = "parquet"
+label = "Parquet File"
+
+[[steps.inputs.options]]
+value = "csv"
+label = "CSV File"
+
+[[steps.inputs.options]]
+value = "duckdb"
+label = "DuckDB Database"
+
+[[steps.inputs]]
+id = "mergeFolder"
+label = "Folder"
+tooltip = "Where the files are saved: data/wrds of the open Pollis Workspace, otherwise in your Documents."
+default = "~/Documents/WRDS"
+when = "mergeDestination!=variable"
+newRow = true
+folder = "data/wrds"

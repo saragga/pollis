@@ -22,6 +22,7 @@
 | `DBInterface.execute(wrds, sql)` | Run a query on WRDS |
 | `Tables.columntable(result)` | Bring a query's result into Julia as columns |
 | `DBInterface.close!(wrds)` | Close the connection |
+| `PollisDB.show(wrds; name = "WRDS")` | Show the connection in the Databases view while it is open |
 | `PollisDB.open_schema(id, library)` | Read the tables of one WRDS library into the Databases view |
 | `PollisDB.fetch(wrds, sql)` | Bring a query's result into Julia, its decimal columns as `Float64` |
 | `PollisDB.save(tbl, file)` | Write a table to a Parquet, CSV or DuckDB file |

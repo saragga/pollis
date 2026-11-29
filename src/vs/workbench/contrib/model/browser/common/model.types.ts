@@ -184,7 +184,20 @@ export interface IModelInput {
 	readonly label: string;
 	readonly tooltip?: string;
 	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. */
-	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio';
+	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio' | 'library' | 'table' | 'columns' | 'column';
+	/**
+	 * Of a `library` input: the name of the connection of the Databases view whose libraries (schemas) are its choices,
+	 * as the code of a step shows it (`PollisDB.show(con; name = "WRDS")`). A `table` input's choices are the tables of
+	 * the library chosen in the input `of`; a `columns` input's, tick boxes, the columns of the table chosen in `of`, its
+	 * value those ticked joined by commas, or `*` when none is; a `column` input's, the columns of that table whose type
+	 * matches `columnTypes`, after None (an empty value). All are filled as the connection is read, and again when it
+	 * changes; until it is connected they say so.
+	 */
+	readonly connection?: string;
+	/** Of a `table`, `columns` or `column` input: the id of the `library` or `table` input it reads. */
+	readonly of?: string;
+	/** Of a `column` input: a regular expression the type of a column must match, as `date|time`. */
+	readonly columnTypes?: string;
 	/** Placeholder and fallback value of a text input, the initial content of a textarea, or the initially selected choice of a select. */
 	readonly default?: string;
 	/** The choices of a select input; `default`, else the first one available for the model, is chosen initially. */

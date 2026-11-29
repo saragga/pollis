@@ -2,9 +2,9 @@
 
 The **Choose Data** step of the Wharton Research Data Services (WRDS) page writes the query in SQL that the **Extract** step runs on WRDS, from a common dataset or from a table of a library.
 
-## Common Datasets and Browse the Libraries in the Choose Data Step
+## Common Dataset or a Table of a Library in the Choose Data Step
 
-The Choose Data step offers two ways to a query. **Common Datasets** gives the datasets most research starts from, each with the filters research usually applies, in three groups: **CRSP and Compustat**, for stocks and company fundamentals; **Options**, from OptionMetrics; and **Announcements and Events**, from IBES and S&P Capital IQ. **Browse the Libraries** lists the libraries of the WRDS connection, reads the tables of the library chosen, and writes a query of the table chosen, with the columns ticked, or all of them. Both write the query into the **SQL** box, where it can be edited: a join, another column, another condition. Changing a choice above the box writes the query again, so edits come last. The query runs on WRDS only in the Extract step.
+The Choose Data step offers two ways to a query, under **Data**. **Common Dataset** gives the datasets most research starts from, each with the filters research usually applies, in three groups: **CRSP and Compustat**, for stocks and company fundamentals; **Options**, from OptionMetrics; and **Announcements and Events**, from IBES and S&P Capital IQ. **A Table of a Library** lists the libraries of the WRDS connection, reads the tables of the library chosen, and writes a query of the table chosen, with the columns ticked, or all of them. Both write the query as the Julia string `sql` in the code of the step, which **Edit** opens for changes: a join, another column, another condition. The query runs on WRDS only in the Extract step, or inside a count with **Count Rows**.
 
 ## CRSP Monthly Stock File in CRSP's New Format (CIZ)
 
@@ -12,7 +12,7 @@ CRSP now releases its stock data only in its new format, called CIZ: the tables 
 
 ## Compustat Annual Fundamentals: One Row per Firm and Fiscal Year
 
-Compustat's annual table, `comp.funda`, holds several rows for one firm and fiscal year: in other formats, for other populations, or for statements not consolidated. The **Compustat Annual Fundamentals** dataset keeps one row for each with four filters: industrial format (`indfmt = 'INDL'`), standard data (`datafmt = 'STD'`), the domestic population (`popsrc = 'D'`) and consolidated statements (`consol = 'C'`). Its columns are the firm identifier `gvkey`, the date of the statements `datadate`, the fiscal year `fyear`, total assets `at`, total liabilities `lt`, stockholders' equity `seq`, common equity `ceq`, revenue `sale`, net income `ni`, operating cash flow `oancf` and capital expenditure `capx`. Other items of `comp.funda` are added in the SQL box.
+Compustat's annual table, `comp.funda`, holds several rows for one firm and fiscal year: in other formats, for other populations, or for statements not consolidated. The **Compustat Annual Fundamentals** dataset keeps one row for each with four filters: industrial format (`indfmt = 'INDL'`), standard data (`datafmt = 'STD'`), the domestic population (`popsrc = 'D'`) and consolidated statements (`consol = 'C'`). Its columns are the firm identifier `gvkey`, the date of the statements `datadate`, the fiscal year `fyear`, total assets `at`, total liabilities `lt`, stockholders' equity `seq`, common equity `ceq`, revenue `sale`, net income `ni`, operating cash flow `oancf` and capital expenditure `capx`. Other items of `comp.funda` are added to the query with **Edit**.
 
 ## Linking Compustat Firms to CRSP Securities
 
@@ -36,15 +36,15 @@ The **IBES Earnings Announcements** dataset reads `ibes.actu_epsus`, the actual 
 
 ## Capital IQ Key Developments
 
-S&P Capital IQ Key Developments records corporate events, such as executive changes, dividend increases, delistings and bankruptcy filings, each with its announcement date, headline, type and the role of the company in it. The **Capital IQ Key Developments** dataset reads the table `ciq.wrds_keydev` of WRDS, with all its columns, for the companies listed by their Capital IQ company ID, `companyid`. Without company IDs the query reads every company. To narrow it by date or by type of event too, **Browse the Libraries** opens the library `ciq` and the table `wrds_keydev`, which lists the table's columns and its date columns for **From** and **To**; the SQL box then takes conditions on the type of event.
+S&P Capital IQ Key Developments records corporate events, such as executive changes, dividend increases, delistings and bankruptcy filings, each with its announcement date, headline, type and the role of the company in it. The **Capital IQ Key Developments** dataset reads the table `ciq.wrds_keydev` of WRDS, with all its columns, for the companies listed by their Capital IQ company ID, `companyid`. Without company IDs the query reads every company. To narrow it by date or by type of event too, **A Table of a Library** with the library `ciq` and the table `wrds_keydev` lists the table's columns and its date columns for **From** and **To**; **Edit** then adds conditions on the type of event to the query.
 
-## Browsing a WRDS Library and Its Tables
+## Choosing a WRDS Library and Its Tables
 
-In **Browse the Libraries**, the **Library** list holds the libraries of the WRDS connection with their numbers of tables, once step 1 has connected. Choosing a library has the Julia REPL read its tables and their columns, which also appear below the library in the Databases view. Choosing a table lists its columns with their types: ticked columns go into the query, and none ticked gives all of them. **Date Column** lists the table's columns of a date or time type; choosing one shows **From** and **To**, which narrow the query to those dates.
+With **A Table of a Library**, the **Library** list holds the libraries of the WRDS connection with their numbers of tables, once the Connect step has connected. Choosing a library has the Julia REPL read its tables and their columns, which also appear below the library in the Databases view. Choosing a table lists its columns with their types: ticked columns go into the query, and none ticked gives all of them. **Date Column** lists the table's columns of a date or time type; choosing one shows **From** and **To**, which narrow the query to those dates.
 
 ## Narrowing a WRDS Query by Identifiers and Dates
 
-**From** and **To** keep the rows between two dates, either of which may be left empty; for OptionMetrics Option Prices they also choose the yearly tables, and an empty **To** reads through the last full year. The identifiers of each common dataset keep the rows of the securities or firms listed, separated by commas or spaces: **PERMNOs** for CRSP, **GVKEYs** for Compustat and the CRSP-Compustat Link, **SECIDs** for OptionMetrics, **IBES Tickers** for IBES and **Capital IQ Company IDs** for Key Developments. A GVKEY is written with six digits, and shorter ones are given their leading zeros. Narrowing the query on WRDS keeps the extract small: only the rows the query keeps travel to the computer.
+**From** and **To** keep the rows between two dates, written as YYYY-MM-DD; left empty, they are the dates shown in grey. For OptionMetrics Option Prices they also choose the yearly tables, one for each year from **From** to **To**. The identifiers of each common dataset keep the rows of the securities or firms listed, separated by commas or spaces: **PERMNOs** for CRSP, **GVKEYs** for Compustat and the CRSP-Compustat Link, **SECIDs** for OptionMetrics, **IBES Tickers** for IBES and **Capital IQ Company IDs** for Key Developments. A GVKEY is written with six digits, and shorter ones are given their leading zeros. Narrowing the query on WRDS keeps the extract small: only the rows the query keeps travel to the computer.
 
 ## References
 

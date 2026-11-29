@@ -121,6 +121,9 @@ export function isWrdsConnection(profile: IDatabaseConnectionProfile): boolean {
 /** The command that shows the Connections of the Databases view, where saved connections are managed. */
 export const SHOW_CONNECTIONS_COMMAND_ID = 'pollis.databases.showConnections';
 
+/** The command that reads in the Julia REPL the tables of a schema of a connection, listed without them: `{ id, schema }`. */
+export const OPEN_SCHEMA_COMMAND_ID = 'pollis.databases.openSchema';
+
 /** One input of a driver's connection form. */
 export interface IDatabaseDriverField {
 	readonly id: string;
@@ -444,14 +447,6 @@ function taskCode(profile: IDatabaseConnectionProfile, target: DatabaseTaskTarge
 		'',
 		...body,
 	].join('\n');
-}
-
-/**
- * The code that runs `body` in the Julia REPL on the connection of `profile`, connecting it first when the Databases view
- * has not, as the tasks of the view do.
- */
-export function generateReplTaskCode(profile: IDatabaseConnectionProfile, connected: boolean, body: readonly string[]): string {
-	return taskCode(profile, 'repl', connected, [...body]);
 }
 
 /** Where {@link sqlWithFile} puts the file: a character no SQL name of the view holds. */

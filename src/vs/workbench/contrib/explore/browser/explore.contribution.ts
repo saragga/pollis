@@ -64,6 +64,7 @@ import { ASK_POLLIS_OPEN_PDF_COMMAND_ID } from '../../compose/common/askPollis.j
 import { PDF_VIEWER_OPEN_COMMAND_ID } from '../../../common/pdfViewer.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
 import { TRANSCRIPTION_PANEL } from '../../model/browser/commands/transcription.command.js';
+import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
 const DSTATS_ID = 'chiara.explore.dstats';
@@ -135,6 +136,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
 CommandsRegistry.registerCommand(TRANSCRIPTION_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, TRANSCRIPTION_PANEL));
+CommandsRegistry.registerCommand(WRDS_PAGE_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WRDS_PANEL));
 
 CommandsRegistry.registerCommand(NOD_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, NOD_PANEL));
 
@@ -1224,12 +1226,15 @@ MenuRegistry.appendMenuItem(ADRSubmenuId, {
 	order: 3,
 }); // ScrapeSEC.jl
 
-// The databases of finance, accounting and economics research, on WRDS's PostgreSQL server (databases/browser/wrdsPage.ts)
+// The databases of finance, accounting and economics research, on WRDS's PostgreSQL server (model/browser/webviews/wrds.toml)
 MenuRegistry.appendMenuItem(ADRSubmenuId, {
 	group: '2_ds',
 	command: { id: WRDS_PAGE_COMMAND_ID, title: localize('ft.wrds', "Wharton Research Data Services (WRDS)") },
 	order: 4,
 }); // LibPQ.jl
+MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
+	command: { id: WRDS_PAGE_COMMAND_ID, title: localize('ft.wrds', "Wharton Research Data Services (WRDS)"), category: localize('ft.wrdsCategory', "Databases") },
+});
 
 // Regulatory filings
 

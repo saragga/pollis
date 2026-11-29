@@ -33,16 +33,15 @@ import { NotebookViewModel } from '../../notebook/browser/viewModel/notebookView
 import { CellKind } from '../../notebook/common/notebookCommon.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { IDatabaseConnectionsService } from '../common/databaseConnections.js';
-import { DatabaseExportFormat, DatabaseTaskTarget, generateBrowseCode, generateConnectionCode, generateExportTaskCode, generateImportTaskCode, generatePreviewCode, generateQueryTaskCode, generateSaveTaskCode, generateSessionConnectCode, generateSessionDisconnectCode, generateOpenSchemaCode, generateSessionRefreshCode, getDatabaseDriver, IDatabaseConnectionProfile, isValidJuliaIdentifier, JOURNALS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, NEW_WRDS_CONNECTION_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, sqlName, WRDS_PRESET } from '../common/databaseDrivers.js';
+import { DatabaseExportFormat, DatabaseTaskTarget, generateBrowseCode, generateConnectionCode, generateExportTaskCode, generateImportTaskCode, generatePreviewCode, generateQueryTaskCode, generateSaveTaskCode, generateSessionConnectCode, generateSessionDisconnectCode, generateOpenSchemaCode, generateSessionRefreshCode, getDatabaseDriver, IDatabaseConnectionProfile, isValidJuliaIdentifier, JOURNALS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, NEW_WRDS_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, sqlName, WRDS_PRESET } from '../common/databaseDrivers.js';
 import { openConnectionEditor } from './connectionEditor.js';
-import './wrdsPage.js';
 import { DatabaseConnectionsService } from './databaseConnectionsService.js';
 import { JournalMetricsReader, readCsv, readXlsx, yearOfFileName } from './journalMetrics.js';
 import './journalMetricsPage.js';
 import './britannicaPage.js';
 import './laroussePage.js';
 import { QueryHistoryView } from './queryHistoryView.js';
-import { ActivityDatabasesView, BuiltinDatabasesView, CONNECT_DATABASE_COMMAND_ID, DATABASES_VIEW_CONTAINER_ID, DatabaseConnectionContextMenu, DatabaseConnectionsView, DatabasesViewPaneContainer, databasesViewIdOf, UserDatabasesView, DatabaseItemConnected, DatabaseItemExpanded, DatabaseItemId, DatabaseItemInlineMenu, DatabaseItemBuiltin, DatabaseItemKind, DatabaseItemSaved, DatabaseItemWritable, DatabasesNewConnectionMenu, DISCONNECT_DATABASE_COMMAND_ID, IDatabaseItemArg, BROWSE_TABLE_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, PREVIEW_TABLE_COMMAND_ID, REFRESH_DATABASE_COMMAND_ID } from './connectionsView.js';
+import { ActivityDatabasesView, BuiltinDatabasesView, CONNECT_DATABASE_COMMAND_ID, DATABASES_VIEW_CONTAINER_ID, DatabaseConnectionContextMenu, DatabaseConnectionsView, DatabasesViewPaneContainer, databasesViewIdOf, UserDatabasesView, DatabaseItemConnected, DatabaseItemExpanded, DatabaseItemId, DatabaseItemInlineMenu, DatabaseItemBuiltin, DatabaseItemKind, DatabaseItemSaved, DatabaseItemWritable, DatabasesNewConnectionMenu, DISCONNECT_DATABASE_COMMAND_ID, IDatabaseItemArg, BROWSE_TABLE_COMMAND_ID, PREVIEW_TABLE_COMMAND_ID, REFRESH_DATABASE_COMMAND_ID } from './connectionsView.js';
 
 registerSingleton(IDatabaseConnectionsService, DatabaseConnectionsService, InstantiationType.Delayed);
 

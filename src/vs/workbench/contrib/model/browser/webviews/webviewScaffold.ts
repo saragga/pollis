@@ -659,7 +659,8 @@ export const panelAskCss = `.title-row { display: flex; align-items: flex-start;
 		.panel-ask:focus-within { box-shadow: 0 0 0 1px var(--vscode-focusBorder); }
 		.panel-ask textarea { display: block; box-sizing: border-box; width: 100%; max-width: none; resize: none; height: 30px; min-height: 0; max-height: ${PANEL_ASK_HEIGHT}px; overflow-y: hidden; font: inherit; line-height: 1.4; padding: 6px 2px; color: inherit; background: transparent; border: none; outline: none; }
 		.panel-ask textarea::placeholder { color: var(--vscode-input-placeholderForeground); }
-		.panel-ask-tools { display: flex; align-items: center; gap: 2px; }
+		/* The row of + and the arrow under a thin line across the box, from edge to edge, as in the Ask Pollis pane: in the colour of the text, faint, so that it shows on the box in every theme */
+		.panel-ask-tools { display: flex; align-items: center; gap: 2px; margin: 2px -10px 0 -12px; padding: 4px 10px 0 12px; border-top: 1px solid color-mix(in srgb, var(--vscode-foreground) 18%, transparent); }
 		.panel-ask .add { margin-right: auto; }
 		.panel-ask .add-menu { top: 34px; bottom: auto; z-index: 3; }
 		.panel-ask input[type="file"] { display: none; }
