@@ -99,99 +99,134 @@ downloadUrl = "https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a
 [[steps]]
 id = "lines"
 title = "Lines"
-intro = "Find the text lines of the page image, the baseline and outline of each, and their reading order, and write them next to the image in an ALTO or PAGE file of the image's name.\n\nLines already made, with the baseline and outline of each and their reading order, are read from an ALTO or PAGE file of your own instead: A Lines File of Your Own."
+intro = "Find the text lines of the page image, the baseline and outline of each, and their reading order, and write them next to the image in an ALTO or PAGE file of the image's name: Step 2.1 and Step 2.2.\n\nLines already made, with the baseline and outline of each and their reading order, are read from an ALTO or PAGE file instead: Step 2.3.\n\nSee the baseline and outline of text lines superimposed over the page image: Step 2.4."
+
+[[steps.substeps]]
+id = "settings"
+title = "Settings"
+sets = "lines=find"
 code = '''
 using HistoricalATR
-{{?lines=find}}using Downloads: download
-{{?lines=find}}image_file = expanduser(raw"{{page}}")
-{{?lines=find}}# The example: a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time
-{{?lines=find}}if !isfile(image_file) && basename(image_file) == "bnf_fr_1728_f10.jpg"
-{{?lines=find}}	mkpath(dirname(image_file))
-{{?lines=find}}	download("https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a105f6e8316a9b30d9ce5d98dda2ba947d7d4/data/bnf_fr_1728/btv1b84473026_f10.jpg", image_file)
-{{?lines=find}}end
-{{?lines=find}}segmenter = load_segmenter(:blla)  # downloaded the first time (5 MB), then kept
-{{?lines=find}}{{?direction=ltr}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file))
-{{?lines=find}}{{?direction=rtl}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction = "horizontal-rl")
-{{?lines=find}}lines_file = splitext(image_file)[1] * ".{{format}}.xml"
-{{?lines=find}}{{?format=alto}}write_alto(lines_file, segmentation)
-{{?lines=find}}{{?format=page}}write_page_xml(lines_file, segmentation)
-{{?lines=own}}lines_file = expanduser(raw"{{linesFile}}")
-page = read_page(lines_file)
-println(length(page.lines), " lines in ", basename(lines_file))
+{{?segmenter=blla}}segmenter = load_segmenter(:blla)  # downloaded the first time (5 MB), then kept
+{{?segmenter=own}}segmenter = load_segmenter(expanduser(raw"{{segmenterFile}}"))
 '''
 
-[[steps.inputs]]
+[[steps.substeps.inputs]]
 id = "direction"
-label = "Writing"
+label = "Writing Mode"
 kind = "radio"
-tooltip = "Right to Left for Hebrew, Syriac and Arabic: blla orders the lines from the right, and Step 4 puts the text read on each line in the order of reading, from the right."
+tooltip = "Right to Left for Hebrew, Syriac and Arabic: the lines are ordered from the right, and Step 4 puts the text read on each line in the order of reading, from the right."
 default = "ltr"
 
-[[steps.inputs.options]]
+[[steps.substeps.inputs.options]]
 value = "ltr"
 label = "Left to Right"
 
-[[steps.inputs.options]]
+[[steps.substeps.inputs.options]]
 value = "rtl"
 label = "Right to Left"
 
-[[steps.inputs]]
-id = "lines"
-label = "Lines"
+[[steps.substeps.inputs]]
+id = "segmenter"
+label = "Segmentation Model: Layers and Weights"
 kind = "radio"
-tooltip = "Found by Baseline Layout Analysis: blla, a model of baseline layout analysis, finds the lines of the page image of Step 1. A Lines File of Your Own: an ALTO or PAGE file with the lines of a page, made by hand or by another program, next to the page image it names."
-default = "find"
+tooltip = "Kraken (blla): the baseline layout analysis model of Kraken, downloaded the first time. Import: a segmentation model of your own, a .mlmodel or .safetensors file."
+default = "blla"
 
-[[steps.inputs.options]]
-value = "find"
-label = "Found by Baseline Layout Analysis"
+[[steps.substeps.inputs.options]]
+value = "blla"
+label = "Kraken (blla)"
 
-[[steps.inputs.options]]
+[[steps.substeps.inputs.options]]
 value = "own"
-label = "A Lines File of Your Own"
-input = "linesFile"
+label = "Import"
+input = "segmenterFile"
 
-[[steps.inputs]]
+[[steps.substeps.inputs]]
 id = "format"
-label = "Format"
+label = "Target Layout Format"
 kind = "radio"
 tooltip = "The format of the file the lines are written to: ALTO (name.alto.xml) or PAGE (name.page.xml), the image's name with the ending of its format. Step 4 reads either."
 default = "alto"
-when = "lines=find"
 
-[[steps.inputs.options]]
+[[steps.substeps.inputs.options]]
 value = "alto"
 label = "ALTO"
 
-[[steps.inputs.options]]
+[[steps.substeps.inputs.options]]
 value = "page"
 label = "PAGE"
 
-[[steps.inputs]]
+[[steps.substeps.inputs]]
+id = "segmenterFile"
+label = "Segmentation Model"
+tooltip = "A segmentation model, a .mlmodel or .safetensors file, with the layers and weights of a network that finds baselines."
+default = ""
+chooseLabel = "Choose a Model..."
+fileTypes = ["mlmodel", "safetensors"]
+when = "segmenter=own"
+
+[[steps.substeps]]
+id = "find"
+title = "Run Baseline Layout Neural Network Model"
+sets = "lines=find"
+intro = "The network of Step 2.1, computed in Julia by HistoricalATR.jl, gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order."
+code = '''
+using Downloads: download
+image_file = expanduser(raw"{{page}}")
+# The example: a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time
+if !isfile(image_file) && basename(image_file) == "bnf_fr_1728_f10.jpg"
+	mkpath(dirname(image_file))
+	download("https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a105f6e8316a9b30d9ce5d98dda2ba947d7d4/data/bnf_fr_1728/btv1b84473026_f10.jpg", image_file)
+end
+{{?direction=ltr}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file))
+{{?direction=rtl}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction = "horizontal-rl")
+lines_file = splitext(image_file)[1] * ".{{format}}.xml"
+{{?format=alto}}write_alto(lines_file, segmentation)
+{{?format=page}}write_page_xml(lines_file, segmentation)
+'''
+
+[[steps.substeps]]
+id = "import"
+title = "Import a Baseline Layout File"
+sets = "lines=own"
+code = '''
+using HistoricalATR
+lines_file = expanduser(raw"{{linesFile}}")
+'''
+
+[[steps.substeps.inputs]]
 id = "linesFile"
-label = "Lines File"
+label = "A Lines File of Your Own"
 tooltip = "An ALTO or PAGE file with the baseline and outline of each line of a page and their reading order, next to the page image it names."
 default = ""
 chooseFrom = "data/manuscripts"
 chooseLabel = "Choose a Lines File..."
 fileTypes = ["xml"]
-when = "lines=own"
 
-[[steps.views]]
+[[steps.substeps]]
+id = "display"
+title = "Display the Superimposed Baseline Layout"
+code = '''
+page = read_page(lines_file)
+println(length(page.lines), " lines in ", basename(lines_file))
+'''
+
+[[steps.substeps.views]]
 kind = "layout"
 file = "{{page:stem}}.{{format}}.xml"
 when = "lines=find"
-empty = "The lines show here, drawn on the page image, once the code of this step has run in the Julia REPL."
+empty = "The lines show here, drawn on the page image, once Step 2.2 has found them, or Step 2.3 has run with a lines file of your own."
 
-[[steps.views]]
+[[steps.substeps.views]]
 kind = "layout"
 file = "{{linesFile}}"
 when = "lines=own"
-empty = "The lines show here, drawn on the page image, once a lines file is chosen."
+empty = "The lines show here, drawn on the page image, once a lines file is taken in Step 2.3."
 
 [[steps]]
 id = "model"
-title = "Layers, Weights and Alphabet"
+title = "Recognition Model: Layers, Weights and Alphabet"
 intro = "Loads the recognition model: its layers, its weights and its alphabet. CATMuS Medieval 1.6.2, downloaded from Zenodo the first time (16 MB), or a model of your own."
 code = '''
 {{?recognizer=catmus}}model = load_model(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
@@ -206,7 +241,7 @@ code = '''
 
 [[steps.inputs]]
 id = "recognizer"
-label = "Recognition Model"
+label = "Model"
 kind = "radio"
 tooltip = "CATMuS Medieval 1.6.2: a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. A Neural Network of Your Own: a recognition model saved as a .mlmodel (Core ML) or .safetensors file."
 default = "catmus"

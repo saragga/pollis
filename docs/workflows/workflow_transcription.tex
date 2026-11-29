@@ -46,7 +46,8 @@ combined with that of other models, normalised and measured against a transcript
 This drill-down describes each phase and the methods behind it (\S\ref{sec:glance} to \S\ref{sec:evaluation}), the
 transcriptions and corpora models are trained on (\S\ref{sec:training}), what the Transcription page, in
 \ui{Explore}\gt\ui{Transcription}, does in Pollis (\S\ref{sec:pollis}), and HistoricalATR.jl, the Julia package behind
-it, which also fine-tunes a model (\S\ref{sec:historicalatr}).
+it, which also fine-tunes a model (\S\ref{sec:historicalatr}), and a printed book read and fine-tuned on, Newton's
+Principia (\S\ref{sec:print}).
 \end{nbox}
 
 {\setlength{\parskip}{0pt}\tableofcontents}
@@ -387,8 +388,8 @@ once the text read is put back in logical order.
 The lines of a right-to-left page are found as those of any other page, but they are read in another order: a page of
 two columns is read from its right column. blla's \texttt{text\_direction} gives Kraken's reading order of the lines and
 regions, \texttt{horizontal-rl} for a page written from right to left, and HistoricalATR.jl's \texttt{segment} takes
-the same values. On the Transcription page, \ui{Writing}\gt\ui{Right to Left} in step 1 adds
-\texttt{text\_direction = "horizontal-rl"} to the code of step 2, and \texttt{base\_direction = :R} to the
+the same values. On the Transcription page, \ui{Writing Mode}\gt\ui{Right to Left} in step 2.1 adds
+\texttt{text\_direction = "horizontal-rl"} to the code of step 2.2, and \texttt{base\_direction = :R} to the
 \texttt{recognize} of step 4, so that a line that starts with a number or a word of Latin script is still read from
 the right.
 
@@ -538,23 +539,30 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
     the page is the example, a page of BnF, fr.~1728, of the 14th century, from the CREMMA Medieval corpus
     (CC BY 4.0), downloaded the first time \ui{OK} is clicked. The image taken is shown on the right half of the
     step, and only once it is taken, not when the panel opens. The step has no code of its own.
-  \item \textbf{Lines}: three choices side by side.
-    \begin{itemize}
-      \item \ui{Writing}, \ui{Left to Right} or \ui{Right to Left}, for Hebrew, Syriac and Arabic
-        (\S\ref{sec:rtl}): with blla, right to left orders the lines from the right, and step 4 puts the text read on
-        each line in the order of reading.
-      \item \ui{Lines}, \ui{Found by Baseline Layout Analysis} or \ui{A Lines File of Your Own}. Found by blla, the
-        code reads the page image (downloading the example first, if it is not there), finds the lines with blla,
-        downloaded from Kraken's repository (5 MB) the first time and then kept, and writes them next to the image,
-        to \file{<image>.alto.xml} or \file{<image>.page.xml}, which eScriptorium and Transkribus open too. A lines
-        file of one's own, an ALTO or PAGE file, is written or chosen in the field beside its choice, with \ui{OK}
-        and \ui{Choose a Lines File...}.
-      \item \ui{Format}, \ui{ALTO} or \ui{PAGE}, the format of the lines file blla's lines are written to, shown only
-        for them.
-    \end{itemize}
-    Either way, the code reads the lines file, and the step draws on the page image the outline and baseline of every
-    line, as soon as the file is written or chosen.
-  \item \textbf{Layers, Weights and Alphabet}: the recognition model, its layers, weights and alphabet loaded from its file. \ui{Recognition Model}, \ui{CATMuS Medieval 1.6.2: a Neural Network Trained on More Than
+  \item \textbf{Lines}, in four sub-steps, numbered and opened and closed as the steps are. Steps 2.1 and 2.2 find the
+    lines; step 2.3 reads lines already made instead; the sub-step of the two run last in the Julia REPL gives the
+    lines that steps 2.4, 4 and 5 use, and before them only it runs again. When neither has run, steps 2.1 and 2.2 run
+    first.
+    \begin{enumerate}
+      \item[2.1] \textbf{Settings}: three choices side by side, and the code that loads the segmentation model.
+        \ui{Writing Mode}, \ui{Left to Right} or \ui{Right to Left}, for Hebrew, Syriac and Arabic
+        (\S\ref{sec:rtl}): right to left orders the lines from the right, and step 4 puts the text read on each line
+        in the order of reading. \ui{Segmentation Model: Layers and Weights}, \ui{Kraken (blla)}, downloaded from
+        Kraken's repository (5 MB) the first time and then kept, or \ui{Import}, a segmentation model of one's own,
+        a \file{.mlmodel} or \file{.safetensors} file written or chosen in the field beside that choice, with
+        \ui{OK} and \ui{Choose a Model...}, which \texttt{load\_segmenter} reads as it reads blla's.
+        \ui{Target Layout Format}, \ui{ALTO} or \ui{PAGE}, the format of the lines file written in step 2.2.
+      \item[2.2] \textbf{Run Baseline Layout Neural Network Model}: the code reads the page image (downloading the
+        example first, if it is not there), finds the lines with the model of step 2.1 (\S\ref{sec:blla}) and writes
+        them next to the image, to \file{<image>.alto.xml} or \file{<image>.page.xml}, which eScriptorium and
+        Transkribus open too.
+      \item[2.3] \textbf{Import a Baseline Layout File}: \ui{A Lines File of Your Own}, an ALTO or PAGE file, written
+        or chosen with \ui{OK} and \ui{Choose a Lines File...}.
+      \item[2.4] \textbf{Display the Superimposed Baseline Layout}: the code reads the lines file of step 2.2 or 2.3,
+        and the step draws on the page image the outline and baseline of every line, as soon as the file is written,
+        or, with step 2.3, once it has run.
+    \end{enumerate}
+  \item \textbf{Recognition Model: Layers, Weights and Alphabet}: the recognition model, its layers, weights and alphabet loaded from its file. \ui{Model}, \ui{CATMuS Medieval 1.6.2: a Neural Network Trained on More Than
     200 Medieval Manuscripts}, downloaded from Zenodo (16 MB) the first time and then kept, or \ui{A Neural Network
     of Your Own (.mlmodel or .safetensors)}, a Kraken recognition model, whose file is written or chosen in the field
     beside that choice, with \ui{OK} and \ui{Choose a Model...}. Left empty, that file is the example,
@@ -568,7 +576,7 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
     transcription already in the lines file is shown under the text read, for comparison. \ui{The Text Read} is the
     Julia code that prints the text read in the Julia REPL, one line of the page to a line.
 \end{enumerate}
-The lines of step 2 and the text of step 5 are those of the files written, or chosen, since the panel was opened: a
+The lines of step 2.4 and the text of step 5 are those of the files written, or chosen, since the panel was opened: a
 file left by an earlier use is not shown until it is written again. On either image, a click, or the magnifying glass
 in its top-right corner, brings a round lens under the pointer that shows the page and its lines three times larger;
 the scroll wheel changes the zoom from two to six times, and a click on the lens, the button again or Esc takes it
@@ -689,7 +697,7 @@ HistoricalATR.jl is the Julia package behind the Transcription page. It reads Kr
 with blla, reads them with a recognition model such as CATMuS Medieval, fine-tunes a recognition model on
 transcribed pages and saves it as a Kraken model file. Each step follows Kraken 7.2 and was checked against it.
 
-\subsection{The segmenter, blla}
+\subsection{The segmenter, blla}\label{sec:blla}
 blla, Kraken's default segmentation model (\dcite{Kie2020a}{Kiessling (2020)}), finds the text lines and the text
 regions of a page. Its network reads the page in colour, scaled to 1,800 pixels high:
 \begin{itemize}
@@ -986,7 +994,7 @@ Kraken's metadata, the codec and the VGSL specification as they now are, whateve
 that a Core ML model is converted as Kraken's \texttt{convert\_models} converts it. As \file{.mlmodel}, for a model
 read from a Core ML file, it writes that file with the weights of each layer, the number of output labels, the codec,
 the VGSL specification of the network and Kraken's metadata as they now are; a model saved unchanged gives that file
-again, byte for byte. Kraken, HistoricalATR and the Layers, Weights and Alphabet step of the Transcription panel read either file.
+again, byte for byte. Kraken, HistoricalATR and the Recognition Model step of the Transcription panel read either file.
 
 \texttt{recognize}, \texttt{fine\_tune} and \texttt{segment} work with any model that implements HistoricalATR's
 interface, \texttt{AbstractRecognizer} or \texttt{AbstractSegmenter}: how a line image (or a page) is prepared, the
@@ -1025,6 +1033,102 @@ then the gradient on the two lines of the drawn page takes 0.8 seconds. With Enz
 minutes more, while Enzyme compiles the gradient of the network, and then a batch of 8 lines about 10 to 12 seconds
 on 8 threads.
 
+\section{Printed text recognition: Newton's Principia}\label{sec:print}
+Early printed books are read as manuscripts are, line by line, by a recognition model. The first edition of Newton's
+\emph{Principia} (\dcite{New1687a}{Newton (1687)}) is in Latin, in roman and italic type, with the long s, the letters
+æ and œ, the abbreviation q; for \emph{-que}, woodcut diagrams set into the text with lettered points, and mathematics
+in the line. HistoricalATR.jl reads it with CATMuS-Print, a Kraken model of printed books, and fine-tunes that model on
+pages of the book, with the text of a keyboarded edition as ground truth.
+
+\subsection{The scan and the transcription}
+The page images are the Internet Archive's scan of the Boston Public Library's copy, 526 images. The 1687 edition is
+paginated [9], 383, 400--510: page $p$ is image $p + 18$ up to page 383 and image $p + 2$ from page 400. The text is
+the keyboarded and encoded edition of the Early English Books Online Text Creation Partnership (EEBO-TCP, A52251),
+transcribed from the microfilm of the Huntington Library's copy and free of rights (CC0). It is a reading text, not a
+diplomatic one:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}L@{}}
+\toprule
+\textbf{Printed} & \textbf{In TCP's text} \\
+\midrule
+ſ, æ, œ & s, ae, oe \\
+The ligatures ct and st & The two letters \\
+q; for \emph{-que} & q;, marked as an abbreviation of \emph{que} \\
+A hyphen at a line's end & The hyphen, marked; the line breaks are not kept \\
+A page & Its printed number at a page break; a word broken across two pages is put before the break \\
+Diagrams and their lettered points & A mark for each figure \\
+Mathematics & In the line, with $\times$, $-$, $\surd$ and fractions with /; a superscript marked \\
+Running heads, page numbers, catchwords, signatures & Left out \\
+A punctuation mark the keyers could not make out & ▪ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Three models}
+Kraken 7.2 found the lines of six pages with blla and read them with three models. Against TCP's text, the lines of
+each page joined in reading order, both texts folded to TCP's conventions (ſ to s, æ to ae, œ to oe), the character
+and word error rates of the text lines, the running heads, catchwords and lettered points left out, were:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Pages 6, 9, 57, 176}} & \multicolumn{2}{c}{\textbf{Diagram, p.\,37}} & \multicolumn{2}{c}{\textbf{Mathematics, p.\,141}} \\
+\textbf{Model} & CER & WER & CER & WER & CER & WER \\
+\midrule
+CATMuS-Print (Large), \dcite{GC2024b}{Gabay and Clérice (2024)} & 0.54\% & 4.00\% & 1.04\% & 9.09\% & 28.25\% & 50.23\% \\
+McCATMuS, \dcite{Cha2024a}{Chagué (2024)} & 2.34\% & 13.55\% & 3.34\% & 24.03\% & 32.06\% & 60.93\% \\
+CATMuS Medieval 1.6.2 & 5.43\% & 31.27\% & 8.78\% & 42.21\% & 32.22\% & 61.40\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+No model writes the long s. CATMuS-Print is trained with NFKD, which turns ſ into s, and McCATMuS has no ſ among its
+labels; CATMuS Medieval has it, but of the 212 s inside a word, where the page prints ſ, it writes ſ once. CATMuS Medieval writes u for v,
+as medieval transcriptions do, and colons for commas and semicolons; CATMuS-Print's errors are mostly spaces, italic
+lettered points (c read as e) and the running heads. On the page of mathematics, blla cuts stacked fractions and
+exponents into fragments out of order, and every model is near 30\%. HistoricalATR reads all 229 lines of the six
+pages with each of the three models as Kraken 7.2 does, the same text on every line.
+
+\subsection{Ground truth from the transcription}
+TCP's text has no line breaks. To be ground truth, the text of a page is cut into the lines blla finds:
+\begin{itemize}
+  \item \textbf{Alignment.} The lines are read by CATMuS-Print, the readings joined in reading order (a line ending in
+    a hyphen glued to the next, the others with a space), and the joined reading aligned with TCP's text of the page
+    by edit distance. The text is cut where the joins fall: at the space aligned with a joining space, or after the
+    hyphen aligned with a line's last hyphen; of two alignments with as many edits, the one that cuts at the edge of
+    a word.
+  \item \textbf{Lines left without text}, which training skips: a line TCP does not have (a running head, a
+    catchword, a signature, a lettered point); a line whose text differs from its reading by more than 15\% of its
+    characters; a line cut inside a word; and a line whose text has a superscript or TCP's ▪.
+  \item \textbf{æ and Æ.} Where the model reads æ and TCP writes ae, both letters aligned with that æ, the line's
+    text takes æ, as printed.
+\end{itemize}
+On pages 6, 9, 57 and 176, the texts of the 130 lines kept, joined again, give TCP's text of the pages with no edit.
+
+\subsection{Fine-tuning CATMuS-Print on the Principia}
+Twenty pages were split before any result: 14 for training (pages 6, 24, 97, 106, 152, 176, 203, 260, 330, 362, 380,
+416, 452 and 503), 3 for validation (57, 186 and 428) and 3 held out (9, 306 and 478); the diagram of page 37 and the
+mathematics of page 141 only measure. \texttt{fine\_tune} trained on the 427 lines kept of the training pages (25,148
+characters, 190 æ restored) and chose the epoch by the 94 of the validation pages, with batches of 8 lines, AdamW at
+a learning rate of 0.001, early stopping after 10 epochs without a better one, the model's normalisation (NFKD) and
+new characters added (\texttt{resize = :union}), on 8 threads of an Apple M4:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{CER}} & \multicolumn{2}{c}{\textbf{WER}} \\
+\textbf{Lines} & before & after & before & after \\
+\midrule
+Held out, pages 9, 306, 478 (95 lines) & @HB@ & @HA@ & @HWB@ & @HWA@ \\
+Diagram, page 37 (27 lines) & @DB@ & @DA@ & @DWB@ & @DWA@ \\
+Mathematics, page 141 (13 lines) & @MB@ & @MA@ & @MWB@ & @MWA@ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+@RUN@ The rates are those of the lines kept, the same lines before and after, against TCP's text as the model
+normalises it; the lines the alignment leaves out, the hardest, are not in them. The model learns TCP's conventions
+where they are not the page's: s for ſ, and Q.E.D. for Q. E. D.
+
 \section{Menu items}\label{sec:menu}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}L@{}}
@@ -1042,12 +1146,14 @@ on 8 threads.
 
 \references
 \dref{ASK2018a}{Ares Oliveira, S., Seguin, B. and Kaplan, F. (2018). dhSegment: A Generic Deep-Learning Approach for Document Segmentation. In \emph{2018 16th International Conference on Frontiers in Handwriting Recognition (ICFHR)}, 7--12. IEEE. \ddoi{10.1109/ICFHR-2018.2018.00011}}
+\dref{Cha2024a}{Chagué, A. (2024). McCATMuS -- Transcription model for handwritten, printed and typewritten documents from the 16th century to the 21st century. Kraken recognition model, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.13788177}}
 \dref{CG1999a}{Chen, S.\,F. and Goodman, J. (1999). An empirical study of smoothing techniques for language modeling. \emph{Computer Speech \& Language} 13(4), 359--393. \ddoi{10.1006/csla.1999.0128}}
 \dref{CK2026a}{Clérice, T. and Kiessling, B. (2026). ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition. Test set with its transcriptions, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.19884972}}
 \dref{CPVCC...2024a}{Clérice, T., Pinche, A., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S., O'Connor, P., Haverals, W., Kestemont, M., Vandyck, C. and Kiessling, B. (2024). CATMuS Medieval: A Multilingual Large-Scale Cross-Century Dataset in Latin Script for Handwritten Text Recognition and Beyond. In \emph{Document Analysis and Recognition -- ICDAR 2024}, Lecture Notes in Computer Science, 174--194. Springer Nature Switzerland. \href{https://doi.org/10.1007/978-3-031-70543-4_11}{\color{pblue}doi:10.1007/978-3-031-70543-4\_11}}
 \dref{CCP2023a}{Coquenet, D., Chatelain, C. and Paquet, T. (2023). DAN: A Segmentation-Free Document Attention Network for Handwritten Document Recognition. \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 45(7), 8227--8243. \ddoi{10.1109/TPAMI.2023.3235826}}
 \dref{DS1979a}{Dawid, A.\,P. and Skene, A.\,M. (1979). Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm. \emph{Applied Statistics} 28(1), 20--28. \ddoi{10.2307/2346806}}
 \dref{Fis1997a}{Fiscus, J.\,G. (1997). A post-processing system to yield reduced word error rates: Recognizer Output Voting Error Reduction (ROVER). In \emph{1997 IEEE Workshop on Automatic Speech Recognition and Understanding Proceedings}, 347--354. IEEE. \ddoi{10.1109/ASRU.1997.659110}}
+\dref{GC2024b}{Gabay, S. and Clérice, T. (2024). CATMuS-Print [Large]. Kraken recognition model, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.10592716}}
 \dref{GFGS2006a}{Graves, A., Fernández, S., Gomez, F. and Schmidhuber, J. (2006). Connectionist Temporal Classification: Labelling Unsegmented Sequence Data with Recurrent Neural Networks. In \emph{Proceedings of the 23rd International Conference on Machine Learning}, 369--376. ACM Press. \ddoi{10.1145/1143844.1143891}}
 \dref{GLFBB...2009a}{Graves, A., Liwicki, M., Fernández, S., Bertolami, R., Bunke, H. and Schmidhuber, J. (2009). A Novel Connectionist System for Unconstrained Handwriting Recognition. \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 31(5), 855--868. \ddoi{10.1109/TPAMI.2008.137}}
 \dref{GLSML2019a}{Grüning, T., Leifert, G., Strauß, T., Michael, J. and Labahn, R. (2019). A two-stage method for text line detection in historical documents. \emph{International Journal on Document Analysis and Recognition (IJDAR)} 22(3), 285--302. \ddoi{10.1007/s10032-019-00332-1}}
@@ -1066,6 +1172,7 @@ on 8 threads.
 \dref{MC2020a}{Moses, W.\,S. and Churavy, V. (2020). Instead of Rewriting Foreign Code for Machine Learning, Automatically Synthesize Fast Gradients. arXiv:2010.01709. \url{https://arxiv.org/abs/2010.01709}}
 \dref{MCCCG...2026a}{Moins, T., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Hensley, B., Kapitan, K.\,A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA 0.1: Medieval European Documents Unified System for Automated text recognition. System Report for the ICDAR 2026 Competition on Multilingual Medieval Handwritten Text Recognition. École nationale des chartes -- PSL, Paris. \url{https://enc.hal.science/hal-05600991}}
 \dref{MHCCC...2026a}{Moins, T., Hensley, B., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Kapitan, K.\,A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA: A Curriculum-Based Vision-Language Framework for Multilingual Medieval Handwritten Text Recognition. In \emph{8th International Workshop on Historical Document Imaging and Processing (HIP'26)}, Wien. \url{https://enc.hal.science/hal-05744493}}
+\dref{New1687a}{Newton, I. (1687). \emph{Philosophiae naturalis principia mathematica}. Londini: Jussu Societatis Regiae ac typis Josephi Streater. The Boston Public Library's copy on the Internet Archive, \url{https://archive.org/details/philosophiaenatu00newt_0}; its keyboarded text, EEBO-TCP A52251, Text Creation Partnership (2003), CC0 1.0, \url{https://github.com/textcreationpartnership/A52251}}
 \dref{PCVCC...2026a}{Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Kraken recognition model, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.21488839}}
 \dref{PA2010a}{Pletschacher, S. and Antonacopoulos, A. (2010). The PAGE (Page Analysis and Ground-Truth Elements) Format Framework. In \emph{2010 20th International Conference on Pattern Recognition}, 257--260. IEEE. \ddoi{10.1109/ICPR.2010.72}}
 \dref{Pui2017a}{Puigcerver, J. (2017). Are Multidimensional Recurrent Layers Really Necessary for Handwritten Text Recognition? In \emph{2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR)}, 67--72. IEEE. \ddoi{10.1109/ICDAR.2017.20}}

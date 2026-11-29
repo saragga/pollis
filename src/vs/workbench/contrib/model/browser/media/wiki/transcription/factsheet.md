@@ -38,19 +38,19 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | File | Read or Written | Content |
 |---|---|---|
 | **Page image** (`.jpg`, `.jpeg` or `.png`) | Read | The page, taken in the Page step; left empty, the example, `bnf_fr_1728_f10.jpg`, downloaded to `data/examples` of the Pollis Workspace the first time |
-| **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by the Lines step: the text lines blla finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
+| **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 2.2: the text lines blla finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
 | **Lines file of one's own** (`.xml`) | Read | ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder |
-| **Model file** (`.mlmodel` or `.safetensors`) | Read | A Kraken recognition model of the user's own; left empty, the example, `my_model.safetensors`, CATMuS Medieval saved by the Layers, Weights and Alphabet step the first time |
+| **Model file** (`.mlmodel` or `.safetensors`) | Read | A Kraken recognition model of the user's own; left empty, the example, `my_model.safetensors`, CATMuS Medieval saved by the Recognition Model step the first time |
 | **Results file** (`.transcription.json`) | Written | Next to the lines file, by the Transcribe step: the image and, for each line, its id, baseline, polygon, the text read and the lines file's own transcription |
 
 ## Key Functions of HistoricalATR.jl
 
 | Function | Task |
 |---|---|
-| `read_image(path)` | The page image, read by the Lines step for blla |
-| `load_segmenter(:blla)` | The blla segmentation model, downloaded the first time |
+| `read_image(path)` | The page image, read by Step 2.2 to find its lines |
+| `load_segmenter(:blla)`, `load_segmenter(path)` | The blla segmentation model, downloaded the first time, or one of the user's own from its `.mlmodel` or `.safetensors` file |
 | `segment(segmenter, image)` | The text lines and regions of a page image, in reading order |
-| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of the Lines step, in ALTO or PAGE XML |
+| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of Step 2.2, in ALTO or PAGE XML |
 | `load_model(:catmus_medieval)` | The CATMuS Medieval model, downloaded the first time |
 | `load_model(path)` | A Kraken recognition model from its `.mlmodel` or `.safetensors` file |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |

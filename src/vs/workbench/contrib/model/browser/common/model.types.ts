@@ -414,6 +414,17 @@ export interface IModelStep {
 	readonly actions: readonly IModelAction[];
 	/** The files the step's code writes, drawn on their page image under its code. */
 	readonly views?: readonly IModelStepView[];
+	/**
+	 * Its sub-steps (`[[steps.substeps]]`), numbered 2.1, 2.2... inside its pane, each with its inputs, code, views and
+	 * actions, run after the steps before them as the steps are.
+	 */
+	readonly substeps?: readonly IModelStep[];
+	/**
+	 * Of a sub-step, `id=value`: the route it belongs to, of sub-steps that are alternatives. Running its code makes the
+	 * hidden input `id` take `value`, and only the sub-steps of that route run before the later steps, whose code and
+	 * views read the input as any other: the route of the sub-step run last.
+	 */
+	readonly sets?: string;
 }
 
 /** A section of a step (`[[steps.sections]]`): a heading with a text or a list of items. */

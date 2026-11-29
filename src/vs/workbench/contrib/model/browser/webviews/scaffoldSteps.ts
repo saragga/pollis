@@ -81,9 +81,10 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
 
 /**
  * The script of the code boxes, inside that of the scaffold, whose functions it uses. It needs `STEP_CODE`, one entry a
- * box in the order of the page: `key`, `step` (its number), `own` (the step's own code, not an action), `group` (the
- * row of a Minimal panel whose steps it is among, or empty for those of the panel), `needs` (the numbers of the steps
- * that run before it, or null for all those before it), `name` (what Julia calls it), `when` and `code`, a function that
+ * box in the order of the page: `key`, `step` (its place among the steps and sub-steps), `label` (its number, 3 or 2.1),
+ * `own` (the step's own code, not an action), `group` (the row of a Minimal panel whose steps it is among, or empty for
+ * those of the panel), `needs` (the places of the steps that run before it, or null for all those before it), `name`
+ * (what Julia calls it), `when`, `sets` (the route of a sub-step, `id=value`, or empty) and `code`, a function that
  * gives its lines as the scaffold's `codeLine` does.
  */
 export function stepCodeJs(): string {
@@ -112,12 +113,24 @@ export function stepCodeJs(): string {
 			var custom = customSteps[entry.key];
 			return typeof custom === 'string' ? custom : plainCode(entry.code());
 		}
-		// The code of the steps before step number step, in their order: those of the panel, or of a row of a Minimal panel;
-		// only the steps numbered in needs, for a step that names those it needs
+		// The code of the steps before the step at place step, in their order: those of the panel, or of a row of a Minimal
+		// panel; only the steps placed in needs, for a step that names those it needs; of sub-steps that are alternatives,
+		// only those of the route chosen
 		function stepsBefore(step, group, needs) {
-			return STEP_CODE.filter(function(entry) { return entry.own && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0); }).map(function(entry) {
-				return { step: entry.step, code: currentStepCode(entry) };
+			return STEP_CODE.filter(function(entry) {
+				return entry.own && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
+					&& (!entry.sets || whenHolds({ dataset: { when: entry.sets } }));
+			}).map(function(entry) {
+				return { step: entry.label || entry.step, code: currentStepCode(entry) };
 			});
+		}
+		// Running a sub-step of a route chooses the route, for the steps after it and their views
+		function chooseRoute(entry) {
+			var m = entry.sets && /^([\w-]+)=(.*)$/.exec(entry.sets);
+			var route = m && document.getElementById('in-' + m[1]);
+			if (!route || route.value === m[2]) { return; }
+			route.value = m[2];
+			onInputsChanged();
 		}
 		function stepButton(box, act) { return box.root.querySelector('[data-step-act="' + act + '"]'); }
 		function showStepState(box) {
@@ -199,6 +212,7 @@ export function stepCodeJs(): string {
 						setTimeout(function() { button.textContent = STEP_TEXT.copy; }, 2000);
 					});
 				} else {
+					chooseRoute(box.entry);
 					vscode.postMessage({
 						command: 'runCode', target: act, code: box.shown, box: box.entry.key, stepCode: box.entry.own,
 						// An action uses the code of its own step too

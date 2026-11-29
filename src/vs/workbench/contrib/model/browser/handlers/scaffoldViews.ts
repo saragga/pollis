@@ -22,6 +22,7 @@ import { findPollisWorkspace, PollisWorkspaceFolder, pollisWorkspaceFolderPath }
 import { asWebviewUri } from '../../../webview/common/webview.js';
 import { IWebview } from '../../../webview/browser/webview.js';
 import { IModelInput, IScaffoldPanelData } from '../common/model.types.js';
+import { panelSteps } from '../common/tomlPanelData.js';
 
 /**
  * The file inputs and the views of the steps of a Time Arrow panel (webviews/scaffoldViews.ts): the default file of a
@@ -93,7 +94,7 @@ export function createStepFilesWiring(
 	fileDialogService: IFileDialogService,
 	requestService: IRequestService,
 ): { postDefaults(): Promise<void>; handle(message: StepFilesMessage): Promise<void> } {
-	const inputs = [...data.steps ?? [], ...(data.rows ?? []).flatMap(row => row.steps)].flatMap(step => step.inputs).filter(input => input.fileTypes?.length);
+	const inputs = panelSteps(data).flatMap(step => step.inputs).filter(input => input.fileTypes?.length);
 
 	/** The folders whose images the page shows: a new one is added to the roots, which changes nothing else of the page. */
 	const roots = new Map<string, URI>();
@@ -204,7 +205,7 @@ export function createStepFilesWiring(
 	};
 	/**
 	 * Watches the folder of a view's file, where the REPL writes it; a folder not made yet (the example's, before its
-	 * page is downloaded) is watched for through the nearest folder above it that is there.
+	 * page is downloaded) is watched for through the nearest folder above it that is there, one folder down at a time.
 	 */
 	const watchView = async (key: string, kind: string, file: URI): Promise<void> => {
 		const store = new DisposableStore();
@@ -215,7 +216,11 @@ export function createStepFilesWiring(
 			watched = dirname(watched);
 		}
 		const folderThere = isEqual(watched, dirname(file));
-		const watcher = store.add(fileService.createWatcher(watched, { recursive: !folderThere, excludes: [] }));
+		if (!folderThere) {
+			// A file in a folder not made yet cannot be left by an earlier use
+			current.add(file);
+		}
+		const watcher = store.add(fileService.createWatcher(watched, { recursive: false, excludes: [] }));
 		store.add(watcher.onDidChange(event => {
 			if (folderThere) {
 				if (event.affects(file)) {
@@ -224,9 +229,8 @@ export function createStepFilesWiring(
 				if (event.affects(file) || event.affects(dirname(file))) {
 					reread.schedule();
 				}
-			} else if (event.affects(dirname(file))) {
-				// The folder is made, and the file in it is of this use: watched from now on as any other
-				current.add(file);
+			} else {
+				// A folder on the way to the file is made: watched from the next one down
 				void watchView(key, kind, file);
 			}
 		}));

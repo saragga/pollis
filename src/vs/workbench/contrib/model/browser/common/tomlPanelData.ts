@@ -571,8 +571,18 @@ function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'int
 	};
 }
 
-/** The `[[steps]]` of a Time Arrow panel, or the `[[rows.steps]]` of a row of a Minimal panel. */
-function modelSteps(value: unknown): IModelStep[] {
+/**
+ * Every step of a panel: those of a Time Arrow panel and of the rows of a Minimal one, each followed by its sub-steps.
+ */
+export function panelSteps(data: IScaffoldPanelData): IModelStep[] {
+	return [...data.steps ?? [], ...(data.rows ?? []).flatMap(row => row.steps)].flatMap(step => [step, ...step.substeps ?? []]);
+}
+
+/**
+ * The `[[steps]]` of a Time Arrow panel, or the `[[rows.steps]]` of a row of a Minimal panel; with `nested`, the
+ * `[[steps.substeps]]` of a step, which have no sub-steps of their own but may belong to a route (`sets`).
+ */
+function modelSteps(value: unknown, nested = false): IModelStep[] {
 	return asTables(value).map((step, index) => ({
 		title: asText(step.title),
 		intro: asText(step.intro),
@@ -585,6 +595,8 @@ function modelSteps(value: unknown): IModelStep[] {
 		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
 		actions: stepActions(step.actions),
 		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
+		...(!nested && asTables(step.substeps).length ? { substeps: modelSteps(step.substeps, true) } : {}),
+		...(nested && /^[\w-]+=[\w-]+$/.test(asText(step.sets)) ? { sets: asText(step.sets) } : {}),
 	}));
 }
 

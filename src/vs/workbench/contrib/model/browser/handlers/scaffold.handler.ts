@@ -14,7 +14,7 @@ import { INotificationService } from '../../../../../platform/notification/commo
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
-import { panelCitedKeys } from '../common/tomlPanelData.js';
+import { panelCitedKeys, panelSteps } from '../common/tomlPanelData.js';
 import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { IWebviewService } from '../../../webview/browser/webview.js';
@@ -168,7 +168,7 @@ export function registerScaffoldWebviewHandlers(
 	createCodeHoverWiring(webviewInput.webview, disposables, commandService);
 	// The folder inputs' defaults in the open Pollis Workspace, as programs/executables; without one, the TOML's default
 	const postFolderDefaults = async (): Promise<void> => {
-		const folderInputs = [...data.inputs ?? [], ...[...data.steps ?? [], ...(data.rows ?? []).flatMap(row => row.steps)].flatMap(step => step.inputs)].filter(input => input.folder);
+		const folderInputs = [...data.inputs ?? [], ...panelSteps(data).flatMap(step => step.inputs)].filter(input => input.folder);
 		const workspace = folderInputs.length ? await findPollisWorkspace(workspaceContextService, fileService, configurationService) : undefined;
 		if (!workspace) {
 			return;
@@ -199,7 +199,7 @@ export function registerScaffoldWebviewHandlers(
 	}, 0);
 
 	const open = {
-		inputs: new Set([...(data.steps ?? []), ...(data.rows ?? []).flatMap(row => row.steps)].flatMap(step => step.inputs.map(input => input.id))),
+		inputs: new Set(panelSteps(data).flatMap(step => step.inputs.map(input => input.id))),
 		webview: webviewInput.webview,
 	};
 	openPanels.push(open);

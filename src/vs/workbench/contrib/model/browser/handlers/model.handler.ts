@@ -308,8 +308,8 @@ async function followReplSession(commandService: ICommandService): Promise<void>
 export interface IStepsRunMessage {
 	readonly code: string;
 	readonly target: string;
-	/** The code of each step before this one, and of an action's own step, with the number of the step. */
-	readonly before: readonly { readonly step: number; readonly code: string }[];
+	/** The code of each step before this one, and of an action's own step, with the number of the step: 3, or 2.1 of a sub-step. */
+	readonly before: readonly { readonly step: number | string; readonly code: string }[];
 	/** Whether `code` is a step's own code, which the later steps need, rather than an action or a Next Step. */
 	readonly stepCode?: boolean;
 	/** What Julia calls `code`: `Step 6`, an action's label, `this Next Step`. */

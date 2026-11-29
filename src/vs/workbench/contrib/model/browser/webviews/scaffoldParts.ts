@@ -214,6 +214,10 @@ const TIME_ARROW_CSS = `${compareCss}
 		.step-pane h4 { font-size: 13px; font-weight: 600; margin: 14px 0 4px 0; }
 		.step-pane ul { margin: 0; padding-left: 20px; }
 		.step-pane li { margin: 3px 0; line-height: 1.45; }
+		/* A sub-step inside its step's pane: a smaller title, its number (2.1) on the yellow of the steps */
+		.substep-pane { margin: 14px 0 0 0; }
+		.substep-pane > .step-head .section-toggle { font-size: 14px; }
+		.substep-pane .step-number { width: auto; min-width: 30px; padding: 0 6px; border-radius: 11px; }
 		p.dataset { margin: 4px 0; }
 		p.dataset .label { font-weight: 600; }
 		button.link { color: var(--vscode-textLink-foreground); cursor: pointer; background: none; border: none; padding: 0; font: inherit; text-align: left; }
@@ -244,8 +248,11 @@ function buildMatrixHtml(matrix: IModelMatrix | undefined): string {
 	return `<table class="matrix"><thead><tr>${head}</tr></thead><tbody>\n${body}\n</tbody></table>`;
 }
 
-/** The body of step `number`: its text, its dataset, its sections, its inputs, and its code (in the box `key`) and actions. */
-function buildStepBodyHtml(step: IModelStep, number: number, key = stepKey(step)): string {
+/**
+ * The body of step `number` (3, or 2.1 of a sub-step): its text, its dataset, its sections, its inputs, its code (in the
+ * box `key`), views and actions, then its sub-steps.
+ */
+function buildStepBodyHtml(step: IModelStep, number: number | string, key = stepKey(step)): string {
 	const parts: string[] = [];
 	if (step.intro) {
 		// A blank line in the intro starts a new paragraph
@@ -284,7 +291,45 @@ function buildStepBodyHtml(step: IModelStep, number: number, key = stepKey(step)
 	for (const action of step.actions) {
 		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.label), htmlEsc(action.desc)));
 	}
+	if (step.substeps?.length) {
+		parts.push(routeInputsHtml(step.substeps), substepsHtml(step.substeps, number, key));
+	}
 	return parts.join('\n');
+}
+
+/**
+ * The hidden inputs of the routes of sub-steps (`sets = "id=value"`), one select an input with a choice a value, the
+ * first chosen: running a sub-step's code chooses its route.
+ */
+function routeInputsHtml(substeps: readonly IModelStep[]): string {
+	const routes = new Map<string, string[]>();
+	for (const [id, value] of substeps.flatMap(substep => substep.sets ? [substep.sets.split('=')] : [])) {
+		const values = routes.get(id) ?? [];
+		if (!values.includes(value)) {
+			values.push(value);
+		}
+		routes.set(id, values);
+	}
+	return [...routes].map(([id, values]) => `<select id="in-${htmlEsc(id)}" class="route-input" hidden>${values.map(value => `<option value="${htmlEsc(value)}">${htmlEsc(value)}</option>`).join('')}</select>`).join('\n');
+}
+
+/** The key of the code of a sub-step, inside that of its step. */
+function substepKey(key: string, substep: IModelStep): string {
+	return `${key}-${substep.id}`;
+}
+
+/** The sub-steps of step `number`, numbered 2.1, 2.2... inside its pane, which open and close as the steps do. */
+function substepsHtml(substeps: readonly IModelStep[], number: number | string, key: string): string {
+	return substeps.map((substep, index) => {
+		const label = `${number}.${index + 1}`;
+		const id = substepKey(key, substep);
+		return `<div class="section step-pane substep-pane" id="${htmlEsc(id)}">
+			<div class="step-head">
+				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span><span class="step-number">${label}</span><span class="step-title">${htmlEsc(substep.title)}</span></button>
+			</div>
+			<div class="section-body">${buildStepBodyHtml(substep, label, id)}</div>
+		</div>`;
+	}).join('\n');
 }
 
 /** The key of the code of a step, beside those of the actions, which are their ids. */
@@ -297,14 +342,20 @@ function stepKey(step: IModelStep): string {
  * a Minimal panel, whose `group` is the row's id and whose code boxes have `keyOf` their keys.
  */
 function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step: IModelStep) => string = stepKey): string[] {
-	return steps.flatMap((step, index) => {
-		// The numbers of the steps it needs, when it names them; its actions need it too
-		const needed = step.needs?.map(id => steps.findIndex(other => other.id === id) + 1).filter(number => number > 0 && number <= index);
-		const needs = (own: boolean) => needed ? `[${(own ? needed : [...needed, index + 1]).join(', ')}]` : 'null';
-		const entry = (key: string, own: boolean, name: string, code: string, when = '') =>
-			`\t\t\t{ key: '${jsEscape(key)}', step: ${index + 1}, own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', code: function() { return ${codeLinesJs(code)}; } }`;
+	// Each step followed by its sub-steps, in the order of the page: `order` places them, `label` names them (3, 2.1)
+	const flat = steps.flatMap((step, index) => [
+		{ step, label: String(index + 1), key: keyOf(step) },
+		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${subIndex + 1}`, key: substepKey(keyOf(step), substep) })),
+	]);
+	return flat.flatMap(({ step, label, key }, index) => {
+		const order = index + 1;
+		// The places of the steps it needs, when it names them; its actions need it too
+		const needed = step.needs?.map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > 0 && number <= index);
+		const needs = (own: boolean) => needed ? `[${(own ? needed : [...needed, order]).join(', ')}]` : 'null';
+		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '') =>
+			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', code: function() { return ${codeLinesJs(code)}; } }`;
 		return [
-			...(step.code.trim() ? [entry(keyOf(step), true, `Step ${index + 1}`, step.code)] : []),
+			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code)] : []),
 			...step.actions.map(action => entry(action.id, false, action.label, action.code, action.when)),
 		];
 	});

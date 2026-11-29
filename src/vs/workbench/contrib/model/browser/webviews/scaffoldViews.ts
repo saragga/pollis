@@ -109,7 +109,7 @@ export const stepViewCss = `
  * `onInputsChanged` it uses. `refreshStepViews()` runs whenever the inputs change.
  */
 export function stepViewJs(): string {
-	// `</` cannot end the script element from inside a JSON text
+	// '</' cannot end the script element from inside a JSON text
 	const text = JSON.stringify({
 		downloading: localize('scaffoldViews.downloading', "Downloading {0}..."),
 		lines: localize('scaffoldViews.lines', "{0} lines in {1}."),
@@ -133,7 +133,7 @@ export function stepViewJs(): string {
 			status.textContent = message || '';
 			status.classList.toggle('missing', !!missing);
 		}
-		// A status line from `message`, its {0} and {1} filled from `values`, those of `names` (file names) in yellow
+		// A status line from 'message', its {0} and {1} filled from 'values', those of 'names' (file names) in yellow
 		function fillStatus(status, message, values, names) {
 			status.textContent = '';
 			var parts = (message || '').split('{');
@@ -215,7 +215,7 @@ export function stepViewJs(): string {
 			clearTimeout(stepViewsTimer);
 			stepViewsTimer = setTimeout(sendStepViews, 300);
 		}
-		// Scrolls `box` the least that shows the whole of `rect` (a client rectangle of something inside it)
+		// Scrolls 'box' the least that shows the whole of 'rect' (a client rectangle of something inside it)
 		function revealInBox(box, rect) {
 			var shown = box.getBoundingClientRect();
 			if (rect.top < shown.top) {
@@ -224,7 +224,7 @@ export function stepViewJs(): string {
 				box.scrollTop += Math.min(rect.bottom - shown.bottom + 8, rect.top - shown.top - 8);
 			}
 		}
-		// Links line `index` of the text and its outline on the image; `reveal` is the side scrolled to show it, the one
+		// Links line 'index' of the text and its outline on the image; 'reveal' is the side scrolled to show it, the one
 		// not pointed to: 'lines' when an outline is pointed to, 'image' when a line of the text is
 		function viewHighlight(view, index, on, reveal) {
 			var item = view.querySelector('.view-lines li[data-index="' + index + '"]');
