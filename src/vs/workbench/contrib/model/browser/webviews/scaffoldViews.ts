@@ -42,7 +42,9 @@ export function filePreviewHtml(input: IModelInput): string {
 /** A view of a step, `key` naming it: its status, then the image with the lines drawn on it, and the text beside it. */
 export function stepViewHtml(view: IModelStepView, key: string): string {
 	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once the code of this step has run in the Julia REPL.");
-	const frame = '<div class="view-image"><div class="view-frame"><img alt=""><svg preserveAspectRatio="none"></svg></div></div>';
+	const lensTitle = htmlEsc(localize('scaffoldViews.lens', "Magnifying Glass: on or off, as a click on the page image. While it is on, the scroll wheel changes the zoom, and a click or Esc turns it off."));
+	const lensIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+	const frame = `<div class="view-image-wrap"><button class="view-lens-btn" aria-pressed="false" title="${lensTitle}" aria-label="${lensTitle}">${lensIcon}</button><div class="view-image"><div class="view-frame"><img alt=""><svg preserveAspectRatio="none"></svg><div class="view-lens" hidden><div class="view-lens-inner"></div></div></div></div></div>`;
 	const body = view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<ol class="view-lines"></ol></div>`;
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
 			<div class="small status step-view-status">${htmlEsc(empty)}</div>
@@ -68,6 +70,18 @@ export const stepViewCss = `
 		.view-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: none; }
 		.view-image { max-height: 75vh; overflow: auto; border: 1px solid var(--vscode-widget-border); border-radius: 3px; }
 		.view-frame { position: relative; }
+		/* The magnifying glass, turned on and off by the button in the image's top-right corner, which stays there as the image scrolls */
+		.view-image-wrap { position: relative; min-width: 0; }
+		.view-lens-btn { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; cursor: pointer; border-radius: 4px; color: var(--vscode-foreground); background: var(--vscode-editorWidget-background); border: 1px solid var(--vscode-widget-border); opacity: 0.85; }
+		.view-lens-btn:hover { opacity: 1; color: var(--vscode-button-foreground); background: var(--vscode-button-hoverBackground); }
+		.view-lens-btn[aria-pressed="true"] { opacity: 1; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border-color: var(--vscode-button-background); }
+		/* A click on the page image brings the lens, and a click on the lens takes it away */
+		.view-image-wrap.has-image .view-frame { cursor: zoom-in; }
+		.view-image-wrap.lens-on .view-frame { cursor: none; }
+		/* The lens: round, under the pointer, the page and its lines larger in it */
+		.view-lens { position: fixed; z-index: 20; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; pointer-events: none; border: 2px solid var(--vscode-focusBorder); box-shadow: 0 2px 10px var(--vscode-widget-shadow); background: var(--vscode-editor-background); }
+		.view-lens[hidden] { display: none; }
+		.view-lens-inner { position: absolute; }
 		.view-frame img { display: block; width: 100%; height: auto; }
 		.view-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 		.view-frame polygon { fill: transparent; stroke: var(--vscode-focusBorder); stroke-width: 1.5; stroke-opacity: 0.5; vector-effect: non-scaling-stroke; }
@@ -178,7 +192,76 @@ export function stepViewJs(): string {
 			var polygon = view.querySelector('svg polygon[data-index="' + index + '"]');
 			if (item) { item.classList.toggle('on', on); if (on && scroll) { item.scrollIntoView({ block: 'nearest' }); } }
 			if (polygon) { polygon.classList.toggle('on', on); }
+			lensFill(view);
 		}
+		// The magnifying glass, while its button is on: a copy of the page image and of its lines, view.lensZoom times
+		// larger (2 to 6, 3 at first, changed by the scroll wheel), moved under the pointer
+		var LENS_RADIUS = 110;
+		function lensFill(view) {
+			var frame = view.querySelector('.view-frame');
+			var lens = frame.querySelector('.view-lens');
+			if (lens.hidden) { return; }
+			var inner = lens.querySelector('.view-lens-inner');
+			inner.textContent = '';
+			inner.appendChild(frame.querySelector('img').cloneNode(false));
+			inner.appendChild(frame.querySelector('svg').cloneNode(true));
+		}
+		function lensMove(view, event) {
+			var frame = view.querySelector('.view-frame');
+			var lens = frame.querySelector('.view-lens');
+			var rect = frame.getBoundingClientRect();
+			var x = event.clientX - rect.left;
+			var y = event.clientY - rect.top;
+			if (!view.lensOn || !frame.querySelector('img').naturalWidth || x < 0 || y < 0 || x > rect.width || y > rect.height) {
+				lens.hidden = true;
+				return;
+			}
+			if (lens.hidden) {
+				lens.hidden = false;
+				lensFill(view);
+			}
+			var zoom = view.lensZoom;
+			var inner = lens.querySelector('.view-lens-inner');
+			inner.style.width = (rect.width * zoom) + 'px';
+			inner.style.height = (rect.height * zoom) + 'px';
+			inner.style.left = (LENS_RADIUS - x * zoom) + 'px';
+			inner.style.top = (LENS_RADIUS - y * zoom) + 'px';
+			lens.style.left = (event.clientX - LENS_RADIUS) + 'px';
+			lens.style.top = (event.clientY - LENS_RADIUS) + 'px';
+		}
+		function lensSwitch(view, on) {
+			view.lensOn = on;
+			var button = view.querySelector('.view-lens-btn');
+			button.setAttribute('aria-pressed', on ? 'true' : 'false');
+			view.querySelector('.view-image-wrap').classList.toggle('lens-on', on);
+			if (!on) { view.querySelector('.view-lens').hidden = true; }
+		}
+		stepViewBoxes.forEach(function(view) {
+			var frame = view.querySelector('.view-frame');
+			view.lensOn = false;
+			view.lensZoom = 3;
+			view.querySelector('.view-lens-btn').addEventListener('click', function() { lensSwitch(view, !view.lensOn); });
+			// A click on the page image brings the lens under the pointer; a click on the lens takes it away
+			frame.addEventListener('click', function(event) {
+				if (!frame.querySelector('img').naturalWidth) { return; }
+				lensSwitch(view, !view.lensOn);
+				lensMove(view, event);
+			});
+			frame.addEventListener('mousemove', function(event) { lensMove(view, event); });
+			frame.addEventListener('mouseleave', function() { frame.querySelector('.view-lens').hidden = true; });
+			// While the lens is on, the scroll wheel zooms it in and out instead of scrolling the image
+			frame.addEventListener('wheel', function(event) {
+				if (!view.lensOn) { return; }
+				event.preventDefault();
+				view.lensZoom = Math.min(6, Math.max(2, view.lensZoom + (event.deltaY < 0 ? 0.5 : -0.5)));
+				lensMove(view, event);
+			}, { passive: false });
+		});
+		document.addEventListener('keydown', function(event) {
+			if (event.key === 'Escape') {
+				stepViewBoxes.forEach(function(view) { if (view.lensOn) { lensSwitch(view, false); } });
+			}
+		});
 		function points(list) { return list.map(function(p) { return p[0] + ',' + p[1]; }).join(' '); }
 		// The outlines (and, for a layout, the baselines) on the image, once it has loaded
 		function drawView(view) {
@@ -186,6 +269,9 @@ export function stepViewJs(): string {
 			var svg = view.querySelector('.view-frame svg');
 			svg.textContent = '';
 			var data = view.viewData;
+			// The pointer says that a click magnifies only when there is an image to magnify
+			view.querySelector('.view-image-wrap').classList.toggle('has-image', !!img.naturalWidth);
+			if (!img.naturalWidth) { lensSwitch(view, false); }
 			if (!img.naturalWidth || !data) { return; }
 			svg.setAttribute('viewBox', '0 0 ' + img.naturalWidth + ' ' + img.naturalHeight);
 			(data.shapes || []).forEach(function(shape, index) {
@@ -205,6 +291,7 @@ export function stepViewJs(): string {
 					svg.appendChild(line);
 				}
 			});
+			lensFill(view);
 		}
 		function renderStepView(msg) {
 			var view = stepViewBoxes.find(function(v) { return v.dataset.view === msg.key; });

@@ -7,6 +7,7 @@ import { RunOnceScheduler } from '../../../../../base/common/async.js';
 import { streamToBuffer } from '../../../../../base/common/buffer.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { ResourceSet } from '../../../../../base/common/map.js';
 import { isAbsolute } from '../../../../../base/common/path.js';
 import { basename, dirname, extname, isEqual, joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -124,6 +125,12 @@ export function createStepFilesWiring(
 	};
 
 	/**
+	 * The files of this use of the panel: those written since it opened, and those taken with OK or Choose.... A view
+	 * shows only these, so that a file left by an earlier use is not shown when the panel opens.
+	 */
+	const current = new ResourceSet();
+
+	/**
 	 * Takes the file of `input`: the path written, a name alone in the folder of the default, or the default when
 	 * nothing is written, downloaded when it is not there and the input says from where. The page shows it, or why not.
 	 */
@@ -158,6 +165,8 @@ export function createStepFilesWiring(
 				return;
 			}
 		}
+		// A file taken with OK or Choose... is shown by any view of it, as one the panel's code writes
+		current.add(file);
 		post({ path: file.fsPath, fill: fill && !!value, image: input.preview ? imageUri(file) : undefined });
 	};
 
@@ -165,7 +174,7 @@ export function createStepFilesWiring(
 	const views = disposables.add(new DisposableMap<string, DisposableStore>());
 	const readView = async (key: string, kind: string, file: URI): Promise<void> => {
 		const post = (message: object) => webview.postMessage({ command: 'stepViewData', key, name: basename(file), ...message });
-		if (!await fileService.exists(file)) {
+		if (!current.has(file) || !await fileService.exists(file)) {
 			post({ found: false });
 			return;
 		}
@@ -209,11 +218,15 @@ export function createStepFilesWiring(
 		const watcher = store.add(fileService.createWatcher(watched, { recursive: !folderThere, excludes: [] }));
 		store.add(watcher.onDidChange(event => {
 			if (folderThere) {
+				if (event.affects(file)) {
+					current.add(file);
+				}
 				if (event.affects(file) || event.affects(dirname(file))) {
 					reread.schedule();
 				}
 			} else if (event.affects(dirname(file))) {
-				// The folder is made: watched from now on as any other
+				// The folder is made, and the file in it is of this use: watched from now on as any other
+				current.add(file);
 				void watchView(key, kind, file);
 			}
 		}));

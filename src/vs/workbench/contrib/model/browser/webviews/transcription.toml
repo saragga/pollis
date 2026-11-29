@@ -192,7 +192,7 @@ empty = "The lines show here, drawn on the page image, once a lines file is chos
 [[steps]]
 id = "model"
 title = "Model"
-intro = "CATMuS Medieval reads Old and Middle French, Latin, Spanish and Italian manuscripts, graphematically: abbreviations are kept as written, each mark a character of its own. A recognition model of your own, a .mlmodel or .safetensors file, reads the lines in the same way."
+intro = "CATMuS Medieval is a neural network trained to read medieval handwriting, published on Zenodo under CC BY 4.0, downloaded the first time and checked by its SHA-256 checksum. Its file, catmus-medieval-1.6.0.mlmodel (16 MB), is data, not a program: the network's weights; its alphabet, 251 characters and a blank for no character; and the description of its layers.\n\nThe network reads each line image in grey, 120 pixels high. Four convolutions, the first three each followed by a max-pooling, turn it into a sequence of columns, each of 960 values; three bidirectional LSTM layers of 200 units read that sequence in both directions; and the output layer gives, for each column, the probability of each of the 252 labels. The text of the line is the most probable label of each column, repeats merged and blanks left out.\n\nHistoricalATR.jl builds the network from the description in the file and computes it in Julia: the convolutions with NNlib.jl, the LSTM layers with its own code. A model file of your own, .mlmodel or .safetensors, is read in the same way, whatever its layers.\n\nCATMuS Medieval was trained on the lines of more than 200 manuscripts, mainly in Old and Middle French, Latin, Spanish and Italian, and reads them graphematically: abbreviations kept as written, each mark a character of its own."
 code = '''
 {{?recognizer=catmus}}model = load_model(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recognizer=own}}model_file = expanduser(raw"{{modelFile}}")
@@ -206,18 +206,19 @@ code = '''
 
 [[steps.inputs]]
 id = "recognizer"
-label = "Model"
+label = "Recognition Model"
 kind = "radio"
-tooltip = "CATMuS Medieval 1.6.2: trained on the CATMuS Medieval corpus, downloaded from Zenodo the first time. A Model File of Your Own: a recognition model saved as a .mlmodel (Core ML) or .safetensors file."
+tooltip = "CATMuS Medieval 1.6.2: a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. A Neural Network of Your Own: a recognition model saved as a .mlmodel (Core ML) or .safetensors file."
 default = "catmus"
 
 [[steps.inputs.options]]
 value = "catmus"
-label = "CATMuS Medieval 1.6.2"
+label = "CATMuS Medieval 1.6.2: a Neural Network Trained on More Than 200 Medieval Manuscripts"
 
 [[steps.inputs.options]]
 value = "own"
-label = "A Model File of Your Own"
+label = "A Neural Network of Your Own (.mlmodel or .safetensors)"
+input = "modelFile"
 
 [[steps.inputs]]
 id = "modelFile"
