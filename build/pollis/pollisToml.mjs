@@ -512,6 +512,7 @@ function stepInputs(value         )                {
 					label: asText(option.label),
 					...(asText(option.when) ? { when: asText(option.when) } : {}),
 					...(option.disabled === true ? { disabled: true } : {}),
+					...(kind === 'radio' && asName(option.input) ? { input: asName(option.input) } : {}),
 				})),
 			} : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),

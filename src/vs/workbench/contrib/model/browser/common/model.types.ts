@@ -168,6 +168,8 @@ export interface IModelInputOption {
 	readonly when?: string;
 	/** List the choice greyed: it cannot be chosen. */
 	readonly disabled?: boolean;
+	/** In a `radio` input, the id of another input shown beside this choice, in place of a row of its own. */
+	readonly input?: string;
 }
 
 /**

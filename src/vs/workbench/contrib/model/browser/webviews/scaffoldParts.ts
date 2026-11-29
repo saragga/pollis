@@ -114,28 +114,38 @@ function modelsAttr(models: string[] | undefined, when?: string): string {
 }
 
 /**
- * A `radio` input: its choices in a row, each with a radio button before it, over a hidden select that holds the
- * value, so that the input is read, shown for its models and conditions, and falls back as any select does.
+ * A `radio` input: its choices one below the other, each with a radio button before it and, when the choice names
+ * an `input` of `inputs`, that input beside it, over a hidden select that holds the value, so that the input is read,
+ * shown for its models and conditions, and falls back as any select does.
  */
-function radioGroupHtml(input: IModelInput): string {
+function radioGroupHtml(input: IModelInput, inputs: readonly IModelInput[], previewBeside: boolean): string {
 	const options = input.options ?? [];
 	const chosen = options.find(o => o.value === input.default && !o.disabled) ?? options.find(o => !o.disabled);
 	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
-	const radios = options.map(o => `\t\t\t\t\t<label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}> ${htmlEsc(o.label)}</label>`).join('\n');
+	const radios = options.map(o => {
+		const beside = o.input ? inputs.find(i => i.id === o.input && i.kind !== 'radio') : undefined;
+		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}> ${htmlEsc(o.label)}</label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
+	}).join('\n');
 	return `<div class="radio-group" role="radiogroup" aria-label="${htmlEsc(input.label)}">
 					${select}
 ${radios}
 				</div>`;
 }
 
-function buildInputHtml(input: IModelInput, previewBeside = false): string {
+/** The ids of the inputs that `radio` inputs show beside one of their choices. */
+function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
+	return new Set(inputs.flatMap(input => input.kind === 'radio' ? (input.options ?? []).flatMap(o => o.input ? [o.input] : []) : []));
+}
+
+/** An input with its label above it, or, `withLabel` false, beside a choice of a `radio` input, which names it. */
+function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], previewBeside = false, withLabel = true): string {
 	const tooltip = input.tooltip ? `\n\t\t\t\t\t<span class="tooltip-icon">?</span>\n\t\t\t\t\t<span class="tooltip-text">${htmlEsc(input.tooltip)}</span>` : '';
 	const field = input.kind === 'textarea'
 		? `<textarea id="in-${input.id}" class="form-input multiline" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false" data-default="${htmlEsc(input.default ?? '')}">${htmlEsc(input.default ?? '')}</textarea>`
 		: input.kind === 'select'
 		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
 		: input.kind === 'radio'
-		? radioGroupHtml(input)
+		? radioGroupHtml(input, inputs, previewBeside)
 		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}">`;
 	// A symbol (or company) input with Alert Me... beside it, which opens Add Alert with its value
 	const alertTitle = input.alertMe === 'filings'
@@ -157,6 +167,11 @@ function buildInputHtml(input: IModelInput, previewBeside = false): string {
 		: input.folder && !input.kind && input.chooseFolder !== false
 		? `<div class="input-with-action">${field}<button class="input-action-btn choose-folder-btn" data-input="${input.id}" title="Choose the folder">Choose...</button></div>`
 		: field;
+	if (!withLabel) {
+		return `<div class="form-group scaffold-input radio-option-input"${modelsAttr(input.models, input.when)}${input.tooltip ? ` title="${htmlEsc(input.tooltip)}"` : ''}>
+					${fieldWithAction}
+				</div>`;
+	}
 	return `\t\t\t<div class="form-group scaffold-input"${modelsAttr(input.models, input.when)}>
 				<label class="form-label form-label-with-tooltip" for="in-${input.id}">${htmlEsc(input.label)}${tooltip}
 				</label>
@@ -166,13 +181,15 @@ function buildInputHtml(input: IModelInput, previewBeside = false): string {
 
 function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false): string {
 	const rows: IModelInput[][] = [];
-	for (const input of inputs.filter(i => i.kind !== 'tabs')) {
+	// An input shown beside a choice of a radio input has no row of its own
+	const beside = inputsBesideChoices(inputs);
+	for (const input of inputs.filter(i => i.kind !== 'tabs' && !beside.has(i.id))) {
 		if (!rows.length || input.newRow) {
 			rows.push([]);
 		}
 		rows[rows.length - 1].push(input);
 	}
-	return rows.map(r => `\t\t<div class="form-row">\n${r.map(input => buildInputHtml(input, previewBeside)).join('\n')}\n\t\t</div>`).join('\n');
+	return rows.map(r => `\t\t<div class="form-row">\n${r.map(input => buildInputHtml(input, inputs, previewBeside)).join('\n')}\n\t\t</div>`).join('\n');
 }
 
 /** The `tabs` inputs: a hidden select (read like any other) driven by a row of tabs above the code box. */
@@ -231,7 +248,10 @@ function buildMatrixHtml(matrix: IModelMatrix | undefined): string {
 function buildStepBodyHtml(step: IModelStep, number: number, key = stepKey(step)): string {
 	const parts: string[] = [];
 	if (step.intro) {
-		parts.push(`<p class="hint">${htmlEsc(step.intro)}</p>`);
+		// A blank line in the intro starts a new paragraph
+		for (const paragraph of step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)) {
+			parts.push(`<p class="hint">${htmlEsc(paragraph)}</p>`);
+		}
 	}
 	if (step.dataset || step.datasetText) {
 		const name = htmlEsc(step.datasetText || step.dataset);

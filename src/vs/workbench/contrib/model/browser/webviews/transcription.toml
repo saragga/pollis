@@ -82,7 +82,7 @@ key = "MHCCC...2026a"
 [[steps]]
 id = "page"
 title = "Page"
-intro = "The image of the page, a JPEG or PNG file: write its path and click OK, or choose it. Left empty, the page is the example's, a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time. Right to left is for Hebrew, Syriac and Arabic: Step 2 then orders the lines from the right, and Step 4 puts the text read on each line in the order of reading."
+intro = "The image of the page, a JPEG or PNG file: write its path and click OK, or choose it. Left empty, the page is the example's, a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time."
 
 [[steps.inputs]]
 id = "page"
@@ -96,26 +96,10 @@ fileTypes = ["jpg", "jpeg", "png"]
 preview = true
 downloadUrl = "https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a105f6e8316a9b30d9ce5d98dda2ba947d7d4/data/bnf_fr_1728/btv1b84473026_f10.jpg"
 
-[[steps.inputs]]
-id = "direction"
-label = "Writing"
-kind = "radio"
-tooltip = "Right to Left for Hebrew, Syriac and Arabic: blla orders the lines from the right, and the text read on each line is put in the order of reading, from the right."
-default = "ltr"
-newRow = true
-
-[[steps.inputs.options]]
-value = "ltr"
-label = "Left to Right"
-
-[[steps.inputs.options]]
-value = "rtl"
-label = "Right to Left"
-
 [[steps]]
 id = "lines"
 title = "Lines"
-intro = "blla finds the text lines of the page image, the baseline and outline of each, and their reading order, and writes them next to the image in an ALTO or PAGE file of the image's name. Lines already made, with the baseline and outline of each and their reading order, are read from an ALTO or PAGE file of your own instead: A Lines File of Your Own. The lines are drawn on the page image as soon as their file is written."
+intro = "Find the text lines of the page image, the baseline and outline of each, and their reading order, and write them next to the image in an ALTO or PAGE file of the image's name.\n\nLines already made, with the baseline and outline of each and their reading order, are read from an ALTO or PAGE file of your own instead: A Lines File of Your Own."
 code = '''
 using HistoricalATR
 {{?lines=find}}using Downloads: download
@@ -137,19 +121,35 @@ println(length(page.lines), " lines in ", basename(lines_file))
 '''
 
 [[steps.inputs]]
+id = "direction"
+label = "Writing"
+kind = "radio"
+tooltip = "Right to Left for Hebrew, Syriac and Arabic: blla orders the lines from the right, and Step 4 puts the text read on each line in the order of reading, from the right."
+default = "ltr"
+
+[[steps.inputs.options]]
+value = "ltr"
+label = "Left to Right"
+
+[[steps.inputs.options]]
+value = "rtl"
+label = "Right to Left"
+
+[[steps.inputs]]
 id = "lines"
 label = "Lines"
 kind = "radio"
-tooltip = "Found by blla: blla finds the lines of the page image of Step 1. A Lines File of Your Own: an ALTO or PAGE file with the lines of a page, made by hand or by another program, next to the page image it names."
+tooltip = "Found by Baseline Layout Analysis: blla, a model of baseline layout analysis, finds the lines of the page image of Step 1. A Lines File of Your Own: an ALTO or PAGE file with the lines of a page, made by hand or by another program, next to the page image it names."
 default = "find"
 
 [[steps.inputs.options]]
 value = "find"
-label = "Found by blla"
+label = "Found by Baseline Layout Analysis"
 
 [[steps.inputs.options]]
 value = "own"
 label = "A Lines File of Your Own"
+input = "linesFile"
 
 [[steps.inputs]]
 id = "format"

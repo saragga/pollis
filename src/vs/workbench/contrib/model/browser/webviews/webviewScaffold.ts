@@ -926,10 +926,16 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.subtab-btn.active { color: var(--vscode-foreground); border-bottom-color: var(--vscode-focusBorder); }
 		.subtab-btn[hidden] { display: none; }
 		.scaffold-inputs .form-row[hidden], .scaffold-input[hidden] { display: none; }
-		/* A radio input: its choices in a row, each with its button before it */
-		.radio-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 26px; }
-		.radio-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
-		.radio-option[hidden] { display: none; }
+		/* A radio input: its choices one below the other, slightly indented, each with its button before it and the input it brings beside it */
+		.radio-group { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-left: 12px; }
+		.radio-line { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 14px; }
+		.radio-line[hidden] { display: none; }
+		.radio-option { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; cursor: pointer; font-size: 13px; }
+		.scaffold-inputs .radio-option-input { margin: 0; flex: 1; min-width: 320px; }
+		/* Radio inputs in one row sit side by side, each as wide as its choices, their labels at the top */
+		.scaffold-inputs .form-row:has(> .scaffold-input > .radio-group) { column-gap: 48px; align-items: flex-start; }
+		.scaffold-inputs .form-row > .scaffold-input:has(> .radio-group) { flex: 0 1 auto; }
+		.scaffold-inputs .scaffold-input:has(> .radio-group) > .form-label { flex: 0 0 auto; }
 		.radio-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
 		/* The inputs sit in a card that continues the active tab, a little apart from the code below */
 		.scaffold-inputs { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 0 6px 6px 6px; padding: 16px 20px 4px; margin-bottom: 12px; }
@@ -939,14 +945,14 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.scaffold-inputs .form-label { margin-bottom: 8px; flex: 1; align-items: flex-end; }
 		/* The dropdown arrow sits as far from the right edge as the text from the left */
 		.scaffold-inputs select.form-input { appearance: none; padding-right: 34px; }
-		.scaffold-inputs .scaffold-input:has(select) { position: relative; }
+		.scaffold-inputs .scaffold-input:has(select.form-input) { position: relative; }
 		/* The compact list the input dropdowns open, styled like the workbench menus */
 		.scaffold-dropdown { position: fixed; z-index: 1000; overflow-y: auto; padding: 4px; box-sizing: border-box; background: var(--vscode-menu-background, var(--vscode-dropdown-background)); color: var(--vscode-menu-foreground, var(--vscode-dropdown-foreground)); border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border)); border-radius: 6px; box-shadow: 0 2px 8px var(--vscode-widget-shadow); font-size: 13px; }
 		.scaffold-dropdown[hidden] { display: none; }
 		.scaffold-dropdown .dropdown-item { padding: 3px 10px 3px 24px; border-radius: 4px; cursor: pointer; white-space: nowrap; line-height: 18px; position: relative; }
 		.scaffold-dropdown .dropdown-item.selected::before { content: ''; position: absolute; left: 6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M14.431 3.323l-8.47 10-.79-.036-3.35-4.77.818-.574 2.978 4.24 8.051-9.506.764.646z'/%3E%3C/svg%3E") center / 12px 12px no-repeat; }
 		.scaffold-dropdown .dropdown-item.focused { background: var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground)); color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground)); }
-		.scaffold-inputs .scaffold-input:has(select)::after { content: ''; position: absolute; right: 9px; bottom: 10px; width: 16px; height: 16px; pointer-events: none; background-color: var(--vscode-input-foreground); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z'/%3E%3C/svg%3E") center / 16px 16px no-repeat; }
+		.scaffold-inputs .scaffold-input:has(select.form-input)::after { content: ''; position: absolute; right: 9px; bottom: 10px; width: 16px; height: 16px; pointer-events: none; background-color: var(--vscode-input-foreground); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z'/%3E%3C/svg%3E") center / 16px 16px no-repeat; }
 		.code-edit { display: block; width: 100%; min-height: 120px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-focusBorder); outline: 1px solid var(--vscode-focusBorder); border-radius: 0 0 6px 6px; padding: 20px; padding-right: 80px; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px; line-height: 1.6; white-space: pre; overflow: auto; resize: vertical; tab-size: 4; }
 		.code-edit-label { position: absolute; top: 8px; right: 12px; font-size: 11px; color: var(--vscode-textLink-foreground); pointer-events: none; }
 		${customTagCss}
@@ -1144,7 +1150,7 @@ ${parts.headScriptJs ?? ''}
 			document.querySelectorAll('.radio-group').forEach(function(group) {
 				var select = group.querySelector('select');
 				group.querySelectorAll('input[type=radio]').forEach(function(radio, i) {
-					radio.closest('.radio-option').hidden = select.options[i].hidden;
+					radio.closest('.radio-line').hidden = select.options[i].hidden;
 					radio.disabled = select.options[i].disabled;
 					radio.checked = radio.value === select.value;
 				});
