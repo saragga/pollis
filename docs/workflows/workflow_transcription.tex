@@ -842,6 +842,34 @@ gradient of the loss with respect to every weight: by default (\texttt{backend =
 backward pass written in the package for every layer; Enzyme (\texttt{AutoEnzyme()}) and Mooncake
 (\texttt{AutoMooncake()}), through DifferentiationInterface.jl, are the other choices (below).
 
+\subsection{Ground truth from a transcription}\label{sec:historicalatr-align}
+A page is often transcribed already, in an edition or a keyboarded text, but without its line breaks.
+\texttt{align\_text} cuts such a transcription into the lines of the page, for \texttt{fine\_tune}:
+\begin{itemize}
+  \item \textbf{Alignment.} The lines are read by a model and the readings joined in reading order, a line ending in
+    a hyphen glued to the next and the others joined with a space. The joined readings are aligned with the
+    transcription by edit distance, and the transcription is cut where the joins between the lines fall, at a space
+    or after a hyphen; of two alignments with as many edits, the one that cuts at the edge of a word is taken.
+  \item \textbf{Equivalents.} For the alignment only, the characters the model writes are put in the transcription's
+    forms: by default, as most transcriptions of early printed books write them, long s as s, æ as ae, œ as oe, the q;
+    of \emph{-que} as q;, the Tironian et as \& and the et-abbreviation as ;. The characters of \texttt{restore}
+    (\texttt{"æÆ"}, say) are put back in a line's ground truth where the model reads them and the transcription writes
+    their equivalent.
+  \item \textbf{Lines left out.} A line gets no ground truth, which \texttt{fine\_tune} skips, when the model reads
+    nothing in it, when the transcription does not have it (a running head, a catchword, a signature, a letter of a
+    diagram), when its text matches the regular expression \texttt{exclude} (a mark of the transcription the page
+    does not print), when it starts or ends inside a word, or when its text differs from its reading by more than
+    \texttt{max\_cer} of its characters, 15\% by default.
+\end{itemize}
+Each line comes back with its reading, its text, its ground truth, its status (kept, or why it is left out) and its
+character error rate. \texttt{write\_texts} writes the ground truths into the page's ALTO or PAGE file, keeping the
+rest of it:
+\begin{lstlisting}[language={}]
+page = read_page("p024.alto.xml")
+aligned = align_text(model, page, read("p024.txt", String); restore = "æÆ")
+write_texts("p024.alto.xml", "p024.gt.xml", aligned)
+\end{lstlisting}
+
 \subsection{Fine-tuning}
 \texttt{fine\_tune} trains a recognition model further on the lines of transcribed ALTO or PAGE files, as Kraken
 7.2's \texttt{ketos train -i} trains the model it loads, with ketos's defaults but for the size of a batch:
@@ -1090,19 +1118,12 @@ exponents into fragments out of order, and every model is near 30\%. HistoricalA
 pages with each of the three models as Kraken 7.2 does, the same text on every line.
 
 \subsection{Ground truth from the transcription}
-TCP's text has no line breaks. To be ground truth, the text of a page is cut into the lines blla finds:
-\begin{itemize}
-  \item \textbf{Alignment.} The lines are read by CATMuS-Print, the readings joined in reading order (a line ending in
-    a hyphen glued to the next, the others with a space), and the joined reading aligned with TCP's text of the page
-    by edit distance. The text is cut where the joins fall: at the space aligned with a joining space, or after the
-    hyphen aligned with a line's last hyphen; of two alignments with as many edits, the one that cuts at the edge of
-    a word.
-  \item \textbf{Lines left without text}, which training skips: a line TCP does not have (a running head, a
-    catchword, a signature, a lettered point); a line whose text differs from its reading by more than 15\% of its
-    characters; a line cut inside a word; and a line whose text has a superscript or TCP's ▪.
-  \item \textbf{æ and Æ.} Where the model reads æ and TCP writes ae, both letters aligned with that æ, the line's
-    text takes æ, as printed.
-\end{itemize}
+TCP's text has no line breaks. To be ground truth, the text of each page was cut into the lines blla finds by
+\texttt{align\_text} (\S\ref{sec:historicalatr-align}), with CATMuS-Print's readings, the default equivalents and
+\texttt{restore = "æÆ"}, so that a line takes æ where the model reads it and TCP writes ae, as printed; and written
+into the page's ALTO file by \texttt{write\_texts}. With \texttt{exclude}, the lines were left out whose text has a
+superscript, which TCP puts in the line, or TCP's ▪. The lines TCP does not have, the running heads, catchwords,
+signatures and lettered points, are left out too.
 On pages 6, 9, 57 and 176, the texts of the 130 lines kept, joined again, give TCP's text of the pages with no edit.
 
 \subsection{Fine-tuning CATMuS-Print on the Principia}
