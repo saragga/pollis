@@ -246,8 +246,23 @@ export interface IModelInput {
 	readonly chooseLabel?: string;
 	/** An image file input shows the image it takes, small and framed, under it, or why it cannot take it. */
 	readonly preview?: boolean;
-	/** Where the default file of a file input is downloaded from, when OK takes it and it is not there. */
+	/**
+	 * Where the default file of a file input is downloaded from, when OK takes it and it is not there. With
+	 * `downloadNames`, the default is a folder, and each of its files is downloaded from this address with `{name}`
+	 * replaced by the file's name.
+	 */
 	readonly downloadUrl?: string;
+	/** The files of a default that is a folder of pages, in page order, each downloaded from `downloadUrl` when it is not there. */
+	readonly downloadNames?: string[];
+	/**
+	 * A file input that also takes a folder, its pages: the files of its `fileTypes` in the folder, in page order (the
+	 * order of their names, each run of digits taken as a number), as HistoricalATR.jl's `page_files` lists them. A
+	 * Choose a Folder... button is added beside Choose.... The windows of its preview and of the views whose `file`
+	 * names it have a page switcher, and a view's `{{id}}` is the page shown.
+	 */
+	readonly folders?: boolean;
+	/** The label of Choose a Folder... beside a file input that takes `folders`. */
+	readonly chooseFolderLabel?: string;
 }
 
 /**

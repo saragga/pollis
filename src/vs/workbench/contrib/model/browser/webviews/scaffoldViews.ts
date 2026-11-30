@@ -29,9 +29,12 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 	const ok = htmlEsc(localize('scaffoldViews.ok', "OK"));
 	const okTip = htmlEsc(localize('scaffoldViews.okTip', "Take the file written: a path, or a name alone in the folder of the default"));
 	const choose = htmlEsc(input.chooseLabel || localize('scaffoldViews.choose', "Choose..."));
+	const chooseFolder = input.folders
+		? `<button class="action choose-file-btn" data-input="${input.id}" data-folder="true">${htmlEsc(input.chooseFolderLabel || localize('scaffoldViews.chooseFolder', "Choose a Folder..."))}</button>`
+		: '';
 	return `<div class="input-with-action file-input">
 					<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-file-input="${input.id}">
-					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button><button class="action choose-file-btn" data-input="${input.id}">${choose}</button></span>
+					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button><button class="action choose-file-btn" data-input="${input.id}">${choose}</button>${chooseFolder}</span>
 				</div>
 				<div class="small file-status" data-file-status="${input.id}"></div>${input.preview && !previewBeside ? `
 				${filePreviewHtml(input)}` : ''}`;
@@ -39,7 +42,7 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 
 /** The preview of an image file input, in a window titled with the input's label, hidden until it has an image; a magnifying glass in its bar. */
 export function filePreviewHtml(input: IModelInput): string {
-	return `<div class="file-preview" data-file-preview="${input.id}" hidden>${detailWindowHtml(input.label, imageFrameHtml('preview-img'), [], true)}</div>`;
+	return `<div class="file-preview" data-file-preview="${input.id}" hidden>${detailWindowHtml(input.label, imageFrameHtml('preview-img'), [], true, true)}</div>`;
 }
 
 /** An image in the frame the magnifying glass reads, with the lines drawn over it in an `svg` when `withLines`. */
@@ -59,11 +62,28 @@ const MAXIMISE_SVG = '<svg class="icon-maximise" viewBox="0 0 16 16" width="20" 
 const RESTORE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M11 4C11 4.55228 11.4477 5 12 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H12C10.8954 6 10 5.10457 10 4V2.5C10 2.22386 10.2239 2 10.5 2C10.7761 2 11 2.22386 11 2.5V4ZM11 12C11 11.4477 11.4477 11 12 11H13.5C13.7761 11 14 10.7761 14 10.5C14 10.2239 13.7761 10 13.5 10H12C10.8954 10 10 10.8954 10 12V13.5C10 13.7761 10.2239 14 10.5 14C10.7761 14 11 13.7761 11 13.5V12ZM4 11C4.55228 11 5 11.4477 5 12V13.5C5 13.7761 5.22386 14 5.5 14C5.77614 14 6 13.7761 6 13.5V12C6 10.8954 5.10457 10 4 10H2.5C2.22386 10 2 10.2239 2 10.5C2 10.7761 2.22386 11 2.5 11H4ZM5 4C5 4.55228 4.55228 5 4 5H2.5C2.22386 5 2 5.22386 2 5.5C2 5.77614 2.22386 6 2.5 6H4C5.10457 6 6 5.10457 6 4V2.5C6 2.22386 5.77614 2 5.5 2C5.22386 2 5 2.22386 5 2.5V4Z"/></svg>';
 
 /**
- * A window around `bodyHtml`: a bar with its title, which folds and unfolds it, its `tabs` (each shows the pane of the
- * body whose data-pane is its id), with `lens` the button of the magnifying glass, and a button that makes it fill the
- * page and gives it back its place and size, as the terminal's Maximize Panel and Restore Size do.
+ * The page switcher of a window that shows the pages of a folder, hidden while there is one page: the previous page,
+ * the page shown, chosen from the list of pages, and the next page.
  */
-function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens = false): string {
+function pagerHtml(): string {
+	const previous = htmlEsc(localize('scaffoldViews.previousPage', "Previous Page"));
+	const next = htmlEsc(localize('scaffoldViews.nextPage', "Next Page"));
+	const list = htmlEsc(localize('scaffoldViews.pageList', "Page Shown"));
+	const arrow = (path: string) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
+	return `<span class="view-pager" hidden>
+							<button class="detail-icon pager-previous" title="${previous}" aria-label="${previous}">${arrow('M10.07 3.92l-4.01 4.05 4.01 4.06-.92.92-4.46-4.5v-.97l4.46-4.47.92.91z')}</button>
+							<select class="pager-list" title="${list}" aria-label="${list}"></select>
+							<button class="detail-icon pager-next" title="${next}" aria-label="${next}">${arrow('M5.93 12.08l4.01-4.05-4.01-4.06.92-.92 4.46 4.5v.97l-4.46 4.47-.92-.91z')}</button>
+						</span>`;
+}
+
+/**
+ * A window around `bodyHtml`: a bar with its title, which folds and unfolds it, its `tabs` (each shows the pane of the
+ * body whose data-pane is its id), with `pager` a page switcher for the pages of a folder, with `lens` the button of
+ * the magnifying glass, and a button that makes it fill the page and gives it back its place and size, as the
+ * terminal's Maximize Panel and Restore Size do.
+ */
+function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens = false, pager = false): string {
 	const fold = htmlEsc(localize('scaffoldViews.fold', "Fold or unfold this window"));
 	const maximise = htmlEsc(localize('scaffoldViews.maximise', "Maximize"));
 	const tabsHtml = tabs.length
@@ -72,7 +92,7 @@ function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { read
 	return `<div class="detail-window">
 					<div class="detail-bar">
 						<button class="detail-toggle" aria-expanded="true" title="${fold}"><span class="illus-chevron">${CHEVRON_SVG}</span><span class="detail-title">${htmlEsc(title)}</span></button>${tabsHtml}
-						<span class="detail-actions">${lens ? lensButtonHtml() : ''}<button class="detail-icon detail-max" aria-pressed="false" title="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button></span>
+						<span class="detail-actions">${pager ? pagerHtml() : ''}${lens ? lensButtonHtml() : ''}<button class="detail-icon detail-max" aria-pressed="false" title="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button></span>
 					</div>
 					<div class="detail-body">${bodyHtml}</div>
 				</div>`;
@@ -113,7 +133,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
 	const body = view.kind === 'model' ? modelViewHtml(title)
-		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true);
+		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true, true);
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
 			<div class="small status step-view-status">${htmlEsc(empty)}</div>
 			<div class="step-view-body" hidden>${body}</div>
@@ -156,6 +176,12 @@ export const stepViewCss = `
 		.detail-icon:hover { background: var(--vscode-toolbar-hoverBackground); }
 		.detail-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		.view-lens-btn[aria-pressed="true"] { color: var(--vscode-inputOption-activeForeground, var(--vscode-icon-foreground)); background: var(--vscode-inputOption-activeBackground); box-shadow: inset 0 0 0 1px var(--vscode-inputOption-activeBorder, transparent); }
+		/* The page switcher: the previous page, the list of pages, the next page; a line between it and the window's buttons */
+		.view-pager { display: flex; align-items: center; gap: 2px; margin-right: 6px; padding-right: 6px; border-right: 1px solid var(--vscode-widget-border); }
+		.view-pager[hidden] { display: none; }
+		.pager-list { max-width: 220px; padding: 2px 4px; font: inherit; font-size: 12px; color: var(--vscode-dropdown-foreground); background: var(--vscode-dropdown-background); border: 1px solid var(--vscode-dropdown-border, var(--vscode-widget-border)); border-radius: 2px; }
+		.pager-list:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.view-pager .detail-icon:disabled { opacity: 0.4; cursor: default; background: none; }
 		.detail-max .icon-restore, .detail-window.maximised .detail-max .icon-maximise { display: none; }
 		.detail-window.maximised .detail-max .icon-restore { display: block; }
 		.detail-body { min-height: 0; padding: 6px; }
@@ -260,6 +286,12 @@ export const stepViewCss = `
 		.view-lines .view-text { font-size: 1.1em; }
 		.view-lines .view-file { color: var(--vscode-descriptionForeground); font-size: 0.92em; }
 		.view-lines .view-unread { color: var(--vscode-descriptionForeground); font-style: italic; }
+		/* Rubrication: the words written in red ink on the page, in a red of the manuscripts' vermilion */
+		.view-lines .view-red { color: #e2574a; }
+		body.vscode-light .view-lines .view-red { color: #b3261e; }
+		/* A correction: a word struck through with a red line on the page, struck through in that red */
+		.view-lines .view-struck { text-decoration: line-through; text-decoration-color: #e2574a; text-decoration-thickness: 2px; }
+		body.vscode-light .view-lines .view-struck { text-decoration-color: #b3261e; }
 		.step-view:has(.view-grid) { max-width: none; }
 		@media (max-width: 800px) { .view-grid { grid-template-columns: 1fr; } }
 `;
@@ -272,11 +304,15 @@ export function stepViewJs(): string {
 	// '</' cannot end the script element from inside a JSON text
 	const text = JSON.stringify({
 		downloading: localize('scaffoldViews.downloading', "Downloading {0}..."),
+		pages: localize('scaffoldViews.pages', "{0} pages in {1}"),
+		pageOf: localize('scaffoldViews.pageOf', "Page {0} of {1}: {2}"),
 		lines: localize('scaffoldViews.lines', "{0} lines in {1}"),
 		noLines: localize('scaffoldViews.noLines', "{0} has no text lines."),
 		read: localize('scaffoldViews.read', "{0} lines read, in {1}"),
 		unread: localize('scaffoldViews.unread', "(not read)"),
 		inFile: localize('scaffoldViews.inFile', "In the lines file:"),
+		redInk: localize('scaffoldViews.redInk', "In red ink on the page: most of the ink under this word is red"),
+		struckInk: localize('scaffoldViews.struckInk', "Struck through with a red line on the page: a correction, which cancels the word"),
 		maximise: localize('scaffoldViews.maximise', "Maximize"),
 		restore: localize('scaffoldViews.restore', "Restore Size"),
 		model: localize('scaffoldViews.model', "{0} layers, {1} weights and {2} labels, in {3}"),
@@ -379,6 +415,71 @@ export function stepViewJs(): string {
 			});
 		});
 
+		// ── Pages: the files a file input took, one or the pages of a folder, and the page its windows show ──
+		// filePages[id] = { taken: the input's value when taken, pages: [{ path, name, image }], at: the page shown }
+		var filePages = {};
+		// The pages of input 'id', while its value is the one taken
+		function pagesOf(id) {
+			var taken = filePages[id];
+			return taken && taken.taken === inputRaw(id) ? taken : null;
+		}
+		// The input whose pages a window shows: a preview's own, or the first a view's file names that has pages
+		function pagerInput(host) {
+			if (host.dataset.filePreview) { return host.dataset.filePreview; }
+			var found = '';
+			(host.dataset.file || '').replace(/[{][{]([\\w-]+)(:stem|:dir)?[}][}]/g, function(_, id) {
+				if (!found && pagesOf(id)) { found = id; }
+				return '';
+			});
+			return found;
+		}
+		// Each page switcher shows the page shown of its input, hidden while there is one page
+		function updatePagers() {
+			document.querySelectorAll('.view-pager').forEach(function(pager) {
+				var host = pager.closest('.step-view, .file-preview');
+				var id = host ? pagerInput(host) : '';
+				var taken = id ? pagesOf(id) : null;
+				pager.hidden = !taken || taken.pages.length < 2;
+				if (pager.hidden) { return; }
+				pager.dataset.input = id;
+				var list = pager.querySelector('.pager-list');
+				var names = taken.pages.map(function(page) { return page.path; }).join('|');
+				if (list.dataset.names !== names) {
+					list.dataset.names = names;
+					list.textContent = '';
+					taken.pages.forEach(function(page, index) {
+						var option = document.createElement('option');
+						option.value = String(index);
+						option.textContent = fillText(VIEW_TEXT.pageOf, { '0': String(index + 1), '1': String(taken.pages.length), '2': page.name });
+						list.appendChild(option);
+					});
+				}
+				list.value = String(taken.at);
+				pager.querySelector('.pager-previous').disabled = taken.at === 0;
+				pager.querySelector('.pager-next').disabled = taken.at === taken.pages.length - 1;
+			});
+		}
+		// Shows page 'at' of input 'id' in all its windows: its preview, and the views of the files of that page
+		function showPage(id, at) {
+			var taken = pagesOf(id);
+			if (!taken || at < 0 || at >= taken.pages.length) { return; }
+			taken.at = at;
+			updatePagers();
+			if (taken.pages[at].image) { filePreview(id, taken.pages[at].image); }
+			refreshStepViews();
+		}
+		document.querySelectorAll('.view-pager').forEach(function(pager) {
+			pager.querySelector('.pager-previous').addEventListener('click', function() {
+				var taken = pagesOf(pager.dataset.input);
+				if (taken) { showPage(pager.dataset.input, taken.at - 1); }
+			});
+			pager.querySelector('.pager-next').addEventListener('click', function() {
+				var taken = pagesOf(pager.dataset.input);
+				if (taken) { showPage(pager.dataset.input, taken.at + 1); }
+			});
+			pager.querySelector('.pager-list').addEventListener('change', function(event) { showPage(pager.dataset.input, Number(event.target.value)); });
+		});
+
 		// ── File inputs: OK takes the path written, Choose... the file picked; the handler answers with fileTaken ──
 		function takeFile(id) {
 			var field = document.getElementById('in-' + id);
@@ -438,7 +539,7 @@ export function stepViewJs(): string {
 		});
 		document.querySelectorAll('.choose-file-btn').forEach(function(button) {
 			button.addEventListener('click', function() {
-				vscode.postMessage({ command: 'chooseFile', input: button.dataset.input, value: inputRaw(button.dataset.input) });
+				vscode.postMessage({ command: 'chooseFile', input: button.dataset.input, value: inputRaw(button.dataset.input), folder: button.dataset.folder === 'true' });
 			});
 		});
 		document.querySelectorAll('[data-file-input]').forEach(function(field) {
@@ -456,10 +557,12 @@ export function stepViewJs(): string {
 		var stepViewBoxes = Array.prototype.slice.call(document.querySelectorAll('.step-view'));
 		var stepViewsSent = '';
 		var stepViewsTimer = null;
-		// A view's path: {{id}} the input's value, {{id:stem}} that value without its last extension, {{id:dir}} its folder
+		// A view's path: {{id}} the input's value, or the page shown of the pages it took, {{id:stem}} that value without
+		// its last extension, {{id:dir}} its folder
 		function viewPath(template) {
 			return template.replace(/[{][{]([\\w-]+)(:stem|:dir)?[}][}]/g, function(_, id, filter) {
-				var value = inputRaw(id);
+				var taken = pagesOf(id);
+				var value = taken ? taken.pages[taken.at].path : inputRaw(id);
 				return filter === ':stem' ? value.replace(/[.][^./\\\\]*$/, '') : filter === ':dir' ? value.replace(/[\\/\\\\][^/\\\\]*$/, '') : value;
 			});
 		}
@@ -476,6 +579,7 @@ export function stepViewJs(): string {
 		}
 		function refreshStepViews() {
 			stepViewBoxes.forEach(function(view) { view.hidden = !whenHolds(view); });
+			updatePagers();
 			clearTimeout(stepViewsTimer);
 			stepViewsTimer = setTimeout(sendStepViews, 300);
 		}
@@ -928,7 +1032,24 @@ export function stepViewJs(): string {
 					item.dataset.index = String(index);
 					var read = document.createElement('div');
 					read.className = line.text ? 'view-text' : 'view-text view-unread';
-					read.textContent = line.text || VIEW_TEXT.unread;
+					// The words in red ink on the page in red, and those struck through in red struck through, when the
+					// transcription tells the colour of each
+					var runs = (line.runs || []).filter(function(run) { return run.text; });
+					if (line.text && runs.some(function(run) { return run.red || run.struck; }) && runs.map(function(run) { return run.text; }).join('') === line.text) {
+						runs.forEach(function(run) {
+							if (run.red || run.struck) {
+								var marked = document.createElement('span');
+								marked.className = run.red ? 'view-red' : 'view-struck';
+								marked.title = run.red ? VIEW_TEXT.redInk : VIEW_TEXT.struckInk;
+								marked.textContent = run.text;
+								read.appendChild(marked);
+							} else {
+								read.appendChild(document.createTextNode(run.text));
+							}
+						});
+					} else {
+						read.textContent = line.text || VIEW_TEXT.unread;
+					}
 					item.appendChild(read);
 					if (line.transcription && line.transcription.trim()) {
 						var inFile = document.createElement('div');
@@ -964,8 +1085,23 @@ export function stepViewJs(): string {
 				filePreview(msg.input, msg.error ? '' : msg.image);
 				if (!msg.error && msg.fill) {
 					var field = document.getElementById('in-' + msg.input);
-					if (field) { field.value = msg.path; onInputsChanged(); }
+					if (field) { field.value = msg.path; }
 				}
+				// The pages taken, the first shown; under the field, how many a folder has, its name in yellow
+				delete filePages[msg.input];
+				if (!msg.error && Array.isArray(msg.pages) && msg.pages.length) {
+					filePages[msg.input] = { taken: inputRaw(msg.input), pages: msg.pages, at: 0 };
+					if (msg.folder) {
+						var pagesStatus = document.querySelector('[data-file-status="' + msg.input + '"]');
+						if (pagesStatus) { fillStatus(pagesStatus, VIEW_TEXT.pages, { '0': String(msg.pages.length), '1': msg.name || '' }, ['1']); }
+					}
+				}
+				if (!msg.error && msg.fill) { onInputsChanged(); } else { refreshStepViews(); }
+			}
+			// The pages of a default folder, known by name before OK takes it: the views follow its first page
+			if (msg.command === 'setInputPages' && typeof msg.input === 'string' && Array.isArray(msg.pages) && msg.pages.length && !pagesOf(msg.input)) {
+				filePages[msg.input] = { taken: inputRaw(msg.input), pages: msg.pages, at: 0 };
+				refreshStepViews();
 			}
 			if (msg.command === 'stepViewData' && typeof msg.key === 'string') { renderStepView(msg); }
 			// Junicode and its supplement, from Pollis's own files, for the text read and the characters of an alphabet; once

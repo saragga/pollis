@@ -531,6 +531,10 @@ function stepInputs(value: unknown): IModelInput[] {
 			...(asText(input.chooseLabel) ? { chooseLabel: asText(input.chooseLabel) } : {}),
 			...(input.preview === true ? { preview: true } : {}),
 			...(/^https:\/\//.test(asText(input.downloadUrl)) ? { downloadUrl: asText(input.downloadUrl) } : {}),
+			// A file input that also takes a folder of pages, the label of its Choose a Folder..., and the pages of a default folder
+			...(input.folders === true ? { folders: true } : {}),
+			...(asText(input.chooseFolderLabel) ? { chooseFolderLabel: asText(input.chooseFolderLabel) } : {}),
+			...(asTexts(input.downloadNames).length ? { downloadNames: asTexts(input.downloadNames) } : {}),
 		};
 	});
 }

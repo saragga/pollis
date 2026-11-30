@@ -498,7 +498,7 @@ function asName(value         )         {
 /** The `[[steps.inputs]]` of a step, those without a name left out. */
 function stepInputs(value         )                {
 	return asTables(value).filter(input => asName(input.id)).map(input => {
-		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'textarea' ? input.kind : undefined;
+		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
 		const initial = ['string', 'number', 'boolean'].includes(typeof input.default) ? String(input.default) : undefined;
 		return {
 			id: asName(input.id),
@@ -517,6 +517,10 @@ function stepInputs(value         )                {
 			} : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
 			...(input.newRow === true ? { newRow: true } : {}),
+			// An input filled from a connection of the Databases view: the connection, the input it reads, the types of its columns
+			...(kind === 'library' && asText(input.connection) ? { connection: asText(input.connection) } : {}),
+			...((kind === 'table' || kind === 'columns' || kind === 'column') && asName(input.of) ? { of: asName(input.of) } : {}),
+			...(kind === 'column' && asText(input.columnTypes) ? { columnTypes: asText(input.columnTypes) } : {}),
 			...(asText(input.folder) ? { folder: asText(input.folder) } : {}),
 			...(input.chooseFolder === false ? { chooseFolder: false } : {}),
 			// A file input: its extensions, the folder of its default, where Choose... opens, and its preview
@@ -526,6 +530,10 @@ function stepInputs(value         )                {
 			...(asText(input.chooseLabel) ? { chooseLabel: asText(input.chooseLabel) } : {}),
 			...(input.preview === true ? { preview: true } : {}),
 			...(/^https:\/\//.test(asText(input.downloadUrl)) ? { downloadUrl: asText(input.downloadUrl) } : {}),
+			// A file input that also takes a folder of pages, the label of its Choose a Folder..., and the pages of a default folder
+			...(input.folders === true ? { folders: true } : {}),
+			...(asText(input.chooseFolderLabel) ? { chooseFolderLabel: asText(input.chooseFolderLabel) } : {}),
+			...(asTexts(input.downloadNames).length ? { downloadNames: asTexts(input.downloadNames) } : {}),
 		};
 	});
 }

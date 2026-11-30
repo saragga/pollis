@@ -37,12 +37,14 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 
 | File | Read or Written | Content |
 |---|---|---|
-| **Page image** (`.jpg`, `.jpeg` or `.png`) | Read | The page, taken in the Page step; left empty, the example, `bnf_fr_1728_f10.jpg`, downloaded to `data/examples` of the Pollis Workspace the first time |
+| **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in the Page step; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Workspace the first time |
 | **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 2.2: the text lines blla finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
-| **Lines file of one's own** (`.xml`) | Read | ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder |
+| **Lines file of one's own** (`.xml`), or a folder of them | Read | ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder, or of that name in its folder or the folder above; left empty, the example's ground truth, the seven pages' lines with their transcriptions made in eScriptorium, in `data/examples/leipzig_ms758/ground_truth` |
 | **Model file** (`.mlmodel` or `.safetensors`) | Read | A Kraken recognition model of the user's own; left empty, the example, `my_model.safetensors`, CATMuS Medieval saved by the Recognition Model step the first time |
 | **Model summary** (`.model.json`) | Written | By the Recognition Model step, next to the model file, or `catmus_medieval.model.json` in the folder of the example: the model's layers, each with its output and number of weights, and its alphabet |
-| **Results file** (`.transcription.json`) | Written | Next to the lines file, by the Transcribe step: the image and, for each line, its id, baseline, polygon, the text read and the lines file's own transcription |
+| **Results file** (`.transcription.json`) | Written | Next to the lines file, by the Transcribe step: the image and, for each line, its id, baseline, polygon, the text read, the lines file's own transcription, and the text read in runs of one colour of ink: red, black, or black struck through in red |
+| **Document text** (`.transcription.txt`) | Written | By the Transcribe step, next to the page image or the folder: the text read on every page, page after page, each under its image's name, one line of the page to a line |
+| **Text file** (`.transcription.xml`) | Written | Next to the lines file, by the Transcribe step: the lines file, ALTO or PAGE, with the text read word by word, as Kraken writes it, each word, space and character with its outline and confidence, the words in red ink and those struck through in red styled as such |
 
 ## Key Functions of HistoricalATR.jl
 
@@ -57,8 +59,11 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
 | `write_model_summary(path, model)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, as JSON, for the windows of Steps 2.1 and 3 |
 | `read_page(path)` | The image and text lines of an ALTO or PAGE file |
-| `recognize(model, page)` | The text of each line, read on Julia's threads |
+| `page_files(path)` | The pages of a document: the file, or the images of a folder in the order of their names, digits taken as numbers |
+| `recognize(model, page)` | The text of each line, read on Julia's threads, and the colour of the ink of each word: red, black, or black struck through in red |
+| `word_colours(model, cut, steps, characters)` | The colour of the ink of each word of one line, on its line image in colour |
 | `write_predictions(path, page, predictions)` | The results file of the Transcribe step |
+| `write_texts(source, destination, predictions)` | The text file of the Transcribe step: the lines file `source` with the text read, word by word |
 | `cut_line(image, baseline, boundary)` | The image of one line, straightened along its baseline |
 
 ## References
@@ -70,5 +75,6 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 <a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Kraken recognition model, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
 
 ## See Also
+- [Beyond Kraken and CATMuS Medieval](beyond-kraken.md)
 - [Overview](overview.md)
 - [Training Corpora](training-corpora.md)

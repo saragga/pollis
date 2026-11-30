@@ -42,6 +42,11 @@
 % A combining mark, on a dotted circle; the space, as an open box
 \newcommand{\amark}[1]{\char"25CC\char"#1}
 \newcommand{\aspace}{\achar{2423}}
+% The text read as the panel shows it: a word in red ink in red, and one struck through in red with a red line
+\definecolor{rubric}{HTML}{B3261E}
+\newcommand{\rubric}[1]{\textcolor{rubric}{#1}}
+\newcommand{\redstrike}[1]{\tikz[baseline=(t.base)]{\node[inner sep=0pt, outer sep=0pt] (t) {#1};
+  \draw[rubric, line width=0.9pt] ([yshift=0.4ex]t.base west) -- ([yshift=0.4ex]t.base east);}}
 
 \begin{document}
 
@@ -548,11 +553,13 @@ of every code box of Pollis under it: \ui{Edit} and \ui{Wrap}, then \ui{Run}, \u
 sends the step's code to the Julia REPL, after the code of the steps before it that has not run there as it is now, so
 that any step can be run first; the code sent to the Editor, Jupyter or Pluto runs on its own in the same way.
 \begin{enumerate}
-  \item \textbf{Page}: \ui{Page Image}, a JPEG or PNG file, its path written and taken with \ui{OK}, or chosen with
-    \ui{Choose a Page...}, which opens at \file{data/manuscripts} of the Pollis Workspace, where Paleography saves the
+  \item \textbf{Page}: \ui{Page Image}, a JPEG or PNG file, or a folder of them, the pages of a manuscript in the
+    order of their names (\file{f9} before \file{f10}), its path written and taken with \ui{OK}, or chosen with
+    \ui{Choose a Page...} or \ui{Choose a Folder...}, which open at \file{data/manuscripts} of the Pollis Workspace, where Paleography saves the
     pages of manuscripts. A name alone is looked for in the folder of the example, \file{data/examples}. Left empty,
-    the page is the example, a page of BnF, fr.~1728, of the 14th century, from the CREMMA Medieval corpus
-    (CC BY 4.0), downloaded the first time \ui{OK} is clicked. The image taken is shown on the right half of the
+    the pages are the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms~758, Latin sermons of the
+    14th century in a Textualis Libraria, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to
+    \file{data/examples/leipzig\_ms758} the first time \ui{OK} is clicked. The image taken is shown on the right half of the
     step, and only once it is taken, not when the panel opens. The step has no code of its own.
   \item \textbf{Lines}, in four sub-steps, numbered and opened and closed as the steps are. Steps 2.1 and 2.2 find the
     lines; step 2.3 reads lines already made instead; the sub-step of the two run last in the Julia REPL gives the
@@ -579,7 +586,10 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
         them next to the image, to \file{<image>.alto.xml} or \file{<image>.page.xml}, which eScriptorium and
         Transkribus open too.
       \item[2.3] \textbf{Import a Baseline Layout File}: \ui{A Lines File of Your Own}, an ALTO or PAGE file, written
-        or chosen with \ui{OK} and \ui{Choose a Lines File...}.
+        or chosen with \ui{OK} and \ui{Choose a Lines File...}, or a folder of them. Left empty, it is the example's
+        ground truth, the lines of the seven pages with their baselines, outlines and transcriptions, made in
+        eScriptorium by the CREMMA project, in \file{leipzig\_ms758/ground\_truth}, beside the images; step 5 then
+        shows each line's transcription under the text read.
       \item[2.4] \textbf{Display the Superimposed Baseline Layout}: the code reads the lines file of step 2.2 or 2.3,
         and the step draws on the page image the outline and baseline of every line, as soon as the file is written,
         or, with step 2.3, once it has run.
@@ -599,13 +609,20 @@ that any step can be run first; the code sent to the Editor, Jupyter or Pluto ru
     any column and filters as one writes: a character finds the labels that begin with it, anything longer a code
     point, a category or a kind. The network is described, layer by layer, in \S\ref{sec:historicalatr}.
   \item \textbf{Transcribe}: the code that reads every line of the page with the model, on the Julia REPL's threads,
-    and writes the text read next to the lines file, to \file{<lines file>.transcription.json}.
+    tells the words written in red ink (rubrication) from those in black, and finds the words struck through in red
+    (corrections), on the page image in colour, beyond what Kraken reads, and writes the text read next to the lines file, to \file{<lines file>.transcription.json},
+    and word by word, as Kraken writes it, to \file{<lines file>.transcription.xml}, in ALTO or PAGE, the words in red ink
+    and those struck through in red styled as such, which Kraken never writes: in ALTO a \texttt{TextStyle} of
+    \texttt{FONTCOLOR="FF0000"} named in \texttt{STYLEREFS}, or \texttt{STYLE="strikethrough"}; in PAGE a
+    \texttt{TextStyle} with \texttt{textColour="red"} or \texttt{strikethrough="true"}.
   \item \textbf{Display Transcribed Text}: the page image with the outline of each line drawn on it, and the text read beside it, a line
-    of the page to a line; pointing to a line shows its outline, and pointing to an outline finds its line, framed in blue, the frame moving from line to line. A
+    of the page to a line, its words in red ink in red and its struck words struck through; pointing to a line shows its outline, and pointing to an outline finds its line, framed in blue, the frame moving from line to line. A
     transcription already in the lines file is shown under the text read, for comparison. \ui{The Text Read} is the
     Julia code that prints the text read in the Julia REPL, one line of the page to a line.
 \end{enumerate}
-The lines of step 2.4 and the text of step 5 are those of the files written, or chosen, since the panel was opened: a
+With a folder, every step runs on each page in turn (\texttt{page\_files} lists them), and the windows of the page image,
+of the lines of step 2.4 and of the text of step 5 have a page switcher in their bar: the previous page, the list of
+pages and the next page, which all the windows follow. The lines of step 2.4 and the text of step 5 are those of the files written, or chosen, since the panel was opened: a
 file left by an earlier use is not shown until it is written again. On the page image of step 1 and on the images of
 steps 2.4 and 5, a click, or the magnifying glass in the bar of its window, beside \ui{Maximize}, brings a round lens
 under the pointer that shows the page, and its lines, three times larger; the scroll wheel changes the zoom from two
@@ -616,6 +633,37 @@ and unfolds it, and the button at the right of the bar, \ui{Maximize}, makes it 
 Junicode~2 (Peter S. Baker, SIL Open Font License) and, for the few characters it lacks, Pollis Medieval Supplement
 (\S\ref{sec:junicode}), fonts Pollis ships, so that the letters, abbreviation signs and combining marks of medieval
 manuscripts show on macOS, Windows and Linux alike, whatever fonts the system has.
+
+\subsection{Beyond Kraken: red ink and corrections}\label{sec:beyondkraken}
+Kraken and CATMuS Medieval read a line in grey and return its characters alone, so a word written in red comes out
+as the others, and a word the scribe struck through comes out as if it stood. HistoricalATR.jl measures the colour of
+the ink of each word read on the line image in colour, which Kraken does not: the Transcribe step marks the words in
+red ink, rubrication (Figure~\ref{fig:redink}), and the words of black ink struck through with a red line,
+corrections (Figure~\ref{fig:struck}). Both are shown in \ui{The Text Read} and written to the ALTO or PAGE file of
+the text read, in styles the two formats define and Kraken never writes. The two lines below are from a page of
+BnF, fr.~1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), read by CATMuS Medieval.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\linewidth]{images/transcription_red_ink.jpg}\\[4pt]
+{\junicode\large Et de ce dit. \rubric{ysaye} ou .xxui.}
+\caption{\small Rubrication. Line 12 of the page and its text read: the authority cited, Isaiah
+(\emph{ysaye}), is in red ink on the page and in red in the text read. In ALTO the word names the style
+\texttt{red\_ink} (\texttt{FONTCOLOR="FF0000"}) in \texttt{STYLEREFS}; in PAGE its \texttt{Word} holds a
+\texttt{TextStyle} with \texttt{textColour="red"}. The chapter, \emph{.xxui.}, touched by red strokes, stays black: most of
+its ink is black.}\label{fig:redink}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\linewidth]{images/transcription_struck.jpg}\\[4pt]
+{\junicode\large \redstrike{dit} escript. Le roy est hui ⁊}
+\caption{\small A correction. Line 19 of the page and its text read: \emph{dit} (said), struck through with
+a red line on the page, is kept in the text read and struck through, and \emph{escript} (written) follows it, so the
+line reads ``Et ileques meismes est il escript'' (and there it is written), before Ecclesiasticus 10:12, ``Le roy est
+hui et demain mourra''. In ALTO the word has \texttt{STYLE="strikethrough"}; in PAGE its \texttt{Word} holds a
+\texttt{TextStyle} with \texttt{strikethrough="true"}.}\label{fig:struck}
+\end{figure}
 
 \subsection{Junicode 2}\label{sec:junicode}
 Junicode is a font for medievalists by Peter S. Baker, begun around 1998 as a Unicode version of his earlier Junius
@@ -665,6 +713,14 @@ model = load_model(:catmus_medieval)
 page = read_page("page.xml")
 predictions = recognize(model, page)
 write_predictions("page.transcription.json", page, predictions)
+write_texts("page.xml", "page.transcription.xml", predictions)
+\end{lstlisting}
+The code of step 4 for the folder of the example's ground truth, whose images are in the folder above:
+\begin{lstlisting}
+for file in page_files("leipzig_ms758/ground_truth"; extensions = (".xml",))
+    predictions = recognize(model, read_page(file))
+    write_texts(file, splitext(file)[1] * ".transcription.xml", predictions)
+end
 \end{lstlisting}
 
 \begin{center}\small
@@ -681,9 +737,15 @@ write_predictions("page.transcription.json", page, predictions)
   SHA-256 checksum \\
 \texttt{load\_model(path)} & A Kraken recognition model from its file, Core ML (\file{.mlmodel}) or safetensors
   (\file{.safetensors}, Kraken 7.2's default) \\
-\texttt{read\_page(path)} & The image and text lines of an ALTO or PAGE file \\
-\texttt{recognize(model, page)} & The text of each line, read on Julia's threads \\
+\texttt{read\_page(path)} & The image and text lines of an ALTO or PAGE file, the image found beside the file or
+  in the folder above \\
+\texttt{page\_files(path)} & The pages of a document: the file, or the images of a folder in the order of their
+  names, digits taken as numbers \\
+\texttt{recognize(model, page)} & The text of each line, read on Julia's threads, and the colour of the ink of each
+  word: red, black, or black struck through in red \\
 \texttt{write\_predictions(path, page, predictions)} & The results file of step 5 \\
+\texttt{write\_texts(source, destination, predictions)} & The page file with the text read, word by word, the words
+  in red ink and struck through in red styled as such \\
 \texttt{cut\_line(image, baseline, boundary)} & The image of one line, straightened along its baseline \\
 \bottomrule
 \end{tabularx}
@@ -696,12 +758,16 @@ write_predictions("page.transcription.json", page, predictions)
 \textbf{File} & \textbf{What it is} \\
 \midrule
 The page file, \file{.xml} & ALTO or PAGE: the image's name and the text lines, read \\
-The page image & JPEG, PNG or TIFF, at the path the page file gives, or next to it; JPEG or PNG when chosen alone;
-  read \\
+The page image & JPEG, PNG or TIFF, at the path the page file gives, or next to it; JPEG or PNG when chosen alone,
+  or a folder of them, the pages in the order of their names; read \\
 \file{<image>.alto.xml}, \file{<image>.page.xml} & Written next to a page image chosen alone, by step 2: its text
   lines, each with its baseline and outline, and its text regions \\
 \file{<page>.transcription.json} & Written next to the page file: the image and, for each line, its id, baseline,
-  polygon, the text read and the page file's own transcription \\
+  polygon, the text read, the page file's own transcription, and the text read in runs of one colour of ink \\
+\file{<page>.transcription.xml} & Written next to the page file: the page file, ALTO or PAGE, with the text read word
+  by word, each word, space and character with its outline and confidence, and the styles of red and struck words \\
+\file{<image or folder>.transcription.txt} & Written next to the page image or the folder: the text read on every
+  page, page after page, each under its image's name \\
 \file{~/.julia/scratchspaces/.../models} & The models blla and CATMuS Medieval, once downloaded \\
 \bottomrule
 \end{tabularx}

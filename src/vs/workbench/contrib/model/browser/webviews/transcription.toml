@@ -15,7 +15,7 @@ intro = "Transcription reads the text of a manuscript page by automatic text rec
 [[packages]]
 name = "HistoricalATR.jl"
 github = "https://github.com/Trumpingtons/HistoricalATR.jl"
-minimum = "0.2.3"
+minimum = "0.2.5"
 
 [[wikis]]
 name = "Overview"
@@ -34,6 +34,12 @@ name = "Training Corpora"
 file = "transcription/training-corpora.md"
 bundled = true
 description = "The corpora of manuscripts with their transcriptions that models of automatic transcription are trained and tested on"
+
+[[wikis]]
+name = "Beyond Kraken and CATMuS Medieval"
+file = "transcription/beyond-kraken.md"
+bundled = true
+description = "What the panel reads on a page beyond the text Kraken returns: the words in red ink (rubrication) and the words struck through in red (corrections), and how they are told"
 
 [[references]]
 separator = true
@@ -83,19 +89,22 @@ key = "MHCCC...2026a"
 [[steps]]
 id = "page"
 title = "Page"
-intro = "The image of the page, a JPEG or PNG file: write its path and click OK, or choose it. Left empty, the page is the example's, a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time."
+intro = "The image of the page, a JPEG or PNG file, or a folder of them, the pages of a manuscript, in the order of their names: write its path and click OK, or choose it. Left empty, the pages are the example's, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded the first time."
 
 [[steps.inputs]]
 id = "page"
 label = "Page Image"
-tooltip = "A JPEG or PNG file of the page: its path, or a name alone in the folder of the example (data/examples of the open Pollis Workspace, otherwise in Pollis's own folder). Choose a Page... opens at data/manuscripts of the Pollis Workspace, where Paleography saves the pages of manuscripts."
-default = "bnf_fr_1728_f10.jpg"
+tooltip = "A JPEG or PNG file of the page, or a folder of them, each a page, in the order of their names (f9 before f10): its path, or a name alone in the folder of the example (data/examples of the open Pollis Workspace, otherwise in Pollis's own folder). Choose a Page... and Choose a Folder... open at data/manuscripts of the Pollis Workspace, where Paleography saves the pages of manuscripts."
+default = "leipzig_ms758"
 defaultFolder = "data/examples"
 chooseFrom = "data/manuscripts"
 chooseLabel = "Choose a Page..."
 fileTypes = ["jpg", "jpeg", "png"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
 preview = true
-downloadUrl = "https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a105f6e8316a9b30d9ce5d98dda2ba947d7d4/data/bnf_fr_1728/btv1b84473026_f10.jpg"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.jpg", "UBL_Ms758_228v.jpg", "UBL_Ms758_229r.jpg", "UBL_Ms758_229v.jpg", "UBL_Ms758_230r.jpg", "UBL_Ms758_230v.jpg", "UBL_Ms758_231r.jpg"]
 
 [[steps]]
 id = "lines"
@@ -111,7 +120,8 @@ using HistoricalATR
 {{?segmenter=blla}}segmenter = load_segmenter(:blla)  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}segmenter = load_segmenter(expanduser(raw"{{segmenterFile}}"))
 # The model's layers and the kinds of object it finds, shown under this code
-{{?segmenter=blla}}summary_file = joinpath(dirname(expanduser(raw"{{page}}")), "blla.model.json")
+{{?segmenter=blla}}page_path = expanduser(raw"{{page}}")
+{{?segmenter=blla}}summary_file = joinpath(isdir(page_path) || isempty(splitext(page_path)[2]) ? page_path : dirname(page_path), "blla.model.json")
 {{?segmenter=own}}summary_file = splitext(expanduser(raw"{{segmenterFile}}"))[1] * ".model.json"
 mkpath(dirname(summary_file))
 {{?segmenter=blla}}write_model_summary(summary_file, segmenter; name = "Kraken (blla)")
@@ -191,46 +201,72 @@ empty = "The layers of the model and the kinds of object it finds show here once
 id = "find"
 title = "Run the Segmentation Model"
 sets = "lines=find"
-intro = "The network of Step 2.1, computed in Julia by `HistoricalATR.jl`, gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order."
+intro = "The network of Step 2.1, computed in Julia by `HistoricalATR.jl`, gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order. With a folder, every page is segmented, one after the other."
 code = '''
 using Downloads: download
-image_file = expanduser(raw"{{page}}")
-# The example: a page of BnF, fr. 1728, of the 14th century, from the CREMMA Medieval corpus (CC BY 4.0), downloaded the first time
-if !isfile(image_file) && basename(image_file) == "bnf_fr_1728_f10.jpg"
-	mkpath(dirname(image_file))
-	download("https://raw.githubusercontent.com/HTR-United/cremma-medieval/bc4a105f6e8316a9b30d9ce5d98dda2ba947d7d4/data/bnf_fr_1728/btv1b84473026_f10.jpg", image_file)
+source_path = expanduser(raw"{{page}}")  # a page image, or a folder of them
+# The example: folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
+if basename(source_path) == "leipzig_ms758"
+	mkpath(source_path)
+	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r")
+		image_file = joinpath(source_path, "UBL_Ms758_" * folio * ".jpg")
+		isfile(image_file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(image_file), image_file)
+	end
 end
-{{?direction=ltr}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file))
-{{?direction=rtl}}segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction = "horizontal-rl")
-lines_file = splitext(image_file)[1] * ".{{format}}.xml"
-{{?format=alto}}write_alto(lines_file, segmentation)
-{{?format=page}}write_page_xml(lines_file, segmentation)
+image_files = page_files(source_path)  # the pages, in the order of their names
+lines_files = String[]
+for image_file in image_files
+{{?direction=ltr}}	segmentation = segment(segmenter, read_image(image_file); path = basename(image_file))
+{{?direction=rtl}}	segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction = "horizontal-rl")
+	lines_file = splitext(image_file)[1] * ".{{format}}.xml"
+{{?format=alto}}	write_alto(lines_file, segmentation)
+{{?format=page}}	write_page_xml(lines_file, segmentation)
+	push!(lines_files, lines_file)
+	println(length(segmentation.lines), " lines found on ", basename(image_file))
+end
 '''
 
 [[steps.substeps]]
 id = "import"
 title = "Import a Baseline Layout File"
 sets = "lines=own"
+intro = "Left empty, the lines are the example's ground truth, the lines of folios 228r to 231r of Leipzig, UB, Ms 758, each with its baseline, outline and transcription, made in eScriptorium by the CREMMA project; Step 5 shows each transcription under the text read."
 code = '''
 using HistoricalATR
-lines_file = expanduser(raw"{{linesFile}}")
+using Downloads: download
+source_path = expanduser(raw"{{linesFile}}")  # a lines file, or a folder of them
+# The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, beside its images, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
+if basename(source_path) == "ground_truth" && basename(dirname(source_path)) == "leipzig_ms758"
+	mkpath(source_path)
+	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r"), file in (joinpath(dirname(source_path), "UBL_Ms758_" * folio * ".jpg"), joinpath(source_path, "UBL_Ms758_" * folio * ".xml"))
+		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
+	end
+end
+lines_files = page_files(source_path; extensions = (".xml",))
 '''
 
 [[steps.substeps.inputs]]
 id = "linesFile"
 label = "A Lines File of Your Own"
-tooltip = "An ALTO or PAGE file with the baseline and outline of each line of a page and their reading order, next to the page image it names."
-default = ""
+tooltip = "An ALTO or PAGE file with the baseline and outline of each line of a page and their reading order, next to the page image it names or in the folder below it, or a folder of them, each a page, in the order of their names. Left empty, the example's ground truth, in data/examples/leipzig_ms758/ground_truth."
+default = "leipzig_ms758/ground_truth"
+defaultFolder = "data/examples"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.xml", "UBL_Ms758_228v.xml", "UBL_Ms758_229r.xml", "UBL_Ms758_229v.xml", "UBL_Ms758_230r.xml", "UBL_Ms758_230v.xml", "UBL_Ms758_231r.xml"]
 chooseFrom = "data/manuscripts"
 chooseLabel = "Choose a Lines File..."
 fileTypes = ["xml"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
 
 [[steps.substeps]]
 id = "display"
 title = "Display the Superimposed Baseline Layout"
 code = '''
-page = read_page(lines_file)
-println(length(page.lines), " lines in ", basename(lines_file))
+pages = read_page.(lines_files)
+for (lines_file, page) in zip(lines_files, pages)
+	println(length(page.lines), " lines in ", basename(lines_file))
+end
 '''
 
 [[steps.substeps.views]]
@@ -307,18 +343,32 @@ empty = "The layers and the alphabet of the model show here once the code of thi
 [[steps]]
 id = "transcribe"
 title = "Transcribe"
-intro = "The Julia REPL reads every line of the page with the model, on its threads, and writes the text read next to the lines file, in a file of its name ending .transcription.json, which Step 5 shows as soon as it is written."
+intro = "The Julia REPL reads every line of each page with the model, on its threads, tells the words written in red ink (rubrication) from those in black, and finds the words struck through in red (corrections), on the page image in colour. It writes the text read next to each lines file, in a file of its name ending `.transcription.json`, which Step 5 shows as soon as it is written, and word by word, as Kraken does, in an ALTO or PAGE file ending `.transcription.xml`, its red and struck words styled as such. The text of all the pages, page after page, goes to one text file ending `.transcription.txt`, next to the page image or the folder."
 code = '''
-{{?direction=ltr}}predictions = recognize(model, page)
-{{?direction=rtl}}predictions = recognize(model, page; base_direction = :R)
-results_file = splitext(lines_file)[1] * ".transcription.json"
-write_predictions(results_file, page, predictions)
+predictions = Vector{Vector{Prediction}}()  # the lines read on each page
+for (lines_file, page) in zip(lines_files, pages)
+{{?direction=ltr}}	lines_read = recognize(model, page)
+{{?direction=rtl}}	lines_read = recognize(model, page; base_direction = :R)
+	write_predictions(splitext(lines_file)[1] * ".transcription.json", page, lines_read)
+	write_texts(lines_file, splitext(lines_file)[1] * ".transcription.xml", lines_read)
+	push!(predictions, lines_read)
+	println(length(lines_read), " lines read on ", basename(page.image))
+end
+# The text of all the pages, each under its image's name, in one file
+document_file = (isdir(source_path) ? source_path : splitext(source_path)[1]) * ".transcription.txt"
+open(document_file, "w") do io
+	for (page, lines_read) in zip(pages, predictions)
+		println(io, "[", basename(page.image), "]")
+		foreach(prediction -> println(io, prediction.text), lines_read)
+		println(io)
+	end
+end
 '''
 
 [[steps]]
 id = "text"
 title = "Display Transcribed Text"
-intro = "The text read on each line beside the page image: point to a line to see its outline on the image, or to an outline to find its line. A transcription in the lines file is shown under the text read, for comparison."
+intro = "The text read on each line beside the page image, its words in red ink on the page in red, and those struck through in red struck through: point to a line to see its outline on the image, or to an outline to find its line. A transcription in the lines file is shown under the text read, for comparison. With a folder, the arrows and the list in the window's bar show another page."
 
 [[steps.views]]
 kind = "lineText"
@@ -335,10 +385,13 @@ empty = "The text shows here once the page is transcribed in Step 4."
 [[steps.actions]]
 id = "printText"
 label = "The Text Read"
-desc = "The text read on each line, in the Julia REPL, one line of the page to a line."
+desc = "The text read on each line, in the Julia REPL, one line of the page to a line, page after page."
 code = '''
-# predictions holds what Step 4 read, one entry per line of the page, in reading order
-for prediction in predictions
-	println(prediction.text)  # the text read on that line
+# predictions holds what Step 4 read: for each page, one entry per line, in reading order
+for (page, lines_read) in zip(pages, predictions)
+	println("[", basename(page.image), "]")
+	for prediction in lines_read
+		println(prediction.text)  # the text read on that line
+	end
 end
 '''

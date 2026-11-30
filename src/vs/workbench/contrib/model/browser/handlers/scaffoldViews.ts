@@ -42,7 +42,7 @@ const SUPPLEMENT = 'vs/workbench/contrib/model/browser/media/fonts/PollisMedieva
 /** Messages of the file inputs and views. */
 export type StepFilesMessage =
 	| { command: 'takeFile'; input: string; value: string }
-	| { command: 'chooseFile'; input: string; value: string }
+	| { command: 'chooseFile'; input: string; value: string; folder?: boolean }
 	| { command: 'stepViews'; views: readonly { key: string; kind: string; file: string }[] };
 
 /** The outline and baseline of a text line, as points (x, y) on the image. */
@@ -87,9 +87,49 @@ function pathUri(path: string, home: URI): URI | undefined {
 	return isAbsolute(value) ? URI.file(value) : undefined;
 }
 
-/** The image a lines or results file names: a path, or a name relative to the file's folder. */
-function namedImage(name: string, file: URI): URI | undefined {
-	return !name ? undefined : isAbsolute(name) ? URI.file(name) : joinPath(dirname(file), name);
+/**
+ * Page order, as HistoricalATR.jl's `page_files` sorts the pages of a folder: the names compared run by run, a run of
+ * digits before any other and two of them by their numbers, so that `f9.jpg` comes before `f10.jpg`.
+ */
+function comparePageNames(one: string, other: string): number {
+	const runs = (name: string) => name.match(/\d+|\D+/g) ?? [];
+	const a = runs(one);
+	const b = runs(other);
+	for (let i = 0; i < Math.min(a.length, b.length); i++) {
+		const digitsA = /^\d/.test(a[i]);
+		const digitsB = /^\d/.test(b[i]);
+		if (digitsA !== digitsB) {
+			return digitsA ? -1 : 1;
+		}
+		if (digitsA) {
+			const byNumber = BigInt(a[i]) < BigInt(b[i]) ? -1 : BigInt(a[i]) > BigInt(b[i]) ? 1 : 0;
+			if (byNumber !== 0) {
+				return byNumber;
+			}
+		}
+		if (a[i] !== b[i]) {
+			return a[i] < b[i] ? -1 : 1;
+		}
+	}
+	return a.length - b.length;
+}
+
+/**
+ * The image a lines or results file names: a path, or a name relative to the file's folder; when it is not there, the
+ * file of that name next to it, or in the folder above it, as HistoricalATR.jl's `read_page` finds it.
+ */
+async function namedImage(name: string, file: URI, fileService: IFileService): Promise<URI | undefined> {
+	if (!name) {
+		return undefined;
+	}
+	const given = isAbsolute(name) ? URI.file(name) : joinPath(dirname(file), name);
+	const fileName = name.split(/[\\/]/).pop() ?? name;
+	for (const candidate of [given, joinPath(dirname(file), fileName), joinPath(dirname(dirname(file)), fileName)]) {
+		if (await fileService.exists(candidate)) {
+			return candidate;
+		}
+	}
+	return undefined;
 }
 
 export function createStepFilesWiring(
@@ -140,6 +180,28 @@ export function createStepFilesWiring(
 	 * shows only these, so that a file left by an earlier use is not shown when the panel opens.
 	 */
 	const current = new ResourceSet();
+	const opened = Date.now();
+	/** Whether `file` is one of this use of the panel: taken, seen being written, or written since the panel opened, as another page's file is. */
+	const ofThisUse = async (file: URI): Promise<boolean> => {
+		if (current.has(file)) {
+			return true;
+		}
+		try {
+			return (await fileService.stat(file)).mtime >= opened;
+		} catch {
+			return false;
+		}
+	};
+
+	/** The pages of the folder `folder`: its files of the input's types, in page order, hidden ones and those write_texts writes left out. */
+	const folderPages = async (input: IModelInput, folder: URI): Promise<URI[]> => {
+		const children = (await fileService.resolve(folder)).children ?? [];
+		return children
+			.filter(child => !child.isDirectory && !child.name.startsWith('.') && !child.name.toLowerCase().endsWith('.transcription.xml')
+				&& !!input.fileTypes?.includes(extname(child.resource).slice(1).toLowerCase()))
+			.sort((a, b) => comparePageNames(a.name, b.name))
+			.map(child => child.resource);
+	};
 
 	/**
 	 * Takes the file of `input`: the path written, a name alone in the folder of the default, or the default when
@@ -154,38 +216,67 @@ export function createStepFilesWiring(
 			post({ error: localize('scaffoldViews.noFile', "Write the path of the file, or choose it.") });
 			return;
 		}
-		if (!input.fileTypes?.includes(extname(file).slice(1).toLowerCase())) {
+		const pagesByDefault = !!input.downloadNames?.length && !!byDefault && isEqual(file, byDefault);
+		if (!pagesByDefault && !await fileService.exists(file) && !input.fileTypes?.includes(extname(file).slice(1).toLowerCase())) {
 			post({ error: localize('scaffoldViews.wrongType', "{0} is not one of the files this field takes: {1}.", basename(file), input.fileTypes?.map(type => `.${type}`).join(', ') ?? '') });
 			return;
 		}
-		if (!await fileService.exists(file)) {
+		// The default downloaded, when it is not there and the input says from where: one file, or each of the pages of a
+		// folder that is missing
+		const missing = pagesByDefault
+			? (await Promise.all((input.downloadNames ?? []).map(async name => await fileService.exists(joinPath(file, name)) ? undefined : name))).filter((name): name is string => !!name)
+			: await fileService.exists(file) ? [] : [''];
+		if (missing.length) {
 			if (!input.downloadUrl || !byDefault || !isEqual(file, byDefault)) {
 				post({ error: localize('scaffoldViews.notThere', "{0} is not there.", value || file.fsPath) });
 				return;
 			}
 			post({ downloading: true, name: basename(file) });
-			try {
-				const context = await requestService.request({ type: 'GET', url: input.downloadUrl, callSite: 'scaffold.fileInput' }, CancellationToken.None);
-				if (!isSuccess(context)) {
-					post({ error: localize('scaffoldViews.downloadStatus', "{0} could not be downloaded: the server returned {1}.", basename(file), context.res.statusCode ?? '?') });
+			for (const name of missing) {
+				const target = name ? joinPath(file, name) : file;
+				try {
+					const url = name ? input.downloadUrl.replace('{name}', encodeURIComponent(name)) : input.downloadUrl;
+					const context = await requestService.request({ type: 'GET', url, callSite: 'scaffold.fileInput' }, CancellationToken.None);
+					if (!isSuccess(context)) {
+						post({ error: localize('scaffoldViews.downloadStatus', "{0} could not be downloaded: the server returned {1}.", basename(target), context.res.statusCode ?? '?') });
+						return;
+					}
+					await fileService.writeFile(target, await streamToBuffer(context.stream));
+				} catch (error) {
+					post({ error: localize('scaffoldViews.downloadFailed', "{0} could not be downloaded: {1}", basename(target), error instanceof Error ? error.message : String(error)) });
 					return;
 				}
-				await fileService.writeFile(file, await streamToBuffer(context.stream));
-			} catch (error) {
-				post({ error: localize('scaffoldViews.downloadFailed', "{0} could not be downloaded: {1}", basename(file), error instanceof Error ? error.message : String(error)) });
+			}
+		}
+		// A folder, for an input that takes one: its pages, the first shown, and a page switcher in the windows that show them
+		if (input.folders && (await fileService.stat(file)).isDirectory) {
+			const pages = await folderPages(input, file);
+			if (!pages.length) {
+				post({ error: localize('scaffoldViews.noPages', "{0} has no files this field takes: {1}.", basename(file), input.fileTypes?.map(type => `.${type}`).join(', ') ?? '') });
 				return;
 			}
+			post({
+				path: file.fsPath, fill: fill && !!value, folder: true, name: basename(file),
+				pages: pages.map(page => ({ path: page.fsPath, name: basename(page), image: input.preview ? pageUri(page) : undefined })),
+				image: input.preview ? pageUri(pages[0]) : undefined,
+			});
+			return;
+		}
+		if (!input.fileTypes?.includes(extname(file).slice(1).toLowerCase())) {
+			post({ error: localize('scaffoldViews.wrongType', "{0} is not one of the files this field takes: {1}.", basename(file), input.fileTypes?.map(type => `.${type}`).join(', ') ?? '') });
+			return;
 		}
 		// A file taken with OK or Choose... is shown by any view of it, as one the panel's code writes
 		current.add(file);
-		post({ path: file.fsPath, fill: fill && !!value, image: input.preview ? pageUri(file) : undefined });
+		const image = input.preview ? pageUri(file) : undefined;
+		post({ path: file.fsPath, fill: fill && !!value, image, pages: [{ path: file.fsPath, name: basename(file), image }] });
 	};
 
 	/** Each view's file read now and whenever it, or the image it names, changes. */
 	const views = disposables.add(new DisposableMap<string, DisposableStore>());
 	const readView = async (key: string, kind: string, file: URI): Promise<void> => {
 		const post = (message: object) => webview.postMessage({ command: 'stepViewData', key, name: basename(file), ...message });
-		if (!current.has(file) || !await fileService.exists(file)) {
+		if (!await fileService.exists(file) || !await ofThisUse(file)) {
 			post({ found: false });
 			return;
 		}
@@ -198,8 +289,8 @@ export function createStepFilesWiring(
 					return;
 				}
 				const name = (alto ? /<(?:\w+:)?fileName>\s*(?<name>[^<]*?)\s*<\//.exec(text) : /<(?:\w+:)?Page\b[^>]*\bimageFilename="(?<name>[^"]*)"/.exec(text))?.groups?.name ?? '';
-				const image = namedImage(name, file);
-				post({ found: true, shapes: lineShapes(text, alto), image: image && await fileService.exists(image) ? pageUri(image) : undefined });
+				const image = await namedImage(name, file, fileService);
+				post({ found: true, shapes: lineShapes(text, alto), image: image ? pageUri(image) : undefined });
 			} else if (kind === 'model') {
 				// A recognition or segmentation model, as write_model_summary writes it: its layers, and its alphabet or the kinds
 				// of object it finds, drawn by the page
@@ -221,9 +312,14 @@ export function createStepFilesWiring(
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
 				const lines = (Array.isArray(record.lines) ? record.lines : []).filter((line): line is Record<string, unknown> => typeof line === 'object' && line !== null);
 				const shapes = lines.map(line => ({ outline: Array.isArray(line.boundary) ? attributePoints(JSON.stringify(line.boundary)) : [], baseline: [] }));
-				const texts = lines.map(line => ({ text: typeof line.text === 'string' ? line.text : '', transcription: typeof line.transcription === 'string' ? line.transcription : '' }));
-				const image = namedImage(typeof record.image === 'string' ? record.image : '', file);
-				post({ found: true, shapes, lines: texts, image: image && await fileService.exists(image) ? pageUri(image) : undefined });
+				// The text read cut where the colour of its ink changes (HistoricalATR 0.2.4 on): red for rubrication, struck for
+				// black ink struck through in red, a correction
+				const runs = (line: Record<string, unknown>) => (Array.isArray(line.runs) ? line.runs : [])
+					.filter((run): run is Record<string, unknown> => typeof run === 'object' && run !== null && typeof run.text === 'string')
+					.map(run => ({ text: run.text as string, red: run.colour === 'red', struck: run.colour === 'struck' }));
+				const texts = lines.map(line => ({ text: typeof line.text === 'string' ? line.text : '', transcription: typeof line.transcription === 'string' ? line.transcription : '', runs: runs(line) }));
+				const image = await namedImage(typeof record.image === 'string' ? record.image : '', file, fileService);
+				post({ found: true, shapes, lines: texts, image: image ? pageUri(image) : undefined });
 			}
 		} catch (error) {
 			post({ found: false, error: localize('scaffoldViews.unreadable', "{0} cannot be read: {1}", basename(file), error instanceof Error ? error.message : String(error)) });
@@ -300,6 +396,10 @@ export function createStepFilesWiring(
 				}
 				// The preview shows the image only once the file is taken with OK or chosen, never when the panel opens
 				webview.postMessage({ command: 'setInputDefault', input: input.id, value: file.fsPath, placeholder: input.default });
+				// A default folder of pages: its pages, known by name before they are downloaded, for the views and the page switcher
+				if (input.folders && input.downloadNames?.length) {
+					webview.postMessage({ command: 'setInputPages', input: input.id, pages: input.downloadNames.map(name => ({ path: joinPath(file, name).fsPath, name })) });
+				}
 			}
 		},
 		handle: async message => {
@@ -315,7 +415,8 @@ export function createStepFilesWiring(
 				await takeFile(input, typeof message.value === 'string' ? message.value.trim() : '', true);
 				return;
 			}
-			// Choose...: opened at the folder of the file written, else where the input says, else at the folder of its default
+			// Choose... (or Choose a Folder...): opened at the folder of the file written, else where the input says, else at
+			// the folder of its default
 			const home = await pathService.userHome({ preferLocal: true });
 			const current = typeof message.value === 'string' ? pathUri(message.value, home) : undefined;
 			const byDefault = await defaultFile(input);
@@ -327,7 +428,14 @@ export function createStepFilesWiring(
 					break;
 				}
 			}
-			const picked = await fileDialogService.showOpenDialog({
+			const folder = message.folder === true && !!input.folders;
+			const picked = await fileDialogService.showOpenDialog(folder ? {
+				title: input.chooseFolderLabel?.replace(/\.\.\.$/, '') || localize('scaffoldViews.chooseFolderTitle', "Choose the Folder"),
+				canSelectFiles: false,
+				canSelectFolders: true,
+				canSelectMany: false,
+				defaultUri,
+			} : {
 				title: input.chooseLabel?.replace(/\.\.\.$/, '') || localize('scaffoldViews.chooseTitle', "Choose the File"),
 				canSelectFiles: true,
 				canSelectFolders: false,
