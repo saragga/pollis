@@ -540,8 +540,9 @@ function stepInputs(value         )                {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value         )                   {
-	return asTables(value).filter(view => (view.kind === 'layout' || view.kind === 'lineText' || view.kind === 'model') && asText(view.file)).map(view => ({
-		kind: view.kind === 'layout' ? 'layout' : view.kind === 'model' ? 'model' : 'lineText',
+	const kinds                                    = ['layout', 'lineText', 'model', 'textCompare'];
+	return asTables(value).filter(view => kinds.includes(view.kind                          ) && asText(view.file)).map(view => ({
+		kind: view.kind                          ,
 		file: asText(view.file),
 		...(asText(view.title) ? { title: asText(view.title) } : {}),
 		...(view.beside === true ? { beside: true } : {}),
@@ -594,6 +595,7 @@ export function panelSteps(data                    )               {
 function modelSteps(value         , nested = false)               {
 	return asTables(value).map((step, index) => ({
 		title: asText(step.title),
+		...(!nested && asText(step.part) ? { part: asText(step.part) } : {}),
 		intro: asText(step.intro),
 		dataset: asText(step.dataset),
 		datasetText: asText(step.datasetText),

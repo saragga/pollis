@@ -541,8 +541,9 @@ function stepInputs(value: unknown): IModelInput[] {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value: unknown): IModelStepView[] {
-	return asTables(value).filter(view => (view.kind === 'layout' || view.kind === 'lineText' || view.kind === 'model') && asText(view.file)).map(view => ({
-		kind: view.kind === 'layout' ? 'layout' : view.kind === 'model' ? 'model' : 'lineText',
+	const kinds: readonly IModelStepView['kind'][] = ['layout', 'lineText', 'model', 'textCompare'];
+	return asTables(value).filter(view => kinds.includes(view.kind as IModelStepView['kind']) && asText(view.file)).map(view => ({
+		kind: view.kind as IModelStepView['kind'],
 		file: asText(view.file),
 		...(asText(view.title) ? { title: asText(view.title) } : {}),
 		...(view.beside === true ? { beside: true } : {}),
@@ -595,6 +596,7 @@ export function panelSteps(data: IScaffoldPanelData): IModelStep[] {
 function modelSteps(value: unknown, nested = false): IModelStep[] {
 	return asTables(value).map((step, index) => ({
 		title: asText(step.title),
+		...(!nested && asText(step.part) ? { part: asText(step.part) } : {}),
 		intro: asText(step.intro),
 		dataset: asText(step.dataset),
 		datasetText: asText(step.datasetText),

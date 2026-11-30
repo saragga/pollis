@@ -130,9 +130,11 @@ function modelViewHtml(title: string): string {
 export function stepViewHtml(view: IModelStepView, key: string): string {
 	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once the code of this step has run in the Julia REPL.");
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
-		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model") : localize('scaffoldViews.textTitle', "Text Read"));
+		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
+		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Ground Truth") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
 	const body = view.kind === 'model' ? modelViewHtml(title)
+		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], false, true)
 		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true, true);
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
 			<div class="small status step-view-status">${htmlEsc(empty)}</div>
@@ -294,6 +296,20 @@ export const stepViewCss = `
 		body.vscode-light .view-lines .view-struck { text-decoration-color: #b3261e; }
 		.step-view:has(.view-grid) { max-width: none; }
 		@media (max-width: 800px) { .view-grid { grid-template-columns: 1fr; } }
+		/* The text read beside its ground truth, page by page, what differs in either marked */
+		.step-view:has(.compare-pages) { max-width: none; }
+		.compare-pages { max-height: 560px; overflow: auto; padding: 4px 2px; }
+		.detail-window.maximised .compare-pages { max-height: none; }
+		.compare-page + .compare-page { margin-top: 18px; }
+		.compare-head { display: flex; gap: 16px; align-items: baseline; margin-bottom: 6px; font-size: 12px; color: var(--vscode-descriptionForeground); }
+		.compare-head .compare-name { font-weight: 600; color: #e8a33d; }
+		body.vscode-light .compare-head .compare-name { color: #a8650d; }
+		.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+		.compare-label { margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--vscode-descriptionForeground); }
+		.compare-text { white-space: pre-wrap; line-height: 1.6; font-size: 1.1em; font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); }
+		.compare-text .compare-read { background: var(--vscode-diffEditor-removedTextBackground, rgba(255, 0, 0, 0.2)); border-radius: 2px; }
+		.compare-text .compare-truth { background: var(--vscode-diffEditor-insertedTextBackground, rgba(155, 185, 85, 0.2)); border-radius: 2px; }
+		@media (max-width: 800px) { .compare-grid { grid-template-columns: 1fr; } }
 `;
 
 /**
@@ -371,6 +387,13 @@ export function stepViewJs(): string {
 		width: localize('scaffoldViews.width', "width ÷ {0}"),
 		blank: localize('scaffoldViews.blank', "blank: no character"),
 		space: localize('scaffoldViews.space', "a space"),
+		compared: localize('scaffoldViews.compared', "Character error rate {0}, word error rate {1}, on {2} pages, in {3}"),
+		comparedPage: localize('scaffoldViews.comparedPage', "Character error rate {0}, word error rate {1}"),
+		compareRead: localize('scaffoldViews.compareRead', "Text Read"),
+		compareTruth: localize('scaffoldViews.compareTruth', "Ground Truth"),
+		compareReadDiff: localize('scaffoldViews.compareReadDiff', "Not in the ground truth: read in place of what is there, or read where nothing is"),
+		compareTruthDiff: localize('scaffoldViews.compareTruthDiff', "Not in the text read: read otherwise, or not read"),
+		noRate: localize('scaffoldViews.noRate', "none"),
 		kinds: {
 			blank: localize('scaffoldViews.kindBlank', "Blank"),
 			latin: localize('scaffoldViews.kindLatin', "Latin Letter"),
@@ -467,6 +490,10 @@ export function stepViewJs(): string {
 			updatePagers();
 			if (taken.pages[at].image) { filePreview(id, taken.pages[at].image); }
 			refreshStepViews();
+			// A comparison holds all its pages: the one shown is drawn again from it
+			stepViewBoxes.forEach(function(view) {
+				if (view.dataset.kind === 'textCompare') { renderCompare(view); }
+			});
 		}
 		document.querySelectorAll('.view-pager').forEach(function(pager) {
 			pager.querySelector('.pager-previous').addEventListener('click', function() {
@@ -1006,11 +1033,94 @@ export function stepViewJs(): string {
 			if (segmenter) { renderClasses(view, model); } else { renderAlphabet(view); }
 			body.hidden = false;
 		}
+		// A rate as a percentage, one decimal
+		function rateText(rate) {
+			return typeof rate === 'number' ? (rate * 100).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : VIEW_TEXT.noRate;
+		}
+		// The text of one side of a page compared, its runs not in the other text marked with 'marked', titled 'hint'
+		function compareTextNode(runs, marked, hint) {
+			var box = document.createElement('div');
+			box.className = 'compare-text';
+			runs.forEach(function(run) {
+				if (run.same) {
+					box.appendChild(document.createTextNode(run.text));
+					return;
+				}
+				var span = document.createElement('span');
+				span.className = marked;
+				span.title = hint;
+				span.textContent = run.text;
+				box.appendChild(span);
+			});
+			return box;
+		}
+		// The pages compared: the page shown by the page switcher of the input its file names, else all of them
+		function renderCompare(view) {
+			var comparison = view.viewData && view.viewData.comparison;
+			if (!comparison) { return; }
+			var pages = comparison.pages;
+			var id = pagerInput(view);
+			var taken = id ? pagesOf(id) : null;
+			if (taken) {
+				var stem = function(name) { return name.replace(/^.*[\\/\\\\]/, '').replace(/[.][^.]*$/, ''); };
+				var shown = stem(taken.pages[taken.at].name);
+				var match = pages.filter(function(page) { return stem(page.name) === shown; });
+				if (match.length) { pages = match; }
+			}
+			var box = view.querySelector('.compare-pages');
+			box.textContent = '';
+			pages.forEach(function(page) {
+				var item = document.createElement('div');
+				item.className = 'compare-page';
+				var head = document.createElement('div');
+				head.className = 'compare-head';
+				var name = document.createElement('span');
+				name.className = 'compare-name';
+				name.textContent = page.name;
+				var rates = document.createElement('span');
+				rates.textContent = fillText(VIEW_TEXT.comparedPage, { '0': rateText(page.cer), '1': rateText(page.wer) });
+				head.appendChild(name);
+				head.appendChild(rates);
+				var grid = document.createElement('div');
+				grid.className = 'compare-grid';
+				[[VIEW_TEXT.compareRead, page.read, 'compare-read', VIEW_TEXT.compareReadDiff], [VIEW_TEXT.compareTruth, page.truth, 'compare-truth', VIEW_TEXT.compareTruthDiff]].forEach(function(side) {
+					var column = document.createElement('div');
+					var label = document.createElement('div');
+					label.className = 'compare-label';
+					label.textContent = side[0];
+					column.appendChild(label);
+					column.appendChild(compareTextNode(side[1], side[2], side[3]));
+					grid.appendChild(column);
+				});
+				item.appendChild(head);
+				item.appendChild(grid);
+				box.appendChild(item);
+			});
+		}
+		function renderCompareView(view, msg) {
+			view.viewData = msg;
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			if (!msg.found || !msg.comparison) {
+				status.textContent = msg.error || view.dataset.empty;
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			fillStatus(status, VIEW_TEXT.compared, { '0': rateText(msg.comparison.cer), '1': rateText(msg.comparison.wer), '2': String(msg.comparison.pages.length), '3': msg.name || '' }, ['3']);
+			status.classList.remove('missing');
+			renderCompare(view);
+			body.hidden = false;
+		}
 		function renderStepView(msg) {
 			var view = stepViewBoxes.find(function(v) { return v.dataset.view === msg.key; });
 			if (!view) { return; }
 			if (view.dataset.kind === 'model') {
 				renderModelView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'textCompare') {
+				renderCompareView(view, msg);
 				return;
 			}
 			view.viewData = msg;

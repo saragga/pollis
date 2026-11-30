@@ -724,11 +724,13 @@ export interface IScaffoldStep {
 	/** What stays beside the title when the pane is closed, such as a count. */
 	readonly headHtml?: string;
 	readonly bodyHtml: string;
+	/** The heading of the part of the page the pane opens, shown above it, as HTML. */
+	readonly partHtml?: string;
 }
 
 /** The panes of the Time Arrow style: they open and close as the sections do, numbered 1, 2, 3... from the top. */
 export function stepsHtml(steps: readonly IScaffoldStep[]): string {
-	return steps.map((step, index) => `<div class="section step-pane" id="${step.id}">
+	return steps.map((step, index) => `${step.partHtml ? `<h3 class="step-part">${step.partHtml}</h3>\n\t\t` : ''}<div class="section step-pane" id="${step.id}">
 			<div class="step-head">
 				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span><span class="step-number">${index + 1}</span><span class="step-title">${step.title}</span></button>${step.headHtml ?? ''}
 			</div>
@@ -747,6 +749,9 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		.step-number { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; margin-right: 4px; border-radius: 50%; font-size: 12px; font-weight: 600; color: var(--vscode-editor-background); background: #e8a33d; }
 		body.vscode-light .step-number { background: #a8650d; }
 		.step-pane .section-body { padding-left: 22px; }
+		/* The heading of a part of the steps, above its first step */
+		.step-part { margin: 28px 0 12px 0; padding-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vscode-descriptionForeground); border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35)); }
+		.step-part:first-child { margin-top: 0; }
 		/* The tick boxes in the colours of the theme, as the browser's own stay white */
 		input[type=checkbox] { appearance: none; -webkit-appearance: none; box-sizing: border-box; position: relative; width: 14px; height: 14px; margin: 0; flex-shrink: 0; vertical-align: -2px; border: 1px solid var(--vscode-descriptionForeground); border-radius: 3px; background: var(--vscode-button-secondaryBackground); cursor: pointer; }
 		input[type=checkbox]:checked, input[type=checkbox]:indeterminate { background: var(--vscode-textLink-foreground); border-color: var(--vscode-textLink-foreground); }

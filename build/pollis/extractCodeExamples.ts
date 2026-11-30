@@ -616,8 +616,9 @@ function main(): void {
 	fs.rmSync(OUT_DIR, { recursive: true, force: true });
 	fs.mkdirSync(OUT_DIR, { recursive: true });
 
-	// The core panels, and the panels of the toolbox extensions (toolboxes/pollis-toolbox-*/panels/)
-	const folders = [WEBVIEWS_DIR, ...fs.readdirSync(TOOLBOXES_DIR).filter(f => f.startsWith('pollis-toolbox-')).map(f => path.join(TOOLBOXES_DIR, f, 'panels'))];
+	// The core panels, and the panels of the toolbox extensions (toolboxes/pollis-toolbox-*/panels/); a toolbox without
+	// panels, as one of Simulation Game cases, is left out
+	const folders = [WEBVIEWS_DIR, ...fs.readdirSync(TOOLBOXES_DIR).filter(f => f.startsWith('pollis-toolbox-')).map(f => path.join(TOOLBOXES_DIR, f, 'panels')).filter(folder => fs.existsSync(folder))];
 	const files = folders.flatMap(folder => fs.readdirSync(folder).filter(f => f.endsWith('.toml')).map(f => path.join(folder, f))).sort((a, b) => path.basename(a).localeCompare(path.basename(b)));
 	const snippets: Snippet[] = [];
 	const anomalies: Anomaly[] = [];

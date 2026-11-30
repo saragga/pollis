@@ -1,5 +1,6 @@
 # Transcription Webview Configuration
-# A Time Arrow panel of Explore, in five steps: the page image, its lines, the model, the transcription, and the text read.
+# A Time Arrow panel of Explore, in seven steps in four parts: Datasets (the document, its alphabet), Models (their
+# architecture, their weights), Transcription (segmentation, recognition) and Validation (comparisons).
 # The Training Corpora page (trainingCorporaPage.ts) shares its Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/transcription.data.ts
@@ -10,12 +11,12 @@ title = "Transcription"
 viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
-intro = "Transcription reads the text of a manuscript page by automatic text recognition, with `HistoricalATR.jl` in the Julia REPL: the text lines of the page image are found by blla, or read from an ALTO or PAGE file of your own, and a model reads each line, cut out along its baseline and outline. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+intro = "Transcription reads the text of a manuscript by automatic text recognition, with `HistoricalATR.jl` in the Julia REPL: a segmentation model finds the text lines of each page, a recognition model reads each line, and the text read is measured against a ground truth. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "HistoricalATR.jl"
 github = "https://github.com/Trumpingtons/HistoricalATR.jl"
-minimum = "0.2.5"
+minimum = "0.2.7"
 
 [[wikis]]
 name = "Overview"
@@ -87,11 +88,33 @@ key = "Kie2020a"
 key = "MHCCC...2026a"
 
 [[steps]]
-id = "page"
-title = "Page"
-intro = "The image of the page, a JPEG or PNG file, or a folder of them, the pages of a manuscript, in the order of their names: write its path and click OK, or choose it. Left empty, the pages are the example's, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded the first time."
+id = "document"
+part = "Datasets"
+title = "Document"
+intro = "The pages of the document, and the direction its text is written in."
 
-[[steps.inputs]]
+[[steps.substeps]]
+id = "images"
+title = "Image Files"
+intro = "The image of a page, a JPEG or PNG file, or a folder of them, the pages of a manuscript, in the order of their names: write its path and click OK, or choose it. Left empty, the pages are the example's, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded the first time."
+code = '''
+using HistoricalATR
+using Downloads: download
+source_path = expanduser(raw"{{page}}")  # a page image, or a folder of them
+# The example: folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
+if basename(source_path) == "leipzig_ms758"
+	mkpath(source_path)
+	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r")
+		image_file = joinpath(source_path, "UBL_Ms758_" * folio * ".jpg")
+		isfile(image_file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(image_file), image_file)
+	end
+end
+image_files = page_files(source_path)  # the pages, in the order of their names
+document_folder = isdir(source_path) ? source_path : dirname(source_path)
+println(length(image_files), " pages: ", join(basename.(image_files), ", "))
+'''
+
+[[steps.substeps.inputs]]
 id = "page"
 label = "Page Image"
 tooltip = "A JPEG or PNG file of the page, or a folder of them, each a page, in the order of their names (f9 before f10): its path, or a name alone in the folder of the example (data/examples of the open Pollis Workspace, otherwise in Pollis's own folder). Choose a Page... and Choose a Folder... open at data/manuscripts of the Pollis Workspace, where Paleography saves the pages of manuscripts."
@@ -106,33 +129,23 @@ preview = true
 downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
 downloadNames = ["UBL_Ms758_228r.jpg", "UBL_Ms758_228v.jpg", "UBL_Ms758_229r.jpg", "UBL_Ms758_229v.jpg", "UBL_Ms758_230r.jpg", "UBL_Ms758_230v.jpg", "UBL_Ms758_231r.jpg"]
 
-[[steps]]
-id = "lines"
-title = "Lines"
-intro = "Find the text lines of the page image, the baseline and outline of each, and their reading order, and write them next to the image in an ALTO or PAGE file of the image's name: Step 2.1 and Step 2.2.\n\nLines already made, with the baseline and outline of each and their reading order, are read from an ALTO or PAGE file instead: Step 2.3.\n\nSee the baseline and outline of text lines superimposed over the page image: Step 2.4."
-
 [[steps.substeps]]
-id = "settings"
-title = "Settings"
-sets = "lines=find"
+id = "direction"
+title = "Text Directionality"
+intro = "The direction of the lines on the page, for the segmentation of Step 5, and of the characters in a line, for the order of the text read in Step 6."
 code = '''
-using HistoricalATR
-{{?segmenter=blla}}segmenter = load_segmenter(:blla)  # downloaded the first time (5 MB), then kept
-{{?segmenter=own}}segmenter = load_segmenter(expanduser(raw"{{segmenterFile}}"))
-# The model's layers and the kinds of object it finds, shown under this code
-{{?segmenter=blla}}page_path = expanduser(raw"{{page}}")
-{{?segmenter=blla}}summary_file = joinpath(isdir(page_path) || isempty(splitext(page_path)[2]) ? page_path : dirname(page_path), "blla.model.json")
-{{?segmenter=own}}summary_file = splitext(expanduser(raw"{{segmenterFile}}"))[1] * ".model.json"
-mkpath(dirname(summary_file))
-{{?segmenter=blla}}write_model_summary(summary_file, segmenter; name = "Kraken (blla)")
-{{?segmenter=own}}write_model_summary(summary_file, segmenter; name = basename(raw"{{segmenterFile}}"))
+{{?direction=ltr}}text_direction, base_direction = "horizontal-lr", :L
+{{?direction=rtl}}text_direction, base_direction = "horizontal-rl", :R
+{{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing  # each line in the direction of its first strong character
+{{?direction=ttb}}text_direction, base_direction = "vertical-rl", nothing  # columns from top to bottom, the first on the right
+println("Lines: ", text_direction, "; characters: ", something(base_direction, "the direction of each line's first strong character"))
 '''
 
 [[steps.substeps.inputs]]
 id = "direction"
-label = "Writing Mode"
+label = "Text Directionality"
 kind = "radio"
-tooltip = "Right to Left for Hebrew, Syriac and Arabic: the lines are ordered from the right, and Step 4 puts the text read on each line in the order of reading, from the right."
+tooltip = "Left to Right for Latin and the other scripts of Europe. Right to Left for Arabic, Hebrew and Syriac: the lines are ordered from the right and the text read put in the order of reading. Automatic: each line in the direction of its first strong character, as in a document of several scripts. Top to Bottom: lines written in columns, the first on the right."
 default = "ltr"
 
 [[steps.substeps.inputs.options]]
@@ -141,18 +154,117 @@ label = "Left to Right"
 
 [[steps.substeps.inputs.options]]
 value = "rtl"
-label = "Right to Left"
+label = "Right to Left (Arabic, Hebrew, Syriac)"
+
+[[steps.substeps.inputs.options]]
+value = "auto"
+label = "Automatic (First Strong Character)"
+
+[[steps.substeps.inputs.options]]
+value = "ttb"
+label = "Top to Bottom (Columns from the Right)"
+
+[[steps]]
+id = "alphabet"
+title = "Alphabet"
+intro = "The characters the transcription should have, each with its count, in Unicode's normalization form NFD, a letter and its marks apart, as CATMuS Medieval writes them: from a transcription of the document or of others like it, or typed. Step 3.2 checks them against the recognition model's alphabet."
+code = '''
+using Downloads: download
+{{?alphabet=file}}alphabet_path = expanduser(raw"{{alphabetFile}}")  # a transcription, or a folder of them
+{{?alphabet=file}}# The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
+{{?alphabet=file}}if basename(alphabet_path) == "ground_truth" && basename(dirname(alphabet_path)) == "leipzig_ms758"
+{{?alphabet=file}}	mkpath(alphabet_path)
+{{?alphabet=file}}	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r")
+{{?alphabet=file}}		file = joinpath(alphabet_path, "UBL_Ms758_" * folio * ".xml")
+{{?alphabet=file}}		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
+{{?alphabet=file}}	end
+{{?alphabet=file}}end
+{{?alphabet=file}}# The text of an ALTO or PAGE file is that of its lines; a .txt file is read as it is
+{{?alphabet=file}}alphabet_text = join((endswith(lowercase(file), ".xml") ? join((line.text for line in read_page(file).lines), "\n") : read(file, String)
+{{?alphabet=file}}	for file in page_files(alphabet_path; extensions = (".xml", ".txt"))), "\n")
+{{?alphabet=typed}}alphabet_text = raw"""{{alphabetText}}"""
+counts = Dict{Char, Int}()
+for character in Base.Unicode.normalize(alphabet_text, :NFD)
+	isspace(character) || (counts[character] = get(counts, character, 0) + 1)
+end
+wanted = sort!(collect(counts); by = last, rev = true)  # the characters wanted, the most frequent first
+println(length(wanted), " characters, in NFD:")
+for (character, count) in wanted
+	code_point = "U+" * uppercase(string(UInt32(character); base = 16, pad = 4))
+	category = Base.Unicode.category_abbrev(character)
+	shown = category in ("Mn", "Mc", "Me") ? "◌" * character : string(character)  # a combining mark on a dotted circle
+	println(rpad(shown, 4), rpad(code_point, 10), rpad(category, 4), count)
+end
+'''
+
+[[steps.inputs]]
+id = "alphabet"
+label = "Characters Wanted"
+kind = "radio"
+tooltip = "From a Transcription: the characters of the text of an ALTO or PAGE file, or of a .txt file, or of a folder of them. Typed: the characters written in the box."
+default = "file"
+
+[[steps.inputs.options]]
+value = "file"
+label = "From a Transcription"
+input = "alphabetFile"
+
+[[steps.inputs.options]]
+value = "typed"
+label = "Typed"
+
+[[steps.inputs]]
+id = "alphabetFile"
+label = "Transcription"
+tooltip = "An ALTO or PAGE file with the text of its lines, a .txt file, or a folder of them. Left empty, the example's ground truth, in data/examples/leipzig_ms758/ground_truth."
+default = "leipzig_ms758/ground_truth"
+defaultFolder = "data/examples"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.xml", "UBL_Ms758_228v.xml", "UBL_Ms758_229r.xml", "UBL_Ms758_229v.xml", "UBL_Ms758_230r.xml", "UBL_Ms758_230v.xml", "UBL_Ms758_231r.xml"]
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml", "txt"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+
+[[steps.inputs]]
+id = "alphabetText"
+label = "Characters"
+kind = "textarea"
+tooltip = "The characters wanted, or a text that has them: each character other than a space counts."
+default = "abcdefghilmnopqrstuxyz ꝑ ꝓ ꝗ ꝯ ꝫ ⁊"
+when = "alphabet=typed"
+
+[[steps]]
+id = "architecture"
+part = "Models"
+title = "Neural Network Architecture"
+intro = "The layers of each model, read from its file without its weights: its specification in VGSL, Kraken's language for networks, a block to a layer, each with what it computes and whether `HistoricalATR.jl` computes it."
+
+[[steps.substeps]]
+id = "segmentationArchitecture"
+title = "Segmentation"
+code = '''
+{{?segmenter=default}}segmenter_file = model_path(:kraken_default)  # downloaded the first time (5 MB), then kept
+{{?segmenter=own}}segmenter_file = expanduser(raw"{{segmenterFile}}")
+segmenter_specification = model_specification(segmenter_file)
+println(segmenter_specification.task, " model, input ", segmenter_specification.height == 0 ? "any height" : string(segmenter_specification.height, " pixels high"), ", ", segmenter_specification.channels, " channels")
+println(segmenter_specification.vgsl)
+for layer in segmenter_specification.layers
+	println(rpad(layer.vgsl, 22), layer.layer, layer.computed ? "" : "  (not computed by HistoricalATR)")
+end
+'''
 
 [[steps.substeps.inputs]]
 id = "segmenter"
-label = "Segmentation Model: Layers and Weights"
+label = "Segmentation Model"
 kind = "radio"
-tooltip = "Kraken (blla): the baseline layout analysis model of Kraken, downloaded the first time. Import: a segmentation model of your own, a .mlmodel or .safetensors file."
-default = "blla"
+tooltip = "Kraken's Default Segmentation Model: the model Kraken finds text lines with unless told otherwise (5 MB), downloaded the first time. Import: a segmentation model of your own, a .mlmodel or .safetensors file, whose layers HistoricalATR.jl computes when they are of the kinds it reads."
+default = "default"
 
 [[steps.substeps.inputs.options]]
-value = "blla"
-label = "Kraken (blla)"
+value = "default"
+label = "Kraken's Default Segmentation Model"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -160,34 +272,94 @@ label = "Import"
 input = "segmenterFile"
 
 [[steps.substeps.inputs]]
-id = "format"
-label = "Target Layout Format"
-kind = "radio"
-tooltip = "The format of the file the lines are written to: ALTO (name.alto.xml) or PAGE (name.page.xml), the image's name with the ending of its format. Step 4 reads either."
-default = "alto"
-
-[[steps.substeps.inputs.options]]
-value = "alto"
-label = "ALTO"
-
-[[steps.substeps.inputs.options]]
-value = "page"
-label = "PAGE"
-
-[[steps.substeps.inputs]]
 id = "segmenterFile"
-label = "Segmentation Model"
+label = "Segmentation Model File"
 tooltip = "A segmentation model, a .mlmodel or .safetensors file, with the layers and weights of a network that finds baselines."
 default = ""
 chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "segmenter=own"
 
+[[steps.substeps]]
+id = "recognitionArchitecture"
+title = "Recognition"
+intro = "Also checks the characters of Step 2 against the model's alphabet: a character not in it is never read."
+code = '''
+{{?recognizer=catmus}}recognizer_file = model_path(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
+{{?recognizer=own}}recognizer_file = expanduser(raw"{{modelFile}}")
+{{?recognizer=own}}# The example: CATMuS Medieval saved as a model file of your own, the first time. Replace it with a model file of yours
+{{?recognizer=own}}if !isfile(recognizer_file) && basename(recognizer_file) == "my_model.safetensors"
+{{?recognizer=own}}	mkpath(dirname(recognizer_file))
+{{?recognizer=own}}	save_model(recognizer_file, load_model(:catmus_medieval))
+{{?recognizer=own}}end
+recognizer_specification = model_specification(recognizer_file)
+println(recognizer_specification.task, " model, input ", recognizer_specification.height, " pixels high, ", recognizer_specification.channels, " channels, ", length(recognizer_specification.alphabet), " labels")
+println(recognizer_specification.vgsl)
+for layer in recognizer_specification.layers
+	println(rpad(layer.vgsl, 22), layer.layer, layer.computed ? "" : "  (not computed by HistoricalATR)")
+end
+# The characters of Step 2 that the model's alphabet lacks
+labels = Set(recognizer_specification.alphabet)
+lacking = filter(((character, count),) -> !(string(character) in labels), wanted)
+if isempty(lacking)
+	println("All ", length(wanted), " characters of Step 2 are in the model's alphabet.")
+else
+	share = sum(last, lacking) / sum(last, wanted)
+	println(length(lacking), " of ", length(wanted), " characters of Step 2 are not in the model's alphabet (", round(100share; digits = 1), "% of the text):")
+	for (character, count) in lacking
+		println("  ", character, "  U+", uppercase(string(UInt32(character); base = 16, pad = 4)), "  ", count)
+	end
+end
+'''
+
+[[steps.substeps.inputs]]
+id = "recognizer"
+label = "Recognition Model"
+kind = "radio"
+tooltip = "CATMuS Medieval 1.6.2: a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. Import: a recognition model of your own, a .mlmodel (Core ML) or .safetensors file, whose layers HistoricalATR.jl computes when they are of the kinds it reads."
+default = "catmus"
+
+[[steps.substeps.inputs.options]]
+value = "catmus"
+label = "CATMuS Medieval 1.6.2"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Import"
+input = "modelFile"
+
+[[steps.substeps.inputs]]
+id = "modelFile"
+label = "Recognition Model File"
+tooltip = "A recognition model, a .mlmodel or .safetensors file. Left empty, the example: CATMuS Medieval, saved as my_model.safetensors in the folder of the example the first time."
+default = "my_model.safetensors"
+defaultFolder = "data/examples"
+chooseLabel = "Choose a Model..."
+fileTypes = ["mlmodel", "safetensors"]
+when = "recognizer=own"
+
+[[steps]]
+id = "weights"
+title = "Load Parameter Weights"
+intro = "Builds each network of Step 3 in Julia with its weights, ready to run."
+
+[[steps.substeps]]
+id = "segmentationWeights"
+title = "Segmentation"
+code = '''
+segmenter = load_segmenter(segmenter_file)
+# The model's layers and the kinds of object it finds, shown under this code
+{{?segmenter=default}}segmenter_summary = joinpath(document_folder, "kraken_default_segmentation.model.json")
+{{?segmenter=own}}segmenter_summary = splitext(segmenter_file)[1] * ".model.json"
+{{?segmenter=default}}write_model_summary(segmenter_summary, segmenter; name = "Kraken's Default Segmentation Model")
+{{?segmenter=own}}write_model_summary(segmenter_summary, segmenter; name = basename(segmenter_file))
+'''
+
 [[steps.substeps.views]]
 kind = "model"
 title = "Segmentation Model"
-file = "{{page:dir}}/blla.model.json"
-when = "segmenter=blla"
+file = "{{page:dir}}/kraken_default_segmentation.model.json"
+when = "segmenter=default"
 empty = "The layers of the model and the kinds of object it finds show here once the code of this step has run in the Julia REPL."
 
 [[steps.substeps.views]]
@@ -198,57 +370,137 @@ when = "segmenter=own"
 empty = "The layers of the model and the kinds of object it finds show here once the code of this step has run in the Julia REPL."
 
 [[steps.substeps]]
-id = "find"
+id = "recognitionWeights"
+title = "Recognition"
+code = '''
+model = load_model(recognizer_file)
+# The model's layers and alphabet, shown under this code
+{{?recognizer=catmus}}model_summary = joinpath(document_folder, "catmus_medieval.model.json")
+{{?recognizer=own}}model_summary = splitext(recognizer_file)[1] * ".model.json"
+{{?recognizer=catmus}}write_model_summary(model_summary, model; name = "CATMuS Medieval 1.6.2")
+{{?recognizer=own}}write_model_summary(model_summary, model; name = basename(recognizer_file))
+'''
+
+[[steps.substeps.views]]
+kind = "model"
+file = "{{page:dir}}/catmus_medieval.model.json"
+when = "recognizer=catmus"
+empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
+
+[[steps.substeps.views]]
+kind = "model"
+file = "{{modelFile:stem}}.model.json"
+when = "recognizer=own"
+empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
+
+[[steps]]
+id = "segmentation"
+part = "Transcription"
+title = "Segmentation Phase"
+intro = "Finds the text lines of each page, the baseline and outline of each and their reading order. Step 6.1 can read lines of your own instead, and then skips this step."
+
+[[steps.substeps]]
+id = "segment"
 title = "Run the Segmentation Model"
 sets = "lines=find"
-intro = "The network of Step 2.1, computed in Julia by `HistoricalATR.jl`, gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order. With a folder, every page is segmented, one after the other."
+intro = "The network of Step 4.1 gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order. With a folder, every page is segmented, one after the other."
 code = '''
-using Downloads: download
-source_path = expanduser(raw"{{page}}")  # a page image, or a folder of them
-# The example: folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
-if basename(source_path) == "leipzig_ms758"
-	mkpath(source_path)
-	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r")
-		image_file = joinpath(source_path, "UBL_Ms758_" * folio * ".jpg")
-		isfile(image_file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(image_file), image_file)
-	end
-end
-image_files = page_files(source_path)  # the pages, in the order of their names
-lines_files = String[]
-for image_file in image_files
-{{?direction=ltr}}	segmentation = segment(segmenter, read_image(image_file); path = basename(image_file))
-{{?direction=rtl}}	segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction = "horizontal-rl")
-	lines_file = splitext(image_file)[1] * ".{{format}}.xml"
-{{?format=alto}}	write_alto(lines_file, segmentation)
-{{?format=page}}	write_page_xml(lines_file, segmentation)
-	push!(lines_files, lines_file)
+segmentations = map(image_files) do image_file
+	segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction)
 	println(length(segmentation.lines), " lines found on ", basename(image_file))
+	segmentation
 end
 '''
 
 [[steps.substeps]]
-id = "import"
-title = "Import a Baseline Layout File"
-sets = "lines=own"
-intro = "Left empty, the lines are the example's ground truth, the lines of folios 228r to 231r of Leipzig, UB, Ms 758, each with its baseline, outline and transcription, made in eScriptorium by the CREMMA project; Step 5 shows each transcription under the text read."
+id = "saveLines"
+title = "Save the Lines"
+sets = "lines=find"
+intro = "Writes the lines of each page next to its image, in an ALTO or PAGE file of the image's name."
 code = '''
-using HistoricalATR
-using Downloads: download
-source_path = expanduser(raw"{{linesFile}}")  # a lines file, or a folder of them
-# The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, beside its images, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
-if basename(source_path) == "ground_truth" && basename(dirname(source_path)) == "leipzig_ms758"
-	mkpath(source_path)
-	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r"), file in (joinpath(dirname(source_path), "UBL_Ms758_" * folio * ".jpg"), joinpath(source_path, "UBL_Ms758_" * folio * ".xml"))
-		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
-	end
+lines_files = map(zip(image_files, segmentations)) do (image_file, segmentation)
+	lines_file = splitext(image_file)[1] * ".{{format}}.xml"
+{{?format=alto}}	write_alto(lines_file, segmentation)
+{{?format=page}}	write_page_xml(lines_file, segmentation)
+	lines_file
 end
-lines_files = page_files(source_path; extensions = (".xml",))
+println(length(lines_files), " lines files written: ", join(basename.(lines_files), ", "))
 '''
 
 [[steps.substeps.inputs]]
-id = "linesFile"
+id = "format"
+label = "Layout Format"
+kind = "radio"
+tooltip = "ALTO (name.alto.xml) or PAGE (name.page.xml), the image's name with the ending of its format. Step 6 reads either."
+default = "alto"
+
+[[steps.substeps.inputs.options]]
+value = "alto"
+label = "ALTO"
+
+[[steps.substeps.inputs.options]]
+value = "page"
+label = "PAGE"
+
+[[steps.substeps]]
+id = "showLines"
+title = "Display the Lines"
+sets = "lines=find"
+code = '''
+for (lines_file, segmentation) in zip(lines_files, segmentations)
+	println(length(segmentation.lines), " lines in ", basename(lines_file))
+end
+'''
+
+[[steps.substeps.views]]
+kind = "layout"
+file = "{{page:stem}}.{{format}}.xml"
+empty = "The lines show here, drawn on the page image, once Step 5.2 has saved them."
+
+[[steps]]
+id = "recognition"
+title = "Recognition Phase"
+intro = "Reads each line of each page with the recognition model of Step 4.2, cut out along its baseline and outline, on the threads of the Julia REPL."
+
+[[steps.substeps]]
+id = "lines"
+title = "Lines"
+code = '''
+{{?lines=own}}source_lines = expanduser(raw"{{linesFile}}")  # a lines file, or a folder of them
+{{?lines=own}}# The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, beside its images, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
+{{?lines=own}}if basename(source_lines) == "ground_truth" && basename(dirname(source_lines)) == "leipzig_ms758"
+{{?lines=own}}	mkpath(source_lines)
+{{?lines=own}}	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r"), file in (joinpath(dirname(source_lines), "UBL_Ms758_" * folio * ".jpg"), joinpath(source_lines, "UBL_Ms758_" * folio * ".xml"))
+{{?lines=own}}		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
+{{?lines=own}}	end
+{{?lines=own}}end
+{{?lines=own}}lines_files = page_files(source_lines; extensions = (".xml",))
+pages = read_page.(lines_files)
+for (lines_file, page) in zip(lines_files, pages)
+	println(length(page.lines), " lines in ", basename(lines_file))
+end
+'''
+
+[[steps.substeps.inputs]]
+id = "lines"
+label = "Lines"
+kind = "radio"
+tooltip = "The Lines of Step 5: those the segmentation model found. A Lines File of Your Own: an ALTO or PAGE file with the baseline and outline of each line of a page and their reading order, or a folder of them; Step 5 is then skipped."
+default = "find"
+
+[[steps.substeps.inputs.options]]
+value = "find"
+label = "The Lines of Step 5"
+
+[[steps.substeps.inputs.options]]
+value = "own"
 label = "A Lines File of Your Own"
-tooltip = "An ALTO or PAGE file with the baseline and outline of each line of a page and their reading order, next to the page image it names or in the folder below it, or a folder of them, each a page, in the order of their names. Left empty, the example's ground truth, in data/examples/leipzig_ms758/ground_truth."
+input = "linesFile"
+
+[[steps.substeps.inputs]]
+id = "linesFile"
+label = "Lines File"
+tooltip = "An ALTO or PAGE file next to the page image it names or in the folder below it, or a folder of them, each a page, in the order of their names. Left empty, the example's ground truth, in data/examples/leipzig_ms758/ground_truth."
 default = "leipzig_ms758/ground_truth"
 defaultFolder = "data/examples"
 downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
@@ -258,136 +510,92 @@ chooseLabel = "Choose a Lines File..."
 fileTypes = ["xml"]
 folders = true
 chooseFolderLabel = "Choose a Folder..."
-
-[[steps.substeps]]
-id = "display"
-title = "Display the Superimposed Baseline Layout"
-code = '''
-pages = read_page.(lines_files)
-for (lines_file, page) in zip(lines_files, pages)
-	println(length(page.lines), " lines in ", basename(lines_file))
-end
-'''
-
-[[steps.substeps.views]]
-kind = "layout"
-file = "{{page:stem}}.{{format}}.xml"
-when = "lines=find"
-empty = "The lines show here, drawn on the page image, once Step 2.2 has found them, or Step 2.3 has run with a lines file of your own."
+when = "lines=own"
 
 [[steps.substeps.views]]
 kind = "layout"
 file = "{{linesFile}}"
 when = "lines=own"
-empty = "The lines show here, drawn on the page image, once a lines file is taken in Step 2.3."
+empty = "The lines show here, drawn on the page image, once a lines file is taken."
 
-[[steps]]
-id = "model"
-title = "Recognition Model: Layers, Weights and Alphabet"
-intro = "Loads the recognition model's data: its layers, its weights and its alphabet. The data of CATMuS Medieval 1.6.2, downloaded from Zenodo the first time (16 MB), or of an alternative pre-trained model."
+[[steps.substeps]]
+id = "read"
+title = "Run the Recognition Model"
 code = '''
-{{?recognizer=catmus}}model = load_model(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
-{{?recognizer=catmus}}summary_file = joinpath(dirname(expanduser(raw"{{modelFile}}")), "catmus_medieval.model.json")
-{{?recognizer=own}}model_file = expanduser(raw"{{modelFile}}")
-{{?recognizer=own}}# The example: CATMuS Medieval saved as a model file of your own, the first time. Replace it with a model file of yours
-{{?recognizer=own}}if !isfile(model_file) && basename(model_file) == "my_model.safetensors"
-{{?recognizer=own}}	mkpath(dirname(model_file))
-{{?recognizer=own}}	save_model(model_file, load_model(:catmus_medieval))
-{{?recognizer=own}}end
-{{?recognizer=own}}model = load_model(model_file)
-{{?recognizer=own}}summary_file = splitext(model_file)[1] * ".model.json"
-# The model's layers and alphabet, shown under this code
-mkpath(dirname(summary_file))
-{{?recognizer=catmus}}write_model_summary(summary_file, model; name = "CATMuS Medieval 1.6.2")
-{{?recognizer=own}}write_model_summary(summary_file, model; name = basename(model_file))
+predictions = map(pages) do page
+	lines_read = recognize(model, page; base_direction, colours = false)
+	println(length(lines_read), " lines read on ", basename(page.image))
+	lines_read
+end
 '''
 
-[[steps.inputs]]
-id = "recognizer"
-label = "Model Data"
-kind = "radio"
-tooltip = "CATMuS Medieval 1.6.2: a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. Alternative Neural Network: a pre-trained recognition model saved as a .mlmodel (Core ML) or .safetensors file."
-default = "catmus"
-
-[[steps.inputs.options]]
-value = "catmus"
-label = "CATMuS Medieval 1.6.2"
-
-[[steps.inputs.options]]
-value = "own"
-label = "Alternative Neural Network (`.mlmodel` or `.safetensors`)"
-input = "modelFile"
-
-[[steps.inputs]]
-id = "modelFile"
-label = "Model File"
-tooltip = "A recognition model, a .mlmodel or .safetensors file. Left empty, the example: CATMuS Medieval, saved as my_model.safetensors in the folder of the example the first time."
-default = "my_model.safetensors"
-defaultFolder = "data/examples"
-chooseLabel = "Choose a Model..."
-fileTypes = ["mlmodel", "safetensors"]
-when = "recognizer=own"
-
-[[steps.views]]
-kind = "model"
-file = "{{modelFile:dir}}/catmus_medieval.model.json"
-when = "recognizer=catmus"
-empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
-
-[[steps.views]]
-kind = "model"
-file = "{{modelFile:stem}}.model.json"
-when = "recognizer=own"
-empty = "The layers and the alphabet of the model show here once the code of this step has run in the Julia REPL."
-
-[[steps]]
-id = "transcribe"
-title = "Transcribe"
-intro = "The Julia REPL reads every line of each page with the model, on its threads, tells the words written in red ink (rubrication) from those in black, and finds the words struck through in red (corrections), on the page image in colour. It writes the text read next to each lines file, in a file of its name ending `.transcription.json`, which Step 5 shows as soon as it is written, and word by word, as Kraken does, in an ALTO or PAGE file ending `.transcription.xml`, its red and struck words styled as such. The text of all the pages, page after page, goes to one text file ending `.transcription.txt`, next to the page image or the folder."
+[[steps.substeps]]
+id = "rubrication"
+title = "Rubrication Analysis"
+intro = "Tells the words written in red ink (rubrication) from those in black, and finds the words struck through in red (corrections), on the page image in colour, from the columns where the network read their characters."
 code = '''
-predictions = Vector{Vector{Prediction}}()  # the lines read on each page
-for (lines_file, page) in zip(lines_files, pages)
-{{?direction=ltr}}	lines_read = recognize(model, page)
-{{?direction=rtl}}	lines_read = recognize(model, page; base_direction = :R)
+predictions = [ink_colours(model, page, lines_read; red_share = {{redShare}}) for (page, lines_read) in zip(pages, predictions)]
+for (page, lines_read) in zip(pages, predictions)
+	println(basename(page.image), ": ", count(p -> :red in p.colours, lines_read), " lines with words in red ink, ", count(p -> :struck in p.colours, lines_read), " with words struck through in red")
+end
+'''
+
+[[steps.substeps.inputs]]
+id = "redShare"
+label = "Red Share"
+tooltip = "A word is in red ink when at least this share of its ink is red: above 0 and at most 1."
+default = "0.5"
+
+[[steps.substeps]]
+id = "save"
+title = "Save the Transcription"
+intro = "Writes, next to each lines file, the text read on each line (`.transcription.json`) and word by word in ALTO or PAGE (`.transcription.xml`); and next to the page image or the folder, the text of all the pages (`.transcription.txt`) and a LaTeX file for XeLaTeX (`.transcription.tex`), in Junicode, the red words in red."
+code = '''
+for (lines_file, page, lines_read) in zip(lines_files, pages, predictions)
 	write_predictions(splitext(lines_file)[1] * ".transcription.json", page, lines_read)
 	write_texts(lines_file, splitext(lines_file)[1] * ".transcription.xml", lines_read)
-	push!(predictions, lines_read)
-	println(length(lines_read), " lines read on ", basename(page.image))
 end
+document_name = isdir(source_path) ? source_path : splitext(source_path)[1]
 # The text of all the pages, each under its image's name, in one file
-document_file = (isdir(source_path) ? source_path : splitext(source_path)[1]) * ".transcription.txt"
-open(document_file, "w") do io
+open(document_name * ".transcription.txt", "w") do io
 	for (page, lines_read) in zip(pages, predictions)
 		println(io, "[", basename(page.image), "]")
 		foreach(prediction -> println(io, prediction.text), lines_read)
 		println(io)
 	end
 end
+# Junicode, and Pollis Medieval Supplement for the characters of CATMuS Medieval it lacks, from the fonts of Pollis's documents
+font_folder = joinpath(homedir(), ".pollis", "documents", "build", "fonts")
+fonts_there = isfile(joinpath(font_folder, "Junicode-Regular.otf"))
+write_tex(document_name * ".transcription.tex", pages, predictions; title = basename(document_name),
+	font = fonts_there ? "Junicode-Regular.otf" : "Junicode", supplement = fonts_there ? "PollisMedievalSupplement-Regular.otf" : "",
+	supplement_characters = "\U107A5ᶞꞦ♡", font_path = fonts_there ? font_folder : "", right_to_left = base_direction === :R)
+println("Written: ", basename(document_name), ".transcription.txt and .transcription.tex, and the .transcription.json and .transcription.xml of each page")
 '''
 
-[[steps]]
-id = "text"
-title = "Display Transcribed Text"
-intro = "The text read on each line beside the page image, its words in red ink on the page in red, and those struck through in red struck through: point to a line to see its outline on the image, or to an outline to find its line. A transcription in the lines file is shown under the text read, for comparison. With a folder, the arrows and the list in the window's bar show another page."
+[[steps.substeps]]
+id = "display"
+title = "Display the Text"
+intro = "The text read on each line beside the page image, its words in red ink in red and those struck through in red struck through: point to a line to see its outline on the image, or to an outline to find its line. A transcription in the lines file is shown under the text read."
 
-[[steps.views]]
+[[steps.substeps.views]]
 kind = "lineText"
 file = "{{page:stem}}.{{format}}.transcription.json"
 when = "lines=find"
-empty = "The text shows here once the page is transcribed in Step 4."
+empty = "The text shows here once Step 6.4 has saved it."
 
-[[steps.views]]
+[[steps.substeps.views]]
 kind = "lineText"
 file = "{{linesFile:stem}}.transcription.json"
 when = "lines=own"
-empty = "The text shows here once the page is transcribed in Step 4."
+empty = "The text shows here once Step 6.4 has saved it."
 
-[[steps.actions]]
+[[steps.substeps.actions]]
 id = "printText"
 label = "The Text Read"
 desc = "The text read on each line, in the Julia REPL, one line of the page to a line, page after page."
 code = '''
-# predictions holds what Step 4 read: for each page, one entry per line, in reading order
+# predictions holds what Step 6 read: for each page, one entry per line, in reading order
 for (page, lines_read) in zip(pages, predictions)
 	println("[", basename(page.image), "]")
 	for prediction in lines_read
@@ -395,3 +603,116 @@ for (page, lines_read) in zip(pages, predictions)
 	end
 end
 '''
+
+[[steps]]
+id = "comparison"
+part = "Validation"
+title = "Comparisons"
+intro = "The text read measured against a ground truth, a transcription made by hand: the pages are matched by the names of their images."
+
+[[steps.substeps]]
+id = "truth"
+title = "Side by Side with the Ground Truth"
+intro = "The text read on each page beside its ground truth, aligned character by character, what differs in either marked."
+code = '''
+truth_path = expanduser(raw"{{truthFile}}")  # a ground truth file, or a folder of them
+# The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
+if basename(truth_path) == "ground_truth" && basename(dirname(truth_path)) == "leipzig_ms758"
+	mkpath(truth_path)
+	for folio in ("228r", "228v", "229r", "229v", "230r", "230v", "231r")
+		file = joinpath(truth_path, "UBL_Ms758_" * folio * ".xml")
+		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
+	end
+end
+# The lines of each page of a transcription, by the name of its image: an ALTO or PAGE file names it; a .txt file is named after it
+page_stem(name) = splitext(basename(name))[1]
+function transcribed_pages(path)
+	transcribed = Dict{String, Vector{String}}()
+	for file in page_files(path; extensions = (".xml", ".txt"))
+		if endswith(lowercase(file), ".xml")
+			page = read_page(file)
+			transcribed[page_stem(page.image)] = [line.text for line in page.lines]
+		else
+			transcribed[page_stem(file)] = readlines(file)
+		end
+	end
+	transcribed
+end
+truth = transcribed_pages(truth_path)
+compared = [(basename(page.image), [p.text for p in lines_read], truth[page_stem(page.image)])
+	for (page, lines_read) in zip(pages, predictions) if haskey(truth, page_stem(page.image))]
+isempty(compared) && error("No page of the ground truth has the name of a page read.")
+write_comparison(joinpath(document_folder, "transcription.comparison.json"), compared)
+println(length(compared), " of ", length(pages), " pages compared")
+'''
+
+[[steps.substeps.inputs]]
+id = "truthFile"
+label = "Ground Truth"
+tooltip = "An ALTO or PAGE file with the transcription of each line of a page, a .txt file named after the page image, or a folder of them. Left empty, the example's ground truth, made in eScriptorium by the CREMMA project, in data/examples/leipzig_ms758/ground_truth."
+default = "leipzig_ms758/ground_truth"
+defaultFolder = "data/examples"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.xml", "UBL_Ms758_228v.xml", "UBL_Ms758_229r.xml", "UBL_Ms758_229v.xml", "UBL_Ms758_230r.xml", "UBL_Ms758_230v.xml", "UBL_Ms758_231r.xml"]
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml", "txt"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+
+[[steps.substeps.views]]
+kind = "textCompare"
+file = "{{page:dir}}/transcription.comparison.json"
+empty = "The text read and its ground truth show here once the code of this step has run in the Julia REPL."
+
+[[steps.substeps]]
+id = "rates"
+title = "Character and Word Error Rates"
+intro = "The characters (or words) to insert, delete or replace to turn the text read into the ground truth, divided by the number of characters (or words) of the ground truth, on each page and on all of them, in NFD, a line break counting as a space."
+code = '''
+percent(rate) = rate === nothing ? "-" : string(round(100rate; digits = 1), "%")
+println(rpad("Page", 30), lpad("CER", 8), lpad("WER", 8), lpad("Characters", 12), lpad("Words", 8))
+for (name, read, truth_lines) in compared
+	rates = error_rates(read, truth_lines)
+	println(rpad(name, 30), lpad(percent(rates.cer), 8), lpad(percent(rates.wer), 8), lpad(rates.characters, 12), lpad(rates.words, 8))
+end
+total = error_rates(reduce(vcat, [c[2] for c in compared]), reduce(vcat, [c[3] for c in compared]))
+println(rpad("All pages", 30), lpad(percent(total.cer), 8), lpad(percent(total.wer), 8), lpad(total.characters, 12), lpad(total.words, 8))
+'''
+
+[[steps.substeps]]
+id = "others"
+title = "Other Combinations"
+intro = "The error rates of this transcription beside those of the recognition model on the lines of the ground truth, which leave out the errors of segmentation, and, when given, of another system's transcription of the same pages."
+code = '''
+# Each combination: its name and the lines it read on each page compared, by the name of its image
+combinations = Pair{String, Dict{String, Vector{String}}}[]
+push!(combinations, "This transcription (Steps 5 and 6)" => Dict(page_stem(name) => read for (name, read, _) in compared))
+# The recognition model on the lines of the ground truth, from ALTO or PAGE files with baselines
+truth_files = filter(file -> endswith(lowercase(file), ".xml"), page_files(truth_path; extensions = (".xml", ".txt")))
+truth_pages = filter(page -> haskey(truth, page_stem(page.image)) && isfile(page.image) && !isempty(page.lines), read_page.(truth_files))
+isempty(truth_pages) || push!(combinations, "The recognition model on the ground truth's lines" =>
+	Dict(page_stem(page.image) => [p.text for p in recognize(model, page; base_direction, colours = false)] for page in truth_pages))
+# Another system's transcription: ALTO or PAGE files, or .txt files named after the page images
+other_path = expanduser(raw"{{otherFile}}")
+isempty(strip(raw"{{otherFile}}")) || push!(combinations, basename(rstrip(other_path, '/')) => transcribed_pages(other_path))
+percent(rate) = rate === nothing ? "-" : string(round(100rate; digits = 1), "%")
+println(rpad("Combination", 52), lpad("Pages", 6), lpad("CER", 8), lpad("WER", 8))
+for (name, read) in combinations
+	common = [stem for stem in keys(truth) if haskey(read, stem)]
+	isempty(common) && continue
+	rates = error_rates(reduce(vcat, [read[stem] for stem in common]), reduce(vcat, [truth[stem] for stem in common]))
+	println(rpad(name, 52), lpad(length(common), 6), lpad(percent(rates.cer), 8), lpad(percent(rates.wer), 8))
+end
+'''
+
+[[steps.substeps.inputs]]
+id = "otherFile"
+label = "Another System's Transcription"
+tooltip = "Optional: the transcription of the same pages by another system, as ALTO or PAGE files (Kraken's, eScriptorium's, Transkribus's) or .txt files named after the page images, a file or a folder of them."
+default = ""
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml", "txt"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."

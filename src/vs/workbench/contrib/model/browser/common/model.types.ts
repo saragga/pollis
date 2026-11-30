@@ -276,9 +276,10 @@ export interface IModelStepView {
 	 * the text read on each line, as HistoricalATR.jl's `write_predictions` writes it, beside the image, a line and its
 	 * outline lit together. `model`: a recognition or segmentation model, as HistoricalATR.jl's `write_model_summary`
 	 * writes it, in two windows side by side: its layers, one after the other and as a diagram, and its alphabet or the
-	 * kinds of object it finds, in a table.
+	 * kinds of object it finds, in a table. `textCompare`: the text read on each page beside its ground truth, as
+	 * HistoricalATR.jl's `write_comparison` writes it, what differs marked, with the character and word error rates.
 	 */
-	readonly kind: 'layout' | 'lineText' | 'model';
+	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare';
 	readonly file: string;
 	/** The title of its window, when not that of its kind. */
 	readonly title?: string;
@@ -424,6 +425,8 @@ export interface IModelRow {
 /** A step of a Time Arrow panel (`[[steps]]`): a numbered pane. */
 export interface IModelStep {
 	readonly title: string;
+	/** The heading of the part of the panel the step opens, shown above it: the steps after it belong to the part too. */
+	readonly part?: string;
 	readonly intro: string;
 	/** Its dataset's id in Manage Challenge Datasets. */
 	readonly dataset: string;

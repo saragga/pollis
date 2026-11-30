@@ -307,6 +307,23 @@ export function createStepFilesWiring(
 				const classes = tables(record.classes);
 				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
 				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions } });
+			} else if (kind === 'textCompare') {
+				// The text read on each page beside its ground truth, as write_comparison writes it: each text cut into runs that
+				// match the other text or not, with the character and word error rates of the page and of all the pages
+				const json: unknown = JSON.parse(text);
+				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
+				const rate = (value: unknown) => typeof value === 'number' && isFinite(value) ? value : null;
+				const runs = (value: unknown) => (Array.isArray(value) ? value : [])
+					.filter((run): run is Record<string, unknown> => typeof run === 'object' && run !== null && typeof run.text === 'string')
+					.map(run => ({ text: run.text as string, same: run.same === true }));
+				const pages = (Array.isArray(record.pages) ? record.pages : [])
+					.filter((page): page is Record<string, unknown> => typeof page === 'object' && page !== null)
+					.map(page => ({ name: typeof page.name === 'string' ? page.name : '', cer: rate(page.cer), wer: rate(page.wer), read: runs(page.read), truth: runs(page.truth) }));
+				if (!pages.length) {
+					post({ found: false, error: localize('scaffoldViews.notComparison', "{0} compares no pages.", basename(file)) });
+					return;
+				}
+				post({ found: true, comparison: { pages, cer: rate(record.cer), wer: rate(record.wer) } });
 			} else {
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
@@ -372,7 +389,7 @@ export function createStepFilesWiring(
 				webview.postMessage({ command: 'stepViewData', key: view.key, found: false });
 				continue;
 			}
-			await watchView(view.key, view.kind === 'layout' || view.kind === 'model' ? view.kind : 'lineText', file);
+			await watchView(view.key, view.kind === 'layout' || view.kind === 'model' || view.kind === 'textCompare' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {

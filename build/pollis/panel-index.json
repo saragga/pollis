@@ -11118,6 +11118,20 @@
 			]
 		},
 		{
+			"id": "transcription",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.transcription",
+					"menuTitles": [
+						"Transcribe a Page..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/transcription.template.ts does not call buildScaffoldHtml"
+		},
+		{
 			"id": "transfer",
 			"title": "Transfer Learning and Fine-Tuning",
 			"source": "pollis",
@@ -11626,6 +11640,20 @@
 			"packages": [
 				"HistoricalGeography.jl"
 			]
+		},
+		{
+			"id": "wrds",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.wrds",
+					"menuTitles": [
+						"Wharton Research Data Services (WRDS)"
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/wrds.template.ts does not call buildScaffoldHtml"
 		},
 		{
 			"id": "xlsx",

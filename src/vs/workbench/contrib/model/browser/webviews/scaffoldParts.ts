@@ -10,6 +10,7 @@ import { fileInputHtml, filePreviewHtml, stepViewCss, stepViewHtml, stepViewJs }
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
+import { panelSteps } from '../common/tomlPanelData.js';
 
 /**
  * The parts of a scaffold panel that are not in its TOML data: at least the title and the
@@ -268,7 +269,7 @@ export function stepIntroHtml(step: IModelStep): string {
  * The body of step `number` (3, or 2.1 of a sub-step): its text, its dataset, its sections, its inputs, its code (in the
  * box `key`), views and actions, then its sub-steps.
  */
-function buildStepBodyHtml(step: IModelStep, number: number | string, key = stepKey(step)): string {
+function buildStepBodyHtml(step: IModelStep, number: number | string, key = stepKey(step), inputIds: ReadonlySet<string> = new Set()): string {
 	const parts: string[] = [];
 	if (step.intro) {
 		parts.push(stepIntroHtml(step));
@@ -307,18 +308,19 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.label), htmlEsc(action.desc)));
 	}
 	if (step.substeps?.length) {
-		parts.push(routeInputsHtml(step.substeps), substepsHtml(step.substeps, number, key));
+		parts.push(routeInputsHtml(step.substeps, inputIds), substepsHtml(step.substeps, number, key));
 	}
 	return parts.join('\n');
 }
 
 /**
  * The hidden inputs of the routes of sub-steps (`sets = "id=value"`), one select an input with a choice a value, the
- * first chosen: running a sub-step's code chooses its route.
+ * first chosen: running a sub-step's code chooses its route. A route that an input of the panel holds (`inputIds`), a
+ * radio input of a later step, say, which chooses it, has none.
  */
-function routeInputsHtml(substeps: readonly IModelStep[]): string {
+function routeInputsHtml(substeps: readonly IModelStep[], inputIds: ReadonlySet<string>): string {
 	const routes = new Map<string, string[]>();
-	for (const [id, value] of substeps.flatMap(substep => substep.sets ? [substep.sets.split('=')] : [])) {
+	for (const [id, value] of substeps.flatMap(substep => substep.sets ? [substep.sets.split('=')] : []).filter(([id]) => !inputIds.has(id))) {
 		const values = routes.get(id) ?? [];
 		if (!values.includes(value)) {
 			values.push(value);
@@ -387,6 +389,8 @@ function buildStepCodeJs(steps: readonly IModelStep[]): string {
  */
 function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: string): string {
 	const steps = data.steps ?? [];
+	// A route chosen by an input of the panel, a radio input say, has no hidden input of its own
+	const inputIds = new Set(panelSteps(data).flatMap(step => step.inputs.map(input => input.id)));
 	const hasNextSteps = !!data.actionGroups?.length;
 	const hasCode = hasNextSteps || steps.some(step => step.inputs.length || step.code.trim() || step.actions.length);
 	return buildWebviewHtml({
@@ -395,7 +399,7 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
 		beforeStepsHtml: buildMatrixHtml(data.matrix),
-		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1) })),
+		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}) })),
 		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS,
 		...(hasCode ? {
 			stepSetupJs,
