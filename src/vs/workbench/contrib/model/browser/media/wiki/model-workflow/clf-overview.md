@@ -4,7 +4,7 @@ Classification performance is the agreement between a model's predictions and th
 
 ## What the Classification Performance Panel Does and Its Julia Stack
 
-The panel assesses a binary classifier that has already made its predictions, and it trains nothing itself. Its measures come through MLJ.jl, described by [Blaom, Kiraly, Lienart, Simillides, Arenas and Vollmer (2020)](#ref-BKLSA...2020a).
+The panel assesses a binary classifier that has already made its predictions, and it trains nothing itself. Its measures come through MLJ.jl, described by [Blaom et al. (2020)](#ref-BKLSA...2020a).
 
 | Item | In Classification Performance |
 |---|---|

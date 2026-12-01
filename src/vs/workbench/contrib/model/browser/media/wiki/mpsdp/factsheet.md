@@ -30,7 +30,7 @@ Both programs start with `Random.seed!(1)`, so the random defaults are the same 
 |---|---|---|
 | Clarabel | Interior point, with a homogeneous embedding | [Goulart and Chen (2024)](#ref-GC2024a) |
 | COSMO | Operator splitting, with chordal decomposition for sparse SDPs | [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) |
-| SCS | Operator splitting, with a homogeneous self-dual embedding | [O'Donoghue, Chu, Parikh and Boyd (2016)](#ref-OCPB2016a) |
+| SCS | Operator splitting, with a homogeneous self-dual embedding | [O'Donoghue et al. (2016)](#ref-OCPB2016a) |
 | Hypatia | Generic conic primal-dual interior point, written in Julia | [Coey, Kapelevich and Vielma (2022)](#ref-CKV2022a) |
 
 All four are called through JuMP, so changing **Solver** changes nothing else in the model.

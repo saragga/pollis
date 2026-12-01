@@ -27,13 +27,13 @@ Stop when **Extract Minimiser** returns points whose values equal the bound, sin
 | Large or sparse problems | COSMO | Operator splitting, with chordal decomposition |
 | Very large problems | SCS | Operator splitting, with a homogeneous self-dual embedding |
 
-[Goulart and Chen (2024)](#ref-GC2024a), [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) and [O'Donoghue, Chu, Parikh and Boyd (2016)](#ref-OCPB2016a) describe the three methods. For **Extract Minimiser**, [Laurent (2009)](#ref-Lau2009a) points out that primal-dual interior-point methods following the central path return, under certain conditions, an optimal solution of maximum rank, from which all the global minimisers can be read when the rank condition holds. **Solver Comparison** runs the three on the problem at hand.
+[Goulart and Chen (2024)](#ref-GC2024a), [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) and [O'Donoghue et al. (2016)](#ref-OCPB2016a) describe the three methods. For **Extract Minimiser**, [Laurent (2009)](#ref-Lau2009a) points out that primal-dual interior-point methods following the central path return, under certain conditions, an optimal solution of maximum rank, from which all the global minimisers can be read when the rank condition holds. **Solver Comparison** runs the three on the problem at hand.
 
 ## How large can n and the degree be?
 
 The Gram matrix of a dense polynomial of degree 2d in n variables has C(n + d, d) rows, and [Parrilo (2003)](#ref-Par2003a) shows that the semidefinite program grows polynomially when either n or d is fixed. The size is not polynomial when both grow together.
 
-The SumOfSquares.jl documentation, by [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a), describes ways to reduce the size: the Newton polytope, sparsity and symmetry.
+The SumOfSquares.jl documentation, by [Legat et al. (2023)](#ref-LWLP2023a), describes ways to reduce the size: the Newton polytope, sparsity and symmetry.
 
 ## When is another panel the better place?
 

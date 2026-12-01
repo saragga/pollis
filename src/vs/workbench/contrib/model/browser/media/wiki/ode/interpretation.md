@@ -6,11 +6,11 @@ How to read the outputs: estimates and their scale, objective values, the two ki
 
 The fits run on the log10 scale, and **Parameter Values** maps every estimate back to the linear scale, next to the value that simulated the data when the built-in problem is used.
 
-An estimate close to its true value is reassuring, but [Villaverde, Fröhlich, Weindl, Hasenauer and Banga (2019)](#ref-VFWHB2019a) remark that a good agreement of model output and data does not imply that the parameter estimates are correct or reliable. The intervals and the identifiability outputs say how far the data pin each estimate down.
+An estimate close to its true value is reassuring, but [Villaverde et al. (2019)](#ref-VFWHB2019a) remark that a good agreement of model output and data does not imply that the parameter estimates are correct or reliable. The intervals and the identifiability outputs say how far the data pin each estimate down.
 
 ## Objective values
 
-**Single-Start** and **Multi-Start** report the negative log-likelihood at the best fit. [Raue, Schilling, Bachmann, Matteson, Schelker, Kaschek, Hug, Kreutz, Harms, Theis, Klingmüller and Timmer (2013)](#ref-RSBMS...2013a) note that minimising the negative logarithm of the likelihood is mathematically equivalent to maximising the likelihood, because the logarithm is a monotonic function.
+**Single-Start** and **Multi-Start** report the negative log-likelihood at the best fit. [Raue et al. (2013)](#ref-RSBMS...2013a) note that minimising the negative logarithm of the likelihood is mathematically equivalent to maximising the likelihood, because the logarithm is a monotonic function.
 
 Objective values compare fits of the same data and noise model: a lower value is a better fit. In **Compare Optimizers**, an optimiser "reaches the best" from a start when its final value lies within 0.1 of the best value over all four optimisers, and the median run time is printed alongside.
 
@@ -21,7 +21,7 @@ Objective values compare fits of the same data and noise model: a lower value is
 | **Profile Likelihood** | Likelihood-based, at **Confidence Level** | May be asymmetric, with "open" ends |
 | **Single-Start**, **Multi-Start** | Wald 95%, ±1.96 standard errors from the Fisher information | Symmetric on the log10 scale |
 
-A Wald interval that is symmetric on the log10 scale is asymmetric on the linear scale. An open end of a profile interval means the profile never crossed the threshold on that side, the sign of practical non-identifiability in the sense of [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a).
+A Wald interval that is symmetric on the log10 scale is asymmetric on the linear scale. An open end of a profile interval means the profile never crossed the threshold on that side, the sign of practical non-identifiability in the sense of [Raue et al. (2009)](#ref-RKMBS...2009a).
 
 ## Predictions
 

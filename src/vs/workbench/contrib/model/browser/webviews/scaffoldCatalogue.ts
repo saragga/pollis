@@ -1,0 +1,672 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Antonio Saragga Seabra
+ *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { localize } from '../../../../../nls.js';
+import { htmlEsc } from './scaffoldParts.js';
+import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript } from './webviewPager.js';
+import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
+
+/*
+ * The Catalogue style of the scaffold: a page whose middle is a table of things to browse, filter and pick from, as
+ * Model Zoo lists the models of PollisCompetitions.jl. Search finds rows by their words; Filter by shows the values of a
+ * column, to tick those to keep, and a value in a cell filters by it when clicked; a heading sorts the rows; Expand
+ * shows a row's details under it; the pager shows them some rows at a time. With `actions`, a tick box picks each row,
+ * and a row of buttons acts on those picked. The page's handler reads its data and sends it as rows of cells
+ * (`ICatalogueState`); the page draws them, the same on every catalogue.
+ */
+
+/** A column of a catalogue, in the order of the table. */
+export interface ICatalogueColumn {
+	readonly id: string;
+	readonly label: string;
+	/** Said when the pointer is on its heading. */
+	readonly hint: string;
+	/** `title`: the row's name, in bold, which ties of the sort are ordered by; `number`: on the right. */
+	readonly kind?: 'title' | 'number';
+	/** Offered by Filter by: the values of its tags, or its text when it has none. */
+	readonly filter?: boolean;
+}
+
+/** A value of a cell that filters by itself when clicked. */
+export interface ICatalogueTag {
+	readonly value: string;
+	/** The filter it adds, when not that of its column: one of the catalogue's `filters`. */
+	readonly field?: string;
+	/** The name of a package or path, in yellow. */
+	readonly yellow?: boolean;
+}
+
+/** A cell of a row: its text, then its tags; or a number. */
+export interface ICatalogueCell {
+	readonly text?: string;
+	/** Its text in yellow, a package's name. */
+	readonly yellow?: boolean;
+	/** Its text greyed, as "Not Yet": the rows with it come last in either order, and so does its value in Filter by. */
+	readonly muted?: boolean;
+	readonly tags?: readonly ICatalogueTag[];
+	readonly number?: number;
+	/** Said when the pointer is on the cell. */
+	readonly hint?: string;
+	/** What it sorts by, when not its text or number. */
+	readonly sort?: string | number;
+}
+
+/** A line of a row's details: what it is (greyed), its text, and a link after it. */
+export interface ICatalogueDetailLine {
+	readonly label?: string;
+	readonly text: string;
+	readonly url?: string;
+	readonly urlText?: string;
+}
+
+/** A part of a row's details, under its heading. */
+export interface ICatalogueDetailSection {
+	readonly heading: string;
+	readonly lines: readonly ICatalogueDetailLine[];
+}
+
+/** A row of a catalogue, its cells by the ids of the columns. */
+export interface ICatalogueRow {
+	readonly id: string;
+	readonly cells: Readonly<Record<string, ICatalogueCell>>;
+	/** The words Search finds the row by; by default the text of its title column. */
+	readonly search?: string;
+	/** Shown under the row by Expand; a catalogue without them has no Expand. */
+	readonly details?: readonly ICatalogueDetailSection[];
+}
+
+/** A button of the row that acts on the rows picked. */
+export interface ICatalogueAction {
+	readonly id: string;
+	readonly label: string;
+	readonly hint: string;
+}
+
+/** What the page's handler sends: the rows, or why it could not read them. */
+export interface ICatalogueState {
+	readonly command: 'state';
+	readonly rows?: readonly ICatalogueRow[];
+	/** Said after the count of the rows shown, of all the rows. */
+	readonly summary?: string;
+	/** Said when the pointer is on the count: the version of the data, say. */
+	readonly countHint?: string;
+	readonly error?: string;
+}
+
+/**
+ * What a catalogue sends its handler: `ready` once loaded, when the handler sends its state; `rows`, the rows per page
+ * chosen, to keep (`storeRows` of webviewPager.ts); `link`, a link clicked, to open; `action`, a button of `actions`
+ * pressed, with the ids of the rows picked.
+ */
+export type CatalogueMessage =
+	| { readonly command: 'ready' }
+	| { readonly command: 'rows'; readonly rows: number }
+	| { readonly command: 'link'; readonly url: string }
+	| { readonly command: 'action'; readonly action: string; readonly ids: readonly string[] };
+
+/** A catalogue page: its texts, columns and buttons, made with `localize` by the page. */
+export interface ICataloguePage {
+	readonly title: string;
+	readonly introHtml: string;
+	readonly omitPoweredBy?: boolean;
+	/** The page's CSS, starting with `compareCss` of compareShared.ts for the buttons of `actions`. */
+	readonly extraCss: string;
+	readonly columns: readonly ICatalogueColumn[];
+	/** Further filters of Filter by, after those of the columns, which tags of the cells name in their `field`. */
+	readonly filters?: readonly { readonly id: string; readonly label: string; readonly hint: string }[];
+	/** The column sorted by at first; by default the title column. */
+	readonly sortColumn?: string;
+	/** The rows per page at first, as the user last chose them. */
+	readonly rows: number;
+	readonly actions?: readonly ICatalogueAction[];
+	readonly text: {
+		/** "{0} of {1} models". */
+		readonly count: string;
+		readonly searchHint: string;
+		readonly noMatch: string;
+		readonly loading: string;
+		/** "The Model Catalog could not be read: {0}". */
+		readonly unreadable: string;
+	};
+}
+
+const CATALOGUE_CSS = `
+		.catalogue button.link, .pager button.link { color: var(--vscode-textLink-foreground); cursor: pointer; background: none; border: none; padding: 0; font: inherit; }
+		.catalogue button.link:hover, .pager button.link:hover { text-decoration: underline; }
+		.pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); }
+		.pager button.link:disabled { color: var(--vscode-disabledForeground); cursor: default; text-decoration: none; }
+		.catalogue .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+		.catalogue .controls .count { margin-left: auto; color: var(--vscode-descriptionForeground); font-size: 12px; text-align: right; }
+		.catalogue input:not([type=checkbox]), .catalogue select { font-family: var(--vscode-font-family); font-size: 12px; padding: 4px 6px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
+		.catalogue select { color: var(--vscode-dropdown-foreground); background: var(--vscode-dropdown-background); border-color: var(--vscode-dropdown-border, var(--vscode-widget-border)); }
+		.catalogue input#search { width: 200px; }
+		.catalogue .controls label { font-size: 12px; white-space: nowrap; }
+		/* The values of the column chosen in Filter by, each a tick with the number of rows that have it */
+		.catalogue .filterValues { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--vscode-widget-border); border-radius: 3px; }
+		.catalogue .filterValues label { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+		.catalogue .filterValues .number { color: var(--vscode-descriptionForeground); }
+		.catalogue .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+		.catalogue .chips:empty { display: none; }
+		.catalogue button.chip { font: inherit; font-size: 11px; cursor: pointer; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--vscode-focusBorder); background: none; color: var(--vscode-foreground); }
+		/* The buttons that act on the rows picked, and how many are picked */
+		.catalogue .actionsBar { margin-top: 8px; flex-wrap: wrap; }
+		.catalogue .actionsBar .picked { font-size: 12px; color: var(--vscode-descriptionForeground); }
+		.catalogue .problems { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--vscode-editorWarning-foreground); font-size: 12px; }
+		.catalogue table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+		.catalogue th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground); text-align: left; padding: 6px 8px; vertical-align: bottom; }
+		.catalogue td { vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--vscode-widget-border); line-height: 1.4; font-size: 12px; }
+		.catalogue tr.catalogueRow:hover td, .catalogue tr.catalogueRow.opened td { background: var(--vscode-list-hoverBackground); }
+		.catalogue tr.catalogueRow.picked td { background: var(--vscode-list-inactiveSelectionBackground); }
+		.catalogue td.tickCell, .catalogue th.tickCell, .catalogue td.expandCell, .catalogue th.expandCell { width: 1%; text-align: center; }
+		.catalogue td.titleCell { min-width: 200px; font-size: 13px; font-weight: 600; }
+		.catalogue td.number, .catalogue th.number { text-align: right; }
+		.catalogue .muted { color: var(--vscode-descriptionForeground); }
+		.catalogue .yellow { color: #e8a33d; }
+		body.vscode-light .catalogue .yellow { color: #a8650d; }
+		/* Expand and Restore Size, in the first column of a row */
+		.catalogue button.expand { display: block; margin: 0 auto; padding: 2px; line-height: 0; cursor: pointer; background: none; border: none; border-radius: 3px; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
+		.catalogue button.expand:hover { background: var(--vscode-toolbar-hoverBackground); }
+		.catalogue button.expand svg { width: 14px; height: 14px; }
+		.catalogue button.tag { font: inherit; font-size: 11px; cursor: pointer; margin: 0 4px 2px 0; padding: 0 6px; border-radius: 3px; background: none; color: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-widget-border); }
+		.catalogue button.tag:hover { border-color: var(--vscode-focusBorder); color: var(--vscode-foreground); }
+		.catalogue .cellText + button.tag { margin-left: 6px; }
+		/* The details of the row expanded, under it */
+		.catalogue tr.detailsRow > td { padding: 4px 16px 16px 16px; background: var(--vscode-editor-background); }
+		.catalogue .details h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground); margin: 14px 0 4px 0; }
+		.catalogue .details .detailLine { margin-bottom: 4px; }
+`;
+
+/** The script of a catalogue, after `TABLE` and `TEXT`, which hold its columns and texts. */
+const CATALOGUE_JS = `
+	// Expand and Restore Size: corners pointing out, and in
+	const EXPAND_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>';
+	const RESTORE_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg>';
+	const COLUMNS = TABLE.columns;
+	const FILTERS = [...COLUMNS.filter(column => column.filter), ...TABLE.filters];
+	const TITLE = (COLUMNS.find(column => column.kind === 'title') || COLUMNS[0]).id;
+	const ACTIONS = TABLE.actions;
+
+	let catalogue;
+	let filters = {};
+	let filterField = '';
+	let search = '';
+	let sortField = TABLE.sortColumn || TITLE;
+	let sortDescending = false;
+	let page = 0;
+	let rows = TABLE.rows;
+	let opened = '';
+	let stuck = false;
+	let picked = new Set();
+	let shownRows = [];
+	const filterSelect = document.getElementById('filterField');
+
+	function element(tag, className, content) {
+		const node = document.createElement(tag);
+		if (className) { node.className = className; }
+		if (content !== undefined) { node.textContent = String(content); }
+		return node;
+	}
+	function format(template, ...values) {
+		return values.reduce((result, value, index) => result.split('{' + index + '}').join(String(value)), template);
+	}
+	function filterOf(name) {
+		return FILTERS.find(candidate => candidate.id === name);
+	}
+	function titleOf(row) {
+		return (row.cells[TITLE] && row.cells[TITLE].text) || '';
+	}
+	// The values of a row that Filter by and the tags of its cells know it by; those of greyed cells come last
+	const mutedValues = new Set();
+	function valuesOf(row, field) {
+		const values = [];
+		for (const column of COLUMNS) {
+			const cell = row.cells[column.id];
+			if (!cell) { continue; }
+			const tags = cell.tags || [];
+			for (const tag of tags) {
+				if ((tag.field || column.id) === field) { values.push(tag.value); }
+			}
+			if (column.id === field && column.filter && cell.text && !tags.length) {
+				values.push(cell.text);
+				if (cell.muted) { mutedValues.add(cell.text); }
+			}
+		}
+		return values;
+	}
+	function valuesOfColumn(field) {
+		const values = [...new Set(catalogue.flatMap(row => valuesOf(row, field)))].sort((a, b) => a.localeCompare(b));
+		return [...values.filter(value => !mutedValues.has(value)), ...values.filter(value => mutedValues.has(value))];
+	}
+	function matches(row) {
+		const words = (row.search || titleOf(row)).toLowerCase();
+		if (search && !search.split(' ').filter(word => word).every(word => words.includes(word))) {
+			return false;
+		}
+		return Object.entries(filters).every(([field, chosen]) => !chosen.length || valuesOf(row, field).some(value => chosen.includes(value)));
+	}
+	function sortValue(row, name) {
+		const cell = row.cells[name];
+		if (!cell) { return undefined; }
+		if (cell.sort !== undefined) { return typeof cell.sort === 'string' ? cell.sort.toLowerCase() : cell.sort; }
+		if (cell.muted) { return undefined; }
+		if (typeof cell.number === 'number') { return cell.number; }
+		const text = [cell.text, ...(cell.tags || []).map(tag => tag.value)].filter(part => part).join(' ').toLowerCase();
+		return text || undefined;
+	}
+	// The rows without the value come last, in either order
+	function compare(a, b) {
+		const x = sortValue(a, sortField);
+		const y = sortValue(b, sortField);
+		if (x === undefined || y === undefined) {
+			return x === y ? titleOf(a).localeCompare(titleOf(b)) : x === undefined ? 1 : -1;
+		}
+		const order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+		return (sortDescending ? -order : order) || titleOf(a).localeCompare(titleOf(b));
+	}
+
+	function tag(field, value, yellow) {
+		const button = element('button', 'tag' + (yellow ? ' yellow' : ''), value);
+		button.dataset.field = field;
+		button.dataset.value = value;
+		button.title = TEXT.addFilter;
+		return button;
+	}
+	function link(url, label) {
+		const button = element('button', 'link', label);
+		button.dataset.url = url;
+		button.title = url;
+		return button;
+	}
+	function hasDetails() {
+		return catalogue.some(row => row.details && row.details.length);
+	}
+	function tickBox(id, checked, label) {
+		const tick = element('input');
+		tick.type = 'checkbox';
+		tick.checked = checked;
+		tick.setAttribute('aria-label', label);
+		if (id) { tick.dataset.pick = id; }
+		return tick;
+	}
+
+	function drawHead() {
+		const head = document.getElementById('head');
+		head.textContent = '';
+		if (ACTIONS.length) {
+			const all = shownRows.length > 0 && shownRows.every(row => picked.has(row.id));
+			const tick = head.appendChild(element('th', 'tickCell')).appendChild(tickBox('', all, TEXT.pickAll));
+			tick.id = 'pickAll';
+			tick.title = TEXT.pickAll;
+		}
+		if (hasDetails()) {
+			head.appendChild(element('th', 'expandCell'));
+		}
+		for (const declared of COLUMNS) {
+			const heading = element('th', 'sortable' + (declared.kind === 'number' ? ' number' : ''));
+			heading.dataset.sort = declared.id;
+			heading.title = declared.hint + '. ' + TEXT.sortHint;
+			setSortArrow(heading, declared.label, declared.id === sortField, sortDescending);
+			head.appendChild(heading);
+		}
+	}
+	function expandButton(row) {
+		const expand = element('button', 'expand');
+		if (!row.details || !row.details.length) { expand.hidden = true; }
+		expand.dataset.expand = row.id;
+		expand.innerHTML = row.id === opened ? RESTORE_ICON : EXPAND_ICON;
+		expand.title = row.id === opened ? TEXT.restore : TEXT.expand;
+		expand.setAttribute('aria-label', expand.title);
+		expand.setAttribute('aria-expanded', String(row.id === opened));
+		return expand;
+	}
+	function cellElement(column, cell) {
+		const td = element('td', column.kind === 'title' ? 'titleCell' : column.kind === 'number' ? 'number' : '');
+		if (!cell) { return td; }
+		if (cell.hint) { td.title = cell.hint; }
+		if (typeof cell.number === 'number') {
+			td.textContent = String(cell.number);
+			return td;
+		}
+		if (cell.text) {
+			td.appendChild(element('span', 'cellText' + (cell.muted ? ' muted' : cell.yellow ? ' yellow' : ''), cell.text));
+		}
+		for (const value of cell.tags || []) {
+			td.appendChild(tag(value.field || column.id, value.value, value.yellow));
+		}
+		return td;
+	}
+	function rowElement(row, withDetails) {
+		const tr = element('tr', 'catalogueRow' + (row.id === opened ? ' opened' : '') + (picked.has(row.id) ? ' picked' : ''));
+		if (ACTIONS.length) {
+			tr.appendChild(element('td', 'tickCell')).appendChild(tickBox(row.id, picked.has(row.id), titleOf(row)));
+		}
+		if (withDetails) {
+			tr.appendChild(element('td', 'expandCell')).appendChild(expandButton(row));
+		}
+		for (const column of COLUMNS) {
+			tr.appendChild(cellElement(column, row.cells[column.id]));
+		}
+		return tr;
+	}
+	// The row's details, under it: each part under its heading, a line its label, its text and its link
+	function detailsRow(row, span) {
+		const tr = element('tr', 'detailsRow');
+		const cell = tr.appendChild(element('td'));
+		cell.colSpan = span;
+		const details = cell.appendChild(element('div', 'details'));
+		for (const section of row.details || []) {
+			details.appendChild(element('h3', '', section.heading));
+			for (const line of section.lines) {
+				const node = details.appendChild(element('div', 'detailLine'));
+				if (line.label) { node.appendChild(element('span', 'muted', line.label + ': ')); }
+				node.append(line.text);
+				if (line.url) {
+					node.append(' ');
+					node.appendChild(link(line.url, line.urlText || line.url));
+				}
+			}
+		}
+		return tr;
+	}
+
+	// Filter by: None, a separator, then each filter, made when the rows come
+	function buildFilters() {
+		filterSelect.textContent = '';
+		filterSelect.appendChild(element('option', '', TEXT.none)).value = '';
+		filterSelect.appendChild(element('hr'));
+		for (const declared of FILTERS) {
+			const option = filterSelect.appendChild(element('option', '', declared.label));
+			option.value = declared.id;
+			option.title = declared.hint;
+		}
+		filterSelect.value = filterField;
+	}
+	// The filters with the number of their values ticked, and the values of the one chosen, each with the number of
+	// rows that have it; then a chip for each value ticked, of any filter
+	function drawFilters() {
+		for (const option of filterSelect.options) {
+			if (option.value) {
+				const chosen = filters[option.value] || [];
+				option.textContent = filterOf(option.value).label + (chosen.length ? ' (' + chosen.length + ')' : '');
+			}
+		}
+		const values = document.getElementById('filterValues');
+		values.textContent = '';
+		values.hidden = !filterField;
+		if (filterField) {
+			const chosen = filters[filterField] || [];
+			for (const value of valuesOfColumn(filterField)) {
+				const count = catalogue.filter(row => valuesOf(row, filterField).includes(value)).length;
+				const option = values.appendChild(element('label'));
+				const tick = option.appendChild(element('input'));
+				tick.type = 'checkbox';
+				tick.dataset.field = filterField;
+				tick.dataset.value = value;
+				tick.checked = chosen.includes(value);
+				option.append(value);
+				option.appendChild(element('span', 'number', count));
+			}
+		}
+		const chips = document.getElementById('chips');
+		chips.textContent = '';
+		for (const [field, chosen] of Object.entries(filters)) {
+			for (const value of chosen) {
+				const chip = chips.appendChild(element('button', 'chip', filterOf(field).label + ': ' + value + ' ' + TEXT.times));
+				chip.dataset.field = field;
+				chip.dataset.value = value;
+				chip.title = TEXT.removeFilter;
+			}
+		}
+		document.getElementById('clearFilters').hidden = !Object.keys(filters).length;
+	}
+	function setFilter(field, value, on) {
+		const chosen = (filters[field] || []).filter(other => other !== value);
+		if (on) {
+			chosen.push(value);
+		}
+		if (chosen.length) {
+			filters[field] = chosen;
+		} else {
+			delete filters[field];
+		}
+		page = 0;
+		render();
+	}
+
+	function fillPager(shown, pages) {
+		const pager = document.getElementById('pager');
+		pager.textContent = '';
+		pager.hidden = shown <= TABLE.fewestRows;
+		if (pages > 1) {
+			const turn = (label, to) => {
+				const button = element('button', 'link', label);
+				button.disabled = to < 0 || to >= pages;
+				button.addEventListener('click', () => { page = to; render(); });
+				return button;
+			};
+			pager.append(turn(TEXT.previous, page - 1), element('span', '', format(TEXT.page, page + 1, pages)), turn(TEXT.next, page + 1));
+		}
+		pager.append(rowsChoice(rows, chosen => {
+			page = firstPageAfter(page, rows, chosen);
+			rows = chosen;
+			vscode.postMessage({ command: 'rows', rows });
+			render();
+		}));
+	}
+	// How many rows are picked, beside the buttons that act on them
+	function drawPicked(note) {
+		const status = document.getElementById('picked');
+		if (status) { status.textContent = note || (picked.size ? format(TEXT.picked, picked.size) : TEXT.pickFirst); }
+	}
+
+	function render() {
+		if (!catalogue) {
+			return;
+		}
+		drawFilters();
+		shownRows = catalogue.filter(matches).sort(compare);
+		drawHead();
+		const withDetails = hasDetails();
+		const size = rowsPerPage(rows, shownRows.length);
+		const pages = Math.max(1, Math.ceil(shownRows.length / size));
+		page = Math.min(page, pages - 1);
+		const body = document.getElementById('rows');
+		body.textContent = '';
+		for (const row of shownRows.slice(page * size, (page + 1) * size)) {
+			body.appendChild(rowElement(row, withDetails));
+			if (row.id === opened) {
+				body.appendChild(detailsRow(row, COLUMNS.length + (withDetails ? 1 : 0) + (ACTIONS.length ? 1 : 0)));
+			}
+		}
+		fillPager(shownRows.length, pages);
+		document.getElementById('count').textContent = format(TABLE.count, shownRows.length, catalogue.length) + (TABLE.summary ? ' ' + TEXT.dot + ' ' + TABLE.summary : '');
+		document.getElementById('table').hidden = !shownRows.length;
+		const note = document.getElementById('note');
+		note.hidden = !!shownRows.length;
+		note.textContent = TABLE.noMatch;
+		drawPicked();
+	}
+
+	filterSelect.addEventListener('change', () => {
+		filterField = filterSelect.value;
+		render();
+	});
+	document.getElementById('search').addEventListener('input', event => {
+		search = event.target.value.trim().toLowerCase();
+		page = 0;
+		render();
+	});
+	document.getElementById('filterValues').addEventListener('change', event => {
+		const box = event.target;
+		if (box.dataset && box.dataset.field) {
+			setFilter(box.dataset.field, box.dataset.value, box.checked);
+		}
+	});
+	// A row's tick picks it; the heading's picks, or unpicks, every row the search and the filters show
+	document.getElementById('table').addEventListener('change', event => {
+		const box = event.target;
+		if (box.id === 'pickAll') {
+			const all = box.checked;
+			shownRows.forEach(row => all ? picked.add(row.id) : picked.delete(row.id));
+			render();
+		} else if (box.dataset && box.dataset.pick) {
+			if (box.checked) { picked.add(box.dataset.pick); } else { picked.delete(box.dataset.pick); }
+			render();
+		}
+	});
+	document.getElementById('head').addEventListener('click', event => {
+		const heading = event.target.closest('th.sortable');
+		if (!heading) {
+			return;
+		}
+		if (heading.dataset.sort === sortField) {
+			sortDescending = !sortDescending;
+		} else {
+			sortField = heading.dataset.sort;
+			sortDescending = false;
+		}
+		render();
+	});
+	document.addEventListener('click', event => {
+		const target = event.target;
+		const expand = target.closest('button[data-expand]');
+		if (expand) {
+			opened = opened === expand.dataset.expand ? '' : expand.dataset.expand;
+			render();
+			return;
+		}
+		const action = target.closest('button[data-action]');
+		if (action) {
+			// Nothing picked: the button says why it did nothing, rather than being disabled
+			if (!picked.size) {
+				drawPicked(TEXT.pickFirst);
+				return;
+			}
+			vscode.postMessage({ command: 'action', action: action.dataset.action, ids: [...picked] });
+			return;
+		}
+		const tagButton = target.closest('button.tag');
+		const chip = target.closest('button.chip');
+		const linkButton = target.closest('button[data-url]');
+		if (tagButton) {
+			setFilter(tagButton.dataset.field, tagButton.dataset.value, true);
+		} else if (chip) {
+			setFilter(chip.dataset.field, chip.dataset.value, false);
+		} else if (linkButton) {
+			vscode.postMessage({ command: 'link', url: linkButton.dataset.url });
+		} else if (target.id === 'clearFilters') {
+			filters = {};
+			page = 0;
+			render();
+		}
+	});
+	window.addEventListener('message', event => {
+		const message = event.data;
+		if (message.command !== 'state') {
+			return;
+		}
+		const problems = document.getElementById('problems');
+		problems.hidden = !message.error;
+		if (message.error) {
+			problems.textContent = format(TABLE.unreadable, message.error);
+			document.getElementById('count').textContent = '';
+			return;
+		}
+		catalogue = message.rows || [];
+		TABLE.summary = message.summary || '';
+		document.getElementById('count').title = message.countHint || '';
+		// Rows no longer there are no longer picked
+		const ids = new Set(catalogue.map(row => row.id));
+		picked = new Set([...picked].filter(id => ids.has(id)));
+		mutedValues.clear();
+		buildFilters();
+		render();
+		if (!stuck) {
+			stuck = true;
+			stickBand(document.getElementById('band'), document.getElementById('table'));
+		}
+	});
+	vscode.postMessage({ command: 'ready' });
+`;
+
+/** The HTML of a catalogue page, drawn by the scaffold from `page`; its rows come from the handler's `state` message. */
+export function buildCatalogueHtml(page: ICataloguePage): string {
+	const text = {
+		search: localize('catalogue.search', "Search:"),
+		filterBy: localize('catalogue.filterBy', "Filter by:"),
+		none: localize('catalogue.none', "None"),
+		clearFilters: localize('catalogue.clearFilters', "Clear Filters"),
+		addFilter: localize('catalogue.addFilter', "Show only the rows with this value"),
+		removeFilter: localize('catalogue.removeFilter', "Remove this filter"),
+		expand: localize('catalogue.expand', "Expand"),
+		restore: localize('catalogue.restore', "Restore Size"),
+		previous: localize('catalogue.previous', "Previous"),
+		next: localize('catalogue.next', "Next"),
+		page: localize('catalogue.page', "Page {0} of {1}"),
+		pickAll: localize('catalogue.pickAll', "Pick every row shown, or none"),
+		picked: localize('catalogue.picked', "{0} picked"),
+		pickFirst: localize('catalogue.pickFirst', "Tick the rows to act on first."),
+		sortHint: sortHint(),
+		times: '×',
+		dot: '·',
+	};
+	const table = {
+		columns: page.columns,
+		filters: page.filters ?? [],
+		actions: page.actions ?? [],
+		sortColumn: page.sortColumn ?? '',
+		rows: page.rows,
+		fewestRows: FEWEST_ROWS,
+		count: page.text.count,
+		noMatch: page.text.noMatch,
+		unreadable: page.text.unreadable,
+		summary: '',
+	};
+	const actionsHtml = page.actions?.length
+		? `\n\t\t<div class="row bar actionsBar">${page.actions.map((action, index) => `<button class="action${index === 0 ? ' current' : ''}" data-action="${htmlEsc(action.id)}" title="${htmlEsc(action.hint)}">${htmlEsc(action.label)}</button>`).join('')}<span class="picked" id="picked"></span></div>`
+		: '';
+	// Safe inside the page's script: no "</script>" can close it early
+	const literal = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c');
+	return buildWebviewHtml({
+		title: page.title,
+		omitPoweredBy: page.omitPoweredBy,
+		omitNextSteps: true,
+		introHtml: page.introHtml,
+		extraCss: `${page.extraCss}
+${rowsChoiceCss}
+${stickyHeadCss}
+${sortHeadingsCss}
+${CATALOGUE_CSS}`,
+		bodyHtml: `
+<div class="catalogue">
+	<div class="problems" id="problems" hidden></div>
+	<div class="stickyBand" id="band">
+		<div class="controls">
+			<label>${htmlEsc(text.search)} <input type="search" id="search" title="${htmlEsc(page.text.searchHint)}"></label>
+			<label>${htmlEsc(text.filterBy)} <select id="filterField"></select></label>
+			<button class="link" id="clearFilters" hidden>${htmlEsc(text.clearFilters)}</button>
+			<span class="count" id="count">${htmlEsc(page.text.loading)}</span>
+		</div>
+		<div class="filterValues" id="filterValues" hidden></div>
+		<div class="chips" id="chips"></div>${actionsHtml}
+	</div>
+	<table class="stickyHead" id="table" hidden>
+		<thead><tr id="head"></tr></thead>
+		<tbody id="rows"></tbody>
+	</table>
+	<p class="hint" id="note" hidden></p>
+	<div class="pager" id="pager" hidden></div>
+</div>
+`,
+		pageScriptJs: `
+	const TEXT = ${literal(text)};
+	const TABLE = ${literal(table)};
+	${rowsChoiceScript()}
+	${stickyHeadScript()}
+	${sortHeadingsScript()}
+	${page.actions?.length ? ONE_BLUE_BUTTON_JS : ''}
+	${CATALOGUE_JS}`,
+	});
+}

@@ -13,7 +13,7 @@ Each seed tied to a work appears as a dot, the hover names the ties, and clickin
 **Ask Semantic Scholar About the Citations** fetches, for the works in the pool, the sentences that cite a seed, why they cite it (Background, Method or Result) and whether the citation is influential. Reading those sentences is a quick way of telling a work that uses a seed's method from one that merely mentions it.
 
 ## Why a Citation Between Two Works Is Not Agreement
-Works cite for different reasons. [Cohan, Ammar, van Zuylen and Cady (2019)](#ref-CAZC2019a) classify citation intent, in their dataset SciCite, into background information, use of methods and comparing results, so that a link between two works says little until the passage is read. Chains of citations can also mislead: in a network of 242 papers and 675 citations, [Greenberg (2009)](#ref-Gre2009a) traced citation bias, amplification and invention, which together gave a claim unfounded authority. A heavily linked work at the top of Snowball Search Map is thus a place to start reading, and not evidence that its claims hold.
+Works cite for different reasons. [Cohan et al. (2019)](#ref-CAZC2019a) classify citation intent, in their dataset SciCite, into background information, use of methods and comparing results, so that a link between two works says little until the passage is read. Chains of citations can also mislead: in a network of 242 papers and 675 citations, [Greenberg (2009)](#ref-Gre2009a) traced citation bias, amplification and invention, which together gave a claim unfounded authority. A heavily linked work at the top of Snowball Search Map is thus a place to start reading, and not evidence that its claims hold.
 
 ## References
 

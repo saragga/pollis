@@ -4,7 +4,7 @@
 
 ## What Residual Connections Compute in a Feedforward Network
 
-A residual block adds its input to its output: H(l+1) = f(H(l)) + H(l), where f is the hidden block, a `Dense` layer with **activation** followed by `Dropout`. The network then learns a change to its state instead of a whole new transformation, and a block can stay close to the identity by keeping f small. [He, Zhang, Ren and Sun (2016)](#ref-HZRS2016a) introduced the idea and reported that very deep image networks became easier to optimise. Their blocks hold two or three weight layers and end with a weight layer before the sum, so the panel's single-layer block is a simpler form.
+A residual block adds its input to its output: H(l+1) = f(H(l)) + H(l), where f is the hidden block, a `Dense` layer with **activation** followed by `Dropout`. The network then learns a change to its state instead of a whole new transformation, and a block can stay close to the identity by keeping f small. [He et al. (2016)](#ref-HZRS2016a) introduced the idea and reported that very deep image networks became easier to optimise. Their blocks hold two or three weight layers and end with a weight layer before the sum, so the panel's single-layer block is a simpler form.
 
 ## How Residual Connections Work in the Feedforward Panel
 

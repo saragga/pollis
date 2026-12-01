@@ -4,7 +4,7 @@ Read the diagnostics before any posterior number. They ask whether the chains ag
 
 ## How to Read R-hat
 
-**R-hat** compares the variation between chains with the variation within them. The panel's `summarystats(chain)` uses the rank-normalised split version of [Vehtari, Gelman, Simpson, Carpenter and Bürkner (2021)](#ref-VGSCB2021a), which also catches differences in tails and spread. Values close to 1 are what convergence looks like, and the code comment follows those authors in treating values greater than 1.01 as a sign of trouble. If that happens, do not use the results. Run longer first, then look for a problem in the model or its parameterisation. A value of 1 is necessary and not sufficient, since all chains can share the same blind spot.
+**R-hat** compares the variation between chains with the variation within them. The panel's `summarystats(chain)` uses the rank-normalised split version of [Vehtari et al. (2021)](#ref-VGSCB2021a), which also catches differences in tails and spread. Values close to 1 are what convergence looks like, and the code comment follows those authors in treating values greater than 1.01 as a sign of trouble. If that happens, do not use the results. Run longer first, then look for a problem in the model or its parameterisation. A value of 1 is necessary and not sufficient, since all chains can share the same blind spot.
 
 ## How to Read Effective Sample Size
 

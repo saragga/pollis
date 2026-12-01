@@ -23,7 +23,7 @@ The Hessian covariance assumes that the model is correct. `vcov=:sandwich` in `c
 
 ## When Profile Likelihood Is Better Than Wald Intervals
 
-A profile fixes one parameter at a series of values and reoptimizes the others, and the interval comes from the drop in likelihood. Profile intervals can be asymmetric and need no quadratic shape, so they suit parameters near a boundary or along a ridge. A profile that never falls far enough to close an interval shows that the data do not bound the parameter, the identifiability check of [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a). The `:profile` method needs `LikelihoodProfiler.jl` and `OptimizationNLopt.jl`, and each profile takes many fits.
+A profile fixes one parameter at a series of values and reoptimizes the others, and the interval comes from the drop in likelihood. Profile intervals can be asymmetric and need no quadratic shape, so they suit parameters near a boundary or along a ridge. A profile that never falls far enough to close an interval shows that the data do not bound the parameter, the identifiability check of [Raue et al. (2009)](#ref-RKMBS...2009a). The `:profile` method needs `LikelihoodProfiler.jl` and `OptimizationNLopt.jl`, and each profile takes many fits.
 
 ## How to Read Posterior Intervals From MCMC
 

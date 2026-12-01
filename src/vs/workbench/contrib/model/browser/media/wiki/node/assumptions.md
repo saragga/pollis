@@ -4,7 +4,7 @@ What the three models take for granted: autonomous dynamics, a fully observed st
 
 ## Autonomous dynamics
 
-The vector field depends on the state alone, not on time: du/dt = nn(u) for **Neural ODE**, and likewise for the augmented and universal models. [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) use such a time-invariant function in their latent time-series model and note its consequence: given any state, the entire trajectory is uniquely defined, which lets the model extrapolate forwards or backwards in time.
+The vector field depends on the state alone, not on time: du/dt = nn(u) for **Neural ODE**, and likewise for the augmented and universal models. [Chen et al. (2018)](#ref-CRBD2018a) use such a time-invariant function in their latent time-series model and note its consequence: given any state, the entire trajectory is uniquely defined, which lets the model extrapolate forwards or backwards in time.
 
 A system driven by an external input that varies with time, or whose rules change during the observation window, lies outside this form unless the input is added as a state.
 
@@ -22,7 +22,7 @@ Noise in the first observation is therefore carried into the whole fitted trajec
 
 ## Smooth vector fields
 
-The networks use `tanh` activations and finite weights. [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) recall that, by Picard's existence theorem, the initial value problem then has a unique solution, because the network is uniformly Lipschitz continuous in the state.
+The networks use `tanh` activations and finite weights. [Chen et al. (2018)](#ref-CRBD2018a) recall that, by Picard's existence theorem, the initial value problem then has a unique solution, because the network is uniformly Lipschitz continuous in the state.
 
 Unique solutions imply that two trajectories of the same autonomous ODE cannot cross, the property on which [Dupont, Doucet and Teh (2019)](#ref-DDT2019a) build their analysis. An observed trajectory that passes through the same state twice, heading in different directions, calls for **Augmented**.
 
@@ -36,7 +36,7 @@ The loss uses no prior on the parameters and no penalty on the network's weights
 
 **UDE** assumes that part of the right-hand side is known in form. The code's placeholder, `known(u, theta) = theta .* u`, is a growth or decay term for each state with an unknown rate, and the comment invites replacing it with a model of one's own. The network then learns only what the known terms leave out.
 
-[Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) illustrate the idea with a Lotka–Volterra model whose prey birth rate is known and whose predator decay is assumed linear, the interactions being left to the network.
+[Rackauckas et al. (2020)](#ref-RMMWZ...2020a) illustrate the idea with a Lotka–Volterra model whose prey birth rate is known and whose predator decay is assumed linear, the interactions being left to the network.
 
 ## References
 

@@ -10,15 +10,15 @@ From the posterior come credible intervals, the correlations between parameters,
 
 ## Which software does Bayesian Inference for ODEs use?
 
-PEtab.jl, by [Persson, Fröhlich, Grein, Loman, Ognissanti, Hasselgren, Hasenauer and Cvijovic (2025)](#ref-PFGLO...2025a), builds the problem and turns it into a log-posterior density, `PEtabLogDensity`, on an unconstrained scale. AdvancedHMC.jl, by [Xu, Ge, Tebbutt, Tarek, Trapp and Ghahramani (2020)](#ref-XGTTT...2020a), samples it, with the No-U-Turn sampler of [Hoffman and Gelman (2014)](#ref-HG2014a) or with Hamiltonian Monte Carlo. MCMCChains.jl holds the draws and prints their summaries.
+PEtab.jl, by [Persson et al. (2025)](#ref-PFGLO...2025a), builds the problem and turns it into a log-posterior density, `PEtabLogDensity`, on an unconstrained scale. AdvancedHMC.jl, by [Xu et al. (2020)](#ref-XGTTT...2020a), samples it, with the No-U-Turn sampler of [Hoffman and Gelman (2014)](#ref-HG2014a) or with Hamiltonian Monte Carlo. MCMCChains.jl holds the draws and prints their summaries.
 
-The model is a Catalyst.jl reaction network, by [Loman, Ma, Ilin, Gowda, Korsbo, Yewale, Rackauckas and Isaacson (2023)](#ref-LMIGK...2023a), built on ModelingToolkit, by [Ma, Gowda, Anantharaman, Laughman, Shah and Rackauckas (2021)](#ref-MGALS...2021a).
+The model is a Catalyst.jl reaction network, by [Loman et al. (2023)](#ref-LMIGK...2023a), built on ModelingToolkit, by [Ma et al. (2021)](#ref-MGALS...2021a).
 
 ## Which problem does Bayesian Inference for ODEs solve?
 
 The built-in problem is the Michaelis–Menten example of the PEtab.jl tutorial, the one Parameter Estimation for ODEs fits: S + E ⇌ SE → P + E, with rates c1 and c2, the known rate c3 = 3, the unknown initial substrate S0, and the noise σ of the measurements of P. Its data are simulated at known values, so **Parameter Values** sets each posterior mean beside the value that made the data.
 
-**PEtab YAML (Optional)** replaces it with a problem in the PEtab format of [Schmiester, Schälte, Bergmann, Camba, Dudkin, Egert, Fröhlich, Fuhrmann, Hauber, Kemmer, Lakrisenko, Loos, Merkt, Müller, Pathirana, Raimúndez, Refisch, Rosenblatt, Stapor, Städter, Wang, Wieland, Banga, Timmer, Villaverde, Sahle, Kreutz, Hasenauer and Weindl (2021)](#ref-SSBCD...2021a), whose parameter table then gives the priors.
+**PEtab YAML (Optional)** replaces it with a problem in the PEtab format of [Schmiester et al. (2021)](#ref-SSBCD...2021a), whose parameter table then gives the priors.
 
 ## How is Bayesian Inference for ODEs organised?
 

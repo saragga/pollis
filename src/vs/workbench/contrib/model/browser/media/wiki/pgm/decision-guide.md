@@ -14,9 +14,9 @@ The table follows the panel's decision table. All three use the same batches, cr
 
 ## What the sources report
 
-[Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) propose PPO as a method with the data efficiency and reliable performance of TRPO that uses only first-order optimisation, and report that it outperformed other online policy gradient methods on their benchmarks, including simulated robotic locomotion and Atari games.
+[Schulman et al. (2017)](#ref-SWDRK2017a) propose PPO as a method with the data efficiency and reliable performance of TRPO that uses only first-order optimisation, and report that it outperformed other online policy gradient methods on their benchmarks, including simulated robotic locomotion and Atari games.
 
-[Schulman, Levine, Moritz, Jordan and Abbeel (2015)](#ref-SLMJA2015a) report that TRPO tends to give monotonic improvement with little tuning of hyperparameters, and found that constraining the KL divergence was a more robust way to choose step sizes than a fixed penalty. [Sutton and Barto (2018)](#ref-SB2018a) describe REINFORCE as having good theoretical convergence properties, but possibly high variance and slow learning.
+[Schulman et al. (2015)](#ref-SLMJA2015a) report that TRPO tends to give monotonic improvement with little tuning of hyperparameters, and found that constraining the KL divergence was a more robust way to choose step sizes than a fixed penalty. [Sutton and Barto (2018)](#ref-SB2018a) describe REINFORCE as having good theoretical convergence properties, but possibly high variance and slow learning.
 
 ## The batch
 
@@ -29,9 +29,9 @@ The table follows the panel's decision table. All three use the same batches, cr
 | Input | Algorithm | Guidance |
 |---|---|---|
 | **Learning Rate** | REINFORCE, PPO | Adam step, 0.05 by default |
-| **Clip (epsilon)** | PPO | [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) suggest 0.2, the best of 0.1, 0.2 and 0.3 in their comparison |
+| **Clip (epsilon)** | PPO | [Schulman et al. (2017)](#ref-SWDRK2017a) suggest 0.2, the best of 0.1, 0.2 and 0.3 in their comparison |
 | **Epochs** | PPO | Number of passes over each batch, 10 |
-| **Max KL** | TRPO | [Schulman, Levine, Moritz, Jordan and Abbeel (2015)](#ref-SLMJA2015a) used 0.01 in all their experiments |
+| **Max KL** | TRPO | [Schulman et al. (2015)](#ref-SLMJA2015a) used 0.01 in all their experiments |
 | **Damping** | TRPO | Numerical stability of the conjugate-gradient solve, 0.1 |
 
 [Sutton and Barto (2018)](#ref-SB2018a) remark that the step size of the policy parameters is less clear to set than that of value estimates, and that its best value depends on the range of variation of the rewards and on the policy parameterisation. [Kingma and Ba (2015)](#ref-KB2015a) describe Adam as suited to noisy gradients, with hyperparameters that typically require little tuning.

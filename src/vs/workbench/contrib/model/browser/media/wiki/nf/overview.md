@@ -12,11 +12,11 @@ The first term rewards landing near the origin of the latent space. The second t
 
 ## Where Normalising Flows Come From
 
-[Tabak and Vanden-Eijnden (2010)](#ref-TV2010a) estimated densities by flowing samples towards a normal distribution, and [Tabak and Turner (2013)](#ref-TT2013a) built such maps from compositions of simple ones. Additive coupling layers brought the idea to deep networks ([Dinh, Krueger and Bengio (2014)](#ref-DKB2014a)). [Rezende and Mohamed (2015)](#ref-RM2015a) applied flows to approximate posteriors in variational inference, which spread the name. The families of flows are reviewed by [Papamakarios, Nalisnick, Rezende, Mohamed and Lakshminarayanan (2021)](#ref-PNRML2021a).
+[Tabak and Vanden-Eijnden (2010)](#ref-TV2010a) estimated densities by flowing samples towards a normal distribution, and [Tabak and Turner (2013)](#ref-TT2013a) built such maps from compositions of simple ones. Additive coupling layers brought the idea to deep networks ([Dinh, Krueger and Bengio (2014)](#ref-DKB2014a)). [Rezende and Mohamed (2015)](#ref-RM2015a) applied flows to approximate posteriors in variational inference, which spread the name. The families of flows are reviewed by [Papamakarios et al. (2021)](#ref-PNRML2021a).
 
 ## How the Three Normalising Flow Tabs Build Their Steps
 
-**RealNVP** leaves half of the variables unchanged and shifts and scales the other half, as functions of the first half ([Dinh, Sohl-Dickstein and Bengio (2017)](#ref-DSB2017a)). **MAF** shifts and scales each variable as a function of those before it in a fixed order, using masked networks ([Papamakarios, Pavlakou and Murray (2017)](#ref-PPM2017a)). **Neural Spline** keeps the coupling structure and replaces the affine map with a monotone rational-quadratic spline on [-5, 5] ([Durkan, Bekasov, Murray and Papamakarios (2019)](#ref-DBMP2019a)). **num_flows** sets the number of steps, and **hidden_size** and **num_layers** set the size of their networks.
+**RealNVP** leaves half of the variables unchanged and shifts and scales the other half, as functions of the first half ([Dinh, Sohl-Dickstein and Bengio (2017)](#ref-DSB2017a)). **MAF** shifts and scales each variable as a function of those before it in a fixed order, using masked networks ([Papamakarios, Pavlakou and Murray (2017)](#ref-PPM2017a)). **Neural Spline** keeps the coupling structure and replaces the affine map with a monotone rational-quadratic spline on [-5, 5] ([Durkan et al. (2019)](#ref-DBMP2019a)). **num_flows** sets the number of steps, and **hidden_size** and **num_layers** set the size of their networks.
 
 ## How the Copula Target Changes What a Flow Fits
 

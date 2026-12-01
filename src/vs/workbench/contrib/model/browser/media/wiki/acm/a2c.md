@@ -4,7 +4,7 @@ Advantage Actor-Critic learns from short, fresh rollouts, gathered by many copie
 
 ## How the A2C Tab Learns
 
-**Parallel Environments** copies of the task are stepped together for five steps, using the current policy. The critic's value of the last state closes each rollout, and the targets are worked out backwards from there. All the data then enter a single gradient step and are thrown away. The tab's form is the synchronous version of the asynchronous workers of [Mnih, Puigdomènech Badia, Mirza, Graves, Lillicrap, Harley, Silver and Kavukcuoglu (2016)](#ref-MBMGL...2016a). The environments run one after another in a loop, so more of them do not save computing time here. Their value is in the variety of each batch.
+**Parallel Environments** copies of the task are stepped together for five steps, using the current policy. The critic's value of the last state closes each rollout, and the targets are worked out backwards from there. All the data then enter a single gradient step and are thrown away. The tab's form is the synchronous version of the asynchronous workers of [Mnih et al. (2016)](#ref-MBMGL...2016a). The environments run one after another in a loop, so more of them do not save computing time here. Their value is in the variety of each batch.
 
 ## What A2C Optimises
 
@@ -13,11 +13,11 @@ Advantage Actor-Critic learns from short, fresh rollouts, gathered by many copie
 - Log-density: log pi(a | s) = −0.5 ((a − mu(s)) / sd)² − log sd, dropping a constant
 - Combined loss: −mean(log pi × A) − 0.001 log sd + 0.5 mean((R − V(s))²)
 
-Actor and critic share one optimiser and one loss. The middle term pays a little for a wider policy, and so slows the collapse of exploration. A policy gradient needs only a score and a weight, as [Sutton, McAllester, Singh and Mansour (2000)](#ref-SMSM2000a) show, and a better weight lowers variance without moving the gradient's aim.
+Actor and critic share one optimiser and one loss. The middle term pays a little for a wider policy, and so slows the collapse of exploration. A policy gradient needs only a score and a weight, as [Sutton et al. (2000)](#ref-SMSM2000a) show, and a better weight lowers variance without moving the gradient's aim.
 
 ## Why the A2C Tab Uses Short Rollouts
 
-Rollout length trades bias against variance. A long rollout relies on many sampled rewards, which are unbiased but noisy. A short one leans on the critic's estimate, which is steady but wrong while the critic is still poor. [Schulman, Moritz, Levine, Jordan and Abbeel (2015)](#ref-SMLJA2015a) study that trade-off as a family of advantage estimators. The tab fixes `nstep = 5` in the signature of `train`. Rollouts also stop at the end of an episode, so the last one in an episode can be shorter if **Episode Length** is not a multiple of five. All copies then restart together.
+Rollout length trades bias against variance. A long rollout relies on many sampled rewards, which are unbiased but noisy. A short one leans on the critic's estimate, which is steady but wrong while the critic is still poor. [Schulman et al. (2015)](#ref-SMLJA2015a) study that trade-off as a family of advantage estimators. The tab fixes `nstep = 5` in the signature of `train`. Rollouts also stop at the end of an episode, so the last one in an episode can be shorter if **Episode Length** is not a multiple of five. All copies then restart together.
 
 ## Which Inputs the A2C Tab Uses
 

@@ -4,7 +4,7 @@ The tab runs the flocking model of Vicsek and colleagues in a square box. Partic
 
 ## What the Vicsek Flocking Model Computes
 
-**Particles (N)** self-propelled particles move at constant speed in a box of side **Box Side (L)** with periodic boundaries. At each turn a particle takes the mean heading of its neighbours within radius 1, itself included, adds a random angle, and moves along the result. [Vicsek, Czirok, Ben-Jacob, Cohen and Shochet (1995)](#ref-VCBCS1995a) showed that this rule alone produces a transition from disorder to collective motion. The tab records `polarisation`, and prints its value at step 0 and its mean over the second half of the run.
+**Particles (N)** self-propelled particles move at constant speed in a box of side **Box Side (L)** with periodic boundaries. At each turn a particle takes the mean heading of its neighbours within radius 1, itself included, adds a random angle, and moves along the result. [Vicsek et al. (1995)](#ref-VCBCS1995a) showed that this rule alone produces a transition from disorder to collective motion. The tab records `polarisation`, and prints its value at step 0 and its mean over the second half of the run.
 
 ## What Formulas Define the Continuous Space Model
 

@@ -4,27 +4,27 @@ Choices in the **Latent Semantic Analysis** panel: the number of dimensions, the
 
 ## Number of dimensions
 
-The tooltip of **Dimensions (k)** limits k to the number of documents or terms and recalls that [Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) approximated the term-document matrix with 50-100 factors in various problems and used 100 for the MED collection. The panel's second bullet describes k as a trade-off between noise reduction and information loss.
+The tooltip of **Dimensions (k)** limits k to the number of documents or terms and recalls that [Deerwester et al. (1990)](#ref-DDFLH1990a) approximated the term-document matrix with 50-100 factors in various problems and used 100 for the MED collection. The panel's second bullet describes k as a trade-off between noise reduction and information loss.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) write that the choice of k is critical: large enough to fit all the real structure in the data, small enough not to fit the sampling error or unimportant details. They used an operational criterion, the value of k that gave good retrieval performance, and reported results from a 100-factor space. The Dimensionality page gives the details.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) write that the choice of k is critical: large enough to fit all the real structure in the data, small enough not to fit the sampling error or unimportant details. They used an operational criterion, the value of k that gave good retrieval performance, and reported results from a 100-factor space. The Dimensionality page gives the details.
 
 ## Comparing values of k
 
 **Compare k Values** computes the Frobenius error of the rank-k approximation for k = 10, 25, 50, 100 and 200, keeping only values no larger than the rank, and plots it against k; the code comment calls it an elbow plot for the choice of k.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) note that the SVD solutions are nested: to explore a 10-dimensional solution, they used only the first 10 coordinates of the 100-factor solution. The panel's actions likewise read the first k columns of one SVD.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) note that the SVD solutions are nested: to explore a 10-dimensional solution, they used only the first 10 coordinates of the 100-factor solution. The panel's actions likewise read the first k columns of one SVD.
 
 ## Raw counts or TF-IDF
 
 **Raw vs TF-IDF** decomposes both the raw count matrix and the TF-IDF matrix and prints, for each, the share of its squared Frobenius norm that the first k dimensions capture: the sum of the k largest squared singular values over the sum of all of them. Each share is relative to its own matrix, so the two can be compared although the matrices are on different scales.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) analysed a matrix of raw term frequencies in their tests and note that reweighting can prevent documents of different length from having different effects, or express which terms matter more. The TextAnalysis.jl documentation of [JuliaText Contributors (2023)](#ref-JTC2023a) gives the same two reasons for TF-IDF: some documents are longer than others, and some words are more frequent than others.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) analysed a matrix of raw term frequencies in their tests and note that reweighting can prevent documents of different length from having different effects, or express which terms matter more. The TextAnalysis.jl documentation of [JuliaText Contributors (2023)](#ref-JTC2023a) gives the same two reasons for TF-IDF: some documents are longer than others, and some words are more frequent than others.
 
 ## New documents
 
 **Fold-In New Doc** places a new text in the existing space without a new SVD; the SVD page describes the computation.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) call such objects pseudo-documents. They explain that folding-in gives a somewhat different space than including the new documents in the original analysis would have, and that how much updating can be done without a new decomposition is an open question. A new SVD of the whole corpus includes the new document in the analysis itself.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) call such objects pseudo-documents. They explain that folding-in gives a somewhat different space than including the new documents in the original analysis would have, and that how much updating can be done without a new decomposition is an open question. A new SVD of the whole corpus includes the new document in the analysis itself.
 
 ## Which action to use
 
@@ -43,7 +43,7 @@ The tooltip of **Dimensions (k)** limits k to the number of documents or terms a
 
 ## Reading further
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) is the original paper on latent semantic indexing, and [Dumais (2004)](#ref-Dum2004a) a review of latent semantic analysis that covers its applications to information retrieval, filtering and cross-language retrieval, its relation to models of human memory, and its computational issues. The software entry is [JuliaText Contributors (2023)](#ref-JTC2023a). In the original paper, documents are represented by about 100 vectors of factor weights, and queries by pseudo-document vectors formed from weighted combinations of terms, with the documents whose cosine exceeds a threshold returned.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) is the original paper on latent semantic indexing, and [Dumais (2004)](#ref-Dum2004a) a review of latent semantic analysis that covers its applications to information retrieval, filtering and cross-language retrieval, its relation to models of human memory, and its computational issues. The software entry is [JuliaText Contributors (2023)](#ref-JTC2023a). In the original paper, documents are represented by about 100 vectors of factor weights, and queries by pseudo-document vectors formed from weighted combinations of terms, with the documents whose cosine exceeds a threshold returned.
 
 ## References
 

@@ -40,7 +40,7 @@ The bounds of the hierarchy can only rise with the order, as [Laurent (2009)](#r
 
 ## Do the solvers agree?
 
-**Solver Comparison** solves the same model with Clarabel, COSMO and SCS and prints the status of each, the lower bound for **Polynomial Optimisation**, and the seconds of a second solve, timed after a first that compiles the solver's code. It then returns to the chosen solver. Clarabel is an interior-point solver, by [Goulart and Chen (2024)](#ref-GC2024a), while COSMO and SCS use operator splitting, by [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) and [O'Donoghue, Chu, Parikh and Boyd (2016)](#ref-OCPB2016a). Agreement between methods this different is evidence that the value belongs to the problem rather than to one algorithm.
+**Solver Comparison** solves the same model with Clarabel, COSMO and SCS and prints the status of each, the lower bound for **Polynomial Optimisation**, and the seconds of a second solve, timed after a first that compiles the solver's code. It then returns to the chosen solver. Clarabel is an interior-point solver, by [Goulart and Chen (2024)](#ref-GC2024a), while COSMO and SCS use operator splitting, by [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) and [O'Donoghue et al. (2016)](#ref-OCPB2016a). Agreement between methods this different is evidence that the value belongs to the problem rather than to one algorithm.
 
 ## Common failures and their usual causes
 

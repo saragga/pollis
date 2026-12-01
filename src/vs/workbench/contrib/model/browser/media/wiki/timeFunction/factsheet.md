@@ -62,7 +62,7 @@ The code of the panel converts these units when it prints: the time of a call in
 |---|---|
 | The strategy of BenchmarkTools, and the minimum as an estimate | [Chen and Revels (2016)](#ref-CR2016a) |
 | Repetitions and confidence intervals for comparing two systems | [Kalibera and Jones (2013)](#ref-KJ2013a) |
-| How the setup of the computer biases a measurement | [Mytkowicz, Diwan, Hauswirth and Sweeney (2009)](#ref-MDHS2009a) |
+| How the setup of the computer biases a measurement | [Mytkowicz et al. (2009)](#ref-MDHS2009a) |
 
 The documentation of Chairmarks and of BenchmarkTools describes their macros, the fields of their results and their keyword arguments, such as `seconds`, `samples` and `evals`.
 

@@ -24,7 +24,7 @@ You write the question and the criteria, choose the sources of the records, add 
 
 ## Why Two Reviewers at Each Stage?
 
-Systematic reviews have two reviewers screen the records and extract the data, each on its own, so that one reviewer's mistakes are found by the other. [Buscemi, Hartling, Vandermeer, Tjosvold and Klassen (2006)](#ref-BHVTK2006a) randomised reviewers to extract data alone or to check another's extraction, and found that single extraction made 21.7% more errors than double extraction, while taking 36.1% less time. [Page and 25 coauthors (2021)](#ref-PMBBH...2021a), in the PRISMA 2020 statement, ask a review to report how many reviewers screened each record and extracted each study, and whether they worked independently. Systematic Review makes two independent reviewers cheap: the agents run at once, each in its own folder, and never see each other's work.
+Systematic reviews have two reviewers screen the records and extract the data, each on its own, so that one reviewer's mistakes are found by the other. [Buscemi et al. (2006)](#ref-BHVTK2006a) randomised reviewers to extract data alone or to check another's extraction, and found that single extraction made 21.7% more errors than double extraction, while taking 36.1% less time. [Page et al. (2021)](#ref-PMBBH...2021a), in the PRISMA 2020 statement, ask a review to report how many reviewers screened each record and extracted each study, and whether they worked independently. Systematic Review makes two independent reviewers cheap: the agents run at once, each in its own folder, and never see each other's work.
 
 ## References
 

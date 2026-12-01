@@ -20,7 +20,7 @@ A gradient with a handful of parameters often costs less than a reverse pass, as
 
 ## Where ForwardDiff Becomes Costly
 
-Cost grows in proportion to the number of parameters, since each chunk's pass evaluates the whole likelihood. A model with thousands of parameters is impractical for the gradient, and a Hessian is worse. A likelihood with an expensive step, such as a large matrix factorisation, multiplies that expense, and duals can miss the fast paths of specialised numerical libraries. In these cases, a reverse-mode backend is preferable, as [Baydin, Pearlmutter, Radul and Siskind (2018)](#ref-BPRS2018a) explain for functions with many inputs and one output.
+Cost grows in proportion to the number of parameters, since each chunk's pass evaluates the whole likelihood. A model with thousands of parameters is impractical for the gradient, and a Hessian is worse. A likelihood with an expensive step, such as a large matrix factorisation, multiplies that expense, and duals can miss the fast paths of specialised numerical libraries. In these cases, a reverse-mode backend is preferable, as [Baydin et al. (2018)](#ref-BPRS2018a) explain for functions with many inputs and one output.
 
 ## How to Check ForwardDiff's Output
 

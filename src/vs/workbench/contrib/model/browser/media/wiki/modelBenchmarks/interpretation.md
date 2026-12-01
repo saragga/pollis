@@ -1,7 +1,7 @@
 # Interpretation
 
 ## What the Score Means
-The **Score** is the share of right answers, each stratum weighted by its share of the questions of the strata ticked: the estimate, from the sample, of the share a model would answer right among all those questions ([Cochran (1977)](#ref-Coc1977a)). On MMLU-Pro, a model that chose its letters at random would score about one in ten, as most of its questions have ten options ([Wang, Ma, Zhang, Ni, Chandra, Guo, Ren, Arulraj, He, Jiang, Li, Ku, Wang, Zhuang, Fan, Yue and Chen (2024)](#ref-WMZNC...2024a)); on GSM8K, where the answer is a number, chance is near nothing.
+The **Score** is the share of right answers, each stratum weighted by its share of the questions of the strata ticked: the estimate, from the sample, of the share a model would answer right among all those questions ([Cochran (1977)](#ref-Coc1977a)). On MMLU-Pro, a model that chose its letters at random would score about one in ten, as most of its questions have ten options ([Wang et al. (2024)](#ref-WMZNC...2024a)); on GSM8K, where the answer is a number, chance is near nothing.
 
 ## What the 95% Interval Means
 The **95% Interval** gives the points on either side of the score within which the score on all the questions of the strata ticked lies, 95 times in 100 samples. It narrows with more questions, and is widest for a score near one half. When the intervals of two models overlap widely, the sample does not tell them apart, and a larger sample is the next step rather than a choice.

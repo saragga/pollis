@@ -4,7 +4,7 @@ The singular value decomposition splits the TF-IDF matrix into document vectors,
 
 ## The decomposition
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) write the SVD of a term by document matrix X as
+[Deerwester et al. (1990)](#ref-DDFLH1990a) write the SVD of a term by document matrix X as
 
 X = T₀ S₀ D₀ᵀ,
 
@@ -14,7 +14,7 @@ The panel's matrix M has documents as rows, so its `svd(M)` returns U for the do
 
 ## Truncation
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) keep the first k singular values and set the others to zero. The product of the reduced matrices is
+[Deerwester et al. (1990)](#ref-DDFLH1990a) keep the first k singular values and set the others to zero. The product of the reduced matrices is
 
 X̂ = T S Dᵀ,
 
@@ -24,7 +24,7 @@ The panel's main code keeps `U_k = U[:, 1:k]`, `S_k = S[1:k]` and `V_k = V[:, 1:
 
 ## Coordinates for comparisons
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) derive three kinds of comparison from X̂:
+[Deerwester et al. (1990)](#ref-DDFLH1990a) derive three kinds of comparison from X̂:
 
 | Comparison | Coordinates |
 | --- | --- |
@@ -36,7 +36,7 @@ The panel's document vectors, U_k S_k, follow the second row of the table, and *
 
 ## Pseudo-documents
 
-For a query or new document with term vector X_q, [Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) derive the representation
+For a query or new document with term vector X_q, [Deerwester et al. (1990)](#ref-DDFLH1990a) derive the representation
 
 D_q = X_qᵀ T S⁻¹,
 
@@ -54,7 +54,7 @@ which the code comment describes as comparable with the rows of U_k. The new tex
 
 The panel computes the full SVD of the dense TF-IDF matrix with `svd` from LinearAlgebra and reads the first k columns.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) fitted their model with PARAFAC, a program for the iterative numerical solution of multi-mode factor analysis problems, and note that other programs for the standard SVD were also available. [Dumais (2004)](#ref-Dum2004a) reviews the computational issues of LSA among its topics.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) fitted their model with PARAFAC, a program for the iterative numerical solution of multi-mode factor analysis problems, and note that other programs for the standard SVD were also available. [Dumais (2004)](#ref-Dum2004a) reviews the computational issues of LSA among its topics.
 
 ## References
 

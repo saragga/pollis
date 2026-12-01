@@ -10,7 +10,7 @@ Start by asking whether a graph is justified at all, then what the links mean an
 | Neighbours differ widely in relevance | **GAT** | Learns a weight for each edge from the node features |
 | Large or growing graphs, or new nodes at prediction time | **GraphSAGE** | Learns an aggregation function usable on unseen nodes |
 | A sequence of snapshots of a changing graph | **Temporal GNN** | A recurrent cell evolves the weights across snapshots |
-| Several kinds of edge with different meanings | **Graph type**: **Heterogeneous** | Separate weights per relation, as in [Schlichtkrull, Kipf, Bloem, van den Berg, Titov and Welling (2018)](#ref-SKBBT...2018a) |
+| Several kinds of edge with different meanings | **Graph type**: **Heterogeneous** | Separate weights per relation, as in [Schlichtkrull et al. (2018)](#ref-SKBBT...2018a) |
 
 ## When to Use a Graph Network at All
 

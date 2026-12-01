@@ -4,7 +4,7 @@ How to read the output of the **Correlated Topic Model** panel: the topics as wo
 
 ## Topics as word lists
 
-**Top Words per Topic** prints the ten most probable words of every topic with `showtopics(model, 10)`, and **Topic Labels** the five most probable as a short label. [Mimno, Wallach, Talley, Leenders and McCallum (2011)](#ref-MWTLM2011a) note that a topic is generally shown to users as its 5 to 20 most probable words in descending order.
+**Top Words per Topic** prints the ten most probable words of every topic with `showtopics(model, 10)`, and **Topic Labels** the five most probable as a short label. [Mimno et al. (2011)](#ref-MWTLM2011a) note that a topic is generally shown to users as its 5 to 20 most probable words in descending order.
 
 The README of TopicModelsVB.jl labels the topics of its own examples from their top twenty words, such as *Computer Science*, *Mathematics* or *Molecular Biology*, and calls those labels tentative.
 

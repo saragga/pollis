@@ -4,7 +4,7 @@ The **Diagnose** group of the **Collaborative Topic Poisson Factorisation** pane
 
 ## Perplexity
 
-**Perplexity** fits the model on the odd-position words of every document and scores the even-position words, the half that was held out. [Wallach, Murray, Salakhutdinov and Mimno (2009)](#ref-WMSM2009a) describe this kind of evaluation as document completion: estimating the probability of the second half of a document given the first.
+**Perplexity** fits the model on the odd-position words of every document and scores the even-position words, the half that was held out. [Wallach et al. (2009)](#ref-WMSM2009a) describe this kind of evaluation as document completion: estimating the probability of the second half of a document given the first.
 
 The probability of word v in document d is the normalised product of the expected topics and the expected intensities,
 

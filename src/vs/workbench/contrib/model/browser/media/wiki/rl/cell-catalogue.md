@@ -12,8 +12,8 @@ Every cell in the catalogue is built with `Name(input_size => hidden_size)`, and
 |---|---|---|
 | **OriginalLSTM** | No forget gate: the cell state only adds, c(t) = c(t-1) + i(t) z(t) | [Hochreiter and Schmidhuber (1997)](#ref-HS1997a) |
 | **PeepholeLSTM** | Gates also read the cell state through diagonal weights | Listed by the package |
-| **MultiplicativeLSTM** | A product of projected input and state feeds the gates | [Krause, Lu, Murray and Renals (2016)](#ref-KLMR2016a) |
-| **WMCLSTM** | Gates read `tanh` of a learned projection of the cell state | [Landi, Baraldi, Cornia and Cucchiara (2021)](#ref-LBCC2021a) |
+| **MultiplicativeLSTM** | A product of projected input and state feeds the gates | [Krause et al. (2016)](#ref-KLMR2016a) |
+| **WMCLSTM** | Gates read `tanh` of a learned projection of the cell state | [Landi et al. (2021)](#ref-LBCC2021a) |
 | **TLSTM** | Gates read x(t) and x(t-1), not the state | [Balduzzi and Ghifary (2016)](#ref-BG2016a) |
 | **JANET** | Only a forget gate, with a fixed offset beta of 1.0 | [van der Westhuizen and Lasenby (2018)](#ref-WL2018a) |
 
@@ -21,9 +21,9 @@ Every cell in the catalogue is built with `Name(input_size => hidden_size)`, and
 
 | Cell | Update rule | Source |
 |---|---|---|
-| **MGU** | One gate f mixes the state with a candidate that reads f times the state | [Zhou, Wu, Zhang and Zhou (2016)](#ref-ZWZZ2016a) |
-| **LiGRU** | No reset gate and a ReLU candidate | [Ravanelli, Brakel, Omologo and Bengio (2018)](#ref-RBOB2018a) |
-| **LightRU** | Candidate reads the input only, so the gate alone sees the state | [Ye, Zhang, Liu, Li, Chang and Zheng (2024)](#ref-YZLLC...2024a) |
+| **MGU** | One gate f mixes the state with a candidate that reads f times the state | [Zhou et al. (2016)](#ref-ZWZZ2016a) |
+| **LiGRU** | No reset gate and a ReLU candidate | [Ravanelli et al. (2018)](#ref-RBOB2018a) |
+| **LightRU** | Candidate reads the input only, so the gate alone sees the state | [Ye et al. (2024)](#ref-YZLLC...2024a) |
 | **UGRNN** | One update gate between the state and a candidate | [Collins, Sohl-Dickstein and Sussillo (2016)](#ref-CSS2016a) |
 | **MinimalRNN** | Encodes the input with `tanh`, then one gate mixes it with the state | [Chen (2017)](#ref-Che2017a) |
 | **SGRN** | One gate f and its complement 1 - f, inside a `tanh` | [Zu and Wei (2020)](#ref-ZW2020a) |
@@ -34,7 +34,7 @@ Every cell in the catalogue is built with `Name(input_size => hidden_size)`, and
 
 **RAN**, from [Lee, Levy and Zettlemoyer (2017)](#ref-LLZ2017a), builds its memory as a gated sum of a linear content term and the old memory, then passes that memory through `tanh` to give h(t).
 
-**ATR**, from [Zhang, Xiong, Su, Lin and Zhang (2018)](#ref-ZXSLZ2018a), computes p from the input and q from the state. Its gates are sigmoids of p + q and p - q, which saves the weights of separate gates.
+**ATR**, from [Zhang et al. (2018)](#ref-ZXSLZ2018a), computes p from the input and q from the state. Its gates are sigmoids of p + q and p - q, which saves the weights of separate gates.
 
 ## Which Recurrent Cells Have Fixed Coefficients
 
@@ -58,9 +58,9 @@ In both cells, the fixed update coefficient sets how fast the state moves toward
 | Cell | Design | Source |
 |---|---|---|
 | **IntersectionRNN** | Separate gates for the state and the output path; needs **input_size** equal to **hidden_size** | [Collins, Sohl-Dickstein and Sussillo (2016)](#ref-CSS2016a) |
-| **RHN** | Several highway layers within one time step, by default 3 | [Zilly, Srivastava, Koutnik and Schmidhuber (2016)](#ref-ZSKS2016a) |
-| **IndRNN** | Each unit recurs only on itself, with weights element by element | [Li, Li, Cook, Zhu and Gao (2018)](#ref-LLCZG2018a) |
-| **STAR** | State is `tanh` of a gated sum, for very deep stacks | [Turkoglu, D'Aronco, Wegner and Schindler (2019)](#ref-TDWS2019a) |
+| **RHN** | Several highway layers within one time step, by default 3 | [Zilly et al. (2016)](#ref-ZSKS2016a) |
+| **IndRNN** | Each unit recurs only on itself, with weights element by element | [Li et al. (2018)](#ref-LLCZG2018a) |
+| **STAR** | State is `tanh` of a gated sum, for very deep stacks | [Turkoglu et al. (2019)](#ref-TDWS2019a) |
 
 The designs of **IndRNN** and **STAR** aim at stacks of many layers, and the panel's network has one recurrent layer.
 
@@ -70,8 +70,8 @@ The designs of **IndRNN** and **STAR** aim at stacks of many layers, and the pan
 |---|---|---|
 | **coRNN** | A network of second-order oscillators with step dt, damping and frequency | [Rusch and Mishra (2020)](#ref-RM2020a) |
 | **UnICORNN** | Independent undamped oscillators | [Rusch and Mishra (2021)](#ref-RM2021a) |
-| **LEM** | Two learned time scales acting on two states | [Rusch, Mishra, Erichson and Mahoney (2021)](#ref-RMEM2021a) |
-| **AntisymmetricRNN** | Euler step with a recurrent matrix W minus its transpose, minus gamma times the identity | [Chang, Chen, Haber and Chi (2019)](#ref-CCHC2019a) |
+| **LEM** | Two learned time scales acting on two states | [Rusch et al. (2021)](#ref-RMEM2021a) |
+| **AntisymmetricRNN** | Euler step with a recurrent matrix W minus its transpose, minus gamma times the identity | [Chang et al. (2019)](#ref-CCHC2019a) |
 | **GatedAntisymmetricRNN** | The same step, with a gate on the update | Same source |
 
 These cells rely on constants such as dt, and the source papers often tune them. **coRNN** and **UnICORNN** have different dt defaults in the two tabs.
@@ -80,9 +80,9 @@ These cells rely on constants such as dt, and the source papers often tune them.
 
 | Cell | Mechanism | Source |
 |---|---|---|
-| **SCRN** | A context s(t) = (1 - alpha) W x(t) + alpha s(t-1), with alpha starting at 0.0 | [Mikolov, Joulin, Chopra, Mathieu and Ranzato (2014)](#ref-MJCMR2014a) |
+| **SCRN** | A context s(t) = (1 - alpha) W x(t) + alpha s(t-1), with alpha starting at 0.0 | [Mikolov et al. (2014)](#ref-MJCMR2014a) |
 | **CFN** | h(t) = theta tanh(h(t-1)) + eta tanh(W x(t)), with two gates | [Laurent and von Brecht (2016)](#ref-LB2016a) |
-| **FastRNN** | h(t) = sigmoid(alpha) times candidate + sigmoid(beta) times h(t-1), with two learned scalars | [Kusupati, Singh, Bhatia, Kumar, Jain and Varma (2019)](#ref-KSBKJ...2019a) |
+| **FastRNN** | h(t) = sigmoid(alpha) times candidate + sigmoid(beta) times h(t-1), with two learned scalars | [Kusupati et al. (2019)](#ref-KSBKJ...2019a) |
 | **FastGRNN** | **FastRNN** with a gate | Same source |
 | **BR** | Each neuron can hold two stable values, through its own feedback | [Vecoven, Ernst and Drion (2021)](#ref-VED2021a) |
 | **NBR** | **BR** with full recurrent matrices that alter the neuron's behaviour | Same source |

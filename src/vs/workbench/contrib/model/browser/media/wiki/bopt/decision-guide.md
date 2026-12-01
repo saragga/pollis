@@ -14,7 +14,7 @@ Bayesian optimisation is one option among many for a black-box problem. The choi
 
 ## Which Acquisition Tab to Choose
 
-Start with **Expected Improvement**, as it needs no tuning, and has a long record. Choose **Upper Confidence Bound** when a function is rugged or when direct control over exploration is wanted. Choose **Thompson Sampling** when several evaluations can run at once. Choose **Probability of Improvement** only for refining a known region. [Shahriari, Swersky, Wang, Adams and de Freitas (2016)](#ref-SSWAF2016a) review these and more advanced alternatives, such as those based on information about the optimum's location. Differences among good rules are often small compared with those of a poor surrogate.
+Start with **Expected Improvement**, as it needs no tuning, and has a long record. Choose **Upper Confidence Bound** when a function is rugged or when direct control over exploration is wanted. Choose **Thompson Sampling** when several evaluations can run at once. Choose **Probability of Improvement** only for refining a known region. [Shahriari et al. (2016)](#ref-SSWAF2016a) review these and more advanced alternatives, such as those based on information about the optimum's location. Differences among good rules are often small compared with those of a poor surrogate.
 
 ## How to Set the Budget
 

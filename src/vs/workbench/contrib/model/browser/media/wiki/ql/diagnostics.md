@@ -41,7 +41,7 @@ The conditions of [Watkins and Dayan (1992)](#ref-WD1992a) ask that every state 
 
 On the **DQN** tab, **Model Summary** shows the network, its number of parameters, the size of the equivalent table, rows × columns × 4, and the number of gradient updates.
 
-With n = rows × columns cells and h **Hidden Units**, the network has (n + 1) × h + (h + 1) × 4 parameters, against the 192 entries of the table on the default grid. [Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare, Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik, Antonoglou, King, Kumaran, Wierstra, Legg and Hassabis (2015)](#ref-MKSRV...2015a) use a network where the states are screen images, far too many for a table, and the panel's decision table suggests **DQN** for large or continuous state spaces where a table is infeasible. **Algorithm Comparison** sets the two side by side on the grid.
+With n = rows × columns cells and h **Hidden Units**, the network has (n + 1) × h + (h + 1) × 4 parameters, against the 192 entries of the table on the default grid. [Mnih et al. (2015)](#ref-MKSRV...2015a) use a network where the states are screen images, far too many for a table, and the panel's decision table suggests **DQN** for large or continuous state spaces where a table is infeasible. **Algorithm Comparison** sets the two side by side on the grid.
 
 ## References
 

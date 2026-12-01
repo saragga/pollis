@@ -54,7 +54,7 @@ Economic MPC, which optimises an operating cost directly instead of only trackin
 
 ## How does the cost grow?
 
-Each step integrates the model over the horizon many times inside the solver, so the cost grows with **Prediction Horizon**, the number of states and the work in f. [Gagnon, Thivierge, Desbiens and Bagge Carlson (2024)](#ref-GTDC2024a) present the package with an inverted pendulum among their case studies, and benchmark its solving times against equivalent implementations in MATLAB. The manual reports a nonlinear controller many times slower than a linear one on the pendulum.
+Each step integrates the model over the horizon many times inside the solver, so the cost grows with **Prediction Horizon**, the number of states and the work in f. [Gagnon et al. (2024)](#ref-GTDC2024a) present the package with an inverted pendulum among their case studies, and benchmark its solving times against equivalent implementations in MATLAB. The manual reports a nonlinear controller many times slower than a linear one on the pendulum.
 
 **Solve Time** gives the figure on the machine in use. If the worst solve approaches **Sample Time**, a shorter horizon, fewer free moves or the package's successive linearisation are the usual ways to bring it down.
 

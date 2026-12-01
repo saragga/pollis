@@ -14,7 +14,7 @@ Choose the simplest method that meets the need, and ask first whether a heuristi
 
 ## When to Use an Exact Method Instead
 
-Try an exact method if a proof of optimality matters, or if the instance is small. Integer programming solvers handle many combinatorial models directly, and specialist tour solvers solve very large instances to optimality, as reported by [Applegate, Bixby, Chvátal and Cook (2011)](#ref-ABCC2011a). A heuristic suits very large instances, tight time limits, odd constraints that break a solver's model, or a need for a good answer rather than a proved one. A heuristic can also supply a warm start to an exact solver.
+Try an exact method if a proof of optimality matters, or if the instance is small. Integer programming solvers handle many combinatorial models directly, and specialist tour solvers solve very large instances to optimality, as reported by [Applegate et al. (2011)](#ref-ABCC2011a). A heuristic suits very large instances, tight time limits, odd constraints that break a solver's model, or a need for a good answer rather than a proved one. A heuristic can also supply a warm start to an exact solver.
 
 ## How to Choose the Neighbourhoods
 

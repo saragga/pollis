@@ -10,7 +10,7 @@ What the panel takes for granted about the polynomial, the domain and the relaxa
 
 ## Even degree
 
-[Laurent (2009)](#ref-Lau2009a) proves that a sum of squares has even degree, and that the polynomials squared in it have at most half that degree. An odd-degree p can never be certified, since it takes negative values somewhere. For **Polynomial Optimisation** an odd degree is allowed: the polynomial optimisation tutorial of SumOfSquares.jl, by [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a), minimises a cubic over a polyhedron.
+[Laurent (2009)](#ref-Lau2009a) proves that a sum of squares has even degree, and that the polynomials squared in it have at most half that degree. An odd-degree p can never be certified, since it takes negative values somewhere. For **Polynomial Optimisation** an odd degree is allowed: the polynomial optimisation tutorial of SumOfSquares.jl, by [Legat et al. (2023)](#ref-LWLP2023a), minimises a cubic over a polyhedron.
 
 ## Sufficient, not necessary
 

@@ -8,7 +8,7 @@ The density factorises into bivariate copula densities arranged in a sequence of
 - **Tree 1** joins d - 1 pairs of variables with unconditional pair copulas.
 - **Tree 2** joins pairs conditional on one variable, through their conditional distributions (the h-functions of tree 1).
 - **Tree k** conditions on k - 1 variables, up to tree d - 1.
-Bedford and Cooke (2002) formalised vines; Aas, Czado, Frigessi and Bakken (2009) made them a practical tool.
+Bedford and Cooke (2002) formalised vines; Aas et al. (2009) made them a practical tool.
 
 ## Types
 - **C-vine**: each tree has one central node, suited to data with a dominant variable.

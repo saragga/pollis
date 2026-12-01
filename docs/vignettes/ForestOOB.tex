@@ -25,7 +25,7 @@ random runs, so the test is statistical: a Julia average, with its standard erro
 \nmsection{The method}
 \nmsub{Forest-RI and the out-of-bag error}
 Forest-RI (p.\,9) grows each tree on a bootstrap sample of the training cases, splitting at each node on the best of $F$
-inputs drawn at random, by the Gini criterion of \nmcite{breiman1984}{Breiman, Friedman, Olshen and Stone (1984)}, unpruned; the forest votes. Run down only the trees that did not see them, the
+inputs drawn at random, by the Gini criterion of \nmcite{breiman1984}{Breiman et al. (1984)}, unpruned; the forest votes. Run down only the trees that did not see them, the
 out-of-bag cases give the forest's \textbf{out-of-bag error} (Section 3.1), and the error of each tree alone, Table 2's
 ``One tree''. \fn{forest} returns the trees and both errors; \fn{classify} runs cases down a tree without recursion, since the
 deepest trees overflow the stack of DecisionTree.jl's recursive \fn{apply\_tree}.

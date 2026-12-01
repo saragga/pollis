@@ -4,7 +4,7 @@
 
 ## System identification with ODEs
 
-A dynamical system with state u(t) often obeys an ODE du/dt = f(u), and identifying the system means recovering f from observations of u at a set of times. When the form of f is unknown, a neural network can stand in for it. [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) introduced this family of models, which parameterise the derivative of a hidden state with a neural network and compute the output with a black-box ODE solver.
+A dynamical system with state u(t) often obeys an ODE du/dt = f(u), and identifying the system means recovering f from observations of u at a set of times. When the form of f is unknown, a neural network can stand in for it. [Chen et al. (2018)](#ref-CRBD2018a) introduced this family of models, which parameterise the derivative of a hidden state with a neural network and compute the output with a black-box ODE solver.
 
 Continuously defined dynamics can take in data that arrive at arbitrary times, unlike recurrent networks that discretise the intervals, as the same authors note. [Rubanova, Chen and Duvenaud (2019)](#ref-RCD2019a) build on this for time series with non-uniform intervals between observations.
 
@@ -16,11 +16,11 @@ Continuously defined dynamics can take in data that arrive at arbitrary times, u
 | **Augmented** | Dynamics in n + p states, the extra ones starting at zero | Observed trajectories that cross, or a plain model that underfits |
 | **UDE** | du/dt = known(u, θ) + nn(u) | Part of the physics known |
 
-The augmented model follows [Dupont, Doucet and Teh (2019)](#ref-DDT2019a), who show that Neural ODEs cannot represent some simple functions because their trajectories cannot cross, and solve the ODE in a larger space. The UDE follows [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a), who define universal differential equations as differential equations defined in full or in part by a universal approximator.
+The augmented model follows [Dupont, Doucet and Teh (2019)](#ref-DDT2019a), who show that Neural ODEs cannot represent some simple functions because their trajectories cannot cross, and solve the ODE in a larger space. The UDE follows [Rackauckas et al. (2020)](#ref-RMMWZ...2020a), who define universal differential equations as differential equations defined in full or in part by a universal approximator.
 
 ## The software
 
-DiffEqFlux.jl, described by [Rackauckas, Innes, Ma, Bettencourt, White and Dixit (2019)](#ref-RIMBW...2019a) as a library for fusing neural networks and differential equations, provides `NeuralODE`. OrdinaryDiffEq.jl solves the ODEs with `Tsit5()`, Lux.jl defines the networks, ComponentArrays.jl holds their parameters, and SciMLSensitivity.jl computes the gradients by adjoint sensitivity, with Enzyme.jl for the vector–Jacobian products. Optimization.jl and OptimizationOptimisers.jl run Adam, the method of [Kingma and Ba (2015)](#ref-KB2015a).
+DiffEqFlux.jl, described by [Rackauckas et al. (2019)](#ref-RIMBW...2019a) as a library for fusing neural networks and differential equations, provides `NeuralODE`. OrdinaryDiffEq.jl solves the ODEs with `Tsit5()`, Lux.jl defines the networks, ComponentArrays.jl holds their parameters, and SciMLSensitivity.jl computes the gradients by adjoint sensitivity, with Enzyme.jl for the vector–Jacobian products. Optimization.jl and OptimizationOptimisers.jl run Adam, the method of [Kingma and Ba (2015)](#ref-KB2015a).
 
 ## The demo data
 

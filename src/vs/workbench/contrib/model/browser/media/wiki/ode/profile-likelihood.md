@@ -4,7 +4,7 @@
 
 ## The profile
 
-Let l(θ) be the objective of the fit. [Borisov and Metelkin (2020)](#ref-BM2020a), following [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a), define the profile of parameter θᵢ as the best objective attainable with θᵢ held fixed, the other parameters re-optimised:
+Let l(θ) be the objective of the fit. [Borisov and Metelkin (2020)](#ref-BM2020a), following [Raue et al. (2009)](#ref-RKMBS...2009a), define the profile of parameter θᵢ as the best objective attainable with θᵢ held fixed, the other parameters re-optimised:
 
 l_PL(θᵢ) = min over θⱼ, j ≠ i, of l(θ)
 
@@ -22,9 +22,9 @@ The interval need not be symmetric around the estimate, and one or both of its e
 
 ## Practical identifiability
 
-[Borisov and Metelkin (2020)](#ref-BM2020a) quote the definition of [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a): a parameter estimate is practically non-identifiable if the likelihood-based confidence region is infinitely extended in the increasing or decreasing direction of the parameter, although the likelihood has a unique minimum for it. An identifiable parameter is one with a finite profile-likelihood interval.
+[Borisov and Metelkin (2020)](#ref-BM2020a) quote the definition of [Raue et al. (2009)](#ref-RKMBS...2009a): a parameter estimate is practically non-identifiable if the likelihood-based confidence region is infinitely extended in the increasing or decreasing direction of the parameter, although the likelihood has a unique minimum for it. An identifiable parameter is one with a finite profile-likelihood interval.
 
-The profile also detects structural non-identifiability, which, in the abstract of [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a), manifests in functionally related parameters, whose changes can offset one another. Practical non-identifiabilities arise from the limited amount and quality of the data.
+The profile also detects structural non-identifiability, which, in the abstract of [Raue et al. (2009)](#ref-RKMBS...2009a), manifests in functionally related parameters, whose changes can offset one another. Practical non-identifiabilities arise from the limited amount and quality of the data.
 
 ## Computing the profiles
 

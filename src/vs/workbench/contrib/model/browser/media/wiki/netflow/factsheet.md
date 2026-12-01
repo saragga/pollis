@@ -45,9 +45,9 @@ A pair drawn twice adds a second capacity to the same arc, so the network has at
 
 ## Packages and textbooks
 
-GraphsFlows.jl provides `maximum_flow`, with `PushRelabelAlgorithm`, `DinicAlgorithm` and `EdmondsKarpAlgorithm` among its algorithms, and `mincost_flow`; Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), provides `DiGraph`, `add_edge!` and `edges`.
+GraphsFlows.jl provides `maximum_flow`, with `PushRelabelAlgorithm`, `DinicAlgorithm` and `EdmondsKarpAlgorithm` among its algorithms, and `mincost_flow`; Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), provides `DiGraph`, `add_edge!` and `edges`.
 
-[Williamson (2019)](#ref-Wil2019a), [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) and [Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) cover the theory and algorithms. The original papers are [Ford and Fulkerson (1956)](#ref-FF1956a) on the minimal cut theorem, [Dinic (1970)](#ref-Din1970a) on blocking flows, and [Stoer and Wagner (1997)](#ref-SW1997a) on global minimum cuts.
+[Williamson (2019)](#ref-Wil2019a), [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) and [Cormen et al. (2022)](#ref-CLRS2022a) cover the theory and algorithms. The original papers are [Ford and Fulkerson (1956)](#ref-FF1956a) on the minimal cut theorem, [Dinic (1970)](#ref-Din1970a) on blocking flows, and [Stoer and Wagner (1997)](#ref-SW1997a) on global minimum cuts.
 
 ## References
 

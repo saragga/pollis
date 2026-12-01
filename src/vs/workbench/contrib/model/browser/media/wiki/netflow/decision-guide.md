@@ -39,7 +39,7 @@ For **Min Cost**, the demand of 10 units must not exceed the maximum flow, so a 
 
 ## Beyond the panel's models
 
-[Williamson (2019)](#ref-Wil2019a) covers generalised flows, with gains and losses on arcs, and multicommodity flows, in which several commodities share capacities, as well as global minimum cuts with no source or sink, for which [Stoer and Wagner (1997)](#ref-SW1997a) give a simple algorithm. [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) and [Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) treat the classical theory; Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), provides `mincut(g, distmx)` for global cuts.
+[Williamson (2019)](#ref-Wil2019a) covers generalised flows, with gains and losses on arcs, and multicommodity flows, in which several commodities share capacities, as well as global minimum cuts with no source or sink, for which [Stoer and Wagner (1997)](#ref-SW1997a) give a simple algorithm. [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) and [Cormen et al. (2022)](#ref-CLRS2022a) treat the classical theory; Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), provides `mincut(g, distmx)` for global cuts.
 
 ## When to use another panel
 

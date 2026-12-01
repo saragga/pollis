@@ -27,7 +27,7 @@ A front whose range falls well inside the reference range has missed the ends of
 | Low IGD, large epsilon | Good on average, with one region poorly covered |
 | Low spacing, high IGD | Evenly spaced points over only part of the front |
 
-[Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) note that the generational distance equals zero when an algorithm finds a single point on the front, so a low GD on its own does not establish a good front.
+[Audet et al. (2021)](#ref-ABCDS2021a) note that the generational distance equals zero when an algorithm finds a single point on the front, so a low GD on its own does not establish a good front.
 
 ## When did the search stop improving?
 
@@ -40,7 +40,7 @@ A front whose range falls well inside the reference range has missed the ends of
 | Jumps | A new region of the front was reached |
 | A metric that worsens | Points traded for others elsewhere on the front |
 
-The last shape can appear with GD, IGD and spacing, which [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) list as not monotone with respect to dominance.
+The last shape can appear with GD, IGD and spacing, which [Audet et al. (2021)](#ref-ABCDS2021a) list as not monotone with respect to dominance.
 
 ## How much does the value depend on the size of the front?
 

@@ -69,8 +69,8 @@ Each model also defines `objective(sol)` and `sol_edges(sol)`, which the actions
 | Flows and cuts | [Ford and Fulkerson (1956)](#ref-FF1956a), [Williamson (2019)](#ref-Wil2019a) |
 | Spanning trees | [Kruskal (1956)](#ref-Kru1956a), [Nešetřil (1997)](#ref-Nes1997a) |
 | Matching and assignment | [Kuhn (1955)](#ref-Kuh1955a), [Williamson (2019)](#ref-Wil2019a) |
-| Textbooks | [Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a), [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) |
-| Software | [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a) |
+| Textbooks | [Cormen et al. (2022)](#ref-CLRS2022a), [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) |
+| Software | [Fairbanks et al. (2021)](#ref-FBSHE...2021a) |
 
 ## References
 

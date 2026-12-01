@@ -8,7 +8,7 @@ A decision is a point of an analysis where a researcher must choose, such as whi
 
 ## Which Options Belong in a Specification Curve?
 
-[Simonsohn, Simmons and Nelson (2020)](#ref-SSN2020a) ask for the specifications that are theoretically justified, statistically valid and non-redundant. An option belongs when a careful researcher could defend it before others in the field, not when it is merely possible. Two options that give the same rows and the same estimate add nothing but weight to one part of the curve, so one of them should be unticked. [Steegen, Tuerlinckx, Gelman and Vanpaemel (2016)](#ref-STGV2016a) gather the choices of excluding, transforming and coding the data, which are often the least visible ones. Under **The Choices**, hovering an option shows the reasons its proposers gave, and unticking it leaves it out of every specification.
+[Simonsohn, Simmons and Nelson (2020)](#ref-SSN2020a) ask for the specifications that are theoretically justified, statistically valid and non-redundant. An option belongs when a careful researcher could defend it before others in the field, not when it is merely possible. Two options that give the same rows and the same estimate add nothing but weight to one part of the curve, so one of them should be unticked. [Steegen et al. (2016)](#ref-STGV2016a) gather the choices of excluding, transforming and coding the data, which are often the least visible ones. Under **The Choices**, hovering an option shows the reasons its proposers gave, and unticking it leaves it out of every specification.
 
 ## Why Does the Outcome of a Specification Curve Keep One Unit?
 
@@ -20,7 +20,7 @@ Each proposer writes its `decisions.toml` on its own, and the page merges them b
 
 ## How Does Specification Curve Take the Choices of a Many Analysts Study?
 
-**A Many Analysts Study** under **Choices From** takes the choices of each analyst of a finished Many Analysts study, from its `choices.toml`, in place of asking agents. The analysts' samples, controls and estimators become the options of three decisions, and analysts who wrote the same words share one option. The question, the estimate and the data are the study's, so that the options fit them. The curve then shows every combination of the analysts' choices, including the combinations no analyst used, which separates the effect of each choice from the analyst who made it. [Menkveld and 342 coauthors (2024)](#ref-MDHHJ...2024a) call the spread of estimates across research teams the nonstandard error; a curve of the analysts' choices helps see which choices it comes from.
+**A Many Analysts Study** under **Choices From** takes the choices of each analyst of a finished Many Analysts study, from its `choices.toml`, in place of asking agents. The analysts' samples, controls and estimators become the options of three decisions, and analysts who wrote the same words share one option. The question, the estimate and the data are the study's, so that the options fit them. The curve then shows every combination of the analysts' choices, including the combinations no analyst used, which separates the effect of each choice from the analyst who made it. [Menkveld et al. (2024)](#ref-MDHHJ...2024a) call the spread of estimates across research teams the nonstandard error; a curve of the analysts' choices helps see which choices it comes from.
 
 ## How Many Specifications Can a Specification Curve Have?
 

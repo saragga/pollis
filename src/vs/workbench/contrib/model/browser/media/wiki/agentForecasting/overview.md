@@ -4,7 +4,7 @@ Agents' Forecasting Competition gives the same series of a forecasting dataset t
 
 ## What Is a Forecasting Competition?
 
-A forecasting competition gives many series to many forecasters, keeps back the last values of each, and compares the forecasters' methods on those values once every forecast is in. Competitions of this kind have compared methods on economic and business series [(Makridakis and 8 coauthors, 1982)](#ref-MACFH...1982a), on tourism data [(Athanasopoulos, Hyndman, Song and Wu, 2011)](#ref-AHSW2011a) and on electricity loads [(Hong, Pinson and Fan, 2014)](#ref-HPF2014a). Agents' Forecasting Competition runs a small competition of this kind on the series of a dataset of PollisCompetitions.jl, with coding agents as the forecasters.
+A forecasting competition gives many series to many forecasters, keeps back the last values of each, and compares the forecasters' methods on those values once every forecast is in. Competitions of this kind have compared methods on economic and business series [(Makridakis et al., 1982)](#ref-MACFH...1982a), on tourism data [(Athanasopoulos, Hyndman, Song and Wu, 2011)](#ref-AHSW2011a) and on electricity loads [(Hong, Pinson and Fan, 2014)](#ref-HPF2014a). Agents' Forecasting Competition runs a small competition of this kind on the series of a dataset of PollisCompetitions.jl, with coding agents as the forecasters.
 
 ## What Are the Four Steps of Agents' Forecasting Competition?
 

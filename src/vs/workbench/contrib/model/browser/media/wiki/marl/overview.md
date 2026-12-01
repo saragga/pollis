@@ -32,7 +32,7 @@ No single cell is the right meeting place, and for two agents any cell on the di
 
 On the **Competitive** tab, one table of values plays both sides of tic-tac-toe, and learns from the results. Its values refer to afterstates, the boards just after a move, and each is stored from the viewpoint of the player who has just moved, so experience from either side improves the play of both.
 
-Tic-tac-toe is small enough to solve exactly, which gives the panel an objective test. Under perfect play it is a draw, so a well-trained table should never lose to a perfect opponent. Learning from self-play alone is the idea behind much stronger systems, from backgammon to the games of [Silver, Hubert, Schrittwieser, Antonoglou, Lai, Guez, Lanctot, Sifre, Kumaran, Graepel, Lillicrap, Simonyan and Hassabis (2018)](#ref-SHSAL...2018a).
+Tic-tac-toe is small enough to solve exactly, which gives the panel an objective test. Under perfect play it is a draw, so a well-trained table should never lose to a perfect opponent. Learning from self-play alone is the idea behind much stronger systems, from backgammon to the games of [Silver et al. (2018)](#ref-SHSAL...2018a).
 
 ## The three cooperative learners
 

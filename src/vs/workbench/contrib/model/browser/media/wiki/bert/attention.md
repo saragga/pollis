@@ -8,11 +8,11 @@ Each token produces three vectors: a query, a key and a value. A token's query i
 
 - Attention(Q, K, V) = softmax(Q Kᵀ / sqrt(d_k)) V
 
-Here d_k is the size of a key, and dividing by its square root keeps the scores in a workable range. Padding positions are masked out. The formula comes from [Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser and Polosukhin (2017)](#ref-VSPUJ...2017a).
+Here d_k is the size of a key, and dividing by its square root keeps the scores in a workable range. Padding positions are masked out. The formula comes from [Vaswani et al. (2017)](#ref-VSPUJ...2017a).
 
 ## What Multiple Heads and Layers Add
 
-A head applies its own learned query, key and value maps, so several heads can follow different relations at once. Their outputs are joined and mapped back to the hidden size. A full layer adds a position-wise network and residual connections, and layers stack, so information can travel several steps. `bert-base-uncased` has 12 layers of 12 heads. Attention alone ignores word order, so BERT adds a learned position embedding to each token at the start, as described by [Devlin, Chang, Lee and Toutanova (2019)](#ref-DCLT2019a).
+A head applies its own learned query, key and value maps, so several heads can follow different relations at once. Their outputs are joined and mapped back to the hidden size. A full layer adds a position-wise network and residual connections, and layers stack, so information can travel several steps. `bert-base-uncased` has 12 layers of 12 heads. Attention alone ignores word order, so BERT adds a learned position embedding to each token at the start, as described by [Devlin et al. (2019)](#ref-DCLT2019a).
 
 ## How the Attention Weights Action Works
 

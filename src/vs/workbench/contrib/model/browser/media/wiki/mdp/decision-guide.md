@@ -51,7 +51,7 @@ Each model keeps the problem in a few definitions that you can rewrite.
 | **POMDP** | The same, plus `observations`, `observation` and `obsindex` | `solve`, the updater and the planners |
 | **Semi-MDP** | `outcomes`, `tau`, `R`, `ACTIONS` | `Q`, `value_iteration`, `rollout` |
 
-The actions refer to the example in places: `:tiger_left` in **POMDP** outputs, and `stock` as a label on **MDP**. Adjust those too. `POMDPs.jl`, from [Egorov, Sunberg, Balaban, Wheeler, Gupta and Kochenderfer (2017)](#ref-ESBWG...2017a), has its own documentation of the interface.
+The actions refer to the example in places: `:tiger_left` in **POMDP** outputs, and `stock` as a label on **MDP**. Adjust those too. `POMDPs.jl`, from [Egorov et al. (2017)](#ref-ESBWG...2017a), has its own documentation of the interface.
 
 ## Should the panel be used at all?
 

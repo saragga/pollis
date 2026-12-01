@@ -12,7 +12,7 @@ The first printed line tests whether the final state is finite. A false value me
 
 ## How to Check the Exponent Two Ways
 
-**Lyapunov Exponent** and **Sensitivity to ICs** estimate the same quantity by different routes. The first follows a tangent or nearby orbit with repeated rescaling, the standard approach of [Benettin, Galgani, Giorgilli and Strelcyn (1980)](#ref-BGGS1980a). The second fits a slope to the log distance between two orbits, before the distance reaches 0.1. It starts from one point, so that it varies with that point, and it needs repeats to approach the long-run value. Agreement to about one digit is good for the second route. Run the first with larger **Iterations (n)** to see whether it has settled.
+**Lyapunov Exponent** and **Sensitivity to ICs** estimate the same quantity by different routes. The first follows a tangent or nearby orbit with repeated rescaling, the standard approach of [Benettin et al. (1980)](#ref-BGGS1980a). The second fits a slope to the log distance between two orbits, before the distance reaches 0.1. It starts from one point, so that it varies with that point, and it needs repeats to approach the long-run value. Agreement to about one digit is good for the second route. Run the first with larger **Iterations (n)** to see whether it has settled.
 
 ## How to Check the Numbers by Hand
 

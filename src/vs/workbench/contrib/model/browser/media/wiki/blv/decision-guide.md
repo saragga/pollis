@@ -30,7 +30,7 @@ Spacing sets accuracy, and cost grows in step with **Grid Points**. A linear pro
 
 ## What to Report from a Bilevel Study
 
-Report the formulation, whether the solution is optimistic or pessimistic, the value of **Big-M**, and the checks made. State how the follower's objective was chosen, as a wrong objective undermines the whole. Report the bound and the price of hierarchy. For larger models, give the solver gap. The methods survey by [Dempe, Kalashnikov, Pérez-Valdés and Kalashnykova (2015)](#ref-DKPK2015a) provides a reference for the terms used, so a reader can tell which notion of solution is meant.
+Report the formulation, whether the solution is optimistic or pessimistic, the value of **Big-M**, and the checks made. State how the follower's objective was chosen, as a wrong objective undermines the whole. Report the bound and the price of hierarchy. For larger models, give the solver gap. The methods survey by [Dempe et al. (2015)](#ref-DKPK2015a) provides a reference for the terms used, so a reader can tell which notion of solution is meant.
 
 ## References
 

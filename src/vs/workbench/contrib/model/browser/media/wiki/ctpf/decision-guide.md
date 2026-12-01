@@ -46,7 +46,7 @@ Choices in the **Collaborative Topic Poisson Factorisation** panel: CTPF or a mo
 
 ## Reading further
 
-The panel lists [Wang and Blei (2011)](#ref-WB2011a), [Gopalan, Charlin and Blei (2014)](#ref-GCB2014a) and [Gopalan, Hofman and Blei (2015)](#ref-GHB2015a) as original papers. For the held-out evaluation of the text, [Wallach, Murray, Salakhutdinov and Mimno (2009)](#ref-WMSM2009a) compare methods for estimating the probability of held-out documents, document completion among them. The README of TopicModelsVB.jl adds that a CTPF model can be warm started with the topics of another model of the package, `ctpf_model.alef = exp.(model.beta)`, as in the original paper.
+The panel lists [Wang and Blei (2011)](#ref-WB2011a), [Gopalan, Charlin and Blei (2014)](#ref-GCB2014a) and [Gopalan, Hofman and Blei (2015)](#ref-GHB2015a) as original papers. For the held-out evaluation of the text, [Wallach et al. (2009)](#ref-WMSM2009a) compare methods for estimating the probability of held-out documents, document completion among them. The README of TopicModelsVB.jl adds that a CTPF model can be warm started with the topics of another model of the package, `ctpf_model.alef = exp.(model.beta)`, as in the original paper.
 
 ## References
 

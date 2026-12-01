@@ -19,7 +19,7 @@ The first three treat noise from too few observations, and the last treats conta
 
 ## How the Linear Tab Developed
 
-The first estimator of this kind, by [Ledoit and Wolf (2004a)](#ref-LW2004a), pulls towards a multiple of the identity and sets the weight in closed form. A constant correlation target for stock returns followed, from [Ledoit and Wolf (2004b)](#ref-LW2004b). [Schäfer and Strimmer (2005)](#ref-SS2005a) set out a range of further targets and a rule for the weight, aimed at genomic data. For Gaussian data, [Chen, Wiesel, Eldar and Hero (2010)](#ref-CWEH2010a) proposed the Rao-Blackwell and oracle-approximating rules, here `:rblw` and `:oas`.
+The first estimator of this kind, by [Ledoit and Wolf (2004a)](#ref-LW2004a), pulls towards a multiple of the identity and sets the weight in closed form. A constant correlation target for stock returns followed, from [Ledoit and Wolf (2004b)](#ref-LW2004b). [Schäfer and Strimmer (2005)](#ref-SS2005a) set out a range of further targets and a rule for the weight, aimed at genomic data. For Gaussian data, [Chen et al. (2010)](#ref-CWEH2010a) proposed the Rao-Blackwell and oracle-approximating rules, here `:rblw` and `:oas`.
 
 ## How the Other Three Tabs Differ
 

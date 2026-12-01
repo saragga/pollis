@@ -4,7 +4,7 @@ What the panel assumes about the objective, the box and the budget, and what eac
 
 ## A deterministic objective
 
-The code evaluates **Objective f(x)** once at every point and treats the value as exact: the Kriging and radial basis surrogates pass through the evaluated points, up to a small regularisation, and the quadratic is fitted to them by least squares. [Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a) note that many computer codes are deterministic, so that rerunning them with the same inputs gives identical observations, and [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) draw the consequence for prediction: once a point has been sampled, its value is known, and the uncertainty there should be zero.
+The code evaluates **Objective f(x)** once at every point and treats the value as exact: the Kriging and radial basis surrogates pass through the evaluated points, up to a small regularisation, and the quadratic is fitted to them by least squares. [Sacks et al. (1989)](#ref-SWMW1989a) note that many computer codes are deterministic, so that rerunning them with the same inputs gives identical observations, and [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) draw the consequence for prediction: once a point has been sampled, its value is known, and the uncertainty there should be zero.
 
 For noisy objectives, [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) write that the DACE methodology can also handle data with both signal and noise, and [Forrester, Sóbester and Keane (2008)](#ref-FSK2008a) give a chapter to infill criteria with noisy data, with a regressing form of Kriging.
 

@@ -55,7 +55,7 @@ from the Julia Manual that comes with the Julia Pollis runs, and every answer na
 you can open them and check.
 
 Answering this way, a language model writing from passages found for the question rather than from what it learned
-alone, is \emph{retrieval-augmented generation}. \dcite{LPPPK...2020a}{Lewis and 11 coauthors (2020)} named it, and
+alone, is \emph{retrieval-augmented generation}. \dcite{LPPPK...2020a}{Lewis et al. (2020)} named it, and
 found that a model given passages from Wikipedia wrote more specific and more factual answers than the same kind of
 model without them. Ask Pollis follows the idea with its own documents in place of Wikipedia, and keeps the passages
 beside the answer, so that each statement can be traced to one.
@@ -582,7 +582,7 @@ complete, clear and helpful it is, and how consistent with the passages, the fiv
 \file{run\_qa\_evals}. It rates against the passages, not against the answer written with the question: an answer that
 says what the passages say, in other words, scores as well. The judge is the model of the \textbf{Judge} field, the default model
 unless you choose another: any chat model, on this computer or in the cloud, Claude Opus among them; a small local
-model judges poorly. A judge may favour models of its own family, Claude those of Claude: \dcite{ZCSZW...2023a}{Zheng and 12 coauthors
+model judges poorly. A judge may favour models of its own family, Claude those of Claude: \dcite{ZCSZW...2023a}{Zheng et al.
 (2023)} found a strong model judge agreeing with people over 80\% of the time, as often as two people agree, but
 also biased by the order of the answers, by their length and towards its own answers. So a run can be scored by two
 judges, the second chosen in \textbf{Second Judge}, say Claude Sonnet and GPT-5.5, each in a column of its own.

@@ -12,7 +12,7 @@ Johnson's code is a reimplementation of Rowan's method and not a wrapper of the 
 
 The method of [Nelder and Mead (1965)](#ref-NM1965a) keeps a simplex of n + 1 points. It repeatedly replaces the worst vertex with a point found by reflecting it through the centre of the others, and expands or contracts the simplex according to the result.
 
-Only the order of the values matters, which explains its tolerance of noise and kinks. Two weaknesses limit it. In many dimensions the simplex loses its shape and stalls, and the theory is thin even in low dimensions: [Lagarias, Reeds, Wright and Wright (1998)](#ref-LRWW1998a) prove convergence for strictly convex functions only in dimension 1 and limited results in dimension 2, and report a counterexample of McKinnon in which it converges to a point that is not a minimiser.
+Only the order of the values matters, which explains its tolerance of noise and kinks. Two weaknesses limit it. In many dimensions the simplex loses its shape and stalls, and the theory is thin even in low dimensions: [Lagarias et al. (1998)](#ref-LRWW1998a) prove convergence for strictly convex functions only in dimension 1 and limited results in dimension 2, and report a counterexample of McKinnon in which it converges to a point that is not a minimiser.
 
 ## How the Subplex idea helps
 

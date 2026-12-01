@@ -9,7 +9,7 @@ A network lists species and the reactions that convert them. Each reaction has a
 - k1, S + E --> SE
 - b, X + Y --> 2Y
 
-The list fixes the equations, so that the modeller states the mechanism, and the software derives the mathematics. `Catalyst.jl`, from [Loman, Ma, Ilin, Gowda, Korsbo, Yewale, Rackauckas and Isaacson (2023)](#ref-LMIGK...2023a), reads such a list from `@reaction_network`.
+The list fixes the equations, so that the modeller states the mechanism, and the software derives the mathematics. `Catalyst.jl`, from [Loman et al. (2023)](#ref-LMIGK...2023a), reads such a list from `@reaction_network`.
 
 ## What One Network Can Produce
 

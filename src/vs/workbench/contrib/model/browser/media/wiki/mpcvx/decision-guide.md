@@ -11,7 +11,7 @@
 | Smooth non-convex objective | Local Nonlinear Programming panel |
 
 ## Choosing Between Convex.jl and JuMP
-Convex.jl ([Udell, Mohan, Zeng, Hong, Diamond and Boyd (2014)](#ref-UMZHD...2014a)) states a problem with atoms whose curvature, sign and monotonicity it knows, proves the problem convex by the rules of disciplined convex programming, and builds the conic form itself, so that a norm or a log-sum-exp can be written as it is. JuMP ([Dunning, Huchette and Lubin (2017)](#ref-DHL2017a)) is a modelling language for many classes of problem: it passes a linear or quadratic objective to the solver as written and bridges each constraint to a form the solver supports, but passes other functions as nonlinear expressions, which conic solvers do not accept.
+Convex.jl ([Udell et al. (2014)](#ref-UMZHD...2014a)) states a problem with atoms whose curvature, sign and monotonicity it knows, proves the problem convex by the rules of disciplined convex programming, and builds the conic form itself, so that a norm or a log-sum-exp can be written as it is. JuMP ([Dunning, Huchette and Lubin (2017)](#ref-DHL2017a)) is a modelling language for many classes of problem: it passes a linear or quadratic objective to the solver as written and bridges each constraint to a form the solver supports, but passes other functions as nonlinear expressions, which conic solvers do not accept.
 
 ## Decision Flow for General Convex Programming
 1. **Write the objective** with Convex.jl's atoms, and read the **Convexity Check**.

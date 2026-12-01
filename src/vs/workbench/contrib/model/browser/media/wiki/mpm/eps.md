@@ -4,7 +4,7 @@ The additive epsilon-indicator measures the smallest amount by which a front mus
 
 ## Definition
 
-[Zitzler, Thiele, Laumanns, Fonseca and da Fonseca (2003)](#ref-ZTLFF2003a) define the epsilon-indicators, and [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) state the additive one as follows. A vector a additively ε-dominates a vector b when a_i ≤ ε + b_i for every objective i. For two sets A and B, the additive indicator is
+[Zitzler et al. (2003)](#ref-ZTLFF2003a) define the epsilon-indicators, and [Audet et al. (2021)](#ref-ABCDS2021a) state the additive one as follows. A vector a additively ε-dominates a vector b when a_i ≤ ε + b_i for every objective i. For two sets A and B, the additive indicator is
 
 I+(A, B) = max over b in B of ( min over a in A of ( max over i of ( a_i − b_i ) ) )
 

@@ -1,6 +1,6 @@
 # Multilevel Monte Carlo — Complexity Theorem
 
-The complexity theorem predicts the total cost of reaching a tolerance from three decay rates. [Giles (2008)](#ref-Gil2008a) gave it for path simulation, and the survey by [Giles (2015)](#ref-Gil2015a) states it as Theorem 1, the form the panel uses. A version with a general cost rate is in [Cliffe, Giles, Scheichl and Teckentrup (2011)](#ref-CGST2011a).
+The complexity theorem predicts the total cost of reaching a tolerance from three decay rates. [Giles (2008)](#ref-Gil2008a) gave it for path simulation, and the survey by [Giles (2015)](#ref-Gil2015a) states it as Theorem 1, the form the panel uses. A version with a general cost rate is in [Cliffe et al. (2011)](#ref-CGST2011a).
 
 ## What the Multilevel Complexity Theorem Assumes
 

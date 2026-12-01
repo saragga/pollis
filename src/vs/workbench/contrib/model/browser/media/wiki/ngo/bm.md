@@ -34,7 +34,7 @@ The result prints `matched_pairs`, `total_weight` and `matching_size`, the numbe
 
 ## Further reading
 
-[Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) add a chapter on matchings in bipartite graphs in their fourth edition. [Williamson (2019)](#ref-Wil2019a) develops, in its exercises, an algorithm for the minimum-cost perfect matching problem that runs in O(n(m + n log n)) time for n vertices and m edges. It finds successive shortest paths with Dijkstra's algorithm on reduced costs, a use of Dijkstra's algorithm that [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a), as Williamson notes, trace to earlier work.
+[Cormen et al. (2022)](#ref-CLRS2022a) add a chapter on matchings in bipartite graphs in their fourth edition. [Williamson (2019)](#ref-Wil2019a) develops, in its exercises, an algorithm for the minimum-cost perfect matching problem that runs in O(n(m + n log n)) time for n vertices and m edges. It finds successive shortest paths with Dijkstra's algorithm on reduced costs, a use of Dijkstra's algorithm that [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a), as Williamson notes, trace to earlier work.
 
 The **Assignment** model of the panel solves the related problem in which every row must be assigned at minimum cost.
 

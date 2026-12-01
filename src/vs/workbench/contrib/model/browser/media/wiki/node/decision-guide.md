@@ -10,7 +10,7 @@ Which model fits the data and what is known about the system, which action answe
 | Observed trajectories that cross, or a plain model that underfits | **Augmented** | Extra states, starting at zero, let the flow avoid crossings |
 | Part of the physics known | **UDE** | Known terms with estimated rates, and a network for the rest |
 
-[Dupont, Doucet and Teh (2019)](#ref-DDT2019a) report that their augmented models were, in their experiments, more stable to train, generalised better and reached lower losses with fewer parameters than plain Neural ODEs. [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) motivate universal differential equations by the small datasets of many sciences, in which prior structural knowledge constrains the model.
+[Dupont, Doucet and Teh (2019)](#ref-DDT2019a) report that their augmented models were, in their experiments, more stable to train, generalised better and reached lower losses with fewer parameters than plain Neural ODEs. [Rackauckas et al. (2020)](#ref-RMMWZ...2020a) motivate universal differential equations by the small datasets of many sciences, in which prior structural knowledge constrains the model.
 
 ## Choosing an action
 
@@ -32,9 +32,9 @@ Which model fits the data and what is known about the system, which action answe
 
 ## Choosing the training method
 
-The panel trains with Adam alone. The DiffEqFlux.jl tutorial on neural ODEs follows Adam with BFGS from Optim.jl, starting where Adam stopped. SciMLSensitivity.jl offers several adjoint methods besides `InterpolatingAdjoint`; [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) describe `QuadratureAdjoint`, which can be fastest with few states and many parameters, and `BacksolveAdjoint`, which uses the least memory.
+The panel trains with Adam alone. The DiffEqFlux.jl tutorial on neural ODEs follows Adam with BFGS from Optim.jl, starting where Adam stopped. SciMLSensitivity.jl offers several adjoint methods besides `InterpolatingAdjoint`; [Rackauckas et al. (2020)](#ref-RMMWZ...2020a) describe `QuadratureAdjoint`, which can be fastest with few states and many parameters, and `BacksolveAdjoint`, which uses the least memory.
 
-[Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) show that solver tolerances trade speed for precision, and [Rackauckas, Innes, Ma, Bettencourt, White and Dixit (2019)](#ref-RIMBW...2019a) that the full suite of DifferentialEquations.jl solvers can be used inside neural networks. For time series observed at irregular times through a latent state, [Rubanova, Chen and Duvenaud (2019)](#ref-RCD2019a) propose Latent ODEs and ODE-RNNs.
+[Chen et al. (2018)](#ref-CRBD2018a) show that solver tolerances trade speed for precision, and [Rackauckas et al. (2019)](#ref-RIMBW...2019a) that the full suite of DifferentialEquations.jl solvers can be used inside neural networks. For time series observed at irregular times through a latent state, [Rubanova, Chen and Duvenaud (2019)](#ref-RCD2019a) propose Latent ODEs and ODE-RNNs.
 
 ## When to use another panel
 

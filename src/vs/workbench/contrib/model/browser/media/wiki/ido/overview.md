@@ -6,7 +6,7 @@ Some decisions are whole functions rather than lists of numbers, such as a contr
 
 An ordinary optimiser chooses a vector. Here the unknown is a trajectory, such as a thrust u(t) at every moment on an interval, so there are infinitely many values to choose. Time is the usual infinite domain, though space or an uncertain parameter can play the same role.
 
-Writing the model on its natural domain has practical value. The integral objective and the differential equations stay visible as such, separately from how they are later discretised. [Pulsipher, Zhang, Hongisto and Zavala (2022)](#ref-PZHZ2022a) set out this abstraction, and it underlies the package used in the panel, `InfiniteOpt`, which works alongside the JuMP modelling language.
+Writing the model on its natural domain has practical value. The integral objective and the differential equations stay visible as such, separately from how they are later discretised. [Pulsipher et al. (2022)](#ref-PZHZ2022a) set out this abstraction, and it underlies the package used in the panel, `InfiniteOpt`, which works alongside the JuMP modelling language.
 
 ## The problem this panel solves
 

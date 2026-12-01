@@ -21,7 +21,7 @@
 A better embedding model is not always the remedy when the right passage is missing. When the passage is found far down, a reranker in Retrieval-Augmented Generation may help more. When the passage is cut badly, its length matters more than the model. When the passage is found and the answers are still poor, the answering model is the next thing to compare, in Evaluate Answering Models.
 
 ## When to Press Use for Ask Pollis
-Press **Use for Ask Pollis** when a model's gain in **Found** rests on more than a handful of questions and its **Memory** leaves room for the answering model. Published benchmarks can suggest which models to try, but no embedding model leads on every task ([Muennighoff, Tazi, Magne and Reimers (2023)](#ref-MTMR2023a)), so the run on these documents decides. Evaluate again after a change of documents large enough to change what is asked.
+Press **Use for Ask Pollis** when a model's gain in **Found** rests on more than a handful of questions and its **Memory** leaves room for the answering model. Published benchmarks can suggest which models to try, but no embedding model leads on every task ([Muennighoff et al. (2023)](#ref-MTMR2023a)), so the run on these documents decides. Evaluate again after a change of documents large enough to change what is asked.
 
 ## References
 

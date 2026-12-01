@@ -24,8 +24,8 @@ Four options change the hidden block or the output of the network.
 
 | Option | What the code does | Source |
 |---|---|---|
-| **dropout** | Zeroes hidden units at random while the network is in training mode | [Hinton, Srivastava, Krizhevsky, Sutskever and Salakhutdinov (2012)](#ref-HSKSS2012a) |
-| **Residual connections** | Adds each block's input to its output, except in the first block of a stack | [He, Zhang, Ren and Sun (2016)](#ref-HZRS2016a) |
+| **dropout** | Zeroes hidden units at random while the network is in training mode | [Hinton et al. (2012)](#ref-HSKSS2012a) |
+| **Residual connections** | Adds each block's input to its output, except in the first block of a stack | [He et al. (2016)](#ref-HZRS2016a) |
 | **Batch normalisation** | Normalises the input of each hidden block by batch statistics | [Ioffe and Szegedy (2015)](#ref-IS2015a) |
 | **MDN** | Replaces the **MLP** output with mixture weights, means and standard deviations | [Bishop (1994)](#ref-Bis1994a) |
 

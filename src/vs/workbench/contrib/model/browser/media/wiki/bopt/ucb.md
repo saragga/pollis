@@ -13,7 +13,7 @@ The code's surrogate models −f, so it uses the upper form. Some authors write 
 
 ## What Theory Says About the Confidence Bound Rule
 
-[Srinivas, Krause, Kakade and Seeger (2010)](#ref-SKKS2010a) treat the search as a bandit problem over a continuous space, and show sublinear regret for GP-UCB, under smoothness assumptions and a beta that grows slowly with the number of evaluations. That means the average loss per evaluation goes to zero, so the rule finds the optimum in the long run. Their growing beta is often too conservative in practice, and a fixed value is a common simplification. It gives up that guarantee.
+[Srinivas et al. (2010)](#ref-SKKS2010a) treat the search as a bandit problem over a continuous space, and show sublinear regret for GP-UCB, under smoothness assumptions and a beta that grows slowly with the number of evaluations. That means the average loss per evaluation goes to zero, so the rule finds the optimum in the long run. Their growing beta is often too conservative in practice, and a fixed value is a common simplification. It gives up that guarantee.
 
 ## How the Upper Confidence Bound Tab Is Set Up
 
@@ -21,7 +21,7 @@ The code calls `UpperConfidenceBound(NoBetaScaling(), 2.0)`, which holds beta at
 
 ## How to Choose beta
 
-A larger beta explores more, and spreads evaluations across the box. A smaller beta exploits sooner, and approaches a pure search of the predicted mean at zero, which can stall. A rugged function with many basins favours more exploration, and a smooth function with a clear bowl favours less. Values around 1 to 3 are common starting points. The right scale depends on how well sigma is calibrated. An overconfident surrogate needs a larger beta to explore enough, as the review by [Shahriari, Swersky, Wang, Adams and de Freitas (2016)](#ref-SSWAF2016a) discusses.
+A larger beta explores more, and spreads evaluations across the box. A smaller beta exploits sooner, and approaches a pure search of the predicted mean at zero, which can stall. A rugged function with many basins favours more exploration, and a smooth function with a clear bowl favours less. Values around 1 to 3 are common starting points. The right scale depends on how well sigma is calibrated. An overconfident surrogate needs a larger beta to explore enough, as the review by [Shahriari et al. (2016)](#ref-SSWAF2016a) discusses.
 
 ## Where the Confidence Bound Rule Is Strong and Weak
 

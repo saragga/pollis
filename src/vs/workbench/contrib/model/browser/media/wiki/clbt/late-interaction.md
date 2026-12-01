@@ -20,11 +20,11 @@ A query is prefixed by a marker token, and padded with [MASK] tokens to a fixed 
 
 ## How the Encoder Produces Token Vectors
 
-BERT, from [Devlin, Chang, Lee and Toutanova (2019)](#ref-DCLT2019a), gives a contextual vector per token. A linear layer projects those down to `config.dim` dimensions, and they are normalised to unit length. Context gives the same word different vectors in different senses, so that a match on "bank" takes its neighbours into account. Words split into WordPiece units before encoding, so **MaxSim Breakdown** may show matches on word fragments. A passage longer than the model's length limit is cut, so long documents should be split into passages first.
+BERT, from [Devlin et al. (2019)](#ref-DCLT2019a), gives a contextual vector per token. A linear layer projects those down to `config.dim` dimensions, and they are normalised to unit length. Context gives the same word different vectors in different senses, so that a match on "bank" takes its neighbours into account. Words split into WordPiece units before encoding, so **MaxSim Breakdown** may show matches on word fragments. A passage longer than the model's length limit is cut, so long documents should be split into passages first.
 
 ## What the v2 Checkpoint Changed
 
-Late interaction scoring stays the same across versions, and the training and storage changed. [Santhanam, Khattab, Saad-Falcon, Potts and Zaharia (2022)](#ref-SKSPZ2022a) describe training with distillation from a cross-encoder and with hard negatives, and they add residual compression. **Compare Checkpoints** builds an index with `colbertv1.9` and with `colbertv2.0`, and compares them on the labelled queries. Few queries cannot separate close systems, and the second download is large, so treat it as an illustration of the procedure.
+Late interaction scoring stays the same across versions, and the training and storage changed. [Santhanam et al. (2022)](#ref-SKSPZ2022a) describe training with distillation from a cross-encoder and with hard negatives, and they add residual compression. **Compare Checkpoints** builds an index with `colbertv1.9` and with `colbertv2.0`, and compares them on the labelled queries. Few queries cannot separate close systems, and the second download is large, so treat it as an illustration of the procedure.
 
 ## Where Late Interaction Is Strong and Weak
 

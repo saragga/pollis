@@ -21,7 +21,7 @@ On a tree, the Bethe free energy equals −log p(y) exactly, as [Yedidia, Freema
 
 ## Why One Sweep Is Enough
 
-A tree has an order in which each message depends only on messages that have been sent earlier. One pass from the leaves and one back complete the work, so that **Convergence Check** and **Iteration Sensitivity** have nothing to report on this tab. Longer chains work the same way: on a linear-Gaussian state-space model, the sweeps reproduce the Kalman filter and smoother, as [Loeliger, Dauwels, Hu, Korl, Ping and Kschischang (2007)](#ref-LDHKP...2007a) show.
+A tree has an order in which each message depends only on messages that have been sent earlier. One pass from the leaves and one back complete the work, so that **Convergence Check** and **Iteration Sensitivity** have nothing to report on this tab. Longer chains work the same way: on a linear-Gaussian state-space model, the sweeps reproduce the Kalman filter and smoother, as [Loeliger et al. (2007)](#ref-LDHKP...2007a) show.
 
 ## What Happens with Loops
 

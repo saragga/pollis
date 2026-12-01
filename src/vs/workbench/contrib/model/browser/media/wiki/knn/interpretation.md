@@ -42,7 +42,7 @@ A small case shows the gain. With a = (0, 0, 1, 0) and b = (0, 1, 0, 0), the squ
 
 **Euclidean vs DTW** reports test error next to the default rate, the error from always choosing the largest class. With classes split 70 and 30, that rate is 0.30, and a test error of about 0.30 means no real skill, however good it looks by itself.
 
-Differences between Euclidean and DTW rows should be judged against the test set's size: with 100 test series, one case equals 0.01, so a gap of 0.02 is two series. The archive reports this classifier as a baseline for time-series work. A large published comparison found only some of the newer classifiers significantly more accurate than this benchmark ([Bagnall, Lines, Bostrom, Large and Keogh (2017)](#ref-BLBLK2017a)).
+Differences between Euclidean and DTW rows should be judged against the test set's size: with 100 test series, one case equals 0.01, so a gap of 0.02 is two series. The archive reports this classifier as a baseline for time-series work. A large published comparison found only some of the newer classifiers significantly more accurate than this benchmark ([Bagnall et al. (2017)](#ref-BLBLK2017a)).
 
 ## References
 

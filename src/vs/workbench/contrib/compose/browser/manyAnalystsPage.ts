@@ -697,7 +697,7 @@ function pageHtml(): string {
 		iqr: localize('manyAnalysts.iqr', "Interquartile Range (Q1 to Q3)"),
 		range: localize('manyAnalysts.range', "Range"),
 		nse: localize('manyAnalysts.nse', "Nonstandard Error*"),
-		nseNote: localize('manyAnalysts.nseNote', "* The standard deviation of the analysts' estimates: the uncertainty that comes from the analysts' choices, as the standard error measures the uncertainty that comes from the data. The term comes from Menkveld and 342 coauthors (2024), \"Nonstandard Errors\", in the Journal of Finance. They gave 164 research teams the same hypotheses to test on the same data, and found the spread across the teams sizable, and larger than the teams themselves expected."),
+		nseNote: localize('manyAnalysts.nseNote', "* The standard deviation of the analysts' estimates: the uncertainty that comes from the analysts' choices, as the standard error measures the uncertainty that comes from the data. The term comes from Menkveld et al. (2024), \"Nonstandard Errors\", in the Journal of Finance. They gave 164 research teams the same hypotheses to test on the same data, and found the spread across the teams sizable, and larger than the teams themselves expected."),
 		nseTooltip: localize('manyAnalysts.nseTooltip', "The standard deviation of the estimates across the analysts"),
 		medianSe: localize('manyAnalysts.medianSe', "Median Standard Error"),
 		ratio: localize('manyAnalysts.ratio', "The nonstandard error is {0} times the median standard error the analysts reported."),

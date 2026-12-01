@@ -41,7 +41,7 @@ Any function that Julia can compute may serve as f or h, including non-smooth on
 
 ## What Limits Filtering in the Nonlinear SSM Tab
 
-A filter given the true f, h and noise levels shows the error of its approximation alone, whereas with real data f, h and the noise levels are themselves estimates. **Plot State Path**, **Signal-to-Noise Ratio** and **Marginal Variance** read the first observed channel, so with **Obs. Dim (ny)** above 1 the other channels are read from `ys` in the session. Particle filters also suffer as state dimension grows, since the particle count needed rises steeply with it, as [Snyder, Bengtsson, Bickel and Anderson (2008)](#ref-SBBA2008a) showed.
+A filter given the true f, h and noise levels shows the error of its approximation alone, whereas with real data f, h and the noise levels are themselves estimates. **Plot State Path**, **Signal-to-Noise Ratio** and **Marginal Variance** read the first observed channel, so with **Obs. Dim (ny)** above 1 the other channels are read from `ys` in the session. Particle filters also suffer as state dimension grows, since the particle count needed rises steeply with it, as [Snyder et al. (2008)](#ref-SBBA2008a) showed.
 
 ## What to Compare the Filters in the Nonlinear SSM Tab With
 

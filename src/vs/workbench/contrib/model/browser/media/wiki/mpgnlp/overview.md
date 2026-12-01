@@ -8,7 +8,7 @@ The default objective, sum((x .- 1) .^ 2) + 3 x[1] x[2] + x[1], with n = 5 and t
 ## The Tabs: EAGO, SCIP and Alpine
 - **EAGO**: a deterministic global optimiser written in Julia, built on McCormick relaxations ([Wilhelm and Stuber (2022)](#ref-WS2022a)).
 - **SCIP**: spatial branching inside a branch-and-cut framework ([Achterberg (2009)](#ref-Ach2009a)).
-- **Alpine**: adaptive partitioning of the variable domains, written in Julia, with SCIP solving its relaxations and Ipopt its local problems ([Nagarajan, Lu, Wang, Bent and Sundar (2019)](#ref-NLWBS2019a)).
+- **Alpine**: adaptive partitioning of the variable domains, written in Julia, with SCIP solving its relaxations and Ipopt its local problems ([Nagarajan et al. (2019)](#ref-NLWBS2019a)).
 How the three search is in [Spatial Branch and Bound](gnlp.md).
 
 ## Working Through the Panel

@@ -6,7 +6,7 @@ The **Attributed** model of the panel: a graph whose vertices and edges carry da
 
 The models of the panel describe structure alone: who is linked to whom. Real networks come with attributes, such as the state of an individual in an epidemic, the capacity of a link, or the name of a city. [Barabasi (2016)](#ref-Bar2016a) represents a weighted network by an adjacency matrix whose entries are the weights of the links, A_ij = w_ij, rather than ones, and attaching data of any type generalises the idea.
 
-The MetaGraphsNext.jl documentation describes the package as a type-stable replacement for MetaGraphs.jl, which attaches vertex and edge metadata to a graph on which the full Graphs.jl ecosystem can then be used. Graphs.jl is by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a).
+The MetaGraphsNext.jl documentation describes the package as a type-stable replacement for MetaGraphs.jl, which attaches vertex and edge metadata to a graph on which the full Graphs.jl ecosystem can then be used. Graphs.jl is by [Fairbanks et al. (2021)](#ref-FBSHE...2021a).
 
 ## The panel's graph
 

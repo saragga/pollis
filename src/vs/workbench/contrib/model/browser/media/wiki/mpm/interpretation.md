@@ -12,7 +12,7 @@ A metric value means little on its own. Reading it calls for the direction in wh
 | **Epsilon-Indicator** | The front weakly dominates the reference, with no margin in its worst-covered region | Objective units |
 | **Spacing** | All nearest-neighbour distances are equal | Objective units |
 
-The hypervolume has no natural upper bound, since it grows with the distance of the reference point. Its value is meaningful against another front measured with the same reference point, or as a ratio to the hypervolume of the reference front, which [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) give as the hyperarea ratio.
+The hypervolume has no natural upper bound, since it grows with the distance of the reference point. Its value is meaningful against another front measured with the same reference point, or as a ratio to the hypervolume of the reference front, which [Audet et al. (2021)](#ref-ABCDS2021a) give as the hyperarea ratio.
 
 The epsilon-indicator can be negative, when the front dominates the reference with room to spare.
 
@@ -44,7 +44,7 @@ A single run of each algorithm compares two fronts, not two algorithms. A conclu
 
 ## Does one front dominate the other?
 
-**Coverage** computes the set coverage in both directions. C(A, B) is the share of points of B weakly dominated by some point of A, in the definition given by [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a).
+**Coverage** computes the set coverage in both directions. C(A, B) is the share of points of B weakly dominated by some point of A, in the definition given by [Audet et al. (2021)](#ref-ABCDS2021a).
 
 | `C_A_covers_B` | `C_B_covers_A` | Reading |
 |---|---|---|

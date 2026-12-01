@@ -29,7 +29,7 @@ Two parts work in a loop. A network reads a position and gives a prior over move
 
 ## Where AlphaZero Comes From
 
-The line begins with AlphaGo, which trained on human games and combined networks with search, as reported by [Silver, Huang, Maddison, Guez, Sifre, van den Driessche, Schrittwieser, Antonoglou, Panneershelvam, Lanctot, Dieleman, Grewe, Nham, Kalchbrenner, Sutskever, Lillicrap, Leach, Kavukcuoglu, Graepel and Hassabis (2016)](#ref-SHMGS...2016a). AlphaGo Zero dropped human data in the work of [Silver, Schrittwieser, Simonyan, Antonoglou, Huang, Guez, Hubert, Baker, Lai, Bolton, Chen, Lillicrap, Hui, Sifre, van den Driessche, Graepel and Hassabis (2017)](#ref-SSSAH...2017a). AlphaZero generalised the method to chess and shogi, with the same algorithm across games, in [Silver, Hubert, Schrittwieser, Antonoglou, Lai, Guez, Lanctot, Sifre, Kumaran, Graepel, Lillicrap, Simonyan and Hassabis (2018)](#ref-SHSAL...2018a).
+The line begins with AlphaGo, which trained on human games and combined networks with search, as reported by [Silver et al. (2016)](#ref-SHMGS...2016a). AlphaGo Zero dropped human data in the work of [Silver et al. (2017)](#ref-SSSAH...2017a). AlphaZero generalised the method to chess and shogi, with the same algorithm across games, in [Silver et al. (2018)](#ref-SHSAL...2018a).
 
 ## What Code the AlphaZero Panel Generates
 

@@ -1,6 +1,6 @@
 # Convolutional Neural Networks — Overview
 
-A convolutional network slides short learned filters along a sequence and reuses the same weights at every position, an idea that became standard through the document recognition networks of [LeCun, Bottou, Bengio and Haffner (1998)](#ref-LBBH1998a). In one dimension the filters run along the time axis, so each one responds to a local shape wherever that shape occurs.
+A convolutional network slides short learned filters along a sequence and reuses the same weights at every position, an idea that became standard through the document recognition networks of [LeCun et al. (1998)](#ref-LBBH1998a). In one dimension the filters run along the time axis, so each one responds to a local shape wherever that shape occurs.
 
 ## What a One-Dimensional Convolution Computes
 
@@ -8,11 +8,11 @@ A filter of length **kernel_size** takes a weighted sum of neighbouring time ste
 
 ## How Dilation Lengthens the View into the Past
 
-A dilated filter skips steps: with dilation d it reads every d-th value, so a filter of the same size spans more of the sequence ([Yu and Koltun (2015)](#ref-YK2015a)). Doubling the dilation at each layer makes the receptive field grow exponentially with depth. The audio model of [van den Oord, Dieleman, Zen, Simonyan, Vinyals, Graves, Kalchbrenner, Senior and Kavukcuoglu (2016)](#ref-ODZSV...2016a) combined this schedule with causal filters, so that long audio contexts stayed affordable.
+A dilated filter skips steps: with dilation d it reads every d-th value, so a filter of the same size spans more of the sequence ([Yu and Koltun (2015)](#ref-YK2015a)). Doubling the dilation at each layer makes the receptive field grow exponentially with depth. The audio model of [van den Oord et al. (2016)](#ref-ODZSV...2016a) combined this schedule with causal filters, so that long audio contexts stayed affordable.
 
 ## What Makes a Temporal Convolutional Network
 
-The TCN of [Bai, Kolter and Koltun (2018)](#ref-BKK2018a) joins three ingredients: causal padding, doubling dilations and residual connections ([He, Zhang, Ren and Sun (2016)](#ref-HZRS2016a)). Their comparison found these networks competitive with recurrent ones across a range of sequence tasks. The **TCN** tab builds residual blocks of two causal dilated convolutions with dropout, and adds a one-by-one convolution to match channels on the skip path when needed. The published block also has weight normalisation, which this tab leaves out.
+The TCN of [Bai, Kolter and Koltun (2018)](#ref-BKK2018a) joins three ingredients: causal padding, doubling dilations and residual connections ([He et al. (2016)](#ref-HZRS2016a)). Their comparison found these networks competitive with recurrent ones across a range of sequence tasks. The **TCN** tab builds residual blocks of two causal dilated convolutions with dropout, and adds a one-by-one convolution to match channels on the skip path when needed. The published block also has weight normalisation, which this tab leaves out.
 
 ## How the Three Tabs Turn a Sequence into a Prediction
 

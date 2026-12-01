@@ -4,7 +4,7 @@ How to write a question and an estimate that every analyst of Many Analysts can 
 
 ## Why Must Every Analyst Report the Same Estimate in Many Analysts?
 
-The estimates of a many-analysts study can be compared only when they measure the same thing in the same unit. [Silberzahn and 64 coauthors (2018)](#ref-SUMAA...2018a) reported their teams' effects in odds-ratio units, so that 29 different analyses could be set side by side. In Many Analysts, the **Estimate to Report** of step 1 does this: every analyst reads it in `TASK.md` and must report that estimate, with its standard error, its 95% confidence interval and its number of observations, in `estimate.toml`. An analyst may choose any sample, controls and method it believes in, but not what it estimates; without this, the spread would mix differences of analysis with differences of question.
+The estimates of a many-analysts study can be compared only when they measure the same thing in the same unit. [Silberzahn et al. (2018)](#ref-SUMAA...2018a) reported their teams' effects in odds-ratio units, so that 29 different analyses could be set side by side. In Many Analysts, the **Estimate to Report** of step 1 does this: every analyst reads it in `TASK.md` and must report that estimate, with its standard error, its 95% confidence interval and its number of observations, in `estimate.toml`. An analyst may choose any sample, controls and method it believes in, but not what it estimates; without this, the spread would mix differences of analysis with differences of question.
 
 ## How to Write the Question of Many Analysts
 

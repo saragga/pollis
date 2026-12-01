@@ -22,7 +22,7 @@ A published Pollis method is assumed to be reusable, which needs a license: `lic
 
 ## A Pollis Method Assumes Every Result Can Be Traced to Its Steps
 
-A Pollis method keeps a record of how each result is produced, which is the first of the rules of [Sandve, Nekrutenko, Taylor and Hovig (2013)](#ref-SNTH2013a), who also ask that manual changes to the data be avoided. In `method.toml`, each target names the call that computes it, and each input its link and how it is read, so no step is done by hand outside the folder. A table typed in from the article is the exception the method folder keeps visible, in `inputs/`. The folder also suits the habits of [Wilson, Bryan, Cranston, Kitzes, Nederbragt and Teal (2017)](#ref-WBCKN...2017a) for organising and tracking research computing, as it is a small set of plain text files.
+A Pollis method keeps a record of how each result is produced, which is the first of the rules of [Sandve et al. (2013)](#ref-SNTH2013a), who also ask that manual changes to the data be avoided. In `method.toml`, each target names the call that computes it, and each input its link and how it is read, so no step is done by hand outside the folder. A table typed in from the article is the exception the method folder keeps visible, in `inputs/`. The folder also suits the habits of [Wilson et al. (2017)](#ref-WBCKN...2017a) for organising and tracking research computing, as it is a small set of plain text files.
 
 ## References
 

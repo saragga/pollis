@@ -13,7 +13,7 @@ The **Erdos-Renyi** model of the panel: N nodes, each pair linked independently 
 
 [Erdos and Renyi (1960)](#ref-ER1960a), on the evolution of random graphs, is one of that series. Barabasi works with G(N, p), in which most quantities are easier to calculate, and calls the result the Erdos-Renyi network in honour of the two mathematicians.
 
-The panel uses the same version. `erdos_renyi(N, p)` in Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), adds an edge between each pair of vertices with probability p, while `erdos_renyi(N, ne)` with an integer second argument fixes the number of edges instead.
+The panel uses the same version. `erdos_renyi(N, p)` in Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), adds an edge between each pair of vertices with probability p, while `erdos_renyi(N, ne)` with an integer second argument fixes the number of edges instead.
 
 ## Links and degrees
 

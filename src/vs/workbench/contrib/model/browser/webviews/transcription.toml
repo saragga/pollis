@@ -138,6 +138,7 @@ code = '''
 {{?direction=rtl}}text_direction, base_direction = "horizontal-rl", :R
 {{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing  # each line in the direction of its first strong character
 {{?direction=ttb}}text_direction, base_direction = "vertical-rl", nothing  # columns from top to bottom, the first on the right
+{{?direction=ttbl}}text_direction, base_direction = "vertical-lr", nothing  # columns from top to bottom, the first on the left, as in Mongolian
 println("Lines: ", text_direction, "; characters: ", something(base_direction, "the direction of each line's first strong character"))
 '''
 
@@ -145,7 +146,7 @@ println("Lines: ", text_direction, "; characters: ", something(base_direction, "
 id = "direction"
 label = "Text Directionality"
 kind = "radio"
-tooltip = "Left to Right for Latin and the other scripts of Europe. Right to Left for Arabic, Hebrew and Syriac: the lines are ordered from the right and the text read put in the order of reading. Automatic: each line in the direction of its first strong character, as in a document of several scripts. Top to Bottom: lines written in columns, the first on the right."
+tooltip = "Left to Right for Latin and the other scripts of Europe. Right to Left for Arabic, Hebrew and Syriac: the lines are ordered from the right and the text read put in the order of reading. Automatic: each line in the direction of its first strong character, as in a document of several scripts. Top to Bottom: lines written in columns, the first on the right, as in Chinese and Japanese, or on the left, as in Mongolian."
 default = "ltr"
 
 [[steps.substeps.inputs.options]]
@@ -163,6 +164,10 @@ label = "Automatic (First Strong Character)"
 [[steps.substeps.inputs.options]]
 value = "ttb"
 label = "Top to Bottom (Columns from the Right)"
+
+[[steps.substeps.inputs.options]]
+value = "ttbl"
+label = "Top to Bottom (Columns from the Left)"
 
 [[steps]]
 id = "alphabet"
@@ -193,6 +198,7 @@ wanted = sort!(collect(counts); by = last, rev = true)  # the characters wanted,
 KINDS = Dict('L' => "letter", 'M' => "mark over a letter", 'N' => "digit", 'P' => "punctuation", 'S' => "sign")
 PRIVATE_USE = Dict('' => "abbreviation sign, written like ; or 3, as in b3 for -bus, q3 for -que and s3 for sed (MUFI)")
 println(length(wanted), " characters, in NFD:")
+alphabet_rows = Dict{String, Any}[]
 for (character, count) in wanted
 	code_point = "U+" * uppercase(string(UInt32(character); base = 16, pad = 4))
 	category = Base.Unicode.category_abbrev(character)
@@ -200,7 +206,10 @@ for (character, count) in wanted
 	shown = category in ("Mn", "Mc", "Me") ? "◌" * character : category == "Co" ? "▯" : string(character)
 	kind = category == "Co" ? get(PRIVATE_USE, character, "a character of private use (MUFI)") : get(KINDS, category[1], "other")
 	println(rpad(shown, 4), rpad(code_point, 10), rpad(count, 7), kind)
+	push!(alphabet_rows, Dict("text" => string(character), "codepoints" => [code_point], "category" => category, "kind" => uppercasefirst(kind), "count" => count))
 end
+# The same table for the Alphabet window under this code, in the document's folder
+write(joinpath(document_folder, "alphabet.json"), HistoricalATR.JSON.json(Dict("characters" => alphabet_rows, "total" => sum(last, wanted; init = 0))))
 any(((character, _),) -> Base.Unicode.category_abbrev(character) == "Co", wanted) &&
 	println("▯ A character of private use has no shape in the terminal's font; the panel's windows show it in Junicode.")
 '''
@@ -243,6 +252,11 @@ kind = "textarea"
 tooltip = "The characters wanted, or a text that has them: each character other than a space counts."
 default = "abcdefghilmnopqrstuxyz ꝑ ꝓ ꝗ ꝯ ꝫ ⁊"
 
+[[steps.views]]
+kind = "alphabet"
+file = "{{page:dir}}/alphabet.json"
+empty = "The characters wanted, with their counts, show here once the code of this step has run in the Julia REPL."
+
 [[steps]]
 id = "architecture"
 part = "Models"
@@ -255,6 +269,7 @@ title = "Segmentation"
 intro = "The model's layers, read from its file, or those of a VGSL specification written in its place, drawn with OK: a way to check a specification."
 code = '''
 {{?segmenter=default}}segmenter_file = model_path(:default_segmentation)  # downloaded the first time (5 MB), then kept
+{{?segmenter=own}}isempty(strip(raw"{{segmenterFile}}")) && error("Import: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenter=own}}segmenter_file = expanduser(raw"{{segmenterFile}}")
 segmenter_specification = model_specification(segmenter_file)
 println(segmenter_specification.task, " model, input ", segmenter_specification.height == 0 ? "any height" : string(segmenter_specification.height, " pixels high"), ", ", segmenter_specification.channels, " channels")
@@ -280,6 +295,7 @@ default = "default"
 [[steps.substeps.inputs.options]]
 value = "default"
 label = "Default Segmentation Model"
+cite = "Kie2020a"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -289,8 +305,9 @@ input = "segmenterFile"
 [[steps.substeps.inputs]]
 id = "segmenterFile"
 label = "Segmentation Model File"
-tooltip = "A segmentation model, a .mlmodel or .safetensors file, with the layers and weights of a network that finds baselines."
+tooltip = "A segmentation model, a .mlmodel or .safetensors file, with the layers and weights of a network that finds baselines. The name greyed in the field is only an example."
 default = ""
+placeholder = "my_segmentation_model.safetensors or my_segmentation_model.mlmodel"
 chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "segmenter=own"
@@ -317,8 +334,7 @@ placeholder = "Left empty, the VGSL of the model file"
 when = "segmenter=own"
 
 [[steps.substeps.views]]
-kind = "model"
-title = "Segmentation Architecture"
+kind = "architecture"
 file = "{{page:dir}}/segmentation.architecture.json"
 empty = "The layers of the VGSL show here once OK, or Run, has run the code of this step in the Julia REPL."
 
@@ -328,12 +344,8 @@ title = "Recognition"
 intro = "The model's layers, or those of a VGSL specification written in its place, drawn with OK. Also checks the characters of Step 2 against the model's alphabet: a character not in it is never read."
 code = '''
 {{?recognizer=catmus}}recognizer_file = model_path(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
+{{?recognizer=own}}isempty(strip(raw"{{modelFile}}")) && error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recognizer=own}}recognizer_file = expanduser(raw"{{modelFile}}")
-{{?recognizer=own}}# The example: CATMuS Medieval saved as a model file of your own, the first time. Replace it with a model file of yours
-{{?recognizer=own}}if !isfile(recognizer_file) && basename(recognizer_file) == "my_model.safetensors"
-{{?recognizer=own}}	mkpath(dirname(recognizer_file))
-{{?recognizer=own}}	save_model(recognizer_file, load_model(:catmus_medieval))
-{{?recognizer=own}}end
 recognizer_specification = model_specification(recognizer_file)
 println(recognizer_specification.task, " model, input ", recognizer_specification.height, " pixels high, ", recognizer_specification.channels, " channels, ", length(recognizer_specification.alphabet), " labels")
 println(recognizer_specification.vgsl)
@@ -364,12 +376,13 @@ write_vgsl_summary(joinpath(document_folder, "recognition.architecture.json"), r
 id = "recognizer"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "CATMuS Medieval 1.6.2: a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. Import: a recognition model of your own, a .mlmodel (Core ML) or .safetensors file, whose layers HistoricalATR.jl computes when they are of the kinds it reads."
+tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. Import: a recognition model of your own, a .mlmodel (Core ML) or .safetensors file, whose layers HistoricalATR.jl computes when they are of the kinds it reads."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
 value = "catmus"
-label = "CATMuS Medieval 1.6.2"
+label = "Default Recognition Model"
+cite = "CPVCC...2024a"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -379,9 +392,9 @@ input = "modelFile"
 [[steps.substeps.inputs]]
 id = "modelFile"
 label = "Recognition Model File"
-tooltip = "A recognition model, a .mlmodel or .safetensors file. Left empty, the example: CATMuS Medieval, saved as my_model.safetensors in the folder of the example the first time."
-default = "my_model.safetensors"
-defaultFolder = "data/examples"
+tooltip = "A recognition model, a .mlmodel or .safetensors file, with the layers, weights and alphabet of a network that reads text lines. The name greyed in the field is only an example."
+default = ""
+placeholder = "my_recognition_model.safetensors or my_recognition_model.mlmodel"
 chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "recognizer=own"
@@ -408,8 +421,7 @@ placeholder = "Left empty, the VGSL of the model file"
 when = "recognizer=own"
 
 [[steps.substeps.views]]
-kind = "model"
-title = "Recognition Architecture"
+kind = "architecture"
 file = "{{page:dir}}/recognition.architecture.json"
 empty = "The layers of the VGSL show here once OK, or Run, has run the code of this step in the Julia REPL."
 

@@ -17,7 +17,7 @@ A coupling step changes half of the variables as a function of the other half, s
 
 ## When Rational-Quadratic Splines Are Worth Their Cost
 
-**Neural Spline** needs 3K − 1 outputs per transformed variable, K being **num_bins**, so its networks have more outputs than those of **RealNVP**. Such coupling flows can reach the density-estimation performance of autoregressive flows ([Durkan, Bekasov, Murray and Papamakarios (2019)](#ref-DBMP2019a)). Prefer the tab when **RealNVP** leaves visible structure in **Data vs Latent Space**, and keep it only if **Held-Out Log-Likelihood** improves by more than the variation between runs.
+**Neural Spline** needs 3K − 1 outputs per transformed variable, K being **num_bins**, so its networks have more outputs than those of **RealNVP**. Such coupling flows can reach the density-estimation performance of autoregressive flows ([Durkan et al. (2019)](#ref-DBMP2019a)). Prefer the tab when **RealNVP** leaves visible structure in **Data vs Latent Space**, and keep it only if **Held-Out Log-Likelihood** improves by more than the variation between runs.
 
 ## When to Use the Copula Target in Place of the Joint Density
 

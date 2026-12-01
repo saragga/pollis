@@ -33,7 +33,7 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 		? `<button class="action choose-file-btn" data-input="${input.id}" data-folder="true">${htmlEsc(input.chooseFolderLabel || localize('scaffoldViews.chooseFolder', "Choose a Folder..."))}</button>`
 		: '';
 	return `<div class="input-with-action file-input">
-					<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-file-input="${input.id}">
+					<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-file-input="${input.id}">
 					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button><button class="action choose-file-btn" data-input="${input.id}">${choose}</button>${chooseFolder}</span>
 				</div>
 				<div class="small file-status" data-file-status="${input.id}"></div>${input.preview && !previewBeside ? `
@@ -156,14 +156,44 @@ function modelViewHtml(title: string): string {
 				</div>`;
 }
 
+/**
+ * The characters wanted of a transcription in one window: a table of each character, its code points, its count, its
+ * Unicode category and its kind, which sorts by any heading and filters as one writes, the most frequent first.
+ */
+function alphabetViewHtml(title: string): string {
+	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Filter: a character, a code point (U+0061), a category or a kind"));
+	const sort = htmlEsc(sortHint());
+	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
+	return detailWindowHtml(title, `<div class="model-alphabet">
+						<input type="search" class="model-filter" placeholder="${filter}" aria-label="${filter}">
+						<div class="model-table-box"><table class="model-table stickyHead"><thead><tr>${heading('text', localize('scaffoldViews.character', "Character"))}${heading('codepoints', localize('scaffoldViews.codePoints', "Code Points"))}${heading('count', localize('scaffoldViews.charCount', "Count"))}${heading('category', localize('scaffoldViews.category', "Category"))}${heading('kind', localize('scaffoldViews.kind', "Kind"))}</tr></thead><tbody></tbody></table></div>
+						<div class="small model-count"></div>
+					</div>`);
+}
+
+/**
+ * A network's layers from its VGSL alone, in two windows of the same size side by side: the Layers List and the Layers
+ * Diagram, drawn from top to bottom, a layer of the one level with the same layer of the other as they scroll together.
+ */
+function architectureViewHtml(): string {
+	const diagram = localize('scaffoldViews.diagram', "Layers Diagram");
+	return `<div class="model-windows architecture-windows">
+					${detailWindowHtml(localize('scaffoldViews.layers', "Layers List"), '<div class="model-layers architecture-scroll"></div>')}
+					${detailWindowHtml(diagram, `<div class="architecture-scroll"><svg class="model-diagram vertical" role="img" aria-label="${htmlEsc(diagram)}"></svg></div>`)}
+				</div>`;
+}
+
 /** A view of a step, `key` naming it: its status, then the image with the lines drawn on it, and the text beside it. */
 export function stepViewHtml(view: IModelStepView, key: string): string {
 	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once the code of this step has run in the Julia REPL.");
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
+		: view.kind === 'alphabet' ? localize('scaffoldViews.alphabet', "Alphabet")
 		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Ground Truth") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
 	const body = view.kind === 'model' ? modelViewHtml(title)
+		: view.kind === 'architecture' ? architectureViewHtml()
+		: view.kind === 'alphabet' ? alphabetViewHtml(title)
 		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], false, true)
 		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true, true);
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
@@ -295,8 +325,18 @@ export const stepViewCss = `
 		.scaffold-inputs-beside .step-view[data-kind="model"] { margin-top: 0; }
 		.model-windows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 		.scaffold-inputs-beside .model-windows { grid-template-columns: minmax(0, 1fr); }
-		/* A network from its VGSL alone: the Layers window by itself, across the step */
-		.model-windows.layers-only { grid-template-columns: minmax(0, 1fr); }
+		/* A network from its VGSL alone, above the code: the Layers List and the Layers Diagram side by side, of the same size,
+		   each scrolling in its window */
+		.step-view[data-kind="architecture"] { max-width: none; margin: 12px 0 16px 0; }
+		/* The characters wanted, under the code, some space below its buttons: a window of its own, its table scrolling */
+		.step-view[data-kind="alphabet"] { max-width: 640px; margin-top: 24px; }
+		.step-view[data-kind="alphabet"] .model-table-box { max-height: 360px; }
+		.detail-window.maximised .model-alphabet .model-table-box { max-height: calc(100vh - 110px); }
+		.model-windows.architecture-windows { align-items: stretch; }
+		.architecture-scroll, .architecture-windows .model-layers { height: 360px; max-height: none; overflow: auto; }
+		.detail-window.maximised .architecture-scroll { height: calc(100vh - 50px); }
+		.model-diagram.vertical { width: auto; max-width: none; max-height: none; margin: 0 auto; }
+		.model-diagram.vertical .nn-name, .model-diagram.vertical .nn-size { text-anchor: start; }
 		.model-main, .model-side { min-width: 0; }
 		@media (max-width: 800px) { .model-windows { grid-template-columns: minmax(0, 1fr); } }
 		.step-view-body { margin-top: 8px; }
@@ -399,6 +439,8 @@ export function stepViewJs(): string {
 		total: localize('scaffoldViews.total', "{0} weights in all."),
 		weights: localize('scaffoldViews.weights', "{0} weights"),
 		count: localize('scaffoldViews.count', "{0} of {1} labels."),
+		characterCount: localize('scaffoldViews.characterCount', "{0} of {1} characters."),
+		alphabetFound: localize('scaffoldViews.alphabetFound', "{0} different characters, {1} in all, in {2}"),
 		input: localize('scaffoldViews.input', "Line Image"),
 		inputDetail: localize('scaffoldViews.inputDetail', "{0} pixels high, any width, {1}"),
 		grey: localize('scaffoldViews.grey', "in grey"),
@@ -943,7 +985,8 @@ export function stepViewJs(): string {
 				last = layerBlock(description.kind, description.name, description.detail, layerShape(layer.output, description.kind, model), layer.weights);
 				box.appendChild(last);
 			});
-			view.querySelector('.model-total').textContent = fillText(VIEW_TEXT.total, { '0': numberText(model.weights) });
+			var total = view.querySelector('.model-total');
+			if (total) { total.textContent = fillText(VIEW_TEXT.total, { '0': numberText(model.weights) }); }
 		}
 		// The layers as a diagram: a column of nodes for each, linked to the next column, its name and size under it. A
 		// pooling or a normalisation links each node to its own; the other layers link every node to every one. The
@@ -968,20 +1011,30 @@ export function stepViewJs(): string {
 				columns.push({ kind: description.kind, short: description.short, size: output.channels, label: label, detail: detail });
 			});
 			var nodes = function(size) { return Math.min(7, Math.max(3, Math.round(Math.log2(Math.max(2, size || 2))))); };
-			var step = 56, gap = 24, radius = 7, top = 22, rows = 7;
-			var width = 40 + (columns.length - 1) * step + 40;
-			var height = top + (rows - 1) * gap + 52;
+			// From left to right, the names under the columns; or, in the window of a VGSL, from top to bottom, a row of
+			// nodes for each layer, as high as its block in the list beside it, the names on the right
+			var vertical = svg.classList.contains('vertical');
+			var step = vertical ? 58 : 56, gap = 24, radius = 7, top = 22, rows = 7, start = vertical ? 30 : 40;
+			var across = top + (rows - 1) * gap + (vertical ? 0 : 52);
+			var width = vertical ? across + 140 : start + (columns.length - 1) * step + 40;
+			var height = vertical ? start + (columns.length - 1) * step + 30 : across;
 			svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+			if (vertical) { svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height)); }
 			// A pseudo-random draw, the same every time, for the strengths of the links and the shades of the nodes
 			var seed = 7;
 			var random = function() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 			var places = columns.map(function(column, index) {
 				var count = column.kind === 'maxpool' || column.kind === 'groupnorm' ? null : nodes(column.size);
-				return { column: column, count: count, x: 40 + index * step };
+				return { column: column, count: count, along: start + index * step };
 			});
 			// A pooling and a normalisation keep the nodes of the layer before them
 			places.forEach(function(place, index) { if (place.count === null) { place.count = places[index - 1].count; } });
-			var y = function(place, i) { return top + ((rows - place.count) / 2 + i) * gap; };
+			var offset = function(place, i) { return top + ((rows - place.count) / 2 + i) * gap; };
+			// The centre of a node, and the point of its edge facing the next layer (+1) or the one before (-1)
+			var point = function(place, i, side) {
+				var shift = (side || 0) * radius;
+				return vertical ? [offset(place, i), place.along + shift] : [place.along + shift, offset(place, i)];
+			};
 			var links = svgElement('g', {}, svg);
 			places.forEach(function(place, index) {
 				if (!index) { return; }
@@ -991,7 +1044,9 @@ export function stepViewJs(): string {
 					for (var j = 0; j < place.count; j++) {
 						if (oneToOne && i !== j) { continue; }
 						var strength = random();
-						svgElement('path', { class: 'nn-edge kind-' + place.column.kind, d: 'M' + (before.x + radius) + ' ' + y(before, i) + ' L' + (place.x - radius) + ' ' + y(place, j), 'stroke-opacity': (0.1 + strength * 0.45).toFixed(2), 'stroke-width': (0.6 + strength * 1.4).toFixed(1) }, links);
+						var from = point(before, i, 1);
+						var to = point(place, j, -1);
+						svgElement('path', { class: 'nn-edge kind-' + place.column.kind, d: 'M' + from[0] + ' ' + from[1] + ' L' + to[0] + ' ' + to[1], 'stroke-opacity': (0.1 + strength * 0.45).toFixed(2), 'stroke-width': (0.6 + strength * 1.4).toFixed(1) }, links);
 					}
 				}
 			});
@@ -999,22 +1054,31 @@ export function stepViewJs(): string {
 				var group = svgElement('g', { class: 'nn-column kind-' + place.column.kind }, svg);
 				svgElement('title', {}, group).textContent = place.column.detail.filter(Boolean).join(': ');
 				for (var i = 0; i < place.count; i++) {
-					svgElement('circle', { class: 'nn-node', cx: place.x, cy: y(place, i), r: radius, 'fill-opacity': (0.25 + random() * 0.75).toFixed(2) }, group);
+					var centre = point(place, i);
+					svgElement('circle', { class: 'nn-node', cx: centre[0], cy: centre[1], r: radius, 'fill-opacity': (0.25 + random() * 0.75).toFixed(2) }, group);
 				}
-				// An LSTM feeds its state back to itself, from one column of the line to the next
+				// An LSTM feeds its state back to itself, from one column of the line to the next: a loop on its first node
 				if (place.column.kind === 'lstm') {
-					var y0 = y(place, 0) - radius;
-					svgElement('path', { class: 'nn-loop', d: 'M' + (place.x - 5) + ' ' + y0 + ' C' + (place.x - 12) + ' ' + (y0 - 14) + ' ' + (place.x + 12) + ' ' + (y0 - 14) + ' ' + (place.x + 5) + ' ' + y0 }, group);
+					var first = point(place, 0);
+					if (vertical) {
+						var x0 = first[0] - radius;
+						svgElement('path', { class: 'nn-loop', d: 'M' + x0 + ' ' + (first[1] - 5) + ' C' + (x0 - 14) + ' ' + (first[1] - 12) + ' ' + (x0 - 14) + ' ' + (first[1] + 12) + ' ' + x0 + ' ' + (first[1] + 5) }, group);
+					} else {
+						var y0 = first[1] - radius;
+						svgElement('path', { class: 'nn-loop', d: 'M' + (first[0] - 5) + ' ' + y0 + ' C' + (first[0] - 12) + ' ' + (y0 - 14) + ' ' + (first[0] + 12) + ' ' + (y0 - 14) + ' ' + (first[0] + 5) + ' ' + y0 }, group);
+					}
 				}
-				svgElement('text', { class: 'nn-name', x: place.x, y: height - 26 }, group).textContent = place.column.short;
-				svgElement('text', { class: 'nn-size', x: place.x, y: height - 12 }, group).textContent = String(place.column.label == null ? '' : place.column.label);
+				var nameAt = vertical ? [across + 16, place.along - 2] : [place.along, height - 26];
+				var sizeAt = vertical ? [across + 16, place.along + 11] : [place.along, height - 12];
+				svgElement('text', { class: 'nn-name', x: nameAt[0], y: nameAt[1] }, group).textContent = place.column.short;
+				svgElement('text', { class: 'nn-size', x: sizeAt[0], y: sizeAt[1] }, group).textContent = String(place.column.label == null ? '' : place.column.label);
 			});
 		}
 		// The alphabet, sorted by the heading clicked and filtered by what is written: one character finds the labels
 		// that begin with it, anything longer a code point, a category or a kind
 		function alphabetKey(row, key) {
-			return key === 'label' ? row.label : key === 'codepoints' ? (row.codepoints || []).join(' ')
-				: key === 'kind' ? VIEW_TEXT.kinds[row.kind] || row.kind : String(row[key] || '');
+			return key === 'label' || key === 'count' ? row[key] : key === 'codepoints' ? (row.codepoints || []).join(' ')
+				: key === 'kind' ? row.kindText || VIEW_TEXT.kinds[row.kind] || row.kind : String(row[key] || '');
 		}
 		// Whether a character has no width in Junicode: a combining mark of the Private Use Area, which Unicode's categories
 		// cannot tell from its other characters; known once Junicode is loaded
@@ -1026,16 +1090,21 @@ export function stepViewJs(): string {
 			widthContext.font = '40px "Junicode Pollis"';
 			return widthContext.measureText(text).width < 0.5;
 		}
+		// The rows of a window's alphabet: a recognition model's labels, or the characters wanted of a transcription
+		function alphabetRows(view) {
+			if (view.dataset.kind === 'alphabet') { return view.alphabetData ? view.alphabetData.characters : null; }
+			return view.modelData && !isSegmenter(view.modelData) ? view.modelData.labels : null;
+		}
 		function renderAlphabet(view) {
-			var model = view.modelData;
-			if (!model || isSegmenter(model)) { return; }
+			var all = alphabetRows(view);
+			if (!all) { return; }
 			var query = view.querySelector('.model-filter').value.trim().toLowerCase();
 			var single = Array.from(query).length === 1;
-			var rows = model.labels.filter(function(row) {
+			var rows = all.filter(function(row) {
 				if (!query) { return true; }
 				var text = String(row.text || '');
 				if (single) { return text.normalize('NFD').toLowerCase().indexOf(query.normalize('NFD')) === 0; }
-				return [String(row.label), text, alphabetKey(row, 'codepoints'), String(row.category || ''), alphabetKey(row, 'kind')].join(' ').toLowerCase().indexOf(query) >= 0;
+				return [String(row.label == null ? '' : row.label), text, alphabetKey(row, 'codepoints'), String(row.category || ''), alphabetKey(row, 'kind')].join(' ').toLowerCase().indexOf(query) >= 0;
 			});
 			var key = view.alphabetSort;
 			var sign = view.alphabetDescending ? -1 : 1;
@@ -1043,53 +1112,59 @@ export function stepViewJs(): string {
 				var x = alphabetKey(a, key);
 				var y = alphabetKey(b, key);
 				var order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
-				return (order || a.label - b.label) * sign;
+				return (order || (a.label || 0) - (b.label || 0)) * sign;
 			});
 			view.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
 				setSortArrow(heading, heading.dataset.label, heading.dataset.sort === key, view.alphabetDescending);
 			});
 			var body = view.querySelector('table.model-table tbody');
 			body.textContent = '';
+			// A cell for each heading of the table, in its order
+			var keys = Array.prototype.map.call(view.querySelectorAll('table.model-table th[data-sort]'), function(heading) { return heading.dataset.sort; });
 			rows.forEach(function(row) {
 				var tr = document.createElement('tr');
-				var label = document.createElement('td');
-				label.className = 'alpha-label';
-				label.textContent = String(row.label);
-				var character = document.createElement('td');
-				var text = String(row.text || '');
-				character.className = row.kind === 'blank' || !text.trim() ? 'alpha-char alpha-blank' : 'alpha-char';
-				// A combining mark stands on a dotted circle, as in the charts of Unicode, the letter it would be written on: the
-				// circle is drawn, as the character U+25CC is in none of the page's fonts, and the mark is set on a no-break space.
-				// So does a character of no width, a combining mark of the Private Use Area
-				if (row.kind === 'mark' || hasNoWidth(text)) {
-					var holder = document.createElement('span');
-					holder.className = 'alpha-mark';
-					var circle = document.createElement('span');
-					circle.className = 'alpha-circle';
-					var glyph = document.createElement('span');
-					glyph.className = 'alpha-glyph';
-					glyph.textContent = '\u00a0' + text;
-					holder.append(circle, glyph);
-					character.appendChild(holder);
-				} else {
-					character.textContent = row.kind === 'blank' ? VIEW_TEXT.blank : !text.trim() ? VIEW_TEXT.space : text;
-				}
-				var code = document.createElement('td');
-				code.className = 'alpha-code';
-				code.textContent = alphabetKey(row, 'codepoints');
-				var category = document.createElement('td');
-				category.textContent = String(row.category || '');
-				var kind = document.createElement('td');
-				kind.textContent = alphabetKey(row, 'kind');
-				tr.append(label, character, code, category, kind);
+				keys.forEach(function(key) { tr.appendChild(alphabetCell(row, key)); });
 				body.appendChild(tr);
 			});
-			view.querySelector('.model-count').textContent = fillText(VIEW_TEXT.count, { '0': numberText(rows.length), '1': numberText(model.labels.length) });
+			view.querySelector('.model-count').textContent = fillText(view.dataset.kind === 'alphabet' ? VIEW_TEXT.characterCount : VIEW_TEXT.count, { '0': numberText(rows.length), '1': numberText(all.length) });
+		}
+		function alphabetCell(row, key) {
+			var cell = document.createElement('td');
+			if (key === 'label' || key === 'count') {
+				cell.className = 'alpha-label';
+				cell.textContent = typeof row[key] === 'number' ? numberText(row[key]) : String(row[key] == null ? '' : row[key]);
+				return cell;
+			}
+			if (key !== 'text') {
+				if (key === 'codepoints') { cell.className = 'alpha-code'; }
+				cell.textContent = alphabetKey(row, key);
+				return cell;
+			}
+			var text = String(row.text || '');
+			cell.className = row.kind === 'blank' || !text.trim() ? 'alpha-char alpha-blank' : 'alpha-char';
+			// A combining mark stands on a dotted circle, as in the charts of Unicode, the letter it would be written on: the
+			// circle is drawn, as the character U+25CC is in none of the page's fonts, and the mark is set on a no-break space.
+			// So does a character of no width, a combining mark of the Private Use Area
+			if (row.kind === 'mark' || /^M/.test(String(row.category || '')) || hasNoWidth(text)) {
+				var holder = document.createElement('span');
+				holder.className = 'alpha-mark';
+				var circle = document.createElement('span');
+				circle.className = 'alpha-circle';
+				var glyph = document.createElement('span');
+				glyph.className = 'alpha-glyph';
+				glyph.textContent = '\u00a0' + text;
+				holder.append(circle, glyph);
+				cell.appendChild(holder);
+			} else {
+				cell.textContent = row.kind === 'blank' ? VIEW_TEXT.blank : !text.trim() ? VIEW_TEXT.space : text;
+			}
+			return cell;
 		}
 		stepViewBoxes.forEach(function(view) {
-			if (view.dataset.kind !== 'model') { return; }
-			view.alphabetSort = 'label';
-			view.alphabetDescending = false;
+			if (view.dataset.kind !== 'model' && view.dataset.kind !== 'alphabet') { return; }
+			// A model's labels in their order; the characters wanted the most frequent first
+			view.alphabetSort = view.dataset.kind === 'alphabet' ? 'count' : 'label';
+			view.alphabetDescending = view.dataset.kind === 'alphabet';
 			view.querySelector('.model-filter').addEventListener('input', function() { renderAlphabet(view); });
 			view.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
 				heading.addEventListener('click', function() {
@@ -1134,15 +1209,7 @@ export function stepViewJs(): string {
 			}
 			var shown = model.layers.filter(function(layer) { return layer.kind !== 'dropout'; }).length;
 			var segmenter = isSegmenter(model);
-			// A network from its VGSL alone: its layers only, as wide as the step, without the alphabet or kinds of object of a model's weights
-			var architecture = model.architectureOnly === true;
-			if (architecture) {
-				fillStatus(status, VIEW_TEXT.architecture, { '0': numberText(shown), '1': numberText(model.weights), '3': msg.name || '' }, ['3']);
-			} else {
-				fillStatus(status, segmenter ? VIEW_TEXT.segmenter : VIEW_TEXT.model, { '0': numberText(shown), '1': numberText(model.weights), '2': numberText(segmenter ? model.classes.length : model.labels.length), '3': msg.name || '' }, ['3']);
-			}
-			view.querySelector('.model-side').hidden = architecture;
-			view.querySelector('.model-windows').classList.toggle('layers-only', architecture);
+			fillStatus(status, segmenter ? VIEW_TEXT.segmenter : VIEW_TEXT.model, { '0': numberText(shown), '1': numberText(model.weights), '2': numberText(segmenter ? model.classes.length : model.labels.length), '3': msg.name || '' }, ['3']);
 			status.classList.remove('missing');
 			if (model.name) { view.querySelector('.model-main .detail-title').textContent = model.name; }
 			view.querySelector('.model-side .detail-title').textContent = segmenter ? VIEW_TEXT.classesTitle : VIEW_TEXT.alphabetTitle;
@@ -1150,7 +1217,6 @@ export function stepViewJs(): string {
 			view.querySelector('.model-classes').hidden = !segmenter;
 			renderLayers(view, model);
 			renderDiagram(view, model);
-			if (architecture) { body.hidden = false; return; }
 			if (segmenter) { renderClasses(view, model); } else { renderAlphabet(view); }
 			body.hidden = false;
 		}
@@ -1233,11 +1299,75 @@ export function stepViewJs(): string {
 			renderCompare(view);
 			body.hidden = false;
 		}
+		// The characters wanted of a transcription, in a table
+		function renderAlphabetView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			view.alphabetData = msg.found ? msg.alphabet : null;
+			if (!view.alphabetData) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var characters = view.alphabetData.characters;
+			var total = typeof view.alphabetData.total === 'number' ? view.alphabetData.total : characters.reduce(function(sum, row) { return sum + (row.count || 0); }, 0);
+			fillStatus(status, VIEW_TEXT.alphabetFound, { '0': numberText(characters.length), '1': numberText(total), '2': msg.name || '' }, ['2']);
+			status.classList.remove('missing');
+			renderAlphabet(view);
+			body.hidden = false;
+		}
+		// A network from its VGSL alone: its layers listed and drawn side by side, nothing of a model's weights
+		function renderArchitectureView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			var model = msg.found ? msg.model : null;
+			if (!model) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var shown = model.layers.filter(function(layer) { return layer.kind !== 'dropout'; }).length;
+			fillStatus(status, VIEW_TEXT.architecture, { '0': numberText(shown), '1': numberText(model.weights), '3': msg.name || '' }, ['3']);
+			status.classList.remove('missing');
+			renderLayers(view, model);
+			renderDiagram(view, model);
+			body.hidden = false;
+		}
+		// The Layers List and the Layers Diagram scroll together, each at the same share of its height: the one scrolled
+		// leads, the other follows, and its own scroll, so caused, moves nothing back
+		stepViewBoxes.forEach(function(view) {
+			if (view.dataset.kind !== 'architecture') { return; }
+			var boxes = Array.prototype.slice.call(view.querySelectorAll('.architecture-scroll'));
+			var leader = null;
+			var timer = 0;
+			boxes.forEach(function(box) {
+				box.addEventListener('scroll', function() {
+					if (leader && leader !== box) { return; }
+					leader = box;
+					clearTimeout(timer);
+					timer = setTimeout(function() { leader = null; }, 150);
+					var share = box.scrollTop / Math.max(1, box.scrollHeight - box.clientHeight);
+					boxes.forEach(function(other) {
+						if (other !== box) { other.scrollTop = share * (other.scrollHeight - other.clientHeight); }
+					});
+				}, { passive: true });
+			});
+		});
 		function renderStepView(msg) {
 			var view = stepViewBoxes.find(function(v) { return v.dataset.view === msg.key; });
 			if (!view) { return; }
 			if (view.dataset.kind === 'model') {
 				renderModelView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'architecture') {
+				renderArchitectureView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'alphabet') {
+				renderAlphabetView(view, msg);
 				return;
 			}
 			if (view.dataset.kind === 'textCompare') {
@@ -1351,7 +1481,7 @@ export function stepViewJs(): string {
 				document.fonts.load('40px "Junicode Pollis"').then(function() {
 					junicodeLoaded = true;
 					stepViewBoxes.forEach(function(view) {
-						if (view.dataset.kind === 'model' && view.modelData) { renderAlphabet(view); }
+						if (view.dataset.kind === 'model' || view.dataset.kind === 'alphabet') { renderAlphabet(view); }
 					});
 				}, function() { });
 			}

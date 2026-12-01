@@ -32,9 +32,9 @@ The panel's grid is the Cliff Walking example of [Sutton and Barto (2018)](#ref-
 
 ## Two representations
 
-The **Tabular** algorithm keeps one entry for each cell and action, the setting of the convergence proof of [Watkins and Dayan (1992)](#ref-WD1992a). The **DQN** algorithm replaces the table with a neural network, as in the deep Q-network of [Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare, Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik, Antonoglou, King, Kumaran, Wierstra, Legg and Hassabis (2015)](#ref-MKSRV...2015a), which learned to play Atari 2600 games from the pixels and the game score.
+The **Tabular** algorithm keeps one entry for each cell and action, the setting of the convergence proof of [Watkins and Dayan (1992)](#ref-WD1992a). The **DQN** algorithm replaces the table with a neural network, as in the deep Q-network of [Mnih et al. (2015)](#ref-MKSRV...2015a), which learned to play Atari 2600 games from the pixels and the game score.
 
-[Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare, Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik, Antonoglou, King, Kumaran, Wierstra, Legg and Hassabis (2015)](#ref-MKSRV...2015a) add two ingredients to Q-learning for training a network: experience replay, which stores the agent's transitions and learns from random samples of them, and a target network, a copy of the Q-network updated only periodically, which supplies the targets. The panel's DQN has both, and writes the network with Flux, by [Innes (2018)](#ref-Inn2018a).
+[Mnih et al. (2015)](#ref-MKSRV...2015a) add two ingredients to Q-learning for training a network: experience replay, which stores the agent's transitions and learns from random samples of them, and a target network, a copy of the Q-network updated only periodically, which supplies the targets. The panel's DQN has both, and writes the network with Flux, by [Innes (2018)](#ref-Inn2018a).
 
 ## The panel in Julia
 

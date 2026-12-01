@@ -19,7 +19,7 @@ A **McCormick relaxation** ([McCormick (1976)](#ref-Mcc1976a)) bounds a product 
 **SCIP** ([Achterberg (2009)](#ref-Ach2009a)) handles nonconvex terms by spatial branching on the expression graph, together with the cuts, presolve and integer branching of its mixed-integer machinery.
 
 ## Alpine: Adaptive Multivariate Partitioning
-**Alpine** ([Nagarajan, Lu, Wang, Bent and Sundar (2019)](#ref-NLWBS2019a)) is written in Julia and takes another route to the global optimum. In place of a tree of boxes, it partitions the domains of the variables that appear in nonconvex terms and builds **piecewise polyhedral relaxations** over the partition, solved as mixed-integer programs. After each solve it refines the partition around the best solution found, adaptively, so that the relaxations stay small; a local solver gives the upper bounds, and a bound-tightening step before the main loop narrows the domains. In the panel the mixed-integer programs go to SCIP and the local problems to Ipopt.
+**Alpine** ([Nagarajan et al. (2019)](#ref-NLWBS2019a)) is written in Julia and takes another route to the global optimum. In place of a tree of boxes, it partitions the domains of the variables that appear in nonconvex terms and builds **piecewise polyhedral relaxations** over the partition, solved as mixed-integer programs. After each solve it refines the partition around the best solution found, adaptively, so that the relaxations stay small; a local solver gives the upper bounds, and a bound-tightening step before the main loop narrows the domains. In the panel the mixed-integer programs go to SCIP and the local problems to Ipopt.
 
 ## References
 

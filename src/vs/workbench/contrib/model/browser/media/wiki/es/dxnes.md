@@ -8,7 +8,7 @@ On a plateau or a long valley, a small population gives no strong signal about d
 
 ## What Changes from xNES
 
-[Fukushima, Nagata, Kobayashi and Ono (2011)](#ref-FNKO2011a) made two changes:
+[Fukushima et al. (2011)](#ref-FNKO2011a) made two changes:
 
 | Change | Purpose |
 |---|---|

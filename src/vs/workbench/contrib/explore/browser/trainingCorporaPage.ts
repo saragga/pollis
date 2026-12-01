@@ -61,7 +61,7 @@ function corpora(): ICorpus[] {
 			transcription: localize('trainingCorpora.catmusTranscription', "Graphematic, under the CATMuS guidelines"),
 			size: '26.5 GB',
 			licence: 'CC BY 4.0',
-			describedIn: localize('trainingCorpora.catmusCite', "Clérice and 17 coauthors (2024)"),
+			describedIn: localize('trainingCorpora.catmusCite', "Clérice et al. (2024)"),
 			describedInUrl: 'https://inria.hal.science/hal-04453952v1/document',
 		},
 		{

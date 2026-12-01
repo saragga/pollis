@@ -4,7 +4,7 @@ Decades of research have produced many recurrent cells, each changing how the st
 
 ## Why So Many Recurrent Cells Exist
 
-A recurrent cell is a rule that combines the state h(t-1) with the input x(t) to give h(t). The LSTM of [Hochreiter and Schmidhuber (1997)](#ref-HS1997a) added a protected memory and gates, and the gated unit of [Cho, van Merrienboer, Gulcehre, Bahdanau, Bougares, Schwenk and Bengio (2014)](#ref-CMGBB...2014a) folded that design into fewer parts. Later work pulled in different directions: fewer gates to save parameters, automated search for better wiring, and dynamics designed from differential equations to keep gradients stable over long spans. Each design was tested on its authors' benchmarks, so its claims do not transfer automatically to another data set.
+A recurrent cell is a rule that combines the state h(t-1) with the input x(t) to give h(t). The LSTM of [Hochreiter and Schmidhuber (1997)](#ref-HS1997a) added a protected memory and gates, and the gated unit of [Cho et al. (2014)](#ref-CMGBB...2014a) folded that design into fewer parts. Later work pulled in different directions: fewer gates to save parameters, automated search for better wiring, and dynamics designed from differential equations to keep gradients stable over long spans. Each design was tested on its authors' benchmarks, so its claims do not transfer automatically to another data set.
 
 ## What RecurrentLayers.jl and LuxRecurrentLayers.jl Provide
 

@@ -20,7 +20,7 @@ Deep reinforcement learning fails quietly, as a network always returns a number.
 
 ## How to Check Repeatability Across Seeds
 
-**Seed Stability** trains again with seeds 1, 2 and 3 and overlays the curves, ignoring **Random Seed** and taking three times as long. A wide spread means that a single run says little. [Henderson, Islam, Bachman, Pineau, Precup and Meger (2018)](#ref-HIBPP...2018a) show how much reported deep reinforcement learning results vary with seeds and with implementation choices. Three seeds reveal only gross instability. A claim that one setting beats another needs more seeds, which means widening the range in the loop.
+**Seed Stability** trains again with seeds 1, 2 and 3 and overlays the curves, ignoring **Random Seed** and taking three times as long. A wide spread means that a single run says little. [Henderson et al. (2018)](#ref-HIBPP...2018a) show how much reported deep reinforcement learning results vary with seeds and with implementation choices. Three seeds reveal only gross instability. A claim that one setting beats another needs more seeds, which means widening the range in the loop.
 
 ## How to Check Behaviour Directly
 

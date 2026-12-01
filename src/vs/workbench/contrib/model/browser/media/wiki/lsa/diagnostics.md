@@ -10,7 +10,7 @@ cumsum(S²) / sum(S²),
 
 which the code comment calls a scree-style plot. The singular values are ordered by size, so each added dimension adds no more to the share than the one before it.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) relate the SVD to the eigendecomposition: the left and right singular vectors are the eigenvectors of XXᵀ and XᵀX, and the squared singular values are their eigenvalues.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) relate the SVD to the eigendecomposition: the left and right singular vectors are the eigenvectors of XXᵀ and XᵀX, and the squared singular values are their eigenvalues.
 
 ## Reconstruction Error
 
@@ -20,23 +20,23 @@ M_k = U_k Diagonal(S_k) V_kᵀ
 
 and prints the Frobenius norm of M − M_k, the square root of the sum of the squared residuals over all cells. The description of the action calls it the Frobenius norm of the rank-k approximation residual.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) show that keeping the k largest singular values and setting the rest to zero gives the matrix of rank k that is closest to the original in the least-squares sense.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) show that keeping the k largest singular values and setting the rest to zero gives the matrix of rank k that is closest to the original in the least-squares sense.
 
 ## Reading the two together
 
 The two actions read the same singular values from two sides: **Variance Explained** gives the share kept by the first k dimensions, and **Reconstruction Error** the size of what is left out. **Compare k Values** plots the second for several values of k.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) add that the reduced space should not reconstruct the original term space perfectly, because the original term space is unreliable; they want a structure that expresses what is reliable and important in the use of terms.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) add that the reduced space should not reconstruct the original term space perfectly, because the original term space is unreliable; they want a structure that expresses what is reliable and important in the use of terms.
 
 ## Beyond reconstruction
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) chose the number of dimensions by retrieval performance, not by reconstruction: they examined performance for several numbers of factors and selected the one that maximised it. On the MED collection, mean precision rose from 0.25 to 0.52 as the number of factors went from 10 to 100.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) chose the number of dimensions by retrieval performance, not by reconstruction: they examined performance for several numbers of factors and selected the one that maximised it. On the MED collection, mean precision rose from 0.25 to 0.52 as the number of factors went from 10 to 100.
 
 In other small applications, they report, performance increased up to some point and then decreased when too many factors were used, which they interpret as the extra parameters modelling sampling noise. **Query Documents** gives the ranking of documents against which such a check can be made.
 
 ## Signs of the vectors
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) note that the SVD is unique only up to certain row, column and sign permutations. The sign of a pair of singular vectors can be flipped without changing the product, so a dimension's loadings can come out with either sign.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) note that the SVD is unique only up to certain row, column and sign permutations. The sign of a pair of singular vectors can be flipped without changing the product, so a dimension's loadings can come out with either sign.
 
 **Top Terms per Topic** ranks terms by the absolute value of their loadings, which does not depend on the sign.
 

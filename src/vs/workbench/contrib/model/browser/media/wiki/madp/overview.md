@@ -26,11 +26,11 @@ Separate wikis give the details: [Dec-POMDPs](decpomdp.md) and [Stochastic Games
 
 Two agents stand before two doors, with a tiger behind one and a treasure behind the other. Each stage, each agent listens or opens a door. Listening gives a noisy hint about the tiger's side, heard privately, and the agents cannot compare notes. The rewards punish a lack of coordination harshly, since opening different doors costs more than meeting the tiger together.
 
-An agent therefore has to reason about what its partner has probably heard, which is the difficulty that defines decentralised control. Dec-Tiger and JESP were introduced together by [Nair, Tambe, Yokoo, Pynadath and Marsella (2003)](#ref-NTYPM2003a).
+An agent therefore has to reason about what its partner has probably heard, which is the difficulty that defines decentralised control. Dec-Tiger and JESP were introduced together by [Nair et al. (2003)](#ref-NTYPM2003a).
 
 ## Why decentralised planning is so much harder
 
-Sharing a reward sounds as if it should make planning easy. Yet the finite-horizon Dec-POMDP with two or more agents is NEXP-complete, while the single-agent finite-horizon POMDP is PSPACE-complete, as shown by [Bernstein, Givan, Immerman and Zilberstein (2002)](#ref-BGIZ2002a).
+Sharing a reward sounds as if it should make planning easy. Yet the finite-horizon Dec-POMDP with two or more agents is NEXP-complete, while the single-agent finite-horizon POMDP is PSPACE-complete, as shown by [Bernstein et al. (2002)](#ref-BGIZ2002a).
 
 The practical sign is the number of candidate policies. Each agent has 3^(2^T − 1) policy trees in Dec-Tiger: 3 at T = 1, 2187 at T = 3, and about 6 × 10^14 at T = 5. Joint policies are the square of those counts, so exact search ends very soon, and JESP gives up the guarantee of a global optimum to go further.
 

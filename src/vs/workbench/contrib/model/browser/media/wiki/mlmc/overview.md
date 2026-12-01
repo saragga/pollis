@@ -20,7 +20,7 @@ Each term is estimated by its own independent set of samples. Within one sample,
 
 ## How the MLQMC Tab of the Multilevel Panel Works
 
-**MLQMC** keeps the same levels and the same `sample_fn`, and replaces the independent samples with a rank-1 lattice rule under **n Shifts** random shifts. [Giles and Waterhouse (2009)](#ref-GW2009a) introduced lattice points on the levels of a path simulation. The mean over the points of one shift gives one estimate per shift, and the spread of those estimates gives the error bar. On smooth problems the error per level falls faster than the N^(-1/2) of independent sampling. The analysis of [Kuo, Scheichl, Schwab, Sloan and Ullmann (2017)](#ref-KSSSU2017a) gives conditions for this gain on lognormal diffusion problems.
+**MLQMC** keeps the same levels and the same `sample_fn`, and replaces the independent samples with a rank-1 lattice rule under **n Shifts** random shifts. [Giles and Waterhouse (2009)](#ref-GW2009a) introduced lattice points on the levels of a path simulation. The mean over the points of one shift gives one estimate per shift, and the spread of those estimates gives the error bar. On smooth problems the error per level falls faster than the N^(-1/2) of independent sampling. The analysis of [Kuo et al. (2017)](#ref-KSSSU2017a) gives conditions for this gain on lognormal diffusion problems.
 
 ## How to Use the Multilevel Panel for a Problem of Your Own
 

@@ -1,6 +1,6 @@
 # Compile Julia to WebAssembly: What Is WebAssembly
 
-What a WebAssembly module is, what its code can reach, how a web page compiles and calls it, and why its arithmetic gives the same numbers as Julia's. WebAssembly was designed together by the makers of the major browsers, as [Haas, Rossberg, Schuff, Titzer, Holman, Gohman, Wagner, Zakai and Bastien (2017)](#ref-HRSTH...2017a) describe.
+What a WebAssembly module is, what its code can reach, how a web page compiles and calls it, and why its arithmetic gives the same numbers as Julia's. WebAssembly was designed together by the makers of the major browsers, as [Haas et al. (2017)](#ref-HRSTH...2017a) describe.
 
 ## What Is a WebAssembly Module?
 

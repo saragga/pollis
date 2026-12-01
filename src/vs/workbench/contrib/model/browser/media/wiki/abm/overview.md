@@ -12,7 +12,7 @@ Emergence is a pattern at the level of the population that no single agent's rul
 
 ## Which Models the Agent-Based Models Panel Runs
 
-**Grid Space** runs the segregation model of [Schelling (1971)](#ref-Sch1971a), in which residents with a mild preference for like neighbours sort themselves into blocks. **Continuous Space** runs the flocking model of [Vicsek, Czirok, Ben-Jacob, Cohen and Shochet (1995)](#ref-VCBCS1995a), in which particles align with their neighbours under noise and pass from disorder to order. **Graph Space** runs an SIR epidemic on a contact network, read through the percolation analysis of [Newman (2002)](#ref-New2002a). All three are written with `Agents.jl`, the package of [Datseris, Vahdati and DuBois (2022)](#ref-DVD2022a).
+**Grid Space** runs the segregation model of [Schelling (1971)](#ref-Sch1971a), in which residents with a mild preference for like neighbours sort themselves into blocks. **Continuous Space** runs the flocking model of [Vicsek et al. (1995)](#ref-VCBCS1995a), in which particles align with their neighbours under noise and pass from disorder to order. **Graph Space** runs an SIR epidemic on a contact network, read through the percolation analysis of [Newman (2002)](#ref-New2002a). All three are written with `Agents.jl`, the package of [Datseris, Vahdati and DuBois (2022)](#ref-DVD2022a).
 
 ## How One Step of an Agent-Based Model Runs in the Panel
 

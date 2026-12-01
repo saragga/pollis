@@ -29,7 +29,7 @@ The variables are created with `@polyvar x[1:n]` from DynamicPolynomials.
 |---|---|---|
 | Clarabel | Interior point, with a homogeneous embedding | [Goulart and Chen (2024)](#ref-GC2024a) |
 | COSMO | Operator splitting, with chordal decomposition for sparse SDPs | [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) |
-| SCS | Operator splitting, with a homogeneous self-dual embedding | [O'Donoghue, Chu, Parikh and Boyd (2016)](#ref-OCPB2016a) |
+| SCS | Operator splitting, with a homogeneous self-dual embedding | [O'Donoghue et al. (2016)](#ref-OCPB2016a) |
 
 The solver is passed to `SOSModel`, and changing **Solver** changes nothing else in the model.
 
@@ -57,7 +57,7 @@ The solver is passed to `SOSModel`, and changing **Solver** changes nothing else
 
 ## Packages and textbooks
 
-SumOfSquares.jl, by [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a), adds sum of squares constraints to JuMP, which [Dunning, Huchette and Lubin (2017)](#ref-DHL2017a) describe. DynamicPolynomials provides the polynomial variables, `LinearAlgebra` the eigenvalues, and `Plots` the charts.
+SumOfSquares.jl, by [Legat et al. (2023)](#ref-LWLP2023a), adds sum of squares constraints to JuMP, which [Dunning, Huchette and Lubin (2017)](#ref-DHL2017a) describe. DynamicPolynomials provides the polynomial variables, `LinearAlgebra` the eigenvalues, and `Plots` the charts.
 
 [Blekherman, Parrilo and Thomas (2012)](#ref-BPT2012a) introduce sums of squares and their link to semidefinite programming, and [Lasserre (2015)](#ref-Las2015a) the moment approach to polynomial optimisation. [Laurent (2009)](#ref-Lau2009a) surveys the hierarchies of semidefinite relaxations and their convergence, optimality certificates and extraction of minimisers.
 

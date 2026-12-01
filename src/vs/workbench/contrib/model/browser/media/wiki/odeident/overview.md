@@ -4,13 +4,13 @@
 
 ## Why check structural identifiability before fitting?
 
-Structural identifiability is a diagnostic in its own right: run before any fitting, it shows which parameters no amount of noise-free data on the chosen outputs could recover. [Dong, Goodbrake, Harrington and Pogudin (2023)](#ref-DGHP2023a) describe identifiability as a natural prerequisite for meaningful parameter estimation.
+Structural identifiability is a diagnostic in its own right: run before any fitting, it shows which parameters no amount of noise-free data on the chosen outputs could recover. [Dong et al. (2023)](#ref-DGHP2023a) describe identifiability as a natural prerequisite for meaningful parameter estimation.
 
 A parameter labelled `:nonidentifiable` will show a profile open on at least one side in Parameter Estimation for ODEs however good the data, since structural non-identifiability implies practical non-identifiability, as [Borisov and Metelkin (2020)](#ref-BM2020a) recall. Checking first saves fitting a parameter that the outputs cannot determine, and points to the measurement or the reparametrisation that would make it determinable.
 
 ## Which software does Structural Identifiability of ODEs use?
 
-StructuralIdentifiability.jl implements the algorithm of [Dong, Goodbrake, Harrington and Pogudin (2023)](#ref-DGHP2023a). The model is written with its `@ODEmodel` macro: one equation for the derivative of each state and one for each output, with the parameters as symbols. The panel calls four of its functions:
+StructuralIdentifiability.jl implements the algorithm of [Dong et al. (2023)](#ref-DGHP2023a). The model is written with its `@ODEmodel` macro: one equation for the derivative of each state and one for each output, with the parameters as symbols. The panel calls four of its functions:
 
 | Function | Answers |
 |---|---|

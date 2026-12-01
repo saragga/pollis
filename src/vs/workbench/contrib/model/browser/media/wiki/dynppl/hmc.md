@@ -4,7 +4,7 @@
 
 ## What Hamiltonian Monte Carlo Computes
 
-The method, from [Duane, Kennedy, Pendleton and Roweth (1987)](#ref-DKPR1987a), adds a momentum vector p to the parameters theta and defines H(theta, p) = -log p(theta | y) + (1/2) p' M^(-1) p. Each iteration draws a fresh p, then runs L leapfrog steps of size epsilon. A leapfrog step moves p half a step along the gradient, moves theta a full step, and moves p the other half. Exact motion would keep H constant, so the proposal is accepted with probability min(1, exp(H_old - H_new)), which corrects the error of the numerical steps. [Neal (2011)](#ref-Nea2011a) gives a full account of why this leaves the posterior as the target.
+The method, from [Duane et al. (1987)](#ref-DKPR1987a), adds a momentum vector p to the parameters theta and defines H(theta, p) = -log p(theta | y) + (1/2) p' M^(-1) p. Each iteration draws a fresh p, then runs L leapfrog steps of size epsilon. A leapfrog step moves p half a step along the gradient, moves theta a full step, and moves p the other half. Exact motion would keep H constant, so the proposal is accepted with probability min(1, exp(H_old - H_new)), which corrects the error of the numerical steps. [Neal (2011)](#ref-Nea2011a) gives a full account of why this leaves the posterior as the target.
 
 ## How the Hamiltonian Monte Carlo Tab Is Set Up
 

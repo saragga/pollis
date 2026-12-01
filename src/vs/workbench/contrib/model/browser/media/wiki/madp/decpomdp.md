@@ -19,7 +19,7 @@ The panel's Dec-Tiger has two states (tiger left, tiger right), three actions pe
 | Observations | `obs(o1, o2, s2, a1, a2)` | Both listen: independent hints. Otherwise: 0.25 each |
 | Initial belief | `b0` | 0.5 on each side |
 
-**Listening Accuracy** generalises the fixed value of 0.85 in the original problem. These rewards and rules come from [Nair, Tambe, Yokoo, Pynadath and Marsella (2003)](#ref-NTYPM2003a).
+**Listening Accuracy** generalises the fixed value of 0.85 in the original problem. These rewards and rules come from [Nair et al. (2003)](#ref-NTYPM2003a).
 
 ## What a policy tree is
 
@@ -31,7 +31,7 @@ Because the tree has no belief inside it, an agent needs only to follow branches
 
 A single POMDP agent can summarise its past in a belief over states and plan from that. A team has no such shared summary, as each agent holds different information, and there is no central point at which it could be combined.
 
-What an agent needs for its own decision is a belief over the state and its partner's position in the partner's tree. `best_response` keeps exactly that, as `B[(s, nj)]`. Such a belief exists only when the partner's policy is fixed, which is the idea that JESP exploits. The general problem provably has no polynomial-time solution, a consequence of the NEXP-completeness result of [Bernstein, Givan, Immerman and Zilberstein (2002)](#ref-BGIZ2002a).
+What an agent needs for its own decision is a belief over the state and its partner's position in the partner's tree. `best_response` keeps exactly that, as `B[(s, nj)]`. Such a belief exists only when the partner's policy is fixed, which is the idea that JESP exploits. The general problem provably has no polynomial-time solution, a consequence of the NEXP-completeness result of [Bernstein et al. (2002)](#ref-BGIZ2002a).
 
 ## How JESP works, step by step
 

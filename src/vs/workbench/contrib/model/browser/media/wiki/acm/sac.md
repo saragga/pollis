@@ -4,7 +4,7 @@ Soft Actor-Critic rewards the policy both for reward and for staying random. It 
 
 ## How the SAC Tab Learns
 
-Each step adds one transition to a replay buffer, and then one update draws a batch of 64 from all the data so far. The first 1000 actions are uniform random, to fill the buffer with variety. The critics move first, towards a target built from the slowly moving target networks. The actor then moves to prefer actions the critics rate highly, while keeping its entropy. [Haarnoja, Zhou, Abbeel and Levine (2018)](#ref-HZAL2018a) introduced the method. Their first version also trained a separate state-value network, which the tab omits, as later versions do.
+Each step adds one transition to a replay buffer, and then one update draws a batch of 64 from all the data so far. The first 1000 actions are uniform random, to fill the buffer with variety. The critics move first, towards a target built from the slowly moving target networks. The actor then moves to prefer actions the critics rate highly, while keeping its entropy. [Haarnoja et al. (2018)](#ref-HZAL2018a) introduced the method. Their first version also trained a separate state-value network, which the tab omits, as later versions do.
 
 ## What SAC Optimises
 
@@ -17,7 +17,7 @@ The log-density includes a correction for the tanh, so that it stays a true dens
 
 ## What the Temperature Controls in SAC
 
-**Temperature (alpha)** prices entropy in units of reward. A large value gives a wide policy that explores but performs below its best. A small value gives an almost deterministic one, and 0 removes the entropy term altogether. Reward scale matters, as alpha is relative to the size of the reward, so a change in the task's reward calls for a new alpha. The tab holds alpha fixed. [Haarnoja, Zhou, Hartikainen, Tucker, Ha, Tan, Kumar, Zhu, Gupta, Abbeel and Levine (2018)](#ref-HZHTH...2018a) describe an automatic adjustment against a target entropy, which would have to be added to the code.
+**Temperature (alpha)** prices entropy in units of reward. A large value gives a wide policy that explores but performs below its best. A small value gives an almost deterministic one, and 0 removes the entropy term altogether. Reward scale matters, as alpha is relative to the size of the reward, so a change in the task's reward calls for a new alpha. The tab holds alpha fixed. [Haarnoja et al. (2018)](#ref-HZHTH...2018a) describe an automatic adjustment against a target entropy, which would have to be added to the code.
 
 ## Which Inputs the SAC Tab Uses
 

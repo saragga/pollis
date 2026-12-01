@@ -4,7 +4,7 @@ Estimating a distribution by maximum likelihood means choosing the parameters th
 
 ## What the Distribution Tab Estimates
 
-The tab builds a distribution from the unconstrained vector `p`, and minimises -sum(logpdf(d, y)). Families come from `Distributions.jl`, described by [Besançon, Papamarkou, Anthoff, Arslan, Byrne, Lin and Pearson (2021)](#ref-BPAAB...2021a), with their usual parameter meanings: Gamma has shape and scale, and Exponential has scale, so its mean equals theta. **Data (y)** set to `simulated` draws 500 values from a law with known parameters, which is how a fit can be checked. Otherwise, the input is a vector, and all values must lie inside the family's support.
+The tab builds a distribution from the unconstrained vector `p`, and minimises -sum(logpdf(d, y)). Families come from `Distributions.jl`, described by [Besançon et al. (2021)](#ref-BPAAB...2021a), with their usual parameter meanings: Gamma has shape and scale, and Exponential has scale, so its mean equals theta. **Data (y)** set to `simulated` draws 500 values from a law with known parameters, which is how a fit can be checked. Otherwise, the input is a vector, and all values must lie inside the family's support.
 
 ## What Each Family Assumes About the Data
 

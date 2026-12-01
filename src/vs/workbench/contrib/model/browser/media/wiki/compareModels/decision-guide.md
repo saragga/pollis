@@ -18,7 +18,7 @@
 | The judge is also among the models compared | Another Judge: a judge favours its own answers |
 | The ratings will decide something that matters | A Second Judge from another family of models |
 
-The strong judges of [Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez and Stoica (2023)](#ref-ZCSZW...2023a) came close to human preferences, and that finding does not extend to weak judges.
+The strong judges of [Zheng et al. (2023)](#ref-ZCSZW...2023a) came close to human preferences, and that finding does not extend to weak judges.
 
 ## Which Questions and How Many Repeats
 | Situation | Choice of questions |

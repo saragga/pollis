@@ -4,7 +4,7 @@ Borg is a many-objective framework built around an epsilon-box archive, with ada
 
 ## What Epsilon-Dominance Means
 
-Divide objective space into boxes of size eps in each objective. A solution's box is floor((f − lo) / eps). One box dominates another if it is no worse in all objectives and differs in at least one. Archive rules then give at most one solution per box. [Laumanns, Thiele, Deb and Zitzler (2002)](#ref-LTDZ2002a) showed that this combines convergence with diversity, and gives a bounded archive with stated guarantees. A set size no longer depends on the population, since **Epsilon** sets the resolution.
+Divide objective space into boxes of size eps in each objective. A solution's box is floor((f − lo) / eps). One box dominates another if it is no worse in all objectives and differs in at least one. Archive rules then give at most one solution per box. [Laumanns et al. (2002)](#ref-LTDZ2002a) showed that this combines convergence with diversity, and gives a bounded archive with stated guarantees. A set size no longer depends on the population, since **Epsilon** sets the resolution.
 
 ## How the Tab Builds Its Archive
 

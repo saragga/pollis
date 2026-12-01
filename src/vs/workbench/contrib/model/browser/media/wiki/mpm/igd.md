@@ -4,7 +4,7 @@ The inverted generational distance turns the generational distance round: it mea
 
 ## Definition
 
-[Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) attribute the indicator to [Coello Coello and Cruz Cortés (2005)](#ref-CC2005a) and describe it as the average minimal distance from an element of a discrete representation R of the true front to the closest point of the front A:
+[Audet et al. (2021)](#ref-ABCDS2021a) attribute the indicator to [Coello Coello and Cruz Cortés (2005)](#ref-CC2005a) and describe it as the average minimal distance from an element of a discrete representation R of the true front to the closest point of the front A:
 
 IGD(A; R) = (1 / |R|) × ( sum over r in R of ( min over a in A of ‖a − r‖ )^p )^(1/p)
 

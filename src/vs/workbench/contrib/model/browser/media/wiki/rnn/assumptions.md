@@ -12,7 +12,7 @@ The state must summarise everything relevant from the past in **hidden_size** nu
 
 ## Why Long Dependencies Are Hard to Learn
 
-[Bengio, Simard and Frasconi (1994)](#ref-BSF1994a) showed that training by gradient descent becomes harder as the span of a dependency grows, as gradients vanish or explode across many steps. The gated cells of [Hochreiter and Schmidhuber (1997)](#ref-HS1997a) and of [Cho, van Merrienboer, Gulcehre, Bahdanau, Bougares, Schwenk and Bengio (2014)](#ref-CMGBB...2014a) ease the vanishing but do not remove it. So a dependency that spans hundreds of steps can remain out of reach, however large the state.
+[Bengio, Simard and Frasconi (1994)](#ref-BSF1994a) showed that training by gradient descent becomes harder as the span of a dependency grows, as gradients vanish or explode across many steps. The gated cells of [Hochreiter and Schmidhuber (1997)](#ref-HS1997a) and of [Cho et al. (2014)](#ref-CMGBB...2014a) ease the vanishing but do not remove it. So a dependency that spans hundreds of steps can remain out of reach, however large the state.
 
 ## What the Fixed Reservoir Assumes
 

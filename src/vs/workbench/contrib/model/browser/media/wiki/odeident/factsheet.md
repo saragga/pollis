@@ -32,8 +32,8 @@ The probability of correctness, `prob_threshold`, is left at its default of 0.99
 
 | Result | Source |
 |---|---|
-| A randomised algorithm for structural identifiability by differential elimination | [Dong, Goodbrake, Harrington and Pogudin (2023)](#ref-DGHP2023a) |
-| Profile likelihood detects structural and practical non-identifiability | [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a) |
+| A randomised algorithm for structural identifiability by differential elimination | [Dong et al. (2023)](#ref-DGHP2023a) |
+| Profile likelihood detects structural and practical non-identifiability | [Raue et al. (2009)](#ref-RKMBS...2009a) |
 | Structural and practical identifiability as two approaches, the first independent of data | [Borisov and Metelkin (2020)](#ref-BM2020a) |
 
 ## References

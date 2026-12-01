@@ -6,7 +6,7 @@ Choices in the **Latent Dirichlet Allocation** panel: the number of topics, the 
 
 **Compare k Topics** fits LDA with k = 2, 5, 10 and 20, on the same split and seed, and prints the held-out perplexity and the mean UMass coherence of each. It plots the perplexity against k with the unigram baseline as a dashed line, the same for every k since the split is the same.
 
-[Griffiths and Steyvers (2004)](#ref-GS2004a) chose the number of topics for their PNAS abstracts by Bayesian model selection, approximating the likelihood P(w ∣ T) by the harmonic mean of P(w ∣ z, T) over posterior samples. They found the best fit at 300 topics and note that the result depends on α and β and on the preparation of the data. [Wallach, Murray, Salakhutdinov and Mimno (2009)](#ref-WMSM2009a) compare the harmonic mean method with other estimators of the probability of held-out documents.
+[Griffiths and Steyvers (2004)](#ref-GS2004a) chose the number of topics for their PNAS abstracts by Bayesian model selection, approximating the likelihood P(w ∣ T) by the harmonic mean of P(w ∣ z, T) over posterior samples. They found the best fit at 300 topics and note that the result depends on α and β and on the preparation of the data. [Wallach et al. (2009)](#ref-WMSM2009a) compare the harmonic mean method with other estimators of the probability of held-out documents.
 
 ## The two priors
 
@@ -47,7 +47,7 @@ The panel's bullet says that phi and theta are read from the last sweep, so one 
 
 ## Reading further
 
-The panel's original papers are [Blei, Ng and Jordan (2003)](#ref-BNJ2003a) for the model, [Griffiths and Steyvers (2004)](#ref-GS2004a) for the collapsed Gibbs sampler, [Wallach, Murray, Salakhutdinov and Mimno (2009)](#ref-WMSM2009a) for the evaluation of topic models on held-out documents, and [Mimno, Wallach, Talley, Leenders and McCallum (2011)](#ref-MWTLM2011a) for the coherence measure. The software entry is [JuliaText Contributors (2023)](#ref-JTC2023a), whose documentation of `lda` describes α < 1 as yielding a sparse topic mixture and β < 1 a sparse word mixture, and values greater than 1 as more uniform mixtures.
+The panel's original papers are [Blei, Ng and Jordan (2003)](#ref-BNJ2003a) for the model, [Griffiths and Steyvers (2004)](#ref-GS2004a) for the collapsed Gibbs sampler, [Wallach et al. (2009)](#ref-WMSM2009a) for the evaluation of topic models on held-out documents, and [Mimno et al. (2011)](#ref-MWTLM2011a) for the coherence measure. The software entry is [JuliaText Contributors (2023)](#ref-JTC2023a), whose documentation of `lda` describes α < 1 as yielding a sparse topic mixture and β < 1 a sparse word mixture, and values greater than 1 as more uniform mixtures.
 
 ## References
 

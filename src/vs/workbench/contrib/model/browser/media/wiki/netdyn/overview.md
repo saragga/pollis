@@ -4,7 +4,7 @@
 
 ## Dynamics on networks
 
-[Lindner, Lincoln, Drauschke, Koulen, Würfel, Plietzsch and Hellmann (2021)](#ref-LLDKW...2021a) describe systems made of local components that interact through a network: producers and consumers of energy linked by power lines, neurons linked by synapses, cities linked by travellers who carry a disease. The structure that couples the components is neither regular nor completely random, and small changes in it may have large effects on the dynamics of the whole.
+[Lindner et al. (2021)](#ref-LLDKW...2021a) describe systems made of local components that interact through a network: producers and consumers of energy linked by power lines, neurons linked by synapses, cities linked by travellers who carry a disease. The structure that couples the components is neither regular nor completely random, and small changes in it may have large effects on the dynamics of the whole.
 
 [Barrat, Barthelemy and Vespignani (2008)](#ref-BBV2008a) give a unified account of how complex patterns of connectivity shape dynamical processes, from resilience and synchronisation to epidemics, traffic and breakdown, and [Newman (2010)](#ref-New2010a) covers processes on networks alongside their structure.
 
@@ -15,7 +15,7 @@
 | **Kuramoto** | Coupled phase oscillators | A phase on the circle | The order parameter r, from 0 for incoherence to 1 for locking |
 | **Cascade** | Load redistribution after failures | A load, and whether the node has failed | The fraction of nodes that fail |
 
-The Kuramoto model is the one introduced by [Kuramoto (1984)](#ref-Kur1984a), in the network form reviewed by [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a). The cascade spreads a failed node's load equally among its intact neighbours, the rule that [Moreno, Gómez and Pacheco (2002)](#ref-MGP2002a) take from the fibre-bundle model, and its attacks on hubs follow the question asked by [Motter and Lai (2002)](#ref-ML2002a): can the failure of a single key node bring down a large part of the network?
+The Kuramoto model is the one introduced by [Kuramoto (1984)](#ref-Kur1984a), in the network form reviewed by [Rodrigues et al. (2016)](#ref-RPJK2016a). The cascade spreads a failed node's load equally among its intact neighbours, the rule that [Moreno, Gómez and Pacheco (2002)](#ref-MGP2002a) take from the fibre-bundle model, and its attacks on hubs follow the question asked by [Motter and Lai (2002)](#ref-ML2002a): can the failure of a single key node bring down a large part of the network?
 
 ## The role of structure
 

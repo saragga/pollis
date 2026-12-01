@@ -1,6 +1,6 @@
 # File Format
 
-A Parquet file is laid out for reading columns, not rows. Its specification is kept by the Apache Software Foundation ([Apache Software Foundation (2026)](#ref-ASF2026a)), and its way of storing nested data comes from Google's Dremel ([Melnik, Gubarev, Long, Romer, Shivakumar, Tolton and Vassilakis (2010)](#ref-MGLRS...2010a)).
+A Parquet file is laid out for reading columns, not rows. Its specification is kept by the Apache Software Foundation ([Apache Software Foundation (2026)](#ref-ASF2026a)), and its way of storing nested data comes from Google's Dremel ([Melnik et al. (2010)](#ref-MGLRS...2010a)).
 
 ## How Is a Parquet File Organised Inside?
 
@@ -23,7 +23,7 @@ Each column has a **physical type**, how the values are stored: `BOOLEAN`, `INT3
 
 ## How Does Parquet Store Nested Data?
 
-Lists and structs are stored as columns too, one per leaf field. Two small integers per value, the repetition level and the definition level, record where each list starts and at which depth a value is missing, so that the nesting can be rebuilt on reading ([Melnik, Gubarev, Long, Romer, Shivakumar, Tolton and Vassilakis (2010)](#ref-MGLRS...2010a)). DuckDB reads nested Parquet columns as its `STRUCT` and list types.
+Lists and structs are stored as columns too, one per leaf field. Two small integers per value, the repetition level and the definition level, record where each list starts and at which depth a value is missing, so that the nesting can be rebuilt on reading ([Melnik et al. (2010)](#ref-MGLRS...2010a)). DuckDB reads nested Parquet columns as its `STRUCT` and list types.
 
 ## How Are Parquet Columns Compressed?
 

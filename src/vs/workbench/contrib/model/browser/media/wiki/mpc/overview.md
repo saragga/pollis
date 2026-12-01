@@ -48,7 +48,7 @@ A linear model holds near an operating point, and the pendulum shows why the non
 
 Optimising over a finite horizon does not by itself yield a stabilising control, and [Rawlings, Mayne and Diehl (2017)](#ref-RMD2017a) note that the early literature left that question open. [Mayne and Michalska (1990)](#ref-MM1990a) showed that a receding horizon controller yields a stable closed loop for nonlinear systems, using a terminal equality constraint.
 
-Later results added a terminal cost and terminal constraint set. [Mayne, Rawlings, Rao and Scokaert (2000)](#ref-MRRS2000a) review the stability and optimality of constrained MPC, and the book points to that review for a fuller history. **Horizon Sweep** shows how the closed loop changes as **Prediction Horizon** grows.
+Later results added a terminal cost and terminal constraint set. [Mayne et al. (2000)](#ref-MRRS2000a) review the stability and optimality of constrained MPC, and the book points to that review for a fuller history. **Horizon Sweep** shows how the closed loop changes as **Prediction Horizon** grows.
 
 ## What do the action groups answer?
 
@@ -60,7 +60,7 @@ Later results added a terminal cost and terminal constraint set. [Mayne, Rawling
 | Compare | What do the horizon and a simpler controller change? |
 | Interpret | How do the weights trade tracking against effort, and what was planned? |
 
-The package behind the panel is described by [Gagnon, Thivierge, Desbiens and Bagge Carlson (2024)](#ref-GTDC2024a).
+The package behind the panel is described by [Gagnon et al. (2024)](#ref-GTDC2024a).
 
 ## References
 

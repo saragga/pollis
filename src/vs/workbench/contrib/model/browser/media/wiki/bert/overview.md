@@ -4,7 +4,7 @@ BERT turns text into vectors whose values reflect a word's context, so that sent
 
 ## What BERT Is
 
-Bidirectional Encoder Representations from Transformers is a stack of transformer layers, pre-trained on a large text corpus. [Devlin, Chang, Lee and Toutanova (2019)](#ref-DCLT2019a) trained it to fill in masked words and to predict whether one sentence follows another. Each token's output depends on all the others, on both sides. A word therefore gets different vectors in different sentences, which older word embeddings could not do. No labels from a user's task are needed to produce a vector, and that makes the model a general starting point.
+Bidirectional Encoder Representations from Transformers is a stack of transformer layers, pre-trained on a large text corpus. [Devlin et al. (2019)](#ref-DCLT2019a) trained it to fill in masked words and to predict whether one sentence follows another. Each token's output depends on all the others, on both sides. A word therefore gets different vectors in different sentences, which older word embeddings could not do. No labels from a user's task are needed to produce a vector, and that makes the model a general starting point.
 
 ## What a Sentence Embedding Is
 

@@ -10,7 +10,7 @@ A reference with a DOI is looked up by that DOI, a hundred to a request, which i
 With Look Up unticked, the references stay as your file has them and nothing is sent to any service, which suits unpublished material. A list of DOIs is always looked up, as a DOI alone has no title to show.
 
 ## Why a DOI Is an Exact Match and a Title Is Not
-A DOI is registered by the publisher with its record: [Hendricks, Tkaczyk, Lin and Feeney (2020)](#ref-HTLF2020a) describe Crossref, with over 106 million records across 13 content types. Without a DOI, Import References faces the older problem of record linkage, set out by [Fellegi and Sunter (1969)](#ref-FS1969a): deciding from a comparison of imperfect fields whether two records describe one thing. A title match can therefore be wrong as well as missing, so references without a DOI are worth a glance after the look-up.
+A DOI is registered by the publisher with its record: [Hendricks et al. (2020)](#ref-HTLF2020a) describe Crossref, with over 106 million records across 13 content types. Without a DOI, Import References faces the older problem of record linkage, set out by [Fellegi and Sunter (1969)](#ref-FS1969a): deciding from a comparison of imperfect fields whether two records describe one thing. A title match can therefore be wrong as well as missing, so references without a DOI are worth a glance after the look-up.
 
 ## References
 

@@ -21,7 +21,7 @@ They also note a cost of the logistic normal: it is not conjugate to the multino
 
 **Compare k Topics** fits the selected model with k = 5, 10, 20 and 50 on the training documents and prints the held-out perplexity and the mean coherence for each. [Blei and Lafferty (2006)](#ref-BL2006a) compare numbers of topics in the same way, by the log probability of held-out data under ten-fold cross validation: for their 1960 Science collection, the likelihood of LDA peaks near 30 topics and that of the CTM close to 90.
 
-[Mimno, Wallach, Talley, Leenders and McCallum (2011)](#ref-MWTLM2011a) report a strong relationship between the size of topics and their quality as judged by domain experts: as the number of topics grows, the smallest topics are almost always of poor quality.
+[Mimno et al. (2011)](#ref-MWTLM2011a) report a strong relationship between the size of topics and their quality as judged by domain experts: as the number of topics grows, the smallest topics are almost always of poor quality.
 
 ## Iterations
 
@@ -44,7 +44,7 @@ The README of TopicModelsVB.jl trains with `tol = 0` to complete every iteration
 
 ## Reading further
 
-For evaluation, the panel lists [Wallach, Murray, Salakhutdinov and Mimno (2009)](#ref-WMSM2009a), on estimating the probability of held-out documents, and [Mimno, Wallach, Talley, Leenders and McCallum (2011)](#ref-MWTLM2011a), on topic coherence. Its software reference is [Proffitt (2016a)](#ref-Pro2016a). The original papers are [Blei, Ng and Jordan (2003)](#ref-BNJ2003a) for LDA, [Blei and Lafferty (2006)](#ref-BL2006a) for the CTM and [Proffitt (2016b)](#ref-Pro2016b) for the filter of the Filtered CTM.
+For evaluation, the panel lists [Wallach et al. (2009)](#ref-WMSM2009a), on estimating the probability of held-out documents, and [Mimno et al. (2011)](#ref-MWTLM2011a), on topic coherence. Its software reference is [Proffitt (2016a)](#ref-Pro2016a). The original papers are [Blei, Ng and Jordan (2003)](#ref-BNJ2003a) for LDA, [Blei and Lafferty (2006)](#ref-BL2006a) for the CTM and [Proffitt (2016b)](#ref-Pro2016b) for the filter of the Filtered CTM.
 
 ## References
 

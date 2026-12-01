@@ -10,7 +10,7 @@
 
 where ∇Ĵ is a stochastic estimate whose expectation approximates the gradient. Methods that also learn a value function, the critic, next to the policy, the actor, are called actor–critic methods.
 
-[Sutton, McAllester, Singh and Mansour (2000)](#ref-SMSM2000a) contrast the approach with value-function methods, which are oriented towards deterministic policies, whereas the optimal policy is often stochastic, and in which an arbitrarily small change in an estimated value can cause an action to be selected or not.
+[Sutton et al. (2000)](#ref-SMSM2000a) contrast the approach with value-function methods, which are oriented towards deterministic policies, whereas the optimal policy is often stochastic, and in which an arbitrarily small change in an estimated value can cause an action to be selected or not.
 
 ## The policy gradient theorem
 
@@ -18,15 +18,15 @@ The difficulty is that performance depends on the distribution of states, which 
 
 ∇J(θ) ∝ Σₛ μ(s) Σₐ q_π(s, a) ∇π(a|s, θ)
 
-with μ the on-policy distribution of states. [Sutton, McAllester, Singh and Mansour (2000)](#ref-SMSM2000a) show that the gradient can be written in a form suitable for estimation from experience, aided by an approximate action-value or advantage function, and that a version of policy iteration with arbitrary differentiable function approximation then converges to a locally optimal policy.
+with μ the on-policy distribution of states. [Sutton et al. (2000)](#ref-SMSM2000a) show that the gradient can be written in a form suitable for estimation from experience, aided by an approximate action-value or advantage function, and that a version of policy iteration with arbitrary differentiable function approximation then converges to a locally optimal policy.
 
 ## Three algorithms
 
 | Algorithm | Update | Source |
 |---|---|---|
 | **REINFORCE** | One gradient step per batch, weighted by the advantage | [Williams (1992)](#ref-Wil1992a) |
-| **PPO** | Several epochs on a clipped surrogate objective | [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) |
-| **TRPO** | A natural-gradient step within a limit on the KL divergence | [Schulman, Levine, Moritz, Jordan and Abbeel (2015)](#ref-SLMJA2015a) |
+| **PPO** | Several epochs on a clipped surrogate objective | [Schulman et al. (2017)](#ref-SWDRK2017a) |
+| **TRPO** | A natural-gradient step within a limit on the KL divergence | [Schulman et al. (2015)](#ref-SLMJA2015a) |
 
 All three share the same environment, policy, critic and batches of episodes, and differ only in the update.
 

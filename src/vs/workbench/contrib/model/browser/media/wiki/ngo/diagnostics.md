@@ -42,7 +42,7 @@ For **Network Flow**, the output also lists the two sides of the minimum cut, th
 
 ## Connectivity
 
-**Connectivity Check** counts the vertices and edges, computes the observed density, the share of the n(n − 1) possible directed edges that are present, and lists the strongly connected components and the vertices reachable from vertex 1. Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), provides `is_weakly_connected` and `strongly_connected_components` for these.
+**Connectivity Check** counts the vertices and edges, computes the observed density, the share of the n(n − 1) possible directed edges that are present, and lists the strongly connected components and the vertices reachable from vertex 1. Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), provides `is_weakly_connected` and `strongly_connected_components` for these.
 
 A target that cannot be reached from the source has no path, an infinite shortest length and a maximum flow of zero. With the generated chain, every vertex is reachable from vertex 1. For **Assignment**, the check reports a complete bipartite graph, the numbers of workers and jobs, and the range of the costs.
 

@@ -4,7 +4,7 @@ The **Kuramoto** model of the panel: phase oscillators with different natural fr
 
 ## The model
 
-[Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) review the model that [Kuramoto (1984)](#ref-Kur1984a) built as an analytically tractable simplification of earlier work on coupled oscillators. In its original form, N oscillators with phases θ_i interact with all the others:
+[Rodrigues et al. (2016)](#ref-RPJK2016a) review the model that [Kuramoto (1984)](#ref-Kur1984a) built as an analytically tractable simplification of earlier work on coupled oscillators. In its original form, N oscillators with phases θ_i interact with all the others:
 
 dθ_i/dt = ω_i + (λ/N) Σ_j sin(θ_j − θ_i)
 
@@ -30,7 +30,7 @@ Near the transition, R grows like (λ − λ_c)^(1/2), in analogy with a second-
 
 ## On a network
 
-On a network the coupling runs along the links, with adjacency matrix A. [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) note that the normalisation of the coupling is not unique, since different network models scale differently with N, and that many authors adopt a constant coupling,
+On a network the coupling runs along the links, with adjacency matrix A. [Rodrigues et al. (2016)](#ref-RPJK2016a) note that the normalisation of the coupling is not unique, since different network models scale differently with N, and that many authors adopt a constant coupling,
 
 dθ_i/dt = ω_i + λ Σ_j A_ij sin(θ_j − θ_i)
 
@@ -49,7 +49,7 @@ The second says that the more heterogeneous the degrees, the weaker the coupling
 
 ## The implementation
 
-NetworkDynamics.jl, by [Lindner, Lincoln, Drauschke, Koulen, Würfel, Plietzsch and Hellmann (2021)](#ref-LLDKW...2021a), builds a network from vertex and edge models. The panel's edge is an `EdgeModel` whose output at the destination is K sin(θ_src − θ_dst); wrapped in `AntiSymmetric`, the source end receives the negative, so each link pulls both phases towards each other. Each `VertexModel` adds the sum of its incident edge outputs, `esum`, to its natural frequency, and `g=1` makes its first state, the phase, its output.
+NetworkDynamics.jl, by [Lindner et al. (2021)](#ref-LLDKW...2021a), builds a network from vertex and edge models. The panel's edge is an `EdgeModel` whose output at the destination is K sin(θ_src − θ_dst); wrapped in `AntiSymmetric`, the source end receives the negative, so each link pulls both phases towards each other. Each `VertexModel` adds the sum of its incident edge outputs, `esum`, to its natural frequency, and `g=1` makes its first state, the phase, its output.
 
 `Network(g, verts, edge)` returns the right-hand side as a function compatible with OrdinaryDiffEq.jl, and the code integrates it from random initial phases over [0, **T (time)**] with `Tsit5`, then averages R over the second half of the run. **Critical Coupling**, **Topology vs Sync** and **Synchronisation State** use the mean-field approximation of the table, with g(0) of the normal density of **sigma (freq.)**.
 

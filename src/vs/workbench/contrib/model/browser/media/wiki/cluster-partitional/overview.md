@@ -4,7 +4,7 @@ Clustering looks for groups in data that carry no labels. There is no right answ
 
 ## Where Partitional and Density Clustering Come From
 
-Partitional methods split the data into k groups at once, unlike hierarchical methods, which build a tree of merges. [Lloyd (1982)](#ref-Llo1982a) gave the alternating procedure behind **K-Means**. [Bezdek, Ehrlich and Full (1984)](#ref-BEF1984a) described the soft version used in **Fuzzy C-Means**. **GMM** rests on the EM algorithm of [Dempster, Laird and Rubin (1977)](#ref-DLR1977a). Density methods came later, with the DBSCAN algorithm of [Ester, Kriegel, Sander and Xu (1996)](#ref-EKSX1996a) finding clusters of any shape without being told their number. Graph-based ideas, reviewed by [von Luxburg (2007)](#ref-Lux2007a), supply **Spectral**.
+Partitional methods split the data into k groups at once, unlike hierarchical methods, which build a tree of merges. [Lloyd (1982)](#ref-Llo1982a) gave the alternating procedure behind **K-Means**. [Bezdek, Ehrlich and Full (1984)](#ref-BEF1984a) described the soft version used in **Fuzzy C-Means**. **GMM** rests on the EM algorithm of [Dempster, Laird and Rubin (1977)](#ref-DLR1977a). Density methods came later, with the DBSCAN algorithm of [Ester et al. (1996)](#ref-EKSX1996a) finding clusters of any shape without being told their number. Graph-based ideas, reviewed by [von Luxburg (2007)](#ref-Lux2007a), supply **Spectral**.
 
 ## How the Centre-Based Tabs Work
 

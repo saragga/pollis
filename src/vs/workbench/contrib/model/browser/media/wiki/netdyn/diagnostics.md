@@ -6,7 +6,7 @@ How to check a run before reading its result: whether the oscillators have settl
 
 The Kuramoto run prints r averaged over the second half of the integration, from T/2 to T, and the review likewise defines r as an average over a suitably long time interval from a starting time tₛ. **Order Parameter** plots r(t) over the whole integration, which shows whether r has reached a plateau or is still rising, and whether it fluctuates around a level. A curve still climbing at the end calls for a longer **T (time)**, as its tooltip suggests for checking whether synchronisation persists.
 
-[Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) study the relaxation towards synchrony. For identical natural frequencies, linearising around the synchronised state gives perturbations that decay at a rate set by the second smallest eigenvalue σ₂ of a Laplacian of the network, with relaxation time τ_r = −1/Re σ₂, so the structure of the network sets how long synchronisation takes.
+[Rodrigues et al. (2016)](#ref-RPJK2016a) study the relaxation towards synchrony. For identical natural frequencies, linearising around the synchronised state gives perturbations that decay at a rate set by the second smallest eigenvalue σ₂ of a Laplacian of the network, with relaxation time τ_r = −1/Re σ₂, so the structure of the network sets how long synchronisation takes.
 
 ## Draws and fluctuations
 
@@ -16,7 +16,7 @@ Repeating a run with the same inputs shows how much r depends on the draw. **Cou
 
 ## Size of the network
 
-For a finite number of oscillators, [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) write the order parameter near the transition in the finite-size scaling form
+For a finite number of oscillators, [Rodrigues et al. (2016)](#ref-RPJK2016a) write the order parameter near the transition in the finite-size scaling form
 
 R = N^(−β/ν̄) F[(λ − λ_c) N^(1/ν̄)]
 
@@ -30,7 +30,7 @@ A single cascade depends on the trigger and the draw of loads, so the panel repe
 
 ## The network itself
 
-Each failed node passes its load only to its neighbours, so the degrees of the network shape every cascade. **Topology vs Cascade** and **Topology vs Sync** repeat the processes on a random network and, for synchronisation, a small-world network, which separates the effect of the process from that of the structure. Graphs.jl's `laplacian_matrix` and `betweenness_centrality` give the measures used by **Critical Coupling** and **Cascade Resilience**; NetworkDynamics.jl, by [Lindner, Lincoln, Drauschke, Koulen, Würfel, Plietzsch and Hellmann (2021)](#ref-LLDKW...2021a), assembles the oscillator network that **Order Parameter** integrates.
+Each failed node passes its load only to its neighbours, so the degrees of the network shape every cascade. **Topology vs Cascade** and **Topology vs Sync** repeat the processes on a random network and, for synchronisation, a small-world network, which separates the effect of the process from that of the structure. Graphs.jl's `laplacian_matrix` and `betweenness_centrality` give the measures used by **Critical Coupling** and **Cascade Resilience**; NetworkDynamics.jl, by [Lindner et al. (2021)](#ref-LLDKW...2021a), assembles the oscillator network that **Order Parameter** integrates.
 
 ## References
 

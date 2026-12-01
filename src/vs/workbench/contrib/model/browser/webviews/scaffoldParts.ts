@@ -32,7 +32,7 @@ function jsEscape(s: string): string {
 }
 
 /** Escape HTML special characters. */
-function htmlEsc(s: string): string {
+export function htmlEsc(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
@@ -126,7 +126,7 @@ function radioGroupHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label.replace(/`/g, ''))}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
 	const radios = options.map(o => {
 		const beside = o.input ? inputs.find(i => i.id === o.input && i.kind !== 'radio') : undefined;
-		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="radio-label">${namesLabelHtml(o.label)}</span></label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
+		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="radio-label">${namesLabelHtml(o.label)}</span>${o.citation ? ` <span class="radio-cite">(${o.citation.url ? `<a class="cite-link" href="${htmlEsc(o.citation.url)}" title="${htmlEsc(o.citation.url)}">${htmlEsc(o.citation.text)}</a>` : htmlEsc(o.citation.text)})</span>` : ''}</label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
 	}).join('\n');
 	return `<div class="radio-group" role="radiogroup" aria-label="${htmlEsc(input.label)}">
 					${select}
@@ -160,7 +160,7 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		? radioGroupHtml(input, inputs, previewBeside)
 		: isConnectionInput(input)
 		? connectionInputHtml(input)
-		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}">`;
+		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}">`;
 	// A symbol (or company) input with Alert Me... beside it, which opens Add Alert with its value
 	const alertTitle = input.alertMe === 'filings'
 		? 'Open Add Alert with this company: Pollis looks at its filings at the SEC while it is open, and tells you when a new one of the forms you choose is published'
@@ -304,11 +304,13 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 	} else if (step.inputs.length) {
 		parts.push(`<div class="scaffold-inputs">\n${buildInputsHtml(step.inputs)}\n</div>`);
 	}
+	// A network's layers, from the VGSL written in an input, between the inputs and the code
+	views.filter(({ view }) => view.kind === 'architecture').forEach(({ html }) => parts.push(html));
 	if (step.code.trim()) {
-		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(localize('scaffold.timeArrow.code', "Code of Step {0}", number)), ''));
+		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle || localize('scaffold.timeArrow.code', "Code of Step {0}", number)), ''));
 	}
 	// The files the step's code writes, drawn under it
-	views.filter(({ view }) => !view.beside).forEach(({ html }) => parts.push(html));
+	views.filter(({ view }) => !view.beside && view.kind !== 'architecture').forEach(({ html }) => parts.push(html));
 	for (const action of step.actions) {
 		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.label), htmlEsc(action.desc)));
 	}
@@ -547,7 +549,7 @@ function buildRowsHtml(data: IScaffoldPanelData): string {
 			: `<span class="row-title">${htmlEsc(row.title)}</span>`;
 		const name = `<td>${title}${row.subtitle ? `<div class="row-sub">${htmlEsc(row.subtitle)}</div>` : ''}${row.description ? `<p class="row-desc">${htmlEsc(row.description)}</p>` : ''}</td>`;
 		const cells = row.cells.map(cell => `<td>${htmlEsc(cell)}</td>`).join('');
-		const inside = row.steps.length ? buildRowStepsHtml(row) : stepCodeBoxHtml(htmlEsc(rowKey(row)), htmlEsc(localize('scaffold.minimal.code', "Code")), '');
+		const inside = row.steps.length ? buildRowStepsHtml(row) : stepCodeBoxHtml(htmlEsc(rowKey(row)), htmlEsc(row.codeTitle || localize('scaffold.minimal.code', "Code")), '');
 		const details = opens
 			? `\n\t\t\t<tr class="row-details" data-details="${htmlEsc(row.id)}"${row.steps.length ? '' : ' hidden'}><td colspan="${columns.length + 1}">${inside}</td></tr>`
 			: '';
@@ -623,6 +625,7 @@ export function buildScaffoldHtml(panelId: string, data: IScaffoldPanelData, opt
 	const models = panelModels(data);
 	return buildWebviewHtml({
 		modelsLiteral: `[${models.map(m => `'${m.id}'`).join(', ')}]`,
+		codeTitlesLiteral: JSON.stringify(Object.fromEntries(models.filter(m => m.codeTitle).map(m => [m.id, m.codeTitle]))).replace(/</g, '\\u003c'),
 		togglesJs: buildTogglesHtml(models, options.defaultModel),
 		bullets: buildBulletsHtml(data),
 		decisionRows: buildDecisionRowsHtml(data),

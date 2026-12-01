@@ -4,7 +4,7 @@
 
 ## What Metropolis-Hastings Computes
 
-From the current value theta, draw a candidate theta* from a proposal q(theta* | theta), and accept it with probability min(1, [p(theta* | y) q(theta | theta*)] / [p(theta | y) q(theta* | theta)]). A rejected candidate means that the chain repeats its current value. The normalising constant of the posterior cancels in the ratio, which is what makes the method possible. [Metropolis, Rosenbluth, Rosenbluth, Teller and Teller (1953)](#ref-MRRTT1953a) used symmetric proposals, and [Hastings (1970)](#ref-Has1970a) added the correction that allows asymmetric ones.
+From the current value theta, draw a candidate theta* from a proposal q(theta* | theta), and accept it with probability min(1, [p(theta* | y) q(theta | theta*)] / [p(theta | y) q(theta* | theta)]). A rejected candidate means that the chain repeats its current value. The normalising constant of the posterior cancels in the ratio, which is what makes the method possible. [Metropolis et al. (1953)](#ref-MRRTT1953a) used symmetric proposals, and [Hastings (1970)](#ref-Has1970a) added the correction that allows asymmetric ones.
 
 ## How the Metropolis-Hastings Tab Is Set Up
 

@@ -4,7 +4,7 @@ An index stores token vectors so that they take little space, and it finds candi
 
 ## Why Token Vectors Need Compression
 
-One vector per token means tens of vectors per passage, and a large collection then has billions of them. At full precision, that takes far more disk and memory than a single-vector index. The aim is to shrink each vector while keeping MaxSim scores nearly unchanged. Token vectors help here: they fall into tight semantic clusters, so a cluster's centre says much about each member. [Santhanam, Khattab, Saad-Falcon, Potts and Zaharia (2022)](#ref-SKSPZ2022a) report a reduction of six to ten times against the original design.
+One vector per token means tens of vectors per passage, and a large collection then has billions of them. At full precision, that takes far more disk and memory than a single-vector index. The aim is to shrink each vector while keeping MaxSim scores nearly unchanged. Token vectors help here: they fall into tight semantic clusters, so a cluster's centre says much about each member. [Santhanam et al. (2022)](#ref-SKSPZ2022a) report a reduction of six to ten times against the original design.
 
 ## How Centroids and Residuals Store a Vector
 
@@ -29,7 +29,7 @@ With only 24 passages, exact scoring would be instant, so the index gains nothin
 
 ## How Larger Engines Speed Up Search
 
-Decompressing all candidates is the slow step at scale. [Santhanam, Khattab, Potts and Zaharia (2022)](#ref-SKPZ2022a) describe PLAID, an engine that first scores candidates with centroids only, drops most of them, and decompresses the remainder. The same scoring model is kept, so quality stays close to exact scoring, at a lower latency. That sort of pruning matters for millions of passages, and not for a teaching corpus. Treat speed figures from the panel accordingly, as they say little about a large collection.
+Decompressing all candidates is the slow step at scale. [Santhanam et al. (2022)](#ref-SKPZ2022a) describe PLAID, an engine that first scores candidates with centroids only, drops most of them, and decompresses the remainder. The same scoring model is kept, so quality stays close to exact scoring, at a lower latency. That sort of pruning matters for millions of passages, and not for a teaching corpus. Treat speed figures from the panel accordingly, as they say little about a large collection.
 
 ## References
 

@@ -24,11 +24,11 @@ An s–t cut splits the vertices into a set S containing s and its complement co
 
 The code builds a `SimpleDiGraph` from the weight matrix and calls `maximum_flow(g, source, target, W, PushRelabelAlgorithm())`, which returns the value and a flow matrix F whose entry F[i, j] is the flow from i to j. The result prints `max_flow` and `arcs_used`, the arcs carrying a positive flow.
 
-**Solution Edges** lists each of those arcs with its flow, its capacity and whether it is saturated, and **Solution Profile** sets the flow on every arc beside its capacity. **All Pairs / Vertex Values** solves the problem again with every other vertex as the sink in turn. Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), supplies the graph type on which GraphsFlows.jl works.
+**Solution Edges** lists each of those arcs with its flow, its capacity and whether it is saturated, and **Solution Profile** sets the flow on every arc beside its capacity. **All Pairs / Vertex Values** solves the problem again with every other vertex as the sink in turn. Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), supplies the graph type on which GraphsFlows.jl works.
 
 ## Beyond a single maximum flow
 
-The **Network Flows** panel of Pollis studies the same problem with minimum-cost flows and minimum cuts as separate models. [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) give a book-length account of the theory, algorithms and applications of network flows, and [Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) a chapter on maximum flow among their graph algorithms.
+The **Network Flows** panel of Pollis studies the same problem with minimum-cost flows and minimum cuts as separate models. [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) give a book-length account of the theory, algorithms and applications of network flows, and [Cormen et al. (2022)](#ref-CLRS2022a) a chapter on maximum flow among their graph algorithms.
 
 [Williamson (2019)](#ref-Wil2019a) goes on to minimum-cost flows, flows with gains and losses on arcs, flows of several commodities that share capacities, and global minimum cuts with no source or sink.
 

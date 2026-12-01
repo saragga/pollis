@@ -6,11 +6,11 @@ A multi-objective optimiser returns a set of trade-offs, not a single answer, an
 
 When several objectives conflict, no single point is best in all of them. A point dominates another when it is at least as good in every objective and better in one, and the points that no feasible point dominates form the Pareto front.
 
-An evolutionary algorithm returns a finite set of mutually non-dominated points, which [Zitzler, Thiele, Laumanns, Fonseca and da Fonseca (2003)](#ref-ZTLFF2003a) call an approximation set. Assessing it means asking how close it lies to the true front and how well it covers it. [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) state the difficulty plainly: evaluating the quality of a Pareto front approximation involves several factors, such as closeness to the front and coverage of the objective space.
+An evolutionary algorithm returns a finite set of mutually non-dominated points, which [Zitzler et al. (2003)](#ref-ZTLFF2003a) call an approximation set. Assessing it means asking how close it lies to the true front and how well it covers it. [Audet et al. (2021)](#ref-ABCDS2021a) state the difficulty plainly: evaluating the quality of a Pareto front approximation involves several factors, such as closeness to the front and coverage of the objective space.
 
 ## Convergence, spread and both
 
-[Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) group performance indicators into four families, three of which the panel uses.
+[Audet et al. (2021)](#ref-ABCDS2021a) group performance indicators into four families, three of which the panel uses.
 
 | Family | Question | Panel's metrics |
 |---|---|---|
@@ -24,13 +24,13 @@ The fourth family, cardinality, counts the non-dominated points, which the panel
 
 A unary indicator assigns one number to one set, and a binary indicator assigns a number to a pair of sets. The five metrics of the panel are unary, although four of them use a reference front, and **Coverage** is binary.
 
-[Zitzler, Thiele, Laumanns, Fonseca and da Fonseca (2003)](#ref-ZTLFF2003a) analyse what such numbers can and cannot say about which set is better. A comparison based on an indicator should agree with Pareto dominance: when one set is better than another in the sense of dominance, the indicator should not say the opposite. The review by [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) states that the hypervolume and some closely related indicators are the only known unary indicators that are strictly monotonic with respect to dominance.
+[Zitzler et al. (2003)](#ref-ZTLFF2003a) analyse what such numbers can and cannot say about which set is better. A comparison based on an indicator should agree with Pareto dominance: when one set is better than another in the sense of dominance, the indicator should not say the opposite. The review by [Audet et al. (2021)](#ref-ABCDS2021a) states that the hypervolume and some closely related indicators are the only known unary indicators that are strictly monotonic with respect to dominance.
 
 ## The demonstration problem
 
 ZDT1 is one of six test functions of [Zitzler, Deb and Thiele (2000)](#ref-ZDT2000a), each built around a feature known to make convergence to the Pareto-optimal front difficult. ZDT1 has two objectives, and `Metaheuristics.jl` supplies its true front, so every metric that needs a reference front can be computed against it.
 
-The panel compares two algorithms on it. NSGA-II, by [Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a), uses fast non-dominated sorting and a selection that combines parents and offspring. SPEA2, by [Zitzler, Laumanns and Thiele (2001)](#ref-ZLT2001a), is a successor to the SPEA of [Zitzler and Thiele (1999)](#ref-ZT1999a), which stores non-dominated solutions externally in a second, continuously updated population.
+The panel compares two algorithms on it. NSGA-II, by [Deb et al. (2002)](#ref-DPAM2002a), uses fast non-dominated sorting and a selection that combines parents and offspring. SPEA2, by [Zitzler, Laumanns and Thiele (2001)](#ref-ZLT2001a), is a successor to the SPEA of [Zitzler and Thiele (1999)](#ref-ZT1999a), which stores non-dominated solutions externally in a second, continuously updated population.
 
 ## How the panel is organised
 

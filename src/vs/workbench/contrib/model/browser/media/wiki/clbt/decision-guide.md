@@ -14,7 +14,7 @@ The main choice is whether word-level neural matching is worth its cost on a giv
 
 ## When an Index Is Worth Building
 
-A small collection can be scored exactly, as **Score Heatmap** does, and no index is needed. An index earns its build time as the collection grows, and as queries become frequent. Building is the costly part, so a GPU helps a lot, and the panel's `use_gpu = false` is a choice for portability. Plan to rebuild when content changes. For a large collection, [Santhanam, Khattab, Potts and Zaharia (2022)](#ref-SKPZ2022a) describe a dedicated engine for the search step.
+A small collection can be scored exactly, as **Score Heatmap** does, and no index is needed. An index earns its build time as the collection grows, and as queries become frequent. Building is the costly part, so a GPU helps a lot, and the panel's `use_gpu = false` is a choice for portability. Plan to rebuild when content changes. For a large collection, [Santhanam et al. (2022)](#ref-SKPZ2022a) describe a dedicated engine for the search step.
 
 ## How to Choose Top-k and BM25 Candidates
 
@@ -22,7 +22,7 @@ Set **Top-k** to what a reader or a later stage will use. Downstream language mo
 
 ## How to Choose Index Settings
 
-`nprobe` trades recall for speed, and `config.nbits` trades storage for accuracy of scores. Raise `nprobe` if an exact scan finds passages that search misses. Raise `nbits` if **Compression Check** shows gaps that change the order. Lower each only after testing on labelled queries. Published runs use one or two bits per dimension, as reported by [Santhanam, Khattab, Saad-Falcon, Potts and Zaharia (2022)](#ref-SKSPZ2022a). Change one setting at a time, and keep **Seed** fixed while comparing.
+`nprobe` trades recall for speed, and `config.nbits` trades storage for accuracy of scores. Raise `nprobe` if an exact scan finds passages that search misses. Raise `nbits` if **Compression Check** shows gaps that change the order. Lower each only after testing on labelled queries. Published runs use one or two bits per dimension, as reported by [Santhanam et al. (2022)](#ref-SKSPZ2022a). Change one setting at a time, and keep **Seed** fixed while comparing.
 
 ## How to Test Retrieval on New Data
 

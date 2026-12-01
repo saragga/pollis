@@ -19,7 +19,7 @@ Most choices in the panel come down to whether a target exists and how much data
 
 ## How to Choose the Activation of a Feedforward Network
 
-**relu** is the default and a sound first choice, though units can stop responding when always negative before the activation. **leakyrelu** keeps a small slope there. **tanh** is smooth and bounded, so it suits smooth targets but saturates on unscaled inputs. **gelu**, from [Hendrycks and Gimpel (2016)](#ref-HG2016a), is a smooth alternative to **relu**. **selu**, from [Klambauer, Unterthiner, Mayr and Hochreiter (2017)](#ref-KUMH2017a), aims at keeping activations normalised, but that analysis relies on a specific weight initialisation and on standardised inputs, while the panel keeps Flux's Glorot default. The choice seldom matters as much as scaling and capacity.
+**relu** is the default and a sound first choice, though units can stop responding when always negative before the activation. **leakyrelu** keeps a small slope there. **tanh** is smooth and bounded, so it suits smooth targets but saturates on unscaled inputs. **gelu**, from [Hendrycks and Gimpel (2016)](#ref-HG2016a), is a smooth alternative to **relu**. **selu**, from [Klambauer et al. (2017)](#ref-KUMH2017a), aims at keeping activations normalised, but that analysis relies on a specific weight initialisation and on standardised inputs, while the panel keeps Flux's Glorot default. The choice seldom matters as much as scaling and capacity.
 
 ## When to Use Dropout, Residual Connections or Batch Normalisation
 

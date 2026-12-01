@@ -4,7 +4,7 @@ AlphaZero relies on a particular kind of problem, and the panel adds simplificat
 
 ## What Kind of Game AlphaZero Assumes
 
-The method assumes two players moving in turn, one zero-sum outcome, full information and no chance. A search needs an exact simulator, so that `play` can return the next board and any result from any position. Both panel games qualify. Hidden cards, dice or simultaneous moves break the search's reasoning, and a backed-up value with a sign flip at each ply makes sense only when one player's gain is the other's loss. Search with a learned model removes the need for a simulator, as in the work of [Schrittwieser, Antonoglou, Hubert, Simonyan, Sifre, Schmitt, Guez, Lockhart, Hassabis, Graepel, Lillicrap and Silver (2020)](#ref-SAHSS...2020a).
+The method assumes two players moving in turn, one zero-sum outcome, full information and no chance. A search needs an exact simulator, so that `play` can return the next board and any result from any position. Both panel games qualify. Hidden cards, dice or simultaneous moves break the search's reasoning, and a backed-up value with a sign flip at each ply makes sense only when one player's gain is the other's loss. Search with a learned model removes the need for a simulator, as in the work of [Schrittwieser et al. (2020)](#ref-SAHSS...2020a).
 
 ## Why Self-Play Data Keep Changing
 
@@ -16,7 +16,7 @@ The PUCT search assumes that priors are a useful guide and that the value estima
 
 ## How the Panel's Network Differs from the Papers
 
-The published systems use deep convolutional residual networks, as described by [Silver, Schrittwieser, Simonyan, Antonoglou, Huang, Guez, Hubert, Baker, Lai, Bolton, Chen, Lillicrap, Hui, Sifre, van den Driessche, Graepel and Hassabis (2017)](#ref-SSSAH...2017a). The tab uses a plain network with two hidden layers, so it has no built-in notion of a line or a neighbouring cell. That suffices for tic-tac-toe, and it limits Connect Four. Symmetry is also left to be learned, as boards are not rotated or reflected. Input is two planes of stones with no move history, which is enough since the rules depend on the board alone. A larger game or a stronger player needs a better network.
+The published systems use deep convolutional residual networks, as described by [Silver et al. (2017)](#ref-SSSAH...2017a). The tab uses a plain network with two hidden layers, so it has no built-in notion of a line or a neighbouring cell. That suffices for tic-tac-toe, and it limits Connect Four. Symmetry is also left to be learned, as boards are not rotated or reflected. Input is two planes of stones with no move history, which is enough since the rules depend on the board alone. A larger game or a stronger player needs a better network.
 
 ## Which Algorithm Details the Panel Simplifies
 

@@ -10,9 +10,9 @@ Structural Identifiability of ODEs checks the same equations, so its verdict app
 
 ## The noise model
 
-The observables of the built-in problem have additive normal noise: a known standard deviation of 3 for S + E, and an estimated σ for P. The PEtab.jl tutorial notes that measurements are assumed normally distributed by default, with other distributions available, and the PEtab format of [Schmiester, Schälte, Bergmann, Camba, Dudkin, Egert, Fröhlich, Fuhrmann, Hauber, Kemmer, Lakrisenko, Loos, Merkt, Müller, Pathirana, Raimúndez, Refisch, Rosenblatt, Stapor, Städter, Wang, Wieland, Banga, Timmer, Villaverde, Sahle, Kreutz, Hasenauer and Weindl (2021)](#ref-SSBCD...2021a) supports noise models including normal and Laplace distributions, with observables on a linear or logarithmic scale.
+The observables of the built-in problem have additive normal noise: a known standard deviation of 3 for S + E, and an estimated σ for P. The PEtab.jl tutorial notes that measurements are assumed normally distributed by default, with other distributions available, and the PEtab format of [Schmiester et al. (2021)](#ref-SSBCD...2021a) supports noise models including normal and Laplace distributions, with observables on a linear or logarithmic scale.
 
-[Raue, Schilling, Bachmann, Matteson, Schelker, Kaschek, Hug, Kreutz, Harms, Theis, Klingmüller and Timmer (2013)](#ref-RSBMS...2013a) stress that a realistic choice of the variance components is crucial for reliable estimates of the parameters and of their uncertainties. For additive error with known variance, [Borisov and Metelkin (2020)](#ref-BM2020a) write the objective as a sum of squared residuals, each divided by its standard deviation.
+[Raue et al. (2013)](#ref-RSBMS...2013a) stress that a realistic choice of the variance components is crucial for reliable estimates of the parameters and of their uncertainties. For additive error with known variance, [Borisov and Metelkin (2020)](#ref-BM2020a) write the objective as a sum of squared residuals, each divided by its standard deviation.
 
 ## Independent measurements
 

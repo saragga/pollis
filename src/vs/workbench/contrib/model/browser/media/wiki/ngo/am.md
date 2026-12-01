@@ -30,7 +30,7 @@ The code calls `hungarian(W)`, which returns the assignment and its total cost, 
 
 The **Bipartite Matching** model of the panel uses the same function on a shifted weight matrix to find a matching of greatest weight along existing edges. **Baseline Comparison** sets the optimum against a greedy assignment that takes the cheapest remaining pair whose worker and job are both free, and **All Pairs / Vertex Values** solves the problem again without each worker in turn and prints the change in the total cost.
 
-[Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) cover matchings in bipartite graphs in a chapter new to their fourth edition.
+[Cormen et al. (2022)](#ref-CLRS2022a) cover matchings in bipartite graphs in a chapter new to their fourth edition.
 
 ## References
 

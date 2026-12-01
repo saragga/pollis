@@ -20,7 +20,7 @@ Recurrent Layers trains one layer with one script and no dropout, so that cells 
 
 ## How Much a Recurrent Cell Choice Is Likely to Matter
 
-Published comparisons give modest expectations. [Greff, Srivastava, Koutnik, Steunebrink and Schmidhuber (2017)](#ref-GSKSS2017a) tested eight LSTM variants on three tasks and found none clearly better than the standard form. [Collins, Sohl-Dickstein and Sussillo (2016)](#ref-CSS2016a) found that common architectures reach similar capacity per parameter once trained well, and differ mainly in how easily they train. So a large gain from a cell swap deserves suspicion until it is repeated. Those studies do not cover every cell in the panel, and a task with very long dependencies may be an exception.
+Published comparisons give modest expectations. [Greff et al. (2017)](#ref-GSKSS2017a) tested eight LSTM variants on three tasks and found none clearly better than the standard form. [Collins, Sohl-Dickstein and Sussillo (2016)](#ref-CSS2016a) found that common architectures reach similar capacity per parameter once trained well, and differ mainly in how easily they train. So a large gain from a cell swap deserves suspicion until it is repeated. Those studies do not cover every cell in the panel, and a task with very long dependencies may be an exception.
 
 ## How to Choose Width for a Recurrent Cell
 

@@ -25,7 +25,7 @@ Among the cases given a probability of 0.3, about 30% should turn out positive, 
 | **Isotonic** | Non-decreasing step function, by Pool Adjacent Violators | One per pooled block | Probability score |
 | **Temperature** | Logit divided by a single T, then passed through the sigmoid | One | Logit |
 
-[Niculescu-Mizil and Caruana (2005)](#ref-NC2005a) compared the first two across many kinds of classifier, and [Guo, Pleiss, Sun and Weinberger (2017)](#ref-GPSW2017a) proposed the third for neural networks that are overconfident.
+[Niculescu-Mizil and Caruana (2005)](#ref-NC2005a) compared the first two across many kinds of classifier, and [Guo et al. (2017)](#ref-GPSW2017a) proposed the third for neural networks that are overconfident.
 
 ## How to Choose a Calibration Method
 

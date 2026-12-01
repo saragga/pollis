@@ -15,13 +15,13 @@ The table is a guide, not a rule: which tab carries best to the new task depends
 
 ## When does Feature Extraction suffice?
 
-**Feature Extraction** suffices when the channels of ResNet-18's last stage, as trained on ImageNet, already separate the new classes: a linear classifier on them is then as good as training more of the network. [Sharif Razavian, Azizpour, Sullivan and Carlsson (2014)](#ref-SASC2014a) found such fixed features a strong baseline across many visual tasks.
+**Feature Extraction** suffices when the channels of ResNet-18's last stage, as trained on ImageNet, already separate the new classes: a linear classifier on them is then as good as training more of the network. [Sharif Razavian et al. (2014)](#ref-SASC2014a) found such fixed features a strong baseline across many visual tasks.
 
 **Feature Extraction** is also the choice with few labelled images. Its new last layer has 5,130 weights, few enough to train on a few hundred images without fitting them by heart, and the network beneath it cannot be overfitted since it is not trained. Each epoch runs only the last layer, so training takes seconds once the channels are computed.
 
 ## When should more of the network be trained again?
 
-When the new images are far from ImageNet's, the features of the last stage are those least suited to them: [Yosinski, Clune, Bengio and Lipson (2014)](#ref-YCBL2014a) found the last layers the most specific to the original task. **Last Block** trains the fourth stage of ResNet-18 again, three quarters of its weights, and keeps the three stages beneath it. **Fully Fine-Tuned** trains every layer.
+When the new images are far from ImageNet's, the features of the last stage are those least suited to them: [Yosinski et al. (2014)](#ref-YCBL2014a) found the last layers the most specific to the original task. **Last Block** trains the fourth stage of ResNet-18 again, three quarters of its weights, and keeps the three stages beneath it. **Fully Fine-Tuned** trains every layer.
 
 Training more of the network needs more labelled images and more time: every epoch runs the layers trained forwards and backwards over every image. [Kornblith, Shlens and Le (2019)](#ref-KSL2019a), comparing 16 networks on 12 datasets, conclude that the features learnt on ImageNet are less general than had been suggested, which is the case for training more of the network again.
 

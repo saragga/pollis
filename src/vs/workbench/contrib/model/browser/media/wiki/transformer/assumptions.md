@@ -16,7 +16,7 @@ A convolution assumes local patterns and a recurrent network assumes a step-by-s
 
 ## What Order Assumes in a Set of Tokens
 
-Position vectors are the only source of order. [Zeng, Chen, Zhang and Xu (2023)](#ref-ZCZX2023a) argue that this is a weak point for forecasting: attention is close to invariant to permutations, while time series depend on temporal order, and their simple linear models beat several transformer forecasters on long horizons. Their result does not rule transformers out, and patching was in part a response to it, but it is a reason to run **vs Simple Baseline** before trusting one.
+Position vectors are the only source of order. [Zeng et al. (2023)](#ref-ZCZX2023a) argue that this is a weak point for forecasting: attention is close to invariant to permutations, while time series depend on temporal order, and their simple linear models beat several transformer forecasters on long horizons. Their result does not rule transformers out, and patching was in part a response to it, but it is a reason to run **vs Simple Baseline** before trusting one.
 
 ## What the Training Setup Assumes
 

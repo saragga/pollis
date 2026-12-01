@@ -30,7 +30,7 @@ The trained policy is stochastic: at every step it samples push left or push rig
 
 **REINFORCE vs PPO vs TRPO** plots the learning curves of the three algorithms with their default settings, from the same seed: learning rate 0.05 for REINFORCE and PPO, clip 0.2 and 10 epochs for PPO, and a KL limit of 0.01 with damping 0.1 for TRPO.
 
-The three runs share the environment, the policy class, the critic and the first batch, and differ in the update. [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) report that PPO outperformed other online policy gradient methods on their benchmarks, with a favourable balance between sample complexity, simplicity and wall time; **Seed Stability** shows, for the selected algorithm, how far the curves of other seeds lie from the one of seed 1.
+The three runs share the environment, the policy class, the critic and the first batch, and differ in the update. [Schulman et al. (2017)](#ref-SWDRK2017a) report that PPO outperformed other online policy gradient methods on their benchmarks, with a favourable balance between sample complexity, simplicity and wall time; **Seed Stability** shows, for the selected algorithm, how far the curves of other seeds lie from the one of seed 1.
 
 ## Batch size
 

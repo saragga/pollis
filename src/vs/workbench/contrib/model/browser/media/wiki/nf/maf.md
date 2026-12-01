@@ -13,7 +13,7 @@ One forward pass of a masked network gives all mu_i and alpha_i. The first varia
 
 ## How Masks Build an Autoregressive Network
 
-The network follows MADE ([Germain, Gregor, Murray and Larochelle (2015)](#ref-GGML2015a)). Each hidden unit k has a degree, `mod1(k, D - 1)`, cycling through 1 to D − 1. Fixed 0/1 masks multiply the weights: a hidden unit sees only inputs and earlier units whose degree is at most its own, and output i reads only units of degree less than i. So mu_i and alpha_i can depend only on x_1 to x_(i−1), whatever the weights. The code needs **input_dim** of at least 2 and, for every dependency to be possible, **hidden_size** of at least D − 1.
+The network follows MADE ([Germain et al. (2015)](#ref-GGML2015a)). Each hidden unit k has a degree, `mod1(k, D - 1)`, cycling through 1 to D − 1. Fixed 0/1 masks multiply the weights: a hidden unit sees only inputs and earlier units whose degree is at most its own, and output i reads only units of degree less than i. So mu_i and alpha_i can depend only on x_1 to x_(i−1), whatever the weights. The code needs **input_dim** of at least 2 and, for every dependency to be possible, **hidden_size** of at least D − 1.
 
 ## Which Inputs the MAF Tab Takes
 
@@ -40,7 +40,7 @@ Inverting a step takes D sequential passes, since x_i needs x_1 to x_(i−1), so
 
 ## What to Compare MAF With
 
-Compare first with **vs Multivariate Gaussian**, and then with **RealNVP** at a similar number of parameters on **Held-Out Log-Likelihood**. **Neural Spline** may do better on sharply shaped densities. For sampling, the inverse autoregressive flow reverses the costs, with fast sampling and slow density evaluation at new points ([Kingma, Salimans, Jozefowicz, Chen, Sutskever and Welling (2016)](#ref-KSJCS...2016a)). Repeating each fit shows whether a difference exceeds the spread from random starting weights.
+Compare first with **vs Multivariate Gaussian**, and then with **RealNVP** at a similar number of parameters on **Held-Out Log-Likelihood**. **Neural Spline** may do better on sharply shaped densities. For sampling, the inverse autoregressive flow reverses the costs, with fast sampling and slow density evaluation at new points ([Kingma et al. (2016)](#ref-KSJCS...2016a)). Repeating each fit shows whether a difference exceeds the spread from random starting weights.
 
 ## References
 

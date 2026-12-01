@@ -39,19 +39,19 @@ Every tab runs on the built-in problem below unless **PEtab YAML (Optional)** na
 
 | Result | Source |
 |---|---|
-| A standard format for estimation problems, in SBML and tables linked by YAML | [Schmiester, Schälte, Bergmann, Camba, Dudkin, Egert, Fröhlich, Fuhrmann, Hauber, Kemmer, Lakrisenko, Loos, Merkt, Müller, Pathirana, Raimúndez, Refisch, Rosenblatt, Stapor, Städter, Wang, Wieland, Banga, Timmer, Villaverde, Sahle, Kreutz, Hasenauer and Weindl (2021)](#ref-SSBCD...2021a) |
-| Profile likelihood detects structural and practical non-identifiability and gives confidence intervals | [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a) |
+| A standard format for estimation problems, in SBML and tables linked by YAML | [Schmiester et al. (2021)](#ref-SSBCD...2021a) |
+| Profile likelihood detects structural and practical non-identifiability and gives confidence intervals | [Raue et al. (2009)](#ref-RKMBS...2009a) |
 | Confidence intervals by constrained optimisation, in LikelihoodProfiler.jl | [Borisov and Metelkin (2020)](#ref-BM2020a) |
-| Multi-start local optimisation with Latin hypercube starts outperformed the other methods compared | [Raue, Schilling, Bachmann, Matteson, Schelker, Kaschek, Hug, Kreutz, Harms, Theis, Klingmüller and Timmer (2013)](#ref-RSBMS...2013a) |
+| Multi-start local optimisation with Latin hypercube starts outperformed the other methods compared | [Raue et al. (2013)](#ref-RSBMS...2013a) |
 
 ## Further sources
 
 | Topic | Work |
 |---|---|
-| Benchmarks of optimisation methods for kinetic models | [Villaverde, Fröhlich, Weindl, Hasenauer and Banga (2019)](#ref-VFWHB2019a) |
+| Benchmarks of optimisation methods for kinetic models | [Villaverde et al. (2019)](#ref-VFWHB2019a) |
 | Trust-region optimisation for ODE models | [Fröhlich and Sorger (2022)](#ref-FS2022a) |
 | Nonlinear regression | [Bates and Watts (1988)](#ref-BW1988a) |
-| PEtab.jl, Catalyst.jl and ModelingToolkit | [Persson, Fröhlich, Grein, Loman, Ognissanti, Hasselgren, Hasenauer and Cvijovic (2025)](#ref-PFGLO...2025a), [Loman, Ma, Ilin, Gowda, Korsbo, Yewale, Rackauckas and Isaacson (2023)](#ref-LMIGK...2023a), [Ma, Gowda, Anantharaman, Laughman, Shah and Rackauckas (2021)](#ref-MGALS...2021a) |
+| PEtab.jl, Catalyst.jl and ModelingToolkit | [Persson et al. (2025)](#ref-PFGLO...2025a), [Loman et al. (2023)](#ref-LMIGK...2023a), [Ma et al. (2021)](#ref-MGALS...2021a) |
 
 ## References
 

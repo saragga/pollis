@@ -42,7 +42,7 @@ On **Polynomial Contours** for **Polynomial Optimisation**, the white line is th
 
 ## The dual certificate
 
-**Dual Certificate** prints the moment matrix, the dual of the constraint that σ_0 is a sum of squares, indexed by the same monomials as Q. Its entry in row x^β and column x^γ stands for the moment of x^{β+γ}, and for a single point x* the matrix becomes m(x*) m(x*)'. For **Polynomial Optimisation** the action also prints `multipliers`, one for each inequality of **Domain**, as the SumOfSquares.jl documentation, by [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a), describes them. [Duality](duality.md) explains the meaning of both.
+**Dual Certificate** prints the moment matrix, the dual of the constraint that σ_0 is a sum of squares, indexed by the same monomials as Q. Its entry in row x^β and column x^γ stands for the moment of x^{β+γ}, and for a single point x* the matrix becomes m(x*) m(x*)'. For **Polynomial Optimisation** the action also prints `multipliers`, one for each inequality of **Domain**, as the SumOfSquares.jl documentation, by [Legat et al. (2023)](#ref-LWLP2023a), describes them. [Duality](duality.md) explains the meaning of both.
 
 ## References
 

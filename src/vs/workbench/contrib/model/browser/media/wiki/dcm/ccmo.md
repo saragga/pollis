@@ -8,7 +8,7 @@ Common feasibility rules, from [Deb (2000)](#ref-Deb2000a), prefer any feasible 
 
 ## How the Two Populations Cooperate
 
-[Tian, Zhang, Xiao, Zhang and Jin (2021)](#ref-TZXZJ2021a) describe a framework of weak cooperation:
+[Tian et al. (2021)](#ref-TZXZJ2021a) describe a framework of weak cooperation:
 
 - The main population solves the constrained problem.
 - The helper solves the same problem without its constraints.

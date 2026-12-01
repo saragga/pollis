@@ -23,7 +23,7 @@ For another flow, the second check needs the mean divergence of the vector field
 
 ## How to Test against Surrogates
 
-**vs Linear Surrogate** compares the data exponent with 19 phase-randomised series, which share the power spectrum but lack nonlinear structure. The method comes from [Theiler, Eubank, Longtin, Galdrikian and Farmer (1992)](#ref-TELGF1992a). If the data value is above all 19, the null of a linear Gaussian process is rejected at the one-sided 5% level, as 1 / (19 + 1) = 0.05. A rejection shows nonlinear structure, or a mismatch with the null such as a non-Gaussian marginal. It does not by itself establish chaos.
+**vs Linear Surrogate** compares the data exponent with 19 phase-randomised series, which share the power spectrum but lack nonlinear structure. The method comes from [Theiler et al. (1992)](#ref-TELGF1992a). If the data value is above all 19, the null of a linear Gaussian process is rejected at the one-sided 5% level, as 1 / (19 + 1) = 0.05. A rejection shows nonlinear structure, or a mismatch with the null such as a non-Gaussian marginal. It does not by itself establish chaos.
 
 ## How to Test the Effect of Noise
 

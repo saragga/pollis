@@ -30,7 +30,7 @@ Every arc of the cut is saturated, but, as the code's comment notes, a saturated
 
 A different problem asks for the cut of least capacity over all nontrivial sets S, with no source or sink given. [Williamson (2019)](#ref-Wil2019a) calls it the global minimum cut, and shows that it can be found with a number of s–t cut computations, or, in an undirected graph, by an algorithm based on maximum adjacency orderings, running in O(n(m + n log n)) time.
 
-[Stoer and Wagner (1997)](#ref-SW1997a) present such an algorithm for undirected edge-weighted graphs, simple to describe and to implement, which uses no flow techniques and consists of about |V| nearly identical phases, each a maximum adjacency search. Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), provides `maximum_adjacency_visit` for that search and `mincut(g, distmx)` for the global minimum cut of a graph with non-negative weights.
+[Stoer and Wagner (1997)](#ref-SW1997a) present such an algorithm for undirected edge-weighted graphs, simple to describe and to implement, which uses no flow techniques and consists of about |V| nearly identical phases, each a maximum adjacency search. Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), provides `maximum_adjacency_visit` for that search and `mincut(g, distmx)` for the global minimum cut of a graph with non-negative weights.
 
 ## References
 

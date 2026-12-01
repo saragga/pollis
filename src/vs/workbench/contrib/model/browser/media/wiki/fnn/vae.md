@@ -22,7 +22,7 @@ The prior gives a region of the code space from which draws can be decoded, so t
 
 ## Where a Variational Autoencoder Misleads
 
-The main failure is posterior collapse, where the KL term goes to zero, the decoder ignores z and every reconstruction falls close to the data mean. [Bowman, Vilnis, Vinyals, Dai, Jozefowicz and Bengio (2016)](#ref-BVVDJ...2016a) described it in sequence models. In this tab, the weighting of the KL term makes it a live risk. A posterior with diagonal covariance cannot capture correlated uncertainty. Samples from squared-error decoders tend to be smoother than real data. Coordinates of a fitted code are not guaranteed to correspond to independent factors. Data with several regimes can also leave holes in the code space, where draws decode to implausible values.
+The main failure is posterior collapse, where the KL term goes to zero, the decoder ignores z and every reconstruction falls close to the data mean. [Bowman et al. (2016)](#ref-BVVDJ...2016a) described it in sequence models. In this tab, the weighting of the KL term makes it a live risk. A posterior with diagonal covariance cannot capture correlated uncertainty. Samples from squared-error decoders tend to be smoother than real data. Coordinates of a fitted code are not guaranteed to correspond to independent factors. Data with several regimes can also leave holes in the code space, where draws decode to implausible values.
 
 ## What to Compare a Variational Autoencoder With
 

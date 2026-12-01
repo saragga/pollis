@@ -6,7 +6,7 @@ What the panel's graphs and measures take for granted: simple undirected graphs,
 
 All four models build undirected graphs without self-loops or multiple edges, and the measures treat every edge alike. [Barabasi (2016)](#ref-Bar2016a) notes that in an undirected network the adjacency matrix is symmetric, A_ij = A_ji, and that a node's degree is the sum of its row. Directed and weighted networks have their own versions of degree, distance and clustering, which the panel does not compute.
 
-The **Attributed** model carries weights as edge data, but the measures of Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), use them only when asked to through a weight function.
+The **Attributed** model carries weights as edge data, but the measures of Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), use them only when asked to through a weight function.
 
 ## One realisation of a random model
 

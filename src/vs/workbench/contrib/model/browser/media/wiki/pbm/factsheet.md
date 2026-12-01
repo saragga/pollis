@@ -6,7 +6,7 @@ The panel's algorithms, inputs, outputs and sources at a glance.
 
 | Algorithm | Constructor | Specific parameter | Original paper |
 |---|---|---|---|
-| **NSGA-II** | `NSGA2(N = ...)` | crowding distance | [Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) |
+| **NSGA-II** | `NSGA2(N = ...)` | crowding distance | [Deb et al. (2002)](#ref-DPAM2002a) |
 | **NSGA-III** | `NSGA3(N = ...)` | `partitions = 12` reference points by default | [Deb and Jain (2014)](#ref-DJ2014a) |
 | **SPEA2** | `SPEA2(N = ...)` | strength fitness and archive | [Zitzler, Laumanns and Thiele (2001)](#ref-ZLT2001a) |
 | **SMS-EMOA** | `SMS_EMOA(N = ...)` | `n_samples = 10_000` for the hypervolume with more than two objectives | [Beume, Naujoks and Emmerich (2007)](#ref-BNE2007a) |

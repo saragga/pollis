@@ -4,7 +4,7 @@ How to read what the panel prints: the order parameter and the state of synchron
 
 ## Reading r
 
-The order parameter of [Kuramoto (1984)](#ref-Kur1984a) is the length of the centroid of the phases on the unit circle: close to 0 when the phases are spread around the circle, close to 1 when the oscillators move as one cluster. Between the two, [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) describe a partially synchronised state in which the oscillators with natural frequencies small enough are locked to the mean field and the others drift.
+The order parameter of [Kuramoto (1984)](#ref-Kur1984a) is the length of the centroid of the phases on the unit circle: close to 0 when the phases are spread around the circle, close to 1 when the oscillators move as one cluster. Between the two, [Rodrigues et al. (2016)](#ref-RPJK2016a) describe a partially synchronised state in which the oscillators with natural frequencies small enough are locked to the mean field and the others drift.
 
 **Synchronisation State** prints r, averaged over the second half of the run, with K and the mean-field estimate K_c, and says whether K exceeds K_c, which the review gives as the coupling for the onset of synchronisation. The curve of **Order Parameter** shows how r was reached.
 
@@ -16,7 +16,7 @@ Wider natural frequencies move the transition to stronger coupling: in the class
 
 ## The estimated critical coupling
 
-**Critical Coupling** computes the first two moments of the degrees, ⟨k⟩ and ⟨k²⟩, and the mean-field estimate of [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a), K_c = (2/(π g(0))) ⟨k⟩/⟨k²⟩, in which 2/(π g(0)) is the critical coupling of Kuramoto for the complete graph. The code evaluates g(0) for the normal density of **sigma (freq.)** and prints the current K beside the estimate.
+**Critical Coupling** computes the first two moments of the degrees, ⟨k⟩ and ⟨k²⟩, and the mean-field estimate of [Rodrigues et al. (2016)](#ref-RPJK2016a), K_c = (2/(π g(0))) ⟨k⟩/⟨k²⟩, in which 2/(π g(0)) is the critical coupling of Kuramoto for the complete graph. The code evaluates g(0) for the normal density of **sigma (freq.)** and prints the current K beside the estimate.
 
 The review also presents the frequency approximation, (2/(π g(0)))/σ_max, with σ_max the largest eigenvalue of the adjacency matrix. It notes that this approximation gives accurate results where other approaches fail, and that both predict a threshold that vanishes for large scale-free networks with γ ≤ 3, while simulations suggest a finite one.
 

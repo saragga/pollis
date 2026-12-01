@@ -36,7 +36,7 @@ The TopicModelsVB.jl entry of the panel points to a fork that, among other chang
 
 ## CTM vs Filtered CTM
 
-**CTM vs Filtered CTM** fits a CTM and a Filtered CTM with the same k and iterations on the same training documents, and prints for each the held-out perplexity and the mean UMass coherence of [Mimno, Wallach, Talley, Leenders and McCallum (2011)](#ref-MWTLM2011a). The description of the action sets the question as topic quality with and without background separation.
+**CTM vs Filtered CTM** fits a CTM and a Filtered CTM with the same k and iterations on the same training documents, and prints for each the held-out perplexity and the mean UMass coherence of [Mimno et al. (2011)](#ref-MWTLM2011a). The description of the action sets the question as topic quality with and without background separation.
 
 The README illustrates the filtered model on National Science Foundation abstracts, where it labels the nine topics of an fCTM from their top words and reads the largest entries of `model.sigma` as related topics.
 

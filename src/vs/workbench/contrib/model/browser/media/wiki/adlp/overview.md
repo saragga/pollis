@@ -4,7 +4,7 @@ Many models are easy to write as a likelihood and tiresome to differentiate by h
 
 ## Why Differentiate a Log-Likelihood Automatically
 
-A maximum likelihood fit needs a gradient, or the optimiser falls back on slow and noisy approximations. Hand-derived gradients are exact and error-prone, and need rewriting whenever the model changes. Automatic differentiation reads the program and applies the chain rule to each operation, so that a change in the model updates the gradient too. [Baydin, Pearlmutter, Radul and Siskind (2018)](#ref-BPRS2018a) survey the technique. The panel's point is the recipe: write the negative log-likelihood, choose a backend, and pass both to an optimiser.
+A maximum likelihood fit needs a gradient, or the optimiser falls back on slow and noisy approximations. Hand-derived gradients are exact and error-prone, and need rewriting whenever the model changes. Automatic differentiation reads the program and applies the chain rule to each operation, so that a change in the model updates the gradient too. [Baydin et al. (2018)](#ref-BPRS2018a) survey the technique. The panel's point is the recipe: write the negative log-likelihood, choose a backend, and pass both to an optimiser.
 
 ## How the Three Tabs of the AD Log-Likelihood Panel Differ
 

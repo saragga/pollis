@@ -8,7 +8,7 @@ Write the distribution as π(x | θ). The expected fitness J(θ) has a gradient 
 
 ## How xNES Represents the Distribution
 
-The strategy holds a centre μ, a scale σ and a shape B, with A = σ B and determinant of B equal to 1. [Glasmachers, Schaul, Yi, Wierstra and Schmidhuber (2010)](#ref-GSYWS2010a) update in local coordinates, using a matrix exponential:
+The strategy holds a centre μ, a scale σ and a shape B, with A = σ B and determinant of B equal to 1. [Glasmachers et al. (2010)](#ref-GSYWS2010a) update in local coordinates, using a matrix exponential:
 
 - A next = A exp(½ η G)
 

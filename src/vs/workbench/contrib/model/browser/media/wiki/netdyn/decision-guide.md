@@ -10,7 +10,7 @@ Which model to choose for a question, which action answers it, and when another 
 | How far can one failure spread? | **Cascade** | Loads redistributed to neighbours, with failures that propagate |
 | Do hubs help or hurt? | Both | Hubs lower the coupling needed to synchronise, and hubs as triggers can set off large cascades |
 
-[Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) call the Kuramoto model the most successful approach to describing how coherent behaviour emerges in complex systems, ranging from social and physical to biological and technological ones. [Motter and Lai (2002)](#ref-ML2002a) frame cascades around networks such as the Internet and power grids, where loads can redistribute among the nodes.
+[Rodrigues et al. (2016)](#ref-RPJK2016a) call the Kuramoto model the most successful approach to describing how coherent behaviour emerges in complex systems, ranging from social and physical to biological and technological ones. [Motter and Lai (2002)](#ref-ML2002a) frame cascades around networks such as the Internet and power grids, where loads can redistribute among the nodes.
 
 ## Choosing an action
 
@@ -33,7 +33,7 @@ Which model to choose for a question, which action answers it, and when another 
 
 ## Beyond the panel's models
 
-NetworkDynamics.jl, by [Lindner, Lincoln, Drauschke, Koulen, Würfel, Plietzsch and Hellmann (2021)](#ref-LLDKW...2021a), composes networks of heterogeneous vertex and edge models, including second-order oscillators, algebraic constraints, delays, noise and events. Its documentation includes a tutorial on dynamically induced cascading failures in a power grid, in which callbacks switch off overloaded lines while swing-equation nodes keep evolving, a cascade driven by continuous dynamics rather than by the panel's discrete rule.
+NetworkDynamics.jl, by [Lindner et al. (2021)](#ref-LLDKW...2021a), composes networks of heterogeneous vertex and edge models, including second-order oscillators, algebraic constraints, delays, noise and events. Its documentation includes a tutorial on dynamically induced cascading failures in a power grid, in which callbacks switch off overloaded lines while swing-equation nodes keep evolving, a cascade driven by continuous dynamics rather than by the panel's discrete rule.
 
 [Barrat, Barthelemy and Vespignani (2008)](#ref-BBV2008a) treat many further processes on networks, such as random walks and search, epidemic spreading, opinion formation, and traffic and congestion, and [Newman (2010)](#ref-New2010a) covers processes on networks alongside their structure.
 

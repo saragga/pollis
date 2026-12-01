@@ -17,7 +17,7 @@ The decision table on the panel gives the same choices with their reasons.
 
 ## Which combinations work well?
 
-A single unary metric summarises a set in one number, and [Zitzler, Thiele, Laumanns, Fonseca and da Fonseca (2003)](#ref-ZTLFF2003a) analyse the limits of that kind of assessment. Reporting several metrics, each covering a different aspect, gives a fuller picture.
+A single unary metric summarises a set in one number, and [Zitzler et al. (2003)](#ref-ZTLFF2003a) analyse the limits of that kind of assessment. Reporting several metrics, each covering a different aspect, gives a fuller picture.
 
 | Purpose | Combination |
 |---|---|
@@ -32,7 +32,7 @@ A single unary metric summarises a set in one number, and [Zitzler, Thiele, Laum
 
 The panel's `refpoint` lies 10% of the range beyond the worst value of each objective, over every front in the comparison and the reference. Every front is then measured against the same point, which is the condition for comparing hypervolumes at all.
 
-[Ishibuchi, Imada, Setoguchi and Nojima (2018)](#ref-IISN2018a) propose a method for specifying the reference point for a fair comparison, based on the optimal distribution of solutions for hypervolume maximisation. A study that reports hypervolumes states its reference point, so that others can reproduce the values.
+[Ishibuchi et al. (2018)](#ref-IISN2018a) propose a method for specifying the reference point for a fair comparison, based on the optimal distribution of solutions for hypervolume maximisation. A study that reports hypervolumes states its reference point, so that others can reproduce the values.
 
 ## How large should the reference front be?
 

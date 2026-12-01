@@ -4,7 +4,7 @@ A linear matrix inequality, or LMI, requires a symmetric matrix that depends aff
 
 ## Definition
 
-[Boyd, El Ghaoui, Feron and Balakrishnan (1994)](#ref-BGFB1994a) define a linear matrix inequality as
+[Boyd et al. (1994)](#ref-BGFB1994a) define a linear matrix inequality as
 
 F(x) = F_0 + x_1 F_1 + ... + x_m F_m ≻ 0
 
@@ -14,7 +14,7 @@ for a variable x in R^m and given symmetric matrices F_0, ..., F_m, the inequali
 
 ## What can an LMI express?
 
-[Boyd, El Ghaoui, Feron and Balakrishnan (1994)](#ref-BGFB1994a) list what the form covers: linear inequalities, convex quadratic inequalities, matrix norm inequalities, and constraints from control theory such as Lyapunov and convex quadratic matrix inequalities.
+[Boyd et al. (1994)](#ref-BGFB1994a) list what the form covers: linear inequalities, convex quadratic inequalities, matrix norm inequalities, and constraints from control theory such as Lyapunov and convex quadratic matrix inequalities.
 
 | Construction | Effect |
 |---|---|
@@ -26,7 +26,7 @@ The constraint X ⪰ 0 of the panel is itself an LMI in the entries of X, with o
 
 ## Lyapunov's inequality
 
-The history of LMIs in control, as [Boyd, El Ghaoui, Feron and Balakrishnan (1994)](#ref-BGFB1994a) tell it, begins with Lyapunov around 1890. He showed that the differential equation dx/dt = A x is stable, all trajectories converging to zero, if and only if there is a positive definite matrix P with
+The history of LMIs in control, as [Boyd et al. (1994)](#ref-BGFB1994a) tell it, begins with Lyapunov around 1890. He showed that the differential equation dx/dt = A x is stable, all trajectories converging to zero, if and only if there is a positive definite matrix P with
 
 A' P + P A ≺ 0
 
@@ -44,7 +44,7 @@ The documentation recommends declaring a positive semidefinite matrix variable w
 
 ## Strict and nonstrict inequalities
 
-Solvers work with nonstrict inequalities, X ⪰ 0, while stability conditions such as Lyapunov's are strict. [Boyd, El Ghaoui, Feron and Balakrishnan (1994)](#ref-BGFB1994a) treat the relation between the two in a section of its own.
+Solvers work with nonstrict inequalities, X ⪰ 0, while stability conditions such as Lyapunov's are strict. [Boyd et al. (1994)](#ref-BGFB1994a) treat the relation between the two in a section of its own.
 
 When the strict LMI F(x) ≻ 0 is feasible, they show, the feasible set of the nonstrict LMI is the closure of that of the strict one, and minimising a linear function over either gives the same infimum. They call such an LMI strictly feasible, and describe strict feasibility, in the language of optimisation theory, as a very strong constraint qualification, the same condition under which [Vandenberghe and Boyd (1996)](#ref-VB1996a) obtain a zero duality gap.
 

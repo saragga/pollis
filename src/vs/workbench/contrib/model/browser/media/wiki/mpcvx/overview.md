@@ -3,13 +3,13 @@
 The General Convex Programming panel minimises a convex objective of non-negative variables x under one linear constraint, and states the problem in two Julia packages: **Convex.jl**, which proves the problem convex by the rules of disciplined convex programming and reduces it to cones, and **JuMP**, which passes it to the solver, bridging what the solver does not support. A conic solver then solves it.
 
 ## The Two Tabs of General Convex Programming
-- **Convex.jl (DCP)**: the objective is built from Convex.jl's atoms, such as `sumsquares`, `norm` or `logsumexp`. Convex.jl ([Udell, Mohan, Zeng, Hong, Diamond and Boyd (2014)](#ref-UMZHD...2014a)) checks the problem before solving it and refuses one it cannot prove convex. See [Disciplined Convex Programming](dcp.md).
+- **Convex.jl (DCP)**: the objective is built from Convex.jl's atoms, such as `sumsquares`, `norm` or `logsumexp`. Convex.jl ([Udell et al. (2014)](#ref-UMZHD...2014a)) checks the problem before solving it and refuses one it cannot prove convex. See [Disciplined Convex Programming](dcp.md).
 - **JuMP**: the objective is a linear or quadratic expression in the JuMP variables x ([Dunning, Huchette and Lubin (2017)](#ref-DHL2017a)). See [Convex Programming](convex.md).
 
 Both tabs share **n**, the **Constraint**, its **Relation** and **Right-Hand Side**, and the **Solver**, so that **Convex.jl and JuMP**, in Compare, can solve the problem of one tab with the other package.
 
 ## Solvers of General Convex Programming
-The **Solver** is Clarabel, an interior-point method ([Goulart and Chen (2024)](#ref-GC2024a)); COSMO, an operator-splitting method for large sparse problems ([Garstka, Cannon and Goulart (2021)](#ref-GCG2021a)); or SCS, a first-order splitting method, fast but less accurate ([O'Donoghue, Chu, Parikh and Boyd (2016)](#ref-OCPB2016a)). All three accept the cones Convex.jl produces and a quadratic objective. The **Solver Comparison** solves the problem with each and reports the status, the optimal value and the time.
+The **Solver** is Clarabel, an interior-point method ([Goulart and Chen (2024)](#ref-GC2024a)); COSMO, an operator-splitting method for large sparse problems ([Garstka, Cannon and Goulart (2021)](#ref-GCG2021a)); or SCS, a first-order splitting method, fast but less accurate ([O'Donoghue et al. (2016)](#ref-OCPB2016a)). All three accept the cones Convex.jl produces and a quadratic objective. The **Solver Comparison** solves the problem with each and reports the status, the optimal value and the time.
 
 ## Common Workflow in General Convex Programming
 1. Choose the tab, and enter **n**, the **Objective (minimised)**, the **Constraint** with its **Relation** and **Right-Hand Side**, and the **Solver**.

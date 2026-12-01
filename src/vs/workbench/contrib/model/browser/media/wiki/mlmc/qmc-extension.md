@@ -29,7 +29,7 @@ The estimator variance on level l is the sample variance of the M shift means di
 
 ## Where the MLQMC Tab Gains and Where It Does Not
 
-The gain is largest on levels with a smooth integrand and few important dimensions, which is why **Random Integral**, with one input, suits it. Kinks and discontinuities reduce the gain. Fine levels of a path simulation have many inputs of about equal importance, and the code feeds Brownian increments in time order, with no bridge construction to concentrate the variance. So **GBM Call Option** tests a hard case. Conditions for a proved gain, which do not cover these two problems as such, exist for lognormal diffusion problems in the analysis of [Kuo, Scheichl, Schwab, Sloan and Ullmann (2017)](#ref-KSSSU2017a).
+The gain is largest on levels with a smooth integrand and few important dimensions, which is why **Random Integral**, with one input, suits it. Kinks and discontinuities reduce the gain. Fine levels of a path simulation have many inputs of about equal importance, and the code feeds Brownian increments in time order, with no bridge construction to concentrate the variance. So **GBM Call Option** tests a hard case. Conditions for a proved gain, which do not cover these two problems as such, exist for lognormal diffusion problems in the analysis of [Kuo et al. (2017)](#ref-KSSSU2017a).
 
 ## Which Multilevel Next Steps Measure the Effect of the Lattice
 

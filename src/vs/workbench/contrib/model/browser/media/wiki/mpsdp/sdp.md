@@ -48,7 +48,7 @@ The objective is `tr(C * X)`, an affine expression in the entries of X, and the 
 
 [Vandenberghe and Boyd (1996)](#ref-VB1996a) state that most interior-point methods for linear programming have been generalised to semidefinite programs, with polynomial worst-case complexity, and they introduce primal-dual methods that keep a primal and a dual point and reduce the duality gap between them. [Nesterov and Nemirovskii (1994)](#ref-NN1994a) give the general theory of path-following and potential reduction methods for conic problems.
 
-Clarabel and Hypatia are interior-point solvers. COSMO and SCS use operator splitting: [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) build COSMO on a linear system with a constant matrix and a projection onto convex sets at each step, and [O'Donoghue, Chu, Parikh and Boyd (2016)](#ref-OCPB2016a) combine operator splitting with a homogeneous self-dual embedding in SCS. All four return a primal and a dual solution, which **Duality Gap** compares.
+Clarabel and Hypatia are interior-point solvers. COSMO and SCS use operator splitting: [Garstka, Cannon and Goulart (2021)](#ref-GCG2021a) build COSMO on a linear system with a constant matrix and a projection onto convex sets at each step, and [O'Donoghue et al. (2016)](#ref-OCPB2016a) combine operator splitting with a homogeneous self-dual embedding in SCS. All four return a primal and a dual solution, which **Duality Gap** compares.
 
 ## References
 

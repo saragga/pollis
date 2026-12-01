@@ -4,7 +4,7 @@ The generational distance measures how far the points of a front lie from the tr
 
 ## Definition
 
-[Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) attribute the indicator to [Van Veldhuizen (1999)](#ref-Vel1999a) and describe it as the average distance between each element of a front A and its closest neighbour in a discrete representation R of the true front:
+[Audet et al. (2021)](#ref-ABCDS2021a) attribute the indicator to [Van Veldhuizen (1999)](#ref-Vel1999a) and describe it as the average distance between each element of a front A and its closest neighbour in a discrete representation R of the true front:
 
 GD(A; R) = (1 / |A|) × ( sum over a in A of ( min over r in R of ‖a − r‖ )^p )^(1/p)
 

@@ -7,7 +7,7 @@ When to use a surrogate, which of the panel's three to choose, and how to split 
 | Situation | Approach | Source |
 |---|---|---|
 | The number of evaluations is severely limited by time or cost | Surrogate-based optimisation | [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) |
-| Deterministic computer code, a cheaper predictor of its output wanted | A surrogate fitted to a designed set of runs | [Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a) |
+| Deterministic computer code, a cheaper predictor of its output wanted | A surrogate fitted to a designed set of runs | [Sacks et al. (1989)](#ref-SWMW1989a) |
 | Many follow-up questions to answer from the same runs, such as trade-offs and sweeps | A surrogate built once and queried many times | [Forrester, Sóbester and Keane (2008)](#ref-FSK2008a) |
 | Multimodal function, derivatives unavailable | Stochastic response surface with candidate points | [Regis and Shoemaker (2007)](#ref-RS2007a) |
 
@@ -18,14 +18,14 @@ When to use a surrogate, which of the panel's three to choose, and how to split 
 | Surrogate | Panel's guidance | Covered in |
 |---|---|---|
 | **Response Surface Methods** | Smooth, low-dimensional objectives, when an interpretable model is wanted | [Forrester, Sóbester and Keane (2008)](#ref-FSK2008a), polynomial models |
-| **Kriging** | Expensive black boxes with few evaluations, where uncertainty should guide sampling | [Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a), [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) |
+| **Kriging** | Expensive black boxes with few evaluations, where uncertainty should guide sampling | [Sacks et al. (1989)](#ref-SWMW1989a), [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) |
 | **Radial Basis Functions** | Expensive multimodal objectives without derivatives, including higher-dimensional ones | [Regis and Shoemaker (2007)](#ref-RS2007a) |
 
 [Forrester, Sóbester and Keane (2008)](#ref-FSK2008a) give a section to the question of which surrogate to use for which purpose. [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) compare, on the Branin function with 21 points, a DACE surface, a general quadratic and a thin-plate spline, and find the DACE surface the closest to the true contours.
 
 ## Uncertainty or not
 
-Only **Kriging** gives a predictive standard deviation, and with it the expected improvement. [Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a) note that modelling the output as a stochastic process makes estimates of the uncertainty of predictions available, and [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) build the balance between local and global search on that uncertainty.
+Only **Kriging** gives a predictive standard deviation, and with it the expected improvement. [Sacks et al. (1989)](#ref-SWMW1989a) note that modelling the output as a stochastic process makes estimates of the uncertainty of predictions available, and [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) build the balance between local and global search on that uncertainty.
 
 **Response Surface Methods** and **Radial Basis Functions** have no uncertainty estimate. The response surface searches among Gaussian candidates around the best point, with standard deviation **Candidate Spread**; the radial basis surrogate uses the distance from the evaluated points in place of an uncertainty, as [Regis and Shoemaker (2007)](#ref-RS2007a) propose.
 
@@ -54,7 +54,7 @@ Only **Kriging** gives a predictive standard deviation, and with it the expected
 
 ## Further reading
 
-[Forrester, Sóbester and Keane (2008)](#ref-FSK2008a) is a practical guide, with MATLAB code, to sampling plans, polynomial, radial basis and Kriging surrogates, infill criteria, constraints, noisy data, gradients, multiple fidelities and multiple objectives. [Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a) review the design and analysis of computer experiments. [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) introduce the EGO algorithm. [Jones (2001)](#ref-Jon2001a) gives a taxonomy of response-surface methods for global optimisation, and [Regis and Shoemaker (2007)](#ref-RS2007a) the stochastic radial basis function method.
+[Forrester, Sóbester and Keane (2008)](#ref-FSK2008a) is a practical guide, with MATLAB code, to sampling plans, polynomial, radial basis and Kriging surrogates, infill criteria, constraints, noisy data, gradients, multiple fidelities and multiple objectives. [Sacks et al. (1989)](#ref-SWMW1989a) review the design and analysis of computer experiments. [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) introduce the EGO algorithm. [Jones (2001)](#ref-Jon2001a) gives a taxonomy of response-surface methods for global optimisation, and [Regis and Shoemaker (2007)](#ref-RS2007a) the stochastic radial basis function method.
 
 ## References
 

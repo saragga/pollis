@@ -28,7 +28,7 @@ The code builds the model with `SOSModel`, which, in the words of the SumOfSquar
 
 then asks for a positive semidefinite Gram matrix of p. The model has no objective, so the solver only searches for a feasible Q, and `certified` is true when the termination status is `OPTIMAL`.
 
-`gram_matrix(c)` returns the Gram matrix Q together with the basis of polynomials that indexes it, which **Gram Matrix Heatmap**, **Gram PSD Check** and **Gram Decomposition** read. The documentation also shows that a Newton polytope step can remove monomials before the semidefinite program is built, so the basis may be shorter than z. The package is by [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a).
+`gram_matrix(c)` returns the Gram matrix Q together with the basis of polynomials that indexes it, which **Gram Matrix Heatmap**, **Gram PSD Check** and **Gram Decomposition** read. The documentation also shows that a Newton polytope step can remove monomials before the semidefinite program is built, so the basis may be shorter than z. The package is by [Legat et al. (2023)](#ref-LWLP2023a).
 
 ## Non-negative but not a sum of squares
 

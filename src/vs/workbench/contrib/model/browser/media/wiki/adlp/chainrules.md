@@ -4,7 +4,7 @@ A differentiation rule tells an AD system the derivative of a function directly,
 
 ## What a ChainRules Rule Is
 
-`ChainRules.jl` defines two kinds of rule, independent of any one AD engine. An `rrule` serves reverse mode: it returns a function's value, along with a pullback that turns an output sensitivity into input sensitivities. An `frule` serves forward mode: it returns the value and its directional derivative. A rule lets an author state a derivative once, and every engine that reads the format benefits. Engines that consume `rrule` include `Zygote.jl`, and the idea follows the general account of reverse mode by [Baydin, Pearlmutter, Radul and Siskind (2018)](#ref-BPRS2018a).
+`ChainRules.jl` defines two kinds of rule, independent of any one AD engine. An `rrule` serves reverse mode: it returns a function's value, along with a pullback that turns an output sensitivity into input sensitivities. An `frule` serves forward mode: it returns the value and its directional derivative. A rule lets an author state a derivative once, and every engine that reads the format benefits. Engines that consume `rrule` include `Zygote.jl`, and the idea follows the general account of reverse mode by [Baydin et al. (2018)](#ref-BPRS2018a).
 
 ## Why Distributions Need Their Own Rules
 

@@ -19,7 +19,7 @@ Introduction Servers lists the Nostr relays, the default, and the MQTT brokers, 
 The section This Session shows whether each participant is connected directly or through the relay. Outside a session it says **Not in a session**, and when you are alone it says **Nobody else is in the session yet**. Run the test again once others have joined.
 
 ## Why Test Connection Can Give Different Results on Another Network
-Network address translators differ widely. [Hätönen, Nyrhinen, Eggert, Strowes, Sarolahti and Kojo (2010)](#ref-HNESS...2010a) measured home gateways and found extremely diverse behaviour in binding timeouts and protocol support. Translation also happens further out: with IPv4 addresses scarce, internet providers apply carrier-grade NAT across many customers ([Richter, Wohlfart, Vallina-Rodriguez, Allman, Bush, Feldmann, Kreibich, Weaver and Paxson (2016)](#ref-RWVAB...2016a)). A result of Test Connection therefore describes the network it ran on, and the same computer at home, at work or on a phone's connection may read differently.
+Network address translators differ widely. [Hätönen et al. (2010)](#ref-HNESS...2010a) measured home gateways and found extremely diverse behaviour in binding timeouts and protocol support. Translation also happens further out: with IPv4 addresses scarce, internet providers apply carrier-grade NAT across many customers ([Richter et al. (2016)](#ref-RWVAB...2016a)). A result of Test Connection therefore describes the network it ran on, and the same computer at home, at work or on a phone's connection may read differently.
 
 ## References
 

@@ -4,7 +4,7 @@ Temperature scaling divides every logit by one positive number before the sigmoi
 
 ## What Temperature Scaling Computes
 
-The calibrated probability is p = 1 / (1 + exp(-z / T)), where z is the logit. T is chosen to minimise the negative log-likelihood of the labels on the calibration cases. T greater than 1 softens an overconfident model, T less than 1 sharpens an underconfident one, and T = 1 changes nothing. [Guo, Pleiss, Sun and Weinberger (2017)](#ref-GPSW2017a) proposed it as a one-parameter simplification of Platt scaling for neural networks. The panel's code minimises `nll` with `optimize(nll, [1.0], LBFGS())` from Optim.jl, starting at T = 1, and reads T from `T_opt`.
+The calibrated probability is p = 1 / (1 + exp(-z / T)), where z is the logit. T is chosen to minimise the negative log-likelihood of the labels on the calibration cases. T greater than 1 softens an overconfident model, T less than 1 sharpens an underconfident one, and T = 1 changes nothing. [Guo et al. (2017)](#ref-GPSW2017a) proposed it as a one-parameter simplification of Platt scaling for neural networks. The panel's code minimises `nll` with `optimize(nll, [1.0], LBFGS())` from Optim.jl, starting at T = 1, and reads T from `T_opt`.
 
 ## How Temperature Scaling Reads the Panel Inputs
 

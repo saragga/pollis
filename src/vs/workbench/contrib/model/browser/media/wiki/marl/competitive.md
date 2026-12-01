@@ -53,7 +53,7 @@ The consequence is that with **Exploration (epsilon)** at 0.1, values on the emp
 
 Self-play only tests a policy against itself, and it can drift into a narrow style. A policy may learn a good answer to its own usual moves, and it never gets to see what a different opponent would do. Exploration helps in tic-tac-toe, as the game has so few positions, but this protection fades quickly as games grow.
 
-Common remedies keep a pool of past policies, or mix in other opponents, so that a new policy must beat more than its latest self. The population-based form is by [Lanctot, Zambaldi, Gruslys, Lazaridou, Tuyls, Perolat, Silver and Graepel (2017)](#ref-LZGLT...2017a). The tab's code has no such pool.
+Common remedies keep a pool of past policies, or mix in other opponents, so that a new policy must beat more than its latest self. The population-based form is by [Lanctot et al. (2017)](#ref-LZGLT...2017a). The tab's code has no such pool.
 
 ## How this relates to game theory
 
@@ -63,7 +63,7 @@ Simultaneous-move games differ, as their equilibria can need randomisation. A gr
 
 ## From tables to deep self-play
 
-Tables end where positions can no longer be listed. Self-play then pairs a neural network, which generalises between positions, with search to look ahead during play. A single general algorithm of that kind reached superhuman strength in chess, shogi and Go from the rules alone, as shown by [Silver, Hubert, Schrittwieser, Antonoglou, Lai, Guez, Lanctot, Sifre, Kumaran, Graepel, Lillicrap, Simonyan and Hassabis (2018)](#ref-SHSAL...2018a).
+Tables end where positions can no longer be listed. Self-play then pairs a neural network, which generalises between positions, with search to look ahead during play. A single general algorithm of that kind reached superhuman strength in chess, shogi and Go from the rules alone, as shown by [Silver et al. (2018)](#ref-SHSAL...2018a).
 
 The training loop has the same outline as on this tab: play yourself, update values from results, and repeat. The **AlphaZero** panel takes the next step in Pollis, on tic-tac-toe and Connect Four.
 

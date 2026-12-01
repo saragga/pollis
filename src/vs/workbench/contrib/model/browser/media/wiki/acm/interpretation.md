@@ -20,7 +20,7 @@ Linear dynamics and a quadratic reward make the regulator a strong reference, an
 
 ## How to Read a Value Function
 
-**Value Function** draws the critic's estimate at each state. **A2C** shows V(s). **SAC** and **TD3** show the lower of the twin action values at the policy's action. The best values should sit near the origin, falling away with distance and with motion away from it. Values are discounted, so they look about 1 / (1 − **Discount (gamma)**) steps ahead. In **SAC**, the soft values include the entropy reward, as [Haarnoja, Zhou, Abbeel and Levine (2018)](#ref-HZAL2018a) define them, so they are not plain expected returns. Comparing levels across tabs is therefore unsafe.
+**Value Function** draws the critic's estimate at each state. **A2C** shows V(s). **SAC** and **TD3** show the lower of the twin action values at the policy's action. The best values should sit near the origin, falling away with distance and with motion away from it. Values are discounted, so they look about 1 / (1 − **Discount (gamma)**) steps ahead. In **SAC**, the soft values include the entropy reward, as [Haarnoja et al. (2018)](#ref-HZAL2018a) define them, so they are not plain expected returns. Comparing levels across tabs is therefore unsafe.
 
 ## How to Read the Noise in a Stochastic Rollout
 

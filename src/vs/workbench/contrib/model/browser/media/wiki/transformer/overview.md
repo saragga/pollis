@@ -1,6 +1,6 @@
 # Transformers — Overview
 
-A transformer lets every position in a sequence read every other position directly, through attention, with no recurrent state. The architecture of [Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser and Polosukhin (2017)](#ref-VSPUJ...2017a) replaced recurrence with this mechanism and now underlies most large language models.
+A transformer lets every position in a sequence read every other position directly, through attention, with no recurrent state. The architecture of [Vaswani et al. (2017)](#ref-VSPUJ...2017a) replaced recurrence with this mechanism and now underlies most large language models.
 
 ## How Self-Attention Works
 
@@ -12,7 +12,7 @@ Attention by itself ignores order: shuffling the inputs just shuffles the output
 
 ## How the Encoder Tab Classifies
 
-The **Encoder** tab follows the pattern of [Devlin, Chang, Lee and Toutanova (2019)](#ref-DCLT2019a): every token attends to every other token, with no mask, and a classification head reads one summary vector. Because all positions see each other, the model suits a text known in full. Unlike the original article, this tab starts from random weights and does not load any pretrained model, so it needs a fairly large labelled dataset, with **num_classes** and **vocab_size** set to match it.
+The **Encoder** tab follows the pattern of [Devlin et al. (2019)](#ref-DCLT2019a): every token attends to every other token, with no mask, and a classification head reads one summary vector. Because all positions see each other, the model suits a text known in full. Unlike the original article, this tab starts from random weights and does not load any pretrained model, so it needs a fairly large labelled dataset, with **num_classes** and **vocab_size** set to match it.
 
 ## How the Decoder Tab Generates Text
 
@@ -24,7 +24,7 @@ The **Decoder** tab uses a causal mask, so each position reads only itself and e
 
 ## How the Time Series and Cross-Modal Tabs Differ
 
-**Time Series** follows the patching idea of [Nie, Nguyen, Sinthong and Kalagnanam (2022)](#ref-NNSK2022a): non-overlapping pieces of **patch_size** steps become tokens, which reduces their number and lets each token carry local shape. All outputs are then flattened and mapped to **pred_len** values. **Cross-Modal** encodes text, takes a summary from its first position, and adds a projection of **Numerical features** before the final layer. The [Time Series Transformers](time-series.md) and [Cross-Modal Transformers](cross-modal.md) pages cover these tabs in detail.
+**Time Series** follows the patching idea of [Nie et al. (2022)](#ref-NNSK2022a): non-overlapping pieces of **patch_size** steps become tokens, which reduces their number and lets each token carry local shape. All outputs are then flattened and mapped to **pred_len** values. **Cross-Modal** encodes text, takes a summary from its first position, and adds a projection of **Numerical features** before the final layer. The [Time Series Transformers](time-series.md) and [Cross-Modal Transformers](cross-modal.md) pages cover these tabs in detail.
 
 ## References
 

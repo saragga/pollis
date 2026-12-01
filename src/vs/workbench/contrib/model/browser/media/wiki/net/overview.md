@@ -38,7 +38,7 @@ Barabasi summarises how real networks compare with the random model. Their avera
 
 ## How the panel is organised
 
-**N (nodes)**, **k (edges / neighbours)** and **p (probability)** set the size, the links per new node or the neighbours on each side, and the link or rewiring probability. Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), generates the graphs and computes their measures, and GLMakie draws the charts.
+**N (nodes)**, **k (edges / neighbours)** and **p (probability)** set the size, the links per new node or the neighbours on each side, and the link or rewiring probability. Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), generates the graphs and computes their measures, and GLMakie draws the charts.
 
 The actions fall into five groups: Visualise draws the degree distribution and the adjacency matrix; Diagnose checks connectivity and centrality; Predict sweeps the percolation threshold and fits the degree exponent; Compare sets the three models side by side; and Interpret computes the small-world index and the effect of removing a hub.
 

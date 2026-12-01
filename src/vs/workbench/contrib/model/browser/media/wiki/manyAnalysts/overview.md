@@ -4,7 +4,7 @@ Many Analysts gives the same research question and the same data to several codi
 
 ## What Is a Many-Analysts Study?
 
-A many-analysts study gives one question and one dataset to many research teams and compares their answers. In [Silberzahn and 64 coauthors (2018)](#ref-SUMAA...2018a), 29 teams with 61 analysts asked whether soccer referees give more red cards to players with darker skin; 20 teams found a significant positive effect and 9 did not, and the 29 analyses used 21 different combinations of covariates. [Huntington-Klein and 11 coauthors (2021)](#ref-HABBB...2021a) gave two published causal results in economics to seven replicators each, and no two replicators reported the same sample size. Such a study makes visible how much a result depends on choices that a single paper never reports. Many Analysts runs a small study of this kind with coding agents as the analysts.
+A many-analysts study gives one question and one dataset to many research teams and compares their answers. In [Silberzahn et al. (2018)](#ref-SUMAA...2018a), 29 teams with 61 analysts asked whether soccer referees give more red cards to players with darker skin; 20 teams found a significant positive effect and 9 did not, and the 29 analyses used 21 different combinations of covariates. [Huntington-Klein et al. (2021)](#ref-HABBB...2021a) gave two published causal results in economics to seven replicators each, and no two replicators reported the same sample size. Such a study makes visible how much a result depends on choices that a single paper never reports. Many Analysts runs a small study of this kind with coding agents as the analysts.
 
 ## What Are the Four Steps of Many Analysts?
 

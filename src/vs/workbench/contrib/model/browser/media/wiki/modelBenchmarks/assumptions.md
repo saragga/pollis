@@ -7,7 +7,7 @@ A score is an estimate of the score on all the questions of the strata ticked, n
 Each question has one right answer, the one the benchmark gives, and an answer is right when the answer read from it is that one. An answer the rules cannot read counts as wrong, and an error in the benchmark's own answer counts against every model alike.
 
 ## The Answer Is Read by Fixed Rules
-The answer of MMLU-Pro is read as its own scripts read it ([Wang, Ma, Zhang, Ni, Chandra, Guo, Ren, Arulraj, He, Jiang, Li, Ku, Wang, Zhuang, Fan, Yue and Chen (2024)](#ref-WMZNC...2024a)), and that of GSM8K from "The answer is N" or the last number. A model that gives the right answer in another form, or names two options, is graded by what the rules read, not by what a reader would understand.
+The answer of MMLU-Pro is read as its own scripts read it ([Wang et al. (2024)](#ref-WMZNC...2024a)), and that of GSM8K from "The answer is N" or the last number. A model that gives the right answer in another form, or names two options, is graded by what the rules read, not by what a reader would understand.
 
 ## The Models Answer the Same Prompt at Temperature 0
 Every model reads the same prompt, with the same examples, and answers at temperature 0, so that a model asked again gives nearly the same answer, and the differences between models are the models' own. A prompt in another form, or other examples, can change a score.

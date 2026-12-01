@@ -136,21 +136,21 @@ the text read against it.
   \node[method] (m2) at ($(p2.east)+(6mm,0)$) {Cropping to the page, deskewing and dewarping; grey scale or binarisation;
     contrast normalisation.};
   \node[method] (m3) at ($(p3.east)+(6mm,0)$) {Pixel-wise neural networks that find baselines, line outlines and regions:
-    the default segmentation model of Kiessling (2020), the one Pollis runs, ARU-Net (Grüning, Leifert, Strauß, Michael and Labahn 2019), dhSegment
+    the default segmentation model of Kiessling (2020), the one Pollis runs, ARU-Net (Grüning et al. 2019), dhSegment
     (Ares Oliveira, Seguin and Kaplan 2018), PERO (Kodym and Hradiš 2021); then the reading order.};
   \node[method, fill=logocream] (mx) at ($(xml.east)+(6mm,0)$) {The page's layout, and later its text: ALTO, or PAGE
     (Pletschacher and Antonacopoulos 2010), written by eScriptorium and Transkribus.};
   \node[method] (m4) at ($(p4.east)+(6mm,0)$) {Each line cut out along its boundary polygon, straightened along its
     baseline and scaled to the height the model expects (120 pixels for CATMuS Medieval).};
   \node[method] (m5) at ($(p5.east)+(6mm,0)$) {Convolutions and bidirectional LSTM layers trained with the CTC loss:
-    CATMuS Medieval, the model Pollis reads (Pinche and 13 coauthors 2026), PyLaia (Graves, Liwicki,
-    Fernández, Bertolami, Bunke and Schmidhuber 2009; Puigcerver 2017). Transformers: TrOCR (Li and 8 coauthors 2023),
-    PERO. Vision-language models: MEDUSA (Moins and 10 coauthors 2026).};
+    CATMuS Medieval, the model Pollis reads (Pinche et al. 2026), PyLaia (Graves, Liwicki,
+    Fernández et al. 2009; Puigcerver 2017). Transformers: TrOCR (Li et al. 2023),
+    PERO. Vision-language models: MEDUSA (Moins et al. 2026).};
   \node[method] (m6) at ($(p6.east)+(6mm,0)$) {CTC decoding: greedy (the most probable character of each column, repeats
     merged, blanks dropped) or beam search, with a lexicon or an n-gram language model; token by token for
     transformers.};
   \node[method] (m7) at ($(p7.east)+(6mm,0)$) {The texts of several models aligned character by character and voted on:
-    ROVER (Fiscus 1997), confidence voting (Reul, Springmann, Wick and Puppe 2018), each model weighted by its estimated error
+    ROVER (Fiscus 1997), confidence voting (Reul et al. 2018), each model weighted by its estimated error
     rates (Dawid and Skene 1979).};
   \node[method] (m8) at ($(p8.east)+(6mm,0)$) {Unicode normalisation (NFD or NFC); the transcription guidelines kept or
     changed: abbreviations expanded, letter forms normalised, words split as today; corrections by hand or by a
@@ -158,7 +158,7 @@ the text read against it.
   \node[method] (m9) at ($(p9.east)+(6mm,0)$) {Character error rate (CER) and word error rate (WER): the edits that turn
     the text read into the ground truth, over the length of the ground truth, after both are normalised alike.};
   \node[method, fill=amber!15] (mg) at ($(gt.east)+(6mm,0)$) {Transcriptions that follow one set of guidelines
-    (CATMuS); corpora such as CATMuS Medieval (Clérice and 17 coauthors 2024), the PERO layout dataset and the
+    (CATMuS); corpora such as CATMuS Medieval (Clérice et al. 2024), the PERO layout dataset and the
     ICDAR 2026 competition's data; synthetic lines; training from scratch or fine-tuning on a few pages.};
 
   \foreach \i in {1,...,9} {\draw[tie] (p\i.east) -- (m\i.west);}
@@ -191,7 +191,7 @@ Two roads differ from the one drawn. A \emph{page-level} model, such as the Docu
 \dcite{CCP2023a}{Coquenet, Chatelain and Paquet (2023)}, reads the whole page and gives its text, with tags for its
 parts, without finding lines first. A \emph{platform} such as eScriptorium
 (\dcite{KTSS2019a}{Kiessling, Tissot, Stokes and Stökl Ben Ezra (2019)}) or Transkribus
-(\dcite{KCHM2017a}{Kahle, Colutto, Hackl and Mühlberger (2017)}) carries out phases 2 to 6 on a server, keeps the
+(\dcite{KCHM2017a}{Kahle et al. (2017)}) carries out phases 2 to 6 on a server, keeps the
 pages, their layout and text, and lets people correct both and train models on the corrections.
 
 \section{Digitisation and preprocessing}\label{sec:image}
@@ -225,7 +225,7 @@ a given kind, or none of these. The baselines and polygons are then traced from 
   \item \textbf{Baseline layout analysis}, of \dcite{Kie2020a}{Kiessling (2020)}, predicts baselines and regions of the
     kinds it is trained on, and can be retrained for a new layout. Its default model finds baselines and text
     regions; the Transcription page runs it (\S\ref{sec:pollis}).
-  \item \textbf{ARU-Net}, of \dcite{GLSML2019a}{Grüning, Leifert, Strauß, Michael and Labahn (2019)}, labels
+  \item \textbf{ARU-Net}, of \dcite{GLSML2019a}{Grüning et al. (2019)}, labels
     baselines and the ends of lines, then clusters them into baselines; it is trainable from fewer than 50 pages.
   \item \textbf{dhSegment}, of \dcite{ASK2018a}{Ares Oliveira, Seguin and Kaplan (2018)}, is one network for many
     tasks: the page, its baselines, its regions and its illustrations.
@@ -260,12 +260,12 @@ multidimensional ones, faster, and that distorting the training lines at random 
 the models of PyLaia are of this kind.
 
 Such a model needs no position of each character in its training lines: it is trained with the loss of
-connectionist temporal classification (CTC), of \dcite{GFGS2006a}{Graves, Fernández, Gomez and Schmidhuber (2006)},
+connectionist temporal classification (CTC), of \dcite{GFGS2006a}{Graves et al. (2006)},
 which sums over every way of placing the characters of the line's text along its columns, with a \emph{blank} for
 the columns between them.
 
 \subsection{CATMuS Medieval}
-CATMuS Medieval, of \dcite{PCVCC...2026a}{Pinche and 13 coauthors (2026)}, is a recognition model of the kind
+CATMuS Medieval, of \dcite{PCVCC...2026a}{Pinche et al. (2026)}, is a recognition model of the kind
 above, trained on the CATMuS Medieval corpus (\S\ref{sec:training}). It is the model Pollis reads, through HistoricalATR.jl (\S\ref{sec:pollis}).
 
 \begin{center}\small
@@ -287,8 +287,8 @@ ICDAR 2026 competition & As CATMuS Medieval 1.6, the organisers' baseline, with 
 \end{center}
 
 \subsection{Transformers and vision-language models}
-\textbf{TrOCR}, of \dcite{LLCCL...2023a}{Li and 8 coauthors (2023)}, reads a line with a transformer
-(\dcite{VSPUJ...2017a}{Vaswani and 7 coauthors (2017)}) for the image and another that writes the text, both
+\textbf{TrOCR}, of \dcite{LLCCL...2023a}{Li et al. (2023)}, reads a line with a transformer
+(\dcite{VSPUJ...2017a}{Vaswani et al. (2017)}) for the image and another that writes the text, both
 pre-trained, the first on images and the second on text, then fine-tuned on lines. \textbf{Vision-language models},
 trained on images and text of every kind, can be fine-tuned to transcribe lines.
 
@@ -309,9 +309,9 @@ transformers, as their teams describe them on the competition's results page.
   \item \textbf{MEDUSA}, of the École nationale des chartes, fine-tunes the Qwen 3.5 vision-language model with LoRA,
     in stages: on lines transcribed under other guidelines (Gold), then on lines that follow the CATMuS guidelines
     (Platinum), some 643,000 lines in all from more than twenty repositories. Version 0.1, the one entered in the
-    competition, is described in the system report of \dcite{MCCCG...2026a}{Moins and 10 coauthors (2026)}; version
+    competition, is described in the system report of \dcite{MCCCG...2026a}{Moins et al. (2026)}; version
     0.2 adds a first stage on synthetic lines made from text-only corpora (Silver), as
-    \dcite{MHCCC...2026a}{Moins and 10 coauthors (2026)} describe. Both are published on Hugging Face, each in a model
+    \dcite{MHCCC...2026a}{Moins et al. (2026)} describe. Both are published on Hugging Face, each in a model
     of 4 and one of 9 billion parameters, under CC BY 4.0. Its authors name the control of hallucinated
     transcriptions, fluent text not grounded in the image, as one of the challenges of such models.
 \end{itemize}
@@ -336,7 +336,7 @@ errors than that of any of them.
   \item \textbf{ROVER}, of \dcite{Fis1997a}{Fiscus (1997)}, made for speech recognition, aligns the outputs of
     several recognisers into one network of words and takes, at each place, the word most of them give, or the one
     with the best confidence.
-  \item \dcite{RSWP2018a}{Reul, Springmann, Wick and Puppe (2018)} trained several models of early printed books,
+  \item \dcite{RSWP2018a}{Reul et al. (2018)} trained several models of early printed books,
     each on a part of the ground truth, and voted on their texts character by character, using each character's
     confidence and its alternatives.
   \item The model of \dcite{DS1979a}{Dawid and Skene (1979)}, made for observers who rate patients, estimates by the
@@ -510,8 +510,8 @@ of guidelines.
 \textbf{Corpus} & \textbf{What it holds} \\
 \midrule
 CATMuS Medieval & The transcriptions of more than 200 manuscripts and incunabula in 10 languages, from the 8th to
-  the 16th century, under the CATMuS guidelines, by \dcite{CPVCC...2024a}{Clérice and 17 coauthors (2024)}; the
-  data of the CATMuS Medieval model (\dcite{PCVCC...2026a}{Pinche and 13 coauthors (2026)}) \\
+  the 16th century, under the CATMuS guidelines, by \dcite{CPVCC...2024a}{Clérice et al. (2024)}; the
+  data of the CATMuS Medieval model (\dcite{PCVCC...2026a}{Pinche et al. (2026)}) \\
 ICDAR 2026 competition & The test pages of the three tasks of the competition (\S\ref{sec:evaluation}), with their
   transcriptions, by \dcite{CK2026a}{Clérice and Kiessling (2026)} \\
 TRIDIS & About 4,000 pages of documentary manuscripts, registers, charters, proceedings and accounts, from the 12th to
@@ -531,7 +531,7 @@ transcription, size and licence, each opening at its source.
 A recognition model is trained on line images with their text, for the CTC loss; a segmenter, on page images with
 their baselines and regions. Training from scratch needs many thousands of lines; \emph{fine-tuning} starts from a
 trained model and needs only a few pages of the new manuscript, since what the first layers have learnt carries over
-(\dcite{YCBL2014a}{Yosinski, Clune, Bengio and Lipson (2014)}). Random distortions of the training lines, and
+(\dcite{YCBL2014a}{Yosinski et al. (2014)}). Random distortions of the training lines, and
 synthetic lines, add variety where the data are few. HistoricalATR.jl fine-tunes a recognition model in Julia
 (\S\ref{sec:historicalatr}).
 
@@ -565,17 +565,19 @@ be run first; the code sent to the Editor, Jupyter or Pluto runs on its own in t
         sub-step, once it is taken, not when the panel opens. The code lists the pages (\texttt{page\_files}).
       \item[1.2] \textbf{Text Directionality}: \ui{Left to Right}; \ui{Right to Left (Arabic, Hebrew, Syriac)}
         (\S\ref{sec:rtl}); \ui{Automatic (First Strong Character)}, each line in the direction of its first strong
-        character; or \ui{Top to Bottom (Columns from the Right)}. The choice sets the
-        direction of the lines for the segmentation of step 5 (\texttt{text\_direction}: \texttt{horizontal-lr},
-        \texttt{horizontal-rl}, \texttt{horizontal-lr} and \texttt{vertical-rl}) and that of the characters for the
-        order of the text read in step 6 (\texttt{base\_direction}: \texttt{:L}, \texttt{:R}, \texttt{nothing} and
+        character; \ui{Top to Bottom (Columns from the Right)}, as in Chinese and Japanese; or \ui{Top to Bottom
+        (Columns from the Left)}, as in Mongolian. The choice sets the direction of the lines for the segmentation of step 5
+        (\texttt{text\_direction}: \texttt{horizontal-lr}, \texttt{horizontal-rl}, \texttt{horizontal-lr},
+        \texttt{vertical-rl} and \texttt{vertical-lr}) and that of the characters for the order of the text read in
+        step 6 (\texttt{base\_direction}: \texttt{:L}, \texttt{:R}, \texttt{nothing}, \texttt{nothing} and
         \texttt{nothing}).
     \end{enumerate}
   \item \textbf{Alphabet}: the characters the transcription should have, \ui{From a Transcription}, the text of the
     lines of an ALTO or PAGE file, a text file, or a folder of them (left empty, the example's ground truth), or
     \ui{Typed} in a box. The code prints each character, a combining mark on a dotted circle, with its code point,
     its Unicode category and its count, the most frequent first, in Unicode's normalization form NFD, a letter and
-    its marks apart, as CATMuS Medieval writes them.
+    its marks apart, as CATMuS Medieval writes them. A window under the code, \ui{Alphabet}, shows the same in a
+    table, read from \texttt{alphabet.json} in the document's folder: it sorts by any heading and filters as one writes.
 \end{enumerate}
 
 \paragraph{Models.}
@@ -585,19 +587,20 @@ be run first; the code sent to the Editor, Jupyter or Pluto runs on its own in t
     VGSL, the short notation in which the model's file describes its network, and whether HistoricalATR.jl can run it
     (\S\ref{sec:model-layers}); a model with a layer it cannot run cannot be loaded in step 4. Under the choice of
     model, \ui{VGSL Specification} takes a specification written in its place, its greyed default that of the model
-    chosen; \ui{OK}, or Enter, runs the sub-step, and the window under its code, a \ui{Layers List} and a \ui{Layers
-    Diagram}, shows the layers of what is written, built without weights by \texttt{write\_vgsl\_summary}, each with its
+    chosen; \ui{OK}, or Enter, runs the sub-step, and two windows above its code, the \ui{Layers List} and the \ui{Layers
+    Diagram} side by side, the diagram drawn from top to bottom and the two scrolling together, show the layers of what is written, built without weights by \texttt{write\_vgsl\_summary}, each with its
     number of weights and the shape of its output: a way to check a specification before a model of it is trained. A
     block HistoricalATR.jl does not compute stops the code with an error that names it.
     \begin{enumerate}
       \item[3.1] \textbf{Segmentation}: \ui{Default Segmentation Model}, the file \file{blla.mlmodel},
         downloaded from GitHub (5 MB) the first time and then kept, or \ui{Import}, a segmentation
         model of one's own, a \file{.mlmodel} or \file{.safetensors} file written or chosen with \ui{OK} and
-        \ui{Choose a Model...}.
-      \item[3.2] \textbf{Recognition}: \ui{CATMuS Medieval 1.6.2}, downloaded from Zenodo (16 MB) the first time and
-        then kept, or \ui{Import}, a recognition model of one's own. Left empty, that file is the example,
-        \file{my\_model.safetensors}: CATMuS Medieval, saved in safetensors in \file{data/examples} the first time,
-        which shows how a model of one's own is read. The code also checks the characters of step 2 against the
+        \ui{Choose a Model...}; the name greyed in the field, \file{my\_segmentation\_model.safetensors} or
+        \file{my\_segmentation\_model.mlmodel}, is only an example, and the field left empty stops the code with an
+        error that asks for a file.
+      \item[3.2] \textbf{Recognition}: \ui{Default Recognition Model}, CATMuS Medieval 1.6.2, downloaded from Zenodo (16 MB) the first time and
+        then kept, or \ui{Import}, a recognition model of one's own, written or chosen as in 3.1, its greyed name only an
+        example; left empty, the code stops with an error that asks for a file. The code also checks the characters of step 2 against the
         model's alphabet and lists those it lacks, with their counts and their share of the text: a character not
         in the alphabet is never read.
     \end{enumerate}
@@ -1455,13 +1458,13 @@ text as HistoricalATR, on every line.
 \item[Bidirectional LSTM] Two LSTM layers over the same sequence, one reading it forwards and one backwards, their outputs side by side, so that each step sees what comes before it and after it. CATMuS Medieval has three, along the width of the line.
 \item[Blank] The label of CTC that stands for no character at a step; label 0 of a recognition model such as CATMuS Medieval.
 \item[BLAS] Basic Linear Algebra Subprograms, the standard library of products of vectors and matrices, which Julia calls for its products of matrices.
-\item[CATMuS] Consistent Approaches to Transcribing ManuScripts: shared guidelines for transcribing manuscripts in Latin script, datasets transcribed by them (\dcite{CPVCC...2024a}{Clérice and 17 coauthors (2024)}), and recognition models trained on these, such as CATMuS Medieval (\dcite{PCVCC...2026a}{Pinche and 13 coauthors (2026)}).
+\item[CATMuS] Consistent Approaches to Transcribing ManuScripts: shared guidelines for transcribing manuscripts in Latin script, datasets transcribed by them (\dcite{CPVCC...2024a}{Clérice et al. (2024)}), and recognition models trained on these, such as CATMuS Medieval (\dcite{PCVCC...2026a}{Pinche et al. (2026)}).
 \item[Character error rate (CER)] The number of characters to insert, delete or replace to turn the text read into the ground truth, their edit or Levenshtein distance, divided by the number of characters of the ground truth.
 \item[Codec] A recognition model's alphabet: the text that each label of the network's output stands for.
 \item[Confidence] The probability that the recognition model gives to the character it reads, at the step where it reads it.
 \item[Convolution] A layer that slides small filters over an image, each giving at every position how closely the pixels under it match its pattern, such as a stroke or a curve. A network of such layers is a convolutional neural network (CNN); the first layers of both models the Transcription panel runs are convolutions.
 \item[Core ML] Apple's file format for trained models, \texttt{.mlmodel}, in which CATMuS Medieval and the default segmentation model are saved.
-\item[CTC] Connectionist temporal classification, a loss for training a network to read a sequence, such as a line, without knowing where each character lies in it: the network gives at each step a probability for each label and for the blank, and the loss counts every way of placing the transcription along the steps (\dcite{GFGS2006a}{Graves, Fernández, Gomez and Schmidhuber (2006)}).
+\item[CTC] Connectionist temporal classification, a loss for training a network to read a sequence, such as a line, without knowing where each character lies in it: the network gives at each step a probability for each label and for the blank, and the loss counts every way of placing the transcription along the steps (\dcite{GFGS2006a}{Graves et al. (2006)}).
 \item[Default segmentation model] The trained network with which the Transcription page finds text lines unless another is imported; its file, \texttt{blla.mlmodel} (5 MB), is published under the Apache 2.0 licence (\S\ref{sec:models-origin}).
 \item[Diplomatic transcription] A transcription of the letters and signs as they are written, abbreviations not expanded; called graphematic in the CATMuS guidelines. A semi-diplomatic transcription keeps the spelling of the source but expands abbreviations or makes some letters and the punctuation regular.
 \item[Dropout] In training, a layer that sets values, or whole channels, to zero at random, so that the network does not rely on any one of them; it changes nothing when the model reads.

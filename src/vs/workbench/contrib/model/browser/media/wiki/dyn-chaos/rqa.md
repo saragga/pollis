@@ -28,7 +28,7 @@ A diagonal line means that two stretches of the orbit run side by side for that 
 | LAM | Share of recurrent points in vertical lines | Slowly changing states |
 | TT | Mean vertical line length | Long stay in such states |
 
-`rqa(R)` computes them all, and the panel prints the main ones. [Marwan, Romano, Thiel and Kurths (2007)](#ref-MRTK2007a) review the measures and their theory.
+`rqa(R)` computes them all, and the panel prints the main ones. [Marwan et al. (2007)](#ref-MRTK2007a) review the measures and their theory.
 
 ## How to Choose the Threshold
 

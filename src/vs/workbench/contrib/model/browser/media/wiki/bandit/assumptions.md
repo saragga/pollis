@@ -20,7 +20,7 @@ Rewards are 0 or 1, as a Bernoulli outcome. Regret bounds for **UCB** rest on bo
 
 ## What the Prior Assumes in Thompson Sampling
 
-A Beta prior on every arm says that each arm's probability comes from the same belief, and that arms are unrelated. The uniform default claims little. A strong wrong prior slows learning, as the data need time to outweigh it, and a very pessimistic one makes the search too narrow in early steps. Over a long horizon the data dominate. Over a short one, the prior can change the outcome materially, which makes its choice part of the design, as [Russo, Van Roy, Kazerouni, Osband and Wen (2018)](#ref-RRKOW2018a) discuss.
+A Beta prior on every arm says that each arm's probability comes from the same belief, and that arms are unrelated. The uniform default claims little. A strong wrong prior slows learning, as the data need time to outweigh it, and a very pessimistic one makes the search too narrow in early steps. Over a long horizon the data dominate. Over a short one, the prior can change the outcome materially, which makes its choice part of the design, as [Russo et al. (2018)](#ref-RRKOW2018a) discuss.
 
 ## What the Monte Carlo Averages Assume
 

@@ -6,7 +6,7 @@ The Transcription panel reads manuscript pages with HistoricalATR.jl, a Julia pa
 
 | Item | CATMuS Medieval 1.6.2 |
 |---|---|
-| **Authors** | Pinche, Clérice and 12 coauthors ([2026](#ref-PCVCC...2026a)) |
+| **Authors** | Pinche et al. ([2026](#ref-PCVCC...2026a)) |
 | **Published on** | Zenodo, [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839) |
 | **Licence** | Creative Commons Attribution 4.0 (CC BY 4.0) |
 | **Kind of model** | Recognition model, a file of 16 MB (`catmus-medieval-1.6.0.mlmodel`) |
@@ -31,7 +31,7 @@ The Transcription panel reads manuscript pages with HistoricalATR.jl, a Julia pa
 
 ## The CATMuS Medieval Dataset
 
-The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described by Clérice and 17 coauthors ([2024](#ref-CPVCC...2024a)). The dataset brings together the transcriptions of more than 200 manuscripts and incunabula in 10 languages, from the 8th to the 16th century, more than 160,000 lines of text and 5 million characters. Every transcription follows the same guidelines, so that the dataset can serve as a benchmark of automatic text recognition across centuries, languages, genres and scripts, and for other tasks such as the classification of scripts and the dating of manuscripts.
+The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described by Clérice et al. ([2024](#ref-CPVCC...2024a)). The dataset brings together the transcriptions of more than 200 manuscripts and incunabula in 10 languages, from the 8th to the 16th century, more than 160,000 lines of text and 5 million characters. Every transcription follows the same guidelines, so that the dataset can serve as a benchmark of automatic text recognition across centuries, languages, genres and scripts, and for other tasks such as the classification of scripts and the dating of manuscripts.
 
 ## The Files the Transcription Panel Reads and Writes
 
@@ -39,7 +39,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 |---|---|---|
 | **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in Step 1.1; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Workspace the first time |
 | **Transcription for the alphabet** (`.xml` or `.txt`), or a folder of them | Read | By Step 2: the text of the lines of an ALTO or PAGE file, or a text file; left empty, the example's ground truth |
-| **Model files** (`.mlmodel` or `.safetensors`) | Read | By Steps 3 and 4: a segmentation or recognition model of the user's own; left empty, the recognition model is the example, `my_model.safetensors`, CATMuS Medieval saved by Step 3.2 the first time |
+| **Model files** (`.mlmodel` or `.safetensors`) | Read | By Steps 3 and 4: a segmentation or recognition model of the user's own; left empty, the step stops with an error asking for one |
 | **Model summaries** (`.model.json`) | Written | By Steps 4.1 and 4.2, next to the model file, or `default_segmentation.model.json` and `catmus_medieval.model.json` in the folder of the pages: the model's layers, each with its output and number of weights, and its alphabet or the kinds of object it finds |
 | **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 5.2: the text lines the segmentation model finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
 | **Lines file of one's own** (`.xml`), or a folder of them | Read | By Step 6.1, in ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder, or of that name in its folder or the folder above; left empty, the example's ground truth, in `data/examples/leipzig_ms758/ground_truth` |

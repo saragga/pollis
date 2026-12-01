@@ -4,7 +4,7 @@ Why two extractors extract every study in Systematic Review, what they extract, 
 
 ## What Does Double Extraction Find That Single Extraction Misses?
 
-In double extraction, two reviewers extract the data of each study on their own, and their extractions are compared, so that an error of one is found by the difference it makes. [Buscemi, Hartling, Vandermeer, Tjosvold and Klassen (2006)](#ref-BHVTK2006a) randomised reviewers to extract data alone or to check another's extraction: single extraction made 21.7% more errors than double extraction, though it took 36.1% less time, and the effect estimates differed little for most outcomes. Systematic Review runs the two extractors at once, each in its own folder, so the time saved by a single extraction is small, and the errors double extraction finds are kept out of the meta-analysis.
+In double extraction, two reviewers extract the data of each study on their own, and their extractions are compared, so that an error of one is found by the difference it makes. [Buscemi et al. (2006)](#ref-BHVTK2006a) randomised reviewers to extract data alone or to check another's extraction: single extraction made 21.7% more errors than double extraction, though it took 36.1% less time, and the effect estimates differed little for most outcomes. Systematic Review runs the two extractors at once, each in its own folder, so the time saved by a single extraction is small, and the errors double extraction finds are kept out of the meta-analysis.
 
 ## What Does an Extractor of Systematic Review Extract?
 

@@ -29,7 +29,7 @@ For a long time, Thompson sampling had strong empirical results and weak theory.
 
 ## Where Thompson Sampling Is Strong and Weak
 
-Randomised choices tolerate delayed feedback well, as the same batch of posteriors still spreads pulls across arms. Prior knowledge has a natural place, and the idea extends to many structured problems, as the tutorial of [Russo, Van Roy, Kazerouni, Osband and Wen (2018)](#ref-RRKOW2018a) shows. Weaknesses are a need for a posterior that can be sampled, and an outcome that depends on the prior over short horizons. Exploration also shrinks steadily, so it adapts poorly when arms change over time, unless old data are discounted.
+Randomised choices tolerate delayed feedback well, as the same batch of posteriors still spreads pulls across arms. Prior knowledge has a natural place, and the idea extends to many structured problems, as the tutorial of [Russo et al. (2018)](#ref-RRKOW2018a) shows. Weaknesses are a need for a posterior that can be sampled, and an outcome that depends on the prior over short horizons. Exploration also shrinks steadily, so it adapts poorly when arms change over time, unless old data are discounted.
 
 ## References
 

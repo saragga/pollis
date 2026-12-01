@@ -4,7 +4,7 @@ A probabilistic programming language lets a modeller write down how data are gen
 
 ## Where Probabilistic Programming and MCMC Come From
 
-Bayesian inference needs the posterior p(theta | y), proportional to p(y | theta) p(theta), and its normalising constant is rarely available. Markov chain Monte Carlo avoids that constant. [Metropolis, Rosenbluth, Rosenbluth, Teller and Teller (1953)](#ref-MRRTT1953a) gave the first accept-or-reject chain, and [Hastings (1970)](#ref-Has1970a) generalised it to asymmetric proposals. [Duane, Kennedy, Pendleton and Roweth (1987)](#ref-DKPR1987a) brought Hamiltonian dynamics into the proposal. [Hoffman and Gelman (2014)](#ref-HG2014a) removed the hardest tuning choice with the No-U-Turn Sampler. Turing.jl itself is described by [Ge, Xu and Ghahramani (2018)](#ref-GXG2018a).
+Bayesian inference needs the posterior p(theta | y), proportional to p(y | theta) p(theta), and its normalising constant is rarely available. Markov chain Monte Carlo avoids that constant. [Metropolis et al. (1953)](#ref-MRRTT1953a) gave the first accept-or-reject chain, and [Hastings (1970)](#ref-Has1970a) generalised it to asymmetric proposals. [Duane et al. (1987)](#ref-DKPR1987a) brought Hamiltonian dynamics into the proposal. [Hoffman and Gelman (2014)](#ref-HG2014a) removed the hardest tuning choice with the No-U-Turn Sampler. Turing.jl itself is described by [Ge, Xu and Ghahramani (2018)](#ref-GXG2018a).
 
 ## How a Model Is Written in Turing.jl
 
@@ -23,11 +23,11 @@ A function marked with `@model` lists the random quantities. A line with `~` sta
 5. Use **Posterior Predictive** to compare simulated data with the real data.
 6. Read **Summary Statistics**, and check **Prior Sensitivity** for the parameters that matter.
 
-[Gabry, Simpson, Vehtari, Betancourt and Gelman (2019)](#ref-GSVBG2019a) set out checks of this kind as a workflow, with a graphical check for each stage.
+[Gabry et al. (2019)](#ref-GSVBG2019a) set out checks of this kind as a workflow, with a graphical check for each stage.
 
 ## What Sampling Cannot Fix
 
-A sampler explores the model it is given. Clean diagnostics show that the chains probably describe the posterior, and they do not show that the model is right. Convergence checks can also miss a part of the posterior that no chain reached. A slow or badly mixing sampler often points to a problem in the model itself, so reparameterising or rethinking priors usually helps more than running for longer. [Gelman, Carlin, Stern, Dunson, Vehtari and Rubin (2013)](#ref-GCSDV...2013a) treat model checking and the wider theory at length.
+A sampler explores the model it is given. Clean diagnostics show that the chains probably describe the posterior, and they do not show that the model is right. Convergence checks can also miss a part of the posterior that no chain reached. A slow or badly mixing sampler often points to a problem in the model itself, so reparameterising or rethinking priors usually helps more than running for longer. [Gelman et al. (2013)](#ref-GCSDV...2013a) treat model checking and the wider theory at length.
 
 ## References
 

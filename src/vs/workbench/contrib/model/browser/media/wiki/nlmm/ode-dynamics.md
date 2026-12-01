@@ -26,7 +26,7 @@ Non-stiff systems run well with an explicit solver such as `Tsit5()`. A stiff sy
 
 ## What Identifiability Means for an ODE Mixed Model
 
-Some parameters cannot be told apart from the observed outcome. With only the central concentration observed after an oral dose, the data determine ka and the elimination rate cl / v, yet a swap of the two can fit almost as well, which is known as flip-flop kinetics. The model also identifies volume only relative to the dose. A diverging or very wide interval in **Uncertainty Intervals** often signals such a problem, and the profile-likelihood approach of [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a) can separate structural from practical causes.
+Some parameters cannot be told apart from the observed outcome. With only the central concentration observed after an oral dose, the data determine ka and the elimination rate cl / v, yet a swap of the two can fit almost as well, which is known as flip-flop kinetics. The model also identifies volume only relative to the dose. A diverging or very wide interval in **Uncertainty Intervals** often signals such a problem, and the profile-likelihood approach of [Raue et al. (2009)](#ref-RKMBS...2009a) can separate structural from practical causes.
 
 ## How to Read the Results of the ODE Dynamics Tab
 

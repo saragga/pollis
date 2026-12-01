@@ -10,7 +10,7 @@ The two are ordered: structural non-identifiability implies practical non-identi
 
 ## Structural identifiability
 
-[Dong, Goodbrake, Harrington and Pogudin (2023)](#ref-DGHP2023a) call a parameter identifiable if its value can be determined uniquely from input–output data, assuming the absence of noise and sufficiently exciting inputs, and describe identifiability as a natural prerequisite for meaningful parameter estimation. Their algorithm computes the differential-algebraic relations between inputs and outputs by elimination, and builds on them a randomised algorithm for assessing structural identifiability, implemented in StructuralIdentifiability.jl.
+[Dong et al. (2023)](#ref-DGHP2023a) call a parameter identifiable if its value can be determined uniquely from input–output data, assuming the absence of noise and sufficiently exciting inputs, and describe identifiability as a natural prerequisite for meaningful parameter estimation. Their algorithm computes the differential-algebraic relations between inputs and outputs by elimination, and builds on them a randomised algorithm for assessing structural identifiability, implemented in StructuralIdentifiability.jl.
 
 `assess_identifiability` labels each parameter and state `:globally` identifiable, `:locally` but not globally identifiable, or `:nonidentifiable`, even locally. Its documentation notes that the result is correct with a probability of at least `prob_threshold`, 0.99 by default, and that the bound is conservative.
 
@@ -42,7 +42,7 @@ The code prints the label of every parameter and state and the identifiable comb
 
 When single parameters are not identifiable, functions of them may be. The StructuralIdentifiability.jl tutorial shows a model in which a state and a parameter can be scaled together, x₂ → λx₂ and b → b/λ, without changing the output, so that neither is identifiable but their product is; in another, two parameters can be exchanged, and only their sum and product are identifiable.
 
-`find_identifiable_functions` computes such combinations directly. [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a), in their abstract, describe structural non-identifiabilities as manifest in functionally related parameters, which the profile likelihood detects as well.
+`find_identifiable_functions` computes such combinations directly. [Raue et al. (2009)](#ref-RKMBS...2009a), in their abstract, describe structural non-identifiabilities as manifest in functionally related parameters, which the profile likelihood detects as well.
 
 ## Reparametrisation
 
@@ -60,11 +60,11 @@ With data, two other panels offer three views:
 | Parameter Estimation for ODEs, **Profile Likelihood** | Whether the profile of each parameter crosses the threshold on both sides |
 | Bayesian Inference for ODEs | Correlations between the parameters in the posterior draws |
 
-[Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a) define practical non-identifiability by a likelihood-based confidence region that extends infinitely in one direction although the likelihood has a unique minimum, and suggest the profile likelihood to detect it, as well as structural non-identifiabilities, and to derive confidence intervals.
+[Raue et al. (2009)](#ref-RKMBS...2009a) define practical non-identifiability by a likelihood-based confidence region that extends infinitely in one direction although the likelihood has a unique minimum, and suggest the profile likelihood to detect it, as well as structural non-identifiabilities, and to derive confidence intervals.
 
 ## Remedies
 
-A non-identifiable parameter calls for more informative data or a simpler model. [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a) note that the results of profile likelihood analysis can be used for experimental planning and for model reduction, and [Borisov and Metelkin (2020)](#ref-BM2020a) that practical identifiability addresses how accurately parameters can be recovered from the available experimental data. **Observed Outputs** illustrates the first remedy at the structural level: measuring both observables rather than one can change which parameters are identifiable.
+A non-identifiable parameter calls for more informative data or a simpler model. [Raue et al. (2009)](#ref-RKMBS...2009a) note that the results of profile likelihood analysis can be used for experimental planning and for model reduction, and [Borisov and Metelkin (2020)](#ref-BM2020a) that practical identifiability addresses how accurately parameters can be recovered from the available experimental data. **Observed Outputs** illustrates the first remedy at the structural level: measuring both observables rather than one can change which parameters are identifiable.
 
 The PEtab.jl documentation notes that poor identifiability means that several parameter values fit the data nearly equally well, which makes predictions outside the measured conditions unreliable.
 

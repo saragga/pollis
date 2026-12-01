@@ -50,7 +50,7 @@ The response surface uses only the Gaussian candidates; the other two use both s
 | Topic | Source |
 |---|---|
 | Sampling plans, surrogates and infill criteria, with MATLAB code | [Forrester, Sóbester and Keane (2008)](#ref-FSK2008a) |
-| The stochastic process model of deterministic computer codes | [Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a) |
+| The stochastic process model of deterministic computer codes | [Sacks et al. (1989)](#ref-SWMW1989a) |
 | Kriging, cross-validation and expected improvement | [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) |
 | A taxonomy of response-surface methods for global optimisation | [Jones (2001)](#ref-Jon2001a) |
 | Candidate points scored by prediction and distance | [Regis and Shoemaker (2007)](#ref-RS2007a) |

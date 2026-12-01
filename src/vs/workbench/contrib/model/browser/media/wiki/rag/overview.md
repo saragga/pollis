@@ -1,6 +1,6 @@
 # Retrieval-Augmented Generation — Overview
 
-A language model answers from what it learned in training, which may be old, wrong or silent about your documents. Retrieval-augmented generation puts the relevant text in front of it at the moment of answering ([Lewis, Perez, Piktus, Petroni, Karpukhin, Goyal, Küttler, Lewis, Yih, Rocktäschel, Riedel and Kiela (2020)](#ref-LPPPK...2020a)). Two halves make it up: retrieval, which finds passages, and generation, which words an answer from them. A wrong answer comes from one or the other, and the six steps of the page let you look at each.
+A language model answers from what it learned in training, which may be old, wrong or silent about your documents. Retrieval-augmented generation puts the relevant text in front of it at the moment of answering ([Lewis et al. (2020)](#ref-LPPPK...2020a)). Two halves make it up: retrieval, which finds passages, and generation, which words an answer from them. A wrong answer comes from one or the other, and the six steps of the page let you look at each.
 
 ## Document Ingestion
 A **Collection** is a set of documents with an index of its own. **Add Files...** puts in PDF, Markdown and text files. They stay where they are: the collection keeps their paths, and marks a file it can no longer find as **Missing**.

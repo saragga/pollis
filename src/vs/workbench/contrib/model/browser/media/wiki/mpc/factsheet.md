@@ -9,7 +9,7 @@ A quick reference for **Model Predictive Control**: the two controllers, their i
 | **Linear MPC** | `LinModel` from a transfer function | Convex quadratic program | OSQP | `SteadyKalmanFilter` |
 | **Nonlinear MPC** | `NonLinModel` from f and h | Nonlinear program | Ipopt | `UnscentedKalmanFilter` |
 
-Both use `SingleShooting()` as the transcription by default. OSQP is described by [Stellato, Banjac, Goulart, Bemporad and Boyd (2020)](#ref-SBGBB2020a), and Ipopt by [Wächter and Biegler (2006)](#ref-WB2006a).
+Both use `SingleShooting()` as the transcription by default. OSQP is described by [Stellato et al. (2020)](#ref-SBGBB2020a), and Ipopt by [Wächter and Biegler (2006)](#ref-WB2006a).
 
 ## Inputs for Linear MPC
 
@@ -87,7 +87,7 @@ Every action rebuilds the controller through `build` or reuses `res`, so changin
 
 ## Packages and textbooks
 
-`ModelPredictiveControl.jl` is described by [Gagnon, Thivierge, Desbiens and Bagge Carlson (2024)](#ref-GTDC2024a), and `ControlSystemsBase` supplies the transfer functions. `Plots` draws the charts, with the package's own plot recipe for simulation results, and JuMP passes the problems to the solvers.
+`ModelPredictiveControl.jl` is described by [Gagnon et al. (2024)](#ref-GTDC2024a), and `ControlSystemsBase` supplies the transfer functions. `Plots` draws the charts, with the package's own plot recipe for simulation results, and JuMP passes the problems to the solvers.
 
 [Rawlings, Mayne and Diehl (2017)](#ref-RMD2017a) cover theory, computation and design, with a free edition on the authors' website. [Maciejowski (2002)](#ref-Mac2002a) is a textbook on predictive control with constraints.
 

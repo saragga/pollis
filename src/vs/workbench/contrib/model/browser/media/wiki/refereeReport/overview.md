@@ -28,7 +28,7 @@ Referees of the same paper often disagree. [Cicchetti (1991)](#ref-Cic1991a) rev
 
 ## How Close Are an Agent's Comments to a Referee's?
 
-[Liang and 11 coauthors (2024)](#ref-LZCWD...2024a) compared the comments GPT-4 wrote on papers of 15 Nature family journals and of the ICLR conference with those of their human reviewers. The points GPT-4 raised overlapped with a reviewer's about as much as two human reviewers' points overlapped with each other, and more than half of 308 researchers who received its comments on their own papers found them helpful or very helpful. The authors conclude that human expert review should remain the foundation of the scientific process, and that such comments could help researchers in earlier stages of writing a paper, when expert feedback is not at hand. The reports of Referee Report are of this kind: comments on a draft, not a journal's review.
+[Liang et al. (2024)](#ref-LZCWD...2024a) compared the comments GPT-4 wrote on papers of 15 Nature family journals and of the ICLR conference with those of their human reviewers. The points GPT-4 raised overlapped with a reviewer's about as much as two human reviewers' points overlapped with each other, and more than half of 308 researchers who received its comments on their own papers found them helpful or very helpful. The authors conclude that human expert review should remain the foundation of the scientific process, and that such comments could help researchers in earlier stages of writing a paper, when expert feedback is not at hand. The reports of Referee Report are of this kind: comments on a draft, not a journal's review.
 
 ## References
 

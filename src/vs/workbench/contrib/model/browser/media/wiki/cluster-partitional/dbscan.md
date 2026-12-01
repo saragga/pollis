@@ -4,7 +4,7 @@
 
 ## What DBSCAN Computes
 
-Each point is classed by how many neighbours lie within a radius. A core point has at least **min_pts** neighbours within **epsilon**. Two core points within **epsilon** of each other share a cluster, and chains of such links make up the whole cluster. A border point lies within **epsilon** of a core point without being core itself, and it joins that cluster. Everything else is noise. The algorithm of [Ester, Kriegel, Sander and Xu (1996)](#ref-EKSX1996a) has only these two settings, and it involves no centres and no objective to optimise. The core clusters do not depend on the order of the points, though a border point within reach of two clusters can go to either one.
+Each point is classed by how many neighbours lie within a radius. A core point has at least **min_pts** neighbours within **epsilon**. Two core points within **epsilon** of each other share a cluster, and chains of such links make up the whole cluster. A border point lies within **epsilon** of a core point without being core itself, and it joins that cluster. Everything else is noise. The algorithm of [Ester et al. (1996)](#ref-EKSX1996a) has only these two settings, and it involves no centres and no objective to optimise. The core clusters do not depend on the order of the points, though a border point within reach of two clusters can go to either one.
 
 ## How the DBSCAN Tab Is Set Up
 
@@ -18,7 +18,7 @@ The code calls `dbscan(Xt, radius; min_neighbors = minpts)` from Clustering.jl. 
 
 ## Where DBSCAN Works Well
 
-Curved or irregular shapes are handled well when their density is about even, and outliers stay out of the clusters instead of distorting them. Labelling noise is itself useful for finding unusual cases. With a suitable spatial index, the cost can be much lower than comparing all pairs, as [Schubert, Sander, Ester, Kriegel and Xu (2017)](#ref-SSEKX2017a) discuss, along with practical guidance on the settings.
+Curved or irregular shapes are handled well when their density is about even, and outliers stay out of the clusters instead of distorting them. Labelling noise is itself useful for finding unusual cases. With a suitable spatial index, the cost can be much lower than comparing all pairs, as [Schubert et al. (2017)](#ref-SSEKX2017a) discuss, along with practical guidance on the settings.
 
 ## Where DBSCAN Misleads
 

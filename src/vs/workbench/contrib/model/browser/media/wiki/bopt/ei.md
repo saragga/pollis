@@ -21,7 +21,7 @@ The code writes `acq = ExpectedImprovement()`, with no parameter. The package st
 
 ## Where Expected Improvement Is Strong
 
-Smooth functions with few dimensions suit the rule well. No tuning is needed, and a small budget goes a long way. Its formula is differentiable, so it can be maximised efficiently. A long track record supports it, and the review by [Shahriari, Swersky, Wang, Adams and de Freitas (2016)](#ref-SSWAF2016a) treats it as one of the standard choices. When the aim is the lowest value in a limited number of noise-free evaluations, it is the natural first run.
+Smooth functions with few dimensions suit the rule well. No tuning is needed, and a small budget goes a long way. Its formula is differentiable, so it can be maximised efficiently. A long track record supports it, and the review by [Shahriari et al. (2016)](#ref-SSWAF2016a) treats it as one of the standard choices. When the aim is the lowest value in a limited number of noise-free evaluations, it is the natural first run.
 
 ## Where Expected Improvement Falls Short
 

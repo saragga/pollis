@@ -11,13 +11,13 @@ In a stepped-wedge cluster randomized trial, clusters such as clinics all start 
 | Exposure Time Indicators (ETI) | An effect at each exposure time |
 | Heterogeneity by Exposure Time (TEH) | A random effect at each exposure time, about a mean effect |
 
-The simple IT model can go badly wrong when the effect changes with time since crossing over: [Kenny, Voldal, Xia, Heagerty and Hughes (2022)](#ref-KVXHH2022a) show that its estimate may be far from any average of the true effects, even converging to the wrong value. Unless the effect is known to be immediate and constant, a model of exposure time is the safer choice.
+The simple IT model can go badly wrong when the effect changes with time since crossing over: [Kenny et al. (2022)](#ref-KVXHH2022a) show that its estimate may be far from any average of the true effects, even converging to the wrong value. Unless the effect is known to be immediate and constant, a model of exposure time is the safer choice.
 
 ## Choosing the Estimand and Outcome Type of a Stepped-Wedge Study
 **Estimand** is either **Average over Exposure Times** (TATE), with From and To, or **At One Exposure Time** (PTE), with At. **Outcome Type** is **Continuous** (Gaussian) or **Binary or Counts** (Binomial), the latter with **Trials** naming the column of trials for counts. **Individual** names the column of individuals when the table has a row per individual, unit and time. The results count exposure time 1 as the first time treated.
 
 ## When a Stepped-Wedge Design Beats a Parallel Trial
-Treatment in a stepped wedge is confounded with any underlying trend over time, because later periods hold more treated clusters. [Hemming, Haines, Chilton, Girling and Lilford (2015)](#ref-HHCGL2015a) compare the design with a parallel cluster trial: the parallel design is better when the intra-cluster correlation is small, and the stepped wedge more powerful when cluster effects are substantial or clusters are large. The time effects in the model of a stepped-wedge study are there because of that confounding, and leaving them out removes the protection against it.
+Treatment in a stepped wedge is confounded with any underlying trend over time, because later periods hold more treated clusters. [Hemming et al. (2015)](#ref-HHCGL2015a) compare the design with a parallel cluster trial: the parallel design is better when the intra-cluster correlation is small, and the stepped wedge more powerful when cluster effects are substantial or clusters are large. The time effects in the model of a stepped-wedge study are there because of that confounding, and leaving them out removes the protection against it.
 
 ## References
 

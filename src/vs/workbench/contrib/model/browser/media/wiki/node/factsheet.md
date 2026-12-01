@@ -39,7 +39,7 @@ The panel's models, inputs, software and results at a glance.
 
 | Package | Role |
 |---|---|
-| DiffEqFlux.jl | `NeuralODE` layer, described by [Rackauckas, Innes, Ma, Bettencourt, White and Dixit (2019)](#ref-RIMBW...2019a) |
+| DiffEqFlux.jl | `NeuralODE` layer, described by [Rackauckas et al. (2019)](#ref-RIMBW...2019a) |
 | OrdinaryDiffEq.jl | ODE solvers |
 | SciMLSensitivity.jl | Adjoint sensitivity methods |
 | Lux.jl, ComponentArrays.jl | Networks and their parameter vectors |
@@ -51,10 +51,10 @@ The panel's models, inputs, software and results at a glance.
 
 | Result | Source |
 |---|---|
-| A neural network can define the derivative of a hidden state, solved by a black-box ODE solver | [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) |
-| Gradients by solving an adjoint ODE backwards in time | [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) |
+| A neural network can define the derivative of a hidden state, solved by a black-box ODE solver | [Chen et al. (2018)](#ref-CRBD2018a) |
+| Gradients by solving an adjoint ODE backwards in time | [Chen et al. (2018)](#ref-CRBD2018a) |
 | ODE trajectories cannot cross; augmenting the space with zeros lifts the restriction | [Dupont, Doucet and Teh (2019)](#ref-DDT2019a) |
-| Differential equations defined in part by a universal approximator | [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) |
+| Differential equations defined in part by a universal approximator | [Rackauckas et al. (2020)](#ref-RMMWZ...2020a) |
 | Adam: adaptive first and second moment estimates | [Kingma and Ba (2015)](#ref-KB2015a) |
 | ODE models for irregularly sampled time series | [Rubanova, Chen and Duvenaud (2019)](#ref-RCD2019a) |
 

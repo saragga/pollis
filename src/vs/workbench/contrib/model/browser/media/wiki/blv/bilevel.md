@@ -7,7 +7,7 @@ A bilevel problem places one optimisation inside the constraints of another. Sol
 - Leader: minimise F(x, y) over x, subject to G(x, y) ≤ 0
 - With y solving the follower's problem at x: minimise f(x, y) over y, subject to g(x, y) ≤ 0
 
-The follower's choice y*(x) is called the reaction. The set of pairs (x, y*(x)) that also satisfy the leader's constraints is the inducible region. It is the set of outcomes that the leader can bring about. The texts by [Dempe (2002)](#ref-Dem2002a) and by [Dempe, Kalashnikov, Pérez-Valdés and Kalashnykova (2015)](#ref-DKPK2015a) develop the theory.
+The follower's choice y*(x) is called the reaction. The set of pairs (x, y*(x)) that also satisfy the leader's constraints is the inducible region. It is the set of outcomes that the leader can bring about. The texts by [Dempe (2002)](#ref-Dem2002a) and by [Dempe et al. (2015)](#ref-DKPK2015a) develop the theory.
 
 ## Why Bilevel Problems Are Hard
 

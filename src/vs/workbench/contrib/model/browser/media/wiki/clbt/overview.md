@@ -8,7 +8,7 @@ Given a query and a collection of passages, a retrieval system returns a short r
 
 ## How ColBERT Differs from Other Neural Retrievers
 
-A bi-encoder reduces each text to one vector, which is fast but squeezes out detail. A cross-encoder reads query and passage together, which is accurate but too slow for large collections. Late interaction sits in between: each text keeps one vector per token, encoded independently, and these only meet at the end, in a cheap sum of best matches. [Khattab and Zaharia (2020)](#ref-KZ2020a) introduced the design, and the encoder is the BERT model of [Devlin, Chang, Lee and Toutanova (2019)](#ref-DCLT2019a).
+A bi-encoder reduces each text to one vector, which is fast but squeezes out detail. A cross-encoder reads query and passage together, which is accurate but too slow for large collections. Late interaction sits in between: each text keeps one vector per token, encoded independently, and these only meet at the end, in a cheap sum of best matches. [Khattab and Zaharia (2020)](#ref-KZ2020a) introduced the design, and the encoder is the BERT model of [Devlin et al. (2019)](#ref-DCLT2019a).
 
 ## What Happens in the Two Phases
 

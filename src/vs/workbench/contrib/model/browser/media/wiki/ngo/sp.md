@@ -30,9 +30,9 @@ The result has four fields: `path`, the vertices from source to target; `cost`, 
 
 ## Related algorithms in Graphs.jl
 
-Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), offers several shortest-path functions besides `dijkstra_shortest_paths` and `bellman_ford_shortest_paths`. `a_star` computes a single source–target path by A* search with an optional heuristic, and returns its edges. `floyd_warshall_shortest_paths` and `johnson_shortest_paths` compute the distances between all pairs of vertices; for Floyd–Warshall the documentation gives a space requirement of the order of |V|². `yen_k_shortest_paths` computes the K shortest distances between a source and a target by Yen's algorithm, and returns their paths too.
+Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), offers several shortest-path functions besides `dijkstra_shortest_paths` and `bellman_ford_shortest_paths`. `a_star` computes a single source–target path by A* search with an optional heuristic, and returns its edges. `floyd_warshall_shortest_paths` and `johnson_shortest_paths` compute the distances between all pairs of vertices; for Floyd–Warshall the documentation gives a space requirement of the order of |V|². `yen_k_shortest_paths` computes the K shortest distances between a source and a target by Yen's algorithm, and returns their paths too.
 
-**Algorithm Comparison** times Dijkstra, Bellman–Ford, A* with a zero heuristic, and Floyd–Warshall on the panel's graph, and **All Pairs / Vertex Values** prints the Floyd–Warshall distance matrix. [Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) and [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) treat these algorithms at textbook length.
+**Algorithm Comparison** times Dijkstra, Bellman–Ford, A* with a zero heuristic, and Floyd–Warshall on the panel's graph, and **All Pairs / Vertex Values** prints the Floyd–Warshall distance matrix. [Cormen et al. (2022)](#ref-CLRS2022a) and [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) treat these algorithms at textbook length.
 
 ## References
 

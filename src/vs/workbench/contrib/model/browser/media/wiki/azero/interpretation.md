@@ -20,7 +20,7 @@ Value runs from -1 to 1, as seen by the player to move. On an empty board, a goo
 
 ## How to Read Match Results
 
-Rates are from small samples, so 20 games give a standard error of up to about 0.11, and 100 games up to about 0.05. A deterministic player facing another deterministic player repeats games, which makes the sample smaller than it appears. Draws carry information as well: in tic-tac-toe, a high draw rate between strong players is what perfect play predicts, and it does not reveal weakness. The method reported by [Silver, Hubert, Schrittwieser, Antonoglou, Lai, Guez, Lanctot, Sifre, Kumaran, Graepel, Lillicrap, Simonyan and Hassabis (2018)](#ref-SHSAL...2018a) was also judged through many evaluation games against strong opponents, a standard that a short match cannot meet.
+Rates are from small samples, so 20 games give a standard error of up to about 0.11, and 100 games up to about 0.05. A deterministic player facing another deterministic player repeats games, which makes the sample smaller than it appears. Draws carry information as well: in tic-tac-toe, a high draw rate between strong players is what perfect play predicts, and it does not reveal weakness. The method reported by [Silver et al. (2018)](#ref-SHSAL...2018a) was also judged through many evaluation games against strong opponents, a standard that a short match cannot meet.
 
 ## How to Read Play in a Single Game
 

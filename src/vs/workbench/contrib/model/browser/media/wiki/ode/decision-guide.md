@@ -24,7 +24,7 @@ The panel's decision table gives the same order: a point estimate, a robust poin
 
 ## One start or many
 
-[Villaverde, Fröhlich, Weindl, Hasenauer and Banga (2019)](#ref-VFWHB2019a) found in their benchmarks that a multi-start of gradient-based local methods is often a successful strategy, thanks to recent advances in the calculation of parametric sensitivities, while a hybrid metaheuristic can perform better. [Raue, Schilling, Bachmann, Matteson, Schelker, Kaschek, Hug, Kreutz, Harms, Theis, Klingmüller and Timmer (2013)](#ref-RSBMS...2013a) found that multi-start deterministic optimisation with sensitivity equations and Latin-hypercube starts outperformed the other methods they compared.
+[Villaverde et al. (2019)](#ref-VFWHB2019a) found in their benchmarks that a multi-start of gradient-based local methods is often a successful strategy, thanks to recent advances in the calculation of parametric sensitivities, while a hybrid metaheuristic can perform better. [Raue et al. (2013)](#ref-RSBMS...2013a) found that multi-start deterministic optimisation with sensitivity equations and Latin-hypercube starts outperformed the other methods they compared.
 
 **Single-Start** is fast and useful for a first look, but its result depends on one start; **Multi-Start** with **n Starts** = 50 shows, through the waterfall, how often the best minimum is reached.
 
@@ -48,7 +48,7 @@ The PEtab.jl documentation describes forward-mode automatic differentiation with
 
 ## Your own problem
 
-**PEtab YAML (Optional)** loads a problem in the PEtab format of [Schmiester, Schälte, Bergmann, Camba, Dudkin, Egert, Fröhlich, Fuhrmann, Hauber, Kemmer, Lakrisenko, Loos, Merkt, Müller, Pathirana, Raimúndez, Refisch, Rosenblatt, Stapor, Städter, Wang, Wieland, Banga, Timmer, Villaverde, Sahle, Kreutz, Hasenauer and Weindl (2021)](#ref-SSBCD...2021a) instead of the built-in one: an SBML model and tables of conditions, observables, measurements and parameters, linked by a YAML file. The fits and profiles work as before; **Parameter Values** then has no true values to compare with, and **New Condition**, written for the Michaelis–Menten species, asks to be adapted.
+**PEtab YAML (Optional)** loads a problem in the PEtab format of [Schmiester et al. (2021)](#ref-SSBCD...2021a) instead of the built-in one: an SBML model and tables of conditions, observables, measurements and parameters, linked by a YAML file. The fits and profiles work as before; **Parameter Values** then has no true values to compare with, and **New Condition**, written for the Michaelis–Menten species, asks to be adapted.
 
 ## References
 

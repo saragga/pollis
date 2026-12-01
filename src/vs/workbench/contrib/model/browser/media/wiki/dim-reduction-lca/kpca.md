@@ -35,7 +35,7 @@ No probability model lies behind the scores, and the tab reports no test of k or
 
 ## What to Compare Kernel PCA With
 
-**PCA** is the first baseline, and a kernel result should beat it at the same k. The Manifold Learning panel uses graph-based relatives: Isomap and locally linear embedding can each be written as kernel PCA with a kernel built from the data ([Ham, Lee, Mika and Schölkopf (2004)](#ref-HLMS2004a)). The Neighbour Embedding panel is a further option when the aim is a plot of local neighbours and not scores that a later model will use. Only **PCA** and **Factor Analysis** provide feature weights in the Latent Component Analysis panel.
+**PCA** is the first baseline, and a kernel result should beat it at the same k. The Manifold Learning panel uses graph-based relatives: Isomap and locally linear embedding can each be written as kernel PCA with a kernel built from the data ([Ham et al. (2004)](#ref-HLMS2004a)). The Neighbour Embedding panel is a further option when the aim is a plot of local neighbours and not scores that a later model will use. Only **PCA** and **Factor Analysis** provide feature weights in the Latent Component Analysis panel.
 
 ## References
 

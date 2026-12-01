@@ -1,6 +1,6 @@
 # Retrieval-Augmented Generation — Factsheet
 
-**Retrieval-augmented generation** (RAG) answers a question from a collection of documents: the passages nearest to the question are found first, and a language model answers from them rather than from what it remembers. The name and the method's first full form are due to [Lewis, Perez, Piktus, Petroni, Karpukhin, Goyal, Küttler, Lewis, Yih, Rocktäschel, Riedel and Kiela (2020)](#ref-LPPPK...2020a).
+**Retrieval-augmented generation** (RAG) answers a question from a collection of documents: the passages nearest to the question are found first, and a language model answers from them rather than from what it remembers. The name and the method's first full form are due to [Lewis et al. (2020)](#ref-LPPPK...2020a).
 
 | | |
 |---|---|

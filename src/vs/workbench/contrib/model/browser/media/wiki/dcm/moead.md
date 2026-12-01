@@ -28,7 +28,7 @@ The original framework addresses unconstrained problems. Weight vectors know not
 
 ## Where MOEA/D Is Strong and Weak
 
-MOEA/D handles many objectives better than dominance-based methods, because comparison is by a scalar and not by dominance. A regular and smooth front is well served. Uniform weights do not suit all shapes, however: [Ishibuchi, Setoguchi, Masuda and Nojima (2017)](#ref-ISMN2017a) show that performance depends strongly on the front's shape. Disconnected or badly scaled fronts leave some weights without a distinct solution. **Weight Vectors** shows this for two objectives. Scale objectives first, as the weights assume comparable ranges.
+MOEA/D handles many objectives better than dominance-based methods, because comparison is by a scalar and not by dominance. A regular and smooth front is well served. Uniform weights do not suit all shapes, however: [Ishibuchi et al. (2017)](#ref-ISMN2017a) show that performance depends strongly on the front's shape. Disconnected or badly scaled fronts leave some weights without a distinct solution. **Weight Vectors** shows this for two objectives. Scale objectives first, as the weights assume comparable ranges.
 
 ## References
 

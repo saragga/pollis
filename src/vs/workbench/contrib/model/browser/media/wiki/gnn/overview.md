@@ -12,7 +12,7 @@ The graph convolution of [Kipf and Welling (2017)](#ref-KW2017a) multiplies the 
 
 ## How GAT Learns Which Neighbours Matter
 
-The graph attention network of [Veličković, Cucurull, Casanova, Romero, Liò and Bengio (2018)](#ref-VCCRL...2018a) computes a score for every edge from the features at its two ends, and turns the scores into weights across each node's neighbours. Several heads run in parallel and their outputs are joined, which steadies training. This suits graphs where neighbours differ widely in relevance. The extra parameters make **GAT** more prone to overfitting a small graph.
+The graph attention network of [Veličković et al. (2018)](#ref-VCCRL...2018a) computes a score for every edge from the features at its two ends, and turns the scores into weights across each node's neighbours. Several heads run in parallel and their outputs are joined, which steadies training. This suits graphs where neighbours differ widely in relevance. The extra parameters make **GAT** more prone to overfitting a small graph.
 
 ## How GraphSAGE Generalises to New Nodes
 
@@ -20,7 +20,7 @@ The graph attention network of [Veličković, Cucurull, Casanova, Romero, Liò a
 
 ## How the Temporal Tab Handles Changing Graphs
 
-EvolveGCN of [Pareja, Domeniconi, Chen, Ma, Suzumura, Kanezashi, Kaler, Schardl and Leiserson (2020)](#ref-PDCMS...2020a) handles a sequence of graph snapshots by making the convolution weights themselves change over time. The **Temporal GNN** tab uses the variant in which a recurrent cell evolves these weights from one snapshot to the next. The network processes snapshots in order, and the prediction reads the node embedding after the final one, so the target should belong to that final time.
+EvolveGCN of [Pareja et al. (2020)](#ref-PDCMS...2020a) handles a sequence of graph snapshots by making the convolution weights themselves change over time. The **Temporal GNN** tab uses the variant in which a recurrent cell evolves these weights from one snapshot to the next. The network processes snapshots in order, and the prediction reads the node embedding after the final one, so the target should belong to that final time.
 
 ## A Common Workflow for Graph Neural Networks
 

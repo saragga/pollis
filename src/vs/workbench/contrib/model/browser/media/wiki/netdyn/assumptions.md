@@ -4,17 +4,17 @@ What the two models take for granted: a fixed scale-free network, oscillators de
 
 ## A fixed, unweighted network
 
-Both models run on `barabasi_albert(N, 3)`, an undirected network in which every link counts the same, and the network does not change while the process runs. In the cascade, failed nodes stay in the graph but no longer take load. [Lindner, Lincoln, Drauschke, Koulen, Würfel, Plietzsch and Hellmann (2021)](#ref-LLDKW...2021a) build NetworkDynamics.jl for heterogeneous components, with their own parameters and even their own laws on every vertex and edge, together with events, algebraic constraints, delays and noise; the panel's Kuramoto model uses identical edges and vertices that differ only in their natural frequency.
+Both models run on `barabasi_albert(N, 3)`, an undirected network in which every link counts the same, and the network does not change while the process runs. In the cascade, failed nodes stay in the graph but no longer take load. [Lindner et al. (2021)](#ref-LLDKW...2021a) build NetworkDynamics.jl for heterogeneous components, with their own parameters and even their own laws on every vertex and edge, together with events, algebraic constraints, delays and noise; the panel's Kuramoto model uses identical edges and vertices that differ only in their natural frequency.
 
 ## Phase oscillators
 
-The Kuramoto model, as [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) present it, describes each oscillator by its phase alone, interacting through the sine of the phase differences. Its classic analysis assumes a frequency density g(ω) that is unimodal and symmetric, centred at zero after a shift; the panel's normal distribution with mean zero meets that assumption, and **sigma (freq.)** sets its width.
+The Kuramoto model, as [Rodrigues et al. (2016)](#ref-RPJK2016a) present it, describes each oscillator by its phase alone, interacting through the sine of the phase differences. Its classic analysis assumes a frequency density g(ω) that is unimodal and symmetric, centred at zero after a shift; the panel's normal distribution with mean zero meets that assumption, and **sigma (freq.)** sets its width.
 
 The review also covers extensions that the panel does not include, such as noise, inertia and time delays in the coupling.
 
 ## The coupling normalisation
 
-On a network, the strength of the coupling can be normalised in several ways, by N, by the mean degree or by the degree of each node, and [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a) stress that the choice is not unique and matters for the onset of synchronisation. With λ/k_i, the normalisation by degree neutralises the heterogeneity that the network imposes on the field each node feels.
+On a network, the strength of the coupling can be normalised in several ways, by N, by the mean degree or by the degree of each node, and [Rodrigues et al. (2016)](#ref-RPJK2016a) stress that the choice is not unique and matters for the onset of synchronisation. With λ/k_i, the normalisation by degree neutralises the heterogeneity that the network imposes on the field each node feels.
 
 The panel's code adds K sin(θ_j − θ_i) for every neighbour, without normalisation, so the effective coupling of a node grows with its degree, as the review's mean-field form dθ_i/dt = ω_i + λ r k_i sin(ψ − θ_i) shows. **K (coupling)** therefore differs in scale from the λ of the complete graph, where each term is divided by N.
 

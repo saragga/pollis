@@ -4,7 +4,7 @@ Automatic differentiation computes the exact derivative of a program, operation 
 
 ## What Automatic Differentiation Is
 
-A program is a long composition of simple operations, each with a known derivative. Automatic differentiation applies the chain rule along that composition and carries numbers, not formulas. The result is exact up to rounding error, at a cost that is a small multiple of evaluating the function. Loops and branches pose no special problem, since only the path actually taken is differentiated. [Baydin, Pearlmutter, Radul and Siskind (2018)](#ref-BPRS2018a) give the standard survey, and clarify how it differs from symbolic and numerical methods.
+A program is a long composition of simple operations, each with a known derivative. Automatic differentiation applies the chain rule along that composition and carries numbers, not formulas. The result is exact up to rounding error, at a cost that is a small multiple of evaluating the function. Loops and branches pose no special problem, since only the path actually taken is differentiated. [Baydin et al. (2018)](#ref-BPRS2018a) give the standard survey, and clarify how it differs from symbolic and numerical methods.
 
 ## How AD Differs from Finite Differences and Symbolic Algebra
 

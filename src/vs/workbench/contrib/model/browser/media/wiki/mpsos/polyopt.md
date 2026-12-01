@@ -28,7 +28,7 @@ The constraint of the code is
 
 with `S = @set ...` built from **Domain** and t maximised. The SumOfSquares.jl documentation calls the result a Putinar certificate: sums of squares σ_i are searched so that the degree of each σ_i g_i does not exceed `maxdegree`. **Relaxation Degree** sets d, the 2k of the previous section.
 
-Left unset, `maxdegree` would default, as the documentation explains, to the largest degree among the monomials and the multipliers of the domain, so that at least constant multipliers can be used. [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a) wrote the package.
+Left unset, `maxdegree` would default, as the documentation explains, to the largest degree among the monomials and the multipliers of the domain, so that at least constant multipliers can be used. [Legat et al. (2023)](#ref-LWLP2023a) wrote the package.
 
 ## Putinar's theorem
 

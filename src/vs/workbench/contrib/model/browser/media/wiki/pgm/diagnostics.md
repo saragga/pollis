@@ -12,7 +12,7 @@ A curve that climbs towards the dashed line and stays there shows a policy that 
 
 **Policy Entropy** plots the mean entropy of the action distribution over the states of each batch. As its description says, a high entropy means exploring and a low one committed, with log 2 for the uniform policy of two actions, where every run starts.
 
-[Sutton and Barto (2018)](#ref-SB2018a) require in practice that the policy never become deterministic, to ensure exploration, and note that a soft-max in action preferences can approach a deterministic policy. [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) mention adding an entropy bonus to the objective to ensure sufficient exploration, as suggested in earlier work; the panel's objectives have no such bonus, so the entropy shows what the updates alone do to exploration.
+[Sutton and Barto (2018)](#ref-SB2018a) require in practice that the policy never become deterministic, to ensure exploration, and note that a soft-max in action preferences can approach a deterministic policy. [Schulman et al. (2017)](#ref-SWDRK2017a) mention adding an entropy bonus to the objective to ensure sufficient exploration, as suggested in earlier work; the panel's objectives have no such bonus, so the entropy shows what the updates alone do to exploration.
 
 ## Gradient norm
 
@@ -24,13 +24,13 @@ The advantages that weight the gradient are normalised within each batch, to mea
 
 **KL Divergence** plots the mean KL divergence between the policy before and after each update, over the states of the batch. As its description says, PPO and TRPO keep it small, while REINFORCE does not control it; for TRPO, a dashed line marks **Max KL**.
 
-[Schulman, Levine, Moritz, Jordan and Abbeel (2015)](#ref-SLMJA2015a) constrain the average KL divergence, a heuristic approximation of the maximum over states that the theory calls for, and [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) design the clipped surrogate to remove the incentive for large changes in the probability ratio.
+[Schulman et al. (2015)](#ref-SLMJA2015a) constrain the average KL divergence, a heuristic approximation of the maximum over states that the theory calls for, and [Schulman et al. (2017)](#ref-SWDRK2017a) design the clipped surrogate to remove the incentive for large changes in the probability ratio.
 
 ## Variation across seeds
 
 **Seed Stability** plots the learning curves of the selected algorithm for seeds 1 to 5, with all other settings unchanged. Different seeds give different start states and actions, and so different batches and updates.
 
-Published comparisons average over several runs for the same reason: [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) ran each algorithm with three random seeds on each environment, and [Schulman, Levine, Moritz, Jordan and Abbeel (2015)](#ref-SLMJA2015a) show learning curves averaged across five runs of each algorithm.
+Published comparisons average over several runs for the same reason: [Schulman et al. (2017)](#ref-SWDRK2017a) ran each algorithm with three random seeds on each environment, and [Schulman et al. (2015)](#ref-SLMJA2015a) show learning curves averaged across five runs of each algorithm.
 
 ## The critic
 

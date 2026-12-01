@@ -18,7 +18,7 @@ The Pareto optimal solutions form the Pareto set in decision space, and their ob
 
 | Algorithm | Selection | Source |
 |---|---|---|
-| **NSGA-II** | Non-dominated sorting, then crowding distance | [Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) |
+| **NSGA-II** | Non-dominated sorting, then crowding distance | [Deb et al. (2002)](#ref-DPAM2002a) |
 | **NSGA-III** | Non-dominated sorting, then closeness to reference points | [Deb and Jain (2014)](#ref-DJ2014a) |
 | **SPEA2** | Strength-based fitness, density estimation and an archive | [Zitzler, Laumanns and Thiele (2001)](#ref-ZLT2001a) |
 | **SMS-EMOA** | Non-dominated sorting, then hypervolume contribution | [Beume, Naujoks and Emmerich (2007)](#ref-BNE2007a) |

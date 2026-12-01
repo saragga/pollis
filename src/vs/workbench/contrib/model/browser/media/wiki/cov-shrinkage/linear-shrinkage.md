@@ -22,7 +22,7 @@ The code runs `cov(LinearShrinkage(target, method), X)`, makes the result dense 
 |---|---|---|
 | `:lw` | [Ledoit and Wolf (2004a)](#ref-LW2004a), with [Ledoit and Wolf (2004b)](#ref-LW2004b) for constant correlation | The default, with no assumption of Gaussian data |
 | `:ss` | [Schäfer and Strimmer (2005)](#ref-SS2005a) | A rule used across a range of targets |
-| `:rblw` | [Chen, Wiesel, Eldar and Hero (2010)](#ref-CWEH2010a) | Improves `:lw` for Gaussian data |
+| `:rblw` | [Chen et al. (2010)](#ref-CWEH2010a) | Improves `:lw` for Gaussian data |
 | `:oas` | The same work | Aims at lower error for Gaussian data and small n |
 
 The tooltip for **Shrinkage Method** notes that `:rblw` and `:oas` take the DiagonalCommonVariance target only.

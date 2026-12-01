@@ -43,7 +43,7 @@ The rows a network rebuilds worst can be treated as candidates for anomalies, an
 
 ## Where the Autoencoder Tab Misleads
 
-Low reconstruction error does not make the codes meaningful: distances in `Z` follow no fixed scale, and two runs can give different axes. The space between training codes need not decode to anything realistic. **Generate Samples** fits a Gaussian to `Z` and decodes draws from it, which is rough when the codes are not Gaussian, and the output carries no noise on top of the decoder. Its units are those of **Feature Matrix**. The tab also adds no noise to its inputs, so it does not train the denoising form of [Vincent, Larochelle, Bengio and Manzagol (2008)](#ref-VLBM2008a); that form needs a change to `loss`.
+Low reconstruction error does not make the codes meaningful: distances in `Z` follow no fixed scale, and two runs can give different axes. The space between training codes need not decode to anything realistic. **Generate Samples** fits a Gaussian to `Z` and decodes draws from it, which is rough when the codes are not Gaussian, and the output carries no noise on top of the decoder. Its units are those of **Feature Matrix**. The tab also adds no noise to its inputs, so it does not train the denoising form of [Vincent et al. (2008)](#ref-VLBM2008a); that form needs a change to `loss`.
 
 ## What to Compare an Autoencoder With
 

@@ -36,7 +36,7 @@ The number of function evaluations, printed by **Front Statistics**, measures th
 
 The non-dominated set may contain solutions that violate a constraint. `all_feasible` in the main output and **Front Statistics** report this, and `max_violation` gives the largest sum of violations.
 
-[Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) modify dominance to handle constraints, and the Metaheuristics.jl documentation of each algorithm defines feasibility as gᵢ(x) ≤ 0 and hⱼ(x) = 0. The default problem has two inequality constraints, and **Decision Space** shows where in the box of **Bounds** the non-dominated solutions lie.
+[Deb et al. (2002)](#ref-DPAM2002a) modify dominance to handle constraints, and the Metaheuristics.jl documentation of each algorithm defines feasibility as gᵢ(x) ≤ 0 and hⱼ(x) = 0. The default problem has two inequality constraints, and **Decision Space** shows where in the box of **Bounds** the non-dominated solutions lie.
 
 ## References
 

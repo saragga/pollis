@@ -18,7 +18,7 @@ The panel's softmax of linear action preferences meets both conditions: every ac
 
 The policy gradient theorem weights states by the on-policy distribution, the distribution of states under the policy being improved, as [Sutton and Barto (2018)](#ref-SB2018a) write. Each batch of **Episodes per Update** episodes is therefore collected with the current policy, and used for one update before a new batch is collected.
 
-PPO and TRPO evaluate the new policy on the batch of the old one through the probability ratio π_θ(aₜ|sₜ) / π_θold(aₜ|sₜ), which [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) and [Schulman, Levine, Moritz, Jordan and Abbeel (2015)](#ref-SLMJA2015a) use in their surrogate objectives; the clip and the KL limit keep the new policy close to the one that collected the data.
+PPO and TRPO evaluate the new policy on the batch of the old one through the probability ratio π_θ(aₜ|sₜ) / π_θold(aₜ|sₜ), which [Schulman et al. (2017)](#ref-SWDRK2017a) and [Schulman et al. (2015)](#ref-SLMJA2015a) use in their surrogate objectives; the clip and the KL limit keep the new policy close to the one that collected the data.
 
 ## A baseline that ignores the action
 
@@ -34,7 +34,7 @@ The panel keeps **Learning Rate** constant and uses Adam, by [Kingma and Ba (201
 
 ## Local optima
 
-[Sutton, McAllester, Singh and Mansour (2000)](#ref-SMSM2000a) prove that a version of policy iteration with arbitrary differentiable function approximation converges to a locally optimal policy. In the panel, the policy class is the linear softmax, and every run starts from the uniform policy.
+[Sutton et al. (2000)](#ref-SMSM2000a) prove that a version of policy iteration with arbitrary differentiable function approximation converges to a locally optimal policy. In the panel, the policy class is the linear softmax, and every run starts from the uniform policy.
 
 **Seed Stability** runs the selected algorithm with seeds 1 to 5; different seeds give different episodes and can lead to different final policies.
 

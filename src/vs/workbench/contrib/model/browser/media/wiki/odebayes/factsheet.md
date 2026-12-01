@@ -41,11 +41,11 @@ Both draw 500 adaptation samples, which are discarded, before the samples kept, 
 | Result | Source |
 |---|---|
 | The No-U-Turn sampler, with its path length and step size adapted | [Hoffman and Gelman (2014)](#ref-HG2014a) |
-| R-hat under 1.01, at least four chains and an effective sample size over 400 | [Vehtari, Gelman, Simpson, Carpenter and Bürkner (2021)](#ref-VGSCB2021a) |
-| HMC samplers in Julia | [Xu, Ge, Tebbutt, Tarek, Trapp and Ghahramani (2020)](#ref-XGTTT...2020a) |
-| PEtab.jl and its log-posterior density | [Persson, Fröhlich, Grein, Loman, Ognissanti, Hasselgren, Hasenauer and Cvijovic (2025)](#ref-PFGLO...2025a) |
-| A standard format for estimation problems, with priors in its parameter table | [Schmiester, Schälte, Bergmann, Camba, Dudkin, Egert, Fröhlich, Fuhrmann, Hauber, Kemmer, Lakrisenko, Loos, Merkt, Müller, Pathirana, Raimúndez, Refisch, Rosenblatt, Stapor, Städter, Wang, Wieland, Banga, Timmer, Villaverde, Sahle, Kreutz, Hasenauer and Weindl (2021)](#ref-SSBCD...2021a) |
-| Catalyst.jl and ModelingToolkit | [Loman, Ma, Ilin, Gowda, Korsbo, Yewale, Rackauckas and Isaacson (2023)](#ref-LMIGK...2023a), [Ma, Gowda, Anantharaman, Laughman, Shah and Rackauckas (2021)](#ref-MGALS...2021a) |
+| R-hat under 1.01, at least four chains and an effective sample size over 400 | [Vehtari et al. (2021)](#ref-VGSCB2021a) |
+| HMC samplers in Julia | [Xu et al. (2020)](#ref-XGTTT...2020a) |
+| PEtab.jl and its log-posterior density | [Persson et al. (2025)](#ref-PFGLO...2025a) |
+| A standard format for estimation problems, with priors in its parameter table | [Schmiester et al. (2021)](#ref-SSBCD...2021a) |
+| Catalyst.jl and ModelingToolkit | [Loman et al. (2023)](#ref-LMIGK...2023a), [Ma et al. (2021)](#ref-MGALS...2021a) |
 
 ## References
 

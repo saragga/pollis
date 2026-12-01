@@ -60,7 +60,7 @@ On a Riemannian submanifold of a Euclidean space, the Riemannian gradient is the
 | Compare | How do the solvers, limits and tolerances trade off? |
 | Interpret | What does the solution mean, and how far did the run travel? |
 
-The solvers come from `Manopt.jl`, described by [Bergmann (2022)](#ref-Ber2022a), and the manifolds from `Manifolds.jl`, described by [Axen, Baran, Bergmann and Rzecki (2023)](#ref-ABBR2023a).
+The solvers come from `Manopt.jl`, described by [Bergmann (2022)](#ref-Ber2022a), and the manifolds from `Manifolds.jl`, described by [Axen et al. (2023)](#ref-ABBR2023a).
 
 ## References
 

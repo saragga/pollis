@@ -34,7 +34,7 @@ The SumOfSquares.jl documentation distinguishes three duals of a constraint writ
 | `moments(cref)` | The dual of the equality between p and the certificate, possibly with more monomials |
 | `moment_matrix(cref)` | The dual of the constraint that s_0 is a sum of squares, the matrix of moments |
 
-**Dual Certificate** prints `moment_matrix(c)`, and for **Polynomial Optimisation** also `lagrangian_multipliers(c)`, which the documentation describes as one multiplier for each inequality of the domain and none for the equalities. SumOfSquares.jl is the work of [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a).
+**Dual Certificate** prints `moment_matrix(c)`, and for **Polynomial Optimisation** also `lagrangian_multipliers(c)`, which the documentation describes as one multiplier for each inequality of the domain and none for the equalities. SumOfSquares.jl is the work of [Legat et al. (2023)](#ref-LWLP2023a).
 
 ## From moments to points
 

@@ -38,7 +38,7 @@ Asking for the largest t such that p − t is a sum of squares gives a lower bou
 | Matrix analysis | Sufficient conditions for copositivity |
 | Probability | Bounds on probabilities |
 
-[Parrilo (2003)](#ref-Par2003a) applies the method to global bounds, quadratic programming and copositivity, and the tutorials of SumOfSquares.jl, by [Legat, Weisser, Lofberg and Parrilo (2023)](#ref-LWLP2023a), cover Lyapunov function search, barrier certificates for collision avoidance and bounds in probability.
+[Parrilo (2003)](#ref-Par2003a) applies the method to global bounds, quadratic programming and copositivity, and the tutorials of SumOfSquares.jl, by [Legat et al. (2023)](#ref-LWLP2023a), cover Lyapunov function search, barrier certificates for collision avoidance and bounds in probability.
 
 ## How the panel is organised
 

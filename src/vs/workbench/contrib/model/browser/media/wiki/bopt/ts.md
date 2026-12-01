@@ -12,7 +12,7 @@ The code calls `ThompsonSamplingSimple()`, the simple form. It draws an independ
 
 ## Why Thompson Sampling Suits Parallel Evaluations
 
-Rules such as **Expected Improvement** are deterministic, so several workers given the same data would pick the same point, unless special steps prevent it. Thompson sampling gives each worker a different draw. [Kandasamy, Krishnamurthy, Schneider and Póczos (2017)](#ref-KKSP2017a) analyse that scheme, including asynchronous workers. Panel runs are sequential, so this benefit does not show here. It matters when several evaluations can run together, as with a cluster or a laboratory.
+Rules such as **Expected Improvement** are deterministic, so several workers given the same data would pick the same point, unless special steps prevent it. Thompson sampling gives each worker a different draw. [Kandasamy et al. (2017)](#ref-KKSP2017a) analyse that scheme, including asynchronous workers. Panel runs are sequential, so this benefit does not show here. It matters when several evaluations can run together, as with a cluster or a laboratory.
 
 ## Which Inputs the Thompson Sampling Tab Uses
 
@@ -24,7 +24,7 @@ Needing no tuning, and no incumbent, makes it attractive. It handles noise natur
 
 ## What to Compare Thompson Sampling With
 
-**Acquisition Comparison** gives a fair test over seeds. **Run Consistency** measures spread, and a wide range is to be expected. **Evaluation Scatter** usually shows wider coverage than **Probability of Improvement**. Compare on the final best value, and not on any single run. The simple form used by the tab may rank differently from an exact posterior draw in the literature, so a comparison with published results needs that caveat. [Shahriari, Swersky, Wang, Adams and de Freitas (2016)](#ref-SSWAF2016a) review the family.
+**Acquisition Comparison** gives a fair test over seeds. **Run Consistency** measures spread, and a wide range is to be expected. **Evaluation Scatter** usually shows wider coverage than **Probability of Improvement**. Compare on the final best value, and not on any single run. The simple form used by the tab may rank differently from an exact posterior draw in the literature, so a comparison with published results needs that caveat. [Shahriari et al. (2016)](#ref-SSWAF2016a) review the family.
 
 ## References
 

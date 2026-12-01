@@ -41,7 +41,7 @@ Beliefs form a continuous space, so an exact solution is hard for all but small 
 | Global | Once, in advance | A policy for every state or belief | Value iteration, QMDP, SARSOP |
 | Online | At each decision | One action for the current situation | MCTS, POMCP |
 
-Online planners spend effort only on situations that actually arise, which suits problems too large for a full policy. They are described in the survey of [Browne, Powley, Whitehouse, Lucas, Cowling, Rohlfshagen, Tavener, Perez, Samothrakis and Colton (2012)](#ref-BPWLC...2012a). **Global vs Online Planning** runs the two on the same problem.
+Online planners spend effort only on situations that actually arise, which suits problems too large for a full policy. They are described in the survey of [Browne et al. (2012)](#ref-BPWLC...2012a). **Global vs Online Planning** runs the two on the same problem.
 
 ## What the panel leaves out
 

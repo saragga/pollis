@@ -10,7 +10,7 @@ C_Δ = 3 × number of triangles / number of connected triplets
 
 and the factor 3 counts each triangle once for each of its three triplets. The two are not equivalent: in a double star, ⟨C⟩ tends to 1 while C_Δ falls like 1/N. [Humphries and Gurney (2008)](#ref-HG2008a) find them often in good agreement, but differing by an order of magnitude for some networks.
 
-The panel prints both: `global_clustering_coefficient` of Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), and the mean of `local_clustering_coefficient`, which returns the local coefficients node by node. The second is the clustering of [Watts and Strogatz (1998)](#ref-WS1998a), the average of the local coefficients.
+The panel prints both: `global_clustering_coefficient` of Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), and the mean of `local_clustering_coefficient`, which returns the local coefficients node by node. The second is the clustering of [Watts and Strogatz (1998)](#ref-WS1998a), the average of the local coefficients.
 
 ## Reading the comparison
 

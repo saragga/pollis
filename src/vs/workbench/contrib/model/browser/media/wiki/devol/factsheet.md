@@ -12,7 +12,7 @@
 | Main functions | `search`, `crossover`, `pick`, `record!` |
 | Printed result | `best_point`, `best_value`, `evaluations` |
 
-The CMA-ES comparison comes from the package of [Wilde, Thiem, Leo, Gupta, Haselgrove, Molina and Churavy (2021)](#ref-WTLGH...2021a).
+The CMA-ES comparison comes from the package of [Wilde et al. (2021)](#ref-WTLGH...2021a).
 
 ## What the Inputs of the Panel Default To
 

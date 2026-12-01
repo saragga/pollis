@@ -471,7 +471,37 @@ export function tomlToPanelData(data: TomlValue): IScaffoldPanelData {
 		}
 	}
 	Object.assign(panel, timeArrowData(data) ?? minimalData(data));
+	citeChoices(panel, asTables(panel.references));
 	return panel as unknown as IScaffoldPanelData;
+}
+
+/**
+ * Each choice of the panel that names a work of its references by its key (`cite`) gets its citation: the authors'
+ * surnames, as the wikis cite them (two joined by and, three listed, four or more the first and et al.), its year,
+ * and its DOI's link, else its address. A key the references lack, or whose work is not read
+ * yet (a toolbox's TOML read in the app), cites nothing.
+ */
+function citeChoices(value: unknown, references: readonly TomlValue[]): void {
+	if (Array.isArray(value)) {
+		value.forEach(item => citeChoices(item, references));
+		return;
+	}
+	if (typeof value !== 'object' || value === null) {
+		return;
+	}
+	const table = value as TomlValue;
+	const reference = typeof table.cite === 'string' ? references.find(candidate => candidate.key === table.cite) : undefined;
+	const authors = reference ? asText(reference.authors).replace(/\s*et al\.$/, '').split(';').map(name => name.split(',')[0].trim()).filter(name => name) : [];
+	if (reference && authors.length && typeof reference.year === 'number') {
+		const names = authors.length === 1 ? authors[0]
+			: authors.length > 3 ? `${authors[0]} et al.`
+			: `${authors.slice(0, -1).join(', ')} and ${authors[authors.length - 1]}`;
+		const url = asText(reference.doi) ? `https://doi.org/${asText(reference.doi)}` : asText(reference.url);
+		table.citation = { text: `${names}, ${reference.year}`, ...(url ? { url } : {}) };
+	}
+	for (const child of Object.values(table)) {
+		citeChoices(child, references);
+	}
 }
 
 function asTable(value: unknown): TomlValue {
@@ -514,6 +544,7 @@ function stepInputs(value: unknown): IModelInput[] {
 					...(asText(option.when) ? { when: asText(option.when) } : {}),
 					...(option.disabled === true ? { disabled: true } : {}),
 					...(kind === 'radio' && asName(option.input) ? { input: asName(option.input) } : {}),
+					...(kind === 'radio' && asText(option.cite) ? { cite: asText(option.cite) } : {}),
 				})),
 			} : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
@@ -544,7 +575,7 @@ function stepInputs(value: unknown): IModelInput[] {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value: unknown): IModelStepView[] {
-	const kinds: readonly IModelStepView['kind'][] = ['layout', 'lineText', 'model', 'textCompare'];
+	const kinds: readonly IModelStepView['kind'][] = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet'];
 	return asTables(value).filter(view => kinds.includes(view.kind as IModelStepView['kind']) && asText(view.file)).map(view => ({
 		kind: view.kind as IModelStepView['kind'],
 		file: asText(view.file),
@@ -607,6 +638,7 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		id: asName(step.id) || String(index + 1),
 		inputs: stepInputs(step.inputs),
 		code: asText(step.code),
+		...(asText(step.codeTitle) ? { codeTitle: asText(step.codeTitle) } : {}),
 		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
 		actions: stepActions(step.actions),
 		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
@@ -639,6 +671,7 @@ function minimalData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro
 			description: asText(row.description),
 			cells: columns.map(column => asText(row[column.id])),
 			code: asText(row.code).replace(/^\n+|\s+$/g, ''),
+			...(asText(row.codeTitle) ? { codeTitle: asText(row.codeTitle) } : {}),
 			steps: modelSteps(row.steps),
 		})),
 	};

@@ -8,7 +8,7 @@ A tiny error along the orbit changes roughly as e^(λt). A system with n variabl
 
 ## How the Code Computes Them
 
-`lyapunov` follows two nearby orbits, measures their growing separation, and rescales it to keep it small. `lyapunovspectrum` follows the system with several tangent directions, and it re-orthogonalises them at regular intervals, so that they do not collapse onto the fastest one. [Benettin, Galgani, Giorgilli and Strelcyn (1980)](#ref-BGGS1980a) set out that scheme. Both drop a transient of 100 time units, so that the estimate is taken on the attractor, and both average over **Integration time (T)**.
+`lyapunov` follows two nearby orbits, measures their growing separation, and rescales it to keep it small. `lyapunovspectrum` follows the system with several tangent directions, and it re-orthogonalises them at regular intervals, so that they do not collapse onto the fastest one. [Benettin et al. (1980)](#ref-BGGS1980a) set out that scheme. Both drop a transient of 100 time units, so that the estimate is taken on the attractor, and both average over **Integration time (T)**.
 
 ## What the Lorenz Values Should Be
 

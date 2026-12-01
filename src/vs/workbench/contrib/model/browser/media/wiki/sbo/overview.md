@@ -10,7 +10,7 @@ In the foreword to [Forrester, Sóbester and Keane (2008)](#ref-FSK2008a), Donal
 
 ## Computer experiments
 
-[Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a) describe a computer experiment as a number of runs of a code with various inputs, and note that the output of many such codes is deterministic: rerunning the code with the same inputs gives identical observations. Their approach models the deterministic output as the realisation of a stochastic process, which gives a statistical basis for choosing the inputs and estimates of the uncertainty of predictions.
+[Sacks et al. (1989)](#ref-SWMW1989a) describe a computer experiment as a number of runs of a code with various inputs, and note that the output of many such codes is deterministic: rerunning the code with the same inputs gives identical observations. Their approach models the deterministic output as the realisation of a stochastic process, which gives a statistical basis for choosing the inputs and estimates of the uncertainty of predictions.
 
 [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) call this the DACE stochastic process model, after the title of that paper, and use it for global optimisation. The **Kriging** tab follows the same idea with a Gaussian-process surrogate.
 

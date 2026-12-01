@@ -21,7 +21,7 @@ With a linear model, the predicted outputs depend linearly on the planned input 
 
 The result is a convex quadratic program, with a single optimum that a solver finds reliably and fast. [Rawlings, Mayne and Diehl (2017)](#ref-RMD2017a) build their introduction to MPC on this linear quadratic problem, and treat linear systems with control and state constraints among their examples.
 
-The default solver is OSQP, an operator-splitting method by [Stellato, Banjac, Goulart, Bemporad and Boyd (2020)](#ref-SBGBB2020a). It can be replaced through the `optim` keyword with any quadratic programming solver that JuMP supports.
+The default solver is OSQP, an operator-splitting method by [Stellato et al. (2020)](#ref-SBGBB2020a). It can be replaced through the `optim` keyword with any quadratic programming solver that JuMP supports.
 
 ## How is the state estimated?
 

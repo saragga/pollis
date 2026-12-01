@@ -10,8 +10,8 @@ The pair makes a **cardinality constraint**, the nonlinear analogue of best-subs
 
 ## The Tabs: SCIP, Juniper and Bonmin
 - **SCIP**: branch and cut with spatial branching on the nonconvex terms ([Achterberg (2009)](#ref-Ach2009a)).
-- **Juniper**: branch and bound in Julia, with Ipopt solving the relaxation at each node ([Kröger, Coffrin, Hijazi and Nagarajan (2018)](#ref-KCHN2018a)).
-- **Bonmin**: branch and bound of the COIN-OR project, with Ipopt solving the relaxation at each node, called through an AMPL NL file ([Bonami and 10 coauthors (2008)](#ref-BBCCG...2008a)).
+- **Juniper**: branch and bound in Julia, with Ipopt solving the relaxation at each node ([Kröger et al. (2018)](#ref-KCHN2018a)).
+- **Bonmin**: branch and bound of the COIN-OR project, with Ipopt solving the relaxation at each node, called through an AMPL NL file ([Bonami et al. (2008)](#ref-BBCCG...2008a)).
 How the three search the tree is in [Branch and Bound](minlp.md).
 
 ## Working Through the Panel

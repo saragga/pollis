@@ -4,7 +4,7 @@ The **Latent Semantic Analysis** panel represents documents and terms in a space
 
 ## The idea
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) introduced the method, as latent semantic indexing, for automatic indexing and retrieval. They start from a problem of matching the words of queries with the words of documents: there are many ways to express a given concept, so the terms of a query may not match those of a relevant document, and most words have several meanings, so a query may match documents of no interest.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) introduced the method, as latent semantic indexing, for automatic indexing and retrieval. They start from a problem of matching the words of queries with the words of documents: there are many ways to express a given concept, so the terms of a query may not match those of a relevant document, and most words have several meanings, so a query may match documents of no interest.
 
 Their approach treats the unreliability of observed term-document associations as a statistical problem. They assume an underlying latent semantic structure, partially obscured by the randomness of word choice, estimate it, and describe terms and documents by that structure.
 
@@ -12,7 +12,7 @@ Their approach treats the unreliability of observed term-document associations a
 
 The panel's first bullet describes LSA as a low-rank SVD approximation of the TF-IDF matrix that captures latent semantic structure across documents.
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) decompose a term by document matrix by singular value decomposition, keep the k largest singular values, and obtain the rank-k matrix closest to the original in the least-squares sense. Terms and documents become vectors of k factor values, and the dot product or cosine between two vectors gives their similarity. The SVD page gives the decomposition, and the Dimensionality page the choice of k.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) decompose a term by document matrix by singular value decomposition, keep the k largest singular values, and obtain the rank-k matrix closest to the original in the least-squares sense. Terms and documents become vectors of k factor values, and the dot product or cosine between two vectors gives their similarity. The SVD page gives the decomposition, and the Dimensionality page the choice of k.
 
 ## Packages
 
@@ -34,7 +34,7 @@ Each action rebuilds the corpus from **Corpus** and computes its own SVD.
 
 ## Uses
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) tested the method on two standard document collections with queries and relevance judgements, MED and CISI. Queries were placed in the space as pseudo-documents, and documents were ranked by their cosine with the query. [Dumais (2004)](#ref-Dum2004a) reviews the applications of LSA, among them information retrieval, information filtering and cross-language retrieval, as well as its use in modelling human memory and the computational issues it raises.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) tested the method on two standard document collections with queries and relevance judgements, MED and CISI. Queries were placed in the space as pseudo-documents, and documents were ranked by their cosine with the query. [Dumais (2004)](#ref-Dum2004a) reviews the applications of LSA, among them information retrieval, information filtering and cross-language retrieval, as well as its use in modelling human memory and the computational issues it raises.
 
 ## Wikis and notebooks
 

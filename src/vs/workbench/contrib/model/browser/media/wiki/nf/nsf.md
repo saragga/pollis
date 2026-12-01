@@ -1,6 +1,6 @@
 # Neural Spline Flows
 
-The **Neural Spline** tab uses coupling layers with a rational-quadratic spline in place of an affine map, after [Durkan, Bekasov, Murray and Papamakarios (2019)](#ref-DBMP2019a). The spline form goes back to the monotone interpolation of [Gregory and Delbourgo (1982)](#ref-GD1982a).
+The **Neural Spline** tab uses coupling layers with a rational-quadratic spline in place of an affine map, after [Durkan et al. (2019)](#ref-DBMP2019a). The spline form goes back to the monotone interpolation of [Gregory and Delbourgo (1982)](#ref-GD1982a).
 
 ## What a Rational-Quadratic Spline Coupling Layer Computes
 

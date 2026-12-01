@@ -4,7 +4,7 @@ Actor-critic methods learn a controller from experience by training two networks
 
 ## What Actor-Critic Methods Do
 
-An actor is a policy, which chooses an action in each state. A critic estimates how good a state or an action is. The critic learns from observed rewards, and the actor changes in the direction that the critic favours. Using returns alone to train a policy gives noisy updates, and a pure value method must search over actions at every step, which is hard when actions are continuous. Pairing the two networks eases both problems. [Sutton and Barto (2018)](#ref-SB2018a) give the standard account, and [Sutton, McAllester, Singh and Mansour (2000)](#ref-SMSM2000a) give the policy gradient result behind it.
+An actor is a policy, which chooses an action in each state. A critic estimates how good a state or an action is. The critic learns from observed rewards, and the actor changes in the direction that the critic favours. Using returns alone to train a policy gives noisy updates, and a pure value method must search over actions at every step, which is hard when actions are continuous. Pairing the two networks eases both problems. [Sutton and Barto (2018)](#ref-SB2018a) give the standard account, and [Sutton et al. (2000)](#ref-SMSM2000a) give the policy gradient result behind it.
 
 ## Which Task the Actor-Critic Methods Panel Trains On
 
@@ -20,7 +20,7 @@ Each tab pushes a unit mass along a line to the origin. The state holds position
 
 ## Where Each Algorithm in the Panel Comes From
 
-**A2C** is the synchronous form of the advantage method of [Mnih, Puigdomènech Badia, Mirza, Graves, Lillicrap, Harley, Silver and Kavukcuoglu (2016)](#ref-MBMGL...2016a). **SAC** follows [Haarnoja, Zhou, Abbeel and Levine (2018)](#ref-HZAL2018a), who add policy entropy to the objective. **TD3** comes from [Fujimoto, van Hoof and Meger (2018)](#ref-FHM2018a), who target the overestimation of values in deterministic actor-critic learning. Later work changed some details of each, so a tab may differ from the first paper.
+**A2C** is the synchronous form of the advantage method of [Mnih et al. (2016)](#ref-MBMGL...2016a). **SAC** follows [Haarnoja et al. (2018)](#ref-HZAL2018a), who add policy entropy to the objective. **TD3** comes from [Fujimoto, van Hoof and Meger (2018)](#ref-FHM2018a), who target the overestimation of values in deterministic actor-critic learning. Later work changed some details of each, so a tab may differ from the first paper.
 
 ## What Code the Actor-Critic Methods Panel Generates
 

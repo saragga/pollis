@@ -1,6 +1,6 @@
 # Benchmark Embedding and Reranking Models — Factsheet
 
-**Benchmark Embedding and Reranking Models** runs the embedding models and the rerankers of this computer on published retrieval benchmarks, SciFact and SCIDOCS, as [Thakur, Reimers, Rücklé, Srivastava and Gurevych (2021)](#ref-TRRSG2021a) run them in BEIR. Each benchmark is a set of queries, each with the documents relevant to it, searched among the benchmark's own documents, and each query is scored by the first 10 documents found.
+**Benchmark Embedding and Reranking Models** runs the embedding models and the rerankers of this computer on published retrieval benchmarks, SciFact and SCIDOCS, as [Thakur et al. (2021)](#ref-TRRSG2021a) run them in BEIR. Each benchmark is a set of queries, each with the documents relevant to it, searched among the benchmark's own documents, and each query is scored by the first 10 documents found.
 
 | | |
 |---|---|

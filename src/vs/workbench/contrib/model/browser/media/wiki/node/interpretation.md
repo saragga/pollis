@@ -10,9 +10,9 @@ The noise is drawn from a generator seeded with **Random Seed**, so a run is rep
 
 ## Extrapolation
 
-**Extrapolation** integrates the model from u0 up to 2T, twice the training horizon, and plots the observations and a dashed line at the end of training. [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) point out that, with a time-invariant vector field, a trajectory can be extended arbitrarily far forwards or backwards in time.
+**Extrapolation** integrates the model from u0 up to 2T, twice the training horizon, and plots the observations and a dashed line at the end of training. [Chen et al. (2018)](#ref-CRBD2018a) point out that, with a time-invariant vector field, a trajectory can be extended arbitrarily far forwards or backwards in time.
 
-Past T, the model has no data to follow, and the curve shows the behaviour the learned field implies there: decay to a fixed point, a cycle, growth or drift. [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) show how the equations they recover for a Lotka–Volterra model extrapolate beyond the training data.
+Past T, the model has no data to follow, and the curve shows the behaviour the learned field implies there: decay to a fixed point, a cycle, growth or drift. [Rackauckas et al. (2020)](#ref-RMMWZ...2020a) show how the equations they recover for a Lotka–Volterra model extrapolate beyond the training data.
 
 ## Against a linear ODE
 
@@ -30,7 +30,7 @@ The field shows where the system moves from each state: arrows pointing inwards 
 
 For **UDE**, the fitted parameter vector `p_opt` contains `theta`, the estimated rate of each state in the known term θ ⊙ u, beside the weights of the network. A negative rate marks decay of that state, a positive one growth.
 
-The network can also represent linear terms, so part of a growth or decay may end up in the network rather than in θ. [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) go on from a trained network to symbolic regression, in order to arrive at symbolic equations for the missing terms.
+The network can also represent linear terms, so part of a growth or decay may end up in the network rather than in θ. [Rackauckas et al. (2020)](#ref-RMMWZ...2020a) go on from a trained network to symbolic regression, in order to arrive at symbolic equations for the missing terms.
 
 ## Lyapunov estimate
 

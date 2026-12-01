@@ -6,7 +6,7 @@ Going without derivatives removes one requirement and leaves several others. The
 
 Fitting a linear or quadratic model only helps if a linear or quadratic function describes f well over a small region. **COBYLA**, **BOBYQA**, **NEWUOA**, **UOBYQA** and **LINCOA** assume that, and **PRAXIS** assumes it too through its line searches.
 
-The assumption is local. A rugged landscape at large scale is fine as long as f is smooth on the scale of the final radius. Kinks are the real problem, such as a maximum, an absolute value or a rounded output, because no quadratic represents them and the radius may collapse at a point that is not a minimum. **Sbplx** compares values and fits nothing, so it is the panel's method for such objectives. Its convergence is not guaranteed either, since the theory of Nelder-Mead itself is thin, as [Lagarias, Reeds, Wright and Wright (1998)](#ref-LRWW1998a) set out.
+The assumption is local. A rugged landscape at large scale is fine as long as f is smooth on the scale of the final radius. Kinks are the real problem, such as a maximum, an absolute value or a rounded output, because no quadratic represents them and the radius may collapse at a point that is not a minimum. **Sbplx** compares values and fits nothing, so it is the panel's method for such objectives. Its convergence is not guaranteed either, since the theory of Nelder-Mead itself is thin, as [Lagarias et al. (1998)](#ref-LRWW1998a) set out.
 
 ## What noise does to the methods
 

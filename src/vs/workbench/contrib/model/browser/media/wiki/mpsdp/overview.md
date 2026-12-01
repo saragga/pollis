@@ -23,7 +23,7 @@ The theory behind those methods is that of [Nesterov and Nemirovskii (1994)](#re
 | Control | Lyapunov inequalities and other LMIs | [LMI Constraints](lmi.md) |
 | Statistics | Covariance and kernel fitting | **Semidefinite Programming** with constraints of one's own |
 
-[Vandenberghe and Boyd (1996)](#ref-VB1996a) note that eigenvalue problems arise in control theory, structural optimisation, graph theory and combinatorial optimisation. [Boyd, El Ghaoui, Feron and Balakrishnan (1994)](#ref-BGFB1994a) show that a wide variety of problems from control theory can be cast as LMIs.
+[Vandenberghe and Boyd (1996)](#ref-VB1996a) note that eigenvalue problems arise in control theory, structural optimisation, graph theory and combinatorial optimisation. [Boyd et al. (1994)](#ref-BGFB1994a) show that a wide variety of problems from control theory can be cast as LMIs.
 
 ## Relaxations of hard problems
 

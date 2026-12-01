@@ -6,7 +6,7 @@
 
 A kinetic model, in the form used by [Borisov and Metelkin (2020)](#ref-BM2020a), is an ODE system dx/dt = f(x(t), u(t), p) with states x, known inputs u and parameters p. Only some states are measured, through observation functions with measurement errors. The unknowns, rates, initial conditions and noise parameters, are estimated by fitting the simulated observables to the data, typically by maximum likelihood, that is, by minimising the negative logarithm of the likelihood.
 
-[Raue, Schilling, Bachmann, Matteson, Schelker, Kaschek, Hug, Kreutz, Harms, Theis, Klingmüller and Timmer (2013)](#ref-RSBMS...2013a) draw lessons from their experience of such models in systems biology, and [Bates and Watts (1988)](#ref-BW1988a) treat nonlinear regression, the statistical setting of the fit, at book length.
+[Raue et al. (2013)](#ref-RSBMS...2013a) draw lessons from their experience of such models in systems biology, and [Bates and Watts (1988)](#ref-BW1988a) treat nonlinear regression, the statistical setting of the fit, at book length.
 
 ## Three tabs
 
@@ -20,9 +20,9 @@ A kinetic model, in the form used by [Borisov and Metelkin (2020)](#ref-BM2020a)
 
 ## The software
 
-PEtab.jl, by [Persson, Fröhlich, Grein, Loman, Ognissanti, Hasselgren, Hasenauer and Cvijovic (2025)](#ref-PFGLO...2025a), builds the estimation problem and wraps the optimisers and the profiles. The model is a Catalyst.jl reaction network, by [Loman, Ma, Ilin, Gowda, Korsbo, Yewale, Rackauckas and Isaacson (2023)](#ref-LMIGK...2023a), built on ModelingToolkit, by [Ma, Gowda, Anantharaman, Laughman, Shah and Rackauckas (2021)](#ref-MGALS...2021a). LikelihoodProfiler.jl implements the methods of [Borisov and Metelkin (2020)](#ref-BM2020a).
+PEtab.jl, by [Persson et al. (2025)](#ref-PFGLO...2025a), builds the estimation problem and wraps the optimisers and the profiles. The model is a Catalyst.jl reaction network, by [Loman et al. (2023)](#ref-LMIGK...2023a), built on ModelingToolkit, by [Ma et al. (2021)](#ref-MGALS...2021a). LikelihoodProfiler.jl implements the methods of [Borisov and Metelkin (2020)](#ref-BM2020a).
 
-The PEtab format of [Schmiester, Schälte, Bergmann, Camba, Dudkin, Egert, Fröhlich, Fuhrmann, Hauber, Kemmer, Lakrisenko, Loos, Merkt, Müller, Pathirana, Raimúndez, Refisch, Rosenblatt, Stapor, Städter, Wang, Wieland, Banga, Timmer, Villaverde, Sahle, Kreutz, Hasenauer and Weindl (2021)](#ref-SSBCD...2021a) lets a problem written in the standard format replace the built-in one.
+The PEtab format of [Schmiester et al. (2021)](#ref-SSBCD...2021a) lets a problem written in the standard format replace the built-in one.
 
 ## The built-in problem
 

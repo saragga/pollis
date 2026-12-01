@@ -22,7 +22,7 @@ LDA and other count-based models expect counts, and so the **DTM** tab is right 
 | Few documents, short texts | Embeddings trained elsewhere |
 | Want a fast, explainable baseline | Stay with the panel |
 
-[Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a) reduce the matrix by singular value decomposition so that related terms share dimensions. In hybrid search, BM25 still often runs alongside embeddings, since it is exact on names and codes.
+[Deerwester et al. (1990)](#ref-DDFLH1990a) reduce the matrix by singular value decomposition so that related terms share dimensions. In hybrid search, BM25 still often runs alongside embeddings, since it is exact on names and codes.
 
 ## How to Choose the Cleaning
 

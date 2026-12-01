@@ -18,7 +18,7 @@ The layers kept give the same output for an image at every epoch, so Transfer Le
 
 The layers fine-tuned start from weights that already describe images well. A large step of the optimiser can move them far from those weights in the first batches, before the new last layer, which starts from random weights, gives useful gradients. A small learning rate keeps the layers close to their trained weights, so that the new images adjust them rather than replace them.
 
-Transfer Learning and Fine-Tuning therefore has two learning rates: the **Learning Rate** of **Feature Extraction**, for a new last layer trained alone, and a smaller one for **Last Block** and **Fully Fine-Tuned**, which train layers of the network as well. [Yosinski, Clune, Bengio and Lipson (2014)](#ref-YCBL2014a) found that a network initialised with transferred features and fine-tuned generalises better than one trained from random weights.
+Transfer Learning and Fine-Tuning therefore has two learning rates: the **Learning Rate** of **Feature Extraction**, for a new last layer trained alone, and a smaller one for **Last Block** and **Fully Fine-Tuned**, which train layers of the network as well. [Yosinski et al. (2014)](#ref-YCBL2014a) found that a network initialised with transferred features and fine-tuned generalises better than one trained from random weights.
 
 ## What happens to batch normalisation when a network is fine-tuned?
 

@@ -24,7 +24,7 @@ Hypervolume is the region of objective space dominated by the front, up to a ref
 
 ## How to Read IGD and the Limits of Indicators
 
-IGD is the mean distance from each reference point to the nearest point of a front, so lower is better, and it rewards closeness and coverage. **IGD Comparison** uses the non-dominated union of all runs as the reference. Without the true front, it measures only how one run compares with the others. Each indicator has blind spots, and [Zitzler, Thiele, Laumanns, Fonseca and da Fonseca (2003)](#ref-ZTLFF2003a) show why indicators can mislead if taken alone. Report more than one, and look at the plot.
+IGD is the mean distance from each reference point to the nearest point of a front, so lower is better, and it rewards closeness and coverage. **IGD Comparison** uses the non-dominated union of all runs as the reference. Without the true front, it measures only how one run compares with the others. Each indicator has blind spots, and [Zitzler et al. (2003)](#ref-ZTLFF2003a) show why indicators can mislead if taken alone. Report more than one, and look at the plot.
 
 ## References
 

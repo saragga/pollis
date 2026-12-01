@@ -20,7 +20,7 @@ In the **Attention** tab, the last state queries every step, so attention weight
 
 ## How to Read a Comparison of LSTM and GRU
 
-The study of [Chung, Gulcehre, Cho and Bengio (2014)](#ref-CGCB2014a) found gated cells better than a plain recurrent one, without a clear winner between them, so a small gap on one dataset should not be read as a general ranking. The GRU has fewer parameters for the same **hidden_size**. When two gated tabs score alike, prefer the smaller one. A gap in error smaller than the movement between runs with different starting weights says nothing.
+The study of [Chung et al. (2014)](#ref-CGCB2014a) found gated cells better than a plain recurrent one, without a clear winner between them, so a small gap on one dataset should not be read as a general ranking. The GRU has fewer parameters for the same **hidden_size**. When two gated tabs score alike, prefer the smaller one. A gap in error smaller than the movement between runs with different starting weights says nothing.
 
 ## How Much to Trust a Recurrent Prediction
 

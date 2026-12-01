@@ -8,11 +8,11 @@ Every model integrates its ODE from the first observation, `u0 = obs_data[:, 1]`
 
 L(θ) = Σᵢ Σⱼ (ûᵢ(tⱼ; θ) − yᵢⱼ)²
 
-[Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) describe training a universal differential equation in the same way, as minimising a cost function defined on the current solution, with the Euclidean distance to the data points as one choice. With a local derivative-based optimiser, the training reduces to computing the gradient of the ODE solution with respect to the parameters.
+[Rackauckas et al. (2020)](#ref-RMMWZ...2020a) describe training a universal differential equation in the same way, as minimising a cost function defined on the current solution, with the Euclidean distance to the data points as one choice. With a local derivative-based optimiser, the training reduces to computing the gradient of the ODE solution with respect to the parameters.
 
 ## Gradients by adjoint sensitivity
 
-[Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) treat the solver as a black box and compute the gradient with the adjoint sensitivity method. The adjoint a(t) = ∂L/∂z(t) follows its own ODE, solved backwards in time,
+[Chen et al. (2018)](#ref-CRBD2018a) treat the solver as a black box and compute the gradient with the adjoint sensitivity method. The adjoint a(t) = ∂L/∂z(t) follows its own ODE, solved backwards in time,
 
 da/dt = −a(t)ᵀ ∂f/∂z,  dL/dθ = −∫ from t₁ to t₀ of a(t)ᵀ ∂f/∂θ dt
 
@@ -20,7 +20,7 @@ and the vector–Jacobian products in both are evaluated by automatic differenti
 
 ## The adjoint in the panel
 
-The code passes `sensealg=InterpolatingAdjoint(autojacvec=EnzymeVJP())` to the solver. In the appendix of [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a), `InterpolatingAdjoint` solves the adjoint ODE in reverse using an interpolation of the forward solution, with optional checkpoints; the authors describe it as tending to be both stable and economical in memory.
+The code passes `sensealg=InterpolatingAdjoint(autojacvec=EnzymeVJP())` to the solver. In the appendix of [Rackauckas et al. (2020)](#ref-RMMWZ...2020a), `InterpolatingAdjoint` solves the adjoint ODE in reverse using an interpolation of the forward solution, with optional checkpoints; the authors describe it as tending to be both stable and economical in memory.
 
 The SciMLSensitivity.jl documentation describes `EnzymeVJP` as computing the vector–Jacobian products with Enzyme.jl, and as the fastest choice whenever it applies. The optimiser receives the gradient of the whole loss through `Optimization.AutoEnzyme()`, so reverse-mode differentiation by Enzyme.jl runs from the loss down to the network.
 
@@ -44,7 +44,7 @@ The DiffEqFlux.jl tutorial on neural ODEs starts with Adam to approach a minimum
 
 ## Solver and tolerances
 
-All models integrate with `Tsit5()` at relative and absolute tolerances of 10⁻³. [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) point out that ODE solvers monitor their error and adapt their steps to the accuracy requested, so the cost of evaluating the model scales with the complexity of the problem, and that the user must choose a tolerance for both the forward and the reverse pass. In their classification and density estimation experiments, tolerances of 10⁻³ and 10⁻⁵ did not degrade performance.
+All models integrate with `Tsit5()` at relative and absolute tolerances of 10⁻³. [Chen et al. (2018)](#ref-CRBD2018a) point out that ODE solvers monitor their error and adapt their steps to the accuracy requested, so the cost of evaluating the model scales with the complexity of the problem, and that the user must choose a tolerance for both the forward and the reverse pass. In their classification and density estimation experiments, tolerances of 10⁻³ and 10⁻⁵ did not degrade performance.
 
 **Lyapunov Estimate** tightens the tolerances to 10⁻⁶ and 10⁻⁷ for its own integration, as its comment explains, because the solver's error must stay well under the size of its perturbation.
 

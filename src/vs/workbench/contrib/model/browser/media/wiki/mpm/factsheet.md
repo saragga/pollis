@@ -12,7 +12,7 @@ A quick reference for **Multi-Objective Optimisation Performance Metrics**: the 
 | **Epsilon-Indicator** | Smallest shift that makes the front weakly dominate the reference | A reference front | Lower |
 | **Spacing** | Spread of the distances between neighbouring points | Nothing else | Lower |
 
-Every metric assumes that each objective is minimised, as `Metaheuristics.jl` does throughout. [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) review these and many other indicators, grouping them by whether they measure cardinality, convergence, distribution, or convergence and distribution together.
+Every metric assumes that each objective is minimised, as `Metaheuristics.jl` does throughout. [Audet et al. (2021)](#ref-ABCDS2021a) review these and many other indicators, grouping them by whether they measure cardinality, convergence, distribution, or convergence and distribution together.
 
 ## Inputs
 
@@ -26,7 +26,7 @@ Every metric assumes that each objective is minimised, as `Metaheuristics.jl` do
 
 ## The demonstration
 
-The default inputs come from two runs on ZDT1, a test problem with two objectives and a known front, from the suite of [Zitzler, Deb and Thiele (2000)](#ref-ZDT2000a). `demo_result` is NSGA-II, the algorithm of [Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a), and `demo_result2` is SPEA2, the algorithm of [Zitzler, Laumanns and Thiele (2001)](#ref-ZLT2001a), which improves the strength Pareto evolutionary algorithm of [Zitzler and Thiele (1999)](#ref-ZT1999a).
+The default inputs come from two runs on ZDT1, a test problem with two objectives and a known front, from the suite of [Zitzler, Deb and Thiele (2000)](#ref-ZDT2000a). `demo_result` is NSGA-II, the algorithm of [Deb et al. (2002)](#ref-DPAM2002a), and `demo_result2` is SPEA2, the algorithm of [Zitzler, Laumanns and Thiele (2001)](#ref-ZLT2001a), which improves the strength Pareto evolutionary algorithm of [Zitzler and Thiele (1999)](#ref-ZT1999a).
 
 Both runs use 100 iterations, the seed 1, and `store_convergence=true`, so that every generation is kept for **Metric over Generations**. `demo_ref` is the known ZDT1 front supplied by the package.
 
@@ -34,7 +34,7 @@ Both runs use 100 iterations, the seed 1, and `store_convergence=true`, so that 
 
 `refpoint` is placed 10% of the range beyond the largest value of each objective, taken over the obtained front, the second front and the reference front together. One point therefore serves all three sets, and the hypervolumes of the two fronts can be compared directly.
 
-The choice follows the practice that [Ishibuchi, Imada, Setoguchi and Nojima (2018)](#ref-IISN2018a) describe: a point slightly worse than the nadir point, the vector of the worst values on the front, is usually used for hypervolume calculation.
+The choice follows the practice that [Ishibuchi et al. (2018)](#ref-IISN2018a) describe: a point slightly worse than the nadir point, the vector of the worst values on the front, is usually used for hypervolume calculation.
 
 ## What a run prints
 
@@ -72,7 +72,7 @@ Every action reads `front`, `front2` and `ref`, so changing an input and rerunni
 
 ## Package and textbooks
 
-`Metaheuristics.jl`, described by [Mejía-de-Dios and Mezura-Montes (2022)](#ref-MM2022a), implements metaheuristics for single- and multi-objective optimisation, with test problems and performance indicators among its utilities. [Deb (2001)](#ref-Deb2001a) is a textbook on multi-objective optimisation with evolutionary algorithms. `Plots` draws the charts, and the package's `TestProblems` module supplies ZDT1 with its true front. [Zitzler, Thiele, Laumanns, Fonseca and da Fonseca (2003)](#ref-ZTLFF2003a) develop a mathematical framework for classifying quality indicators and analyse their limitations.
+`Metaheuristics.jl`, described by [Mejía-de-Dios and Mezura-Montes (2022)](#ref-MM2022a), implements metaheuristics for single- and multi-objective optimisation, with test problems and performance indicators among its utilities. [Deb (2001)](#ref-Deb2001a) is a textbook on multi-objective optimisation with evolutionary algorithms. `Plots` draws the charts, and the package's `TestProblems` module supplies ZDT1 with its true front. [Zitzler et al. (2003)](#ref-ZTLFF2003a) develop a mathematical framework for classifying quality indicators and analyse their limitations.
 
 ## References
 

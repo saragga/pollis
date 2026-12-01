@@ -12,7 +12,7 @@ A difference of d in mean log-likelihood means that one model's density is highe
 
 ## How to Read Lowest-Density Samples
 
-**Lowest-Density Samples** lists the ten training columns with the smallest log-density. The ten are the least likely columns under the fitted flow, candidates to inspect rather than confirmed anomalies. The ranking changes with the scaling of the variables, since density depends on the coordinates. Log-density is an imperfect signal even on new data: for images, flow models and others can give higher likelihood to another data set ([Nalisnick, Matsukawa, Teh, Gorur and Lakshminarayanan (2018)](#ref-NMTGL2018a)).
+**Lowest-Density Samples** lists the ten training columns with the smallest log-density. The ten are the least likely columns under the fitted flow, candidates to inspect rather than confirmed anomalies. The ranking changes with the scaling of the variables, since density depends on the coordinates. Log-density is an imperfect signal even on new data: for images, flow models and others can give higher likelihood to another data set ([Nalisnick et al. (2018)](#ref-NMTGL2018a)).
 
 ## How to Read a Density Slice
 

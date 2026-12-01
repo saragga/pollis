@@ -34,7 +34,7 @@ On the **Tabular** tab, **Algorithm Comparison** trains Sarsa with the same step
 
 On the **DQN** tab, **Algorithm Comparison** trains tabular Q-learning with a step size of 0.5 and the same exploration, and plots both learning curves with both greedy returns.
 
-On a grid of a few dozen cells, the table represents every state exactly, while the network must learn a function of the one-hot state. [Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare, Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik, Antonoglou, King, Kumaran, Wierstra, Legg and Hassabis (2015)](#ref-MKSRV...2015a) built the deep Q-network for inputs such as the pixels of Atari 2600 games, where a table is out of the question. The comparison shows how the two training procedures behave on the same small task.
+On a grid of a few dozen cells, the table represents every state exactly, while the network must learn a function of the one-hot state. [Mnih et al. (2015)](#ref-MKSRV...2015a) built the deep Q-network for inputs such as the pixels of Atari 2600 games, where a table is out of the question. The comparison shows how the two training procedures behave on the same small task.
 
 ## The exploration rate
 

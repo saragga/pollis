@@ -20,7 +20,7 @@ The reward is the expected value over demand, so it is a function of s and a.
 
 `InventoryMDP <: MDP{Int, Int}` declares the types of state and action, and each piece of the model is one function in the `POMDPs` interface.
 
-`states`, `actions`, `discount`, `stateindex`, `actionindex`, `initialstate`, `transition` and `reward` make a complete specification. `transition` returns `SparseCat(0:S, probs)`, a discrete distribution over next states. That separation of problem from solver is the design of [Egorov, Sunberg, Balaban, Wheeler, Gupta and Kochenderfer (2017)](#ref-ESBWG...2017a): the same `m` is passed to value iteration, to `MCTSSolver` and to the simulators without any change.
+`states`, `actions`, `discount`, `stateindex`, `actionindex`, `initialstate`, `transition` and `reward` make a complete specification. `transition` returns `SparseCat(0:S, probs)`, a discrete distribution over next states. That separation of problem from solver is the design of [Egorov et al. (2017)](#ref-ESBWG...2017a): the same `m` is passed to value iteration, to `MCTSSolver` and to the simulators without any change.
 
 ## How value iteration works
 

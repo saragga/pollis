@@ -20,7 +20,7 @@ The first time a benchmark calls a function, Julia may still be compiling it, an
 
 ## How Does the Setup of the Computer Bias a Benchmark?
 
-[Mytkowicz, Diwan, Hauswirth and Sweeney (2009)](#ref-MDHS2009a) show that aspects of an experiment's setup that seem innocuous, such as the size of the environment variables of the shell or the order in which object files are linked, change performance enough to overstate an effect or reverse a conclusion, a measurement bias they found on every architecture and compiler they tried. They propose two remedies: randomizing the setup across runs, to avoid the bias, and causal analysis, to detect it. Comparing two versions of a function in the same session, one after the other, keeps much of the setup the same for both, though not all of it.
+[Mytkowicz et al. (2009)](#ref-MDHS2009a) show that aspects of an experiment's setup that seem innocuous, such as the size of the environment variables of the shell or the order in which object files are linked, change performance enough to overstate an effect or reverse a conclusion, a measurement bias they found on every architecture and compiler they tried. They propose two remedies: randomizing the setup across runs, to avoid the bias, and causal analysis, to detect it. Comparing two versions of a function in the same session, one after the other, keeps much of the setup the same for both, though not all of it.
 
 ## How Many Repetitions Does a Comparison of Two Versions Need?
 

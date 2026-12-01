@@ -13,7 +13,7 @@ A search has saturated when a round adds nothing new to the top 20, and the page
 **Exclude** ranks a work after all others, and it never enters the top, so that an off-topic classic does not fill a place or hold back saturation. **Include** puts it back. A very cited methods paper is a common case, tied to every seed while saying little about the topic.
 
 ## Where the Idea of Saturation in a Snowball Search Comes From
-Saturation is borrowed from qualitative research, where it means that further data are unnecessary. [Saunders, Sim, Kingstone, Baker, Waterfield, Bartlam, Burroughs and Jinks (2018)](#ref-SSKBW...2018a) distinguish four approaches to it and report uncertainty over how it should be conceptualised, which is a caution against treating the word as a guarantee. Snowball Search Map avoids that uncertainty by testing one stated thing, the top of the pool, and its message should be read for what it tests.
+Saturation is borrowed from qualitative research, where it means that further data are unnecessary. [Saunders et al. (2018)](#ref-SSKBW...2018a) distinguish four approaches to it and report uncertainty over how it should be conceptualised, which is a caution against treating the word as a guarantee. Snowball Search Map avoids that uncertainty by testing one stated thing, the top of the pool, and its message should be read for what it tests.
 
 ## References
 

@@ -20,7 +20,7 @@ Standardise variables with different units, and record that the result is then i
 
 ## What Linear Shrinkage Requires of Its Target
 
-Shrinkage is helpful when the target describes broad features of the true covariance. With a target far from the truth, a good rule for the weight should give it little weight, though errors in estimating that weight remain. The optimal-weight results rest on finite fourth moments in [Ledoit and Wolf (2004)](#ref-LW2004a), so very heavy tails make the rule less reliable. The `:oas` and `:rblw` rules are derived for Gaussian data by [Chen, Wiesel, Eldar and Hero (2010)](#ref-CWEH2010a), and they accept only the DiagonalCommonVariance target.
+Shrinkage is helpful when the target describes broad features of the true covariance. With a target far from the truth, a good rule for the weight should give it little weight, though errors in estimating that weight remain. The optimal-weight results rest on finite fourth moments in [Ledoit and Wolf (2004)](#ref-LW2004a), so very heavy tails make the rule less reliable. The `:oas` and `:rblw` rules are derived for Gaussian data by [Chen et al. (2010)](#ref-CWEH2010a), and they accept only the DiagonalCommonVariance target.
 
 ## What Nonlinear and Woodbury Estimators Assume
 

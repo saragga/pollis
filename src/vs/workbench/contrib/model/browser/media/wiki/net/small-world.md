@@ -28,7 +28,7 @@ In their figure, for n = 1000 and k = 10, the drop in L(p) and the plateau of C(
 
 ## The panel's generator
 
-`watts_strogatz(N, 2k, p)` in Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), builds a ring with div(2k, 2) = k neighbours on each side, so an expected degree of 2k, as the code's comment and the tooltip of **k (edges / neighbours)** state. Its documentation describes the rewiring: each edge (s, t) of the lattice, taken hop length by hop length, is kept with probability 1 − p, and otherwise replaced by an edge from s to a vertex chosen uniformly from the whole graph, excluding s and its neighbours.
+`watts_strogatz(N, 2k, p)` in Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), builds a ring with div(2k, 2) = k neighbours on each side, so an expected degree of 2k, as the code's comment and the tooltip of **k (edges / neighbours)** state. Its documentation describes the rewiring: each edge (s, t) of the lattice, taken hop length by hop length, is kept with probability 1 − p, and otherwise replaced by an edge from s to a vertex chosen uniformly from the whole graph, excluding s and its neighbours.
 
 **p (probability)** is the rewiring probability, with 0 giving the ring lattice and 1 a random graph, as its tooltip says.
 

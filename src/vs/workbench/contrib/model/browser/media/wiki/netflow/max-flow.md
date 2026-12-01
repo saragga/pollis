@@ -47,7 +47,7 @@ Here n is the number of nodes and m the number of arcs. Williamson attributes bl
 
 The code builds `DiGraph(N)` and draws **M (edges)** ordered pairs of nodes at random, skipping pairs with the same node twice. Each accepted pair becomes an arc with a capacity drawn uniformly from 1 to **cap (max capacity)**; a pair drawn again adds a new draw to the capacity of the existing arc. Node 1 is the source and node N the sink.
 
-`maximum_flow(g, source, sink, cap_mat)` of GraphsFlows.jl, which builds on Graphs.jl by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), returns the value of the flow and the flow matrix. The run prints the value, the number of arcs that carry flow, and the number of saturated arcs.
+`maximum_flow(g, source, sink, cap_mat)` of GraphsFlows.jl, which builds on Graphs.jl by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), returns the value of the flow and the flow matrix. The run prints the value, the number of arcs that carry flow, and the number of saturated arcs.
 
 ## References
 

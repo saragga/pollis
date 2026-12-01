@@ -22,11 +22,11 @@ The three are tied together. By the minimal cut theorem of [Ford and Fulkerson (
 
 [Williamson (2019)](#ref-Wil2019a) gives a unified view of combinatorial algorithms for these problems: augmenting paths, blocking flows, push-relabel and scaling for maximum flow; cycle cancelling, successive approximation and network simplex for minimum cost; and maximum adjacency orderings for global minimum cuts. Blocking flows go back to [Dinic (1970)](#ref-Din1970a), and the global cut by maximum adjacency search to [Stoer and Wagner (1997)](#ref-SW1997a), among others.
 
-[Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) give a book-length treatment of theory, algorithms and applications, and [Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) a chapter on maximum flow in their part on graph algorithms.
+[Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) give a book-length treatment of theory, algorithms and applications, and [Cormen et al. (2022)](#ref-CLRS2022a) a chapter on maximum flow in their part on graph algorithms.
 
 ## The software
 
-GraphsFlows.jl provides `maximum_flow` with a choice of algorithms, push-relabel by default, and `mincost_flow`, which solves a linear programme with an optimiser such as HiGHS. Networks are `DiGraph`s of Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), with capacities and costs held in matrices indexed by node pairs. The flows come back in the same form, a matrix whose entry for a pair of nodes is the flow on the arc between them.
+GraphsFlows.jl provides `maximum_flow` with a choice of algorithms, push-relabel by default, and `mincost_flow`, which solves a linear programme with an optimiser such as HiGHS. Networks are `DiGraph`s of Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), with capacities and costs held in matrices indexed by node pairs. The flows come back in the same form, a matrix whose entry for a pair of nodes is the flow on the arc between them.
 
 ## How the panel is organised
 

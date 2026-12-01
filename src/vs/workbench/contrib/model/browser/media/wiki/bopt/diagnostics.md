@@ -20,7 +20,7 @@ Diagnostics ask whether the surrogate is sensible, whether search is making prog
 
 ## How to Test Against a Baseline
 
-**Sample Efficiency** compares the method with uniform random search, with the same budget and over 10 seeds, and it prints medians, ranges and the number of wins. A method that cannot beat random search on a task has failed, whatever else it reports. **vs Gradient-Based** runs L-BFGS from **Evaluations** random starts, which makes many more function calls, as printed. Note that L-BFGS has no bounds in this call, and uses numerical gradients unless given one. The review by [Shahriari, Swersky, Wang, Adams and de Freitas (2016)](#ref-SSWAF2016a) discusses how such comparisons are made.
+**Sample Efficiency** compares the method with uniform random search, with the same budget and over 10 seeds, and it prints medians, ranges and the number of wins. A method that cannot beat random search on a task has failed, whatever else it reports. **vs Gradient-Based** runs L-BFGS from **Evaluations** random starts, which makes many more function calls, as printed. Note that L-BFGS has no bounds in this call, and uses numerical gradients unless given one. The review by [Shahriari et al. (2016)](#ref-SSWAF2016a) discusses how such comparisons are made.
 
 ## How to Measure Stability Across Runs
 

@@ -10,7 +10,7 @@ An objective that is maximised in the original problem enters as its negative. *
 
 ## A set of mutually non-dominated points
 
-[Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) define the indicators on Pareto front approximations: sets in which no element is weakly dominated by another, and which therefore contain only distinct points. The package's hypervolume also expects a non-dominated front.
+[Audet et al. (2021)](#ref-ABCDS2021a) define the indicators on Pareto front approximations: sets in which no element is weakly dominated by another, and which therefore contain only distinct points. The package's hypervolume also expects a non-dominated front.
 
 A result passed as a `Metaheuristics` state goes through `pareto_front`, which returns the non-dominated solutions of its population. A matrix is used as it stands, and **Front Statistics** shows whether it holds dominated points or duplicates.
 
@@ -28,15 +28,15 @@ ZDT1 has both objectives on similar ranges, so the demonstration needs no rescal
 
 ## A reference point beyond every front
 
-The hypervolume is measured up to `refpoint`, which the panel places 10% of the range beyond the worst value of each objective over the two fronts and the reference front. [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) define the indicator with a reference vector weakly dominated by every point of the set, and the panel keeps only the points that strictly dominate it.
+The hypervolume is measured up to `refpoint`, which the panel places 10% of the range beyond the worst value of each objective over the two fronts and the reference front. [Audet et al. (2021)](#ref-ABCDS2021a) define the indicator with a reference vector weakly dominated by every point of the set, and the panel keeps only the points that strictly dominate it.
 
-The hypervolume depends on this point. [Ishibuchi, Imada, Setoguchi and Nojima (2018)](#ref-IISN2018a) show that, for a problem with an inverted triangular Pareto front, the optimal distribution of solutions for hypervolume maximisation depends strongly on where the reference point lies, and they propose a method for specifying it.
+The hypervolume depends on this point. [Ishibuchi et al. (2018)](#ref-IISN2018a) show that, for a problem with an inverted triangular Pareto front, the optimal distribution of solutions for hypervolume maximisation depends strongly on where the reference point lies, and they propose a method for specifying it.
 
 ## Two or more objectives
 
 The metrics accept any number of objectives, and `objectives` gives the number found. The charts of **Front vs Reference** and **Point Contributions** draw the first two, so with three or more objectives they show a projection of the front.
 
-The cost of computing the metrics grows with the number of objectives. [Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) give the cost of the generational distances as proportional to the number of objectives times the sizes of both sets, while the best known bound for the exact hypervolume grows exponentially with the number of objectives.
+The cost of computing the metrics grows with the number of objectives. [Audet et al. (2021)](#ref-ABCDS2021a) give the cost of the generational distances as proportional to the number of objectives times the sizes of both sets, while the best known bound for the exact hypervolume grows exponentially with the number of objectives.
 
 ## References
 

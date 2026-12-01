@@ -20,7 +20,7 @@ Constraints are taken as hard, written in the form g(x) ≤ 0 and h(x) = 0, with
 
 ## What Comparisons Assume
 
-A single seed says little, as a stochastic algorithm has a spread of outcomes. **Compare Algorithms** uses one seed, and the same number of iterations, which does not mean the same number of evaluations. **IGD Comparison** builds its reference from the runs themselves, so that results are relative to those runs. Fair claims call for many seeds, a stated budget in evaluations, and tests across many problems, as [Zitzler, Thiele, Laumanns, Fonseca and da Fonseca (2003)](#ref-ZTLFF2003a) argue.
+A single seed says little, as a stochastic algorithm has a spread of outcomes. **Compare Algorithms** uses one seed, and the same number of iterations, which does not mean the same number of evaluations. **IGD Comparison** builds its reference from the runs themselves, so that results are relative to those runs. Fair claims call for many seeds, a stated budget in evaluations, and tests across many problems, as [Zitzler et al. (2003)](#ref-ZTLFF2003a) argue.
 
 ## What the Default Problem Assumes
 

@@ -24,7 +24,7 @@ A heuristic gives a value without proof, so checks are needed to show that the s
 
 ## How to Compare with Other Methods
 
-**Compare with 2-opt Baseline** tests against a nearest-neighbour tour with 2-opt, and any advanced method should beat that clearly. **Compare with Library** runs `solve_tsp` and simulated annealing from `TravelingSalesmanHeuristics.jl`, with times. A library result well below the panel's suggests a weak setting. These run at their own effort settings, and not at an equal budget. For a true test, also solve small instances exactly, as a known optimum gives a firm reference, as the work of [Applegate, Bixby, Chvátal and Cook (2011)](#ref-ABCC2011a) makes possible.
+**Compare with 2-opt Baseline** tests against a nearest-neighbour tour with 2-opt, and any advanced method should beat that clearly. **Compare with Library** runs `solve_tsp` and simulated annealing from `TravelingSalesmanHeuristics.jl`, with times. A library result well below the panel's suggests a weak setting. These run at their own effort settings, and not at an equal budget. For a true test, also solve small instances exactly, as a known optimum gives a firm reference, as the work of [Applegate et al. (2011)](#ref-ABCC2011a) makes possible.
 
 ## References
 

@@ -4,7 +4,7 @@ Isotonic calibration finds the non-decreasing step function of the score that li
 
 ## What Isotonic Regression Computes
 
-Among all sequences f_1 <= f_2 <= ... <= f_n over the cases sorted by score, the method minimises sum((y_i - f_i)^2). Pool Adjacent Violators solves that exactly. It walks through the sorted labels, and whenever a block has a higher mean than the block after it, the two merge into one block with their weighted mean. [Ayer, Brunk, Ewing, Reid and Silverman (1955)](#ref-ABERS1955a) gave the estimator, and [Zadrozny and Elkan (2002)](#ref-ZE2002a) brought it to classifier calibration. The panel's **Isotonic** tab writes the algorithm out in the function `pav`, so no package is needed.
+Among all sequences f_1 <= f_2 <= ... <= f_n over the cases sorted by score, the method minimises sum((y_i - f_i)^2). Pool Adjacent Violators solves that exactly. It walks through the sorted labels, and whenever a block has a higher mean than the block after it, the two merge into one block with their weighted mean. [Ayer et al. (1955)](#ref-ABERS1955a) gave the estimator, and [Zadrozny and Elkan (2002)](#ref-ZE2002a) brought it to classifier calibration. The panel's **Isotonic** tab writes the algorithm out in the function `pav`, so no package is needed.
 
 ## How Isotonic Regression Reads the Panel Inputs
 

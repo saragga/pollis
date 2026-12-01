@@ -14,7 +14,7 @@ With several objectives to minimise, one solution dominates another if it is no 
 | **CCMO** | Two populations, one ignoring constraints | Constraints cut or block the front |
 | **Epsilon-Dominance Archive** | Keep one solution per box | A bounded set at a set resolution |
 
-Each tab calls `optimize` with a different algorithm, so all accept the same problem. Plain NSGA-II, from [Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a), serves as the shared baseline in the comparisons.
+Each tab calls `optimize` with a different algorithm, so all accept the same problem. Plain NSGA-II, from [Deb et al. (2002)](#ref-DPAM2002a), serves as the shared baseline in the comparisons.
 
 ## How Decomposition and Constraints Come In
 

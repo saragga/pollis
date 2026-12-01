@@ -30,7 +30,7 @@ Each result refers to one parameter at a time, so none of the tabs describes the
 | **GNN (Graph Neural Network)** | Irregular spatial locations | Passes messages over a neighbourhood graph, then pools over locations |
 | **LSTM** | Ordered sequences | Keeps the final hidden state of a recurrent network |
 
-Pooling makes the **DeepSet** summary ignore the order of replicates, following [Zaheer, Kottur, Ravanbakhsh, Poczos, Salakhutdinov and Smola (2017)](#ref-ZKRPS...2017a). The graph form for spatial data is developed by [Sainsbury-Dale, Zammit-Mangion and Huser (2025)](#ref-SZH2025a), and the recurrent unit comes from [Hochreiter and Schmidhuber (1997)](#ref-HS1997a).
+Pooling makes the **DeepSet** summary ignore the order of replicates, following [Zaheer et al. (2017)](#ref-ZKRPS...2017a). The graph form for spatial data is developed by [Sainsbury-Dale, Zammit-Mangion and Huser (2025)](#ref-SZH2025a), and the recurrent unit comes from [Hochreiter and Schmidhuber (1997)](#ref-HS1997a).
 
 ## What a Typical Simulation-Based Inference Workflow Looks Like
 

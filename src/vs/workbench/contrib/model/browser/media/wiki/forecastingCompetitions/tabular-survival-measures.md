@@ -4,7 +4,7 @@ The page Score Models scores a method on a tabular or survival dataset by the me
 
 ## Which Measure Scores a Tabular Dataset?
 
-The Response Type of the dataset, in the Dataset Catalog, decides its measure, as TabArena [(Erickson and 6 coauthors, 2025)](#ref-EPTHD...2025a) scores its datasets:
+The Response Type of the dataset, in the Dataset Catalog, decides its measure, as TabArena [(Erickson et al., 2025)](#ref-EPTHD...2025a) scores its datasets:
 
 | Response Type | The method gives, for each test row | Measure | Best |
 |---|---|---|---|
@@ -21,7 +21,7 @@ The root mean squared error is the square root of the mean, over the test rows, 
 
 ## What Is the Area Under the ROC Curve?
 
-The area under the ROC curve (`roc_auc`) of a binary target is the probability that a row of the second class, drawn at random, gets a higher probability from the method than a row of the first class, drawn at random [(Hanley and McNeil, 1982)](#ref-HM1982a). A method that ranks the rows at random has an area of 0.5, and one that ranks every row of the second class above every row of the first has an area of 1. PollisCompetitions.jl computes it from the ranks of the probabilities, a tie counting one half, and its values are those of scikit-learn [(Pedregosa and 18 coauthors, 2011)](#ref-PVGMT...2011a) on the same predictions.
+The area under the ROC curve (`roc_auc`) of a binary target is the probability that a row of the second class, drawn at random, gets a higher probability from the method than a row of the first class, drawn at random [(Hanley and McNeil, 1982)](#ref-HM1982a). A method that ranks the rows at random has an area of 0.5, and one that ranks every row of the second class above every row of the first has an area of 1. PollisCompetitions.jl computes it from the ranks of the probabilities, a tie counting one half, and its values are those of scikit-learn [(Pedregosa et al., 2011)](#ref-PVGMT...2011a) on the same predictions.
 
 ## What Is the Log Loss?
 
@@ -46,7 +46,7 @@ PollisCompetitions.jl's survival measures give the published scores of the bench
 
 ## What Are Harrell's C and Uno's C?
 
-Harrell's C, the concordance index of [Harrell, Califf, Pryor, Lee and Rosati (1982)](#ref-HCPLR1982a), takes the pairs of test rows whose order of failure is known, those in which the row with the shorter time had the event, and gives the share of them in which the method gives the higher risk to the row that failed first. Uno's C [(Uno, Cai, Pencina, D'Agostino and Wei, 2011)](#ref-UCPDW2011a) weighs each pair by the inverse of the probability of the time remaining uncensored, estimated from the training rows, so that its value does not depend on how much of the data is censored. For both, 0.5 is a ranking at random and 1 a perfect ranking. The risk of a test row comes from its survival curve, as mlr3proba derives it.
+Harrell's C, the concordance index of [Harrell et al. (1982)](#ref-HCPLR1982a), takes the pairs of test rows whose order of failure is known, those in which the row with the shorter time had the event, and gives the share of them in which the method gives the higher risk to the row that failed first. Uno's C [(Uno, Cai, Pencina, D'Agostino and Wei, 2011)](#ref-UCPDW2011a) weighs each pair by the inverse of the probability of the time remaining uncensored, estimated from the training rows, so that its value does not depend on how much of the data is censored. For both, 0.5 is a ranking at random and 1 a perfect ranking. The risk of a test row comes from its survival curve, as mlr3proba derives it.
 
 ## What Are the Integrated Brier Score and Log Loss?
 

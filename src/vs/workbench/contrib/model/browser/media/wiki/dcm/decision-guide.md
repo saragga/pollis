@@ -14,7 +14,7 @@ Which method to choose depends on the shape of the front, the role of constraint
 
 ## When Many Objectives Change the Choice
 
-With many objectives, nearly all solutions become mutually non-dominated, so dominance alone no longer drives the search. [Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) developed NSGA-II for two or three objectives, and it weakens at higher counts. Decomposition and archive methods then do better. Hypervolume also gets costly as objectives increase. Consider first whether all the objectives are needed, as some may be strongly correlated, and could be dropped or merged.
+With many objectives, nearly all solutions become mutually non-dominated, so dominance alone no longer drives the search. [Deb et al. (2002)](#ref-DPAM2002a) developed NSGA-II for two or three objectives, and it weakens at higher counts. Decomposition and archive methods then do better. Hypervolume also gets costly as objectives increase. Consider first whether all the objectives are needed, as some may be strongly correlated, and could be dropped or merged.
 
 ## How to Choose Population and Iterations
 

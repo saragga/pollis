@@ -16,7 +16,7 @@ The tabs differ in how the first level is written. **Nonlinear Curves** uses a c
 
 ## How One Interface Connects the Models and Estimators
 
-[Huth, Arruda, Schmid, Gusinow, Wieland, Peiter and Hasenauer (2026)](#ref-HASGW...2026a) built `NoLimits.jl` so that model structures and estimators can be combined freely. A model is declared with `@Model`, bound to a table with `DataModel` and fitted with `fit_model`. The **Estimation** input changes only the method passed to `fit_model`. Comparing estimators on one model therefore means changing one argument, and **Compare Two Estimators** does that directly.
+[Huth et al. (2026)](#ref-HASGW...2026a) built `NoLimits.jl` so that model structures and estimators can be combined freely. A model is declared with `@Model`, bound to a table with `DataModel` and fitted with `fit_model`. The **Estimation** input changes only the method passed to `fit_model`. Comparing estimators on one model therefore means changing one argument, and **Compare Two Estimators** does that directly.
 
 ## How Long a First Run of the Nonlinear Mixed Models Panel Takes
 

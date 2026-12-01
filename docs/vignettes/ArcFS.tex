@@ -24,7 +24,7 @@ complexity on a test sample. Without both, the classic comparison of boosting an
 
 \nmsection{The method}
 \nmsub{Cost-complexity pruning}
-CART, \nmcite{breiman1984}{Breiman, Friedman, Olshen and Stone (1984)}, Ch.\,3, repeatedly collapses the weakest link, the node $t$ with the smallest
+CART, \nmcite{breiman1984}{Breiman et al. (1984)}, Ch.\,3, repeatedly collapses the weakest link, the node $t$ with the smallest
 $g(t) = (R(t) - R(T_t))/(|T_t| - 1)$, where $R(t)$ counts the cases misclassified at $t$ as a leaf, $R(T_t)$ those
 misclassified by the branch below it and $|T_t|$ its leaves. \fn{prune} keeps, from this sequence, the subtree with fewest
 errors on a second sample, the smallest on ties.

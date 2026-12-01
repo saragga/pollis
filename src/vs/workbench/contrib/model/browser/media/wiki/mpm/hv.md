@@ -4,7 +4,7 @@ The hypervolume measures the region of objective space that a front dominates, b
 
 ## Definition
 
-[Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) describe the hypervolume indicator, also called the S-metric, as the volume of the part of objective space dominated by the front A and bounded by a reference vector r that every point of A weakly dominates:
+[Audet et al. (2021)](#ref-ABCDS2021a) describe the hypervolume indicator, also called the S-metric, as the volume of the part of objective space dominated by the front A and bounded by a reference vector r that every point of A weakly dominates:
 
 HV(A; r) = λ( union over a in A of the box [a, r] )
 
@@ -20,7 +20,7 @@ No other metric of the panel has that property. Within the region bounded by the
 
 ## The reference point
 
-The value depends on the reference point, which the review names as a drawback of the indicator. [Ishibuchi, Imada, Setoguchi and Nojima (2018)](#ref-IISN2018a) note that a point slightly worse than the nadir point is usually used in the evolutionary multi-objective community, and propose a specification method for fair comparison.
+The value depends on the reference point, which the review names as a drawback of the indicator. [Ishibuchi et al. (2018)](#ref-IISN2018a) note that a point slightly worse than the nadir point is usually used in the evolutionary multi-objective community, and propose a specification method for fair comparison.
 
 The panel's `refpoint` takes the worst value of each objective over **Result**, **Second Result** and **Reference Front**, and adds 10% of the range. Points that do not strictly dominate it are left out before the volume is computed, and a front with no such point has a hypervolume of zero. With two objectives, the region that only an end point of the front dominates reaches the reference point, so moving the reference point changes the contributions of the end points most.
 

@@ -10,13 +10,13 @@ How to check a fit: the observed against the simulated values, the waterfall of 
 
 **Waterfall Plot** sorts the final objective values of all starts, best first. The PEtab.jl tutorial explains its reading: the plateaus correspond to different local optima, and the lowest plateau indicates the best solution found. The panel also prints how many finished starts end within 0.1 of the best value and how many failed.
 
-A long first plateau means that the best minimum is found again and again, which supports it as the global one. [Raue, Schilling, Bachmann, Matteson, Schelker, Kaschek, Hug, Kreutz, Harms, Theis, Klingmüller and Timmer (2013)](#ref-RSBMS...2013a) describe the rate at which a multi-start reaches the global optimum as tied to the size of its basin of attraction compared with the whole search space.
+A long first plateau means that the best minimum is found again and again, which supports it as the global one. [Raue et al. (2013)](#ref-RSBMS...2013a) describe the rate at which a multi-start reaches the global optimum as tied to the size of its basin of attraction compared with the whole search space.
 
 ## Standardised residuals
 
 **Residual Analysis** computes the residuals of the best fit, standardised by the noise σ of each observable, prints their mean and standard deviation, and plots them. As the printed note says, the mean should be near 0 and the standard deviation near 1 if the model and its noise model fit, and for an observable with an estimated σ, a standard deviation near 1 holds by construction.
 
-Residuals that drift with time, or that keep one sign over long stretches, point to a model structure or a noise model that does not match the data, the point [Raue, Schilling, Bachmann, Matteson, Schelker, Kaschek, Hug, Kreutz, Harms, Theis, Klingmüller and Timmer (2013)](#ref-RSBMS...2013a) make about realistic variance components.
+Residuals that drift with time, or that keep one sign over long stretches, point to a model structure or a noise model that does not match the data, the point [Raue et al. (2013)](#ref-RSBMS...2013a) make about realistic variance components.
 
 ## Practical identifiability
 
@@ -27,7 +27,7 @@ Residuals that drift with time, or that keep one sign over long stretches, point
 | **Single-Start**, **Multi-Start** | Eigenvalues and condition number of the Fisher information, least informed direction | A tiny eigenvalue marks a direction the data barely constrain |
 | **Profile Likelihood** | Return codes of both sides of each profile | Identifiable only if both sides cross the threshold |
 
-The profile criterion follows [Raue, Kreutz, Maiwald, Bachmann, Schilling, Klingmüller and Timmer (2009)](#ref-RKMBS...2009a), through the definitions that [Borisov and Metelkin (2020)](#ref-BM2020a) restate.
+The profile criterion follows [Raue et al. (2009)](#ref-RKMBS...2009a), through the definitions that [Borisov and Metelkin (2020)](#ref-BM2020a) restate.
 
 ## References
 

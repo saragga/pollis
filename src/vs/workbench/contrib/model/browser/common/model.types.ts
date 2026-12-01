@@ -137,6 +137,8 @@ export interface IModelCodeBranch {
 export interface IModelToggle {
 	readonly id: string;
 	readonly label: string;
+	/** The title of the Example Code box while this tab is chosen, in the bar on top of the box. Default: none. */
+	readonly codeTitle?: string;
 }
 
 /** A single action inside a Next Steps action group. */
@@ -170,6 +172,10 @@ export interface IModelInputOption {
 	readonly disabled?: boolean;
 	/** In a `radio` input, the id of another input shown beside this choice, in place of a row of its own. */
 	readonly input?: string;
+	/** The key of a work of the panel's `[[references]]` that introduced what the choice names, cited after its label. */
+	readonly cite?: string;
+	/** That work as the choice cites it, made by the build from `cite`: its authors and year, and its link. */
+	readonly citation?: { readonly text: string; readonly url?: string };
 }
 
 /**
@@ -288,8 +294,13 @@ export interface IModelStepView {
 	 * writes it, in two windows side by side: its layers, one after the other and as a diagram, and its alphabet or the
 	 * kinds of object it finds, in a table. `textCompare`: the text read on each page beside its ground truth, as
 	 * HistoricalATR.jl's `write_comparison` writes it, what differs marked, with the character and word error rates.
+	 * `architecture`: a network's layers from its VGSL alone, as HistoricalATR.jl's `write_vgsl_summary` writes it, in two
+	 * windows of the same size side by side, the Layers List and the Layers Diagram drawn from top to bottom, which scroll
+	 * together; shown above the step's code, under its inputs.
+	 * `alphabet`: the characters wanted of a transcription, a JSON file of `characters` (each with `text`, `codepoints`,
+	 * `category`, `kind` and `count`) and `total`, in a table that sorts and filters.
 	 */
-	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare';
+	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet';
 	readonly file: string;
 	/** The title of its window, when not that of its kind. */
 	readonly title?: string;
@@ -425,6 +436,8 @@ export interface IModelRow {
 	/** Its value in each of the panel's columns, in their order. */
 	readonly cells: string[];
 	readonly code: string;
+	/** The title of its code box, in the bar on top of the box. Default: Code. */
+	readonly codeTitle?: string;
 	/**
 	 * Its steps (`[[rows.steps]]`), in place of its code: numbered under the row as those of a Time Arrow panel, each
 	 * with its inputs, code and actions, a step's code running the row's steps before it first.
@@ -452,6 +465,8 @@ export interface IModelStep {
 	 * it, unless the Julia REPL has run it as it is now.
 	 */
 	readonly code: string;
+	/** The title of its code box, in the bar on top of the box. Default: Code of Step {number}. */
+	readonly codeTitle?: string;
 	/**
 	 * The ids of the steps before it whose code its own uses, when not all of them: only those run before it, so that a
 	 * step that saves what an earlier one found does not first run the one that shows it.

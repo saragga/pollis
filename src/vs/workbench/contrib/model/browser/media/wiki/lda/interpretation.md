@@ -12,7 +12,7 @@ How to read the output of the **Latent Dirichlet Allocation** panel: topics thro
 
 [Griffiths and Steyvers (2004)](#ref-GS2004a) found that not all topics correspond to areas of research. Some picked out scientific words that tend to occur together for other reasons, like words used to describe data or words that express tentative conclusions.
 
-[Mimno, Wallach, Talley, Leenders and McCallum (2011)](#ref-MWTLM2011a) describe kinds of topics that domain experts judged: good topics, intermediate ones, and bad ones, among them chained topics, which join two unrelated concepts through a shared word. **Topic Coherence** gives a score for each topic that can be read together with its top words.
+[Mimno et al. (2011)](#ref-MWTLM2011a) describe kinds of topics that domain experts judged: good topics, intermediate ones, and bad ones, among them chained topics, which join two unrelated concepts through a shared word. **Topic Coherence** gives a score for each topic that can be read together with its top words.
 
 ## Document mixtures
 

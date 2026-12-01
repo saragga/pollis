@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../nls.js';
-import { codeCopyButtonHtml } from './webviewScaffold.js';
+import { codeHeadHtml } from './webviewScaffold.js';
 
 /**
  * The inputs and code of the steps of a Time Arrow panel. A step's code is what the later steps need, and its actions
@@ -14,8 +14,6 @@ import { codeCopyButtonHtml } from './webviewScaffold.js';
 export const stepCodeCss = `
 		.step-pane .scaffold-inputs { border-radius: 6px; }
 		.step-code { margin-top: 12px; }
-		.step-code-title { font-size: 13px; font-weight: 600; margin: 0 0 4px 0; }
-		.step-code-title .code-custom-tag { margin-left: 8px; }
 		.step-code .code-edit { border-radius: 6px; }
 		.step-code.editing .code-edit-wrap { display: block; }
 		.step-code.customised .code-custom-tag { display: inline-block; }
@@ -48,10 +46,9 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 		plutoTip: localize('scaffoldSteps.plutoTip', "Send the code to a Pluto notebook, after that of the steps before it"),
 	};
 	return `<div class="step-code" data-step-code="${key}">
-			<div class="step-code-title">${titleHtml}<span class="code-custom-tag" title="${text.customisedTip}">${text.customised}</span></div>${descHtml ? `\n\t\t\t<p class="hint">${descHtml}</p>` : ''}
-			<div class="code-preview-wrapper">
+${descHtml ? `\t\t\t<p class="hint">${descHtml}</p>\n` : ''}			<div class="code-preview-wrapper">
+				${codeHeadHtml(titleHtml, 'data-step-act="copy"', `<span class="code-custom-tag" title="${text.customisedTip}">${text.customised}</span>`)}
 				<div class="code-preview"></div>
-				${codeCopyButtonHtml('data-step-act="copy"')}
 				<div class="code-edit-wrap">
 					<textarea class="code-edit" id="step-edit-${key}" spellcheck="false" aria-label="${text.edit}"></textarea>
 					<span class="code-edit-label">${text.editing}</span>
@@ -61,11 +58,11 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 						<button class="code-action-btn" data-step-act="edit" title="${text.editTip}">${text.edit}</button>
 						<button class="code-action-btn wrap-btn" data-step-act="wrap" aria-pressed="false" title="${text.wrapTip}">${text.wrap}</button>
 						<button class="code-action-btn" data-step-act="restore" title="${text.restoreTip}" hidden>${text.restore}</button>
-						<button class="code-action-btn primary" data-step-act="save" hidden>${text.save}</button>
+						<button class="code-action-btn" data-step-act="save" hidden>${text.save}</button>
 						<button class="code-action-btn" data-step-act="cancel" hidden>${text.cancel}</button>
 					</span>
 					<span class="code-btn-group">
-						<button class="code-action-btn" data-step-act="juliaRepl" title="${text.replTip}">${text.repl}</button>
+						<button class="code-action-btn current" data-step-act="juliaRepl" title="${text.replTip}">${text.repl}</button>
 						<button class="code-action-btn" data-step-act="newFile" title="${text.editorTip}">${text.editor}</button>
 						<button class="code-action-btn" data-step-act="notebook" title="${text.notebookTip}">${text.notebook}</button>
 						<button class="code-action-btn" data-step-act="pluto" title="${text.plutoTip}">${text.pluto}</button>
@@ -100,8 +97,14 @@ export function stepCodeJs(): string {
 	return `
 		var STEP_TEXT = ${text};
 		var stepBoxes = STEP_CODE.map(function(entry) {
-			return { entry: entry, root: document.querySelector('.step-code[data-step-code="' + entry.key + '"]'), shown: null, original: '', editing: false, timer: null };
+			var root = document.querySelector('.step-code[data-step-code="' + entry.key + '"]');
+			var title = root && root.querySelector('.code-title-text');
+			return { entry: entry, root: root, wrapper: root && root.querySelector('.code-preview-wrapper'), title: title ? title.textContent : '', shown: null, original: '', editing: false, timer: null };
 		});
+		// The title of a step's code: the user's, else the step's own
+		function stepTitle(box) {
+			return typeof customStepTitles[box.entry.key] === 'string' ? customStepTitles[box.entry.key] : box.title;
+		}
 		function plainCode(html) {
 			var holder = document.createElement('div');
 			holder.innerHTML = html;
@@ -135,9 +138,10 @@ export function stepCodeJs(): string {
 			var custom = typeof customSteps[box.entry.key] === 'string';
 			box.root.classList.toggle('customised', custom);
 			box.root.classList.toggle('editing', box.editing);
+			showCodeTitle(box.wrapper, stepTitle(box));
 			['edit', 'wrap'].forEach(function(act) { stepButton(box, act).hidden = box.editing; });
 			['save', 'cancel'].forEach(function(act) { stepButton(box, act).hidden = !box.editing; });
-			stepButton(box, 'restore').hidden = box.editing || !custom;
+			stepButton(box, 'restore').hidden = box.editing || !(custom || typeof customStepTitles[box.entry.key] === 'string');
 			['copy', 'juliaRepl', 'newFile', 'notebook', 'pluto'].forEach(function(act) { stepButton(box, act).disabled = box.editing; });
 		}
 		// Only the boxes whose code changed are drawn and coloured again
@@ -163,19 +167,19 @@ export function stepCodeJs(): string {
 			box.editing = on;
 			resetStepRestore(box);
 			showStepState(box);
+			editCodeTitle(box.wrapper, on, stepTitle(box));
 			if (on) { openCodeEdit(box.root.querySelector('.code-edit'), box.shown); } else { refreshStepCode(); }
 		}
 		function saveStep(box) {
 			var key = box.entry.key;
 			var code = box.root.querySelector('.code-edit').value.replace(/\\s+$/, '');
-			// Saving the original (or nothing) is the same as restoring the default
-			if (!code || code === box.original.replace(/\\s+$/, '')) {
-				delete customSteps[key];
-				vscode.postMessage({ command: 'restoreExample', step: key });
-			} else {
-				customSteps[key] = code;
-				vscode.postMessage({ command: 'saveExample', step: key, code: code });
-			}
+			var title = editedCodeTitle(box.wrapper, box.title);
+			if (title === null) { delete customStepTitles[key]; } else { customStepTitles[key] = title; }
+			var ownCode = box.original.replace(/\\s+$/, '');
+			var version = savedVersion(code, ownCode, title);
+			if (code && code !== ownCode) { customSteps[key] = code; } else { delete customSteps[key]; }
+			// Saving the original (or nothing) with the step's own title is the same as restoring the default
+			vscode.postMessage(version === null ? { command: 'restoreExample', step: key } : { command: 'saveExample', step: key, code: version });
 			editStep(box, false);
 		}
 		function restoreStep(box) {
@@ -187,6 +191,7 @@ export function stepCodeJs(): string {
 			}
 			resetStepRestore(box);
 			delete customSteps[box.entry.key];
+			delete customStepTitles[box.entry.key];
 			vscode.postMessage({ command: 'restoreExample', step: box.entry.key });
 			refreshStepCode();
 		}

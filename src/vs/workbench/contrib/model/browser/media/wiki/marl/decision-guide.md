@@ -27,7 +27,7 @@ The joint learner should do best on small problems, so use it as the benchmark. 
 
 ## When central training is realistic
 
-A joint-action learner needs one controller to choose for all agents, at execution as well as in training, which many real teams cannot have. Centralised training with decentralised execution keeps the joint view only during learning. **Value Decomposition (VDN)** is the panel's example, from [Sunehag, Lever, Gruslys, Czarnecki, Zambaldi, Jaderberg, Lanctot, Sonnerat, Leibo, Tuyls and Graepel (2017)](#ref-SLGCZ...2017a).
+A joint-action learner needs one controller to choose for all agents, at execution as well as in training, which many real teams cannot have. Centralised training with decentralised execution keeps the joint view only during learning. **Value Decomposition (VDN)** is the panel's example, from [Sunehag et al. (2017)](#ref-SLGCZ...2017a).
 
 In the panel, each agent still sees all positions, so the demonstration is simpler than a real decentralised task. Choose VDN where training can be shared but acting cannot, and where each agent's contribution is roughly separable.
 
@@ -66,7 +66,7 @@ Tables stop working once the state space is too large to visit. Neural methods t
 | QMIX | A monotonic mix of agent values | Value structures a sum cannot express |
 | MADDPG | Centralised critics, decentralised actors | Mixed cooperative and competitive settings |
 
-QMIX is due to [Rashid, Samvelyan, Schroeder de Witt, Farquhar, Foerster and Whiteson (2018)](#ref-RSWFF...2018a), and MADDPG to [Lowe, Wu, Tamar, Harb, Abbeel and Mordatch (2017)](#ref-LWTHA...2017a).
+QMIX is due to [Rashid, Samvelyan, Schroeder de Witt et al. (2018)](#ref-RSWFF...2018a), and MADDPG to [Lowe et al. (2017)](#ref-LWTHA...2017a).
 
 ## Using your own environment
 

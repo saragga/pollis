@@ -24,7 +24,7 @@ so a node of degree four is twice as likely to be chosen as one of degree two. T
 
 ## The panel's generator
 
-`barabasi_albert(N, k)` in Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), grows a graph of N vertices from an initial graph of k vertices, isolated by default. Each new vertex attaches with k edges to k different vertices already present, by preferential attachment. **k (edges / neighbours)** is therefore m in the notation of Barabasi, and the tooltip notes a mean degree of about 2k.
+`barabasi_albert(N, k)` in Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), grows a graph of N vertices from an initial graph of k vertices, isolated by default. Each new vertex attaches with k edges to k different vertices already present, by preferential attachment. **k (edges / neighbours)** is therefore m in the notation of Barabasi, and the tooltip notes a mean degree of about 2k.
 
 ## The degree exponent
 

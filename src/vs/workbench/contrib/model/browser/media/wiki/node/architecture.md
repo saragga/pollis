@@ -4,7 +4,7 @@ How the three models build their vector fields: a network that is the whole righ
 
 ## From residual networks to ODEs
 
-[Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) start from networks that update a hidden state layer by layer, h(t+1) = h(t) + f(h(t), θ), and read each update as an Euler step of a continuous transformation. Taking more layers and smaller steps, they arrive at an ODE whose right-hand side is a neural network:
+[Chen et al. (2018)](#ref-CRBD2018a) start from networks that update a hidden state layer by layer, h(t+1) = h(t) + f(h(t), θ), and read each update as an Euler step of a continuous transformation. Taking more layers and smaller steps, they arrive at an ODE whose right-hand side is a neural network:
 
 dh/dt = f(h(t), t, θ)
 
@@ -14,7 +14,7 @@ The output is the solution of this initial value problem at a later time, comput
 
 **Neural ODE** sets du/dt = nn(u), with no explicit dependence on time. The network is a Lux.jl `Chain` of three `Dense` layers: from the n states to **Hidden units** with `tanh`, a second hidden layer of the same width with `tanh`, and a linear layer back to the n states. The DiffEqFlux.jl documentation defines a neural ODE in the same terms, as an ODE whose derivative function is a neural network, and builds it with `NeuralODE`.
 
-[Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a) note that, by Picard's existence theorem, the initial value problem has a unique solution if the network has finite weights and uses Lipschitz nonlinearities, such as `tanh`. Because the field does not depend on time, any state determines the entire trajectory through it.
+[Chen et al. (2018)](#ref-CRBD2018a) note that, by Picard's existence theorem, the initial value problem has a unique solution if the network has finite weights and uses Lipschitz nonlinearities, such as `tanh`. Because the field does not depend on time, any state determines the entire trajectory through it.
 
 ## Augmented Neural ODE
 
@@ -28,7 +28,7 @@ Every data point is concatenated with a vector of zeros, and the extra dimension
 
 ## Universal differential equation
 
-[Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a) define universal differential equations as differential equations defined in full or in part by a universal approximator, such as a neural network, and note that a neural ODE u′ = NN(u, t) is the special case defined in full by a network. Their Lotka–Volterra example keeps the known birth rate of the prey and an assumed linear decay of the predator, and leaves a network U to learn the unknown interactions:
+[Rackauckas et al. (2020)](#ref-RMMWZ...2020a) define universal differential equations as differential equations defined in full or in part by a universal approximator, such as a neural network, and note that a neural ODE u′ = NN(u, t) is the special case defined in full by a network. Their Lotka–Volterra example keeps the known birth rate of the prey and an assumed linear decay of the predator, and leaves a network U to learn the unknown interactions:
 
 ẋ = αx + U₁(θ, x, y),  ẏ = −θ₁y + U₂(θ, x, y)
 

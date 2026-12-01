@@ -20,7 +20,7 @@ The task follows Example 6.6 of [Sutton and Barto (2018)](#ref-SB2018a), which c
 | Algorithm | Q-function | Update | Source |
 |---|---|---|---|
 | **Tabular** | A table of rows × columns × 4 entries, starting at 0 | One step of size α towards r + γ maxₐ′ Q(s′, a′) after every transition | [Watkins and Dayan (1992)](#ref-WD1992a), [Sutton and Barto (2018)](#ref-SB2018a) |
-| **DQN** | A network with one hidden layer of **Hidden Units** ReLU units on a one-hot state | One Adam step on a minibatch from the replay buffer, against a target network | [Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare, Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik, Antonoglou, King, Kumaran, Wierstra, Legg and Hassabis (2015)](#ref-MKSRV...2015a) |
+| **DQN** | A network with one hidden layer of **Hidden Units** ReLU units on a one-hot state | One Adam step on a minibatch from the replay buffer, against a target network | [Mnih et al. (2015)](#ref-MKSRV...2015a) |
 
 The network is written with Flux, by [Innes (2018)](#ref-Inn2018a).
 
@@ -66,7 +66,7 @@ The DQN code also fixes a replay buffer of 10 000 transitions and copies the net
 |---|---|
 | Q-learning, Sarsa and the Cliff Walking example | [Sutton and Barto (2018)](#ref-SB2018a), chapter 6 |
 | Convergence of tabular Q-learning | [Watkins and Dayan (1992)](#ref-WD1992a) |
-| Deep Q-networks, experience replay and target networks | [Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare, Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik, Antonoglou, King, Kumaran, Wierstra, Legg and Hassabis (2015)](#ref-MKSRV...2015a) |
+| Deep Q-networks, experience replay and target networks | [Mnih et al. (2015)](#ref-MKSRV...2015a) |
 | Deep Q-learning in code, with extensions of DQN | [Lapan (2020)](#ref-Lap2020a) |
 | Reinforcement learning components in Julia | [Tian (2020)](#ref-Tia...2020a) |
 

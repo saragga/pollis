@@ -20,8 +20,8 @@ The panel's environment, policy, algorithms, inputs, outputs and sources at a gl
 | Algorithm | Update of W | Source |
 |---|---|---|
 | **REINFORCE** | One Adam step along the mean of γᵗ × advantage × ∇log π | [Williams (1992)](#ref-Wil1992a), [Sutton and Barto (2018)](#ref-SB2018a) |
-| **PPO** | **Epochs** Adam steps along the gradient of the clipped surrogate | [Schulman, Wolski, Dhariwal, Radford and Klimov (2017)](#ref-SWDRK2017a) |
-| **TRPO** | Conjugate-gradient step on the Fisher matrix, scaled to **Max KL**, with a backtracking line search | [Schulman, Levine, Moritz, Jordan and Abbeel (2015)](#ref-SLMJA2015a) |
+| **PPO** | **Epochs** Adam steps along the gradient of the clipped surrogate | [Schulman et al. (2017)](#ref-SWDRK2017a) |
+| **TRPO** | Conjugate-gradient step on the Fisher matrix, scaled to **Max KL**, with a backtracking line search | [Schulman et al. (2015)](#ref-SLMJA2015a) |
 
 Adam, by [Kingma and Ba (2015)](#ref-KB2015a), uses moment decay rates 0.9 and 0.999 in the panel.
 
@@ -65,7 +65,7 @@ Adam, by [Kingma and Ba (2015)](#ref-KB2015a), uses moment decay rates 0.9 and 0
 | Topic | Work |
 |---|---|
 | Policy gradient methods, REINFORCE and actor–critic methods | [Sutton and Barto (2018)](#ref-SB2018a) |
-| The policy gradient theorem with function approximation | [Sutton, McAllester, Singh and Mansour (2000)](#ref-SMSM2000a) |
+| The policy gradient theorem with function approximation | [Sutton et al. (2000)](#ref-SMSM2000a) |
 | ReinforcementLearning.jl, for experiments beyond the panel's code | [Tian (2020)](#ref-Tia...2020a) |
 
 The original papers of REINFORCE, PPO and TRPO are listed in the table of algorithms, and each algorithm has its own page under Algorithms, with its update, its inputs and the way the panel implements it.

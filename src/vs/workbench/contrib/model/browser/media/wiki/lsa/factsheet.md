@@ -15,14 +15,14 @@ A summary of the **Latent Semantic Analysis** panel: the method, its two inputs,
 | Default corpus | The Pollis Guide from PollisDatasets, one document per section |
 | Default k | 50 |
 
-The method is that of [Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a); the corpus and the TF-IDF matrix come from TextAnalysis.jl, of [JuliaText Contributors (2023)](#ref-JTC2023a).
+The method is that of [Deerwester et al. (1990)](#ref-DDFLH1990a); the corpus and the TF-IDF matrix come from TextAnalysis.jl, of [JuliaText Contributors (2023)](#ref-JTC2023a).
 
 ## Inputs
 
 | Input | Default | Tooltip, in brief |
 | --- | --- | --- |
 | **Corpus** | `corpus` | array of text documents |
-| **Dimensions (k)** | `50` | latent dimensions to retain from the SVD, at most the number of documents or terms; 50-100 in various problems of [Deerwester, Dumais, Furnas, Landauer and Harshman (1990)](#ref-DDFLH1990a), 100 for MED |
+| **Dimensions (k)** | `50` | latent dimensions to retain from the SVD, at most the number of documents or terms; 50-100 in various problems of [Deerwester et al. (1990)](#ref-DDFLH1990a), 100 for MED |
 
 The tooltip of **Corpus** adds that the default example also defines `query_idx` and `new_text` for **Query Documents** and **Fold-In New Doc**. With the default corpus, `query_idx = 2`, the section Install Pollis, and `new_text` is a question about installing Julia and the packages of a panel.
 

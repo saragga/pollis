@@ -37,7 +37,7 @@ The method is simple and small, and it was studied early by [Tan (1993)](#ref-Ta
 
 **Value Decomposition (VDN)** also keeps one table per agent, but it trains them jointly. The team's value is the sum Q_tot(s, a) = Q_1(s, a_1) + ... + Q_N(s, a_N), and one shared error is computed for that sum. Each agent's entry then moves by alpha times the error divided by N.
 
-Because Q_tot is a sum, each agent maximising its own table also maximises the team's value, so acting can stay decentralised. The price is expressiveness, because a sum cannot represent every joint value. The idea comes from [Sunehag, Lever, Gruslys, Czarnecki, Zambaldi, Jaderberg, Lanctot, Sonnerat, Leibo, Tuyls and Graepel (2017)](#ref-SLGCZ...2017a).
+Because Q_tot is a sum, each agent maximising its own table also maximises the team's value, so acting can stay decentralised. The price is expressiveness, because a sum cannot represent every joint value. The idea comes from [Sunehag et al. (2017)](#ref-SLGCZ...2017a).
 
 ## The central joint-action learner
 
@@ -67,7 +67,7 @@ That makes early exploration systematic, even with low **Exploration (epsilon)**
 
 Every agent gets −1 at each step, whoever caused the delay, so no signal says which agent helped. Under **Value Decomposition (VDN)**, the shared error is divided equally, whatever each agent's actual contribution was.
 
-In the rendezvous task the problem is mild, because all agents have similar roles and meeting depends on each of them. Tasks with specialised roles suffer more, and one agent may become lazy while another does the work. Counterfactual baselines ask how the team's reward would have changed if one agent alone had acted differently, an approach of [Foerster, Farquhar, Afouras, Nardelli and Whiteson (2018)](#ref-FFANW2018a).
+In the rendezvous task the problem is mild, because all agents have similar roles and meeting depends on each of them. Tasks with specialised roles suffer more, and one agent may become lazy while another does the work. Counterfactual baselines ask how the team's reward would have changed if one agent alone had acted differently, an approach of [Foerster et al. (2018)](#ref-FFANW2018a).
 
 ## References
 

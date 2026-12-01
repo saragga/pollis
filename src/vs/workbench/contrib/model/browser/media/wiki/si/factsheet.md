@@ -11,7 +11,7 @@ The panel's model structures, inputs, default data and actions at a glance.
 | **Subspace Methods (N4SID)** | x⁺ = Ax + Bu + Ke, y = Cx + Du + e | `n4sid(d, nx)` | Simplified algorithm (alg 2) of [Van Overschee and De Moor (1994)](#ref-OM1994b) |
 | **Output-Error (OE)** | y = [B(q)/F(q)]u + e | `newpem(d, nf; focus = :simulation)` | Prediction-error method, simulation focus |
 
-The package is ControlSystemIdentification.jl, built on ControlSystems.jl of [Bagge Carlson, Fält, Heimerson and Troeng (2021)](#ref-CFHT2021a).
+The package is ControlSystemIdentification.jl, built on ControlSystems.jl of [Bagge Carlson et al. (2021)](#ref-CFHT2021a).
 
 ## Inputs
 
@@ -66,7 +66,7 @@ The tooltip of **Output data (y)** notes that ARX with na = nb = 2 should recove
 | N4SID | [Van Overschee and De Moor (1994)](#ref-OM1994b) |
 | N4SID, MOESP and CVA in one theorem | [Van Overschee and De Moor (1995)](#ref-OM1995a) |
 | Realisation and prediction-error avenues, model complexity, nonlinear models | [Ljung (2010)](#ref-Lju2010a) |
-| ControlSystems.jl | [Bagge Carlson, Fält, Heimerson and Troeng (2021)](#ref-CFHT2021a) |
+| ControlSystems.jl | [Bagge Carlson et al. (2021)](#ref-CFHT2021a) |
 
 The ControlSystemIdentification.jl documentation describes the estimators, `iddata`, the validation plots and `modelfit`.
 

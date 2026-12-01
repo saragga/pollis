@@ -4,13 +4,13 @@
 
 ## What does transfer learning do with a trained network?
 
-A network trained on many images learns features in its layers that are useful beyond its own task. [Yosinski, Clune, Bengio and Lipson (2014)](#ref-YCBL2014a) found that the first layers of networks trained on natural images learn features that are general, applicable to many datasets and tasks, while the features of the last layers become specific to the original task.
+A network trained on many images learns features in its layers that are useful beyond its own task. [Yosinski et al. (2014)](#ref-YCBL2014a) found that the first layers of networks trained on natural images learn features that are general, applicable to many datasets and tasks, while the features of the last layers become specific to the original task.
 
 Transfer learning keeps the general part of a trained network and adapts the rest to a new task. [Pan and Yang (2010)](#ref-PY2010a) describe it as using the knowledge gained in a source domain and task to learn a target task, when the target has too few labelled examples to learn from alone. The new task then needs far fewer labelled examples than training a network from the start would.
 
 ## Which network does Transfer Learning and Fine-Tuning start from?
 
-Transfer Learning and Fine-Tuning starts from ResNet-18 of [He, Zhang, Ren and Sun (2016)](#ref-HZRS2016a), with the weights torchvision trained on the 1.28 million training images of ImageNet's 1,000 classes ([Deng, Dong, Socher, Li, Li and Fei-Fei (2009)](#ref-DDSLL...2009a)). Metalhead.jl loads the network and its weights in Flux.jl ([Innes (2018)](#ref-Inn2018a)), with a new last layer of ten outputs, one for each digit.
+Transfer Learning and Fine-Tuning starts from ResNet-18 of [He et al. (2016)](#ref-HZRS2016a), with the weights torchvision trained on the 1.28 million training images of ImageNet's 1,000 classes ([Deng et al. (2009)](#ref-DDSLL...2009a)). Metalhead.jl loads the network and its weights in Flux.jl ([Innes (2018)](#ref-Inn2018a)), with a new last layer of ten outputs, one for each digit.
 
 ResNet-18 has a first convolution and four stages of residual blocks. Each stage halves the width and height of its input and doubles its channels, from 64 to 512. The 512 channels of the last stage are averaged over the image and passed to the last layer.
 
@@ -26,7 +26,7 @@ All three train on the same sample of MNIST's training images, with Adam ([Kingm
 
 ## Why does Transfer Learning and Fine-Tuning use a second dataset?
 
-A model can score well on test images drawn the same way as its training images and fail on images collected in another way. MNIST's digits were written by hand on forms and scanned in grey ([LeCun, Bottou, Bengio and Haffner (1998)](#ref-LBBH1998a)); SVHN's were cropped from photographs of house numbers in Google Street View, in colour, with neighbouring digits, shadows and blur ([Netzer, Wang, Coates, Bissacco, Wu and Ng (2011)](#ref-NWCBW...2011a)).
+A model can score well on test images drawn the same way as its training images and fail on images collected in another way. MNIST's digits were written by hand on forms and scanned in grey ([LeCun et al. (1998)](#ref-LBBH1998a)); SVHN's were cropped from photographs of house numbers in Google Street View, in colour, with neighbouring digits, shadows and blur ([Netzer et al. (2011)](#ref-NWCBW...2011a)).
 
 **On Another Dataset** applies the model trained on MNIST to SVHN's test images, which it has never seen, beside its accuracy on MNIST. The gap between the two accuracies is what the shift from one dataset to the other costs the model.
 

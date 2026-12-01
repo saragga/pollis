@@ -14,7 +14,7 @@ BERT uses WordPiece, a method that goes back to [Schuster and Nakajima (2012)](#
 - `[MASK]` replaces words during pre-training.
 - `[UNK]` stands for a word that the vocabulary cannot cover.
 
-[Devlin, Chang, Lee and Toutanova (2019)](#ref-DCLT2019a) use all of them. A sentence embedding that averages over the mask includes `[CLS]` and `[SEP]`, as the code counts them among the real tokens.
+[Devlin et al. (2019)](#ref-DCLT2019a) use all of them. A sentence embedding that averages over the mask includes `[CLS]` and `[SEP]`, as the code counts them among the real tokens.
 
 ## How Padding and the Attention Mask Work
 

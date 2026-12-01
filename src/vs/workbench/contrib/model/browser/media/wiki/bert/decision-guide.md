@@ -14,7 +14,7 @@ Embedding text well depends on the task, the checkpoint and the pooling, and a p
 
 ## When to Use CLS or Mean Pooling
 
-Use whatever the checkpoint was trained with, as its loss shaped its vectors. Sentence-transformers models commonly use the mean over the mask, and **Compare Models** applies each model's own form. For a plain BERT, [Devlin, Chang, Lee and Toutanova (2019)](#ref-DCLT2019a) used `[CLS]` for classification, after fine-tuning, and its pre-trained state serves a different objective. Mean pooling is the safer default on an unadapted model. **Compare Pooling** gives a quick reading for a given model and a pair of examples.
+Use whatever the checkpoint was trained with, as its loss shaped its vectors. Sentence-transformers models commonly use the mean over the mask, and **Compare Models** applies each model's own form. For a plain BERT, [Devlin et al. (2019)](#ref-DCLT2019a) used `[CLS]` for classification, after fine-tuning, and its pre-trained state serves a different objective. Mean pooling is the safer default on an unadapted model. **Compare Pooling** gives a quick reading for a given model and a pair of examples.
 
 ## When to Fine-Tune a Model
 

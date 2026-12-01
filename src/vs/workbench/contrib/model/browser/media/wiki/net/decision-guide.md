@@ -27,7 +27,7 @@ Which model to choose for a question, which action answers it, and when another 
 | How small-world is the rewired lattice? | **Small-World Index** |
 | How much does one hub hold the paths together? | **Hub Influence** |
 
-**Adjacency Heatmap** gives a picture of the whole matrix, useful for a small N, where each row and column of the heat map can be read as a node. Each action calls functions of Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), which the [Factsheet](factsheet.md) lists.
+**Adjacency Heatmap** gives a picture of the whole matrix, useful for a small N, where each row and column of the heat map can be read as a node. Each action calls functions of Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), which the [Factsheet](factsheet.md) lists.
 
 ## Setting the inputs
 

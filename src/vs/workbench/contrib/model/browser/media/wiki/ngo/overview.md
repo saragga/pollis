@@ -25,7 +25,7 @@ Four of the models take the weights as known. **Robust Shortest Path** instead t
 
 ## The software
 
-Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), provides the graph types and the functions `dijkstra_shortest_paths`, `all_simple_paths` and `kruskal_mst`. GraphsFlows.jl adds `maximum_flow` and `mincut` on the same graphs, and Hungarian.jl provides `hungarian` for assignment. JuMP and HiGHS solve the linear programmes of **Cross-Check** and **Algorithm Comparison** for matching and assignment.
+Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), provides the graph types and the functions `dijkstra_shortest_paths`, `all_simple_paths` and `kruskal_mst`. GraphsFlows.jl adds `maximum_flow` and `mincut` on the same graphs, and Hungarian.jl provides `hungarian` for assignment. JuMP and HiGHS solve the linear programmes of **Cross-Check** and **Algorithm Comparison** for matching and assignment.
 
 Graphs are built from **Weight Matrix (n x n)**, whose entry W[i, j] is the weight of the directed edge i → j. A missing edge is Inf for **Shortest Path**, **Robust Shortest Path** and **Spanning Tree**, where 0 is an edge of length zero, and 0 for **Network Flow** and **Bipartite Matching**.
 
@@ -35,7 +35,7 @@ Graphs are built from **Weight Matrix (n x n)**, whose entry W[i, j] is the weig
 
 The actions fall into five groups: Visualise draws the graph, the matrix and a profile of the solution; Diagnose validates the solution, confirms it by an independent method and checks connectivity; Predict perturbs the weights, solves for all pairs or vertices, and removes edges of the solution; Compare times algorithms, scales the graph and sets the solution against a baseline; and Interpret summarises the solution and its edges and prints an algorithm guide.
 
-[Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a), [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) and [Williamson (2019)](#ref-Wil2019a) treat the algorithms at book length.
+[Cormen et al. (2022)](#ref-CLRS2022a), [Ahuja, Magnanti and Orlin (1993)](#ref-AMO1993a) and [Williamson (2019)](#ref-Wil2019a) treat the algorithms at book length.
 
 ## References
 

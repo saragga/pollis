@@ -4,11 +4,11 @@ Bayesian optimisation uses the scores obtained so far to decide what to try next
 
 ## What Bayesian Optimisation Computes
 
-The approach builds a cheap statistical model of how scores relate to settings, and uses it to pick the next point, balancing promising regions against unexplored ones. [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) set out the idea with a Gaussian process and expected improvement, and [Shahriari, Swersky, Wang, Adams and de Freitas (2016)](#ref-SSWAF2016a) review the field. The **Bayesian** tab uses a different surrogate, through `MLJTreeParzenTuning` from TreeParzen.jl.
+The approach builds a cheap statistical model of how scores relate to settings, and uses it to pick the next point, balancing promising regions against unexplored ones. [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) set out the idea with a Gaussian process and expected improvement, and [Shahriari et al. (2016)](#ref-SSWAF2016a) review the field. The **Bayesian** tab uses a different surrogate, through `MLJTreeParzenTuning` from TreeParzen.jl.
 
 ## How the Tree-Structured Parzen Estimator Chooses
 
-The estimator of [Bergstra, Bardenet, Bengio and Kégl (2011)](#ref-BBBK2011a) models the settings given the score, and not the other way round. Past configurations are split into a better group and a worse group by a quantile of their scores. A density is fitted to the settings of each group, l(x) for the better and g(x) for the worse. Candidates are drawn from l(x), and the one with the highest ratio l(x) / g(x) is evaluated next. That ratio is tied to expected improvement. Each hyperparameter gets its own density, which makes categorical and conditional spaces easy to handle. The price is that interactions between hyperparameters are poorly captured.
+The estimator of [Bergstra et al. (2011)](#ref-BBBK2011a) models the settings given the score, and not the other way round. Past configurations are split into a better group and a worse group by a quantile of their scores. A density is fitted to the settings of each group, l(x) for the better and g(x) for the worse. Candidates are drawn from l(x), and the one with the highest ratio l(x) / g(x) is evaluated next. That ratio is tied to expected improvement. Each hyperparameter gets its own density, which makes categorical and conditional spaces easy to handle. The price is that interactions between hyperparameters are poorly captured.
 
 ## How the Bayesian Tab Reads the Panel Inputs
 

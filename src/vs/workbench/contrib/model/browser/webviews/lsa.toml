@@ -118,7 +118,7 @@ default = "corpus"
 [[inputs]]
 id = "k"
 label = "Dimensions (k)"
-tooltip = "Number of latent dimensions to retain from the SVD, at most the number of documents or terms; Deerwester, Dumais, Furnas, Landauer and Harshman (1990) used 50-100 in various problems and 100 for the MED collection"
+tooltip = "Number of latent dimensions to retain from the SVD, at most the number of documents or terms; Deerwester et al. (1990) used 50-100 in various problems and 100 for the MED collection"
 default = "50"
 
 [[codeBranches]]
@@ -169,7 +169,7 @@ sim_mat = D_norm * transpose(D_norm)  # cosine similarity matrix
 [[actionGroups.actions]]
 id = "term-space"
 label = "Term Space"
-desc = "Every term on the first two latent dimensions, as a row of V_k S_k, the coordinates Deerwester, Dumais, Furnas, Landauer and Harshman (1990) use to compare terms; the 20 terms farthest from the origin are labelled"
+desc = "Every term on the first two latent dimensions, as a row of V_k S_k, the coordinates Deerwester et al. (1990) use to compare terms; the 20 terms farthest from the origin are labelled"
 code = '''
 using TextAnalysis, LinearAlgebra, Plots
 

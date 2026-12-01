@@ -10,7 +10,7 @@ That transformation is why the method is so natural on funnel-shaped landscapes.
 
 ## The acceptance rule
 
-A hop adds a Gaussian kick to the current minimum and descends. The new minimum is accepted if it is lower, and otherwise with probability exp(−(f_new − f_current) / T). The rule is the one [Metropolis, Rosenbluth, Rosenbluth, Teller and Teller (1953)](#ref-MRRTT1953a) used for sampling physical states.
+A hop adds a Gaussian kick to the current minimum and descends. The new minimum is accepted if it is lower, and otherwise with probability exp(−(f_new − f_current) / T). The rule is the one [Metropolis et al. (1953)](#ref-MRRTT1953a) used for sampling physical states.
 
 The code tracks the current minimum separately from the best one, so a walk that drifts upwards never loses its best value. At **Temperature** 1.0, a minimum worse by 1 is accepted with probability exp(−1) ≈ 0.37, and one worse by 3 with exp(−3) ≈ 0.05.
 

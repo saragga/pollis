@@ -12,7 +12,7 @@ Plot **Time Series** and judge where the behaviour becomes steady. Split a long 
 
 ## How to Test Convergence of the Lyapunov Exponent
 
-**Lyapunov Indicator** returns a running average that settles slowly. Double **Time span (T)** several times, and watch the value. Changing the starting state gives a second check, since a single attractor should give the same value from every start, as **Multiple Initial Conditions** prints. The default T = 100 is short for this purpose. The standard approach follows nearby orbits and renormalises their separation, as in [Benettin, Galgani, Giorgilli and Strelcyn (1980)](#ref-BGGS1980a). Treat small values with caution, as a limit near zero takes a long time to resolve.
+**Lyapunov Indicator** returns a running average that settles slowly. Double **Time span (T)** several times, and watch the value. Changing the starting state gives a second check, since a single attractor should give the same value from every start, as **Multiple Initial Conditions** prints. The default T = 100 is short for this purpose. The standard approach follows nearby orbits and renormalises their separation, as in [Benettin et al. (1980)](#ref-BGGS1980a). Treat small values with caution, as a limit near zero takes a long time to resolve.
 
 ## How to Read the Sensitivity Check
 

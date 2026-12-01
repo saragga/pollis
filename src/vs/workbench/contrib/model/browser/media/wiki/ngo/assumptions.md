@@ -22,7 +22,7 @@ The tooltip of **Upper Bounds (n x n)** requires upper ≥ lower on every edge, 
 
 ## An undirected reading for trees
 
-A spanning tree joins vertices without regard to direction. **Spanning Tree** therefore turns the directed matrix into an undirected one: i and j are joined if either W[i, j] or W[j, i] is finite, and the edge takes the larger of the two weights when both are, and the finite one otherwise. [Nešetřil (1997)](#ref-Nes1997a) states the problem for a connected undirected graph with real weights on its edges, and `kruskal_mst` of Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), is documented for a connected, undirected graph.
+A spanning tree joins vertices without regard to direction. **Spanning Tree** therefore turns the directed matrix into an undirected one: i and j are joined if either W[i, j] or W[j, i] is finite, and the edge takes the larger of the two weights when both are, and the finite one otherwise. [Nešetřil (1997)](#ref-Nes1997a) states the problem for a connected undirected graph with real weights on its edges, and `kruskal_mst` of Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), is documented for a connected, undirected graph.
 
 The chain added by the generator makes the undirected graph connected; with a typed matrix that leaves it disconnected, `spans_all_vertices` reports false.
 

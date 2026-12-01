@@ -47,7 +47,7 @@ ntr = round(Int, 0.7 * length(data))
 dtr, dval = data[1:ntr], data[ntr+1:end]
 ```
 
-`iddata` holds the output, the input and the sample time **h**. ControlSystems.jl, presented by [Bagge Carlson, Fält, Heimerson and Troeng (2021)](#ref-CFHT2021a), provides the transfer-function and state-space types and the `bodeplot`, `pzmap` and `lsim` functions of the actions. The code of the **ARX** and **ARMAX** tabs builds the innovation-form predictor in observer canonical form, because the package predicts more than one step ahead only for state-space models.
+`iddata` holds the output, the input and the sample time **h**. ControlSystems.jl, presented by [Bagge Carlson et al. (2021)](#ref-CFHT2021a), provides the transfer-function and state-space types and the `bodeplot`, `pzmap` and `lsim` functions of the actions. The code of the **ARX** and **ARMAX** tabs builds the innovation-form predictor in observer canonical form, because the package predicts more than one step ahead only for state-space models.
 
 ## References
 

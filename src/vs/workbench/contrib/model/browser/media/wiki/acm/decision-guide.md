@@ -21,7 +21,7 @@ Choose on-policy learning when samples are nearly free, or when the old data wou
 
 ## How to Choose Stochastic or Deterministic Exploration
 
-Choose the stochastic **SAC** when a suitable noise level is unknown, or when it should vary by state. [Haarnoja, Zhou, Abbeel and Levine (2018)](#ref-HZAL2018a) describe the formulation as stable. Choose the deterministic **TD3** when a known noise level will do and the fewer moving parts are welcome. Note that either way, the policy is run without noise when evaluated in the panel, so **Greedy Rollout** compares like with like.
+Choose the stochastic **SAC** when a suitable noise level is unknown, or when it should vary by state. [Haarnoja et al. (2018)](#ref-HZAL2018a) describe the formulation as stable. Choose the deterministic **TD3** when a known noise level will do and the fewer moving parts are welcome. Note that either way, the policy is run without noise when evaluated in the panel, so **Greedy Rollout** compares like with like.
 
 ## How to Set the Main Inputs
 
@@ -36,7 +36,7 @@ Change one input at a time, and hold **Random Seed** fixed while comparing, then
 
 ## What to Report from an Actor-Critic Comparison
 
-Report the number of seeds, the step budget in transitions, and evaluation returns without exploration noise. [Henderson, Islam, Bachman, Pineau, Precup and Meger (2018)](#ref-HIBPP...2018a) offer guidelines for more reproducible results, as small implementation differences can matter. State hyperparameters, including those fixed in the code. A claim that one method wins needs a spread across seeds, and holds only for the task and the settings used.
+Report the number of seeds, the step budget in transitions, and evaluation returns without exploration noise. [Henderson et al. (2018)](#ref-HIBPP...2018a) offer guidelines for more reproducible results, as small implementation differences can matter. State hyperparameters, including those fixed in the code. A claim that one method wins needs a spread across seeds, and holds only for the task and the settings used.
 
 ## References
 

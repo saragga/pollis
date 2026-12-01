@@ -29,7 +29,7 @@ Nešetřil adds that the greedy algorithm, though perhaps the easiest to state, 
 
 [Nešetřil (1997)](#ref-Nes1997a) recalls that the procedure known as Prim's algorithm was formulated as early as 1930, and that Borůvka gave the first efficient solution in 1926: every vertex selects its lightest edge, each component of the selected edges is contracted to a single vertex, and the algorithm is applied again to the contracted graph. The note also updates the extensive literature on the problem.
 
-Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a), provides `kruskal_mst`, `prim_mst` and `boruvka_mst`, each for a connected undirected graph with an optional weight matrix. Its documentation asks `boruvka_mst` for distinct edge weights, and lets `kruskal_mst` and `boruvka_mst` compute a maximum spanning tree with `minimize=false`. [Cormen, Leiserson, Rivest and Stein (2022)](#ref-CLRS2022a) treat minimum spanning trees among their graph algorithms.
+Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a), provides `kruskal_mst`, `prim_mst` and `boruvka_mst`, each for a connected undirected graph with an optional weight matrix. Its documentation asks `boruvka_mst` for distinct edge weights, and lets `kruskal_mst` and `boruvka_mst` compute a maximum spanning tree with `minimize=false`. [Cormen et al. (2022)](#ref-CLRS2022a) treat minimum spanning trees among their graph algorithms.
 
 ## In the panel
 

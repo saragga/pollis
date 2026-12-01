@@ -17,7 +17,7 @@ The columns, the filters and the details of the Model Zoo, the families of its m
 
 ## Which Families Does the Model Catalog Use?
 
-The family of a model's estimator is one of the model types of TabArena [(Erickson and 6 coauthors, 2025)](#ref-EPTHD...2025a), or one of the families the Model Catalog adds for models of other kinds:
+The family of a model's estimator is one of the model types of TabArena [(Erickson et al., 2025)](#ref-EPTHD...2025a), or one of the families the Model Catalog adds for models of other kinds:
 
 | Family | Its models |
 |---|---|

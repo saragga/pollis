@@ -92,6 +92,50 @@ const NEXT_STEP_GROUP_CODICONS: Readonly<Record<string, string>> = {
 const COPY_SVG = '<svg class="icon-copy" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 4l1-1h5.414L14 6.586V14l-1 1H5l-1-1V4zm9 3l-3-3H5v10h8V7z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M3 1L2 2v10l1 1V2h6.414l-1-1H3z"/></svg>';
 const CHECK_SVG = '<svg class="icon-check" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.431 3.323l-8.47 10-.79-.036-3.35-4.77.818-.574 2.978 4.24 8.051-9.506.764.646z"/></svg>';
 
+// The codicons screen-normal and screen-full, those of the viewers' Maximise Viewer and Restore Viewer Size: Minimise Code
+// and Restore Code of a code box
+const MINIMISE_CODE_SVG = '<svg class="icon-minimise" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M11 4C11 4.55228 11.4477 5 12 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H12C10.8954 6 10 5.10457 10 4V2.5C10 2.22386 10.2239 2 10.5 2C10.7761 2 11 2.22386 11 2.5V4ZM11 12C11 11.4477 11.4477 11 12 11H13.5C13.7761 11 14 10.7761 14 10.5C14 10.2239 13.7761 10 13.5 10H12C10.8954 10 10 10.8954 10 12V13.5C10 13.7761 10.2239 14 10.5 14C10.7761 14 11 13.7761 11 13.5V12ZM4 11C4.55228 11 5 11.4477 5 12V13.5C5 13.7761 5.22386 14 5.5 14C5.77614 14 6 13.7761 6 13.5V12C6 10.8954 5.10457 10 4 10H2.5C2.22386 10 2 10.2239 2 10.5C2 10.7761 2.22386 11 2.5 11H4ZM5 4C5 4.55228 4.55228 5 4 5H2.5C2.22386 5 2 5.22386 2 5.5C2 5.77614 2.22386 6 2.5 6H4C5.10457 6 6 5.10457 6 4V2.5C6 2.22386 5.77614 2 5.5 2C5.22386 2 5 2.22386 5 2.5V4Z"/></svg>';
+const RESTORE_CODE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3.75 3C3.33579 3 3 3.33579 3 3.75V5.5C3 5.77614 2.77614 6 2.5 6C2.22386 6 2 5.77614 2 5.5V3.75C2 2.7835 2.7835 2 3.75 2H5.5C5.77614 2 6 2.22386 6 2.5C6 2.77614 5.77614 3 5.5 3H3.75ZM10 2.5C10 2.22386 10.2239 2 10.5 2H12.25C13.2165 2 14 2.7835 14 3.75V5.5C14 5.77614 13.7761 6 13.5 6C13.2239 6 13 5.77614 13 5.5V3.75C13 3.33579 12.6642 3 12.25 3H10.5C10.2239 3 10 2.77614 10 2.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12.25C3 12.6642 3.33579 13 3.75 13H5.5C5.77614 13 6 13.2239 6 13.5C6 13.7761 5.77614 14 5.5 14H3.75C2.7835 14 2 13.2165 2 12.25V10.5C2 10.2239 2.22386 10 2.5 10ZM13.5 10C13.7761 10 14 10.2239 14 10.5V12.25C14 13.2165 13.2165 14 12.25 14H10.5C10.2239 14 10 13.7761 10 13.5C10 13.2239 10.2239 13 10.5 13H12.25C12.6642 13 13 12.6642 13 12.25V10.5C13 10.2239 13.2239 10 13.5 10Z"/></svg>';
+
+// The codicon debug-start, filled: the green triangle that runs a minimised code box
+const RUN_CODE_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.25 3l1.166-.624 8 5.333v1.248l-8 5.334-1.166-.624V3z"/></svg>';
+
+/**
+ * The green triangle at the left of the bar on top of a code box, shown while the box is minimised: it runs the code
+ * as the box's Run button does, which it clicks, and says what that button says.
+ */
+export function codeHeadRunHtml(): string {
+	const run = localize('scaffold.runCode', "Run").replace(/"/g, '&quot;');
+	return `<button class="code-run-icon" title="${run}" aria-label="${run}">${RUN_CODE_SVG}</button>`;
+}
+
+/**
+ * The icons on the right of the bar on top of a code box: Copy, then Minimise Code, which hides the code and leaves the
+ * bar and the buttons under it, and Restore Code in its place, which shows the code again. `copyAttributes` names the
+ * copy button for the box's script.
+ */
+export function codeHeadActionsHtml(copyAttributes: string): string {
+	const minimise = localize('scaffold.minimiseCode', "Minimise Code").replace(/"/g, '&quot;');
+	const restore = localize('scaffold.restoreCode', "Restore Code").replace(/"/g, '&quot;');
+	return `<span class="code-head-actions">${codeCopyButtonHtml(copyAttributes)}<button class="code-min-icon" aria-pressed="false" title="${minimise}" aria-label="${minimise}" data-minimise-title="${minimise}" data-restore-title="${restore}">${MINIMISE_CODE_SVG}${RESTORE_CODE_SVG}</button></span>`;
+}
+
+/** The field that takes the place of a code box's title while Edit is on, so that the title is changed with the code. */
+export function codeTitleEditHtml(): string {
+	const label = localize('scaffold.codeTitle', "Title of the Code").replace(/"/g, '&quot;');
+	const hint = localize('scaffold.codeTitleHint', "The title of this code box, kept with your version of the code; left empty, the box has none").replace(/"/g, '&quot;');
+	return `<input class="code-title-edit" type="text" spellcheck="false" aria-label="${label}" placeholder="${label}" title="${hint}">`;
+}
+
+/**
+ * The bar on top of a code box, as that of a window of the page: its title, if it has one, on the left (`titleHtml`,
+ * escaped by the caller), with the field that edits it and `tagHtml` (the Customised tag) after it, Copy and Minimise
+ * Code on the right.
+ */
+export function codeHeadHtml(titleHtml: string, copyAttributes: string, tagHtml = ''): string {
+	return `<div class="code-head">${codeHeadRunHtml()}<span class="code-head-title"><span class="code-title-text">${titleHtml}</span>${codeTitleEditHtml()}${tagHtml}</span>${codeHeadActionsHtml(copyAttributes)}</div>`;
+}
+
 /**
  * The copy button of a code box, in its top-right corner: the copy icon, which a tick replaces for two seconds once
  * the code is copied (`copyCodeText` of the scaffold's script). `attributes` names it for the box's script.
@@ -323,6 +367,8 @@ export interface WebviewParts {
 	readonly explore?: IScaffoldExplorePane;
 	readonly defaultModel?: string;
 	readonly modelsLiteral?: string;
+	/** The title of the code box of each tab that has one, as a JavaScript object literal from the tab's id: `{ ols: 'Least Squares' }`. */
+	readonly codeTitlesLiteral?: string;
 	readonly codeBranchesJs?: string;
 	readonly actionsJs?: string;
 	/** The model-toggle (tab) buttons, e.g. `<button class="toggle-btn active" data-model="...">…</button>`. */
@@ -922,6 +968,35 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.code-copy-icon:disabled { opacity: 0.35; cursor: default; }
 		.code-copy-icon .icon-check, .code-copy-icon.copied .icon-copy { display: none; }
 		.code-copy-icon.copied .icon-check { display: block; color: var(--vscode-testing-iconPassed, var(--vscode-icon-foreground)); }
+		/* The bar on top of a code box: its title on the left, Copy and Minimise Code on the right; minimised, the bar and
+		   the buttons under it stay, the code hides */
+		.code-head { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px; padding: 2px 4px 2px 12px; box-sizing: border-box; background: var(--vscode-editorWidget-background); border: 1px solid var(--vscode-widget-border); border-bottom: none; border-radius: 6px 6px 0 0; }
+		.code-head-title { flex: 0 1 auto; min-width: 0; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.code-head-title .code-custom-tag { margin-left: 8px; }
+		.code-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; margin-left: auto; }
+		.code-head .code-copy-icon { position: static; }
+		.code-min-icon { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; opacity: 0.8; }
+		.code-min-icon:hover { opacity: 1; background: var(--vscode-toolbar-hoverBackground); }
+		.code-min-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.code-min-icon .icon-restore, .code-min-icon[aria-pressed="true"] .icon-minimise { display: none; }
+		.code-min-icon[aria-pressed="true"] .icon-restore { display: block; }
+		.code-head ~ .code-preview, .code-head ~ .code-edit-wrap .code-edit { border-top-left-radius: 0; border-top-right-radius: 0; }
+		.code-head ~ .code-preview { padding-right: 20px; }
+		.code-preview-wrapper.minimised .code-preview, .code-preview-wrapper.minimised .code-edit-wrap, .code-preview-wrapper.minimised .code-btn-bar, .code-preview-wrapper.minimised .code-copy-icon { display: none !important; }
+		.code-preview-wrapper.minimised .code-head { border-bottom: 1px solid var(--vscode-widget-border); border-radius: 6px; padding-left: 4px; }
+		/* Minimised, a green triangle at the left of the bar runs the code, as Run does */
+		.code-run-icon { display: none; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 26px; padding: 0; color: var(--vscode-testing-runAction, #73c991); background: none; border: none; border-radius: 5px; cursor: pointer; }
+		.code-run-icon:hover { background: var(--vscode-toolbar-hoverBackground); }
+		.code-run-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.code-preview-wrapper.minimised .code-run-icon { display: flex; }
+		/* Edit on: the title a field in the bar, and one blue frame around the title and the code, the line between them grey */
+		.code-title-edit { display: none; flex: 1 1 auto; min-width: 120px; padding: 2px 6px; font: inherit; font-size: 12px; font-weight: 600; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: none; border-radius: 3px; outline: none; }
+		.code-preview-wrapper.editing-title .code-title-text, .code-preview-wrapper.editing-title .code-min-icon { display: none; }
+		.code-preview-wrapper.editing-title .code-title-edit { display: block; }
+		.code-preview-wrapper.editing-title .code-head-title { display: flex; align-items: center; flex: 1 1 auto; }
+		.code-preview-wrapper.editing-title .code-head { border-color: var(--vscode-focusBorder); }
+		.code-preview-wrapper.editing-title .code-edit { outline: none; border-top-color: var(--vscode-widget-border); }
+		#sec-code .code-head { border-top-left-radius: 0; border-top-right-radius: 0; }
 		.code-btn-bar { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 6px; }
 		.code-btn-bar-bottom { margin-bottom: 0; margin-top: 6px; }
 		.code-action-btn { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: none; box-shadow: inset 0 0 0 1px var(--vscode-button-background); border-radius: 4px; padding: 4px 10px; font-size: 11px; cursor: pointer; opacity: 0.7; white-space: nowrap; }
@@ -931,8 +1006,9 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		/* Each group's buttons as wide as its widest one; the two groups may differ */
 		.code-btn-group { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; gap: 4px; }
 		.code-action-btn:disabled { opacity: 0.35; cursor: default; }
-		.code-action-btn.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); opacity: 1; }
-		.code-action-btn.primary:hover { background: var(--vscode-button-hoverBackground); }
+		/* One blue button under a code box: Run at first, then the last enabled one the pointer went onto, which keeps it */
+		.code-btn-bar .code-action-btn.current:not(:disabled) { color: var(--vscode-button-foreground); background: var(--vscode-button-background); opacity: 1; }
+		.code-btn-bar .code-action-btn.current:not(:disabled):hover { background: var(--vscode-button-hoverBackground); }
 		/* Wrap, on: ticked */
 		.wrap-btn[aria-pressed="true"] { opacity: 1; }
 		.wrap-btn[aria-pressed="true"]::before { content: '✓ '; }
@@ -962,6 +1038,10 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.scaffold-inputs .form-row > .scaffold-input:has(> .radio-group > .radio-line > .radio-option-input) { flex: 1 1 auto; }
 		.radio-group:has(> .radio-line > .radio-option-input) { align-items: stretch; }
 		.radio-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		/* The work that introduced what a choice names, after its label, in the grey of hints; its link opens it */
+		.radio-cite { color: var(--vscode-descriptionForeground); font-size: 12px; }
+		.radio-cite .cite-link { color: var(--vscode-textLink-foreground); text-decoration: none; }
+		.radio-cite .cite-link:hover { text-decoration: underline; }
 		/* A name of a file, format or package in a choice's label, written in backticks in the TOML */
 		.label-name { color: #e8a33d; }
 		body.vscode-light .label-name { color: #a8650d; }
@@ -1055,8 +1135,8 @@ ${parts.togglesJs ?? ''}
 		</div>
 ${parts.inputsHtml ? `\t\t<div class="scaffold-inputs" id="scaffold-inputs">\n${parts.inputsHtml}\n\t\t</div>\n` : ''}${parts.subtabsHtml ? `${parts.subtabsHtml}\n` : ''}
 		<div class="code-preview-wrapper">
+			${codeHeadHtml('', 'id="btn-copy"')}
 			<div class="code-preview" id="code-preview"></div>
-			${codeCopyButtonHtml('id="btn-copy"')}
 			<div class="code-edit-wrap">
 				<textarea class="code-edit" id="code-edit" spellcheck="false" aria-label="Example code"></textarea>
 				<span class="code-edit-label">Editing</span>
@@ -1066,11 +1146,11 @@ ${parts.inputsHtml ? `\t\t<div class="scaffold-inputs" id="scaffold-inputs">\n${
 					<button class="code-action-btn" id="btn-edit-code" title="Edit this example and keep your version">Edit</button>
 					<button class="code-action-btn wrap-btn" id="btn-wrap-code" aria-pressed="false" title="Wrap long lines at the width of the box">Wrap</button>
 					<button class="code-action-btn" id="btn-restore-code" title="Move your version to the Trash and bring back the original example" hidden>Restore Default</button>
-					<button class="code-action-btn primary" id="btn-save-code" hidden>Save</button>
+					<button class="code-action-btn" id="btn-save-code" hidden>Save</button>
 					<button class="code-action-btn" id="btn-cancel-code" hidden>Cancel</button>${parts.interactiveLabelHtml ? '\n\t\t\t\t\t' + parts.interactiveLabelHtml : ''}
 				</span>
 				<span class="code-btn-group">
-					<button class="code-action-btn" id="btn-julia-repl" title="Run the code in the Julia REPL, the Julia session in the terminal at the bottom of the window">Run</button>
+					<button class="code-action-btn current" id="btn-julia-repl" title="Run the code in the Julia REPL, the Julia session in the terminal at the bottom of the window">Run</button>
 					<button class="code-action-btn" id="btn-new-file" title="Send the code to a new file in the editor">Editor</button>
 					<button class="code-action-btn" id="btn-notebook" title="Send the code to a Jupyter notebook">Jupyter</button>
 					<button class="code-action-btn" id="btn-pluto" title="Send the code to a Pluto notebook">Pluto</button>
@@ -1105,6 +1185,7 @@ ${parts.headScriptJs ?? ''}
 		// codicon font; there is no hourglass codicon). Monochrome, theme-coloured via currentColor.
 		var pollisClockSvg = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" style="vertical-align:-1px;"><circle cx="8" cy="8" r="6"/><path d="M8 8V4.6M8 8l2.6 1.4"/></svg>';
 		var MODELS = ${parts.modelsLiteral ?? '[]'};
+		var CODE_TITLES = ${parts.codeTitlesLiteral ?? '{}'};
 
 		// Every code box is rendered via the core tokenizer (the user's active theme); see updateCodePreview.
 
@@ -1257,6 +1338,7 @@ ${parts.explore && !noExampleCode ? parts.explore.js : ''}		}
 		// ── Editable Example Code ────────────────────────────────────────────
 		// Saved examples live in ~/.pollis/examples/<panel>/<model>.jl (see createExampleCodeWiring).
 		var customExamples = {};       // model -> saved source, sent by the host
+		var customTitles = {};         // model (or '+' and an added tab's name) -> the title the user gave its code
 		var currentDefaultCode = '';   // generated source for the current tab
 		var editingCode = false;
 		var restoreTimer = null;
@@ -1376,12 +1458,20 @@ ${noExampleCode ? '' : `		if (!document.querySelector('#sec-code .scaffold-input
 			input.focus();
 		}
 
+		function mainCodeWrapper() {
+			return document.querySelector('#sec-code .code-preview-wrapper');
+		}
+		// The title of the tab's code: the user's, else the tab's own
+		function mainCodeTitle() {
+			return typeof customTitles[currentModel] === 'string' ? customTitles[currentModel] : (CODE_TITLES[currentModel] || '');
+		}
 		function updateCustomState() {
+			showCodeTitle(mainCodeWrapper(), mainCodeTitle());
 			var isCustom = typeof customExamples[currentModel] === 'string';
 			var isAdded = isAddedTab(currentModel);
 			document.getElementById('sec-code').classList.toggle('customised', isCustom);
 			document.getElementById('sec-code').classList.toggle('added-tab', isAdded);
-			document.getElementById('btn-restore-code').hidden = editingCode || !isCustom;
+			document.getElementById('btn-restore-code').hidden = editingCode || !(isCustom || (!isAdded && typeof customTitles[currentModel] === 'string'));
 			document.getElementById('btn-add-tab').disabled = editingCode;
 			// Nothing to send from an empty tab
 			SEND_BUTTONS.forEach(function(id) { document.getElementById(id).disabled = editingCode || (isAdded && !currentPlainCode); });
@@ -1404,6 +1494,7 @@ ${noExampleCode ? '' : `		if (!document.querySelector('#sec-code .scaffold-input
 			document.getElementById('btn-save-code').hidden = !on;
 			document.getElementById('btn-cancel-code').hidden = !on;
 			updateCustomState();
+			editCodeTitle(mainCodeWrapper(), on, mainCodeTitle());
 			if (on) {
 				var ta = document.getElementById('code-edit');
 				ta.placeholder = isAddedTab(currentModel) ? addedTabHint().replace('\\n\\n', '\\n').replace(/^# /gm, '').replace('press Edit and write', 'write') : '';
@@ -1452,16 +1543,17 @@ ${noExampleCode ? '' : `		document.getElementById('btn-edit-code').addEventListe
 		document.getElementById('btn-cancel-code').addEventListener('click', function() { setEditingCode(false); });
 		document.getElementById('btn-save-code').addEventListener('click', function() {
 			var code = document.getElementById('code-edit').value.replace(/\\s+$/, '');
+			var title = editedCodeTitle(mainCodeWrapper(), CODE_TITLES[currentModel] || '');
+			if (title === null) { delete customTitles[currentModel]; } else { customTitles[currentModel] = title; }
 			if (isAddedTab(currentModel)) {
 				addedTabs[currentModel.slice(1)] = code;
-				vscode.postMessage({ command: 'saveAddedTab', name: currentModel.slice(1), code: code });
-			// Saving the original (or nothing) is the same as restoring the default.
-			} else if (!code || code === currentDefaultCode.replace(/\\s+$/, '')) {
-				delete customExamples[currentModel];
-				vscode.postMessage({ command: 'restoreExample', model: currentModel });
+				vscode.postMessage({ command: 'saveAddedTab', name: currentModel.slice(1), code: withTitle(title, code) });
 			} else {
-				customExamples[currentModel] = code;
-				vscode.postMessage({ command: 'saveExample', model: currentModel, code: code });
+				var ownCode = currentDefaultCode.replace(/\\s+$/, '');
+				var version = savedVersion(code, ownCode, title);
+				if (code && code !== ownCode) { customExamples[currentModel] = code; } else { delete customExamples[currentModel]; }
+				// Saving the original (or nothing) with the tab's own title is the same as restoring the default.
+				vscode.postMessage(version === null ? { command: 'restoreExample', model: currentModel } : { command: 'saveExample', model: currentModel, code: version });
 			}
 			setEditingCode(false);
 			updateCodePreview();
@@ -1475,6 +1567,7 @@ ${noExampleCode ? '' : `		document.getElementById('btn-edit-code').addEventListe
 			}
 			resetRestoreButton();
 			delete customExamples[currentModel];
+			delete customTitles[currentModel];
 			vscode.postMessage({ command: 'restoreExample', model: currentModel });
 			updateCodePreview();
 		});
@@ -1691,11 +1784,11 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				+ '<button class="panel-back" id="btn-panel-back">&#x2190; ' + esc(title) + '</button>'
 				+ '<button class="panel-close" id="btn-panel-close">&#xd7;</button>'
 				+ '</div>'
-				+ '<div class="panel-code-title">' + esc(action.label) + '<span class="code-custom-tag" title="Your saved version of this example. Restore Default brings back the original.">Customised</span></div>'
 				+ '<div class="panel-code-desc">' + esc(action.desc) + '</div>'
 				+ '<div class="code-preview-wrapper">'
+				+ '<div class="code-head">' + ${JSON.stringify(codeHeadRunHtml())} + '<span class="code-head-title"><span class="code-title-text">' + esc(panelTitle(action)) + '</span>' + ${JSON.stringify(codeTitleEditHtml())} + '<span class="code-custom-tag" title="Your saved version of this example. Restore Default brings back the original.">Customised</span></span>'
+				+ ${JSON.stringify(codeHeadActionsHtml('id="btn-panel-copy"'))} + '</div>'
 				+ '<div class="code-preview" id="panel-code">' + action.code() + '</div>'
-				+ ${JSON.stringify(codeCopyButtonHtml('id="btn-panel-copy"'))}
 				+ '<div class="code-edit-wrap">'
 				+ '<textarea class="code-edit" id="panel-edit" spellcheck="false" aria-label="Example code"></textarea>'
 				+ '<span class="code-edit-label">Editing</span>'
@@ -1705,14 +1798,14 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				+ '<button class="code-action-btn" id="btn-panel-edit" title="Edit this example and keep your version"' + (sql ? ' hidden' : '') + '>Edit</button>'
 				+ '<button class="code-action-btn wrap-btn" id="btn-panel-wrap" aria-pressed="false" title="Wrap long lines at the width of the box">Wrap</button>'
 				+ '<button class="code-action-btn" id="btn-panel-restore" title="Move your version to the Trash and bring back the original example" hidden>Restore Default</button>'
-				+ '<button class="code-action-btn primary" id="btn-panel-save" hidden>Save</button>'
+				+ '<button class="code-action-btn" id="btn-panel-save" hidden>Save</button>'
 				+ '<button class="code-action-btn" id="btn-panel-cancel" hidden>Cancel</button>'
 				+ '</span>'
 				+ '<span class="code-btn-group">'
 				+ (sql
-					? '<button class="code-action-btn" data-act="duckdbRepl" title="Run the query in the DuckDB REPL, the duckdb&gt; terminal at the bottom of the window, where Pollis&#39;s databases are attached by their names">Run</button>'
+					? '<button class="code-action-btn current" data-act="duckdbRepl" title="Run the query in the DuckDB REPL, the duckdb&gt; terminal at the bottom of the window, where Pollis&#39;s databases are attached by their names">Run</button>'
 					+ '<button class="code-action-btn" data-act="newFile" title="Open the query in a new SQL file, to change it before running it">Editor</button>'
-					: '<button class="code-action-btn" data-act="juliaRepl" title="Run the code in the Julia REPL, the Julia session in the terminal at the bottom of the window">Run</button>'
+					: '<button class="code-action-btn current" data-act="juliaRepl" title="Run the code in the Julia REPL, the Julia session in the terminal at the bottom of the window">Run</button>'
 					+ '<button class="code-action-btn" data-act="newFile" title="Send the code to a new file in the editor">Editor</button>'
 					+ '<button class="code-action-btn" data-act="notebook" title="Send the code to a Jupyter notebook">Jupyter</button>'
 					+ '<button class="code-action-btn" data-act="pluto" title="Send the code to a Pluto notebook">Pluto</button>')
@@ -1744,14 +1837,13 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			document.getElementById('btn-panel-cancel').addEventListener('click', function() { setPanelEditing(false); });
 			document.getElementById('btn-panel-save').addEventListener('click', function() {
 				var code = document.getElementById('panel-edit').value.replace(/\\s+$/, '');
-				// Saving the original (or nothing) is the same as restoring the default.
-				if (!code || code === panelDefaultCode.replace(/\\s+$/, '')) {
-					delete customSteps[action.id];
-					vscode.postMessage({ command: 'restoreExample', step: action.id });
-				} else {
-					customSteps[action.id] = code;
-					vscode.postMessage({ command: 'saveExample', step: action.id, code: code });
-				}
+				var title = editedCodeTitle(panelCodeWrapper(), action.label);
+				if (title === null) { delete customStepTitles[action.id]; } else { customStepTitles[action.id] = title; }
+				var ownCode = panelDefaultCode.replace(/\\s+$/, '');
+				var version = savedVersion(code, ownCode, title);
+				if (code && code !== ownCode) { customSteps[action.id] = code; } else { delete customSteps[action.id]; }
+				// Saving the original (or nothing) with its own title is the same as restoring the default.
+				vscode.postMessage(version === null ? { command: 'restoreExample', step: action.id } : { command: 'saveExample', step: action.id, code: version });
 				setPanelEditing(false);
 				renderRightCode(action, actions, title);
 			});
@@ -1764,6 +1856,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				}
 				resetPanelRestoreButton();
 				delete customSteps[action.id];
+				delete customStepTitles[action.id];
 				vscode.postMessage({ command: 'restoreExample', step: action.id });
 				renderRightCode(action, actions, title);
 			});
@@ -1799,6 +1892,15 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 		// ── Editable Next Steps examples ─────────────────────────────────────
 		// Saved examples live in ~/.pollis/examples/<panel>/next-steps/<id>.jl (see createExampleCodeWiring).
 		var customSteps = {};          // action id -> saved source, sent by the host
+		var customStepTitles = {};     // action or step id -> the title the user gave its code
+		// The title of a Next Step's code: the user's, else its label
+		function panelTitle(action) {
+			return typeof customStepTitles[action.id] === 'string' ? customStepTitles[action.id] : action.label;
+		}
+		function panelCodeWrapper() {
+			var box = document.getElementById('panel-code');
+			return box ? box.closest('.code-preview-wrapper') : null;
+		}
 		var panelAction = null;        // the Next Steps example open in the panel, if any
 		var panelNav = null;           // the list it was opened from ({ actions, title }), for re-rendering
 		var listNav = null;            // the Next Steps list last shown ({ actions, title, panelId }), re-filtered on model/input changes
@@ -1810,7 +1912,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			var isCustom = !!panelAction && typeof customSteps[panelAction.id] === 'string';
 			rightPanel.classList.toggle('customised', isCustom);
 			var restore = document.getElementById('btn-panel-restore');
-			if (restore) { restore.hidden = panelEditing || !isCustom; }
+			if (restore) { restore.hidden = panelEditing || !(isCustom || (!!panelAction && typeof customStepTitles[panelAction.id] === 'string')); }
 		}
 
 		function resetPanelRestoreButton() {
@@ -1833,6 +1935,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			document.getElementById('btn-panel-cancel').hidden = !on;
 			rightPanel.querySelectorAll('#panel-btn-bar [data-act]').forEach(function(b) { b.disabled = on; });
 			updatePanelCustomState();
+			if (panelAction) { editCodeTitle(panelCodeWrapper(), on, panelTitle(panelAction)); }
 			if (on) { openCodeEdit(document.getElementById('panel-edit'), currentPanelPlainCode || ''); }
 		}
 
@@ -1869,6 +1972,107 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 		});`)) + sqlStepsJs(sqlSteps)}
 
 		${learnMoreWiringJs}
+
+		// The Run button of a code box's bar of buttons: Julia's, or DuckDB's for a query
+		function runButtonOf(bar) {
+			return bar ? bar.querySelector('#btn-julia-repl, [data-step-act="juliaRepl"], [data-act="juliaRepl"], [data-act="duckdbRepl"]') : null;
+		}
+		// The citation of a choice opens its work, without choosing it
+		document.addEventListener('click', function(event) {
+			var link = event.target.closest ? event.target.closest('a.cite-link') : null;
+			if (!link) { return; }
+			event.preventDefault();
+			vscode.postMessage({ command: 'openUrl', url: link.href });
+		});
+		// Minimise Code hides the code of its box and the buttons under it, leaving its bar, with a green triangle that
+		// runs the code as Run does; Restore Code shows them again
+		document.addEventListener('click', function(event) {
+			var target = event.target.closest ? event.target : null;
+			var runIcon = target ? target.closest('.code-run-icon') : null;
+			if (runIcon) {
+				var run = runButtonOf(runIcon.closest('.code-preview-wrapper').querySelector('.code-btn-bar'));
+				if (run) { run.click(); }
+				return;
+			}
+			var button = target ? target.closest('.code-min-icon') : null;
+			if (!button) { return; }
+			var wrapper = button.closest('.code-preview-wrapper');
+			var minimised = wrapper.classList.toggle('minimised');
+			button.setAttribute('aria-pressed', String(minimised));
+			button.title = minimised ? button.dataset.restoreTitle : button.dataset.minimiseTitle;
+			button.setAttribute('aria-label', button.title);
+			// The triangle says what Run says: where the code runs
+			var icon = wrapper.querySelector('.code-run-icon');
+			var runButton = runButtonOf(wrapper.querySelector('.code-btn-bar'));
+			if (icon && runButton) {
+				icon.title = runButton.title || runButton.textContent;
+				icon.setAttribute('aria-label', icon.title);
+			}
+		});
+		// Under a code box one button is blue: Run at first, then the enabled one the pointer goes onto, which keeps it;
+		// when the blue one hides or is disabled, as Edit when editing starts, Run takes it back
+		function settleCodeBar(bar) {
+			var current = bar.querySelector('.code-action-btn.current');
+			if (current && !current.hidden && !current.disabled) { return; }
+			var buttons = Array.prototype.slice.call(bar.querySelectorAll('.code-action-btn')).filter(function(button) { return !button.hidden && !button.disabled; });
+			var run = runButtonOf(bar);
+			run = run && !run.hidden && !run.disabled ? run : buttons[0];
+			if (current) { current.classList.remove('current'); }
+			if (run) { run.classList.add('current'); }
+		}
+		document.addEventListener('mouseover', function(event) {
+			var button = event.target.closest ? event.target.closest('.code-btn-bar .code-action-btn') : null;
+			if (!button || button.disabled || button.classList.contains('current')) { return; }
+			button.closest('.code-btn-bar').querySelectorAll('.code-action-btn.current').forEach(function(other) { other.classList.remove('current'); });
+			button.classList.add('current');
+		});
+		document.addEventListener('click', function(event) {
+			var bar = event.target.closest ? event.target.closest('.code-btn-bar') : null;
+			if (bar) { setTimeout(function() { settleCodeBar(bar); }, 0); }
+		});
+
+		// A code box's title, changed with Edit, is kept with the user's version of its code, as its first line
+		var TITLE_LINE = '# Code Title: ';
+		function withTitle(title, code) {
+			return title === null ? code : TITLE_LINE + title + '\\n' + code;
+		}
+		// The saved versions of the code, each as sent by the host, its title line taken out into titles. A title saved
+		// alone, the code left as it was, is no version of the code, and the box is not Customised; an added tab keeps
+		// its empty code (keepEmpty)
+		function takeTitles(saved, titles, keepEmpty) {
+			Object.keys(saved).forEach(function(id) {
+				var text = saved[id];
+				if (typeof text !== 'string' || text.indexOf(TITLE_LINE) !== 0) { return; }
+				var end = text.indexOf('\\n');
+				titles[id] = (end < 0 ? text : text.slice(0, end)).slice(TITLE_LINE.length).trim();
+				saved[id] = end < 0 ? '' : text.slice(end + 1);
+				if (!keepEmpty && !saved[id].trim()) { delete saved[id]; }
+			});
+		}
+		// What Save sends: the code changed, with its title if the user gave one; the title alone, the code as it was; or
+		// nothing (null), both as they were, which restores the default
+		function savedVersion(code, ownCode, title) {
+			var changed = !!code && code !== ownCode;
+			if (!changed) { return title === null ? null : withTitle(title, ''); }
+			return withTitle(title, code);
+		}
+		function showCodeTitle(wrapper, title) {
+			var text = wrapper && wrapper.querySelector('.code-title-text');
+			if (text) { text.textContent = title; }
+		}
+		// Edit on: the field in place of the title, filled with it; off: the title again
+		function editCodeTitle(wrapper, on, title) {
+			if (!wrapper) { return; }
+			wrapper.classList.toggle('editing-title', on);
+			var field = wrapper.querySelector('.code-title-edit');
+			if (on && field) { field.value = title; }
+		}
+		// The title written, or null when it is the box's own, so that nothing is kept for it
+		function editedCodeTitle(wrapper, ownTitle) {
+			var field = wrapper && wrapper.querySelector('.code-title-edit');
+			var title = field ? field.value.replace(/\\s+/g, ' ').trim() : ownTitle;
+			return title === ownTitle ? null : title;
+		}
 
 		// Copies the code of a box, and shows a tick in place of the copy icon for two seconds
 		function copyCodeText(button, text) {
@@ -2051,15 +2255,22 @@ ${noExampleCode ? '' : `		document.getElementById('btn-copy').addEventListener('
 			}
 			if (msg.command === 'customExamples') {
 				customExamples = msg.examples || {};
+				customTitles = {};
+				takeTitles(customExamples, customTitles);
 				if (msg.added) {
 					addedTabs = {};
 					addedOrder = msg.added.map(function(t) { addedTabs[t.name] = t.code; return t.name; });
+					var addedTitles = {};
+					takeTitles(addedTabs, addedTitles, true);
+					Object.keys(addedTitles).forEach(function(name) { customTitles['+' + name] = addedTitles[name]; });
 					renderAddedTabs();
 					// The tab was removed outside the panel
 					if (isAddedTab(currentModel) && typeof addedTabs[currentModel.slice(1)] !== 'string' && !editingCode) { setModel(lastBuiltInModel); }
 				}
 				if (editingCode) { updateCustomState(); } else { updateCodePreview(); }
 				customSteps = msg.steps || {};
+				customStepTitles = {};
+				takeTitles(customSteps, customStepTitles);
 				rightPanel.querySelectorAll('.action-card[data-id]').forEach(function(c) {
 					c.classList.toggle('has-custom', typeof customSteps[c.dataset.id] === 'string');
 				});

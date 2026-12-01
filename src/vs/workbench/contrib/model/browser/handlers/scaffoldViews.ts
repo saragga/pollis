@@ -306,7 +306,20 @@ export function createStepFilesWiring(
 				const modelType = record.model_type === 'segmentation' ? 'segmentation' : 'recognition';
 				const classes = tables(record.classes);
 				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, architectureOnly: record.architecture_only === true } });
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions } });
+			} else if (kind === 'alphabet') {
+				// The characters wanted of a transcription, each with its code points, category, kind and count
+				const json: unknown = JSON.parse(text);
+				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
+				const characters = (Array.isArray(record.characters) ? record.characters : [])
+					.filter((row): row is Record<string, unknown> => typeof row === 'object' && row !== null && typeof row.text === 'string');
+				if (!characters.length) {
+					post({ found: false, error: localize('scaffoldViews.notAlphabet', "{0} lists no characters.", basename(file)) });
+					return;
+				}
+				// Its kinds are words to show as they are, not the keys of a model's kinds
+				const rows = characters.map(row => ({ text: row.text, codepoints: Array.isArray(row.codepoints) ? row.codepoints.filter(point => typeof point === 'string') : [], category: typeof row.category === 'string' ? row.category : '', kindText: typeof row.kind === 'string' ? row.kind : '', count: typeof row.count === 'number' ? row.count : 0 }));
+				post({ found: true, alphabet: { characters: rows, total: typeof record.total === 'number' ? record.total : null } });
 			} else if (kind === 'textCompare') {
 				// The text read on each page beside its ground truth, as write_comparison writes it: each text cut into runs that
 				// match the other text or not, with the character and word error rates of the page and of all the pages
@@ -389,7 +402,8 @@ export function createStepFilesWiring(
 				webview.postMessage({ command: 'stepViewData', key: view.key, found: false });
 				continue;
 			}
-			await watchView(view.key, view.kind === 'layout' || view.kind === 'model' || view.kind === 'textCompare' ? view.kind : 'lineText', file);
+			// A network from its VGSL is written as a model is, without the weights' alphabet or kinds of object
+			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'textCompare' || view.kind === 'alphabet' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {

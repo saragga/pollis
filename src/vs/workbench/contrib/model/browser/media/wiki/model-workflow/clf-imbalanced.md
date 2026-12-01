@@ -1,6 +1,6 @@
 # Imbalanced Classes
 
-Classes are imbalanced when one label is much rarer than the other. Rarity changes how some metrics read and limits what can be estimated, but [van den Goorbergh, van Smeden, Timmerman and Van Calster (2022)](#ref-GSTC2022a) show that it is not, in itself, a defect that resampling must repair.
+Classes are imbalanced when one label is much rarer than the other. Rarity changes how some metrics read and limits what can be estimated, but [van den Goorbergh et al. (2022)](#ref-GSTC2022a) show that it is not, in itself, a defect that resampling must repair.
 
 ## What Class Imbalance Does to Classification Metrics
 
@@ -33,7 +33,7 @@ The **Lift Curve** sorts cases by descending score and divides the positive shar
 
 ## Why Resampling Is Often Unnecessary for Imbalanced Classes
 
-Over-sampling, under-sampling and synthetic methods such as SMOTE, from [Chawla, Bowyer, Hall and Kegelmeyer (2002)](#ref-CBHK2002a), change the class proportions a model trains on. [He and Garcia (2009)](#ref-HG2009a) survey these methods. Models trained that way overestimate the probability of the rare class. In the simulations of van den Goorbergh and co-authors, cited at the head of the Imbalanced Classes wiki, such corrections gave logistic models miscalibrated risks with no gain in discrimination. Where sampling is used for another reason, such as training time, the prior correction of [King and Zeng (2001)](#ref-KZ2001a) restores the intercept of a logistic model. The panel has no resampling step, and test cases should keep their real prevalence in any event.
+Over-sampling, under-sampling and synthetic methods such as SMOTE, from [Chawla et al. (2002)](#ref-CBHK2002a), change the class proportions a model trains on. [He and Garcia (2009)](#ref-HG2009a) survey these methods. Models trained that way overestimate the probability of the rare class. In the simulations of van den Goorbergh and co-authors, cited at the head of the Imbalanced Classes wiki, such corrections gave logistic models miscalibrated risks with no gain in discrimination. Where sampling is used for another reason, such as training time, the prior correction of [King and Zeng (2001)](#ref-KZ2001a) restores the intercept of a logistic model. The panel has no resampling step, and test cases should keep their real prevalence in any event.
 
 ## How to Handle Imbalance with Proper Scores and a Cost Threshold
 

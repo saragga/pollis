@@ -4,7 +4,7 @@ What the Transcription panel reads on a page beyond the text that the CATMuS Med
 
 ## What CATMuS Medieval Leaves Out of a Transcription
 
-A recognition model returns, for each line, the characters read, where each falls along the line and how confident it is; the ALTO and PAGE files of a transcription hold that text alone. The CATMuS Medieval model reads each line in grey, a single channel 120 pixels high, so the colour of the ink never reaches it ([Pinche, Clérice and 12 coauthors (2026)](#ref-PCVCC...2026a)). What the page shows besides its letters, such as the colour of the ink or a word struck through, is not in the text read. HistoricalATR.jl reads the text, and then measures what the model leaves out on the line image in colour, which it cuts out to read the line.
+A recognition model returns, for each line, the characters read, where each falls along the line and how confident it is; the ALTO and PAGE files of a transcription hold that text alone. The CATMuS Medieval model reads each line in grey, a single channel 120 pixels high, so the colour of the ink never reaches it ([Pinche et al. (2026)](#ref-PCVCC...2026a)). What the page shows besides its letters, such as the colour of the ink or a word struck through, is not in the text read. HistoricalATR.jl reads the text, and then measures what the model leaves out on the line image in colour, which it cuts out to read the line.
 
 ## Rubrication: Words in Red Ink in the Text Read
 

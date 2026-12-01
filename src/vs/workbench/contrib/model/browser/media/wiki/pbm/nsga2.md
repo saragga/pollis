@@ -1,10 +1,10 @@
 # Pareto-Based Multi-Objective Optimisation: NSGA-II
 
-**NSGA-II**, the Non-dominated Sorting Genetic Algorithm II of [Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a), ranks solutions by non-dominated sorting and breaks ties by crowding distance, keeping the best N of parents and offspring together.
+**NSGA-II**, the Non-dominated Sorting Genetic Algorithm II of [Deb et al. (2002)](#ref-DPAM2002a), ranks solutions by non-dominated sorting and breaks ties by crowding distance, keeping the best N of parents and offspring together.
 
 ## What NSGA-II improved
 
-[Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) write that multi-objective evolutionary algorithms using non-dominated sorting and sharing had been criticised for three things: an O(MN³) computational complexity, for M objectives and population size N; a non-elitist approach; and the need to specify a sharing parameter. NSGA-II alleviates all three.
+[Deb et al. (2002)](#ref-DPAM2002a) write that multi-objective evolutionary algorithms using non-dominated sorting and sharing had been criticised for three things: an O(MN³) computational complexity, for M objectives and population size N; a non-elitist approach; and the need to specify a sharing parameter. NSGA-II alleviates all three.
 
 Its fast non-dominated sorting runs in O(MN²), and its selection operator creates a mating pool by combining the parent and offspring populations and selecting the best N solutions with respect to fitness and spread.
 
@@ -32,7 +32,7 @@ The more space there is around a solution, the greater its crowding distance, an
 
 ## Constraints
 
-[Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) modify the definition of dominance to solve constrained multi-objective problems efficiently, and report results of the constrained NSGA-II on test problems that include a five-objective, seven-constraint nonlinear problem.
+[Deb et al. (2002)](#ref-DPAM2002a) modify the definition of dominance to solve constrained multi-objective problems efficiently, and report results of the constrained NSGA-II on test problems that include a five-objective, seven-constraint nonlinear problem.
 
 In Metaheuristics.jl, the objective function returns a tuple of objectives, inequality constraints and equality constraints, and a feasible solution satisfies gᵢ(x) ≤ 0 and hⱼ(x) = 0, as the documentation of `NSGA2` states. The default problem of the panel has two inequality constraints and no equality constraint.
 
@@ -40,7 +40,7 @@ In Metaheuristics.jl, the objective function returns a tuple of objectives, ineq
 
 The main code calls `NSGA2(N = N, options = Options(iterations = ..., seed = 1, store_convergence = true))`, with **Population** as N, and the documented defaults for the rest: crossover η = 20 with probability 0.9, mutation η = 20 with probability 1/D.
 
-[Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) report that, for most of the problems tried, NSGA-II found a much better spread of solutions and better convergence near the true Pareto-optimal front than two other elitist algorithms, the Pareto-archived evolution strategy and the strength Pareto evolutionary algorithm. The Metaheuristics.jl guide lists NSGA-II among its choices for two or three objectives and for constrained multi-objective problems.
+[Deb et al. (2002)](#ref-DPAM2002a) report that, for most of the problems tried, NSGA-II found a much better spread of solutions and better convergence near the true Pareto-optimal front than two other elitist algorithms, the Pareto-archived evolution strategy and the strength Pareto evolutionary algorithm. The Metaheuristics.jl guide lists NSGA-II among its choices for two or three objectives and for constrained multi-objective problems.
 
 ## References
 

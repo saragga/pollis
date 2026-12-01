@@ -4,7 +4,7 @@ The **Kriging** tab models the objective as a Gaussian process, fitted to all th
 
 ## The stochastic process model
 
-[Sacks, Welch, Mitchell and Wynn (1989)](#ref-SWMW1989a) model the deterministic output of a computer code as the realisation of a stochastic process. [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) write the DACE model as y(x) = μ + ε(x), where ε(x) is normal with mean 0 and variance σ², and the correlation between ε(xᵢ) and ε(xⱼ) is exp(−d(xᵢ, xⱼ)), with d(xᵢ, xⱼ) = Σₕ θₕ |xᵢₕ − xⱼₕ|^pₕ.
+[Sacks et al. (1989)](#ref-SWMW1989a) model the deterministic output of a computer code as the realisation of a stochastic process. [Jones, Schonlau and Welch (1998)](#ref-JSW1998a) write the DACE model as y(x) = μ + ε(x), where ε(x) is normal with mean 0 and variance σ², and the correlation between ε(xᵢ) and ε(xⱼ) is exp(−d(xᵢ, xⱼ)), with d(xᵢ, xⱼ) = Σₕ θₕ |xᵢₕ − xⱼₕ|^pₕ.
 
 They explain why the regression terms can be reduced to a constant: modelling the correlation in this way is powerful enough. The approach, they add, has a long history in mathematical geology, global optimisation and statistics; in mathematical geology it is called Kriging and dates back to the early 1960s, with data that are often core samples and the aim of approximating the underground concentration of a valuable mineral.
 

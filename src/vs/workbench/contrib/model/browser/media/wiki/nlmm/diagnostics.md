@@ -8,7 +8,7 @@ Diagnostics of a nonlinear mixed model ask three questions: did the estimator fi
 
 ## What a Visual Predictive Check Shows
 
-A **Visual Predictive Check** simulates new data sets from the fitted model and compares percentile bands of the simulations with the same percentiles of the observations. Agreement in the median points to a sound structural model, and agreement in the outer percentiles points to sound variability. The check reads best when subjects share a design. With differing doses or covariates, the raw bands mix different predictions, and the prediction correction of [Bergstrand, Hooker, Wallin and Karlsson (2011)](#ref-BHWK2011a) addresses that problem. Few simulations give jagged bands, so a final check deserves more of them than a first look.
+A **Visual Predictive Check** simulates new data sets from the fitted model and compares percentile bands of the simulations with the same percentiles of the observations. Agreement in the median points to a sound structural model, and agreement in the outer percentiles points to sound variability. The check reads best when subjects share a design. With differing doses or covariates, the raw bands mix different predictions, and the prediction correction of [Bergstrand et al. (2011)](#ref-BHWK2011a) addresses that problem. Few simulations give jagged bands, so a final check deserves more of them than a first look.
 
 ## How to Read Residuals in a Nonlinear Mixed Model
 

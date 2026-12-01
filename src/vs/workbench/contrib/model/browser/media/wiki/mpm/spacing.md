@@ -4,7 +4,7 @@ The spacing metric measures how evenly the points of a front are spread, through
 
 ## Definition
 
-[Audet, Bigeon, Cartier, Le Digabel and Salomon (2021)](#ref-ABCDS2021a) attribute the indicator to [Schott (1995)](#ref-Sch1995a). For each point a_j of a front A, let d_j be its Manhattan distance, the sum of the absolute differences in each objective, to the nearest other point of A, and let d̄ be the mean of the d_j. Then
+[Audet et al. (2021)](#ref-ABCDS2021a) attribute the indicator to [Schott (1995)](#ref-Sch1995a). For each point a_j of a front A, let d_j be its Manhattan distance, the sum of the absolute differences in each objective, to the nearest other point of A, and let d̄ be the mean of the d_j. Then
 
 SP(A) = √( (1 / (|A| − 1)) × sum over j of ( d̄ − d_j )² )
 

@@ -13,7 +13,7 @@ A quick reference for **Network Dynamics**: the two models, the inputs, what eac
 | Solver | `Tsit5` over [0, T] | A queue of failed nodes, until it empties |
 | Output | Order parameter r, averaged over the second half of [0, T] | Number and fraction of failed nodes |
 
-The coupling form is the constant-coupling network model reviewed by [Rodrigues, Peron, Ji and Kurths (2016)](#ref-RPJK2016a), and the redistribution rule is the one of [Moreno, Gómez and Pacheco (2002)](#ref-MGP2002a).
+The coupling form is the constant-coupling network model reviewed by [Rodrigues et al. (2016)](#ref-RPJK2016a), and the redistribution rule is the one of [Moreno, Gómez and Pacheco (2002)](#ref-MGP2002a).
 
 ## Inputs
 
@@ -49,7 +49,7 @@ With the same inputs and **Seed**, each run and each action draws the same netwo
 
 ## Packages and textbooks
 
-NetworkDynamics.jl, by [Lindner, Lincoln, Drauschke, Koulen, Würfel, Plietzsch and Hellmann (2021)](#ref-LLDKW...2021a), provides `EdgeModel`, `VertexModel`, `AntiSymmetric` and `Network`. Graphs.jl provides the generators, `degree`, `neighbors` and `betweenness_centrality`, and OrdinaryDiffEq.jl the `Tsit5` solver.
+NetworkDynamics.jl, by [Lindner et al. (2021)](#ref-LLDKW...2021a), provides `EdgeModel`, `VertexModel`, `AntiSymmetric` and `Network`. Graphs.jl provides the generators, `degree`, `neighbors` and `betweenness_centrality`, and OrdinaryDiffEq.jl the `Tsit5` solver.
 
 [Barrat, Barthelemy and Vespignani (2008)](#ref-BBV2008a) and [Newman (2010)](#ref-New2010a) cover processes on networks. The original works are [Kuramoto (1984)](#ref-Kur1984a) for the oscillators, and [Motter and Lai (2002)](#ref-ML2002a) for cascades triggered by attacks.
 

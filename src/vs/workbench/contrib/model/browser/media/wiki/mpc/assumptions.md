@@ -41,7 +41,7 @@ Hard bounds on inputs reflect actuators that cannot exceed their range. Output b
 
 ## Is the horizon long enough?
 
-A finite horizon is an approximation of an infinite one. [Rawlings, Mayne and Diehl (2017)](#ref-RMD2017a) devote a section to whether a terminal constraint set is necessary, and stability results commonly use a terminal cost and a terminal constraint, as [Mayne, Rawlings, Rao and Scokaert (2000)](#ref-MRRS2000a) review.
+A finite horizon is an approximation of an infinite one. [Rawlings, Mayne and Diehl (2017)](#ref-RMD2017a) devote a section to whether a terminal constraint set is necessary, and stability results commonly use a terminal cost and a terminal constraint, as [Mayne et al. (2000)](#ref-MRRS2000a) review.
 
 `setconstraint!` accepts terminal bounds `x̂min` and `x̂max` for a terminal constraint. The tooltip of **Prediction Horizon** gives the practical guide, that Hp × Ts should cover the main plant dynamics, so that the forecast sees the effect of a move before the horizon ends. **Open-Loop Step Response** shows how long that takes, and **Horizon Sweep** checks the result.
 

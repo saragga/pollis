@@ -4,7 +4,7 @@ A surrogate is an artificial series that keeps some properties of the data and d
 
 ## How the Test Works
 
-[Theiler, Eubank, Longtin, Galdrikian and Farmer (1992)](#ref-TELGF1992a) set out the method. State a null hypothesis, generate many series that fit it, and compute a statistic on the data and on each surrogate. If the data value lies outside the surrogate distribution, the null is rejected. The approach builds its null distribution from the data, with no need for a formula, and it can use any statistic. In the code, the statistic is permutation entropy.
+[Theiler et al. (1992)](#ref-TELGF1992a) set out the method. State a null hypothesis, generate many series that fit it, and compute a statistic on the data and on each surrogate. If the data value lies outside the surrogate distribution, the null is rejected. The approach builds its null distribution from the data, with no need for a formula, and it can use any statistic. In the code, the statistic is permutation entropy.
 
 ## Which Nulls the Panel Offers
 

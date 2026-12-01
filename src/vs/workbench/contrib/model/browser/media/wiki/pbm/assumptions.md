@@ -12,7 +12,7 @@ All entries of **Objectives** are therefore minimised; an objective to maximise 
 
 The objective function returns a tuple of three vectors, objectives, inequality constraints and equality constraints, as the documentation of each algorithm states, and a solution is feasible when gᵢ(x) ≤ 0 and hⱼ(x) = 0. **Inequality Constraints** and **Equality Constraints** take `[0.0]` when there are none, which is always satisfied.
 
-[Deb, Pratap, Agarwal and Meyarivan (2002)](#ref-DPAM2002a) handle constraints by modifying the definition of dominance, and [Mejía-de-Dios and Mezura-Montes (2022)](#ref-MM2022a) note that Metaheuristics.jl handles both equality and inequality constraints. **Front Statistics** reports the largest total constraint violation among the non-dominated solutions.
+[Deb et al. (2002)](#ref-DPAM2002a) handle constraints by modifying the definition of dominance, and [Mejía-de-Dios and Mezura-Montes (2022)](#ref-MM2022a) note that Metaheuristics.jl handles both equality and inequality constraints. **Front Statistics** reports the largest total constraint violation among the non-dominated solutions.
 
 ## Conflicting objectives
 

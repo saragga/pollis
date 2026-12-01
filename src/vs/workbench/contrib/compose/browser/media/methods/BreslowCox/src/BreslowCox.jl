@@ -60,7 +60,7 @@ function survival(m)
 	(t, r) -> (j = searchsortedlast(times, t); j == 0 ? 1.0 : S0[j]^exp(r - c))
 end
 
-# The tests: Dickson, Grambsch, Fleming, Fisher and Langworthy's (1989) Mayo model of primary biliary cirrhosis, from the pbc table of
+# The tests: Dickson et al. (1989) Mayo model of primary biliary cirrhosis, from the pbc table of
 # PollisDatasets: the 418 Mayo patients as Fleming and Harrington (1991) published them
 
 """

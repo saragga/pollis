@@ -11,7 +11,7 @@ A quick reference for **Network Analysis**: the four models, the inputs, what ea
 | **Small-World** | `watts_strogatz(N, 2k, p)` | k neighbours on each side, each edge rewired with probability p | 2k |
 | **Attributed** | `MetaGraph` | N vertices with data, each pair linked with probability p | p (N − 1) |
 
-The mean degree of the random network, and of the attributed graph built the same way, is p(N − 1), as [Barabasi (2016)](#ref-Bar2016a) derives; the other two follow from the generators' documentation in Graphs.jl, by [Fairbanks, Besançon, Schölly, Hoffimann, Eubank and Karpinski (2021)](#ref-FBSHE...2021a).
+The mean degree of the random network, and of the attributed graph built the same way, is p(N − 1), as [Barabasi (2016)](#ref-Bar2016a) derives; the other two follow from the generators' documentation in Graphs.jl, by [Fairbanks et al. (2021)](#ref-FBSHE...2021a).
 
 ## Inputs
 

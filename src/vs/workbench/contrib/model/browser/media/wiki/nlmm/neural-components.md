@@ -16,7 +16,7 @@ NN is a feed-forward network with one input, two hidden units and one output. Th
 
 ## Where a Network Can Sit in a Nonlinear Mixed Model
 
-A network can replace a covariate effect, as on this tab, a rate law inside `@DifferentialEquation`, or a transition rate in a Markov model. Networks inside differential equations are the neural ordinary differential equations of [Chen, Rubanova, Bettencourt and Duvenaud (2018)](#ref-CRBD2018a), and combining them with known mechanisms gives the universal differential equations of [Rackauckas, Ma, Martensen, Warner, Zubov, Supekar, Skinner, Ramadhan and Edelman (2020)](#ref-RMMWZ...2020a). Random effects can also enter the weights themselves, which gives each subject a personal version of the network, at a high cost in dimension.
+A network can replace a covariate effect, as on this tab, a rate law inside `@DifferentialEquation`, or a transition rate in a Markov model. Networks inside differential equations are the neural ordinary differential equations of [Chen et al. (2018)](#ref-CRBD2018a), and combining them with known mechanisms gives the universal differential equations of [Rackauckas et al. (2020)](#ref-RMMWZ...2020a). Random effects can also enter the weights themselves, which gives each subject a personal version of the network, at a high cost in dimension.
 
 ## Why Network Fits Often Report No Convergence
 

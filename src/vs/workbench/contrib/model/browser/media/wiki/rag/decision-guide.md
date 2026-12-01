@@ -29,7 +29,7 @@ A reranker costs time on every question, in proportion to the passages it reads,
 
 ## What the Retrieval-Augmented Generation Page Does Not Do
 Other ways of retrieving, which the Retrieval-Augmented Generation page does not use:
-- **Late interaction**: comparing each word of the question with each word of a passage rather than one vector with one vector, as ColBERT does ([Khattab and Zaharia (2020)](#ref-KZ2020a); [Santhanam, Khattab, Saad-Falcon, Potts and Zaharia (2022)](#ref-SKSPZ2022a)). It keeps a vector for each word of a passage, so it takes more space than one vector a passage.
+- **Late interaction**: comparing each word of the question with each word of a passage rather than one vector with one vector, as ColBERT does ([Khattab and Zaharia (2020)](#ref-KZ2020a); [Santhanam et al. (2022)](#ref-SKSPZ2022a)). It keeps a vector for each word of a passage, so it takes more space than one vector a passage.
 - **Approximate search**: an index such as HNSW ([Malkov and Yashunin (2020)](#ref-MY2020a)), which finds near vectors without comparing the question with every passage, for collections of millions of passages, at the risk of missing some. The Retrieval-Augmented Generation page compares the question with every passage, so it never misses the nearest, and takes longer the larger the collection.
 - **Knowledge graphs**: extracting entities and their relations from the documents, for questions that join facts from many places.
 
