@@ -9,7 +9,7 @@
 
 /** The page and its title. */
 export const pageBaseCss = `* { box-sizing: border-box; }
-		body { font-family: var(--vscode-font-family); font-size: 13px; padding: 0; margin: 0; color: var(--vscode-foreground); background-color: var(--vscode-editor-background); overflow-x: hidden; }
+		body { font-family: var(--vscode-font-family); font-size: 13px; padding: 0; margin: 0; color: var(--vscode-foreground); background-color: var(--vscode-editor-background); overflow-x: auto; }
 		.container { max-width: 900px; margin: 0 auto; padding: 24px; }
 		h1 { font-size: 32px; font-weight: 300; margin: 0 0 4px 0; line-height: 1.2; }`;
 
@@ -757,7 +757,15 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		input[type=checkbox]:checked, input[type=checkbox]:indeterminate { background: var(--vscode-textLink-foreground); border-color: var(--vscode-textLink-foreground); }
 		input[type=checkbox]:checked::after { content: ''; position: absolute; left: 3px; top: 0; width: 3px; height: 7px; border: solid var(--vscode-editor-background); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 		input[type=checkbox]:indeterminate::after { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 2px; background: var(--vscode-editor-background); }
-		input[type=checkbox]:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }`;
+		input[type=checkbox]:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+		/* The radio buttons too: the one chosen a blue ring round a blue dot */
+		input[type=radio] { appearance: none; -webkit-appearance: none; box-sizing: border-box; position: relative; width: 14px; height: 14px; margin: 0; flex-shrink: 0; vertical-align: -2px; border: 1px solid var(--vscode-descriptionForeground); border-radius: 50%; background: var(--vscode-button-secondaryBackground); cursor: pointer; }
+		input[type=radio]:checked { border-color: var(--vscode-textLink-foreground); background: transparent; }
+		input[type=radio]:checked::after { content: ''; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--vscode-textLink-foreground); }
+		input[type=radio]:disabled { opacity: 0.5; cursor: default; }
+		input[type=radio]:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+		/* A radio button or tick box clicked keeps no ring of the system's focus colour (the webview's input:focus); the keyboard's stays */
+		input[type=radio]:focus:not(:focus-visible), input[type=checkbox]:focus:not(:focus-visible) { outline: none; }`;
 
 /** The sections that open and close. */
 export const sectionToggleJs = `document.querySelectorAll('.section-toggle').forEach(function(t) {

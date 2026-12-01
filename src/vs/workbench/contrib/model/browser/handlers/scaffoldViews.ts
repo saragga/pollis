@@ -306,7 +306,7 @@ export function createStepFilesWiring(
 				const modelType = record.model_type === 'segmentation' ? 'segmentation' : 'recognition';
 				const classes = tables(record.classes);
 				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions } });
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, architectureOnly: record.architecture_only === true } });
 			} else if (kind === 'textCompare') {
 				// The text read on each page beside its ground truth, as write_comparison writes it: each text cut into runs that
 				// match the other text or not, with the character and word error rates of the page and of all the pages

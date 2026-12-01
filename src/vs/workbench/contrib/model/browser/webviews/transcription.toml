@@ -16,7 +16,7 @@ intro = "Transcription reads the text of a manuscript by automatic text recognit
 [[packages]]
 name = "HistoricalATR.jl"
 github = "https://github.com/Trumpingtons/HistoricalATR.jl"
-minimum = "0.2.7"
+minimum = "0.2.9"
 
 [[wikis]]
 name = "Overview"
@@ -37,10 +37,10 @@ bundled = true
 description = "The corpora of manuscripts with their transcriptions that models of automatic transcription are trained and tested on"
 
 [[wikis]]
-name = "Beyond Kraken and CATMuS Medieval"
-file = "transcription/beyond-kraken.md"
+name = "Beyond CATMuS Medieval"
+file = "transcription/beyond-catmus.md"
 bundled = true
-description = "What the panel reads on a page beyond the text Kraken returns: the words in red ink (rubrication) and the words struck through in red (corrections), and how they are told"
+description = "What the panel reads on a page beyond the text the recognition model returns: the words in red ink (rubrication) and the words struck through in red (corrections), and how they are told"
 
 [[references]]
 separator = true
@@ -188,13 +188,21 @@ for character in Base.Unicode.normalize(alphabet_text, :NFD)
 	isspace(character) || (counts[character] = get(counts, character, 0) + 1)
 end
 wanted = sort!(collect(counts); by = last, rev = true)  # the characters wanted, the most frequent first
+# What each kind of character is, from its Unicode category; a character of the Private Use Area, as those of the Medieval
+# Unicode Font Initiative (MUFI) are, said in words where known
+KINDS = Dict('L' => "letter", 'M' => "mark over a letter", 'N' => "digit", 'P' => "punctuation", 'S' => "sign")
+PRIVATE_USE = Dict('' => "abbreviation sign, written like ; or 3, as in b3 for -bus, q3 for -que and s3 for sed (MUFI)")
 println(length(wanted), " characters, in NFD:")
 for (character, count) in wanted
 	code_point = "U+" * uppercase(string(UInt32(character); base = 16, pad = 4))
 	category = Base.Unicode.category_abbrev(character)
-	shown = category in ("Mn", "Mc", "Me") ? "◌" * character : string(character)  # a combining mark on a dotted circle
-	println(rpad(shown, 4), rpad(code_point, 10), rpad(category, 4), count)
+	# A combining mark on a dotted circle; a character of private use, which the terminal's font cannot show, as a box
+	shown = category in ("Mn", "Mc", "Me") ? "◌" * character : category == "Co" ? "▯" : string(character)
+	kind = category == "Co" ? get(PRIVATE_USE, character, "a character of private use (MUFI)") : get(KINDS, category[1], "other")
+	println(rpad(shown, 4), rpad(code_point, 10), rpad(count, 7), kind)
 end
+any(((character, _),) -> Base.Unicode.category_abbrev(character) == "Co", wanted) &&
+	println("▯ A character of private use has no shape in the terminal's font; the panel's windows show it in Junicode.")
 '''
 
 [[steps.inputs]]
@@ -212,6 +220,7 @@ input = "alphabetFile"
 [[steps.inputs.options]]
 value = "typed"
 label = "Typed"
+input = "alphabetText"
 
 [[steps.inputs]]
 id = "alphabetFile"
@@ -233,19 +242,19 @@ label = "Characters"
 kind = "textarea"
 tooltip = "The characters wanted, or a text that has them: each character other than a space counts."
 default = "abcdefghilmnopqrstuxyz ꝑ ꝓ ꝗ ꝯ ꝫ ⁊"
-when = "alphabet=typed"
 
 [[steps]]
 id = "architecture"
 part = "Models"
 title = "Neural Network Architecture"
-intro = "The layers of each model, read from its file without its weights: its specification in VGSL, Kraken's language for networks, a block to a layer, each with what it computes and whether `HistoricalATR.jl` computes it."
+intro = "What each model is made of, read from its file before its weights are loaded: its layers in order, each said in words (a convolution, a pooling, an LSTM...) beside its code in VGSL, the short notation in which the model's file describes its network, and whether `HistoricalATR.jl` can run that layer. A model with a layer it cannot run cannot be loaded in Step 4."
 
 [[steps.substeps]]
 id = "segmentationArchitecture"
 title = "Segmentation"
+intro = "The model's layers, read from its file, or those of a VGSL specification written in its place, drawn with OK: a way to check a specification."
 code = '''
-{{?segmenter=default}}segmenter_file = model_path(:kraken_default)  # downloaded the first time (5 MB), then kept
+{{?segmenter=default}}segmenter_file = model_path(:default_segmentation)  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}segmenter_file = expanduser(raw"{{segmenterFile}}")
 segmenter_specification = model_specification(segmenter_file)
 println(segmenter_specification.task, " model, input ", segmenter_specification.height == 0 ? "any height" : string(segmenter_specification.height, " pixels high"), ", ", segmenter_specification.channels, " channels")
@@ -253,18 +262,24 @@ println(segmenter_specification.vgsl)
 for layer in segmenter_specification.layers
 	println(rpad(layer.vgsl, 22), layer.layer, layer.computed ? "" : "  (not computed by HistoricalATR)")
 end
+# The VGSL written in the field, or else the model's own, built without weights: its layers shown under this code
+{{?segmenter=default}}segmenter_vgsl, segmenter_name = strip(raw"""{{segmenterVgsl}}"""), "Default Segmentation Model"
+{{?segmenter=own}}segmenter_vgsl, segmenter_name = strip(raw"""{{segmenterOwnVgsl}}"""), basename(segmenter_file)
+isempty(segmenter_vgsl) && (segmenter_vgsl = segmenter_specification.vgsl)
+write_vgsl_summary(joinpath(document_folder, "segmentation.architecture.json"), segmenter_vgsl;
+	name = segmenter_vgsl == segmenter_specification.vgsl ? segmenter_name : "VGSL Written")
 '''
 
 [[steps.substeps.inputs]]
 id = "segmenter"
 label = "Segmentation Model"
 kind = "radio"
-tooltip = "Kraken's Default Segmentation Model: the model Kraken finds text lines with unless told otherwise (5 MB), downloaded the first time. Import: a segmentation model of your own, a .mlmodel or .safetensors file, whose layers HistoricalATR.jl computes when they are of the kinds it reads."
+tooltip = "Default Segmentation Model: the model that finds the text lines of a page unless another is imported (5 MB), downloaded the first time. Import: a segmentation model of your own, a .mlmodel or .safetensors file, whose layers HistoricalATR.jl computes when they are of the kinds it reads."
 default = "default"
 
 [[steps.substeps.inputs.options]]
 value = "default"
-label = "Kraken's Default Segmentation Model"
+label = "Default Segmentation Model"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -280,10 +295,37 @@ chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "segmenter=own"
 
+[[steps.substeps.inputs]]
+id = "segmenterVgsl"
+label = "VGSL Specification"
+kind = "textarea"
+okRuns = true
+newRow = true
+tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces, such as Cr3,3,32 (a convolution) or Lbx32 (an LSTM along the width). Left empty, that of the Default Segmentation Model, greyed here. OK runs this step and draws the layers."
+default = ""
+placeholder = "[1,1800,0,3 Cr7,7,64,2,2 Gn32 Cr3,3,128,2,2 Gn32 Cr3,3,128 Gn32 Cr3,3,256 Gn32 Cr3,3,256 Gn32 Lbx32 Lby32 Cr1,1,32 Gn32 Lby32 Lbx32 O2l4]"
+when = "segmenter=default"
+
+[[steps.substeps.inputs]]
+id = "segmenterOwnVgsl"
+label = "VGSL Specification"
+kind = "textarea"
+okRuns = true
+tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces. Left empty, that of the model file imported. OK runs this step and draws the layers."
+default = ""
+placeholder = "Left empty, the VGSL of the model file"
+when = "segmenter=own"
+
+[[steps.substeps.views]]
+kind = "model"
+title = "Segmentation Architecture"
+file = "{{page:dir}}/segmentation.architecture.json"
+empty = "The layers of the VGSL show here once OK, or Run, has run the code of this step in the Julia REPL."
+
 [[steps.substeps]]
 id = "recognitionArchitecture"
 title = "Recognition"
-intro = "Also checks the characters of Step 2 against the model's alphabet: a character not in it is never read."
+intro = "The model's layers, or those of a VGSL specification written in its place, drawn with OK. Also checks the characters of Step 2 against the model's alphabet: a character not in it is never read."
 code = '''
 {{?recognizer=catmus}}recognizer_file = model_path(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recognizer=own}}recognizer_file = expanduser(raw"{{modelFile}}")
@@ -310,6 +352,12 @@ else
 		println("  ", character, "  U+", uppercase(string(UInt32(character); base = 16, pad = 4)), "  ", count)
 	end
 end
+# The VGSL written in the field, or else the model's own, built without weights: its layers shown under this code
+{{?recognizer=catmus}}recognizer_vgsl, recognizer_name = strip(raw"""{{recognizerVgsl}}"""), "CATMuS Medieval 1.6.2"
+{{?recognizer=own}}recognizer_vgsl, recognizer_name = strip(raw"""{{recognizerOwnVgsl}}"""), basename(recognizer_file)
+isempty(recognizer_vgsl) && (recognizer_vgsl = recognizer_specification.vgsl)
+write_vgsl_summary(joinpath(document_folder, "recognition.architecture.json"), recognizer_vgsl;
+	name = recognizer_vgsl == recognizer_specification.vgsl ? recognizer_name : "VGSL Written")
 '''
 
 [[steps.substeps.inputs]]
@@ -338,6 +386,33 @@ chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "recognizer=own"
 
+[[steps.substeps.inputs]]
+id = "recognizerVgsl"
+label = "VGSL Specification"
+kind = "textarea"
+okRuns = true
+newRow = true
+tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces, such as Cr3,13,32 (a convolution), Mp2,2 (a max-pooling) or Lbx200 (an LSTM along the width). Left empty, that of CATMuS Medieval, greyed here. OK runs this step and draws the layers."
+default = ""
+placeholder = "[1,120,0,1 Cr3,13,32 Do0.1,2 Mp2,2 Cr3,13,32 Do0.1,2 Mp2,2 Cr3,9,64 Do0.1,2 Mp2,2 Cr3,9,64 Do0.1,2 S1(1x0)1,3 Lbx200 Do0.1,2 Lbx200 Do0.1,2 Lbx200 Do O1c252]"
+when = "recognizer=catmus"
+
+[[steps.substeps.inputs]]
+id = "recognizerOwnVgsl"
+label = "VGSL Specification"
+kind = "textarea"
+okRuns = true
+tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces. Left empty, that of the model file imported. OK runs this step and draws the layers."
+default = ""
+placeholder = "Left empty, the VGSL of the model file"
+when = "recognizer=own"
+
+[[steps.substeps.views]]
+kind = "model"
+title = "Recognition Architecture"
+file = "{{page:dir}}/recognition.architecture.json"
+empty = "The layers of the VGSL show here once OK, or Run, has run the code of this step in the Julia REPL."
+
 [[steps]]
 id = "weights"
 title = "Load Parameter Weights"
@@ -349,16 +424,16 @@ title = "Segmentation"
 code = '''
 segmenter = load_segmenter(segmenter_file)
 # The model's layers and the kinds of object it finds, shown under this code
-{{?segmenter=default}}segmenter_summary = joinpath(document_folder, "kraken_default_segmentation.model.json")
+{{?segmenter=default}}segmenter_summary = joinpath(document_folder, "default_segmentation.model.json")
 {{?segmenter=own}}segmenter_summary = splitext(segmenter_file)[1] * ".model.json"
-{{?segmenter=default}}write_model_summary(segmenter_summary, segmenter; name = "Kraken's Default Segmentation Model")
+{{?segmenter=default}}write_model_summary(segmenter_summary, segmenter; name = "Default Segmentation Model")
 {{?segmenter=own}}write_model_summary(segmenter_summary, segmenter; name = basename(segmenter_file))
 '''
 
 [[steps.substeps.views]]
 kind = "model"
 title = "Segmentation Model"
-file = "{{page:dir}}/kraken_default_segmentation.model.json"
+file = "{{page:dir}}/default_segmentation.model.json"
 when = "segmenter=default"
 empty = "The layers of the model and the kinds of object it finds show here once the code of this step has run in the Julia REPL."
 
@@ -564,12 +639,13 @@ open(document_name * ".transcription.txt", "w") do io
 		println(io)
 	end
 end
-# Junicode, and Pollis Medieval Supplement for the characters of CATMuS Medieval it lacks, from the fonts of Pollis's documents
+# Junicode, and Pollis Medieval Supplement for the characters of CATMuS Medieval it lacks and for the abbreviation sign
+# U+F1AC, drawn as the 3 of Gothic hands, from the fonts of Pollis's documents
 font_folder = joinpath(homedir(), ".pollis", "documents", "build", "fonts")
 fonts_there = isfile(joinpath(font_folder, "Junicode-Regular.otf"))
 write_tex(document_name * ".transcription.tex", pages, predictions; title = basename(document_name),
 	font = fonts_there ? "Junicode-Regular.otf" : "Junicode", supplement = fonts_there ? "PollisMedievalSupplement-Regular.otf" : "",
-	supplement_characters = "\U107A5ᶞꞦ♡", font_path = fonts_there ? font_folder : "", right_to_left = base_direction === :R)
+	supplement_characters = "\U107A5ᶞꞦ♡\uF1AC", font_path = fonts_there ? font_folder : "", right_to_left = base_direction === :R)
 println("Written: ", basename(document_name), ".transcription.txt and .transcription.tex, and the .transcription.json and .transcription.xml of each page")
 '''
 
@@ -709,7 +785,7 @@ end
 [[steps.substeps.inputs]]
 id = "otherFile"
 label = "Another System's Transcription"
-tooltip = "Optional: the transcription of the same pages by another system, as ALTO or PAGE files (Kraken's, eScriptorium's, Transkribus's) or .txt files named after the page images, a file or a folder of them."
+tooltip = "Optional: the transcription of the same pages by another system, as ALTO or PAGE files (eScriptorium's, Transkribus's) or .txt files named after the page images, a file or a folder of them."
 default = ""
 chooseFrom = "data/manuscripts"
 chooseLabel = "Choose a File..."

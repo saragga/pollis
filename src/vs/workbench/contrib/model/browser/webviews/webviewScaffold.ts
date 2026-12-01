@@ -902,6 +902,8 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		textarea.form-input { resize: none; overflow-x: auto; overflow-y: hidden; white-space: nowrap; height: 37px; line-height: 1.4; }
 		textarea.form-input::-webkit-scrollbar { display: none; }
 		textarea.form-input.multiline { height: auto; white-space: pre; overflow-y: auto; resize: vertical; }
+		/* Beside a choice: as wide as its text, up to the room there is, then on more lines, as high as they are */
+		textarea.form-input.grows { field-sizing: content; height: auto; min-height: 37px; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 		select.form-input { height: 37px; cursor: pointer; }
 		.param-input { text-align: center; }
 		.code-preview-wrapper { position: relative; margin: 0 0 20px 0; }
@@ -956,6 +958,9 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.scaffold-inputs .form-row:has(> .scaffold-input > .radio-group) { column-gap: 48px; align-items: flex-start; }
 		.scaffold-inputs .form-row > .scaffold-input:has(> .radio-group) { flex: 0 1 auto; }
 		.scaffold-inputs .scaffold-input:has(> .radio-group) > .form-label { flex: 0 0 auto; }
+		/* A radio input whose choices bring an input beside them takes the row, so that the input has the room left on its line */
+		.scaffold-inputs .form-row > .scaffold-input:has(> .radio-group > .radio-line > .radio-option-input) { flex: 1 1 auto; }
+		.radio-group:has(> .radio-line > .radio-option-input) { align-items: stretch; }
 		.radio-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
 		/* A name of a file, format or package in a choice's label, written in backticks in the TOML */
 		.label-name { color: #e8a33d; }

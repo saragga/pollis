@@ -12,7 +12,7 @@ import { sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss } from './
  * an image file input shows the image it takes, small and framed, under it. A view draws a file the step's code writes
  * on the page image the file names, as soon as the Julia REPL writes it: the lines of an ALTO or PAGE file, or the text
  * read on each line beside the image, or the layers and alphabet of a recognition model. The image of a file input and
- * every view are shown in a window, which folds to its bar and fills the panel. The scaffold's handler
+ * every view are shown in a window, which fills the panel or hides. The scaffold's handler
  * (handlers/scaffoldViews.ts) reads and watches the files.
  */
 
@@ -40,6 +40,33 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 				${filePreviewHtml(input)}` : ''}`;
 }
 
+/**
+ * A text area beside a choice of a radio input: one line, which grows with its text, its default greyed in it, with OK
+ * beside it, which says under it how many characters it holds.
+ */
+export function typedInputHtml(input: IModelInput): string {
+	const ok = htmlEsc(localize('scaffoldViews.ok', "OK"));
+	const okTip = htmlEsc(localize('scaffoldViews.typedOkTip', "Take the characters typed, or the default if none are, and count them"));
+	return `<div class="input-with-action file-input">
+					<textarea id="in-${input.id}" class="form-input grows" rows="1" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-typed-input="${input.id}"></textarea>
+					<span class="bar"><button class="action typed-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button></span>
+				</div>
+				<div class="small file-status" data-file-status="${input.id}"></div>`;
+}
+
+/**
+ * A text area with OK beside it that runs the code of its step (`okRuns`): one line, which grows with its text, the
+ * input's `placeholder`, or else its default, greyed in it.
+ */
+export function runInputHtml(input: IModelInput): string {
+	const ok = htmlEsc(localize('scaffoldViews.ok', "OK"));
+	const okTip = htmlEsc(localize('scaffoldViews.runOkTip', "Run the code of this step with the text written, or with the default if none is"));
+	return `<div class="input-with-action file-input">
+					<textarea id="in-${input.id}" class="form-input grows" rows="1" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-run-input="${input.id}"></textarea>
+					<span class="bar"><button class="action run-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button></span>
+				</div>`;
+}
+
 /** The preview of an image file input, in a window titled with the input's label, hidden until it has an image; a magnifying glass in its bar. */
 export function filePreviewHtml(input: IModelInput): string {
 	return `<div class="file-preview" data-file-preview="${input.id}" hidden>${detailWindowHtml(input.label, imageFrameHtml('preview-img'), [], true, true)}</div>`;
@@ -50,20 +77,22 @@ function imageFrameHtml(imageClass: string, withLines = false): string {
 	return `<div class="view-image-wrap"><div class="view-image"><div class="view-frame"><img class="${imageClass}" alt="">${withLines ? '<svg preserveAspectRatio="none"></svg>' : ''}<div class="view-lens" hidden><div class="view-lens-inner"></div></div></div></div></div>`;
 }
 
-/** The button of the magnifying glass, in a window's bar beside Maximize, as the terminal's buttons are, with its tooltip. */
+/** The button of the magnifying glass, in a window's bar beside Maximise Viewer, as the terminal's buttons are, with its tooltip (`data-tip`). */
 function lensButtonHtml(): string {
-	const title = htmlEsc(localize('scaffoldViews.lens', "Magnifying Glass: on or off, as a click on the image. While it is on, the scroll wheel changes the zoom, and a click or Esc turns it off."));
-	return `<button class="detail-icon view-lens-btn" aria-pressed="false" title="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
+	const title = htmlEsc(localize('scaffoldViews.lensOn', "Magnify Under the Pointer"));
+	return `<button class="detail-icon view-lens-btn" aria-pressed="false" data-tip="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
 }
 
-const CHEVRON_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg>';
-// The codicons of the panel's own button, screen-full and screen-normal, as the terminal's Maximize Panel shows them
+// The codicon close, as the terminal's Hide Panel shows it
+const CLOSE_SVG = '<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 8.707l3.646 3.647.708-.707L8.707 8l3.647-3.646-.707-.708L8 7.293 4.354 3.646l-.707.708L7.293 8l-3.646 3.646.707.708L8 8.707z"/></svg>';
+// The codicons of the panel's own button, screen-full and screen-normal, as the terminal's Maximise Panel shows them
 const MAXIMISE_SVG = '<svg class="icon-maximise" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3.75 3C3.33579 3 3 3.33579 3 3.75V5.5C3 5.77614 2.77614 6 2.5 6C2.22386 6 2 5.77614 2 5.5V3.75C2 2.7835 2.7835 2 3.75 2H5.5C5.77614 2 6 2.22386 6 2.5C6 2.77614 5.77614 3 5.5 3H3.75ZM10 2.5C10 2.22386 10.2239 2 10.5 2H12.25C13.2165 2 14 2.7835 14 3.75V5.5C14 5.77614 13.7761 6 13.5 6C13.2239 6 13 5.77614 13 5.5V3.75C13 3.33579 12.6642 3 12.25 3H10.5C10.2239 3 10 2.77614 10 2.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12.25C3 12.6642 3.33579 13 3.75 13H5.5C5.77614 13 6 13.2239 6 13.5C6 13.7761 5.77614 14 5.5 14H3.75C2.7835 14 2 13.2165 2 12.25V10.5C2 10.2239 2.22386 10 2.5 10ZM13.5 10C13.7761 10 14 10.2239 14 10.5V12.25C14 13.2165 13.2165 14 12.25 14H10.5C10.2239 14 10 13.7761 10 13.5C10 13.2239 10.2239 13 10.5 13H12.25C12.6642 13 13 12.6642 13 12.25V10.5C13 10.2239 13.2239 10 13.5 10Z"/></svg>';
 const RESTORE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M11 4C11 4.55228 11.4477 5 12 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H12C10.8954 6 10 5.10457 10 4V2.5C10 2.22386 10.2239 2 10.5 2C10.7761 2 11 2.22386 11 2.5V4ZM11 12C11 11.4477 11.4477 11 12 11H13.5C13.7761 11 14 10.7761 14 10.5C14 10.2239 13.7761 10 13.5 10H12C10.8954 10 10 10.8954 10 12V13.5C10 13.7761 10.2239 14 10.5 14C10.7761 14 11 13.7761 11 13.5V12ZM4 11C4.55228 11 5 11.4477 5 12V13.5C5 13.7761 5.22386 14 5.5 14C5.77614 14 6 13.7761 6 13.5V12C6 10.8954 5.10457 10 4 10H2.5C2.22386 10 2 10.2239 2 10.5C2 10.7761 2.22386 11 2.5 11H4ZM5 4C5 4.55228 4.55228 5 4 5H2.5C2.22386 5 2 5.22386 2 5.5C2 5.77614 2.22386 6 2.5 6H4C5.10457 6 6 5.10457 6 4V2.5C6 2.22386 5.77614 2 5.5 2C5.22386 2 5 2.22386 5 2.5V4Z"/></svg>';
 
 /**
  * The page switcher of a window that shows the pages of a folder, hidden while there is one page: the previous page,
- * the page shown, chosen from the list of pages, and the next page.
+ * the number of the page shown, chosen from the list of pages, whose tooltip names its file, and the next page; in the
+ * middle of the window's bar.
  */
 function pagerHtml(): string {
 	const previous = htmlEsc(localize('scaffoldViews.previousPage', "Previous Page"));
@@ -71,28 +100,29 @@ function pagerHtml(): string {
 	const list = htmlEsc(localize('scaffoldViews.pageList', "Page Shown"));
 	const arrow = (path: string) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
 	return `<span class="view-pager" hidden>
-							<button class="detail-icon pager-previous" title="${previous}" aria-label="${previous}">${arrow('M10.07 3.92l-4.01 4.05 4.01 4.06-.92.92-4.46-4.5v-.97l4.46-4.47.92.91z')}</button>
-							<select class="pager-list" title="${list}" aria-label="${list}"></select>
-							<button class="detail-icon pager-next" title="${next}" aria-label="${next}">${arrow('M5.93 12.08l4.01-4.05-4.01-4.06.92-.92 4.46 4.5v.97l-4.46 4.47-.92-.91z')}</button>
+							<button class="detail-icon pager-previous" data-tip="${previous}" aria-label="${previous}">${arrow('M10.07 3.92l-4.01 4.05 4.01 4.06-.92.92-4.46-4.5v-.97l4.46-4.47.92.91z')}</button>
+							<select class="pager-list" data-tip="${list}" aria-label="${list}"></select>
+							<button class="detail-icon pager-next" data-tip="${next}" aria-label="${next}">${arrow('M5.93 12.08l4.01-4.05-4.01-4.06.92-.92 4.46 4.5v.97l-4.46 4.47-.92-.91z')}</button>
 						</span>`;
 }
 
 /**
- * A window around `bodyHtml`: a bar with its title, which folds and unfolds it, its `tabs` (each shows the pane of the
- * body whose data-pane is its id), with `pager` a page switcher for the pages of a folder, with `lens` the button of
- * the magnifying glass, and a button that makes it fill the page and gives it back its place and size, as the
- * terminal's Maximize Panel and Restore Size do.
+ * A window around `bodyHtml`: a bar with its title, its `tabs` (each shows the pane of the body whose data-pane is its
+ * id), with `pager` a page switcher for the pages of a folder in its middle, with `lens` the button of the magnifying
+ * glass, a button that makes it fill the page and gives it back its place and size, as the terminal's Maximise Panel
+ * and Restore Size do, and one that hides it, as Hide Panel does, until OK takes a file again or its step runs. Each
+ * button has its tooltip (`data-tip`).
  */
 function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens = false, pager = false): string {
-	const fold = htmlEsc(localize('scaffoldViews.fold', "Fold or unfold this window"));
-	const maximise = htmlEsc(localize('scaffoldViews.maximise', "Maximize"));
+	const maximise = htmlEsc(localize('scaffoldViews.maximiseViewer', "Maximise Viewer"));
+	const hide = htmlEsc(localize('scaffoldViews.hideViewer', "Hide Viewer"));
 	const tabsHtml = tabs.length
 		? `<span class="detail-tabs" role="tablist">${tabs.map((tab, index) => `<button class="detail-tab" role="tab" data-tab="${htmlEsc(tab.id)}" aria-selected="${index === 0}">${htmlEsc(tab.label)}</button>`).join('')}</span>`
 		: '';
 	return `<div class="detail-window">
-					<div class="detail-bar">
-						<button class="detail-toggle" aria-expanded="true" title="${fold}"><span class="illus-chevron">${CHEVRON_SVG}</span><span class="detail-title">${htmlEsc(title)}</span></button>${tabsHtml}
-						<span class="detail-actions">${pager ? pagerHtml() : ''}${lens ? lensButtonHtml() : ''}<button class="detail-icon detail-max" aria-pressed="false" title="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button></span>
+					<div class="detail-bar${pager ? ' with-pager' : ''}">
+						<span class="detail-start"><span class="detail-title">${htmlEsc(title)}</span>${tabsHtml}</span>${pager ? pagerHtml() : ''}
+						<span class="detail-actions">${lens ? lensButtonHtml() : ''}<button class="detail-icon detail-max" aria-pressed="false" data-tip="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button><button class="detail-icon detail-hide" data-tip="${hide}" aria-label="${hide}">${CLOSE_SVG}</button></span>
 					</div>
 					<div class="detail-body">${bodyHtml}</div>
 				</div>`;
@@ -144,8 +174,10 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 
 /** The styles of the file inputs and of the views. */
 export const stepViewCss = `
-		.file-input .bar { gap: 4px; align-items: stretch; }
-		.file-input .bar > button.action { font-size: 12px; padding: 0 12px; }
+		.file-input { flex-wrap: wrap; }
+		.file-input .form-input { flex: 1 1 160px; }
+		.file-input .bar { gap: 4px; align-items: stretch; flex-wrap: wrap; }
+		.file-input .bar > button.action { font-size: 12px; padding: 0 12px; min-height: 28px; }
 		.file-status:empty { display: none; }
 		.file-status { margin-top: 4px; }
 		.file-status.missing, .step-view-status.missing { color: var(--vscode-errorForeground); }
@@ -157,39 +189,48 @@ export const stepViewCss = `
 		.file-preview .detail-window.maximised .view-frame { max-width: calc((100vh - 50px) * var(--aspect, 1)); }
 		/* A step with an image file input, or a view beside its inputs: the inputs on the left half of the card, the window on the right */
 		.scaffold-inputs.with-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-bottom: 16px; }
+		/* Too narrow for both, as with the side bars open: the window under the inputs */
+		@media (max-width: 900px) { .scaffold-inputs.with-preview { grid-template-columns: minmax(0, 1fr); } }
+		/* Only an image's window beside the inputs, and it hidden or closed: the inputs take the whole card again */
+		.scaffold-inputs.with-preview:not(:has(> .scaffold-inputs-beside > :not(.file-preview))):not(:has(> .scaffold-inputs-beside > .file-preview:not([hidden]) .detail-window:not([hidden]))) { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
 		.scaffold-inputs-beside { min-width: 0; }
 		.scaffold-inputs-beside .step-view { margin-top: 0; }
 		.scaffold-inputs.with-preview .file-preview { margin-top: 0; max-width: none; }
-		/* The window of an image or a view: a bar with its title (which folds it), its tabs, and the button that makes it fill the panel */
+		/* The window of an image or a view: a bar with its title, its tabs, and its buttons, which stay in sight however narrow the window: the title and the page list give way first */
 		.detail-window { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--vscode-widget-border); border-radius: 4px; background: var(--vscode-editor-background); }
-		.detail-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 2px 4px; border-bottom: 1px solid var(--vscode-widget-border); border-radius: 4px 4px 0 0; background: var(--vscode-editorWidget-background); }
-		.detail-toggle { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 4px; font: inherit; font-weight: 600; color: var(--vscode-foreground); background: none; border: none; cursor: pointer; }
-		.detail-toggle:hover .detail-title { text-decoration: underline; }
-		.detail-toggle .illus-chevron { display: inline-flex; transition: transform 0.15s; }
-		.detail-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.detail-bar { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 30px; padding: 2px 4px; border-bottom: 1px solid var(--vscode-widget-border); border-radius: 4px 4px 0 0; background: var(--vscode-editorWidget-background); }
+		.detail-start { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; }
+		.detail-title { flex: 0 1 auto; min-width: 0; padding: 2px 4px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 		.detail-tabs { display: flex; gap: 2px; }
 		.detail-tab { padding: 2px 10px; font: inherit; font-size: 12px; color: var(--vscode-descriptionForeground); background: none; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
 		.detail-tab:hover { color: var(--vscode-foreground); }
 		.detail-tab[aria-selected="true"] { color: var(--vscode-foreground); background: var(--vscode-editor-background); border-color: var(--vscode-widget-border); }
-		.detail-actions { display: flex; margin-left: auto; }
+		.detail-actions { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; margin-left: auto; }
+		.detail-actions > .detail-icon { flex-shrink: 0; }
 		/* As the buttons of the terminal's title bar: the icon alone, its background on hover; the magnifying glass's, while on, that of a toggle that is on */
 		.detail-actions { gap: 2px; }
 		.detail-icon { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 4px; box-sizing: border-box; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; }
 		.detail-icon:hover { background: var(--vscode-toolbar-hoverBackground); }
 		.detail-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		.view-lens-btn[aria-pressed="true"] { color: var(--vscode-inputOption-activeForeground, var(--vscode-icon-foreground)); background: var(--vscode-inputOption-activeBackground); box-shadow: inset 0 0 0 1px var(--vscode-inputOption-activeBorder, transparent); }
-		/* The page switcher: the previous page, the list of pages, the next page; a line between it and the window's buttons */
-		.view-pager { display: flex; align-items: center; gap: 2px; margin-right: 6px; padding-right: 6px; border-right: 1px solid var(--vscode-widget-border); }
+		/* The page switcher: the previous page, the number of the page, the next page, in the middle of the bar, the title
+		   on its left and the buttons on its right taking the same room */
+		.detail-bar.with-pager { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+		.detail-bar.with-pager .detail-actions { justify-self: end; }
+		.view-pager { display: flex; align-items: center; justify-content: center; min-width: 0; gap: 2px; }
+		.view-pager .detail-icon { flex-shrink: 0; }
 		.view-pager[hidden] { display: none; }
-		.pager-list { max-width: 220px; padding: 2px 4px; font: inherit; font-size: 12px; color: var(--vscode-dropdown-foreground); background: var(--vscode-dropdown-background); border: 1px solid var(--vscode-dropdown-border, var(--vscode-widget-border)); border-radius: 2px; }
+		.pager-list { flex: 0 1 auto; min-width: 48px; max-width: 160px; padding: 2px 4px; font: inherit; font-size: 12px; color: var(--vscode-dropdown-foreground); background: var(--vscode-dropdown-background); border: 1px solid var(--vscode-dropdown-border, var(--vscode-widget-border)); border-radius: 2px; }
 		.pager-list:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		.view-pager .detail-icon:disabled { opacity: 0.4; cursor: default; background: none; }
 		.detail-max .icon-restore, .detail-window.maximised .detail-max .icon-maximise { display: none; }
 		.detail-window.maximised .detail-max .icon-restore { display: block; }
 		.detail-body { min-height: 0; padding: 6px; }
-		.detail-window.collapsed .detail-bar { border-bottom: none; border-radius: 4px; }
-		.detail-window.collapsed .detail-toggle .illus-chevron { transform: rotate(-90deg); }
-		.detail-window.collapsed .detail-body { display: none; }
+		/* A window hidden, until OK takes a file again or its step runs */
+		.detail-window[hidden] { display: none; }
+		/* The tooltip of a button of a window's bar, shown at once under it */
+		.detail-tip { position: fixed; z-index: 40; max-width: 260px; padding: 4px 8px; font-size: 12px; line-height: 1.4; color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground)); background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background)); border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-widget-border)); border-radius: 3px; box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36)); pointer-events: none; white-space: nowrap; }
+		.detail-tip[hidden] { display: none; }
 		/* Maximised, the window fills the page, as the terminal fills the editor's place; restored, it is back in its card at its size */
 		.detail-window.maximised { position: fixed; inset: 0; z-index: 30; border: none; border-radius: 0; }
 		.detail-window.maximised .detail-bar { border-radius: 0; }
@@ -254,6 +295,8 @@ export const stepViewCss = `
 		.scaffold-inputs-beside .step-view[data-kind="model"] { margin-top: 0; }
 		.model-windows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 		.scaffold-inputs-beside .model-windows { grid-template-columns: minmax(0, 1fr); }
+		/* A network from its VGSL alone: the Layers window by itself, across the step */
+		.model-windows.layers-only { grid-template-columns: minmax(0, 1fr); }
 		.model-main, .model-side { min-width: 0; }
 		@media (max-width: 800px) { .model-windows { grid-template-columns: minmax(0, 1fr); } }
 		.step-view-body { margin-top: 8px; }
@@ -321,7 +364,8 @@ export function stepViewJs(): string {
 	const text = JSON.stringify({
 		downloading: localize('scaffoldViews.downloading', "Downloading {0}..."),
 		pages: localize('scaffoldViews.pages', "{0} pages in {1}"),
-		pageOf: localize('scaffoldViews.pageOf', "Page {0} of {1}: {2}"),
+		pageOf: localize('scaffoldViews.pageOf', "Page {0} of {1}"),
+		typed: localize('scaffoldViews.typed', "{0} different characters, {1} in all"),
 		lines: localize('scaffoldViews.lines', "{0} lines in {1}"),
 		noLines: localize('scaffoldViews.noLines', "{0} has no text lines."),
 		read: localize('scaffoldViews.read', "{0} lines read, in {1}"),
@@ -329,10 +373,13 @@ export function stepViewJs(): string {
 		inFile: localize('scaffoldViews.inFile', "In the lines file:"),
 		redInk: localize('scaffoldViews.redInk', "In red ink on the page: most of the ink under this word is red"),
 		struckInk: localize('scaffoldViews.struckInk', "Struck through with a red line on the page: a correction, which cancels the word"),
-		maximise: localize('scaffoldViews.maximise', "Maximize"),
-		restore: localize('scaffoldViews.restore', "Restore Size"),
+		maximise: localize('scaffoldViews.maximiseViewer', "Maximise Viewer"),
+		restore: localize('scaffoldViews.restoreViewer', "Restore Viewer Size"),
+		lensOn: localize('scaffoldViews.lensOn', "Magnify Under the Pointer"),
+		lensOff: localize('scaffoldViews.lensOff', "Stop Magnifying"),
 		model: localize('scaffoldViews.model', "{0} layers, {1} weights and {2} labels, in {3}"),
 		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights and {2} kinds of object, in {3}"),
+		architecture: localize('scaffoldViews.architecture', "{0} layers and {1} weights to load, from the VGSL alone, in {3}"),
 		alphabetTitle: localize('scaffoldViews.alphabet', "Alphabet"),
 		classesTitle: localize('scaffoldViews.classesTitle', "Kinds of Object"),
 		groups: {
@@ -408,30 +455,61 @@ export function stepViewJs(): string {
 		var SVG_NS = 'http://www.w3.org/2000/svg';
 		${sortHeadingsScript()}
 
-		// ── Windows: the bar's title folds and unfolds, a tab shows its pane, and the button fills the panel or restores ──
-		function detailFold(win, folded) {
-			win.classList.toggle('collapsed', folded);
-			win.querySelector('.detail-toggle').setAttribute('aria-expanded', folded ? 'false' : 'true');
+		// ── Windows: a tab shows its pane, a button fills the panel or restores, another hides the window and leaves one that shows it ──
+		var detailTip = document.createElement('div');
+		detailTip.className = 'detail-tip';
+		detailTip.setAttribute('role', 'tooltip');
+		detailTip.hidden = true;
+		document.body.appendChild(detailTip);
+		var detailTipFor = null;
+		// The tooltip of 'button' under it, kept inside the page
+		function showDetailTip(button) {
+			detailTipFor = button;
+			detailTip.textContent = button.dataset.tip;
+			detailTip.hidden = false;
+			var rect = button.getBoundingClientRect();
+			var width = detailTip.offsetWidth;
+			detailTip.style.left = Math.max(4, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 4)) + 'px';
+			detailTip.style.top = (rect.bottom + 4 + detailTip.offsetHeight > window.innerHeight ? rect.top - detailTip.offsetHeight - 4 : rect.bottom + 4) + 'px';
 		}
+		function hideDetailTip() {
+			detailTipFor = null;
+			detailTip.hidden = true;
+		}
+		document.addEventListener('mouseover', function(event) {
+			var button = event.target.closest ? event.target.closest('.detail-bar [data-tip]') : null;
+			if (button !== detailTipFor) { if (button) { showDetailTip(button); } else { hideDetailTip(); } }
+		});
+		document.addEventListener('scroll', hideDetailTip, true);
 		function detailMaximise(win, on) {
-			if (on) { detailFold(win, false); }
 			win.classList.toggle('maximised', on);
 			var button = win.querySelector('.detail-max');
 			button.setAttribute('aria-pressed', on ? 'true' : 'false');
-			button.title = on ? VIEW_TEXT.restore : VIEW_TEXT.maximise;
-			button.setAttribute('aria-label', button.title);
+			button.dataset.tip = on ? VIEW_TEXT.restore : VIEW_TEXT.maximise;
+			button.setAttribute('aria-label', button.dataset.tip);
+			if (detailTipFor === button) { showDetailTip(button); }
 			document.body.classList.toggle('detail-maximised', !!document.querySelector('.detail-window.maximised'));
 		}
+		// Hides a window, or shows it again
+		function detailHide(win, hidden) {
+			if (hidden && win.classList.contains('maximised')) { detailMaximise(win, false); }
+			hideDetailTip();
+			win.hidden = hidden;
+		}
+		// The windows hidden in 'host' shown again: those of a file input when OK takes a file, those of a step when it runs
+		function detailShowIn(host) {
+			if (!host) { return; }
+			host.querySelectorAll('.detail-window[hidden]').forEach(function(win) { detailHide(win, false); });
+		}
+		document.addEventListener('click', function(event) {
+			var run = event.target.closest ? event.target.closest('[data-step-act="juliaRepl"]') : null;
+			if (run) { detailShowIn(run.closest('.step-pane')); }
+		});
 		document.querySelectorAll('.detail-window').forEach(function(win) {
-			win.querySelector('.detail-toggle').addEventListener('click', function() {
-				var folded = !win.classList.contains('collapsed');
-				if (folded && win.classList.contains('maximised')) { detailMaximise(win, false); }
-				detailFold(win, folded);
-			});
 			win.querySelector('.detail-max').addEventListener('click', function() { detailMaximise(win, !win.classList.contains('maximised')); });
+			win.querySelector('.detail-hide').addEventListener('click', function() { detailHide(win, true); });
 			win.querySelectorAll('.detail-tab').forEach(function(tab) {
 				tab.addEventListener('click', function() {
-					detailFold(win, false);
 					win.querySelectorAll('.detail-tab').forEach(function(other) { other.setAttribute('aria-selected', other === tab ? 'true' : 'false'); });
 					win.querySelectorAll('.detail-body [data-pane]').forEach(function(pane) { pane.hidden = pane.dataset.pane !== tab.dataset.tab; });
 				});
@@ -473,11 +551,14 @@ export function stepViewJs(): string {
 					taken.pages.forEach(function(page, index) {
 						var option = document.createElement('option');
 						option.value = String(index);
-						option.textContent = fillText(VIEW_TEXT.pageOf, { '0': String(index + 1), '1': String(taken.pages.length), '2': page.name });
+						option.textContent = fillText(VIEW_TEXT.pageOf, { '0': String(index + 1), '1': String(taken.pages.length) });
 						list.appendChild(option);
 					});
 				}
 				list.value = String(taken.at);
+				// The tooltip of the page shown names its file
+				list.dataset.tip = taken.pages[taken.at].name;
+				if (detailTipFor === list) { showDetailTip(list); }
 				pager.querySelector('.pager-previous').disabled = taken.at === 0;
 				pager.querySelector('.pager-next').disabled = taken.at === taken.pages.length - 1;
 			});
@@ -563,6 +644,34 @@ export function stepViewJs(): string {
 		}
 		document.querySelectorAll('.file-ok-btn').forEach(function(button) {
 			button.addEventListener('click', function() { takeFile(button.dataset.input); });
+		});
+		// ── Typed characters: OK counts them, in NFD as the step's code does, spaces left out ──
+		function takeTyped(id) {
+			var characters = Array.from(inputRaw(id).normalize('NFD')).filter(function(character) { return !/\\s/.test(character); });
+			fileStatus(id, fillText(VIEW_TEXT.typed, { '0': String(new Set(characters).size), '1': String(characters.length) }), false);
+		}
+		document.querySelectorAll('.typed-ok-btn').forEach(function(button) {
+			button.addEventListener('click', function() { takeTyped(button.dataset.input); });
+		});
+		document.querySelectorAll('[data-typed-input]').forEach(function(field) {
+			field.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter') { event.preventDefault(); takeTyped(field.dataset.typedInput); }
+			});
+			field.addEventListener('input', function() { fileStatus(field.dataset.typedInput, '', false); });
+		});
+		// ── A text with OK that runs its step: OK, or Enter, clicks the step's own Run ──
+		function runStepOf(element) {
+			var pane = element.closest('.step-pane');
+			var run = pane ? pane.querySelector('[data-step-act="juliaRepl"]') : null;
+			if (run) { run.click(); }
+		}
+		document.querySelectorAll('.run-ok-btn').forEach(function(button) {
+			button.addEventListener('click', function() { runStepOf(button); });
+		});
+		document.querySelectorAll('[data-run-input]').forEach(function(field) {
+			field.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter') { event.preventDefault(); runStepOf(field); }
+			});
 		});
 		document.querySelectorAll('.choose-file-btn').forEach(function(button) {
 			button.addEventListener('click', function() {
@@ -686,6 +795,9 @@ export function stepViewJs(): string {
 			view.lensOn = on;
 			var button = view.querySelector('.view-lens-btn');
 			button.setAttribute('aria-pressed', on ? 'true' : 'false');
+			button.dataset.tip = on ? VIEW_TEXT.lensOff : VIEW_TEXT.lensOn;
+			button.setAttribute('aria-label', button.dataset.tip);
+			if (detailTipFor === button) { showDetailTip(button); }
 			view.querySelector('.view-image-wrap').classList.toggle('lens-on', on);
 			if (!on) { view.querySelector('.view-lens').hidden = true; }
 		}
@@ -1022,7 +1134,15 @@ export function stepViewJs(): string {
 			}
 			var shown = model.layers.filter(function(layer) { return layer.kind !== 'dropout'; }).length;
 			var segmenter = isSegmenter(model);
-			fillStatus(status, segmenter ? VIEW_TEXT.segmenter : VIEW_TEXT.model, { '0': numberText(shown), '1': numberText(model.weights), '2': numberText(segmenter ? model.classes.length : model.labels.length), '3': msg.name || '' }, ['3']);
+			// A network from its VGSL alone: its layers only, as wide as the step, without the alphabet or kinds of object of a model's weights
+			var architecture = model.architectureOnly === true;
+			if (architecture) {
+				fillStatus(status, VIEW_TEXT.architecture, { '0': numberText(shown), '1': numberText(model.weights), '3': msg.name || '' }, ['3']);
+			} else {
+				fillStatus(status, segmenter ? VIEW_TEXT.segmenter : VIEW_TEXT.model, { '0': numberText(shown), '1': numberText(model.weights), '2': numberText(segmenter ? model.classes.length : model.labels.length), '3': msg.name || '' }, ['3']);
+			}
+			view.querySelector('.model-side').hidden = architecture;
+			view.querySelector('.model-windows').classList.toggle('layers-only', architecture);
 			status.classList.remove('missing');
 			if (model.name) { view.querySelector('.model-main .detail-title').textContent = model.name; }
 			view.querySelector('.model-side .detail-title').textContent = segmenter ? VIEW_TEXT.classesTitle : VIEW_TEXT.alphabetTitle;
@@ -1030,6 +1150,7 @@ export function stepViewJs(): string {
 			view.querySelector('.model-classes').hidden = !segmenter;
 			renderLayers(view, model);
 			renderDiagram(view, model);
+			if (architecture) { body.hidden = false; return; }
 			if (segmenter) { renderClasses(view, model); } else { renderAlphabet(view); }
 			body.hidden = false;
 		}
@@ -1192,6 +1313,8 @@ export function stepViewJs(): string {
 					return;
 				}
 				fileStatus(msg.input, msg.error || '', !!msg.error);
+				// OK, or a file chosen, shows the input's window again if it was hidden
+				if (!msg.error) { detailShowIn(document.querySelector('[data-file-preview="' + msg.input + '"]')); }
 				filePreview(msg.input, msg.error ? '' : msg.image);
 				if (!msg.error && msg.fill) {
 					var field = document.getElementById('in-' + msg.input);
@@ -1220,7 +1343,10 @@ export function stepViewJs(): string {
 				var face = document.createElement('style');
 				face.id = 'view-font';
 				face.textContent = '@font-face { font-family: "Junicode Pollis"; src: url("' + msg.url.replace(/["\\\\]/g, '') + '") format("woff2"); font-weight: 300 700; font-display: swap; }'
-					+ (typeof msg.supplement === 'string' ? '@font-face { font-family: "Pollis Medieval Supplement"; src: url("' + msg.supplement.replace(/["\\\\]/g, '') + '") format("woff2"); font-display: swap; }' : '');
+					+ (typeof msg.supplement === 'string' ? '@font-face { font-family: "Pollis Medieval Supplement"; src: url("' + msg.supplement.replace(/["\\\\]/g, '') + '") format("woff2"); font-display: swap; }'
+						// U+F1AC, the abbreviation sign of -bus, -que and sed, in the supplement's 3 rather than Junicode's semicolon:
+						// a face of "Junicode Pollis" for it alone, declared after Junicode's, which the browser tries first
+						+ '@font-face { font-family: "Junicode Pollis"; src: url("' + msg.supplement.replace(/["\\\\]/g, '') + '") format("woff2"); unicode-range: U+F1AC; font-weight: 300 700; font-display: swap; }' : '');
 				document.head.appendChild(face);
 				document.fonts.load('40px "Junicode Pollis"').then(function() {
 					junicodeLoaded = true;

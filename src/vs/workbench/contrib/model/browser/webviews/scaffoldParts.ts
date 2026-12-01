@@ -6,7 +6,7 @@
 import { localize } from '../../../../../nls.js';
 import { compareCss } from '../../../compose/browser/compareShared.js';
 import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffoldSteps.js';
-import { fileInputHtml, filePreviewHtml, stepViewCss, stepViewHtml, stepViewJs } from './scaffoldViews.js';
+import { fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
@@ -147,7 +147,12 @@ export function namesLabelHtml(label: string): string {
 /** An input with its label above it, or, `withLabel` false, beside a choice of a `radio` input, which names it. */
 function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], previewBeside = false, withLabel = true): string {
 	const tooltip = input.tooltip ? `\n\t\t\t\t\t<span class="tooltip-icon">?</span>\n\t\t\t\t\t<span class="tooltip-text">${htmlEsc(input.tooltip)}</span>` : '';
-	const field = input.kind === 'textarea'
+	// A text area beside a choice is one line with OK (typedInputHtml); under a label, its default written in it, with a line more
+	const field = input.okRuns
+		? runInputHtml(input)
+		: input.kind === 'textarea' && !withLabel
+		? typedInputHtml(input)
+		: input.kind === 'textarea'
 		? `<textarea id="in-${input.id}" class="form-input multiline" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false" data-default="${htmlEsc(input.default ?? '')}">${htmlEsc(input.default ?? '')}</textarea>`
 		: input.kind === 'select'
 		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`

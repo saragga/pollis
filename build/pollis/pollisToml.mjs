@@ -534,6 +534,9 @@ function stepInputs(value         )                {
 			...(input.folders === true ? { folders: true } : {}),
 			...(asText(input.chooseFolderLabel) ? { chooseFolderLabel: asText(input.chooseFolderLabel) } : {}),
 			...(asTexts(input.downloadNames).length ? { downloadNames: asTexts(input.downloadNames) } : {}),
+			// A text greyed in the empty field in place of its default, and OK beside the field that runs its step
+			...(asText(input.placeholder) ? { placeholder: asText(input.placeholder) } : {}),
+			...(input.okRuns === true ? { okRuns: true } : {}),
 		};
 	});
 }

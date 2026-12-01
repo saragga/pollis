@@ -10,6 +10,8 @@
 #   U+A7A6   capital R with oblique stroke  Junicode's R with a bar across it, rising from left to right
 #   U+2661   white heart suit          drawn here, an outline of the weight of Junicode's thin strokes
 #   U+2423   open box                  drawn here, to show the space of the alphabet where it is listed
+#   U+F1AC   abbreviation sign of -bus, -que and sed (MUFI)  Junicode's et sign (U+A76B), the 3 of Gothic hands; Junicode
+#            has U+F1AC, but as a semicolon, its earlier shape, so this one is set before Junicode for it alone
 # U+F2DA, of the Private Use Area, is not drawn: what it stands for is not known.
 # Run with FontForge's Python, from anywhere:
 #   fontforge -lang=py -script docs/fonts/source/pollis_medieval_supplement.py
@@ -98,6 +100,9 @@ def modifier(codepoint, name, source, base, base_modifier):
 
 # The space, Junicode's, so that a text set in this font has one
 new_glyph(0x20, 'space', 'space')
+
+# The abbreviation sign of -bus, -que and sed, in the shape of a 3 that Gothic hands give it: Junicode's et sign
+new_glyph(0xF1AC, 'uniF1AC', 0xA76B)
 
 modifier(0x107A5, 'uni107A5', 'q', 'p', 'uni1D56')
 modifier(0x1D9E, 'uni1D9E', 'eth', 'd', 'uni1D48')

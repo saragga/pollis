@@ -44,6 +44,6 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-Tor2025a"></a>Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. [doi:10.48550/arXiv.2503.22714](https://doi.org/10.48550/arXiv.2503.22714)
 
 ## See Also
-- [Beyond Kraken and CATMuS Medieval](beyond-kraken.md)
+- [Beyond CATMuS Medieval](beyond-catmus.md)
 - [Overview](overview.md)
 - [Factsheet](factsheet.md)

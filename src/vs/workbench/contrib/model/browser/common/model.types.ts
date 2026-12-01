@@ -263,12 +263,22 @@ export interface IModelInput {
 	readonly folders?: boolean;
 	/** The label of Choose a Folder... beside a file input that takes `folders`. */
 	readonly chooseFolderLabel?: string;
+	/**
+	 * Greyed in the empty field in place of `default`, which the code then takes: the field left empty gives the code
+	 * `default`, so a text the code finds by itself when the field is empty is shown here without being passed.
+	 */
+	readonly placeholder?: string;
+	/**
+	 * A text area of one line, which grows with its text, with OK beside it that runs the code of its step, as Run does;
+	 * Enter does the same.
+	 */
+	readonly okRuns?: boolean;
 }
 
 /**
  * A view of a step of a Time Arrow panel (`[[steps.views]]`): a file the step's code writes, drawn on the page image it
  * names as soon as it is written. `file` is a path with `{{id}}` placeholders, `{{id:stem}}` being the path without
- * its last extension and `{{id:dir}}` its folder. It is shown in a window that folds to its bar and fills the panel.
+ * its last extension and `{{id:dir}}` its folder. It is shown in a window that fills the panel or hides, leaving a button that shows it again.
  */
 export interface IModelStepView {
 	/**
