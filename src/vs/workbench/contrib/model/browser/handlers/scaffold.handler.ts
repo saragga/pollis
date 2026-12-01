@@ -29,7 +29,7 @@ import { tokenizeToString } from '../../../../../editor/common/languages/textToH
 import { TokenizationRegistry } from '../../../../../editor/common/languages.js';
 import { generateTokensCSSForColorMap } from '../../../../../editor/common/languages/supports/tokenization.js';
 import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
-import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook } from './model.handler.js';
+import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { ADD_ALERT_COMMAND_ID } from '../../../monitor/browser/alertsPage.js';
@@ -166,6 +166,7 @@ export function registerScaffoldWebviewHandlers(
 	}));
 	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages, data.requires ?? [], fileService, pathService, commandService, workspaceContextService);
 	createExampleCodeWiring(webviewInput.webview, disposables, panelId, fileService, pathService, notificationService);
+	createReplRunsWiring(webviewInput.webview, disposables, commandService);
 	createCustomCopyWiring(webviewInput.webview, disposables, data.wikis, data.notebooks, fileService, pathService, editorService, commandService, notificationService);
 	createSqlStepsWiring(webviewInput.webview, disposables, commandService, editorService);
 	createReferenceWiring(webviewInput.webview, disposables, panelId, data.references, fileService, pathService, commandService, notificationService);

@@ -13411,6 +13411,34 @@
 			"open_access": true
 		},
 		{
+			"key": "Cha2024a",
+			"type": "misc",
+			"title": "McCATMuS - Transcription model for handwritten, printed and typewritten documents from the 16th century to the 21st century",
+			"authors": [
+				"Chagué, Alix"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.13788177",
+			"url": "https://zenodo.org/records/13788177",
+			"abstract": "Built upon datasets from institutions and projects committed to Open Science, McCATMuS provides an interoperable dataset encompassing over 180 manuscripts in 7 different languages (French, Latin, Spanish, English, German, Italian and Occitan). It includes more than 118,000 lines of text and nearly 4 million characters, covering a period from the early 16th century to the present day. All the datasets were automatically or, when precised, manually corrected to correspond to the CATMuS transcription guidelines, available here: https://catmus-guidelines.github.io/ The annotations in the dataset result for layout extraction, line extraction, typing and transcription, from the original creators of the dataset in most cases, or from automatic or manual corrections by the curator of the CATMuS modern dataset. The alignment of the dataset with CATMuS' guidelines was performed by the curator of the dataset. The curated dataset can be accessed via HuggingFace: https://huggingface.co/datasets/CATMuS/modern This model was trained on the McCATMuS Dataset, with Kraken v.4.3.13, with NFD Unicode normalization and a batch size of 32 over 157 epochs.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"kraken_pytorch",
+				"HTR",
+				"OCR",
+				"generic model"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-11-29",
+			"checked": false,
+			"open_access": true,
+			"note": "Kraken recognition model, CC BY 4.0"
+		},
+		{
 			"key": "Che2017a",
 			"type": "misc",
 			"title": "MinimalRNN: Toward More Interpretable and Trainable Recurrent Neural Networks",
@@ -21199,6 +21227,33 @@
 			"open_access": true
 		},
 		{
+			"key": "GC2024b",
+			"type": "misc",
+			"title": "CATMuS-Print [Large]",
+			"authors": [
+				"Gabay, Simon",
+				"Clérice, Thibault"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.10592716",
+			"url": "https://zenodo.org/records/10592716",
+			"abstract": "CATMuS-Print (Large) - Diachronic model for French prints and other West European languages. CATMuS (Consistent Approach to Transcribing ManuScript) Print is a Kraken HTR model trained on data produced by several projects, dealing with different languages (French, Spanish, German, English, Corsican, Catalan, Latin, Italian…) and different centuries (from the first prints of the 16th c. to digital documents of the 21st century). Transcriptions follow graphematic principles and try to be as compatible as possible with guidelines previously published for French: no ligature (except those that still exist), no allographetic variants (except the long s), and preservation of the historical use of some letters (u/v, i/j). Abbreviations are not resolved. Inconsistencies might be present, because transcriptions have been done over several years and the norms have slightly evolved. The model is trained with NFKD Unicode normalization: each diacritic (including superscripts) are transcribed as their own characters, separately from the \"main\" character. This model is the result of the collaboration from researchers from the University of Geneva and Inria Paris and will be consolidated under the CATMuS Medieval Guidelines in an upcoming paper.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"kraken_pytorch",
+				"optical text recognition"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-11-29",
+			"checked": false,
+			"open_access": true,
+			"note": "Kraken recognition model, CC BY 4.0"
+		},
+		{
 			"key": "GCB2014a",
 			"type": "inproceedings",
 			"title": "Content-Based Recommendations with Poisson Factorization",
@@ -22142,6 +22197,37 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "GL2025a",
+			"type": "techreport",
+			"title": "Unicode Standard Annex #9: Unicode Bidirectional Algorithm",
+			"authors": [
+				"Goregaokar, Manish",
+				"Leroy, Robin"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2025,
+			"institution": "The Unicode Consortium",
+			"report_number": "Revision 51",
+			"url": "https://www.unicode.org/reports/tr9/tr9-51.html",
+			"abstract": "This annex describes specifications for the positioning of characters in text containing characters flowing from right to left, such as Arabic or Hebrew. The Unicode Standard prescribes a memory representation order known as logical order. Most scripts display horizontal text from left to right, but in several scripts, such as Arabic or Hebrew, the natural ordering of horizontal text in display is from right to left; because these scripts use digits that are written from left to right, and embed words from English and other scripts that are also written from left to right, the text is bidirectional. The annex describes the algorithm used to determine the directionality for bidirectional Unicode text: it extends the implicit model employed by existing implementations and adds explicit formatting characters for special circumstances, so that in most cases no additional information is needed with the text to obtain correct display ordering.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Unicode",
+				"bidirectional text",
+				"logical order",
+				"display order",
+				"right-to-left scripts",
+				"UAX #9"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-01",
+			"checked": false,
+			"open_access": true,
+			"note": "Unicode 17.0.0, 2025-08-13"
 		},
 		{
 			"key": "GLCBH2015a",
@@ -44040,6 +44126,35 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "New1687a",
+			"type": "misc",
+			"title": "Philosophiae naturalis principia mathematica",
+			"authors": [
+				"Newton, Isaac"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1687,
+			"publisher": "Londini: Jussu Societatis Regiae ac typis Josephi Streater",
+			"url": "https://archive.org/details/philosophiaenatu00newt_0",
+			"abstract": "The first edition of Isaac Newton's Principia, printed in London in 1687 by Joseph Streater by order of the Royal Society, edited by Edmond Halley: [9], 383, 400-510, [1] pages, the pagination of the third book starting at 400, and one folded plate. The digitised copy, of the Boston Public Library, is on the Internet Archive in 526 images. The keyboarded and encoded text of the Early English Books Online Text Creation Partnership (EEBO-TCP Phase 1, A52251, May 2003), transcribed from the microfilm of the Huntington Library's copy, is under the Creative Commons Zero 1.0 Universal licence.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Newton",
+				"Principia",
+				"1687",
+				"Internet Archive",
+				"EEBO-TCP",
+				"early printed books"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-11-29",
+			"checked": false,
+			"open_access": true,
+			"note": "Digitised copy of the Boston Public Library on the Internet Archive; keyboarded text EEBO-TCP A52251 (Text Creation Partnership, 2003, CC0 1.0), https://github.com/textcreationpartnership/A52251"
 		},
 		{
 			"key": "New2002a",
@@ -83420,7 +83535,8 @@
 				"GFGS2006a",
 				"HS1997a",
 				"Kie2020a",
-				"MHCCC...2026a"
+				"MHCCC...2026a",
+				"GL2025a"
 			]
 		},
 		{

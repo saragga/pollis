@@ -11,7 +11,7 @@ import { isAbsolute } from '../../../../base/common/path.js';
 import { basename, extUriBiasedIgnorePathCase, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize, localize2 } from '../../../../nls.js';
-import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
@@ -20,6 +20,7 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+import { TitleBarOpenMenu } from '../../../browser/parts/titlebar/pollisTitleBarStart.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
@@ -338,3 +339,44 @@ registerAction2(class extends Action2 {
 		await hostService.openWindow([{ folderUri: folder }], { forceReuseWindow: true });
 	}
 });
+
+/** Where the dialogs of the title bar's Open start: the Pollis Workspace, else the user's home folder. */
+async function openDialogStart(accessor: ServicesAccessor): Promise<URI> {
+	const contextService = accessor.get(IWorkspaceContextService);
+	const fileService = accessor.get(IFileService);
+	const configurationService = accessor.get(IConfigurationService);
+	const pathService = accessor.get(IPathService);
+	return await findPollisWorkspace(contextService, fileService, configurationService) ?? await pathService.userHome({ preferLocal: true });
+}
+
+// The dialogs of the title bar's Open, in the Pollis Workspace: the button opens the one for a file or a folder on
+// macOS, for a file elsewhere; its menu lists the one for a folder
+registerAction2(class extends Action2 {
+	constructor() {
+		super({ id: 'pollis.titleBar.openFileFolder', title: localize2('pollis.openFileOrFolder', "Open File or Folder in the Pollis Workspace...") });
+	}
+	async run(accessor: ServicesAccessor): Promise<void> {
+		const fileDialogService = accessor.get(IFileDialogService);
+		await fileDialogService.pickFileFolderAndOpen({ forceNewWindow: false, defaultUri: await openDialogStart(accessor) });
+	}
+});
+registerAction2(class extends Action2 {
+	constructor() {
+		super({ id: 'pollis.titleBar.openFile', title: localize2('pollis.openFile', "Open File in the Pollis Workspace...") });
+	}
+	async run(accessor: ServicesAccessor): Promise<void> {
+		const fileDialogService = accessor.get(IFileDialogService);
+		await fileDialogService.pickFileAndOpen({ forceNewWindow: false, defaultUri: await openDialogStart(accessor) });
+	}
+});
+registerAction2(class extends Action2 {
+	constructor() {
+		super({ id: 'pollis.titleBar.openFolder', title: localize2('pollis.openFolder', "Folder..."), menu: { id: TitleBarOpenMenu, group: '1_open', order: 3 } });
+	}
+	async run(accessor: ServicesAccessor): Promise<void> {
+		const fileDialogService = accessor.get(IFileDialogService);
+		await fileDialogService.pickFolderAndOpen({ forceNewWindow: false, defaultUri: await openDialogStart(accessor) });
+	}
+});
+// Below Folder..., the dialog that opens a Pollis Workspace (File > Open Pollis Workspace...)
+MenuRegistry.appendMenuItem(TitleBarOpenMenu, { command: { id: OPEN_POLLIS_WORKSPACE_COMMAND_ID, title: localize('pollis.openPollisWorkspace', "Pollis Workspace...") }, group: '1_open', order: 4 });

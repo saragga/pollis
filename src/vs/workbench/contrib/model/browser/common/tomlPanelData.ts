@@ -476,7 +476,7 @@ export function tomlToPanelData(data: TomlValue): IScaffoldPanelData {
 }
 
 /**
- * Each choice of the panel that names a work of its references by its key (`cite`) gets its citation: the authors'
+ * Each choice or step of the panel that names a work of its references by its key (`cite`) gets its citation: the authors'
  * surnames, as the wikis cite them (two joined by and, three listed, four or more the first and et al.), its year,
  * and its DOI's link, else its address. A key the references lack, or whose work is not read
  * yet (a toolbox's TOML read in the app), cites nothing.
@@ -632,6 +632,7 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		title: asText(step.title),
 		...(!nested && asText(step.part) ? { part: asText(step.part) } : {}),
 		intro: asText(step.intro),
+		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),
 		datasetText: asText(step.datasetText),
 		sections: asTables(step.sections).map(section => ({ heading: asText(section.heading), text: asText(section.text), items: asTexts(section.items) })),

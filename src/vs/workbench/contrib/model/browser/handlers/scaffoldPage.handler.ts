@@ -18,7 +18,7 @@ import { INotebookKernelService } from '../../../notebook/common/notebookKernelS
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
 import { panelCitedKeys } from '../common/tomlPanelData.js';
-import { createCustomCopyWiring, createReferenceWiring, createSqlStepsWiring, createVideoWiring, IApiKeyWiring, openInBrowser, openNotebookByFile, openWikiByFile } from './model.handler.js';
+import { createReplRunsWiring, createCustomCopyWiring, createReferenceWiring, createSqlStepsWiring, createVideoWiring, IApiKeyWiring, openInBrowser, openNotebookByFile, openWikiByFile } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { postLearnMoreData } from './scaffold.handler.js';
 
@@ -61,6 +61,7 @@ export function registerScaffoldPageHandlers(
 	createVideoWiring(webviewInput.webview, disposables, panelId, data.packages, fileService, pathService, commandService, notificationService);
 	createCodeHoverWiring(webviewInput.webview, disposables, commandService);
 	createSqlStepsWiring(webviewInput.webview, disposables, commandService, editorService);
+	createReplRunsWiring(webviewInput.webview, disposables, commandService);
 
 	setTimeout(() => {
 		postLearnMoreData(webviewInput.webview, data);

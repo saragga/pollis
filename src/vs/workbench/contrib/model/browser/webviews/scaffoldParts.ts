@@ -9,7 +9,7 @@ import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffol
 import { fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
-import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
+import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 
 /**
@@ -126,7 +126,7 @@ function radioGroupHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label.replace(/`/g, ''))}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
 	const radios = options.map(o => {
 		const beside = o.input ? inputs.find(i => i.id === o.input && i.kind !== 'radio') : undefined;
-		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="radio-label">${namesLabelHtml(o.label)}</span>${o.citation ? ` <span class="radio-cite">(${o.citation.url ? `<a class="cite-link" href="${htmlEsc(o.citation.url)}" title="${htmlEsc(o.citation.url)}">${htmlEsc(o.citation.text)}</a>` : htmlEsc(o.citation.text)})</span>` : ''}</label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
+		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="radio-label">${namesLabelHtml(o.label)}</span>${o.citation ? ` ${citationHtml(o.citation)}` : ''}</label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
 	}).join('\n');
 	return `<div class="radio-group" role="radiogroup" aria-label="${htmlEsc(input.label)}">
 					${select}
@@ -262,12 +262,27 @@ function buildMatrixHtml(matrix: IModelMatrix | undefined): string {
 	return `<table class="matrix"><thead><tr>${head}</tr></thead><tbody>\n${body}\n</tbody></table>`;
 }
 
+/** A work cited, in brackets: its authors and year, a link to its DOI or address when it has one. */
+function citationHtml(citation: { readonly text: string; readonly url?: string }): string {
+	const text = htmlEsc(citation.text);
+	return `<span class="citation">(${citation.url ? `<a class="cite-link" href="${htmlEsc(citation.url)}" title="${htmlEsc(citation.url)}">${text}</a>` : text})</span>`;
+}
+
 /**
  * The introduction of a step, from its TOML: a paragraph for each part between blank lines, the names in backticks in
- * their yellow. A Time Arrow page made in TypeScript puts it before the controls of its step.
+ * their yellow, and the work it cites (`cite`) at the end of its last sentence. A Time Arrow page made in TypeScript
+ * puts it before the controls of its step.
  */
 export function stepIntroHtml(step: IModelStep): string {
-	return step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(paragraph => `<p class="hint">${namesLabelHtml(paragraph)}</p>`).join('\n');
+	const paragraphs = step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+	return paragraphs.map((paragraph, index) => {
+		let html = namesLabelHtml(paragraph);
+		if (step.citation && index === paragraphs.length - 1) {
+			const cited = citationHtml(step.citation);
+			html = html.endsWith('.') ? `${html.slice(0, -1)} ${cited}.` : `${html} ${cited}`;
+		}
+		return `<p class="hint">${html}</p>`;
+	}).join('\n');
 }
 
 /**
@@ -304,13 +319,15 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 	} else if (step.inputs.length) {
 		parts.push(`<div class="scaffold-inputs">\n${buildInputsHtml(step.inputs)}\n</div>`);
 	}
-	// A network's layers, from the VGSL written in an input, between the inputs and the code
-	views.filter(({ view }) => view.kind === 'architecture').forEach(({ html }) => parts.push(html));
+	// What the inputs give at once, between the inputs and the code: a network's layers from the VGSL written, the
+	// characters of a transcription counted
+	const aboveCode = (view: IModelStepView) => view.kind === 'architecture' || view.kind === 'alphabet';
+	views.filter(({ view }) => !view.beside && aboveCode(view)).forEach(({ html }) => parts.push(html));
 	if (step.code.trim()) {
 		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle || localize('scaffold.timeArrow.code', "Code of Step {0}", number)), ''));
 	}
 	// The files the step's code writes, drawn under it
-	views.filter(({ view }) => !view.beside && view.kind !== 'architecture').forEach(({ html }) => parts.push(html));
+	views.filter(({ view }) => !view.beside && !aboveCode(view)).forEach(({ html }) => parts.push(html));
 	for (const action of step.actions) {
 		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.label), htmlEsc(action.desc)));
 	}

@@ -16,7 +16,7 @@ intro = "Transcription reads the text of a manuscript by automatic text recognit
 [[packages]]
 name = "HistoricalATR.jl"
 github = "https://github.com/Trumpingtons/HistoricalATR.jl"
-minimum = "0.2.9"
+minimum = "0.2.10"
 
 [[wikis]]
 name = "Overview"
@@ -87,6 +87,13 @@ key = "Kie2020a"
 [[references]]
 key = "MHCCC...2026a"
 
+[[references]]
+separator = true
+label = "Standards"
+
+[[references]]
+key = "GL2025a"
+
 [[steps]]
 id = "document"
 part = "Datasets"
@@ -132,11 +139,12 @@ downloadNames = ["UBL_Ms758_228r.jpg", "UBL_Ms758_228v.jpg", "UBL_Ms758_229r.jpg
 [[steps.substeps]]
 id = "direction"
 title = "Text Directionality"
-intro = "The direction of the lines on the page, for the segmentation of Step 5, and of the characters in a line, for the order of the text read in Step 6."
+intro = "The direction of the lines on the page, for the segmentation of Step 5, and of the characters in a line, for the order of the text read in Step 6, by the Unicode Bidirectional Algorithm."
+cite = "GL2025a"
 code = '''
+{{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing  # each line in the direction of its first strong character
 {{?direction=ltr}}text_direction, base_direction = "horizontal-lr", :L
 {{?direction=rtl}}text_direction, base_direction = "horizontal-rl", :R
-{{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing  # each line in the direction of its first strong character
 {{?direction=ttb}}text_direction, base_direction = "vertical-rl", nothing  # columns from top to bottom, the first on the right
 {{?direction=ttbl}}text_direction, base_direction = "vertical-lr", nothing  # columns from top to bottom, the first on the left, as in Mongolian
 println("Lines: ", text_direction, "; characters: ", something(base_direction, "the direction of each line's first strong character"))
@@ -146,8 +154,12 @@ println("Lines: ", text_direction, "; characters: ", something(base_direction, "
 id = "direction"
 label = "Text Directionality"
 kind = "radio"
-tooltip = "Left to Right for Latin and the other scripts of Europe. Right to Left for Arabic, Hebrew and Syriac: the lines are ordered from the right and the text read put in the order of reading. Automatic: each line in the direction of its first strong character, as in a document of several scripts. Top to Bottom: lines written in columns, the first on the right, as in Chinese and Japanese, or on the left, as in Mongolian."
-default = "ltr"
+tooltip = "Automatic: each line in the direction of its first strong character, as in a document of several scripts. Left to Right for Latin and the other scripts of Europe. Right to Left for Arabic, Hebrew and Syriac: the lines are ordered from the right and the text read put in the order of reading. Top to Bottom: lines written in columns, the first on the right, as in Chinese and Japanese, or on the left, as in Mongolian."
+default = "auto"
+
+[[steps.substeps.inputs.options]]
+value = "auto"
+label = "Automatic (First Strong Character)"
 
 [[steps.substeps.inputs.options]]
 value = "ltr"
@@ -156,10 +168,6 @@ label = "Left to Right"
 [[steps.substeps.inputs.options]]
 value = "rtl"
 label = "Right to Left (Arabic, Hebrew, Syriac)"
-
-[[steps.substeps.inputs.options]]
-value = "auto"
-label = "Automatic (First Strong Character)"
 
 [[steps.substeps.inputs.options]]
 value = "ttb"
@@ -184,34 +192,16 @@ using Downloads: download
 {{?alphabet=file}}		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
 {{?alphabet=file}}	end
 {{?alphabet=file}}end
-{{?alphabet=file}}# The text of an ALTO or PAGE file is that of its lines; a .txt file is read as it is
-{{?alphabet=file}}alphabet_text = join((endswith(lowercase(file), ".xml") ? join((line.text for line in read_page(file).lines), "\n") : read(file, String)
-{{?alphabet=file}}	for file in page_files(alphabet_path; extensions = (".xml", ".txt"))), "\n")
+{{?alphabet=file}}alphabet_text = transcription_text(alphabet_path)  # the text of its lines; a .txt file as it is
 {{?alphabet=typed}}alphabet_text = raw"""{{alphabetText}}"""
+# The characters wanted, counted in NFD, a letter and its marks apart, spaces left out
 counts = Dict{Char, Int}()
 for character in Base.Unicode.normalize(alphabet_text, :NFD)
 	isspace(character) || (counts[character] = get(counts, character, 0) + 1)
 end
-wanted = sort!(collect(counts); by = last, rev = true)  # the characters wanted, the most frequent first
-# What each kind of character is, from its Unicode category; a character of the Private Use Area, as those of the Medieval
-# Unicode Font Initiative (MUFI) are, said in words where known
-KINDS = Dict('L' => "letter", 'M' => "mark over a letter", 'N' => "digit", 'P' => "punctuation", 'S' => "sign")
-PRIVATE_USE = Dict('' => "abbreviation sign, written like ; or 3, as in b3 for -bus, q3 for -que and s3 for sed (MUFI)")
-println(length(wanted), " characters, in NFD:")
-alphabet_rows = Dict{String, Any}[]
-for (character, count) in wanted
-	code_point = "U+" * uppercase(string(UInt32(character); base = 16, pad = 4))
-	category = Base.Unicode.category_abbrev(character)
-	# A combining mark on a dotted circle; a character of private use, which the terminal's font cannot show, as a box
-	shown = category in ("Mn", "Mc", "Me") ? "◌" * character : category == "Co" ? "▯" : string(character)
-	kind = category == "Co" ? get(PRIVATE_USE, character, "a character of private use (MUFI)") : get(KINDS, category[1], "other")
-	println(rpad(shown, 4), rpad(code_point, 10), rpad(count, 7), kind)
-	push!(alphabet_rows, Dict("text" => string(character), "codepoints" => [code_point], "category" => category, "kind" => uppercasefirst(kind), "count" => count))
-end
-# The same table for the Alphabet window under this code, in the document's folder
-write(joinpath(document_folder, "alphabet.json"), HistoricalATR.JSON.json(Dict("characters" => alphabet_rows, "total" => sum(last, wanted; init = 0))))
-any(((character, _),) -> Base.Unicode.category_abbrev(character) == "Co", wanted) &&
-	println("▯ A character of private use has no shape in the terminal's font; the panel's windows show it in Junicode.")
+wanted = sort!(collect(counts); by = last, rev = true)  # the most frequent first
+show_alphabet(wanted)  # each with its code point, count and kind
+write_alphabet(joinpath(document_folder, "alphabet.json"), wanted)  # for the Alphabet window
 '''
 
 [[steps.inputs]]
@@ -244,6 +234,7 @@ chooseLabel = "Choose a File..."
 fileTypes = ["xml", "txt"]
 folders = true
 chooseFolderLabel = "Choose a Folder..."
+okRuns = true
 
 [[steps.inputs]]
 id = "alphabetText"
@@ -251,11 +242,12 @@ label = "Characters"
 kind = "textarea"
 tooltip = "The characters wanted, or a text that has them: each character other than a space counts."
 default = "abcdefghilmnopqrstuxyz ꝑ ꝓ ꝗ ꝯ ꝫ ⁊"
+okRuns = true
 
 [[steps.views]]
 kind = "alphabet"
 file = "{{page:dir}}/alphabet.json"
-empty = "The characters wanted, with their counts, show here once the code of this step has run in the Julia REPL."
+empty = "The characters wanted, with their counts, show here once OK, or the code of this step, has run in the Julia REPL."
 
 [[steps]]
 id = "architecture"

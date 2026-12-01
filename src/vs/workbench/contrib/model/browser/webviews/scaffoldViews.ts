@@ -24,17 +24,21 @@ function htmlEsc(s: string): string {
 /**
  * The field of a file input, with OK and Choose... beside it, one blue at a time, and its status under it. Its preview
  * follows, unless `previewBeside`: a step's inputs then take the left half of their card and the preview the right.
+ * With `okRuns`, the file taken by OK, Enter or Choose... is also given to the code of its step, which runs.
  */
 export function fileInputHtml(input: IModelInput, previewBeside = false): string {
 	const ok = htmlEsc(localize('scaffoldViews.ok', "OK"));
-	const okTip = htmlEsc(localize('scaffoldViews.okTip', "Take the file written: a path, or a name alone in the folder of the default"));
+	const okTip = htmlEsc(input.okRuns
+		? localize('scaffoldViews.okRunsTip', "Take the file written, a path or a name alone in the folder of the default, and run the code of this step with it")
+		: localize('scaffoldViews.okTip', "Take the file written: a path, or a name alone in the folder of the default"));
+	const runs = input.okRuns ? ' data-ok-runs="true"' : '';
 	const choose = htmlEsc(input.chooseLabel || localize('scaffoldViews.choose', "Choose..."));
 	const chooseFolder = input.folders
-		? `<button class="action choose-file-btn" data-input="${input.id}" data-folder="true">${htmlEsc(input.chooseFolderLabel || localize('scaffoldViews.chooseFolder', "Choose a Folder..."))}</button>`
+		? `<button class="action choose-file-btn" data-input="${input.id}" data-folder="true"${runs}>${htmlEsc(input.chooseFolderLabel || localize('scaffoldViews.chooseFolder', "Choose a Folder..."))}</button>`
 		: '';
 	return `<div class="input-with-action file-input">
-					<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-file-input="${input.id}">
-					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button><button class="action choose-file-btn" data-input="${input.id}">${choose}</button>${chooseFolder}</span>
+					<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-file-input="${input.id}"${runs}>
+					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}"${runs}>${ok}</button><button class="action choose-file-btn" data-input="${input.id}"${runs}>${choose}</button>${chooseFolder}</span>
 				</div>
 				<div class="small file-status" data-file-status="${input.id}"></div>${input.preview && !previewBeside ? `
 				${filePreviewHtml(input)}` : ''}`;
@@ -328,8 +332,8 @@ export const stepViewCss = `
 		/* A network from its VGSL alone, above the code: the Layers List and the Layers Diagram side by side, of the same size,
 		   each scrolling in its window */
 		.step-view[data-kind="architecture"] { max-width: none; margin: 12px 0 16px 0; }
-		/* The characters wanted, under the code, some space below its buttons: a window of its own, its table scrolling */
-		.step-view[data-kind="alphabet"] { max-width: 640px; margin-top: 24px; }
+		/* The characters wanted, between the inputs and the code: a window of its own, its table scrolling */
+		.step-view[data-kind="alphabet"] { max-width: 640px; margin: 12px 0 16px 0; }
 		.step-view[data-kind="alphabet"] .model-table-box { max-height: 360px; }
 		.detail-window.maximised .model-alphabet .model-table-box { max-height: calc(100vh - 110px); }
 		.model-windows.architecture-windows { align-items: stretch; }
@@ -631,7 +635,10 @@ export function stepViewJs(): string {
 		});
 
 		// ── File inputs: OK takes the path written, Choose... the file picked; the handler answers with fileTaken ──
-		function takeFile(id) {
+		// The file inputs whose step runs once the file asked for is taken (okRuns), by their ids
+		var runWhenTaken = {};
+		function takeFile(id, run) {
+			runWhenTaken[id] = !!run;
 			var field = document.getElementById('in-' + id);
 			vscode.postMessage({ command: 'takeFile', input: id, value: field ? field.value.trim() : '' });
 		}
@@ -685,7 +692,7 @@ export function stepViewJs(): string {
 			img.setAttribute('src', image + (image.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now());
 		}
 		document.querySelectorAll('.file-ok-btn').forEach(function(button) {
-			button.addEventListener('click', function() { takeFile(button.dataset.input); });
+			button.addEventListener('click', function() { takeFile(button.dataset.input, button.dataset.okRuns === 'true'); });
 		});
 		// ── Typed characters: OK counts them, in NFD as the step's code does, spaces left out ──
 		function takeTyped(id) {
@@ -717,15 +724,17 @@ export function stepViewJs(): string {
 		});
 		document.querySelectorAll('.choose-file-btn').forEach(function(button) {
 			button.addEventListener('click', function() {
+				runWhenTaken[button.dataset.input] = button.dataset.okRuns === 'true';
 				vscode.postMessage({ command: 'chooseFile', input: button.dataset.input, value: inputRaw(button.dataset.input), folder: button.dataset.folder === 'true' });
 			});
 		});
 		document.querySelectorAll('[data-file-input]').forEach(function(field) {
 			field.addEventListener('keydown', function(event) {
-				if (event.key === 'Enter') { takeFile(field.dataset.fileInput); }
+				if (event.key === 'Enter') { takeFile(field.dataset.fileInput, field.dataset.okRuns === 'true'); }
 			});
 			// A path being written is not the one shown under it
 			field.addEventListener('input', function() {
+				runWhenTaken[field.dataset.fileInput] = false;
 				fileStatus(field.dataset.fileInput, '', false);
 				filePreview(field.dataset.fileInput, '');
 			});
@@ -1460,6 +1469,11 @@ export function stepViewJs(): string {
 					}
 				}
 				if (!msg.error && msg.fill) { onInputsChanged(); } else { refreshStepViews(); }
+				// Taken with OK, Enter or Choose... of an input that runs its step: the step runs with the file, its code
+				// written again first
+				var runNow = runWhenTaken[msg.input];
+				runWhenTaken[msg.input] = false;
+				if (!msg.error && runNow) { runStepOf(document.getElementById('in-' + msg.input)); }
 			}
 			// The pages of a default folder, known by name before OK takes it: the views follow its first page
 			if (msg.command === 'setInputPages' && typeof msg.input === 'string' && Array.isArray(msg.pages) && msg.pages.length && !pagesOf(msg.input)) {

@@ -101,6 +101,11 @@ export function stepCodeJs(): string {
 			var title = root && root.querySelector('.code-title-text');
 			return { entry: entry, root: root, wrapper: root && root.querySelector('.code-preview-wrapper'), title: title ? title.textContent : '', shown: null, original: '', editing: false, timer: null };
 		});
+		// The code of a step's box, as its Run sends it, for the mark of code run
+		codeBoxSources.push(function(wrapper) {
+			var box = stepBoxes.find(function(b) { return b.wrapper === wrapper; });
+			return box ? box.shown || '' : undefined;
+		});
 		// The title of a step's code: the user's, else the step's own
 		function stepTitle(box) {
 			return typeof customStepTitles[box.entry.key] === 'string' ? customStepTitles[box.entry.key] : box.title;

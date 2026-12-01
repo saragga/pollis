@@ -408,6 +408,36 @@ in step 1.2 sets \texttt{text\_direction = "horizontal-rl"} for the segmentation
 \texttt{base\_direction = :R} for the \texttt{recognize} of step 6.2, so that a line that starts with a number or a
 word of Latin script is still read from the right.
 
+\subsection{Numbers and Latin words in a right-to-left line}
+A line of Hebrew often holds what is written from left to right: a number, a date, a word in Latin script. The
+Bidirectional Algorithm gives each its place, and HistoricalATR.jl applies its rules one by one:
+\begin{itemize}
+  \item \textbf{A number keeps its digits in order.} Digits are a class of their own, European numbers. On a line read
+    from right to left they take a higher level than the letters around them, a level read from left to right, so
+    1453 stays 1453, in its place in the order of reading.
+  \item \textbf{A number with separators stays one number.} A single comma, full stop, colon, slash or hyphen between
+    two digits joins them (rule W4), so 1,453, 3.5, 12:30 and 1453-1492 come out whole; a per cent or currency sign
+    next to a number goes with it (rule W5). After an Arabic letter, digits are Arabic numbers (rule W2), which a
+    comma, full stop, colon or slash joins, and a hyphen does not.
+  \item \textbf{Two numbers in a row are read from the right.} Of 10 and 20 written on a Hebrew line, the one read
+    first is the one on the right of the page, as a reader of Hebrew expects; each still reads from left to right
+    inside.
+  \item \textbf{A word in Latin script reads from left to right}: its letters are strongly left to right, and take the
+    higher level, as digits do.
+  \item \textbf{Hebrew numerals written as letters}, alef for 1 and bet for 2, are Hebrew letters, and follow the
+    right-to-left order of the line.
+\end{itemize}
+
+\subsection{Automatic or Right to Left}
+The network gives the characters of a line in display order, the leftmost first, and the algorithm is applied to that
+order. With \ui{Automatic (First Strong Character)}, the base direction of a line is that of its first strong
+character in display order: the leftmost on the page, which on a line of Hebrew is where the line ends. A Hebrew line
+that ends with a word or an abbreviation in Latin script is then taken as written from left to right, and its text
+read comes out in the wrong order. \ui{Automatic (First Strong Character)}, the default, suits a page of a
+left-to-right script, and a page of several scripts each line of which is in one script. For a Hebrew, Syriac or
+Arabic manuscript, \ui{Right to Left (Arabic, Hebrew, Syriac)} gives every line the base direction right to left,
+whatever its characters, and a number or a Latin word at either end of a line then keeps its place.
+
 \subsection{Right-to-left text in Pollis}
 HistoricalATR.jl reorders as the models were trained, with that implementation of the algorithm, rule by rule, and
 its tables of Unicode 17.0.0: \texttt{recognize} puts each line read in logical order, each character keeping its
@@ -563,21 +593,23 @@ be run first; the code sent to the Editor, Jupyter or Pluto runs on its own in t
         Textualis Libraria, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to
         \file{data/examples/leipzig\_ms758} the first time. The image taken is shown on the right half of the
         sub-step, once it is taken, not when the panel opens. The code lists the pages (\texttt{page\_files}).
-      \item[1.2] \textbf{Text Directionality}: \ui{Left to Right}; \ui{Right to Left (Arabic, Hebrew, Syriac)}
-        (\S\ref{sec:rtl}); \ui{Automatic (First Strong Character)}, each line in the direction of its first strong
-        character; \ui{Top to Bottom (Columns from the Right)}, as in Chinese and Japanese; or \ui{Top to Bottom
+      \item[1.2] \textbf{Text Directionality}: \ui{Automatic (First Strong Character)}, each line in the direction
+        of its first strong character; \ui{Left to Right}; \ui{Right to Left (Arabic, Hebrew, Syriac)}
+        (\S\ref{sec:rtl}); \ui{Top to Bottom (Columns from the Right)}, as in Chinese and Japanese; or \ui{Top to Bottom
         (Columns from the Left)}, as in Mongolian. The choice sets the direction of the lines for the segmentation of step 5
-        (\texttt{text\_direction}: \texttt{horizontal-lr}, \texttt{horizontal-rl}, \texttt{horizontal-lr},
+        (\texttt{text\_direction}: \texttt{horizontal-lr}, \texttt{horizontal-lr}, \texttt{horizontal-rl},
         \texttt{vertical-rl} and \texttt{vertical-lr}) and that of the characters for the order of the text read in
-        step 6 (\texttt{base\_direction}: \texttt{:L}, \texttt{:R}, \texttt{nothing}, \texttt{nothing} and
+        step 6 (\texttt{base\_direction}: \texttt{nothing}, \texttt{:L}, \texttt{:R}, \texttt{nothing} and
         \texttt{nothing}).
     \end{enumerate}
   \item \textbf{Alphabet}: the characters the transcription should have, \ui{From a Transcription}, the text of the
     lines of an ALTO or PAGE file, a text file, or a folder of them (left empty, the example's ground truth), or
-    \ui{Typed} in a box. The code prints each character, a combining mark on a dotted circle, with its code point,
-    its Unicode category and its count, the most frequent first, in Unicode's normalization form NFD, a letter and
-    its marks apart, as CATMuS Medieval writes them. A window under the code, \ui{Alphabet}, shows the same in a
-    table, read from \texttt{alphabet.json} in the document's folder: it sorts by any heading and filters as one writes.
+    \ui{Typed} in a box. \ui{OK} beside either runs the step's code, which counts the characters in Unicode's
+    normalization form NFD, a letter and its marks apart, as CATMuS Medieval writes them, spaces left out, the most
+    frequent first. HistoricalATR.jl's \texttt{show\_alphabet} prints each character, a combining mark on a dotted
+    circle, with its code point, its count and its kind, and \texttt{write\_alphabet} writes them to
+    \texttt{alphabet.json} in the document's folder, which a window between the inputs and the code, \ui{Alphabet},
+    shows as a table: it sorts by any heading and filters as one writes.
 \end{enumerate}
 
 \paragraph{Models.}

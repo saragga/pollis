@@ -276,7 +276,7 @@ export interface IModelInput {
 	readonly placeholder?: string;
 	/**
 	 * A text area of one line, which grows with its text, with OK beside it that runs the code of its step, as Run does;
-	 * Enter does the same.
+	 * Enter does the same. On a file input, OK, Enter or Choose... runs the step once the file is taken.
 	 */
 	readonly okRuns?: boolean;
 }
@@ -298,7 +298,8 @@ export interface IModelStepView {
 	 * windows of the same size side by side, the Layers List and the Layers Diagram drawn from top to bottom, which scroll
 	 * together; shown above the step's code, under its inputs.
 	 * `alphabet`: the characters wanted of a transcription, a JSON file of `characters` (each with `text`, `codepoints`,
-	 * `category`, `kind` and `count`) and `total`, in a table that sorts and filters.
+	 * `category`, `kind` and `count`) and `total`, as HistoricalATR.jl's `write_alphabet` writes it, in a table that sorts
+	 * and filters; shown above the step's code, under its inputs.
 	 */
 	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet';
 	readonly file: string;
@@ -451,6 +452,10 @@ export interface IModelStep {
 	/** The heading of the part of the panel the step opens, shown above it: the steps after it belong to the part too. */
 	readonly part?: string;
 	readonly intro: string;
+	/** The key of a work of the panel's `[[references]]` its introduction cites, at the end of its last sentence. */
+	readonly cite?: string;
+	/** That work as the introduction cites it, made by the build from `cite`: its authors and year, and its link. */
+	readonly citation?: { readonly text: string; readonly url?: string };
 	/** Its dataset's id in Manage Challenge Datasets. */
 	readonly dataset: string;
 	/** How the step names its dataset. */

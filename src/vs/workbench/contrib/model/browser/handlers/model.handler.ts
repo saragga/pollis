@@ -13,7 +13,7 @@ import { IQuickInputService, IQuickPickSeparator } from '../../../../../platform
 import { IModelPackage, IModelPaper, IModelNotebook, IModelWiki, IModelVideo, IModelReference } from '../common/model.types.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
-import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { disposableTimeout } from '../../../../../base/common/async.js';
 import { Event } from '../../../../../base/common/event.js';
 import { CellEditType, CellKind } from '../../../notebook/common/notebookCommon.js';
@@ -268,8 +268,55 @@ export async function sendToJuliaRepl(code: string, commandService: ICommandServ
 	return true;
 }
 
-/** The Code Examples the Julia REPL has run, in its current session (`language-julia.replSession`, new at each restart). */
-let replExamples = { session: 0, codes: new Set<string>(), steps: new Map<string, readonly string[]>() };
+/**
+ * The Code Examples the Julia REPL has run, in its current session (`language-julia.replSession`, new at each restart),
+ * the code of the steps each Time Arrow panel has run, and every code sent to it, with the time (`ran`), which the code
+ * boxes mark as run; `version` counts its changes.
+ */
+let replExamples = { session: 0, codes: new Set<string>(), steps: new Map<string, readonly string[]>(), ran: new Map<string, number>(), version: 0 };
+
+/** Record `codes` as sent to the Julia REPL now, and tell the page, whose code boxes mark them as run. */
+function recordReplRuns(codes: readonly string[], webview: { postMessage(message: unknown): void }): void {
+	const now = Date.now();
+	for (const code of codes) {
+		replExamples.ran.set(code.replace(/\s+$/, ''), now);
+	}
+	replExamples.version++;
+	webview.postMessage(replRunsMessage());
+}
+
+/** The code sent to the Julia REPL in its session, with the time, for the marks of code run of a page's code boxes. */
+function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number }[] } {
+	return { command: 'replRuns', ran: [...replExamples.ran].map(([code, time]) => ({ code, time })) };
+}
+
+/**
+ * Keep the marks of code run of a page's code boxes as the Julia REPL is: what it has run, sent when the page asks
+ * (`replRunsWanted`), and again when another page runs code or the REPL restarts, which takes the marks away. The
+ * session is looked at every few seconds once something has run.
+ */
+export function createReplRunsWiring(webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: unknown }> }, disposables: DisposableStore, commandService: ICommandService): void {
+	let shown = -1;
+	const post = () => {
+		shown = replExamples.version;
+		webview.postMessage(replRunsMessage());
+	};
+	disposables.add(webview.onMessage(event => {
+		const message = event.message;
+		if (typeof message === 'object' && message !== null && (message as { command?: unknown }).command === 'replRunsWanted') {
+			post();
+		}
+	}));
+	const timer = setInterval(async () => {
+		if (replExamples.ran.size) {
+			await followReplSession(commandService);
+		}
+		if (shown !== replExamples.version) {
+			post();
+		}
+	}, 3000);
+	disposables.add(toDisposable(() => clearInterval(timer)));
+}
 
 /**
  * The code to send for a `runCode` message. A Next Step sends the Code Example of its tab as `setup`,
@@ -290,10 +337,15 @@ export async function withExampleFirst(msg: { code: string; setup?: string; targ
 	await followReplSession(commandService);
 	if (!msg.setup) {
 		replExamples.codes.add(msg.code);
+		recordReplRuns([msg.code], webview);
 		return msg.code;
 	}
-	if (replExamples.codes.has(msg.setup)) { return msg.code; }
+	if (replExamples.codes.has(msg.setup)) {
+		recordReplRuns([msg.code], webview);
+		return msg.code;
+	}
 	replExamples.codes.add(msg.setup);
+	recordReplRuns([msg.setup, msg.code], webview);
 	webview.postMessage({ command: 'exampleFirst', target: msg.target });
 	return `Pollis.run_first(${juliaRawString(msg.setup)}, ${juliaRawString(msg.code)})`;
 }
@@ -301,7 +353,7 @@ export async function withExampleFirst(msg: { code: string; setup?: string; targ
 /** Forget what the Julia REPL has run when it is another session. */
 async function followReplSession(commandService: ICommandService): Promise<void> {
 	const session = await commandService.executeCommand<number>('language-julia.replSession') ?? 0;
-	if (replExamples.session !== session) { replExamples = { session, codes: new Set(), steps: new Map() }; }
+	if (replExamples.session !== session) { replExamples = { session, codes: new Set(), steps: new Map(), ran: new Map(), version: replExamples.version + 1 }; }
 }
 
 /** A `runCode` message of a Time Arrow panel with code in its steps. */
@@ -336,6 +388,7 @@ export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, web
 		if (first < msg.before.length || msg.stepCode) {
 			replExamples.steps.set(panelId, [...msg.before.map(before => before.code), ...(msg.stepCode ? [msg.code] : [])]);
 		}
+		recordReplRuns([...msg.before.slice(first).map(before => before.code), msg.code], webview);
 	}
 	const steps = msg.before.slice(first);
 	if (!steps.length) { return msg.code; }

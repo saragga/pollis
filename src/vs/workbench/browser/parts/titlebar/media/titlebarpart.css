@@ -516,12 +516,14 @@
 	text-align: center;
 }
 
-/* Pollis: the New and Open buttons at the left of the title bar, after the macOS window buttons (pollisTitleBarStart.ts) */
+/* Pollis: the New, Open and Browser buttons at the left of the title bar, after the macOS window buttons (pollisTitleBarStart.ts) */
 .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start {
 	display: flex;
 	align-items: center;
 	gap: 2px;
 	padding: 0 6px;
+	/* above the drag region, as the menubar is: without it the drag region takes the clicks */
+	z-index: 2500;
 	-webkit-app-region: no-drag;
 }
 
@@ -529,41 +531,56 @@
 	margin-left: 70px;
 }
 
+/* A button is one part, or two: the icon and label, which run, and the chevron, which opens the menu (Open) */
 .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button {
 	display: flex;
 	align-items: center;
-	gap: 4px;
 	height: 22px;
-	padding: 0 4px;
 	border-radius: var(--vscode-cornerRadius-medium);
 	color: var(--vscode-titleBar-activeForeground);
-	cursor: pointer;
-	white-space: nowrap;
+	-webkit-app-region: no-drag;
 }
 
 .monaco-workbench .part.titlebar.inactive > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button {
 	color: var(--vscode-titleBar-inactiveForeground);
 }
 
-.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button:hover {
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .pollis-titlebar-start-part {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 100%;
+	padding: 0 4px;
+	border-radius: var(--vscode-cornerRadius-medium);
+	color: inherit;
+	cursor: pointer;
+	white-space: nowrap;
+	-webkit-app-region: no-drag;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .pollis-titlebar-start-part.chevron-part {
+	padding: 0 2px;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .pollis-titlebar-start-part:hover {
 	background-color: var(--vscode-toolbar-hoverBackground);
 }
 
-.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button:focus-visible {
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .pollis-titlebar-start-part:focus-visible {
 	outline: 1px solid var(--vscode-focusBorder);
 	outline-offset: -1px;
 }
 
-.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .codicon {
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .pollis-titlebar-start-part > .codicon {
 	font-size: 14px;
 	color: inherit;
 }
 
-.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .codicon.chevron {
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .pollis-titlebar-start-part > .codicon.chevron {
 	font-size: 12px;
 	opacity: 0.8;
 }
 
-.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .label {
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .pollis-titlebar-start > .pollis-titlebar-start-button > .pollis-titlebar-start-part > .label {
 	font-size: 12px;
 }
