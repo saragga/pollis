@@ -821,26 +821,54 @@ end
 const REPL_ID = Base.PkgId(Base.UUID("3fa0cd96-eef1-5676-8a61-b3b8758bbffb"), "REPL")
 
 """
+An error that stopped a run of `Pollis.run_first`: the error of a statement, shown with the backtrace up to that
+statement, then what did not run because of it. `failed_part` is the part of the run it stopped in, 1 for the first
+piece of `example` and one more than their number for `step`; the REPL reports it to Pollis, which marks the code box
+of each part as run, failed or not run.
+"""
+struct RunError <: Exception
+	error::Any
+	trace::Vector{Base.StackTraces.StackFrame}
+	failed_part::Int
+	stopped::String
+end
+
+function Base.showerror(io::IO, e::RunError)
+	Base.invokelatest(showerror, io, e.error, e.trace)
+	isempty(e.stopped) || (println(io); printstyled(io, e.stopped; color = :red))
+	return nothing
+end
+
+# The backtrace of the error itself, not that of run_first, which threw it
+Base.showerror(io::IO, e::RunError, ::Any; backtrace = true) = showerror(io, e)
+
+"""
     Pollis.run_first(example, step; first = "the Code Example", then = "this Next Step")
 
 What a Next Step sends to the Julia REPL when the Code Example of its tab has not run there yet, or
 has changed since: run the Code Example, then the Next Step, which uses its results. A step of a Time
-Arrow panel sends the steps before it as `example`, named by `first` (`Steps 1 to 4`), and itself as
-`step`, named by `then` (`Step 6`). Each statement runs in `Main` as if typed at the REPL, its value
-shown unless it ends with `;`. When `example` stops with an error, the error is shown and `step` does not run.
+Arrow panel sends the steps before it as `example`, one piece of code for each step, named together by
+`first` (`Steps 1 to 4`), and itself as `step`, named by `then` (`Step 6`). Each statement runs in `Main`
+as if typed at the REPL, its value shown unless it ends with `;`. When a piece stops with an error, the
+pieces after it and `step` do not run, and the error is thrown as a `Pollis.RunError`, which says so.
 """
-function run_first(example::AbstractString, step::AbstractString; first::AbstractString = "the Code Example", then::AbstractString = "this Next Step")
+function run_first(example::Union{AbstractString, AbstractVector{<:AbstractString}}, step::AbstractString; first::AbstractString = "the Code Example", then::AbstractString = "this Next Step")
 	printstyled("Running $first first, so that $then can use the results…\n"; color = :cyan)
-	if !run_statements(example, uppercasefirst(first))
-		printstyled("$(uppercasefirst(then)) did not run, since $first stopped with an error.\n"; color = :red)
-		return nothing
+	pieces = example isa AbstractString ? [example] : example
+	for (part, piece) in enumerate(pieces)
+		stopped = run_statements(piece, uppercasefirst(first))
+		stopped === nothing || throw(RunError(stopped..., part, "$(uppercasefirst(then)) did not run, since $first stopped with an error."))
 	end
 	printstyled("Running $then…\n"; color = :cyan)
-	run_statements(step, uppercasefirst(then))
+	stopped = run_statements(step, uppercasefirst(then))
+	stopped === nothing || throw(RunError(stopped..., length(pieces) + 1, ""))
 	return nothing
 end
 
-"""Runs each statement of `code` in `Main` as the REPL would; shows the first error and returns false at it."""
+"""
+Runs each statement of `code` in `Main` as the REPL would. Returns `nothing`, or, at the first error, the error and
+its backtrace up to the statement, without the frames of Pollis that ran it, for `run_first` to throw.
+"""
 function run_statements(code::AbstractString, name::AbstractString)
 	REPL = get(Base.loaded_modules, REPL_ID, nothing)
 	position = 1
@@ -857,16 +885,13 @@ function run_statements(code::AbstractString, name::AbstractString)
 			value = Base.invokelatest(Core.eval, Main, Expr(:toplevel, LineNumberNode(line, Symbol(name)), statement))
 			value === nothing || (REPL !== nothing && Base.invokelatest(REPL.ends_with_semicolon, text)) || Base.invokelatest(display, value)
 		catch error
-			# The backtrace up to the statement, without the frames of Pollis that ran it.
+			# Returned, not thrown here, so that run_first throws it outside this catch, without the error as its cause
 			trace = stacktrace(catch_backtrace())
 			cut = something(findfirst(frame -> frame.func === :run_statements, trace), length(trace) + 1)
-			printstyled(stderr, "ERROR: "; color = :red, bold = true)
-			Base.invokelatest(showerror, stderr, error, trace[1:max(cut - 2, 0)])
-			println(stderr)
-			return false
+			return (error, trace[1:max(cut - 2, 0)])
 		end
 	end
-	return true
+	return nothing
 end
 
 end

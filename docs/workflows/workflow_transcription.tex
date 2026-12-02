@@ -731,13 +731,10 @@ Pluto brings the earlier steps with it in the same way.
     (\dcite{CPVCC...2024a}{Clérice et al. (2024)}), each cited for the work that describes its weights; or \ui{Import},
     a \file{.safetensors} or \file{.mlmodel} file of your own, such as a model you trained further with
     \texttt{fine\_tune}. Once the weights are loaded, the code saves a description of the model
-    (\file{segmentation.weights.json} or \file{recognition.weights.json}), and the window \ui{Weights Metadata} under
-    the code shows the information stored with the weights, two entries to a row. For the reading model there are three
-    rows: \ui{Letters with Accents} (how it writes them, NFD or NFC), whether several spaces are read as one, the kind
+    (\file{segmentation.weights.json} or \file{recognition.weights.json}). In 4.3, the window \ui{Weights Metadata} under
+    the code shows the information stored with the reading model's weights, two entries to a row, in three rows: \ui{Letters with Accents} (how it writes them, NFD or NFC), whether several spaces are read as one, the kind
     of lines it reads, \ui{Sees the Page In} (shades of grey for CATMuS Medieval), its best accuracy during training, measured on lines
-    set aside for the purpose (94.85\% for CATMuS Medieval), and how many times that accuracy was measured (135). For
-    the line-finding model: whether it traces lines along the bottom of the letters (baselines) or the top (toplines),
-    and \ui{Sees the Page In} (colour for the default model).
+    set aside for the purpose (94.85\% for CATMuS Medieval), and how many times that accuracy was measured (135).
 
     Step 4.2 makes one test, and 4.4 three:
     \begin{enumerate}
@@ -847,7 +844,10 @@ Pluto brings the earlier steps with it in the same way.
     \begin{enumerate}
       \item[7.1] \textbf{Side by Side with the Ground Truth}: \ui{Ground Truth} takes ALTO or PAGE files with the
         transcription of each line, or text files named after the page images, one file or a folder of them; left
-        empty, the example's ground truth. \texttt{write\_comparison} saves \file{transcription.comparison.json} in
+        empty, the example's ground truth, read by \texttt{transcribed\_pages}. \texttt{compare\_pages} matches its pages
+        to the pages read; a page whose ground truth leaves some lines empty, only partly transcribed, is left out, since
+        all that was read on its other lines would count as issues, and the window says so (one of the example's seven
+        pages has only 2 of its 40 lines transcribed). \texttt{write\_comparison} saves \file{transcription.comparison.json} in
         the folder of the pages, which the window \ui{Text Read and Ground Truth} shows. For each page, the text read
         is on the left and the ground truth on the right, lined up letter by letter in the way that needs the fewest
         changes (a line break and a space count as the same). Letters that one text has and the other lacks, or has
@@ -1017,7 +1017,11 @@ end
 \texttt{write\_texts(source, destination, predictions)} & The lines file with the text read added word by word, red
   and crossed-out words marked as such; step 6.4 \\
 \texttt{write\_tex(path, pages, predictions)} & The LaTeX file of step 6.4 \\
-\texttt{write\_comparison(path, pages)} & The comparison file of step 7.1 \\
+\texttt{transcribed\_pages(path)} & The lines of each page of a ground truth, or of another program's
+  transcription, by the name of its image; steps 7.1 and 7.3 \\
+\texttt{compare\_pages(pages, predictions, truth)} & The pages read beside their ground truth, and the pages left out,
+  their ground truth only partly transcribed; step 7.1 \\
+\texttt{write\_comparison(path, pages; left\_out)} & The comparison file of step 7.1 \\
 \texttt{error\_rates(read, truth)} & The character and word error rates of a text read against its ground truth,
   with accents counted as characters of their own (NFD), and the counts they come from; steps 7.2 and 7.3 \\
 \texttt{cut\_line(image, baseline, boundary)} & The image of one line, straightened along its baseline \\
@@ -1721,7 +1725,7 @@ characters and the metadata of its training. It reads the 191 lines that the def
 \item[LSTM] Long short-term memory, a layer that reads a sequence one point at a time and keeps a memory; at each point, small switches (\emph{gates}) decide what to keep, what to forget and what to add (\dcite{HS1997a}{Hochreiter and Schmidhuber (1997)}). In a reading model, it lets the reading of one column of a line use what lies in the columns around it.
 \item[Max pooling] A layer that keeps the largest number in each small square of an image; over squares of 2 by 2, it halves the height and the width.
 \item[Medieval Unicode Font Initiative (MUFI)] The initiative that lists the characters of medieval texts in the Latin alphabet, and gives those Unicode lacks a code in Unicode's Private Use Area, the same in every font that follows its recommendation, Junicode among them (\dcite{Hau2015a}{Haugen (2015)}). The abbreviation sign U+F1AC of CATMuS Medieval's transcriptions is one of them.
-\item[Metadata] Information stored with a model's weights about the model: for example, how it writes letters with accents, the kind of lines it reads and its best accuracy in training. Step 4 shows it as \ui{Weights Metadata}.
+\item[Metadata] Information stored with a model's weights about the model: for example, how it writes letters with accents, the kind of lines it reads and its best accuracy in training. Step 4.3 shows the reading model's as \ui{Weights Metadata}.
 \item[METS] Metadata Encoding and Transmission Standard, a file format (in XML), kept with the Library of Congress, that describes a digitised object, such as a manuscript or a book, as a whole: its files, such as the images of its pages and their ALTO files, their order, and what is known about it. Libraries often deliver METS and ALTO together.
 \item[Model] A trained neural network: its architecture, its weights and, for reading, its alphabet, saved together in a model file, \texttt{.mlmodel} or \texttt{.safetensors}.
 \item[NFC] One of Unicode's two ways of storing a letter with an accent (\emph{Normalization Form C}, ``composed''): as one character where Unicode has one, such as ā, and as the letter followed by the accent where it has none (\dcite{Whi2026a}{Whistler (2026)}).

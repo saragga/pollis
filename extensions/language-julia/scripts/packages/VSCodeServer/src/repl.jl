@@ -102,8 +102,9 @@ const SHELL = (
         elseif state === REPLPromptStates.NoStatus
             return "\e]633;D\a"
         else
-            exitcode = state == REPLPromptStates.Error
-            return "\e]633;D;$(Int(exitcode))\a"
+            exitcode = state == REPLPromptStates.Error ? REPL_ERROR_CODE[] : 0
+            REPL_ERROR_CODE[] = 1
+            return "\e]633;D;$(exitcode)\a"
         end
     end),
     update_cmd = si(function (cmd)
@@ -227,6 +228,19 @@ const REPLPromptStates = (
 )
 
 const REPL_PROMPT_STATE = Ref{Int}(REPLPromptStates.NoUpdate)
+
+# The exit code the prompt reports after an error: 1, or, for an error with a `failed_part` (Pollis.run_first's), the
+# number of the part of the code sent that stopped, by which Pollis marks each code box of the run
+const REPL_ERROR_CODE = Ref{Int}(1)
+function error_code(err)
+    part = try
+        hasproperty(err, :failed_part) ? getproperty(err, :failed_part) : 1
+    catch
+        1
+    end
+    return part isa Integer && part >= 1 ? Int(part) : 1
+end
+
 function evalrepl(m, line, repl, main_mode)
     did_notify = false
     return try
@@ -243,9 +257,11 @@ function evalrepl(m, line, repl, main_mode)
         end
         REPL_PROMPT_STATE[] = REPLPromptStates.Error
         if r isa EvalError
+            REPL_ERROR_CODE[] = error_code(r.err)
             display_repl_error(stderr, r.err, r.bt)
             return nothing
         elseif r isa EvalErrorStack
+            REPL_ERROR_CODE[] = isempty(r.stack) ? 1 : error_code(first(r.stack[end]))
             set_error_global(r)
             display_repl_error(stderr, r)
             return nothing

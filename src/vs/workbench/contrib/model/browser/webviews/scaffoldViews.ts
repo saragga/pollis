@@ -125,7 +125,7 @@ function pagerHtml(): string {
  * buttons alone: the magnifying glass, over what it shows, and Minimise Table, List, Diagram or Layers, with the icons
  * of a code box's Minimise Code and Restore Code.
  */
-function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens = false, pager = false, minimise = false, compact: '' | 'table' | 'list' | 'diagram' | 'layers' | 'box' = ''): string {
+function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens: boolean | 'content' = false, pager = false, minimise = false, compact: '' | 'table' | 'list' | 'diagram' | 'layers' | 'box' = ''): string {
 	const maximise = htmlEsc(localize('scaffoldViews.maximiseViewer', "Maximise Viewer"));
 	const minimiseLabel = htmlEsc(localize('scaffoldViews.minimiseViewer', "Minimise Viewer"));
 	const minimiseHtml = minimise ? `<button class="detail-icon detail-min" aria-pressed="false" data-tip="${minimiseLabel}" aria-label="${minimiseLabel}">${MINIMISE_SVG}${UNMINIMISE_SVG}</button>` : '';
@@ -153,12 +153,14 @@ function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { read
 					<div class="detail-body">${bodyHtml}${withLens ? '<div class="content-lens" hidden><div class="content-lens-inner"></div></div>' : ''}</div>
 				</div>`;
 	}
-	return `<div class="detail-window">
+	// The magnifying glass of a box of text ('content'), as that of a table, or of an image
+	const content = lens === 'content';
+	return `<div class="detail-window${content ? ' lens-window' : ''}">
 					<div class="detail-bar${pager ? ' with-pager' : ''}">
 						<span class="detail-start"><span class="detail-title">${htmlEsc(title)}</span>${tabsHtml}</span>${pager ? pagerHtml() : ''}
-						<span class="detail-actions">${lens ? lensButtonHtml() : ''}${minimiseHtml}<button class="detail-icon detail-max" aria-pressed="false" data-tip="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button><button class="detail-icon detail-hide" data-tip="${hide}" aria-label="${hide}">${CLOSE_SVG}</button></span>
+						<span class="detail-actions">${content ? lensButtonHtml('content-lens-btn') : lens ? lensButtonHtml() : ''}${minimiseHtml}<button class="detail-icon detail-max" aria-pressed="false" data-tip="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button><button class="detail-icon detail-hide" data-tip="${hide}" aria-label="${hide}">${CLOSE_SVG}</button></span>
 					</div>
-					<div class="detail-body">${bodyHtml}</div>
+					<div class="detail-body">${bodyHtml}${content ? '<div class="content-lens" hidden><div class="content-lens-inner"></div></div>' : ''}</div>
 				</div>`;
 }
 
@@ -246,7 +248,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'architecture' ? architectureViewHtml()
 		: view.kind === 'alphabet' ? alphabetViewHtml()
 		: view.kind === 'weights' ? `<div class="weights-window">${detailWindowHtml(title, '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>`
-		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], false, true)
+		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], 'content', true)
 		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true, true);
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
 			<div class="small status step-view-status">${htmlEsc(empty)}</div>
@@ -391,7 +393,7 @@ export const stepViewCss = `
 		.check-warn { color: var(--vscode-editorWarning-foreground, #bf8803); }
 		.check-name { font-weight: 600; margin-right: 6px; }
 		.check-list { margin: 2px 0 4px 1.3em; padding-left: 18px; }
-		.check-list li { margin: 1px 0; }
+		.check-list li { margin: 1px 0; white-space: nowrap; }
 		.check-char { font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); font-size: 1.3em; }
 		table.check-metadata { border-collapse: collapse; }
 		table.check-metadata th { text-align: left; font-weight: normal; color: var(--vscode-descriptionForeground); padding: 2px 16px 2px 0; }
@@ -422,7 +424,7 @@ export const stepViewCss = `
 		.alpha-notes .alpha-note-mark { font-weight: 600; margin-right: 4px; }
 		.detail-window.maximised .model-alphabet .model-table-box { max-height: calc(100vh - 110px); }
 		/* The magnifying glass of a table, a list or a diagram: round, under the pointer, a copy of what it shows larger in it */
-		.lens-window.lens-on :is(.model-table-box, .architecture-scroll, .model-layers, .model-diagram, .zip-scroll) { cursor: none; }
+		.lens-window.lens-on :is(.model-table-box, .architecture-scroll, .model-layers, .model-diagram, .zip-scroll, .compare-pages) { cursor: none; }
 		/* The target architecture of Step 3 (above) and the architecture the weights imply (below) zipped together: the two
 		   halves of each layer slide from apart to one, layer after layer from the left; a pair that differs stops apart,
 		   framed; then the links, a wave along the network and the maps of the output, one after the other */
@@ -571,7 +573,10 @@ export function stepViewJs(): string {
 			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
 			coverage: localize('scaffoldViews.checkCoverage', "Coverage"),
 			covered: localize('scaffoldViews.checkCovered', "The model knows all {0} characters of Step 2: it can write every character of the ground truth."),
-			lacking: localize('scaffoldViews.checkLacking', "The model knows {0} of the {1} characters of Step 2. The others, {3} of the text, can never be written, so the transcription cannot be fully right:"),
+			lackingOne: localize('scaffoldViews.checkLackingOne', "The model can write {0} of the {1} characters of Step 2, but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			lackingMany: localize('scaffoldViews.checkLackingMany', "The model can write {0} of the {1} characters of Step 2, but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			lackingOnce: localize('scaffoldViews.checkLackingOnce', "{0}, {1}: once in the text"),
+			lackingTimes: localize('scaffoldViews.checkLackingTimes', "{0}, {1}: {2} times in the text"),
 			names: {
 				normalization: localize('scaffoldViews.metaNormalization', "Letters with Accents"),
 				normalize_whitespace: localize('scaffoldViews.metaWhitespace', "Several Spaces Read as One"),
@@ -651,8 +656,9 @@ export function stepViewJs(): string {
 		width: localize('scaffoldViews.width', "width ÷ {0}"),
 		blank: localize('scaffoldViews.blank', "blank: no character"),
 		space: localize('scaffoldViews.space', "a space"),
-		compared: localize('scaffoldViews.compared', "Mistakes: {0} of the letters, {1} of the words, over {2} pages, in {3}"),
-		comparedPage: localize('scaffoldViews.comparedPage', "Mistakes: {0} of the letters, {1} of the words"),
+		compared: localize('scaffoldViews.compared', "Issues: {0} of the letters, {1} of the words, over {2} pages, in {3}"),
+		comparedLeftOut: localize('scaffoldViews.comparedLeftOut', "Left out: {0}, only {1} of its {2} lines transcribed in the ground truth"),
+		comparedPage: localize('scaffoldViews.comparedPage', "Issues: {0} of the letters, {1} of the words"),
 		compareRead: localize('scaffoldViews.compareRead', "Text Read"),
 		compareTruth: localize('scaffoldViews.compareTruth', "Ground Truth"),
 		compareReadDiff: localize('scaffoldViews.compareReadDiff', "Not in the ground truth: misread, or read where there is nothing"),
@@ -1067,9 +1073,10 @@ export function stepViewJs(): string {
 		// shows, scrolled or not, win.lensZoom times larger (1.5 to 5, 2.5 at first, changed by the scroll wheel), moved under
 		// the pointer; copied again when the box is drawn again
 		var lensWindows = Array.prototype.slice.call(document.querySelectorAll('.lens-window'));
-		// The box the lens is over: a table's, a list's or a diagram's, or the pane of a model's layers shown, its list or diagram
+		// The box the lens is over: a table's, a list's or a diagram's, the pane of a model's layers shown, its list or
+		// diagram, or the text read beside the ground truth
 		function lensBox(win) {
-			return win.querySelector('.model-table-box, .architecture-scroll, .zip-scroll, .model-pane:not([hidden]) > .model-layers, .model-pane:not([hidden]) > .model-diagram');
+			return win.querySelector('.model-table-box, .architecture-scroll, .zip-scroll, .compare-pages, .model-pane:not([hidden]) > .model-layers, .model-pane:not([hidden]) > .model-diagram');
 		}
 		function contentLensFill(win) {
 			var lens = win.querySelector('.content-lens');
@@ -1607,8 +1614,11 @@ export function stepViewJs(): string {
 			if (!coverage) { return; }
 			var text = VIEW_TEXT.check;
 			var lacking = coverage.lacking || [];
+			// The characters of the text: those lacking are its share 'share' of it
+			var missing = lacking.reduce(function(sum, character) { return sum + (character.count || 0); }, 0);
+			var total = coverage.share > 0 ? Math.round(missing / coverage.share) : 0;
 			var row = checkLine(box, lacking.length ? 'warn' : 'ok', lacking.length
-				? fillText(text.lacking, { '0': numberText(coverage.characters - lacking.length), '1': numberText(coverage.characters), '2': coverage.form, '3': rateText(coverage.share) })
+				? fillText(lacking.length === 1 ? text.lackingOne : text.lackingMany, { '0': numberText(coverage.characters - lacking.length), '1': numberText(coverage.characters), '2': numberText(missing), '3': numberText(total), '4': numberText(lacking.length) })
 				: fillText(text.covered, { '0': numberText(coverage.characters), '1': coverage.form }));
 			if (!lacking.length) { return; }
 			var list = document.createElement('ul');
@@ -1617,9 +1627,26 @@ export function stepViewJs(): string {
 				var item = document.createElement('li');
 				var glyph = document.createElement('span');
 				glyph.className = 'check-char';
-				// A combining mark set on a no-break space, as it stands on no letter here
-				glyph.textContent = (/^\\p{M}/u.test(character.text) ? '\u00a0' : '') + character.text;
-				item.append(glyph, document.createTextNode(' ' + (character.codepoints || []).join(' ') + ', ' + numberText(character.count)));
+				var characterText = String(character.text || '');
+				var mark = /^\\p{M}/u.test(characterText) || hasNoWidth(characterText);
+				// A combining mark on a dotted circle, as in the Alphabet step, since it stands on no letter here
+				if (mark) {
+					var holder = document.createElement('span');
+					holder.className = 'alpha-mark';
+					var circle = document.createElement('span');
+					circle.className = 'alpha-circle';
+					var markGlyph = document.createElement('span');
+					markGlyph.className = 'alpha-glyph';
+					markGlyph.textContent = '\u00a0' + characterText;
+					holder.append(circle, markGlyph);
+					glyph.appendChild(holder);
+				} else {
+					glyph.textContent = characterText;
+				}
+				// What it is, in the words of the Alphabet step's Kind, its code points and how often it stands in the text
+				var kind = mark ? 'mark' : /^\\p{N}/u.test(characterText) ? 'digit' : /^\\p{Script=Latin}/u.test(characterText) ? 'latin' : /^\\p{L}/u.test(characterText) ? 'letter' : 'sign';
+				var count = character.count || 0;
+				item.append(glyph, document.createTextNode(' ' + fillText(count === 1 ? text.lackingOnce : text.lackingTimes, { '0': VIEW_TEXT.kinds[kind], '1': (character.codepoints || []).join(' '), '2': numberText(count) })));
 				list.appendChild(item);
 			});
 			row.appendChild(list);
@@ -1840,6 +1867,8 @@ export function stepViewJs(): string {
 				item.appendChild(grid);
 				box.appendChild(item);
 			});
+			var win = box.closest('.lens-window');
+			if (win) { contentLensFill(win); }
 		}
 		function renderCompareView(view, msg) {
 			view.viewData = msg;
@@ -1852,6 +1881,13 @@ export function stepViewJs(): string {
 				return;
 			}
 			fillStatus(status, VIEW_TEXT.compared, { '0': rateText(msg.comparison.cer), '1': rateText(msg.comparison.wer), '2': String(msg.comparison.pages.length), '3': msg.name || '' }, ['3']);
+			// Each page left out, on a line of its own under the rates
+			(msg.comparison.leftOut || []).forEach(function(page) {
+				var line = document.createElement('div');
+				line.className = 'compare-left-out';
+				line.textContent = fillText(VIEW_TEXT.comparedLeftOut, { '0': page.name, '1': numberText(page.transcribed), '2': numberText(page.lines) });
+				status.appendChild(line);
+			});
 			status.classList.remove('missing');
 			renderCompare(view);
 			body.hidden = false;

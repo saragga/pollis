@@ -764,6 +764,10 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		.step-number.step-optional { color: #e8a33d; background: transparent; box-shadow: inset 0 0 0 1.5px #e8a33d; }
 		body.vscode-light .step-number.step-optional { color: #a8650d; background: transparent; box-shadow: inset 0 0 0 1.5px #a8650d; }
 		.step-pane .section-body { padding-left: 22px; }
+		/* A step with its code boxes alone, minimised, and the heads of its sub-steps, the sub-steps closed opened to theirs */
+		.step-pane.codes-only > .section-body :not(:has(.code-preview-wrapper, .step-head)):not(.code-preview-wrapper, .code-preview-wrapper *, .step-head, .step-head *) { display: none !important; }
+		.step-pane.codes-only .section.collapsed > .section-body { display: block; }
+		.step-pane.codes-only .section.collapsed > .step-head .illus-chevron { transform: none; }
 		/* The heading of a part of the steps, above its first step */
 		.step-part { margin: 28px 0 12px 0; padding-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vscode-descriptionForeground); border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35)); }
 		.step-part:first-child { margin-top: 0; }
@@ -781,10 +785,22 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		/* A radio button or tick box clicked keeps no ring of the system's focus colour (the webview's input:focus); the keyboard's stays */
 		input[type=radio]:focus:not(:focus-visible), input[type=checkbox]:focus:not(:focus-visible) { outline: none; }`;
 
-/** The sections that open and close. */
+/**
+ * The sections that open and close. The title of a step of the Time Arrow style has three states, open, its code boxes
+ * alone and closed, which the page's `stepTitleClick` goes through; the rest of a step's head, its chevron and its
+ * number, opens and closes it (`setStepState`), from its code boxes alone too.
+ */
 export const sectionToggleJs = `document.querySelectorAll('.section-toggle').forEach(function(t) {
-			t.addEventListener('click', function() {
+			t.addEventListener('click', function(event) {
 				var section = t.closest('.section');
+				if (section.classList.contains('step-pane') && typeof setStepState === 'function') {
+					if (event.target.closest && event.target.closest('.step-title')) {
+						stepTitleClick(section);
+					} else {
+						setStepState(section, section.classList.contains('collapsed') ? 'open' : 'collapsed');
+					}
+					return;
+				}
 				section.classList.toggle('collapsed');
 			});
 		});`;

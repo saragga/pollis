@@ -29,7 +29,7 @@ import { IWebviewService } from '../../../webview/browser/webview.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IReference, NoPollisCabinetError, ReferenceLibrary, referenceBibTeX, referenceOfBibTeX, referencePaper, referencesFolderOf } from '../common/referenceLibrary.js';
 import { normaliseBibText, parseBibTeX } from '../common/referenceImport.js';
-import { DUCKDB_TERMINALS_COMMAND_ID, RUN_IN_DUCKDB_TERMINAL_COMMAND_ID } from '../../../databases/common/duckdbSql.js';
+import { DUCKDB_TERMINALS_COMMAND_ID, RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, runnableSql } from '../../../databases/common/duckdbSql.js';
 
 /** Opens `code` as the one code cell of a new Jupyter notebook, with the Julia kernel selected. */
 export async function openInJuliaNotebook(code: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
@@ -259,6 +259,17 @@ async function readWorkspaceProject(
 export async function sendToJuliaRepl(code: string, commandService: ICommandService): Promise<boolean> {
 	const started = await commandService.executeCommand<boolean>('language-julia.startREPL');
 	if (!started) { return false; }
+	// Followed in the terminal it goes to, the active one: as the code of the boxes it runs, or, of no box, so that what
+	// it runs is not taken for the code of a box sent after it
+	const terminal = await commandService.executeCommand<IReplTerminal>(REPL_TERMINAL_COMMAND_ID);
+	const sent = plainText(code);
+	const batch = pendingBatches.find(b => b.repl === 'julia' && b.text === undefined && sent.includes(b.expected)) ?? newBatch('julia', [], sent);
+	batch.text = sent;
+	batch.terminal = terminal?.id;
+	batch.time = Date.now();
+	if (!terminal?.reports) {
+		finishBatch(batch, 'untracked');
+	}
 	// As a paste, so the REPL reads all of it before running any: typed, what is sent while a slow line runs can be lost.
 	// Before it, the keys by which PollisDB (PollisDB.jl, TO_JULIA) takes the REPL from another mode, pkg> say, to
 	// julia>, where the paste runs; a Julia without PollisDB ignores them.
@@ -269,71 +280,239 @@ export async function sendToJuliaRepl(code: string, commandService: ICommandServ
 }
 
 /**
- * The Code Examples the Julia REPL has run, in its current session (`language-julia.replSession`, new at each restart),
- * the code of the steps each Time Arrow panel has run, and every code sent to it, with the time (`ran`), which the code
- * boxes mark as run; `version` counts its changes.
+ * The command that gives a terminal, by its id, or else the active one, to which code sent to the Julia REPL goes, and
+ * whether it says how its commands end (replRuns.contribution.ts).
  */
-let replExamples = { session: 0, codes: new Set<string>(), steps: new Map<string, readonly string[]>(), ran: new Map<string, number>(), version: 0 };
+export const REPL_TERMINAL_COMMAND_ID = '_pollis.model.replTerminal';
+
+/** A terminal code is sent to, and whether it says how its commands end. */
+export interface IReplTerminal {
+	readonly id: number | undefined;
+	readonly reports: boolean;
+}
 
 /**
- * The queries sent to the DuckDB REPL, with the time and the duckdb> terminal they went to, kept while that terminal is
- * open; a restart of the Julia REPL leaves them.
+ * What became of the code of a box sent to a REPL: running; run without an error; stopped with an error; not run, since
+ * the code before it in the same run stopped with an error; not finished, since the REPL was stopped or restarted while
+ * it ran; ended in a way that was not followed (`unknown`); or sent to a terminal that does not say how its commands
+ * end (`untracked`).
  */
-const duckdbRuns = new Map<string, { readonly time: number; readonly terminal: number }>();
+type ReplRunState = 'running' | 'ran' | 'failed' | 'skipped' | 'stopped' | 'unknown' | 'untracked';
 
-/** Record `codes` as sent to the Julia REPL now, and tell the page, whose code boxes mark them as run. */
-function recordReplRuns(codes: readonly string[], webview: { postMessage(message: unknown): void }): void {
-	const now = Date.now();
-	for (const code of codes) {
-		replExamples.ran.set(code.replace(/\s+$/, ''), now);
+/** The code of a box sent to a REPL: when it was sent, or ended, what became of it, its run, and the terminal it went to. */
+interface IReplRun {
+	readonly time: number;
+	readonly state: ReplRunState;
+	readonly batch: number;
+	terminal?: number;
+}
+
+/**
+ * Code sent to a REPL in one go, followed through the commands its terminal says it has finished (shell integration,
+ * OSC 633): the code of the boxes it runs, in order, the text sent, and how far the commands finished have come in it.
+ */
+interface IReplBatch {
+	readonly id: number;
+	readonly repl: 'julia' | 'duckdb';
+	readonly codes: readonly string[];
+	/** A part of the text, by which the batch is known before it is sent. */
+	readonly expected: string;
+	/** The text sent, once sent. */
+	text: string | undefined;
+	/** The terminal it went to; undefined, any. */
+	terminal: number | undefined;
+	time: number;
+	cursor: number;
+	/** The code that stopped with an error, 0 for the first, from the exit code of `Pollis.run_first` (Pollis.jl). */
+	failedPart: number | undefined;
+	/** Whether another of its commands stopped with an error. */
+	failed: boolean;
+}
+
+/**
+ * The Code Examples the Julia REPL has run, in its current session (`language-julia.replSession`, new at each restart),
+ * the code of the steps each Time Arrow panel has run, and the code of every box sent to it (`ran`), which the code
+ * boxes mark; `version` counts its changes.
+ */
+let replExamples = { session: 0, codes: new Set<string>(), steps: new Map<string, readonly string[]>(), ran: new Map<string, IReplRun>(), version: 0 };
+
+/** The queries sent to the DuckDB REPL, kept while the duckdb> terminal they went to is open; a restart of the Julia REPL leaves them. */
+const duckdbRuns = new Map<string, IReplRun>();
+
+/** The code sent to the REPLs whose end is not known yet, in the order sent. */
+let pendingBatches: IReplBatch[] = [];
+let batchCount = 0;
+
+/** What posts the marks to each open page. */
+const replRunsPages = new Set<() => void>();
+
+const trimmedCode = (code: string) => code.replace(/\s+$/, '');
+const plainText = (text: string) => text.replace(/\r\n?/g, '\n');
+
+function runsChanged(): void {
+	replExamples.version++;
+	for (const post of replRunsPages) {
+		post();
 	}
-	replExamples.version++;
-	webview.postMessage(replRunsMessage());
 }
 
-/** Record the query `code` as sent now to the duckdb> terminal `terminal`, and tell the page. */
-function recordDuckDBRun(code: string, terminal: number, webview: { postMessage(message: unknown): void }): void {
-	duckdbRuns.set(code.replace(/\s+$/, ''), { time: Date.now(), terminal });
-	replExamples.version++;
-	webview.postMessage(replRunsMessage());
+function newBatch(repl: 'julia' | 'duckdb', codes: readonly string[], expected: string): IReplBatch {
+	const batch: IReplBatch = { id: ++batchCount, repl, codes, expected: plainText(expected), text: undefined, terminal: undefined, time: Date.now(), cursor: 0, failedPart: undefined, failed: false };
+	pendingBatches.push(batch);
+	return batch;
 }
 
-/** Forget the queries of the duckdb> terminals closed since they were sent. */
-async function followDuckDBTerminals(commandService: ICommandService): Promise<void> {
-	const open = new Set(await commandService.executeCommand<number[]>(DUCKDB_TERMINALS_COMMAND_ID) ?? []);
-	for (const [code, run] of duckdbRuns) {
-		if (!open.has(run.terminal)) {
-			duckdbRuns.delete(code);
-			replExamples.version++;
+/** Record `codes` as sent now to a REPL, in one go whose text holds `expected`, and tell the pages, whose code boxes show them running. */
+function recordReplRuns(repl: 'julia' | 'duckdb', codes: readonly string[], expected: string): IReplBatch {
+	const batch = newBatch(repl, codes, expected);
+	const runs = repl === 'julia' ? replExamples.ran : duckdbRuns;
+	for (const code of codes) {
+		runs.set(trimmedCode(code), { time: batch.time, state: 'running', batch: batch.id });
+	}
+	runsChanged();
+	return batch;
+}
+
+/**
+ * The end of a batch: each of its codes ran, or failed, or was not run, as its commands said (`followed`); or it ended
+ * in a way that was not followed (`unknown`), or went to a terminal that does not say how its commands end
+ * (`untracked`). The Julia REPL forgets a code that stopped with an error, or did not run, so that it runs again before
+ * what needs it.
+ */
+function finishBatch(batch: IReplBatch, end: 'followed' | 'unknown' | 'untracked'): void {
+	pendingBatches = pendingBatches.filter(b => b !== batch);
+	const runs = batch.repl === 'julia' ? replExamples.ran : duckdbRuns;
+	const now = Date.now();
+	batch.codes.forEach((code, part) => {
+		const key = trimmedCode(code);
+		const run = runs.get(key);
+		if (run?.batch !== batch.id) {
+			return;
+		}
+		const state: ReplRunState = batch.failedPart !== undefined
+			? (part < batch.failedPart ? 'ran' : part === batch.failedPart ? 'failed' : 'skipped')
+			: batch.failed ? 'failed' : end === 'followed' ? 'ran' : end;
+		runs.set(key, { ...run, time: state === 'ran' || state === 'failed' ? now : run.time, state });
+		if (batch.repl === 'julia' && (state === 'failed' || state === 'skipped')) {
+			replExamples.codes.delete(code);
+			for (const [panel, steps] of replExamples.steps) {
+				const index = steps.indexOf(code);
+				if (index >= 0) {
+					replExamples.steps.set(panel, steps.slice(0, index));
+				}
+			}
+		}
+	});
+	runsChanged();
+}
+
+/**
+ * A command the terminal `terminal` has finished, with its command line and exit code, and when it started
+ * (replRuns.contribution.ts): a part of the code of a batch, which a terminal runs in the order sent, so that the batches
+ * sent to it before are over, as are all of them at a command of none, typed, say. A command of `Pollis.run_first`
+ * exits with the number of the code that stopped; another, with 1 for an error.
+ */
+export function noteTerminalCommand(terminal: number, commandLine: string, exitCode: number | undefined, started: number): void {
+	const line = plainText(commandLine).trim();
+	if (!line) {
+		return;
+	}
+	const batches = pendingBatches.filter(b => b.text !== undefined && (b.terminal === undefined || b.terminal === terminal));
+	const index = batches.findIndex(b => b.text!.indexOf(line, b.cursor) >= 0);
+	if (index < 0) {
+		for (const b of batches) {
+			if (b.terminal === terminal && b.time < started) {
+				finishBatch(b, 'unknown');
+			}
+		}
+		return;
+	}
+	const batch = batches[index];
+	for (const b of batches.slice(0, index)) {
+		if (b.terminal === batch.terminal) {
+			finishBatch(b, 'unknown');
+		}
+	}
+	batch.cursor = batch.text!.indexOf(line, batch.cursor) + line.length;
+	if (exitCode) {
+		if (batch.repl === 'julia' && line.startsWith('Pollis.run_first(') && exitCode <= batch.codes.length) {
+			batch.failedPart = exitCode - 1;
+		} else {
+			batch.failed = true;
+		}
+	}
+	if (!batch.text!.slice(batch.cursor).trim()) {
+		finishBatch(batch, 'followed');
+	}
+}
+
+/**
+ * Batches never sent within a few seconds, as when the Julia REPL did not start: forgotten. A batch sent runs for as
+ * long as it takes.
+ */
+function settleBatches(): void {
+	const now = Date.now();
+	for (const batch of [...pendingBatches]) {
+		if (batch.text === undefined && now - batch.time >= 5000) {
+			pendingBatches = pendingBatches.filter(b => b !== batch);
+			const runs = batch.repl === 'julia' ? replExamples.ran : duckdbRuns;
+			for (const code of batch.codes) {
+				if (runs.get(trimmedCode(code))?.batch === batch.id) {
+					runs.delete(trimmedCode(code));
+				}
+			}
+			runsChanged();
 		}
 	}
 }
 
 /**
- * The code sent to the Julia REPL in its session, and the queries sent to the DuckDB REPL, with the time, for the marks
- * of code run of a page's code boxes.
+ * Forget the queries of the duckdb> terminals closed since they were sent, but for those still running, which did
+ * not finish.
  */
-function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number; repl: 'julia' | 'duckdb' }[] } {
+async function followDuckDBTerminals(commandService: ICommandService): Promise<void> {
+	const open = new Set(await commandService.executeCommand<number[]>(DUCKDB_TERMINALS_COMMAND_ID) ?? []);
+	let changed = false;
+	pendingBatches = pendingBatches.filter(batch => batch.repl !== 'duckdb' || batch.terminal === undefined || open.has(batch.terminal));
+	for (const [code, run] of duckdbRuns) {
+		if (run.terminal !== undefined && !open.has(run.terminal)) {
+			if (run.state === 'running') {
+				duckdbRuns.set(code, { time: run.time, state: 'stopped', batch: run.batch });
+			} else {
+				duckdbRuns.delete(code);
+			}
+			changed = true;
+		}
+	}
+	if (changed) {
+		runsChanged();
+	}
+}
+
+/**
+ * The code of the boxes sent to the Julia REPL in its session, and the queries sent to the DuckDB REPL, with what became
+ * of each and when, for the marks of a page's code boxes.
+ */
+function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number; state: ReplRunState; repl: 'julia' | 'duckdb' }[] } {
 	return {
 		command: 'replRuns',
 		ran: [
-			...[...replExamples.ran].map(([code, time]) => ({ code, time, repl: 'julia' as const })),
-			...[...duckdbRuns].map(([code, run]) => ({ code, time: run.time, repl: 'duckdb' as const })),
+			...[...replExamples.ran].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'julia' as const })),
+			...[...duckdbRuns].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'duckdb' as const })),
 		],
 	};
 }
 
 /**
- * Keep the marks of code run of a page's code boxes as the REPLs are: what the Julia REPL and the DuckDB REPL have been
- * sent, sent when the page asks (`replRunsWanted`), and again when another page runs code, the Julia REPL restarts or a
- * duckdb> terminal closes, which takes their marks away. The REPLs are looked at every few seconds once something has run.
+ * Keep the marks of a page's code boxes as the REPLs are: what the Julia REPL and the DuckDB REPL have been sent and
+ * what became of it, sent when the page asks (`replRunsWanted`) and at each change, and again when the Julia REPL
+ * restarts or a duckdb> terminal closes, which takes their marks away. The REPLs are looked at every few seconds once
+ * something has run.
  */
 export function createReplRunsWiring(webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: unknown }> }, disposables: DisposableStore, commandService: ICommandService): void {
-	let shown = -1;
-	const post = () => {
-		shown = replExamples.version;
-		webview.postMessage(replRunsMessage());
-	};
+	const post = () => webview.postMessage(replRunsMessage());
+	replRunsPages.add(post);
+	disposables.add(toDisposable(() => replRunsPages.delete(post)));
 	disposables.add(webview.onMessage(event => {
 		const message = event.message;
 		if (typeof message === 'object' && message !== null && (message as { command?: unknown }).command === 'replRunsWanted') {
@@ -347,8 +526,8 @@ export function createReplRunsWiring(webview: { postMessage(message: unknown): v
 		if (duckdbRuns.size) {
 			await followDuckDBTerminals(commandService);
 		}
-		if (shown !== replExamples.version) {
-			post();
+		if (pendingBatches.length) {
+			settleBatches();
 		}
 	}, 3000);
 	disposables.add(toDisposable(() => clearInterval(timer)));
@@ -373,23 +552,29 @@ export async function withExampleFirst(msg: { code: string; setup?: string; targ
 	await followReplSession(commandService);
 	if (!msg.setup) {
 		replExamples.codes.add(msg.code);
-		recordReplRuns([msg.code], webview);
+		recordReplRuns('julia', [msg.code], msg.code);
 		return msg.code;
 	}
 	if (replExamples.codes.has(msg.setup)) {
-		recordReplRuns([msg.code], webview);
+		recordReplRuns('julia', [msg.code], msg.code);
 		return msg.code;
 	}
 	replExamples.codes.add(msg.setup);
-	recordReplRuns([msg.setup, msg.code], webview);
 	webview.postMessage({ command: 'exampleFirst', target: msg.target });
-	return `Pollis.run_first(${juliaRawString(msg.setup)}, ${juliaRawString(msg.code)})`;
+	const code = `Pollis.run_first(${juliaRawString(msg.setup)}, ${juliaRawString(msg.code)})`;
+	recordReplRuns('julia', [msg.setup, msg.code], code);
+	return code;
 }
 
-/** Forget what the Julia REPL has run when it is another session. */
+/** Forget what the Julia REPL has run when it is another session, but for the code still running, which did not finish. */
 async function followReplSession(commandService: ICommandService): Promise<void> {
 	const session = await commandService.executeCommand<number>('language-julia.replSession') ?? 0;
-	if (replExamples.session !== session) { replExamples = { session, codes: new Set(), steps: new Map(), ran: new Map(), version: replExamples.version + 1 }; }
+	if (replExamples.session !== session) {
+		const stopped = [...replExamples.ran].filter(([, run]) => run.state === 'running').map(([code, run]): [string, IReplRun] => [code, { time: run.time, state: 'stopped', batch: run.batch }]);
+		replExamples = { session, codes: new Set(), steps: new Map(), ran: new Map(stopped), version: replExamples.version };
+		pendingBatches = pendingBatches.filter(batch => batch.repl !== 'julia');
+		runsChanged();
+	}
 }
 
 /** A `runCode` message of a Time Arrow panel with code in its steps. */
@@ -424,17 +609,24 @@ export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, web
 		if (first < msg.before.length || msg.stepCode) {
 			replExamples.steps.set(panelId, [...msg.before.map(before => before.code), ...(msg.stepCode ? [msg.code] : [])]);
 		}
-		recordReplRuns([...msg.before.slice(first).map(before => before.code), msg.code], webview);
 	}
 	const steps = msg.before.slice(first);
-	if (!steps.length) { return msg.code; }
+	if (!steps.length) {
+		if (repl) {
+			recordReplRuns('julia', [msg.code], msg.code);
+		}
+		return msg.code;
+	}
 	const from = steps[0].step;
 	const to = steps[steps.length - 1].step;
 	webview.postMessage({ command: 'stepsFirst', target: msg.target, box: msg.box, from, to });
 	const setup = steps.map(before => before.code).join('\n\n');
 	if (!repl) { return `${setup}\n\n${msg.code}`; }
 	const name = from === to ? `Step ${from}` : `Steps ${from} to ${to}`;
-	return `Pollis.run_first(${juliaRawString(setup)}, ${juliaRawString(msg.code)}; first = ${juliaRawString(name)}, then = ${juliaRawString(msg.name)})`;
+	// Each step a piece of its own, so that the REPL says which one stopped with an error (Pollis.RunError)
+	const code = `Pollis.run_first([${steps.map(before => juliaRawString(before.code)).join(', ')}], ${juliaRawString(msg.code)}; first = ${juliaRawString(name)}, then = ${juliaRawString(msg.name)})`;
+	recordReplRuns('julia', [...steps.map(before => before.code), msg.code], code);
+	return code;
 }
 
 /** `text` as a Julia `raw"..."` literal: each quote escaped, and the backslashes before it or at the end doubled. */
@@ -1677,9 +1869,24 @@ export function createSqlStepsWiring(
 				webview.postMessage({ command: 'colorizedCode', html: colorized.html, css: colorized.css, target: msg.target ?? '' });
 			}
 		} else if (msg.command === 'runCode' && msg.target === 'duckdbRepl') {
+			// Followed in any terminal until the one it goes to is known, since a short query can end before
+			const sql = runnableSql(msg.code);
+			const batch = sql ? recordReplRuns('duckdb', [msg.code], sql) : undefined;
+			if (batch) {
+				batch.text = batch.expected;
+			}
 			const terminal = await commandService.executeCommand<number>(RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, msg.code);
-			if (typeof terminal === 'number') {
-				recordDuckDBRun(msg.code, terminal, webview);
+			if (batch && typeof terminal === 'number') {
+				batch.terminal = terminal;
+				const run = duckdbRuns.get(trimmedCode(msg.code));
+				if (run?.batch === batch.id) {
+					run.terminal = terminal;
+				}
+				if (pendingBatches.includes(batch) && !(await commandService.executeCommand<IReplTerminal>(REPL_TERMINAL_COMMAND_ID, terminal))?.reports) {
+					finishBatch(batch, 'untracked');
+				}
+			} else if (batch) {
+				finishBatch(batch, 'unknown');
 			}
 		} else if (msg.command === 'runCode' && msg.target === 'newFile') {
 			await editorService.openEditor({ resource: undefined, contents: msg.code, languageId: 'sql' });

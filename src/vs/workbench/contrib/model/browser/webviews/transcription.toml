@@ -16,7 +16,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.3"
+minimum = "0.1.4"
 
 [[wikis]]
 name = "Overview"
@@ -473,11 +473,6 @@ chooseLabel = "Choose a Model..."
 fileTypes = ["mlmodel", "safetensors"]
 when = "segmenterWeights=own"
 
-[[steps.substeps.views]]
-kind = "weights"
-file = "{{page:dir}}/segmentation.weights.json"
-empty = "The information stored with the weights shows here once this step has run."
-
 [[steps.substeps]]
 id = "segmentationChecks"
 title = "Check Segmentation Parameter Weights"
@@ -786,7 +781,7 @@ intro = "Compares the text read with a ground truth: a transcription made by han
 [[steps.substeps]]
 id = "truth"
 title = "Side by Side with the Ground Truth"
-intro = "The text read on each page beside the ground truth, letter by letter, with the differences marked."
+intro = "The text read on each page beside the ground truth, letter by letter, with the differences marked. A page whose ground truth leaves some lines empty, only partly transcribed, is left out: all that was read on its other lines would count as issues."
 code = '''
 truth_path = expanduser(raw"{{truthFile}}")  # a ground truth file, or a folder of them
 # The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
@@ -797,25 +792,15 @@ if basename(truth_path) == "ground_truth" && basename(dirname(truth_path)) == "l
 		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
 	end
 end
-# The lines of each page of a transcription, matched to the page by the name of its image
-page_stem(name) = splitext(basename(name))[1]
-function transcribed_pages(path)
-	transcribed = Dict{String, Vector{String}}()
-	for file in page_files(path; extensions = (".xml", ".txt"))
-		if endswith(lowercase(file), ".xml")
-			page = read_page(file)
-			transcribed[page_stem(page.image)] = [line.text for line in page.lines]
-		else
-			transcribed[page_stem(file)] = readlines(file)
-		end
-	end
-	transcribed
-end
+# The lines of each page of the ground truth, matched to the pages read by the names of their images; a page whose
+# ground truth leaves lines empty, only partly transcribed, is left out
 truth = transcribed_pages(truth_path)
-compared = [(basename(page.image), [p.text for p in lines_read], truth[page_stem(page.image)])
-	for (page, lines_read) in zip(pages, predictions) if haskey(truth, page_stem(page.image))]
-isempty(compared) && error("No page of the ground truth has the name of a page read.")
-write_comparison(joinpath(document_folder, "transcription.comparison.json"), compared)
+compared, left_out = compare_pages(pages, predictions, truth)
+for (name, transcribed, lines) in left_out
+	println("Left out: ", name, ", only ", transcribed, " of its ", lines, " lines transcribed in the ground truth")
+end
+isempty(compared) && error(isempty(left_out) ? "No page of the ground truth has the name of a page read." : "No page read has a ground truth with all its lines transcribed.")
+write_comparison(joinpath(document_folder, "transcription.comparison.json"), compared; left_out)
 println(length(compared), " of ", length(pages), " pages compared")
 '''
 
@@ -841,7 +826,7 @@ empty = "The text read and the ground truth show here once this step has run."
 [[steps.substeps]]
 id = "rates"
 title = "Character and Word Error Rates"
-intro = "Counts the mistakes: how many letters (or words) must be added, removed or changed to turn the text read into the ground truth, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
+intro = "Counts the issues: how many letters (or words) must be added, removed or changed to turn the text read into the ground truth, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
 code = '''
 percent(rate) = rate === nothing ? "-" : string(round(100rate; digits = 1), "%")
 println(rpad("Page", 30), lpad("CER", 8), lpad("WER", 8), lpad("Characters", 12), lpad("Words", 8))
@@ -858,7 +843,9 @@ id = "others"
 title = "Other Combinations"
 intro = "Compares this result with two others: the reading model alone, given the lines of the ground truth, which shows how many mistakes come from finding the lines rather than reading them; and, if you give one, another program's transcription of the same pages."
 code = '''
-# Each result to compare: its name, and what it read on each page
+# Each result to compare: its name, and what it read on each page; the ground truth of the pages compared in Step 7.1
+page_stem(name) = splitext(basename(name))[1]
+truth = Dict(page_stem(name) => truth_lines for (name, _, truth_lines) in compared)
 combinations = Pair{String, Dict{String, Vector{String}}}[]
 push!(combinations, "This transcription (Steps 5 and 6)" => Dict(page_stem(name) => read for (name, read, _) in compared))
 # The reading model alone, given the lines of the ground truth (ALTO or PAGE files)

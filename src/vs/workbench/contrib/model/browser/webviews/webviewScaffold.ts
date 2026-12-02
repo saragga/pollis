@@ -97,23 +97,24 @@ const CHECK_SVG = '<svg class="icon-check" viewBox="0 0 16 16" width="16" height
 const MINIMISE_CODE_SVG = '<svg class="icon-minimise" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M11 4C11 4.55228 11.4477 5 12 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H12C10.8954 6 10 5.10457 10 4V2.5C10 2.22386 10.2239 2 10.5 2C10.7761 2 11 2.22386 11 2.5V4ZM11 12C11 11.4477 11.4477 11 12 11H13.5C13.7761 11 14 10.7761 14 10.5C14 10.2239 13.7761 10 13.5 10H12C10.8954 10 10 10.8954 10 12V13.5C10 13.7761 10.2239 14 10.5 14C10.7761 14 11 13.7761 11 13.5V12ZM4 11C4.55228 11 5 11.4477 5 12V13.5C5 13.7761 5.22386 14 5.5 14C5.77614 14 6 13.7761 6 13.5V12C6 10.8954 5.10457 10 4 10H2.5C2.22386 10 2 10.2239 2 10.5C2 10.7761 2.22386 11 2.5 11H4ZM5 4C5 4.55228 4.55228 5 4 5H2.5C2.22386 5 2 5.22386 2 5.5C2 5.77614 2.22386 6 2.5 6H4C5.10457 6 6 5.10457 6 4V2.5C6 2.22386 5.77614 2 5.5 2C5.22386 2 5 2.22386 5 2.5V4Z"/></svg>';
 const RESTORE_CODE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3.75 3C3.33579 3 3 3.33579 3 3.75V5.5C3 5.77614 2.77614 6 2.5 6C2.22386 6 2 5.77614 2 5.5V3.75C2 2.7835 2.7835 2 3.75 2H5.5C5.77614 2 6 2.22386 6 2.5C6 2.77614 5.77614 3 5.5 3H3.75ZM10 2.5C10 2.22386 10.2239 2 10.5 2H12.25C13.2165 2 14 2.7835 14 3.75V5.5C14 5.77614 13.7761 6 13.5 6C13.2239 6 13 5.77614 13 5.5V3.75C13 3.33579 12.6642 3 12.25 3H10.5C10.2239 3 10 2.77614 10 2.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12.25C3 12.6642 3.33579 13 3.75 13H5.5C5.77614 13 6 13.2239 6 13.5C6 13.7761 5.77614 14 5.5 14H3.75C2.7835 14 2 13.2165 2 12.25V10.5C2 10.2239 2.22386 10 2.5 10ZM13.5 10C13.7761 10 14 10.2239 14 10.5V12.25C14 13.2165 13.2165 14 12.25 14H10.5C10.2239 14 10 13.7761 10 13.5C10 13.2239 10.2239 13 10.5 13H12.25C12.6642 13 13 12.6642 13 12.25V10.5C13 10.2239 13.2239 10 13.5 10Z"/></svg>';
 
-// The codicon debug-start: the triangle that runs a minimised code box, outlined in green until its code is sent to its REPL,
-// then filled in green
+// The codicon debug-start: the triangle that runs a minimised code box, outlined in green until its code has run in its REPL
+// without an error, then filled in green; outlined in red when it did not
 const RUN_CODE_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.25 3l1.166-.624 8 5.333v1.248l-8 5.334-1.166-.624V3z"/></svg>';
 
-// The codicon circle-large and a filled circle, with no tick so that it does not read as success: a code box's code not sent,
-// or sent, to its REPL's session
+// The codicon circle-large and a filled circle: a code box's code not run without an error, or run without one, in its
+// REPL's session
 const NOT_RUN_SVG = '<svg class="icon-not-run" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.58854 2.2153L9.58854 2.21528C9.08311 2.07252 8.55496 2 8.00098 2C7.44699 2 6.91884 2.07252 6.41341 2.21528L6.40659 2.21721L6.40659 2.21718C5.89259 2.35843 5.41641 2.55904 4.97513 2.81819C4.5335 3.08023 4.12844 3.39515 3.75886 3.76472C3.39532 4.12826 3.08274 4.53252 2.82014 4.97935L2.81818 4.98267L2.81818 4.98267C2.55924 5.41938 2.35622 5.89379 2.21039 6.409C2.07155 6.91543 2.00098 7.44479 2.00098 8C2.00098 8.5552 2.07155 9.08455 2.21038 9.59097C2.35622 10.1062 2.55946 10.5836 2.81921 11.0259C3.08148 11.4679 3.39423 11.8729 3.75887 12.2421C4.12806 12.6068 4.53308 12.9195 4.97513 13.1818C5.41737 13.4415 5.89472 13.6447 6.40994 13.7906C6.91638 13.9294 7.44575 14 8.00098 14C8.55619 14 9.08555 13.9294 9.59198 13.7906C10.1072 13.6448 10.5816 13.4417 11.0183 13.1828L11.0216 13.1808L11.0216 13.1808C11.4685 12.9182 11.8727 12.6057 12.2363 12.2421C12.6058 11.8726 12.9207 11.4675 13.1827 11.0259C13.4419 10.5846 13.6425 10.1084 13.7838 9.59439L13.7857 9.58756L13.7857 9.58757C13.9285 9.08213 14.001 8.55398 14.001 8C14.001 7.44602 13.9285 6.91787 13.7857 6.41243L13.7838 6.40562L13.7838 6.40561C13.6425 5.8916 13.4421 5.41838 13.1838 4.98267L13.1818 4.97935L13.1818 4.97935C12.9204 4.53447 12.6069 4.13142 12.24 3.7685L12.2324 3.76097L12.2325 3.76093C11.8696 3.3941 11.4665 3.08062 11.0216 2.81916L11.0183 2.81721L11.0183 2.8172C10.5826 2.55885 10.1094 2.35844 9.59537 2.21718L9.58854 2.2153ZM14.0439 11.5342C13.7386 12.0492 13.3717 12.5208 12.9434 12.9492C12.5195 13.373 12.0479 13.7376 11.5283 14.043C11.0133 14.3483 10.4574 14.5853 9.86035 14.7539C9.26335 14.918 8.64355 15 8.00098 15C7.3584 15 6.73861 14.918 6.1416 14.7539C5.5446 14.5853 4.98633 14.3483 4.4668 14.043C3.95182 13.7376 3.48014 13.373 3.05176 12.9492C2.62793 12.5208 2.26335 12.0492 1.95801 11.5342C1.65267 11.0146 1.41569 10.4564 1.24707 9.85938C1.08301 9.26237 1.00098 8.64258 1.00098 8C1.00098 7.35742 1.08301 6.73763 1.24707 6.14062C1.41569 5.54362 1.65267 4.98763 1.95801 4.47266C2.26335 3.95312 2.62793 3.48145 3.05176 3.05762C3.48014 2.62923 3.95182 2.26237 4.4668 1.95703C4.98633 1.65169 5.5446 1.41699 6.1416 1.25293C6.73861 1.08431 7.3584 1 8.00098 1C8.64355 1 9.26335 1.08431 9.86035 1.25293C10.4574 1.41699 11.0133 1.65169 11.5283 1.95703C12.0479 2.26237 12.5195 2.62923 12.9434 3.05762C13.3717 3.48145 13.7386 3.95312 14.0439 4.47266C14.3493 4.98763 14.584 5.54362 14.748 6.14062C14.9167 6.73763 15.001 7.35742 15.001 8C15.001 8.64258 14.9167 9.26237 14.748 9.85938C14.584 10.4564 14.3493 11.0146 14.0439 11.5342Z"/></svg>';
 const RAN_SVG = '<svg class="icon-ran" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="7"/></svg>';
 
 /**
- * Whether the code of a box, as it is now, has been sent to its REPL's session, the Julia REPL or, for a query, the DuckDB
- * REPL: an empty green circle, or a filled one whose tooltip says when the code was sent; the page's script sets it from
- * what the host has sent to the REPLs (`replRuns`).
+ * What became of the code of a box, as it is now, in its REPL's session, the Julia REPL or, for a query, the DuckDB REPL:
+ * an empty green circle until it is sent, Pollis's spinner while it runs, then a filled green circle when it ran without
+ * an error, and an empty red one when it did not, whose tooltip says why and when; the page's script sets it from what
+ * the host knows of the REPLs (`replRuns`).
  */
 export function codeRunStateHtml(): string {
 	const notRun = localize('scaffold.codeNotRun', "Not yet sent to the Julia REPL in this session").replace(/"/g, '&quot;');
-	return `<span class="code-run-state" role="img" title="${notRun}" aria-label="${notRun}">${NOT_RUN_SVG}${RAN_SVG}</span>`;
+	return `<span class="code-run-state" role="img" title="${notRun}" aria-label="${notRun}">${NOT_RUN_SVG}${RAN_SVG}<span class="icon-running">${spinnerSvg}</span></span>`;
 }
 
 /**
@@ -994,14 +995,21 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.code-min-icon { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; opacity: 0.8; }
 		.code-min-icon:hover { opacity: 1; background: var(--vscode-toolbar-hoverBackground); }
 		.code-min-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
-		/* Whether the code has been sent to its REPL's session, Julia's or, for a query, DuckDB's, one icon at the left of the
-		   bar, green both before and after, so that green does not read as success: the code was sent, which says nothing of
-		   whether it ran without error. Open, a circle, empty until the code is sent, then filled, with no tick; minimised, the
-		   triangle that runs it, outlined, then filled */
+		/* What became of the code in its REPL's session, Julia's or, for a query, DuckDB's, one icon at the left of the bar,
+		   a circle while the box is open and the triangle that runs it while it is minimised, each the same: an outline in
+		   green until the code is sent, Pollis's spinner while it runs, filled in green when it ran without an error, an
+		   outline in red when it did not, stopped with an error, was stopped, was not run or ended unfollowed */
 		.code-run-state { display: flex; align-items: center; flex-shrink: 0; color: var(--vscode-testing-runAction, #73c991); }
-		.code-run-state[hidden], .code-run-state .icon-ran, .code-run-state.ran .icon-not-run { display: none; }
+		.code-run-state[hidden], .code-run-state .icon-ran, .code-run-state .icon-running, .code-run-state.ran .icon-not-run, .code-run-state.running .icon-not-run { display: none; }
 		.code-preview-wrapper.minimised .code-run-state { display: none !important; }
 		.code-run-state.ran .icon-ran { display: block; }
+		.code-run-state.failed { color: var(--vscode-testing-iconFailed, #f14c4c); }
+		.code-run-state.running .icon-running { display: flex; }
+		.code-run-state .spin { width: 14px; height: 14px; margin: 0; vertical-align: 0; }
+		${spinnerCss}
+		/* Running, the spinner in place of the triangle too */
+		.code-preview-wrapper.minimised .code-run-state.running { display: flex !important; }
+		.code-head:has(.code-run-state.running) .code-run-icon { display: none !important; }
 		.code-min-icon .icon-restore, .code-min-icon[aria-pressed="true"] .icon-minimise { display: none; }
 		.code-min-icon[aria-pressed="true"] .icon-restore { display: block; }
 		.code-head ~ .code-preview, .code-head ~ .code-edit-wrap .code-edit { border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -1010,9 +1018,11 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.code-preview-wrapper.minimised .code-head { border-bottom: 1px solid var(--vscode-widget-border); border-radius: 6px; padding-left: 4px; }
 		/* Minimised, a triangle at the left of the bar runs the code, as Run does */
 		.code-run-icon { display: none; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 26px; padding: 0; color: var(--vscode-testing-runAction, #73c991); background: none; border: none; border-radius: 5px; cursor: pointer; }
-		/* The triangle: an outline until the code is sent, then filled; a box whose code is not followed has its triangle filled */
+		/* The triangle: an outline until the code has run without an error, then filled; red when it did not; a box whose
+		   code is not followed has its triangle filled */
 		.code-run-icon path { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; }
 		.code-head:has(.code-run-state.ran) .code-run-icon path, .code-head:has(.code-run-state[hidden]) .code-run-icon path { fill: currentColor; }
+		.code-head:has(.code-run-state.failed) .code-run-icon { color: var(--vscode-testing-iconFailed, #f14c4c); }
 		.code-run-icon:hover { background: var(--vscode-toolbar-hoverBackground); }
 		.code-run-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		.code-preview-wrapper.minimised .code-run-icon { display: flex; }
@@ -2027,7 +2037,15 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			var button = target ? target.closest('.code-min-icon') : null;
 			if (!button) { return; }
 			var wrapper = button.closest('.code-preview-wrapper');
-			var minimised = wrapper.classList.toggle('minimised');
+			// Minimised or restored by hand, the box is its own again, whatever its step's title did
+			delete wrapper.dataset.stepMinimised;
+			setCodeMinimised(wrapper, !wrapper.classList.contains('minimised'));
+		});
+		// A code box minimised or restored, its button and its triangle saying so
+		function setCodeMinimised(wrapper, minimised) {
+			var button = wrapper.querySelector('.code-min-icon');
+			wrapper.classList.toggle('minimised', minimised);
+			if (!button) { return; }
 			button.setAttribute('aria-pressed', String(minimised));
 			button.title = minimised ? button.dataset.restoreTitle : button.dataset.minimiseTitle;
 			button.setAttribute('aria-label', button.title);
@@ -2038,10 +2056,44 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				icon.title = runButton.title || runButton.textContent;
 				icon.setAttribute('aria-label', icon.title);
 			}
-		});
-		// ── Whether the code of each box, as it is now, has been sent to its REPL's session, the Julia REPL or, for a query,
-		// the DuckDB REPL: the host sends the code it has sent to each, with the time (replRuns), and each box's code is
-		// found by the source of its kind of box ──
+		}
+		// ── A step of the Time Arrow style: open, its code boxes alone, minimised, or closed. Its title goes from one to the
+		// next, open, code boxes, closed, open; its chevron opens and closes it. The code boxes the title minimised are
+		// restored when the step is open again, each as it was ──
+		var STEP_TITLE_TEXT = ${JSON.stringify({
+			open: localize('scaffold.stepShowCodes', "Show Only the Code Boxes"),
+			codes: localize('scaffold.stepClose', "Close the Step"),
+			collapsed: localize('scaffold.stepOpen', "Open the Step"),
+		}).replace(/</g, '\\u003c')};
+		function stepState(section) {
+			return section.classList.contains('collapsed') ? 'collapsed' : section.classList.contains('codes-only') ? 'codes' : 'open';
+		}
+		function setStepState(section, state) {
+			section.classList.toggle('collapsed', state === 'collapsed');
+			section.classList.toggle('codes-only', state === 'codes');
+			section.querySelectorAll('.code-preview-wrapper').forEach(function(wrapper) {
+				if (state === 'codes' && !wrapper.classList.contains('minimised')) {
+					wrapper.dataset.stepMinimised = '1';
+					setCodeMinimised(wrapper, true);
+				} else if (state === 'open' && wrapper.dataset.stepMinimised) {
+					delete wrapper.dataset.stepMinimised;
+					setCodeMinimised(wrapper, false);
+				}
+			});
+			stepTitleTip(section);
+		}
+		function stepTitleClick(section) {
+			setStepState(section, { open: 'codes', codes: 'collapsed', collapsed: 'open' }[stepState(section)]);
+		}
+		// The title's tooltip says what its next click does
+		function stepTitleTip(section) {
+			var title = section.querySelector(':scope > .step-head .step-title');
+			if (title) { title.title = STEP_TITLE_TEXT[stepState(section)]; }
+		}
+		document.querySelectorAll('.step-pane').forEach(stepTitleTip);
+		// ── What became of the code of each box, as it is now, in its REPL's session, the Julia REPL or, for a query, the
+		// DuckDB REPL: the host sends the code it has sent to each, with what became of it and when (replRuns), and each
+		// box's code is found by the source of its kind of box ──
 		var codeBoxSources = [
 			function(wrapper) { return wrapper === mainCodeWrapper() ? extractCode() : undefined; },
 			function(wrapper) { return wrapper === panelCodeWrapper() ? extractCode('panel-code') : undefined; },
@@ -2052,8 +2104,26 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 		}
 		var replRan = { julia: {}, duckdb: {} };
 		var RUN_STATE_TEXT = ${JSON.stringify({
-			julia: { notRun: localize('scaffold.codeNotRun', "Not yet sent to the Julia REPL in this session"), ran: localize('scaffold.codeRan', "Sent to the Julia REPL at {0}") },
-			duckdb: { notRun: localize('scaffold.queryNotRun', "Not yet sent to the DuckDB REPL in this session"), ran: localize('scaffold.queryRan', "Sent to the DuckDB REPL at {0}") },
+			julia: {
+				notRun: localize('scaffold.codeNotRun', "Not yet sent to the Julia REPL in this session"),
+				running: localize('scaffold.codeRunning', "Running in the Julia REPL since {0}"),
+				ran: localize('scaffold.codeRanWell', "Ran without an error in the Julia REPL at {0}"),
+				failed: localize('scaffold.codeFailed', "Stopped with an error in the Julia REPL at {0}"),
+				skipped: localize('scaffold.codeSkipped', "Not run in the Julia REPL: the code before it stopped with an error"),
+				stopped: localize('scaffold.codeStopped', "Not finished: the Julia REPL was stopped or restarted while it ran"),
+				unknown: localize('scaffold.codeUnknown', "Sent to the Julia REPL at {0}; how it ended was not followed"),
+				untracked: localize('scaffold.codeUntracked', "Sent to the Julia REPL at {0}; turn on the setting Terminal > Integrated > Shell Integration: Enabled to see whether it ran without an error"),
+			},
+			duckdb: {
+				notRun: localize('scaffold.queryNotRun', "Not yet sent to the DuckDB REPL in this session"),
+				running: localize('scaffold.queryRunning', "Running in the DuckDB REPL since {0}"),
+				ran: localize('scaffold.queryRanWell', "Ran without an error in the DuckDB REPL at {0}"),
+				failed: localize('scaffold.queryFailed', "Stopped with an error in the DuckDB REPL at {0}"),
+				skipped: localize('scaffold.querySkipped', "Not run in the DuckDB REPL: the query before it stopped with an error"),
+				stopped: localize('scaffold.queryStopped', "Not finished: the DuckDB REPL was closed while it ran"),
+				unknown: localize('scaffold.queryUnknown', "Sent to the DuckDB REPL at {0}; how it ended was not followed"),
+				untracked: localize('scaffold.queryUntracked', "Sent to the DuckDB REPL at {0}; turn on the setting Terminal > Integrated > Shell Integration: Enabled to see whether it ran without an error"),
+			},
 		}).replace(/</g, '\\u003c')};
 		function codeOfBox(wrapper) {
 			for (var i = 0; i < codeBoxSources.length; i++) {
@@ -2068,9 +2138,12 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				var code = codeOfBox(wrapper);
 				var repl = replOfBox(wrapper);
 				state.hidden = code === null;
-				var time = code ? replRan[repl][code.replace(/\\s+$/, '')] : undefined;
-				state.classList.toggle('ran', !!time);
-				state.title = time ? RUN_STATE_TEXT[repl].ran.replace('{0}', new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : RUN_STATE_TEXT[repl].notRun;
+				var run = code ? replRan[repl][code.replace(/\\s+$/, '')] : undefined;
+				var kind = run && RUN_STATE_TEXT[repl][run.state] ? run.state : 'notRun';
+				state.classList.toggle('ran', kind === 'ran');
+				state.classList.toggle('failed', kind !== 'notRun' && kind !== 'running' && kind !== 'ran');
+				state.classList.toggle('running', kind === 'running');
+				state.title = RUN_STATE_TEXT[repl][kind].replace('{0}', run ? new Date(run.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 				state.setAttribute('aria-label', state.title);
 			});
 		}
@@ -2085,7 +2158,7 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			if (msg && msg.command === 'replRuns' && Array.isArray(msg.ran)) {
 				replRan = { julia: {}, duckdb: {} };
 				msg.ran.forEach(function(run) {
-					if (run && typeof run.code === 'string' && typeof run.time === 'number' && replRan[run.repl]) { replRan[run.repl][run.code.replace(/\\s+$/, '')] = run.time; }
+					if (run && typeof run.code === 'string' && typeof run.time === 'number' && replRan[run.repl]) { replRan[run.repl][run.code.replace(/\\s+$/, '')] = { time: run.time, state: run.state }; }
 				});
 			}
 			refreshRunStatesSoon();

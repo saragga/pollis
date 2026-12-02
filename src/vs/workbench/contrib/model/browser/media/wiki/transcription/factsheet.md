@@ -72,7 +72,9 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `write_predictions(path, page, predictions)` | The results file of Step 6.4 |
 | `write_texts(source, destination, predictions)` | The text file of Step 6.4: the lines file `source` with the text read, word by word |
 | `write_tex(path, pages, predictions)` | The LaTeX file of Step 6.4 |
-| `write_comparison(path, pages)` | The comparison file of Step 7.1 |
+| `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 7.1 and 7.3 |
+| `compare_pages(pages, predictions, truth)` | The pages read beside their ground truth, and the pages left out because their ground truth leaves lines empty, for Step 7.1 |
+| `write_comparison(path, pages; left_out)` | The comparison file of Step 7.1 |
 | `error_rates(read, truth)` | The character and word error rates of a text read against its ground truth, with the counts they come from, for Steps 7.2 and 7.3 |
 
 ## References

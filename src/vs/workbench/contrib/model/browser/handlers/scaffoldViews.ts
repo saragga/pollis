@@ -342,7 +342,12 @@ export function createStepFilesWiring(
 					post({ found: false, error: localize('scaffoldViews.notComparison', "{0} compares no pages.", basename(file)) });
 					return;
 				}
-				post({ found: true, comparison: { pages, cer: rate(record.cer), wer: rate(record.wer) } });
+				// The pages left out, their ground truth only partly transcribed, with its lines transcribed and all its lines
+				const count = (value: unknown) => typeof value === 'number' && isFinite(value) ? value : 0;
+				const leftOut = (Array.isArray(record.left_out) ? record.left_out : [])
+					.filter((page): page is Record<string, unknown> => typeof page === 'object' && page !== null && typeof page.name === 'string')
+					.map(page => ({ name: page.name as string, transcribed: count(page.transcribed), lines: count(page.lines) }));
+				post({ found: true, comparison: { pages, cer: rate(record.cer), wer: rate(record.wer), leftOut } });
 			} else {
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
