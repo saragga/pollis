@@ -29,8 +29,8 @@ function htmlEsc(s: string): string {
 export function fileInputHtml(input: IModelInput, previewBeside = false): string {
 	const ok = htmlEsc(localize('scaffoldViews.ok', "OK"));
 	const okTip = htmlEsc(input.okRuns
-		? localize('scaffoldViews.okRunsTip', "Take the file written, a path or a name alone in the folder of the default, and run the code of this step with it")
-		: localize('scaffoldViews.okTip', "Take the file written: a path, or a name alone in the folder of the default"));
+		? localize('scaffoldViews.okRunsTip', "Use the file written (a full path, or only a name for the default folder) and run this step")
+		: localize('scaffoldViews.okTip', "Use the file written: a full path, or only a name for the default folder"));
 	const runs = input.okRuns ? ' data-ok-runs="true"' : '';
 	const choose = htmlEsc(input.chooseLabel || localize('scaffoldViews.choose', "Choose..."));
 	const chooseFolder = input.folders
@@ -50,7 +50,7 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
  */
 export function typedInputHtml(input: IModelInput): string {
 	const ok = htmlEsc(localize('scaffoldViews.ok', "OK"));
-	const okTip = htmlEsc(localize('scaffoldViews.typedOkTip', "Take the characters typed, or the default if none are, and count them"));
+	const okTip = htmlEsc(localize('scaffoldViews.typedOkTip', "Use the characters typed, or the default if none are, and count them"));
 	return `<div class="input-with-action file-input">
 					<textarea id="in-${input.id}" class="form-input grows" rows="1" spellcheck="false" placeholder="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-typed-input="${input.id}"></textarea>
 					<span class="bar"><button class="action typed-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button></span>
@@ -64,7 +64,7 @@ export function typedInputHtml(input: IModelInput): string {
  */
 export function runInputHtml(input: IModelInput): string {
 	const ok = htmlEsc(localize('scaffoldViews.ok', "OK"));
-	const okTip = htmlEsc(localize('scaffoldViews.runOkTip', "Run the code of this step with the text written, or with the default if none is"));
+	const okTip = htmlEsc(localize('scaffoldViews.runOkTip', "Run this step with what is written, or with the default if nothing is"));
 	return `<div class="input-with-action file-input">
 					<textarea id="in-${input.id}" class="form-input grows" rows="1" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-run-input="${input.id}"></textarea>
 					<span class="bar"><button class="action run-ok-btn" data-input="${input.id}" title="${okTip}">${ok}</button></span>
@@ -168,7 +168,7 @@ function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { read
  * for a segmentation model the kinds of object it finds, which the script shows once it knows the model's kind.
  */
 function modelViewHtml(title: string): string {
-	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Filter: a character, a code point (U+0061), a category or a kind"));
+	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Search: a character, its Unicode code (U+0061), a category or a kind"));
 	const sort = htmlEsc(sortHint());
 	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
 	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
@@ -206,7 +206,7 @@ function modelViewHtml(title: string): string {
 }
 
 function alphabetViewHtml(): string {
-	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Filter: a character, a code point (U+0061), a category or a kind"));
+	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Search: a character, its Unicode code (U+0061), a category or a kind"));
 	const sort = htmlEsc(sortHint());
 	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
 	const table = (form: string) => `<div class="model-alphabet" data-form="${form}">
@@ -216,8 +216,8 @@ function alphabetViewHtml(): string {
 						<div class="small alpha-notes"></div>
 					</div>`;
 	return `<div class="model-windows alphabet-windows">
-					${detailWindowHtml(localize('scaffoldViews.alphabetNfd', "Letter and Marks Apart (NFD)"), table('NFD'), [], false, false, true, 'table')}
-					${detailWindowHtml(localize('scaffoldViews.alphabetNfc', "Composed Where Unicode Can (NFC)"), table('NFC'), [], false, false, true, 'table')}
+					${detailWindowHtml(localize('scaffoldViews.alphabetNfd', "Letters and Accents Apart (NFD)"), table('NFD'), [], false, false, true, 'table')}
+					${detailWindowHtml(localize('scaffoldViews.alphabetNfc', "Accented Letters as One (NFC)"), table('NFC'), [], false, false, true, 'table')}
 				</div>`;
 }
 
@@ -235,7 +235,7 @@ function architectureViewHtml(): string {
 
 /** A view of a step, `key` naming it: its status, then the image with the lines drawn on it, and the text beside it. */
 export function stepViewHtml(view: IModelStepView, key: string): string {
-	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once the code of this step has run in the Julia REPL.");
+	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once this step has run.");
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
 		: view.kind === 'alphabet' ? localize('scaffoldViews.alphabet', "Alphabet")
@@ -539,65 +539,69 @@ export function stepViewJs(): string {
 		read: localize('scaffoldViews.read', "{0} lines read, in {1}"),
 		unread: localize('scaffoldViews.unread', "(not read)"),
 		inFile: localize('scaffoldViews.inFile', "In the lines file:"),
-		redInk: localize('scaffoldViews.redInk', "In red ink on the page: most of the ink under this word is red"),
-		struckInk: localize('scaffoldViews.struckInk', "Struck through with a red line on the page: a correction, which cancels the word"),
+		redInk: localize('scaffoldViews.redInk', "In red ink: most of the ink of this word is red"),
+		struckInk: localize('scaffoldViews.struckInk', "Crossed out with a red line: a correction that cancels the word"),
 		maximise: localize('scaffoldViews.maximiseViewer', "Maximise Viewer"),
 		restore: localize('scaffoldViews.restoreViewer', "Restore Viewer Size"),
 		minimise: localize('scaffoldViews.minimiseViewer', "Minimise Viewer"),
 		unminimise: localize('scaffoldViews.unminimiseViewer', "Restore Viewer"),
 		lensOn: localize('scaffoldViews.lensOn', "Magnify Under the Pointer"),
 		lensOff: localize('scaffoldViews.lensOff', "Stop Magnifying"),
-		model: localize('scaffoldViews.model', "{0} layers, {1} weights and {2} labels, in {3}"),
-		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights and {2} kinds of object, in {3}"),
-		architecture: localize('scaffoldViews.architecture', "{0} layers and {1} weights to load, from the VGSL alone, in {3}"),
+		model: localize('scaffoldViews.model', "{0} layers, {1} weights (numbers learnt in training) and {2} labels (the characters it can write, and the blank), from {3}"),
+		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights (numbers learnt in training) and {2} kinds of object it finds, from {3}"),
+		architecture: localize('scaffoldViews.architecture', "{0} layers, to be filled with {1} weights in Step 4, described by the VGSL code of {3}"),
 		alphabetTitle: localize('scaffoldViews.alphabet', "Alphabet"),
 		check: {
 			about: localize('scaffoldViews.checkAbout', "Weights Metadata"),
-			metadataOf: localize('scaffoldViews.metadataOf', "The metadata of the weights of {0}."),
-			noMetadata: localize('scaffoldViews.noMetadata', "The weights of {0} have no metadata worth reading."),
-			formNamed: localize('scaffoldViews.formNamed', "The characters of the alphabet are written in {0}, the normalization form its metadata names: a letter and its marks apart in NFD, composed where Unicode can in NFC."),
-			formAssumed: localize('scaffoldViews.formAssumed', "The metadata names no normalization form for the characters of the alphabet: NFD, a letter and its marks apart, is assumed."),
-			zipSame: localize('scaffoldViews.zipSame', "\u2713 The target architecture of Step 3 and the weights come from the same file: {0} layers, the same."),
-			zipMatch: localize('scaffoldViews.zipMatch', "\u2713 The weights imply the target architecture of Step 3: {0} layers."),
-			zipDiffer: localize('scaffoldViews.zipDiffer', "\u2717 The architecture the weights imply differs from the target architecture of Step 3 in {0} of {1} layers, framed."),
+			metadataOf: localize('scaffoldViews.metadataOf', "The information stored with the weights of {0}."),
+			noMetadata: localize('scaffoldViews.noMetadata', "The weights of {0} carry no information worth showing."),
+			formNFD: localize('scaffoldViews.formNFD', "This model writes a letter with an accent as two characters, the letter and then the accent (NFD): so é is e and an accent, each on its own row below."),
+			formNFC: localize('scaffoldViews.formNFC', "This model writes a letter with an accent as one character where Unicode has one (NFC): so é is one row below."),
+			formOther: localize('scaffoldViews.formOther', "This model's file says its characters are written in the Unicode form {0}."),
+			formAssumed: localize('scaffoldViews.formAssumed', "This model's file does not say how it writes a letter with an accent, so it is taken to write the letter and then the accent as two characters (NFD)."),
+			zipSame: localize('scaffoldViews.zipSame', "\u2713 The layers of Step 3 and the weights come from the same file, so they fit: {0} layers."),
+			zipMatch: localize('scaffoldViews.zipMatch', "\u2713 The weights fit the layers of Step 3: all {0} layers."),
+			zipDiffer: localize('scaffoldViews.zipDiffer', "\u2717 The weights do not fit the layers of Step 3: {0} of {1} layers differ, framed in red."),
 			zipTarget: localize('scaffoldViews.zipTarget', "Target Architecture"),
 			zipTargetOf: localize('scaffoldViews.zipTargetOf', "of Step 3"),
 			zipImplied: localize('scaffoldViews.zipImplied', "Implied Architecture"),
 			zipImpliedFrom: localize('scaffoldViews.zipImpliedFrom', "from the Weights"),
 			input: localize('scaffoldViews.checkInput', "Input"),
 			layer: localize('scaffoldViews.checkLayer', "Layer {0}"),
-			mismatch: localize('scaffoldViews.checkMismatch', "{0}: the target architecture has {1}, the weights imply {2}"),
-			mismatchWeights: localize('scaffoldViews.checkMismatchWeights', "{0}: the target architecture has {1}, the weights imply {2}; weights of shapes {3} against {4}"),
+			mismatch: localize('scaffoldViews.checkMismatch', "{0}: Step 3 has {1}, the weights fit {2}"),
+			mismatchWeights: localize('scaffoldViews.checkMismatchWeights', "{0}: Step 3 has {1}, the weights fit {2}; their weights are of sizes {3} and {4}"),
 			none: localize('scaffoldViews.checkNone', "none"),
-			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "One character for each of the {0} outputs of the last layer, and the blank."),
-			alphabetDiffers: localize('scaffoldViews.checkAlphabetDiffers', "{0} characters for the {1} outputs of the last layer besides the blank's: the file is damaged or badly made."),
-			mapsMatch: localize('scaffoldViews.checkMapsMatch', "Each of the {0} maps the last layer is built to give has one name."),
-			mapsDiffer: localize('scaffoldViews.checkMapsDiffer', "The file's {0} names do not give each of the {1} maps of the last layer one name: the file is damaged or badly made."),
+			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "One character for each of the {0} outputs of the model, besides the blank (no character)."),
+			alphabetDiffers: localize('scaffoldViews.checkAlphabetDiffers', "{0} characters for {1} outputs, the blank aside: the file is damaged or badly made."),
+			mapsMatch: localize('scaffoldViews.checkMapsMatch', "Each of the {0} maps the model draws of a page has one name."),
+			mapsDiffer: localize('scaffoldViews.checkMapsDiffer', "The {1} maps the model draws of a page do not each have one name ({0} names given): the file is damaged or badly made."),
 			mapBadge: localize('scaffoldViews.checkMapBadge', "Map {0} \u00b7 {1}"),
-			blankTaken: localize('scaffoldViews.checkBlankTaken', "Output 0, the blank's, is given a character."),
+			blankTaken: localize('scaffoldViews.checkBlankTaken', "Output 0 is kept for the blank (no character), but a character is given to it."),
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
-			beyond: localize('scaffoldViews.checkBeyond', "Characters given outputs beyond the last: {0}."),
+			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
 			coverage: localize('scaffoldViews.checkCoverage', "Coverage"),
-			covered: localize('scaffoldViews.checkCovered', "All {0} characters of the alphabet of Step 2, counted in {1}, are in the model's alphabet: the model can write every character of the ground truth."),
-			lacking: localize('scaffoldViews.checkLacking', "{0} of the {1} characters of the alphabet of Step 2, counted in {2}, are in the model's alphabet. Those it lacks, {3} of the text, can never be written, so the ground truth cannot be reached in full:"),
+			covered: localize('scaffoldViews.checkCovered', "The model knows all {0} characters of Step 2: it can write every character of the ground truth."),
+			lacking: localize('scaffoldViews.checkLacking', "The model knows {0} of the {1} characters of Step 2. The others, {3} of the text, can never be written, so the transcription cannot be fully right:"),
 			names: {
-				normalization: localize('scaffoldViews.metaNormalization', "Normalization Form"),
-				normalize_whitespace: localize('scaffoldViews.metaWhitespace', "Runs of Whitespace Made One Space"),
+				normalization: localize('scaffoldViews.metaNormalization', "Letters with Accents"),
+				normalize_whitespace: localize('scaffoldViews.metaWhitespace', "Several Spaces Read as One"),
 				seg_type: localize('scaffoldViews.metaSegType', "Lines Read"),
 				one_channel_mode: localize('scaffoldViews.metaChannelMode', "Colour Mode"),
-				best_accuracy: localize('scaffoldViews.metaBestAccuracy', "Best Accuracy on the Validation Lines"),
-				checkpoints: localize('scaffoldViews.metaCheckpoints', "Checkpoints of the Training"),
+				best_accuracy: localize('scaffoldViews.metaBestAccuracy', "Best Accuracy in Training, on Lines Set Aside"),
+				checkpoints: localize('scaffoldViews.metaCheckpoints', "Times the Accuracy Was Measured in Training"),
 				topline: localize('scaffoldViews.metaTopline', "Lines Found"),
 			},
-			noneNamed: localize('scaffoldViews.metaNoneNamed', "None named (NFD assumed)"),
+			nfdValue: localize('scaffoldViews.metaNfd', "Letter and Accent Apart (NFD)"),
+			nfcValue: localize('scaffoldViews.metaNfc', "One Character Where Possible (NFC)"),
+			noneNamed: localize('scaffoldViews.metaNoneNamed', "Not Said (Letter and Accent Apart Assumed)"),
 			yes: localize('scaffoldViews.metaYes', "Yes"),
 			no: localize('scaffoldViews.metaNo', "No"),
-			baselinesValue: localize('scaffoldViews.metaBaselines', "Baselines"),
-			toplinesValue: localize('scaffoldViews.metaToplines', "Toplines"),
+			baselinesValue: localize('scaffoldViews.metaBaselines', "Along the Bottom of the Letters (Baselines)"),
+			toplinesValue: localize('scaffoldViews.metaToplines', "Along the Top of the Letters (Toplines)"),
 			modes: {
-				L: localize('scaffoldViews.metaGreyscale', "Greyscale (L)"),
-				RGB: localize('scaffoldViews.metaColour', "Colour (RGB)"),
-				'1': localize('scaffoldViews.metaBlackWhite', "Black and White (1)"),
+				L: localize('scaffoldViews.metaGreyscale', "Greyscale"),
+				RGB: localize('scaffoldViews.metaColour', "Colour"),
+				'1': localize('scaffoldViews.metaBlackWhite', "Black and White"),
 			},
 		},
 		classesTitle: localize('scaffoldViews.classesTitle', "Kinds of Object"),
@@ -608,39 +612,39 @@ export function stepViewJs(): string {
 			baselines: localize('scaffoldViews.groupBaselines', "Line"),
 			regions: localize('scaffoldViews.groupRegions', "Region"),
 		},
-		toplines: localize('scaffoldViews.toplines', "Its lines are traced along the tops of the letters."),
-		centrelines: localize('scaffoldViews.centrelines', "Its lines are traced through the middle of the letters."),
-		baselines: localize('scaffoldViews.baselines', "Its lines are traced along their baselines."),
-		bounding: localize('scaffoldViews.bounding', "The outlines of the lines stop at the edges of: {0}."),
+		toplines: localize('scaffoldViews.toplines', "It traces each line along the top of its letters."),
+		centrelines: localize('scaffoldViews.centrelines', "It traces each line through the middle of its letters."),
+		baselines: localize('scaffoldViews.baselines', "It traces each line along the bottom of its letters (the baseline)."),
+		bounding: localize('scaffoldViews.bounding', "The outline of each line stops at the edges of: {0}."),
 		pageInput: localize('scaffoldViews.pageInput', "Page Image"),
 		pageInputDetail: localize('scaffoldViews.pageInputDetail', "scaled to {0} pixels high, any width, {1}"),
 		output: localize('scaffoldViews.output', "Output"),
-		segmenterOutputDetail: localize('scaffoldViews.segmenterOutputDetail', "the probability of each kind of object at each point"),
+		segmenterOutputDetail: localize('scaffoldViews.segmenterOutputDetail', "how likely each kind of object is at each point of the page"),
 		maps: localize('scaffoldViews.maps', "height {0}, {1} maps"),
 		total: localize('scaffoldViews.total', "{0} weights in all."),
 		weights: localize('scaffoldViews.weights', "{0} weights"),
-		count: localize('scaffoldViews.count', "{0} of {1} labels."),
+		count: localize('scaffoldViews.count', "{0} of {1} labels shown."),
 		characterCount: localize('scaffoldViews.characterCount', "{0} of {1} different characters, {2} in all."),
-		alphabetFound: localize('scaffoldViews.alphabetFound', "The characters wanted, in {0}"),
+		alphabetFound: localize('scaffoldViews.alphabetFound', "The characters expected, from {0}"),
 		input: localize('scaffoldViews.input', "Line Image"),
 		inputDetail: localize('scaffoldViews.inputDetail', "{0} pixels high, any width, {1}"),
 		grey: localize('scaffoldViews.grey', "in grey"),
 		colour: localize('scaffoldViews.colour', "in colour"),
 		convolution: localize('scaffoldViews.convolution', "Convolution"),
-		convolutionDetail: localize('scaffoldViews.convolutionDetail', "{0} kernel, {1} filters"),
+		convolutionDetail: localize('scaffoldViews.convolutionDetail', "looks for {1} patterns in each {0} patch"),
 		groupnorm: localize('scaffoldViews.groupnorm', "Group Normalisation"),
-		groupnormDetail: localize('scaffoldViews.groupnormDetail', "{0} groups"),
+		groupnormDetail: localize('scaffoldViews.groupnormDetail', "evens out the values, in {0} groups"),
 		maxpool: localize('scaffoldViews.maxpool', "Max Pooling"),
-		maxpoolDetail: localize('scaffoldViews.maxpoolDetail', "{0} window"),
+		maxpoolDetail: localize('scaffoldViews.maxpoolDetail', "shrinks the image, keeping the strongest value of each {0} patch"),
 		reshape: localize('scaffoldViews.reshape', "Reshape"),
-		reshapeDetail: localize('scaffoldViews.reshapeDetail', "each column of the line becomes one vector"),
+		reshapeDetail: localize('scaffoldViews.reshapeDetail', "each column of the line becomes one list of numbers"),
 		lstm: localize('scaffoldViews.lstm', "Horizontal Bidirectional LSTM"),
-		lstmDetail: localize('scaffoldViews.lstmDetail', "{0} units each way, along the rows"),
+		lstmDetail: localize('scaffoldViews.lstmDetail', "reads along the line both ways, {0} units each way"),
 		verticalLstm: localize('scaffoldViews.verticalLstm', "Vertical Bidirectional LSTM"),
-		verticalLstmDetail: localize('scaffoldViews.verticalLstmDetail', "{0} units each way, down the columns"),
+		verticalLstmDetail: localize('scaffoldViews.verticalLstmDetail', "reads down the columns both ways, {0} units each way"),
 		linear: localize('scaffoldViews.linear', "Output"),
-		linearDetail: localize('scaffoldViews.linearDetail', "the probability of each label at each column"),
-		dropout: localize('scaffoldViews.dropout', "dropout {0}"),
+		linearDetail: localize('scaffoldViews.linearDetail', "how likely each label is at each point along the line"),
+		dropout: localize('scaffoldViews.dropout', "dropout {0}, in training only"),
 		short: {
 			input: localize('scaffoldViews.shortInput', "Input"),
 			convolution: localize('scaffoldViews.shortConvolution', "Conv"),
@@ -657,18 +661,18 @@ export function stepViewJs(): string {
 		width: localize('scaffoldViews.width', "width ÷ {0}"),
 		blank: localize('scaffoldViews.blank', "blank: no character"),
 		space: localize('scaffoldViews.space', "a space"),
-		compared: localize('scaffoldViews.compared', "Character error rate {0}, word error rate {1}, on {2} pages, in {3}"),
-		comparedPage: localize('scaffoldViews.comparedPage', "Character error rate {0}, word error rate {1}"),
+		compared: localize('scaffoldViews.compared', "Mistakes: {0} of the letters, {1} of the words, over {2} pages, in {3}"),
+		comparedPage: localize('scaffoldViews.comparedPage', "Mistakes: {0} of the letters, {1} of the words"),
 		compareRead: localize('scaffoldViews.compareRead', "Text Read"),
 		compareTruth: localize('scaffoldViews.compareTruth', "Ground Truth"),
-		compareReadDiff: localize('scaffoldViews.compareReadDiff', "Not in the ground truth: read in place of what is there, or read where nothing is"),
-		compareTruthDiff: localize('scaffoldViews.compareTruthDiff', "Not in the text read: read otherwise, or not read"),
+		compareReadDiff: localize('scaffoldViews.compareReadDiff', "Not in the ground truth: misread, or read where there is nothing"),
+		compareTruthDiff: localize('scaffoldViews.compareTruthDiff', "Missing from the text read: misread, or not read"),
 		noRate: localize('scaffoldViews.noRate', "none"),
 		kinds: {
 			blank: localize('scaffoldViews.kindBlank', "Blank"),
 			latin: localize('scaffoldViews.kindLatin', "Latin Letter"),
 			letter: localize('scaffoldViews.kindLetter', "Other Letter"),
-			mark: localize('scaffoldViews.kindMark', "Combining Mark"),
+			mark: localize('scaffoldViews.kindMark', "Accent or Mark"),
 			digit: localize('scaffoldViews.kindDigit', "Digit"),
 			sign: localize('scaffoldViews.kindSign', "Punctuation or Sign"),
 		},
@@ -1587,7 +1591,8 @@ export function stepViewJs(): string {
 			// The normalization form the characters of the alphabet are written in, said above its table
 			var form = view.querySelector('.check-internal .alphabet-form');
 			form.hidden = segmenter;
-			form.textContent = segmenter ? '' : typeof checks.normalization === 'string' && checks.normalization ? fillText(text.formNamed, { '0': checks.normalization }) : text.formAssumed;
+			var named = typeof checks.normalization === 'string' ? checks.normalization : '';
+			form.textContent = segmenter ? '' : named === 'NFD' ? text.formNFD : named === 'NFC' ? text.formNFC : named ? fillText(text.formOther, { '0': named }) : text.formAssumed;
 			if (segmenter) {
 				var named = !!checks.classes_match;
 				checkLine(box, named ? 'ok' : 'bad', named ? fillText(text.mapsMatch, { '0': numberText(outputs) }) : fillText(text.mapsDiffer, { '0': numberText(checks.classes), '1': numberText(outputs) }));
@@ -1794,7 +1799,7 @@ export function stepViewJs(): string {
 		// A value of a model's metadata in words
 		function metadataText(key, value) {
 			var text = VIEW_TEXT.check;
-			if (key === 'normalization') { return value === 'none' ? text.noneNamed : String(value); }
+			if (key === 'normalization') { return value === 'none' ? text.noneNamed : value === 'NFD' ? text.nfdValue : value === 'NFC' ? text.nfcValue : String(value); }
 			if (key === 'best_accuracy') { return typeof value === 'number' ? (value * 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : String(value); }
 			if (key === 'topline') { return value ? text.toplinesValue : text.baselinesValue; }
 			if (key === 'seg_type') { return value === 'baselines' ? text.baselinesValue : String(value); }

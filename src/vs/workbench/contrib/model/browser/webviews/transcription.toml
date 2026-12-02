@@ -11,7 +11,7 @@ title = "Transcription"
 viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
-intro = "Transcription reads the text of a manuscript by automatic text recognition, with `Seshat.jl` in the Julia REPL: a segmentation model finds the text lines of each page, a recognition model reads each line, and the text read is measured against a ground truth. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription made by hand, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet."
 
 [[packages]]
 name = "Seshat.jl"
@@ -22,25 +22,25 @@ minimum = "0.1.2"
 name = "Overview"
 file = "transcription/overview.md"
 bundled = true
-description = "What the Transcription page does, the files it reads, and how a line is read from its image"
+description = "What the Transcription page does, step by step, and the files it reads and writes"
 
 [[wikis]]
 name = "Factsheet"
 file = "transcription/factsheet.md"
 bundled = true
-description = "The model, its training data and licence, the files the page reads and writes, and the Julia functions it runs"
+description = "The models, the data they were trained on and their licences, the files the page reads and writes, and the Julia functions it runs"
 
 [[wikis]]
 name = "Training Corpora"
 file = "transcription/training-corpora.md"
 bundled = true
-description = "The corpora of manuscripts with their transcriptions that models of automatic transcription are trained and tested on"
+description = "Collections of manuscript pages with transcriptions made by hand, on which reading models are trained and tested"
 
 [[wikis]]
 name = "Beyond CATMuS Medieval"
 file = "transcription/beyond-catmus.md"
 bundled = true
-description = "What the panel reads on a page beyond the text the recognition model returns: the words in red ink (rubrication) and the words struck through in red (corrections), and how they are told; and the check that a recognition model has one character for each output"
+description = "What the page does beyond the text itself: words in red ink, words crossed out in red, how a model's list of characters is checked, and reading mirror writing"
 
 [[references]]
 separator = true
@@ -104,12 +104,12 @@ key = "Whi2026a"
 id = "document"
 part = "Datasets"
 title = "Document"
-intro = "The pages of the document, and the direction its text is written in."
+intro = "The pages to read, and the direction the writing runs in."
 
 [[steps.substeps]]
 id = "images"
 title = "Image Files"
-intro = "The image of a page, a JPEG or PNG file, or a folder of them, the pages of a manuscript, in the order of their names: write its path and click OK, or choose it. Left empty, the pages are the example's, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded the first time."
+intro = "The photograph of a page (a JPEG or PNG file), or a folder of them for several pages, read in the order of their names. Write the path and click OK, or choose it. Left empty, the example is used: seven pages of a 14th-century Latin manuscript in Leipzig (Universitätsbibliothek, Ms 758, folios 228r to 231r), downloaded the first time."
 code = '''
 using Seshat
 using Downloads: download
@@ -130,7 +130,7 @@ println(length(image_files), " pages: ", join(basename.(image_files), ", "))
 [[steps.substeps.inputs]]
 id = "page"
 label = "Page Image"
-tooltip = "A JPEG or PNG file of the page, or a folder of them, each a page, in the order of their names (f9 before f10): its path, or a name alone in the folder of the example (data/examples of the open Pollis Cabinet, otherwise in Pollis's own folder). Choose a Page... and Choose a Folder... open at data/manuscripts of the Pollis Cabinet, where Paleography saves the pages of manuscripts."
+tooltip = "A JPEG or PNG file, or a folder of them, one file per page, read in the order of their names (f9 comes before f10). Write its full path, or only a file name to use the example's folder (data/examples in the Pollis Cabinet). The Choose buttons open at data/manuscripts in the Pollis Cabinet, where Paleography saves manuscript pages."
 default = "leipzig_ms758"
 defaultFolder = "data/examples"
 chooseFrom = "data/manuscripts"
@@ -145,7 +145,7 @@ downloadNames = ["UBL_Ms758_228r.jpg", "UBL_Ms758_228v.jpg", "UBL_Ms758_229r.jpg
 [[steps.substeps]]
 id = "direction"
 title = "Text Directionality"
-intro = "The direction of the lines on the page, for the segmentation of Step 5, and of the characters in a line, for the order of the text read in Step 6, by the Unicode Bidirectional Algorithm."
+intro = "Which way the writing runs. Step 5 uses it to put the lines of a page in order, and Step 6 to put the letters of each line in order."
 cite = "GL2025a"
 code = '''
 {{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing  # each line in the direction of its first strong character
@@ -153,6 +153,19 @@ code = '''
 {{?direction=rtl}}text_direction, base_direction = "horizontal-rl", :R
 {{?direction=ttb}}text_direction, base_direction = "vertical-rl", nothing  # columns from top to bottom, the first on the right
 {{?direction=ttbl}}text_direction, base_direction = "vertical-lr", nothing  # columns from top to bottom, the first on the left, as in Mongolian
+{{?direction=mirror}}text_direction, base_direction = "horizontal-lr", :L  # mirror writing: each page turned over, then read from left to right
+page_images = image_files  # the images the models read
+{{?direction=mirror}}using Seshat: FileIO  # the package Seshat reads and saves images with
+{{?direction=mirror}}mirror_folder = joinpath(document_folder, "mirrored")  # each page turned over, under its own name
+{{?direction=mirror}}mkpath(mirror_folder)
+{{?direction=mirror}}page_images = map(image_files) do image_file
+{{?direction=mirror}}	mirrored_file = joinpath(mirror_folder, basename(image_file))
+{{?direction=mirror}}	if !isfile(mirrored_file) || mtime(mirrored_file) < mtime(image_file)
+{{?direction=mirror}}		FileIO.save(mirrored_file, reverse(FileIO.load(image_file); dims = 2))  # left and right swapped
+{{?direction=mirror}}	end
+{{?direction=mirror}}	mirrored_file
+{{?direction=mirror}}end
+{{?direction=mirror}}println(length(page_images), " pages turned over in ", mirror_folder)
 println("Lines: ", text_direction, "; characters: ", something(base_direction, "the direction of each line's first strong character"))
 '''
 
@@ -160,12 +173,12 @@ println("Lines: ", text_direction, "; characters: ", something(base_direction, "
 id = "direction"
 label = "Text Directionality"
 kind = "radio"
-tooltip = "Automatic: each line in the direction of its first strong character, as in a document of several scripts. Left to Right for Latin and the other scripts of Europe. Right to Left for Arabic, Hebrew and Syriac: the lines are ordered from the right and the text read put in the order of reading. Top to Bottom: lines written in columns, the first on the right, as in Chinese and Japanese, or on the left, as in Mongolian."
+tooltip = "Automatic: each line takes the direction of its first letter, useful when a document mixes scripts. Left to Right: Latin and the other European scripts. Right to Left: Arabic, Hebrew and Syriac. Top to Bottom: writing in columns, starting on the right (Chinese, Japanese) or on the left (Mongolian). Mirror Writing: letters written backwards, from right to left, as in Leonardo da Vinci's notebooks; each page is turned over, as in a mirror, and read from left to right."
 default = "auto"
 
 [[steps.substeps.inputs.options]]
 value = "auto"
-label = "Automatic (First Strong Character)"
+label = "Automatic (by the First Letter)"
 
 [[steps.substeps.inputs.options]]
 value = "ltr"
@@ -183,10 +196,14 @@ label = "Top to Bottom (Columns from the Right)"
 value = "ttbl"
 label = "Top to Bottom (Columns from the Left)"
 
+[[steps.substeps.inputs.options]]
+value = "mirror"
+label = "Mirror Writing (Leonardo da Vinci)"
+
 [[steps]]
 id = "alphabet"
 title = "Alphabet"
-intro = "The characters the transcription should have, and how often each occurs: from a transcription of the document or of others like it, or typed. Counted in two of the Unicode Normalization Forms, side by side: a letter and its marks apart (NFD), and composed into one character where Unicode has one (NFC)."
+intro = "The characters you expect in the text, and how often each one appears. They come from an existing transcription of the document, or of similar ones, or you type them. Step 4 uses this list to check that the reading model knows all of them. Two tables show the list in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
 cite = "Whi2026a"
 code = '''
 using Downloads: download
@@ -201,10 +218,10 @@ using Downloads: download
 {{?alphabet=file}}end
 {{?alphabet=file}}alphabet_text = transcription_text(alphabet_path)  # the text of its lines; a .txt file as it is
 {{?alphabet=typed}}alphabet_text = raw"""{{alphabetText}}"""
-# The characters wanted, spaces left out, the most frequent first, counted in two normalization forms
-decomposed = count_characters(alphabet_text, :NFD)  # a letter and its marks apart: é is e and the acute accent
-composed = count_characters(alphabet_text, :NFC)    # composed where Unicode can: é is one character
-show_alphabet(decomposed; form = :NFD)  # each with its code point, count, kind and note
+# The characters expected, spaces left out, the most frequent first, counted in two ways
+decomposed = count_characters(alphabet_text, :NFD)  # NFD: each accent a character of its own, so é is e and an accent
+composed = count_characters(alphabet_text, :NFC)    # NFC: an accented letter one character where possible, so é is é
+show_alphabet(decomposed; form = :NFD)  # each with its Unicode code, count, kind and note
 show_alphabet(composed; form = :NFC)
 write_alphabet(joinpath(document_folder, "alphabet.json"), :NFD => decomposed, :NFC => composed)  # for the Alphabet windows
 '''
@@ -213,7 +230,7 @@ write_alphabet(joinpath(document_folder, "alphabet.json"), :NFD => decomposed, :
 id = "alphabet"
 label = "Characters Wanted"
 kind = "radio"
-tooltip = "From a Transcription: the characters of the text of an ALTO or PAGE file, or of a .txt file, or of a folder of them. Typed: the characters written in the box."
+tooltip = "From a Transcription: take the characters from an existing transcription (an ALTO, PAGE or .txt file, or a folder of them). Typed: type the characters yourself."
 default = "file"
 
 [[steps.inputs.options]]
@@ -229,7 +246,7 @@ input = "alphabetText"
 [[steps.inputs]]
 id = "alphabetFile"
 label = "Transcription"
-tooltip = "An ALTO or PAGE file with the text of its lines, a .txt file, or a folder of them. Left empty, the example's ground truth, in data/examples/leipzig_ms758/ground_truth."
+tooltip = "An existing transcription of the pages: an ALTO or PAGE file (formats that transcription tools save in), a .txt file, or a folder of them. Left empty, the example's transcription made by hand."
 default = "leipzig_ms758/ground_truth"
 defaultFolder = "data/examples"
 downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
@@ -245,25 +262,25 @@ okRuns = true
 id = "alphabetText"
 label = "Characters"
 kind = "textarea"
-tooltip = "The characters wanted, or a text that has them: each character other than a space counts."
+tooltip = "Type the characters you expect, or paste a text that contains them. Every character except spaces is counted."
 default = "abcdefghilmnopqrstuxyz ꝑ ꝓ ꝗ ꝯ ꝫ ⁊"
 okRuns = true
 
 [[steps.views]]
 kind = "alphabet"
 file = "{{page:dir}}/alphabet.json"
-empty = "The characters wanted, with their counts, show here once OK, or the code of this step, has run in the Julia REPL."
+empty = "The characters, and how often each appears, show here once you click OK or run this step."
 
 [[steps]]
 id = "architecture"
 part = "Models"
 title = "Neural Network Architecture"
-intro = "What each model is made of, read from its file before its weights are loaded: its layers in order, each said in words (a convolution, a pooling, an LSTM...) beside its code in VGSL, the short notation in which the model's file describes its network, and whether `Seshat.jl` can run that layer. A model with a layer it cannot run cannot be loaded in Step 4."
+intro = "A model is a neural network: a series of layers, each transforming the image a little, until the last one gives the answer. This step shows the layers of each model, read from its file before anything is loaded. A short code called VGSL describes them. If `Seshat.jl` cannot run one of the layers, the model cannot be used in Step 4."
 
 [[steps.substeps]]
 id = "segmentationArchitecture"
 title = "Segmentation"
-intro = "The model's layers, read from its file, or those of a VGSL specification written in its place, drawn with OK: a way to check a specification."
+intro = "The layers of the model that finds the lines on a page. You can also type a VGSL code of your own and click OK to see the layers it describes."
 code = '''
 {{?segmenter=default}}segmenter_file = model_path(:default_segmentation)  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}isempty(strip(raw"{{segmenterFile}}")) && error("Import: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
@@ -274,7 +291,7 @@ println(segmenter_specification.vgsl)
 for layer in segmenter_specification.layers
 	println(rpad(layer.vgsl, 22), layer.layer, layer.computed ? "" : "  (not computed by Seshat)")
 end
-# The VGSL written in the field, or else the model's own, built without weights: its layers shown under this code
+# The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
 {{?segmenter=default}}segmenter_vgsl, segmenter_name = strip(raw"""{{segmenterVgsl}}"""), "Default Segmentation Model"
 {{?segmenter=own}}segmenter_vgsl, segmenter_name = strip(raw"""{{segmenterOwnVgsl}}"""), basename(segmenter_file)
 isempty(segmenter_vgsl) && (segmenter_vgsl = segmenter_specification.vgsl)
@@ -286,7 +303,7 @@ write_vgsl_summary(joinpath(document_folder, "segmentation.architecture.json"), 
 id = "segmenter"
 label = "Segmentation Model"
 kind = "radio"
-tooltip = "Default Segmentation Model: the model that finds the text lines of a page unless another is imported (5 MB), downloaded the first time. Import: a segmentation model of your own, a .mlmodel or .safetensors file, whose layers Seshat.jl computes when they are of the kinds it reads."
+tooltip = "Default Segmentation Model: the standard model for finding lines (5 MB), downloaded the first time. Import: a model file of your own (.mlmodel or .safetensors)."
 default = "default"
 
 [[steps.substeps.inputs.options]]
@@ -302,7 +319,7 @@ input = "segmenterFile"
 [[steps.substeps.inputs]]
 id = "segmenterFile"
 label = "Segmentation Model File"
-tooltip = "A segmentation model, a .mlmodel or .safetensors file, with the layers and weights of a network that finds baselines. The name greyed in the field is only an example."
+tooltip = "A model that finds lines, saved as a .mlmodel or .safetensors file. The grey name in the box is only an example."
 default = ""
 placeholder = "my_segmentation_model.safetensors or my_segmentation_model.mlmodel"
 chooseLabel = "Choose a Model..."
@@ -315,7 +332,7 @@ label = "VGSL Specification"
 kind = "textarea"
 okRuns = true
 newRow = true
-tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces, such as Cr3,3,32 (a convolution) or Lbx32 (an LSTM along the width). Left empty, that of the Default Segmentation Model, greyed here. OK runs this step and draws the layers."
+tooltip = "A short code describing the network: the size of the image it takes, in square brackets, then its layers separated by spaces, such as Cr3,3,32 (a convolution) or Lbx32 (an LSTM). Left empty, the default model's code, shown in grey. OK runs this step and draws the layers."
 default = ""
 placeholder = "[1,1800,0,3 Cr7,7,64,2,2 Gn32 Cr3,3,128,2,2 Gn32 Cr3,3,128 Gn32 Cr3,3,256 Gn32 Cr3,3,256 Gn32 Lbx32 Lby32 Cr1,1,32 Gn32 Lby32 Lbx32 O2l4]"
 when = "segmenter=default"
@@ -325,7 +342,7 @@ id = "segmenterOwnVgsl"
 label = "VGSL Specification"
 kind = "textarea"
 okRuns = true
-tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces. Left empty, that of the model file imported. OK runs this step and draws the layers."
+tooltip = "A short code describing the network, as above. Left empty, the code stored in the model file you imported. OK runs this step and draws the layers."
 default = ""
 placeholder = "Left empty, the VGSL of the model file"
 when = "segmenter=own"
@@ -333,12 +350,12 @@ when = "segmenter=own"
 [[steps.substeps.views]]
 kind = "architecture"
 file = "{{page:dir}}/segmentation.architecture.json"
-empty = "The layers of the VGSL show here once OK, or Run, has run the code of this step in the Julia REPL."
+empty = "The layers show here once you click OK or Run."
 
 [[steps.substeps]]
 id = "recognitionArchitecture"
 title = "Recognition"
-intro = "The model's layers, read from its file, or those of a VGSL specification written in its place, drawn with OK: a way to check a specification."
+intro = "The layers of the model that reads each line. You can also type a VGSL code of your own and click OK to see the layers it describes."
 code = '''
 {{?recognizer=catmus}}recognizer_file = model_path(:catmus_medieval)  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recognizer=own}}isempty(strip(raw"{{modelFile}}")) && error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
@@ -349,7 +366,7 @@ println(recognizer_specification.vgsl)
 for layer in recognizer_specification.layers
 	println(rpad(layer.vgsl, 22), layer.layer, layer.computed ? "" : "  (not computed by Seshat)")
 end
-# The VGSL written in the field, or else the model's own, built without weights: its layers shown under this code
+# The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
 {{?recognizer=catmus}}recognizer_vgsl, recognizer_name = strip(raw"""{{recognizerVgsl}}"""), "CATMuS Medieval 1.6.2"
 {{?recognizer=own}}recognizer_vgsl, recognizer_name = strip(raw"""{{recognizerOwnVgsl}}"""), basename(recognizer_file)
 isempty(recognizer_vgsl) && (recognizer_vgsl = recognizer_specification.vgsl)
@@ -361,7 +378,7 @@ write_vgsl_summary(joinpath(document_folder, "recognition.architecture.json"), r
 id = "recognizer"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, a neural network trained on the lines of more than 200 medieval manuscripts, downloaded from Zenodo the first time. Import: a recognition model of your own, a .mlmodel (Core ML) or .safetensors file, whose layers Seshat.jl computes when they are of the kinds it reads."
+tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time. Import: a model file of your own (.mlmodel or .safetensors)."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -377,7 +394,7 @@ input = "modelFile"
 [[steps.substeps.inputs]]
 id = "modelFile"
 label = "Recognition Model File"
-tooltip = "A recognition model, a .mlmodel or .safetensors file, with the layers, weights and alphabet of a network that reads text lines. The name greyed in the field is only an example."
+tooltip = "A model that reads lines of text, saved as a .mlmodel or .safetensors file. The grey name in the box is only an example."
 default = ""
 placeholder = "my_recognition_model.safetensors or my_recognition_model.mlmodel"
 chooseLabel = "Choose a Model..."
@@ -390,7 +407,7 @@ label = "VGSL Specification"
 kind = "textarea"
 okRuns = true
 newRow = true
-tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces, such as Cr3,13,32 (a convolution), Mp2,2 (a max-pooling) or Lbx200 (an LSTM along the width). Left empty, that of CATMuS Medieval, greyed here. OK runs this step and draws the layers."
+tooltip = "A short code describing the network: the size of the image it takes, in square brackets, then its layers separated by spaces, such as Cr3,13,32 (a convolution), Mp2,2 (a pooling) or Lbx200 (an LSTM). Left empty, the code of CATMuS Medieval, shown in grey. OK runs this step and draws the layers."
 default = ""
 placeholder = "[1,120,0,1 Cr3,13,32 Do0.1,2 Mp2,2 Cr3,13,32 Do0.1,2 Mp2,2 Cr3,9,64 Do0.1,2 Mp2,2 Cr3,9,64 Do0.1,2 S1(1x0)1,3 Lbx200 Do0.1,2 Lbx200 Do0.1,2 Lbx200 Do O1c252]"
 when = "recognizer=catmus"
@@ -400,7 +417,7 @@ id = "recognizerOwnVgsl"
 label = "VGSL Specification"
 kind = "textarea"
 okRuns = true
-tooltip = "The network in VGSL: its input in square brackets (batch, height, width, channels), then its layers apart by spaces. Left empty, that of the model file imported. OK runs this step and draws the layers."
+tooltip = "A short code describing the network, as above. Left empty, the code stored in the model file you imported. OK runs this step and draws the layers."
 default = ""
 placeholder = "Left empty, the VGSL of the model file"
 when = "recognizer=own"
@@ -408,17 +425,17 @@ when = "recognizer=own"
 [[steps.substeps.views]]
 kind = "architecture"
 file = "{{page:dir}}/recognition.architecture.json"
-empty = "The layers of the VGSL show here once OK, or Run, has run the code of this step in the Julia REPL."
+empty = "The layers show here once you click OK or Run."
 
 [[steps]]
 id = "weights"
 title = "Load and Check Parameter Weights"
-intro = "Builds each network of Step 3 in Julia with its weights, ready to run: those of the default model, or imported from a file, such as a model fine-tuned from it. Weights from another file than the architecture of Step 3 are checked against it."
+intro = "The layers of a model are only an empty shape until they are filled with the numbers it learnt in training, called its weights. This step loads the weights of each model, then tests that they fit."
 
 [[steps.substeps]]
 id = "segmentationWeights"
 title = "Load Segmentation Parameter Weights"
-intro = "The segmentation network built in Julia with its weights: those of the Default Segmentation Model, or of a model file of your own. The metadata of the weights shows under the code."
+intro = "Loads the weights of the model that finds lines: those of the Default Segmentation Model, or of a model file of your own. The information stored with the weights shows under the code."
 code = '''
 {{?segmenterWeights=default}}segmenter_weights, segmenter_weights_name = model_path(:default_segmentation), "Default Segmentation Model"
 {{?segmenterWeights=own}}isempty(strip(raw"{{segmenterWeightsFile}}")) && error("Import: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
@@ -433,7 +450,7 @@ write_model_summary(joinpath(document_folder, "segmentation.weights.json"), segm
 id = "segmenterWeights"
 label = "Parameter Weights"
 kind = "radio"
-tooltip = "Default Segmentation Model: the weights of the default segmentation model, downloaded the first time (5 MB). Import: the weights of a segmentation model of your own, a .safetensors or .mlmodel file, such as one fine-tuned with Seshat's fine_tune. Either is checked against the architecture of Step 3.1."
+tooltip = "Default Segmentation Model: the standard weights (5 MB), downloaded the first time. Import: the weights of a model of your own, a .safetensors or .mlmodel file, for example one you trained further. Step 4.2 tests them."
 default = "default"
 
 [[steps.substeps.inputs.options]]
@@ -449,7 +466,7 @@ input = "segmenterWeightsFile"
 [[steps.substeps.inputs]]
 id = "segmenterWeightsFile"
 label = "Segmentation Model File"
-tooltip = "A segmentation model, a .safetensors or .mlmodel file, whose weights are checked against the architecture of Step 3.1, such as one fine-tuned from the default segmentation model. The name greyed in the field is only an example."
+tooltip = "A model that finds lines, as a .safetensors or .mlmodel file, for example one you trained further from the default model. The grey name in the box is only an example."
 default = ""
 placeholder = "my_fine_tuned_segmentation_model.safetensors"
 chooseLabel = "Choose a Model..."
@@ -459,15 +476,15 @@ when = "segmenterWeights=own"
 [[steps.substeps.views]]
 kind = "weights"
 file = "{{page:dir}}/segmentation.weights.json"
-empty = "The metadata of the weights shows here once the code of this step has run in the Julia REPL."
+empty = "The information stored with the weights shows here once this step has run."
 
 [[steps.substeps]]
 id = "segmentationChecks"
 title = "Check Segmentation Parameter Weights"
-intro = "Tests the weights of Step 4.1 twice, each test in a box under the code. Concordance Between Target Architecture and Implied Architecture from Weights: the weights against the target architecture of Step 3.1, layer by layer, the two networks zipped together, even when the weights come from the file of that architecture, as the default model's do, and are the same. Internal Consistency Appraisal: the file of the weights against itself, each map its last layer is built to give named once, as the start or the end of a line, a line or a region."
+intro = "Two tests, each in its own box under the code. A: do the weights fit the layers of Step 3.1? The two are compared layer by layer and zipped together, even when they come from the same file and must fit. B: is the file of the weights sound? Each map the model draws of a page (start of a line, end of a line, line, region) must have one name."
 code = '''
-# (A) the weights against the target architecture of Step 3.1, layer by layer, which holds by construction when they
-# come from its file; (B) the file of the weights against itself: each map of the output named once
+# A: do the weights fit the layers of Step 3.1? (They always do when both come from the same file.)
+# B: is the file of the weights sound? Each map the model draws of a page must have one name.
 segmenter_checks = check_model(segmenter, segmenter_vgsl; source = segmenter_weights, architecture = segmenter_file)
 show_checks(segmenter_checks)
 # The tests, shown under this code
@@ -479,12 +496,12 @@ write_model_summary(joinpath(document_folder, "segmentation.model.json"), segmen
 kind = "model"
 title = "Segmentation Model"
 file = "{{page:dir}}/segmentation.model.json"
-empty = "The tests show here once the code of this step has run in the Julia REPL."
+empty = "The tests show here once this step has run."
 
 [[steps.substeps]]
 id = "recognitionWeights"
 title = "Load Recognition Parameter Weights"
-intro = "The recognition network built in Julia with its weights: those of the Default Recognition Model, or of a model file of your own. The metadata of the weights shows under the code."
+intro = "Loads the weights of the model that reads lines: those of the Default Recognition Model, or of a model file of your own. The information stored with the weights shows under the code."
 code = '''
 {{?recognizerWeights=default}}recognizer_weights, recognizer_weights_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2"
 {{?recognizerWeights=own}}isempty(strip(raw"{{recognizerWeightsFile}}")) && error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
@@ -499,7 +516,7 @@ write_model_summary(joinpath(document_folder, "recognition.weights.json"), model
 id = "recognizerWeights"
 label = "Parameter Weights"
 kind = "radio"
-tooltip = "Default Recognition Model: the weights of CATMuS Medieval 1.6.2, downloaded from Zenodo the first time (16 MB). Import: the weights of a recognition model of your own, a .safetensors or .mlmodel file, such as one fine-tuned with Seshat's fine_tune. Either is checked against the architecture of Step 3.2."
+tooltip = "Default Recognition Model: the weights of CATMuS Medieval 1.6.2 (16 MB), downloaded the first time. Import: the weights of a model of your own, a .safetensors or .mlmodel file, for example one you trained further. Step 4.4 tests them."
 default = "default"
 
 [[steps.substeps.inputs.options]]
@@ -515,7 +532,7 @@ input = "recognizerWeightsFile"
 [[steps.substeps.inputs]]
 id = "recognizerWeightsFile"
 label = "Recognition Model File"
-tooltip = "A recognition model, a .safetensors or .mlmodel file, whose weights are checked against the architecture of Step 3.2, such as one fine-tuned from CATMuS Medieval. The name greyed in the field is only an example."
+tooltip = "A model that reads lines, as a .safetensors or .mlmodel file, for example one you trained further from CATMuS Medieval. The grey name in the box is only an example."
 default = ""
 placeholder = "my_fine_tuned_recognition_model.safetensors"
 chooseLabel = "Choose a Model..."
@@ -525,16 +542,16 @@ when = "recognizerWeights=own"
 [[steps.substeps.views]]
 kind = "weights"
 file = "{{page:dir}}/recognition.weights.json"
-empty = "The metadata of the weights shows here once the code of this step has run in the Julia REPL."
+empty = "The information stored with the weights shows here once this step has run."
 
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check Recognition Parameter Weights"
-intro = "Tests the weights of Step 4.3 three times, each test in a box under the code. Concordance Between Target Architecture and Implied Architecture from Weights: the weights against the target architecture of Step 3.2, layer by layer, the two networks zipped together, even when the weights come from the file of that architecture, as CATMuS Medieval's do, and are the same. Internal Consistency Appraisal: the file of the weights against itself, one character for each output of its last layer, and the blank. Coverage: which characters of Step 2, counted in the normalization form of the model's alphabet, it has; a character not in the alphabet is never read."
+intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model know every character you expect (Step 2)? A character it does not know can never be written."
 code = '''
-# (A) the weights against the target architecture of Step 3.2, layer by layer, which holds by construction when they
-# come from its file; (B) the file of the weights against itself: one character for each output and the blank;
-# (C) the characters of Step 2, counted in the alphabet's normalization form (NFD when the model names none)
+# A: do the weights fit the layers of Step 3.2? (They always do when both come from the same file.)
+# B: is the file of the weights sound? Its list of characters must give one character to each output.
+# C: does the model know every character of Step 2? A character it does not know is never written.
 model_checks = check_model(model, recognizer_vgsl; text = alphabet_text, source = recognizer_weights, architecture = recognizer_file)
 show_checks(model_checks)
 # The tests, shown under this code
@@ -545,22 +562,23 @@ write_model_summary(joinpath(document_folder, "recognition.model.json"), model;
 [[steps.substeps.views]]
 kind = "model"
 file = "{{page:dir}}/recognition.model.json"
-empty = "The tests show here once the code of this step has run in the Julia REPL."
+empty = "The tests show here once this step has run."
 
 [[steps]]
 id = "segmentation"
 part = "Transcription"
 title = "Segmentation Phase"
-intro = "Finds the text lines of each page, the baseline and outline of each and their reading order. Step 6.1 can read lines of your own instead, and then skips this step."
+intro = "Finds the lines of writing on each page, and the order to read them in. If you already have the lines (Step 6.1), you can skip this step."
 
 [[steps.substeps]]
 id = "segment"
 title = "Run the Segmentation Model"
 sets = "lines=find"
-intro = "The network of Step 4.1 gives for each pixel of the page the probability of a baseline, of the start or end of a line, and of a text region; the lines are traced from these maps, outlined and put in reading order. With a folder, every page is segmented, one after the other."
+intro = "The model of Step 4.1 marks every point of the page with how likely it is to lie on a line, at the start or end of a line, or in a block of text. The lines are traced from these marks and put in reading order. With a folder, each page is done in turn."
 code = '''
-segmentations = map(image_files) do image_file
-	segmentation = segment(segmenter, read_image(image_file); path = basename(image_file), text_direction)
+segmentations = map(image_files, page_images) do image_file, page_image
+	# The lines file, saved next to the page, names the image the lines were found on
+	segmentation = segment(segmenter, read_image(page_image); path = relpath(page_image, dirname(image_file)), text_direction)
 	println(length(segmentation.lines), " lines found on ", basename(image_file))
 	segmentation
 end
@@ -570,7 +588,7 @@ end
 id = "saveLines"
 title = "Save the Lines"
 sets = "lines=find"
-intro = "Writes the lines of each page next to its image, in an ALTO or PAGE file of the image's name."
+intro = "Saves the lines of each page in a file next to its image, in ALTO or PAGE, two standard formats that other transcription tools also read."
 code = '''
 lines_files = map(zip(image_files, segmentations)) do (image_file, segmentation)
 	lines_file = splitext(image_file)[1] * ".{{format}}.xml"
@@ -585,7 +603,7 @@ println(length(lines_files), " lines files written: ", join(basename.(lines_file
 id = "format"
 label = "Layout Format"
 kind = "radio"
-tooltip = "ALTO (name.alto.xml) or PAGE (name.page.xml), the image's name with the ending of its format. Step 6 reads either."
+tooltip = "ALTO saves as name.alto.xml, PAGE as name.page.xml, after the image's name. Step 6 reads either."
 default = "alto"
 
 [[steps.substeps.inputs.options]]
@@ -609,12 +627,12 @@ end
 [[steps.substeps.views]]
 kind = "layout"
 file = "{{page:stem}}.{{format}}.xml"
-empty = "The lines show here, drawn on the page image, once Step 5.2 has saved them."
+empty = "The lines show here, drawn on the page, once Step 5.2 has saved them."
 
 [[steps]]
 id = "recognition"
 title = "Recognition Phase"
-intro = "Reads each line of each page with the recognition model of Step 4.3, cut out along its baseline and outline, on the threads of the Julia REPL."
+intro = "Reads each line of each page with the model of Step 4.3."
 
 [[steps.substeps]]
 id = "lines"
@@ -640,7 +658,7 @@ end
 id = "lines"
 label = "Lines"
 kind = "radio"
-tooltip = "The Lines of Step 5: those the segmentation model found. A Lines File of Your Own: an ALTO or PAGE file with the baseline and outline of each line of a page and their reading order, or a folder of them; Step 5 is then skipped."
+tooltip = "The Lines of Step 5: the lines the model found. A Lines File of Your Own: an ALTO or PAGE file that already gives the lines of a page, or a folder of them; Step 5 can then be skipped."
 default = "find"
 
 [[steps.substeps.inputs.options]]
@@ -655,7 +673,7 @@ input = "linesFile"
 [[steps.substeps.inputs]]
 id = "linesFile"
 label = "Lines File"
-tooltip = "An ALTO or PAGE file next to the page image it names or in the folder below it, or a folder of them, each a page, in the order of their names. Left empty, the example's ground truth, in data/examples/leipzig_ms758/ground_truth."
+tooltip = "An ALTO or PAGE file next to the page image it names, or a folder of them, read in the order of their names. Left empty, the lines of the example's transcription made by hand."
 default = "leipzig_ms758/ground_truth"
 defaultFolder = "data/examples"
 downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
@@ -671,7 +689,7 @@ when = "lines=own"
 kind = "layout"
 file = "{{linesFile}}"
 when = "lines=own"
-empty = "The lines show here, drawn on the page image, once a lines file is taken."
+empty = "The lines show here, drawn on the page, once a lines file is chosen."
 
 [[steps.substeps]]
 id = "read"
@@ -687,7 +705,7 @@ end
 [[steps.substeps]]
 id = "rubrication"
 title = "Rubrication Analysis"
-intro = "Tells the words written in red ink (rubrication) from those in black, and finds the words struck through in red (corrections), on the page image in colour, from the columns where the network read their characters."
+intro = "Finds which words are written in red ink (rubrics) and which are crossed out with a red line (corrections), by looking at the colours of the page image."
 code = '''
 predictions = [ink_colours(model, page, lines_read; red_share = {{redShare}}) for (page, lines_read) in zip(pages, predictions)]
 for (page, lines_read) in zip(pages, predictions)
@@ -698,13 +716,13 @@ end
 [[steps.substeps.inputs]]
 id = "redShare"
 label = "Red Share"
-tooltip = "A word is in red ink when at least this share of its ink is red: above 0 and at most 1."
+tooltip = "How much of a word's ink must be red for the word to count as red: a number above 0 and up to 1 (0.5 means half)."
 default = "0.5"
 
 [[steps.substeps]]
 id = "save"
 title = "Save the Transcription"
-intro = "Writes, next to each lines file, the text read on each line (`.transcription.json`) and word by word in ALTO or PAGE (`.transcription.xml`); and next to the page image or the folder, the text of all the pages (`.transcription.txt`) and a LaTeX file for XeLaTeX (`.transcription.tex`), in Junicode, the red words in red."
+intro = "Saves the text read next to the files of the pages: line by line (`.transcription.json`), word by word in ALTO or PAGE (`.transcription.xml`), all the pages as plain text (`.transcription.txt`), and a LaTeX file (`.transcription.tex`) to print it in a medieval font, with the red words in red."
 code = '''
 for (lines_file, page, lines_read) in zip(lines_files, pages, predictions)
 	write_predictions(splitext(lines_file)[1] * ".transcription.json", page, lines_read)
@@ -732,7 +750,7 @@ println("Written: ", basename(document_name), ".transcription.txt and .transcrip
 [[steps.substeps]]
 id = "display"
 title = "Display the Text"
-intro = "The text read on each line beside the page image, its words in red ink in red and those struck through in red struck through: point to a line to see its outline on the image, or to an outline to find its line. A transcription in the lines file is shown under the text read."
+intro = "The text read, beside the page image. Words in red ink show in red, and crossed-out words are crossed out. Point to a line of text to see where it is on the page, or to a place on the page to find its text. If the lines file has a transcription, it shows under the text read."
 
 [[steps.substeps.views]]
 kind = "lineText"
@@ -749,9 +767,9 @@ empty = "The text shows here once Step 6.4 has saved it."
 [[steps.substeps.actions]]
 id = "printText"
 label = "The Text Read"
-desc = "The text read on each line, in the Julia REPL, one line of the page to a line, page after page."
+desc = "Prints the text read in the Julia REPL, page after page, one line of writing to a line."
 code = '''
-# predictions holds what Step 6 read: for each page, one entry per line, in reading order
+# predictions holds what Step 6 read: for each page, one entry for each line, in reading order
 for (page, lines_read) in zip(pages, predictions)
 	println("[", basename(page.image), "]")
 	for prediction in lines_read
@@ -764,12 +782,12 @@ end
 id = "comparison"
 part = "Validation"
 title = "Comparisons"
-intro = "The text read measured against a ground truth, a transcription made by hand: the pages are matched by the names of their images."
+intro = "Compares the text read with a ground truth: a transcription made by hand and taken as correct. Pages are matched by the names of their images."
 
 [[steps.substeps]]
 id = "truth"
 title = "Side by Side with the Ground Truth"
-intro = "The text read on each page beside its ground truth, aligned character by character, what differs in either marked."
+intro = "The text read on each page beside the ground truth, letter by letter, with the differences marked."
 code = '''
 truth_path = expanduser(raw"{{truthFile}}")  # a ground truth file, or a folder of them
 # The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
@@ -780,7 +798,7 @@ if basename(truth_path) == "ground_truth" && basename(dirname(truth_path)) == "l
 		isfile(file) || download("https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/" * basename(file), file)
 	end
 end
-# The lines of each page of a transcription, by the name of its image: an ALTO or PAGE file names it; a .txt file is named after it
+# The lines of each page of a transcription, matched to the page by the name of its image
 page_stem(name) = splitext(basename(name))[1]
 function transcribed_pages(path)
 	transcribed = Dict{String, Vector{String}}()
@@ -805,7 +823,7 @@ println(length(compared), " of ", length(pages), " pages compared")
 [[steps.substeps.inputs]]
 id = "truthFile"
 label = "Ground Truth"
-tooltip = "An ALTO or PAGE file with the transcription of each line of a page, a .txt file named after the page image, or a folder of them. Left empty, the example's ground truth, made in eScriptorium by the CREMMA project, in data/examples/leipzig_ms758/ground_truth."
+tooltip = "The transcription made by hand: an ALTO or PAGE file, a .txt file named after the page image, or a folder of them. Left empty, the example's transcription, made by the CREMMA project."
 default = "leipzig_ms758/ground_truth"
 defaultFolder = "data/examples"
 downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
@@ -819,12 +837,12 @@ chooseFolderLabel = "Choose a Folder..."
 [[steps.substeps.views]]
 kind = "textCompare"
 file = "{{page:dir}}/transcription.comparison.json"
-empty = "The text read and its ground truth show here once the code of this step has run in the Julia REPL."
+empty = "The text read and the ground truth show here once this step has run."
 
 [[steps.substeps]]
 id = "rates"
 title = "Character and Word Error Rates"
-intro = "The characters (or words) to insert, delete or replace to turn the text read into the ground truth, divided by the number of characters (or words) of the ground truth, on each page and on all of them, in NFD, a line break counting as a space."
+intro = "Counts the mistakes: how many letters (or words) must be added, removed or changed to turn the text read into the ground truth, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
 code = '''
 percent(rate) = rate === nothing ? "-" : string(round(100rate; digits = 1), "%")
 println(rpad("Page", 30), lpad("CER", 8), lpad("WER", 8), lpad("Characters", 12), lpad("Words", 8))
@@ -839,12 +857,12 @@ println(rpad("All pages", 30), lpad(percent(total.cer), 8), lpad(percent(total.w
 [[steps.substeps]]
 id = "others"
 title = "Other Combinations"
-intro = "The error rates of this transcription beside those of the recognition model on the lines of the ground truth, which leave out the errors of segmentation, and, when given, of another system's transcription of the same pages."
+intro = "Compares this result with two others: the reading model alone, given the lines of the ground truth, which shows how many mistakes come from finding the lines rather than reading them; and, if you give one, another program's transcription of the same pages."
 code = '''
-# Each combination: its name and the lines it read on each page compared, by the name of its image
+# Each result to compare: its name, and what it read on each page
 combinations = Pair{String, Dict{String, Vector{String}}}[]
 push!(combinations, "This transcription (Steps 5 and 6)" => Dict(page_stem(name) => read for (name, read, _) in compared))
-# The recognition model on the lines of the ground truth, from ALTO or PAGE files with baselines
+# The reading model alone, given the lines of the ground truth (ALTO or PAGE files)
 truth_files = filter(file -> endswith(lowercase(file), ".xml"), page_files(truth_path; extensions = (".xml", ".txt")))
 truth_pages = filter(page -> haskey(truth, page_stem(page.image)) && isfile(page.image) && !isempty(page.lines), read_page.(truth_files))
 isempty(truth_pages) || push!(combinations, "The recognition model on the ground truth's lines" =>
@@ -865,7 +883,7 @@ end
 [[steps.substeps.inputs]]
 id = "otherFile"
 label = "Another System's Transcription"
-tooltip = "Optional: the transcription of the same pages by another system, as ALTO or PAGE files (eScriptorium's, Transkribus's) or .txt files named after the page images, a file or a folder of them."
+tooltip = "Optional: another program's transcription of the same pages (for example from eScriptorium or Transkribus), as ALTO, PAGE or .txt files named after the page images, a file or a folder."
 default = ""
 chooseFrom = "data/manuscripts"
 chooseLabel = "Choose a File..."
