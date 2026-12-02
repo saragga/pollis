@@ -1012,7 +1012,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcription',
-	command: { id: TRANSCRIPTION_ID, title: localize('showExplore.transcribePage', "Transcribe a Page...") },
+	command: { id: TRANSCRIPTION_ID, title: localize('showExplore.transcribeDocument', "Transcribe a Document...") },
 	order: 1,
 });
 
