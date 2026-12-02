@@ -174,12 +174,12 @@ println("Lines: ", text_direction, "; characters: ", something(base_direction, "
 id = "direction"
 label = "Text Directionality"
 kind = "radio"
-tooltip = "Automatic: each line takes the direction of its first letter, useful when a document mixes scripts. Left to Right: Latin and the other European scripts. Right to Left: Arabic, Hebrew and Syriac. Top to Bottom: writing in columns, starting on the right (Chinese, Japanese) or on the left (Mongolian). Mirror Writing: letters written backwards, from right to left, as in Leonardo da Vinci's notebooks; each page is turned over, as in a mirror, and read from left to right."
+tooltip = "Automatic: each line takes the direction of its first strong character, the first letter with a direction of its own (digits, spaces and punctuation have none), useful when a document mixes scripts. Left to Right: the Latin alphabet and the other European scripts. Right to Left: Arabic, Hebrew and Syriac. Top to Bottom: writing in columns, the first on the right (Chinese, Japanese) or on the left (Mongolian, Manchu). Mirror Writing: letters written backwards, from right to left, as in Leonardo da Vinci's notebooks; each page is turned over, as in a mirror, and read from left to right."
 default = "auto"
 
 [[steps.substeps.inputs.options]]
 value = "auto"
-label = "Automatic (by the First Letter)"
+label = "Automatic (by the First Strong Character)"
 
 [[steps.substeps.inputs.options]]
 value = "ltr"
@@ -187,19 +187,19 @@ label = "Left to Right"
 
 [[steps.substeps.inputs.options]]
 value = "rtl"
-label = "Right to Left (Arabic, Hebrew, Syriac)"
+label = "Right to Left"
 
 [[steps.substeps.inputs.options]]
 value = "ttb"
-label = "Top to Bottom (Columns from the Right)"
+label = "Top to Bottom: Columns from the Right"
 
 [[steps.substeps.inputs.options]]
 value = "ttbl"
-label = "Top to Bottom (Columns from the Left)"
+label = "Top to Bottom: Columns from the Left"
 
 [[steps.substeps.inputs.options]]
 value = "mirror"
-label = "Mirror Writing (Leonardo da Vinci)"
+label = "Mirror Writing"
 
 [[steps]]
 id = "alphabet"

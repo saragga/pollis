@@ -427,6 +427,156 @@ Tidying up brings the text read to the rules wanted. This can mean writing accen
 NFC), checking that every character is one the rules allow, writing abbreviations out, and correcting mistakes, by
 hand or with a language model. Corrections are best kept apart from the text read, so that they can be checked.
 
+\section{The direction of writing}\label{sec:directions}
+Scripts run in different directions. The Latin, Greek and Cyrillic alphabets are written in lines from left to right,
+the lines from the top of the page down. Hebrew, Syriac and Arabic are written in lines from right to left. Chinese
+and Japanese, laid out in the traditional way, are written in columns from top to bottom, the first column on the
+right; Mongolian and Manchu in columns from top to bottom, the first on the left. A transcription system needs the
+direction twice:
+\begin{itemize}
+  \item \textbf{To find the lines}, it needs to know whether they run across the page or down it, and in which order
+    to take them and the blocks of text: from the left or from the right. The line-finding model's setting
+    \texttt{text\_direction} says so, with four values: \texttt{horizontal-lr}, \texttt{horizontal-rl},
+    \texttt{vertical-lr} and \texttt{vertical-rl}.
+  \item \textbf{To read a line}, it needs to put the characters it sees in the order a reader meets them. The reading
+    model always looks at a line image from left to right, and gives its characters in the order they stand on the
+    image. The setting \texttt{base\_direction} of \texttt{recognize} says how to put them in reading order:
+    \texttt{:L} (left to right), \texttt{:R} (right to left), or \texttt{nothing}, each line by its first strong
+    character.
+\end{itemize}
+Kraken keeps the two apart, and Seshat.jl after it. \ui{Text Directionality}, step 1.2 of the Transcription page, sets
+both at once, with one of six choices:
+
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{}p{0.31\linewidth}p{0.14\linewidth}p{0.12\linewidth}L@{}}
+\toprule
+\textbf{Choice} & \textbf{Lines} & \textbf{Characters} & \textbf{For} \\
+\midrule
+\ui{Automatic (by the First Strong Character)} & \texttt{horizontal-lr} & \texttt{nothing} & Pages in a left-to-right
+  script, and pages in several scripts, each line in one \\
+\ui{Left to Right} & \texttt{horizontal-lr} & \texttt{:L} & The Latin, Greek and Cyrillic alphabets \\
+\ui{Right to Left} & \texttt{horizontal-rl} & \texttt{:R} & Hebrew, Syriac and Arabic \\
+\ui{Top to Bottom: Columns from the Right} & \texttt{vertical-rl} & \texttt{nothing} & Chinese and Japanese \\
+\ui{Top to Bottom: Columns from the Left} & \texttt{vertical-lr} & \texttt{nothing} & Mongolian and Manchu \\
+\ui{Mirror Writing} & \texttt{horizontal-lr}, on the page turned over & \texttt{:L} & Leonardo da Vinci's
+  notebooks \\
+\bottomrule
+\end{tabularx}
+\medskip
+
+\subsection{What the line-finding model does with the direction}
+The direction does not change how the line-finding model looks at the page: it draws the same maps of the starts and
+ends of lines, of baselines and of blocks of text whatever the choice. It changes two things in what
+\texttt{segment} draws from them.
+\begin{itemize}
+  \item \textbf{Which end a line starts at.} The maps of starts and ends usually settle it. Where they do not, a
+    line across the page (\texttt{horizontal}) is taken to start at its left end, and a line down the page
+    (\texttt{vertical}) at its top.
+  \item \textbf{The order of the lines and blocks.} Of two lines, or two blocks, one above the other, the upper comes
+    first. Of two side by side, with nothing between them, the one on the left comes first with \texttt{lr}, and the
+    one on the right with \texttt{rl}. So a page in two columns starts with the left-hand column with
+    \texttt{horizontal-lr}, and with the right-hand one with \texttt{horizontal-rl}; and a page in columns of
+    writing starts with the rightmost column with \texttt{vertical-rl}, and with the leftmost with
+    \texttt{vertical-lr}. The lines in a block are ordered among themselves, and the block as a whole among the lines
+    outside blocks.
+\end{itemize}
+Each line is then cut out along its outline and straightened along its baseline, so that the baseline runs from left
+to right, its start first (\S\ref{sec:lines}). A column of writing is thus laid on its side, its top on the left, and
+the reading model reads it as it reads a line across the page.
+
+\subsection{Strong characters}
+Unicode gives every character a direction class. The letters of a left-to-right script, the Latin, Greek and Cyrillic
+alphabets, and also Chinese characters, Japanese kana and the Mongolian script, are \emph{strong} left to right
+(Unicode's class L). Hebrew letters are strong right to left (class R), and Arabic, Syriac and Thaana letters are
+strong right to left too (class AL, for Arabic letter). Digits, punctuation, spaces and the marks written over or
+under a letter have no direction of their own: they are \emph{weak} or \emph{neutral}, and take the direction of the
+characters around them. The direction of a line, its \emph{base direction}, decides where a stretch of text in the
+other direction goes, and where the weak and neutral characters at its ends go. \S\ref{sec:rtl} gives the rules.
+
+\subsection{Automatic (by the First Strong Character)}
+The default. The lines are found across the page and taken from the left (\texttt{horizontal-lr}), and each line is
+given its own base direction (\texttt{base\_direction = nothing}): the Unicode Bidirectional Algorithm looks along the
+line for its first strong character, passing over digits, punctuation and spaces, and gives the line that
+character's direction (its rules P2 and P3). A line with no strong character at all, only digits and punctuation, is
+taken as left to right.
+
+The algorithm is applied to the characters in the order the reading model gives them, the order they stand on the
+page from left to right, so the first strong character is the leftmost one. On a line in the Latin alphabet it is a
+Latin letter, the line is left to right, and its text comes out as it was read. On a line wholly in Hebrew it is a
+Hebrew letter, the line is right to left, and its text comes out in reading order, from the right. So
+\ui{Automatic (by the First Strong Character)} suits a page in a left-to-right script, and a page in several scripts
+where each line is in one script: a Latin text with whole lines of Hebrew, or a bilingual glossary written line by
+line.
+
+It goes wrong on a line that mixes the two directions, when the leftmost strong character is not in the script of the
+line. A Hebrew line that ends, on the left, with a word or an abbreviation in Latin letters is taken as left to right,
+and its stretches of Hebrew come out in the wrong order. A Latin line that starts with a Hebrew word is taken as right
+to left, and its stretches of Latin come out in reverse order. For such pages, \ui{Left to Right} or \ui{Right to
+Left} gives every line the direction of the document.
+
+\subsection{Left to Right}
+The lines are found across the page and taken from the left (\texttt{horizontal-lr}), and every line is taken as left
+to right, whatever its characters (\texttt{base\_direction = :L}). For a line wholly in a left-to-right script, the
+text read is the same as with \ui{Automatic (by the First Strong Character)}. The two differ on a line in Latin
+letters that starts with a word in Hebrew, Syriac or Arabic, as when a Christian Hebraist quotes the Bible in Hebrew:
+\ui{Left to Right} keeps the Latin words in their order and puts only the Hebrew word in its own reading order, while
+the automatic choice would take the whole line as right to left. \ui{Left to Right} suits manuscripts and printed
+books in the Latin, Greek and Cyrillic alphabets, and is the direction of the medieval manuscripts in the Latin
+alphabet that CATMuS Medieval was trained on.
+
+\subsection{Right to Left}
+The lines are found across the page and taken from the right (\texttt{horizontal-rl}): a page in two columns starts
+with the right-hand column, as a reader of Hebrew or Arabic expects. Every line is taken as right to left, whatever
+its characters (\texttt{base\_direction = :R}), so a number or a word in Latin letters at either end of a line keeps
+its place, and a number keeps its digits in order. This is the choice for Hebrew, Syriac and Arabic, and for the
+languages written in their alphabets: Persian and Ottoman Turkish in Arabic letters, Yiddish and Judeo-Arabic in
+Hebrew letters. Kraken's documentation advises it for training data in these scripts, because it is the direction
+the models are trained in. CATMuS Medieval does not know these alphabets: a reading model trained on them is needed,
+such as one trained on BiblIA (medieval Hebrew) or Muharaf (handwritten Arabic). \S\ref{sec:rtl} sets out the rules
+by which numbers and words in Latin letters find their places in a right-to-left line.
+
+\subsection{Top to Bottom: Columns from the Right}
+The lines are columns, found down the page and taken from the right (\texttt{vertical-rl}): where the maps of starts
+and ends do not settle it, a column is taken to start at its top; of two columns side by side, the one on the right
+comes first; and of two columns one above the other, as on a page written in two bands, the upper comes first. Each
+column is laid on its side, its top on the left, and read like a line. Its characters are then put in order with the
+automatic choice (\texttt{base\_direction = nothing}): Chinese characters and Japanese kana are strong left to right
+in Unicode, so the text of a column keeps the order in which it was read, from top to bottom. This is the
+traditional layout of Chinese and Japanese books and documents, and of Korean ones written in columns.
+
+Neither CATMuS Medieval nor the reading models made for the Latin alphabet know these scripts: a reading model
+trained on lines of them is needed. Whether the line-finding model finds whole columns on such a page, and not rows
+of characters, is best seen in step 5's window before going on to read; a line-finding model trained on pages
+written in columns can be imported. Small characters set beside a column, such as the readings of Japanese
+\emph{furigana}, may be found as columns of their own.
+
+\subsection{Top to Bottom: Columns from the Left}
+The same as the last, with the columns taken from the left (\texttt{vertical-lr}). This is the layout of the
+traditional Mongolian script and of Manchu, which was written in an alphabet taken from it: columns from top to
+bottom, the first on the left of the page. The Mongolian script is strong left to right in Unicode, so the text of a
+column, read from top to bottom, keeps its order with the automatic choice. As for Chinese and Japanese, a reading
+model trained on the script is needed.
+
+\subsection{Mirror Writing}
+Mirror writing runs from right to left, and each letter is drawn backwards, so the page reads normally only in a
+mirror. Leonardo da Vinci wrote most of his notebooks in it, with his left hand. \ui{Right to Left} is not enough for
+such a page: it changes only the order in which the letters are put, not their shape, and a reading model trained on
+ordinary hands does not know the reversed letters. Kraken's four directions of writing do not include mirror writing.
+
+\ui{Mirror Writing} turns each page over from left to right, as a mirror does, and saves it under the same name in a
+folder \file{mirrored} next to the pages; a page is turned again only when it is new, or has changed since it was last
+turned. The lines are then found on the turned page and taken from the left (\texttt{horizontal-lr}), and read from
+left to right (\texttt{base\_direction = :L}), like any page in the Latin alphabet: the letters now face the right
+way, and the text comes out in the order the writer wrote it. The lines file is still saved next to the original
+page, and names the turned page, so that the lines and the text read are drawn in step 5's and step 6's windows on
+the page as it reads in a mirror.
+
+Turning the page makes the letters face the right way, but the hand is still the writer's own: a model trained on
+other manuscripts, such as CATMuS Medieval, may read a personal hand poorly, and training it further on a few
+transcribed pages of the same notebooks usually helps (\S\ref{sec:training}). Drawings and notes in the margins,
+frequent in notebooks, can be taken for lines of text, and their order may not follow the writer's. A line written
+the ordinary way on the same page, as Leonardo did when he wrote for others, is backwards on the turned page.
+
 \section{Text written from right to left: Hebrew, Syriac and Arabic}\label{sec:rtl}
 Hebrew, Syriac and Arabic are written from right to left. Yet numbers, and words in a left-to-right script quoted in
 them, run from left to right inside the same line. Computers deal with this in a fixed way. Unicode, the standard
@@ -476,7 +626,7 @@ The lines of a right-to-left page are found just like those of any other page, b
 order: a page in two columns starts with the right-hand column. The line-finding model's setting
 \texttt{text\_direction} gives the reading order of the lines and blocks: \texttt{horizontal-rl} for a page written
 from right to left. Seshat.jl's \texttt{segment} takes the same values. On the Transcription page, choosing
-\ui{Text Directionality}\gt\ui{Right to Left (Arabic, Hebrew, Syriac)} in step 1.2 sets
+\ui{Text Directionality}\gt\ui{Right to Left} in step 1.2 sets
 \texttt{text\_direction = "horizontal-rl"} for finding the lines in step 5.1, and \texttt{base\_direction = :R} for
 reading them with \texttt{recognize} in step 6.2. Then a line that starts with a number or a word in Latin letters is
 still read from the right.
@@ -503,12 +653,12 @@ Bidirectional Algorithm gives each its place, and Seshat.jl applies its rules on
 
 \subsection{Automatic, or Right to Left}
 The model gives the characters of a line in display order, the leftmost first, and the algorithm works on that order.
-With \ui{Automatic (by the First Letter)}, the direction of a line is that of its first letter with a clear direction,
+With \ui{Automatic (by the First Strong Character)}, the direction of a line is that of its first strong character,
 in display order: the leftmost one on the page, which on a line of Hebrew is where the line ends. So a Hebrew line
 that ends with a word or an abbreviation in Latin letters is taken to be written from left to right, and its text
-comes out in the wrong order. \ui{Automatic (by the First Letter)}, the default, suits a page in a left-to-right
+comes out in the wrong order. \ui{Automatic (by the First Strong Character)}, the default, suits a page in a left-to-right
 script, and a page in several scripts where each line is in one script. For a Hebrew, Syriac or Arabic manuscript,
-choose \ui{Right to Left (Arabic, Hebrew, Syriac)}: every line is then taken as right to left, whatever its
+choose \ui{Right to Left}: every line is then taken as right to left, whatever its
 characters, and a number or a Latin word at either end of a line keeps its place.
 
 \subsection{Right-to-left text in Pollis}
@@ -516,7 +666,7 @@ Seshat.jl reorders text exactly as the models were trained, with that version of
 tables of Unicode 17.0.0. \texttt{recognize} puts each line read in reading order, each character keeping its place
 on the line and its confidence. \texttt{fine\_tune} puts each transcription in display order before training on it.
 Both do so with \texttt{reorder = true}, the default, and \texttt{base\_direction}: \texttt{:L} (left to right),
-\texttt{:R} (right to left) or \texttt{nothing} (the direction of the first letter with a clear direction). A line in
+\texttt{:R} (right to left) or \texttt{nothing} (the direction of the first strong character). A line in
 Latin letters is the same in both orders, except for a few invisible characters, such as a soft hyphen or a
 zero-width joiner (Unicode's class BN), which the algorithm leaves out. The Paleography panel of the Historical
 Geography toolbox lists collections in these scripts: \textbf{BiblIA}, 202 pages of 94 medieval Hebrew manuscripts of
@@ -683,22 +833,13 @@ Pluto brings the earlier steps with it in the same way.
         collection (free to reuse with credit, CC BY 4.0). It is downloaded to \file{data/examples/leipzig\_ms758}
         the first time. The image appears on the right half of the step once it is taken, not when the panel opens.
         The code lists the pages (\texttt{page\_files}).
-      \item[1.2] \textbf{Text Directionality}: which way the writing runs. \ui{Automatic (by the First Letter)} gives
-        each line the direction of its first letter with a clear direction; \ui{Left to Right}; \ui{Right to Left
-        (Arabic, Hebrew, Syriac)} (\S\ref{sec:rtl}); \ui{Top to Bottom (Columns from the Right)}, as in Chinese and
-        Japanese; \ui{Top to Bottom (Columns from the Left)}, as in Mongolian; or \ui{Mirror Writing (Leonardo da
-        Vinci)}. The choice tells step 5 how to order the lines (the setting \texttt{text\_direction}:
-        \texttt{horizontal-lr}, \texttt{horizontal-lr}, \texttt{horizontal-rl}, \texttt{vertical-rl},
-        \texttt{vertical-lr} and \texttt{horizontal-lr} respectively) and step 6 how to order the characters of each
-        line (\texttt{base\_direction}: \texttt{nothing}, \texttt{:L}, \texttt{:R}, \texttt{nothing}, \texttt{nothing}
-        and \texttt{:L}).
-
-        Mirror writing, in which each line runs from right to left and each letter is drawn backwards, is how Leonardo
-        da Vinci wrote most of his notebooks. \ui{Right to Left} is not enough for it, since it changes only the order
-        of the letters, not their shape. \ui{Mirror Writing} turns each page over from left to right, as a mirror
-        does, and saves it under the same name in a folder \file{mirrored} next to the pages; the lines are then found
-        and read on the turned page from left to right. The lines file is still saved next to the original page, and
-        names the turned page, so the lines and the text read are drawn on the page as it reads in a mirror.
+      \item[1.2] \textbf{Text Directionality}: which way the writing runs, with six choices:
+        \ui{Automatic (by the First Strong Character)}, the default; \ui{Left to Right}; \ui{Right to Left};
+        \ui{Top to Bottom: Columns from the Right}, as in Chinese and Japanese; \ui{Top to Bottom: Columns from the
+        Left}, as in Mongolian and Manchu; and \ui{Mirror Writing}, as in Leonardo da Vinci's notebooks. The choice
+        tells step 5 how to find and order the lines (the setting \texttt{text\_direction}) and step 6 how to order the
+        characters of each line (\texttt{base\_direction}). \S\ref{sec:directions} discusses each choice at length,
+        with what it sets, the pages it suits and where it goes wrong.
     \end{enumerate}
   \item \textbf{Document Alphabet}, optional: the characters the document uses (its \emph{document alphabet},
     \S\ref{sec:alphabets}), which can be known only from a transcription of it made by hand, so that most documents
