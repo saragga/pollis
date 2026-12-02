@@ -200,6 +200,47 @@ online platforms such as eScriptorium (\dcite{KTSS2019a}{Kiessling, Tissot, Stok
 Transkribus (\dcite{KCHM2017a}{Kahle et al. (2017)}) carry out steps 2 to 6 on their own computers. They keep the
 pages, their lines and their text, let people correct them, and train models on the corrections.
 
+\paragraph{The steps of the Transcription page.}\label{sec:flow} The Transcription page of Pollis
+(\S\ref{sec:pollis}) goes through these phases in seven steps, drawn below from left to right as the page draws
+them above its steps. Not every step is needed. Document Alphabet (step 2) and Hand Transcription Benchmark (step 7) are optional: each
+needs a transcription made by hand, which most documents do not have, and a dashed arrow goes around each. A lines
+file of your own, taken in step 6.1, makes Segmentation Phase (step 5) unneeded, as the dashed arrow under it shows.
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, x=1cm, y=1cm,
+  box/.style={draw=soft, line width=0.6pt, rounded corners=3pt, fill=white, minimum width=2.6cm, minimum height=1.2cm},
+  optbox/.style={box, dashed},
+  num/.style={circle, fill=deepamber, text=white, font=\bfseries\scriptsize, inner sep=0pt, minimum size=4.4mm},
+  optnum/.style={circle, draw=deepamber, line width=0.8pt, text=deepamber, font=\bfseries\scriptsize, inner sep=0pt, minimum size=4.2mm},
+  title/.style={anchor=west, align=left, font=\scriptsize, inner sep=0pt, text width=1.85cm, execute at begin node={\hyphenpenalty=10000\relax}},
+  arrow/.style={-latex, draw=soft, line width=0.6pt},
+  around/.style={arrow, dashed},
+  part/.style={font=\scriptsize\bfseries, text=soft}]
+  \foreach \i/\t/\o in {1/Document/0, 2/Document\\Alphabet/1, 3/Neural Network\\Architecture/0,
+      4/Load and Check\\Parameter\\Weights/0, 5/Segmentation\\Phase/0, 6/Recognition\\Phase/0, 7/Hand Transcription\\Benchmark/1} {
+    \pgfmathsetmacro{\x}{(\i-1)*3.05}
+    \ifnum\o=1 \node[optbox] (b\i) at (\x,0) {}; \node[optnum] at (\x-0.98,0) {\i};
+    \else \node[box] (b\i) at (\x,0) {}; \node[num] at (\x-0.98,0) {\i}; \fi
+    \node[title] at (\x-0.68,0) {\t};
+  }
+  \node[draw=soft, rounded corners=6pt, minimum width=1cm, minimum height=0.55cm, font=\scriptsize, text=soft] (end) at (20.2,0) {End};
+  \foreach \i/\j in {1/2, 2/3, 3/4, 4/5, 5/6, 6/7} {\draw[arrow] (b\i.east) -- (b\j.west);}
+  \draw[arrow] (b7.east) -- (end.west);
+  % the parts
+  \foreach \a/\b/\n in {1/2/DATASETS, 3/4/MODELS, 5/6/TRANSCRIPTION, 7/7/VALIDATION} {
+    \draw[soft!60, line width=0.4pt] ($(b\a.north west)+(0,0.9)$) -- ($(b\b.north east)+(0,0.9)$);
+    \node[part, anchor=south] at ($(b\a.north west)!0.5!(b\b.north east)+(0,0.95)$) {\n};
+  }
+  % the ways around the optional steps, and around step 5
+  \draw[around] (b1.north) .. controls +(0,0.7) and +(0,0.7) .. (b3.north);
+  \draw[around] (b6.north) .. controls +(0,0.7) and +(0,0.7) .. (end.north);
+  \draw[around] (b4.south) .. controls +(0,-0.75) and +(0,-0.75) .. (b6.south);
+  \node[font=\scriptsize\itshape, text=soft] at ($(b5.south)+(0,-0.78)$) {6.1 A lines file of your own};
+\end{tikzpicture}}
+
+{\scriptsize\color{soft} Dashed: an optional step, with the way around it, or a way around steps.}
+\end{center}
+
 \section{Photographing and preparing the page}\label{sec:image}
 A transcription can only be as good as the photograph. Each page is photographed or scanned whole, in colour. It must
 be sharp enough that the smallest marks are several pixels wide: a small letter written above the line, for example,
@@ -615,8 +656,13 @@ Julia package, in the Julia REPL, the window where Julia code runs.
 
 \subsection{The seven steps}
 The panel is laid out as a series of numbered steps, seven in all, in four parts: \ui{Datasets}, \ui{Models},
-\ui{Transcription} and \ui{Validation}. The name of each part is written above its first step. Each step has smaller
-steps, numbered 1.1, 1.2 and so on, which open and close when you click their titles. A step with Julia code shows the
+\ui{Transcription} and \ui{Validation}. The name of each part is written above its first step. A flowchart of the steps, the one of \S\ref{sec:flow}, comes before them; a click on one of its boxes
+opens that step. Running a step first runs the earlier steps that have not run as they are, except Document Alphabet
+(step 2), which runs only when you run it. Each step has smaller
+steps, numbered 1.1, 1.2 and so on. A click on a step's title, its number or the arrow before them takes it from one
+of three states to the next: closed, the arrow pointing right; only its code boxes, folded, the arrow pointing down;
+and all of it, a double arrow pointing down, the code boxes opened again as they were. A step that may be skipped has
+its number in a yellow ring rather than on a yellow disc, and its number's tooltip says why. A step with Julia code shows the
 code under its settings, and the code changes as you change the settings. A copy button sits at its top right, and
 the usual buttons of every code box in Pollis below it: \ui{Edit} and \ui{Wrap}, then \ui{Run}, \ui{Editor},
 \ui{Jupyter} and \ui{Pluto}. \ui{Run} sends the code to the Julia REPL. It first sends the code of any earlier step
@@ -654,7 +700,9 @@ Pluto brings the earlier steps with it in the same way.
         and read on the turned page from left to right. The lines file is still saved next to the original page, and
         names the turned page, so the lines and the text read are drawn on the page as it reads in a mirror.
     \end{enumerate}
-  \item \textbf{Alphabet}: the characters you expect in the transcription. They are taken \ui{From a Transcription}
+  \item \textbf{Document Alphabet}, optional: the characters the document uses (its \emph{document alphabet},
+    \S\ref{sec:alphabets}), which can be known only from a transcription of it made by hand, so that most documents
+    have none. They are taken \ui{From a Transcription}
     (the text of an ALTO or PAGE file, a plain text file, or a folder of them; left empty, the example's ground truth),
     or \ui{Typed} into a box. \ui{OK} beside either runs the step. Seshat.jl's \texttt{count\_characters} then counts
     the characters, leaving out spaces, the most frequent first.
@@ -756,8 +804,8 @@ Pluto brings the earlier steps with it in the same way.
         character here''); every other output must have a character, and no character may be given an output that
         does not exist. Two characters given the same output are already refused when the model is loaded.
       \item[(c)] \ui{C}, \textbf{Coverage}, in 4.4: \emph{does the model know every character you expect?} In other
-        words, is the alphabet of step 2 contained in the model's alphabet? The characters of step 2 are counted again
-        in the Unicode form the model's alphabet is written in, as its stored information says (NFD for CATMuS
+        words, is the document alphabet of step 2 contained in the model alphabet (\S\ref{sec:alphabets})? The characters of step 2 are counted again
+        in the Unicode form the model alphabet is written in, as its stored information says (NFD for CATMuS
         Medieval, and NFD when a model does not say). The characters the model lacks are listed, with how often each
         appears and their share of the text. A character the model does not know can never be written, so the
         transcription cannot be fully right. Because both are counted in the same form, a model that writes é as e
@@ -776,11 +824,13 @@ Pluto brings the earlier steps with it in the same way.
         network; the verdict is the line above the drawing. A click plays it again; if your system asks for reduced
         motion, the end is shown at once.
       \item \ui{B}, in 4.4 only, shows the verdict on the reading model's alphabet, lists any outputs without a character
-        or characters given outputs that do not exist, and shows the \ui{Alphabet}: every output of the model, the
+        or characters given outputs that do not exist, and shows the \ui{Model Alphabet}: every output of the model, the
         blank first, with its character, its Unicode code, its Unicode category and its kind, in a table you can sort
         and search. Its columns \ui{Label} and \ui{Character} are centred, and a line above it says, in plain words,
         how the model writes letters with accents.
-      \item \ui{C}, in 4.4 only, says how many characters of step 2 the model knows, and lists those it lacks.
+      \item \ui{C}, in 4.4 only, says how many characters of the document alphabet (step 2) the model alphabet holds,
+        and lists those it lacks. When step 2, which is optional, has not been run, \ui{C} says it was left out, and
+        why.
     \end{itemize}
     The code saves the tests, with \texttt{write\_model\_summary} and its \texttt{checks}, in a description of each
     model (\file{segmentation.model.json} and \file{recognition.model.json}, in the folder of the pages). The layers
@@ -839,10 +889,12 @@ Pluto brings the earlier steps with it in the same way.
 
 \paragraph{Validation.}
 \begin{enumerate}\setcounter{enumi}{6}
-  \item \textbf{Comparisons}: the text read is compared with a ground truth, a transcription made by hand
-    (\S\ref{sec:evaluation}). Pages are matched by the names of their images.
+  \item \textbf{Hand Transcription Benchmark}, optional, since most documents have no ground truth: the text read is
+    measured against a ground truth, a transcription made by hand (\S\ref{sec:evaluation}), then the reading model
+    alone, and other automatic text recognition (ATR) systems. Pages are matched by the names of their images.
     \begin{enumerate}
-      \item[7.1] \textbf{Side by Side with the Ground Truth}: \ui{Ground Truth} takes ALTO or PAGE files with the
+      \item[7.1] \textbf{Segmentation and Recognition}: the text read by steps 5 and 6 beside the ground truth.
+        \ui{Ground Truth} takes ALTO or PAGE files with the
         transcription of each line, or text files named after the page images, one file or a folder of them; left
         empty, the example's ground truth, read by \texttt{transcribed\_pages}. \texttt{compare\_pages} matches its pages
         to the pages read; a page whose ground truth leaves some lines empty, only partly transcribed, is left out, since
@@ -856,11 +908,14 @@ Pluto brings the earlier steps with it in the same way.
       \item[7.2] \textbf{Character and Word Error Rates}: a table, made by \texttt{error\_rates}, of the share of
         letters and of words read wrongly on each page and on all the pages, with the number of letters and words of
         the ground truth.
-      \item[7.3] \textbf{Other Combinations}: the error rates of steps 5 and 6 beside two others. The first is the
-        reading model alone, given the lines of the ground truth: since the lines are then right, its mistakes leave
-        out those of finding the lines. The second, if you give \ui{Another System's Transcription}, is another
-        program's transcription of the same pages, as ALTO or PAGE files (from eScriptorium or Transkribus, for
-        example) or text files.
+      \item[7.3] \textbf{Recognition Model Alone}: the error rates of steps 5 and 6 beside those of the reading model
+        alone, given the lines of the ground truth. Since the lines are then right, its issues leave out those of
+        finding the lines, and the difference between the two shows how many come from finding them. It needs a ground
+        truth in ALTO or PAGE files, which give the lines; with text files it says it was left out.
+      \item[7.4] \textbf{Accuracy Comparison Among ATR Systems}, optional: the error rates of another system's
+        transcription of the same pages, given in \ui{Another System's Transcription} as ALTO or PAGE files (from
+        eScriptorium or Transkribus, for example) or text files, beside those of steps 7.1 and 7.3, all measured
+        against the same ground truth.
     \end{enumerate}
 \end{enumerate}
 With a folder of pages, every step works on each page in turn. The windows of the page image, of the lines (steps 5.3
@@ -883,6 +938,26 @@ The text read, the ground truth and the characters of the alphabet are shown in 
 Baker, free under the SIL Open Font License) and, for the few characters it lacks, Pollis Medieval Supplement
 (\S\ref{sec:junicode}). Pollis ships both fonts, so the letters, abbreviation signs and accents of medieval
 manuscripts show correctly on macOS, Windows and Linux alike, whatever fonts the computer has.
+
+\subsection{The document alphabet and the model alphabet}\label{sec:alphabets}
+Two alphabets meet when a reading model reads a document, and they are easily confused.
+\begin{itemize}
+  \item The \textbf{document alphabet} is the set of characters the document itself uses, with how often each
+    appears. It belongs to the document. It can be known only from a transcription of the document made by hand (its
+    ground truth), or of documents like it, or from a list you type. Most documents have no such transcription, which
+    is why Document Alphabet (step 2) is optional.
+  \item The \textbf{model alphabet} is the set of characters the reading model can write, one for each output of its
+    last layer (Kraken calls it the \emph{codec}). It belongs to the model. It is fixed when the model is trained, by
+    the characters of the pages it was trained on, and is stored in the model's file. CATMuS Medieval's has 251
+    characters, from the medieval manuscripts of its training corpus (\S\ref{sec:recognition}).
+\end{itemize}
+The two need not match. A character of the document alphabet missing from the model alphabet can never be written,
+wherever it stands in the document, so the transcription cannot be fully right; this is what test \ui{C},
+\textbf{Coverage}, of step 4.4 looks for. A character of the model alphabet missing from the document alphabet is
+never needed, but the model may still write it by mistake. When characters are missing, the model can be trained
+further on transcribed pages of the document, with an alphabet made larger to hold them (\S\ref{sec:training}).
+Both alphabets are counted in the same Unicode form, that of the model alphabet, so that é written as one character
+in one and as e followed by an accent in the other is the same character.
 
 \subsection{Beyond the text: red ink and corrections}\label{sec:beyond}
 CATMuS Medieval reads a line in grey and gives back only its letters. So a word written in red comes out like any
@@ -1018,12 +1093,12 @@ end
   and crossed-out words marked as such; step 6.4 \\
 \texttt{write\_tex(path, pages, predictions)} & The LaTeX file of step 6.4 \\
 \texttt{transcribed\_pages(path)} & The lines of each page of a ground truth, or of another program's
-  transcription, by the name of its image; steps 7.1 and 7.3 \\
+  transcription, by the name of its image; steps 7.1 and 7.4 \\
 \texttt{compare\_pages(pages, predictions, truth)} & The pages read beside their ground truth, and the pages left out,
   their ground truth only partly transcribed; step 7.1 \\
 \texttt{write\_comparison(path, pages; left\_out)} & The comparison file of step 7.1 \\
 \texttt{error\_rates(read, truth)} & The character and word error rates of a text read against its ground truth,
-  with accents counted as characters of their own (NFD), and the counts they come from; steps 7.2 and 7.3 \\
+  with accents counted as characters of their own (NFD), and the counts they come from; steps 7.2 to 7.4 \\
 \texttt{cut\_line(image, baseline, boundary)} & The image of one line, straightened along its baseline \\
 \bottomrule
 \end{tabularx}
@@ -1706,6 +1781,7 @@ characters and the metadata of its training. It reads the 191 lines that the def
 \item[CTC] Connectionist temporal classification, a way of training a network to read a sequence, such as a line, without being told where each character lies in it. At each point the network gives a probability for each character and for the blank, and the measure of mistakes adds up every way the transcription could be laid along the line (\dcite{GFGS2006a}{Graves et al. (2006)}).
 \item[Default line-finding model] The trained network with which the Transcription page finds lines of text unless you import another (the panel's \ui{Default Segmentation Model}). Its file, \texttt{blla.mlmodel} (5 MB), is published under the Apache 2.0 licence (\S\ref{sec:models-origin}).
 \item[Diplomatic transcription] A transcription of the letters and signs exactly as they are written, short forms not written out; called \emph{graphematic} in the CATMuS rules. A \emph{semi-diplomatic} transcription keeps the spelling of the source but writes out short forms, or makes some letters and the punctuation regular.
+\item[Document alphabet] The set of characters a document uses, with how often each appears, known from a transcription of it made by hand; step 2 of the Transcription page, which is optional (\S\ref{sec:alphabets}).
 \item[Dropout] In training, a layer that switches off numbers, or whole channels, at random, so that the network does not lean on any one of them. It changes nothing when the model reads.
 \item[Epoch] One pass of training through all the training lines.
 \item[eScriptorium] A free web platform for transcribing documents, from the École Pratique des Hautes Études in Paris, which finds and reads the lines of pages and saves ALTO and PAGE files.
@@ -1728,6 +1804,7 @@ characters and the metadata of its training. It reads the 191 lines that the def
 \item[Metadata] Information stored with a model's weights about the model: for example, how it writes letters with accents, the kind of lines it reads and its best accuracy in training. Step 4.3 shows the reading model's as \ui{Weights Metadata}.
 \item[METS] Metadata Encoding and Transmission Standard, a file format (in XML), kept with the Library of Congress, that describes a digitised object, such as a manuscript or a book, as a whole: its files, such as the images of its pages and their ALTO files, their order, and what is known about it. Libraries often deliver METS and ALTO together.
 \item[Model] A trained neural network: its architecture, its weights and, for reading, its alphabet, saved together in a model file, \texttt{.mlmodel} or \texttt{.safetensors}.
+\item[Model alphabet] The set of characters a reading model can write, one for each output of its last layer, fixed by the pages it was trained on and stored in its file (\S\ref{sec:alphabets}).
 \item[NFC] One of Unicode's two ways of storing a letter with an accent (\emph{Normalization Form C}, ``composed''): as one character where Unicode has one, such as ā, and as the letter followed by the accent where it has none (\dcite{Whi2026a}{Whistler (2026)}).
 \item[NFD] The other way (\emph{Normalization Form D}, ``decomposed''): a letter with an accent, such as ā, is always stored as the letter followed by the accent (\dcite{Whi2026a}{Whistler (2026)}). CATMuS Medieval reads in NFD.
 \item[NNlib.jl] Julia's library of neural-network functions, among them convolutions, pooling and activations, on which Flux.jl and Lux.jl are built.

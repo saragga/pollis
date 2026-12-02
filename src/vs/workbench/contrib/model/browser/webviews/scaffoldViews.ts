@@ -203,7 +203,7 @@ function modelViewHtml(title: string): string {
 			<div class="model-checks-window" hidden>${detailWindowHtml(localize('scaffoldViews.checkAbout', "Weights Metadata"), '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>
 			<div class="model-windows">
 				<div class="model-main"><div class="model-layers-holder">${detailWindowHtml(title, layers, tabs, false, false, true, 'layers')}</div></div>
-				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.alphabet', "Alphabet"), side)}</div>
+				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.modelAlphabet', "Model Alphabet"), side)}</div>
 			</div>`;
 }
 
@@ -240,7 +240,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once this step has run.");
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
-		: view.kind === 'alphabet' ? localize('scaffoldViews.alphabet', "Alphabet")
+		: view.kind === 'alphabet' ? localize('scaffoldViews.documentAlphabet', "Document Alphabet")
 		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Weights Metadata")
 		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Ground Truth") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
@@ -389,6 +389,7 @@ export const stepViewCss = `
 		.check-line { margin: 2px 0; }
 		.check-mark { display: inline-block; width: 1.3em; font-weight: 600; }
 		.check-ok { color: var(--vscode-testing-iconPassed, #388a34); }
+		.check-none { color: var(--vscode-descriptionForeground); }
 		.check-bad { color: var(--vscode-errorForeground); }
 		.check-warn { color: var(--vscode-editorWarning-foreground, #bf8803); }
 		.check-name { font-weight: 600; margin-right: 6px; }
@@ -545,7 +546,7 @@ export function stepViewJs(): string {
 		model: localize('scaffoldViews.model', "{0} layers, {1} weights (numbers learnt in training) and {2} labels (the characters it can write, and the blank), from {3}"),
 		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights (numbers learnt in training) and {2} kinds of object it finds, from {3}"),
 		architecture: localize('scaffoldViews.architecture', "{0} layers, to be filled with {1} weights in Step 4, described by the VGSL code of {3}"),
-		alphabetTitle: localize('scaffoldViews.alphabet', "Alphabet"),
+		alphabetTitle: localize('scaffoldViews.modelAlphabet', "Model Alphabet"),
 		check: {
 			about: localize('scaffoldViews.checkAbout', "Weights Metadata"),
 			metadataOf: localize('scaffoldViews.metadataOf', "The information stored with the weights of {0}."),
@@ -572,9 +573,10 @@ export function stepViewJs(): string {
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
 			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
 			coverage: localize('scaffoldViews.checkCoverage', "Coverage"),
-			covered: localize('scaffoldViews.checkCovered', "The model knows all {0} characters of Step 2: it can write every character of the ground truth."),
-			lackingOne: localize('scaffoldViews.checkLackingOne', "The model can write {0} of the {1} characters of Step 2, but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
-			lackingMany: localize('scaffoldViews.checkLackingMany', "The model can write {0} of the {1} characters of Step 2, but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			covered: localize('scaffoldViews.checkCovered', "The model alphabet holds all {0} characters of the document alphabet (Step 2): the model can write every character of the ground truth."),
+			lackingOne: localize('scaffoldViews.checkLackingOne', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 2), but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			lackingMany: localize('scaffoldViews.checkLackingMany', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 2), but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			coverageLeftOut: localize('scaffoldViews.checkCoverageLeftOut', "Left out: the document alphabet (Step 2) has not been run. Step 2 is optional; run it, with a transcription of the document made by hand, to check that the model alphabet holds every character of the document."),
 			lackingOnce: localize('scaffoldViews.checkLackingOnce', "{0}, {1}: once in the text"),
 			lackingTimes: localize('scaffoldViews.checkLackingTimes', "{0}, {1}: {2} times in the text"),
 			names: {
@@ -1516,7 +1518,7 @@ export function stepViewJs(): string {
 				// Internal Consistency Appraisal, for a recognition model only
 				view.querySelector('.check-internal').hidden = segmenter;
 				if (!segmenter) { renderInternal(view, model); }
-				renderCoverage(view, checks);
+				renderCoverage(view, checks, segmenter);
 			}
 			view.querySelectorAll('.lens-window').forEach(contentLensFill);
 		}
@@ -1569,7 +1571,7 @@ export function stepViewJs(): string {
 			row.className = 'check-line';
 			var mark = document.createElement('span');
 			mark.className = 'check-mark check-' + state;
-			mark.textContent = state === 'ok' ? '\u2713' : state === 'bad' ? '\u2717' : '\u26a0';
+			mark.textContent = state === 'ok' ? '\u2713' : state === 'bad' ? '\u2717' : state === 'none' ? '\u2013' : '\u26a0';
 			row.append(mark, document.createTextNode(message));
 			box.appendChild(row);
 			return row;
@@ -1604,15 +1606,18 @@ export function stepViewJs(): string {
 			}
 		}
 		// Coverage: how much of the alphabet wanted the recognition model reads, \u2713 all of it, or \u26a0 with the characters
-		// it lacks, each with its code points and its count
-		function renderCoverage(view, checks) {
+		// it lacks, each with its code points and its count; for a recognition model without it, why it was left out
+		function renderCoverage(view, checks, segmenter) {
 			var holder = view.querySelector('.check-coverage');
 			var box = holder.querySelector('.model-coverage');
 			box.textContent = '';
 			var coverage = checks && checks.coverage;
-			holder.hidden = !coverage;
-			if (!coverage) { return; }
 			var text = VIEW_TEXT.check;
+			holder.hidden = !coverage && segmenter;
+			if (!coverage) {
+				if (!segmenter) { checkLine(box, 'none', text.coverageLeftOut); }
+				return;
+			}
 			var lacking = coverage.lacking || [];
 			// The characters of the text: those lacking are its share 'share' of it
 			var missing = lacking.reduce(function(sum, character) { return sum + (character.count || 0); }, 0);

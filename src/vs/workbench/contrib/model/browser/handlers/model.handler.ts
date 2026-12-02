@@ -348,6 +348,8 @@ const replRunsPages = new Set<() => void>();
 
 const trimmedCode = (code: string) => code.replace(/\s+$/, '');
 const plainText = (text: string) => text.replace(/\r\n?/g, '\n');
+/** Code as a REPL's command line may give it back: the Julia REPL turns the tabs of what is pasted into spaces and unindents it, so every run of white space counts as one space. */
+const commandText = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 function runsChanged(): void {
 	replExamples.version++;
@@ -413,12 +415,12 @@ function finishBatch(batch: IReplBatch, end: 'followed' | 'unknown' | 'untracked
  * exits with the number of the code that stopped; another, with 1 for an error.
  */
 export function noteTerminalCommand(terminal: number, commandLine: string, exitCode: number | undefined, started: number): void {
-	const line = plainText(commandLine).trim();
+	const line = commandText(commandLine);
 	if (!line) {
 		return;
 	}
 	const batches = pendingBatches.filter(b => b.text !== undefined && (b.terminal === undefined || b.terminal === terminal));
-	const index = batches.findIndex(b => b.text!.indexOf(line, b.cursor) >= 0);
+	const index = batches.findIndex(b => commandText(b.text!).indexOf(line, b.cursor) >= 0);
 	if (index < 0) {
 		for (const b of batches) {
 			if (b.terminal === terminal && b.time < started) {
@@ -433,7 +435,8 @@ export function noteTerminalCommand(terminal: number, commandLine: string, exitC
 			finishBatch(b, 'unknown');
 		}
 	}
-	batch.cursor = batch.text!.indexOf(line, batch.cursor) + line.length;
+	const text = commandText(batch.text!);
+	batch.cursor = text.indexOf(line, batch.cursor) + line.length;
 	if (exitCode) {
 		if (batch.repl === 'julia' && line.startsWith('Pollis.run_first(') && exitCode <= batch.codes.length) {
 			batch.failedPart = exitCode - 1;
@@ -441,7 +444,7 @@ export function noteTerminalCommand(terminal: number, commandLine: string, exitC
 			batch.failed = true;
 		}
 	}
-	if (!batch.text!.slice(batch.cursor).trim()) {
+	if (!text.slice(batch.cursor).trim()) {
 		finishBatch(batch, 'followed');
 	}
 }

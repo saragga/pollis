@@ -9,7 +9,8 @@ import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffol
 import { fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
-import { stepNumberHtml } from './scaffoldShared.js';
+import { stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
+import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs } from './stepsFlowchart.js';
 import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 
@@ -355,9 +356,9 @@ function routeInputsHtml(substeps: readonly IModelStep[], inputIds: ReadonlySet<
 	return [...routes].map(([id, values]) => `<select id="in-${htmlEsc(id)}" class="route-input" hidden>${values.map(value => `<option value="${htmlEsc(value)}">${htmlEsc(value)}</option>`).join('')}</select>`).join('\n');
 }
 
-/** The tooltip of the number of a step or sub-step that may be skipped. */
-function optionalStepTitle(): string {
-	return htmlEsc(localize('scaffoldParts.optionalStep', "Optional: needed only when its work is not already done."));
+/** The tooltip of the number of a step or sub-step that may be skipped: why, as the step says (`optionalNote`), or that its work may be done already. */
+function optionalStepTitle(step: IModelStep): string {
+	return htmlEsc(step.optionalNote ?? localize('scaffoldParts.optionalStep', "Optional: needed only when its work is not already done."));
 }
 
 /** The key of the code of a sub-step, inside that of its step. */
@@ -372,7 +373,7 @@ function substepsHtml(substeps: readonly IModelStep[], number: number | string, 
 		const id = substepKey(key, substep);
 		return `<div class="section step-pane substep-pane" id="${htmlEsc(id)}">
 			<div class="step-head">
-				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span>${stepNumberHtml(label, substep.optional ? optionalStepTitle() : undefined)}<span class="step-title">${htmlEsc(substep.title)}</span></button>
+				<button class="section-toggle">${stepChevronHtml}${stepNumberHtml(label, substep.optional ? optionalStepTitle(substep) : undefined)}<span class="step-title">${htmlEsc(substep.title)}</span></button>
 			</div>
 			<div class="section-body">${buildStepBodyHtml(substep, label, id)}</div>
 		</div>`;
@@ -400,7 +401,7 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 		const needed = step.needs?.map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > 0 && number <= index);
 		const needs = (own: boolean) => needed ? `[${(own ? needed : [...needed, order]).join(', ')}]` : 'null';
 		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '') =>
-			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', code: function() { return ${codeLinesJs(code)}; } }`;
+			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, code: function() { return ${codeLinesJs(code)}; } }`;
 		return [
 			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code)] : []),
 			...step.actions.map(action => entry(action.id, false, action.label, action.code, action.when)),
@@ -428,15 +429,15 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
-		beforeStepsHtml: buildMatrixHtml(data.matrix),
-		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle() } : {}) })),
-		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS,
+		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps) : ''),
+		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}) })),
+		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
 		...(hasCode ? {
 			stepSetupJs,
 			inputsChangedJs: '\t\t\trefreshStepCode();\n\t\t\trefreshStepViews();\n',
 			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}\n${stepViewJs()}\n${connectionInputJs()}`,
 		} : {}),
-		pageScriptJs: TIME_ARROW_JS,
+		pageScriptJs: TIME_ARROW_JS + (data.flowchart ? stepsFlowchartJs : ''),
 	});
 }
 

@@ -602,7 +602,7 @@ function stepActions(value: unknown): IModelAction[] {
  * `[[steps]]`, each with its sections, inputs, code and actions. A TOML read while Pollis runs can be anyone's, so a
  * value of another type is empty.
  */
-function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'matrix' | 'steps'> | undefined {
+function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'matrix' | 'steps' | 'flowchart'> | undefined {
 	const meta = asTable(data.meta);
 	if (meta.style !== 'timeArrow') {
 		return undefined;
@@ -613,6 +613,7 @@ function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'int
 		intro: asText(meta.intro),
 		matrix: { columns: asTexts(matrix.columns), rows: asTables(matrix.rows).map(row => asTexts(row.cells)) },
 		steps: modelSteps(data.steps),
+		...(meta.flowchart === true ? { flowchart: true } : {}),
 	};
 }
 
@@ -632,6 +633,8 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		title: asText(step.title),
 		...(!nested && asText(step.part) ? { part: asText(step.part) } : {}),
 		...(step.optional === true ? { optional: true } : {}),
+		...(step.optional === true && asText(step.optionalNote) ? { optionalNote: asText(step.optionalNote) } : {}),
+		...(step.runFirst === false ? { runFirst: false } : {}),
 		intro: asText(step.intro),
 		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),
@@ -646,6 +649,8 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
 		...(!nested && asTables(step.substeps).length ? { substeps: modelSteps(step.substeps, true) } : {}),
 		...(nested && /^[\w-]+=[\w-]+$/.test(asText(step.sets)) ? { sets: asText(step.sets) } : {}),
+		...(nested && asTexts(step.skips).length ? { skips: asTexts(step.skips) } : {}),
+		...(nested && asText(step.skipsLabel) ? { skipsLabel: asText(step.skipsLabel) } : {}),
 	}));
 }
 

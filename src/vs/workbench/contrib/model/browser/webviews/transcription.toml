@@ -11,7 +11,8 @@ title = "Transcription"
 viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
-intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription made by hand, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet."
+flowchart = true
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription made by hand, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Document Alphabet (Step 2), which runs only when you run it."
 
 [[packages]]
 name = "Seshat.jl"
@@ -202,8 +203,11 @@ label = "Mirror Writing (Leonardo da Vinci)"
 
 [[steps]]
 id = "alphabet"
-title = "Alphabet"
-intro = "The characters you expect in the text, and how often each one appears. They come from an existing transcription of the document, or of similar ones, or you type them. Step 4 uses this list to check that the reading model knows all of them. Two tables show the list in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
+title = "Document Alphabet"
+optional = true
+optionalNote = "Optional: it needs a transcription of the document made by hand, which most documents do not have. A later step never runs it first."
+runFirst = false
+intro = "The document alphabet: the characters the document uses, and how often each appears, taken from a transcription of it made by hand (its ground truth), or of similar documents, or typed by you. Most documents have no such transcription, so this step is optional, and running a later step does not run it: run it yourself when you have one. The document alphabet is not the model alphabet, the characters the reading model can write, which come from the pages it was trained on; Step 4.4 checks that the model alphabet holds every character of the document alphabet. Two tables show the document alphabet in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
 cite = "Whi2026a"
 code = '''
 using Downloads: download
@@ -223,7 +227,7 @@ decomposed = count_characters(alphabet_text, :NFD)  # NFD: each accent a charact
 composed = count_characters(alphabet_text, :NFC)    # NFC: an accented letter one character where possible, so é is é
 show_alphabet(decomposed; form = :NFD)  # each with its Unicode code, count, kind and note
 show_alphabet(composed; form = :NFC)
-write_alphabet(joinpath(document_folder, "alphabet.json"), :NFD => decomposed, :NFC => composed)  # for the Alphabet windows
+write_alphabet(joinpath(document_folder, "alphabet.json"), :NFD => decomposed, :NFC => composed)  # for the Document Alphabet windows
 '''
 
 [[steps.inputs]]
@@ -541,12 +545,14 @@ empty = "The information stored with the weights shows here once this step has r
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check Recognition Parameter Weights"
-intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model know every character you expect (Step 2)? A character it does not know can never be written."
+intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model alphabet hold every character of the document alphabet (Step 2)? A character it does not hold can never be written. C is made only when Step 2 has been run."
 code = '''
 # A: do the weights fit the layers of Step 3.2? (They always do when both come from the same file.)
 # B: is the file of the weights sound? Its list of characters must give one character to each output.
-# C: does the model know every character of Step 2? A character it does not know is never written.
-model_checks = check_model(model, recognizer_vgsl; text = alphabet_text, source = recognizer_weights, architecture = recognizer_file)
+# C: does the model alphabet hold every character of the document alphabet (Step 2)? One it lacks is never written.
+# C is left out when Step 2, which is optional, has not been run.
+document_alphabet = @isdefined(alphabet_text) ? alphabet_text : nothing
+model_checks = check_model(model, recognizer_vgsl; text = document_alphabet, source = recognizer_weights, architecture = recognizer_file)
 show_checks(model_checks)
 # The tests, shown under this code
 write_model_summary(joinpath(document_folder, "recognition.model.json"), model;
@@ -632,6 +638,8 @@ intro = "Reads each line of each page with the model of Step 4.3."
 id = "lines"
 title = "Load the Lines"
 optional = true
+skips = ["segmentation"]
+skipsLabel = "A Lines File of Your Own"
 code = '''
 {{?lines=own}}source_lines = expanduser(raw"{{linesFile}}")  # a lines file, or a folder of them
 {{?lines=own}}# The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, beside its images, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
@@ -775,13 +783,15 @@ end
 [[steps]]
 id = "comparison"
 part = "Validation"
-title = "Comparisons"
-intro = "Compares the text read with a ground truth: a transcription made by hand and taken as correct. Pages are matched by the names of their images."
+title = "Hand Transcription Benchmark"
+optional = true
+optionalNote = "Optional: it needs a transcription of the pages made by hand (a ground truth), which most documents do not have."
+intro = "Optional, as it needs a ground truth, a transcription of the pages made by hand and taken as correct, which most documents do not have. Measures the text read against it, then the recognition model alone, and other automatic text recognition (ATR) systems. Pages are matched by the names of their images."
 
 [[steps.substeps]]
 id = "truth"
-title = "Side by Side with the Ground Truth"
-intro = "The text read on each page beside the ground truth, letter by letter, with the differences marked. A page whose ground truth leaves some lines empty, only partly transcribed, is left out: all that was read on its other lines would count as issues."
+title = "Segmentation and Recognition"
+intro = "The text read by the line-finding and reading models (Steps 5 and 6) on each page beside the ground truth, letter by letter, with the differences marked. A page whose ground truth leaves some lines empty, only partly transcribed, is left out: all that was read on its other lines would count as issues."
 code = '''
 truth_path = expanduser(raw"{{truthFile}}")  # a ground truth file, or a folder of them
 # The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
@@ -839,37 +849,56 @@ println(rpad("All pages", 30), lpad(percent(total.cer), 8), lpad(percent(total.w
 '''
 
 [[steps.substeps]]
-id = "others"
-title = "Other Combinations"
-intro = "Compares this result with two others: the reading model alone, given the lines of the ground truth, which shows how many mistakes come from finding the lines rather than reading them; and, if you give one, another program's transcription of the same pages."
+id = "alone"
+title = "Recognition Model Alone"
+intro = "The reading model alone, given the lines of the ground truth rather than those of Step 5, beside the result of Steps 5 and 6. The difference shows how many issues come from finding the lines rather than reading them. It needs a ground truth in ALTO or PAGE files, which give the lines."
 code = '''
-# Each result to compare: its name, and what it read on each page; the ground truth of the pages compared in Step 7.1
+# Each reading: its name, and what it read on each page; the ground truth of the pages compared in Step 7.1
 page_stem(name) = splitext(basename(name))[1]
 truth = Dict(page_stem(name) => truth_lines for (name, _, truth_lines) in compared)
-combinations = Pair{String, Dict{String, Vector{String}}}[]
-push!(combinations, "This transcription (Steps 5 and 6)" => Dict(page_stem(name) => read for (name, read, _) in compared))
-# The reading model alone, given the lines of the ground truth (ALTO or PAGE files)
+readings = Pair{String, Dict{String, Vector{String}}}[]
+push!(readings, "Segmentation and recognition (Steps 5 and 6)" => Dict(page_stem(name) => read for (name, read, _) in compared))
+# The recognition model alone, on the lines of the ground truth (ALTO or PAGE files)
 truth_files = filter(file -> endswith(lowercase(file), ".xml"), page_files(truth_path; extensions = (".xml", ".txt")))
 truth_pages = filter(page -> haskey(truth, page_stem(page.image)) && isfile(page.image) && !isempty(page.lines), read_page.(truth_files))
-isempty(truth_pages) || push!(combinations, "The recognition model on the ground truth's lines" =>
-	Dict(page_stem(page.image) => [p.text for p in recognize(model, page; base_direction, colours = false)] for page in truth_pages))
+if isempty(truth_pages)
+	println("Left out: the ground truth gives no lines to read; the recognition model alone needs ALTO or PAGE files.")
+else
+	push!(readings, "Recognition model alone (on the ground truth's lines)" =>
+		Dict(page_stem(page.image) => [p.text for p in recognize(model, page; base_direction, colours = false)] for page in truth_pages))
+end
+# The error rates of each reading, over the pages it shares with the ground truth
+percent(rate) = rate === nothing ? "-" : string(round(100rate; digits = 1), "%")
+function show_rates(readings)
+	println(rpad("Reading", 56), lpad("Pages", 6), lpad("CER", 8), lpad("WER", 8))
+	for (name, read) in readings
+		common = [stem for stem in keys(truth) if haskey(read, stem)]
+		isempty(common) && continue
+		rates = error_rates(reduce(vcat, [read[stem] for stem in common]), reduce(vcat, [truth[stem] for stem in common]))
+		println(rpad(name, 56), lpad(length(common), 6), lpad(percent(rates.cer), 8), lpad(percent(rates.wer), 8))
+	end
+end
+show_rates(readings)
+'''
+
+[[steps.substeps]]
+id = "systems"
+title = "Accuracy Comparison Among ATR Systems"
+optional = true
+optionalNote = "Optional: it needs another system's transcription of the same pages."
+intro = "The error rates of other automatic text recognition (ATR) systems on the same pages, such as eScriptorium or Transkribus, beside those of Steps 7.1 and 7.3, all measured against the same ground truth."
+code = '''
 # Another system's transcription: ALTO or PAGE files, or .txt files named after the page images
 other_path = expanduser(raw"{{otherFile}}")
-isempty(strip(raw"{{otherFile}}")) || push!(combinations, basename(rstrip(other_path, '/')) => transcribed_pages(other_path))
-percent(rate) = rate === nothing ? "-" : string(round(100rate; digits = 1), "%")
-println(rpad("Combination", 52), lpad("Pages", 6), lpad("CER", 8), lpad("WER", 8))
-for (name, read) in combinations
-	common = [stem for stem in keys(truth) if haskey(read, stem)]
-	isempty(common) && continue
-	rates = error_rates(reduce(vcat, [read[stem] for stem in common]), reduce(vcat, [truth[stem] for stem in common]))
-	println(rpad(name, 52), lpad(length(common), 6), lpad(percent(rates.cer), 8), lpad(percent(rates.wer), 8))
-end
+isempty(strip(raw"{{otherFile}}")) && error("Give another system's transcription of the same pages.")
+systems = [readings; basename(rstrip(other_path, '/')) => transcribed_pages(other_path)]
+show_rates(systems)
 '''
 
 [[steps.substeps.inputs]]
 id = "otherFile"
 label = "Another System's Transcription"
-tooltip = "Optional: another program's transcription of the same pages (for example from eScriptorium or Transkribus), as ALTO, PAGE or .txt files named after the page images, a file or a folder."
+tooltip = "Another program's transcription of the same pages (for example from eScriptorium or Transkribus), as ALTO, PAGE or .txt files named after the page images, a file or a folder."
 default = ""
 chooseFrom = "data/manuscripts"
 chooseLabel = "Choose a File..."

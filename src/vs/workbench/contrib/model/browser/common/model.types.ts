@@ -406,6 +406,8 @@ export interface IScaffoldPanelData {
 	readonly matrix?: IModelMatrix;
 	/** Time Arrow: the numbered steps. */
 	readonly steps?: IModelStep[];
+	/** Time Arrow: whether a flowchart of the steps, from left to right, comes before them (`[meta] flowchart = true`). */
+	readonly flowchart?: boolean;
 }
 
 /** The table of a Time Arrow panel (`[matrix]`): its columns and the cells of each of its rows. */
@@ -455,6 +457,10 @@ export interface IModelStep {
 	readonly part?: string;
 	/** Whether the step or sub-step may be skipped, as when its work is already done: its number in our yellow's outline alone. */
 	readonly optional?: boolean;
+	/** Why an optional step may be skipped, said by its number's tooltip; by default, that its work may be done already. */
+	readonly optionalNote?: string;
+	/** False for a step that a later step never runs first: it runs only when it is run, as an optional step most skip. */
+	readonly runFirst?: boolean;
 	readonly intro: string;
 	/** The key of a work of the panel's `[[references]]` its introduction cites, at the end of its last sentence. */
 	readonly cite?: string;
@@ -496,6 +502,10 @@ export interface IModelStep {
 	 * views read the input as any other: the route of the sub-step run last.
 	 */
 	readonly sets?: string;
+	/** A sub-step's: the ids of the steps before its own that it makes unneeded, drawn as a way around them in the flowchart. */
+	readonly skips?: readonly string[];
+	/** What the flowchart says of that way around them, after the sub-step's number; by default, its title. */
+	readonly skipsLabel?: string;
 }
 
 /** A section of a step (`[[steps.sections]]`): a heading with a text or a list of items. */

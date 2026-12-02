@@ -740,11 +740,14 @@ export function stepNumberHtml(label: string | number, optionalTitle?: string): 
 		: `<span class="step-number">${label}</span>`;
 }
 
+/** The chevron of a step or sub-step: > closed, v its code boxes alone, a double v (the codicon fold-down) all of it. */
+export const stepChevronHtml = `<span class="illus-chevron"><svg class="chevron-one" width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg><svg class="chevron-all" width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12.1464 7.14645C12.3417 6.95119 12.6583 6.95119 12.8536 7.14645C13.0488 7.34171 13.0488 7.65829 12.8536 7.85355L8.35355 12.3536C8.15829 12.5488 7.84171 12.5488 7.64645 12.3536L3.14645 7.85355C2.95118 7.65829 2.95118 7.34171 3.14645 7.14645C3.34171 6.95118 3.65829 6.95118 3.85355 7.14645L8 11.2929L12.1464 7.14645ZM12.1464 3.14645C12.3417 2.95119 12.6583 2.95119 12.8536 3.14645C13.0488 3.34171 13.0488 3.65829 12.8536 3.85355L8.35355 8.35355C8.15829 8.54882 7.84171 8.54882 7.64645 8.35355L3.14645 3.85355C2.95118 3.65829 2.95118 3.34171 3.14645 3.14645C3.34171 2.95118 3.65829 2.95118 3.85355 3.14645L8 7.29289L12.1464 3.14645Z"/></svg></span>`;
+
 /** The panes of the Time Arrow style: they open and close as the sections do, numbered 1, 2, 3... from the top. */
 export function stepsHtml(steps: readonly IScaffoldStep[]): string {
 	return steps.map((step, index) => `${step.partHtml ? `<h3 class="step-part">${step.partHtml}</h3>\n\t\t` : ''}<div class="section step-pane" id="${step.id}">
 			<div class="step-head">
-				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span>${stepNumberHtml(index + 1, step.optionalTitle)}<span class="step-title">${step.title}</span></button>${step.headHtml ?? ''}
+				<button class="section-toggle">${stepChevronHtml}${stepNumberHtml(index + 1, step.optionalTitle)}<span class="step-title">${step.title}</span></button>${step.headHtml ?? ''}
 			</div>
 			<div class="section-body">${step.bodyHtml}</div>
 		</div>`).join('\n\t\t');
@@ -768,6 +771,13 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		.step-pane.codes-only > .section-body :not(:has(.code-preview-wrapper, .step-head)):not(.code-preview-wrapper, .code-preview-wrapper *, .step-head, .step-head *) { display: none !important; }
 		.step-pane.codes-only .section.collapsed > .section-body { display: block; }
 		.step-pane.codes-only .section.collapsed > .step-head .illus-chevron { transform: none; }
+		/* A step's chevron: > closed, v its code boxes alone, a double v all of it */
+		.step-pane > .step-head .illus-chevron .chevron-all { display: none; }
+		.step-pane:not(.collapsed):not(.codes-only) > .step-head .illus-chevron .chevron-one { display: none; }
+		.step-pane:not(.collapsed):not(.codes-only) > .step-head .illus-chevron .chevron-all { display: block; }
+		/* A sub-step of a step with its code boxes alone shows its code boxes alone too: v */
+		.step-pane.codes-only .step-pane > .step-head .illus-chevron .chevron-one { display: block; }
+		.step-pane.codes-only .step-pane > .step-head .illus-chevron .chevron-all { display: none; }
 		/* The heading of a part of the steps, above its first step */
 		.step-part { margin: 28px 0 12px 0; padding-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vscode-descriptionForeground); border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35)); }
 		.step-part:first-child { margin-top: 0; }
@@ -786,19 +796,14 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		input[type=radio]:focus:not(:focus-visible), input[type=checkbox]:focus:not(:focus-visible) { outline: none; }`;
 
 /**
- * The sections that open and close. The title of a step of the Time Arrow style has three states, open, its code boxes
- * alone and closed, which the page's `stepTitleClick` goes through; the rest of a step's head, its chevron and its
- * number, opens and closes it (`setStepState`), from its code boxes alone too.
+ * The sections that open and close. A step of the Time Arrow style has three states, closed, its code boxes alone and
+ * all of it, which a click on its head, its chevron, number or title, goes through (the page's `stepTitleClick`).
  */
 export const sectionToggleJs = `document.querySelectorAll('.section-toggle').forEach(function(t) {
-			t.addEventListener('click', function(event) {
+			t.addEventListener('click', function() {
 				var section = t.closest('.section');
-				if (section.classList.contains('step-pane') && typeof setStepState === 'function') {
-					if (event.target.closest && event.target.closest('.step-title')) {
-						stepTitleClick(section);
-					} else {
-						setStepState(section, section.classList.contains('collapsed') ? 'open' : 'collapsed');
-					}
+				if (section.classList.contains('step-pane') && typeof stepTitleClick === 'function') {
+					stepTitleClick(section);
 					return;
 				}
 				section.classList.toggle('collapsed');

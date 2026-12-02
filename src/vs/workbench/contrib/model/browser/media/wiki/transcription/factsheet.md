@@ -38,7 +38,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | File | Read or Written | Content |
 |---|---|---|
 | **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in Step 1.1; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time |
-| **Transcription for the alphabet** (`.xml` or `.txt`), or a folder of them | Read | By Step 2: the text of the lines of an ALTO or PAGE file, or a text file; left empty, the example's ground truth |
+| **Transcription for the document alphabet** (`.xml` or `.txt`), or a folder of them | Read | By Step 2, which is optional: the text of the lines of an ALTO or PAGE file, or a text file; left empty, the example's ground truth |
 | **Model files** (`.mlmodel` or `.safetensors`) | Read | By Steps 3 and 4: a segmentation or recognition model of the user's own; left empty, the step stops with an error asking for one |
 | **Model summaries** (`.model.json`) | Written | By Steps 4.2 and 4.4, `segmentation.model.json` and `recognition.model.json` in the folder of the pages: the file its weights were loaded from, the checks, the model's layers, each with its output and number of weights, and its alphabet or the kinds of object it finds |
 | **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 5.2: the text lines the segmentation model finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
@@ -49,7 +49,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | **LaTeX file** (`.transcription.tex`) | Written | By Step 6.4, next to the page image or the folder, for XeLaTeX or Tectonic: a section for each page, a line of the page to a line, the words in red ink in red and those struck through in red struck through in red, in Junicode and Pollis Medieval Supplement from the fonts of Pollis's documents when they are there |
 | **Ground truth** (`.xml` or `.txt`), or a folder of them | Read | By Step 7: ALTO or PAGE files with the transcription of each line, or text files named after the page images; left empty, the example's ground truth, made in eScriptorium by the CREMMA project |
 | **Comparison file** (`transcription.comparison.json`) | Written | By Step 7.1, in the folder of the pages: for each page, the text read and its ground truth in runs that match the other text or not, with its character and word error rates, and the rates of all the pages |
-| **Another system's transcription** (`.xml` or `.txt`), or a folder of them | Read | By Step 7.3, when given: the same pages transcribed by another system, in ALTO or PAGE files or text files named after the page images |
+| **Another system's transcription** (`.xml` or `.txt`), or a folder of them | Read | By Step 7.4, which is optional: the same pages transcribed by another system, in ALTO or PAGE files or text files named after the page images |
 
 ## Key Functions of Seshat.jl
 
@@ -72,10 +72,10 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `write_predictions(path, page, predictions)` | The results file of Step 6.4 |
 | `write_texts(source, destination, predictions)` | The text file of Step 6.4: the lines file `source` with the text read, word by word |
 | `write_tex(path, pages, predictions)` | The LaTeX file of Step 6.4 |
-| `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 7.1 and 7.3 |
+| `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 7.1 and 7.4 |
 | `compare_pages(pages, predictions, truth)` | The pages read beside their ground truth, and the pages left out because their ground truth leaves lines empty, for Step 7.1 |
 | `write_comparison(path, pages; left_out)` | The comparison file of Step 7.1 |
-| `error_rates(read, truth)` | The character and word error rates of a text read against its ground truth, with the counts they come from, for Steps 7.2 and 7.3 |
+| `error_rates(read, truth)` | The character and word error rates of a text read against its ground truth, with the counts they come from, for Steps 7.2 to 7.4 |
 
 ## References
 

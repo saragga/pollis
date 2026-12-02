@@ -2057,13 +2057,13 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				icon.setAttribute('aria-label', icon.title);
 			}
 		}
-		// ── A step of the Time Arrow style: open, its code boxes alone, minimised, or closed. Its title goes from one to the
-		// next, open, code boxes, closed, open; its chevron opens and closes it. The code boxes the title minimised are
-		// restored when the step is open again, each as it was ──
+		// ── A step of the Time Arrow style: closed, its code boxes alone, minimised, or all of it. Its head, chevron, number
+		// and title, goes from one to the next, closed, code boxes, all, closed, the chevron showing which (>, v and a
+		// double v). The code boxes it minimised are restored when all of the step shows, each as it was ──
 		var STEP_TITLE_TEXT = ${JSON.stringify({
-			open: localize('scaffold.stepShowCodes', "Show Only the Code Boxes"),
-			codes: localize('scaffold.stepClose', "Close the Step"),
-			collapsed: localize('scaffold.stepOpen', "Open the Step"),
+			collapsed: localize('scaffold.stepShowCodes', "Show Only the Code Boxes"),
+			codes: localize('scaffold.stepShowAll', "Show All of the Step"),
+			open: localize('scaffold.stepClose', "Close the Step"),
 		}).replace(/</g, '\\u003c')};
 		function stepState(section) {
 			return section.classList.contains('collapsed') ? 'collapsed' : section.classList.contains('codes-only') ? 'codes' : 'open';
@@ -2080,15 +2080,22 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 					setCodeMinimised(wrapper, false);
 				}
 			});
+			// All of a step shows all of each sub-step that showed its code boxes alone, whose boxes it has restored
+			if (state === 'open') {
+				section.querySelectorAll('.step-pane.codes-only').forEach(function(substep) {
+					substep.classList.remove('codes-only');
+					stepTitleTip(substep);
+				});
+			}
 			stepTitleTip(section);
 		}
 		function stepTitleClick(section) {
-			setStepState(section, { open: 'codes', codes: 'collapsed', collapsed: 'open' }[stepState(section)]);
+			setStepState(section, { collapsed: 'codes', codes: 'open', open: 'collapsed' }[stepState(section)]);
 		}
-		// The title's tooltip says what its next click does
+		// The head's tooltip says what its next click does
 		function stepTitleTip(section) {
-			var title = section.querySelector(':scope > .step-head .step-title');
-			if (title) { title.title = STEP_TITLE_TEXT[stepState(section)]; }
+			var toggle = section.querySelector(':scope > .step-head .section-toggle');
+			if (toggle) { toggle.title = STEP_TITLE_TEXT[stepState(section)]; }
 		}
 		document.querySelectorAll('.step-pane').forEach(stepTitleTip);
 		// ── What became of the code of each box, as it is now, in its REPL's session, the Julia REPL or, for a query, the
