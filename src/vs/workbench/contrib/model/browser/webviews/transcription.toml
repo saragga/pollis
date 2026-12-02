@@ -16,7 +16,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.2"
+minimum = "0.1.3"
 
 [[wikis]]
 name = "Overview"
@@ -481,10 +481,9 @@ empty = "The information stored with the weights shows here once this step has r
 [[steps.substeps]]
 id = "segmentationChecks"
 title = "Check Segmentation Parameter Weights"
-intro = "Two tests, each in its own box under the code. A: do the weights fit the layers of Step 3.1? The two are compared layer by layer and zipped together, even when they come from the same file and must fit. B: is the file of the weights sound? Each map the model draws of a page (start of a line, end of a line, line, region) must have one name."
+intro = "A test, in a box under the code. A: do the weights fit the layers of Step 3.1? The two are compared layer by layer and zipped together, even when they come from the same file and must fit."
 code = '''
 # A: do the weights fit the layers of Step 3.1? (They always do when both come from the same file.)
-# B: is the file of the weights sound? Each map the model draws of a page must have one name.
 segmenter_checks = check_model(segmenter, segmenter_vgsl; source = segmenter_weights, architecture = segmenter_file)
 show_checks(segmenter_checks)
 # The tests, shown under this code

@@ -734,12 +734,12 @@ Pluto brings the earlier steps with it in the same way.
     (\file{segmentation.weights.json} or \file{recognition.weights.json}), and the window \ui{Weights Metadata} under
     the code shows the information stored with the weights, two entries to a row. For the reading model there are three
     rows: \ui{Letters with Accents} (how it writes them, NFD or NFC), whether several spaces are read as one, the kind
-    of lines it reads, its colours (greyscale for CATMuS Medieval), its best accuracy during training, measured on lines
+    of lines it reads, \ui{Sees the Page In} (shades of grey for CATMuS Medieval), its best accuracy during training, measured on lines
     set aside for the purpose (94.85\% for CATMuS Medieval), and how many times that accuracy was measured (135). For
     the line-finding model: whether it traces lines along the bottom of the letters (baselines) or the top (toplines),
-    and its colours (colour for the default model).
+    and \ui{Sees the Page In} (colour for the default model).
 
-    Step 4.2 makes two tests, and 4.4 three:
+    Step 4.2 makes one test, and 4.4 three:
     \begin{enumerate}
       \item[(a)] \ui{A}, \textbf{Concordance Between Target Architecture and Implied Architecture from Weights}, in 4.2
         and 4.4: \emph{do the weights fit the layers of step 3?} The weights are compared with the VGSL code of step
@@ -752,11 +752,10 @@ Pluto brings the earlier steps with it in the same way.
         written in each and the sizes of their weights. For example, a code for 300 characters against a model of 252
         differs only in the last layer ($300\times400$ against $252\times400$ weights); training the model further
         with the larger alphabet resolves it.
-      \item[(b)] \ui{B}, \textbf{Internal Consistency Appraisal}, in 4.2 and 4.4: \emph{is the file of the weights
+      \item[(b)] \ui{B}, \textbf{Internal Consistency Appraisal}, in 4.4: \emph{is the file of the weights
         sound?} This test looks at the weights file alone, so step 3 plays no part, and it is always made. A file
-        that fails is damaged or badly made. In 4.2: the line-finding model draws several maps of the page (start of
-        a line, end of a line, line, region), and each must have exactly one name. In 4.4: the reading model's
-        alphabet must give exactly one character to each of its outputs. Output 0 is kept for the blank (``no
+        that fails is damaged or badly made. The reading model's alphabet must give exactly one character to each of
+        its outputs. Output 0 is kept for the blank (``no
         character here''); every other output must have a character, and no character may be given an output that
         does not exist. Two characters given the same output are already refused when the model is loaded.
       \item[(c)] \ui{C}, \textbf{Coverage}, in 4.4: \emph{does the model know every character you expect?} In other
@@ -777,12 +776,9 @@ Pluto brings the earlier steps with it in the same way.
         left to right, with its VGSL code written on a slant beside it. The two are then zipped together layer by
         layer from the left: each pair of layers that fits slides into one column, and a pair that does not stops
         apart, framed in red. Once all are zipped, the links between the layers appear, a green wave runs along the
-        network, and the verdict is written underneath. A click plays it again; if your system asks for reduced
+        network; the verdict is the line above the drawing. A click plays it again; if your system asks for reduced
         motion, the end is shown at once.
-      \item \ui{B}, for the line-finding model, shows each map of the page as a badge, \ui{Map 0} to \ui{Map 3}, with
-        the kind of object it shows (start of a line, end of a line, line or region) and, for a line or a region, the
-        name it was trained under, such as \texttt{default} or \texttt{text}: green when every map has one name, red
-        when not. For the reading model, it shows the verdict on its alphabet, lists any outputs without a character
+      \item \ui{B}, in 4.4 only, shows the verdict on the reading model's alphabet, lists any outputs without a character
         or characters given outputs that do not exist, and shows the \ui{Alphabet}: every output of the model, the
         blank first, with its character, its Unicode code, its Unicode category and its kind, in a table you can sort
         and search. Its columns \ui{Label} and \ui{Character} are centred, and a line above it says, in plain words,

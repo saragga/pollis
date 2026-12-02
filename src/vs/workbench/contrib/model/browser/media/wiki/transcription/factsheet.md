@@ -60,7 +60,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `model_specification(path)` | The architecture of a model read from its file without its weights: its task, its VGSL specification, each layer with what it computes and whether Seshat.jl computes it, and its alphabet or the kinds of object it finds, for Step 3 |
 | `write_vgsl_summary(path, vgsl)` | The layers of the network a VGSL specification describes, built without weights, each with its number of weights and the shape of its output, for the windows of Step 3 |
 | `load_segmenter(path)` | A segmentation model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.1 |
-| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.2 |
+| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.3 |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
 | `write_model_summary(path, model)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, as JSON, for the windows of Step 4 |
 | `read_image(path)` | The page image, read by Step 5.1 to find its lines |

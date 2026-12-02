@@ -20,7 +20,7 @@ import { INativeWorkbenchEnvironmentService } from '../../../services/environmen
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
 import { ITerminalInstance, ITerminalService } from '../../terminal/browser/terminal.js';
 import { DATABASES_VIEW_CONTAINER_ID } from '../browser/connectionsView.js';
-import { JULIA_POLLIS_WINDOW_KEY, RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, runnableSql, sqlStatementAt } from '../common/duckdbSql.js';
+import { DUCKDB_TERMINALS_COMMAND_ID, JULIA_POLLIS_WINDOW_KEY, RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, runnableSql, sqlStatementAt } from '../common/duckdbSql.js';
 
 /** The duckdb> shell, which Electron runs as Node through bootstrap-fork. */
 const DUCKDB_SHELL_ENTRYPOINT = 'vs/workbench/contrib/databases/node/duckdbShellMain';
@@ -134,6 +134,7 @@ class DuckDBReplStatus extends Disposable implements IWorkbenchContribution {
 		this.entry = this._register(statusbarService.addEntry(this.entryOf(), 'pollis.duckdbRepl', StatusbarAlignment.LEFT, -1));
 		this._register(CommandsRegistry.registerCommand(DUCKDB_REPL_ACTIONS_COMMAND_ID, () => this.runActions()));
 		this._register(CommandsRegistry.registerCommand(RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, (_accessor, sql?: unknown) => this.runSql(typeof sql === 'string' ? runnableSql(sql) : sqlOfEditor(codeEditorService))));
+		this._register(CommandsRegistry.registerCommand(DUCKDB_TERMINALS_COMMAND_ID, () => this.shells.map(shell => shell.instanceId)));
 		for (const instance of terminalService.instances) {
 			this.track(instance);
 		}
@@ -191,16 +192,20 @@ class DuckDBReplStatus extends Disposable implements IWorkbenchContribution {
 		return { name, text: `$(circle-filled) ${text}`, ariaLabel: text, tooltip, command: DUCKDB_REPL_ACTIONS_COMMAND_ID };
 	}
 
-	/** Runs `sql` in the DuckDB terminal used last, opened on an in-memory database when there is none; the focus stays where it is. */
-	private async runSql(sql: string | undefined): Promise<void> {
+	/**
+	 * Runs `sql` in the DuckDB terminal used last, opened on an in-memory database when there is none; the focus stays where it is.
+	 * Returns the id of the terminal, by which a page follows whether it is still open.
+	 */
+	private async runSql(sql: string | undefined): Promise<number | undefined> {
 		if (!sql) {
-			return;
+			return undefined;
 		}
 		const shell = this.current ?? await openDuckDBTerminal(this.terminalService, this.environmentService, this.contextKeyService, undefined, false);
 		if (shell === this.current) {
 			await showTerminal(this.terminalService, shell, false);
 		}
 		await shell.sendText(sql, true);
+		return shell.instanceId;
 	}
 
 	private async runActions(): Promise<void> {

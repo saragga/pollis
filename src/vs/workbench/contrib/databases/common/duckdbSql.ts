@@ -9,6 +9,9 @@ export const JULIA_POLLIS_WINDOW_KEY = 'julia.pollisWindow';
 /** Runs SQL in the DuckDB terminal used last, or opens one: the SQL given, else the selection or the statement at the cursor of the SQL file. */
 export const RUN_IN_DUCKDB_TERMINAL_COMMAND_ID = 'pollis.databases.runInDuckDBTerminal';
 
+/** The ids of the duckdb> terminals open, by which a page knows which of the queries it sent there still stand. */
+export const DUCKDB_TERMINALS_COMMAND_ID = '_pollis.databases.duckdbTerminals';
+
 /** A piece of SQL text between two semicolons: `start` to `end`, the semicolon after it excluded. */
 export interface ISqlPiece {
 	readonly start: number;

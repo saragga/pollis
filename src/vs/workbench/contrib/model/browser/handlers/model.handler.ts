@@ -29,7 +29,7 @@ import { IWebviewService } from '../../../webview/browser/webview.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IReference, NoPollisCabinetError, ReferenceLibrary, referenceBibTeX, referenceOfBibTeX, referencePaper, referencesFolderOf } from '../common/referenceLibrary.js';
 import { normaliseBibText, parseBibTeX } from '../common/referenceImport.js';
-import { RUN_IN_DUCKDB_TERMINAL_COMMAND_ID } from '../../../databases/common/duckdbSql.js';
+import { DUCKDB_TERMINALS_COMMAND_ID, RUN_IN_DUCKDB_TERMINAL_COMMAND_ID } from '../../../databases/common/duckdbSql.js';
 
 /** Opens `code` as the one code cell of a new Jupyter notebook, with the Julia kernel selected. */
 export async function openInJuliaNotebook(code: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
@@ -275,6 +275,12 @@ export async function sendToJuliaRepl(code: string, commandService: ICommandServ
  */
 let replExamples = { session: 0, codes: new Set<string>(), steps: new Map<string, readonly string[]>(), ran: new Map<string, number>(), version: 0 };
 
+/**
+ * The queries sent to the DuckDB REPL, with the time and the duckdb> terminal they went to, kept while that terminal is
+ * open; a restart of the Julia REPL leaves them.
+ */
+const duckdbRuns = new Map<string, { readonly time: number; readonly terminal: number }>();
+
 /** Record `codes` as sent to the Julia REPL now, and tell the page, whose code boxes mark them as run. */
 function recordReplRuns(codes: readonly string[], webview: { postMessage(message: unknown): void }): void {
 	const now = Date.now();
@@ -285,15 +291,42 @@ function recordReplRuns(codes: readonly string[], webview: { postMessage(message
 	webview.postMessage(replRunsMessage());
 }
 
-/** The code sent to the Julia REPL in its session, with the time, for the marks of code run of a page's code boxes. */
-function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number }[] } {
-	return { command: 'replRuns', ran: [...replExamples.ran].map(([code, time]) => ({ code, time })) };
+/** Record the query `code` as sent now to the duckdb> terminal `terminal`, and tell the page. */
+function recordDuckDBRun(code: string, terminal: number, webview: { postMessage(message: unknown): void }): void {
+	duckdbRuns.set(code.replace(/\s+$/, ''), { time: Date.now(), terminal });
+	replExamples.version++;
+	webview.postMessage(replRunsMessage());
+}
+
+/** Forget the queries of the duckdb> terminals closed since they were sent. */
+async function followDuckDBTerminals(commandService: ICommandService): Promise<void> {
+	const open = new Set(await commandService.executeCommand<number[]>(DUCKDB_TERMINALS_COMMAND_ID) ?? []);
+	for (const [code, run] of duckdbRuns) {
+		if (!open.has(run.terminal)) {
+			duckdbRuns.delete(code);
+			replExamples.version++;
+		}
+	}
 }
 
 /**
- * Keep the marks of code run of a page's code boxes as the Julia REPL is: what it has run, sent when the page asks
- * (`replRunsWanted`), and again when another page runs code or the REPL restarts, which takes the marks away. The
- * session is looked at every few seconds once something has run.
+ * The code sent to the Julia REPL in its session, and the queries sent to the DuckDB REPL, with the time, for the marks
+ * of code run of a page's code boxes.
+ */
+function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number; repl: 'julia' | 'duckdb' }[] } {
+	return {
+		command: 'replRuns',
+		ran: [
+			...[...replExamples.ran].map(([code, time]) => ({ code, time, repl: 'julia' as const })),
+			...[...duckdbRuns].map(([code, run]) => ({ code, time: run.time, repl: 'duckdb' as const })),
+		],
+	};
+}
+
+/**
+ * Keep the marks of code run of a page's code boxes as the REPLs are: what the Julia REPL and the DuckDB REPL have been
+ * sent, sent when the page asks (`replRunsWanted`), and again when another page runs code, the Julia REPL restarts or a
+ * duckdb> terminal closes, which takes their marks away. The REPLs are looked at every few seconds once something has run.
  */
 export function createReplRunsWiring(webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: unknown }> }, disposables: DisposableStore, commandService: ICommandService): void {
 	let shown = -1;
@@ -310,6 +343,9 @@ export function createReplRunsWiring(webview: { postMessage(message: unknown): v
 	const timer = setInterval(async () => {
 		if (replExamples.ran.size) {
 			await followReplSession(commandService);
+		}
+		if (duckdbRuns.size) {
+			await followDuckDBTerminals(commandService);
 		}
 		if (shown !== replExamples.version) {
 			post();
@@ -1641,7 +1677,10 @@ export function createSqlStepsWiring(
 				webview.postMessage({ command: 'colorizedCode', html: colorized.html, css: colorized.css, target: msg.target ?? '' });
 			}
 		} else if (msg.command === 'runCode' && msg.target === 'duckdbRepl') {
-			await commandService.executeCommand(RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, msg.code);
+			const terminal = await commandService.executeCommand<number>(RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, msg.code);
+			if (typeof terminal === 'number') {
+				recordDuckDBRun(msg.code, terminal, webview);
+			}
 		} else if (msg.command === 'runCode' && msg.target === 'newFile') {
 			await editorService.openEditor({ resource: undefined, contents: msg.code, languageId: 'sql' });
 		}

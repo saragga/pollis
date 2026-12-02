@@ -195,7 +195,7 @@ function modelViewHtml(title: string): string {
 	const lettered = (html: string, letter: string) => html.replace('<span class="detail-title">', `<span class="check-letter">${letter}</span><span class="detail-title">`);
 	return `<div class="model-check-boxes" hidden>
 				<div class="check-box check-concordance">${lettered(detailWindowHtml(zip, zipBody, [], false, false, true, 'diagram'), 'A')}</div>
-				<div class="check-box check-internal">${lettered(detailWindowHtml(internal, '<div class="model-checks"></div><div class="small alphabet-form" hidden></div><div class="map-badges" hidden></div><div class="internal-alphabet"></div>', [], true, false, true, 'box'), 'B')}</div>
+				<div class="check-box check-internal">${lettered(detailWindowHtml(internal, '<div class="model-checks"></div><div class="small alphabet-form"></div><div class="internal-alphabet"></div>', [], true, false, true, 'box'), 'B')}</div>
 				<div class="check-box check-coverage" hidden>${lettered(detailWindowHtml(coverage, '<div class="model-checks model-coverage"></div>', [], false, false, true, 'box'), 'C')}</div>
 			</div>
 			<div class="model-checks-window" hidden>${detailWindowHtml(localize('scaffoldViews.checkAbout', "Weights Metadata"), '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>
@@ -376,10 +376,6 @@ export const stepViewCss = `
 		.model-checks-window { margin-bottom: 12px; }
 		/* The boxes of a model's checks, one under the other: its verdict first in each, marked */
 		.model-check-boxes > .check-box { margin-bottom: 12px; }
-		.map-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-		.map-badge { border: 1.5px solid var(--vscode-widget-border); border-radius: 4px; padding: 3px 10px; font-size: 12px; }
-		.map-badge.ok { border-color: var(--vscode-testing-iconPassed, #388a34); }
-		.map-badge.bad { border-color: var(--vscode-errorForeground); }
 		.internal-alphabet { margin-top: 8px; }
 		.alphabet-form { margin-top: 6px; color: var(--vscode-descriptionForeground); }
 		/* The letter of a test, A, B or C, in a yellow circle before its title */
@@ -399,7 +395,8 @@ export const stepViewCss = `
 		.check-char { font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); font-size: 1.3em; }
 		table.check-metadata { border-collapse: collapse; }
 		table.check-metadata th { text-align: left; font-weight: normal; color: var(--vscode-descriptionForeground); padding: 2px 16px 2px 0; }
-		table.check-metadata td { padding: 2px 32px 2px 0; }
+		table.check-metadata td { padding: 2px 16px 2px 0; }
+		table.check-metadata th:nth-child(3) { padding-left: 16px; border-left: 1px solid var(--vscode-widget-border); }
 		${stickyHeadCss}
 		${sortHeadingsCss}
 		.step-view { margin: 4px 0 12px 0; max-width: 900px; }
@@ -425,7 +422,7 @@ export const stepViewCss = `
 		.alpha-notes .alpha-note-mark { font-weight: 600; margin-right: 4px; }
 		.detail-window.maximised .model-alphabet .model-table-box { max-height: calc(100vh - 110px); }
 		/* The magnifying glass of a table, a list or a diagram: round, under the pointer, a copy of what it shows larger in it */
-		.lens-window.lens-on :is(.model-table-box, .architecture-scroll, .model-layers, .model-diagram, .zip-scroll, .map-badges) { cursor: none; }
+		.lens-window.lens-on :is(.model-table-box, .architecture-scroll, .model-layers, .model-diagram, .zip-scroll) { cursor: none; }
 		/* The target architecture of Step 3 (above) and the architecture the weights imply (below) zipped together: the two
 		   halves of each layer slide from apart to one, layer after layer from the left; a pair that differs stops apart,
 		   framed; then the links, a wave along the network and the maps of the output, one after the other */
@@ -448,12 +445,8 @@ export const stepViewCss = `
 		.zip-done .zip-links { opacity: 1; }
 		.zip-done .zip-half.match .nn-node { animation: zip-wave 0.7s ease both; animation-delay: calc(var(--i) * 60ms + 300ms); }
 		@keyframes zip-wave { 45% { fill: var(--vscode-testing-iconPassed, #388a34); stroke: var(--vscode-testing-iconPassed, #388a34); transform: scale(1.6); } }
-		.zip-result { font-size: 12px; font-weight: 600; text-anchor: middle; opacity: 0; transition: opacity 0.5s; transition-delay: calc(var(--rows) * 60ms + 700ms); }
-		.zip-result.ok { fill: var(--vscode-testing-iconPassed, #388a34); }
-		.zip-result.bad { fill: var(--vscode-errorForeground); }
-		.zip-done .zip-result { opacity: 1; }
 		@media (prefers-reduced-motion: reduce) {
-			.zip-half, .zip-links, .zip-frame, .zip-result, .zip-label, .zip-heading { transition: none !important; }
+			.zip-half, .zip-links, .zip-frame, .zip-label, .zip-heading { transition: none !important; }
 			.zip-done .zip-half.match .nn-node { animation: none !important; }
 		}
 		.content-lens { position: fixed; z-index: 40; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; pointer-events: none; border: 2px solid var(--vscode-focusBorder); box-shadow: 0 2px 10px var(--vscode-widget-shadow); background: var(--vscode-editor-background); }
@@ -573,9 +566,6 @@ export function stepViewJs(): string {
 			none: localize('scaffoldViews.checkNone', "none"),
 			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "One character for each of the {0} outputs of the model, besides the blank (no character)."),
 			alphabetDiffers: localize('scaffoldViews.checkAlphabetDiffers', "{0} characters for {1} outputs, the blank aside: the file is damaged or badly made."),
-			mapsMatch: localize('scaffoldViews.checkMapsMatch', "Each of the {0} maps the model draws of a page has one name."),
-			mapsDiffer: localize('scaffoldViews.checkMapsDiffer', "The {1} maps the model draws of a page do not each have one name ({0} names given): the file is damaged or badly made."),
-			mapBadge: localize('scaffoldViews.checkMapBadge', "Map {0} \u00b7 {1}"),
 			blankTaken: localize('scaffoldViews.checkBlankTaken', "Output 0 is kept for the blank (no character), but a character is given to it."),
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
 			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
@@ -586,7 +576,7 @@ export function stepViewJs(): string {
 				normalization: localize('scaffoldViews.metaNormalization', "Letters with Accents"),
 				normalize_whitespace: localize('scaffoldViews.metaWhitespace', "Several Spaces Read as One"),
 				seg_type: localize('scaffoldViews.metaSegType', "Lines Read"),
-				one_channel_mode: localize('scaffoldViews.metaChannelMode', "Colour Mode"),
+				one_channel_mode: localize('scaffoldViews.metaChannelMode', "Sees the Page In"),
 				best_accuracy: localize('scaffoldViews.metaBestAccuracy', "Best Accuracy in Training, on Lines Set Aside"),
 				checkpoints: localize('scaffoldViews.metaCheckpoints', "Times the Accuracy Was Measured in Training"),
 				topline: localize('scaffoldViews.metaTopline', "Lines Found"),
@@ -599,7 +589,7 @@ export function stepViewJs(): string {
 			baselinesValue: localize('scaffoldViews.metaBaselines', "Along the Bottom of the Letters (Baselines)"),
 			toplinesValue: localize('scaffoldViews.metaToplines', "Along the Top of the Letters (Toplines)"),
 			modes: {
-				L: localize('scaffoldViews.metaGreyscale', "Greyscale"),
+				L: localize('scaffoldViews.metaGreyscale', "Shades of Grey"),
 				RGB: localize('scaffoldViews.metaColour', "Colour"),
 				'1': localize('scaffoldViews.metaBlackWhite', "Black and White"),
 			},
@@ -1079,7 +1069,7 @@ export function stepViewJs(): string {
 		var lensWindows = Array.prototype.slice.call(document.querySelectorAll('.lens-window'));
 		// The box the lens is over: a table's, a list's or a diagram's, or the pane of a model's layers shown, its list or diagram
 		function lensBox(win) {
-			return win.querySelector('.model-table-box, .architecture-scroll, .zip-scroll, .map-badges:not([hidden]), .model-pane:not([hidden]) > .model-layers, .model-pane:not([hidden]) > .model-diagram');
+			return win.querySelector('.model-table-box, .architecture-scroll, .zip-scroll, .model-pane:not([hidden]) > .model-layers, .model-pane:not([hidden]) > .model-diagram');
 		}
 		function contentLensFill(win) {
 			var lens = win.querySelector('.content-lens');
@@ -1516,7 +1506,9 @@ export function stepViewJs(): string {
 				var zipping = Array.isArray(checks.compared) && Array.isArray(checks.expected_layers);
 				view.querySelector('.check-concordance').hidden = !zipping;
 				if (zipping) { renderZip(view, model); }
-				renderInternal(view, model);
+				// Internal Consistency Appraisal, for a recognition model only
+				view.querySelector('.check-internal').hidden = segmenter;
+				if (!segmenter) { renderInternal(view, model); }
 				renderCoverage(view, checks);
 			}
 			view.querySelectorAll('.lens-window').forEach(contentLensFill);
@@ -1575,40 +1567,17 @@ export function stepViewJs(): string {
 			box.appendChild(row);
 			return row;
 		}
-		// Internal Consistency Appraisal: the file of the weights against itself. For a segmentation model, the names it
-		// gives the maps its last layer is built to give, one for each, each map a badge with its name; for a recognition
-		// model, its alphabet, one character for each output of its last layer and the blank, the alphabet under the verdict
+		// Internal Consistency Appraisal: the file of the weights against itself, for a recognition model: its alphabet, one
+		// character for each output of its last layer and the blank, the alphabet under the verdict
 		function renderInternal(view, model) {
 			var checks = model.checks;
 			var text = VIEW_TEXT.check;
-			var segmenter = isSegmenter(model);
 			var outputs = typeof checks.outputs === 'number' ? checks.outputs : 0;
 			var box = view.querySelector('.check-internal .model-checks');
 			box.textContent = '';
-			var badges = view.querySelector('.check-internal .map-badges');
-			badges.textContent = '';
-			badges.hidden = !segmenter;
 			// The normalization form the characters of the alphabet are written in, said above its table
-			var form = view.querySelector('.check-internal .alphabet-form');
-			form.hidden = segmenter;
 			var named = typeof checks.normalization === 'string' ? checks.normalization : '';
-			form.textContent = segmenter ? '' : named === 'NFD' ? text.formNFD : named === 'NFC' ? text.formNFC : named ? fillText(text.formOther, { '0': named }) : text.formAssumed;
-			if (segmenter) {
-				var named = !!checks.classes_match;
-				checkLine(box, named ? 'ok' : 'bad', named ? fillText(text.mapsMatch, { '0': numberText(outputs) }) : fillText(text.mapsDiffer, { '0': numberText(checks.classes), '1': numberText(outputs) }));
-				for (var channel = 0; channel < outputs; channel++) {
-					var found = (model.classes || []).find(function(c) { return c.channel === channel; });
-					// The two auxiliary maps each have their own words, the start of a line and its end; a line or a region
-					// also the name it was trained under, such as default or text
-					var key = found && found.group === 'aux' && Object.prototype.hasOwnProperty.call(VIEW_TEXT.groups, found.name) ? found.name : found ? found.group : '';
-					var words = found ? (VIEW_TEXT.groups[key] || found.name) + (found.group !== 'aux' && found.name ? ' (' + found.name + ')' : '') : text.none;
-					var badge = document.createElement('span');
-					badge.className = 'map-badge ' + (named && found ? 'ok' : 'bad');
-					badge.textContent = fillText(text.mapBadge, { '0': String(channel), '1': words });
-					badges.appendChild(badge);
-				}
-				return;
-			}
+			view.querySelector('.check-internal .alphabet-form').textContent = named === 'NFD' ? text.formNFD : named === 'NFC' ? text.formNFC : named ? fillText(text.formOther, { '0': named }) : text.formAssumed;
 			var ok = !!checks.alphabet_matches;
 			var row = checkLine(box, ok ? 'ok' : 'bad', ok ? fillText(text.alphabetMatches, { '0': numberText(outputs - 1) }) : fillText(text.alphabetDiffers, { '0': numberText(checks.labels), '1': numberText(outputs - 1) }));
 			// What is wrong with the alphabet, under the verdict
@@ -1662,6 +1631,9 @@ export function stepViewJs(): string {
 		function renderZip(view, model) {
 			var checks = model.checks;
 			var text = VIEW_TEXT.check;
+			var shown = JSON.stringify([checks, model.layers.length]);
+			if (view.zipShown === shown) { return; }
+			view.zipShown = shown;
 			var svg = view.querySelector('.zip-diagram');
 			var status = view.querySelector('.zip-status');
 			var title = svg.querySelector('title');
@@ -1712,11 +1684,10 @@ export function stepViewJs(): string {
 			// The labels slanted at 35 degrees, above the target's columns and below the implied ones: how far they reach
 			var labelLength = longest * 6.4;
 			var rise = Math.max(36, labelLength * 0.574) + 12;
-			var left = 160, step = 50, gap = 13, radius = 5.5, apart = 110, stopAt = 56, labelAt = 52;
+			var left = 160, step = 50, gap = 13, radius = 5.5, apart = 64, stopAt = 46, labelAt = 52;
 			var centre = apart + labelAt + rise;
 			var width = Math.ceil(Math.max(left + Math.max(0, rows.length - 1) * step + labelLength * 0.82 + 24, 560));
-			var height = Math.ceil(centre + apart + labelAt + 8 + rise + 36);
-			var middle = width / 2;
+			var height = Math.ceil(centre + apart + labelAt + 8 + rise + 8);
 			svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
 			svg.style.maxWidth = width + 'px';
 			svg.style.setProperty('--rows', String(rows.length));
@@ -1770,7 +1741,6 @@ export function stepViewJs(): string {
 				? fillText(text.zipMatch, { '0': numberText(checks.layers) })
 				: fillText(text.zipDiffer, { '0': numberText(differing), '1': numberText(checks.layers) });
 			var good = !!checks.architecture_matches;
-			svgElement('text', { class: 'zip-result ' + (good ? 'ok' : 'bad'), x: middle, y: height - 14 }, svg).textContent = verdict;
 			status.textContent = verdict;
 			status.className = 'small zip-status ' + (good ? 'ok' : 'bad');
 			zipPlay(view);
