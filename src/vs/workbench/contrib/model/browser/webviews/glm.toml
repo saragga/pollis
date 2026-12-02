@@ -336,73 +336,302 @@ models = ["Normal"]
 [[inputs]]
 id = "cluster"
 label = "Cluster Variable"
-tooltip = "Column of the example data that identifies the clusters"
-kind = "select"
+tooltip = "Column of the data that identifies the clusters. The default, family, groups the children of the same parents."
+default = "family"
+models = ["Normal"]
 when = "inference=clustered"
 
-[[inputs.options]]
-value = "family"
-label = "family"
-models = ["Normal"]
+# Data and formula: one input of each per family, each with its own example data set as the default
 
-# One code branch for every family: {{model}} is the family name; each family fits its own example data set
+[[inputs]]
+id = "data-bernoulli"
+label = "Data"
+tooltip = "Table holding the formula's columns (any Tables.jl table). The default is Mroz (1987) from PollisDatasets: whether each of 753 married women was in the labour force in 1975."
+default = 'dataset("mroz")'
+models = ["Bernoulli"]
+newRow = true
+
+[[inputs]]
+id = "formula-bernoulli"
+label = "Formula"
+tooltip = "Response ~ predictors, the response 0 or 1. The default is the participation model of Wooldridge, Example 17.1."
+default = "inlf ~ nwifeinc + educ + exper + expersq + age + kidslt6 + kidsge6"
+models = ["Bernoulli"]
+
+[[inputs]]
+id = "data-binomial"
+label = "Data"
+tooltip = "Table holding the formula's columns and the number of trials (any Tables.jl table). The default is Dalal, Fowlkes and Hoadley (1989) from PollisDatasets: the share of the 6 O-rings with thermal distress on the 23 shuttle flights before Challenger."
+default = 'dataset("challenger")'
+models = ["Binomial"]
+newRow = true
+
+[[inputs]]
+id = "formula-binomial"
+label = "Formula"
+tooltip = "Response ~ predictors, the response the share of successes, between 0 and 1."
+default = "share ~ temperature"
+models = ["Binomial"]
+
+[[inputs]]
+id = "trials"
+label = "Trials"
+tooltip = "Column of the data with the number of trials of each row, the weights of the fit."
+default = "n"
+models = ["Binomial"]
+
+[[inputs]]
+id = "data-poisson"
+label = "Data"
+tooltip = "Table holding the formula's columns and the exposure (any Tables.jl table). The default is McCullagh and Nelder (1989) from PollisDatasets: damage incidents of cargo ships by type, year of construction and period of operation, without the 6 cells with no months of service."
+default = 'dataset("ships")'
+models = ["Poisson"]
+when = "inference!=HAC"
+newRow = true
+
+[[inputs]]
+id = "formula-poisson"
+label = "Formula"
+tooltip = "Response ~ predictors, the response a count."
+default = "incidents ~ type + built + period"
+models = ["Poisson"]
+when = "inference!=HAC"
+
+[[inputs]]
+id = "exposure"
+label = "Exposure"
+tooltip = "Column of the data with the exposure of each row, such as months of service or people at risk; its log is the offset, so the model is of a rate."
+default = "exposure"
+models = ["Poisson"]
+
+[[inputs]]
+id = "data-negbin"
+label = "Data"
+tooltip = "Table holding the formula's columns (any Tables.jl table). The default is Long (1990) from PollisDatasets: articles published by 915 biochemistry PhD students, counts that are overdispersed."
+default = 'dataset("biochemists")'
+models = ["NegativeBinomial"]
+newRow = true
+
+[[inputs]]
+id = "formula-negbin"
+label = "Formula"
+tooltip = "Response ~ predictors, the response a count."
+default = "art ~ fem + mar + kid5 + phd + ment"
+models = ["NegativeBinomial"]
+
+[[inputs]]
+id = "data-geometric"
+label = "Data"
+tooltip = "Table holding the formula's columns (any Tables.jl table). The default is the Titanic passengers from PollisDatasets, those whose age is recorded."
+default = 'dataset("titanic")'
+models = ["Geometric"]
+newRow = true
+
+[[inputs]]
+id = "formula-geometric"
+label = "Formula"
+tooltip = "Response ~ predictors, the response a count of failures. The default counts the siblings and spouses aboard, a count piled up at zero."
+default = "sibsp ~ age + pclass"
+models = ["Geometric"]
+
+[[inputs]]
+id = "data-gamma"
+label = "Data"
+tooltip = "Table holding the formula's columns (any Tables.jl table). The default is Card (1995) from PollisDatasets: hourly wages of 3,010 young men in 1976, positive and right-skewed."
+default = 'dataset("card")'
+models = ["Gamma"]
+newRow = true
+
+[[inputs]]
+id = "formula-gamma"
+label = "Formula"
+tooltip = "Response ~ predictors, the response positive."
+default = "wage ~ educ + exper + expersq + black + south + smsa"
+models = ["Gamma"]
+
+[[inputs]]
+id = "data-invgauss"
+label = "Data"
+tooltip = "Table holding the formula's columns (any Tables.jl table). The default is the lung cancer data of PollisDatasets: survival times of the 165 patients with advanced lung cancer whose death was observed."
+default = 'dataset("lung")'
+models = ["InverseGaussian"]
+newRow = true
+
+[[inputs]]
+id = "formula-invgauss"
+label = "Formula"
+tooltip = "Response ~ predictors, the response positive. In the default, sex is 1 for male and 2 for female."
+default = "time ~ age + sex"
+models = ["InverseGaussian"]
+
+[[inputs]]
+id = "data-normal"
+label = "Data"
+tooltip = "Table holding the formula's columns (any Tables.jl table). The default is Galton (1886) from PollisDatasets: adult heights of 934 children and their parents."
+default = 'dataset("galton")'
+models = ["Normal"]
+when = "inference!=HAC"
+newRow = true
+
+[[inputs]]
+id = "formula-normal"
+label = "Formula"
+tooltip = "Response ~ predictors. The default shows regression towards the mean."
+default = "child_height ~ midparent_height + gender"
+models = ["Normal"]
+when = "inference!=HAC"
+
+[[inputs]]
+id = "data-hac"
+label = "Data"
+tooltip = "Table holding the formula's columns, its rows in time order (any Tables.jl table). The default, data, is simulated: 300 months in which the predictor and the disturbance are both autocorrelated, so the standard errors need HAC."
+default = "data"
+models = ["Poisson", "Normal"]
+when = "inference=HAC"
+newRow = true
+
+[[inputs]]
+id = "formula-hac"
+label = "Formula"
+tooltip = "Response ~ predictors."
+default = "y ~ x"
+models = ["Poisson", "Normal"]
+when = "inference=HAC"
+
+[[inputs]]
+id = "ame-bernoulli"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes."
+default = "educ"
+models = ["Bernoulli"]
+
+[[inputs]]
+id = "ame-binomial"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes."
+default = "temperature"
+models = ["Binomial"]
+
+[[inputs]]
+id = "ame-negbin"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes. The default is the mentor's articles."
+default = "ment"
+models = ["NegativeBinomial"]
+
+[[inputs]]
+id = "ame-geometric"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes."
+default = "age"
+models = ["Geometric"]
+
+[[inputs]]
+id = "ame-gamma"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes."
+default = "educ"
+models = ["Gamma"]
+
+[[inputs]]
+id = "ame-invgauss"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes."
+default = "age"
+models = ["InverseGaussian"]
+
+[[inputs]]
+id = "ame-normal"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes."
+default = "midparent_height"
+models = ["Normal"]
+when = "inference!=HAC"
+
+[[inputs]]
+id = "ame-hac"
+label = "Marginal Effect Of"
+tooltip = "Continuous predictor whose average marginal effect Marginal Effects computes."
+default = "x"
+models = ["Normal"]
+when = "inference=HAC"
+
+# One code branch for every family: {{model}} is the family name; each family reads its own Data and Formula inputs
 
 [[codeBranches]]
 model = "*"
 code = '''
 {{?inference=standard}}using GLM, StatsBase, PollisDatasets  # generalized linear models; StatsBase exports aic; curated example datasets
 {{?inference!=standard}}using GLM, StatsBase, PollisDatasets, CovarianceMatrices, Distributions, LinearAlgebra  # GLM + robust standard errors; normal p-values
-{{?inference=HAC}}using Random  # reproducible simulated data
+{{?inference=HAC}}{{?data-hac=data}}using Random  # reproducible simulated data
 
-{{?model=Bernoulli}}# Example data: Mroz (1987), whether each of 753 married women was in the labour force in 1975. Replace it with your own table.
-{{?model=Bernoulli}}data = dataset("mroz");  # datasetinfo("mroz") describes the columns
-{{?model=Bernoulli}}f = @formula(inlf ~ nwifeinc + educ + exper + expersq + age + kidslt6 + kidsge6);  # participation model of Wooldridge, Example 17.1
-{{?model=Binomial}}# Example data: Dalal et al. (1989), O-rings with thermal distress out of 6 on the 23 shuttle flights before Challenger. Replace it with your own table.
-{{?model=Binomial}}c = dataset("challenger");  # datasetinfo("challenger") describes the columns
-{{?model=Binomial}}data = (share = c.n_failures ./ 6, temperature = float.(c.temperature), n = fill(6.0, length(c.flight)));  # share of the 6 O-rings and number of trials
-{{?model=Binomial}}f = @formula(share ~ temperature);  # Challenger launched at 31 degrees F, far below every earlier flight
-{{?model=Poisson}}{{?inference!=HAC}}# Example data: McCullagh and Nelder (1989), damage incidents of cargo ships by type, year of construction and period of operation. Replace it with your own table.
-{{?model=Poisson}}{{?inference!=HAC}}s = dataset("ships");  # datasetinfo("ships") describes the columns
-{{?model=Poisson}}{{?inference!=HAC}}keep = s.service .> 0;  # drop the 6 cells with no months of service
-{{?model=Poisson}}{{?inference!=HAC}}data = (incidents = s.incidents[keep], type = s.type[keep], built = string.(s.year[keep]), period = string.(s.period[keep]), exposure = float.(s.service[keep]));  # years as categories; exposure: aggregate months of service
-{{?model=Poisson}}{{?inference!=HAC}}f = @formula(incidents ~ type + built + period);  # a rate of incidents per month of service
-{{?model=NegativeBinomial}}# Example data: Long (1990), articles published by 915 biochemistry PhD students; the counts are overdispersed. Replace it with your own table.
-{{?model=NegativeBinomial}}data = dataset("biochemists");  # datasetinfo("biochemists") describes the columns
-{{?model=NegativeBinomial}}f = @formula(art ~ fem + mar + kid5 + phd + ment);  # gender, marriage, young children, department prestige, mentor's output
-{{?model=Geometric}}# Example data: siblings and spouses aboard for the Titanic passengers of known age, a count piled up at zero. Replace it with your own table.
-{{?model=Geometric}}t = dataset("titanic");  # datasetinfo("titanic") describes the columns
-{{?model=Geometric}}known = .!ismissing.(t.age);  # keep the passengers whose age is recorded
-{{?model=Geometric}}data = (sibsp = t.sibsp[known], age = float.(t.age[known]), pclass = t.pclass[known]);
-{{?model=Geometric}}f = @formula(sibsp ~ age + pclass);  # children travel with their siblings
-{{?model=Gamma}}# Example data: Card (1995), hourly wages of 3,010 young men in 1976, positive and right-skewed. Replace it with your own table.
-{{?model=Gamma}}data = dataset("card");  # datasetinfo("card") describes the columns
-{{?model=Gamma}}f = @formula(wage ~ educ + exper + expersq + black + south + smsa);  # a wage equation on the mean wage
-{{?model=InverseGaussian}}# Example data: survival times of the 165 patients with advanced lung cancer whose death was observed, a first-passage time. Replace it with your own table.
-{{?model=InverseGaussian}}l = dataset("lung");  # datasetinfo("lung") describes the columns
-{{?model=InverseGaussian}}died = l.status .== 2;  # 2 = died, 1 = censored: keep the observed deaths
-{{?model=InverseGaussian}}data = (time = float.(l.time[died]), age = float.(l.age[died]), sex = l.sex[died]);  # days from diagnosis to death
-{{?model=InverseGaussian}}f = @formula(time ~ age + sex);  # sex: 1 = male, 2 = female
-{{?model=Normal}}{{?inference!=HAC}}# Example data: Galton (1886), adult heights of 934 children and their parents. Replace it with your own table.
-{{?model=Normal}}{{?inference!=HAC}}data = dataset("galton");  # one row per child; datasetinfo("galton") describes the columns
-{{?model=Normal}}{{?inference!=HAC}}f = @formula(child_height ~ midparent_height + gender);  # regression towards the mean
-{{?inference=HAC}}# Simulated data: 300 months in which the predictor and the disturbance are both autocorrelated, so the standard errors need HAC. Replace it with your own time series.
-{{?inference=HAC}}Random.seed!(1)
-{{?inference=HAC}}T = 300
-{{?inference=HAC}}x = zeros(T); u = zeros(T)
-{{?inference=HAC}}for t in 2:T
-{{?inference=HAC}}    x[t] = 0.7 * x[t-1] + randn()  # AR(1) predictor
-{{?inference=HAC}}    u[t] = 0.6 * u[t-1] + 0.4 * randn()  # AR(1) disturbance
-{{?inference=HAC}}end
-{{?model=Normal}}{{?inference=HAC}}data = (month = 1:T, x = x, y = 1 .+ 0.5 .* x .+ u);  # true intercept 1, true slope 0.5
-{{?model=Poisson}}{{?inference=HAC}}exposure = 50 .+ 10 .* rand(T);  # e.g. thousands of people at risk each month
-{{?model=Poisson}}{{?inference=HAC}}data = (month = 1:T, x = x, exposure = exposure, y = rand.(Poisson.(exposure .* exp.(-3 .+ 0.3 .* x .+ u .- 0.4^2 / (1 - 0.6^2) / 2))));  # true intercept -3, true slope 0.3; u is centred so the rate is exact
-{{?inference=HAC}}f = @formula(y ~ x);  # the estimates should land near the true values
+{{?model=Bernoulli}}{{?data-bernoulli=dataset("mroz")}}# Example data: Mroz (1987), whether each of 753 married women was in the labour force in 1975. Replace it with your own table in Data.
+{{?model=Bernoulli}}{{?data-bernoulli=dataset("mroz")}}data = dataset("mroz");  # datasetinfo("mroz") describes the columns
+{{?model=Bernoulli}}{{?data-bernoulli!=dataset("mroz")}}data = {{data-bernoulli}};  # the table holding the formula's columns
+{{?model=Bernoulli}}{{?formula-bernoulli=inlf ~ nwifeinc + educ + exper + expersq + age + kidslt6 + kidsge6}}f = @formula({{formula-bernoulli}});  # participation model of Wooldridge, Example 17.1
+{{?model=Bernoulli}}{{?formula-bernoulli!=inlf ~ nwifeinc + educ + exper + expersq + age + kidslt6 + kidsge6}}f = @formula({{formula-bernoulli}});  # the response 0 or 1
+{{?model=Binomial}}{{?data-binomial=dataset("challenger")}}# Example data: Dalal et al. (1989), O-rings with thermal distress out of 6 on the 23 shuttle flights before Challenger. Replace it with your own table in Data.
+{{?model=Binomial}}{{?data-binomial=dataset("challenger")}}c = dataset("challenger");  # datasetinfo("challenger") describes the columns
+{{?model=Binomial}}{{?data-binomial=dataset("challenger")}}data = (share = c.n_failures ./ 6, temperature = float.(c.temperature), n = fill(6.0, length(c.flight)));  # share of the 6 O-rings and number of trials
+{{?model=Binomial}}{{?data-binomial!=dataset("challenger")}}data = {{data-binomial}};  # the table holding the formula's columns and the trials
+{{?model=Binomial}}{{?formula-binomial=share ~ temperature}}f = @formula({{formula-binomial}});  # Challenger launched at 31 degrees F, far below every earlier flight
+{{?model=Binomial}}{{?formula-binomial!=share ~ temperature}}f = @formula({{formula-binomial}});  # the response the share of successes
+{{?model=Poisson}}{{?inference!=HAC}}{{?data-poisson=dataset("ships")}}# Example data: McCullagh and Nelder (1989), damage incidents of cargo ships by type, year of construction and period of operation. Replace it with your own table in Data.
+{{?model=Poisson}}{{?inference!=HAC}}{{?data-poisson=dataset("ships")}}s = dataset("ships");  # datasetinfo("ships") describes the columns
+{{?model=Poisson}}{{?inference!=HAC}}{{?data-poisson=dataset("ships")}}keep = s.service .> 0;  # drop the 6 cells with no months of service
+{{?model=Poisson}}{{?inference!=HAC}}{{?data-poisson=dataset("ships")}}data = (incidents = s.incidents[keep], type = s.type[keep], built = string.(s.year[keep]), period = string.(s.period[keep]), exposure = float.(s.service[keep]));  # years as categories; exposure: aggregate months of service
+{{?model=Poisson}}{{?inference!=HAC}}{{?data-poisson!=dataset("ships")}}data = {{data-poisson}};  # the table holding the formula's columns and the exposure
+{{?model=Poisson}}{{?inference!=HAC}}f = @formula({{formula-poisson}});  # a rate per unit of exposure
+{{?model=NegativeBinomial}}{{?data-negbin=dataset("biochemists")}}# Example data: Long (1990), articles published by 915 biochemistry PhD students; the counts are overdispersed. Replace it with your own table in Data.
+{{?model=NegativeBinomial}}{{?data-negbin=dataset("biochemists")}}data = dataset("biochemists");  # datasetinfo("biochemists") describes the columns
+{{?model=NegativeBinomial}}{{?data-negbin!=dataset("biochemists")}}data = {{data-negbin}};  # the table holding the formula's columns
+{{?model=NegativeBinomial}}{{?formula-negbin=art ~ fem + mar + kid5 + phd + ment}}f = @formula({{formula-negbin}});  # gender, marriage, young children, department prestige, mentor's output
+{{?model=NegativeBinomial}}{{?formula-negbin!=art ~ fem + mar + kid5 + phd + ment}}f = @formula({{formula-negbin}});  # the response a count
+{{?model=Geometric}}{{?data-geometric=dataset("titanic")}}# Example data: siblings and spouses aboard for the Titanic passengers of known age, a count piled up at zero. Replace it with your own table in Data.
+{{?model=Geometric}}{{?data-geometric=dataset("titanic")}}t = dataset("titanic");  # datasetinfo("titanic") describes the columns
+{{?model=Geometric}}{{?data-geometric=dataset("titanic")}}known = .!ismissing.(t.age);  # keep the passengers whose age is recorded
+{{?model=Geometric}}{{?data-geometric=dataset("titanic")}}data = (sibsp = t.sibsp[known], age = float.(t.age[known]), pclass = t.pclass[known]);
+{{?model=Geometric}}{{?data-geometric!=dataset("titanic")}}data = {{data-geometric}};  # the table holding the formula's columns
+{{?model=Geometric}}{{?formula-geometric=sibsp ~ age + pclass}}f = @formula({{formula-geometric}});  # children travel with their siblings
+{{?model=Geometric}}{{?formula-geometric!=sibsp ~ age + pclass}}f = @formula({{formula-geometric}});  # the response a count of failures
+{{?model=Gamma}}{{?data-gamma=dataset("card")}}# Example data: Card (1995), hourly wages of 3,010 young men in 1976, positive and right-skewed. Replace it with your own table in Data.
+{{?model=Gamma}}{{?data-gamma=dataset("card")}}data = dataset("card");  # datasetinfo("card") describes the columns
+{{?model=Gamma}}{{?data-gamma!=dataset("card")}}data = {{data-gamma}};  # the table holding the formula's columns
+{{?model=Gamma}}{{?formula-gamma=wage ~ educ + exper + expersq + black + south + smsa}}f = @formula({{formula-gamma}});  # a wage equation on the mean wage
+{{?model=Gamma}}{{?formula-gamma!=wage ~ educ + exper + expersq + black + south + smsa}}f = @formula({{formula-gamma}});  # the response positive
+{{?model=InverseGaussian}}{{?data-invgauss=dataset("lung")}}# Example data: survival times of the 165 patients with advanced lung cancer whose death was observed, a first-passage time. Replace it with your own table in Data.
+{{?model=InverseGaussian}}{{?data-invgauss=dataset("lung")}}l = dataset("lung");  # datasetinfo("lung") describes the columns
+{{?model=InverseGaussian}}{{?data-invgauss=dataset("lung")}}died = l.status .== 2;  # 2 = died, 1 = censored: keep the observed deaths
+{{?model=InverseGaussian}}{{?data-invgauss=dataset("lung")}}data = (time = float.(l.time[died]), age = float.(l.age[died]), sex = l.sex[died]);  # days from diagnosis to death
+{{?model=InverseGaussian}}{{?data-invgauss!=dataset("lung")}}data = {{data-invgauss}};  # the table holding the formula's columns
+{{?model=InverseGaussian}}{{?formula-invgauss=time ~ age + sex}}f = @formula({{formula-invgauss}});  # sex: 1 = male, 2 = female
+{{?model=InverseGaussian}}{{?formula-invgauss!=time ~ age + sex}}f = @formula({{formula-invgauss}});  # the response positive
+{{?model=Normal}}{{?inference!=HAC}}{{?data-normal=dataset("galton")}}# Example data: Galton (1886), adult heights of 934 children and their parents. Replace it with your own table in Data.
+{{?model=Normal}}{{?inference!=HAC}}{{?data-normal=dataset("galton")}}data = dataset("galton");  # one row per child; datasetinfo("galton") describes the columns
+{{?model=Normal}}{{?inference!=HAC}}{{?data-normal!=dataset("galton")}}data = {{data-normal}};  # the table holding the formula's columns
+{{?model=Normal}}{{?inference!=HAC}}{{?formula-normal=child_height ~ midparent_height + gender}}f = @formula({{formula-normal}});  # regression towards the mean
+{{?model=Normal}}{{?inference!=HAC}}{{?formula-normal!=child_height ~ midparent_height + gender}}f = @formula({{formula-normal}});  # response ~ predictors
+{{?inference=HAC}}{{?data-hac=data}}# Simulated data: 300 months in which the predictor and the disturbance are both autocorrelated, so the standard errors need HAC. Replace it with your own time series in Data.
+{{?inference=HAC}}{{?data-hac=data}}Random.seed!(1)
+{{?inference=HAC}}{{?data-hac=data}}T = 300
+{{?inference=HAC}}{{?data-hac=data}}x = zeros(T); u = zeros(T)
+{{?inference=HAC}}{{?data-hac=data}}for t in 2:T
+{{?inference=HAC}}{{?data-hac=data}}    x[t] = 0.7 * x[t-1] + randn()  # AR(1) predictor
+{{?inference=HAC}}{{?data-hac=data}}    u[t] = 0.6 * u[t-1] + 0.4 * randn()  # AR(1) disturbance
+{{?inference=HAC}}{{?data-hac=data}}end
+{{?model=Normal}}{{?inference=HAC}}{{?data-hac=data}}data = (month = 1:T, x = x, y = 1 .+ 0.5 .* x .+ u);  # true intercept 1, true slope 0.5
+{{?model=Poisson}}{{?inference=HAC}}{{?data-hac=data}}exposure = 50 .+ 10 .* rand(T);  # e.g. thousands of people at risk each month
+{{?model=Poisson}}{{?inference=HAC}}{{?data-hac=data}}data = (month = 1:T, x = x, exposure = exposure, y = rand.(Poisson.(exposure .* exp.(-3 .+ 0.3 .* x .+ u .- 0.4^2 / (1 - 0.6^2) / 2))));  # true intercept -3, true slope 0.3; u is centred so the rate is exact
+{{?inference=HAC}}{{?data-hac!=data}}data = {{data-hac}};  # the table holding the formula's columns, its rows in time order
+{{?inference=HAC}}{{?data-hac=data}}{{?formula-hac=y ~ x}}f = @formula({{formula-hac}});  # the estimates should land near the true values
+{{?inference=HAC}}{{?data-hac!=data}}f = @formula({{formula-hac}});  # response ~ predictors
+{{?inference=HAC}}{{?data-hac=data}}{{?formula-hac!=y ~ x}}f = @formula({{formula-hac}});  # response ~ predictors
 
 {{?link=}}link = ()  # the default link of the {{model}} family
 {{?link!=}}link = ({{link}}(),)  # {{link}} instead of the default link
 {{?model=Bernoulli|Geometric|Gamma|InverseGaussian|Normal}}model = glm(f, data, {{model}}(), link...)  # {{model}} family
-{{?model=Poisson}}model = glm(f, data, Poisson(), link...; offset = log.(data.exposure))  # the log-exposure offset turns counts into rates
-{{?model=Binomial}}model = glm(f, data, Binomial(), link...; wts = data.n)  # weights: the 6 O-rings of each flight
+{{?model=Poisson}}model = glm(f, data, Poisson(), link...; offset = log.(data.{{exposure}}))  # the log-exposure offset turns counts into rates
+{{?model=Binomial}}model = glm(f, data, Binomial(), link...; wts = data.{{trials}})  # weights: the number of trials of each row
 {{?model=NegativeBinomial}}model = negbin(f, data, link...)  # estimates theta by maximum likelihood; NegativeBinomial() would fix theta = 1
 {{?model=NegativeBinomial}}println("theta: ", round(model.model.rr.d.r; digits=3))  # variance = mu + mu^2 / theta
 
@@ -463,7 +692,7 @@ using GLM, Plots
 mu = predict(model)  # fitted mean
 y  = response(model)  # observed response
 rp = (y .- mu) ./ sqrt.(GLM.glmvar.(Ref(model.model.rr.d), mu))  # Pearson residuals under the fitted family
-{{?model=Binomial}}rp = rp .* sqrt.(data.n)  # shares: scale by the number of trials in each group
+{{?model=Binomial}}rp = rp .* sqrt.(data.{{trials}})  # shares: scale by the number of trials in each group
 scatter(mu, rp, xlabel="Fitted mean", ylabel="Pearson residual", label=false, alpha=0.5)
 hline!([0], linestyle=:dash, label=false)  # residuals should scatter evenly around zero
 '''
@@ -479,7 +708,7 @@ using GLM
 {{?model=Gamma|InverseGaussian|Normal}}println("Not applicable: the {{model}} family estimates its dispersion freely; see dispersion(model.model, true)")
 {{?model=Poisson|Binomial|NegativeBinomial|Geometric}}mu  = predict(model)  # fitted mean
 {{?model=Poisson|Binomial|NegativeBinomial|Geometric}}rp  = (response(model) .- mu) ./ sqrt.(GLM.glmvar.(Ref(model.model.rr.d), mu))  # Pearson residuals under the fitted family
-{{?model=Binomial}}rp  = rp .* sqrt.(data.n)  # shares: scale by the number of trials in each group
+{{?model=Binomial}}rp  = rp .* sqrt.(data.{{trials}})  # shares: scale by the number of trials in each group
 {{?model=Poisson|Binomial|NegativeBinomial|Geometric}}phi = sum(abs2, rp) / (length(mu) - length(coef(model)))  # dispersion ratio: rows minus coefficients (about 1 if the family fits)
 {{?model=Poisson|Binomial|NegativeBinomial|Geometric}}println("Dispersion ratio: ", round(phi; digits=3))
 {{?model=Poisson|Geometric}}println(phi > 1.5 ? "Overdispersed: consider NegBin (negbin estimates theta) or robust SEs" : "No strong overdispersion")
@@ -500,7 +729,7 @@ using GLM
 
 newdata = map(c -> c[1:5], data)  # first 5 rows of the example data; replace with new observations
 {{?model!=Poisson}}mu = predict(model, newdata)  # predicted mean on the response scale
-{{?model=Poisson}}mu = predict(model, newdata; offset = log.(newdata.exposure))  # predicted count for each row's exposure
+{{?model=Poisson}}mu = predict(model, newdata; offset = log.(newdata.{{exposure}}))  # predicted count for each row's exposure
 println(mu)
 '''
 
@@ -513,7 +742,7 @@ using GLM
 
 newdata = map(c -> c[1:5], data)  # first 5 rows of the example data; replace with new observations
 {{?model!=Poisson}}pred = predict(model, newdata; interval=:confidence, level=0.95)  # prediction, lower, upper
-{{?model=Poisson}}pred = predict(model, newdata; offset = log.(newdata.exposure), interval=:confidence, level=0.95)  # prediction, lower, upper
+{{?model=Poisson}}pred = predict(model, newdata; offset = log.(newdata.{{exposure}}), interval=:confidence, level=0.95)  # prediction, lower, upper
 println(pred)
 '''
 
@@ -530,8 +759,8 @@ using GLM
 
 f0 = FormulaTerm(f.lhs, ConstantTerm(1))  # intercept-only model: the same response, no predictors
 {{?model=Bernoulli|Geometric|Gamma|InverseGaussian|Normal}}model0 = glm(f0, data, {{model}}(), link...)  # with the same link
-{{?model=Poisson}}model0 = glm(f0, data, Poisson(), link...; offset = log.(data.exposure))  # with the same link and offset
-{{?model=Binomial}}model0 = glm(f0, data, Binomial(), link...; wts = data.n)  # with the same link and weights
+{{?model=Poisson}}model0 = glm(f0, data, Poisson(), link...; offset = log.(data.{{exposure}}))  # with the same link and offset
+{{?model=Binomial}}model0 = glm(f0, data, Binomial(), link...; wts = data.{{trials}})  # with the same link and weights
 {{?model=NegativeBinomial}}model0 = negbin(f0, data, link...)  # with the same link and its own theta
 println(lrtest(model0, model))  # likelihood ratio test of the nested models
 '''
@@ -574,18 +803,19 @@ end
 [[actionGroups.actions]]
 id = "marginal"
 label = "Marginal Effects"
-desc = "Average marginal effect of one continuous predictor on the mean; not for Poisson, whose example has only categorical predictors (see the rate ratios)"
+desc = "Average marginal effect on the mean of the predictor in Marginal Effect Of; not for Poisson, whose example has only categorical predictors (see the rate ratios)"
 models = ["Bernoulli", "Binomial", "NegativeBinomial", "Geometric", "Gamma", "InverseGaussian", "Normal"]
 code = '''
 using GLM, Statistics
 
-{{?model=Bernoulli|Gamma}}x = :educ  # the predictor of interest: years of schooling
-{{?model=Binomial}}x = :temperature  # the predictor of interest
-{{?model=NegativeBinomial}}x = :ment  # the predictor of interest: the mentor's articles
-{{?model=Geometric}}x = :age  # the predictor of interest
-{{?model=InverseGaussian}}x = :age  # the predictor of interest
-{{?model=Normal}}{{?inference!=HAC}}x = :midparent_height  # the predictor of interest
-{{?model=Normal}}{{?inference=HAC}}x = :x  # the simulated predictor
+{{?model=Bernoulli}}x = :{{ame-bernoulli}}  # the predictor of interest
+{{?model=Binomial}}x = :{{ame-binomial}}  # the predictor of interest
+{{?model=NegativeBinomial}}x = :{{ame-negbin}}  # the predictor of interest
+{{?model=Geometric}}x = :{{ame-geometric}}  # the predictor of interest
+{{?model=Gamma}}x = :{{ame-gamma}}  # the predictor of interest
+{{?model=InverseGaussian}}x = :{{ame-invgauss}}  # the predictor of interest
+{{?model=Normal}}{{?inference!=HAC}}x = :{{ame-normal}}  # the predictor of interest
+{{?model=Normal}}{{?inference=HAC}}x = :{{ame-hac}}  # the predictor of interest
 h  = 1e-4  # small step for the numerical derivative
 d1 = merge(data, NamedTuple{(x,)}((getproperty(data, x) .+ h,)))  # x shifted by h
 ame = mean((predict(model, d1) .- predict(model, data)) ./ h)  # average marginal effect
