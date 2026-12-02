@@ -305,7 +305,7 @@ the three modules side by side, with what each way needs, the size of its module
 
 \section{Where the programs go}\label{sec:folders}
 The pages that build a program, a library or an extension have a \ui{Folder} field with \ui{Choose...}. Its default is
-a folder of \file{programs} in the open Pollis Workspace, else the same folder in \file{~/.pollis/programs}.
+a folder of \file{programs} in the open Pollis Cabinet, else the same folder in \file{~/.pollis/programs}.
 
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}
@@ -376,8 +376,8 @@ A missing compiler stops the tab with a message that says how to install it.
     Content-Security-Policy, so that its script can compile a module with \file{WebAssembly.instantiate}. The bytes of
     the module and the counts of Check cross between the page and Pollis as typed arrays in its messages.
   \item \textbf{The Folder field.} An input of a panel's TOML with \code{folder = "programs/executables"} gets the
-    \ui{Choose...} button, which opens the folder picker. The panel's handler posts the folder of the open workspace as
-    the input's default (\file{setInputDefault}), from \file{pollisWorkspaceFolderPath}, which names a folder without
+    \ui{Choose...} button, which opens the folder picker. The panel's handler posts the folder of the Pollis Cabinet as
+    the input's default (\file{setInputDefault}), from \file{pollisCabinetFolderPath}, which names a folder without
     making it. The code reads it as \file{expanduser(raw"...")}.
   \item \textbf{Names shared across tabs.} Each panel keeps what its tabs built in one dictionary of the session,
     \file{builds} (Shared Library), \file{programs} (Executable) or \file{ways} (DuckDB), so that a Compare action can
@@ -403,7 +403,7 @@ A missing compiler stops the tab with a message that says how to install it.
 \file{.../compose/browser/fractalExample.ts} & The example's Julia code, for both pages of steps\\
 \file{.../compose/browser/compose.contribution.ts} & The Compilation Lab menu\\
 \file{.../model/browser/handlers/scaffold.handler.ts} & The Folder field's picker and default\\
-\file{.../pollisWorkspace/browser/pollisWorkspace.contribution.ts} & The workspace folder \file{programs}\\
+\file{.../pollisCabinet/browser/pollisCabinet.contribution.ts} & The Pollis Cabinet's folder \file{programs}\\
 \bottomrule
 \end{tabularx}
 \end{center}

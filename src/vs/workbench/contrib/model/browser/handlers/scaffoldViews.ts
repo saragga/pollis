@@ -18,7 +18,7 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IRequestService, isSuccess } from '../../../../../platform/request/common/request.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
-import { findPollisWorkspace, PollisWorkspaceFolder, pollisWorkspaceFolderPath } from '../../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, PollisCabinetFolder, pollisCabinetFolderPath } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { asWebviewUri } from '../../../webview/common/webview.js';
 import { IWebview } from '../../../webview/browser/webview.js';
 import { IModelInput, IScaffoldPanelData } from '../common/model.types.js';
@@ -88,7 +88,7 @@ function pathUri(path: string, home: URI): URI | undefined {
 }
 
 /**
- * Page order, as HistoricalATR.jl's `page_files` sorts the pages of a folder: the names compared run by run, a run of
+ * Page order, as Seshat.jl's `page_files` sorts the pages of a folder: the names compared run by run, a run of
  * digits before any other and two of them by their numbers, so that `f9.jpg` comes before `f10.jpg`.
  */
 function comparePageNames(one: string, other: string): number {
@@ -116,7 +116,7 @@ function comparePageNames(one: string, other: string): number {
 
 /**
  * The image a lines or results file names: a path, or a name relative to the file's folder; when it is not there, the
- * file of that name next to it, or in the folder above it, as HistoricalATR.jl's `read_page` finds it.
+ * file of that name next to it, or in the folder above it, as Seshat.jl's `read_page` finds it.
  */
 async function namedImage(name: string, file: URI, fileService: IFileService): Promise<URI | undefined> {
 	if (!name) {
@@ -157,12 +157,12 @@ export function createStepFilesWiring(
 		return asWebviewUri(file).toString(true);
 	};
 
-	/** A folder named as `folder` inputs name one: in the open Pollis Workspace, otherwise in ~/.pollis. */
+	/** A folder named as `folder` inputs name one: in the open Pollis Cabinet, otherwise in ~/.pollis. */
 	const namedFolder = async (name: string): Promise<URI> => {
-		const workspace = await findPollisWorkspace(workspaceContextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(workspaceContextService, fileService, configurationService);
 		const [kind, ...rest] = name.split('/');
 		return workspace
-			? joinPath(await pollisWorkspaceFolderPath(fileService, workspace, kind as PollisWorkspaceFolder), ...rest)
+			? joinPath(await pollisCabinetFolderPath(fileService, workspace, kind as PollisCabinetFolder), ...rest)
 			: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', name);
 	};
 	/** The default file of a file input: its name in its folder, or as written when it is a path. */
@@ -306,20 +306,26 @@ export function createStepFilesWiring(
 				const modelType = record.model_type === 'segmentation' ? 'segmentation' : 'recognition';
 				const classes = tables(record.classes);
 				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions } });
+				// The checks of check_model, when the description has them, drawn above the model's windows
+				const checks = typeof record.checks === 'object' && record.checks !== null && !Array.isArray(record.checks) ? record.checks : null;
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, checks, metadata: tables(record.metadata) } });
 			} else if (kind === 'alphabet') {
-				// The characters wanted of a transcription, each with its code points, category, kind and count
+				// The characters wanted of a transcription in one or more normalization forms, as write_alphabet writes them:
+				// each character with its code points, category, kind, note and count; a file of one form alone, without
+				// `forms`, as earlier versions wrote it
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
-				const characters = (Array.isArray(record.characters) ? record.characters : [])
-					.filter((row): row is Record<string, unknown> => typeof row === 'object' && row !== null && typeof row.text === 'string');
-				if (!characters.length) {
+				const objects = (value: unknown) => (Array.isArray(value) ? value : []).filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null);
+				const forms = (Array.isArray(record.forms) ? objects(record.forms) : [record]).map(form => {
+					// Its kinds are words to show as they are, not the keys of a model's kinds
+					const rows = objects(form.characters).filter(row => typeof row.text === 'string').map(row => ({ text: row.text, codepoints: Array.isArray(row.codepoints) ? row.codepoints.filter(point => typeof point === 'string') : [], category: typeof row.category === 'string' ? row.category : '', kindText: typeof row.kind === 'string' ? row.kind : '', note: typeof row.note === 'string' ? row.note : '', count: typeof row.count === 'number' ? row.count : 0 }));
+					return { form: typeof form.form === 'string' ? form.form : '', characters: rows, total: typeof form.total === 'number' ? form.total : null };
+				}).filter(form => form.characters.length);
+				if (!forms.length) {
 					post({ found: false, error: localize('scaffoldViews.notAlphabet', "{0} lists no characters.", basename(file)) });
 					return;
 				}
-				// Its kinds are words to show as they are, not the keys of a model's kinds
-				const rows = characters.map(row => ({ text: row.text, codepoints: Array.isArray(row.codepoints) ? row.codepoints.filter(point => typeof point === 'string') : [], category: typeof row.category === 'string' ? row.category : '', kindText: typeof row.kind === 'string' ? row.kind : '', count: typeof row.count === 'number' ? row.count : 0 }));
-				post({ found: true, alphabet: { characters: rows, total: typeof record.total === 'number' ? record.total : null } });
+				post({ found: true, alphabet: { forms } });
 			} else if (kind === 'textCompare') {
 				// The text read on each page beside its ground truth, as write_comparison writes it: each text cut into runs that
 				// match the other text or not, with the character and word error rates of the page and of all the pages
@@ -342,7 +348,7 @@ export function createStepFilesWiring(
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
 				const lines = (Array.isArray(record.lines) ? record.lines : []).filter((line): line is Record<string, unknown> => typeof line === 'object' && line !== null);
 				const shapes = lines.map(line => ({ outline: Array.isArray(line.boundary) ? attributePoints(JSON.stringify(line.boundary)) : [], baseline: [] }));
-				// The text read cut where the colour of its ink changes (HistoricalATR 0.2.4 on): red for rubrication, struck for
+				// The text read cut where the colour of its ink changes: red for rubrication, struck for
 				// black ink struck through in red, a correction
 				const runs = (line: Record<string, unknown>) => (Array.isArray(line.runs) ? line.runs : [])
 					.filter((run): run is Record<string, unknown> => typeof run === 'object' && run !== null && typeof run.text === 'string')
@@ -402,8 +408,9 @@ export function createStepFilesWiring(
 				webview.postMessage({ command: 'stepViewData', key: view.key, found: false });
 				continue;
 			}
-			// A network from its VGSL is written as a model is, without the weights' alphabet or kinds of object
-			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'textCompare' || view.kind === 'alphabet' ? view.kind : 'lineText', file);
+			// A network from its VGSL is written as a model is, without the weights' alphabet or kinds of object; the
+			// metadata of a model's weights is read from its description
+			await watchView(view.key, view.kind === 'architecture' || view.kind === 'weights' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'textCompare' || view.kind === 'alphabet' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {

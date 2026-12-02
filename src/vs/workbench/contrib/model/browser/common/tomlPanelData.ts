@@ -575,7 +575,7 @@ function stepInputs(value: unknown): IModelInput[] {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value: unknown): IModelStepView[] {
-	const kinds: readonly IModelStepView['kind'][] = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet'];
+	const kinds: readonly IModelStepView['kind'][] = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights'];
 	return asTables(value).filter(view => kinds.includes(view.kind as IModelStepView['kind']) && asText(view.file)).map(view => ({
 		kind: view.kind as IModelStepView['kind'],
 		file: asText(view.file),
@@ -631,6 +631,7 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 	return asTables(value).map((step, index) => ({
 		title: asText(step.title),
 		...(!nested && asText(step.part) ? { part: asText(step.part) } : {}),
+		...(step.optional === true ? { optional: true } : {}),
 		intro: asText(step.intro),
 		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),

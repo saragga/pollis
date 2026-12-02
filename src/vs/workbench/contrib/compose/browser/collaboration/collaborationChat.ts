@@ -275,7 +275,7 @@ export function chatPageHtml(language: string, writeIn: string): string {
 		notAnImage: localize('collaborationChat.notAnImage', "Only images can go in the chat."),
 		datasetShared: localize('collaborationChat.datasetShared', "Shared {0}: {1} rows × {2} columns, {3}", '{0}', '{1}', '{2}', '{3}'),
 		preview: localize('collaborationChat.preview', "Preview"),
-		saveDataset: localize('collaborationChat.saveDataset', "Save to My Workspace"),
+		saveDataset: localize('collaborationChat.saveDataset', "Save to My Cabinet"),
 		loadDataset: localize('collaborationChat.loadDataset', "Load into My Julia Session"),
 		formulas: localize('collaborationChat.formulas', "Some cells start with =, +, - or @: a spreadsheet may read them as formulas, so check them before opening this file in one."),
 		ended: localize('collaborationChat.ended', "The session has ended. Start or join another from Compose > Collaboration."),

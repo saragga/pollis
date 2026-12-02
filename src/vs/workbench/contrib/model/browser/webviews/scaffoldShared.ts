@@ -726,13 +726,25 @@ export interface IScaffoldStep {
 	readonly bodyHtml: string;
 	/** The heading of the part of the page the pane opens, shown above it, as HTML. */
 	readonly partHtml?: string;
+	/** For a step that may be skipped, the tooltip of its number, which is drawn in our yellow's outline alone. */
+	readonly optionalTitle?: string;
+}
+
+/**
+ * The number of a step or sub-step: on our yellow, or, for one that may be skipped, in our yellow's outline alone, with
+ * `optionalTitle`, already escaped, as its tooltip.
+ */
+export function stepNumberHtml(label: string | number, optionalTitle?: string): string {
+	return optionalTitle
+		? `<span class="step-number step-optional" title="${optionalTitle}">${label}</span>`
+		: `<span class="step-number">${label}</span>`;
 }
 
 /** The panes of the Time Arrow style: they open and close as the sections do, numbered 1, 2, 3... from the top. */
 export function stepsHtml(steps: readonly IScaffoldStep[]): string {
 	return steps.map((step, index) => `${step.partHtml ? `<h3 class="step-part">${step.partHtml}</h3>\n\t\t` : ''}<div class="section step-pane" id="${step.id}">
 			<div class="step-head">
-				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span><span class="step-number">${index + 1}</span><span class="step-title">${step.title}</span></button>${step.headHtml ?? ''}
+				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span>${stepNumberHtml(index + 1, step.optionalTitle)}<span class="step-title">${step.title}</span></button>${step.headHtml ?? ''}
 			</div>
 			<div class="section-body">${step.bodyHtml}</div>
 		</div>`).join('\n\t\t');
@@ -748,6 +760,9 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		.step-pane .section-toggle:hover .step-title { text-decoration: underline; }
 		.step-number { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; margin-right: 4px; border-radius: 50%; font-size: 12px; font-weight: 600; color: var(--vscode-editor-background); background: #e8a33d; }
 		body.vscode-light .step-number { background: #a8650d; }
+		/* A step that may be skipped: its number in our yellow's outline alone */
+		.step-number.step-optional { color: #e8a33d; background: transparent; box-shadow: inset 0 0 0 1.5px #e8a33d; }
+		body.vscode-light .step-number.step-optional { color: #a8650d; background: transparent; box-shadow: inset 0 0 0 1.5px #a8650d; }
 		.step-pane .section-body { padding-left: 22px; }
 		/* The heading of a part of the steps, above its first step */
 		.step-part { margin: 28px 0 12px 0; padding-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vscode-descriptionForeground); border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35)); }

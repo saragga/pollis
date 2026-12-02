@@ -12,6 +12,7 @@ import { basename, extUriBiasedIgnorePathCase, joinPath } from '../../../../base
 import { URI } from '../../../../base/common/uri.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
@@ -22,42 +23,46 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { TitleBarOpenMenu } from '../../../browser/parts/titlebar/pollisTitleBarStart.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
+import { IViewsService } from '../../../services/views/common/viewsService.js';
+import { IExplorerService } from '../../files/browser/files.js';
+import { VIEW_ID as EXPLORER_VIEW_ID } from '../../files/common/files.js';
 
-// The Pollis Workspace: an ordinary folder, marked by pollis.toml, for the user's own work and the copies they
+// The Pollis Cabinet: an ordinary folder, marked by pollis.toml, for the user's own work and the copies they
 // choose to save, outside Pollis. Pollis itself keeps preferences and machine state (~/.pollis and its user
 // data folder). A workspace has a folder for each kind of file, which Pollis looks in first: pollis.toml names
-// them, so that a folder renamed there is still found (internal-reports/pollis-workspace-spec.md). Pollis remembers
-// where the workspace is in the setting pollis.workspace.location, so that it is found in a window where it is not open.
+// them, so that a folder renamed there is still found (internal-reports/pollis-cabinet-spec.md). Pollis remembers
+// where the Pollis Cabinet is in the setting pollis.cabinet.location, so that it is found in a window where it is not open.
 
-export const NEW_POLLIS_WORKSPACE_COMMAND_ID = 'pollis.workspace.new';
-export const OPEN_POLLIS_WORKSPACE_COMMAND_ID = 'pollis.workspace.open';
+export const NEW_POLLIS_CABINET_COMMAND_ID = 'pollis.cabinet.new';
+export const OPEN_POLLIS_CABINET_COMMAND_ID = 'pollis.cabinet.open';
 
 const MARKER_FILE = 'pollis.toml';
 
-/** The setting that remembers the folder of the user's Pollis Workspace, the last one created or opened. */
-const LOCATION_SETTING = 'pollis.workspace.location';
+/** The setting that remembers the folder of the user's Pollis Cabinet, the last one created or opened. */
+const LOCATION_SETTING = 'pollis.cabinet.location';
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
-	id: 'pollisWorkspace',
-	title: localize('pollisWorkspace.configurationTitle', "Pollis Workspace"),
+	id: 'pollisCabinet',
+	title: localize('pollisCabinet.configurationTitle', "Pollis Cabinet"),
 	type: 'object',
 	properties: {
 		[LOCATION_SETTING]: {
 			type: 'string',
 			default: '',
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: localize('pollisWorkspace.locationSetting', "The full path of the folder of your Pollis Workspace, where Pollis saves your work and the copies you choose to save, also when the workspace is not open in the window. Pollis sets it when you create or open a Pollis Workspace, or open a folder that is one; a Pollis Workspace open in the window is used before it."),
+			markdownDescription: localize('pollisCabinet.locationSetting', "The full path of the folder of your Pollis Cabinet, the filing cabinet of your work, where Pollis saves your work and the copies you choose to save, also when the Pollis Cabinet is not open in the window. Pollis sets it when you create or open a Pollis Cabinet, or open a folder that is one; a Pollis Cabinet open in the window is used before it."),
 		},
 	},
 });
 
-/** The kinds of file a Pollis Workspace has a folder for. */
-export type PollisWorkspaceFolder = 'data' | 'knowledge_base' | 'reports' | 'methods' | 'workflows' | 'panels' | 'toolboxes' | 'programs' | 'orchestration' | 'games' | 'works' | 'documents' | 'changes';
+/** The kinds of file a Pollis Cabinet has a folder for. */
+export type PollisCabinetFolder = 'data' | 'knowledge_base' | 'reports' | 'methods' | 'workflows' | 'panels' | 'toolboxes' | 'programs' | 'orchestration' | 'games' | 'works' | 'documents' | 'changes';
 
 /** The folder of each kind, as a new workspace names it, what its README says it holds, and its subfolders. */
-const FOLDERS: Readonly<Record<PollisWorkspaceFolder, { readonly name: string; readonly readme: string; readonly subfolders?: readonly string[] }>> = {
+const FOLDERS: Readonly<Record<PollisCabinetFolder, { readonly name: string; readonly readme: string; readonly subfolders?: readonly string[] }>> = {
 	data: { name: 'data', readme: 'Datasets of your own, and the copies of articles and data saved with Save a Copy... (Compose > Article Replication) and the WRDS page.' },
 	knowledge_base: { name: 'knowledge_base', readme: 'Your own books, articles and reports, as PDF, Markdown or text files, which the Knowledge Base (Compose > Knowledge for AI Models) lists with its own texts and indexes. A text is of the type of its folder: books/, articles/ or reports/. Your references, the works you save or add in Pollis with your corrections, citation counts and abstracts, are in references/.', subfolders: ['books', 'articles', 'reports'] },
 	reports: { name: 'reports', readme: 'The reports and slides that Pollis writes from notebooks, one folder each.' },
@@ -68,14 +73,14 @@ const FOLDERS: Readonly<Record<PollisWorkspaceFolder, { readonly name: string; r
 	programs: { name: 'programs', readme: 'The programs and libraries compiled from your Julia code on the pages of Compose > Compilation Lab: executables in executables/ and shared libraries in shared_libraries/, one folder for each tool that compiled them, Rust crates in rust/, DuckDB extensions in duckdb_extensions/, and WebAssembly modules in webassembly/.', subfolders: ['executables', 'shared_libraries', 'rust', 'duckdb_extensions', 'webassembly'] },
 	orchestration: { name: 'orchestration', readme: 'The studies of Compose > Orchestration, where coding agents work on research together, one folder each: those of Many Analysts in many-analysts/, each with its question, its data, a folder for each analyst and the results.', subfolders: ['many-analysts'] },
 	games: { name: 'games', readme: 'The games of Compose > Simulation Games that you ran as facilitator, by case and then one folder each: game.toml with its teams and seed, and a folder for each round with the teams\' decisions, the state of the model and the results; and, in cases, the cases you write with Compose > Simulation Games > Create a Simulation Game...' },
-	works: { name: 'works', readme: 'The scanned works you read in Explore > OCR Files and Snippets and add to the workspace, one folder each: its record, work.toml, with its contents, its own words and its glossary, and its snippets in snippets/, each with its corrections and translations. The scans themselves stay in ~/.pollis/works.' },
+	works: { name: 'works', readme: 'The scanned works you read in Explore > OCR Files and Snippets and add to the Pollis Cabinet, one folder each: its record, work.toml, with its contents, its own words and its glossary, and its snippets in snippets/, each with its corrections and translations. The scans themselves stay in ~/.pollis/works.' },
 	documents: { name: 'documents', readme: 'Your own documents, written in LaTeX, which Help > Documentation > User Documents lists and compiles with PollisTeX: a .tex file here, or in a folder of its own, with its .bib files and its images in resources/. Edit the LaTeX Source, in the title bar of the PDF Viewer, copies a document of Pollis here, a guide or a vignette, to make it yours.' },
 	changes: { name: 'changes', readme: 'Your changes to the panels, workflows, wikis and notebooks that come with Pollis and its toolboxes, one small file each.' },
 };
 
-/** The folders that pollis.toml names in its [folders] table, by kind: each a path inside the workspace. */
-function namedFolders(toml: string): Partial<Record<PollisWorkspaceFolder, string>> {
-	const named: Partial<Record<PollisWorkspaceFolder, string>> = {};
+/** The folders that pollis.toml names in its [folders] table, by kind: each a path inside the Pollis Cabinet. */
+function namedFolders(toml: string): Partial<Record<PollisCabinetFolder, string>> {
+	const named: Partial<Record<PollisCabinetFolder, string>> = {};
 	let inFolders = false;
 	for (const line of toml.split(/\r?\n/)) {
 		const table = /^\s*\[(?<table>[^\]]+)\]/.exec(line);
@@ -85,16 +90,16 @@ function namedFolders(toml: string): Partial<Record<PollisWorkspaceFolder, strin
 		}
 		const entry = inFolders ? /^\s*(?<kind>\w+)\s*=\s*"(?<path>[^"]*)"/.exec(line) : null;
 		const path = entry?.groups!.path.trim();
-		// A path inside the workspace only: not absolute, and never up out of it
+		// A path inside the Pollis Cabinet only: not absolute, and never up out of it
 		if (entry && Object.hasOwn(FOLDERS, entry.groups!.kind) && path && !/^([a-zA-Z]:|[\\/])/.test(path) && !path.split(/[\\/]/).includes('..')) {
-			named[entry.groups!.kind as PollisWorkspaceFolder] = path;
+			named[entry.groups!.kind as PollisCabinetFolder] = path;
 		}
 	}
 	return named;
 }
 
-/** The first folder open in the window that is a Pollis Workspace. */
-async function findOpenPollisWorkspace(contextService: IWorkspaceContextService, fileService: IFileService): Promise<URI | undefined> {
+/** The first folder open in the window that is a Pollis Cabinet. */
+async function findOpenPollisCabinet(contextService: IWorkspaceContextService, fileService: IFileService): Promise<URI | undefined> {
 	for (const folder of contextService.getWorkspace().folders) {
 		if (await fileService.exists(joinPath(folder.uri, MARKER_FILE))) {
 			return folder.uri;
@@ -104,34 +109,34 @@ async function findOpenPollisWorkspace(contextService: IWorkspaceContextService,
 }
 
 /**
- * The Pollis Workspace: the first folder open in the window that is one, else the one the setting remembers, when it
- * is still a Pollis Workspace.
+ * The Pollis Cabinet: the first folder open in the window that is one, else the one the setting remembers, when it
+ * is still a Pollis Cabinet.
  */
-export async function findPollisWorkspace(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService): Promise<URI | undefined> {
-	const open = await findOpenPollisWorkspace(contextService, fileService);
+export async function findPollisCabinet(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService): Promise<URI | undefined> {
+	const open = await findOpenPollisCabinet(contextService, fileService);
 	if (open) {
 		return open;
 	}
-	const remembered = rememberedPollisWorkspace(configurationService);
+	const remembered = rememberedPollisCabinet(configurationService);
 	return remembered && await fileService.exists(joinPath(remembered, MARKER_FILE)) ? remembered : undefined;
 }
 
-/** The folder the setting remembers as the user's Pollis Workspace, when it holds a full path. */
-function rememberedPollisWorkspace(configurationService: IConfigurationService): URI | undefined {
+/** The folder the setting remembers as the user's Pollis Cabinet, when it holds a full path. */
+function rememberedPollisCabinet(configurationService: IConfigurationService): URI | undefined {
 	const path = configurationService.getValue<string>(LOCATION_SETTING)?.trim();
 	return path && isAbsolute(path) ? URI.file(path) : undefined;
 }
 
-/** Remembers `folder` as the user's Pollis Workspace, when it is a folder of this computer. */
-async function rememberPollisWorkspace(configurationService: IConfigurationService, folder: URI): Promise<void> {
+/** Remembers `folder` as the user's Pollis Cabinet, when it is a folder of this computer. */
+async function rememberPollisCabinet(configurationService: IConfigurationService, folder: URI): Promise<void> {
 	if (folder.scheme === Schemas.file && configurationService.getValue<string>(LOCATION_SETTING) !== folder.fsPath) {
 		await configurationService.updateValue(LOCATION_SETTING, folder.fsPath, ConfigurationTarget.USER);
 	}
 }
 
-/** Remembers the Pollis Workspace open in the window, when Pollis starts and when the folders of the window change. */
-class RememberPollisWorkspace extends Disposable implements IWorkbenchContribution {
-	static readonly ID = 'workbench.contrib.rememberPollisWorkspace';
+/** Remembers the Pollis Cabinet open in the window, when Pollis starts and when the folders of the window change. */
+class RememberPollisCabinet extends Disposable implements IWorkbenchContribution {
+	static readonly ID = 'workbench.contrib.rememberPollisCabinet';
 
 	constructor(
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
@@ -144,37 +149,37 @@ class RememberPollisWorkspace extends Disposable implements IWorkbenchContributi
 	}
 
 	private async remember(): Promise<void> {
-		const open = await findOpenPollisWorkspace(this.contextService, this.fileService);
+		const open = await findOpenPollisCabinet(this.contextService, this.fileService);
 		if (open) {
-			await rememberPollisWorkspace(this.configurationService, open);
+			await rememberPollisCabinet(this.configurationService, open);
 		}
 	}
 }
 
-registerWorkbenchContribution2(RememberPollisWorkspace.ID, RememberPollisWorkspace, WorkbenchPhase.Eventually);
+registerWorkbenchContribution2(RememberPollisCabinet.ID, RememberPollisCabinet, WorkbenchPhase.Eventually);
 
 /**
- * The folder of `kind` in the Pollis Workspace `workspace`, as its pollis.toml names it, else as a new workspace
- * names it; made, with its README, the first time it is needed in a workspace that does not have it.
+ * The folder of `kind` in the Pollis Cabinet `workspace`, as its pollis.toml names it, else as a new workspace
+ * names it; made, with its README, the first time it is needed in a Pollis Cabinet that does not have it.
  */
-export async function pollisWorkspaceFolder(fileService: IFileService, workspace: URI, kind: PollisWorkspaceFolder): Promise<URI> {
-	const folder = await pollisWorkspaceFolderPath(fileService, workspace, kind);
+export async function pollisCabinetFolder(fileService: IFileService, workspace: URI, kind: PollisCabinetFolder): Promise<URI> {
+	const folder = await pollisCabinetFolderPath(fileService, workspace, kind);
 	if (!await fileService.exists(folder)) {
 		await makeFolder(fileService, folder, kind);
 	}
 	return folder;
 }
 
-/** Where the folder of `kind` is in the Pollis Workspace `workspace`, as its pollis.toml names it, without making it. */
-export async function pollisWorkspaceFolderPath(fileService: IFileService, workspace: URI, kind: PollisWorkspaceFolder): Promise<URI> {
+/** Where the folder of `kind` is in the Pollis Cabinet `workspace`, as its pollis.toml names it, without making it. */
+export async function pollisCabinetFolderPath(fileService: IFileService, workspace: URI, kind: PollisCabinetFolder): Promise<URI> {
 	const toml = await fileService.readFile(joinPath(workspace, MARKER_FILE)).then(content => content.value.toString(), () => '');
 	return joinPath(workspace, namedFolders(toml)[kind] ?? FOLDERS[kind].name);
 }
 
-/** Where a saved copy goes by default: the data folder of the Pollis Workspace, else the first open folder. */
+/** Where a saved copy goes by default: the data folder of the Pollis Cabinet, else the first open folder. */
 export async function defaultCopyFolder(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService): Promise<URI | undefined> {
-	const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
-	return workspace ? pollisWorkspaceFolder(fileService, workspace, 'data') : contextService.getWorkspace().folders[0]?.uri;
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
+	return workspace ? pollisCabinetFolder(fileService, workspace, 'data') : contextService.getWorkspace().folders[0]?.uri;
 }
 
 /** Whether a location is inside Pollis: its home folder (~/.pollis) or its user data folder. */
@@ -184,10 +189,10 @@ export function isInsidePollis(resource: URI, pathService: IPathService, environ
 	return [pollisHome, userData].some(folder => extUriBiasedIgnorePathCase.isEqualOrParent(resource, folder));
 }
 
-/** The pollis.toml of a new Pollis Workspace named `name`, naming its folders. */
+/** The pollis.toml of a new Pollis Cabinet named `name`, naming its folders. */
 function markerToml(name: string): string {
 	return [
-		'# A Pollis Workspace: your own work, and the copies you choose to save, kept outside Pollis.',
+		'# A Pollis Cabinet: your own work, and the copies you choose to save, kept outside Pollis.',
 		'',
 		`name = "${name.replace(/[\\"]/g, '\\$&')}"`,
 		'',
@@ -199,7 +204,7 @@ function markerToml(name: string): string {
 }
 
 /** Makes the folder of `kind` at `folder`, with its README and its subfolders. */
-async function makeFolder(fileService: IFileService, folder: URI, kind: PollisWorkspaceFolder): Promise<void> {
+async function makeFolder(fileService: IFileService, folder: URI, kind: PollisCabinetFolder): Promise<void> {
 	await fileService.createFolder(folder);
 	const readme = joinPath(folder, 'README.md');
 	if (!await fileService.exists(readme)) {
@@ -210,15 +215,15 @@ async function makeFolder(fileService: IFileService, folder: URI, kind: PollisWo
 	}
 }
 
-/** Makes `folder` a Pollis Workspace, keeping what it has: its pollis.toml, unless it has one, and its folders. */
-async function makeWorkspace(fileService: IFileService, folder: URI): Promise<void> {
+/** Makes `folder` a Pollis Cabinet, keeping what it has: its pollis.toml, unless it has one, and its folders. */
+async function makeCabinet(fileService: IFileService, folder: URI): Promise<void> {
 	await fileService.createFolder(folder);
 	const marker = joinPath(folder, MARKER_FILE);
 	if (!await fileService.exists(marker)) {
 		await fileService.writeFile(marker, VSBuffer.fromString(markerToml(basename(folder))));
 	}
-	for (const kind of Object.keys(FOLDERS) as PollisWorkspaceFolder[]) {
-		await pollisWorkspaceFolder(fileService, folder, kind);
+	for (const kind of Object.keys(FOLDERS) as PollisCabinetFolder[]) {
+		await pollisCabinetFolder(fileService, folder, kind);
 	}
 }
 
@@ -232,7 +237,7 @@ async function firstExisting(fileService: IFileService, folders: readonly (URI |
 	return undefined;
 }
 
-/** The folder Documents of the user, where a Pollis Workspace is made by default. */
+/** The folder Documents of the user, where a Pollis Cabinet is made by default. */
 function documentsFolder(pathService: IPathService): URI {
 	return joinPath(pathService.userHome({ preferLocal: true }), 'Documents');
 }
@@ -240,9 +245,9 @@ function documentsFolder(pathService: IPathService): URI {
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
-			id: NEW_POLLIS_WORKSPACE_COMMAND_ID,
-			title: localize2('pollisWorkspace.new', "New Pollis Workspace..."),
-			category: localize2('pollisWorkspace.category', "Pollis"),
+			id: NEW_POLLIS_CABINET_COMMAND_ID,
+			title: localize2('pollisCabinet.new', "Create a Pollis Cabinet..."),
+			category: localize2('pollisCabinet.category', "Pollis"),
 			f1: true,
 			menu: { id: MenuId.MenubarFileMenu, group: '3_workspace', order: 0 },
 		});
@@ -255,33 +260,33 @@ registerAction2(class extends Action2 {
 		const environmentService = accessor.get(IEnvironmentService);
 		const configurationService = accessor.get(IConfigurationService);
 
-		// A new folder, named in a save dialog, so that the folder it opens in never becomes the workspace by itself;
+		// A new folder, named in a save dialog, so that the folder it opens in never becomes the Pollis Cabinet by itself;
 		// the name offered is one not taken yet in Documents, with no space, so that paths to it need no quoting in
 		// scripts, the terminal or LaTeX
 		const documents = documentsFolder(pathService);
-		const name = 'PollisWorkspace';
+		const name = 'PollisCabinet';
 		let offered = joinPath(documents, name);
 		for (let n = 2; await fileService.exists(offered); n++) {
 			offered = joinPath(documents, `${name}${n}`);
 		}
 		const folder = await fileDialogService.showSaveDialog({
-			title: localize('pollisWorkspace.pick', "Name the Folder of the New Pollis Workspace"),
-			saveLabel: mnemonicButtonLabel(localize({ key: 'pollisWorkspace.pickLabel', comment: ['&& denotes a mnemonic'] }, "&&Create")),
+			title: localize('pollisCabinet.pick', "Name the Folder of the New Pollis Cabinet"),
+			saveLabel: mnemonicButtonLabel(localize({ key: 'pollisCabinet.pickLabel', comment: ['&& denotes a mnemonic'] }, "&&Create")),
 			defaultUri: offered,
 		});
 		if (!folder) {
 			return;
 		}
 		if (isInsidePollis(folder, pathService, environmentService)) {
-			throw new Error(localize('pollisWorkspace.insidePollis', "A Pollis Workspace keeps your work outside Pollis: choose a folder outside {0}.", folder.fsPath));
+			throw new Error(localize('pollisCabinet.insidePollis', "A Pollis Cabinet keeps your work outside Pollis: choose a folder outside {0}.", folder.fsPath));
 		}
-		// A file of that name cannot hold the workspace; a folder of that name becomes it, keeping what it has
+		// A file of that name cannot hold the Pollis Cabinet; a folder of that name becomes it, keeping what it has
 		const existing = await fileService.exists(folder) ? await fileService.stat(folder) : undefined;
 		if (existing && !existing.isDirectory) {
-			throw new Error(localize('pollisWorkspace.isFile', "{0} is a file: give the Pollis Workspace another name.", basename(folder)));
+			throw new Error(localize('pollisCabinet.isFile', "{0} is a file: give the Pollis Cabinet another name.", basename(folder)));
 		}
-		await makeWorkspace(fileService, folder);
-		await rememberPollisWorkspace(configurationService, folder);
+		await makeCabinet(fileService, folder);
+		await rememberPollisCabinet(configurationService, folder);
 		await hostService.openWindow([{ folderUri: folder }], { forceReuseWindow: true });
 	}
 });
@@ -289,9 +294,9 @@ registerAction2(class extends Action2 {
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
-			id: OPEN_POLLIS_WORKSPACE_COMMAND_ID,
-			title: localize2('pollisWorkspace.open', "Open Pollis Workspace..."),
-			category: localize2('pollisWorkspace.category', "Pollis"),
+			id: OPEN_POLLIS_CABINET_COMMAND_ID,
+			title: localize2('pollisCabinet.open', "Open Pollis Cabinet..."),
+			category: localize2('pollisCabinet.category', "Pollis"),
 			f1: true,
 			menu: { id: MenuId.MenubarFileMenu, group: '3_workspace', order: 1 },
 		});
@@ -305,12 +310,12 @@ registerAction2(class extends Action2 {
 		const configurationService = accessor.get(IConfigurationService);
 		const dialogService = accessor.get(IDialogService);
 
-		// The dialog starts in the remembered Pollis Workspace, else in the one that New makes by default, when there is one
+		// The dialog starts in the remembered Pollis Cabinet, else in the one that New makes by default, when there is one
 		const documents = documentsFolder(pathService);
-		const usual = [rememberedPollisWorkspace(configurationService), joinPath(documents, 'PollisWorkspace')];
+		const usual = [rememberedPollisCabinet(configurationService), joinPath(documents, 'PollisCabinet')];
 		const picked = await fileDialogService.showOpenDialog({
-			title: localize('pollisWorkspace.openTitle', "Open a Pollis Workspace"),
-			openLabel: mnemonicButtonLabel(localize({ key: 'pollisWorkspace.openLabel', comment: ['&& denotes a mnemonic'] }, "&&Open")),
+			title: localize('pollisCabinet.openTitle', "Open a Pollis Cabinet"),
+			openLabel: mnemonicButtonLabel(localize({ key: 'pollisCabinet.openLabel', comment: ['&& denotes a mnemonic'] }, "&&Open")),
 			canSelectFolders: true,
 			canSelectFiles: false,
 			canSelectMany: false,
@@ -321,62 +326,102 @@ registerAction2(class extends Action2 {
 			return;
 		}
 		if (isInsidePollis(folder, pathService, environmentService)) {
-			throw new Error(localize('pollisWorkspace.insidePollis', "A Pollis Workspace keeps your work outside Pollis: choose a folder outside {0}.", folder.fsPath));
+			throw new Error(localize('pollisCabinet.insidePollis', "A Pollis Cabinet keeps your work outside Pollis: choose a folder outside {0}.", folder.fsPath));
 		}
 		// A folder that is not one yet becomes one if the user agrees, keeping what it has; one that is gets the folders it lacks
 		if (!await fileService.exists(joinPath(folder, MARKER_FILE))) {
 			const { confirmed } = await dialogService.confirm({
-				message: localize('pollisWorkspace.makeIt', "Make {0} a Pollis Workspace?", basename(folder)),
-				detail: localize('pollisWorkspace.makeItDetail', "Pollis adds pollis.toml and its folders, data, knowledge_base, reports, methods, workflows, panels, toolboxes, programs, orchestration, games and changes, each with a README, and keeps everything the folder has."),
-				primaryButton: localize({ key: 'pollisWorkspace.makeItButton', comment: ['&& denotes a mnemonic'] }, "&&Make It a Pollis Workspace"),
+				message: localize('pollisCabinet.makeIt', "Make {0} a Pollis Cabinet?", basename(folder)),
+				detail: localize('pollisCabinet.makeItDetail', "A Pollis Cabinet is the filing cabinet of your work. Pollis adds pollis.toml and its folders, data, knowledge_base, reports, methods, workflows, panels, toolboxes, programs, orchestration, games and changes, each with a README, and keeps everything the folder has."),
+				primaryButton: localize({ key: 'pollisCabinet.makeItButton', comment: ['&& denotes a mnemonic'] }, "&&Make It a Pollis Cabinet"),
 			});
 			if (!confirmed) {
 				return;
 			}
 		}
-		await makeWorkspace(fileService, folder);
-		await rememberPollisWorkspace(configurationService, folder);
+		await makeCabinet(fileService, folder);
+		await rememberPollisCabinet(configurationService, folder);
 		await hostService.openWindow([{ folderUri: folder }], { forceReuseWindow: true });
 	}
 });
 
-/** Where the dialogs of the title bar's Open start: the Pollis Workspace, else the user's home folder. */
-async function openDialogStart(accessor: ServicesAccessor): Promise<URI> {
+/** What the dialogs of the title bar's Open let the user pick. */
+const enum OpenKind {
+	FileOrFolder,
+	File,
+	Folder,
+}
+
+/**
+ * The dialogs of the title bar's Open. Each starts in the Pollis Cabinet, else in the user's home folder. A file
+ * picked opens in an editor. A folder picked inside the folder open in the window is shown in the Explorer, expanded
+ * and selected, so the window, its REPL and its Pollis Cabinet stay as they are; a folder outside replaces the
+ * window's folder, as File > Open Folder... does.
+ */
+async function pickAndShow(accessor: ServicesAccessor, kind: OpenKind): Promise<void> {
 	const contextService = accessor.get(IWorkspaceContextService);
 	const fileService = accessor.get(IFileService);
 	const configurationService = accessor.get(IConfigurationService);
 	const pathService = accessor.get(IPathService);
-	return await findPollisWorkspace(contextService, fileService, configurationService) ?? await pathService.userHome({ preferLocal: true });
+	const fileDialogService = accessor.get(IFileDialogService);
+	const editorService = accessor.get(IEditorService);
+	const hostService = accessor.get(IHostService);
+	const viewsService = accessor.get(IViewsService);
+	const explorerService = accessor.get(IExplorerService);
+	const commandService = accessor.get(ICommandService);
+
+	const start = await findPollisCabinet(contextService, fileService, configurationService) ?? await pathService.userHome({ preferLocal: true });
+	const picked = (await fileDialogService.showOpenDialog({
+		canSelectFiles: kind !== OpenKind.Folder,
+		canSelectFolders: kind !== OpenKind.File,
+		canSelectMany: false,
+		defaultUri: start,
+	}))?.[0];
+	if (!picked) {
+		return;
+	}
+	const isFolder = kind === OpenKind.Folder || (kind === OpenKind.FileOrFolder && (await fileService.stat(picked)).isDirectory);
+	if (!isFolder) {
+		await editorService.openEditor({ resource: picked, options: { pinned: true } });
+		return;
+	}
+	if (!contextService.isInsideWorkspace(picked)) {
+		await hostService.openWindow([{ folderUri: picked }], { forceNewWindow: false });
+		return;
+	}
+	await viewsService.openView(EXPLORER_VIEW_ID, true);
+	// The folder open in the window is the Explorer's root, shown already; one inside it is selected, then expanded
+	if (!contextService.getWorkspace().folders.some(folder => extUriBiasedIgnorePathCase.isEqual(folder.uri, picked))) {
+		await explorerService.select(picked, true);
+		await commandService.executeCommand('list.expand');
+	}
 }
 
-// The dialogs of the title bar's Open, in the Pollis Workspace: the button opens the one for a file or a folder on
-// macOS, for a file elsewhere; its menu lists the one for a folder
+// The dialogs of the title bar's Open: the button opens the one for a file or a folder on macOS, for a file elsewhere;
+// its menu lists the one for a folder
 registerAction2(class extends Action2 {
 	constructor() {
-		super({ id: 'pollis.titleBar.openFileFolder', title: localize2('pollis.openFileOrFolder', "Open File or Folder in the Pollis Workspace...") });
+		super({ id: 'pollis.titleBar.openFileFolder', title: localize2('pollis.openFileOrFolder', "Open File or Folder in the Pollis Cabinet...") });
 	}
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const fileDialogService = accessor.get(IFileDialogService);
-		await fileDialogService.pickFileFolderAndOpen({ forceNewWindow: false, defaultUri: await openDialogStart(accessor) });
+	run(accessor: ServicesAccessor): Promise<void> {
+		return pickAndShow(accessor, OpenKind.FileOrFolder);
 	}
 });
 registerAction2(class extends Action2 {
 	constructor() {
-		super({ id: 'pollis.titleBar.openFile', title: localize2('pollis.openFile', "Open File in the Pollis Workspace...") });
+		super({ id: 'pollis.titleBar.openFile', title: localize2('pollis.openFile', "Open File in the Pollis Cabinet...") });
 	}
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const fileDialogService = accessor.get(IFileDialogService);
-		await fileDialogService.pickFileAndOpen({ forceNewWindow: false, defaultUri: await openDialogStart(accessor) });
+	run(accessor: ServicesAccessor): Promise<void> {
+		return pickAndShow(accessor, OpenKind.File);
 	}
 });
 registerAction2(class extends Action2 {
 	constructor() {
 		super({ id: 'pollis.titleBar.openFolder', title: localize2('pollis.openFolder', "Folder..."), menu: { id: TitleBarOpenMenu, group: '1_open', order: 3 } });
 	}
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const fileDialogService = accessor.get(IFileDialogService);
-		await fileDialogService.pickFolderAndOpen({ forceNewWindow: false, defaultUri: await openDialogStart(accessor) });
+	run(accessor: ServicesAccessor): Promise<void> {
+		return pickAndShow(accessor, OpenKind.Folder);
 	}
 });
-// Below Folder..., the dialog that opens a Pollis Workspace (File > Open Pollis Workspace...)
-MenuRegistry.appendMenuItem(TitleBarOpenMenu, { command: { id: OPEN_POLLIS_WORKSPACE_COMMAND_ID, title: localize('pollis.openPollisWorkspace', "Pollis Workspace...") }, group: '1_open', order: 4 });
+// Below Folder..., the dialog that opens a Pollis Cabinet (File > Open Pollis Cabinet...)
+MenuRegistry.appendMenuItem(TitleBarOpenMenu, { command: { id: OPEN_POLLIS_CABINET_COMMAND_ID, title: localize('pollis.openPollisCabinet', "Pollis Cabinet...") }, group: '1_open', order: 4 });

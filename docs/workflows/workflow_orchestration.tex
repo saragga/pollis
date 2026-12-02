@@ -291,7 +291,7 @@ which writes \file{estimate.toml}, the estimate, its standard error, its interva
 \file{REPORT.md}, the reasons for the choices. \ui{Check and Collect} runs every \file{analysis.jl} again in the
 Julia REPL, in a new Julia process and an empty folder with only the data, marks an analysis whose estimate differs
 from the one it reports, and gathers everything into \file{results.json}. A study is a folder of
-\file{orchestration/many-analysts} in the Pollis Workspace.
+\file{orchestration/many-analysts} in the Pollis Cabinet.
 
 \subsection{Specification Curve}
 Agents list the defensible choices in an analysis, such as which controls to include, which observations to drop and
@@ -328,7 +328,7 @@ The page has five steps:
     median's side and Stouffer's Z, is the share of resamples at least as extreme as the curve observed. This is
     Pollis's own procedure for the third step, joint inference.
 \end{enumerate}
-A study is a folder of \file{orchestration/specification-curve} in the Pollis Workspace. No agent runs the curve or
+A study is a folder of \file{orchestration/specification-curve} in the Pollis Cabinet. No agent runs the curve or
 the test: both cost nothing but time.
 
 \subsection{Agents' Forecasting Competition}
@@ -355,7 +355,7 @@ The page has four steps:
 \end{enumerate}
 The rules of the skill keep each agent in its folder and away from the held-out values; they are instructions, so
 reading each \file{method.jl} is the check. A study is a folder of \file{orchestration/forecasting-competition} in
-the Pollis Workspace.
+the Pollis Cabinet.
 
 \subsection{Referee Report}
 From 2 to 5 agents each read the same draft paper, on its own, as a referee in a role, the part of the paper it
@@ -377,7 +377,7 @@ the same as a referee's, but they overlap: \dcite{LZCWD...2024a}{Liang et al. (2
 raised by GPT-4 and by a human reviewer to overlap about as much as those of two human reviewers (30.85\% against
 28.58\% for papers of \emph{Nature} journals), and more than half of 308 researchers found its comments on their own
 papers helpful. Human review stays the foundation; the agents' reports are for the earlier drafts. A study is a
-folder of \file{orchestration/referee-report} in the Pollis Workspace.
+folder of \file{orchestration/referee-report} in the Pollis Cabinet.
 
 \subsection{Systematic Review}
 This follows the practice of systematic reviews, two reviewers working independently. When
@@ -394,7 +394,7 @@ taking 36.1\% less time:
     \dcite{DL1986a}{DerSimonian and Laird (1986)}, which lets the effect differ from study to study, I\textsuperscript{2},
     Egger's test, the forest and funnel plots, and the flow of records.
 \end{itemize}
-A review is a folder of \file{orchestration/systematic-review} in the Pollis Workspace.
+A review is a folder of \file{orchestration/systematic-review} in the Pollis Cabinet.
 
 \section{Under the surface}\label{sec:machinery}
 \begin{itemize}

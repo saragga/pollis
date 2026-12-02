@@ -37,7 +37,7 @@ A C compiler is `cc`, `gcc` or `clang` on macOS and Linux (the Command Line Tool
 | **Iterations** | 256 | The most iterations of a pixel; a pixel that has not escaped counts as inside |
 | **Real Part of c** | -0.8 | The real part of c, for the Julia set only |
 | **Imaginary Part of c** | 0.156 | The imaginary part of c, for the Julia set only |
-| **Folder** | `programs/executables` of the open Pollis Workspace, else `~/.pollis/programs/executables` | Where the programs are built, in a folder for each tool; **Choose...** picks another |
+| **Folder** | `programs/executables` of the open Pollis Cabinet, else `~/.pollis/programs/executables` | Where the programs are built, in a folder for each tool; **Choose...** picks another |
 
 The program receives them as its arguments, after the files it writes: `picture.bmp counts.bin height width x0 y0 spacing julia_set cr ci maxiter`. With no arguments it draws the Mandelbrot set, 800 by 640 pixels with 256 iterations, into `fractal.bmp` in the folder it starts in, and opens it; with one argument, it draws the same into the file named and opens nothing.
 

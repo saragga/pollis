@@ -10,7 +10,7 @@ import * as vscode from 'vscode';
 import { datasetsFileInDepot, IAddTable, PDF_VIEWER_VIEW_TYPE, PdfViewerProvider, ViewerMode } from './pdfViewer';
 
 /**
- * The command of the workbench that copies a document's LaTeX source into the documents folder of the Pollis Workspace,
+ * The command of the workbench that copies a document's LaTeX source into the documents folder of the Pollis Cabinet,
  * or opens it there (compose/browser/userDocumentsPage.ts): (source: string), as the PDF names it.
  */
 const EDIT_SOURCE_COMMAND_ID = 'pollis.documents.editSource';

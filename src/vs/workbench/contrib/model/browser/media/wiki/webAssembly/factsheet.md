@@ -27,7 +27,7 @@ The steps, inputs, files, exports and requirements of Compile Julia to WebAssemb
 | **Iterations** | The Function | 256 | The most iterations of a pixel, from 1 to 100000 |
 | **Real Part of c**, **Imaginary Part of c** | The Function | -0.8, 0.156 | The c of the Julia set, as decimal numbers; shown for the Julia set only |
 | **Way** | Compile, Live View | Through Rust | Through Rust, Through C, or With WebAssemblyCompiler.jl; one choice, shown in both steps |
-| **Folder** | Compile | `programs/webassembly` of the open Pollis Workspace, else `~/.pollis/programs/webassembly` | Where the three ways build; **Choose...** picks another |
+| **Folder** | Compile | `programs/webassembly` of the open Pollis Cabinet, else `~/.pollis/programs/webassembly` | Where the three ways build; **Choose...** picks another |
 
 ## Files of Compile Julia to WebAssembly
 

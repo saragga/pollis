@@ -5,12 +5,12 @@
 
 // Pollis: the references of Pollis and of the user. Those of Pollis come with it (media/references/references.json, made
 // from references.duckdb by compile-toml); the user's are lines of JSON in knowledge_base/references/ of the Pollis
-// Workspace open, appended to, the last line of a row winning: references.jsonl (the works the user saved or added, and corrections of Pollis' works, by key),
+// Cabinet open, appended to, the last line of a row winning: references.jsonl (the works the user saved or added, and corrections of Pollis' works, by key),
 // counts.jsonl (citation counts, dated), versions.jsonl (the records of a work in an index: the article, a preprint...)
 // and panels.jsonl (what the user added to or hid from the References of a panel). PollisDB.build_references makes the
 // PollisReferences database of them: pollis_* tables, user_* views and all_references, which this module mirrors. Its
-// views read the folder of the Pollis Workspace last opened, which ~/.pollis/references/workspace.txt names
-// (userReferences.contribution.ts writes it); a window without a Pollis Workspace reads that folder too, and writes
+// views read the folder of the Pollis Cabinet last opened, which ~/.pollis/references/cabinet.txt names
+// (userReferences.contribution.ts writes it); a window without a Pollis Cabinet reads that folder too, and writes
 // nothing.
 
 import { VSBuffer } from '../../../../../base/common/buffer.js';
@@ -161,30 +161,30 @@ export function referencesFolderOf(userHome: URI): URI {
 	return joinPath(userHome, '.pollis', 'references');
 }
 
-/** The file of ~/.pollis/references that names the folder of the user's references of the Pollis Workspace last opened. */
-export const WORKSPACE_POINTER = 'workspace.txt';
+/** The file of ~/.pollis/references that names the folder of the user's references of the Pollis Cabinet last opened. */
+export const CABINET_POINTER = 'cabinet.txt';
 
 /** The files of the user's references. */
 export const USER_REFERENCE_FILES = ['references.jsonl', 'counts.jsonl', 'versions.jsonl', 'panels.jsonl'];
 
-/** A write to the user's references in a window without a Pollis Workspace, where they are kept. */
-export class NoPollisWorkspaceError extends Error {
+/** A write to the user's references in a window without a Pollis Cabinet, where they are kept. */
+export class NoPollisCabinetError extends Error {
 	constructor() {
-		super('No Pollis Workspace is open');
+		super('No Pollis Cabinet is open');
 	}
 }
 
-/** What this window's Pollis Workspace gives the library: the folder of the user's references in it, and what to do when there is none. */
-interface IWorkspaceReferences {
+/** What this window's Pollis Cabinet gives the library: the folder of the user's references in it, and what to do when there is none. */
+interface ICabinetReferences {
 	readonly folder: Promise<URI | undefined>;
-	readonly askForWorkspace: () => void;
+	readonly askForCabinet: () => void;
 }
 
-let workspaceReferences: IWorkspaceReferences | undefined;
+let cabinetReferences: ICabinetReferences | undefined;
 
-/** Sets the folder of the user's references in this window's Pollis Workspace, as userReferences.contribution.ts finds it. */
-export function setWorkspaceReferences(references: IWorkspaceReferences): void {
-	workspaceReferences = references;
+/** Sets the folder of the user's references in this window's Pollis Cabinet, as userReferences.contribution.ts finds it. */
+export function setCabinetReferences(references: ICabinetReferences): void {
+	cabinetReferences = references;
 }
 
 /** The rows of a JSON Lines `text`, a line cut short skipped. */
@@ -458,15 +458,15 @@ export class ReferenceLibrary {
 	}
 
 	/**
-	 * The folder of the user's references, and whether it may be written: that of this window's Pollis Workspace, else
+	 * The folder of the user's references, and whether it may be written: that of this window's Pollis Cabinet, else
 	 * the folder of the one last opened, as the database reads, else ~/.pollis/references, neither written.
 	 */
 	private async userFolder(): Promise<{ readonly folder: URI; readonly writable: boolean }> {
-		const own = await workspaceReferences?.folder.catch(() => undefined);
+		const own = await cabinetReferences?.folder.catch(() => undefined);
 		if (own) {
 			return { folder: own, writable: true };
 		}
-		const named = (await this.fileService.readFile(joinPath(this.home, WORKSPACE_POINTER)).then(content => content.value.toString().trim(), () => ''));
+		const named = (await this.fileService.readFile(joinPath(this.home, CABINET_POINTER)).then(content => content.value.toString().trim(), () => ''));
 		return { folder: named ? URI.file(named) : this.home, writable: false };
 	}
 
@@ -521,13 +521,13 @@ export class ReferenceLibrary {
 		}
 	}
 
-	/** Appends `rows` to the file `name` of the user's references; without a Pollis Workspace, asks for one and throws `NoPollisWorkspaceError`. */
+	/** Appends `rows` to the file `name` of the user's references; without a Pollis Cabinet, asks for one and throws `NoPollisCabinetError`. */
 	private async append(name: string, rows: readonly object[]): Promise<void> {
 		if (rows.length) {
 			const { folder, writable } = await this.userFolder();
 			if (!writable) {
-				workspaceReferences?.askForWorkspace();
-				throw new NoPollisWorkspaceError();
+				cabinetReferences?.askForCabinet();
+				throw new NoPollisCabinetError();
 			}
 			const text = rows.map(row => JSON.stringify(compact(row)) + '\n').join('');
 			await this.fileService.writeFile(joinPath(folder, name), VSBuffer.fromString(text), { append: true });

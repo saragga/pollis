@@ -1227,12 +1227,12 @@ ${parts.headScriptJs ?? ''}
 			return el.tagName === 'SELECT' ? el.value : (el.value.trim() || el.dataset.default || '');
 		}
 		// One line of declarative code: an optional {{?id=a|b}} / {{?id!=a|b}} guard, then {{id}} placeholders.
-		// The folder of the Pollis Workspace, once the panel's handler has sent it
-		var pollisWorkspace = '';
-		// The path of \`value\` inside the Pollis Workspace, with forward slashes ('' for the workspace itself), or null
+		// The folder of the Pollis Cabinet, once the panel's handler has sent it
+		var pollisCabinet = '';
+		// The path of \`value\` inside the Pollis Cabinet, with forward slashes ('' for the Pollis Cabinet itself), or null
 		function workspaceRelative(value) {
-			if (!pollisWorkspace || !value) { return null; }
-			var root = pollisWorkspace.replace(/[\\\\/]+$/, '');
+			if (!pollisCabinet || !value) { return null; }
+			var root = pollisCabinet.replace(/[\\\\/]+$/, '');
 			if (value === root) { return ''; }
 			var head = value.slice(0, root.length + 1);
 			if (head !== root + '/' && head !== root + '\\\\') { return null; }
@@ -1247,12 +1247,12 @@ ${parts.headScriptJs ?? ''}
 				s = s.slice(m[0].length);
 			}
 			if (!s) { return blank(); }
-			// A file or folder in the Pollis Workspace is named from the Julia REPL's ENV["POLLIS_WORKSPACE"], the same on
+			// A file or folder in the Pollis Cabinet is named from the Julia REPL's ENV["POLLIS_CABINET"], the same on
 			// every computer; any other keeps its full path
 			s = s.replace(/expanduser[(]raw"[{][{]([\\w-]+)[}][}]"[)]|raw"[{][{]([\\w-]+)[}][}]"/g, function(all, inExpand, alone) {
 				var relative = workspaceRelative(inputRaw(inExpand || alone));
 				if (relative === null) { return all; }
-				return relative ? 'joinpath(ENV["POLLIS_WORKSPACE"], "' + relative.replace(/[\\\\"$]/g, '\\\\$&') + '")' : 'ENV["POLLIS_WORKSPACE"]';
+				return relative ? 'joinpath(ENV["POLLIS_CABINET"], "' + relative.replace(/[\\\\"$]/g, '\\\\$&') + '")' : 'ENV["POLLIS_CABINET"]';
 			});
 			// A multi-line value (a textarea) becomes one code line per line.
 			return s.replace(/[{][{]([\\w-]+)[}][}]/g, function(_, id) { return inputRaw(id); }).split('\\n').map(function(l) { return l ? line(esc(l)) : blank(); }).join('');
@@ -2348,10 +2348,10 @@ ${noExampleCode ? '' : `		document.getElementById('btn-copy').addEventListener('
 				var field = document.getElementById('in-' + msg.input);
 				if (field) { field.value = msg.value; onInputsChanged(); }
 			}
-			// A default known only once the panel is open, as the folder of the open Pollis Workspace; a file input keeps
+			// A default known only once the panel is open, as the folder of the open Pollis Cabinet; a file input keeps
 			// the name of its default in grey (placeholder) and reads the file's path
-			if (msg.command === 'pollisWorkspace' && typeof msg.path === 'string') {
-				pollisWorkspace = msg.path;
+			if (msg.command === 'pollisCabinet' && typeof msg.path === 'string') {
+				pollisCabinet = msg.path;
 				onInputsChanged();
 			}
 			if (msg.command === 'setInputDefault') {

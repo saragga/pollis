@@ -24,7 +24,7 @@ The invitation of a game is the invitation of a Collaboration session in Class m
 
 ## Where a Game Is Kept
 
-Every round of a game is written to the game's folder: `games` of the Pollis Workspace, else `~/.pollis/games`. The folder holds the case's settings for the game, the decisions, state and results of each round, and the news released. Compose > Simulation Games > Open the Debrief writes the debrief into the same folder, with the tables of the game as CSV files and a copy of the case.
+Every round of a game is written to the game's folder: `games` of the Pollis Cabinet, else `~/.pollis/games`. The folder holds the case's settings for the game, the decisions, state and results of each round, and the news released. Compose > Simulation Games > Open the Debrief writes the debrief into the same folder, with the tables of the game as CSV files and a copy of the case.
 
 ## See Also
 - [Overview](overview.md)

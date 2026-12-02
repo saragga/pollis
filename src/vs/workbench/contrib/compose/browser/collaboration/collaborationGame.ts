@@ -16,7 +16,7 @@ import { IProgressService, ProgressLocation } from '../../../../../platform/prog
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { parseToml, TomlValue } from '../../../model/browser/common/tomlPanelData.js';
-import { findPollisWorkspace, pollisWorkspaceFolder } from '../../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolder } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { ITerminalService } from '../../../terminal/browser/terminal.js';
 import { IToolboxPanelsService } from '../../common/toolboxPanels.js';
 import { IMarketSpec, MarketBook } from './collaborationMarket.js';
@@ -27,7 +27,7 @@ import { GameValues, IGameDecision, IGameNews, IGamePayload, IGameRole, IGameTab
 // A case is a folder with case.toml (its rounds, teams, decisions, results, briefings and the ways its teams can
 // be organised, each with its roles, and the news it brings) and model.jl, which
 // media/games/game.jl runs for each round in a fresh Julia process (see that file). A game is a folder of the
-// Pollis Workspace, games/<case>/<date>: game.toml with its teams and seed, and round-00, round-01... with the
+// Pollis Cabinet, games/<case>/<date>: game.toml with its teams and seed, and round-00, round-01... with the
 // teams' decisions, the news released, the messages between teams, the model's state and the results.
 
 const GAMES_MEDIA = 'vs/workbench/contrib/compose/browser/media/games';
@@ -1002,11 +1002,11 @@ export class GameRun {
 		return results;
 	}
 
-	/** The folder of a new game: games/<case>/<date and time> in the Pollis Workspace, else in ~/.pollis/games. */
+	/** The folder of a new game: games/<case>/<date and time> in the Pollis Cabinet, else in ~/.pollis/games. */
 	private async newFolder(): Promise<URI> {
-		const workspace = await findPollisWorkspace(this.contextService, this.fileService, this.configurationService);
+		const workspace = await findPollisCabinet(this.contextService, this.fileService, this.configurationService);
 		const games = workspace
-			? await pollisWorkspaceFolder(this.fileService, workspace, 'games')
+			? await pollisCabinetFolder(this.fileService, workspace, 'games')
 			: joinPath(await this.pathService.userHome({ preferLocal: true }), '.pollis', 'games');
 		const now = new Date();
 		const pad = (n: number) => String(n).padStart(2, '0');

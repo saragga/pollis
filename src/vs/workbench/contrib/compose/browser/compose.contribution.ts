@@ -461,7 +461,7 @@ MenuRegistry.appendMenuItem(OcrFilesMenu, {
 
 MenuRegistry.appendMenuItem(OcrFilesMenu, {
 	group: '3_use',
-	command: { id: OCR_FILES_COMMANDS.addToWorkspace, title: localize('compose.ocrAddToWorkspace', "Add to Workspace") },
+	command: { id: OCR_FILES_COMMANDS.addToCabinet, title: localize('compose.ocrAddToWorkspace', "Add to Cabinet") },
 	order: 3,
 });
 

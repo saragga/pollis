@@ -47,7 +47,7 @@ import { pollisJlPath, skillFile } from './pollisAgents.js';
 // analysts of a Many Analysts study, the options the user keeps ticked; 3, The Code, specification.jl, written by one
 // coding agent (write-specification-code) and checked on every specification; 4, The Curve, every specification run
 // in Julia; 5, Inference Under the Null. A study is a folder, orchestration/specification-curve/<study> of the
-// Pollis Workspace: study.toml, data/ for a file of the user's own, proposer-1 to proposer-N, each with its SKILL.md,
+// Pollis Cabinet: study.toml, data/ for a file of the user's own, proposer-1 to proposer-N, each with its SKILL.md,
 // TASK.md and decisions.toml, or proposals.toml for choices taken from a study; edits.json, the user's changes to
 // the choices proposed (decisions dropped, options or decisions merged, labels renamed); coder/, with choices.toml,
 // curve.jl (written by Pollis), specification.jl, check.json; then curve.json and inference.json.

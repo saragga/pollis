@@ -10,7 +10,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { FileService } from '../../../../../platform/files/common/fileService.js';
 import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { savedStatuses, saveDataset } from '../../browser/forecastingWorkspace.js';
+import { savedStatuses, saveDataset } from '../../browser/forecastingCabinet.js';
 
 suite('Forecasting workspace', () => {
 

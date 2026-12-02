@@ -33,7 +33,7 @@ import { WEBASSEMBLY_METADATA } from '../../model/browser/webviews/webAssembly.d
 import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs, nextStepIcon, openPageStepJs } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { findPollisWorkspace, pollisWorkspaceFolderPath } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
@@ -274,13 +274,13 @@ function fillCounts(counts, height, width, x0, y0, spacing, juliaSet, cr, ci, ma
 }`;
 
 /**
- * The folder of Compile by default: programs/webassembly of the open Pollis Workspace, otherwise
+ * The folder of Compile by default: programs/webassembly of the open Pollis Cabinet, otherwise
  * ~/.pollis/programs/webassembly. Each way builds in its own folder there.
  */
 async function defaultFolder(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService, pathService: IPathService): Promise<URI> {
-	const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 	return workspace
-		? joinPath(await pollisWorkspaceFolderPath(fileService, workspace, 'programs'), 'webassembly')
+		? joinPath(await pollisCabinetFolderPath(fileService, workspace, 'programs'), 'webassembly')
 		: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', 'programs', 'webassembly');
 }
 
@@ -627,7 +627,7 @@ function pageHtml(): string {
 		cHint: localize('webAssembly.cHint', "The function translated to C, with the loop over the pixels of a picture and room for its counts, compiled by clang for the target {0} and linked by wasm-ld, both from the Julia packages {1} and {2}, which the code installs the first time in a project of its folder. Nothing else needs installing: the module has no C library.", '<code>wasm32-unknown-unknown</code>', '<code>Clang_jll</code>', '<code>LLD_jll</code>'),
 		compilerHint: localize('webAssembly.compilerHint', "WebAssemblyCompiler.jl compiles the Julia function of step 1 itself. It does not install on Julia 1.12 or later, so the code starts a Julia 1.10 beside this session through juliaup, with a project of its own where it installs the package the first time. Add Julia 1.10 with {0} if it is missing.", '<code>juliaup add 1.10</code>'),
 		folder: localize('webAssembly.folder', "Folder"),
-		folderTooltip: localize('webAssembly.folderTooltip', "programs/webassembly of the open Pollis Workspace, otherwise in Pollis's own folder"),
+		folderTooltip: localize('webAssembly.folderTooltip', "programs/webassembly of the open Pollis Cabinet, otherwise in Pollis's own folder"),
 		choose: localize('webAssembly.choose', "Choose..."),
 		needFolder: localize('webAssembly.needFolder', "The folder must be a path on one line, with no quotation mark."),
 		cargo: localize('webAssembly.cargo', "Cargo.toml"),

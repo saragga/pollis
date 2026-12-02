@@ -29,7 +29,7 @@ import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { LIBRARY_PAGE_HELPERS, LIBRARY_PAGE_STYLE } from './libraryPage.js';
 import { ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS, voiceButtonsCss, voiceButtonsHtml, voiceButtonsScript } from '../../model/browser/webviews/webviewScaffold.js';
-import { findPollisWorkspace, pollisWorkspaceFolderPath } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { openPdfInViewer } from '../../../common/pdfViewer.js';
 import { IToolboxPanelsService } from '../common/toolboxPanels.js';
 import { toolboxDocumentPdf } from './toolboxDocumentsPage.js';
@@ -51,7 +51,7 @@ import { installedVignettes, isVignetteCompiled, IVignette, registryVignettes, v
 // Collate LaTeX joins the documents numbered in LaTeX Order as the chapters of one book, in LaTeX the user can edit
 // (common/collateLatex.ts): from the copy of each document's sources beside its PDF, compiled first when it is not there
 // (extensions/language-julia/scripts/terminalserver/document_source.jl), into the folder the user chose, NAME.tex and
-// chapters/NN/, by default a folder of the documents folder of the Pollis Workspace, where User Documents lists it. A
+// chapters/NN/, by default a folder of the documents folder of the Pollis Cabinet, where User Documents lists it. A
 // Tour, a vignette published only as a PDF and a document that cannot be joined as LaTeX go in as their PDF pages. The
 // book is compiled as User Documents compiles a document, the PDF opens, and the LaTeX in the editor when asked.
 
@@ -312,17 +312,17 @@ async function openCollateDocumentsPage(accessor: ServicesAccessor): Promise<voi
 	};
 	disposables.add(toolboxPanelsService.onDidChange(() => sendDocuments(true)));
 
-	// Where the PDF goes by default: the folder collated/ of the documents folder of the Pollis Workspace, else Documents
+	// Where the PDF goes by default: the folder collated/ of the documents folder of the Pollis Cabinet, else Documents
 	const defaultLocation = async (title: string): Promise<string> => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
-		const folder = workspace ? joinPath(await pollisWorkspaceFolderPath(fileService, workspace, 'documents'), 'collated') : joinPath(userHome, 'Documents');
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
+		const folder = workspace ? joinPath(await pollisCabinetFolderPath(fileService, workspace, 'documents'), 'collated') : joinPath(userHome, 'Documents');
 		return joinPath(folder, `${title.replace(/[\\/:*?"<>|]/g, '').trim() || 'Pollis Documentation'}.pdf`).fsPath;
 	};
 
-	// Where the LaTeX goes by default: a folder of the documents folder of the Pollis Workspace, else of Documents
+	// Where the LaTeX goes by default: a folder of the documents folder of the Pollis Cabinet, else of Documents
 	const defaultLatexLocation = async (title: string): Promise<string> => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
-		const folder = workspace ? await pollisWorkspaceFolderPath(fileService, workspace, 'documents') : joinPath(userHome, 'Documents');
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
+		const folder = workspace ? await pollisCabinetFolderPath(fileService, workspace, 'documents') : joinPath(userHome, 'Documents');
 		return joinPath(folder, fileStem(title, 'pollis_documentation')).fsPath;
 	};
 
@@ -422,10 +422,10 @@ async function openCollateDocumentsPage(accessor: ServicesAccessor): Promise<voi
 		}
 		const folder = URI.file(target);
 		// Never a folder that holds the user's own: it is emptied first
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
-		const ownFolders = [userHome, joinPath(userHome, 'Documents'), ...workspace ? [await pollisWorkspaceFolderPath(fileService, workspace, 'documents')] : []];
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
+		const ownFolders = [userHome, joinPath(userHome, 'Documents'), ...workspace ? [await pollisCabinetFolderPath(fileService, workspace, 'documents')] : []];
 		if (ownFolders.some(own => isEqualOrParent(own, folder))) {
-			status(localize('collateDocuments.folderOfItsOwn', "LaTeX Folder needs a folder of its own, such as a new folder in the documents folder of your Pollis Workspace: the folder is emptied first."), 'error');
+			status(localize('collateDocuments.folderOfItsOwn', "LaTeX Folder needs a folder of its own, such as a new folder in the documents folder of your Pollis Cabinet: the folder is emptied first."), 'error');
 			return;
 		}
 		const name = fileStem(basename(folder), 'collated');

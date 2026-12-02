@@ -9,6 +9,7 @@ import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffol
 import { fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
+import { stepNumberHtml } from './scaffoldShared.js';
 import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 
@@ -354,6 +355,11 @@ function routeInputsHtml(substeps: readonly IModelStep[], inputIds: ReadonlySet<
 	return [...routes].map(([id, values]) => `<select id="in-${htmlEsc(id)}" class="route-input" hidden>${values.map(value => `<option value="${htmlEsc(value)}">${htmlEsc(value)}</option>`).join('')}</select>`).join('\n');
 }
 
+/** The tooltip of the number of a step or sub-step that may be skipped. */
+function optionalStepTitle(): string {
+	return htmlEsc(localize('scaffoldParts.optionalStep', "Optional: needed only when its work is not already done."));
+}
+
 /** The key of the code of a sub-step, inside that of its step. */
 function substepKey(key: string, substep: IModelStep): string {
 	return `${key}-${substep.id}`;
@@ -366,7 +372,7 @@ function substepsHtml(substeps: readonly IModelStep[], number: number | string, 
 		const id = substepKey(key, substep);
 		return `<div class="section step-pane substep-pane" id="${htmlEsc(id)}">
 			<div class="step-head">
-				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span><span class="step-number">${label}</span><span class="step-title">${htmlEsc(substep.title)}</span></button>
+				<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span>${stepNumberHtml(label, substep.optional ? optionalStepTitle() : undefined)}<span class="step-title">${htmlEsc(substep.title)}</span></button>
 			</div>
 			<div class="section-body">${buildStepBodyHtml(substep, label, id)}</div>
 		</div>`;
@@ -423,7 +429,7 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
 		beforeStepsHtml: buildMatrixHtml(data.matrix),
-		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}) })),
+		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle() } : {}) })),
 		extraCss: hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS,
 		...(hasCode ? {
 			stepSetupJs,

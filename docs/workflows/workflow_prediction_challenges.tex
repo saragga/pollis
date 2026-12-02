@@ -34,7 +34,7 @@
   {The Test Set Decides}
   {A forecast or a prediction is judged on values its maker never saw. This is how Pollis keeps them apart: the
    package PollisCompetitions.jl and its parts, the TOML files that describe datasets, models and scores, the DuckDB
-   database built from them, and the folders written on your computer and in your Pollis Workspace.}
+   database built from them, and the folders written on your computer and in your Pollis Cabinet.}
 
 \begin{nbox}
 {\color{amber}\bfseries Drill-down.}\enspace
@@ -56,15 +56,15 @@ it: the package, a toolbox or you.
 \toprule
 & \textbf{Manage Challenge Datasets} & \textbf{Score Models} & \textbf{Agents' Forecasting Competition}\\
 \midrule
-Does & Lists the Dataset Catalog; you tick the datasets that are Active, save one to the workspace, or add one of your own
+Does & Lists the Dataset Catalog; you tick the datasets that are Active, save one to the Pollis Cabinet, or add one of your own
   & Runs a Julia function of yours on the active datasets of one kind and scores it: \sig{forecast(y, h, period)} on series, \sig{predict} on the splits of tabular and survival datasets
   & Several coding agents each write a forecasting method for the same series; Pollis scores them, and their mean and median\\
-Reads & \file{metadata/datasets.toml}, the toolboxes' datasets, each \file{dataset.toml} of the workspace, the schema \file{forecastingCatalogue.toml}
+Reads & \file{metadata/datasets.toml}, the toolboxes' datasets, each \file{dataset.toml} of the Pollis Cabinet, the schema \file{forecastingCatalogue.toml}
   & The \file{info.toml} and Parquet files of each dataset; the published runs; \file{run.toml}, \file{progress.json}, \file{results.json}
   & The same data; \file{study.toml}, \file{prepared.toml}, each agent's \file{method.jl} and \file{REPORT.md}\\
-Writes & \file{data/forecasting/} of the Pollis Workspace
+Writes & \file{data/forecasting/} of the Pollis Cabinet
   & \file{~/.pollis/competitions/runs/<run>/}
-  & \file{orchestration/forecasting-competition/<study>/} of the Pollis Workspace\\
+  & \file{orchestration/forecasting-competition/<study>/} of the Pollis Cabinet\\
 Scores with & \textendash & \file{PC.score}, \file{PC.benchmarks}, \file{PC.step_errors}; \file{PC.tabular_scores}, \file{PC.survival_scores}, \file{PC.published_scores} & \file{PC.score}, \file{PC.benchmarks}\\
 \bottomrule
 \end{tabularx}
@@ -226,7 +226,7 @@ source_url = "https://..."
 
 The same \file{[[datasets]]} tables come from two other contributors. An installed toolbox names a file of them in
 \file{forecastingDatasets} of its \file{pollisToolboxes} contribution, and a dataset you add has them in its
-\file{dataset.toml} (\S\ref{sec:workspace}). Manage Challenge Datasets reads all three and checks each against the
+\file{dataset.toml} (\S\ref{sec:cabinet}). Manage Challenge Datasets reads all three and checks each against the
 schema that Pollis ships, \file{compose/browser/media/forecastingCatalogue.toml}. That schema has 17
 \file{[[field]]} tables (name, label, group, type, \file{controlled} and \file{values}, description) and four
 \file{[[view]]} tables, the column presets of the page (id, label, \file{pinned}, \file{columns}). The page's own TOML
@@ -621,13 +621,13 @@ For a tabular or survival dataset, \file{results.json} holds \file{finished}, \f
 and \file{seconds}. The predictions are not kept. A run of several datasets first writes the \file{published.tsv} of every
 dataset, reading the published runs of all of them at once, and the \file{run.jl} of each dataset reads its own.
 
-\subsection{Your datasets: data/forecasting of the Pollis Workspace}
-\label{sec:workspace}
+\subsection{Your datasets: data/forecasting of the Pollis Cabinet}
+\label{sec:cabinet}
 
-Manage Challenge Datasets writes into the data folder of your Pollis Workspace and nowhere else:
+Manage Challenge Datasets writes into the data folder of your Pollis Cabinet and nowhere else:
 
 \begin{lstlisting}
-<Pollis Workspace>/data/forecasting/
+<Pollis Cabinet>/data/forecasting/
   forecastingCatalogue.toml     the whole catalogue as the page last read it, for Julia; rewritten, never edited
   <id>/                         a dataset saved from the catalogue
     the files, copied
@@ -678,7 +678,7 @@ Score Models lists a dataset you added after those of the package, and scores it
 \subsection{The studies of Agents' Forecasting Competition}
 
 \begin{lstlisting}
-<Pollis Workspace>/orchestration/forecasting-competition/<study>/
+<Pollis Cabinet>/orchestration/forecasting-competition/<study>/
   study.toml        the dataset, frequency, sample and seed, and the agents
   prepared.toml     what Prepare the Series wrote
   data/
@@ -731,7 +731,7 @@ forecasts) or a benchmark, with \file{kind}, \file{name} and \file{scores}.
 \file{.../compose/browser/media/forecastingCatalogue.toml} & The schema of the catalogue: its fields and views\\
 \file{.../compose/browser/forecastingCatalogue.ts} & Reading and checking the catalogue's contributions\\
 \file{.../compose/browser/forecastingCataloguePage.ts} & Manage Challenge Datasets\\
-\file{.../compose/browser/forecastingWorkspace.ts} & \file{data/forecasting/}: saved and added datasets\\
+\file{.../compose/browser/forecastingCabinet.ts} & \file{data/forecasting/}: saved and added datasets\\
 \file{.../compose/browser/forecastingActive.ts} & The datasets ticked Active\\
 \file{.../compose/browser/forecastingCompetitionsPage.ts} & Score Models: the runs and their scripts\\
 \file{.../compose/browser/agentForecastingPage.ts} & Agents' Forecasting Competition: the studies and their scripts\\

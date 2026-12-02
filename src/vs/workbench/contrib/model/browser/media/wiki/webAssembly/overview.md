@@ -4,7 +4,7 @@ Compile Julia to WebAssembly takes the function of one pixel of the Mandelbrot s
 
 ## What Are the Four Steps of Compile Julia to WebAssembly?
 
-**The Function** defines the example in the Julia REPL, its region, its size and its most iterations, with `escape_time`, the function of one pixel, and `fractal_counts`, and computes the count of every pixel. **Compile** turns the function into a WebAssembly module in one of three ways, **Through Rust**, **Through C** or **With WebAssemblyCompiler.jl**, in the **Folder** chosen, `programs/webassembly` of the open Pollis Workspace by default. **Check** runs the module in the page on the example, saves its counts, and sends Julia code that compares them with the counts of step 1. **Live View** draws the example with the module, computed again in the page each time the mouse wheel zooms or a drag moves the picture, and gives the time each picture took.
+**The Function** defines the example in the Julia REPL, its region, its size and its most iterations, with `escape_time`, the function of one pixel, and `fractal_counts`, and computes the count of every pixel. **Compile** turns the function into a WebAssembly module in one of three ways, **Through Rust**, **Through C** or **With WebAssemblyCompiler.jl**, in the **Folder** chosen, `programs/webassembly` of the open Pollis Cabinet by default. **Check** runs the module in the page on the example, saves its counts, and sends Julia code that compares them with the counts of step 1. **Live View** draws the example with the module, computed again in the page each time the mouse wheel zooms or a drag moves the picture, and gives the time each picture took.
 
 ## What Are the Three Ways from Julia to WebAssembly in Compilation Lab?
 

@@ -37,7 +37,7 @@ The blue button is always the next one to press.
 | `score.jl` | Score the Methods | The Julia that runs and scores every method |
 | `results.json` | `score.jl` | Each method's scores, the combinations and the benchmarks |
 
-The study's folder is `orchestration/forecasting-competition/<study>` of the open Pollis Workspace, else `~/.pollis/orchestration/forecasting-competition/<study>`.
+The study's folder is `orchestration/forecasting-competition/<study>` of the open Pollis Cabinet, else `~/.pollis/orchestration/forecasting-competition/<study>`.
 
 ## Files of a Forecasting Competition Agent
 

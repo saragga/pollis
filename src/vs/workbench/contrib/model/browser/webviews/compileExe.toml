@@ -149,7 +149,7 @@ default = "0.156"
 [[inputs]]
 id = "folder"
 label = "Folder"
-tooltip = "Where the programs are built, in a folder for each tool: programs/executables of the open Pollis Workspace, otherwise in Pollis's own folder. A program is built again when its source or the Julia version changes."
+tooltip = "Where the programs are built, in a folder for each tool: programs/executables of the open Pollis Cabinet, otherwise in Pollis's own folder. A program is built again when its source or the Julia version changes."
 default = "~/.pollis/programs/executables"
 folder = "programs/executables"
 newRow = true

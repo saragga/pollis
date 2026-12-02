@@ -82,7 +82,7 @@ A snippet is one TOML file in the `snippets` folder of its work, named after its
 | `~/.pollis/works/<id>/work.toml` | The work's record |
 | `~/.pollis/works/<id>/snippets/` | Its snippets |
 | `~/.pollis/works/<id>/source/` | The source's text, the words of each page, the page images, a copied PDF, the texts of other copies |
-| `<Pollis Workspace>/works/<id>/` | The record and snippets, once the work is added to the workspace |
+| `<Pollis Cabinet>/works/<id>/` | The record and snippets, once the work is added to the Pollis Cabinet |
 | `~/.pollis/dictionaries/` | The dictionaries and word lists, shared by every work |
 
 The record and snippets are a few kilobytes each. The source folder is large: the page images of a volume take a hundred megabytes or more, and they can be downloaded again from the source.

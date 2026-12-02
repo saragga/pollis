@@ -33,7 +33,7 @@ import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHead
 import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { findPollisWorkspace, NEW_POLLIS_WORKSPACE_COMMAND_ID, OPEN_POLLIS_WORKSPACE_COMMAND_ID, pollisWorkspaceFolder } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, OPEN_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
@@ -42,7 +42,7 @@ import { CatalogueValue, FORECASTING_CATALOGUE_FILE, ICatalogueContribution, ICa
 import { juliaPackageFolder, projectVersion } from './juliaPackages.js';
 import { competitionDataFolder, FORECASTING_COMPETITIONS_COMMAND_ID, IScoredDataset, readScoredDataset, scoredMeasures } from './forecastingCompetitionsPage.js';
 import { activeDatasets, FORECASTING_CATALOGUE_COMMAND_ID, IActiveDatasets, setActiveDatasets } from './forecastingActive.js';
-import { addedDatasetFiles, forecastingFolder, IAddedDataset, readAddedDataset, recordSaved, savedStatuses, saveDataset, WORKSPACE_SOURCE, writeAddedDataset, writeCatalogueSnapshot } from './forecastingWorkspace.js';
+import { addedDatasetFiles, forecastingFolder, IAddedDataset, readAddedDataset, recordSaved, savedStatuses, saveDataset, WORKSPACE_SOURCE, writeAddedDataset, writeCatalogueSnapshot } from './forecastingCabinet.js';
 import { IForecastingDatasetsService, IForecastingProblem } from '../common/forecastingDatasets.js';
 
 // Manage Challenge Datasets, from Compose > Prediction Challenges (compose.contribution.ts): the Dataset Catalog
@@ -53,8 +53,8 @@ import { IForecastingDatasetsService, IForecastingProblem } from '../common/fore
 // from PollisReferences. The tab Curated Collections lists the collections of the page's TOML, each with its datasets
 // and papers. Any dataset can be made active (forecastingActive.ts); Score Models lists the active ones it scores. A
 // dataset of PollisCompetitions.jl whose data are on this computer, built in or downloaded, can be saved into the
-// user's Pollis Workspace, in data/forecasting/<id>/, and the column Workspace says whether each is saved there, and
-// changed since (forecastingWorkspace.ts); beside them the page writes the whole catalogue, for Julia. A dataset of the
+// user's Pollis Cabinet, in data/forecasting/<id>/, and the column Cabinet says whether each is saved there, and
+// changed since (forecastingCabinet.ts); beside them the page writes the whole catalogue, for Julia. A dataset of the
 // user's own, a long table, is added there with a form, converted into the files of PollisCompetitions.jl by a DuckDB
 // process (../common/forecastingDatasets.ts), and joins the catalogue.
 
@@ -153,7 +153,7 @@ function activeOf(entries: readonly ICatalogueEntry[], scored: ReadonlySet<strin
 /**
  * The contributors' files of datasets: metadata/datasets.toml of PollisCompetitions.jl in its folder `folder`, a
  * problem when it is not on this computer, then the files of the installed toolboxes that name one, by their names,
- * then the datasets the user added in the forecasting folder `added` of the workspace. A file that cannot be read is a
+ * then the datasets the user added in the forecasting folder `added` of the Pollis Cabinet. A file that cannot be read is a
  * problem.
  */
 async function readContributions(fileService: IFileService, toolboxPanelsService: IToolboxPanelsService, folder: URI | undefined, added: URI | undefined, problems: string[]): Promise<ICatalogueContribution[]> {
@@ -266,7 +266,7 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 	const scoredIds = () => new Set(scored.keys());
 	/**
 	 * The folders watched, each on its own: that of the downloaded datasets and each dataset's there, where a download
-	 * ends; the forecasting folder of the workspace and each dataset's there, where a copy saved changes.
+	 * ends; the forecasting folder of the Pollis Cabinet and each dataset's there, where a copy saved changes.
 	 */
 	const watchers = disposables.add(new DisposableMap<string, DisposableStore>());
 	const refresh = disposables.add(new RunOnceScheduler(() => sendState(), 300));
@@ -289,7 +289,7 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 	};
 
 	const sendState = async () => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		const folder = workspace && await forecastingFolder(fileService, workspace);
 		const references = new Map((await library.pollis()).references.map(reference => [reference.key, referencePaper(reference)]));
 		try {
@@ -317,7 +317,7 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 		}
 		scored = found;
 		if (workspace && folder) {
-			await pollisWorkspaceFolder(fileService, workspace, 'data');
+			await pollisCabinetFolder(fileService, workspace, 'data');
 			await writeCatalogueSnapshot(fileService, folder, read.catalogue);
 		}
 		const saved = folder ? await savedStatuses(fileService, folder) : {};
@@ -341,15 +341,15 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 		post({ command: 'state', catalogue: read.catalogue, problems: read.problems, papers, competitions: [...scored.keys()], scoring: Object.fromEntries([...scored.values()].map(dataset => [dataset.id, modelScoringHint(dataset)])), active: active.entries, saved, onComputer, places });
 	};
 
-	/** With no Pollis Workspace open, offers to create one or open one, in this window. */
-	const offerWorkspace = async () => {
+	/** With no Pollis Cabinet open, offers to create one or open one, in this window. */
+	const offerCabinet = async () => {
 		const { result } = await dialogService.prompt<string>({
 			type: Severity.Info,
-			message: localize('forecastingCatalogue.noWorkspace', "Save to Workspace needs a Pollis Workspace"),
-			detail: localize('forecastingCatalogue.noWorkspaceDetail', "The datasets are saved in data/forecasting of a Pollis Workspace, a folder of your own work. Pollis opens the workspace in this window; then save the datasets again."),
+			message: localize('forecastingCatalogue.noCabinet', "Save to Cabinet needs a Pollis Cabinet"),
+			detail: localize('forecastingCatalogue.noCabinetDetail', "The datasets are saved in data/forecasting of a Pollis Cabinet, a folder of your own work. Pollis opens it in this window; then save the datasets again."),
 			buttons: [
-				{ label: localize({ key: 'forecastingCatalogue.createWorkspace', comment: ['&& denotes a mnemonic'] }, "&&Create a Pollis Workspace..."), run: () => NEW_POLLIS_WORKSPACE_COMMAND_ID },
-				{ label: localize({ key: 'forecastingCatalogue.openWorkspace', comment: ['&& denotes a mnemonic'] }, "&&Open a Pollis Workspace..."), run: () => OPEN_POLLIS_WORKSPACE_COMMAND_ID },
+				{ label: localize({ key: 'forecastingCatalogue.createWorkspace', comment: ['&& denotes a mnemonic'] }, "&&Create a Pollis Cabinet..."), run: () => NEW_POLLIS_CABINET_COMMAND_ID },
+				{ label: localize({ key: 'forecastingCatalogue.openCabinet', comment: ['&& denotes a mnemonic'] }, "&&Open a Pollis Cabinet..."), run: () => OPEN_POLLIS_CABINET_COMMAND_ID },
 			],
 			cancelButton: true,
 		});
@@ -359,14 +359,14 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 	};
 
 	/**
-	 * Saves the datasets `ids` whose data are on this computer into the workspace, after asking before a copy changed
+	 * Saves the datasets `ids` whose data are on this computer into the Pollis Cabinet, after asking before a copy changed
 	 * since it was saved is replaced. Returns what was done with each dataset, for the page to show, with the folders it
 	 * names, or nothing when no workspace is open or the user kept the copies that changed.
 	 */
 	const saveEntries = async (ids: readonly string[]): Promise<{ readonly text: string; readonly paths: readonly string[] } | undefined> => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		if (!workspace) {
-			await offerWorkspace();
+			await offerCabinet();
 			return undefined;
 		}
 		const folder = await forecastingFolder(fileService, workspace);
@@ -384,21 +384,21 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 		if (changed.length) {
 			const { confirmed } = await dialogService.confirm({
 				message: localize('forecastingCatalogue.replaceChanged', "Replace the copies that changed since they were saved?"),
-				detail: localize('forecastingCatalogue.replaceChangedDetail', "{0} changed in the workspace since it was saved. Saving again moves the copy to the Trash and saves the dataset as PollisCompetitions.jl has it.", changed.map(entry => entry.name).join(', ')),
+				detail: localize('forecastingCatalogue.replaceChangedDetail', "{0} changed in your Pollis Cabinet since it was saved. Saving again moves the copy to the Trash and saves the dataset as PollisCompetitions.jl has it.", changed.map(entry => entry.name).join(', ')),
 				primaryButton: localize({ key: 'forecastingCatalogue.replace', comment: ['&& denotes a mnemonic'] }, "&&Replace"),
 			});
 			if (!confirmed) {
 				return undefined;
 			}
 		}
-		await pollisWorkspaceFolder(fileService, workspace, 'data');
+		await pollisCabinetFolder(fileService, workspace, 'data');
 		for (const [entry, source] of sources) {
 			await saveDataset(fileService, folder, entry.id, source, `${entry.source} (${entry.id})`);
 		}
 		await sendState();
 		const added = asked.filter(entry => entry.source === WORKSPACE_SOURCE);
 		const notHere = asked.filter(entry => !sources.has(entry) && entry.source !== WORKSPACE_SOURCE).map(entry => entry.name);
-		// Each dataset named with its folder in the workspace, which the page shows in yellow
+		// Each dataset named with its folder in the Pollis Cabinet, which the page shows in yellow
 		const paths: string[] = [];
 		const located = (list: readonly ICatalogueEntry[]) => list.map(entry => {
 			const path = `data/forecasting/${entry.id}`;
@@ -406,8 +406,8 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 			return localize('forecastingCatalogue.datasetIn', "{0} in {1}", entry.name, path);
 		}).join(', ');
 		const text = [
-			entries.length ? localize('forecastingCatalogue.savedNotice', "Saved in the Pollis Workspace: {0}.", located(entries)) : '',
-			added.length ? localize('forecastingCatalogue.addedNotice', "In the Pollis Workspace already, where you added them: {0}.", located(added)) : '',
+			entries.length ? localize('forecastingCatalogue.savedNotice', "Saved in the Pollis Cabinet: {0}.", located(entries)) : '',
+			added.length ? localize('forecastingCatalogue.addedNotice', "In the Pollis Cabinet already, where you added them: {0}.", located(added)) : '',
 			notHere.length ? localize('forecastingCatalogue.notHereNotice', "Not saved, as their data are not on this computer: {0}.", notHere.join(', ')) : '',
 		].filter(part => part).join(' ');
 		return { text, paths };
@@ -421,9 +421,9 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 
 	/** Shows the empty form of a dataset of the user's own, whose Choose File... asks for its file. */
 	const addDataset = async () => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		if (!workspace) {
-			await offerWorkspace();
+			await offerCabinet();
 			return;
 		}
 		post({ command: 'form', mode: 'add', file: '', fileName: '', columns: [], rows: 0, preview: [], values: {} });
@@ -451,11 +451,11 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 
 	/** Shows the form of the dataset the user added as `id`, filled with its facts, for its file converted again. */
 	const editDataset = async (id: string) => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		const folder = workspace && await forecastingFolder(fileService, workspace);
 		const dataset = folder && await readAddedDataset(fileService, folder, id);
 		if (!dataset) {
-			notificationService.error(localize('forecastingCatalogue.noDatasetToml', "The facts of the dataset {0} could not be read from its dataset.toml in the Pollis Workspace.", id));
+			notificationService.error(localize('forecastingCatalogue.noDatasetToml', "The facts of the dataset {0} could not be read from its dataset.toml in the Pollis Cabinet.", id));
 			return;
 		}
 		const file = URI.file(dataset.conversion.file);
@@ -473,13 +473,13 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 	};
 
 	/**
-	 * Converts the file of the form into data/forecasting/<id>/ of the workspace and writes its dataset.toml and
+	 * Converts the file of the form into data/forecasting/<id>/ of the Pollis Cabinet and writes its dataset.toml and
 	 * saved.toml; the problems of the form, or of the file, are sent back to the form, and nothing is written.
 	 */
 	const convertDataset = async (form: IDatasetForm) => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		if (!workspace) {
-			await offerWorkspace();
+			await offerCabinet();
 			return;
 		}
 		const folder = await forecastingFolder(fileService, workspace);
@@ -540,7 +540,7 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 			dataset: fields,
 			references: earlier?.references ?? [],
 		};
-		await pollisWorkspaceFolder(fileService, workspace, 'data');
+		await pollisCabinetFolder(fileService, workspace, 'data');
 		await writeAddedDataset(fileService, folder, form.id, dataset);
 		await recordSaved(fileService, target, `the files converted from ${form.file}`);
 		post({ command: 'formDone', id: form.id });
@@ -618,12 +618,12 @@ async function openForecastingCataloguePage(accessor: ServicesAccessor, entryId?
 /** The page, showing `rows` rows at a time at first: its texts come from here, the catalogue from the `state` message. */
 function pageHtml(rows: number): string {
 	const text = {
-		intro: localize('forecastingCatalogue.intro', "Manage Challenge Datasets lists the datasets on which models are scored and ranked, those of PollisCompetitions.jl, of the installed toolboxes and your own, and the curated collections that gather them. View shows one group of fields as columns; Filter by shows the values of a field, to tick those to keep, a value in a cell filters by it when clicked, and a column heading sorts the rows. Expand, under the tick of a row, shows everything recorded of its dataset, with its papers, and Restore Size closes it again. Tick the datasets you are working with in the column Active: Score Challenge Models opens Score Models, which lists those it can score models on, and Save Active Datasets to Workspace saves those whose data are on this computer. The column Model Scoring says whether models can be scored on a dataset, and its hover how: the values or rows held out from the models and the measures. Save to Workspace copies a dataset into data/forecasting of your Pollis Workspace, and the column Workspace says whether it is saved there and changed since. Add a Dataset adds a dataset of your own, from a table with a row for each observation."),
+		intro: localize('forecastingCatalogue.intro', "Manage Challenge Datasets lists the datasets on which models are scored and ranked, those of PollisCompetitions.jl, of the installed toolboxes and your own, and the curated collections that gather them. View shows one group of fields as columns; Filter by shows the values of a field, to tick those to keep, a value in a cell filters by it when clicked, and a column heading sorts the rows. Expand, under the tick of a row, shows everything recorded of its dataset, with its papers, and Restore Size closes it again. Tick the datasets you are working with in the column Active: Score Challenge Models opens Score Models, which lists those it can score models on, and Save Active Datasets to Cabinet saves those whose data are on this computer. The column Model Scoring says whether models can be scored on a dataset, and its hover how: the values or rows held out from the models and the measures. Save to Cabinet copies a dataset into data/forecasting of your Pollis Cabinet, and the column Cabinet says whether it is saved there and changed since. Add a Dataset adds a dataset of your own, from a table with a row for each observation."),
 		datasets: localize('forecastingCatalogue.datasets', "Datasets"),
 		collections: localize('forecastingCatalogue.collections', "Curated Collections"),
 		filterBy: localize('forecastingCatalogue.filterBy', "Filter by:"),
 		active: localize('forecastingCatalogue.active', "Active"),
-		activeHint: localize('forecastingCatalogue.activeHint', "The datasets you are working with: Score Models lists those it can score models on, and Save Active Datasets to Workspace saves those whose data are on this computer"),
+		activeHint: localize('forecastingCatalogue.activeHint', "The datasets you are working with: Score Models lists those it can score models on, and Save Active Datasets to Cabinet saves those whose data are on this computer"),
 		notScored: localize('forecastingCatalogue.notScored', "Active or not: Score Models cannot score models on this dataset yet, so Score Challenge Models leaves it out"),
 		scoreActive: localize('forecastingCatalogue.scoreActive', "Score Challenge Models"),
 		activeCount: localize('forecastingCatalogue.activeCount', "{0} active, models can be scored on {1} of them"),
@@ -649,20 +649,20 @@ function pageHtml(rows: number): string {
 		scoringNotYetHint: localize('forecastingCatalogue.scoringNotYetHint', "Score Models cannot score models on this dataset yet: Pollis does not hold the values held out from its forecasters, or does not compute its measures"),
 		scoringOwnHint: localize('forecastingCatalogue.scoringOwnHint', "Score Models scores models on it: the last values of each series, as many as its horizon, are held out from the forecasters, and the forecasts are scored on them by sMAPE, MASE and OWA, against Naive2"),
 		saved: localize('forecastingCatalogue.saved', "Saved"),
-		savedHint: localize('forecastingCatalogue.savedHint', "Where the data of the dataset are kept on this computer: built into PollisCompetitions.jl, downloaded, or in your Pollis Workspace; No when they are not on this computer"),
+		savedHint: localize('forecastingCatalogue.savedHint', "Where the data of the dataset are kept on this computer: built into PollisCompetitions.jl, downloaded, or in your Pollis Cabinet; No when they are not on this computer"),
 		builtin: localize('forecastingCatalogue.savedBuiltin', "Built-in"),
 		builtinHint: localize('forecastingCatalogue.savedBuiltinHint', "Built into PollisCompetitions.jl, in data/builtin/{0} of the package"),
 		downloaded: localize('forecastingCatalogue.savedDownloaded', "Downloaded"),
 		downloadedHint: localize('forecastingCatalogue.savedDownloadedHint', "Downloaded, in ~/.pollis/competitions/{0}"),
-		inWorkspace: localize('forecastingCatalogue.savedWorkspace', "Workspace"),
-		inWorkspaceHint: localize('forecastingCatalogue.savedWorkspaceHint', "In data/forecasting/{0} of your Pollis Workspace, as it was saved"),
-		changed: localize('forecastingCatalogue.savedChanged', "Workspace (Changed)"),
-		changedHint: localize('forecastingCatalogue.savedChangedHint', "In data/forecasting/{0} of your Pollis Workspace, and changed since it was saved: a file changed, added or removed"),
+		inCabinet: localize('forecastingCatalogue.savedWorkspace', "Cabinet"),
+		inCabinetHint: localize('forecastingCatalogue.savedWorkspaceHint', "In data/forecasting/{0} of your Pollis Cabinet, as it was saved"),
+		changed: localize('forecastingCatalogue.savedChanged', "Cabinet (Changed)"),
+		changedHint: localize('forecastingCatalogue.savedChangedHint', "In data/forecasting/{0} of your Pollis Cabinet, and changed since it was saved: a file changed, added or removed"),
 		notSaved: localize('forecastingCatalogue.savedNo', "No"),
 		notSavedHint: localize('forecastingCatalogue.savedNoHint', "Not on this computer: its data are at its source, under Source in the details, and need an internet connection to be fetched"),
-		saveHint: localize('forecastingCatalogue.savedSaveHint', "Save to Workspace, in the details, copies it into data/forecasting/{0} of your Pollis Workspace"),
-		saveToWorkspace: localize('forecastingCatalogue.saveToWorkspace', "Save to Workspace"),
-		saveActive: localize('forecastingCatalogue.saveActive', "Save Active Datasets to Workspace"),
+		saveHint: localize('forecastingCatalogue.savedSaveHint', "Save to Cabinet, in the details, copies it into data/forecasting/{0} of your Pollis Cabinet"),
+		saveToCabinet: localize('forecastingCatalogue.saveToCabinet', "Save to Cabinet"),
+		saveActive: localize('forecastingCatalogue.saveActive', "Save Active Datasets to Cabinet"),
 		addDataset: localize('forecastingCatalogue.addDataset', "Add a Dataset..."),
 		addHeading: localize('forecastingCatalogue.addHeading', "Add a Dataset"),
 		editHeading: localize('forecastingCatalogue.editHeading', "Edit Facts"),
@@ -688,7 +688,7 @@ function pageHtml(rows: number): string {
 		formTopic: localize('forecastingCatalogue.formTopic', "Topic"),
 		formLicence: localize('forecastingCatalogue.formLicence', "Licence"),
 		formLicenceHint: localize('forecastingCatalogue.formLicenceHint', "Optional: the terms under which the data may be used"),
-		addToWorkspace: localize('forecastingCatalogue.addToWorkspace', "Add to Workspace"),
+		addToCabinet: localize('forecastingCatalogue.addToCabinet', "Add to Cabinet"),
 		convertAgain: localize('forecastingCatalogue.convertAgain', "Convert Again"),
 		cancel: localize('forecastingCatalogue.cancel', "Cancel"),
 		converting: localize('forecastingCatalogue.converting', "Converting the file..."),
@@ -856,7 +856,7 @@ ${sortHeadingsCss}
 	let opened = '';
 	let tab = 'datasets';
 	let active = new Set();
-	// The status of each dataset saved in the Pollis Workspace, by id; whether the data of each dataset of
+	// The status of each dataset saved in the Pollis Cabinet, by id; whether the data of each dataset of
 	// PollisCompetitions.jl are on this computer, by id; and where they are, builtin, downloaded or both
 	let saved = {};
 	let onComputer = {};
@@ -910,7 +910,7 @@ ${sortHeadingsCss}
 		return found.length ? found : ['no'];
 	}
 	function placeLabel(place) {
-		return place === 'builtin' ? TEXT.builtin : place === 'downloaded' ? TEXT.downloaded : place === 'workspace' ? TEXT.inWorkspace : TEXT.notSaved;
+		return place === 'builtin' ? TEXT.builtin : place === 'downloaded' ? TEXT.downloaded : place === 'workspace' ? TEXT.inCabinet : TEXT.notSaved;
 	}
 	function entryName(id) {
 		const entry = catalogue.entries.find(candidate => candidate.id === id);
@@ -1119,7 +1119,7 @@ ${sortHeadingsCss}
 				hints.push(format(TEXT.changedHint, entry.id));
 			} else {
 				cell.append(placeLabel(place));
-				hints.push(place === 'builtin' ? format(TEXT.builtinHint, entry.id) : place === 'downloaded' ? format(TEXT.downloadedHint, entry.id) : place === 'workspace' ? format(TEXT.inWorkspaceHint, entry.id) : TEXT.notSavedHint);
+				hints.push(place === 'builtin' ? format(TEXT.builtinHint, entry.id) : place === 'downloaded' ? format(TEXT.downloadedHint, entry.id) : place === 'workspace' ? format(TEXT.inCabinetHint, entry.id) : TEXT.notSavedHint);
 			}
 		});
 		if (onComputer[entry.id] && !saved[entry.id]) {
@@ -1140,7 +1140,7 @@ ${sortHeadingsCss}
 		} else if (onComputer[entry.id] || canOpen(entry)) {
 			const bar = details.appendChild(element('div', 'bar'));
 			if (onComputer[entry.id]) {
-				bar.appendChild(element('button', 'action current', TEXT.saveToWorkspace)).dataset.save = entry.id;
+				bar.appendChild(element('button', 'action current', TEXT.saveToCabinet)).dataset.save = entry.id;
 			}
 			if (canOpen(entry)) {
 				bar.appendChild(element('button', 'action' + (onComputer[entry.id] ? '' : ' current'), TEXT.openCompetition)).dataset.competition = entry.id;
@@ -1482,7 +1482,7 @@ ${sortHeadingsCss}
 		add(TEXT.formLicence, input('formLicence', values.licence), TEXT.formLicenceHint);
 		box.appendChild(element('ul', 'formProblems')).id = 'formProblems';
 		const bar = box.appendChild(element('div', 'bar'));
-		const submit = bar.appendChild(element('button', 'action current', form.mode === 'add' ? TEXT.addToWorkspace : TEXT.convertAgain));
+		const submit = bar.appendChild(element('button', 'action current', form.mode === 'add' ? TEXT.addToCabinet : TEXT.convertAgain));
 		submit.id = 'formSubmit';
 		bar.appendChild(element('button', 'action', TEXT.cancel)).id = 'formCancel';
 		box.appendChild(element('div', 'hint', '')).id = 'formStatus';
@@ -1576,7 +1576,7 @@ ${sortHeadingsCss}
 			rest = rest.slice(at + found.length);
 		}
 	}
-	// Pressed with no dataset active, Score Challenge Models and Save Active Datasets to Workspace say why, and a
+	// Pressed with no dataset active, Score Challenge Models and Save Active Datasets to Cabinet say why, and a
 	// second press takes it away
 	function toggleTickFirst() {
 		showNotice(document.getElementById('notice').textContent === TEXT.tickFirst ? '' : TEXT.tickFirst);

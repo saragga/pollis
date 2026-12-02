@@ -26,12 +26,12 @@ import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { LIBRARY_PAGE_HELPERS, LIBRARY_PAGE_STYLE } from './libraryPage.js';
 import { ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS, voiceButtonsCss, voiceButtonsHtml, voiceButtonsScript } from '../../model/browser/webviews/webviewScaffold.js';
-import { findPollisWorkspace, NEW_POLLIS_WORKSPACE_COMMAND_ID, OPEN_POLLIS_WORKSPACE_COMMAND_ID, pollisWorkspaceFolder } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, OPEN_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { openPdfInViewer } from '../../../common/pdfViewer.js';
 import { fileStem } from '../common/collateLatex.js';
 
 // Help > Documentation > User Documents: the documents the user writes, in LaTeX, in the documents folder of their
-// Pollis Workspace: a .tex file there, or in a folder of its own, that has a \documentclass. Pollis compiles a document
+// Pollis Cabinet: a .tex file there, or in a folder of its own, that has a \documentclass. Pollis compiles a document
 // with PollisTeX when it is opened and its sources have changed since it was last compiled, with the Julia extension's
 // command language-julia.pollisCompileVignette (scripts/terminalserver/compile_vignette.jl), as it compiles the
 // vignettes of packages and toolboxes: the .tex and .bib files, style files and pictures beside the main file, and its
@@ -54,8 +54,8 @@ const EDIT_SOURCE_COMMAND_ID = 'pollis.documents.editSource';
 /** The files beside the main file that make a document, as compile_vignette.jl takes them (document_source.jl). */
 const DOCUMENT_EXTENSIONS = ['.tex', '.bib', '.sty', '.cls', '.bst', '.png', '.jpg', '.jpeg', '.pdf'];
 
-/** The setting that remembers the Pollis Workspace (pollisWorkspace.contribution.ts): a new one is followed. */
-const WORKSPACE_LOCATION_SETTING = 'pollis.workspace.location';
+/** The setting that remembers the Pollis Cabinet (pollisCabinet.contribution.ts): a new one is followed. */
+const WORKSPACE_LOCATION_SETTING = 'pollis.cabinet.location';
 
 /** A document of the user's: the folder of its sources and its main file. */
 interface IUserDocument {
@@ -88,8 +88,8 @@ type UserDocumentsMessage =
 	| { readonly command: 'edit'; readonly path: string }
 	| { readonly command: 'new' }
 	| { readonly command: 'folder' }
-	| { readonly command: 'newWorkspace' }
-	| { readonly command: 'openWorkspace' };
+	| { readonly command: 'newCabinet' }
+	| { readonly command: 'openCabinet' };
 
 /** The title of a LaTeX document, from its \title, without its line breaks and commands, else undefined. */
 function documentTitle(source: string): string | undefined {
@@ -226,8 +226,8 @@ async function openUserDocumentsPage(accessor: ServicesAccessor): Promise<void> 
 
 	// The documents of the documents folder, with whether each needs compiling, sent again when a file there changes
 	const sendDocuments = async () => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
-		const folder = workspace ? await pollisWorkspaceFolder(fileService, workspace, 'documents') : undefined;
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
+		const folder = workspace ? await pollisCabinetFolder(fileService, workspace, 'documents') : undefined;
 		root = folder;
 		documents = folder ? await listDocuments(fileService, folder) : [];
 		// The folder and its folders, each watched on its own: a correlated watcher does not follow subfolders
@@ -298,7 +298,7 @@ async function openUserDocumentsPage(accessor: ServicesAccessor): Promise<void> 
 		const folder = root;
 		const documentTitle = await quickInputService.input({
 			title: localize('userDocuments.newTitle', "New Document"),
-			prompt: localize('userDocuments.newPrompt', "The title of the document. Its file is named after it, in the documents folder of your Pollis Workspace."),
+			prompt: localize('userDocuments.newPrompt', "The title of the document. Its file is named after it, in the documents folder of your Pollis Cabinet."),
 			validateInput: async value => value.trim() ? undefined : localize('userDocuments.newEmpty', "Type a title."),
 		});
 		if (!documentTitle?.trim()) {
@@ -341,11 +341,11 @@ async function openUserDocumentsPage(accessor: ServicesAccessor): Promise<void> 
 					commandService.executeCommand('revealFileInOS', root);
 				}
 				break;
-			case 'newWorkspace':
-				commandService.executeCommand(NEW_POLLIS_WORKSPACE_COMMAND_ID);
+			case 'newCabinet':
+				commandService.executeCommand(NEW_POLLIS_CABINET_COMMAND_ID);
 				break;
-			case 'openWorkspace':
-				commandService.executeCommand(OPEN_POLLIS_WORKSPACE_COMMAND_ID);
+			case 'openCabinet':
+				commandService.executeCommand(OPEN_POLLIS_CABINET_COMMAND_ID);
 				break;
 		}
 	}));
@@ -355,13 +355,13 @@ async function openUserDocumentsPage(accessor: ServicesAccessor): Promise<void> 
 function pageHtml(): string {
 	const text = {
 		title: localize('userDocuments.title', "User Documents"),
-		intro: localize('userDocuments.intro', "The documents you write yourself, in LaTeX, kept in the documents folder of your Pollis Workspace: a .tex file there, or in a folder of its own, with its .bib files and its images in resources/. Pollis compiles a document with PollisTeX when you open it and it has changed since it was last compiled. Click a title to read it. A document of Pollis, a guide or a vignette, becomes one of yours with Edit the LaTeX Source, in the title bar of the PDF Viewer."),
+		intro: localize('userDocuments.intro', "The documents you write yourself, in LaTeX, kept in the documents folder of your Pollis Cabinet: a .tex file there, or in a folder of its own, with its .bib files and its images in resources/. Pollis compiles a document with PollisTeX when you open it and it has changed since it was last compiled. Click a title to read it. A document of Pollis, a guide or a vignette, becomes one of yours with Edit the LaTeX Source, in the title bar of the PDF Viewer."),
 		folder: localize('userDocuments.folder', "Folder:"),
 		newDocument: localize('userDocuments.newDocument', "New Document..."),
 		openFolder: localize('userDocuments.openFolder', "Open the Folder"),
-		noWorkspace: localize('userDocuments.noWorkspace', "Your documents are kept in a Pollis Workspace, and there is none yet. Create one, or open the one you have."),
-		newWorkspace: localize('userDocuments.newWorkspace', "New Pollis Workspace..."),
-		openWorkspace: localize('userDocuments.openWorkspace', "Open Pollis Workspace..."),
+		noCabinet: localize('userDocuments.noCabinet', "Your documents are kept in a Pollis Cabinet, and there is none yet. Create one, or open the one you have."),
+		newCabinet: localize('userDocuments.newCabinet', "Create a Pollis Cabinet..."),
+		openCabinet: localize('userDocuments.openCabinet', "Open Pollis Cabinet..."),
 		search: localize('userDocuments.search', "Search documents"),
 		empty: localize('userDocuments.empty', "There are no documents in the folder yet. New Document... starts one."),
 		noMatch: localize('userDocuments.noMatch', "No document matches."),
@@ -402,11 +402,11 @@ function pageHtml(): string {
 		</div>
 		<input class="search" id="search" type="search" placeholder="${text.search}" aria-label="${text.search}">
 	</div>
-	<div id="noWorkspace" hidden>
-		<p class="hint">${text.noWorkspace}</p>
+	<div id="noCabinet" hidden>
+		<p class="hint">${text.noCabinet}</p>
 		<div class="bar">
-			<button class="action" id="newWorkspace">${text.newWorkspace}</button>
-			<button class="action" id="openWorkspace">${text.openWorkspace}</button>
+			<button class="action" id="newCabinet">${text.newCabinet}</button>
+			<button class="action" id="openCabinet">${text.openCabinet}</button>
 		</div>
 	</div>
 	<p class="hint" id="note" hidden></p>
@@ -426,7 +426,7 @@ function pageHtml(): string {
 	let folder;
 	const search = document.getElementById('search');
 
-	for (const [id, command] of [['new', 'new'], ['reveal', 'folder'], ['newWorkspace', 'newWorkspace'], ['openWorkspace', 'openWorkspace']]) {
+	for (const [id, command] of [['new', 'new'], ['reveal', 'folder'], ['newCabinet', 'newCabinet'], ['openCabinet', 'openCabinet']]) {
 		document.getElementById(id).addEventListener('click', () => vscode.postMessage({ command }));
 	}
 
@@ -459,7 +459,7 @@ function pageHtml(): string {
 			return;
 		}
 		document.getElementById('workspace').hidden = !folder;
-		document.getElementById('noWorkspace').hidden = !!folder;
+		document.getElementById('noCabinet').hidden = !!folder;
 		document.getElementById('folder').textContent = folder || '';
 		const shown = documents.filter(matches);
 		const body = document.getElementById('documents');
@@ -522,13 +522,13 @@ async function editDocumentSource(accessor: ServicesAccessor, source: string): P
 
 	const userHome = pathService.userHome({ preferLocal: true });
 	const file = source.startsWith('~/') ? joinPath(userHome, source.slice(2)) : URI.file(source);
-	const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 	if (!workspace) {
 		notificationService.prompt(Severity.Info,
-			localize('editSource.noWorkspace', "Your copy of a document goes in the documents folder of a Pollis Workspace: make one, or open yours, then choose Edit the LaTeX Source again."),
+			localize('editSource.noCabinet', "Your copy of a document goes in the documents folder of a Pollis Cabinet: make one, or open yours, then choose Edit the LaTeX Source again."),
 			[
-				{ label: localize('editSource.newWorkspace', "New Pollis Workspace..."), run: () => commandService.executeCommand(NEW_POLLIS_WORKSPACE_COMMAND_ID) },
-				{ label: localize('editSource.openWorkspace', "Open Pollis Workspace..."), run: () => commandService.executeCommand(OPEN_POLLIS_WORKSPACE_COMMAND_ID) },
+				{ label: localize('editSource.newCabinet', "Create a Pollis Cabinet..."), run: () => commandService.executeCommand(NEW_POLLIS_CABINET_COMMAND_ID) },
+				{ label: localize('editSource.openCabinet', "Open Pollis Cabinet..."), run: () => commandService.executeCommand(OPEN_POLLIS_CABINET_COMMAND_ID) },
 			]);
 		return;
 	}
@@ -536,7 +536,7 @@ async function editDocumentSource(accessor: ServicesAccessor, source: string): P
 		notificationService.warn(localize('editSource.missing', "The LaTeX source of this PDF is not on this computer: the PDF names {0}.", source));
 		return;
 	}
-	const documents = await pollisWorkspaceFolder(fileService, workspace, 'documents');
+	const documents = await pollisCabinetFolder(fileService, workspace, 'documents');
 	if (isEqualOrParent(file, documents)) {
 		await editorService.openEditor({ resource: file });
 		return;
@@ -563,7 +563,7 @@ async function editDocumentSource(accessor: ServicesAccessor, source: string): P
 	}
 	await editorService.openEditor({ resource: main });
 	notificationService.prompt(Severity.Info,
-		localize('editSource.copied', "A copy of {0} is in the documents folder of your Pollis Workspace, in {1}: edit it there, and User Documents compiles it.", basename(file), name),
+		localize('editSource.copied', "A copy of {0} is in the documents folder of your Pollis Cabinet, in {1}: edit it there, and User Documents compiles it.", basename(file), name),
 		[openUserDocuments]);
 }
 

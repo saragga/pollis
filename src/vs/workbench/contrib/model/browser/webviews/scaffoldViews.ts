@@ -82,13 +82,19 @@ function imageFrameHtml(imageClass: string, withLines = false): string {
 }
 
 /** The button of the magnifying glass, in a window's bar beside Maximise Viewer, as the terminal's buttons are, with its tooltip (`data-tip`). */
-function lensButtonHtml(): string {
+function lensButtonHtml(extraClass = ''): string {
 	const title = htmlEsc(localize('scaffoldViews.lensOn', "Magnify Under the Pointer"));
-	return `<button class="detail-icon view-lens-btn" aria-pressed="false" data-tip="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
+	return `<button class="detail-icon view-lens-btn${extraClass ? ' ' + extraClass : ''}" aria-pressed="false" data-tip="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 10l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
 }
 
 // The codicon close, as the terminal's Hide Panel shows it
 const CLOSE_SVG = '<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 8.707l3.646 3.647.708-.707L8.707 8l3.647-3.646-.707-.708L8 7.293 4.354 3.646l-.707.708L7.293 8l-3.646 3.646.707.708L8 8.707z"/></svg>';
+// The codicons chrome-minimize and chrome-restore: Minimise Viewer, which keeps only the window's bar, and Restore Viewer
+const MINIMISE_SVG = '<svg class="icon-minimise" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 7.5C3 7.22386 3.22386 7 3.5 7H12.5C12.7761 7 13 7.22386 13 7.5C13 7.77614 12.7761 8 12.5 8H3.5C3.22386 8 3 7.77614 3 7.5Z"/></svg>';
+const UNMINIMISE_SVG = '<svg class="icon-unminimise" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5.08496 4C5.29088 3.4174 5.8465 3 6.49961 3H9.99961C11.6565 3 12.9996 4.34315 12.9996 6V9.5C12.9996 10.1531 12.5822 10.7087 11.9996 10.9146V6C11.9996 4.89543 11.1042 4 9.99961 4H5.08496ZM4.5 5H9.5C10.3284 5 11 5.67157 11 6.5V11.5C11 12.3284 10.3284 13 9.5 13H4.5C3.67157 13 3 12.3284 3 11.5V6.5C3 5.67157 3.67157 5 4.5 5ZM4.5 6C4.22386 6 4 6.22386 4 6.5V11.5C4 11.7761 4.22386 12 4.5 12H9.5C9.77614 12 10 11.7761 10 11.5V6.5C10 6.22386 9.77614 6 9.5 6H4.5Z"/></svg>';
+// The codicons screen-normal and screen-full of a code box's Minimise Code and Restore Code: Minimise Table and Restore Table
+const TABLE_MINIMISE_SVG = '<svg class="icon-minimise" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M11 4C11 4.55228 11.4477 5 12 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H12C10.8954 6 10 5.10457 10 4V2.5C10 2.22386 10.2239 2 10.5 2C10.7761 2 11 2.22386 11 2.5V4ZM11 12C11 11.4477 11.4477 11 12 11H13.5C13.7761 11 14 10.7761 14 10.5C14 10.2239 13.7761 10 13.5 10H12C10.8954 10 10 10.8954 10 12V13.5C10 13.7761 10.2239 14 10.5 14C10.7761 14 11 13.7761 11 13.5V12ZM4 11C4.55228 11 5 11.4477 5 12V13.5C5 13.7761 5.22386 14 5.5 14C5.77614 14 6 13.7761 6 13.5V12C6 10.8954 5.10457 10 4 10H2.5C2.22386 10 2 10.2239 2 10.5C2 10.7761 2.22386 11 2.5 11H4ZM5 4C5 4.55228 4.55228 5 4 5H2.5C2.22386 5 2 5.22386 2 5.5C2 5.77614 2.22386 6 2.5 6H4C5.10457 6 6 5.10457 6 4V2.5C6 2.22386 5.77614 2 5.5 2C5.22386 2 5 2.22386 5 2.5V4Z"/></svg>';
+const TABLE_RESTORE_SVG = '<svg class="icon-unminimise" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3.75 3C3.33579 3 3 3.33579 3 3.75V5.5C3 5.77614 2.77614 6 2.5 6C2.22386 6 2 5.77614 2 5.5V3.75C2 2.7835 2.7835 2 3.75 2H5.5C5.77614 2 6 2.22386 6 2.5C6 2.77614 5.77614 3 5.5 3H3.75ZM10 2.5C10 2.22386 10.2239 2 10.5 2H12.25C13.2165 2 14 2.7835 14 3.75V5.5C14 5.77614 13.7761 6 13.5 6C13.2239 6 13 5.77614 13 5.5V3.75C13 3.33579 12.6642 3 12.25 3H10.5C10.2239 3 10 2.77614 10 2.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12.25C3 12.6642 3.33579 13 3.75 13H5.5C5.77614 13 6 13.2239 6 13.5C6 13.7761 5.77614 14 5.5 14H3.75C2.7835 14 2 13.2165 2 12.25V10.5C2 10.2239 2.22386 10 2.5 10ZM13.5 10C13.7761 10 14 10.2239 14 10.5V12.25C14 13.2165 13.2165 14 12.25 14H10.5C10.2239 14 10 13.7761 10 13.5C10 13.2239 10.2239 13 10.5 13H12.25C12.6642 13 13 12.6642 13 12.25V10.5C13 10.2239 13.2239 10 13.5 10Z"/></svg>';
 // The codicons of the panel's own button, screen-full and screen-normal, as the terminal's Maximise Panel shows them
 const MAXIMISE_SVG = '<svg class="icon-maximise" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3.75 3C3.33579 3 3 3.33579 3 3.75V5.5C3 5.77614 2.77614 6 2.5 6C2.22386 6 2 5.77614 2 5.5V3.75C2 2.7835 2.7835 2 3.75 2H5.5C5.77614 2 6 2.22386 6 2.5C6 2.77614 5.77614 3 5.5 3H3.75ZM10 2.5C10 2.22386 10.2239 2 10.5 2H12.25C13.2165 2 14 2.7835 14 3.75V5.5C14 5.77614 13.7761 6 13.5 6C13.2239 6 13 5.77614 13 5.5V3.75C13 3.33579 12.6642 3 12.25 3H10.5C10.2239 3 10 2.77614 10 2.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12.25C3 12.6642 3.33579 13 3.75 13H5.5C5.77614 13 6 13.2239 6 13.5C6 13.7761 5.77614 14 5.5 14H3.75C2.7835 14 2 13.2165 2 12.25V10.5C2 10.2239 2.22386 10 2.5 10ZM13.5 10C13.7761 10 14 10.2239 14 10.5V12.25C14 13.2165 13.2165 14 12.25 14H10.5C10.2239 14 10 13.7761 10 13.5C10 13.2239 10.2239 13 10.5 13H12.25C12.6642 13 13 12.6642 13 12.25V10.5C13 10.2239 13.2239 10 13.5 10Z"/></svg>';
 const RESTORE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M11 4C11 4.55228 11.4477 5 12 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H12C10.8954 6 10 5.10457 10 4V2.5C10 2.22386 10.2239 2 10.5 2C10.7761 2 11 2.22386 11 2.5V4ZM11 12C11 11.4477 11.4477 11 12 11H13.5C13.7761 11 14 10.7761 14 10.5C14 10.2239 13.7761 10 13.5 10H12C10.8954 10 10 10.8954 10 12V13.5C10 13.7761 10.2239 14 10.5 14C10.7761 14 11 13.7761 11 13.5V12ZM4 11C4.55228 11 5 11.4477 5 12V13.5C5 13.7761 5.22386 14 5.5 14C5.77614 14 6 13.7761 6 13.5V12C6 10.8954 5.10457 10 4 10H2.5C2.22386 10 2 10.2239 2 10.5C2 10.7761 2.22386 11 2.5 11H4ZM5 4C5 4.55228 4.55228 5 4 5H2.5C2.22386 5 2 5.22386 2 5.5C2 5.77614 2.22386 6 2.5 6H4C5.10457 6 6 5.10457 6 4V2.5C6 2.22386 5.77614 2 5.5 2C5.22386 2 5 2.22386 5 2.5V4Z"/></svg>';
@@ -115,18 +121,42 @@ function pagerHtml(): string {
  * id), with `pager` a page switcher for the pages of a folder in its middle, with `lens` the button of the magnifying
  * glass, a button that makes it fill the page and gives it back its place and size, as the terminal's Maximise Panel
  * and Restore Size do, and one that hides it, as Hide Panel does, until OK takes a file again or its step runs. Each
- * button has its tooltip (`data-tip`).
+ * button has its tooltip (`data-tip`). A window of a table, a list, a diagram or a model's layers (`compact`) has two
+ * buttons alone: the magnifying glass, over what it shows, and Minimise Table, List, Diagram or Layers, with the icons
+ * of a code box's Minimise Code and Restore Code.
  */
-function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens = false, pager = false): string {
+function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { readonly id: string; readonly label: string }[] = [], lens = false, pager = false, minimise = false, compact: '' | 'table' | 'list' | 'diagram' | 'layers' | 'box' = ''): string {
 	const maximise = htmlEsc(localize('scaffoldViews.maximiseViewer', "Maximise Viewer"));
+	const minimiseLabel = htmlEsc(localize('scaffoldViews.minimiseViewer', "Minimise Viewer"));
+	const minimiseHtml = minimise ? `<button class="detail-icon detail-min" aria-pressed="false" data-tip="${minimiseLabel}" aria-label="${minimiseLabel}">${MINIMISE_SVG}${UNMINIMISE_SVG}</button>` : '';
 	const hide = htmlEsc(localize('scaffoldViews.hideViewer', "Hide Viewer"));
 	const tabsHtml = tabs.length
 		? `<span class="detail-tabs" role="tablist">${tabs.map((tab, index) => `<button class="detail-tab" role="tab" data-tab="${htmlEsc(tab.id)}" aria-selected="${index === 0}">${htmlEsc(tab.label)}</button>`).join('')}</span>`
 		: '';
+	if (compact) {
+		const labels = {
+			table: [localize('scaffoldViews.minimiseTable', "Minimise Table"), localize('scaffoldViews.restoreTable', "Restore Table")],
+			list: [localize('scaffoldViews.minimiseList', "Minimise List"), localize('scaffoldViews.restoreList', "Restore List")],
+			diagram: [localize('scaffoldViews.minimiseDiagram', "Minimise Diagram"), localize('scaffoldViews.restoreDiagram', "Restore Diagram")],
+			layers: [localize('scaffoldViews.minimiseLayers', "Minimise Layers"), localize('scaffoldViews.restoreLayers', "Restore Layers")],
+			box: [localize('scaffoldViews.minimiseBox', "Minimise"), localize('scaffoldViews.restoreBox', "Restore")],
+		}[compact];
+		const minimiseCompact = htmlEsc(labels[0]);
+		const restoreCompact = htmlEsc(labels[1]);
+		// A box of text has Minimise alone, unless asked for the magnifying glass too
+		const withLens = compact !== 'box' || lens;
+		return `<div class="detail-window${withLens ? ' lens-window' : ''}">
+					<div class="detail-bar">
+						<span class="detail-start"><span class="detail-title">${htmlEsc(title)}</span>${tabsHtml}</span>
+						<span class="detail-actions">${withLens ? lensButtonHtml('content-lens-btn') : ''}<button class="detail-icon detail-min" aria-pressed="false" data-tip="${minimiseCompact}" data-tip-minimise="${minimiseCompact}" data-tip-restore="${restoreCompact}" aria-label="${minimiseCompact}">${TABLE_MINIMISE_SVG}${TABLE_RESTORE_SVG}</button></span>
+					</div>
+					<div class="detail-body">${bodyHtml}${withLens ? '<div class="content-lens" hidden><div class="content-lens-inner"></div></div>' : ''}</div>
+				</div>`;
+	}
 	return `<div class="detail-window">
 					<div class="detail-bar${pager ? ' with-pager' : ''}">
 						<span class="detail-start"><span class="detail-title">${htmlEsc(title)}</span>${tabsHtml}</span>${pager ? pagerHtml() : ''}
-						<span class="detail-actions">${lens ? lensButtonHtml() : ''}<button class="detail-icon detail-max" aria-pressed="false" data-tip="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button><button class="detail-icon detail-hide" data-tip="${hide}" aria-label="${hide}">${CLOSE_SVG}</button></span>
+						<span class="detail-actions">${lens ? lensButtonHtml() : ''}${minimiseHtml}<button class="detail-icon detail-max" aria-pressed="false" data-tip="${maximise}" aria-label="${maximise}">${MAXIMISE_SVG}${RESTORE_SVG}</button><button class="detail-icon detail-hide" data-tip="${hide}" aria-label="${hide}">${CLOSE_SVG}</button></span>
 					</div>
 					<div class="detail-body">${bodyHtml}</div>
 				</div>`;
@@ -150,29 +180,45 @@ function modelViewHtml(title: string): string {
 						<div class="small model-count"></div>
 					</div>
 					<div class="model-classes" hidden>
-						<div class="model-table-box"><table class="model-table classes-table stickyHead"><thead><tr>${plain(localize('scaffoldViews.channel', "Channel"))}${plain(localize('scaffoldViews.objectName', "Name"))}${plain(localize('scaffoldViews.objectGroup', "Kind of Object"))}</tr></thead><tbody></tbody></table></div>
+						<div class="model-table-box"><table class="model-table classes-table stickyHead"><thead><tr>${plain(localize('scaffoldViews.channel', "Channel"))}${plain(localize('scaffoldViews.objectGroup', "Kind of Object"))}</tr></thead><tbody></tbody></table></div>
 						<div class="small model-classes-note"></div>
 					</div>`;
 	const tabs = [{ id: 'layers', label: localize('scaffoldViews.layers', "Layers List") }, { id: 'diagram', label: localize('scaffoldViews.diagram', "Layers Diagram") }];
-	return `<div class="model-windows">
-					<div class="model-main">${detailWindowHtml(title, layers, tabs)}</div>
-					<div class="model-side">${detailWindowHtml(localize('scaffoldViews.alphabet', "Alphabet"), side)}</div>
-				</div>`;
+	const zip = localize('scaffoldViews.zipTitle', "Concordance Between Target Architecture and Implied Architecture from Weights");
+	const zipBody = `<div class="small zip-status"></div><div class="zip-scroll"><svg class="model-diagram zip-diagram" role="img" aria-label="${htmlEsc(zip)}"><title>${htmlEsc(localize('scaffoldViews.zipReplay', "Click to Zip Again"))}</title></svg></div>`;
+	const internal = localize('scaffoldViews.internalTitle', "Internal Consistency Appraisal");
+	const coverage = localize('scaffoldViews.coverageTitle', "Coverage");
+	// A model with checks: a box for each, the concordance of the two architectures, the consistency of the file of the
+	// weights with itself and, for a recognition model, the coverage of the characters wanted; then the metadata of its
+	// weights. Its layers, which are those of Step 3, are not drawn again. Without checks, its metadata above its two windows.
+	// Each test lettered, A, B and C, in a yellow circle before its title
+	const lettered = (html: string, letter: string) => html.replace('<span class="detail-title">', `<span class="check-letter">${letter}</span><span class="detail-title">`);
+	return `<div class="model-check-boxes" hidden>
+				<div class="check-box check-concordance">${lettered(detailWindowHtml(zip, zipBody, [], false, false, true, 'diagram'), 'A')}</div>
+				<div class="check-box check-internal">${lettered(detailWindowHtml(internal, '<div class="model-checks"></div><div class="small alphabet-form" hidden></div><div class="map-badges" hidden></div><div class="internal-alphabet"></div>', [], true, false, true, 'box'), 'B')}</div>
+				<div class="check-box check-coverage" hidden>${lettered(detailWindowHtml(coverage, '<div class="model-checks model-coverage"></div>', [], false, false, true, 'box'), 'C')}</div>
+			</div>
+			<div class="model-checks-window" hidden>${detailWindowHtml(localize('scaffoldViews.checkAbout', "Weights Metadata"), '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>
+			<div class="model-windows">
+				<div class="model-main"><div class="model-layers-holder">${detailWindowHtml(title, layers, tabs, false, false, true, 'layers')}</div></div>
+				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.alphabet', "Alphabet"), side)}</div>
+			</div>`;
 }
 
-/**
- * The characters wanted of a transcription in one window: a table of each character, its code points, its count, its
- * Unicode category and its kind, which sorts by any heading and filters as one writes, the most frequent first.
- */
-function alphabetViewHtml(title: string): string {
+function alphabetViewHtml(): string {
 	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Filter: a character, a code point (U+0061), a category or a kind"));
 	const sort = htmlEsc(sortHint());
 	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
-	return detailWindowHtml(title, `<div class="model-alphabet">
+	const table = (form: string) => `<div class="model-alphabet" data-form="${form}">
 						<input type="search" class="model-filter" placeholder="${filter}" aria-label="${filter}">
-						<div class="model-table-box"><table class="model-table stickyHead"><thead><tr>${heading('text', localize('scaffoldViews.character', "Character"))}${heading('codepoints', localize('scaffoldViews.codePoints', "Code Points"))}${heading('count', localize('scaffoldViews.charCount', "Count"))}${heading('category', localize('scaffoldViews.category', "Category"))}${heading('kind', localize('scaffoldViews.kind', "Kind"))}</tr></thead><tbody></tbody></table></div>
+						<div class="model-table-box"><table class="model-table stickyHead"><thead><tr>${heading('text', localize('scaffoldViews.character', "Character"))}${heading('codepoints', localize('scaffoldViews.codePoints', "Code Points"))}${heading('count', localize('scaffoldViews.charCount', "Count"))}${heading('category', localize('scaffoldViews.category', "Category"))}${heading('kind', localize('scaffoldViews.kind', "Kind"))}${heading('note', localize('scaffoldViews.note', "Note"))}</tr></thead><tbody></tbody></table></div>
 						<div class="small model-count"></div>
-					</div>`);
+						<div class="small alpha-notes"></div>
+					</div>`;
+	return `<div class="model-windows alphabet-windows">
+					${detailWindowHtml(localize('scaffoldViews.alphabetNfd', "Letter and Marks Apart (NFD)"), table('NFD'), [], false, false, true, 'table')}
+					${detailWindowHtml(localize('scaffoldViews.alphabetNfc', "Composed Where Unicode Can (NFC)"), table('NFC'), [], false, false, true, 'table')}
+				</div>`;
 }
 
 /**
@@ -182,8 +228,8 @@ function alphabetViewHtml(title: string): string {
 function architectureViewHtml(): string {
 	const diagram = localize('scaffoldViews.diagram', "Layers Diagram");
 	return `<div class="model-windows architecture-windows">
-					${detailWindowHtml(localize('scaffoldViews.layers', "Layers List"), '<div class="model-layers architecture-scroll"></div>')}
-					${detailWindowHtml(diagram, `<div class="architecture-scroll"><svg class="model-diagram vertical" role="img" aria-label="${htmlEsc(diagram)}"></svg></div>`)}
+					${detailWindowHtml(localize('scaffoldViews.layers', "Layers List"), '<div class="model-layers architecture-scroll"></div>', [], false, false, true, 'list')}
+					${detailWindowHtml(diagram, `<div class="architecture-scroll"><svg class="model-diagram vertical" role="img" aria-label="${htmlEsc(diagram)}"></svg></div>`, [], false, false, true, 'diagram')}
 				</div>`;
 }
 
@@ -193,11 +239,13 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
 		: view.kind === 'alphabet' ? localize('scaffoldViews.alphabet', "Alphabet")
+		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Weights Metadata")
 		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Ground Truth") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
 	const body = view.kind === 'model' ? modelViewHtml(title)
 		: view.kind === 'architecture' ? architectureViewHtml()
-		: view.kind === 'alphabet' ? alphabetViewHtml(title)
+		: view.kind === 'alphabet' ? alphabetViewHtml()
+		: view.kind === 'weights' ? `<div class="weights-window">${detailWindowHtml(title, '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>`
 		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], false, true)
 		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true, true);
 	return `<div class="step-view" data-view="${htmlEsc(key)}" data-kind="${view.kind}" data-file="${htmlEsc(view.file)}" data-empty="${htmlEsc(empty)}"${view.when ? ` data-when="${htmlEsc(view.when)}"` : ''}>
@@ -259,6 +307,11 @@ export const stepViewCss = `
 		.view-pager .detail-icon:disabled { opacity: 0.4; cursor: default; background: none; }
 		.detail-max .icon-restore, .detail-window.maximised .detail-max .icon-maximise { display: none; }
 		.detail-window.maximised .detail-max .icon-restore { display: block; }
+		/* A window minimised keeps only its bar, at the height of its bar beside a window that is not */
+		.detail-min .icon-unminimise, .detail-window.minimised .detail-min .icon-minimise { display: none; }
+		.detail-window.minimised .detail-min .icon-unminimise { display: block; }
+		.detail-window.minimised > .detail-body { display: none; }
+		.detail-window.minimised { align-self: start; }
 		.detail-body { min-height: 0; padding: 6px; }
 		/* A window hidden, until OK takes a file again or its step runs */
 		.detail-window[hidden] { display: none; }
@@ -307,6 +360,7 @@ export const stepViewCss = `
 		table.model-table th { text-align: left; font-weight: 600; padding: 4px 8px 4px 0; color: var(--vscode-descriptionForeground); }
 		table.model-table td { padding: 2px 8px 2px 0; border-bottom: 1px solid var(--vscode-widget-border); vertical-align: middle; }
 		table.model-table td.alpha-label { text-align: right; color: var(--vscode-descriptionForeground); font-variant-numeric: tabular-nums; }
+		table.classes-table th, table.classes-table td.alpha-label { text-align: center; padding-left: 8px; }
 		table.model-table td.alpha-char { font-size: 1.5em; line-height: 1.3; }
 		/* The characters of medieval manuscripts in Junicode, the same on every system; those it lacks in Pollis Medieval
 		   Supplement, built from its outlines; the fonts of the system after them */
@@ -317,8 +371,35 @@ export const stepViewCss = `
 		.alpha-glyph { position: relative; }
 		table.model-table td.alpha-blank { font-size: 1em; font-style: italic; color: var(--vscode-descriptionForeground); }
 		table.model-table td.alpha-code { font-family: var(--vscode-editor-font-family); }
-		table.classes-table td.class-name { font-family: var(--vscode-editor-font-family); }
 		.model-classes-note { margin-top: 6px; color: var(--vscode-descriptionForeground); }
+		/* The checks of a model, above its windows: a line to each, its mark coloured, the metadata in a table under them */
+		.model-checks-window { margin-bottom: 12px; }
+		/* The boxes of a model's checks, one under the other: its verdict first in each, marked */
+		.model-check-boxes > .check-box { margin-bottom: 12px; }
+		.map-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+		.map-badge { border: 1.5px solid var(--vscode-widget-border); border-radius: 4px; padding: 3px 10px; font-size: 12px; }
+		.map-badge.ok { border-color: var(--vscode-testing-iconPassed, #388a34); }
+		.map-badge.bad { border-color: var(--vscode-errorForeground); }
+		.internal-alphabet { margin-top: 8px; }
+		.alphabet-form { margin-top: 6px; color: var(--vscode-descriptionForeground); }
+		/* The letter of a test, A, B or C, in a yellow circle before its title */
+		.check-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; margin-right: -4px; border: 1.5px solid #e8a33d; border-radius: 50%; color: #e8a33d; font-size: 11px; font-weight: 700; line-height: 1; box-sizing: border-box; }
+		body.vscode-light .check-letter { color: #a8650d; border-color: #a8650d; }
+		/* The label and the character of the alphabet, centred, in the box of the test that reads it */
+		.internal-alphabet table.model-table :is(th, td):nth-child(-n+2) { text-align: center; }
+		.model-checks { font-size: 12px; line-height: 1.5; }
+		.check-line { margin: 2px 0; }
+		.check-mark { display: inline-block; width: 1.3em; font-weight: 600; }
+		.check-ok { color: var(--vscode-testing-iconPassed, #388a34); }
+		.check-bad { color: var(--vscode-errorForeground); }
+		.check-warn { color: var(--vscode-editorWarning-foreground, #bf8803); }
+		.check-name { font-weight: 600; margin-right: 6px; }
+		.check-list { margin: 2px 0 4px 1.3em; padding-left: 18px; }
+		.check-list li { margin: 1px 0; }
+		.check-char { font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); font-size: 1.3em; }
+		table.check-metadata { border-collapse: collapse; }
+		table.check-metadata th { text-align: left; font-weight: normal; color: var(--vscode-descriptionForeground); padding: 2px 16px 2px 0; }
+		table.check-metadata td { padding: 2px 32px 2px 0; }
 		${stickyHeadCss}
 		${sortHeadingsCss}
 		.step-view { margin: 4px 0 12px 0; max-width: 900px; }
@@ -332,10 +413,53 @@ export const stepViewCss = `
 		/* A network from its VGSL alone, above the code: the Layers List and the Layers Diagram side by side, of the same size,
 		   each scrolling in its window */
 		.step-view[data-kind="architecture"] { max-width: none; margin: 12px 0 16px 0; }
-		/* The characters wanted, between the inputs and the code: a window of its own, its table scrolling */
-		.step-view[data-kind="alphabet"] { max-width: 640px; margin: 12px 0 16px 0; }
+		/* The characters wanted, between the inputs and the code: a window to each normalization form, side by side, their
+		   tables scrolling, the notes under them */
+		.step-view[data-kind="alphabet"] { max-width: none; margin: 12px 0 16px 0; }
 		.step-view[data-kind="alphabet"] .model-table-box { max-height: 360px; }
+		/* Its headings on one line each; Character, Code Points, Category and Note centred in their columns */
+		.step-view[data-kind="alphabet"] table.model-table th { white-space: nowrap; }
+		.step-view[data-kind="alphabet"] table.model-table :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(6)) { text-align: center; padding-inline: 6px; }
+		.alpha-notes { margin-top: 6px; color: var(--vscode-descriptionForeground); line-height: 1.45; }
+		.alpha-notes:empty { display: none; }
+		.alpha-notes .alpha-note-mark { font-weight: 600; margin-right: 4px; }
 		.detail-window.maximised .model-alphabet .model-table-box { max-height: calc(100vh - 110px); }
+		/* The magnifying glass of a table, a list or a diagram: round, under the pointer, a copy of what it shows larger in it */
+		.lens-window.lens-on :is(.model-table-box, .architecture-scroll, .model-layers, .model-diagram, .zip-scroll, .map-badges) { cursor: none; }
+		/* The target architecture of Step 3 (above) and the architecture the weights imply (below) zipped together: the two
+		   halves of each layer slide from apart to one, layer after layer from the left; a pair that differs stops apart,
+		   framed; then the links, a wave along the network and the maps of the output, one after the other */
+		.zip-scroll { max-height: 560px; overflow: auto; }
+		.zip-status { margin-bottom: 4px; }
+		.zip-status.ok { color: var(--vscode-testing-iconPassed, #388a34); }
+		.zip-status.bad { color: var(--vscode-errorForeground); }
+		svg.zip-diagram { display: block; width: 100%; height: auto; max-height: none; cursor: pointer; }
+		.zip-half { transform: translateY(var(--from)); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i) * 90ms); }
+		.zipped .zip-half { transform: translateY(var(--to)); }
+		.zip-diagram .nn-node { transform-box: fill-box; transform-origin: center; }
+		.zip-label { font-size: 10.5px; fill: var(--vscode-foreground); font-family: var(--vscode-editor-font-family); }
+		.zip-half.implied .zip-label { transition: opacity 0.4s; }
+		.zip-done .zip-half.match.implied .zip-label { opacity: 0; }
+		.zip-heading { font-size: 11px; font-weight: 600; fill: var(--vscode-descriptionForeground); transition: opacity 0.4s; }
+		.zip-done .zip-heading { opacity: 0.4; }
+		.zip-frame { fill: none; stroke: var(--vscode-errorForeground); stroke-width: 1.5; rx: 6; opacity: 0; transition: opacity 0.4s; }
+		.zip-done .zip-frame { opacity: 1; }
+		.zip-links { opacity: 0; transition: opacity 0.5s; }
+		.zip-done .zip-links { opacity: 1; }
+		.zip-done .zip-half.match .nn-node { animation: zip-wave 0.7s ease both; animation-delay: calc(var(--i) * 60ms + 300ms); }
+		@keyframes zip-wave { 45% { fill: var(--vscode-testing-iconPassed, #388a34); stroke: var(--vscode-testing-iconPassed, #388a34); transform: scale(1.6); } }
+		.zip-result { font-size: 12px; font-weight: 600; text-anchor: middle; opacity: 0; transition: opacity 0.5s; transition-delay: calc(var(--rows) * 60ms + 700ms); }
+		.zip-result.ok { fill: var(--vscode-testing-iconPassed, #388a34); }
+		.zip-result.bad { fill: var(--vscode-errorForeground); }
+		.zip-done .zip-result { opacity: 1; }
+		@media (prefers-reduced-motion: reduce) {
+			.zip-half, .zip-links, .zip-frame, .zip-result, .zip-label, .zip-heading { transition: none !important; }
+			.zip-done .zip-half.match .nn-node { animation: none !important; }
+		}
+		.content-lens { position: fixed; z-index: 40; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; pointer-events: none; border: 2px solid var(--vscode-focusBorder); box-shadow: 0 2px 10px var(--vscode-widget-shadow); background: var(--vscode-editor-background); }
+		.content-lens[hidden] { display: none; }
+		.content-lens-inner { position: absolute; transform-origin: 0 0; }
+		.content-lens-inner > :not(svg) { height: auto !important; max-height: none !important; overflow: visible !important; }
 		.model-windows.architecture-windows { align-items: stretch; }
 		.architecture-scroll, .architecture-windows .model-layers { height: 360px; max-height: none; overflow: auto; }
 		.detail-window.maximised .architecture-scroll { height: calc(100vh - 50px); }
@@ -419,15 +543,68 @@ export function stepViewJs(): string {
 		struckInk: localize('scaffoldViews.struckInk', "Struck through with a red line on the page: a correction, which cancels the word"),
 		maximise: localize('scaffoldViews.maximiseViewer', "Maximise Viewer"),
 		restore: localize('scaffoldViews.restoreViewer', "Restore Viewer Size"),
+		minimise: localize('scaffoldViews.minimiseViewer', "Minimise Viewer"),
+		unminimise: localize('scaffoldViews.unminimiseViewer', "Restore Viewer"),
 		lensOn: localize('scaffoldViews.lensOn', "Magnify Under the Pointer"),
 		lensOff: localize('scaffoldViews.lensOff', "Stop Magnifying"),
 		model: localize('scaffoldViews.model', "{0} layers, {1} weights and {2} labels, in {3}"),
 		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights and {2} kinds of object, in {3}"),
 		architecture: localize('scaffoldViews.architecture', "{0} layers and {1} weights to load, from the VGSL alone, in {3}"),
 		alphabetTitle: localize('scaffoldViews.alphabet', "Alphabet"),
+		check: {
+			about: localize('scaffoldViews.checkAbout', "Weights Metadata"),
+			metadataOf: localize('scaffoldViews.metadataOf', "The metadata of the weights of {0}."),
+			noMetadata: localize('scaffoldViews.noMetadata', "The weights of {0} have no metadata worth reading."),
+			formNamed: localize('scaffoldViews.formNamed', "The characters of the alphabet are written in {0}, the normalization form its metadata names: a letter and its marks apart in NFD, composed where Unicode can in NFC."),
+			formAssumed: localize('scaffoldViews.formAssumed', "The metadata names no normalization form for the characters of the alphabet: NFD, a letter and its marks apart, is assumed."),
+			zipSame: localize('scaffoldViews.zipSame', "\u2713 The target architecture of Step 3 and the weights come from the same file: {0} layers, the same."),
+			zipMatch: localize('scaffoldViews.zipMatch', "\u2713 The weights imply the target architecture of Step 3: {0} layers."),
+			zipDiffer: localize('scaffoldViews.zipDiffer', "\u2717 The architecture the weights imply differs from the target architecture of Step 3 in {0} of {1} layers, framed."),
+			zipTarget: localize('scaffoldViews.zipTarget', "Target Architecture"),
+			zipTargetOf: localize('scaffoldViews.zipTargetOf', "of Step 3"),
+			zipImplied: localize('scaffoldViews.zipImplied', "Implied Architecture"),
+			zipImpliedFrom: localize('scaffoldViews.zipImpliedFrom', "from the Weights"),
+			input: localize('scaffoldViews.checkInput', "Input"),
+			layer: localize('scaffoldViews.checkLayer', "Layer {0}"),
+			mismatch: localize('scaffoldViews.checkMismatch', "{0}: the target architecture has {1}, the weights imply {2}"),
+			mismatchWeights: localize('scaffoldViews.checkMismatchWeights', "{0}: the target architecture has {1}, the weights imply {2}; weights of shapes {3} against {4}"),
+			none: localize('scaffoldViews.checkNone', "none"),
+			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "One character for each of the {0} outputs of the last layer, and the blank."),
+			alphabetDiffers: localize('scaffoldViews.checkAlphabetDiffers', "{0} characters for the {1} outputs of the last layer besides the blank's: the file is damaged or badly made."),
+			mapsMatch: localize('scaffoldViews.checkMapsMatch', "Each of the {0} maps the last layer is built to give has one name."),
+			mapsDiffer: localize('scaffoldViews.checkMapsDiffer', "The file's {0} names do not give each of the {1} maps of the last layer one name: the file is damaged or badly made."),
+			mapBadge: localize('scaffoldViews.checkMapBadge', "Map {0} \u00b7 {1}"),
+			blankTaken: localize('scaffoldViews.checkBlankTaken', "Output 0, the blank's, is given a character."),
+			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
+			beyond: localize('scaffoldViews.checkBeyond', "Characters given outputs beyond the last: {0}."),
+			coverage: localize('scaffoldViews.checkCoverage', "Coverage"),
+			covered: localize('scaffoldViews.checkCovered', "All {0} characters of the alphabet of Step 2, counted in {1}, are in the model's alphabet: the model can write every character of the ground truth."),
+			lacking: localize('scaffoldViews.checkLacking', "{0} of the {1} characters of the alphabet of Step 2, counted in {2}, are in the model's alphabet. Those it lacks, {3} of the text, can never be written, so the ground truth cannot be reached in full:"),
+			names: {
+				normalization: localize('scaffoldViews.metaNormalization', "Normalization Form"),
+				normalize_whitespace: localize('scaffoldViews.metaWhitespace', "Runs of Whitespace Made One Space"),
+				seg_type: localize('scaffoldViews.metaSegType', "Lines Read"),
+				one_channel_mode: localize('scaffoldViews.metaChannelMode', "Colour Mode"),
+				best_accuracy: localize('scaffoldViews.metaBestAccuracy', "Best Accuracy on the Validation Lines"),
+				checkpoints: localize('scaffoldViews.metaCheckpoints', "Checkpoints of the Training"),
+				topline: localize('scaffoldViews.metaTopline', "Lines Found"),
+			},
+			noneNamed: localize('scaffoldViews.metaNoneNamed', "None named (NFD assumed)"),
+			yes: localize('scaffoldViews.metaYes', "Yes"),
+			no: localize('scaffoldViews.metaNo', "No"),
+			baselinesValue: localize('scaffoldViews.metaBaselines', "Baselines"),
+			toplinesValue: localize('scaffoldViews.metaToplines', "Toplines"),
+			modes: {
+				L: localize('scaffoldViews.metaGreyscale', "Greyscale (L)"),
+				RGB: localize('scaffoldViews.metaColour', "Colour (RGB)"),
+				'1': localize('scaffoldViews.metaBlackWhite', "Black and White (1)"),
+			},
+		},
 		classesTitle: localize('scaffoldViews.classesTitle', "Kinds of Object"),
 		groups: {
 			aux: localize('scaffoldViews.groupAux', "Start or End of a Line"),
+			_start_separator: localize('scaffoldViews.groupStart', "Start of a Line"),
+			_end_separator: localize('scaffoldViews.groupEnd', "End of a Line"),
 			baselines: localize('scaffoldViews.groupBaselines', "Line"),
 			regions: localize('scaffoldViews.groupRegions', "Region"),
 		},
@@ -443,8 +620,8 @@ export function stepViewJs(): string {
 		total: localize('scaffoldViews.total', "{0} weights in all."),
 		weights: localize('scaffoldViews.weights', "{0} weights"),
 		count: localize('scaffoldViews.count', "{0} of {1} labels."),
-		characterCount: localize('scaffoldViews.characterCount', "{0} of {1} characters."),
-		alphabetFound: localize('scaffoldViews.alphabetFound', "{0} different characters, {1} in all, in {2}"),
+		characterCount: localize('scaffoldViews.characterCount', "{0} of {1} different characters, {2} in all."),
+		alphabetFound: localize('scaffoldViews.alphabetFound', "The characters wanted, in {0}"),
 		input: localize('scaffoldViews.input', "Line Image"),
 		inputDetail: localize('scaffoldViews.inputDetail', "{0} pixels high, any width, {1}"),
 		grey: localize('scaffoldViews.grey', "in grey"),
@@ -527,7 +704,19 @@ export function stepViewJs(): string {
 			if (button !== detailTipFor) { if (button) { showDetailTip(button); } else { hideDetailTip(); } }
 		});
 		document.addEventListener('scroll', hideDetailTip, true);
+		// Minimises a window to its bar, or restores it; a window maximised is first restored to its size
+		function detailMinimise(win, on) {
+			if (on && win.classList.contains('maximised')) { detailMaximise(win, false); }
+			win.classList.toggle('minimised', on);
+			var button = win.querySelector('.detail-min');
+			if (!button) { return; }
+			button.setAttribute('aria-pressed', on ? 'true' : 'false');
+			button.dataset.tip = on ? button.dataset.tipRestore || VIEW_TEXT.unminimise : button.dataset.tipMinimise || VIEW_TEXT.minimise;
+			button.setAttribute('aria-label', button.dataset.tip);
+			if (detailTipFor === button) { showDetailTip(button); }
+		}
 		function detailMaximise(win, on) {
+			if (on && win.classList.contains('minimised')) { detailMinimise(win, false); }
 			win.classList.toggle('maximised', on);
 			var button = win.querySelector('.detail-max');
 			button.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -552,8 +741,12 @@ export function stepViewJs(): string {
 			if (run) { detailShowIn(run.closest('.step-pane')); }
 		});
 		document.querySelectorAll('.detail-window').forEach(function(win) {
-			win.querySelector('.detail-max').addEventListener('click', function() { detailMaximise(win, !win.classList.contains('maximised')); });
-			win.querySelector('.detail-hide').addEventListener('click', function() { detailHide(win, true); });
+			var maximise = win.querySelector('.detail-max');
+			if (maximise) { maximise.addEventListener('click', function() { detailMaximise(win, !win.classList.contains('maximised')); }); }
+			var minimise = win.querySelector('.detail-min');
+			if (minimise) { minimise.addEventListener('click', function() { detailMinimise(win, !win.classList.contains('minimised')); }); }
+			var hide = win.querySelector('.detail-hide');
+			if (hide) { hide.addEventListener('click', function() { detailHide(win, true); }); }
 			win.querySelectorAll('.detail-tab').forEach(function(tab) {
 				tab.addEventListener('click', function() {
 					win.querySelectorAll('.detail-tab').forEach(function(other) { other.setAttribute('aria-selected', other === tab ? 'true' : 'false'); });
@@ -876,10 +1069,78 @@ export function stepViewJs(): string {
 				lensMove(view, event);
 			}, { passive: false });
 		});
+		// The magnifying glass of a table, a list or a diagram, while its button is on: a copy of what the window's box
+		// shows, scrolled or not, win.lensZoom times larger (1.5 to 5, 2.5 at first, changed by the scroll wheel), moved under
+		// the pointer; copied again when the box is drawn again
+		var lensWindows = Array.prototype.slice.call(document.querySelectorAll('.lens-window'));
+		// The box the lens is over: a table's, a list's or a diagram's, or the pane of a model's layers shown, its list or diagram
+		function lensBox(win) {
+			return win.querySelector('.model-table-box, .architecture-scroll, .zip-scroll, .map-badges:not([hidden]), .model-pane:not([hidden]) > .model-layers, .model-pane:not([hidden]) > .model-diagram');
+		}
+		function contentLensFill(win) {
+			var lens = win.querySelector('.content-lens');
+			if (!win.lensOn || lens.hidden) { return; }
+			var box = lensBox(win);
+			var inner = lens.querySelector('.content-lens-inner');
+			var copy = box.cloneNode(true);
+			copy.querySelectorAll('.stickyHead').forEach(function(table) { table.classList.remove('stickyHead'); });
+			copy.style.width = box.clientWidth + 'px';
+			// A diagram keeps the size it is drawn at, its drawing scaled to it
+			if (box.tagName.toLowerCase() === 'svg') { copy.style.height = box.clientHeight + 'px'; }
+			inner.textContent = '';
+			inner.appendChild(copy);
+		}
+		function contentLensMove(win, event) {
+			var lens = win.querySelector('.content-lens');
+			var box = lensBox(win);
+			var rect = box.getBoundingClientRect();
+			if (!win.lensOn || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+				lens.hidden = true;
+				return;
+			}
+			if (lens.hidden) {
+				lens.hidden = false;
+				contentLensFill(win);
+			}
+			var inner = lens.querySelector('.content-lens-inner');
+			inner.style.transform = 'scale(' + win.lensZoom + ')';
+			inner.style.left = (LENS_RADIUS - (event.clientX - rect.left + box.scrollLeft) * win.lensZoom) + 'px';
+			inner.style.top = (LENS_RADIUS - (event.clientY - rect.top + box.scrollTop) * win.lensZoom) + 'px';
+			lens.style.left = (event.clientX - LENS_RADIUS) + 'px';
+			lens.style.top = (event.clientY - LENS_RADIUS) + 'px';
+		}
+		function contentLensSwitch(win, on) {
+			win.lensOn = on;
+			var button = win.querySelector('.content-lens-btn');
+			button.setAttribute('aria-pressed', on ? 'true' : 'false');
+			button.dataset.tip = on ? VIEW_TEXT.lensOff : VIEW_TEXT.lensOn;
+			button.setAttribute('aria-label', button.dataset.tip);
+			if (detailTipFor === button) { showDetailTip(button); }
+			win.classList.toggle('lens-on', on);
+			if (!on) { win.querySelector('.content-lens').hidden = true; }
+		}
+		lensWindows.forEach(function(win) {
+			var box = win.querySelector('.detail-body');
+			win.lensOn = false;
+			win.lensZoom = 2.5;
+			win.querySelector('.content-lens-btn').addEventListener('click', function() { contentLensSwitch(win, !win.lensOn); });
+			box.addEventListener('mousemove', function(event) { contentLensMove(win, event); });
+			box.addEventListener('mouseleave', function() { win.querySelector('.content-lens').hidden = true; });
+			// Another tab shows another box: the lens is copied again when it next shows
+			win.querySelectorAll('.detail-tab').forEach(function(tab) { tab.addEventListener('click', function() { win.querySelector('.content-lens').hidden = true; }); });
+			// While the lens is on, the scroll wheel zooms it in and out instead of scrolling the box
+			box.addEventListener('wheel', function(event) {
+				if (!win.lensOn) { return; }
+				event.preventDefault();
+				win.lensZoom = Math.min(5, Math.max(1.5, win.lensZoom + (event.deltaY < 0 ? 0.5 : -0.5)));
+				contentLensMove(win, event);
+			}, { passive: false });
+		});
 		// Esc takes the lens away
 		document.addEventListener('keydown', function(event) {
 			if (event.key === 'Escape') {
 				lensHosts.forEach(function(view) { if (view.lensOn) { lensSwitch(view, false); } });
+				lensWindows.forEach(function(win) { if (win.lensOn) { contentLensSwitch(win, false); } });
 			}
 		});
 		function points(list) { return list.map(function(p) { return p[0] + ',' + p[1]; }).join(' '); }
@@ -1087,7 +1348,7 @@ export function stepViewJs(): string {
 		// that begin with it, anything longer a code point, a category or a kind
 		function alphabetKey(row, key) {
 			return key === 'label' || key === 'count' ? row[key] : key === 'codepoints' ? (row.codepoints || []).join(' ')
-				: key === 'kind' ? row.kindText || VIEW_TEXT.kinds[row.kind] || row.kind : String(row[key] || '');
+				: key === 'kind' ? row.kindText || VIEW_TEXT.kinds[row.kind] || row.kind : key === 'note' ? row.noteMark || '' : String(row[key] || '');
 		}
 		// Whether a character has no width in Junicode: a combining mark of the Private Use Area, which Unicode's categories
 		// cannot tell from its other characters; known once Junicode is loaded
@@ -1099,15 +1360,20 @@ export function stepViewJs(): string {
 			widthContext.font = '40px "Junicode Pollis"';
 			return widthContext.measureText(text).width < 0.5;
 		}
-		// The rows of a window's alphabet: a recognition model's labels, or the characters wanted of a transcription
-		function alphabetRows(view) {
-			if (view.dataset.kind === 'alphabet') { return view.alphabetData ? view.alphabetData.characters : null; }
+		// The rows of a window's alphabet: a recognition model's labels, or the characters wanted of a transcription in the
+		// normalization form of the window
+		function alphabetRows(view, pane) {
+			if (view.dataset.kind === 'alphabet') { return pane.alphabetRows || null; }
 			return view.modelData && !isSegmenter(view.modelData) ? view.modelData.labels : null;
 		}
+		// Every alphabet window of a view: a model's one, or the characters wanted in each normalization form
 		function renderAlphabet(view) {
-			var all = alphabetRows(view);
+			view.querySelectorAll('.model-alphabet').forEach(function(pane) { renderAlphabetPane(view, pane); });
+		}
+		function renderAlphabetPane(view, pane) {
+			var all = alphabetRows(view, pane);
 			if (!all) { return; }
-			var query = view.querySelector('.model-filter').value.trim().toLowerCase();
+			var query = pane.querySelector('.model-filter').value.trim().toLowerCase();
 			var single = Array.from(query).length === 1;
 			var rows = all.filter(function(row) {
 				if (!query) { return true; }
@@ -1115,27 +1381,29 @@ export function stepViewJs(): string {
 				if (single) { return text.normalize('NFD').toLowerCase().indexOf(query.normalize('NFD')) === 0; }
 				return [String(row.label == null ? '' : row.label), text, alphabetKey(row, 'codepoints'), String(row.category || ''), alphabetKey(row, 'kind')].join(' ').toLowerCase().indexOf(query) >= 0;
 			});
-			var key = view.alphabetSort;
-			var sign = view.alphabetDescending ? -1 : 1;
+			var key = pane.alphabetSort;
+			var sign = pane.alphabetDescending ? -1 : 1;
 			rows.sort(function(a, b) {
 				var x = alphabetKey(a, key);
 				var y = alphabetKey(b, key);
-				var order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+				var order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
 				return (order || (a.label || 0) - (b.label || 0)) * sign;
 			});
-			view.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
-				setSortArrow(heading, heading.dataset.label, heading.dataset.sort === key, view.alphabetDescending);
+			pane.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
+				setSortArrow(heading, heading.dataset.label, heading.dataset.sort === key, pane.alphabetDescending);
 			});
-			var body = view.querySelector('table.model-table tbody');
+			var body = pane.querySelector('table.model-table tbody');
 			body.textContent = '';
 			// A cell for each heading of the table, in its order
-			var keys = Array.prototype.map.call(view.querySelectorAll('table.model-table th[data-sort]'), function(heading) { return heading.dataset.sort; });
+			var keys = Array.prototype.map.call(pane.querySelectorAll('table.model-table th[data-sort]'), function(heading) { return heading.dataset.sort; });
 			rows.forEach(function(row) {
 				var tr = document.createElement('tr');
 				keys.forEach(function(key) { tr.appendChild(alphabetCell(row, key)); });
 				body.appendChild(tr);
 			});
-			view.querySelector('.model-count').textContent = fillText(view.dataset.kind === 'alphabet' ? VIEW_TEXT.characterCount : VIEW_TEXT.count, { '0': numberText(rows.length), '1': numberText(all.length) });
+			pane.querySelector('.model-count').textContent = fillText(view.dataset.kind === 'alphabet' ? VIEW_TEXT.characterCount : VIEW_TEXT.count, { '0': numberText(rows.length), '1': numberText(all.length), '2': numberText(pane.alphabetTotal || 0) });
+			var win = pane.closest('.lens-window');
+			if (win) { contentLensFill(win); }
 		}
 		function alphabetCell(row, key) {
 			var cell = document.createElement('td');
@@ -1171,15 +1439,18 @@ export function stepViewJs(): string {
 		}
 		stepViewBoxes.forEach(function(view) {
 			if (view.dataset.kind !== 'model' && view.dataset.kind !== 'alphabet') { return; }
-			// A model's labels in their order; the characters wanted the most frequent first
-			view.alphabetSort = view.dataset.kind === 'alphabet' ? 'count' : 'label';
-			view.alphabetDescending = view.dataset.kind === 'alphabet';
-			view.querySelector('.model-filter').addEventListener('input', function() { renderAlphabet(view); });
-			view.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
-				heading.addEventListener('click', function() {
-					view.alphabetDescending = view.alphabetSort === heading.dataset.sort ? !view.alphabetDescending : false;
-					view.alphabetSort = heading.dataset.sort;
-					renderAlphabet(view);
+			// A model's labels in their order; the characters wanted the most frequent first. Each window sorts and filters
+			// on its own
+			view.querySelectorAll('.model-alphabet').forEach(function(pane) {
+				pane.alphabetSort = view.dataset.kind === 'alphabet' ? 'count' : 'label';
+				pane.alphabetDescending = view.dataset.kind === 'alphabet';
+				pane.querySelector('.model-filter').addEventListener('input', function() { renderAlphabetPane(view, pane); });
+				pane.querySelectorAll('table.model-table th[data-sort]').forEach(function(heading) {
+					heading.addEventListener('click', function() {
+						pane.alphabetDescending = pane.alphabetSort === heading.dataset.sort ? !pane.alphabetDescending : false;
+						pane.alphabetSort = heading.dataset.sort;
+						renderAlphabetPane(view, pane);
+					});
 				});
 			});
 		});
@@ -1192,12 +1463,11 @@ export function stepViewJs(): string {
 				var channel = document.createElement('td');
 				channel.className = 'alpha-label';
 				channel.textContent = String(row.channel);
-				var name = document.createElement('td');
-				name.className = 'class-name';
-				name.textContent = String(row.name || '');
 				var group = document.createElement('td');
-				group.textContent = VIEW_TEXT.groups[row.group] || String(row.group || '');
-				tr.append(channel, name, group);
+				// The two auxiliary channels each have their own name: the start of a line, and its end
+				var named = row.group === 'aux' && Object.prototype.hasOwnProperty.call(VIEW_TEXT.groups, row.name) ? row.name : row.group;
+				group.textContent = VIEW_TEXT.groups[named] || String(row.group || '');
+				tr.append(channel, group);
 				body.appendChild(tr);
 			});
 			var note = model.topline === true ? VIEW_TEXT.toplines : model.topline === null ? VIEW_TEXT.centrelines : VIEW_TEXT.baselines;
@@ -1227,7 +1497,310 @@ export function stepViewJs(): string {
 			renderLayers(view, model);
 			renderDiagram(view, model);
 			if (segmenter) { renderClasses(view, model); } else { renderAlphabet(view); }
+			var checks = model.checks;
+			// The metadata of the weights, shown when they are loaded (Step 4.1 or 4.3), above the windows of a model without checks
+			renderMetadata(view.querySelector('.model-checks-window'), checks ? [] : model.metadata);
+			view.querySelector('.model-check-boxes').hidden = !checks;
+			view.querySelector('.model-windows').hidden = !!checks;
+			// With checks, the alphabet is shown in the box of the check that reads it, Internal Consistency Appraisal
+			var alphabet = view.querySelector('.model-alphabet');
+			if (checks && !segmenter) { view.querySelector('.internal-alphabet').appendChild(alphabet); } else { view.querySelector('.model-classes').before(alphabet); }
 			body.hidden = false;
+			if (checks) {
+				// The target architecture of Step 3 and the one the weights imply zipped, even from one file, when the
+				// checks have both networks
+				var zipping = Array.isArray(checks.compared) && Array.isArray(checks.expected_layers);
+				view.querySelector('.check-concordance').hidden = !zipping;
+				if (zipping) { renderZip(view, model); }
+				renderInternal(view, model);
+				renderCoverage(view, checks);
+			}
+			view.querySelectorAll('.lens-window').forEach(contentLensFill);
+		}
+		// The metadata of a model's weights worth reading, in words, in the box 'holder', titled Weights Metadata: a table
+		// of two entries to a row, each its name and its value; the box hidden when there are none
+		function renderMetadata(holder, metadata) {
+			if (!holder) { return; }
+			var box = holder.querySelector('.model-checks');
+			box.textContent = '';
+			var text = VIEW_TEXT.check;
+			var entries = (metadata || []).filter(function(entry) { return entry && text.names[entry.key]; });
+			holder.hidden = !entries.length;
+			if (!entries.length) { return; }
+			holder.querySelector('.detail-title').textContent = text.about;
+			var table = document.createElement('table');
+			table.className = 'check-metadata';
+			for (var i = 0; i < entries.length; i += 2) {
+				var tr = document.createElement('tr');
+				entries.slice(i, i + 2).forEach(function(entry) {
+					var name = document.createElement('th');
+					name.textContent = text.names[entry.key];
+					var value = document.createElement('td');
+					value.textContent = metadataText(entry.key, entry.value);
+					tr.append(name, value);
+				});
+				table.appendChild(tr);
+			}
+			box.appendChild(table);
+		}
+		// The view of the metadata of a model's weights, read from its description
+		function renderWeightsView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			var model = msg.found ? msg.model : null;
+			if (!model) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var holder = view.querySelector('.weights-window');
+			renderMetadata(holder, model.metadata);
+			fillStatus(status, holder.hidden ? VIEW_TEXT.check.noMetadata : VIEW_TEXT.check.metadataOf, { '0': msg.name || model.name || '' }, ['0']);
+			status.classList.remove('missing');
+			body.hidden = holder.hidden;
+		}
+		// A line of a check in 'box': its mark, \u2713 when it holds, \u2717 when it does not, \u26a0 for a warning, and its message
+		function checkLine(box, state, message) {
+			var row = document.createElement('div');
+			row.className = 'check-line';
+			var mark = document.createElement('span');
+			mark.className = 'check-mark check-' + state;
+			mark.textContent = state === 'ok' ? '\u2713' : state === 'bad' ? '\u2717' : '\u26a0';
+			row.append(mark, document.createTextNode(message));
+			box.appendChild(row);
+			return row;
+		}
+		// Internal Consistency Appraisal: the file of the weights against itself. For a segmentation model, the names it
+		// gives the maps its last layer is built to give, one for each, each map a badge with its name; for a recognition
+		// model, its alphabet, one character for each output of its last layer and the blank, the alphabet under the verdict
+		function renderInternal(view, model) {
+			var checks = model.checks;
+			var text = VIEW_TEXT.check;
+			var segmenter = isSegmenter(model);
+			var outputs = typeof checks.outputs === 'number' ? checks.outputs : 0;
+			var box = view.querySelector('.check-internal .model-checks');
+			box.textContent = '';
+			var badges = view.querySelector('.check-internal .map-badges');
+			badges.textContent = '';
+			badges.hidden = !segmenter;
+			// The normalization form the characters of the alphabet are written in, said above its table
+			var form = view.querySelector('.check-internal .alphabet-form');
+			form.hidden = segmenter;
+			form.textContent = segmenter ? '' : typeof checks.normalization === 'string' && checks.normalization ? fillText(text.formNamed, { '0': checks.normalization }) : text.formAssumed;
+			if (segmenter) {
+				var named = !!checks.classes_match;
+				checkLine(box, named ? 'ok' : 'bad', named ? fillText(text.mapsMatch, { '0': numberText(outputs) }) : fillText(text.mapsDiffer, { '0': numberText(checks.classes), '1': numberText(outputs) }));
+				for (var channel = 0; channel < outputs; channel++) {
+					var found = (model.classes || []).find(function(c) { return c.channel === channel; });
+					// The two auxiliary maps each have their own words, the start of a line and its end; a line or a region
+					// also the name it was trained under, such as default or text
+					var key = found && found.group === 'aux' && Object.prototype.hasOwnProperty.call(VIEW_TEXT.groups, found.name) ? found.name : found ? found.group : '';
+					var words = found ? (VIEW_TEXT.groups[key] || found.name) + (found.group !== 'aux' && found.name ? ' (' + found.name + ')' : '') : text.none;
+					var badge = document.createElement('span');
+					badge.className = 'map-badge ' + (named && found ? 'ok' : 'bad');
+					badge.textContent = fillText(text.mapBadge, { '0': String(channel), '1': words });
+					badges.appendChild(badge);
+				}
+				return;
+			}
+			var ok = !!checks.alphabet_matches;
+			var row = checkLine(box, ok ? 'ok' : 'bad', ok ? fillText(text.alphabetMatches, { '0': numberText(outputs - 1) }) : fillText(text.alphabetDiffers, { '0': numberText(checks.labels), '1': numberText(outputs - 1) }));
+			// What is wrong with the alphabet, under the verdict
+			var faults = [];
+			if (checks.blank_free === false) { faults.push(text.blankTaken); }
+			if (Array.isArray(checks.unlabelled) && checks.unlabelled.length) { faults.push(fillText(text.unlabelled, { '0': checks.unlabelled.join(', ') })); }
+			if (Array.isArray(checks.beyond) && checks.beyond.length) { faults.push(fillText(text.beyond, { '0': checks.beyond.join(', ') })); }
+			if (faults.length) {
+				var list = document.createElement('ul');
+				list.className = 'check-list';
+				faults.forEach(function(fault) {
+					var item = document.createElement('li');
+					item.textContent = fault;
+					list.appendChild(item);
+				});
+				row.appendChild(list);
+			}
+		}
+		// Coverage: how much of the alphabet wanted the recognition model reads, \u2713 all of it, or \u26a0 with the characters
+		// it lacks, each with its code points and its count
+		function renderCoverage(view, checks) {
+			var holder = view.querySelector('.check-coverage');
+			var box = holder.querySelector('.model-coverage');
+			box.textContent = '';
+			var coverage = checks && checks.coverage;
+			holder.hidden = !coverage;
+			if (!coverage) { return; }
+			var text = VIEW_TEXT.check;
+			var lacking = coverage.lacking || [];
+			var row = checkLine(box, lacking.length ? 'warn' : 'ok', lacking.length
+				? fillText(text.lacking, { '0': numberText(coverage.characters - lacking.length), '1': numberText(coverage.characters), '2': coverage.form, '3': rateText(coverage.share) })
+				: fillText(text.covered, { '0': numberText(coverage.characters), '1': coverage.form }));
+			if (!lacking.length) { return; }
+			var list = document.createElement('ul');
+			list.className = 'check-list';
+			lacking.forEach(function(character) {
+				var item = document.createElement('li');
+				var glyph = document.createElement('span');
+				glyph.className = 'check-char';
+				// A combining mark set on a no-break space, as it stands on no letter here
+				glyph.textContent = (/^\\p{M}/u.test(character.text) ? '\u00a0' : '') + character.text;
+				item.append(glyph, document.createTextNode(' ' + (character.codepoints || []).join(' ') + ', ' + numberText(character.count)));
+				list.appendChild(item);
+			});
+			row.appendChild(list);
+		}
+		// The target architecture of Step 3 (above) and the architecture the weights imply (below), each layer a column of
+		// nodes from the left, zipped together layer by layer: a pair that matches becomes one column, a pair that differs
+		// stops apart and is framed in red, what differs said on hovering the frame; then the links between the columns
+		// zipped, a wave along the network, and the verdict. A click zips them again; with reduced motion, the end at once.
+		function renderZip(view, model) {
+			var checks = model.checks;
+			var text = VIEW_TEXT.check;
+			var svg = view.querySelector('.zip-diagram');
+			var status = view.querySelector('.zip-status');
+			var title = svg.querySelector('title');
+			svg.textContent = '';
+			if (title) { svg.appendChild(title); }
+			var expectedModel = { modelType: model.modelType, layers: checks.expected_layers, input: checks.expected_input };
+			var unnamed = function(block) { return String(block || '').replace(/[{][^}]*[}]/g, ''); };
+			// One side of a layer: what kind of layer, its short name and its size, or none
+			var half = function(layer, owner, block) {
+				if (!layer) { return null; }
+				if (layer.kind === 'input') {
+					var input = owner.input || {};
+					return { kind: 'input', label: VIEW_TEXT.short.input + ' ' + (input.height || 0) + '×' + (input.channels || 0), size: input.height };
+				}
+				var output = layer.output || {};
+				var description = layerDescription(layer, owner);
+				return { kind: description.kind, label: unnamed(block), size: layer.kind === 'linear' ? layer.outputs : output.channels };
+			};
+			var rows = [];
+			checks.compared.forEach(function(row) {
+				var target = row.index === 0 ? { kind: 'input' } : checks.expected_layers[row.index - 1];
+				var implied = row.index === 0 ? { kind: 'input' } : model.layers[row.index - 1];
+				if ((!target || target.kind === 'dropout') && (!implied || implied.kind === 'dropout')) { return; }
+				rows.push({ index: row.index, matches: !!row.matches, target: half(target, expectedModel, row.expected), implied: half(implied, model, row.found) });
+			});
+			var nodes = function(size) { return Math.min(7, Math.max(3, Math.round(Math.log2(Math.max(2, size || 2))))); };
+			// A pooling and a normalisation keep the nodes of the layer before them, on each side
+			var longest = 0;
+			['target', 'implied'].forEach(function(side) {
+				var before = 3;
+				rows.forEach(function(row) {
+					var part = row[side];
+					if (!part) { return; }
+					part.count = part.kind === 'maxpool' || part.kind === 'groupnorm' ? before : nodes(part.size);
+					before = part.count;
+					longest = Math.max(longest, part.label.length);
+				});
+			});
+			// What differs in a layer, said on hovering its frames
+			var shapes = function(weights) { return (weights || []).map(function(shape) { return shape.join('×'); }).join(', ') || text.none; };
+			var differs = function(index) {
+				var layer = (checks.mismatches || []).find(function(found) { return found.index === index; });
+				if (!layer) { return ''; }
+				var name = index === 0 ? text.input : fillText(text.layer, { '0': String(index) });
+				var same = shapes(layer.expected_weights) === shapes(layer.found_weights);
+				return fillText(same ? text.mismatch : text.mismatchWeights, { '0': name, '1': layer.expected || text.none, '2': layer.found || text.none, '3': shapes(layer.expected_weights), '4': shapes(layer.found_weights) });
+			};
+			// The labels slanted at 35 degrees, above the target's columns and below the implied ones: how far they reach
+			var labelLength = longest * 6.4;
+			var rise = Math.max(36, labelLength * 0.574) + 12;
+			var left = 160, step = 50, gap = 13, radius = 5.5, apart = 110, stopAt = 56, labelAt = 52;
+			var centre = apart + labelAt + rise;
+			var width = Math.ceil(Math.max(left + Math.max(0, rows.length - 1) * step + labelLength * 0.82 + 24, 560));
+			var height = Math.ceil(centre + apart + labelAt + 8 + rise + 36);
+			var middle = width / 2;
+			svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+			svg.style.maxWidth = width + 'px';
+			svg.style.setProperty('--rows', String(rows.length));
+			// The two headings at the left of the two networks as they start, apart
+			[[text.zipTarget, text.zipTargetOf, -1], [text.zipImplied, text.zipImpliedFrom, 1]].forEach(function(heading) {
+				var words = svgElement('text', { class: 'zip-heading', x: 8, y: centre + heading[2] * apart - 4 }, svg);
+				svgElement('tspan', { x: 8 }, words).textContent = heading[0];
+				svgElement('tspan', { x: 8, dy: 14 }, words).textContent = heading[1];
+			});
+			var x = function(i) { return left + i * step; };
+			var y = function(count, k) { return centre + (k - (count - 1) / 2) * gap; };
+			// The links between two layers zipped one after the other, drawn where they end, shown once all are zipped
+			var links = svgElement('g', { class: 'zip-links' }, svg);
+			var seed = 11;
+			var random = function() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+			rows.forEach(function(row, i) {
+				var before = rows[i - 1];
+				if (!i || !row.matches || !before.matches || !row.implied || !before.implied) { return; }
+				var oneToOne = row.implied.kind === 'maxpool' || row.implied.kind === 'groupnorm';
+				for (var a = 0; a < before.implied.count; a++) {
+					for (var b = 0; b < row.implied.count; b++) {
+						if (oneToOne && a !== b) { continue; }
+						var strength = random();
+						svgElement('path', { class: 'nn-edge kind-' + row.implied.kind, d: 'M' + (x(i - 1) + radius) + ' ' + y(before.implied.count, a) + ' L' + (x(i) - radius) + ' ' + y(row.implied.count, b), 'stroke-opacity': (0.1 + strength * 0.4).toFixed(2), 'stroke-width': (0.5 + strength * 1.1).toFixed(1) }, links);
+					}
+				}
+			});
+			rows.forEach(function(row, i) {
+				[['target', -1], ['implied', 1]].forEach(function(pair) {
+					var part = row[pair[0]];
+					if (!part) { return; }
+					var sign = pair[1];
+					var group = svgElement('g', { class: 'zip-half nn-column ' + pair[0] + ' kind-' + part.kind + (row.matches ? ' match' : ' differs'), style: '--i:' + i + ';--from:' + (sign * apart) + 'px;--to:' + (row.matches ? 0 : sign * stopAt) + 'px' }, svg);
+					for (var k = 0; k < part.count; k++) {
+						svgElement('circle', { class: 'nn-node', cx: x(i), cy: y(part.count, k), r: radius, 'fill-opacity': (0.3 + random() * 0.7).toFixed(2) }, group);
+					}
+					var labelX = x(i) - 3, labelY = centre + sign * labelAt + (sign > 0 ? 8 : 0);
+					svgElement('text', { class: 'zip-label', x: labelX, y: labelY, transform: 'rotate(' + (sign * 35) + ' ' + labelX + ' ' + labelY + ')' }, group).textContent = part.label;
+					if (!row.matches) {
+						var span = (part.count - 1) * gap / 2 + radius + 6;
+						var frame = svgElement('rect', { class: 'zip-frame', x: x(i) - radius - 6, y: centre - span, width: 2 * (radius + 6), height: 2 * span }, group);
+						svgElement('title', {}, frame).textContent = differs(row.index);
+					}
+				});
+			});
+			var differing = rows.filter(function(row) { return !row.matches; }).length;
+			// From one file the two networks are the same, zipped all the same
+			var verdict = checks.same_file
+				? fillText(text.zipSame, { '0': numberText(checks.layers) })
+				: checks.architecture_matches
+				? fillText(text.zipMatch, { '0': numberText(checks.layers) })
+				: fillText(text.zipDiffer, { '0': numberText(differing), '1': numberText(checks.layers) });
+			var good = !!checks.architecture_matches;
+			svgElement('text', { class: 'zip-result ' + (good ? 'ok' : 'bad'), x: middle, y: height - 14 }, svg).textContent = verdict;
+			status.textContent = verdict;
+			status.className = 'small zip-status ' + (good ? 'ok' : 'bad');
+			zipPlay(view);
+		}
+		// Plays the zip from apart: the halves zipped on the next frames, the rest once the last layer has zipped
+		function zipPlay(view) {
+			var svg = view.querySelector('.zip-diagram');
+			clearTimeout(view.zipTimer);
+			svg.classList.remove('zipped', 'zip-done');
+			var rows = parseInt(svg.style.getPropertyValue('--rows'), 10) || 0;
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				svg.classList.add('zipped', 'zip-done');
+				return;
+			}
+			void svg.getBoundingClientRect();
+			requestAnimationFrame(function() {
+				requestAnimationFrame(function() {
+					svg.classList.add('zipped');
+					view.zipTimer = setTimeout(function() { svg.classList.add('zip-done'); }, rows * 90 + 650);
+				});
+			});
+		}
+		document.querySelectorAll('.zip-diagram').forEach(function(svg) {
+			svg.addEventListener('click', function() { zipPlay(svg.closest('.step-view')); });
+		});
+		// A value of a model's metadata in words
+		function metadataText(key, value) {
+			var text = VIEW_TEXT.check;
+			if (key === 'normalization') { return value === 'none' ? text.noneNamed : String(value); }
+			if (key === 'best_accuracy') { return typeof value === 'number' ? (value * 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : String(value); }
+			if (key === 'topline') { return value ? text.toplinesValue : text.baselinesValue; }
+			if (key === 'seg_type') { return value === 'baselines' ? text.baselinesValue : String(value); }
+			if (key === 'one_channel_mode') { return text.modes[value] || String(value); }
+			if (typeof value === 'boolean') { return value ? text.yes : text.no; }
+			return typeof value === 'number' ? numberText(value) : String(value);
 		}
 		// A rate as a percentage, one decimal
 		function rateText(rate) {
@@ -1308,20 +1881,51 @@ export function stepViewJs(): string {
 			renderCompare(view);
 			body.hidden = false;
 		}
+		// The notes of a window's characters, numbered N1, N2... in the order of the code points of the first character of
+		// each, characters with the same note sharing its number, listed under its table
+		function renderAlphabetNotes(pane) {
+			var box = pane.querySelector('.alpha-notes');
+			box.textContent = '';
+			var point = function(row) { return parseInt(String((row.codepoints || [])[0] || 'U+0').slice(2), 16) || 0; };
+			var notes = [];
+			(pane.alphabetRows || []).filter(function(row) { return row.note; }).sort(function(a, b) { return point(a) - point(b); }).forEach(function(row) {
+				var index = notes.indexOf(row.note);
+				if (index < 0) {
+					notes.push(row.note);
+					index = notes.length - 1;
+				}
+				row.noteMark = 'N' + (index + 1);
+			});
+			notes.forEach(function(note, index) {
+				var line = document.createElement('div');
+				var mark = document.createElement('span');
+				mark.className = 'alpha-note-mark';
+				mark.textContent = 'N' + (index + 1) + ':';
+				line.append(mark, note);
+				box.appendChild(line);
+			});
+		}
 		// The characters wanted of a transcription, in a table
 		function renderAlphabetView(view, msg) {
 			var status = view.querySelector('.step-view-status');
 			var body = view.querySelector('.step-view-body');
-			view.alphabetData = msg.found ? msg.alphabet : null;
-			if (!view.alphabetData) {
+			var forms = msg.found && msg.alphabet ? msg.alphabet.forms || [] : [];
+			if (!forms.length) {
 				fillStatus(status, msg.error || view.dataset.empty, {}, []);
 				status.classList.toggle('missing', !!msg.error);
 				body.hidden = true;
 				return;
 			}
-			var characters = view.alphabetData.characters;
-			var total = typeof view.alphabetData.total === 'number' ? view.alphabetData.total : characters.reduce(function(sum, row) { return sum + (row.count || 0); }, 0);
-			fillStatus(status, VIEW_TEXT.alphabetFound, { '0': numberText(characters.length), '1': numberText(total), '2': msg.name || '' }, ['2']);
+			// Each form in the window of its name; a form without a name, of a file of one form alone, in the first
+			var panes = Array.prototype.slice.call(view.querySelectorAll('.model-alphabet'));
+			panes.forEach(function(pane, index) {
+				var form = forms.find(function(f) { return f.form === pane.dataset.form; }) || (index === 0 ? forms.find(function(f) { return !f.form; }) : null);
+				pane.closest('.detail-window').hidden = !form;
+				pane.alphabetRows = form ? form.characters : null;
+				pane.alphabetTotal = form ? (typeof form.total === 'number' ? form.total : form.characters.reduce(function(sum, row) { return sum + (row.count || 0); }, 0)) : 0;
+				renderAlphabetNotes(pane);
+			});
+			fillStatus(status, VIEW_TEXT.alphabetFound, { '0': msg.name || '' }, ['0']);
 			status.classList.remove('missing');
 			renderAlphabet(view);
 			body.hidden = false;
@@ -1343,6 +1947,7 @@ export function stepViewJs(): string {
 			renderLayers(view, model);
 			renderDiagram(view, model);
 			body.hidden = false;
+			view.querySelectorAll('.lens-window').forEach(contentLensFill);
 		}
 		// The Layers List and the Layers Diagram scroll together, each at the same share of its height: the one scrolled
 		// leads, the other follows, and its own scroll, so caused, moves nothing back
@@ -1367,6 +1972,10 @@ export function stepViewJs(): string {
 		function renderStepView(msg) {
 			var view = stepViewBoxes.find(function(v) { return v.dataset.view === msg.key; });
 			if (!view) { return; }
+			if (view.dataset.kind === 'weights') {
+				renderWeightsView(view, msg);
+				return;
+			}
 			if (view.dataset.kind === 'model') {
 				renderModelView(view, msg);
 				return;

@@ -10,7 +10,7 @@ import { parseToml, TomlValue } from '../../model/browser/common/tomlPanelData.j
 // The Dataset Catalog of Compose > Prediction Challenges > Manage Challenge Datasets (forecastingCataloguePage.ts):
 // the datasets on which models are scored and ranked. Its schema is media/forecastingCatalogue.toml, whose [[field]]
 // tables are the fields of a dataset and its [[view]] tables the column presets of the page; the datasets come from
-// their contributors, PollisCompetitions.jl, the installed toolboxes and the Pollis Workspace, each a file of [[datasets]]
+// their contributors, PollisCompetitions.jl, the installed toolboxes and the Pollis Cabinet, each a file of [[datasets]]
 // tables, and the curated collections from the [[collections]] of the page's TOML. readForecastingCatalogue reads them
 // and lists what is wrong in them, each problem naming the contributor, the dataset and the field; the page shows them.
 
@@ -30,7 +30,7 @@ const PAGE_FIELDS = [SOURCE_FIELD, 'collections', 'papers'];
 /** The roles of a reference of a dataset. */
 const REFERENCE_ROLES = ['Primary', 'Competition', 'Benchmark', 'Other'];
 
-/** A contributor's file of [[datasets]] tables: PollisCompetitions.jl's, a toolbox's or a dataset's of the workspace. */
+/** A contributor's file of [[datasets]] tables: PollisCompetitions.jl's, a toolbox's or a dataset's of the Pollis Cabinet. */
 export interface ICatalogueContribution {
 	/** Who contributes it, as the column Contributor shows it. */
 	readonly source: string;

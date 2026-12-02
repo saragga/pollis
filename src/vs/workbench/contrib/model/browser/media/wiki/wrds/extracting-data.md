@@ -12,7 +12,7 @@ The Extract step runs the query on WRDS and puts its result into a Julia variabl
 
 ## Saving WRDS Data to Parquet, CSV or DuckDB
 
-**Also Save To** writes the data to a file as well as to the variable. **Parquet File** keeps the column types and is compact; **CSV File** is read by any program; **DuckDB Database** puts the data into a table named as the variable, in the DuckDB database file `wrds.duckdb`, replacing a table of that name. `PollisDB.save` writes the file with the DuckDB engine of Pollis, in **Folder**: `data/wrds` of the open Pollis Workspace, which File > New Pollis Workspace... makes, named in the code from `ENV["POLLIS_WORKSPACE"]`. A DuckDB database of extracts can be added to the Databases view with Explore > Access Databases > Connect to DuckDB..., so that later work reads it there instead of from WRDS.
+**Also Save To** writes the data to a file as well as to the variable. **Parquet File** keeps the column types and is compact; **CSV File** is read by any program; **DuckDB Database** puts the data into a table named as the variable, in the DuckDB database file `wrds.duckdb`, replacing a table of that name. `PollisDB.save` writes the file with the DuckDB engine of Pollis, in **Folder**: `data/wrds` of the open Pollis Cabinet, which File > Create a Pollis Cabinet... makes, named in the code from `ENV["POLLIS_CABINET"]`. A DuckDB database of extracts can be added to the Databases view with Explore > Access Databases > Connect to DuckDB..., so that later work reads it there instead of from WRDS.
 
 ## Extracting from WRDS Before Connecting
 

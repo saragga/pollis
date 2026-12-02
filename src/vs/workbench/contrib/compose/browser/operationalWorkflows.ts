@@ -37,14 +37,14 @@ const OPERATIONAL_WORKFLOWS: readonly IOperationalWorkflow[] = [
 		title: localize('operationalWorkflows.latex', "Export Notebook as LaTeX"),
 		description: localize('operationalWorkflows.latexDescription', "Runs the notebook in the Julia REPL and writes a LaTeX report of its text, printed outputs and figures, or the workflow's own report when it has a LaTeX template, then compiles it. Exporting again refreshes the numbers and keeps your edits."),
 		input: localize('operationalWorkflows.notebook', "The notebook in the editor, or one you choose"),
-		output: localize('operationalWorkflows.latexOutput', "reports/NAME/report.tex and its PDF, in the Pollis Workspace"),
+		output: localize('operationalWorkflows.latexOutput', "reports/NAME/report.tex and its PDF, in the Pollis Cabinet"),
 	},
 	{
 		command: MAKE_NOTEBOOK_SLIDES_COMMAND_ID,
 		title: localize('operationalWorkflows.slides', "Make Slides from a Notebook"),
 		description: localize('operationalWorkflows.slidesDescription', "The same as Export Notebook as LaTeX, as beamer slides: a frame for each heading's text, and one for each output and each figure."),
 		input: localize('operationalWorkflows.notebook', "The notebook in the editor, or one you choose"),
-		output: localize('operationalWorkflows.slidesOutput', "reports/NAME/slides.tex and its PDF, in the Pollis Workspace"),
+		output: localize('operationalWorkflows.slidesOutput', "reports/NAME/slides.tex and its PDF, in the Pollis Cabinet"),
 	},
 	{
 		command: POLISH_REPORT_COMMAND_ID,

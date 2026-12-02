@@ -14,7 +14,7 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
-import { ICitationCount, NoPollisWorkspaceError, ReferenceLibrary, referenceVenue } from '../../model/browser/common/referenceLibrary.js';
+import { ICitationCount, NoPollisCabinetError, ReferenceLibrary, referenceVenue } from '../../model/browser/common/referenceLibrary.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
@@ -199,8 +199,8 @@ async function openBrowseReferences(accessor: ServicesAccessor, keys: readonly s
 		try {
 			await handle(e.message);
 		} catch (error) {
-			// Without a Pollis Workspace, the notification asking for one says why
-			if (!(error instanceof NoPollisWorkspaceError)) {
+			// Without a Pollis Cabinet, the notification asking for one says why
+			if (!(error instanceof NoPollisCabinetError)) {
 				notificationService.error(localize('browseReferences.changeFailed', "Could not change your references in {0}: {1}", (await library.folder()).fsPath, String(error)));
 			}
 		}

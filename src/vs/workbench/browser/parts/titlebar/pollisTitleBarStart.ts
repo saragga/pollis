@@ -40,11 +40,11 @@ import { IHostService } from '../../../services/host/browser/host.js';
 /**
  * Pollis: the New, Open and Browser buttons at the left of the title bar, after the macOS window buttons. They replace
  * the Start section of the Welcome page and, unlike Positron, share the title bar instead of adding a second strip.
- * The dialogs of Open, which start in the Pollis Workspace, are contributed to this menu by pollisWorkspace.contribution.ts.
+ * The dialogs of Open, which start in the Pollis Cabinet, are contributed to this menu by pollisCabinet.contribution.ts.
  */
 export const TitleBarOpenMenu = new MenuId('PollisTitleBarOpen');
 
-/** The dialogs of Open, starting in the Pollis Workspace, registered by pollisWorkspace.contribution.ts. */
+/** The dialogs of Open, starting in the Pollis Cabinet, registered by pollisCabinet.contribution.ts. */
 const OPEN_FILE_FOLDER_COMMAND = 'pollis.titleBar.openFileFolder';
 const OPEN_FILE_COMMAND = 'pollis.titleBar.openFile';
 
@@ -55,7 +55,7 @@ MenuRegistry.appendMenuItem(TitleBarOpenMenu, { command: { id: 'workbench.action
 
 /**
  * Pollis: renders the buttons. New lists the kinds of file of File > New File...; Open opens the dialog for a file or a
- * folder (a file outside macOS) in the Pollis Workspace, or in the user's home folder when there is none, and its chevron
+ * folder (a file outside macOS) in the Pollis Cabinet, or in the user's home folder when there is none, and its chevron
  * lists Folder..., the recent folders that still exist and are not open here, the files last opened in this window, and
  * Clear Recently Opened; Browser opens the integrated browser.
  */
@@ -85,7 +85,7 @@ export class PollisTitleBarStart extends Disposable {
 			menu: { run: async () => this.newActions(), tooltip: localize('pollis.newTooltip', "New File") },
 		});
 		this.createButton(container, hoverDelegate, hoverService, Codicon.folderOpened, localize('pollis.openButton', "Open"), {
-			run: { run: () => this.commandService.executeCommand(isMacintosh ? OPEN_FILE_FOLDER_COMMAND : OPEN_FILE_COMMAND), tooltip: localize('pollis.openTooltip', "Opens the Pollis Workspace or the User Folder") },
+			run: { run: () => this.commandService.executeCommand(isMacintosh ? OPEN_FILE_FOLDER_COMMAND : OPEN_FILE_COMMAND), tooltip: localize('pollis.openTooltip', "Opens the Pollis Cabinet or the User Folder") },
 			menu: { run: () => this.openActions(), tooltip: localize('pollis.openMenuTooltip', "Recent Folders and Files") },
 		});
 		this.createButton(container, hoverDelegate, hoverService, Codicon.globe, localize('pollis.browser', "Browser"), {

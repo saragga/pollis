@@ -45,7 +45,7 @@ import { launchAgent, pollisJlPath, skillFile } from './pollisAgents.js';
 // training data, or a file of the user's own); 2, Analysts, each a cell of Model Tasks and Routing; 3, Runs, every
 // analyst at once, unattended (orchestration.ts), each followed by its terminal and the files it writes; 4,
 // Results, after Pollis has run each analysis again in Julia: the estimates in order, their spread and the choices
-// behind them. A study is a folder, orchestration/many-analysts/<study> of the Pollis Workspace: study.toml, data/
+// behind them. A study is a folder, orchestration/many-analysts/<study> of the Pollis Cabinet: study.toml, data/
 // for a file of the user's own, analyst-1 to analyst-N, each with the analyse-independently skill as SKILL.md, its
 // task as TASK.md and, once it has run, analysis.jl, estimate.toml, choices.toml and REPORT.md, then results.json.
 

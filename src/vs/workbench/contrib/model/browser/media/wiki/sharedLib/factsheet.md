@@ -31,7 +31,7 @@ The C compiler (`cc`, `gcc` or `clang`) builds the calling program in every tab:
 | **Iterations** | 256 | The most iterations of a pixel; a pixel that has not escaped counts as inside |
 | **Real Part of c** | -0.8 | The real part of c, for the Julia set only |
 | **Imaginary Part of c** | 0.156 | The imaginary part of c, for the Julia set only |
-| **Folder** | `programs/shared_libraries` of the open Pollis Workspace, else `~/.pollis/programs/shared_libraries` | Where the libraries and their calling programs are built, in a folder for each tool; **Choose...** picks another |
+| **Folder** | `programs/shared_libraries` of the open Pollis Cabinet, else `~/.pollis/programs/shared_libraries` | Where the libraries and their calling programs are built, in a folder for each tool; **Choose...** picks another |
 
 The inputs reach the library as arguments of the calling program, so changing them needs no new build.
 

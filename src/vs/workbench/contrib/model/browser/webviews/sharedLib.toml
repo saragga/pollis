@@ -143,7 +143,7 @@ default = "0.156"
 [[inputs]]
 id = "folder"
 label = "Folder"
-tooltip = "Where the libraries are built, with the C program that calls them, in a folder for each tool: programs/shared_libraries of the open Pollis Workspace, otherwise in Pollis's own folder. A library is built again when its source or the Julia version changes."
+tooltip = "Where the libraries are built, with the C program that calls them, in a folder for each tool: programs/shared_libraries of the open Pollis Cabinet, otherwise in Pollis's own folder. A library is built again when its source or the Julia version changes."
 default = "~/.pollis/programs/shared_libraries"
 folder = "programs/shared_libraries"
 newRow = true

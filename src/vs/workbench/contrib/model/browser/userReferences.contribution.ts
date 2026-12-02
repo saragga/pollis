@@ -3,8 +3,8 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// Pollis: the user's references live in knowledge_base/references/ of the Pollis Workspace open (referenceLibrary.ts).
-// When a window opens one, this names its folder in ~/.pollis/references/workspace.txt and has the Julia extension
+// Pollis: the user's references live in knowledge_base/references/ of the Pollis Cabinet open (referenceLibrary.ts).
+// When a window opens one, this names its folder in ~/.pollis/references/cabinet.txt and has the Julia extension
 // build the PollisReferences database again, so that its views read it; and offers once to move there the references
 // the user kept in ~/.pollis/references before.
 
@@ -24,21 +24,21 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { findPollisWorkspace, OPEN_POLLIS_WORKSPACE_COMMAND_ID, pollisWorkspaceFolder } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
-import { referencesFolderOf, setWorkspaceReferences, USER_REFERENCE_FILES, WORKSPACE_POINTER } from './common/referenceLibrary.js';
+import { findPollisCabinet, OPEN_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
+import { referencesFolderOf, setCabinetReferences, USER_REFERENCE_FILES, CABINET_POINTER } from './common/referenceLibrary.js';
 
 /** The command of the Julia extension that builds the PollisReferences database again. */
 const BUILD_REFERENCES_COMMAND_ID = 'language-julia.pollisBuildReferences';
 
-/** Set once the user has answered whether to move the references of ~/.pollis/references into a Pollis Workspace. */
+/** Set once the user has answered whether to move the references of ~/.pollis/references into a Pollis Cabinet. */
 const MOVE_ANSWERED_KEY = 'pollis.references.moveAnswered';
 
-/** The user's references in the Pollis Workspace of this window. */
+/** The user's references in the Pollis Cabinet of this window. */
 class PollisUserReferences extends Disposable implements IWorkbenchContribution {
 
 	static readonly ID = 'pollis.userReferences';
 
-	/** Whether the notification asking for a Pollis Workspace is showing. */
+	/** Whether the notification asking for a Pollis Cabinet is showing. */
 	private asking = false;
 
 	constructor(
@@ -56,27 +56,27 @@ class PollisUserReferences extends Disposable implements IWorkbenchContribution 
 		this._register(this.contextService.onDidChangeWorkspaceFolders(() => this.update()));
 	}
 
-	/** Gives the library the folder of the user's references in this window's Pollis Workspace, and makes it the one the database reads. */
+	/** Gives the library the folder of the user's references in this window's Pollis Cabinet, and makes it the one the database reads. */
 	private update(): void {
 		const folder = this.workspaceFolder();
-		setWorkspaceReferences({ folder, askForWorkspace: () => this.askForWorkspace() });
+		setCabinetReferences({ folder, askForCabinet: () => this.askForCabinet() });
 		folder.then(found => found && this.opened(found)).catch(onUnexpectedError);
 	}
 
-	/** knowledge_base/references of the Pollis Workspace open; undefined without one. */
+	/** knowledge_base/references of the Pollis Cabinet open; undefined without one. */
 	private async workspaceFolder(): Promise<URI | undefined> {
-		const workspace = await findPollisWorkspace(this.contextService, this.fileService, this.configurationService);
-		return workspace && joinPath(await pollisWorkspaceFolder(this.fileService, workspace, 'knowledge_base'), 'references');
+		const workspace = await findPollisCabinet(this.contextService, this.fileService, this.configurationService);
+		return workspace && joinPath(await pollisCabinetFolder(this.fileService, workspace, 'knowledge_base'), 'references');
 	}
 
-	/** With the folder `folder` of a Pollis Workspace: the references kept before moved there, if the user wants, and the database made to read it. */
+	/** With the folder `folder` of a Pollis Cabinet: the references kept before moved there, if the user wants, and the database made to read it. */
 	private async opened(folder: URI): Promise<void> {
 		if (!await this.fileService.exists(folder)) {
 			await this.fileService.createFolder(folder);
 		}
 		const home = referencesFolderOf(await this.pathService.userHome());
 		await this.offerMove(home, folder);
-		const pointer = joinPath(home, WORKSPACE_POINTER);
+		const pointer = joinPath(home, CABINET_POINTER);
 		const named = await this.fileService.readFile(pointer).then(content => content.value.toString().trim(), () => '');
 		if (named !== folder.fsPath) {
 			await this.fileService.writeFile(pointer, VSBuffer.fromString(`${folder.fsPath}\n`));
@@ -107,7 +107,7 @@ class PollisUserReferences extends Disposable implements IWorkbenchContribution 
 		}
 		const { result } = await this.dialogService.prompt<'move' | 'keep' | 'later'>({
 			type: Severity.Info,
-			message: localize('userReferences.move', "Move Your References into This Pollis Workspace?"),
+			message: localize('userReferences.move', "Move Your References into This Pollis Cabinet?"),
 			detail: keys.size === 1
 				? localize('userReferences.moveDetailOne', "Pollis keeps the works you save or add, your corrections and their citation counts in {0}. One work of yours is in {1}: Pollis moves it there, with its records and counts.", folder.fsPath, home.fsPath)
 				: localize('userReferences.moveDetail', "Pollis keeps the works you save or add, your corrections and their citation counts in {0}. {1} works of yours are in {2}: Pollis moves them there, with their records and counts.", folder.fsPath, keys.size, home.fsPath),
@@ -134,15 +134,15 @@ class PollisUserReferences extends Disposable implements IWorkbenchContribution 
 		this.storageService.store(MOVE_ANSWERED_KEY, true, StorageScope.APPLICATION, StorageTarget.USER);
 	}
 
-	/** Tells the user, once at a time, that their references are saved in a Pollis Workspace, with a button that opens one. */
-	private askForWorkspace(): void {
+	/** Tells the user, once at a time, that their references are saved in a Pollis Cabinet, with a button that opens one. */
+	private askForCabinet(): void {
 		if (this.asking) {
 			return;
 		}
 		this.asking = true;
-		const handle = this.notificationService.prompt(Severity.Info, localize('userReferences.noWorkspace', "Your references are kept in the knowledge_base/references folder of a Pollis Workspace: open one to save them."), [{
-			label: localize('userReferences.openWorkspace', "Open a Pollis Workspace..."),
-			run: () => this.commandService.executeCommand(OPEN_POLLIS_WORKSPACE_COMMAND_ID),
+		const handle = this.notificationService.prompt(Severity.Info, localize('userReferences.noCabinet', "Your references are kept in the knowledge_base/references folder of a Pollis Cabinet: open one to save them."), [{
+			label: localize('userReferences.openCabinet', "Open a Pollis Cabinet..."),
+			run: () => this.commandService.executeCommand(OPEN_POLLIS_CABINET_COMMAND_ID),
 		}]);
 		Event.once(handle.onDidClose)(() => this.asking = false);
 	}

@@ -126,7 +126,7 @@ default = "0.156"
 [[inputs]]
 id = "folder"
 label = "Folder"
-tooltip = "Where the extension is built: its Rust crate in fractal/ and the file DuckDB loads, fractal.duckdb_extension, in programs/duckdb_extensions of the open Pollis Workspace, otherwise in Pollis's own folder. It is built again when its source or the version of DuckDB changes."
+tooltip = "Where the extension is built: its Rust crate in fractal/ and the file DuckDB loads, fractal.duckdb_extension, in programs/duckdb_extensions of the open Pollis Cabinet, otherwise in Pollis's own folder. It is built again when its source or the version of DuckDB changes."
 default = "~/.pollis/programs/duckdb_extensions"
 folder = "programs/duckdb_extensions"
 models = ["rust"]

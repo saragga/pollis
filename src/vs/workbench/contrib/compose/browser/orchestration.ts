@@ -17,7 +17,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
 import { ITerminalInstance, ITerminalInstanceService } from '../../terminal/browser/terminal.js';
-import { findPollisWorkspace, pollisWorkspaceFolderPath } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { cellAvailable, CLOUD_PREFIX, cloudModels, IAgentCommand, ICellRun, cellRun, LOCAL_PREFIX, modelName } from './modelRouting.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
 import { CODING_AGENTS, commandWords, findProgram, IAgentLaunchServices, knownAgent, launchAgent, terminalEnvironment } from './pollisAgents.js';
@@ -74,12 +74,12 @@ export function unattendedRun(configurationService: IConfigurationService, cell:
 
 /**
  * The folder of a page's studies, `kind` such as `many-analysts`: in the folder orchestration of the open Pollis
- * Workspace, otherwise in ~/.pollis/orchestration.
+ * Cabinet, otherwise in ~/.pollis/orchestration.
  */
 export async function studiesFolder(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService, pathService: IPathService, kind: string): Promise<URI> {
-	const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 	return workspace
-		? joinPath(await pollisWorkspaceFolderPath(fileService, workspace, 'orchestration'), kind)
+		? joinPath(await pollisCabinetFolderPath(fileService, workspace, 'orchestration'), kind)
 		: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', 'orchestration', kind);
 }
 

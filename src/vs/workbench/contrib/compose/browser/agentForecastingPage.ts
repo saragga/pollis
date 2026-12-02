@@ -46,7 +46,7 @@ import { pollisJlPath, skillFile } from './pollisAgents.js';
 // style, in four steps: 1, Dataset (a dataset of PollisCompetitions.jl whose data are on this computer, a frequency,
 // all its series or a sample with a seed; Prepare the Series writes the part seen into the study's data); 2, Agents; 3, Runs, each
 // agent with the skill forecast-independently; 4, Scores. A study is a folder, orchestration/forecasting-competition/
-// <study> of the Pollis Workspace: study.toml, prepared.toml and data/ (series.csv, README.md), written by
+// <study> of the Pollis Cabinet: study.toml, prepared.toml and data/ (series.csv, README.md), written by
 // Prepare the Series; agent-1 to agent-N, each with its SKILL.md, TASK.md, data/, check.jl (written by Pollis),
 // method.jl and REPORT.md; then score.jl and results.json.
 

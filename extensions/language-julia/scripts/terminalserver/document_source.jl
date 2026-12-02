@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 # Pollis: where the LaTeX source of a PDF that Pollis compiles is, for Edit the LaTeX Source in the PDF Viewer, which
-# copies it into the documents folder of the Pollis Workspace (compose/browser/userDocumentsPage.ts). Included by
+# copies it into the documents folder of the Pollis Cabinet (compose/browser/userDocumentsPage.ts). Included by
 # compile_documents.jl and compile_vignette.jl. The PDF says where, in its document information, as PollisSource: the
 # main .tex of a copy of its sources, NAME.source/ beside NAME.pdf, or, for a document of the user's, their own main
 # file. The path is written from the home folder, as ~/..., so that a PDF passed on does not carry the user's folders.

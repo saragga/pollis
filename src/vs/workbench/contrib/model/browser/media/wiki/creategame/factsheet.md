@@ -44,7 +44,7 @@ The names of the briefings and of the debrief questions are those that `case.tom
 | Rows have no keys beyond the columns | A key in a row is not a column, so no player sees it |
 | The debrief can be written | The debrief of the test game cannot be written |
 
-The test plays the first way of organising the teams, with each team's default decisions, and keeps the test game with the games of the case, in `games` of the Pollis Workspace, else in `~/.pollis/games`.
+The test plays the first way of organising the teams, with each team's default decisions, and keeps the test game with the games of the case, in `games` of the Pollis Cabinet, else in `~/.pollis/games`.
 
 ## See Also
 - [Overview](overview.md)

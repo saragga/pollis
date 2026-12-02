@@ -53,7 +53,7 @@ import { latexSourceOf } from './latexSource.js';
 import { IToolboxPanelsService, IToolboxTextInfo } from '../common/toolboxPanels.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { IReference, ReferenceLibrary } from '../../model/browser/common/referenceLibrary.js';
-import { findPollisWorkspace, OPEN_POLLIS_WORKSPACE_COMMAND_ID, pollisWorkspaceFolder } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, OPEN_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 
 // The Knowledge Base, from Compose > Knowledge for AI Models > Knowledge Base, in the Minimal style of the scaffold: the
 // openly licensed texts of PollisKnowledge.jl, books and other written works, in a table with each text's type,
@@ -64,7 +64,7 @@ import { findPollisWorkspace, OPEN_POLLIS_WORKSPACE_COMMAND_ID, pollisWorkspaceF
 // ~/.pollis/rag/knowledge-base.duckdb. Above the table, each published book has a card, in thanks to its authors: its
 // cover, as they show it, which comes with PollisKnowledge.jl, its title, edition, authors, publisher and year, their
 // page and the publisher's, where the printed book is sold. The user's own texts, the PDF, Markdown and text files in
-// the knowledge_base folder of the Pollis Workspace open, are in the same table, with User as their source, the type of
+// the knowledge_base folder of the Pollis Cabinet open, are in the same table, with User as their source, the type of
 // their folder (books/, articles/ or reports/) and switched on until the user switches them off; the table reads the
 // folder again each time the page or the window gets the focus. A toolbox installed adds the texts its package.json
 // lists (IToolboxTextInfo), with the toolbox as their source: Pollis downloads the PDF of one switched on from where its
@@ -103,12 +103,12 @@ interface ITextDocument {
 	readonly kind: TextFormat;
 }
 
-/** A text of the user's own, a file in the knowledge_base folder of the Pollis Workspace open. */
+/** A text of the user's own, a file in the knowledge_base folder of the Pollis Cabinet open. */
 interface IYourText {
 	/** Its path, which names it. */
 	readonly id: string;
 	readonly type: string;
-	/** Its path in the Pollis Workspace. */
+	/** Its path in the Pollis Cabinet. */
 	readonly path: string;
 	readonly size: number;
 	/** What the index reads: the file, or, for a PDF with its LaTeX source beside it, the source. */
@@ -385,7 +385,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 	const progressOf = async () => commandService.executeCommand<IKnowledgeProgress | undefined>('language-julia.pollisCollectionProgress', (await databaseFile()).fsPath).catch(() => undefined);
 	const progressTimer = disposables.add(new IntervalTimer());
 	const watchProgress = () => progressTimer.cancelAndSet(async () => post({ command: 'progress', progress: await progressOf() }), 1000);
-	/** The user's own texts, in the knowledge_base folder of the Pollis Workspace open, by their paths. */
+	/** The user's own texts, in the knowledge_base folder of the Pollis Cabinet open, by their paths. */
 	let yours: IYourText[] = [];
 	/** The type of a text of the user's, by the subfolder of the knowledge_base folder it is in. */
 	const yourTypes: Record<string, string> = {
@@ -394,7 +394,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 		reports: localize('knowledgeBase.typeReport', "Report"),
 	};
 	const otherType = localize('knowledgeBase.typeOther', "Other");
-	/** The knowledge_base folder of the Pollis Workspace open, once read; undefined without one. */
+	/** The knowledge_base folder of the Pollis Cabinet open, once read; undefined without one. */
 	let knowledgeFolder: URI | undefined;
 	// The knowledge_base folder and its subfolders are watched, each on its own (a correlated watcher sees one folder), so
 	// that a file put in them or taken out shows at once
@@ -469,8 +469,8 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 	/** Reads the user's texts again; whether they have changed. */
 	const readYours = async () => {
 		const found: IYourText[] = [];
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
-		const knowledge = workspace && await pollisWorkspaceFolder(fileService, workspace, 'knowledge_base').catch(() => undefined);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
+		const knowledge = workspace && await pollisCabinetFolder(fileService, workspace, 'knowledge_base').catch(() => undefined);
 		knowledgeFolder = knowledge;
 		if (knowledge) {
 			await readCatalogueFile(knowledge);
@@ -568,16 +568,16 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 				? localize('knowledgeBase.typeOne', "The type of the text: the folder of the knowledge_base folder it goes in")
 				: localize('knowledgeBase.typeMany', "The type of the {0} texts: the folder of the knowledge_base folder they go in", count),
 		});
-		return type && joinPath(await pollisWorkspaceFolder(fileService, workspace, 'knowledge_base'), type.folder);
+		return type && joinPath(await pollisCabinetFolder(fileService, workspace, 'knowledge_base'), type.folder);
 	};
 	/**
 	 * Adds texts of the user's, from this computer or from a link, into the subfolder of the knowledge_base folder of the
-	 * type they choose, each named by the title they write. Without a Pollis Workspace open, it opens one.
+	 * type they choose, each named by the title they write. Without a Pollis Cabinet open, it opens one.
 	 */
 	const addTexts = async () => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		if (!workspace) {
-			await commandService.executeCommand(OPEN_POLLIS_WORKSPACE_COMMAND_ID);
+			await commandService.executeCommand(OPEN_POLLIS_CABINET_COMMAND_ID);
 			return;
 		}
 		const from = await quickInputService.pick([
@@ -1199,7 +1199,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 function pageHtml(rows: number): string {
 	const text = {
 		title: localize('knowledgeBase.title', "Knowledge Base"),
-		intro: localize('knowledgeBase.intro', "Openly licensed texts that a model can answer from: books, lecture notes, reports and manuals. A text switched on is downloaded once, with its licence, from {0}, or, for a text a toolbox adds, from its authors' site; Build the Index then cuts the texts switched on into passages and embeds them, in {1}. Each text is shared under its own licence, named in the table. Your own texts, in the {2} folder of the Pollis Workspace open, are in the table too, with User as their source.", '<span class="yellow">PollisKnowledge.jl</span>', '<span class="yellow">~/.pollis/rag</span>', '<span class="yellow">knowledge_base</span>'),
+		intro: localize('knowledgeBase.intro', "Openly licensed texts that a model can answer from: books, lecture notes, reports and manuals. A text switched on is downloaded once, with its licence, from {0}, or, for a text a toolbox adds, from its authors' site; Build the Index then cuts the texts switched on into passages and embeds them, in {1}. Each text is shared under its own licence, named in the table. Your own texts, in the {2} folder of the Pollis Cabinet open, are in the table too, with User as their source.", '<span class="yellow">PollisKnowledge.jl</span>', '<span class="yellow">~/.pollis/rag</span>', '<span class="yellow">knowledge_base</span>'),
 		search: localize('knowledgeBase.search', "Search texts"),
 		allTypes: localize('knowledgeBase.allTypes', "All Types ({0})", '{0}'),
 		typeCount: localize('knowledgeBase.typeCount', "{0} ({1})", '{0}', '{1}'),
@@ -1208,9 +1208,9 @@ function pageHtml(rows: number): string {
 		switchOnShownHint: localize('knowledgeBase.switchOnShownHint', "Switch on every text the type and the search leave, on every page; those not on this computer are downloaded, one at a time"),
 		switchOffShownHint: localize('knowledgeBase.switchOffShownHint', "Switch off every text the type and the search leave, on every page"),
 		addTexts: localize('knowledgeBase.addTexts', "Add Your Texts..."),
-		addTextsHint: localize('knowledgeBase.addTextsHint', "Add texts of your own to the knowledge_base folder of the Pollis Workspace, from this computer or from a link, each named by the title you write"),
-		openWorkspace: localize('knowledgeBase.openWorkspace', "Open a Pollis Workspace to Add Your Texts..."),
-		openWorkspaceHint: localize('knowledgeBase.openWorkspaceHint', "Your own texts are the files of the knowledge_base folder of the Pollis Workspace open"),
+		addTextsHint: localize('knowledgeBase.addTextsHint', "Add texts of your own to the knowledge_base folder of the Pollis Cabinet, from this computer or from a link, each named by the title you write"),
+		openCabinet: localize('knowledgeBase.openCabinet', "Open a Pollis Cabinet to Add Your Texts..."),
+		openCabinetHint: localize('knowledgeBase.openCabinetHint', "Your own texts are the files of the knowledge_base folder of the Pollis Cabinet open"),
 		rename: localize('knowledgeBase.rename', "Rename..."),
 		renameHint: localize('knowledgeBase.renameHint', "Write the title of the text: Pollis renames its file by it"),
 		keyWords: localize('knowledgeBase.keyWords', "Key Words"),
@@ -1232,7 +1232,7 @@ function pageHtml(rows: number): string {
 		textColumn: localize('knowledgeBase.textColumn', "Text"),
 		type: localize('knowledgeBase.type', "Type"),
 		source: localize('knowledgeBase.source', "Source"),
-		sourceHint: localize('knowledgeBase.sourceHint', "PollisKnowledge.jl, a toolbox installed, such as Finance Toolbox, or User: a file of yours in the knowledge_base folder of the Pollis Workspace open"),
+		sourceHint: localize('knowledgeBase.sourceHint', "PollisKnowledge.jl, a toolbox installed, such as Finance Toolbox, or User: a file of yours in the knowledge_base folder of the Pollis Cabinet open"),
 		yours: localize('knowledgeBase.user', "User"),
 		yourFile: localize('knowledgeBase.yourFile', "Your file, unchanged."),
 		yourFileWithSource: localize('knowledgeBase.yourFileWithSource', "Your PDF, with its LaTeX source beside it, which the passages come from."),
@@ -1431,7 +1431,7 @@ ${spinnerCss}
 	}
 
 	// (a) the text, its edition, authors and publisher, and its authors' page, or, for a text of the user's, its path in
-	// the Pollis Workspace, (b) its type, (c) its source, (d) its subject, (e) its licence, (f) its size, (g) what is kept
+	// the Pollis Cabinet, (b) its type, (c) its source, (d) its subject, (e) its licence, (f) its size, (g) what is kept
 	// of it, (h) how it is cut and its passages in the index, (i) its switch
 	function row(item) {
 		const tr = element('tr');
@@ -1617,11 +1617,11 @@ ${spinnerCss}
 		return true;
 	}
 
-	// Add Your Texts..., or, without a Pollis Workspace open, the way to open one
+	// Add Your Texts..., or, without a Pollis Cabinet open, the way to open one
 	function renderAdd() {
 		const add = document.getElementById('addTexts');
-		add.textContent = state.workspace ? TEXT.addTexts : TEXT.openWorkspace;
-		add.title = state.workspace ? TEXT.addTextsHint : TEXT.openWorkspaceHint;
+		add.textContent = state.workspace ? TEXT.addTexts : TEXT.openCabinet;
+		add.title = state.workspace ? TEXT.addTextsHint : TEXT.openCabinetHint;
 		add.hidden = false;
 	}
 

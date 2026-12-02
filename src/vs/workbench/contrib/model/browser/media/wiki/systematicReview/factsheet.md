@@ -66,7 +66,7 @@ Each effect comes with its standard error, on the same scale.
 | `effects.csv`, `meta.jl` | Run the Meta-Analysis | The effects kept, and the Julia of the meta-analysis |
 | `results.json` | `meta.jl` | The pooled estimates, heterogeneity, Egger's test and each study's weight |
 
-Each agent's folder also holds `TRANSCRIPT.md` and `.transcript/`, what it did step by step. The review's folder is `orchestration/systematic-review/<review>` of the open Pollis Workspace, else `~/.pollis/orchestration/systematic-review/<review>`.
+Each agent's folder also holds `TRANSCRIPT.md` and `.transcript/`, what it did step by step. The review's folder is `orchestration/systematic-review/<review>` of the open Pollis Cabinet, else `~/.pollis/orchestration/systematic-review/<review>`.
 
 ## Requirements of Systematic Review
 

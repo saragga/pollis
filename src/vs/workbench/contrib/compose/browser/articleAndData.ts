@@ -29,7 +29,7 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { TomlValue } from '../../model/browser/common/tomlPanelData.js';
 import { spinnerCss, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
-import { defaultCopyFolder, isInsidePollis } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { defaultCopyFolder, isInsidePollis } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { IWebview } from '../../webview/browser/webview.js';
 import { IArticleDownloadService } from '../common/articleDownload.js';
 import { skillFile, startAgent } from './pollisAgents.js';
@@ -327,7 +327,7 @@ export interface IArticleDataServices {
 
 /**
  * Saves a copy of a link's file where the user chooses, never inside Pollis, and returns its path. The save
- * dialog starts in the data folder of an open Pollis Workspace, else in the first open folder.
+ * dialog starts in the data folder of an open Pollis Cabinet, else in the first open folder.
  */
 async function saveCopy(services: IArticleDataServices, url: string, fileName: string): Promise<string | undefined> {
 	const { fileService, fileDialogService, requestService, progressService, contextService, configurationService, pathService, environmentService } = services;
@@ -340,7 +340,7 @@ async function saveCopy(services: IArticleDataServices, url: string, fileName: s
 		return undefined;
 	}
 	if (isInsidePollis(target, pathService, environmentService)) {
-		throw new Error(localize('articleData.copy.insidePollis', "Copies are kept outside Pollis, e.g. in a Pollis Workspace (File > New Pollis Workspace...): choose a place outside {0}.", target.fsPath));
+		throw new Error(localize('articleData.copy.insidePollis', "Copies are kept outside Pollis, e.g. in a Pollis Cabinet (File > Create a Pollis Cabinet...): choose a place outside {0}.", target.fsPath));
 	}
 	const bytes = await progressService.withProgress({ location: ProgressLocation.Notification, title: localize('articleData.copy.progress', "Saving a copy of {0}...", url) }, () => downloadBytes(requestService, url));
 	await fileService.writeFile(target, bytes);

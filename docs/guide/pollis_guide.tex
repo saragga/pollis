@@ -750,7 +750,7 @@ your coding agent (Orchestration, \pg{Orchestration}), with a skill that writes 
   \item Tell it which panels you want, by their menu titles, the menus they go in and their order, and the
     toolbox's name and description. It asks for what is missing.
   \item It writes a short spec, builds the toolbox and its README, and says where the \texttt{.vsix} file is.
-    Each toolbox has a folder of its own, in the \texttt{toolboxes} folder of your Pollis Workspace
+    Each toolbox has a folder of its own, in the \texttt{toolboxes} folder of your Pollis Cabinet
     (Reports, \pg{Reports}, says how to make one), with its spec, \texttt{toolbox.toml}, its README and its \texttt{.vsix} files, in
     \texttt{dist}.
   \item To install it, run \ui{Extensions: Install from VSIX...} in the Command Palette and choose the file.
@@ -762,7 +762,7 @@ To change it, edit the spec, raise its version, build again and install the new 
 \ui{Compose > New Panels > Create a Panel...} has your coding agent write a new panel with
 you. \ui{Create Panels from a Request...} writes several at once from a request file, which lists the
 toolbox and, for each panel, its topic, methods and menu. Without a request file open, it opens an
-example to fill in. The new panels go in the \texttt{panels} folder of your Pollis Workspace, and can then be
+example to fill in. The new panels go in the \texttt{panels} folder of your Pollis Cabinet, and can then be
 packaged as a toolbox.
 
 \begin{caution}{Toolboxes need the Internet to install}
@@ -947,7 +947,7 @@ Each method is a folder in \texttt{\textasciitilde/.pollis/methods}.
   \item \ui{Article}: the \ui{Article Link}. Pollis opens it in the integrated browser, and a PDF in the PDF
     Viewer, and keeps no copy;
     \ui{Save a Copy...} saves one outside Pollis, by default in the \texttt{data} folder of your Pollis
-    Workspace (Reports, \pg{Reports}).
+    Cabinet (Reports, \pg{Reports}).
   \item \ui{Input Tables}, the data the method is computed from: \ui{Empty Table} to type one in,
     \ui{Add from a Link}, \ui{Add from PollisDatasets}, or \ui{Add from Article}: give the numbers of the
     article's tables, such as \texttt{3.2, 5.8}, and click \ui{Ask Agent}.
@@ -996,7 +996,7 @@ account.
 
 \begin{trouble}
 \textbf{\emph{\ldots has no target tables, so nothing to test}} & Add the published results in \ui{Target Tables}. \\
-\textbf{\emph{Copies are kept outside Pollis}} & Save the copy outside \texttt{\textasciitilde/.pollis}, e.g.\ in a Pollis Workspace. \\
+\textbf{\emph{Copies are kept outside Pollis}} & Save the copy outside \texttt{\textasciitilde/.pollis}, e.g.\ in a Pollis Cabinet. \\
 \textbf{The push fails} & Sign in with \texttt{gh auth login} in a terminal, and check the GitHub Owner. \\
 \end{trouble}
 
@@ -1020,7 +1020,7 @@ from the Pollis registry (Pollis Packages, \pg{Pollis Packages}), and from the d
 \begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}X@{}}
 \textcolor{navy}{\bfseries A dataset is listed when} & \textcolor{navy}{\bfseries Because} \\
 It is active & It is ticked in the column Active of Manage Challenge Datasets \\
-Its data are here & Built in with PollisCompetitions, downloaded into \texttt{\textasciitilde/.pollis/competitions}, or added to the Pollis Workspace \\
+Its data are here & Built in with PollisCompetitions, downloaded into \texttt{\textasciitilde/.pollis/competitions}, or added to the Pollis Cabinet \\
 Its \texttt{info.toml} describes it & The format \texttt{monash}: series and observations, the last values of each series held out; the format \texttt{tabular}: rows and their published splits \\
 It has a measure & A tabular dataset's Response Type has one: rmse, roc\_auc or log\_loss; a survival dataset names its event \\
 \end{tabularx}}
@@ -1190,17 +1190,17 @@ Any Jupyter notebook, a replication's or your own, can become a LaTeX report (an
 with its outputs and figures and a PDF beside it. Pollis does this in its Julia REPL, without an agent;
 a coding agent can then polish the draft into a finished document.
 
-\subhead{Before you start: a Pollis Workspace}
-Reports are written in the \texttt{reports} folder of a \emph{Pollis Workspace}: an ordinary folder for
-your own work, outside Pollis. To make one, choose \ui{File > New Pollis Workspace...}, give the folder a
-name (it starts as Pollis Workspace, in your Documents), and click \ui{Create}. Pollis makes the folder,
+\subhead{Before you start: a Pollis Cabinet}
+Reports are written in the \texttt{reports} folder of a \emph{Pollis Cabinet}, the filing cabinet of your
+work: an ordinary folder on your disk, outside Pollis. To make one, choose \ui{File > Create a Pollis Cabinet...}, give the folder a
+name (it starts as \texttt{PollisCabinet}, in your Documents), and click \ui{Create}. Pollis makes the folder,
 puts a \texttt{pollis.toml} file in it and a folder for each kind of file, each with a README: \texttt{data}
 (your datasets and saved copies), \texttt{knowledge\_base} (your books, articles and reports, and your references), \texttt{reports},
 \texttt{methods}, \texttt{workflows}, \texttt{panels}, \texttt{toolboxes} (the toolboxes you make to share your
 panels), \texttt{programs} (the programs and libraries compiled in Compilation Lab), \texttt{documents} (your own documents in LaTeX, which \ui{Help > Documentation > User Documents} lists and compiles) and \texttt{changes}, and opens it. Pollis looks in these
 folders first; \texttt{pollis.toml} names them, so a folder you rename is renamed there too. Next time, choose
-\ui{File > Open Pollis Workspace...}, or \ui{File > Open Recent}. Opened with it, a folder that is not a
-Pollis Workspace yet becomes one if you agree, keeping what it has. The Julia REPL and the notebooks know the
+\ui{File > Open Pollis Cabinet...}, or \ui{File > Open Recent}. Opened with it, a folder that is not a
+Pollis Cabinet yet becomes one if you agree, keeping what it has. The Julia REPL and the notebooks know the
 folder as \texttt{ENV["POLLIS\_WORKSPACE"]}, and the panels' code names a file in it from there, as
 \texttt{joinpath(ENV["POLLIS\_WORKSPACE"], "data/examples/page.jpg")}, so the same code runs in anyone's Pollis.
 
@@ -1215,7 +1215,7 @@ folder as \texttt{ENV["POLLIS\_WORKSPACE"]}, and the panels' code names a file i
     compiles the document.
   \item The \texttt{.tex} opens in the editor, and the PDF beside it, in the PDF Viewer.
 \end{enumerate}
-The files are in \texttt{reports/\emph{NAME}} of the workspace, \emph{NAME} being the notebook's:
+The files are in \texttt{reports/\emph{NAME}} of your Pollis Cabinet, \emph{NAME} being the notebook's:
 \texttt{report.tex} or \texttt{slides.tex} and its PDF, each cell's printed output in
 \texttt{outputs/cellN.txt}, and its figure in \texttt{figures/cellN.pdf}.
 
@@ -1253,8 +1253,8 @@ still misplace a value, so check the numbers against the draft.
 \end{caution}
 
 \subhead{Your own documents}
-\ui{Help > Documentation > User Documents} lists the LaTeX documents in the \texttt{documents} folder of the
-workspace, a \texttt{.tex} file there or in a folder of its own, and compiles one with PollisTeX when you open it;
+\ui{Help > Documentation > User Documents} lists the LaTeX documents in the \texttt{documents} folder of your
+Pollis Cabinet, a \texttt{.tex} file there or in a folder of its own, and compiles one with PollisTeX when you open it;
 \ui{New Document...} starts one. A PDF that Pollis compiled, a guide, a drill-down or a vignette, has \ui{Edit the
 LaTeX Source} in the PDF Viewer's title bar: it copies the document's sources into \texttt{documents} and opens them,
 yours from then on. \ui{Help > Documentation > Collate Documents...} joins documents of Help into one PDF: number them
@@ -1264,8 +1264,8 @@ under \ui{LaTeX Order}, makes one book in LaTeX instead, a chapter for each docu
 \texttt{documents}, for you to edit; a Tour goes in as its PDF pages.
 
 \begin{trouble}
-\textbf{\emph{Reports are written in the reports folder of a Pollis Workspace}} & Click \ui{New Pollis Workspace...}, or open your workspace folder. \\
-\textbf{\emph{A Pollis Workspace keeps your work outside Pollis}} & Choose a folder outside \texttt{\textasciitilde/.pollis}, for example in your Documents. \\
+\textbf{\emph{Reports are written in the reports folder of a Pollis Cabinet}} & Click \ui{Create a Pollis Cabinet...}, or open your Pollis Cabinet. \\
+\textbf{\emph{A Pollis Cabinet keeps your work outside Pollis}} & Choose a folder outside \texttt{\textasciitilde/.pollis}, for example in your Documents. \\
 \textbf{No PDF appears} & A cell or the compile failed: read the error in the Julia REPL, fix it, and export or compile again. \\
 \textbf{Polish says to open the .tex} & Open \texttt{report.tex} or \texttt{slides.tex} first, then choose \ui{Polish with Agent...} again. \\
 \end{trouble}
@@ -1883,7 +1883,7 @@ Compilation Lab compiles a Julia function for use outside Julia, or calls compil
 entry has the same example: the number of iterations at each pixel of the Mandelbrot set or of the Julia set
 of c. Each one checks that the count at every pixel is Julia's before it times anything, so a faster version
 is known to compute the same thing. Programs and libraries go in the \texttt{programs} folder of the open
-Pollis Workspace (\pg{Reports}); \ui{Choose...}, beside \ui{Folder}, picks another.
+Pollis Cabinet (\pg{Reports}); \ui{Choose...}, beside \ui{Folder}, picks another.
 
 \newcommand{\compilationtable}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.2}%
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
@@ -2050,7 +2050,7 @@ The others see your snapshot read-only, with two buttons below it:
 \begin{itemize}
   \item \textbf{A dataset} (CSV): \ui{+ > Dataset} in the chat, \ui{Share Dataset} on a CSV file in the Explorer,
     or \ui{Share Dataset} in the toolbar of a Julia table viewer. Pollis asks before sending.
-    The others get a card with the first five rows and \ui{Preview}, \ui{Save to My Workspace} and
+    The others get a card with the first five rows and \ui{Preview}, \ui{Save to My Cabinet} and
     \ui{Load into My Julia Session}, which reads it into a Julia table named after the file.
   \item \textbf{A database} (DuckDB): \ui{+ > Database}. Pollis asks before sending the whole database.
     The others get a card with \ui{Save As...} and \ui{Attach in My Julia Session}, which opens it
@@ -2187,7 +2187,7 @@ and every message between teams, with the case's questions for the class. Beside
 (decisions, results, each team's results, news, negotiations and, in Trading Floor, every trade), and a copy of
 the case, with its \texttt{model.jl}. In a live game Pollis asks whether to share it with the players, who then see
 every team's figures and messages, and can open the tables with the panels. A game is kept in
-\texttt{games} of the Pollis Workspace, else in \texttt{\textasciitilde/.pollis/games}; outside a game,
+\texttt{games} of the Pollis Cabinet, else in \texttt{\textasciitilde/.pollis/games}; outside a game,
 \ui{Open the Debrief} asks for a game's folder.
 
 \subhead{Write your own case}
@@ -2605,11 +2605,11 @@ and \texttt{articles} are views over your own files in \texttt{\textasciitilde/.
 \end{center}
 Pollis's own (\texttt{pollis\_references}, \texttt{pollis\_counts}) come from PollisReferences.jl and are replaced at each update. Yours
 (\texttt{user\_references}, \texttt{user\_counts}, \texttt{user\_versions}) are views over your files in
-\texttt{knowledge\_base/references} of your Pollis Workspace, never replaced: those of the workspace last opened,
+\texttt{knowledge\_base/references} of your Pollis Cabinet, never replaced: those of the Pollis Cabinet last opened,
 as a window that opens one makes the database read its folder. A work Pollis already has is not added again: it keeps
-Pollis's key, and only its versions and counts are yours. A work you save or correct is written in the workspace of
+Pollis's key, and only its versions and counts are yours. A work you save or correct is written in the Pollis Cabinet of
 the window, and a window without one asks you to open one. Your references kept in
-\texttt{\textasciitilde/.pollis/references} before are moved into the workspace when you agree.
+\texttt{\textasciitilde/.pollis/references} before are moved into the Pollis Cabinet when you agree.
 
 \subhead{PollisBenchmarks}
 \begin{center}\small
@@ -2782,7 +2782,7 @@ or choose \ui{All Sources}, in Ask Pollis and in Evaluate Answering Models. \ui{
 Deep Learning, Probabilistic Machine Learning: An Introduction, Algorithms for Optimization and Algorithms for Decision
 Making, each with its type, subject, licence, size, what is kept of it and how it is cut into passages. \ui{On}
 downloads a text once, from PollisKnowledge.jl, and \ui{Build the Index} cuts the texts switched on into passages and
-embeds them. Your own texts, the PDF, Markdown and text files in the \texttt{knowledge\_base} folder of the Pollis Workspace
+embeds them. Your own texts, the PDF, Markdown and text files in the \texttt{knowledge\_base} folder of the Pollis Cabinet
 open, are in the same table, with \ui{User} as their source and the type of their folder, \texttt{books},
 \texttt{articles} or \texttt{reports}, switched on until you switch them off. A toolbox installed can add texts too,
 with the toolbox as their source: the Finance Toolbox adds Lecture Notes in Empirical Asset Pricing (PhD), whose PDF

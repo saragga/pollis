@@ -23,7 +23,7 @@ import { notifyTypeProgress, ProgressBars } from '../interactive/progress'
 import { DebugConfigTreeProvider } from '../debugger/debugConfig'
 import { answerBrowseRequests } from '../pollisBrowse'
 import { answerLlamaServerRequests } from '../pollisLlamaServer'
-import { POLLIS_WINDOW, pollisWorkspaceEnv } from '../pollisWindow'
+import { POLLIS_WINDOW, pollisCabinetEnv } from '../pollisWindow'
 
 const notifyTypeDisplay = new NotificationType<{
     items: { mimetype: string; data: string }[]
@@ -362,7 +362,7 @@ export class JuliaKernel {
                 ...getCustomEnvironmentVariables(),
                 ...credentialEnv,
                 POLLIS_WINDOW,
-                ...pollisWorkspaceEnv(),
+                ...pollisCabinetEnv(),
             }
 
             if (nthreads === 'auto') {

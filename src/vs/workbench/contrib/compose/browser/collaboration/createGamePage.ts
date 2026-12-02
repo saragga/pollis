@@ -28,7 +28,7 @@ import { CREATEGAME_METADATA } from '../../../model/browser/webviews/creategame.
 import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from '../../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../../notebook/common/notebookKernelService.js';
-import { findPollisWorkspace, pollisWorkspaceFolder } from '../../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolder } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { WebviewInput } from '../../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IToolboxPanelsService } from '../../common/toolboxPanels.js';
@@ -40,7 +40,7 @@ import { caseFacts, HOST_GAME_COMMAND_ID } from './hostGamePage.js';
 
 // Compose > Simulation Games > Create a Simulation Game...: a page of the scaffold in the Time Arrow style, in four
 // steps. 1, Start From: the minimal case of Pollis, or a case of the installed toolboxes as a pattern, copied into
-// games/cases of the Pollis Workspace under a new title, or a case of one's own to go on with; 2, Write: the case's
+// games/cases of the Pollis Cabinet under a new title, or a case of one's own to go on with; 2, Write: the case's
 // files, the drill-down, and Write with Agent, which hands the case to the write-simulation-game skill; 3, Test: the
 // case read as Host a Game reads it, every round played with Julia on each team's default decisions, and the debrief
 // of the test game; 4, Share: Host a Game with the case chosen, its folder, and Package with Agent, which makes a
@@ -126,11 +126,11 @@ function withIconLine(toml: string): string {
 	return after ? `${toml.slice(0, after.index + after[0].length)}\n${line}${toml.slice(after.index + after[0].length)}` : `${line}\n${toml}`;
 }
 
-/** Where the cases written on the page go: cases in the games folder of the Pollis Workspace, else in ~/.pollis/games. */
+/** Where the cases written on the page go: cases in the games folder of the Pollis Cabinet, else in ~/.pollis/games. */
 async function casesFolder(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService, pathService: IPathService): Promise<URI> {
-	const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 	const games = workspace
-		? await pollisWorkspaceFolder(fileService, workspace, 'games')
+		? await pollisCabinetFolder(fileService, workspace, 'games')
 		: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', 'games');
 	return joinPath(games, 'cases');
 }

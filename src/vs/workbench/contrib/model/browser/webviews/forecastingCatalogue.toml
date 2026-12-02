@@ -1,7 +1,7 @@
 # Manage Challenge Datasets Webview Configuration
 # A page of Compose in the Minimal style of the scaffold, not a panel: only its Powered by, Learn More and References.
 # The schema of the catalogue it shows is compose/browser/media/forecastingCatalogue.toml, and its datasets are those of
-# metadata/datasets.toml of PollisCompetitions.jl, of the toolboxes and of the Pollis Workspace; the papers of a dataset
+# metadata/datasets.toml of PollisCompetitions.jl, of the toolboxes and of the Pollis Cabinet; the papers of a dataset
 # or a collection are works of PollisReferences. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/forecastingCatalogue.data.ts
 # Run: npm run gulp compile-toml
@@ -19,7 +19,7 @@ github = "https://github.com/Trumpingtons/PollisCompetitions.jl"
 name = "Overview"
 file = "forecastingCatalogue/overview.md"
 bundled = true
-description = "Where the datasets come from, the two tabs, how to filter, sort and switch views, how the active datasets reach Score Models, and how datasets are saved in the Pollis Workspace or added from a file of your own"
+description = "Where the datasets come from, the two tabs, how to filter, sort and switch views, how the active datasets reach Score Models, and how datasets are saved in the Pollis Cabinet or added from a file of your own"
 
 [[wikis]]
 name = "Factsheet"

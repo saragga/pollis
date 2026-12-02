@@ -8,18 +8,18 @@ import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { parseToml, TomlValue } from '../../model/browser/common/tomlPanelData.js';
-import { pollisWorkspaceFolderPath } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { CatalogueValue, IForecastingCatalogue } from './forecastingCatalogue.js';
 import { sha256Of } from './sha256.js';
 
-// The forecasting datasets of the user's Pollis Workspace, in data/forecasting/: a folder for each dataset saved from
+// The forecasting datasets of the user's Pollis Cabinet, in data/forecasting/: a folder for each dataset saved from
 // Manage Challenge Datasets (forecastingCataloguePage.ts), named by its id in the catalogue, with the files copied
 // and saved.toml, which records each file's size, time and SHA-256 when it was saved, so that a change to the copy is
 // seen; and forecastingCatalogue.toml, the whole catalogue as the page last read it, for Julia, which the page
 // rewrites and no one edits. A dataset the user adds from a file of their own has, beside its converted files,
 // dataset.toml: how it was converted, and its [[datasets]] table in the catalogue, which the page reads with the others.
 
-/** The folder of the forecasting datasets inside the data folder of a Pollis Workspace. */
+/** The folder of the forecasting datasets inside the data folder of a Pollis Cabinet. */
 const FORECASTING_FOLDER = 'forecasting';
 
 /** The record of a saved dataset, in its folder. */
@@ -32,7 +32,7 @@ const SNAPSHOT_FILE = 'forecastingCatalogue.toml';
 const DATASET_FILE = 'dataset.toml';
 
 /** The contributor of the datasets the user added, as the column Source names it. */
-export const WORKSPACE_SOURCE = 'Pollis Workspace';
+export const WORKSPACE_SOURCE = 'Pollis Cabinet';
 
 /** How a dataset the user added was converted: from which file and columns, with which frequency, period and horizon, into how many series. */
 export interface IAddedConversion {
@@ -64,9 +64,9 @@ interface ISavedFile {
 	readonly sha256: string;
 }
 
-/** Where the forecasting datasets of the Pollis Workspace `workspace` are, without making the folder. */
+/** Where the forecasting datasets of the Pollis Cabinet `workspace` are, without making the folder. */
 export async function forecastingFolder(fileService: IFileService, workspace: URI): Promise<URI> {
-	return joinPath(await pollisWorkspaceFolderPath(fileService, workspace, 'data'), FORECASTING_FOLDER);
+	return joinPath(await pollisCabinetFolderPath(fileService, workspace, 'data'), FORECASTING_FOLDER);
 }
 
 /** The files of a dataset's saved.toml, none when it cannot be read. */

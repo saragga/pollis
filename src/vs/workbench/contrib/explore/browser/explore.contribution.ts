@@ -999,7 +999,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 });
 
 // Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
-// line by automatic text recognition, with HistoricalATR.jl in the Julia REPL (the Time Arrow panel transcription.toml), and the corpora
+// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml), and the corpora
 // models of automatic transcription are trained and tested on (trainingCorporaPage.ts)
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 

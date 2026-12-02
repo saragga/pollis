@@ -33,7 +33,7 @@ import { TRANSLATERUST_METADATA } from '../../model/browser/webviews/translateRu
 import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { findPollisWorkspace, pollisWorkspaceFolderPath } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
@@ -62,13 +62,13 @@ function exampleCode(example: Example): string {
 }
 
 /**
- * The folder of Build by default: programs/rust of the open Pollis Workspace, otherwise ~/.pollis/programs/rust. The
+ * The folder of Build by default: programs/rust of the open Pollis Cabinet, otherwise ~/.pollis/programs/rust. The
  * example's crate goes in its folder fractal, and Translate with Agent saves the example there for the agent.
  */
 async function defaultFolder(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService, pathService: IPathService): Promise<URI> {
-	const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 	return workspace
-		? joinPath(await pollisWorkspaceFolderPath(fileService, workspace, 'programs'), 'rust')
+		? joinPath(await pollisCabinetFolderPath(fileService, workspace, 'programs'), 'rust')
 		: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', 'programs', 'rust');
 }
 
@@ -418,7 +418,7 @@ function pageHtml(): string {
 		build: localize('translateRust.build', "Build"),
 		buildExample: localize('translateRust.buildExample', "Build writes the crate of step 2 to the folder {0} of the folder below, compiles it with {1}, and defines the Julia function that calls it. It needs Rust 1.85 or later, installed with rustup.", `<span class="yellow">${CRATE_NAME}</span>`, '<code>cargo build --release</code>'),
 		folder: localize('translateRust.folder', "Folder"),
-		folderTooltip: localize('translateRust.folderTooltip', "programs/rust of the open Pollis Workspace, otherwise in Pollis's own folder"),
+		folderTooltip: localize('translateRust.folderTooltip', "programs/rust of the open Pollis Cabinet, otherwise in Pollis's own folder"),
 		choose: localize('translateRust.choose', "Choose..."),
 		needFolder: localize('translateRust.needFolder', "The folder must be a path on one line, with no quotation mark."),
 		buildOwn: localize('translateRust.buildOwn', "Build includes the Julia function that calls your Rust version, from the file the agent wrote beside your function's, which builds its crate with cargo when the library is missing."),

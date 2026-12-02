@@ -34,7 +34,7 @@ import { compileDocumentsInBackground, pollisDBInstalled } from '../pollisDocume
 import { precompileInBackground } from '../pollisPrecompile'
 import { answerBrowseRequests } from '../pollisBrowse'
 import { answerLlamaServerRequests } from '../pollisLlamaServer'
-import { POLLIS_WINDOW, pollisWorkspaceEnv } from '../pollisWindow'
+import { POLLIS_WINDOW, pollisCabinetEnv } from '../pollisWindow'
 import { activatePollisRepl } from './pollisTerminal'
 import { promise as fastq } from 'fastq'
 import { randomUUID } from 'crypto'
@@ -300,7 +300,7 @@ export async function startREPL(
         JULIA_EDITOR: getEditor(),
         JULIA_VSCODE_REPL: isPersistentSession ? null : '1',
         POLLIS_WINDOW: POLLIS_WINDOW,
-        ...pollisWorkspaceEnv(),
+        ...pollisCabinetEnv(),
     }
 
     if (nthreads !== undefined && nthreads !== 'auto') {
@@ -1736,7 +1736,7 @@ async function updateDataPackages(): Promise<DataPackagesAnswer> {
     }
 }
 
-// POLLIS: Build the PollisReferences database again, for the workbench when a window opens a Pollis Workspace whose
+// POLLIS: Build the PollisReferences database again, for the workbench when a window opens a Pollis Cabinet whose
 // references its views do not read yet: build_references.jl in a hidden process; never while an install runs, which
 // builds it too. Whether it ran.
 async function buildReferences(): Promise<boolean> {

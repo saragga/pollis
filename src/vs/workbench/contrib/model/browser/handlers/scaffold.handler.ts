@@ -41,7 +41,7 @@ import { getVoiceLanguage, getVoiceWriteIn, setVoiceLanguage, setVoiceWriteIn } 
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { findPollisWorkspace, PollisWorkspaceFolder, pollisWorkspaceFolderPath } from '../../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, PollisCabinetFolder, pollisCabinetFolderPath } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 
@@ -172,25 +172,25 @@ export function registerScaffoldWebviewHandlers(
 	createReferenceWiring(webviewInput.webview, disposables, panelId, data.references, fileService, pathService, commandService, notificationService);
 	createVideoWiring(webviewInput.webview, disposables, panelId, data.packages, fileService, pathService, commandService, notificationService);
 	createCodeHoverWiring(webviewInput.webview, disposables, commandService);
-	// The folder inputs' defaults in the open Pollis Workspace, as programs/executables; without one, the TOML's default
+	// The folder inputs' defaults in the open Pollis Cabinet, as programs/executables; without one, the TOML's default
 	const postFolderDefaults = async (): Promise<void> => {
 		const folderInputs = [...data.inputs ?? [], ...panelSteps(data).flatMap(step => step.inputs)].filter(input => input.folder);
-		const workspace = folderInputs.length ? await findPollisWorkspace(workspaceContextService, fileService, configurationService) : undefined;
+		const workspace = folderInputs.length ? await findPollisCabinet(workspaceContextService, fileService, configurationService) : undefined;
 		if (!workspace) {
 			return;
 		}
 		for (const input of folderInputs) {
 			const [kind, ...rest] = input.folder!.split('/');
-			const folder = joinPath(await pollisWorkspaceFolderPath(fileService, workspace, kind as PollisWorkspaceFolder), ...rest);
+			const folder = joinPath(await pollisCabinetFolderPath(fileService, workspace, kind as PollisCabinetFolder), ...rest);
 			webviewInput.webview.postMessage({ command: 'setInputDefault', input: input.id, value: folder.fsPath });
 		}
 	};
-	// The folder of the Pollis Workspace, from which the code names the files and folders in it, as the Julia REPL's
-	// ENV["POLLIS_WORKSPACE"]; without one, the code keeps their full paths
-	const postPollisWorkspace = async (): Promise<void> => {
-		const workspace = await findPollisWorkspace(workspaceContextService, fileService, configurationService);
+	// The folder of the Pollis Cabinet, from which the code names the files and folders in it, as the Julia REPL's
+	// ENV["POLLIS_CABINET"]; without one, the code keeps their full paths
+	const postPollisCabinet = async (): Promise<void> => {
+		const workspace = await findPollisCabinet(workspaceContextService, fileService, configurationService);
 		if (workspace?.scheme === Schemas.file) {
-			webviewInput.webview.postMessage({ command: 'pollisWorkspace', path: workspace.fsPath });
+			webviewInput.webview.postMessage({ command: 'pollisCabinet', path: workspace.fsPath });
 		}
 	};
 	const apiKey = apiKeyProvider ? createApiKeyWiring(webviewInput.webview, apiKeyProvider, secretStorageService, quickInputService, webviewService) : undefined;
@@ -210,7 +210,7 @@ export function registerScaffoldWebviewHandlers(
 		webviewInput.webview.postMessage({ command: 'codeWrap', value: storageService.getBoolean(CODE_WRAP_KEY, StorageScope.PROFILE, false) });
 		void pkgStatus.postStatus();
 		void apiKey?.postStatus();
-		void postPollisWorkspace();
+		void postPollisCabinet();
 		void postFolderDefaults();
 		void stepFiles.postDefaults();
 		connectionInputs.post();

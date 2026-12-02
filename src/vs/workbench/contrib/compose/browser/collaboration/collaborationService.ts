@@ -36,7 +36,7 @@ import { ISharedSnapshot, shareableKind, SharedEditors } from './collaborationEd
 import { getVoiceLanguage, getVoiceWriteIn, setVoiceLanguage, setVoiceWriteIn } from '../composerVoice.js';
 import { IWirePacket, ReliableDelivery } from './collaborationTransport.js';
 import { IAgentLink, IAgentMaterial, SessionAgent, sessionAgentCells } from './collaborationAgent.js';
-import { findPollisWorkspace, pollisWorkspaceFolderPath } from '../../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolderPath } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { writeDebrief } from './collaborationDebrief.js';
 import { checkedGame, checkedTables, checkedValues, GameRun, ICaseNews, ICaseRole, IGameCase, IGameStructure, IRoundResults, MAX_NEWS_TEXT, roundName, toolboxCases } from './collaborationGame.js';
 import { checkedMarket } from './collaborationMarket.js';
@@ -2419,9 +2419,9 @@ export class CollaborationService extends Disposable implements ICollaborationSe
 			return;
 		}
 		if (!folder) {
-			// Not running a game: the debrief of a game folder of the Pollis Workspace, or of anywhere else
-			const workspace = await findPollisWorkspace(this.workspaceContextService, this.fileService, this.configurationService);
-			const games = workspace ? await pollisWorkspaceFolderPath(this.fileService, workspace, 'games') : undefined;
+			// Not running a game: the debrief of a game folder of the Pollis Cabinet, or of anywhere else
+			const workspace = await findPollisCabinet(this.workspaceContextService, this.fileService, this.configurationService);
+			const games = workspace ? await pollisCabinetFolderPath(this.fileService, workspace, 'games') : undefined;
 			folder = (await this.fileDialogService.showOpenDialog({
 				title: localize('collaboration.chooseGame', "Open the Debrief of a Game"),
 				openLabel: localize({ key: 'collaboration.chooseGameButton', comment: ['&& denotes a mnemonic'] }, "&&Open the Debrief"),

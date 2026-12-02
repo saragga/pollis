@@ -59,7 +59,7 @@ Each run has its own folder in `~/.pollis/competitions/runs`. A run of tabular o
 |---|---|
 | Julia | A Julia REPL in Pollis |
 | Packages | PollisCompetitions.jl, from the Pollis registry, which the page's code installs when it is not |
-| Data | A dataset built in with PollisCompetitions.jl, in `data/builtin` of the package, or downloaded, in `~/.pollis/competitions`; a dataset you added, in `data/forecasting/` of the Pollis Workspace |
+| Data | A dataset built in with PollisCompetitions.jl, in `data/builtin` of the package, or downloaded, in `~/.pollis/competitions`; a dataset you added, in `data/forecasting/` of the Pollis Cabinet |
 | Threads | Optional: the series are forecast over the threads of the Julia session; the splits are run one at a time |
 
 Any package that the function `forecast` or `predict` loads must be installed in the environment of the Julia REPL, as the page installs only PollisCompetitions.jl.

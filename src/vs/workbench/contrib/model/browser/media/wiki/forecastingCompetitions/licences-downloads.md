@@ -1,6 +1,6 @@
 # Licences and Downloads
 
-Score Models scores a method on the data of a dataset that is on this computer: built in with PollisCompetitions.jl, downloaded by the user, or added to the Pollis Workspace. The same rule holds for every dataset.
+Score Models scores a method on the data of a dataset that is on this computer: built in with PollisCompetitions.jl, downloaded by the user, or added to the Pollis Cabinet. The same rule holds for every dataset.
 
 ## Where Do the Data of a Dataset Come From?
 
@@ -8,7 +8,7 @@ The Dataset Catalog of PollisCompetitions.jl records, for each dataset, where it
 
 ## Where Are the Data of a Dataset Kept?
 
-PollisCompetitions.jl keeps the data of a dataset as Parquet tables, in one folder for each dataset, named by its `dataset_id`: `data/builtin/<id>` of the package for a dataset built in with it, else `~/.pollis/competitions/<id>` for one downloaded. The `info.toml` of that folder, which the dataset's reader writes, gives its name, its format and, for a forecasting dataset, its frequencies. Score Models lists a forecasting dataset once that folder has an `info.toml` of the format `monash` that gives its frequencies, and a tabular or survival dataset once it has an `info.toml` of the format `tabular` that names its target and gives its repeats and folds, with `data.parquet` and `splits.parquet`. A dataset you added is kept in `data/forecasting/<id>` of the Pollis Workspace.
+PollisCompetitions.jl keeps the data of a dataset as Parquet tables, in one folder for each dataset, named by its `dataset_id`: `data/builtin/<id>` of the package for a dataset built in with it, else `~/.pollis/competitions/<id>` for one downloaded. The `info.toml` of that folder, which the dataset's reader writes, gives its name, its format and, for a forecasting dataset, its frequencies. Score Models lists a forecasting dataset once that folder has an `info.toml` of the format `monash` that gives its frequencies, and a tabular or survival dataset once it has an `info.toml` of the format `tabular` that names its target and gives its repeats and folds, with `data.parquet` and `splits.parquet`. A dataset you added is kept in `data/forecasting/<id>` of the Pollis Cabinet.
 
 ## How Large Are the Data?
 

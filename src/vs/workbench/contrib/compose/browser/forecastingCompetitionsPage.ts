@@ -35,13 +35,13 @@ import { sortHeadingsCss, sortHeadingsScript, sortHint } from '../../model/brows
 import { buildWebviewHtml, codeEditorCss, codeEditorHtml, codeEditorJs, colorizeBracketsJs, lineNumbersJs, ONE_BLUE_BUTTON_JS, pageNextSteps } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { findPollisWorkspace } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
 import { activeDatasets, FORECASTING_CATALOGUE_COMMAND_ID, onDidChangeActiveDatasets } from './forecastingActive.js';
 import { POLLIS_COMPETITIONS_DATASETS_PATH } from './forecastingCatalogue.js';
-import { addedDatasetFiles, forecastingFolder, readAddedDataset } from './forecastingWorkspace.js';
+import { addedDatasetFiles, forecastingFolder, readAddedDataset } from './forecastingCabinet.js';
 import { juliaPackageFolder } from './juliaPackages.js';
 
 // Score Models, from Compose > Prediction Challenges > Score Models (compose.contribution.ts): a method of the user's own,
@@ -56,7 +56,7 @@ import { juliaPackageFolder } from './juliaPackages.js';
 // forecasts.csv, or scores.csv and published.tsv, and results.json, which step 4 draws. Step 1 lists the datasets
 // active in Manage Challenge Datasets (forecastingActive.ts) that the page scores: those of PollisCompetitions.jl whose
 // data are on this computer and whose info.toml readScoredDataset reads, and those the user added to the Pollis
-// Workspace. A run scores them all: several make a folder whose run.toml names them, with a run of each in the
+// Cabinet. A run scores them all: several make a folder whose run.toml names them, with a run of each in the
 // subfolder named by its id, run in turn, and step 4 shows their scores side by side.
 
 export const FORECASTING_COMPETITIONS_COMMAND_ID = 'pollis.competitions.forecastingCompetitions';
@@ -107,7 +107,7 @@ export interface IScoredDataset {
 	readonly rows?: number;
 	readonly repeats?: number;
 	readonly folds?: number;
-	/** For a dataset of the user's own, its folder in the Pollis Workspace, which PollisCompetitions.jl reads in place of an id. */
+	/** For a dataset of the user's own, its folder in the Pollis Cabinet, which PollisCompetitions.jl reads in place of an id. */
 	readonly folder?: string;
 }
 
@@ -982,9 +982,9 @@ async function openForecastingCompetitionsPage(accessor: ServicesAccessor): Prom
 		runWatcher.value = store;
 	};
 
-	/** The datasets the user added to the Pollis Workspace that are converted, as step 1 lists them, but those whose ids are in `taken`. */
+	/** The datasets the user added to the Pollis Cabinet that are converted, as step 1 lists them, but those whose ids are in `taken`. */
 	const userDatasets = async (taken: ReadonlySet<string>): Promise<IScoredDataset[]> => {
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		if (!workspace) {
 			return [];
 		}
@@ -1214,7 +1214,7 @@ function pageHtml(): string {
 		batchDone: localize('competitions.batchDone', "All {0} datasets run."),
 		series: localize('competitions.series', "Series"),
 		frequencies: localize('competitions.frequencies', "Frequencies and Horizons"),
-		datasetsHint: localize('competitions.datasetsHint', "Each dataset is scored from its data on this computer, built in with PollisCompetitions.jl, downloaded into {0}, or added to your Pollis Workspace. The horizon of a series is the number of its last values held out from the forecasters.", '<span class="yellow">~/.pollis/competitions</span>'),
+		datasetsHint: localize('competitions.datasetsHint', "Each dataset is scored from its data on this computer, built in with PollisCompetitions.jl, downloaded into {0}, or added to your Pollis Cabinet. The horizon of a series is the number of its last values held out from the forecasters.", '<span class="yellow">~/.pollis/competitions</span>'),
 		frequency: localize('competitions.frequency', "Frequency"),
 		allFrequencies: localize('competitions.allFrequencies', "All"),
 		seriesToRun: localize('competitions.seriesToRun', "Series to Run"),

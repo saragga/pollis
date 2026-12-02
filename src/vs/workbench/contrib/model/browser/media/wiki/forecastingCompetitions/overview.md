@@ -12,7 +12,7 @@ A dataset of PollisCompetitions.jl is Ready when its data are on this computer, 
 
 ## How Are the Datasets You Added Scored?
 
-A dataset added with Add a Dataset in Manage Challenge Datasets is a forecasting dataset, listed in the step Datasets after those of PollisCompetitions.jl, and is always on this computer, in `data/forecasting/` of the Pollis Workspace. It is scored as every other forecasting dataset is: sMAPE, MASE and OWA, beside the benchmarks computed on the same series. PollisCompetitions.jl reads it from its folder, which the run's `run.toml` records as `folder`, in place of an id.
+A dataset added with Add a Dataset in Manage Challenge Datasets is a forecasting dataset, listed in the step Datasets after those of PollisCompetitions.jl, and is always on this computer, in `data/forecasting/` of the Pollis Cabinet. It is scored as every other forecasting dataset is: sMAPE, MASE and OWA, beside the benchmarks computed on the same series. PollisCompetitions.jl reads it from its folder, which the run's `run.toml` records as `folder`, in place of an id.
 
 ## How Does Score Models Run a Method?
 

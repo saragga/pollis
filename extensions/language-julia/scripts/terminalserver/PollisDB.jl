@@ -124,19 +124,19 @@ new Pollis, and `package.json`, those of PollisReferences.jl.
 """
 const REFERENCES_HOME = joinpath(homedir(), ".pollis", "references")
 """
-The file that names the folder of the user's references, `knowledge_base/references` of the Pollis Workspace last
+The file that names the folder of the user's references, `knowledge_base/references` of the Pollis Cabinet last
 opened, which Pollis writes when a window opens one.
 """
-const REFERENCES_WORKSPACE = joinpath(REFERENCES_HOME, "workspace.txt")
+const REFERENCES_CABINET = joinpath(REFERENCES_HOME, "cabinet.txt")
 
 """
 The folder of what the user adds, a line of JSON each, which Pollis appends to (the last line of a row wins):
-`references.jsonl`, `counts.jsonl`, `versions.jsonl` and `panels.jsonl`. It is the folder `REFERENCES_WORKSPACE`
-names, else, before a Pollis Workspace is opened, `REFERENCES_HOME`.
+`references.jsonl`, `counts.jsonl`, `versions.jsonl` and `panels.jsonl`. It is the folder `REFERENCES_CABINET`
+names, else, before a Pollis Cabinet is opened, `REFERENCES_HOME`.
 """
 function user_references_home()
-    if isfile(REFERENCES_WORKSPACE)
-        folder = strip(read(REFERENCES_WORKSPACE, String))
+    if isfile(REFERENCES_CABINET)
+        folder = strip(read(REFERENCES_CABINET, String))
         isdir(folder) && return folder
     end
     return REFERENCES_HOME

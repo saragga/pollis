@@ -1,6 +1,6 @@
 # Factsheet
 
-The Transcription panel reads manuscript pages with HistoricalATR.jl, a Julia package for automatic text recognition. Its models are saved in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a)), whose models HistoricalATR.jl reads and runs in Julia, without Python.
+The Transcription panel reads manuscript pages with Seshat.jl, a Julia package for automatic text recognition. Its models are saved in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a)), whose models Seshat.jl reads and runs in Julia, without Python.
 
 ## The Recognition Model CATMuS Medieval 1.6.2
 
@@ -14,7 +14,7 @@ The Transcription panel reads manuscript pages with HistoricalATR.jl, a Julia pa
 | **Transcription** | Graphematic: abbreviations not expanded, each diacritic a character of its own (NFD) |
 | **Input** | A line image in grey, scaled to 120 pixels high |
 | **Network** | Four convolutions, three bidirectional LSTM layers of 200 units, 252 outputs |
-| **Downloaded to** | HistoricalATR.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
+| **Downloaded to** | Seshat.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
 
 ## Default Segmentation Model
 
@@ -27,7 +27,7 @@ The Transcription panel reads manuscript pages with HistoricalATR.jl, a Julia pa
 | **Input** | A page image in colour, scaled to 1,800 pixels high |
 | **Network** | Six convolutions, four bidirectional LSTM layers of 32 units, four output maps |
 | **Output** | Baselines, the starts and ends of lines, and text regions |
-| **Downloaded to** | HistoricalATR.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
+| **Downloaded to** | Seshat.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
 
 ## The CATMuS Medieval Dataset
 
@@ -37,10 +37,10 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 
 | File | Read or Written | Content |
 |---|---|---|
-| **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in Step 1.1; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Workspace the first time |
+| **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in Step 1.1; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time |
 | **Transcription for the alphabet** (`.xml` or `.txt`), or a folder of them | Read | By Step 2: the text of the lines of an ALTO or PAGE file, or a text file; left empty, the example's ground truth |
 | **Model files** (`.mlmodel` or `.safetensors`) | Read | By Steps 3 and 4: a segmentation or recognition model of the user's own; left empty, the step stops with an error asking for one |
-| **Model summaries** (`.model.json`) | Written | By Steps 4.1 and 4.2, next to the model file, or `default_segmentation.model.json` and `catmus_medieval.model.json` in the folder of the pages: the model's layers, each with its output and number of weights, and its alphabet or the kinds of object it finds |
+| **Model summaries** (`.model.json`) | Written | By Steps 4.2 and 4.4, `segmentation.model.json` and `recognition.model.json` in the folder of the pages: the file its weights were loaded from, the checks, the model's layers, each with its output and number of weights, and its alphabet or the kinds of object it finds |
 | **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 5.2: the text lines the segmentation model finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
 | **Lines file of one's own** (`.xml`), or a folder of them | Read | By Step 6.1, in ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder, or of that name in its folder or the folder above; left empty, the example's ground truth, in `data/examples/leipzig_ms758/ground_truth` |
 | **Results file** (`.transcription.json`) | Written | Next to the lines file, by Step 6.4: the image and, for each line, its id, baseline, polygon, the text read, the lines file's own transcription, and the text read in runs of one colour of ink: red, black, or black struck through in red |
@@ -51,13 +51,13 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | **Comparison file** (`transcription.comparison.json`) | Written | By Step 7.1, in the folder of the pages: for each page, the text read and its ground truth in runs that match the other text or not, with its character and word error rates, and the rates of all the pages |
 | **Another system's transcription** (`.xml` or `.txt`), or a folder of them | Read | By Step 7.3, when given: the same pages transcribed by another system, in ALTO or PAGE files or text files named after the page images |
 
-## Key Functions of HistoricalATR.jl
+## Key Functions of Seshat.jl
 
 | Function | Task |
 |---|---|
 | `page_files(path)` | The pages of a document: the file, or the images of a folder in the order of their names, digits taken as numbers |
 | `model_path(:default_segmentation)`, `model_path(:catmus_medieval)` | The file of a published model, downloaded the first time and checked by its SHA-256 checksum |
-| `model_specification(path)` | The architecture of a model read from its file without its weights: its task, its VGSL specification, each layer with what it computes and whether HistoricalATR.jl computes it, and its alphabet or the kinds of object it finds, for Step 3 |
+| `model_specification(path)` | The architecture of a model read from its file without its weights: its task, its VGSL specification, each layer with what it computes and whether Seshat.jl computes it, and its alphabet or the kinds of object it finds, for Step 3 |
 | `write_vgsl_summary(path, vgsl)` | The layers of the network a VGSL specification describes, built without weights, each with its number of weights and the shape of its output, for the windows of Step 3 |
 | `load_segmenter(path)` | A segmentation model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.1 |
 | `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.2 |

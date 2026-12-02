@@ -43,7 +43,7 @@ The models are those of Model Tasks and Routing that each agent can run: the clo
 | `analyst-1/` to `analyst-N/` | Start the Analysts, then each agent | One folder for each analyst |
 | `results.json` | Check and Collect | Each analyst's reported estimate, its rerun and its choices |
 
-The study's folder is `orchestration/many-analysts/<study>` of the open Pollis Workspace, else `~/.pollis/orchestration/many-analysts/<study>`.
+The study's folder is `orchestration/many-analysts/<study>` of the open Pollis Cabinet, else `~/.pollis/orchestration/many-analysts/<study>`.
 
 ## Files of a Many Analysts Analyst
 

@@ -46,7 +46,7 @@ The access fields say under which terms the data may be used, how they reach the
 | `licence` | Licence | string | Free text | The licence of the data |
 | `delivery` | Delivery | string | `Built-in`, `Download` | Built-in, shipped with PollisCompetitions.jl, or Download, fetched by the user |
 | `source_url` | Source | string | A web address | Where the data come from |
-| `source` | Contributor | string | Set by the page | Who contributes the dataset: PollisCompetitions.jl, an installed toolbox, or the Pollis Workspace for a dataset of your own |
+| `source` | Contributor | string | Set by the page | Who contributes the dataset: PollisCompetitions.jl, an installed toolbox, or the Pollis Cabinet for a dataset of your own |
 
 [Licences and Delivery](licences-delivery.md) says what Built-in and Download mean.
 

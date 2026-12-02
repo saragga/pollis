@@ -228,12 +228,12 @@ export interface IModelInput {
 	 */
 	readonly modelFile?: 'chat' | 'embedding';
 	/**
-	 * A text input for a folder, with Choose... beside it, which opens the folder picker. When a Pollis Workspace is
-	 * open, its default is this path in the workspace, whose first part is the kind of folder, as `programs/executables`;
+	 * A text input for a folder, with Choose... beside it, which opens the folder picker. When a Pollis Cabinet is
+	 * open, its default is this path in the Pollis Cabinet, whose first part is the kind of folder, as `programs/executables`;
 	 * otherwise it is `default`. The code reads it as `expanduser(raw"{{id}}")`.
 	 */
 	readonly folder?: string;
-	/** False leaves Choose... out beside a `folder` input: a plain text input, whose default still follows the Pollis Workspace. */
+	/** False leaves Choose... out beside a `folder` input: a plain text input, whose default still follows the Pollis Cabinet. */
 	readonly chooseFolder?: boolean;
 	/**
 	 * A text input for a file of these extensions (`["jpg", "png"]`), of a step of a Time Arrow panel, with OK and
@@ -243,7 +243,7 @@ export interface IModelInput {
 	readonly fileTypes?: string[];
 	/**
 	 * The folder of the default file of a file input, as `folder` names one (`data/examples`): in the open Pollis
-	 * Workspace, otherwise in Pollis's own folder (~/.pollis). The default, a name, is shown in grey.
+	 * Cabinet, otherwise in Pollis's own folder (~/.pollis). The default, a name, is shown in grey.
 	 */
 	readonly defaultFolder?: string;
 	/** Where Choose... of a file input opens when its file is not there, as `folder` names a folder (`data/manuscripts`). */
@@ -262,7 +262,7 @@ export interface IModelInput {
 	readonly downloadNames?: string[];
 	/**
 	 * A file input that also takes a folder, its pages: the files of its `fileTypes` in the folder, in page order (the
-	 * order of their names, each run of digits taken as a number), as HistoricalATR.jl's `page_files` lists them. A
+	 * order of their names, each run of digits taken as a number), as Seshat.jl's `page_files` lists them. A
 	 * Choose a Folder... button is added beside Choose.... The windows of its preview and of the views whose `file`
 	 * names it have a page switcher, and a view's `{{id}}` is the page shown.
 	 */
@@ -289,19 +289,21 @@ export interface IModelInput {
 export interface IModelStepView {
 	/**
 	 * `layout`: the text lines of an ALTO or PAGE file, the outline and baseline of each, drawn on the image. `lineText`:
-	 * the text read on each line, as HistoricalATR.jl's `write_predictions` writes it, beside the image, a line and its
-	 * outline lit together. `model`: a recognition or segmentation model, as HistoricalATR.jl's `write_model_summary`
+	 * the text read on each line, as Seshat.jl's `write_predictions` writes it, beside the image, a line and its
+	 * outline lit together. `model`: a recognition or segmentation model, as Seshat.jl's `write_model_summary`
 	 * writes it, in two windows side by side: its layers, one after the other and as a diagram, and its alphabet or the
 	 * kinds of object it finds, in a table. `textCompare`: the text read on each page beside its ground truth, as
-	 * HistoricalATR.jl's `write_comparison` writes it, what differs marked, with the character and word error rates.
-	 * `architecture`: a network's layers from its VGSL alone, as HistoricalATR.jl's `write_vgsl_summary` writes it, in two
+	 * Seshat.jl's `write_comparison` writes it, what differs marked, with the character and word error rates.
+	 * `architecture`: a network's layers from its VGSL alone, as Seshat.jl's `write_vgsl_summary` writes it, in two
 	 * windows of the same size side by side, the Layers List and the Layers Diagram drawn from top to bottom, which scroll
 	 * together; shown above the step's code, under its inputs.
 	 * `alphabet`: the characters wanted of a transcription, a JSON file of `characters` (each with `text`, `codepoints`,
-	 * `category`, `kind` and `count`) and `total`, as HistoricalATR.jl's `write_alphabet` writes it, in a table that sorts
+	 * `category`, `kind` and `count`) and `total`, as Seshat.jl's `write_alphabet` writes it, in a table that sorts
 	 * and filters; shown above the step's code, under its inputs.
+	 * `weights`: the metadata of a model's weights, from the description `write_model_summary` writes, in a table of
+	 * two entries to a row.
 	 */
-	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet';
+	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights';
 	readonly file: string;
 	/** The title of its window, when not that of its kind. */
 	readonly title?: string;
@@ -451,6 +453,8 @@ export interface IModelStep {
 	readonly title: string;
 	/** The heading of the part of the panel the step opens, shown above it: the steps after it belong to the part too. */
 	readonly part?: string;
+	/** Whether the step or sub-step may be skipped, as when its work is already done: its number in our yellow's outline alone. */
+	readonly optional?: boolean;
 	readonly intro: string;
 	/** The key of a work of the panel's `[[references]]` its introduction cites, at the end of its last sentence. */
 	readonly cite?: string;

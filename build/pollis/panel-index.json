@@ -389,6 +389,28 @@
 			]
 		},
 		{
+			"id": "anno",
+			"title": "ANNO",
+			"source": "toolbox:pollis-toolbox-historical-geography",
+			"commands": [
+				{
+					"id": "pollis.historicalGeography.anno",
+					"menuTitles": [
+						"ANNO"
+					]
+				}
+			],
+			"portable": true,
+			"toml": "toolboxes/pollis-toolbox-historical-geography/panels/anno.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-historical-geography/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-historical-geography/notebooks",
+			"wikis": [],
+			"notebooks": [],
+			"packages": [
+				"HistoricalGeography.jl"
+			]
+		},
+		{
 			"id": "arima",
 			"title": "ARIMAX and SARIMA Models",
 			"source": "toolbox:pollis-toolbox-finance",
@@ -893,6 +915,28 @@
 			],
 			"packages": [
 				"BayesianFactorZoo.jl"
+			]
+		},
+		{
+			"id": "bluemountain",
+			"title": "Blue Mountain",
+			"source": "toolbox:pollis-toolbox-historical-geography",
+			"commands": [
+				{
+					"id": "pollis.historicalGeography.bluemountain",
+					"menuTitles": [
+						"Blue Mountain"
+					]
+				}
+			],
+			"portable": true,
+			"toml": "toolboxes/pollis-toolbox-historical-geography/panels/bluemountain.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-historical-geography/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-historical-geography/notebooks",
+			"wikis": [],
+			"notebooks": [],
+			"packages": [
+				"HistoricalGeography.jl"
 			]
 		},
 		{
@@ -6710,6 +6754,28 @@
 			"notebooks": [],
 			"packages": [
 				"Chairmarks.jl"
+			]
+		},
+		{
+			"id": "mjp",
+			"title": "Modernist Journals Project",
+			"source": "toolbox:pollis-toolbox-historical-geography",
+			"commands": [
+				{
+					"id": "pollis.historicalGeography.mjp",
+					"menuTitles": [
+						"Modernist Journals Project"
+					]
+				}
+			],
+			"portable": true,
+			"toml": "toolboxes/pollis-toolbox-historical-geography/panels/mjp.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-historical-geography/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-historical-geography/notebooks",
+			"wikis": [],
+			"notebooks": [],
+			"packages": [
+				"HistoricalGeography.jl"
 			]
 		},
 		{

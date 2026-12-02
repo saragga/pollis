@@ -12,7 +12,7 @@ Start From lists **Sell One Product**, the minimal case of Pollis, in which riva
 
 ## Your Cases on the Create a Simulation Game Page
 
-Under **Your Cases**, Start From lists the cases created on the page, kept in `games/cases` of the Pollis Workspace, else in `~/.pollis/games/cases`, and any case folder opened with **Open a Case Folder...**. Choosing one makes it the case that Write, Test and Share work on. A case that cannot be read, because `case.toml` has a mistake or `model.jl` is missing, is still listed, with the reason, so that it can be fixed in Write.
+Under **Your Cases**, Start From lists the cases created on the page, kept in `games/cases` of the Pollis Cabinet, else in `~/.pollis/games/cases`, and any case folder opened with **Open a Case Folder...**. Choosing one makes it the case that Write, Test and Share work on. A case that cannot be read, because `case.toml` has a mistake or `model.jl` is missing, is still listed, with the reason, so that it can be fixed in Write.
 
 ## The Icon of a Simulation Game Case
 

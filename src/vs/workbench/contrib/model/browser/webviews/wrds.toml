@@ -507,7 +507,7 @@ label = "DuckDB Database"
 [[steps.inputs]]
 id = "folder"
 label = "Folder"
-tooltip = "Where the files are saved: data/wrds of the open Pollis Workspace, otherwise in your Documents."
+tooltip = "Where the files are saved: data/wrds of the open Pollis Cabinet, otherwise in your Documents."
 default = "~/Documents/WRDS"
 when = "destination!=variable"
 newRow = true
@@ -608,7 +608,7 @@ when = "sources=variables&rule=quarterly"
 [[steps.inputs]]
 id = "stocksFile"
 label = "Stock Data"
-tooltip = "A Parquet or CSV file with permno, gvkey and date: its path, or a name alone in data/wrds of the Pollis Workspace."
+tooltip = "A Parquet or CSV file with permno, gvkey and date: its path, or a name alone in data/wrds of the Pollis Cabinet."
 default = "crsp_monthly_gvkey.parquet"
 when = "sources=files"
 newRow = true
@@ -619,7 +619,7 @@ chooseFrom = "data/wrds"
 [[steps.inputs]]
 id = "firmsFile"
 label = "Firm Data"
-tooltip = "A Parquet or CSV file with gvkey and datadate, and rdq for the quarterly rule: its path, or a name alone in data/wrds of the Pollis Workspace."
+tooltip = "A Parquet or CSV file with gvkey and datadate, and rdq for the quarterly rule: its path, or a name alone in data/wrds of the Pollis Cabinet."
 default = "compustat_annual.parquet"
 when = "sources=files"
 newRow = true
@@ -660,7 +660,7 @@ label = "DuckDB Database"
 [[steps.inputs]]
 id = "mergeFolder"
 label = "Folder"
-tooltip = "Where the files are saved: data/wrds of the open Pollis Workspace, otherwise in your Documents."
+tooltip = "Where the files are saved: data/wrds of the open Pollis Cabinet, otherwise in your Documents."
 default = "~/Documents/WRDS"
 when = "mergeDestination!=variable"
 newRow = true

@@ -7,7 +7,7 @@
 // scanned work read page by page beside its text, passages cut out and corrected as snippets, translated by a local
 // model, in six steps, and read aloud, from Next Steps. A work is a folder, ~/.pollis/works/<id>/ (../common/ocrFiles.ts): the page
 // reads and writes its record and snippets, and the process of ../node/ocrFiles.ts downloads its source and checks its
-// words. A work added to the Pollis Workspace keeps its record and snippets in the workspace's works folder, and its
+// words. A work added to the Pollis Cabinet keeps its record and snippets in the Pollis Cabinet's works folder, and its
 // source in ~/.pollis/works. The menu items of Explore > OCR Files and Snippets open the page at a step.
 
 import { VSBuffer } from '../../../../base/common/buffer.js';
@@ -42,7 +42,7 @@ import { buildWebviewHtml, ONE_BLUE_BUTTON_JS, pageNextSteps, voiceSpeakerSvg } 
 import { CellEditType, CellKind } from '../../notebook/common/notebookCommon.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { findPollisWorkspace, pollisWorkspaceFolder, pollisWorkspaceFolderPath } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, pollisCabinetFolder, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { asWebviewUri } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
@@ -90,16 +90,16 @@ type OcrMessage =
 	| { readonly command: 'stopTranslation' }
 	| { readonly command: 'saveGlossary'; readonly language: string; readonly terms: readonly { readonly term: string; readonly translation: string }[] }
 	| { readonly command: 'snippet'; readonly work: string; readonly name: string; readonly action: 'copy' | 'citation' | 'notebook' | 'open' | 'translate' | 'aloud' }
-	| { readonly command: 'addToWorkspace' }
+	| { readonly command: 'addToCabinet' }
 	| { readonly command: 'openOnline' }
 	| { readonly command: 'openScan' };
 
 /** A work as the page knows it: its record, and the folder of its record and snippets. */
 interface IWorkEntry {
 	readonly work: IOcrWork;
-	/** ~/.pollis/works/<id>, or the work's folder in the Pollis Workspace once it is added there. */
+	/** ~/.pollis/works/<id>, or the work's folder in the Pollis Cabinet once it is added there. */
 	readonly home: URI;
-	readonly inWorkspace: boolean;
+	readonly inCabinet: boolean;
 }
 
 /** A unit of a translation: paragraphs of the snippet, a few hundred words together, and their translation. */
@@ -212,9 +212,9 @@ function parseSource(source: string): { readonly archive?: string; readonly gute
 /** Where in a step the page goes: the field of a source in Open a Work, or the glossary in Translate. */
 type OcrPlace = 'source' | 'glossary';
 
-/** What the open page does when asked by a menu item: show a step, or add the work to the workspace. */
+/** What the open page does when asked by a menu item: show a step, or add the work to the Pollis Cabinet. */
 interface IOcrPageActions {
-	readonly addToWorkspace: () => Promise<void>;
+	readonly addToCabinet: () => Promise<void>;
 	readonly show: (step: OcrStep, place?: OcrPlace) => Promise<void>;
 }
 
@@ -301,17 +301,17 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 	const sourceFolder = (id: string) => joinPath(worksRoot, id, 'source');
 	const check = () => ({ languages: current?.work.languages ?? [], year: current?.work.year, words: current?.work.words ?? [] });
 
-	/** The works of ~/.pollis/works and of the Pollis Workspace's works folder, the workspace's record first. */
+	/** The works of ~/.pollis/works and of the Pollis Cabinet's works folder, the Pollis Cabinet's record first. */
 	const readWorks = async (): Promise<IWorkEntry[]> => {
 		const found = new Map<string, IWorkEntry>();
-		const readFolder = async (folder: URI, inWorkspace: boolean) => {
+		const readFolder = async (folder: URI, inCabinet: boolean) => {
 			const children = await fileService.resolve(folder).then(stat => stat.children ?? [], () => []);
 			for (const child of children.filter(item => item.isDirectory)) {
 				const content = await fileService.readFile(joinPath(child.resource, 'work.toml')).then(file => file.value.toString(), () => undefined);
 				if (content !== undefined) {
 					try {
 						const work = workFromToml(parseToml(content), child.name);
-						found.set(work.id, { work, home: child.resource, inWorkspace });
+						found.set(work.id, { work, home: child.resource, inCabinet });
 					} catch {
 						// A record that cannot be read is left out
 					}
@@ -319,9 +319,9 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 			}
 		};
 		await readFolder(worksRoot, false);
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		if (workspace) {
-			await readFolder(await pollisWorkspaceFolderPath(fileService, workspace, 'works'), true);
+			await readFolder(await pollisCabinetFolderPath(fileService, workspace, 'works'), true);
 		}
 		return [...found.values()].sort((a, b) => (a.work.title ?? a.work.id).localeCompare(b.work.title ?? b.work.id));
 	};
@@ -360,9 +360,9 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 		const snippets = await readSnippets();
 		post({
 			command: 'state',
-			works: works.map(entry => ({ ...entry.work, inWorkspace: entry.inWorkspace })),
+			works: works.map(entry => ({ ...entry.work, inCabinet: entry.inCabinet })),
 			current: current?.work,
-			inWorkspace: current?.inWorkspace ?? false,
+			inCabinet: current?.inCabinet ?? false,
 			pages,
 			printed,
 			hasImages,
@@ -451,7 +451,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 	});
 
 	const finishOpening = async (work: IOcrWork) => {
-		const entry: IWorkEntry = { work, home: joinPath(worksRoot, work.id), inWorkspace: false };
+		const entry: IWorkEntry = { work, home: joinPath(worksRoot, work.id), inCabinet: false };
 		await fileService.writeFile(joinPath(entry.home, 'work.toml'), VSBuffer.fromString(workToml(work)));
 		works = await readWorks();
 		await selectWork(work.id);
@@ -533,7 +533,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 	};
 
 	/**
-	 * The source of a work whose record came from another computer, with the Pollis Workspace: fetched again from its
+	 * The source of a work whose record came from another computer, with the Pollis Cabinet: fetched again from its
 	 * permalink, or for a PDF, found by its fingerprint at its path, in ~/.pollis/works, or else asked for.
 	 */
 	const ensureSource = async (work: IOcrWork): Promise<boolean> => {
@@ -958,27 +958,27 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 		}
 	};
 
-	/** Copies the work's record and snippets into the Pollis Workspace's works folder, which is their home from then on. */
-	const addToWorkspace = async () => {
+	/** Copies the work's record and snippets into the Pollis Cabinet's works folder, which is their home from then on. */
+	const addToCabinet = async () => {
 		if (!current) {
 			post({ command: 'error', message: localize('ocrFiles.noWork', "Open a work first, in Open a Work.") });
 			return;
 		}
-		if (current.inWorkspace) {
-			post({ command: 'info', message: localize('ocrFiles.alreadyInWorkspace', "{0} is in the Pollis Workspace already.", current.work.title ?? current.work.id) });
+		if (current.inCabinet) {
+			post({ command: 'info', message: localize('ocrFiles.alreadyInCabinet', "{0} is in the Pollis Cabinet already.", current.work.title ?? current.work.id) });
 			return;
 		}
-		const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+		const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 		if (!workspace) {
-			post({ command: 'error', message: localize('ocrFiles.noWorkspace', "There is no Pollis Workspace: create or open one with File > New Pollis Workspace... or File > Open Pollis Workspace..., then add the work again.") });
+			post({ command: 'error', message: localize('ocrFiles.noCabinet', "There is no Pollis Cabinet: create or open one with File > Create a Pollis Cabinet... or File > Open Pollis Cabinet..., then add the work again.") });
 			return;
 		}
-		const target = joinPath(await pollisWorkspaceFolder(fileService, workspace, 'works'), current.work.id);
+		const target = joinPath(await pollisCabinetFolder(fileService, workspace, 'works'), current.work.id);
 		await fileService.copy(joinPath(current.home, 'work.toml'), joinPath(target, 'work.toml'), true);
 		if (await fileService.exists(joinPath(current.home, 'snippets'))) {
 			await fileService.copy(joinPath(current.home, 'snippets'), joinPath(target, 'snippets'), true);
 		}
-		// The workspace's copy is the one read and written from now on, while the workspace is found; the source stays in ~/.pollis/works
+		// The Pollis Cabinet's copy is the one read and written from now on, while the Pollis Cabinet is found; the source stays in ~/.pollis/works
 		const id = current.work.id;
 		works = await readWorks();
 		await selectWork(id);
@@ -986,7 +986,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 			snippetHome = target;
 		}
 		await sendState();
-		post({ command: 'info', message: localize('ocrFiles.addedToWorkspace', "{0} is in the Pollis Workspace, in {1}: its record and snippets. The scan stays in ~/.pollis/works.", current?.work.title ?? id, target.fsPath) });
+		post({ command: 'info', message: localize('ocrFiles.addedToCabinet', "{0} is in the Pollis Cabinet, in {1}: its record and snippets. The scan stays in ~/.pollis/works.", current?.work.title ?? id, target.fsPath) });
 	};
 
 	// ---- Messages
@@ -1211,8 +1211,8 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 						await openPdfInViewer(commandService, joinPath(sourceFolder(current.work.id), 'source.pdf'), { page: shownPage });
 					}
 					break;
-				case 'addToWorkspace':
-					await addToWorkspace();
+				case 'addToCabinet':
+					await addToCabinet();
 					break;
 				case 'openOnline':
 					if (current?.work.scan.archive) {
@@ -1233,7 +1233,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 		disposables.dispose();
 	}));
 
-	const actions: IOcrPageActions = { addToWorkspace, show };
+	const actions: IOcrPageActions = { addToCabinet, show };
 	openPage = { input: webviewInput, actions };
 	if (then) {
 		await whenReady.p;
@@ -1258,7 +1258,7 @@ function pageHtml(): string {
 		yearColumn: localize('ocrFiles.yearColumn', "Year"),
 		languagesColumn: localize('ocrFiles.languagesColumn', "Languages"),
 		sourceColumn: localize('ocrFiles.sourceColumn', "Source"),
-		inWorkspace: localize('ocrFiles.inWorkspace', "In the Pollis Workspace"),
+		inCabinet: localize('ocrFiles.inCabinet', "In the Pollis Cabinet"),
 		record: localize('ocrFiles.record', "The Work's Record"),
 		fieldTitle: localize('ocrFiles.fieldTitle', "Title"),
 		fieldAuthor: localize('ocrFiles.fieldAuthor', "Author"),
@@ -1283,7 +1283,7 @@ function pageHtml(): string {
 		openEbook: localize('ocrFiles.openEbook', "Open the Ebook"),
 		openGutenberg: localize('ocrFiles.openGutenberg', "Open in Project Gutenberg"),
 		openPdfViewer: localize('ocrFiles.openPdfViewer', "Open the PDF"),
-		addToWorkspace: localize('ocrFiles.addToWorkspace', "Add to Workspace"),
+		addToCabinet: localize('ocrFiles.addToCabinet', "Add to Cabinet"),
 		// Read
 		noWork: localize('ocrFiles.noWorkOpen', "Open a work first, in Open a Work."),
 		noRecord: localize('ocrFiles.noRecord', "Open a work first, above: its record is shown and corrected here."),
@@ -1593,7 +1593,7 @@ function pageHtml(): string {
 				row.appendChild(element('td', '', work.year ? String(work.year) : ''));
 				row.appendChild(element('td', '', (work.languages || []).join(', ')));
 				const source = work.scan.archive ? 'Internet Archive' : work.scan.gutenberg ? 'Project Gutenberg' : 'PDF';
-				row.appendChild(element('td', '', source + (work.inWorkspace ? ' · ' + TEXT.inWorkspace : '')));
+				row.appendChild(element('td', '', source + (work.inCabinet ? ' · ' + TEXT.inCabinet : '')));
 				row.addEventListener('click', () => { errorText = ''; vscode.postMessage({ command: 'selectWork', id: work.id }); });
 				table.appendChild(row);
 			}
@@ -1644,7 +1644,7 @@ function pageHtml(): string {
 		} else if (work.scan.sha256) {
 			saveBar.appendChild(button(TEXT.openPdfViewer, () => vscode.postMessage({ command: 'openScan' })));
 		}
-		if (!state.inWorkspace) { saveBar.appendChild(button(TEXT.addToWorkspace, () => vscode.postMessage({ command: 'addToWorkspace' }))); }
+		if (!state.inCabinet) { saveBar.appendChild(button(TEXT.addToCabinet, () => vscode.postMessage({ command: 'addToCabinet' }))); }
 		recordBox.appendChild(saveBar);
 		recordBox.appendChild(element('span', 'small', '')).id = 'recordStatus';
 		if (!work) { return; }
@@ -2200,9 +2200,9 @@ function pageHtml(): string {
 			}
 			box.appendChild(table);
 		}
-		if (state.current && !state.inWorkspace) {
+		if (state.current && !state.inCabinet) {
 			const bar = element('div', 'bar');
-			bar.appendChild(button(TEXT.addToWorkspace, () => vscode.postMessage({ command: 'addToWorkspace' })));
+			bar.appendChild(button(TEXT.addToCabinet, () => vscode.postMessage({ command: 'addToCabinet' })));
 			box.appendChild(bar);
 		}
 		if (box.dataset.note) { box.appendChild(element('p', 'status', box.dataset.note)); }
@@ -2391,12 +2391,12 @@ registerAction2(class extends Action2 {
 
 registerAction2(class extends Action2 {
 	constructor() {
-		super({ id: OCR_FILES_COMMANDS.addToWorkspace, title: localize2('ocrFiles.addToWorkspaceAction', "Add to Workspace"), category: CATEGORY, f1: true });
+		super({ id: OCR_FILES_COMMANDS.addToCabinet, title: localize2('ocrFiles.addToCabinetAction', "Add to Cabinet"), category: CATEGORY, f1: true });
 	}
 	run(accessor: ServicesAccessor): Promise<void> {
 		return ocrFilesPageOpener(accessor)('use', async page => {
 			await page.show('use');
-			await page.addToWorkspace();
+			await page.addToCabinet();
 		});
 	}
 });

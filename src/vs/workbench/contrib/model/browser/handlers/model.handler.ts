@@ -27,7 +27,7 @@ import { customCopyOverlayUri, customCopyUri, CustomCopyKind } from '../common/c
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { IWebviewService } from '../../../webview/browser/webview.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { IReference, NoPollisWorkspaceError, ReferenceLibrary, referenceBibTeX, referenceOfBibTeX, referencePaper, referencesFolderOf } from '../common/referenceLibrary.js';
+import { IReference, NoPollisCabinetError, ReferenceLibrary, referenceBibTeX, referenceOfBibTeX, referencePaper, referencesFolderOf } from '../common/referenceLibrary.js';
 import { normaliseBibText, parseBibTeX } from '../common/referenceImport.js';
 import { RUN_IN_DUCKDB_TERMINAL_COMMAND_ID } from '../../../databases/common/duckdbSql.js';
 
@@ -966,10 +966,10 @@ export function createReferenceWiring(
 	const postReferences = async (): Promise<void> => {
 		let items: IReferenceItem[] = [];
 		try {
-			// Read in once a Pollis Workspace is open, where the user's references are written
+			// Read in once a Pollis Cabinet is open, where the user's references are written
 			await migrateBib().catch(error => {
 				bibMigrations.delete(panelId);
-				if (!(error instanceof NoPollisWorkspaceError)) {
+				if (!(error instanceof NoPollisCabinetError)) {
 					throw error;
 				}
 			});
@@ -1148,10 +1148,10 @@ export function createReferenceWiring(
 			}
 		} catch (error) {
 			const where = (await library.folder()).fsPath;
-			if (error instanceof NoPollisWorkspaceError) {
-				// The notification asking for a Pollis Workspace says why
+			if (error instanceof NoPollisCabinetError) {
+				// The notification asking for a Pollis Cabinet says why
 				if (msg.command === 'saveReference') {
-					webview.postMessage({ command: 'referenceSaveFailed', message: localize('pollis.references.noWorkspace', "Open a Pollis Workspace to save your references.") });
+					webview.postMessage({ command: 'referenceSaveFailed', message: localize('pollis.references.noCabinet', "Open a Pollis Cabinet to save your references.") });
 				}
 			} else if (msg.command === 'saveReference') {
 				webview.postMessage({ command: 'referenceSaveFailed', message: localize('pollis.references.writeFailed', "Could not save the reference in {0}: {1}", where, String(error)) });

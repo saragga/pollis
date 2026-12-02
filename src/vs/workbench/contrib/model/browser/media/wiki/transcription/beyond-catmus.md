@@ -1,16 +1,16 @@
 # Beyond CATMuS Medieval
 
-What the Transcription panel reads on a page beyond the text that the CATMuS Medieval model returns: measurements that HistoricalATR.jl makes on the page image itself, kept beside the text read.
+What the Transcription panel reads on a page beyond the text that the CATMuS Medieval model returns: measurements that Seshat.jl makes on the page image itself, kept beside the text read; and what it checks of a recognition model's file before reading.
 
 ## What CATMuS Medieval Leaves Out of a Transcription
 
-A recognition model returns, for each line, the characters read, where each falls along the line and how confident it is; the ALTO and PAGE files of a transcription hold that text alone. The CATMuS Medieval model reads each line in grey, a single channel 120 pixels high, so the colour of the ink never reaches it ([Pinche et al. (2026)](#ref-PCVCC...2026a)). What the page shows besides its letters, such as the colour of the ink or a word struck through, is not in the text read. HistoricalATR.jl reads the text, and then measures what the model leaves out on the line image in colour, which it cuts out to read the line.
+A recognition model returns, for each line, the characters read, where each falls along the line and how confident it is; the ALTO and PAGE files of a transcription hold that text alone. The CATMuS Medieval model reads each line in grey, a single channel 120 pixels high, so the colour of the ink never reaches it ([Pinche et al. (2026)](#ref-PCVCC...2026a)). What the page shows besides its letters, such as the colour of the ink or a word struck through, is not in the text read. Seshat.jl reads the text, and then measures what the model leaves out on the line image in colour, which it cuts out to read the line.
 
 ## Rubrication: Words in Red Ink in the Text Read
 
 Rubrication is the writing of words in red ink, by the scribe or a rubricator: a running title, the start of a chapter or section, the name of an authority cited and the place cited, a paragraph sign. In a diplomatic transcription the red is part of what the page shows. Rubrication Analysis (Step 6.3) gives each word read the colour of its ink, red or black, and Save the Transcription (Step 6.4) writes it to the results file, `.transcription.json`, as runs of text of one colour. Display the Text (Step 6.5) shows the words in red ink in red in the Text Read window, and pointing to one says so. Copying the text, or reading `prediction.text` in the Julia REPL, gives the plain text.
 
-## How HistoricalATR.jl Tells Red Ink from Black
+## How Seshat.jl Tells Red Ink from Black
 
 The paper of a line is the median colour of its line image. A pixel is ink when it is darker than 0.8 of the paper's lightness, or when it is red. A pixel is red when its red is at least 0.55 of the paper's red, which black and brown inks never reach, and its green and blue are at most 0.65 and 0.75 of its own red, which paper and brown ink never fall to. A word is the run of characters between two spaces; its columns run from halfway after the character before it to halfway before the one after it. The word is red when at least half of its ink is red, and its colour is not told when it has fewer than 20 pixels of ink.
 
@@ -30,7 +30,19 @@ Save the Transcription (Step 6.4) writes the text read, beside the results file,
 
 The colour is measured on the image, not read by the model, so it is as good as the image. Red ink faded to brown, a scan with a strong colour cast, or paper stained red can be taken for the wrong ink. A word that a red initial, a red paragraph sign or a red flourish touches shares their columns, and may be taken for red. A red underline or a red flourish running across a black word looks like a red line through it, and the word can be taken for struck; a word struck through in black ink is not told, nor one whose red line is too faint or too short. A page image in grey has no colour, and its words are left untold.
 
+## Abbreviation Signs Outside Unicode: the Medieval Unicode Font Initiative (MUFI)
+
+The transcriptions of CATMuS Medieval keep abbreviations as the scribe wrote them, so the characters a model reads include abbreviation signs that the Unicode Standard does not encode. The Medieval Unicode Font Initiative (MUFI) gives each such character a code point in the Private Use Area, the same in every font that follows its recommendation ([Haugen (2015)](#ref-Hau2015a)). The abbreviation sign U+F1AC, written like “;” or “3”, as in b3 for -bus, q3 for -que and s3 for sed, is one of them. A font that does not follow MUFI shows such a character as an empty box: the Transcription panel draws them in Junicode, which follows the recommendation, and in Pollis Medieval Supplement, and the Kind column of the Alphabet step names them.
+
+## Checking That a Recognition Model Has One Character for Each Output
+
+The last layer of a recognition model has one output for each character the model can write, and output 0, the blank, which writes nothing. The alphabet stored in the model file gives each character the number of its output. Kraken, the text recognition engine in whose file format the models are saved ([Kiessling (2019)](#ref-Kie2019a)), refuses an alphabet in which two characters share an output when it loads a model, and, when it trains a model, sizes the last layer to the highest output number of the alphabet. Seshat.jl refuses two characters sharing an output too, and Check Recognition Parameter Weights (Step 4.4) also checks the alphabet against the last layer: output 0 left to the blank, every other output given a character, and no character given an output beyond the last. A file that passes has exactly one character for each output and the blank, as a file written by Kraken's training has; a file edited by hand or written by another tool may not. A file that fails is damaged or badly made, and the outputs with no character, or the characters given no output of the last layer, are listed.
+
 ## References
+
+<a id="ref-Hau2015a"></a>Haugen, O. E. (2015). MUFI character recommendation v. 4.0. Bergen: Medieval Unicode Font Initiative. [hdl:1956/10699](https://hdl.handle.net/1956/10699)
+
+<a id="ref-Kie2019a"></a>Kiessling, B. (2019). Kraken - a Universal Text Recognizer for the Humanities. In *Digital Humanities 2019 (DH2019)*, Utrecht. DataverseNL. [doi:10.34894/z9g2ex](https://doi.org/10.34894/z9g2ex)
 
 <a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Kraken recognition model, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
 

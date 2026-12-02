@@ -3,7 +3,7 @@
 # the fields of a dataset as the page shows them, their labels, groups, types and vocabularies, and the column presets
 # of the page. The datasets are not here: they are the [[datasets]] tables of metadata/datasets.toml of
 # PollisCompetitions.jl, of the file an installed toolbox names in "forecastingDatasets" of its pollisToolboxes
-# contribution, and of the dataset.toml of each dataset added in the Pollis Workspace, which the page reads and checks
+# contribution, and of the dataset.toml of each dataset added in the Pollis Cabinet, which the page reads and checks
 # against this schema (forecastingCatalogue.ts) as it opens. Edit this file by hand.
 #
 # The file has two parts:
@@ -153,7 +153,7 @@ label = "Contributor"
 group = "access"
 type = "string"
 vocabulary = "set by the page"
-description = "Who contributes the dataset: PollisCompetitions.jl, an installed toolbox, or the Pollis Workspace for a dataset of your own"
+description = "Who contributes the dataset: PollisCompetitions.jl, an installed toolbox, or the Pollis Cabinet for a dataset of your own"
 
 # ---------------------------------------------------------------- views
 [[view]]

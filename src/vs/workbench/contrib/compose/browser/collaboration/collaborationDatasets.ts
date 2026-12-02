@@ -18,7 +18,7 @@ import { IDatasetSharedPayload, IFileSharedPayload, isDuckDbFile, MAX_DATASET_BY
 
 // Compose > Collaboration, Share Dataset (internal-reports/collaboration-spec.md, with its safety rules): a
 // participant shares a CSV file, or a Julia table from the table viewer written out as CSV; the others get a
-// card in the chat with the first rows and Preview, Save to My Workspace and Load into My Julia Session.
+// card in the chat with the first rows and Preview, Save to My Cabinet and Load into My Julia Session.
 // A dataset is plain text, nothing runs when it arrives, and names from it reach generated code only escaped.
 
 /** The rows a dataset card shows. */

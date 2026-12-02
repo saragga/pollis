@@ -7,7 +7,7 @@ import { IScaffoldPanel } from './scaffold.command.js';
 import { TRANSCRIPTION_METADATA } from '../webviews/transcription.data.js';
 import { getTranscriptionHtml } from '../webviews/transcription.template.js';
 
-/** Transcription, from Explore > Transcription: a page read line by line, with HistoricalATR.jl in the Julia REPL. */
+/** Transcription, from Explore > Transcription: a page read line by line, with Seshat.jl in the Julia REPL. */
 export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
 	id: 'transcription',
 	viewType: 'pollis.transcription',

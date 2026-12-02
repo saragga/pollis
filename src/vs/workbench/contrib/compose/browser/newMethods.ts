@@ -49,7 +49,7 @@ import { appendToml, ARTICLE_DATA_SCRIPT, ARTICLE_DATA_STYLE, ArticleDataMessage
 // while it is still empty. Each method opens on its own page; its article opens from the page, in the integrated browser in an in-memory session. The article
 // and the input data are only links in method.toml: the page reads the data into memory to show it, and
 // nothing of either is written to disk, not even a cache. Only when the user asks, Save a Copy... keeps a
-// copy outside Pollis (by default in the data folder of a Pollis Workspace) and records its path as `local`;
+// copy outside Pollis (by default in the data folder of a Pollis Cabinet) and records its path as `local`;
 // the page then reads the copy, falling back to the link if it is gone. Everything is done on the pages,
 // with no pickers: tables are added, the method renamed and its article set with forms on the page. Package
 // and Publish, a step of the page, runs media/methods/package.jl, which makes the package NAME.jl in

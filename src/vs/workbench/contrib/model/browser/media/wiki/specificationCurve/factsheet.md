@@ -42,7 +42,7 @@ The blue button is always the next one to press.
 | `curve.json` | Run Every Specification | Each specification's options, estimate, standard error and number of rows, or its error |
 | `inference.json` | Run the Test | The three statistics, observed and under the null, their p-values, and the resamples used |
 
-The study's folder is `orchestration/specification-curve/<study>` of the open Pollis Workspace, else `~/.pollis/orchestration/specification-curve/<study>`.
+The study's folder is `orchestration/specification-curve/<study>` of the open Pollis Cabinet, else `~/.pollis/orchestration/specification-curve/<study>`.
 
 ## Functions of specification.jl
 

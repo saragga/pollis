@@ -242,12 +242,12 @@ lists are kept in these settings.
     the feeds removed from RSS Feeds, which \ui{Restore} under \ui{Add Feed > Removed Feeds} brings back.
 \end{itemize}
 
-\section{Workspace, content and publishing}\label{sec:workspace}
+\section{Pollis Cabinet, content and publishing}\label{sec:cabinet}
 \begin{itemize}
-  \setitem{Pollis Workspace: Location}{pollis.workspace.location}{empty}
-    the folder of your Pollis Workspace, where Pollis saves your work and the copies you choose to save, also when the
-    workspace is not open in the window. Pollis sets it when you create or open a Pollis Workspace; one open in the
-    window is used first.
+  \setitem{Pollis Cabinet: Location}{pollis.cabinet.location}{empty}
+    the folder of your Pollis Cabinet, the filing cabinet of your work, where Pollis saves your work and the copies you
+    choose to save, also when the Pollis Cabinet is not open in the window. Pollis sets it when you create or open a
+    Pollis Cabinet; one open in the window is used first.
   \setitem{Content: Check for Updates}{pollis.content.checkForUpdates}{on}
     whether Pollis checks once a day for new and updated replications and published benchmarks, published between
     releases of Pollis.
@@ -314,8 +314,8 @@ lists are kept in these settings.
 \file{pollis.rss.welcomeHiddenFeeds} & empty & RSS Feeds\\
 \file{pollis.rss.unsubscribedFeeds} & empty & RSS Feeds\\
 \file{pollis.rss.removedFeeds} & empty & Add Feed > Removed Feeds\\
-\multicolumn{3}{@{}l}{\textbf{Workspace, content and publishing}}\\
-\file{pollis.workspace.location} & empty & creating or opening a Pollis Workspace\\
+\multicolumn{3}{@{}l}{\textbf{Pollis Cabinet, content and publishing}}\\
+\file{pollis.cabinet.location} & empty & creating or opening a Pollis Cabinet\\
 \file{pollis.content.checkForUpdates} & on & Settings\\
 \file{pollis.content.repository} & pollis-content & Settings\\
 \file{pollis.newMethods.githubOwner} & Trumpingtons & Settings\\
@@ -341,8 +341,8 @@ lists are kept in these settings.
   \file{taskTiers}\\
 \file{src/vs/workbench/contrib/compose/browser/pollisAgents.ts} & \file{pollis.agents.otherAgents}\\
 \file{src/vs/workbench/contrib/monitor/browser/rssFeedsService.ts} & \file{pollis.rss.*}\\
-\file{src/vs/workbench/contrib/pollisWorkspace/browser/pollisWorkspace.contribution.ts} &
-  \file{pollis.workspace.location}\\
+\file{src/vs/workbench/contrib/pollisCabinet/browser/pollisCabinet.contribution.ts} &
+  \file{pollis.cabinet.location}\\
 \file{src/vs/workbench/contrib/compose/browser/pollisContent.ts} & \file{pollis.content.*}\\
 \file{src/vs/workbench/contrib/compose/browser/newMethods.ts} & \file{pollis.newMethods.*}\\
 \file{src/vs/workbench/contrib/compose/browser/collaboration/collaboration.contribution.ts} &

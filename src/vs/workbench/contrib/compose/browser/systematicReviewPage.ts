@@ -56,7 +56,7 @@ import { pollisJlPath, skillFile } from './pollisAgents.js';
 // the Poppler tools; 6, Extraction, two agents extracting each study's effect and its standard error on their own,
 // with the skill extract-effect-sizes; 7, Differences, where the two differ, settled by the user; 8, Meta-Analysis,
 // fixed and random effects in Julia (meta.jl), with the forest and funnel plots and the flow of records.
-// A study is a folder, orchestration/systematic-review/<study> of the Pollis Workspace: study.toml; records.json and
+// A study is a folder, orchestration/systematic-review/<study> of the Pollis Cabinet: study.toml; records.json and
 // records.csv; choices.json, the user's decisions; full-texts/ (<id>.pdf, <id>.txt); screener-1, screener-2 and
 // adjudicator, each with SKILL.md, TASK.md, data/records.csv, screening.csv and SCREENING.md; extractor-1 and
 // extractor-2, each with SKILL.md, TASK.md, data/ (studies.csv, full-texts/), extraction.csv and EXTRACTION.md;

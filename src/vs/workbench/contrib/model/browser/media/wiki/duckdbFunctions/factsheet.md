@@ -27,7 +27,7 @@ In Pollis, `using DuckDB` loads DuckDB.jl on the engine Pollis ships, DuckDB 2.0
 | **Iterations** | 256 | The most iterations of a pixel, the argument `maxiter` of `escape_time` |
 | **Real Part of c** | -0.8 | The real part of c, for the Julia set only |
 | **Imaginary Part of c** | 0.156 | The imaginary part of c, for the Julia set only |
-| **Folder** | `programs/duckdb_extensions` of the open Pollis Workspace, else `~/.pollis/programs/duckdb_extensions` | Where the extension is built; **Choose...** picks another; shown for Rust Extension only |
+| **Folder** | `programs/duckdb_extensions` of the open Pollis Cabinet, else `~/.pollis/programs/duckdb_extensions` | Where the extension is built; **Choose...** picks another; shown for Rust Extension only |
 
 ## Files Written by Julia Functions in DuckDB
 

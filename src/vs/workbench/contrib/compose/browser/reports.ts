@@ -31,11 +31,11 @@ import { ITextFileService } from '../../../services/textfile/common/textfiles.js
 import { debugIconStartForeground } from '../../debug/browser/debugColors.js';
 import { CUSTOM_COPY_KINDS, resolveCustomCopy } from '../../model/browser/common/customCopyFileSystem.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
-import { findPollisWorkspace, NEW_POLLIS_WORKSPACE_COMMAND_ID, pollisWorkspaceFolder } from '../../pollisWorkspace/browser/pollisWorkspace.contribution.js';
+import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { skillFile, startAgent } from './pollisAgents.js';
 
 // Compose > Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or
-// as beamer slides, in reports/NAME of the open Pollis Workspace, written by Pollis in its Julia REPL with
+// as beamer slides, in reports/NAME of the open Pollis Cabinet, written by Pollis in its Julia REPL with
 // no coding agent (media/reports/reports.jl). It runs the notebook, saves each cell's printed output and
 // figure, and writes a draft .tex of the markdown cells with them; when the workflow has a LaTeX template
 // (a latex/ folder beside the notebook, or beside the shipped workflow), it copies the template instead
@@ -177,10 +177,10 @@ async function makeReport(accessor: ServicesAccessor, kind: IReportKind): Promis
 	const notificationService = accessor.get(INotificationService);
 	const commandService = accessor.get(ICommandService);
 
-	const workspace = await findPollisWorkspace(contextService, fileService, configurationService);
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 	if (!workspace) {
-		notificationService.prompt(Severity.Info, localize('reports.noWorkspace', "Reports are written in the reports folder of a Pollis Workspace: open one or make a new one first."), [
-			{ label: localize('reports.newWorkspace', "New Pollis Workspace..."), run: () => commandService.executeCommand(NEW_POLLIS_WORKSPACE_COMMAND_ID) },
+		notificationService.prompt(Severity.Info, localize('reports.noCabinet', "Reports are written in the reports folder of a Pollis Cabinet: open one or make a new one first."), [
+			{ label: localize('reports.newCabinet', "Create a Pollis Cabinet..."), run: () => commandService.executeCommand(NEW_POLLIS_CABINET_COMMAND_ID) },
 		]);
 		return;
 	}
@@ -191,7 +191,7 @@ async function makeReport(accessor: ServicesAccessor, kind: IReportKind): Promis
 		return;
 	}
 	const name = basenameOrAuthority(notebook).replace(/\.ipynb$/, '');
-	const folder = joinPath(await pollisWorkspaceFolder(fileService, workspace, 'reports'), name);
+	const folder = joinPath(await pollisCabinetFolder(fileService, workspace, 'reports'), name);
 	await fileService.createFolder(folder);
 	const tex = joinPath(folder, `${kind.file}.tex`);
 	const pdf = joinPath(folder, `${kind.file}.pdf`);

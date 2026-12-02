@@ -46,7 +46,7 @@ import { pollisJlPath, skillFile } from './pollisAgents.js';
 // 2, Referees; 3, Reports, each referee with the skill referee-report; 4, Editor, with the skill edit-referee-reports;
 // 5, Decision; 6, Next Round, a new study for the revised draft, whose referees get their report of the round before,
 // the editor's letter and the authors' response. A study is a folder, orchestration/referee-report/<study> of the
-// Pollis Workspace: study.toml; paper/ (paper.pdf, .tex, .md or .txt, paper.txt, code/); previous/ in a later round
+// Pollis Cabinet: study.toml; paper/ (paper.pdf, .tex, .md or .txt, paper.txt, code/); previous/ in a later round
 // (LETTER.md, response.*); referee-1 to referee-N, each with SKILL.md, TASK.md, data/, REPORT.md and report.toml;
 // editor/, with SKILL.md, TASK.md, data/, reports/, LETTER.md and decision.toml.
 

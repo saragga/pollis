@@ -40,7 +40,7 @@ The blue button is always the next one to press. A button that cannot do its wor
 | `referee-1/` to `referee-N/` | Start the Referees, then each referee | One folder for each referee |
 | `editor/` | Start the Editor, then the editor | The editor's folder |
 
-The study's folder is `orchestration/referee-report/<study>` of the open Pollis Workspace, else `~/.pollis/orchestration/referee-report/<study>`.
+The study's folder is `orchestration/referee-report/<study>` of the open Pollis Cabinet, else `~/.pollis/orchestration/referee-report/<study>`.
 
 ## Files of a Referee and of the Editor
 

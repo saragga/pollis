@@ -28581,6 +28581,39 @@
 			"open_access": true
 		},
 		{
+			"key": "Hau2015a",
+			"type": "techreport",
+			"title": "MUFI character recommendation v. 4.0",
+			"authors": [
+				"Haugen, Odd Einar"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2015,
+			"address": "Bergen",
+			"institution": "Medieval Unicode Font Initiative",
+			"report_number": "Version 4.0",
+			"url": "https://hdl.handle.net/1956/10699",
+			"abstract": "The character recommendation of the Medieval Unicode Font Initiative (MUFI) lists the characters of medieval texts in the Latin script, with their code points, names and entity names: those in the Unicode Standard, and those it does not have, which MUFI places in the Private Use Area, coordinating that use of the Private Use Area with other fonts and font projects, notably the TITUS project and Junicode. Version 4.0 is published as two PDF editions, one in alphabetical order and one in the order of the code charts; it distinguishes the entity names of ISO, where they apply, from those MUFI recommends, resolves a conflict of code points with Junicode, lists in an appendix every change from version 3.0, and is the last version of the recommendation to be published in this form.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Medieval Unicode Font Initiative",
+				"MUFI",
+				"Unicode",
+				"Private Use Area",
+				"medieval manuscripts",
+				"Latin script",
+				"character encoding",
+				"Junicode"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-01",
+			"checked": false,
+			"open_access": true,
+			"note": "22 December 2015"
+		},
+		{
 			"key": "Haw1971a",
 			"type": "article",
 			"title": "Spectra of Some Self-Exciting and Mutually Exciting Point Processes",
@@ -61395,6 +61428,39 @@
 			"open_access": false
 		},
 		{
+			"key": "Whi2026a",
+			"type": "techreport",
+			"title": "Unicode Standard Annex #15: Unicode Normalization Forms",
+			"authors": [
+				"Whistler, Ken"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"institution": "The Unicode Consortium",
+			"report_number": "Revision 58",
+			"url": "https://www.unicode.org/reports/tr15/tr15-58.html",
+			"abstract": "This annex describes normalization forms for Unicode text. When implementations keep strings in a normalized form, they can be assured that equivalent strings have a unique binary representation. This annex also provides examples, additional specifications regarding normalization of Unicode text, and information about conformance testing for Unicode normalization forms.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Unicode",
+				"normalization forms",
+				"NFD",
+				"NFC",
+				"NFKD",
+				"NFKC",
+				"canonical equivalence",
+				"compatibility equivalence",
+				"UAX #15"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-01",
+			"checked": false,
+			"open_access": true,
+			"note": "Unicode 18.0.0, 2026-08-12"
+		},
+		{
 			"key": "Wic2011a",
 			"type": "article",
 			"title": "Forecasting the NN5 time series with hybrid models",
@@ -83536,7 +83602,9 @@
 				"HS1997a",
 				"Kie2020a",
 				"MHCCC...2026a",
-				"GL2025a"
+				"GL2025a",
+				"Hau2015a",
+				"Whi2026a"
 			]
 		},
 		{

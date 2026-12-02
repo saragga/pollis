@@ -24,13 +24,13 @@ export const OCR_FILES_COMMANDS = {
 	readAloud: 'pollis.ocrFiles.readAloud',
 	snippets: 'pollis.ocrFiles.snippets',
 	glossary: 'pollis.ocrFiles.glossary',
-	addToWorkspace: 'pollis.ocrFiles.addToWorkspace',
+	addToCabinet: 'pollis.ocrFiles.addToCabinet',
 } as const;
 
 /** The steps of the page, in their order. */
 export type OcrStep = 'open' | 'read' | 'parts' | 'extract' | 'translate' | 'aloud' | 'use';
 
-/** The folder of the works, in the home folder; a work in the Pollis Workspace is in its works folder. */
+/** The folder of the works, in the home folder; a work in the Pollis Cabinet is in its works folder. */
 export const OCR_WORKS_FOLDER = '.pollis/works';
 
 /** Where the scan of a work is: one of an Internet Archive item, a Project Gutenberg ebook or a local PDF. */
