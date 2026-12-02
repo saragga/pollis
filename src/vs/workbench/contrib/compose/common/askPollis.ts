@@ -1054,6 +1054,12 @@ export interface IAskPollisIndex {
 	importBenchmarkRuns(ids?: readonly string[]): Promise<void>;
 	/** The runs of Benchmark Answering Models in ModelEvaluations.duckdb, the latest first. */
 	benchmarkRuns(): Promise<readonly IBenchmarkRun[]>;
+	/**
+	 * Keeps `record`, a model of automatic text recognition loaded in Explore > Transcription, in PollisATR.duckdb, its row
+	 * replaced when the same weights (by the SHA-256 checksum of their file) were kept before, and gives every model kept
+	 * of its kind, the one loaded last first. A record without a checksum is not kept.
+	 */
+	atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]>;
 	loadBenchmarkRun(id: string): Promise<IBenchmarkRun | undefined>;
 	/** The answers of the run `id` of Benchmark Answering Models, in the order they were written. */
 	loadBenchmarkAnswers(id: string): Promise<readonly IBenchmarkAnswer[]>;
@@ -1066,6 +1072,23 @@ export interface IAskPollisAnswer extends IAskPollisChatEnd {
 	/** Set when a cloud model was chosen and there is no key for its provider. */
 	readonly noKey?: IAskPollisCloudProvider;
 }
+
+/** A value of a model of automatic text recognition, as PollisATR keeps it. */
+export type AtrValue = string | number | boolean | null;
+
+/**
+ * A model of automatic text recognition in one row, as Seshat's `model_record` describes it (its `record` in the file
+ * that `write_model_summary` writes): its fields, by their names, and the settings of its training.
+ */
+export interface IAtrModelRecord {
+	readonly model_type: 'recognition' | 'segmentation';
+	readonly sha256: string | null;
+	readonly hyper_params: Readonly<Record<string, AtrValue>> | null;
+	readonly [field: string]: AtrValue | Readonly<Record<string, AtrValue>> | undefined;
+}
+
+/** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */
+export const ATR_MODELS_COMMAND_ID = '_pollis.atr.models';
 
 export const IAskPollisService = createDecorator<IAskPollisService>('askPollisService');
 
@@ -1155,6 +1178,8 @@ export interface IAskPollisService {
 	rerankRuns(): Promise<readonly IRerankRunSummary[]>;
 	loadRerankRun(id: string): Promise<IRerankRun | undefined>;
 	deleteRerankRun(id: string): Promise<void>;
+	/** The models of automatic text recognition, as IAskPollisService. */
+	atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]>;
 	/** The runs of Benchmark Answering Models, as IAskPollisIndex. */
 	importBenchmarkRuns(ids?: readonly string[]): Promise<void>;
 	benchmarkRuns(): Promise<readonly IBenchmarkRun[]>;

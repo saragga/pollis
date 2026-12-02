@@ -197,7 +197,7 @@ export function registerScaffoldWebviewHandlers(
 	// The file inputs and the views of the steps of a Time Arrow panel
 	// The inputs filled from a connection of the Databases view
 	const connectionInputs = createConnectionInputsWiring(webviewInput.webview, disposables, data, databaseConnectionsService, commandService);
-	const stepFiles = createStepFilesWiring(webviewInput.webview, disposables, data, fileService, pathService, workspaceContextService, configurationService, fileDialogService, requestService);
+	const stepFiles = createStepFilesWiring(webviewInput.webview, disposables, data, fileService, pathService, workspaceContextService, configurationService, fileDialogService, requestService, commandService);
 
 	setTimeout(() => {
 		postLearnMoreData(webviewInput.webview, data);

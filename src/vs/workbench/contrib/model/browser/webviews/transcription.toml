@@ -17,7 +17,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.4"
+minimum = "0.1.5"
 
 [[wikis]]
 name = "Overview"
@@ -439,15 +439,15 @@ intro = "The layers of a model are only an empty shape until they are filled wit
 [[steps.substeps]]
 id = "segmentationWeights"
 title = "Load Segmentation Parameter Weights"
-intro = "Loads the weights of the model that finds lines: those of the Default Segmentation Model, or of a model file of your own. The information stored with the weights shows under the code."
+intro = "Loads the weights of the model that finds lines: those of the Default Segmentation Model, or of a model file of your own. Under the code, Weights Metadata shows the information stored with the weights in one row of a table of every segmentation model loaded so far, kept in the database PollisATR, the row of this model highlighted."
 code = '''
 {{?segmenterWeights=default}}segmenter_weights, segmenter_weights_name = model_path(:default_segmentation), "Default Segmentation Model"
 {{?segmenterWeights=own}}isempty(strip(raw"{{segmenterWeightsFile}}")) && error("Import: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenterWeights=own}}segmenter_weights = expanduser(raw"{{segmenterWeightsFile}}")  # such as a model fine-tuned from the default one
 {{?segmenterWeights=own}}segmenter_weights_name = basename(segmenter_weights)
 segmenter = load_segmenter(segmenter_weights)
-# The metadata of the weights, shown under this code
-write_model_summary(joinpath(document_folder, "segmentation.weights.json"), segmenter; name = segmenter_weights_name)
+# The model in one row of the table of models (PollisATR), shown under this code
+write_model_summary(joinpath(document_folder, "segmentation.weights.json"), segmenter; name = segmenter_weights_name, source = segmenter_weights)
 '''
 
 [[steps.substeps.inputs]]
@@ -499,15 +499,15 @@ empty = "The tests show here once this step has run."
 [[steps.substeps]]
 id = "recognitionWeights"
 title = "Load Recognition Parameter Weights"
-intro = "Loads the weights of the model that reads lines: those of the Default Recognition Model, or of a model file of your own. The information stored with the weights shows under the code."
+intro = "Loads the weights of the model that reads lines: those of the Default Recognition Model, or of a model file of your own. Under the code, Weights Metadata shows the information stored with the weights in one row of a table of every recognition model loaded so far, kept in the database PollisATR, the row of this model highlighted."
 code = '''
 {{?recognizerWeights=default}}recognizer_weights, recognizer_weights_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2"
 {{?recognizerWeights=own}}isempty(strip(raw"{{recognizerWeightsFile}}")) && error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recognizerWeights=own}}recognizer_weights = expanduser(raw"{{recognizerWeightsFile}}")  # such as a model fine-tuned from CATMuS Medieval
 {{?recognizerWeights=own}}recognizer_weights_name = basename(recognizer_weights)
 model = load_model(recognizer_weights)
-# The metadata of the weights, shown under this code
-write_model_summary(joinpath(document_folder, "recognition.weights.json"), model; name = recognizer_weights_name)
+# The model in one row of the table of models (PollisATR), shown under this code
+write_model_summary(joinpath(document_folder, "recognition.weights.json"), model; name = recognizer_weights_name, source = recognizer_weights)
 '''
 
 [[steps.substeps.inputs]]

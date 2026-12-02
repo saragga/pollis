@@ -624,12 +624,28 @@ export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, web
 	const to = steps[steps.length - 1].step;
 	webview.postMessage({ command: 'stepsFirst', target: msg.target, box: msg.box, from, to });
 	const setup = steps.map(before => before.code).join('\n\n');
-	if (!repl) { return `${setup}\n\n${msg.code}`; }
+	if (!repl) { return withoutRepeatedImports(`${setup}\n\n${msg.code}`); }
 	const name = from === to ? `Step ${from}` : `Steps ${from} to ${to}`;
 	// Each step a piece of its own, so that the REPL says which one stopped with an error (Pollis.RunError)
 	const code = `Pollis.run_first([${steps.map(before => juliaRawString(before.code)).join(', ')}], ${juliaRawString(msg.code)}; first = ${juliaRawString(name)}, then = ${juliaRawString(msg.name)})`;
 	recordReplRuns('julia', [...steps.map(before => before.code), msg.code], code);
 	return code;
+}
+
+/** Code joined from several steps, each `using` or `import` line at the start of a line kept only where it first comes. */
+function withoutRepeatedImports(code: string): string {
+	const seen = new Set<string>();
+	return code.split('\n').filter(line => {
+		if (!/^(?:using|import)\s/.test(line)) {
+			return true;
+		}
+		const statement = line.replace(/\s*#.*$/, '').trim();
+		if (seen.has(statement)) {
+			return false;
+		}
+		seen.add(statement);
+		return true;
+	}).join('\n');
 }
 
 /** `text` as a Julia `raw"..."` literal: each quote escaped, and the backslashes before it or at the end doubled. */

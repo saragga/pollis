@@ -400,6 +400,17 @@ export const stepViewCss = `
 		table.check-metadata th { text-align: left; font-weight: normal; color: var(--vscode-descriptionForeground); padding: 2px 16px 2px 0; }
 		table.check-metadata td { padding: 2px 16px 2px 0; }
 		table.check-metadata th:nth-child(3) { padding-left: 16px; border-left: 1px solid var(--vscode-widget-border); }
+		.atr-models { overflow: auto; max-height: 320px; }
+		table.atr-models-table { border-collapse: separate; border-spacing: 0; font-size: 0.95em; }
+		table.atr-models-table th, table.atr-models-table td { padding: 3px 12px 3px 6px; text-align: left; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25)); background-color: var(--vscode-editor-background); }
+		table.atr-models-table th { position: sticky; top: 0; z-index: 2; font-weight: normal; color: var(--vscode-descriptionForeground); white-space: normal; min-width: 7em; max-width: 14em; vertical-align: bottom; }
+		table.atr-models-table th:first-child, table.atr-models-table td:first-child { position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25)); }
+		table.atr-models-table th:first-child { z-index: 3; }
+		table.atr-models-table td:first-child { font-family: var(--vscode-editor-font-family); color: #e8a33d; }
+		body.vscode-light table.atr-models-table td:first-child { color: #a8650d; }
+		table.atr-models-table tr.current td { background-color: var(--vscode-list-inactiveSelectionBackground, rgba(128, 128, 128, 0.2)); font-weight: 600; }
+		table.atr-models-table td.atr-empty { color: var(--vscode-descriptionForeground); }
+		table.atr-models-table td.atr-code { font-family: var(--vscode-editor-font-family); }
 		${stickyHeadCss}
 		${sortHeadingsCss}
 		.step-view { margin: 4px 0 12px 0; max-width: 900px; }
@@ -549,8 +560,6 @@ export function stepViewJs(): string {
 		alphabetTitle: localize('scaffoldViews.modelAlphabet', "Model Alphabet"),
 		check: {
 			about: localize('scaffoldViews.checkAbout', "Weights Metadata"),
-			metadataOf: localize('scaffoldViews.metadataOf', "The information stored with the weights of {0}."),
-			noMetadata: localize('scaffoldViews.noMetadata', "The weights of {0} carry no information worth showing."),
 			formNFD: localize('scaffoldViews.formNFD', "This model writes a letter with an accent as two characters, the letter and then the accent (NFD): so é is e and an accent, each on its own row below."),
 			formNFC: localize('scaffoldViews.formNFC', "This model writes a letter with an accent as one character where Unicode has one (NFC): so é is one row below."),
 			formOther: localize('scaffoldViews.formOther', "This model's file says its characters are written in the Unicode form {0}."),
@@ -567,7 +576,7 @@ export function stepViewJs(): string {
 			mismatch: localize('scaffoldViews.checkMismatch', "{0}: Step 3 has {1}, the weights fit {2}"),
 			mismatchWeights: localize('scaffoldViews.checkMismatchWeights', "{0}: Step 3 has {1}, the weights fit {2}; their weights are of sizes {3} and {4}"),
 			none: localize('scaffoldViews.checkNone', "none"),
-			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "One character for each of the {0} outputs of the model, besides the blank (no character)."),
+			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "A different character for each of the {0} outputs of the model, the blank (no character) included."),
 			alphabetDiffers: localize('scaffoldViews.checkAlphabetDiffers', "{0} characters for {1} outputs, the blank aside: the file is damaged or badly made."),
 			blankTaken: localize('scaffoldViews.checkBlankTaken', "Output 0 is kept for the blank (no character), but a character is given to it."),
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
@@ -599,6 +608,52 @@ export function stepViewJs(): string {
 				L: localize('scaffoldViews.metaGreyscale', "Shades of Grey"),
 				RGB: localize('scaffoldViews.metaColour', "Colour"),
 				'1': localize('scaffoldViews.metaBlackWhite', "Black and White"),
+			},
+			modelsOf: localize('scaffoldViews.modelsOf', "{0}: the information stored with its weights, in the highlighted row, beside the other models loaded before, kept in PollisATR ({1} in all)."),
+			modelsAlone: localize('scaffoldViews.modelsAlone', "{0}: the information stored with its weights. It is not kept in PollisATR, as its file is not known."),
+			sortHint: sortHint(),
+			columns: {
+				label: localize('scaffoldViews.colLabel', "Model"),
+				best_word_accuracy: localize('scaffoldViews.colBestWordAccuracy', "Best Word Accuracy in Training, on Lines Set Aside"),
+				last_train_loss: localize('scaffoldViews.colLastTrainLoss', "Loss on the Training Lines, Last Time Measured"),
+				kinds: localize('scaffoldViews.colKinds', "Kinds of Line and Region Found"),
+				languages: localize('scaffoldViews.colLanguages', "Languages Trained On"),
+				training_data: localize('scaffoldViews.colTrainingData', "Lines Trained On"),
+				base_model: localize('scaffoldViews.colBaseModel', "Fine-Tuned From"),
+				references: localize('scaffoldViews.colReferences', "References"),
+				labels: localize('scaffoldViews.colLabels', "Characters It Can Write"),
+				weights: localize('scaffoldViews.colWeights', "Weights"),
+				model_type: localize('scaffoldViews.colModelType', "Kind of Model"),
+				legacy_polygons: localize('scaffoldViews.colLegacyPolygons', "Lines Cut Out the Old Way"),
+				file: localize('scaffoldViews.colFile', "File"),
+				sha256: localize('scaffoldViews.colSha256', "SHA-256 Checksum of the File"),
+				first_loaded: localize('scaffoldViews.colFirstLoaded', "First Loaded"),
+				last_loaded: localize('scaffoldViews.colLastLoaded', "Last Loaded"),
+			},
+			settings: {
+				augment: localize('scaffoldViews.setAugment', "Training Lines Distorted"),
+				batch_size: localize('scaffoldViews.setBatchSize', "Lines per Batch"),
+				completed_epochs: localize('scaffoldViews.setCompletedEpochs', "Epochs Completed"),
+				epochs: localize('scaffoldViews.setEpochs', "Epochs Asked For"),
+				min_epochs: localize('scaffoldViews.setMinEpochs', "Fewest Epochs"),
+				lag: localize('scaffoldViews.setLag', "Epochs Without Improvement Before Stopping"),
+				min_delta: localize('scaffoldViews.setMinDelta', "Smallest Improvement Counted"),
+				quit: localize('scaffoldViews.setQuit', "Rule for Stopping"),
+				optimizer: localize('scaffoldViews.setOptimizer', "Optimiser"),
+				lrate: localize('scaffoldViews.setLrate', "Learning Rate"),
+				momentum: localize('scaffoldViews.setMomentum', "Momentum"),
+				weight_decay: localize('scaffoldViews.setWeightDecay', "Weight Decay"),
+				schedule: localize('scaffoldViews.setSchedule', "Schedule of the Learning Rate"),
+				warmup: localize('scaffoldViews.setWarmup', "Warm-Up Steps"),
+				step_size: localize('scaffoldViews.setStepSize', "Epochs per Step of the Schedule"),
+				gamma: localize('scaffoldViews.setGamma', "Factor of Each Step of the Schedule"),
+				rop_factor: localize('scaffoldViews.setRopFactor', "Factor When Accuracy Stops Improving"),
+				rop_patience: localize('scaffoldViews.setRopPatience', "Epochs Without Improvement Before Lowering the Rate"),
+				cos_t_max: localize('scaffoldViews.setCosTMax', "Epochs of the Cosine Schedule"),
+				cos_min_lr: localize('scaffoldViews.setCosMinLr', "Lowest Rate of the Cosine Schedule"),
+				freq: localize('scaffoldViews.setFreq', "Checks of Accuracy per Epoch"),
+				pad: localize('scaffoldViews.setPad', "Padding Around Each Line (Pixels)"),
+				freeze_backbone: localize('scaffoldViews.setFreezeBackbone', "Steps With Only the Last Layer Trained"),
 			},
 		},
 		classesTitle: localize('scaffoldViews.classesTitle', "Kinds of Object"),
@@ -1560,10 +1615,125 @@ export function stepViewJs(): string {
 				return;
 			}
 			var holder = view.querySelector('.weights-window');
-			renderMetadata(holder, model.metadata);
-			fillStatus(status, holder.hidden ? VIEW_TEXT.check.noMetadata : VIEW_TEXT.check.metadataOf, { '0': msg.name || model.name || '' }, ['0']);
+			var models = Array.isArray(msg.models) ? msg.models : [];
+			renderModelsTable(holder, models, msg.current, model.modelType);
+			var label = msg.currentLabel || msg.name || model.name || '';
+			fillStatus(status, msg.current ? VIEW_TEXT.check.modelsOf : VIEW_TEXT.check.modelsAlone, { '0': label, '1': numberText(models.length) }, ['0']);
 			status.classList.remove('missing');
 			body.hidden = holder.hidden;
+		}
+		// The columns of the table of models of a kind, in their order: the model, then what the panel showed of each before,
+		// then the rest of its metadata, its settings of training, and its file
+		var ATR_FIRST = {
+			recognition: ['label', 'normalization', 'normalize_whitespace', 'seg_type', 'one_channel_mode', 'best_accuracy', 'checkpoints',
+				'best_word_accuracy', 'last_train_loss', 'languages', 'training_data', 'base_model', 'references', 'labels', 'weights', 'model_type', 'legacy_polygons'],
+			segmentation: ['label', 'topline', 'one_channel_mode', 'kinds', 'best_accuracy', 'checkpoints', 'best_word_accuracy', 'last_train_loss',
+				'languages', 'training_data', 'base_model', 'references', 'weights', 'model_type', 'legacy_polygons'],
+		};
+		var ATR_LAST = ['file', 'sha256', 'first_loaded', 'last_loaded'];
+		// The settings of training already shown as columns of their own
+		var ATR_SHOWN_SETTINGS = { normalization: true, normalize_whitespace: true };
+		// The models of PollisATR of one kind in a table, a row each, every column of every model, empty where a model has
+		// none; the model loaded now highlighted and brought into view. A heading sorts the rows; the first column stays
+		function renderModelsTable(holder, models, current, modelType) {
+			if (!holder) { return; }
+			var box = holder.querySelector('.model-checks');
+			box.textContent = '';
+			holder.hidden = !models.length;
+			if (!models.length) { return; }
+			var text = VIEW_TEXT.check;
+			holder.querySelector('.detail-title').textContent = text.about;
+			var settings = [];
+			models.forEach(function(row) {
+				Object.keys(row.hyper_params || {}).forEach(function(key) {
+					if (!ATR_SHOWN_SETTINGS[key] && settings.indexOf(key) < 0) { settings.push(key); }
+				});
+			});
+			// The settings Kraken names in the order of the table of names, then any other in alphabetical order
+			var known = Object.keys(text.settings);
+			settings.sort(function(a, b) {
+				var x = known.indexOf(a), y = known.indexOf(b);
+				return x >= 0 && y >= 0 ? x - y : x >= 0 ? -1 : y >= 0 ? 1 : a.localeCompare(b);
+			});
+			var columns = (ATR_FIRST[modelType] || ATR_FIRST.recognition).map(function(key) { return { key: key }; })
+				.concat(settings.map(function(key) { return { key: key, setting: true }; }))
+				.concat(ATR_LAST.map(function(key) { return { key: key }; }));
+			var scroller = document.createElement('div');
+			scroller.className = 'atr-models';
+			var table = document.createElement('table');
+			table.className = 'atr-models-table';
+			var head = document.createElement('tr');
+			columns.forEach(function(column) {
+				var th = document.createElement('th');
+				th.className = 'sortable';
+				th.dataset.label = column.setting ? (text.settings[column.key] || column.key) : (text.columns[column.key] || text.names[column.key] || column.key);
+				th.title = column.setting && !text.settings[column.key] ? column.key : text.sortHint;
+				th.textContent = th.dataset.label;
+				th.addEventListener('click', function() {
+					holder.atrDescending = holder.atrSort === column.key ? !holder.atrDescending : false;
+					holder.atrSort = column.key;
+					fill();
+				});
+				head.appendChild(th);
+				column.heading = th;
+			});
+			var thead = document.createElement('thead');
+			thead.appendChild(head);
+			var tbody = document.createElement('tbody');
+			table.append(thead, tbody);
+			scroller.appendChild(table);
+			box.appendChild(scroller);
+			function value(row, column) {
+				var v = column.setting ? (row.hyper_params || {})[column.key] : row[column.key];
+				return v === undefined ? null : v;
+			}
+			function fill() {
+				var sortColumn = columns.find(function(column) { return column.key === holder.atrSort; });
+				var rows = models.slice();
+				if (sortColumn) {
+					var sign = holder.atrDescending ? -1 : 1;
+					rows.sort(function(a, b) {
+						var x = value(a, sortColumn), y = value(b, sortColumn);
+						// A model without the value after the others, whichever the order
+						if (x === null || y === null) { return x === null && y === null ? 0 : x === null ? 1 : -1; }
+						return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * sign;
+					});
+				}
+				columns.forEach(function(column) { setSortArrow(column.heading, column.heading.dataset.label, column.key === holder.atrSort, !!holder.atrDescending); });
+				tbody.textContent = '';
+				var currentRow = null;
+				rows.forEach(function(row) {
+					var tr = document.createElement('tr');
+					if (current && row.sha256 === current) { tr.className = 'current'; currentRow = tr; }
+					columns.forEach(function(column) {
+						var td = document.createElement('td');
+						var v = value(row, column);
+						if (v === null || v === '') {
+							td.className = 'atr-empty';
+							td.textContent = '\u2013';
+						} else {
+							td.textContent = atrCellText(column, v);
+							if (column.key === 'sha256' || column.key === 'file' || column.key === 'references') { td.className = 'atr-code'; td.title = String(v); }
+						}
+						tr.appendChild(td);
+					});
+					tbody.appendChild(tr);
+				});
+				if (currentRow) {
+					scroller.scrollTop = Math.max(0, currentRow.offsetTop - thead.offsetHeight - 4);
+				}
+			}
+			fill();
+		}
+		// A cell of the table of models in words
+		function atrCellText(column, v) {
+			// A setting as small as a learning rate keeps its digits
+			if (column.setting) { return typeof v === 'boolean' ? (v ? VIEW_TEXT.check.yes : VIEW_TEXT.check.no) : typeof v === 'number' ? v.toLocaleString(undefined, { maximumSignificantDigits: 6 }) : String(v); }
+			if (column.key === 'best_word_accuracy') { return metadataText('best_accuracy', v); }
+			if (column.key === 'first_loaded' || column.key === 'last_loaded') { return typeof v === 'number' ? new Date(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : String(v); }
+			if (column.key === 'sha256') { return String(v).slice(0, 12) + '\u2026'; }
+			if (column.key === 'model_type' || column.key === 'label' || column.key === 'file' || column.key === 'references' || column.key === 'kinds' || column.key === 'languages' || column.key === 'training_data' || column.key === 'base_model') { return String(v); }
+			return metadataText(column.key, v);
 		}
 		// A line of a check in 'box': its mark, \u2713 when it holds, \u2717 when it does not, \u26a0 for a warning, and its message
 		function checkLine(box, state, message) {
@@ -1588,7 +1758,7 @@ export function stepViewJs(): string {
 			var named = typeof checks.normalization === 'string' ? checks.normalization : '';
 			view.querySelector('.check-internal .alphabet-form').textContent = named === 'NFD' ? text.formNFD : named === 'NFC' ? text.formNFC : named ? fillText(text.formOther, { '0': named }) : text.formAssumed;
 			var ok = !!checks.alphabet_matches;
-			var row = checkLine(box, ok ? 'ok' : 'bad', ok ? fillText(text.alphabetMatches, { '0': numberText(outputs - 1) }) : fillText(text.alphabetDiffers, { '0': numberText(checks.labels), '1': numberText(outputs - 1) }));
+			var row = checkLine(box, ok ? 'ok' : 'bad', ok ? fillText(text.alphabetMatches, { '0': numberText(outputs) }) : fillText(text.alphabetDiffers, { '0': numberText(checks.labels), '1': numberText(outputs - 1) }));
 			// What is wrong with the alphabet, under the verdict
 			var faults = [];
 			if (checks.blank_free === false) { faults.push(text.blankTaken); }

@@ -2560,6 +2560,7 @@ PollisDocuments & \texttt{documents} & The passages of Pollis's documents, the p
 \multicolumn{3}{@{}l}{\textbf{Pollis Activity}}\\
 PollisRSS & \texttt{rss} & Every item of the feeds you follow, kept by month; empty until feeds are read (RSS Feeds, \pg{RSS Feeds}).\\
 ModelEvaluations & \texttt{modelEvaluations} & Every run of the Evaluate and Benchmark pages, with each question, answer, rating and score; empty until a page first opens.\\
+PollisATR & \texttt{atr} & Every model loaded in Steps 4.1 and 4.3 of the Transcription panel, one row to a model; empty until a model is first loaded.\\
 \end{tabularx}
 \end{center}
 
@@ -2662,6 +2663,20 @@ Pollis writes the runs to \texttt{\textasciitilde/.pollis/ask/ModelEvaluations.d
 \texttt{\textasciitilde/.pollis/databases} after each change: the Databases view connects the copy, so that reading it
 never keeps a page from saving a run. A connection shows the runs as they were when it was made; connect again for
 those made since.
+
+\subhead{PollisATR}
+The models of automatic text recognition that the Transcription panel loads, in two tables, one row to a model,
+known by the SHA-256 checksum of its file, so that a model loaded again updates its row.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}X@{}}
+\texttt{recognition\_models} & Each reading model loaded in Step 4.3: its label, the languages and lines it was trained on, the keys of its references in PollisReferences, how it writes letters with accents and reads spaces, the characters it can write, its accuracy in training, each setting of its training as a column, the file, and when it was first and last loaded.\\
+\texttt{segmentation\_models} & Each line-finding model loaded in Step 4.1: the same columns, with whether it draws lines along the bottom or the top of the letters and the kinds of line and region it finds in place of what is proper to reading.\\
+\end{tabularx}
+\end{center}
+The panel's \ui{Weights Metadata} shows the table of the step's kind of model, the row of the model just loaded
+highlighted. Pollis writes it to \texttt{\textasciitilde/.pollis/atr/PollisATR.duckdb} and copies it to
+\texttt{\textasciitilde/.pollis/databases} after each change, as for ModelEvaluations.
 
 \newpage
 \subhead{Import journal metrics}

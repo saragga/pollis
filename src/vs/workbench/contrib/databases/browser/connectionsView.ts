@@ -44,7 +44,7 @@ import { IWorkbenchLayoutService } from '../../../services/layout/browser/layout
 import { IDataPackageUpdate, JULIA_REPL_VERSION_KEY, PollisDataPackages } from '../../compose/browser/pollisDataPackages.js';
 import { IDatabaseColumn, IDatabaseConnectionsService, IDatabaseSchema, IDatabaseSession, IDatabaseTable } from '../common/databaseConnections.js';
 import './media/connectionsView.css';
-import { BENCHMARKS_DATABASE_ID, COMPETITIONS_DATABASE_ID, databaseGroupOf, DatabaseGroup, describeConnection, DOCUMENTS_DATABASE_ID, getDatabaseDriver, IDatabaseConnectionProfile, isInMemoryConnection, isWritableConnection, JOURNALS_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
+import { ATR_DATABASE_ID, BENCHMARKS_DATABASE_ID, COMPETITIONS_DATABASE_ID, databaseGroupOf, DatabaseGroup, describeConnection, DOCUMENTS_DATABASE_ID, getDatabaseDriver, IDatabaseConnectionProfile, isInMemoryConnection, isWritableConnection, JOURNALS_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
 
 /** The Databases container of the secondary side bar, with its Pollis Built-In and User views. */
 export const DATABASES_VIEW_CONTAINER_ID = 'workbench.view.pollis.databases';
@@ -259,6 +259,10 @@ class ItemRenderer implements ITreeRenderer<DatabaseItem, void, IItemTemplate> {
 					hover = session
 						? localize('connection.modelEvaluations.hover.connected', "{0} (DuckDB)\nRecorded by Pollis: the runs of the Evaluate and Benchmark pages, read-only, in {1}, a copy Pollis makes after each run. Connect again for the runs made since.\nConnected in the Julia REPL as {2}. Click to browse its tables.", name, describeConnection(profile), profile.variable)
 						: localize('connection.modelEvaluations.hover', "{0} (DuckDB)\nRecorded by Pollis: the runs of the Evaluate and Benchmark pages, read-only, in {1}, a copy Pollis makes after each run.\nNot connected. Click to connect in the Julia REPL as {2}.", name, describeConnection(profile), profile.variable);
+				} else if (profile?.builtin && profile.id === ATR_DATABASE_ID) {
+					hover = session
+						? localize('connection.atr.hover.connected', "{0} (DuckDB)\nRecorded by Pollis: the models of automatic text recognition loaded in Explore > Transcription, read-only, in {1}, a copy Pollis makes after each model loaded. Connect again for the models loaded since.\nConnected in the Julia REPL as {2}. Click to browse its tables.", name, describeConnection(profile), profile.variable)
+						: localize('connection.atr.hover', "{0} (DuckDB)\nRecorded by Pollis: the models of automatic text recognition loaded in Explore > Transcription, read-only, in {1}, a copy Pollis makes after each model loaded.\nNot connected. Click to connect in the Julia REPL as {2}.", name, describeConnection(profile), profile.variable);
 				} else if (profile?.builtin && profile.id === JOURNALS_DATABASE_ID) {
 					hover = session
 						? localize('connection.journals.hover.connected', "{0} (DuckDB)\nBuilt into Pollis: the journals of OpenAlex and the journal metrics you imported, read-only, in {1}.\nConnected in the Julia REPL as {2}. Click to browse its tables.", name, describeConnection(profile), profile.variable)
@@ -761,7 +765,7 @@ export class BuiltinDatabasesView extends DatabaseConnectionsView {
 	}
 }
 
-/** The databases of the activity of Pollis, which it records as you work: PollisRSS and ModelEvaluations. */
+/** The databases of the activity of Pollis, which it records as you work: PollisRSS, ModelEvaluations and PollisATR. */
 export class ActivityDatabasesView extends DatabaseConnectionsView {
 
 	static readonly ID = 'pollis.databases.activity';

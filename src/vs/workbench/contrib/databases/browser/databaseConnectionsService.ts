@@ -14,7 +14,7 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IDatabaseConnectionsService, IDatabaseSession } from '../common/databaseConnections.js';
-import { BENCHMARKS_DATABASE_ID, BRITANNICA_DATABASE_ID, BUILTIN_DATABASE_ID, COMPETITIONS_DATABASE_ID, DatabaseConnectionTarget, DOCUMENTS_DATABASE_ID, IDatabaseConnectionProfile, JOURNALS_DATABASE_ID, LAROUSSE_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
+import { ATR_DATABASE_ID, BENCHMARKS_DATABASE_ID, BRITANNICA_DATABASE_ID, BUILTIN_DATABASE_ID, COMPETITIONS_DATABASE_ID, DatabaseConnectionTarget, DOCUMENTS_DATABASE_ID, IDatabaseConnectionProfile, JOURNALS_DATABASE_ID, LAROUSSE_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
 import { JULIA_POLLIS_WINDOW_KEY } from '../common/duckdbSql.js';
 
 const STORAGE_KEY = 'pollis.databases.connections';
@@ -74,7 +74,8 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 		// ~/.pollis/documents when the REPL starts, and Ask Pollis searches.
 		// Of the activity of Pollis, what it records as you work: PollisRSS, and ModelEvaluations, the runs of the Evaluate and
 		// Benchmark pages, a copy that Pollis makes after each change of ~/.pollis/ask/ModelEvaluations.duckdb, which it writes,
-		// so that a connection to the copy never keeps Pollis from saving a run.
+		// so that a connection to the copy never keeps Pollis from saving a run; and PollisATR, the models of automatic text
+		// recognition loaded in Explore > Transcription, a copy Pollis makes in the same way of ~/.pollis/atr/PollisATR.duckdb.
 		this.builtins = [{
 			id: BUILTIN_DATABASE_ID,
 			name: 'PollisDatasets',
@@ -155,6 +156,15 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 			target: 'global',
 			variable: 'modelEvaluations',
 			options: { path: joinPath(pollisFolder, 'databases', 'ModelEvaluations.duckdb').fsPath, readonly: true },
+			builtin: true,
+			activity: true,
+		}, {
+			id: ATR_DATABASE_ID,
+			name: 'PollisATR',
+			driver: 'duckdb',
+			target: 'global',
+			variable: 'atr',
+			options: { path: joinPath(pollisFolder, 'databases', 'PollisATR.duckdb').fsPath, readonly: true },
 			builtin: true,
 			activity: true,
 		}];

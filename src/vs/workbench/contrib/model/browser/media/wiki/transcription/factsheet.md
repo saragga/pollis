@@ -62,7 +62,8 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `load_segmenter(path)` | A segmentation model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.1 |
 | `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.3 |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
-| `write_model_summary(path, model)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, as JSON, for the windows of Step 4 |
+| `write_model_summary(path, model; source)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, with the model's row of Weights Metadata, as JSON, for the windows of Step 4 |
+| `model_record(model; source)` | A model as one row: its label, the languages and lines it was trained on, its references, its accuracy in training and each setting of its training, every entry of its metadata even when empty, as Step 4 keeps it in PollisATR |
 | `read_image(path)` | The page image, read by Step 5.1 to find its lines |
 | `segment(segmenter, image; text_direction)` | The text lines and regions of a page image, in reading order |
 | `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of Step 5.2, in ALTO or PAGE XML |

@@ -30,7 +30,7 @@ import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { Server as ChildProcessServer } from '../../../../base/parts/ipc/node/ipc.cp.js';
 import { Server as UtilityProcessServer } from '../../../../base/parts/ipc/node/ipc.mp.js';
 import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTypes.js';
-import { AskOptionalSource, AskPollisSource, AskTopic, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IBenchmarkAnswer, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
+import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
 import { DUCKDB_FUNCTION_FORMS_SQL, duckdbFunctionKinds, IDuckDBFunctionForm, IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 
 const DATABASE = join(os.homedir(), '.pollis', 'documents', 'PollisDocuments.duckdb');
@@ -48,6 +48,10 @@ const MODEL_EVALUATIONS = join(os.homedir(), '.pollis', 'ask', 'ModelEvaluations
  * while it is written.
  */
 const MODEL_EVALUATIONS_COPY = join(os.homedir(), '.pollis', 'databases', 'ModelEvaluations.duckdb');
+/** PollisATR, the models of automatic text recognition loaded in Pollis, written here and copied, as ModelEvaluations.duckdb is. */
+const POLLIS_ATR = join(os.homedir(), '.pollis', 'atr', 'PollisATR.duckdb');
+/** The copy of POLLIS_ATR that the Databases view and the duckdb> terminal read. */
+const POLLIS_ATR_COPY = join(os.homedir(), '.pollis', 'databases', 'PollisATR.duckdb');
 /** The fts extension, which the Julia extension of Pollis unpacks here at install. */
 const FTS = join(os.homedir(), '.pollis', 'duckdb', 'fts.duckdb_extension');
 /** The published benchmarks, which PollisBenchmarks.jl makes when the Julia REPL starts: of retrieval, a table of the queries and the documents of each. */
@@ -174,6 +178,24 @@ function storedSources(kept: unknown): AskOptionalSource[] {
 
 function sqlString(text: string): string {
 	return `'${text.replace(/'/g, `''`)}'`;
+}
+
+/** The settings of the training of a model, kept in PollisATR as JSON: each a text, number or yes or no; another kind of value as its JSON. */
+function atrSettings(json: string): Readonly<Record<string, AtrValue>> | null {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(json);
+	} catch {
+		return null;
+	}
+	if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+		return null;
+	}
+	const settings: Record<string, AtrValue> = {};
+	for (const [key, value] of Object.entries(parsed)) {
+		settings[key] = typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || value === null ? value : JSON.stringify(value);
+	}
+	return settings;
 }
 
 /**
@@ -418,6 +440,50 @@ const MODEL_EVALUATIONS_COLUMNS = {
 type EvaluationTable = keyof typeof MODEL_EVALUATIONS_COLUMNS;
 /** A row to write into a table of ModelEvaluations.duckdb, by its columns: a column left out is NULL. */
 type EvaluationRow<T extends EvaluationTable> = { readonly [column in typeof MODEL_EVALUATIONS_COLUMNS[T][number]]?: string | number | boolean | null };
+
+/**
+ * A database of the activity of Pollis, written by this process alone and copied for its readers: its file, its copy,
+ * the name it is attached as, the statements that make its tables, what the Databases view shows of each, and a table
+ * by which it is known to have been made.
+ */
+interface IActivityDatabase {
+	readonly file: string;
+	readonly copy: string;
+	readonly name: string;
+	readonly tables: readonly string[];
+	readonly comments: Readonly<Record<string, string>>;
+	readonly made: string;
+}
+
+const MODEL_EVALUATIONS_DATABASE: IActivityDatabase = {
+	file: MODEL_EVALUATIONS, copy: MODEL_EVALUATIONS_COPY, name: 'ModelEvaluations', tables: MODEL_EVALUATIONS_TABLES, comments: MODEL_EVALUATIONS_COMMENTS, made: 'runs',
+};
+
+/**
+ * The columns of the two tables of PollisATR.duckdb, of recognition and of segmentation models, in their order, each
+ * model a row known by the SHA-256 checksum of its file: where it comes from, how it reads, its training (its settings
+ * as JSON) and when it was first and last loaded.
+ */
+const ATR_COLUMNS = {
+	recognition_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'normalization', 'normalize_whitespace', 'seg_type', 'one_channel_mode', 'legacy_polygons', 'labels', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded'],
+	segmentation_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'topline', 'kinds', 'one_channel_mode', 'legacy_polygons', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded'],
+} as const;
+
+/** The SQL type of each column of PollisATR.duckdb; a column not named is VARCHAR. */
+const ATR_TYPES: Readonly<Record<string, string>> = {
+	sha256: 'VARCHAR PRIMARY KEY', normalize_whitespace: 'BOOLEAN', legacy_polygons: 'BOOLEAN', topline: 'BOOLEAN', labels: 'INTEGER', weights: 'BIGINT',
+	best_accuracy: 'DOUBLE', best_word_accuracy: 'DOUBLE', checkpoints: 'INTEGER', last_train_loss: 'DOUBLE', hyper_params: 'JSON', first_loaded: 'BIGINT', last_loaded: 'BIGINT',
+};
+
+const POLLIS_ATR_DATABASE: IActivityDatabase = {
+	file: POLLIS_ATR, copy: POLLIS_ATR_COPY, name: 'PollisATR',
+	tables: Object.entries(ATR_COLUMNS).map(([table, columns]) => `CREATE TABLE IF NOT EXISTS PollisATR.${table}(${columns.map(column => `"${column}" ${ATR_TYPES[column] ?? 'VARCHAR'}`).join(', ')})`),
+	comments: {
+		recognition_models: 'The recognition models loaded in Explore > Transcription (Step 4.3), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), how it reads (normalization, kind of line, colour mode, labels, weights), its training (best character and word accuracies on the lines set aside, checkpoints, last training loss, the settings as JSON), and when it was first and last loaded, in milliseconds since 1970.',
+		segmentation_models: 'The segmentation models loaded in Explore > Transcription (Step 4.1), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), what it finds (toplines or baselines, the kinds of line and region), its colour mode and weights, its training, and when it was first and last loaded, in milliseconds since 1970.',
+	},
+	made: 'recognition_models',
+};
 
 /** The kinds of run of ModelEvaluations.runs. */
 type EvaluationKind = 'answering' | 'embedding' | 'reranking' | 'benchmark';
@@ -1234,56 +1300,93 @@ class AskPollisIndex implements IAskPollisIndex {
 
 	/** Runs `task` with ModelEvaluations.duckdb attached, its tables made the first time. */
 	private withModelEvaluations<T>(task: (connection: DuckDBConnection) => Promise<T>): Promise<T> {
+		return this.withActivityDatabase(MODEL_EVALUATIONS_DATABASE, task);
+	}
+
+	/** Runs `task` with the database `database` attached, its tables made the first time, then lets it go and copies it. */
+	private withActivityDatabase<T>(database: IActivityDatabase, task: (connection: DuckDBConnection) => Promise<T>): Promise<T> {
 		return this.sequencer.queue(async () => {
-			fs.mkdirSync(dirname(MODEL_EVALUATIONS), { recursive: true });
+			fs.mkdirSync(dirname(database.file), { recursive: true });
 			const connection = await this.connect();
-			await connection.run(`ATTACH ${sqlString(MODEL_EVALUATIONS)} AS ModelEvaluations`);
+			await connection.run(`ATTACH ${sqlString(database.file)} AS ${database.name}`);
 			try {
-				const made = (await connection.runAndReadAll(`SELECT 1 FROM duckdb_tables() WHERE database_name = 'ModelEvaluations' AND table_name = 'runs'`)).getRowObjectsJson().length > 0;
-				for (const table of MODEL_EVALUATIONS_TABLES) {
+				const made = (await connection.runAndReadAll(`SELECT 1 FROM duckdb_tables() WHERE database_name = ${sqlString(database.name)} AND table_name = ${sqlString(database.made)}`)).getRowObjectsJson().length > 0;
+				for (const table of database.tables) {
 					await connection.run(table);
 				}
 				if (!made) {
-					for (const [table, comment] of Object.entries(MODEL_EVALUATIONS_COMMENTS)) {
-						await connection.run(`COMMENT ON TABLE ModelEvaluations.${table} IS ${sqlString(comment)}`);
+					for (const [table, comment] of Object.entries(database.comments)) {
+						await connection.run(`COMMENT ON TABLE ${database.name}.${table} IS ${sqlString(comment)}`);
 					}
 				}
 				return await task(connection);
 			} finally {
 				// Its changes written into the file itself, then the file let go and copied
-				await connection.run('CHECKPOINT ModelEvaluations').catch(() => undefined);
-				await connection.run('DETACH ModelEvaluations');
-				this.copyModelEvaluations();
+				await connection.run(`CHECKPOINT ${database.name}`).catch(() => undefined);
+				await connection.run(`DETACH ${database.name}`);
+				this.copyActivityDatabase(database);
 			}
 		});
 	}
 
-	/** The modification time of ModelEvaluations.duckdb when it was last copied; none before the first copy of this process. */
-	private modelEvaluationsCopied: number | undefined;
+	/** The modification time of each database of the activity of Pollis when it was last copied by this process, by its file. */
+	private readonly activityCopied = new Map<string, number>();
 
 	/**
-	 * Copies ModelEvaluations.duckdb to MODEL_EVALUATIONS_COPY when it has changed since the last copy, or has not been
-	 * copied by this process: written beside it, then renamed over it, so that a reader of the old copy keeps reading it
-	 * whole. Where the old copy cannot be replaced while it is open, as on Windows, it stays until the next change.
+	 * Copies the database `database` to its copy when it has changed since the last copy, or has not been copied by this
+	 * process: written beside it, then renamed over it, so that a reader of the old copy keeps reading it whole. Where
+	 * the old copy cannot be replaced while it is open, as on Windows, it stays until the next change.
 	 */
-	private copyModelEvaluations(): void {
+	private copyActivityDatabase(database: IActivityDatabase): void {
 		try {
-			const changed = fs.statSync(MODEL_EVALUATIONS).mtimeMs;
-			if (changed === this.modelEvaluationsCopied && fs.existsSync(MODEL_EVALUATIONS_COPY)) {
+			const changed = fs.statSync(database.file).mtimeMs;
+			if (changed === this.activityCopied.get(database.file) && fs.existsSync(database.copy)) {
 				return;
 			}
-			fs.mkdirSync(dirname(MODEL_EVALUATIONS_COPY), { recursive: true });
-			const partial = `${MODEL_EVALUATIONS_COPY}.${process.pid}.partial`;
-			fs.copyFileSync(MODEL_EVALUATIONS, partial);
+			fs.mkdirSync(dirname(database.copy), { recursive: true });
+			const partial = `${database.copy}.${process.pid}.partial`;
+			fs.copyFileSync(database.file, partial);
 			try {
-				fs.renameSync(partial, MODEL_EVALUATIONS_COPY);
-				this.modelEvaluationsCopied = changed;
+				fs.renameSync(partial, database.copy);
+				this.activityCopied.set(database.file, changed);
 			} finally {
 				fs.rmSync(partial, { force: true });
 			}
 		} catch {
-			// The runs stay in ModelEvaluations.duckdb; the copy is made again at the next change
+			// The rows stay in the database; the copy is made again at the next change
 		}
+	}
+
+	async atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]> {
+		const table = record.model_type === 'segmentation' ? 'segmentation_models' : 'recognition_models';
+		const columns: readonly string[] = ATR_COLUMNS[table];
+		return this.withActivityDatabase(POLLIS_ATR_DATABASE, async connection => {
+			// The weights kept again, by their checksum: every field replaced but when they were first loaded
+			if (typeof record.sha256 === 'string' && record.sha256) {
+				const now = Date.now();
+				const values: Readonly<Record<string, AtrValue | Readonly<Record<string, AtrValue>> | undefined>> = { ...record, first_loaded: now, last_loaded: now };
+				const statement = await connection.prepare(`INSERT INTO PollisATR.${table} (${columns.map(column => `"${column}"`).join(', ')}) VALUES (${columns.map((_, index) => `$${index + 1}`).join(', ')})
+					ON CONFLICT (sha256) DO UPDATE SET ${columns.filter(column => column !== 'sha256' && column !== 'first_loaded').map(column => `"${column}" = excluded."${column}"`).join(', ')}`);
+				statement.bind(columns.map(column => {
+					const value = values[column];
+					return value === undefined ? null : typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
+				}));
+				await statement.run();
+			}
+			const rows = (await connection.runAndReadAll(`SELECT * FROM PollisATR.${table} ORDER BY last_loaded DESC`)).getRowObjectsJson();
+			return rows.map(row => {
+				const fields: Record<string, AtrValue> = {};
+				for (const column of columns) {
+					const value = row[column];
+					// BIGINT columns are read as texts
+					fields[column] = column === 'first_loaded' || column === 'last_loaded' || column === 'weights'
+						? (value === null || value === undefined ? null : Number(value))
+						: typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? value : null;
+				}
+				const settings = row.hyper_params;
+				return { ...fields, model_type: record.model_type, sha256: typeof row.sha256 === 'string' ? row.sha256 : null, hyper_params: typeof settings === 'string' ? atrSettings(settings) : null };
+			});
+		});
 	}
 
 	/** Writes `rows` into the table `table` of ModelEvaluations, by one statement prepared for them all. */

@@ -202,6 +202,11 @@ makes after each change of `~/.pollis/ask/ModelEvaluations.duckdb`, which it wri
 it from saving a run.
 """
 const MODEL_EVALUATIONS_DB = joinpath(homedir(), ".pollis", "databases", "ModelEvaluations.duckdb")
+"""
+The PollisATR database, of the activity of Pollis: the models of automatic text recognition loaded in Explore >
+Transcription, a copy Pollis makes after each change of `~/.pollis/atr/PollisATR.duckdb`, which it writes.
+"""
+const ATR_DB = joinpath(homedir(), ".pollis", "databases", "PollisATR.duckdb")
 
 """The folder of the snapshots, one `<id>.<window>.json` per connection, watched by the Databases view."""
 const SESSIONS = joinpath(homedir(), ".pollis", "databases", "sessions")
@@ -564,7 +569,7 @@ excel, which the Julia extension installs where DuckDB keeps its extensions, are
 const DUCKDB_CONFIG = ["autoinstall_known_extensions" => "false", "autoload_known_extensions" => "true"]
 
 """The databases of Pollis, built in and of its activity, that `connect` attaches, read-only, under their own names."""
-builtins() = filter(isfile, [DATASETS_DB, RSS_DB, JOURNALS_DB, BRITANNICA_DB, LAROUSSE_DB, REFERENCES_DB, BENCHMARKS_DB, COMPETITIONS_DB, DOCUMENTS_DB, MODEL_EVALUATIONS_DB])
+builtins() = filter(isfile, [DATASETS_DB, RSS_DB, JOURNALS_DB, BRITANNICA_DB, LAROUSSE_DB, REFERENCES_DB, BENCHMARKS_DB, COMPETITIONS_DB, DOCUMENTS_DB, MODEL_EVALUATIONS_DB, ATR_DB])
 
 """
     connect(path = ":memory:"; name = "DuckDB", builtins = true, fts = true, show = true)

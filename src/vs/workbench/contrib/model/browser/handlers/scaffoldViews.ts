@@ -12,6 +12,7 @@ import { isAbsolute } from '../../../../../base/common/path.js';
 import { basename, dirname, extname, isEqual, joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
+import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
@@ -23,6 +24,7 @@ import { asWebviewUri } from '../../../webview/common/webview.js';
 import { IWebview } from '../../../webview/browser/webview.js';
 import { IModelInput, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
+import { AtrValue, ATR_MODELS_COMMAND_ID, IAtrModelRecord } from '../../../compose/common/askPollis.js';
 import { FileAccess } from '../../../../../base/common/network.js';
 
 /** Junicode 2 (SIL Open Font License, media/fonts/Junicode-OFL.txt), for the text read and the alphabet of a model. */
@@ -132,6 +134,31 @@ async function namedImage(name: string, file: URI, fileService: IFileService): P
 	return undefined;
 }
 
+/**
+ * The model in one row (`record`, as Seshat's `model_record` writes it) of a description of a model's weights, its
+ * values those of a cell of a table: a text, number, yes or no, or nothing; its settings of training each such a value.
+ */
+function atrRecord(value: unknown, modelType: 'recognition' | 'segmentation'): IAtrModelRecord | undefined {
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+		return undefined;
+	}
+	const cell = (item: unknown): AtrValue => typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean' ? item : item === null || item === undefined ? null : JSON.stringify(item);
+	const fields: Record<string, AtrValue> = {};
+	for (const [key, item] of Object.entries(value)) {
+		if (key !== 'hyper_params') {
+			fields[key] = cell(item);
+		}
+	}
+	const settings = (value as Record<string, unknown>).hyper_params;
+	const hyperParams: Record<string, AtrValue> | null = typeof settings === 'object' && settings !== null && !Array.isArray(settings) ? {} : null;
+	if (hyperParams) {
+		for (const [key, item] of Object.entries(settings as Record<string, unknown>)) {
+			hyperParams[key] = cell(item);
+		}
+	}
+	return { ...fields, model_type: modelType, sha256: typeof fields.sha256 === 'string' ? fields.sha256 : null, hyper_params: hyperParams };
+}
+
 export function createStepFilesWiring(
 	webview: IWebview,
 	disposables: DisposableStore,
@@ -142,6 +169,7 @@ export function createStepFilesWiring(
 	configurationService: IConfigurationService,
 	fileDialogService: IFileDialogService,
 	requestService: IRequestService,
+	commandService: ICommandService,
 ): { postDefaults(): Promise<void>; handle(message: StepFilesMessage): Promise<void> } {
 	const inputs = panelSteps(data).flatMap(step => step.inputs).filter(input => input.fileTypes?.length);
 
@@ -291,7 +319,7 @@ export function createStepFilesWiring(
 				const name = (alto ? /<(?:\w+:)?fileName>\s*(?<name>[^<]*?)\s*<\//.exec(text) : /<(?:\w+:)?Page\b[^>]*\bimageFilename="(?<name>[^"]*)"/.exec(text))?.groups?.name ?? '';
 				const image = await namedImage(name, file, fileService);
 				post({ found: true, shapes: lineShapes(text, alto), image: image ? pageUri(image) : undefined });
-			} else if (kind === 'model') {
+			} else if (kind === 'model' || kind === 'weights') {
 				// A recognition or segmentation model, as write_model_summary writes it: its layers, and its alphabet or the kinds
 				// of object it finds, drawn by the page
 				const json: unknown = JSON.parse(text);
@@ -308,7 +336,10 @@ export function createStepFilesWiring(
 				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
 				// The checks of check_model, when the description has them, drawn above the model's windows
 				const checks = typeof record.checks === 'object' && record.checks !== null && !Array.isArray(record.checks) ? record.checks : null;
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, checks, metadata: tables(record.metadata) } });
+				// The metadata of the weights: the model kept in PollisATR, with the models kept before, of its kind, in one table
+				const row = kind === 'weights' ? atrRecord(record.record, modelType) : undefined;
+				const models = row ? await commandService.executeCommand<readonly IAtrModelRecord[]>(ATR_MODELS_COMMAND_ID, row).catch(() => undefined) : undefined;
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, checks, metadata: tables(record.metadata) }, models: models ?? (row ? [row] : undefined), current: row?.sha256 ?? null, currentLabel: row?.label ?? null });
 			} else if (kind === 'alphabet') {
 				// The characters wanted of a transcription in one or more normalization forms, as write_alphabet writes them:
 				// each character with its code points, category, kind, note and count; a file of one form alone, without
@@ -414,8 +445,8 @@ export function createStepFilesWiring(
 				continue;
 			}
 			// A network from its VGSL is written as a model is, without the weights' alphabet or kinds of object; the
-			// metadata of a model's weights is read from its description
-			await watchView(view.key, view.kind === 'architecture' || view.kind === 'weights' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'textCompare' || view.kind === 'alphabet' ? view.kind : 'lineText', file);
+			// metadata of a model's weights is read from its description, and the model kept in PollisATR
+			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {

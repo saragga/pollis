@@ -260,7 +260,8 @@ export function registerPlutoCommands(): void {
 
 		const server = await ensurePlutoServer(fileService, environmentService, commandService, notificationService, progressService);
 		if (!server) { return; }
-		await openInPlutoBrowser(commandService, server.base, server.secret, `/open?path=${encodeURIComponent(nbUri.fsPath)}`);
+		// The notebook is Pollis's own, written from the user's click: run, not opened in Pluto's Safe preview
+		await openInPlutoBrowser(commandService, server.base, server.secret, `/open?path=${encodeURIComponent(nbUri.fsPath)}&execution_allowed=true`);
 	});
 
 	CommandsRegistry.registerCommand('pollis.action.newPlutoNotebook', async (accessor: ServicesAccessor) => {

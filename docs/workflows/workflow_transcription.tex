@@ -68,7 +68,8 @@ This drill-down explains each step and how it is done (\S\ref{sec:glance} to \S\
 collections of transcribed pages that models learn from (\S\ref{sec:training}); what the Transcription page does in
 Pollis, under \ui{Explore}\gt\ui{Transcription} (\S\ref{sec:pollis}); Seshat.jl, the Julia package that does the
 work, and which can also train a model further on new pages (\S\ref{sec:historicalatr}); and an example with a
-printed book, Newton's Principia (\S\ref{sec:print}).
+printed book, Newton's Principia (\S\ref{sec:print}); and the fields Seshat.jl reads, from medieval
+manuscripts to Leonardo da Vinci's codices (\S\ref{sec:fields}).
 \end{nbox}
 
 {\setlength{\parskip}{0pt}\tableofcontents}
@@ -920,10 +921,33 @@ Pluto brings the earlier steps with it in the same way.
     (\dcite{CPVCC...2024a}{Clérice et al. (2024)}), each cited for the work that describes its weights; or \ui{Import},
     a \file{.safetensors} or \file{.mlmodel} file of your own, such as a model you trained further with
     \texttt{fine\_tune}. Once the weights are loaded, the code saves a description of the model
-    (\file{segmentation.weights.json} or \file{recognition.weights.json}). In 4.3, the window \ui{Weights Metadata} under
-    the code shows the information stored with the reading model's weights, two entries to a row, in three rows: \ui{Letters with Accents} (how it writes them, NFD or NFC), whether several spaces are read as one, the kind
-    of lines it reads, \ui{Sees the Page In} (shades of grey for CATMuS Medieval), its best accuracy during training, measured on lines
-    set aside for the purpose (94.85\% for CATMuS Medieval), and how many times that accuracy was measured (135).
+    (\file{segmentation.weights.json} or \file{recognition.weights.json}). In 4.1 and 4.3, the window \ui{Weights
+    Metadata} under the code shows the information stored with the model's weights as one row of a table of every
+    line-finding model, or every reading model, loaded so far. The table is kept in PollisATR, a database of Pollis
+    (in \ui{Pollis Activity} of the Databases view), one table for each kind of model, a model being known by the SHA-256 checksum of
+    its file, so that loading it again updates its row rather than adding one. The row of the model just loaded is
+    highlighted and brought into view; a click on a column's title sorts the table by it. Every entry of the
+    metadata is a column, shown even when it is empty:
+    \begin{itemize}
+      \item \ui{Model}, a label: \texttt{catmus-medieval-1.6.2} and \texttt{default-segmentation} for the default
+        models; for a model fine-tuned with \texttt{fine\_tune}, the label of the model it started from and the name
+        given at fine-tuning, after a colon, such as \texttt{catmus-medieval-1.6.2:czech}; the name of the file
+        otherwise;
+      \item where it comes from: \ui{Languages Trained On}, \ui{Lines Trained On}, \ui{Fine-Tuned From} and
+        \ui{References}, the keys in PollisReferences of the articles that describe it (\texttt{CPVCC...2024a} for
+        CATMuS Medieval, \texttt{Kie2020a} for the default line-finding model);
+      \item for a reading model, how it reads: \ui{Letters with Accents} (NFD or NFC), whether several spaces are read
+        as one, the kind of lines it reads, \ui{Sees the Page In} (shades of grey for CATMuS Medieval) and the
+        characters it can write; for a line-finding model, whether it draws lines along the bottom or the top of the
+        letters, and the kinds of line and region it finds;
+      \item how it was trained: its best accuracy and best word accuracy, measured on lines set aside for the purpose
+        (94.85\% for CATMuS Medieval), how many times accuracy was measured (135), the loss on the training lines
+        when last measured, and each setting of its training, such as the learning rate and the lines in a batch;
+      \item the file, its checksum, and when the model was first and last loaded.
+    \end{itemize}
+    Kraken's model files say nothing of languages, training lines or articles; Seshat.jl knows them for the two
+    default models, which it recognises by their checksum, and \texttt{fine\_tune} writes them into the models it
+    trains. For a model of another origin they are empty.
 
     Step 4.2 makes one test, and 4.4 three:
     \begin{enumerate}
@@ -1217,7 +1241,11 @@ end
 \texttt{load\_model(:catmus\_medieval)} & The CATMuS Medieval reading model, with its weights; step 4.3 \\
 \texttt{load\_model(path)} & A reading model from its file, in Core ML (\file{.mlmodel}) or safetensors
   (\file{.safetensors}) format \\
-\texttt{write\_model\_summary(path, model)} & The description of a model that the windows of step 4 show \\
+\texttt{write\_model\_summary(path, model; source)} & The description of a model that the windows of step 4 show,
+  with its row of \ui{Weights Metadata}; \texttt{source} is the file it was loaded from \\
+\texttt{model\_record(model; source)} & A model as one row: its label, the languages and lines it was trained on, its
+  references, its accuracy in training and each setting of its training, every entry of its metadata even when empty;
+  steps 4.1 and 4.3 keep it in PollisATR \\
 \texttt{write\_vgsl\_summary(path, vgsl)} & The description of the network a VGSL code describes, built with weights
   of zero, that the windows of step 3 show \\
 \texttt{segment(segmenter, image)} & The lines and blocks of text of a page image, in reading order; step 5.1 \\
@@ -1258,6 +1286,9 @@ The page image & JPEG, PNG or TIFF, at the place the lines file gives, or next t
 A lines file, \file{.xml} & ALTO or PAGE: the name of the image and its lines; read by step 6.1 \\
 \file{<model>.weights.json}, \file{<model>.model.json} & Saved by step 4: the description of a model, with the
   information stored with its weights, or with the tests, that the windows of step 4 show \\
+\file{PollisATR.duckdb} & Pollis's database of the models loaded in steps 4.1 and 4.3, one row to a model, in
+  \file{\textasciitilde/.pollis/databases}; the tables \texttt{segmentation\_models} and
+  \texttt{recognition\_models}, read by \ui{Weights Metadata} \\
 \file{<lines file>.transcription.json} & Saved next to the lines file by step 6.4: the image and, for each line, its
   identifier, baseline, outline, the text read, the lines file's own transcription, and the text read split into
   stretches of one colour of ink \\
@@ -1577,7 +1608,7 @@ aligned = align_text(model, page, read("p024.txt", String); restore = "æÆ")
 write_texts("p024.alto.xml", "p024.gt.xml", aligned)
 \end{lstlisting}
 
-\subsection{Fine-tuning}
+\subsection{Fine-tuning}\label{sec:finetune}
 \texttt{fine\_tune} trains a reading model further on the lines of transcribed ALTO or PAGE files. It uses the same
 settings as the training the models were first made with (\S\ref{sec:models-origin}), except for the number of lines
 in a batch:
@@ -1757,7 +1788,11 @@ files, in either format, are \texttt{LineRecognizer} and \texttt{BaselineSegment
 The model \texttt{fine\_tune} returns carries the metadata of a trained model: the validation accuracies of each epoch
 up to the best, whether its training lines were grey or in colour, and its alphabet and VGSL code. The settings of the
 model's earlier training, including the Unicode form of its texts, are kept, so that a model trained again writes its
-texts as before.
+texts as before. It also carries where it comes from, in the entry \texttt{seshat} of its metadata: a label, the
+label and references of the model it started from, the folders of the lines it was trained on, and the
+languages given with \texttt{languages}. The label is that of the model it started from and the name given with
+\texttt{label}, after a colon (\texttt{catmus-medieval-1.6.2:czech} for \texttt{label = "czech"}); step 4.3 shows them
+in \ui{Weights Metadata}.
 
 \subsection{Checks against PyTorch}\label{sec:historicalatr-checks}
 Seshat.jl was checked against PyTorch and Kraken, on the same lines, to see that it calculates the same numbers.
@@ -1883,6 +1918,115 @@ Where TCP's way of writing differs from the page, the model learns TCP's: s for 
 characters and the metadata of its training. It reads the 191 lines that the default line-finding model finds on pages
 9, 37, 141, 306 and 478 with the same text as Seshat, on every line.
 
+\section{Fields of application}\label{sec:fields}
+Seshat.jl reads any document that a Kraken model can read, so its fields are set by the documents, not by the program.
+What changes from one field to the next is the script, the language, the layout of the page and the direction of
+writing, and these decide the reading model, the settings of the Transcription page and whether the model needs
+training further on pages of the document itself. Four fields follow, each with its documents, what is particular to
+them, the model and settings that suit them, and the error rates where they have been measured.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}L>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}@{}}
+\toprule
+\textbf{Field} & \textbf{Documents} & \textbf{Reading model} & \textbf{Direction} & \textbf{Measured} \\
+\midrule
+Medieval manuscripts & The test pages of the ICDAR 2026 competition; the \emph{Très Riches Heures} and the
+  \emph{Belles Heures} of the Duke of Berry & CATMuS Medieval & Left to Right & \S\ref{sec:evaluation} \\
+Early printed books & Newton's \emph{Principia}; Shakespeare's First Folio; Galileo's \emph{Sidereus Nuncius},
+  \emph{Dialogo} and \emph{Discorsi} & CATMuS-Print, trained further & Left to Right & \S\ref{sec:print} \\
+Leonardo da Vinci's codices & The Codex Atlanticus, the Codex Arundel, the Codex Leicester, the Forster codices and
+  the Paris manuscripts & CATMuS Medieval, trained further & Mirror Writing & -- \\
+Classical works in medieval copies & Lucretius in the Leiden manuscripts; Homer's \emph{Iliad} in the Venetus A;
+  Plato in the Clarke Plato & CATMuS Medieval for Latin; a model of Greek & Left to Right & -- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Medieval manuscripts}
+CATMuS Medieval (\S\ref{sec:recognition}) is made for this field: it learnt from manuscripts in Old and Middle French,
+Latin, Spanish and the other languages of Spain, and Italian, and it transcribes letter by letter as written, the
+abbreviations kept. On the test pages of the ICDAR 2026 competition, as it is, it reads 9.30\% of characters wrong
+in French, Latin and Spanish, 7.92\% in Occitan and 25.92\% in Czech, two languages it never learnt
+(\S\ref{sec:evaluation}). A
+manuscript in a language or a hand it reads poorly is the case for \texttt{fine\_tune}: a few pages of it transcribed by
+hand, and the model trained further on them, keeps the label of CATMuS Medieval with a name of its own, such as
+\texttt{catmus-medieval-1.6.2:czech}.
+
+The two books of hours of John, Duke of Berry, are among the most famous manuscripts of the Middle Ages. A \emph{book of
+hours} holds the prayers a lay person said through the day, in Latin, opened by a calendar of the feasts of the year.
+The \emph{Belles Heures} (The Metropolitan Museum of Art, The Cloisters, New York, 54.1.1) were painted by the Limbourg
+brothers from about 1405 to 1409. The \emph{Très Riches Heures} (Musée Condé, Chantilly, MS 65) were begun by the same
+brothers about 1411 and left unfinished at their deaths and the Duke's in 1416; Jean Colombe completed them about 1485
+to 1489. Their text is Latin, in a large Gothic book hand, which CATMuS Medieval reads as it is (\ui{Left to Right}).
+What is particular to them is the page: most of it is painting, with a few lines of text under a miniature and within
+borders of foliage, so the line-finding model meets more pictures than writing, and may take a painted border for a line
+or miss a short line beside a picture. The first letter of each text is a painted initial, several lines high, which a
+reading model may leave out. Their rubrics, the titles and directions written in red, are what step 6.3 tells apart
+from the black of the prayers (\S\ref{sec:beyond}); the calendar writes the great feasts in red or in gold, and gold is
+not one of the colours step 6.3 finds.
+
+\subsection{Early printed books: Latin, English and Italian}
+A printed page is easier to read than a handwritten one: every letter of a fount has one shape. A model of handwriting
+reads it poorly all the same, as CATMuS Medieval does the \emph{Principia} (\S\ref{sec:print}), because the letters
+of print, the long s (ſ), the ligatures, roman and italic, and the conventions of printers are not those of
+manuscripts. CATMuS-Print, trained further on fourteen pages of the \emph{Principia}, went from 1.30\% of characters
+wrong to 0.29\% on the pages kept back; the same way, a typed edition cut into lines by \texttt{align\_text}
+(\S\ref{sec:historicalatr-align}) and \texttt{fine\_tune}, suits the books below.
+
+Shakespeare's plays are read in their first printings: the quartos, printed one play at a time in his lifetime, and the
+First Folio of 1623, \emph{Mr. William Shakespeares Comedies, Histories, \& Tragedies}, printed in London for Edward
+Blount and Isaac Jaggard, of which libraries such as the Folger Shakespeare Library and the Bodleian Library have
+photographed copies. Their English is Early Modern English, in roman type with the long s, u and v written by their place
+in the word (\emph{vnto}, \emph{haue}), and i for j. The Folio prints two columns to a page, with the speakers' names
+shortened at the start of their speeches and stage directions in italic, so the line-finding model has to keep the
+columns apart and read them one after the other. A typed edition, such as EEBO-TCP's, gives the ground truth, with
+the conventions to check as for the \emph{Principia}.
+
+Galileo wrote in Latin and in Italian. The \emph{Sidereus Nuncius} (Venice, 1610), in Latin, describes what his
+telescope showed, with engravings of the Moon and drawings of stars among the lines. The \emph{Dialogo sopra i due
+massimi sistemi del mondo} (Florence, 1632) is in Italian, a conversation among Salviati, Sagredo and Simplicio, with
+notes in the margins in italic beside the text and woodcut diagrams. The \emph{Discorsi e dimostrazioni matematiche
+intorno a due nuove scienze} (Leiden, Elsevier, 1638) is in Italian with a treatise in Latin within it, so that one page
+can hold both languages. Italian brings its accented letters (à, è, ò) and the conventions of Italian printers; the
+notes in the margins are lines of their own to the line-finding model, and their place in the reading order needs
+checking against the page.
+
+\subsection{Leonardo da Vinci's codices}
+Leonardo's notebooks, thousands of pages written from about 1478 to his death in 1519, were scattered after it and
+gathered again into codices. The Codex Atlanticus (Biblioteca Ambrosiana, Milan), the largest, has 1,119 leaves, put
+together by the sculptor Pompeo Leoni at the end of the 16th century. The Codex Arundel (British Library, Arundel MS 263)
+gathers papers of some forty years, and the British Library has photographed it whole. The Codex Leicester, 72 pages on
+water, the Earth and the light of the Moon, is privately owned. The three Forster codices are in the Victoria and Albert
+Museum, London, and the twelve Paris manuscripts, lettered A to M, in the Institut de France.
+
+Leonardo wrote them in mirror writing, with his left hand: \ui{Mirror Writing} turns each page over before its lines
+are found and read (\S\ref{sec:directions}). His language is the Italian of Florence in his own spelling: words joined
+or cut where modern Italian does not join or cut them, few accents, his own short forms. His hand is his own too, and
+CATMuS Medieval, which learnt Italian from other hands, reads a personal hand poorly: transcribed pages of the codices,
+from the diplomatic transcriptions published for them, train it further. The pages bring their own difficulties:
+notes around drawings and within them, lines at an angle or upside down as the page was turned, ink faded to brown, and
+the occasional line written the ordinary way, which is backwards on the turned page.
+
+\subsection{Classical works in medieval copies}
+The works of Greek and Latin antiquity survive, for the most part, in copies made in the Middle Ages, centuries after
+their authors. Latin ones are often in Carolingian minuscule, the clear, rounded hand of the 9th century: Lucretius's
+\emph{De rerum natura}, for example, is known above all from two manuscripts of that century in Leiden University
+Library, the \emph{Oblongus} (Voss.\ Lat.\ F.\ 30) and the \emph{Quadratus} (Voss.\ Lat.\ Q.\ 94). CATMuS Medieval reads
+Latin; what is particular here is the layout of verse, one line of verse to a line of the page, which suits finding the
+lines, and the glosses, notes added between the lines and in the margins by later readers, which the line-finding model
+finds as lines of their own.
+
+Greek is another script, with its own letters, accents and breathings, and its own short forms and joined letters.
+CATMuS Medieval learnt from manuscripts in the Latin alphabet, so a Greek page needs a model of Greek: one trained on
+Greek manuscripts, or CATMuS Medieval trained further on transcribed Greek pages with new outputs for the letters it
+lacks (\texttt{resize = :new} or \texttt{:union}, \S\ref{sec:finetune}); Coverage (step 4.4) lists, before
+reading, the characters of a document alphabet that the model cannot write (\S\ref{sec:alphabets}). The Clarke Plato
+(Bodleian Library, Oxford, MS. E. D. Clarke 39), copied in 895, is among the oldest dated Greek manuscripts in
+minuscule. The Venetus A of the \emph{Iliad} (Biblioteca Nazionale Marciana, Venice, Gr.\ Z.\ 454), of the 10th
+century, puts Homer's text in the middle of the page and the \emph{scholia}, the notes of ancient commentators, in
+smaller writing around it and between the lines: the line-finding model has to tell text from commentary, and the
+reading order to keep them apart.
+
 \section{Menu items}\label{sec:menu}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}L@{}}
@@ -1942,7 +2086,7 @@ characters and the metadata of its training. It reads the 191 lines that the def
 \item[LSTM] Long short-term memory, a layer that reads a sequence one point at a time and keeps a memory; at each point, small switches (\emph{gates}) decide what to keep, what to forget and what to add (\dcite{HS1997a}{Hochreiter and Schmidhuber (1997)}). In a reading model, it lets the reading of one column of a line use what lies in the columns around it.
 \item[Max pooling] A layer that keeps the largest number in each small square of an image; over squares of 2 by 2, it halves the height and the width.
 \item[Medieval Unicode Font Initiative (MUFI)] The initiative that lists the characters of medieval texts in the Latin alphabet, and gives those Unicode lacks a code in Unicode's Private Use Area, the same in every font that follows its recommendation, Junicode among them (\dcite{Hau2015a}{Haugen (2015)}). The abbreviation sign U+F1AC of CATMuS Medieval's transcriptions is one of them.
-\item[Metadata] Information stored with a model's weights about the model: for example, how it writes letters with accents, the kind of lines it reads and its best accuracy in training. Step 4.3 shows the reading model's as \ui{Weights Metadata}.
+\item[Metadata] Information stored with a model's weights about the model: for example, how it writes letters with accents, the kind of lines it reads and its best accuracy in training. Steps 4.1 and 4.3 show it as one row of \ui{Weights Metadata}, a table of every model loaded so far, kept in PollisATR.
 \item[METS] Metadata Encoding and Transmission Standard, a file format (in XML), kept with the Library of Congress, that describes a digitised object, such as a manuscript or a book, as a whole: its files, such as the images of its pages and their ALTO files, their order, and what is known about it. Libraries often deliver METS and ALTO together.
 \item[Model] A trained neural network: its architecture, its weights and, for reading, its alphabet, saved together in a model file, \texttt{.mlmodel} or \texttt{.safetensors}.
 \item[Model alphabet] The set of characters a reading model can write, one for each output of its last layer, fixed by the pages it was trained on and stored in its file (\S\ref{sec:alphabets}).
