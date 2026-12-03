@@ -186,9 +186,15 @@ purpose = "Angle variance degrades less than distances as dimension grows"
 
 [[inputs]]
 id = "data"
-label = "Data (X)"
-tooltip = "Numeric matrix with observations in rows and features in columns (n x p). The detectors expect observations in columns, so the code passes permutedims(X). The default, X, is the Wine data from PollisDatasets: 161 wines by 13 chemical measurements, standardised, with every tenth wine kept aside as X_new."
-default = "X"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each. Every tenth row is kept aside as new data, and the measurements are standardised with the mean and standard deviation of the others."
+default = "wine"
+
+[[inputs]]
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not variables of the matrix, separated by commas, such as labels or identifiers."
+default = "cultivar"
 
 [[inputs]]
 id = "k"
@@ -242,18 +248,19 @@ label = "Enhanced ABOD"
 model = "knn"
 code = '''
 using OutlierDetection, OutlierDetectionNeighbors, Statistics
-{{?data=X}} using PollisDatasets
+using PollisDatasets
 
-{{?data=X}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?data=X}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?data=X}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?data=X}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?data=X}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?data=X}} X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by proline, in the hundreds
-{{?data=X}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by the variable of the largest scale
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
 detector = KNNDetector(k={{k}}, reduction=:{{reduction}})  # distance to the k nearest neighbours
-model, scores = OutlierDetection.fit(detector, permutedims({{data}}); verbosity=0)  # observations in columns
+model, scores = OutlierDetection.fit(detector, permutedims(X); verbosity=0)  # observations in columns
 
 threshold = quantile(scores, 1 - {{contam}})  # flag the top {{contam}} of scores
 outliers  = findall(scores .> threshold)  # row indices of the flagged points
@@ -264,18 +271,19 @@ println("Outliers detected: ", length(outliers))
 model = "lof"
 code = '''
 using OutlierDetection, OutlierDetectionNeighbors, Statistics
-{{?data=X}} using PollisDatasets
+using PollisDatasets
 
-{{?data=X}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?data=X}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?data=X}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?data=X}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?data=X}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?data=X}} X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by proline, in the hundreds
-{{?data=X}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by the variable of the largest scale
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
 detector = LOFDetector(k={{k}})  # local reachability density relative to the neighbours
-model, scores = OutlierDetection.fit(detector, permutedims({{data}}); verbosity=0)  # observations in columns
+model, scores = OutlierDetection.fit(detector, permutedims(X); verbosity=0)  # observations in columns
 
 threshold = quantile(scores, 1 - {{contam}})  # LOF near 1 is normal, well above 1 is outlying
 outliers  = findall(scores .> threshold)  # row indices of the flagged points
@@ -286,18 +294,19 @@ println("Outliers detected: ", length(outliers))
 model = "cof"
 code = '''
 using OutlierDetection, OutlierDetectionNeighbors, Statistics
-{{?data=X}} using PollisDatasets
+using PollisDatasets
 
-{{?data=X}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?data=X}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?data=X}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?data=X}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?data=X}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?data=X}} X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by proline, in the hundreds
-{{?data=X}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by the variable of the largest scale
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
 detector = COFDetector(k={{k}})  # average chaining distance relative to the neighbours
-model, scores = OutlierDetection.fit(detector, permutedims({{data}}); verbosity=0)  # observations in columns
+model, scores = OutlierDetection.fit(detector, permutedims(X); verbosity=0)  # observations in columns
 
 threshold = quantile(scores, 1 - {{contam}})  # flag the top {{contam}} of scores
 outliers  = findall(scores .> threshold)  # row indices of the flagged points
@@ -308,18 +317,19 @@ println("Outliers detected: ", length(outliers))
 model = "abod"
 code = '''
 using OutlierDetection, OutlierDetectionNeighbors, Statistics
-{{?data=X}} using PollisDatasets
+using PollisDatasets
 
-{{?data=X}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?data=X}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?data=X}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?data=X}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?data=X}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?data=X}} X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by proline, in the hundreds
-{{?data=X}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X = (W_train .- mu) ./ sd;  # standardised: distances would otherwise be dominated by the variable of the largest scale
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
 detector = ABODDetector(k={{k}}, enhanced={{enhanced}})  # inverted variance of angles to pairs of neighbours
-model, scores = OutlierDetection.fit(detector, permutedims({{data}}); verbosity=0)  # observations in columns
+model, scores = OutlierDetection.fit(detector, permutedims(X); verbosity=0)  # observations in columns
 
 threshold = quantile(scores, 1 - {{contam}})  # high score = small angle variance = outlying
 outliers  = findall(scores .> threshold)  # row indices of the flagged points
@@ -339,8 +349,8 @@ using Plots, Statistics
 
 threshold = quantile(scores, 1 - {{contam}})
 flagged   = scores .> threshold
-scatter({{data}}[:, 1], {{data}}[:, 2], zcolor=scores, markerstrokewidth=0, label="Score", xlabel="Feature 1", ylabel="Feature 2")
-scatter!({{data}}[flagged, 1], {{data}}[flagged, 2], marker=:x, markersize=6, color=:red, label="Flagged")
+scatter(X[:, 1], X[:, 2], zcolor=scores, markerstrokewidth=0, label="Score", xlabel="Feature 1", ylabel="Feature 2")
+scatter!(X[flagged, 1], X[flagged, 2], marker=:x, markersize=6, color=:red, label="Flagged")
 '''
 
 [[actionGroups.actions]]
@@ -371,7 +381,7 @@ using OutlierDetection, OutlierDetectionNeighbors, Statistics, Plots
 {{?model=cof}}Detector = k -> COFDetector(k=k)
 {{?model=abod}}Detector = k -> ABODDetector(k=k, enhanced={{enhanced}})
 function flagged_set(k)
-	_, s = OutlierDetection.fit(Detector(k), permutedims({{data}}); verbosity=0)
+	_, s = OutlierDetection.fit(Detector(k), permutedims(X); verbosity=0)
 	Set(findall(s .> quantile(s, 1 - {{contam}})))
 end
 
@@ -427,7 +437,7 @@ using OutlierDetection, OutlierDetectionNeighbors, Statistics
 detectors = [knn, LOFDetector(k={{k}}), COFDetector(k={{k}}), abod]
 labels    = ["KNN", "LOF", "COF", "ABOD"]
 flags = reduce(hcat, map(detectors) do d
-	_, s = OutlierDetection.fit(d, permutedims({{data}}); verbosity=0)
+	_, s = OutlierDetection.fit(d, permutedims(X); verbosity=0)
 	s .> quantile(s, 1 - {{contam}})
 end)
 votes = vec(sum(flags, dims=2))
@@ -447,7 +457,7 @@ using OutlierDetection, OutlierDetectionNeighbors, StatsBase
 {{?model=abod}}abod = ABODDetector(k={{k}}, enhanced={{enhanced}})
 {{?model!=abod}}abod = ABODDetector(k={{k}})
 detectors = [knn, LOFDetector(k={{k}}), COFDetector(k={{k}}), abod]
-S = reduce(hcat, [OutlierDetection.fit(d, permutedims({{data}}); verbosity=0)[2] for d in detectors])
+S = reduce(hcat, [OutlierDetection.fit(d, permutedims(X); verbosity=0)[2] for d in detectors])
 display(corspearman(S))  # rows and columns: KNN, LOF, COF, ABOD
 '''
 
@@ -476,7 +486,7 @@ code = '''
 using Statistics
 
 top = argmax(scores)
-z   = ({{data}}[top, :] .- vec(mean({{data}}, dims=1))) ./ vec(std({{data}}, dims=1))  # z-score per feature
+z   = (X[top, :] .- vec(mean(X, dims=1))) ./ vec(std(X, dims=1))  # z-score per feature
 for j in sortperm(abs.(z), rev=true)
 	println("feature ", j, "  z = ", round(z[j], digits=2))  # large |z| drives the distance
 end
