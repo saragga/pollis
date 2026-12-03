@@ -221,40 +221,47 @@ text = "ROC Analysis"
 detail = "receiver operating characteristic curve, AUC and optimal Youden threshold from a probability score vector (MLJ.jl)"
 
 [[inputs]]
-id = "ytrue"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset holding the true labels, the predicted labels and the scores. The default: a simulated classifier's output on 1000 held-out cases, one in five positive; datasetinfo(\"sim_clf\") shows how it was made."
+default = "sim_clf"
+
+[[inputs]]
+id = "truth"
 label = "True Labels"
-tooltip = "n-element categorical vector of true class labels. Must match the length of the predicted labels or score vector.\nThe default is a simulated classifier's output from PollisDatasets: datasetinfo(\"sim_clf\") shows how it was made."
+tooltip = "Column of the true class labels (two classes). The default: y, yes or no."
 default = "y"
 
 [[inputs]]
-id = "ypred"
+id = "predicted"
 label = "Predicted Labels"
-tooltip = "n-element categorical vector of hard predicted class labels, e.g., from predict_mode(mach, X_test) in MLJ.jl."
+tooltip = "Column of the hard predicted labels, on the same classes. The default: yhat, the prediction at a threshold of 0.5."
 default = "yhat"
 models = ["metrics"]
 
 [[inputs]]
-id = "scores"
-label = "Score Vector"
-tooltip = "n-element vector of predicted probability scores ∈ [0, 1] for the positive class, e.g., pdf.(predict(mach, X_test), pos_class)."
-default = "scores"
+id = "score"
+label = "Scores"
+tooltip = "Column of the predicted probabilities (or scores) of the positive class, the last class in sorted order. The default: score, the probability of yes."
+default = "score"
 models = ["roc"]
 
 [[codeBranches]]
 model = "metrics"
 code = '''
 using MLJ
-{{?ytrue=y}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?ytrue=y}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
-{{?ytrue=y}} y, yhat, scores = d.y, d.yhat, d.score;  # true labels, predictions at 0.5, scores for "yes". Replace them with your own.
+{{?data=sim_clf}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
+{{?data!=sim_clf}} d = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+y, yhat = d.{{truth}}, d.{{predicted}};  # true and predicted labels
 
-y_raw     = {{ytrue}}  # ground truth labels (two classes)
+y_raw     = y  # ground truth labels (two classes)
 pos_class = last(sort(unique(y_raw)))  # positive class; set it explicitly, for example pos_class = "default"
 neg_class = only(filter(!=(pos_class), unique(y_raw)))
 lv        = [neg_class, pos_class]  # MLJ binary measures treat the second (last) level as the positive class
 y_c       = categorical(y_raw, levels=lv, ordered=true)
-yhat_c    = categorical({{ypred}}, levels=lv, ordered=true)  # predicted labels on the same levels
+yhat_c    = categorical(yhat, levels=lv, ordered=true)  # predicted labels on the same levels
 
 cm  = confmat(yhat_c, y_c)  # confusion matrix, positive class last
 acc = accuracy(yhat_c, y_c)  # (TP + TN) / n
@@ -275,14 +282,15 @@ println("MCC:       ", round(mcc, digits=3))
 model = "roc"
 code = '''
 using MLJ
-{{?ytrue=y}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?ytrue=y}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
-{{?ytrue=y}} y, yhat, scores = d.y, d.yhat, d.score;  # true labels, predictions at 0.5, scores for "yes". Replace them with your own.
+{{?data=sim_clf}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
+{{?data!=sim_clf}} d = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+y, scores = d.{{truth}}, d.{{score}};  # true labels and scores of the positive class
 
-y_raw     = {{ytrue}}  # ground truth labels (two classes)
+y_raw     = y  # ground truth labels (two classes)
 pos_class = last(sort(unique(y_raw)))  # positive class: the scores must be the predicted probabilities (or scores) of THIS class; set it explicitly if needed
-scores    = Float64.({{scores}})
+scores    = Float64.(scores)
 
 fprs, tprs, ts = Functions.roc_curve(scores, y_raw, pos_class)  # ROC coordinates at each distinct score threshold (descending)
 auc_val        = Functions.auc(scores, y_raw, pos_class)  # area under the ROC curve (Mann-Whitney U statistic)
@@ -314,9 +322,9 @@ desc = "Precision and recall at every distinct score threshold (no 0 to 1 grid, 
 code = '''
 using MLJ, Plots
 
-y_raw     = {{ytrue}}
+y_raw     = y
 pos_class = last(sort(unique(y_raw)))  # positive class; must match the class the scores refer to
-scores    = Float64.({{scores}})
+scores    = Float64.(d.{{score}})
 
 recs, precs, ts = Functions.precision_recall_curve(scores, y_raw, pos_class)  # note the order: recalls first
 base = count(==(pos_class), y_raw) / length(y_raw)  # precision of a random classifier
@@ -332,12 +340,12 @@ desc = "Print per-class sample counts and proportions; with strong imbalance, ju
 code = '''
 using StatsBase
 
-counts  = countmap({{ytrue}})  # occurrences per class
+counts  = countmap(y)  # occurrences per class
 classes = sort(collect(keys(counts)))  # sorted class labels
 
 for cls in classes
     n = counts[cls]  # samples in this class
-    f = round(100n / length({{ytrue}}), digits=1)  # percentage
+    f = round(100n / length(y), digits=1)  # percentage
     println(cls, ": ", n, " (", f, " pct)")
 end
 # Resampling (over- or under-sampling) changes the predicted probabilities; with proper scoring rules (log loss,
@@ -355,8 +363,8 @@ desc = "Matthews Correlation Coefficient ranges from -1 to +1 and uses all four 
 code = '''
 using MLJ
 
-lv_  = sort(unique({{ytrue}}))  # MCC is symmetric in the two classes, so the level order does not matter here
-mcc  = matthews_correlation(categorical({{ypred}}, levels=lv_), categorical({{ytrue}}, levels=lv_))
+lv_  = sort(unique(y))  # MCC is symmetric in the two classes, so the level order does not matter here
+mcc  = matthews_correlation(categorical(d.{{predicted}}, levels=lv_), categorical(y, levels=lv_))
 
 println("MCC = ", round(mcc, digits=3))
 println("-1  = perfect anti-prediction")
@@ -372,9 +380,9 @@ desc = "Compare model ranking against a random baseline; lift > 1 means the clas
 code = '''
 using Statistics, Plots
 
-y_raw     = {{ytrue}}
+y_raw     = y
 pos_class = last(sort(unique(y_raw)))  # positive class: must be the class the scores refer to, or lift falls below 1
-ord       = sortperm({{scores}}, rev=true)  # sort by descending score
+ord       = sortperm(d.{{score}}, rev=true)  # sort by descending score
 ysort     = y_raw[ord]  # true labels in score order
 base      = mean(y_raw .== pos_class)  # positive class base rate
 lift      = cumsum(ysort .== pos_class) ./ (1:length(y_raw)) ./ base  # cumulative lift at each rank
