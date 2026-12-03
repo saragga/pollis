@@ -154,16 +154,31 @@ text = "Is system A better than B?"
 detail = "paired over documents: t-test and Wilcoxon signed-rank (HypothesisTests) and a paired bootstrap interval (Bootstrap.jl) for the F difference"
 
 [[inputs]]
-id = "candidates"
-label = "Candidates (System A)"
-tooltip = "A vector of strings: the summary written by the system for each document. Example: summaries = [\"the bank raised rates\", ...]. The default, summaries, comes from The Pollis Guide in PollisDatasets: for each of its 19 topics, the first sentence of every section; gold is the topic's introduction and summaries_b the last sentence of every section."
-default = "summaries"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row: its summaries and its reference. The default: The Pollis Guide, whose 19 topics the example summarises with the first sentence of each section (System A) or the last (System B), the topic's introduction being the reference."
+default = "pollis_guide"
 
 [[inputs]]
-id = "references"
+id = "cand-col"
+label = "Candidates (System A)"
+tooltip = "Column of the summaries written by the system, one per document."
+default = "candidate"
+when = "data!=pollis_guide"
+
+[[inputs]]
+id = "ref-col"
 label = "References"
-tooltip = "One entry per document, in the same order: a reference string, or a vector of strings when there are several references. Example: gold = [[\"ref 1a\", \"ref 1b\"], [\"ref 2\"]]."
-default = "gold"
+tooltip = "Column of the reference summaries, one per document."
+default = "reference"
+when = "data!=pollis_guide"
+
+[[inputs]]
+id = "cand-b-col"
+label = "Candidates (System B)"
+tooltip = "Column of the summaries of a second system, for Compare Systems; left out when the dataset has no such column."
+default = "candidate_b"
+when = "data!=pollis_guide"
 
 [[inputs]]
 id = "multi-ref"
@@ -186,12 +201,6 @@ label = "F Weight (beta)"
 tooltip = "Integer weight of recall against precision in the ROUGE-L F score: 1 weighs them equally; larger values favour recall. ROUGE-1 and ROUGE-2 always report F1."
 default = "1"
 models = ["rougel", "rougelsum"]
-
-[[inputs]]
-id = "candidates-b"
-label = "Candidates (System B)"
-tooltip = "Summaries of a second system for the same documents, in the same order; used by Compare Systems."
-default = "summaries_b"
 
 [[inputs]]
 id = "nboot"
@@ -221,20 +230,23 @@ default = "[\"replace with a reference summary\"]"
 model = "rouge1"
 code = '''
 using TextAnalysis, Statistics  # ngrams, StringDocument, rouge_l_sentence, rouge_l_summary, Score, average; mean, median
-{{?candidates=summaries}} using PollisDatasets
+using PollisDatasets
 
-{{?candidates=summaries}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
-{{?candidates=summaries}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
-{{?candidates=summaries}} sentences(x) = split(x, r"(?<=[.!?])\s+")
-{{?candidates=summaries}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
-{{?candidates=summaries}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
-{{?candidates=summaries}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
-{{?candidates=summaries}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section. Replace all three with your own.
+{{?data=pollis_guide}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
+{{?data=pollis_guide}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
+{{?data=pollis_guide}} sentences(x) = split(x, r"(?<=[.!?])\s+")
+{{?data=pollis_guide}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
+{{?data=pollis_guide}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
+{{?data=pollis_guide}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
+{{?data=pollis_guide}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section
+{{?data!=pollis_guide}} d = dataset("{{data}}");  # one row per document; datasetinfo("{{data}}") describes the columns
+{{?data!=pollis_guide}} summaries, gold = d.{{cand-col}}, d.{{ref-col}};  # System A and the references
+{{?data!=pollis_guide}} summaries_b = hasproperty(d, :{{cand-b-col}}) ? d.{{cand-b-col}} : nothing;  # System B, for Compare Systems
 
 # TextAnalysis matches tokens case-sensitively, so both sides are lowercased
 as_refs(r) = r isa AbstractString ? [lowercase(r)] : lowercase.(r)  # one or several references per document
-cands = lowercase.({{candidates}})  # one summary per document
-refs  = as_refs.({{references}})
+cands = lowercase.(summaries)  # one summary per document
+refs  = as_refs.(gold)
 function rouge_clipped(rs, c, n)  # ROUGE-N of Lin (2004) against each reference: a candidate n-gram matches at most as often as it occurs in the reference
     gc = ngrams(StringDocument(c), n)
     map(rs) do r
@@ -260,20 +272,23 @@ println("Macro average over ", length(scores), " documents: ", average(scores))
 model = "rouge2"
 code = '''
 using TextAnalysis, Statistics  # ngrams, StringDocument, rouge_l_sentence, rouge_l_summary, Score, average; mean, median
-{{?candidates=summaries}} using PollisDatasets
+using PollisDatasets
 
-{{?candidates=summaries}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
-{{?candidates=summaries}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
-{{?candidates=summaries}} sentences(x) = split(x, r"(?<=[.!?])\s+")
-{{?candidates=summaries}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
-{{?candidates=summaries}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
-{{?candidates=summaries}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
-{{?candidates=summaries}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section. Replace all three with your own.
+{{?data=pollis_guide}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
+{{?data=pollis_guide}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
+{{?data=pollis_guide}} sentences(x) = split(x, r"(?<=[.!?])\s+")
+{{?data=pollis_guide}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
+{{?data=pollis_guide}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
+{{?data=pollis_guide}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
+{{?data=pollis_guide}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section
+{{?data!=pollis_guide}} d = dataset("{{data}}");  # one row per document; datasetinfo("{{data}}") describes the columns
+{{?data!=pollis_guide}} summaries, gold = d.{{cand-col}}, d.{{ref-col}};  # System A and the references
+{{?data!=pollis_guide}} summaries_b = hasproperty(d, :{{cand-b-col}}) ? d.{{cand-b-col}} : nothing;  # System B, for Compare Systems
 
 # TextAnalysis matches tokens case-sensitively, so both sides are lowercased
 as_refs(r) = r isa AbstractString ? [lowercase(r)] : lowercase.(r)  # one or several references per document
-cands = lowercase.({{candidates}})  # one summary per document
-refs  = as_refs.({{references}})
+cands = lowercase.(summaries)  # one summary per document
+refs  = as_refs.(gold)
 function rouge_clipped(rs, c, n)  # ROUGE-N of Lin (2004) against each reference: a candidate n-gram matches at most as often as it occurs in the reference
     gc = ngrams(StringDocument(c), n)
     map(rs) do r
@@ -299,20 +314,23 @@ println("Macro average over ", length(scores), " documents: ", average(scores))
 model = "rougel"
 code = '''
 using TextAnalysis, Statistics  # ngrams, StringDocument, rouge_l_sentence, rouge_l_summary, Score, average; mean, median
-{{?candidates=summaries}} using PollisDatasets
+using PollisDatasets
 
-{{?candidates=summaries}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
-{{?candidates=summaries}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
-{{?candidates=summaries}} sentences(x) = split(x, r"(?<=[.!?])\s+")
-{{?candidates=summaries}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
-{{?candidates=summaries}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
-{{?candidates=summaries}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
-{{?candidates=summaries}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section. Replace all three with your own.
+{{?data=pollis_guide}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
+{{?data=pollis_guide}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
+{{?data=pollis_guide}} sentences(x) = split(x, r"(?<=[.!?])\s+")
+{{?data=pollis_guide}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
+{{?data=pollis_guide}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
+{{?data=pollis_guide}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
+{{?data=pollis_guide}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section
+{{?data!=pollis_guide}} d = dataset("{{data}}");  # one row per document; datasetinfo("{{data}}") describes the columns
+{{?data!=pollis_guide}} summaries, gold = d.{{cand-col}}, d.{{ref-col}};  # System A and the references
+{{?data!=pollis_guide}} summaries_b = hasproperty(d, :{{cand-b-col}}) ? d.{{cand-b-col}} : nothing;  # System B, for Compare Systems
 
 # TextAnalysis matches tokens case-sensitively, so both sides are lowercased
 as_refs(r) = r isa AbstractString ? [lowercase(r)] : lowercase.(r)  # one or several references per document
-cands = lowercase.({{candidates}})  # one summary per document
-refs  = as_refs.({{references}})
+cands = lowercase.(summaries)  # one summary per document
+refs  = as_refs.(gold)
 function rouge_clipped(rs, c, n)  # ROUGE-N of Lin (2004) against each reference: a candidate n-gram matches at most as often as it occurs in the reference
     gc = ngrams(StringDocument(c), n)
     map(rs) do r
@@ -338,20 +356,23 @@ println("Macro average over ", length(scores), " documents: ", average(scores))
 model = "rougelsum"
 code = '''
 using TextAnalysis, Statistics  # ngrams, StringDocument, rouge_l_sentence, rouge_l_summary, Score, average; mean, median
-{{?candidates=summaries}} using PollisDatasets
+using PollisDatasets
 
-{{?candidates=summaries}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
-{{?candidates=summaries}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
-{{?candidates=summaries}} sentences(x) = split(x, r"(?<=[.!?])\s+")
-{{?candidates=summaries}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
-{{?candidates=summaries}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
-{{?candidates=summaries}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
-{{?candidates=summaries}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section. Replace all three with your own.
+{{?data=pollis_guide}} guide  = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
+{{?data=pollis_guide}} topics = unique(guide.topic);  # 19 topics, each a document to summarise
+{{?data=pollis_guide}} sentences(x) = split(x, r"(?<=[.!?])\s+")
+{{?data=pollis_guide}} sections(t)  = guide.text[(guide.topic .== t) .& (guide.section .!= t)]  # a topic's sections, without its introduction
+{{?data=pollis_guide}} gold        = [guide.text[findfirst(==(t), guide.section)] for t in topics];  # reference: the topic's introduction, written by the author
+{{?data=pollis_guide}} summaries   = [join(first.(sentences.(sections(t))), " ") for t in topics];  # System A: the first sentence of each section (the lead baseline)
+{{?data=pollis_guide}} summaries_b = [join(last.(sentences.(sections(t))), " ") for t in topics];  # System B: the last sentence of each section
+{{?data!=pollis_guide}} d = dataset("{{data}}");  # one row per document; datasetinfo("{{data}}") describes the columns
+{{?data!=pollis_guide}} summaries, gold = d.{{cand-col}}, d.{{ref-col}};  # System A and the references
+{{?data!=pollis_guide}} summaries_b = hasproperty(d, :{{cand-b-col}}) ? d.{{cand-b-col}} : nothing;  # System B, for Compare Systems
 
 # TextAnalysis matches tokens case-sensitively, so both sides are lowercased
 as_refs(r) = r isa AbstractString ? [lowercase(r)] : lowercase.(r)  # one or several references per document
-cands = lowercase.({{candidates}})  # one summary per document
-refs  = as_refs.({{references}})
+cands = lowercase.(summaries)  # one summary per document
+refs  = as_refs.(gold)
 function rouge_clipped(rs, c, n)  # ROUGE-N of Lin (2004) against each reference: a candidate n-gram matches at most as often as it occurs in the reference
     gc = ngrams(StringDocument(c), n)
     map(rs) do r
@@ -483,7 +504,7 @@ desc = "Is System A better than System B? Paired t-test, Wilcoxon signed-rank an
 code = '''
 using HypothesisTests, Bootstrap, Random  # paired tests; bootstrap resampling; seeding
 
-cands_b = lowercase.({{candidates-b}})
+cands_b = lowercase.(summaries_b)
 length(cands_b) == length(cands) || error("System B needs one summary per document, in the same order.")
 FA, FB = F, getfield.(score_docs(cands_b), :fmeasure)
 d = FA .- FB  # paired by document
