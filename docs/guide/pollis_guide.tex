@@ -2672,11 +2672,11 @@ known by the SHA-256 checksum of its file, so that a model loaded again updates 
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}X@{}}
-\texttt{recognition\_models} & Each reading model loaded in Step 4.3: its label, the languages and lines it was trained on, the keys of its references in PollisReferences, how it writes letters with accents and reads spaces, the characters it can write, its accuracy in training, each setting of its training as a column, the file, and when it was first and last loaded.\\
-\texttt{segmentation\_models} & Each line-finding model loaded in Step 4.1: the same columns, with whether it draws lines along the bottom or the top of the letters and the kinds of line and region it finds in place of what is proper to reading.\\
+\texttt{recognition\_models} & Each reading model loaded in Step 3.4: its label, the languages and lines it was trained on, the keys of its references in PollisReferences, how it writes letters with accents and reads spaces, the characters it can write, its accuracy in training, each setting of its training as a column, the file, and when it was first and last loaded.\\
+\texttt{segmentation\_models} & Each line-finding model loaded in Step 2.4: the same columns, with whether it draws lines along the bottom or the top of the letters and the kinds of line and region it finds in place of what is proper to reading.\\
 \end{tabularx}
 \end{center}
-The panel's \ui{Weights Metadata} shows the table of the step's kind of model, the row of the model just loaded
+The panel's \ui{Model Metadata Table (PollisATR)} (Steps 2.5 and 3.5) shows the table of the step's kind of model, the row of the model just loaded
 highlighted. Pollis writes it to \texttt{\textasciitilde/.pollis/atr/PollisATR.duckdb} and copies it to
 \texttt{\textasciitilde/.pollis/databases} after each change, as for ModelEvaluations.
 

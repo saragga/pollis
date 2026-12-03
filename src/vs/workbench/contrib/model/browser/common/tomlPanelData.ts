@@ -575,7 +575,7 @@ function stepInputs(value: unknown): IModelInput[] {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value: unknown): IModelStepView[] {
-	const kinds: readonly IModelStepView['kind'][] = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights'];
+	const kinds: readonly IModelStepView['kind'][] = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights', 'rules', 'tensors', 'systems', 'text'];
 	return asTables(value).filter(view => kinds.includes(view.kind as IModelStepView['kind']) && asText(view.file)).map(view => ({
 		kind: view.kind as IModelStepView['kind'],
 		file: asText(view.file),

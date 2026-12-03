@@ -179,37 +179,58 @@ function resolver_conflict(action, Pkg::Module)
 end
 
 """
-    Pollis.llama_server(model; embeddings = false, thinking = false)
+    Pollis.llama_server(model; embeddings = false, thinking = false, images = false)
 
 The address of the OpenAI-compatible API (`http://127.0.0.1:<port>/v1`) of the llama-server of
 llama.cpp, which Pollis ships, running `model` on this computer: started for it if needed, and
 answered once the model is loaded. `model` is the path of a GGUF file or `hf:owner/repo/file.gguf`,
 a file on Hugging Face, downloaded into `~/.pollis/models` the first time. `embeddings = true` runs
-an embedding model; thinking is off unless `thinking = true`, whatever the model.
+an embedding model; thinking is off unless `thinking = true`, whatever the model. `images = true` runs a model
+that reads images, with its projector (mmproj), downloaded from the model's repository on Hugging Face the first time.
 
 ```julia
 url = Pollis.llama_server("hf:unsloth/Qwen3.5-0.8B-GGUF/Qwen3.5-0.8B-Q4_K_M.gguf")
 ```
 """
-function llama_server(model::AbstractString; embeddings::Bool = false, thinking::Bool = false)
+function llama_server(model::AbstractString; embeddings::Bool = false, thinking::Bool = false, images::Bool = false)
 	# The connection to Pollis of this REPL or notebook, through which Pollis starts the server.
 	server = isdefined(Main, :VSCodeServer) ? Main.VSCodeServer : nothing
 	(server === nothing || server.conn_endpoint[] === nothing) && error("Pollis.llama_server runs only in the Julia REPL or a notebook of Pollis.")
-	answer = server.JSONRPC.send_request(server.conn_endpoint[], "pollis/llamaServer", Dict("model" => model, "embeddings" => embeddings, "thinking" => thinking))
+	answer = server.JSONRPC.send_request(server.conn_endpoint[], "pollis/llamaServer", Dict("model" => model, "embeddings" => embeddings, "thinking" => thinking, "images" => images))
 	haskey(answer, "error") && error(answer["error"])
 	return answer["url"]::String
 end
 
 """
-    Pollis.stop_llama_server(model; embeddings = false, thinking = false)
+    Pollis.stop_llama_server(model; embeddings = false, thinking = false, images = false)
 
 Stops the llama-server that `Pollis.llama_server` started for `model` with the same settings, and returns once it
 has ended and its memory is free, so that the next model runs alone in memory.
 """
-function stop_llama_server(model::AbstractString; embeddings::Bool = false, thinking::Bool = false)
+function stop_llama_server(model::AbstractString; embeddings::Bool = false, thinking::Bool = false, images::Bool = false)
 	server = isdefined(Main, :VSCodeServer) ? Main.VSCodeServer : nothing
 	(server === nothing || server.conn_endpoint[] === nothing) && error("Pollis.stop_llama_server runs only in the Julia REPL or a notebook of Pollis.")
-	server.JSONRPC.send_request(server.conn_endpoint[], "pollis/stopLlamaServer", Dict("model" => model, "embeddings" => embeddings, "thinking" => thinking))
+	server.JSONRPC.send_request(server.conn_endpoint[], "pollis/stopLlamaServer", Dict("model" => model, "embeddings" => embeddings, "thinking" => thinking, "images" => images))
+	return nothing
+end
+
+"""
+    Pollis.agent(skill, folder; title = skill)
+
+Starts the coding agent chosen in Compose > Coding Agents, in a terminal of Pollis, to follow the skill `skill` of the
+Pollis Agents plugin (the name of its folder, such as `"transcribe-lines"`) in `folder`, which holds what the skill
+works on, with the model Compose > Orchestration > Model Routing gives the skill's task. Returns at once: the agent works
+in its terminal, and writes its results in `folder`.
+
+```julia
+Pollis.agent("transcribe-lines", "vision"; title = "Transcribe 20 Lines")
+```
+"""
+function agent(skill::AbstractString, folder::AbstractString; title::AbstractString = skill)
+	server = isdefined(Main, :VSCodeServer) ? Main.VSCodeServer : nothing
+	(server === nothing || server.conn_endpoint[] === nothing) && error("Pollis.agent runs only in the Julia REPL or a notebook of Pollis.")
+	isdir(folder) || error("There is no folder ", folder, ".")
+	server.JSONRPC.send_notification(server.conn_endpoint[], "pollis/agent", Dict("skill" => skill, "folder" => abspath(folder), "title" => title))
 	return nothing
 end
 

@@ -38,18 +38,24 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | File | Read or Written | Content |
 |---|---|---|
 | **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in Step 1.1; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time |
-| **Transcription for the document alphabet** (`.xml` or `.txt`), or a folder of them | Read | By Step 2, which is optional: the text of the lines of an ALTO or PAGE file, or a text file; left empty, the example's ground truth |
-| **Model files** (`.mlmodel` or `.safetensors`) | Read | By Steps 3 and 4: a segmentation or recognition model of the user's own; left empty, the step stops with an error asking for one |
-| **Model summaries** (`.model.json`) | Written | By Steps 4.2 and 4.4, `segmentation.model.json` and `recognition.model.json` in the folder of the pages: the file its weights were loaded from, the checks, the model's layers, each with its output and number of weights, and its alphabet or the kinds of object it finds |
-| **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 5.2: the text lines the segmentation model finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
-| **Lines file of one's own** (`.xml`), or a folder of them | Read | By Step 6.1, in ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder, or of that name in its folder or the folder above; left empty, the example's ground truth, in `data/examples/leipzig_ms758/ground_truth` |
-| **Results file** (`.transcription.json`) | Written | Next to the lines file, by Step 6.4: the image and, for each line, its id, baseline, polygon, the text read, the lines file's own transcription, and the text read in runs of one colour of ink: red, black, or black struck through in red |
-| **Text file** (`.transcription.xml`) | Written | Next to the lines file, by Step 6.4: the lines file, ALTO or PAGE, with the text read word by word, each word, space and character with its outline and confidence, the words in red ink and those struck through in red styled as such |
-| **Document text** (`.transcription.txt`) | Written | By Step 6.4, next to the page image or the folder: the text read on every page, page after page, each under its image's name, one line of the page to a line |
-| **LaTeX file** (`.transcription.tex`) | Written | By Step 6.4, next to the page image or the folder, for XeLaTeX or Tectonic: a section for each page, a line of the page to a line, the words in red ink in red and those struck through in red struck through in red, in Junicode and Pollis Medieval Supplement from the fonts of Pollis's documents when they are there |
-| **Ground truth** (`.xml` or `.txt`), or a folder of them | Read | By Step 7: ALTO or PAGE files with the transcription of each line, or text files named after the page images; left empty, the example's ground truth, made in eScriptorium by the CREMMA project |
-| **Comparison file** (`transcription.comparison.json`) | Written | By Step 7.1, in the folder of the pages: for each page, the text read and its ground truth in runs that match the other text or not, with its character and word error rates, and the rates of all the pages |
-| **Another system's transcription** (`.xml` or `.txt`), or a folder of them | Read | By Step 7.4, which is optional: the same pages transcribed by another system, in ALTO or PAGE files or text files named after the page images |
+| **Hand Transcription Benchmark** (`.xml` or `.txt`), or a folder of them | Read | By Step 1.6, which is optional: ALTO or PAGE files with the transcription of each line, or text files named after the page images; left empty, the example's ground truth, made in eScriptorium by the CREMMA project, used only with the example's pages. Step 1.7 counts its characters, Step 3.7 can read its lines, Steps 4 and 5 measure the text read against it |
+| **Model files** (`.safetensors` or `.mlmodel`) | Read | By Steps 2.1, 2.4, 3.1 and 3.4: a segmentation or recognition model of the user's own; left empty, the step stops with an error asking for one |
+| **Rules files** (`.rules.json`) | Written | By Steps 2.3 and 3.3, `segmentation.rules.json` and `recognition.rules.json` in the folder of the pages: the height and colours of the model's input, and its alphabet or the kinds of object it finds |
+| **Weights files** (`.weights.json`) | Written | By Steps 2.4 and 3.4, `segmentation.weights.json` and `recognition.weights.json` in the folder of the pages: the model's tensors, each with its name, shape, type and count, and its row of the Model Metadata Table (PollisATR) |
+| **Model summaries** (`.model.json`) | Written | By Steps 2.6 and 3.6, `segmentation.model.json` and `recognition.model.json` in the folder of the pages: the file its weights were loaded from, the checks, the model's layers, each with its output and number of weights, and its alphabet or the kinds of object it finds |
+| **Lines file** (`.alto.xml` or `.page.xml`) | Written | Next to the page image, by Step 2.8: the text lines the segmentation model finds, each with its baseline and outline, and the text regions, in ALTO or PAGE XML |
+| **Lines file of one's own** (`.xml`), or a folder of them | Read | By Step 3.7, in ALTO or PAGE XML: the image file name and the text lines, each with its baseline and boundary polygon; the image at the path it gives, relative to its folder, or of that name in its folder or the folder above; left empty, the example's ground truth, in `data/examples/leipzig_ms758/ground_truth` |
+| **Results file** (`.transcription.json`) | Written | Next to the lines file, by Step 3.10: the image and, for each line, its id, baseline, polygon, the text read, the lines file's own transcription, and the text read in runs of one colour of ink: red, black, or black struck through in red |
+| **Text file** (`.transcription.xml`) | Written | Next to the lines file, by Step 3.10: the lines file, ALTO or PAGE, with the text read word by word, each word, space and character with its outline and confidence, the words in red ink and those struck through in red styled as such |
+| **Document text** (`.transcription.txt`) | Written | By Step 3.10, next to the page image or the folder: the text read on every page, page after page, each under its image's name, one line of the page to a line |
+| **LaTeX file** (`.transcription.tex`) | Written | By Step 3.10, next to the page image or the folder, for XeLaTeX or Tectonic: a section for each page, a line of the page to a line, the words in red ink in red and those struck through in red struck through in red, in Junicode and Pollis Medieval Supplement from the fonts of Pollis's documents when they are there |
+| **Document description** (`.description.json`) | Written | By Step 3.10, next to the page image or the folder: the source and licence of the pages, their language, script and period, the reference of the benchmark, the lines read and the recognition model |
+| **Comparison file** (`transcription.comparison.json`) | Written | By Step 4.1, in the folder of the pages: for each page, the text read and its ground truth in runs that match the other text or not, with its character and word error rates, and the rates of all the pages |
+| **Another system's transcription** (`.xml` or `.txt`), or a folder of them | Read | By Step 5.1, which is optional: the same pages transcribed by another system, in ALTO or PAGE files or text files named after the page images |
+| **Systems compared** (`transcription.systems.json`) | Written | By Step 5.5, in the folder of the pages: the character and word error rates of the systems compared, over the pages and over the lines of Step 5.2, with each of those lines and what every system read, shown in Error Rates by System and Line by Line |
+| **Line images for the vision-language models** (folder `vision`) | Written | By Step 5.2, in the folder of the pages: the line images (`line-01.png`, ...), `lines.json` (the page and line of each, without its text), `instructions.txt` and `TASK.md` |
+| **Readings of the vision-language models** (`readings.<model>.json`, `readings.json`) | Written | In the folder `vision`: by Step 5.3 for each local model, and by the coding agent of Step 5.4 |
+| **The agent's instructions** (`agent-instructions.md`) | Written | In the folder `vision`, by Pollis when the coding agent of Step 5.4 starts: its first message and the skill Transcribe Lines, word for word, shown in The Agent's Instructions |
 
 ## Key Functions of Seshat.jl
 
@@ -57,26 +63,33 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 |---|---|
 | `page_files(path)` | The pages of a document: the file, or the images of a folder in the order of their names, digits taken as numbers |
 | `model_path(:default_segmentation)`, `model_path(:catmus_medieval)` | The file of a published model, downloaded the first time and checked by its SHA-256 checksum |
-| `model_specification(path)` | The architecture of a model read from its file without its weights: its task, its VGSL specification, each layer with what it computes and whether Seshat.jl computes it, and its alphabet or the kinds of object it finds, for Step 3 |
-| `write_vgsl_summary(path, vgsl)` | The layers of the network a VGSL specification describes, built without weights, each with its number of weights and the shape of its output, for the windows of Step 3 |
-| `load_segmenter(path)` | A segmentation model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.1 |
-| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 4.3 |
+| `model_specification(path)` | The architecture of a model read from its file without its weights: its task, its VGSL specification, each layer with what it computes and whether Seshat.jl computes it, and its alphabet or the kinds of object it finds, for Steps 2.1 to 2.3 and 3.1 to 3.3 |
+| `write_vgsl_summary(path, vgsl)` | The layers of the network a VGSL specification describes, built without weights, each with its number of weights and the shape of its output, for the windows of Steps 2.2 and 3.2 |
+| `load_segmenter(path)` | A segmentation model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 2.4 |
+| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 3.4 |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
-| `write_model_summary(path, model; source)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, with the model's row of Weights Metadata, as JSON, for the windows of Step 4 |
-| `model_record(model; source)` | A model as one row: its label, the languages and lines it was trained on, its references, its accuracy in training and each setting of its training, every entry of its metadata even when empty, as Step 4 keeps it in PollisATR |
-| `read_image(path)` | The page image, read by Step 5.1 to find its lines |
+| `write_model_summary(path, model; source)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, with its tensors and its row of the Model Metadata Table (PollisATR), as JSON, for the windows of Steps 2.4 to 2.6 and 3.4 to 3.6 |
+| `weight_tensors(model)` | The tensors of a model's weights, each with its name as Kraken names it, its shape in PyTorch's order, its type (F32) and its count of numbers, for Steps 2.4 and 3.4 |
+| `write_rules_summary(path, file)` | What a model takes and gives, read from its file without its weights: the height and colours of its input, and its alphabet or the kinds of object it finds, for Steps 2.3 and 3.3 |
+| `model_record(model; source)` | A model as one row: its label, the languages and lines it was trained on, its references, its accuracy in training and each setting of its training, every entry of its metadata even when empty, as Steps 2.5 and 3.5 keep it in PollisATR |
+| `read_image(path)` | The page image, read by Step 2.7 to find its lines |
 | `segment(segmenter, image; text_direction)` | The text lines and regions of a page image, in reading order |
-| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of Step 5.2, in ALTO or PAGE XML |
+| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of Step 2.8, in ALTO or PAGE XML |
 | `read_page(path)` | The image and text lines of an ALTO or PAGE file |
-| `recognize(model, page; base_direction, colours = false)` | The text of each line, read on Julia's threads, for Step 6.2 |
-| `ink_colours(model, page, predictions; red_share)` | The colour of the ink of each word read, red, black, or black struck through in red, measured on the page image in colour without reading the lines again, for Step 6.3 |
-| `write_predictions(path, page, predictions)` | The results file of Step 6.4 |
-| `write_texts(source, destination, predictions)` | The text file of Step 6.4: the lines file `source` with the text read, word by word |
-| `write_tex(path, pages, predictions)` | The LaTeX file of Step 6.4 |
-| `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 7.1 and 7.4 |
-| `compare_pages(pages, predictions, truth)` | The pages read beside their ground truth, and the pages left out because their ground truth leaves lines empty, for Step 7.1 |
-| `write_comparison(path, pages; left_out)` | The comparison file of Step 7.1 |
-| `error_rates(read, truth)` | The character and word error rates of a text read against its ground truth, with the counts they come from, for Steps 7.2 to 7.4 |
+| `recognize(model, page; base_direction, colours = false)` | The text of each line, read on Julia's threads, for Step 3.8 |
+| `ink_colours(model, page, predictions; red_share)` | The colour of the ink of each word read, red, black, or black struck through in red, measured on the page image in colour without reading the lines again, for Step 3.9 |
+| `write_predictions(path, page, predictions)` | The results file of Step 3.10 |
+| `write_texts(source, destination, predictions)` | The text file of Step 3.10: the lines file `source` with the text read, word by word |
+| `write_tex(path, pages, predictions)` | The LaTeX file of Step 3.10 |
+| `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 1.6 and 5.1 |
+| `compare_pages(pages, predictions, truth)` | The pages read beside their ground truth, and the pages left out because their ground truth leaves lines empty, for Step 4.1 |
+| `write_comparison(path, pages; left_out)` | The comparison file of Step 4.1 |
+| `error_rates(read, truth)` | The character and word error rates of a text read against its ground truth, with the counts they come from, for Steps 4.2, 4.3 and 5.5 |
+| `line_scores(found, truth; threshold)` | The lines found against the lines of a ground truth, matched by the intersection over union of their outlines: matched, missed, extra, split and merged, precision, recall and F1, for Step 4.4 |
+| `confusions(read, truth)` | Each character of a ground truth read as another, missed, or read where there is none, with how many times, the most frequent first, for Step 4.5 |
+| `write_line_images(folder, pages; instructions, count)` | A sample of the lines of a ground truth cut out as images, with the instructions every vision-language model receives, for Step 5.2 |
+| `vision_read(url, folder)` | The line images of a folder read by a vision-language model behind an OpenAI-compatible API, such as a llama-server of Pollis, for Step 5.3 |
+| `line_readings(folder, file)` | The readings of the line images of a folder by page and line, written by a coding agent or by `vision_read`, for Steps 5.3 and 5.4 |
 
 ## References
 

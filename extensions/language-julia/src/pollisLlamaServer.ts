@@ -1,10 +1,11 @@
 // POLLIS: llama.cpp's llama-server, which Pollis ships (build/pollis/llamacpp.ts), for local chat and embedding models
-// in GGUF files. The command `language-julia.pollisLlamaServer`, with {model, embeddings?, reranking?, thinking?, context?}, where
+// in GGUF files. The command `language-julia.pollisLlamaServer`, with {model, embeddings?, reranking?, thinking?, images?, context?}, where
 // model is a path or an `hf:` file downloaded first if needed (pollisModels.ts), starts a server for that model file on
 // a free port of this computer, or answers with the one already running, once it is
 // ready: {url, model, media}, the address of its OpenAI-compatible API, the model's name there and what it reads besides
 // text, or {error} with the last lines it printed. A projector (mmproj) in the model's folder is loaded with it, so that
-// the model reads the images or audio it was made for (pollisModels.ts, projectorOf). Julia asks the same
+// the model reads the images or audio it was made for (pollisModels.ts, projectorOf); with images = true, a model of
+// ~/.pollis/models without one gets its repository's from Hugging Face first, or the answer is an error. Julia asks the same
 // with the request `pollis/llamaServer` (Pollis.llama_server in Pollis.jl), from the REPL or a notebook, and stops it with
 // `pollis/stopLlamaServer` (Pollis.stop_llama_server), as Benchmark Answering Models does between models. There is one server
 // per model file and way of running it; each stops when Pollis quits, or with `language-julia.pollisStopLlamaServers`;
@@ -25,9 +26,9 @@ import * as net from 'net'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { MessageConnection, RequestType } from 'vscode-jsonrpc/node'
-import { availableMemory, isModelOnComputer, ModelMedia, projectorOf, resolveModel } from './pollisModels'
+import { availableMemory, downloadProjector, isModelOnComputer, ModelMedia, projectorOf, resolveModel } from './pollisModels'
 
-type ServerRequest = { model: string; embeddings?: boolean; reranking?: boolean; thinking?: boolean; context?: number }
+type ServerRequest = { model: string; embeddings?: boolean; reranking?: boolean; thinking?: boolean; images?: boolean; context?: number }
 type ServerAnswer = { url?: string; model?: string; media?: ModelMedia[]; error?: string }
 type Server = { process?: child_process.ChildProcess; ended?: Promise<void>; readonly ready: Promise<ServerAnswer>; isReady?: boolean }
 /** A moment of a server: `bytes` is the size of its model file, `free` the memory free just after, or just before it loads, in bytes. */
@@ -119,7 +120,7 @@ async function whenHealthy(url: string, running: () => boolean): Promise<boolean
 
 /** The server of a model file and way of running it, in g_servers. */
 function serverKey(request: ServerRequest): string {
-    return JSON.stringify([request.model.trim(), !!request.embeddings, !!request.reranking, !!request.thinking, request.context])
+    return JSON.stringify([request.model.trim(), !!request.embeddings, !!request.reranking, !!request.thinking, !!request.images, request.context])
 }
 
 export function startServer(request: ServerRequest): Promise<ServerAnswer> {
@@ -142,7 +143,16 @@ export function startServer(request: ServerRequest): Promise<ServerAnswer> {
             g_servers.delete(key)
             return { error: err instanceof Error ? err.message : String(err) }
         }
-        const projector = await projectorOf(model)
+        let projector = await projectorOf(model)
+        // A model asked to read images needs its projector, downloaded from its repository when it is not beside it
+        if (request.images && !projector?.media.includes('image')) {
+            const downloaded = await downloadProjector(model).catch((err: unknown) => err instanceof Error ? err.message : String(err))
+            projector = downloaded === true ? await projectorOf(model) : projector
+            if (!projector?.media.includes('image')) {
+                g_servers.delete(key)
+                return { error: `${name} cannot read images: there is no projector (mmproj) for images beside it${typeof downloaded === 'string' ? ` (${downloaded})` : ''}.` }
+            }
+        }
         const port = await freePort()
         const url = `http://127.0.0.1:${port}`
         const args = [

@@ -8,7 +8,7 @@ A recognition model returns, for each line, the characters read, where each fall
 
 ## Rubrication: Words in Red Ink in the Text Read
 
-Rubrication is the writing of words in red ink, by the scribe or a rubricator: a running title, the start of a chapter or section, the name of an authority cited and the place cited, a paragraph sign. In a diplomatic transcription the red is part of what the page shows. Rubrication Analysis (Step 6.3) gives each word read the colour of its ink, red or black, and Save the Transcription (Step 6.4) writes it to the results file, `.transcription.json`, as runs of text of one colour. Display the Text (Step 6.5) shows the words in red ink in red in the Text Read window, and pointing to one says so. Copying the text, or reading `prediction.text` in the Julia REPL, gives the plain text.
+Rubrication is the writing of words in red ink, by the scribe or a rubricator: a running title, the start of a chapter or section, the name of an authority cited and the place cited, a paragraph sign. In a diplomatic transcription the red is part of what the page shows. Rubrication (Step 3.9) gives each word read the colour of its ink, red or black, and Display and Save the Transcription (Step 3.10) writes it to the results file, `.transcription.json`, as runs of text of one colour. Display and Save the Transcription (Step 3.10) shows the words in red ink in red in the Text Read window, and pointing to one says so. Copying the text, or reading `prediction.text` in the Julia REPL, gives the plain text.
 
 ## How Seshat.jl Tells Red Ink from Black
 
@@ -16,7 +16,7 @@ The paper of a line is the median colour of its line image. A pixel is ink when 
 
 ## Corrections: Words Struck Through with a Red Line
 
-A scribe or a corrector cancels a word by striking it through, often with a red line across the black ink. The model reads the struck word as any other, so the text read keeps a word the manuscript cancels. Rubrication Analysis (Step 6.3) marks a word as struck when its ink is black and some of it is red, at least 3 percent of the ink but less than half, and that red lies in a thin band across the letters: it crosses at least half of the columns of the black ink, and most of it lies in a band at most 0.3 of the height of the black ink, its middle within that height. Display the Text (Step 6.5) shows a struck word struck through with a red line in the Text Read window, and pointing to it says it is a correction. The word stays in the text read and in `prediction.text`, as a diplomatic transcription keeps it.
+A scribe or a corrector cancels a word by striking it through, often with a red line across the black ink. The model reads the struck word as any other, so the text read keeps a word the manuscript cancels. Rubrication (Step 3.9) marks a word as struck when its ink is black and some of it is red, at least 3 percent of the ink but less than half, and that red lies in a thin band across the letters: it crosses at least half of the columns of the black ink, and most of it lies in a band at most 0.3 of the height of the black ink, its middle within that height. Display and Save the Transcription (Step 3.10) shows a struck word struck through with a red line in the Text Read window, and pointing to it says it is a correction. The word stays in the text read and in `prediction.text`, as a diplomatic transcription keeps it.
 
 ## Changing or Turning Off the Colour of the Ink
 
@@ -24,7 +24,7 @@ A scribe or a corrector cancels a word by striking it through, often with a red 
 
 ## Red and Struck Words in the ALTO and PAGE Files
 
-Save the Transcription (Step 6.4) writes the text read, beside the results file, into a copy of the lines file ending `.transcription.xml`, word by word: each word and each run of spaces with its outline, cut out of the line's outline where its characters were read, and each character with its own outline and confidence. A transcription usually holds no colour, though ALTO and PAGE can say both: in ALTO, a word in red ink names a `TextStyle` of `FONTCOLOR="FF0000"` in its `STYLEREFS`, and a word struck through has `STYLE="strikethrough"`; in PAGE, the `Word` holds a `TextStyle` with `textColour="red"` or `strikethrough="true"`. The styles are those of the ALTO and PAGE schemas, so the file stays valid ALTO or PAGE. `write_texts(lines_file, text_file, predictions)` writes the file in the Julia REPL.
+Display and Save the Transcription (Step 3.10) writes the text read, beside the results file, into a copy of the lines file ending `.transcription.xml`, word by word: each word and each run of spaces with its outline, cut out of the line's outline where its characters were read, and each character with its own outline and confidence. A transcription usually holds no colour, though ALTO and PAGE can say both: in ALTO, a word in red ink names a `TextStyle` of `FONTCOLOR="FF0000"` in its `STYLEREFS`, and a word struck through has `STYLE="strikethrough"`; in PAGE, the `Word` holds a `TextStyle` with `textColour="red"` or `strikethrough="true"`. The styles are those of the ALTO and PAGE schemas, so the file stays valid ALTO or PAGE. `write_texts(lines_file, text_file, predictions)` writes the file in the Julia REPL.
 
 ## Limits of Telling Red Ink by Its Colour
 
@@ -36,7 +36,7 @@ The transcriptions of CATMuS Medieval keep abbreviations as the scribe wrote the
 
 ## Checking That a Recognition Model Has One Character for Each Output
 
-The last layer of a recognition model has one output for each character the model can write, and output 0, the blank, which writes nothing. The model alphabet, stored in the model file, gives each character the number of its output. Kraken, the text recognition engine in whose file format the models are saved ([Kiessling (2019)](#ref-Kie2019a)), refuses an alphabet in which two characters share an output when it loads a model, and, when it trains a model, sizes the last layer to the highest output number of the alphabet. Seshat.jl refuses two characters sharing an output too, and Check Recognition Parameter Weights (Step 4.4) also checks the model alphabet against the last layer: output 0 left to the blank, every other output given a character, and no character given an output beyond the last. A file that passes has exactly one character for each output and the blank, as a file written by Kraken's training has; a file edited by hand or written by another tool may not. A file that fails is damaged or badly made, and the outputs with no character, or the characters given no output of the last layer, are listed.
+The last layer of a recognition model has one output for each character the model can write, and output 0, the blank, which writes nothing. The model alphabet, stored in the model file, gives each character the number of its output. Kraken, the text recognition engine in whose file format the models are saved ([Kiessling (2019)](#ref-Kie2019a)), refuses an alphabet in which two characters share an output when it loads a model, and, when it trains a model, sizes the last layer to the highest output number of the alphabet. Seshat.jl refuses two characters sharing an output too, and Check the Weights (Step 3.6) also checks the model alphabet against the last layer: output 0 left to the blank, every other output given a character, and no character given an output beyond the last. A file that passes has exactly one character for each output and the blank, as a file written by Kraken's training has; a file edited by hand or written by another tool may not. A file that fails is damaged or badly made, and the outputs with no character, or the characters given no output of the last layer, are listed.
 
 ## Mirror Writing: Reading Leonardo da Vinci's Notebooks
 
@@ -44,7 +44,7 @@ Leonardo da Vinci wrote most of his notebooks in mirror writing: each line runs 
 
 ## Limits of Reading Mirror Writing
 
-Turning the page makes the letters face the right way, but the hand is still the writer's own. A model trained on other manuscripts, such as CATMuS Medieval, may read a personal hand poorly; training it further on a few transcribed pages of the same notebooks usually helps. Drawings and notes in the margins, frequent in notebooks, can be taken for lines of text, and their order may not follow the writer's. A lines file of your own (Step 6.1) is read on the page it names, so its lines must have been drawn on the turned page.
+Turning the page makes the letters face the right way, but the hand is still the writer's own. A model trained on other manuscripts, such as CATMuS Medieval, may read a personal hand poorly; training it further on a few transcribed pages of the same notebooks usually helps. Drawings and notes in the margins, frequent in notebooks, can be taken for lines of text, and their order may not follow the writer's. A lines file of your own (Step 3.7) is read on the page it names, so its lines must have been drawn on the turned page.
 
 ## References
 

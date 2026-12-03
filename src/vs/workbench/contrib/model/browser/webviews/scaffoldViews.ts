@@ -164,21 +164,19 @@ function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { read
 				</div>`;
 }
 
-const DIAGRAM_LEGEND = localize('scaffoldViews.diagramLegend', "Each layer is drawn with the base-2 logarithm of its number of units n rounded up, ⌈log₂ n⌉ circles: 4 outputs, log₂ 4 = 2 circles; 128 units, log₂ 128 = 7 circles; an input 1,800 pixels high, ⌈log₂ 1800⌉ = 11 circles; a pooling or a normalisation has the circles of the layer before it. The shades of the links are for illustrative purposes only.");
+const DIAGRAM_LEGEND = localize('scaffoldViews.diagramLegend', "Each layer is drawn with the base-2 logarithm of its number of units n rounded up, ⌈log₂ n⌉ circles: 4 outputs, log₂ 4 = 2 circles; 128 units, log₂ 128 = 7 circles; an input 1,800 pixels high, ⌈log₂ 1800⌉ = 11 circles; a pooling or a normalisation has the circles of the layer before it. The arrow around a BiLSTM layer marks that it feeds back into itself, from one column of the line to the next. The shades of the links are for illustrative purposes only.");
 
 /**
- * The two windows of a model, side by side: on the left its layers one after the other and the same as a diagram of
- * nodes and links, in two tabs; on the right, for a recognition model, its alphabet in a table that sorts and filters,
- * for a segmentation model the kinds of object it finds, which the script shows once it knows the model's kind.
+ * What a model gives, for the window beside its layers or its input: for a recognition model its alphabet in a table that
+ * sorts and filters, for a segmentation model the kinds of object it finds, which the script shows once it knows the
+ * model's kind.
  */
-function modelViewHtml(title: string): string {
+function modelOutputHtml(): string {
 	const filter = htmlEsc(localize('scaffoldViews.alphabetFilter', "Search: a character, its Unicode code (U+0061), a category or a kind"));
 	const sort = htmlEsc(sortHint());
 	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
 	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
-	const layers = `<div class="model-pane" data-pane="layers"><div class="model-layers"></div><div class="small model-total"></div></div>
-					<div class="model-pane" data-pane="diagram" hidden><svg class="model-diagram" role="img" aria-label="${htmlEsc(localize('scaffoldViews.diagram', "Layers Diagram"))}"></svg><div class="small diagram-legend">${htmlEsc(DIAGRAM_LEGEND)}</div></div>`;
-	const side = `<div class="model-alphabet">
+	return `<div class="model-alphabet">
 						<input type="search" class="model-filter" placeholder="${filter}" aria-label="${filter}">
 						<div class="model-table-box"><table class="model-table stickyHead"><thead><tr>${heading('label', localize('scaffoldViews.label', "Label"))}${heading('text', localize('scaffoldViews.character', "Character"))}${heading('codepoints', localize('scaffoldViews.codePoints', "Code Points"))}${heading('category', localize('scaffoldViews.category', "Category"))}${heading('kind', localize('scaffoldViews.kind', "Kind"))}</tr></thead><tbody></tbody></table></div>
 						<div class="small model-count"></div>
@@ -187,6 +185,45 @@ function modelViewHtml(title: string): string {
 						<div class="model-table-box"><table class="model-table classes-table stickyHead"><thead><tr>${plain(localize('scaffoldViews.channel', "Channel"))}${plain(localize('scaffoldViews.objectGroup', "Kind of Object"))}</tr></thead><tbody></tbody></table></div>
 						<div class="small model-classes-note"></div>
 					</div>`;
+}
+
+/**
+ * What a model takes and gives, in two windows side by side: its input, the page or the line image and how it is
+ * scaled, and its output, the Model Alphabet of a recognition model or the kinds of object a segmentation model finds.
+ */
+function rulesViewHtml(): string {
+	return `<div class="model-windows rules-windows">
+				<div class="model-main">${detailWindowHtml(localize('scaffoldViews.rulesInput', "Input"), '<div class="rules-input"></div>', [], false, false, true, 'box')}</div>
+				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.modelAlphabet', "Model Alphabet"), modelOutputHtml(), [], false, false, true, 'table')}</div>
+			</div>`;
+}
+
+/**
+ * The ATR systems compared, in two windows: their character and word error rates, over the pages each shares with the
+ * benchmark and over the sample of the benchmark's lines, and the lines of the sample, each with what every system read.
+ */
+function systemsViewHtml(): string {
+	return `<div class="systems-windows">
+				${detailWindowHtml(localize('scaffoldViews.systemsRates', "Error Rates by System"), '<div class="systems-rates"></div>', [], true, false, true, 'table')}
+				<div class="systems-lines-window">${detailWindowHtml(localize('scaffoldViews.systemsLines', "Line by Line"), `<div class="model-table-box"><table class="model-table systems-lines"><tbody></tbody></table></div><div class="small systems-note">${htmlEsc(localize('scaffoldViews.systemsSame', "A reading in grey is the same as the benchmark."))}</div>`, [], true, false, true, 'table')}</div>
+			</div>`;
+}
+
+/** The tensors of a model's weights, in a table of their names, shapes, types and numbers. */
+function tensorsViewHtml(): string {
+	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
+	return `<div class="tensors-window">${detailWindowHtml(localize('scaffoldViews.tensors', "Tensors"), `<div class="model-table-box"><table class="model-table tensors-table stickyHead"><thead><tr>${plain(localize('scaffoldViews.tensorName', "Name"))}${plain(localize('scaffoldViews.tensorShape', "Shape"))}${plain(localize('scaffoldViews.tensorType', "Type"))}${plain(localize('scaffoldViews.tensorCount', "Numbers"))}</tr></thead><tbody></tbody></table></div><div class="small tensors-note"></div>`, [], true, false, true, 'table')}</div>`;
+}
+
+/**
+ * The two windows of a model, side by side: on the left its layers one after the other and the same as a diagram of
+ * nodes and links, in two tabs; on the right, for a recognition model, its alphabet in a table that sorts and filters,
+ * for a segmentation model the kinds of object it finds, which the script shows once it knows the model's kind.
+ */
+function modelViewHtml(title: string): string {
+	const layers = `<div class="model-pane" data-pane="layers"><div class="model-layers"></div><div class="small model-total"></div></div>
+					<div class="model-pane" data-pane="diagram" hidden><svg class="model-diagram" role="img" aria-label="${htmlEsc(localize('scaffoldViews.diagram', "Layers Diagram"))}"></svg><div class="small diagram-legend">${htmlEsc(DIAGRAM_LEGEND)}</div></div>`;
+	const side = modelOutputHtml();
 	const tabs = [{ id: 'layers', label: localize('scaffoldViews.layers', "Layers List") }, { id: 'diagram', label: localize('scaffoldViews.diagram', "Layers Diagram") }];
 	const zip = localize('scaffoldViews.zipTitle', "Concordance Between Target Architecture and Implied Architecture from Weights");
 	const zipBody = `<div class="small zip-status"></div><div class="zip-scroll"><svg class="model-diagram zip-diagram" role="img" aria-label="${htmlEsc(zip)}"><title>${htmlEsc(localize('scaffoldViews.zipReplay', "Click to Zip Again"))}</title></svg></div><div class="small diagram-legend">${htmlEsc(DIAGRAM_LEGEND)}</div>`;
@@ -194,7 +231,7 @@ function modelViewHtml(title: string): string {
 	const coverage = localize('scaffoldViews.coverageTitle', "Coverage");
 	// A model with checks: a box for each, the concordance of the two architectures, the consistency of the file of the
 	// weights with itself and, for a recognition model, the coverage of the characters wanted; then the metadata of its
-	// weights. Its layers, which are those of Step 3, are not drawn again. Without checks, its metadata above its two windows.
+	// weights. Its layers, which are those of its VGSL code (Step 2.2 or 3.2), are not drawn again. Without checks, its metadata above its two windows.
 	// Each test lettered, A, B and C, in a yellow circle before its title
 	const lettered = (html: string, letter: string) => html.replace('<span class="detail-title">', `<span class="check-letter">${letter}</span><span class="detail-title">`);
 	return `<div class="model-check-boxes" hidden>
@@ -202,7 +239,7 @@ function modelViewHtml(title: string): string {
 				<div class="check-box check-internal">${lettered(detailWindowHtml(internal, '<div class="model-checks"></div><div class="small alphabet-form"></div><div class="internal-alphabet"></div>', [], true, false, true, 'box'), 'B')}</div>
 				<div class="check-box check-coverage" hidden>${lettered(detailWindowHtml(coverage, '<div class="model-checks model-coverage"></div>', [], false, false, true, 'box'), 'C')}</div>
 			</div>
-			<div class="model-checks-window" hidden>${detailWindowHtml(localize('scaffoldViews.checkAbout', "Weights Metadata"), '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>
+			<div class="model-checks-window" hidden>${detailWindowHtml(localize('scaffoldViews.weightsMetadata', "Weights Metadata"), '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>
 			<div class="model-windows">
 				<div class="model-main"><div class="model-layers-holder">${detailWindowHtml(title, layers, tabs, false, false, true, 'layers')}</div></div>
 				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.modelAlphabet', "Model Alphabet"), side)}</div>
@@ -243,12 +280,20 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
 		: view.kind === 'alphabet' ? localize('scaffoldViews.documentAlphabet', "Document Alphabet")
-		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Weights Metadata")
+		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Model Metadata Table (PollisATR)")
+		: view.kind === 'rules' ? localize('scaffoldViews.rulesTitle', "Input and Output Rules")
+		: view.kind === 'tensors' ? localize('scaffoldViews.tensors', "Tensors")
+		: view.kind === 'systems' ? localize('scaffoldViews.systemsRates', "Error Rates by System")
+		: view.kind === 'text' ? localize('scaffoldViews.textFileTitle', "Text")
 		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Ground Truth") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
 	const body = view.kind === 'model' ? modelViewHtml(title)
 		: view.kind === 'architecture' ? architectureViewHtml()
 		: view.kind === 'alphabet' ? alphabetViewHtml()
+		: view.kind === 'rules' ? rulesViewHtml()
+		: view.kind === 'tensors' ? tensorsViewHtml()
+		: view.kind === 'systems' ? systemsViewHtml()
+		: view.kind === 'text' ? `<div class="text-file-window">${detailWindowHtml(title, '<pre class="text-file"></pre>', [], false, false, true, 'box')}</div>`
 		: view.kind === 'weights' ? `<div class="weights-window">${detailWindowHtml(title, '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>`
 		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], 'content', true)
 		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true, true);
@@ -353,6 +398,7 @@ export const stepViewCss = `
 		.model-diagram .nn-edge { fill: none; stroke: var(--kind-colour); }
 		.model-diagram .nn-node { fill: var(--kind-colour); stroke: var(--kind-colour); stroke-width: 1.5; }
 		.model-diagram .nn-loop { fill: none; stroke: var(--kind-colour); stroke-width: 1.3; }
+		.model-diagram .nn-loop-head { fill: var(--kind-colour); stroke: none; }
 		.model-diagram .nn-name { font-size: 10px; font-weight: 600; fill: var(--vscode-foreground); text-anchor: middle; }
 		.model-diagram .nn-size { font-size: 9.5px; fill: var(--vscode-descriptionForeground); text-anchor: middle; }
 		.model-diagram .nn-column:hover .nn-name { fill: var(--vscode-textLink-foreground); }
@@ -440,7 +486,7 @@ export const stepViewCss = `
 		.detail-window.maximised .model-alphabet .model-table-box { max-height: calc(100vh - 110px); }
 		/* The magnifying glass of a table, a list or a diagram: round, under the pointer, a copy of what it shows larger in it */
 		.lens-window.lens-on :is(.model-table-box, .architecture-scroll, .model-layers, .model-diagram, .zip-scroll, .compare-pages) { cursor: none; }
-		/* The target architecture of Step 3 (above) and the architecture the weights imply (below) zipped together: the two
+		/* The target architecture of the VGSL code (above) and the architecture the weights imply (below) zipped together: the two
 		   halves of each layer slide from apart to one, layer after layer from the left; a pair that differs stops apart,
 		   framed; then the links, a wave along the network and the maps of the output, one after the other */
 		.zip-scroll { max-height: 560px; overflow: auto; }
@@ -476,6 +522,22 @@ export const stepViewCss = `
 		.model-diagram.vertical { width: auto; max-width: none; max-height: none; margin: 0 auto; }
 		.model-diagram.vertical .nn-name, .model-diagram.vertical .nn-size { text-anchor: start; }
 		.model-main, .model-side { min-width: 0; }
+		.rules-input p { margin: 2px 2px 8px 2px; }
+		.rules-input p:last-child { margin-bottom: 2px; }
+		.rules-input .rules-label { font-weight: 600; }
+		table.tensors-table td:first-child { font-family: var(--vscode-editor-font-family); }
+		table.tensors-table :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(4)) { text-align: right; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+		.tensors-window .model-table-box { max-height: 300px; }
+		.systems-rates table { margin-bottom: 10px; }
+		.systems-rates caption { text-align: left; font-weight: 600; padding: 4px 0; }
+		.systems-rates :is(th, td):not(:first-child) { text-align: right; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+		.systems-lines-window .model-table-box { max-height: 420px; }
+		pre.text-file { margin: 0; max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--vscode-editor-font-family); font-size: 12px; }
+		table.systems-lines td:first-child { white-space: nowrap; color: var(--vscode-descriptionForeground); padding-right: 12px; }
+		table.systems-lines td:last-child { font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); }
+		table.systems-lines tr.systems-line-head td { font-weight: 600; color: var(--vscode-foreground); padding-top: 8px; border-top: 1px solid var(--vscode-panel-border); }
+		table.systems-lines tr.systems-truth td:last-child { font-weight: 600; }
+		table.systems-lines tr.systems-same td:last-child { color: var(--vscode-descriptionForeground); }
 		@media (max-width: 800px) { .model-windows { grid-template-columns: minmax(0, 1fr); } }
 		.step-view-body { margin-top: 8px; }
 		.view-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: none; }
@@ -559,25 +621,26 @@ export function stepViewJs(): string {
 		lensOff: localize('scaffoldViews.lensOff', "Stop Magnifying"),
 		model: localize('scaffoldViews.model', "{0} layers, {1} weights (numbers learnt in training) and {2} labels (the characters it can write, and the blank), from {3}"),
 		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights (numbers learnt in training) and {2} kinds of object it finds, from {3}"),
-		architecture: localize('scaffoldViews.architecture', "{0} layers, to be filled with {1} weights in Step 4, described by the VGSL code of {3}"),
+		architecture: localize('scaffoldViews.architecture', "{0} layers, to be filled with {1} weights once they are loaded, described by the VGSL code of {3}"),
 		alphabetTitle: localize('scaffoldViews.modelAlphabet', "Model Alphabet"),
 		check: {
-			about: localize('scaffoldViews.checkAbout', "Weights Metadata"),
+			about: localize('scaffoldViews.checkAbout', "Model Metadata Table (PollisATR)"),
+			weightsMetadata: localize('scaffoldViews.weightsMetadata', "Weights Metadata"),
 			formNFD: localize('scaffoldViews.formNFD', "This model writes a letter with an accent as two characters, the letter and then the accent (NFD): so é is e and an accent, each on its own row below."),
 			formNFC: localize('scaffoldViews.formNFC', "This model writes a letter with an accent as one character where Unicode has one (NFC): so é is one row below."),
 			formOther: localize('scaffoldViews.formOther', "This model's file says its characters are written in the Unicode form {0}."),
 			formAssumed: localize('scaffoldViews.formAssumed', "This model's file does not say how it writes a letter with an accent, so it is taken to write the letter and then the accent as two characters (NFD)."),
-			zipSame: localize('scaffoldViews.zipSame', "\u2713 The layers of Step 3 and the weights come from the same file, so they fit: {0} layers."),
-			zipMatch: localize('scaffoldViews.zipMatch', "\u2713 The weights fit the layers of Step 3: all {0} layers."),
-			zipDiffer: localize('scaffoldViews.zipDiffer', "\u2717 The weights do not fit the layers of Step 3: {0} of {1} layers differ, framed in red."),
+			zipSame: localize('scaffoldViews.zipSame', "\u2713 The layers of the VGSL code and the weights come from the same file, so they fit: {0} layers."),
+			zipMatch: localize('scaffoldViews.zipMatch', "\u2713 The weights fit the layers of the VGSL code: all {0} layers."),
+			zipDiffer: localize('scaffoldViews.zipDiffer', "\u2717 The weights do not fit the layers of the VGSL code: {0} of {1} layers differ, framed in red."),
 			zipTarget: localize('scaffoldViews.zipTarget', "Target Architecture"),
-			zipTargetOf: localize('scaffoldViews.zipTargetOf', "of Step 3"),
+			zipTargetOf: localize('scaffoldViews.zipTargetOf', "from the VGSL Code"),
 			zipImplied: localize('scaffoldViews.zipImplied', "Implied Architecture"),
 			zipImpliedFrom: localize('scaffoldViews.zipImpliedFrom', "from the Weights"),
 			input: localize('scaffoldViews.checkInput', "Input"),
 			layer: localize('scaffoldViews.checkLayer', "Layer {0}"),
-			mismatch: localize('scaffoldViews.checkMismatch', "{0}: Step 3 has {1}, the weights fit {2}"),
-			mismatchWeights: localize('scaffoldViews.checkMismatchWeights', "{0}: Step 3 has {1}, the weights fit {2}; their weights are of sizes {3} and {4}"),
+			mismatch: localize('scaffoldViews.checkMismatch', "{0}: the VGSL code has {1}, the weights fit {2}"),
+			mismatchWeights: localize('scaffoldViews.checkMismatchWeights', "{0}: the VGSL code has {1}, the weights fit {2}; their weights are of sizes {3} and {4}"),
 			none: localize('scaffoldViews.checkNone', "none"),
 			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "A different character for each of the {0} outputs of the model, the blank (no character) included."),
 			alphabetDiffers: localize('scaffoldViews.checkAlphabetDiffers', "{0} characters for {1} outputs, the blank aside: the file is damaged or badly made."),
@@ -585,10 +648,10 @@ export function stepViewJs(): string {
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
 			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
 			coverage: localize('scaffoldViews.checkCoverage', "Coverage"),
-			covered: localize('scaffoldViews.checkCovered', "The model alphabet holds all {0} characters of the document alphabet (Step 2): the model can write every character of the ground truth."),
-			lackingOne: localize('scaffoldViews.checkLackingOne', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 2), but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
-			lackingMany: localize('scaffoldViews.checkLackingMany', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 2), but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
-			coverageLeftOut: localize('scaffoldViews.checkCoverageLeftOut', "Left out: the document alphabet (Step 2) has not been run. Step 2 is optional; run it, with a transcription of the document made by hand, to check that the model alphabet holds every character of the document."),
+			covered: localize('scaffoldViews.checkCovered', "The model alphabet holds all {0} characters of the document alphabet (Step 1.7): the model can write every character of the ground truth."),
+			lackingOne: localize('scaffoldViews.checkLackingOne', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 1.7), but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			lackingMany: localize('scaffoldViews.checkLackingMany', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 1.7), but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			coverageLeftOut: localize('scaffoldViews.checkCoverageLeftOut', "Left out: the document alphabet (Step 1.7) has not been run. Step 1.7 is optional; run it, with a transcription of the document made by hand, to check that the model alphabet holds every character of the document."),
 			lackingOnce: localize('scaffoldViews.checkLackingOnce', "{0}, {1}: once in the text"),
 			lackingTimes: localize('scaffoldViews.checkLackingTimes', "{0}, {1}: {2} times in the text"),
 			names: {
@@ -660,6 +723,29 @@ export function stepViewJs(): string {
 			},
 		},
 		classesTitle: localize('scaffoldViews.classesTitle', "Kinds of Object"),
+		rules: {
+			status: localize('scaffoldViews.rulesStatus', "What {0} takes and gives, read from its file"),
+			lineCut: localize('scaffoldViews.rulesLineCut', "Each line is cut out of the page along its outline and straightened along its baseline."),
+			pageScaled: localize('scaffoldViews.rulesPageScaled', "Each page is scaled; the lines are then traced from the maps of the output and put in reading order."),
+			labels: localize('scaffoldViews.rulesLabels', "At each point along the line, {0} outputs: the blank (no character) and {1} characters, the Model Alphabet. The likeliest output at each point is kept, repeats and blanks dropped."),
+			classes: localize('scaffoldViews.rulesClasses', "{0} maps of the page, one for each kind of object below."),
+		},
+		textFileStatus: localize('scaffoldViews.textFileStatus', "{0}, word for word"),
+		systemsText: {
+			status: localize('scaffoldViews.systemsStatus', "{0} readings over the pages each shares with the benchmark"),
+			statusLines: localize('scaffoldViews.systemsStatusLines', "{0} readings over the pages each shares with the benchmark; {1} on the same {2} lines of the benchmark"),
+			reading: localize('scaffoldViews.systemsReading', "Reading"),
+			pages: localize('scaffoldViews.systemsPages', "Pages"),
+			lines: localize('scaffoldViews.systemsLinesCount', "Lines"),
+			onLines: localize('scaffoldViews.systemsOnLines', "On the Same {0} Lines of the Benchmark"),
+			truth: localize('scaffoldViews.systemsTruth', "Benchmark"),
+			line: localize('scaffoldViews.systemsLine', "{0}: {1}, line {2}"),
+		},
+		tensorsText: {
+			status: localize('scaffoldViews.tensorsStatus', "{0} tensors, {1} numbers, in {2}"),
+			lstm: localize('scaffoldViews.tensorsLstm', "Each direction of an LSTM keeps two biases, which are added together when it runs: so the numbers here are {0} more than the {1} weights of the layers."),
+			all: localize('scaffoldViews.tensorsAll', "Each number is a 32-bit floating point number (F32)."),
+		},
 		groups: {
 			aux: localize('scaffoldViews.groupAux', "Start or End of a Line"),
 			_start_separator: localize('scaffoldViews.groupStart', "Start of a Line"),
@@ -1328,8 +1414,23 @@ export function stepViewJs(): string {
 			if (parent) { parent.appendChild(element); }
 			return element;
 		}
+		// The arrow of a recurrent layer (an LSTM), which feeds its state back to itself from one column of the line to the
+		// next: beside its column, apart from the nodes, it leaves the last node, runs back along the column on the side
+		// of the next layer and comes in at the first node, its head on it. first and last are the places of the two nodes
+		// across the column, along its place along the network; vertical, the column is a row
+		function recurrenceArrow(group, first, last, along, radius, vertical) {
+			var at = function(across, alongAt) { return vertical ? across + ' ' + alongAt : alongAt + ' ' + across; };
+			var out = radius + 11, bend = radius + 12;
+			var d = 'M' + at(last + radius + 2, along)
+				+ ' C' + at(last + bend, along) + ' ' + at(last + bend, along + out) + ' ' + at(last, along + out)
+				+ ' L' + at(first, along + out)
+				+ ' C' + at(first - bend, along + out) + ' ' + at(first - bend, along) + ' ' + at(first - radius - 6, along);
+			svgElement('path', { class: 'nn-loop', d: d }, group);
+			svgElement('path', { class: 'nn-loop-head', d: 'M' + at(first - radius - 1, along) + ' L' + at(first - radius - 7, along - 3.5) + ' L' + at(first - radius - 7, along + 3.5) + ' Z' }, group);
+		}
 		function renderDiagram(view, model) {
-			var svg = view.querySelector('.model-diagram');
+			// The model's own diagram, never the drawing of the concordance of the weight checks, which comes before it
+			var svg = view.querySelector('.model-diagram:not(.zip-diagram)');
 			svg.textContent = '';
 			var input = model.input || {};
 			var columns = [{ kind: 'input', short: VIEW_TEXT.short.input, size: input.height, label: input.height, detail: inputDescription(model) }];
@@ -1390,17 +1491,8 @@ export function stepViewJs(): string {
 					var centre = point(place, i);
 					svgElement('circle', { class: 'nn-node', cx: centre[0], cy: centre[1], r: radius }, group);
 				}
-				// An LSTM feeds its state back to itself, from one column of the line to the next: a loop on its first node
-				if (place.column.kind === 'lstm') {
-					var first = point(place, 0);
-					if (vertical) {
-						var x0 = first[0] - radius;
-						svgElement('path', { class: 'nn-loop', d: 'M' + x0 + ' ' + (first[1] - 5) + ' C' + (x0 - 14) + ' ' + (first[1] - 12) + ' ' + (x0 - 14) + ' ' + (first[1] + 12) + ' ' + x0 + ' ' + (first[1] + 5) }, group);
-					} else {
-						var y0 = first[1] - radius;
-						svgElement('path', { class: 'nn-loop', d: 'M' + (first[0] - 5) + ' ' + y0 + ' C' + (first[0] - 12) + ' ' + (y0 - 14) + ' ' + (first[0] + 12) + ' ' + (y0 - 14) + ' ' + (first[0] + 5) + ' ' + y0 }, group);
-					}
-				}
+				// An LSTM feeds its state back to itself, from one column of the line to the next: an arrow around its column
+				if (place.column.kind === 'lstm') { recurrenceArrow(group, offset(place, 0), offset(place, place.count - 1), place.along, radius, vertical); }
 				var nameAt = vertical ? [across + 16, place.along - 2] : [place.along, height - 26];
 				var sizeAt = vertical ? [across + 16, place.along + 11] : [place.along, height - 12];
 				svgElement('text', { class: 'nn-name', x: nameAt[0], y: nameAt[1] }, group).textContent = place.column.short;
@@ -1501,7 +1593,7 @@ export function stepViewJs(): string {
 			return cell;
 		}
 		stepViewBoxes.forEach(function(view) {
-			if (view.dataset.kind !== 'model' && view.dataset.kind !== 'alphabet') { return; }
+			if (view.dataset.kind !== 'model' && view.dataset.kind !== 'alphabet' && view.dataset.kind !== 'rules') { return; }
 			// A model's labels in their order; the characters wanted the most frequent first. Each window sorts and filters
 			// on its own
 			view.querySelectorAll('.model-alphabet').forEach(function(pane) {
@@ -1561,7 +1653,7 @@ export function stepViewJs(): string {
 			renderDiagram(view, model);
 			if (segmenter) { renderClasses(view, model); } else { renderAlphabet(view); }
 			var checks = model.checks;
-			// The metadata of the weights, shown when they are loaded (Step 4.1 or 4.3), above the windows of a model without checks
+			// The metadata of the weights, shown when they are loaded, above the windows of a model without checks
 			renderMetadata(view.querySelector('.model-checks-window'), checks ? [] : model.metadata);
 			view.querySelector('.model-check-boxes').hidden = !checks;
 			view.querySelector('.model-windows').hidden = !!checks;
@@ -1570,7 +1662,7 @@ export function stepViewJs(): string {
 			if (checks && !segmenter) { view.querySelector('.internal-alphabet').appendChild(alphabet); } else { view.querySelector('.model-classes').before(alphabet); }
 			body.hidden = false;
 			if (checks) {
-				// The target architecture of Step 3 and the one the weights imply zipped, even from one file, when the
+				// The target architecture of the VGSL code and the one the weights imply zipped, even from one file, when the
 				// checks have both networks
 				var zipping = Array.isArray(checks.compared) && Array.isArray(checks.expected_layers);
 				view.querySelector('.check-concordance').hidden = !zipping;
@@ -1580,6 +1672,170 @@ export function stepViewJs(): string {
 				if (!segmenter) { renderInternal(view, model); }
 				renderCoverage(view, checks, segmenter);
 			}
+			view.querySelectorAll('.lens-window').forEach(contentLensFill);
+		}
+		// What a model takes and gives, read from its file: its input, how a page or a line becomes that input, and its
+		// output, the Model Alphabet of a recognition model or the kinds of object of a segmentation model
+		function renderRulesView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			var model = msg.found ? msg.model : null;
+			view.modelData = model;
+			if (!model) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var segmenter = isSegmenter(model);
+			fillStatus(status, VIEW_TEXT.rules.status, { '0': model.name || msg.name || '' }, ['0']);
+			status.classList.remove('missing');
+			var input = view.querySelector('.rules-input');
+			input.textContent = '';
+			var described = inputDescription(model);
+			var paragraph = function(label, text) {
+				var p = document.createElement('p');
+				if (label) {
+					var strong = document.createElement('span');
+					strong.className = 'rules-label';
+					strong.textContent = label + ': ';
+					p.appendChild(strong);
+				}
+				p.appendChild(document.createTextNode(text));
+				input.appendChild(p);
+			};
+			paragraph(described[0], described[1]);
+			paragraph('', segmenter ? VIEW_TEXT.rules.pageScaled : VIEW_TEXT.rules.lineCut);
+			if (segmenter) {
+				paragraph(VIEW_TEXT.output, fillText(VIEW_TEXT.rules.classes, { '0': numberText(model.classes.length) }));
+			} else {
+				paragraph(VIEW_TEXT.output, fillText(VIEW_TEXT.rules.labels, { '0': numberText(model.labels.length), '1': numberText(Math.max(0, model.labels.length - 1)) }));
+				var form = model.normalization;
+				paragraph('', form === 'NFD' ? VIEW_TEXT.check.formNFD : form === 'NFC' ? VIEW_TEXT.check.formNFC : form ? fillText(VIEW_TEXT.check.formOther, { '0': form }) : VIEW_TEXT.check.formAssumed);
+			}
+			view.querySelector('.model-side .detail-title').textContent = segmenter ? VIEW_TEXT.classesTitle : VIEW_TEXT.alphabetTitle;
+			view.querySelector('.model-alphabet').hidden = segmenter;
+			view.querySelector('.model-classes').hidden = !segmenter;
+			if (segmenter) { renderClasses(view, model); } else { renderAlphabet(view); }
+			body.hidden = false;
+			view.querySelectorAll('.lens-window').forEach(contentLensFill);
+		}
+		// The ATR systems compared: a table of their error rates over the pages, another over the same lines of the
+		// benchmark when the vision-language models have read them, and those lines, each with what every system read
+		function renderSystemsView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			if (!msg.found) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var pages = msg.pages || [];
+			var lines = msg.lines || [];
+			var sample = msg.sample || [];
+			fillStatus(status, lines.length ? VIEW_TEXT.systemsText.statusLines : VIEW_TEXT.systemsText.status,
+				{ '0': numberText(pages.length), '1': numberText(lines.length), '2': numberText(sample.length) }, []);
+			status.classList.remove('missing');
+			var percent = function(rate) { return typeof rate === 'number' ? (100 * rate).toFixed(1) + '%' : '-'; };
+			var cell = function(tr, tag, text) {
+				var element = document.createElement(tag);
+				element.textContent = text;
+				tr.appendChild(element);
+				return element;
+			};
+			var ratesTable = function(rows, countLabel, caption) {
+				var table = document.createElement('table');
+				table.className = 'model-table';
+				if (caption) { cell(table, 'caption', caption); }
+				var head = document.createElement('tr');
+				[VIEW_TEXT.systemsText.reading, countLabel, 'CER', 'WER'].forEach(function(label) { cell(head, 'th', label); });
+				var thead = document.createElement('thead');
+				thead.appendChild(head);
+				table.appendChild(thead);
+				var tbody = document.createElement('tbody');
+				rows.forEach(function(row) {
+					var tr = document.createElement('tr');
+					[row.name, numberText(row.count), percent(row.cer), percent(row.wer)].forEach(function(text) { cell(tr, 'td', text); });
+					tbody.appendChild(tr);
+				});
+				table.appendChild(tbody);
+				return table;
+			};
+			var rates = view.querySelector('.systems-rates');
+			rates.textContent = '';
+			if (pages.length) { rates.appendChild(ratesTable(pages, VIEW_TEXT.systemsText.pages, '')); }
+			if (lines.length) { rates.appendChild(ratesTable(lines, VIEW_TEXT.systemsText.lines, fillText(VIEW_TEXT.systemsText.onLines, { '0': numberText(sample.length) }))); }
+			// Each line of the sample: the benchmark, then each system's reading, greyed when it is the benchmark's
+			var tbody = view.querySelector('table.systems-lines tbody');
+			tbody.textContent = '';
+			sample.forEach(function(line) {
+				var head = document.createElement('tr');
+				head.className = 'systems-line-head';
+				cell(head, 'td', '').colSpan = 2;
+				head.firstChild.textContent = fillText(VIEW_TEXT.systemsText.line, { '0': line.file, '1': line.page, '2': String(line.line) });
+				tbody.appendChild(head);
+				var truth = document.createElement('tr');
+				truth.className = 'systems-truth';
+				cell(truth, 'td', VIEW_TEXT.systemsText.truth);
+				cell(truth, 'td', line.truth);
+				tbody.appendChild(truth);
+				(line.readings || []).forEach(function(reading, index) {
+					var tr = document.createElement('tr');
+					cell(tr, 'td', lines[index] ? lines[index].name : '');
+					cell(tr, 'td', reading);
+					tr.classList.toggle('systems-same', reading.normalize('NFD') === line.truth.normalize('NFD'));
+					tbody.appendChild(tr);
+				});
+			});
+			view.querySelector('.systems-lines-window').hidden = !sample.length;
+			body.hidden = false;
+			view.querySelectorAll('.lens-window').forEach(contentLensFill);
+		}
+		// The tensors of a model's weights, as its file keeps them: each with its name, shape, type and numbers
+		// A text file as it is, in a box
+		function renderTextFileView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			if (!msg.found) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			fillStatus(status, VIEW_TEXT.textFileStatus, { '0': msg.name || '' }, ['0']);
+			status.classList.remove('missing');
+			view.querySelector('pre.text-file').textContent = msg.text || '';
+			body.hidden = false;
+		}
+		function renderTensorsView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			if (!msg.found) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var tensors = msg.tensors || [];
+			var numbers = tensors.reduce(function(sum, tensor) { return sum + (tensor.count || 0); }, 0);
+			fillStatus(status, VIEW_TEXT.tensorsText.status, { '0': numberText(tensors.length), '1': numberText(numbers), '2': msg.modelName || msg.name || '' }, ['2']);
+			status.classList.remove('missing');
+			var tbody = view.querySelector('table.tensors-table tbody');
+			tbody.textContent = '';
+			tensors.forEach(function(tensor) {
+				var tr = document.createElement('tr');
+				[tensor.name, (tensor.shape || []).join(' \u00d7 '), tensor.dtype, numberText(tensor.count)].forEach(function(text) {
+					var td = document.createElement('td');
+					td.textContent = String(text);
+					tr.appendChild(td);
+				});
+				tbody.appendChild(tr);
+			});
+			// The two biases of each direction of an LSTM, one in the layers' count of weights
+			var extra = typeof msg.weights === 'number' ? numbers - msg.weights : 0;
+			view.querySelector('.tensors-note').textContent = VIEW_TEXT.tensorsText.all + (extra > 0 ? ' ' + fillText(VIEW_TEXT.tensorsText.lstm, { '0': numberText(extra), '1': numberText(msg.weights) }) : '');
+			body.hidden = false;
 			view.querySelectorAll('.lens-window').forEach(contentLensFill);
 		}
 		// The metadata of a model's weights worth reading, in words, in the box 'holder', titled Weights Metadata: a table
@@ -1592,7 +1848,7 @@ export function stepViewJs(): string {
 			var entries = (metadata || []).filter(function(entry) { return entry && text.names[entry.key]; });
 			holder.hidden = !entries.length;
 			if (!entries.length) { return; }
-			holder.querySelector('.detail-title').textContent = text.about;
+			holder.querySelector('.detail-title').textContent = text.weightsMetadata;
 			var table = document.createElement('table');
 			table.className = 'check-metadata';
 			for (var i = 0; i < entries.length; i += 2) {
@@ -1831,7 +2087,7 @@ export function stepViewJs(): string {
 			});
 			row.appendChild(list);
 		}
-		// The target architecture of Step 3 (above) and the architecture the weights imply (below), each layer a column of
+		// The target architecture of the VGSL code (above) and the architecture the weights imply (below), each layer a column of
 		// nodes from the left, zipped together layer by layer: a pair that matches becomes one column, a pair that differs
 		// stops apart and is framed in red, what differs said on hovering the frame; then the links between the columns
 		// zipped, a wave along the network, and the verdict. A click zips them again; with reduced motion, the end at once.
@@ -1935,6 +2191,7 @@ export function stepViewJs(): string {
 					for (var k = 0; k < part.count; k++) {
 						svgElement('circle', { class: 'nn-node', cx: x(i), cy: y(part.count, k), r: radius }, group);
 					}
+					if (part.kind === 'lstm') { recurrenceArrow(group, y(part.count, 0), y(part.count, part.count - 1), x(i), radius, false); }
 					var labelX = x(i) - 3, labelY = centre + sign * labelAt + (sign > 0 ? 8 : 0);
 					svgElement('text', { class: 'zip-label', x: labelX, y: labelY, transform: 'rotate(' + (sign * 35) + ' ' + labelX + ' ' + labelY + ')' }, group).textContent = part.label;
 					if (!row.matches) {
@@ -2173,6 +2430,22 @@ export function stepViewJs(): string {
 			}
 			if (view.dataset.kind === 'model') {
 				renderModelView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'rules') {
+				renderRulesView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'tensors') {
+				renderTensorsView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'systems') {
+				renderSystemsView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'text') {
+				renderTextFileView(view, msg);
 				return;
 			}
 			if (view.dataset.kind === 'architecture') {

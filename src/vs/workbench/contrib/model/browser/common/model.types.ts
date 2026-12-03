@@ -300,10 +300,20 @@ export interface IModelStepView {
 	 * `alphabet`: the characters wanted of a transcription, a JSON file of `characters` (each with `text`, `codepoints`,
 	 * `category`, `kind` and `count`) and `total`, as Seshat.jl's `write_alphabet` writes it, in a table that sorts
 	 * and filters; shown above the step's code, under its inputs.
-	 * `weights`: the metadata of a model's weights, from the description `write_model_summary` writes, in a table of
-	 * two entries to a row.
+	 * `weights`: the metadata of a model's weights, from the description `write_model_summary` writes: the model's row
+	 * of the table of models of its kind kept in PollisATR, highlighted among the others.
+	 * `rules`: what a model takes and gives, as Seshat.jl's `write_rules_summary` writes it, in two windows side by side:
+	 * its input, and its output, the Model Alphabet of a recognition model or the kinds of object a segmentation model
+	 * finds, in a table.
+	 * `tensors`: the tensors of a model's weights, from the description `write_model_summary` writes, in a table of their
+	 * names, shapes, types and numbers.
+	 * `systems`: the character and word error rates of the ATR systems compared, a JSON file of `pages` and `lines` (each
+	 * a row of `name`, `count`, `cer` and `wer`: over the pages each shares with the benchmark, and over a sample of the
+	 * benchmark's lines) and `sample` (each line of the sample with its `truth` and the `readings` of the rows of `lines`),
+	 * in two tables and a table of the lines.
+	 * `text`: a text file as it is, such as the instructions a coding agent was given, in a box.
 	 */
-	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights';
+	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights' | 'rules' | 'tensors' | 'systems' | 'text';
 	readonly file: string;
 	/** The title of its window, when not that of its kind. */
 	readonly title?: string;

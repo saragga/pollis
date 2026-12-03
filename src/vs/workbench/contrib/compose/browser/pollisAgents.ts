@@ -80,6 +80,8 @@ export const CHOOSE_AGENT_COMMAND_ID = 'pollis.agents.chooseAgent';
 export const BROWSE_SKILLS_COMMAND_ID = 'pollis.skills.browse';
 /** Starts the coding agent on a skill of the plugin, given its folder and title, from the pages that offer one. */
 export const RUN_SKILL_COMMAND_ID = 'pollis.skills.run';
+/** Starts the coding agent on a skill of the plugin in a folder, for Pollis.agent of the Julia REPL or a notebook (language-julia, pollisAgent.ts). */
+const START_SKILL_COMMAND_ID = 'pollis.agents.startSkill';
 
 // The Pollis Agents plugin in its Claude Code marketplace, and the file that marks a skill folder Pollis installed in another agent
 const MARKETPLACE = 'Trumpingtons/pollis-skills';
@@ -1052,6 +1054,45 @@ registerAction2(class extends Action2 {
 		if (file) {
 			await instantiationService.invokeFunction(startAgent, title, localize('pollisSkills.runSkillPrompt', "Read the skill {0} and follow its instructions with me.", file.fsPath));
 		}
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: START_SKILL_COMMAND_ID,
+			title: localize2('pollisSkills.startSkill', "Start an Agent Skill in a Folder"),
+			f1: false,
+		});
+	}
+	async run(accessor: ServicesAccessor, request?: { skill?: unknown; folder?: unknown; title?: unknown }): Promise<void> {
+		const instantiationService = accessor.get(IInstantiationService);
+		const fileService = accessor.get(IFileService);
+		const skill = request?.skill;
+		const folder = request?.folder;
+		if (typeof skill !== 'string' || !/^[a-z0-9-]+$/.test(skill) || typeof folder !== 'string' || !folder) {
+			throw new Error(localize('pollisSkills.startSkillArgs', "Pollis.agent needs the name of a skill and a folder."));
+		}
+		const file = await instantiationService.invokeFunction(skillFile, skill);
+		if (!file) {
+			return;
+		}
+		const title = typeof request?.title === 'string' && request.title ? request.title : skill;
+		// Routed by the task whose skill it is, if any, else on the Standard tier
+		const task = AGENT_TASKS.find(info => info.skills.includes(skill))?.id;
+		const prompt = localize('pollisSkills.startSkillPrompt', "Read the skill {0} and follow its instructions in this folder, {1}.", file.fsPath, folder);
+		if (!await instantiationService.invokeFunction(startAgent, title, prompt, URI.file(folder), task)) {
+			return;
+		}
+		// What the agent was given, its first message and the skill it names, kept in its folder for the page that started it to show
+		const skillText = (await fileService.readFile(file)).value.toString();
+		const instructions = [
+			`# ${localize('pollisSkills.instructionsTitle', "The Agent's Instructions")}`, '',
+			localize('pollisSkills.instructionsIntro', "The first message Pollis gave the coding agent, and the skill it names. The agent's own system prompt is not shown."), '',
+			`## ${localize('pollisSkills.instructionsPrompt', "The First Message")}`, '', prompt, '',
+			`## ${localize('pollisSkills.instructionsSkill', "The Skill: SKILL.md")}`, '', skillText,
+		].join('\n');
+		await fileService.writeFile(joinPath(URI.file(folder), 'agent-instructions.md'), VSBuffer.fromString(instructions));
 	}
 });
 

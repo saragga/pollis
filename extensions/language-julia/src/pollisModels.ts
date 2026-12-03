@@ -294,6 +294,33 @@ export async function projectorOf(file: string): Promise<{ file: string; media: 
     return undefined
 }
 
+/**
+ * Downloads the projector of a model file in ~/.pollis/models from its repository on Hugging Face, into the model's
+ * folder, when the repository has one beside the model: the first quantisation of PROJECTOR_QUANTS it has, else the
+ * smallest. Answers whether one was downloaded; a model elsewhere, or whose repository has none, gets none.
+ */
+export async function downloadProjector(model: string): Promise<boolean> {
+    const parts = path.relative(MODELS_DIR, model).split(path.sep)
+    if (parts[0] === '..' || path.isAbsolute(parts[0]) || parts.length < 3) {
+        return false
+    }
+    const repository = `${parts[0]}/${parts[1]}`
+    const folder = parts.slice(2, -1).join('/')
+    const response = await fetch(`https://huggingface.co/api/models/${repository}/tree/main?recursive=true`)
+    if (!response.ok) {
+        throw new Error(`Hugging Face answered ${response.status} for ${repository}.`)
+    }
+    const projectors = ((await response.json()) as { type: string; path: string; size?: number }[])
+        .filter((entry) => entry.type === 'file' && /\.gguf$/i.test(entry.path) && isProjector(path.posix.basename(entry.path)) && path.posix.dirname(entry.path) === (folder || '.'))
+        .sort((a, b) => (a.size ?? 0) - (b.size ?? 0))
+    const chosen = PROJECTOR_QUANTS.map((quant) => projectors.find((entry) => new RegExp(`[._-]${quant}\\.gguf$`, 'i').test(entry.path))).find((entry) => entry) ?? projectors[0]
+    if (!chosen) {
+        return false
+    }
+    await downloadModel(repository, chosen.path, path.join(path.dirname(model), path.posix.basename(chosen.path)))
+    return true
+}
+
 /** The GGUF files in a folder and the folders in it, but not the projectors (mmproj) or the second parts of split models. */
 async function findModelFiles(folder: string, depth = 6): Promise<string[]> {
     let entries: fs.Dirent[]

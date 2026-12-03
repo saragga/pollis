@@ -574,7 +574,7 @@ function stepInputs(value         )                {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value         )                   {
-	const kinds                                    = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights'];
+	const kinds                                    = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights', 'rules', 'tensors', 'systems', 'text'];
 	return asTables(value).filter(view => kinds.includes(view.kind                          ) && asText(view.file)).map(view => ({
 		kind: view.kind                          ,
 		file: asText(view.file),
