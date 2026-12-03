@@ -262,16 +262,22 @@ tooltip = "MLJ measure used to score each configuration, e.g. accuracy, rmse, cr
 default = "accuracy"
 
 [[inputs]]
-id = "X"
-label = "Feature Matrix"
-tooltip = "n_samples × n_features matrix or table of input features passed to the machine. The default, X_train, is the Wine data from PollisDatasets: 178 wines by 13 chemical measurements, with their cultivar as y_train. With the default model, DecisionTreeClassifier, the ranges tune max_depth and min_purity_increase; for another model, replace :param1 and :param2 with its hyperparameters."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each."
+default = "wine"
 
 [[inputs]]
-id = "y"
-label = "Target Vector"
-tooltip = "n_samples response vector. Use categorical(y) for classification tasks."
-default = "y_train"
+id = "target"
+label = "Target"
+tooltip = "Column of the class labels to predict. The default: the cultivar of each wine."
+default = "cultivar"
+
+[[inputs]]
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not features, separated by commas, such as labels or identifiers; the target is never a feature."
+default = "cultivar"
 
 [[inputs]]
 id = "cv"
@@ -304,11 +310,13 @@ models = ["bayesian"]
 model = "grid"
 code = '''
 using MLJ
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} X_train = w[filter(!=(:cultivar), keys(w))];  # the 13 chemical measurements, as a table
-{{?X=X_train}} y_train = coerce(w.cultivar, Multiclass);  # the cultivar of each wine, the class to predict
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+X_train = w[filter(c -> !(c in leave) && c != :{{target}}, keys(w))];  # the features, as a table
+y_train = coerce(w.{{target}}, Multiclass);  # the class of each row, to predict
 
 {{learner}} = @load {{learner}} pkg={{pkg}} verbosity=0  # import the model type from its package
 model  = {{learner}}()  # instantiate with defaults
@@ -326,7 +334,7 @@ tuned = TunedModel(
     range      = [r1, r2],
 )
 
-mach = machine(tuned, {{X}}, {{y}})  # bind tuned model to data
+mach = machine(tuned, X_train, y_train)  # bind tuned model to data
 fit!(mach)  # run grid search
 
 best = fitted_params(mach).best_model  # retrieve best hyperparameter configuration
@@ -337,11 +345,13 @@ rep  = report(mach)  # full tuning history
 model = "random"
 code = '''
 using MLJ
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} X_train = w[filter(!=(:cultivar), keys(w))];  # the 13 chemical measurements, as a table
-{{?X=X_train}} y_train = coerce(w.cultivar, Multiclass);  # the cultivar of each wine, the class to predict
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+X_train = w[filter(c -> !(c in leave) && c != :{{target}}, keys(w))];  # the features, as a table
+y_train = coerce(w.{{target}}, Multiclass);  # the class of each row, to predict
 
 {{learner}} = @load {{learner}} pkg={{pkg}} verbosity=0  # import the model type from its package
 model  = {{learner}}()  # instantiate with defaults
@@ -360,7 +370,7 @@ tuned = TunedModel(
     range      = [r1, r2],
 )
 
-mach = machine(tuned, {{X}}, {{y}})  # bind tuned model to data
+mach = machine(tuned, X_train, y_train)  # bind tuned model to data
 fit!(mach)  # run random search
 
 best = fitted_params(mach).best_model  # best configuration
@@ -370,11 +380,13 @@ best = fitted_params(mach).best_model  # best configuration
 model = "bayesian"
 code = '''
 using MLJ, TreeParzen
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} X_train = w[filter(!=(:cultivar), keys(w))];  # the 13 chemical measurements, as a table
-{{?X=X_train}} y_train = coerce(w.cultivar, Multiclass);  # the cultivar of each wine, the class to predict
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+X_train = w[filter(c -> !(c in leave) && c != :{{target}}, keys(w))];  # the features, as a table
+y_train = coerce(w.{{target}}, Multiclass);  # the class of each row, to predict
 
 {{learner}} = @load {{learner}} pkg={{pkg}} verbosity=0  # import the model type from its package
 model  = {{learner}}()  # instantiate with defaults
@@ -397,7 +409,7 @@ tuned = TunedModel(
     range      = space,
 )
 
-mach = machine(tuned, {{X}}, {{y}})  # bind tuned model to data
+mach = machine(tuned, X_train, y_train)  # bind tuned model to data
 fit!(mach)  # run Bayesian optimisation
 
 best = fitted_params(mach).best_model  # best configuration
@@ -416,7 +428,7 @@ using MLJ, Plots
 
 {{?learner=DecisionTreeClassifier}} r = range(model, :max_depth, lower=1, upper=10)  # hyperparameter to sweep
 {{?learner!=DecisionTreeClassifier}} r = range(model, :param1, lower=lo, upper=hi)  # hyperparameter to sweep
-curve = learning_curve(model, {{X}}, {{y}};  # 
+curve = learning_curve(model, X_train, y_train;  # 
     range=r, resampling=CV(nfolds={{cv}}, shuffle=true, rng=42), measure={{measure}})  # 
 
 plot(curve.parameter_values, curve.measurements,  # 
@@ -431,10 +443,10 @@ code = '''
 using MLJ, Plots, Random
 
 best  = fitted_params(mach).best_model  # best hyperparameter configuration
-perm  = randperm(Xoshiro(42), nrows({{X}}))  # random row order, so each subset is representative
+perm  = randperm(Xoshiro(42), nrows(X_train))  # random row order, so each subset is representative
 sizes = round.(Int, (0.1:0.1:1.0) .* length(perm))  # 10 % to 100 % of the training data
 scores = map(sizes) do k
-    evaluate(best, {{X}}, {{y}}; rows=perm[1:k],  # 
+    evaluate(best, X_train, y_train; rows=perm[1:k],  # 
         resampling=CV(nfolds={{cv}}, shuffle=true, rng=42), measure={{measure}}, verbosity=0).measurement[1]
 end
 
