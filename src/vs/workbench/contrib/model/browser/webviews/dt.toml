@@ -111,16 +111,31 @@ value = "regression"
 label = "Regression"
 
 [[inputs]]
-id = "xvar"
-label = "Train Feature Matrix"
-tooltip = "n_samples x n_features feature matrix used for training. The default, X_train, is the Wine data from PollisDatasets: 161 wines, with every tenth wine kept aside as X_test. Classification predicts the cultivar from the 13 chemical measurements; regression predicts the alcohol content from the other 12."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each. Every tenth row is kept aside as test data."
+default = "wine"
 
 [[inputs]]
-id = "yvar"
-label = "Train Target Variable"
-tooltip = "Class label vector (classification) or continuous target vector (regression)"
-default = "y_train"
+id = "target-class"
+label = "Target"
+tooltip = "Column of the class labels to predict. The default: the cultivar of each wine."
+default = "cultivar"
+when = "task=classification"
+
+[[inputs]]
+id = "target-reg"
+label = "Target"
+tooltip = "Column of the values to predict. The default: the alcohol content of each wine."
+default = "alcohol"
+models = ["dt"]
+when = "task=regression"
+
+[[inputs]]
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not features, separated by commas, such as labels or identifiers; the target is never a feature."
+default = "cultivar"
 
 [[inputs]]
 id = "maxdepth"
@@ -135,58 +150,56 @@ label = "min_samples_leaf"
 tooltip = "Minimum number of training samples required in a leaf node. Higher values produce simpler, more robust trees. Default 1."
 default = "1"
 
-[[inputs]]
-id = "xtest"
-label = "Test Feature Matrix"
-tooltip = "n_samples x n_features feature matrix of held-out test data used to evaluate generalisation."
-default = "X_test"
-
 [[codeBranches]]
 model = "dt"
 code = '''
 using DecisionTree
-{{?xvar=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?xvar=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?xvar=X_train}} held  = 10:10:178;  # every tenth wine kept aside as test data
-{{?xvar=X_train}} train = setdiff(1:178, held);
-{{?xvar=X_train}} target = "{{task}}" == "classification" ? :cultivar : :alcohol;  # classification: the cultivar; regression: the alcohol content
-{{?xvar=X_train}} W = reduce(hcat, [w[c] for c in keys(w) if c != :cultivar && c != target]);  # the other chemical measurements
-{{?xvar=X_train}} X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+held  = 10:10:length(first(w));  # every tenth row kept aside as test data
+train = setdiff(1:length(first(w)), held);
+target = "{{task}}" == "classification" ? :{{target-class}} : :{{target-reg}};  # the column to predict
+W = reduce(hcat, [w[c] for c in keys(w) if !(c in leave) && c != target]);  # the features: the other columns
+X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
 
 {{?task=classification}} model = DecisionTreeClassifier(max_depth={{maxdepth}}, min_samples_leaf={{minleaf}})  # CART classifier
 {{?task=regression}} model = DecisionTreeRegressor(max_depth={{maxdepth}}, min_samples_leaf={{minleaf}})  # CART regressor
-fit!(model, {{xvar}}, {{yvar}})  # CART training
+fit!(model, X_train, y_train)  # CART training
 
 print_tree(model)  # display tree structure
-y_hat_train = predict(model, {{xvar}})  # training predictions
-y_hat_test  = predict(model, {{xtest}})  # test predictions
+y_hat_train = predict(model, X_train)  # training predictions
+y_hat_test  = predict(model, X_test)  # test predictions
 '''
 
 [[codeBranches]]
 model = "modal"
 code = '''
 using MLJ, ModalDecisionTrees
-{{?xvar=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?xvar=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?xvar=X_train}} held  = 10:10:178;  # every tenth wine kept aside as test data
-{{?xvar=X_train}} train = setdiff(1:178, held);
-{{?xvar=X_train}} cols = collect(keys(w))[2:end];  # the 13 chemical measurements
-{{?xvar=X_train}} W = reduce(hcat, [w[c] for c in cols]);
-{{?xvar=X_train}} X_train, X_test = MLJ.table(W[train, :]; names=cols), MLJ.table(W[held, :]; names=cols);
-{{?xvar=X_train}} cultivar = coerce(string.(w.cultivar), Multiclass);  # the cultivar of each wine, as text: ModalDecisionTrees predicts string labels
-{{?xvar=X_train}} y_train, y_test = cultivar[train], cultivar[held];
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+held  = 10:10:length(first(w));  # every tenth row kept aside as test data
+train = setdiff(1:length(first(w)), held);
+cols = [c for c in keys(w) if !(c in leave) && c != :{{target-class}}];  # the features: the other columns
+W = reduce(hcat, [w[c] for c in cols]);
+X_train, X_test = MLJ.table(W[train, :]; names=cols), MLJ.table(W[held, :]; names=cols);
+labels = coerce(string.(w.{{target-class}}), Multiclass);  # the class of each row, as text: ModalDecisionTrees predicts string labels
+y_train, y_test = labels[train], labels[held];
 
 # X: a table with one row per instance; a column may hold a whole series per instance (a Vector), which the modal splits reason over
-y     = coerce({{yvar}}, Multiclass)  # class labels
+y     = coerce(y_train, Multiclass)  # class labels
 model = ModalDecisionTree(; max_depth={{maxdepth}}, min_samples_leaf={{minleaf}})  # modal decision tree
-mach  = machine(model, {{xvar}}, y)
+mach  = machine(model, X_train, y)
 fit!(mach)  # modal tree training
 
 report(mach).printmodel()  # learned modal rules
-y_hat_train = predict_mode(mach, {{xvar}})  # training predictions
-y_hat_test  = predict_mode(mach, {{xtest}})  # test predictions
+y_hat_train = predict_mode(mach, X_train)  # training predictions
+y_hat_test  = predict_mode(mach, X_test)  # test predictions
 '''
 
 [[actionGroups]]
@@ -211,10 +224,10 @@ code = '''
 using Plots, Statistics
 
 depths = 1:12
-{{?model=dt}} train_acc(d) = mean(predict(fit!(DecisionTreeClassifier(max_depth=d), {{xvar}}, {{yvar}}), {{xvar}}) .== {{yvar}})
-{{?model=dt}} cv_acc(d) = mean(nfoldCV_tree({{yvar}}, {{xvar}}, 5, 1.0, d; verbose=false))  # averaged over 5 folds, not one split
-{{?model=modal}} train_acc(d) = mean(predict_mode(fit!(machine(ModalDecisionTree(max_depth=d), {{xvar}}, y), verbosity=0), {{xvar}}) .== y)
-{{?model=modal}} cv_acc(d) = evaluate(ModalDecisionTree(max_depth=d), {{xvar}}, y; resampling=CV(nfolds=5, shuffle=true), measure=accuracy, verbosity=0).measurement[1]
+{{?model=dt}} train_acc(d) = mean(predict(fit!(DecisionTreeClassifier(max_depth=d), X_train, y_train), X_train) .== y_train)
+{{?model=dt}} cv_acc(d) = mean(nfoldCV_tree(y_train, X_train, 5, 1.0, d; verbose=false))  # averaged over 5 folds, not one split
+{{?model=modal}} train_acc(d) = mean(predict_mode(fit!(machine(ModalDecisionTree(max_depth=d), X_train, y), verbosity=0), X_train) .== y)
+{{?model=modal}} cv_acc(d) = evaluate(ModalDecisionTree(max_depth=d), X_train, y; resampling=CV(nfolds=5, shuffle=true), measure=accuracy, verbosity=0).measurement[1]
 plot(depths, train_acc.(depths), label="train", marker=:circle)
 plot!(depths, cv_acc.(depths), label="5-fold CV", marker=:circle, xlabel="max_depth", ylabel="accuracy")
 '''
@@ -241,8 +254,8 @@ desc = "k-fold cross-validated accuracy (classification) or R^2 (regression)"
 code = '''
 using Statistics
 
-{{?model=dt}} scores = nfoldCV_tree({{yvar}}, {{xvar}}, 5, 1.0, {{maxdepth}}, {{minleaf}}; verbose=false)  # accuracy for class labels, R^2 for a Float target (use float.(y) for an integer-valued regression target)
-{{?model=modal}} scores = evaluate(model, {{xvar}}, y; resampling=CV(nfolds=5, shuffle=true), measure=accuracy, verbosity=0).per_fold[1]
+{{?model=dt}} scores = nfoldCV_tree(y_train, X_train, 5, 1.0, {{maxdepth}}, {{minleaf}}; verbose=false)  # accuracy for class labels, R^2 for a Float target (use float.(y) for an integer-valued regression target)
+{{?model=modal}} scores = evaluate(model, X_train, y; resampling=CV(nfolds=5, shuffle=true), measure=accuracy, verbosity=0).per_fold[1]
 mean(scores), std(scores)
 '''
 
@@ -255,8 +268,8 @@ id = "proba"
 label = "Class Probabilities"
 desc = "Leaf class frequencies for each test sample instead of a hard label"
 code = '''
-{{?model=dt}} {{?task=classification}} P = predict_proba(model, {{xtest}})  # one row per sample, one column per class
-{{?model=modal}} P = pdf(predict(mach, {{xtest}}), levels(y))  # one row per sample, one column per class
+{{?model=dt}} {{?task=classification}} P = predict_proba(model, X_test)  # one row per sample, one column per class
+{{?model=modal}} P = pdf(predict(mach, X_test), levels(y))  # one row per sample, one column per class
 {{?model=dt}} {{?task=regression}} # A regression tree has no class probabilities: its leaves hold mean values
 '''
 
@@ -272,10 +285,10 @@ code = '''
 using Statistics
 
 {{?model=dt}} forest = RandomForestClassifier(n_trees=200, max_depth={{maxdepth}})
-{{?model=dt}} fit!(forest, {{xvar}}, {{yvar}})
-{{?model=dt}} (tree = mean(predict(model, {{xtest}}) .== y_test), forest = mean(predict(forest, {{xtest}}) .== y_test))
-{{?model=modal}} forest = fit!(machine(ModalRandomForest(; ntrees=200, max_depth={{maxdepth}}), {{xvar}}, y))
-{{?model=modal}} (tree = mean(y_hat_test .== y_test), forest = mean(predict_mode(forest, {{xtest}}) .== y_test))
+{{?model=dt}} fit!(forest, X_train, y_train)
+{{?model=dt}} (tree = mean(predict(model, X_test) .== y_test), forest = mean(predict(forest, X_test) .== y_test))
+{{?model=modal}} forest = fit!(machine(ModalRandomForest(; ntrees=200, max_depth={{maxdepth}}), X_train, y))
+{{?model=modal}} (tree = mean(y_hat_test .== y_test), forest = mean(predict_mode(forest, X_test) .== y_test))
 '''
 
 [[actionGroups]]
@@ -290,7 +303,7 @@ code = '''
 using Plots
 
 {{?model=dt}} imp  = impurity_importance(model; normalize=true)  # mean decrease in impurity, on the training data
-{{?model=dt}} perm = permutation_importance(model, copy({{xtest}}), y_test; n_iter=10)  # accuracy (or R^2) drop when each feature is shuffled; copy: it shuffles columns in place
+{{?model=dt}} perm = permutation_importance(model, copy(X_test), y_test; n_iter=10)  # accuracy (or R^2) drop when each feature is shuffled; copy: it shuffles columns in place
 {{?model=dt}} println("impurity: ", round.(imp, digits=3))
 {{?model=dt}} bar(perm.mean, yerror=perm.std, xlabel="feature", ylabel="permutation importance", legend=false)
 {{?model=modal}} imp = feature_importances(mach)  # how often each variable is used in a split (the only importance ModalDecisionTrees reports)
@@ -305,9 +318,9 @@ code = '''
 {{?model=dt}} {{?task=classification}} using CounterfactualExplanations, DecisionTree  # loading DecisionTree activates the tree extension
 {{?model=dt}} {{?task=classification}} using CounterfactualExplanations.Models: fit_model, predict_label
 
-{{?model=dt}} {{?task=classification}} data = CounterfactualData(Float32.(transpose({{xvar}})), {{yvar}})  # CounterfactualExplanations wants features x samples
+{{?model=dt}} {{?task=classification}} data = CounterfactualData(Float32.(transpose(X_train)), y_train)  # CounterfactualExplanations wants features x samples
 {{?model=dt}} {{?task=classification}} M = fit_model(data, :DecisionTreeModel; max_depth={{maxdepth}}, min_samples_leaf={{minleaf}})  # the same tree, fitted through the package
-{{?model=dt}} {{?task=classification}} x = Float32.(transpose({{xtest}}[1:1, :]))  # sample to explain, as a column
+{{?model=dt}} {{?task=classification}} x = Float32.(transpose(X_test[1:1, :]))  # sample to explain, as a column
 {{?model=dt}} {{?task=classification}} factual = predict_label(M, data, x)[1]
 {{?model=dt}} {{?task=classification}} target = first(filter(!=(factual), data.y_levels))  # any other class
 {{?model=dt}} {{?task=classification}} ce = generate_counterfactual(x, target, data, M, FeatureTweakGenerator())  # a tree is not differentiable: Feature Tweak searches its split thresholds instead of gradients
