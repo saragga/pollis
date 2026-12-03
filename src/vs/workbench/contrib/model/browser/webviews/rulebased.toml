@@ -159,10 +159,22 @@ context = "Cross-selling, co-occurrence patterns"
 purpose = "If-then rules scored by support, confidence, coverage and lift"
 
 [[inputs]]
-id = "df"
-label = "Transactions Table"
-tooltip = "Any Tables.jl source in long format, one row per (transaction, item) pair, with columns Transaction and Item (e.g. a NamedTuple of columns or a CSV.File). The default, df, runs on the groceries example from PollisDatasets: 9835 baskets of a grocery outlet."
-default = "df"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset in long format, one row per (transaction, item) pair. The default: Hahsler, Hornik and Reutterer (2006), one month of a grocery outlet's sales, 9835 baskets of 169 product categories."
+default = "groceries"
+
+[[inputs]]
+id = "transaction"
+label = "Transaction Column"
+tooltip = "Column of the transaction (basket) identifiers."
+default = "transaction"
+
+[[inputs]]
+id = "item"
+label = "Item Column"
+tooltip = "Column of the items."
+default = "item"
 
 [[inputs]]
 id = "algorithm"
@@ -209,12 +221,12 @@ using RuleMiner
 
 using SparseArrays, Tables
 
-{{?df=df}} using PollisDatasets  # curated example datasets
-{{?df=df}} # Example data: Hahsler, Hornik and Reutterer (2006), one month of a grocery outlet's sales, 9835 baskets of 169 product categories. Replace df with your own table.
-{{?df=df}} groceries = dataset("groceries")  # long format, columns transaction and item
-{{?df=df}} df = (Transaction = groceries.transaction, Item = groceries.item)
+using PollisDatasets  # curated example datasets
+{{?data=groceries}} # Example data: Hahsler, Hornik and Reutterer (2006), one month of a grocery outlet's sales, 9835 baskets of 169 product categories.
+baskets = dataset("{{data}}")  # long format, one row per (transaction, item) pair; datasetinfo("{{data}}") describes the columns
+df = (Transaction = baskets.{{transaction}}, Item = baskets.{{item}})
 
-t = Tables.columntable({{df}})  # long format: one row per (transaction, item) pair
+t = Tables.columntable(df)  # long format: one row per (transaction, item) pair
 ids, items = string.(t.Transaction), string.(t.Item)
 linekeys, colkeys = unique(ids), sort(unique(items))
 row = Dict(k => i for (i, k) in enumerate(linekeys))
@@ -232,12 +244,12 @@ using RuleMiner
 
 using SparseArrays, Tables
 
-{{?df=df}} using PollisDatasets  # curated example datasets
-{{?df=df}} # Example data: Hahsler, Hornik and Reutterer (2006), one month of a grocery outlet's sales, 9835 baskets of 169 product categories. Replace df with your own table.
-{{?df=df}} groceries = dataset("groceries")  # long format, columns transaction and item
-{{?df=df}} df = (Transaction = groceries.transaction, Item = groceries.item)
+using PollisDatasets  # curated example datasets
+{{?data=groceries}} # Example data: Hahsler, Hornik and Reutterer (2006), one month of a grocery outlet's sales, 9835 baskets of 169 product categories.
+baskets = dataset("{{data}}")  # long format, one row per (transaction, item) pair; datasetinfo("{{data}}") describes the columns
+df = (Transaction = baskets.{{transaction}}, Item = baskets.{{item}})
 
-t = Tables.columntable({{df}})  # long format: one row per (transaction, item) pair
+t = Tables.columntable(df)  # long format: one row per (transaction, item) pair
 ids, items = string.(t.Transaction), string.(t.Item)
 linekeys, colkeys = unique(ids), sort(unique(items))
 row = Dict(k => i for (i, k) in enumerate(linekeys))
