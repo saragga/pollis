@@ -20,6 +20,7 @@ export const stepCodeCss = `
 		.step-code.editing .code-preview { display: none; }
 		.step-code .code-preview-wrapper { margin-bottom: 8px; }
 		.scaffold-dropdown .dropdown-item.disabled { opacity: 0.45; cursor: default; }
+		.step-pane[hidden], h3.step-part[hidden] { display: none; }
 `;
 
 /** The HTML of a code box of a step. `key`, `titleHtml` and `descHtml` are escaped by the caller. */
@@ -124,7 +125,7 @@ export function stepCodeJs(): string {
 		function stepsBefore(step, group, needs) {
 			return STEP_CODE.filter(function(entry) {
 				return entry.own && !entry.alone && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
-					&& (!entry.sets || whenHolds({ dataset: { when: entry.sets } }));
+					&& (!entry.sets || whenHolds({ dataset: { when: entry.sets } })) && (!entry.when || whenHolds({ dataset: { when: entry.when } }));
 			}).map(function(entry) {
 				return { step: entry.label || entry.step, code: currentStepCode(entry) };
 			});
@@ -148,8 +149,24 @@ export function stepCodeJs(): string {
 			stepButton(box, 'restore').hidden = box.editing || !(custom || typeof customStepTitles[box.entry.key] === 'string');
 			['juliaRepl', 'newFile', 'notebook', 'pluto'].forEach(function(act) { stepButton(box, act).disabled = box.editing; });
 		}
+		// The steps and sub-steps the inputs leave off the page hidden, their boxes in the flowchart greyed, and the heading
+		// of a part hidden when none of its steps is shown
+		function refreshStepPanes() {
+			document.querySelectorAll('[data-step-when]').forEach(function(el) {
+				var shown = whenHolds({ dataset: { when: el.dataset.stepWhen } });
+				if (el.classList.contains('flow-box')) { el.classList.toggle('flow-off', !shown); } else { el.hidden = !shown; }
+			});
+			document.querySelectorAll('h3.step-part').forEach(function(heading) {
+				var shown = false;
+				for (var next = heading.nextElementSibling; next && !next.matches('h3.step-part'); next = next.nextElementSibling) {
+					if (next.classList.contains('step-pane') && !next.hidden) { shown = true; }
+				}
+				heading.hidden = !shown;
+			});
+		}
 		// Only the boxes whose code changed are drawn and coloured again
 		function refreshStepCode() {
+			refreshStepPanes();
 			stepBoxes.forEach(function(box) {
 				if (box.editing) { return; }
 				box.root.hidden = !whenHolds({ dataset: { when: box.entry.when } });

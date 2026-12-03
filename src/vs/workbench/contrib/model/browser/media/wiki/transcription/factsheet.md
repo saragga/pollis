@@ -38,7 +38,8 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | File | Read or Written | Content |
 |---|---|---|
 | **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in Step 1.1; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time |
-| **Hand Transcription Benchmark** (`.xml` or `.txt`), or a folder of them | Read | By Step 1.6, which is optional: ALTO or PAGE files with the transcription of each line, or text files named after the page images; left empty, the example's ground truth, made in eScriptorium by the CREMMA project, used only with the example's pages. Step 1.7 counts its characters, Step 3.7 can read its lines, Steps 4 and 5 measure the text read against it |
+| **Hand Transcription Benchmark** (`.xml` or `.txt`), or a folder of them | Read | By Step 1.2, shown when the tick box of Step 1.1 is ticked: ALTO or PAGE files with the transcription of each line, or text files named after the page images; left empty, the example's ground truth, made in eScriptorium by the CREMMA project, used only with the example's pages. Step 1.3 counts its characters, Step 3.7 can read its lines, Steps 4 and 5 measure the text read against it |
+| **Description** (`document.toml`) | Written | Beside the pages, by Step 1.1: the source of the images and their licence, the shelfmark and folios, the link to the source, the language, script, period and direction of writing, and the page files; with a benchmark, Step 1.2 adds who made it, where it was published, its kind of transcription, its licence and its files
 | **Model files** (`.safetensors` or `.mlmodel`) | Read | By Steps 2.1, 2.4, 3.1 and 3.4: a segmentation or recognition model of the user's own; left empty, the step stops with an error asking for one |
 | **Rules files** (`.rules.json`) | Written | By Steps 2.3 and 3.3, `segmentation.rules.json` and `recognition.rules.json` in the folder of the pages: the height and colours of the model's input, and its alphabet or the kinds of object it finds |
 | **Weights files** (`.weights.json`) | Written | By Steps 2.4 and 3.4, `segmentation.weights.json` and `recognition.weights.json` in the folder of the pages: the model's tensors, each with its name, shape, type and count, and its row of the Model Metadata Table (PollisATR) |
@@ -81,7 +82,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `write_predictions(path, page, predictions)` | The results file of Step 3.10 |
 | `write_texts(source, destination, predictions)` | The text file of Step 3.10: the lines file `source` with the text read, word by word |
 | `write_tex(path, pages, predictions)` | The LaTeX file of Step 3.10 |
-| `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 1.6 and 5.1 |
+| `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 1.2 and 5.1 |
 | `compare_pages(pages, predictions, truth)` | The pages read beside their ground truth, and the pages left out because their ground truth leaves lines empty, for Step 4.1 |
 | `write_comparison(path, pages; left_out)` | The comparison file of Step 4.1 |
 | `error_rates(read, truth)` | The character and word error rates of a text read against its ground truth, with the counts they come from, for Steps 4.2, 4.3 and 5.5 |

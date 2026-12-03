@@ -1086,6 +1086,9 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.scaffold-inputs .form-row > .scaffold-input:has(> .radio-group > .radio-line > .radio-option-input) { flex: 1 1 auto; }
 		.radio-group:has(> .radio-line > .radio-option-input) { align-items: stretch; }
 		.radio-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		/* A tick box: the box, then its label, on one line */
+		.scaffold-input.checkbox-input .checkbox-option { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; cursor: pointer; }
+		.checkbox-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
 		/* The work that introduced what a choice names, after its label, in the grey of hints; its link opens it */
 		.citation { color: var(--vscode-descriptionForeground); font-size: 12px; }
 		.hint .citation { font-size: inherit; }
@@ -1329,6 +1332,10 @@ ${parts.headScriptJs ?? ''}
 					radio.disabled = select.options[i].disabled;
 					radio.checked = radio.value === select.value;
 				});
+			});
+			// A tick box mirrors its hidden select
+			document.querySelectorAll('.checkbox-input').forEach(function(group) {
+				group.querySelector('input[type=checkbox]').checked = group.querySelector('select').value === 'yes';
 			});
 			// Second-level tabs mirror their hidden select: the available choices, and the chosen one
 			document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {
@@ -1657,7 +1664,13 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				if (e.target.type === 'radio') { group.querySelector('select').value = e.target.value; }
 			});
 		});
-		// One box of inputs, or one for each step that has some; fires for text inputs, selects and radio buttons
+		// A tick box ticked or not sets its hidden select, to yes or no, before the box below hears of it
+		document.querySelectorAll('.checkbox-input').forEach(function(group) {
+			group.addEventListener('input', function(e) {
+				if (e.target.type === 'checkbox') { group.querySelector('select').value = e.target.checked ? 'yes' : 'no'; }
+			});
+		});
+		// One box of inputs, or one for each step that has some; fires for text inputs, selects radio buttons and tick boxes
 		document.querySelectorAll('.scaffold-inputs').forEach(function(box) { box.addEventListener('input', onInputsChanged); });
 		document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {
 			strip.addEventListener('click', function(e) {

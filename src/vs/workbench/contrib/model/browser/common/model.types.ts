@@ -189,8 +189,8 @@ export interface IModelInput {
 	readonly id: string;
 	readonly label: string;
 	readonly tooltip?: string;
-	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. */
-	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio' | 'library' | 'table' | 'columns' | 'column';
+	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. `checkbox` is a tick box with its label beside it, whose value is `yes` when ticked and `no` when not; `default` is `yes` or `no`. */
+	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio' | 'checkbox' | 'library' | 'table' | 'columns' | 'column';
 	/**
 	 * Of a `library` input: the name of the connection of the Databases view whose libraries (schemas) are its choices,
 	 * as the code of a step shows it (`PollisDB.show(con; name = "WRDS")`). A `table` input's choices are the tables of
@@ -471,6 +471,11 @@ export interface IModelStep {
 	readonly optionalNote?: string;
 	/** False for a step that a later step never runs first: it runs only when it is run, as an optional step most skip. */
 	readonly runFirst?: boolean;
+	/**
+	 * Show the step or sub-step only while an input matches, as `id=a|b` or `id!=a|b`, several joined by `&`: hidden, its
+	 * code is not run before the later steps, and its box in the flowchart is greyed. A sub-step is also hidden with its step.
+	 */
+	readonly when?: string;
 	readonly intro: string;
 	/** The key of a work of the panel's `[[references]]` its introduction cites, at the end of its last sentence. */
 	readonly cite?: string;

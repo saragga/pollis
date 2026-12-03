@@ -73,7 +73,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[]): string {
 		const lineHeight = 14;
 		const firstLine = middle - (lines.length - 1) * lineHeight / 2 + 4;
 		const tip = step.optional ? `${step.title}. ${step.optionalNote ?? localize('stepsFlowchart.optional', "Optional.")}` : step.title;
-		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}" data-step="step-${number}" role="button" tabindex="0" aria-label="${esc(localize('stepsFlowchart.open', "Open Step {0}, {1}", number, step.title))}">`
+		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}" data-step="step-${number}"${step.when ? ` data-step-when="${esc(step.when)}"` : ''} role="button" tabindex="0" aria-label="${esc(localize('stepsFlowchart.open', "Open Step {0}, {1}", number, step.title))}">`
 			+ `<title>${esc(tip)}</title>`
 			+ `<rect x="${left}" y="${BOX_TOP}" width="${BOX_WIDTH}" height="${BOX_HEIGHT}" rx="6"/>`
 			+ `<circle class="flow-number" cx="${left + 20}" cy="${middle}" r="11"/>`
@@ -152,6 +152,8 @@ export const stepsFlowchartCss = `
 		.steps-flow .flow-bypass { stroke-dasharray: 5 3; }
 		.steps-flow marker path { fill: var(--vscode-descriptionForeground); }
 		.steps-flow .flow-branch { font-size: 10.5px; fill: var(--vscode-descriptionForeground); }
+		/* A step that the inputs leave off the page */
+		.steps-flow .flow-box.flow-off { opacity: 0.35; }
 		.steps-flow .flow-end { fill: none; stroke: var(--vscode-descriptionForeground); stroke-width: 1; }
 		.steps-flow .flow-end-text { font-size: 11px; fill: var(--vscode-descriptionForeground); }
 `;

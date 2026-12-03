@@ -13,7 +13,7 @@ viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
 flowchart = true
-intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription made by hand, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Document Alphabet (Step 1.7), Trained ATR Models (Step 5.1) and the vision-language models (Steps 5.3 and 5.4), which run only when you run them."
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription made by hand, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Document Alphabet (Step 1.3), Trained ATR Models (Step 5.1) and the vision-language models (Steps 5.3 and 5.4), which run only when you run them."
 
 [[packages]]
 name = "Seshat.jl"
@@ -110,11 +110,13 @@ intro = "The pages to read, the direction of their writing, what is known of the
 
 [[steps.substeps]]
 id = "images"
-title = "Image Files"
-intro = "The photograph of a page (a JPEG or PNG file), or a folder of them for several pages, read in the order of their names, with where they come from and their licence. Write the path and click OK, or choose it. Left empty, the example is used: seven pages of a 14th-century Latin manuscript in Leipzig (Universitätsbibliothek, Ms 758, folios 228r to 231r), downloaded the first time."
+title = "Image Files and Description"
+intro = "The photograph of a page (a JPEG or PNG file), or a folder of them for several pages, read in the order of their names, and what is known of the document: where the pages come from and their licence, its shelfmark, language, script and period, and which way its writing runs. Tick the box when there is a transcription of the pages made by hand: Step 1.2 then takes it, and Steps 4 and 5 measure the text read against it. Left empty, the example is used: seven pages of a 14th-century Latin manuscript in Leipzig (Universitätsbibliothek, Ms 758, folios 228r to 231r), downloaded the first time."
+cite = "GL2025a"
 code = '''
 using Seshat
 using Downloads: download
+using TOML
 source_path = expanduser(raw"{{page}}")  # a page image, or a folder of them
 # The example: folios 228r to 231r of Leipzig, UB, Ms 758, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
 if basename(source_path) == "leipzig_ms758"
@@ -126,39 +128,8 @@ if basename(source_path) == "leipzig_ms758"
 end
 image_files = page_files(source_path)  # the pages, in the order of their names
 document_folder = isdir(source_path) ? source_path : dirname(source_path)
-image_source = raw"{{imageSource}}"  # where the pages come from, and their licence
 println(length(image_files), " pages: ", join(basename.(image_files), ", "))
-println("Source: ", image_source)
-'''
-
-[[steps.substeps.inputs]]
-id = "page"
-label = "Page Image"
-tooltip = "A JPEG or PNG file, or a folder of them, one file per page, read in the order of their names (f9 comes before f10). Write its full path, or only a file name to use the example's folder (data/examples in the Pollis Cabinet). The Choose buttons open at data/manuscripts in the Pollis Cabinet, where Paleography saves manuscript pages."
-default = "leipzig_ms758"
-defaultFolder = "data/examples"
-chooseFrom = "data/manuscripts"
-chooseLabel = "Choose a Page..."
-fileTypes = ["jpg", "jpeg", "png"]
-folders = true
-chooseFolderLabel = "Choose a Folder..."
-preview = true
-downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
-downloadNames = ["UBL_Ms758_228r.jpg", "UBL_Ms758_228v.jpg", "UBL_Ms758_229r.jpg", "UBL_Ms758_229v.jpg", "UBL_Ms758_230r.jpg", "UBL_Ms758_230v.jpg", "UBL_Ms758_231r.jpg"]
-
-[[steps.substeps.inputs]]
-id = "imageSource"
-label = "Source and Licence"
-tooltip = "Where the pages come from (the library and shelfmark of the manuscript, or the edition of the book) and the licence of the images. It is saved with the transcription. Left empty, the example's."
-default = "Leipzig, Universitätsbibliothek, Ms 758, from CREMMA Medieval LAT (CC BY 4.0)"
-newRow = true
-
-[[steps.substeps]]
-id = "direction"
-title = "Text Directionality"
-intro = "Which way the writing runs. Step 2 uses it to put the lines of a page in order, and Step 3 to put the letters of each line in order."
-cite = "GL2025a"
-code = '''
+# Which way the writing runs: Step 2 puts the lines of a page in order by it, and Step 3 the letters of each line
 {{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing  # each line in the direction of its first strong character
 {{?direction=ltr}}text_direction, base_direction = "horizontal-lr", :L
 {{?direction=rtl}}text_direction, base_direction = "horizontal-rl", :R
@@ -178,49 +149,119 @@ page_images = image_files  # the images the models read
 {{?direction=mirror}}end
 {{?direction=mirror}}println(length(page_images), " pages turned over in ", mirror_folder)
 println("Lines: ", text_direction, "; characters: ", something(base_direction, "the direction of each line's first strong character"))
+# What is known of the document, written to document.toml beside its pages
+{{?licence=ccby}}document_licence = "CC BY 4.0"
+{{?licence=ccbysa}}document_licence = "CC BY-SA 4.0"
+{{?licence=ccbync}}document_licence = "CC BY-NC 4.0"
+{{?licence=ccbyncsa}}document_licence = "CC BY-NC-SA 4.0"
+{{?licence=ccbynd}}document_licence = "CC BY-ND 4.0"
+{{?licence=ccbyncnd}}document_licence = "CC BY-NC-ND 4.0"
+{{?licence=cc0}}document_licence = "CC0 1.0"
+{{?licence=pdm}}document_licence = "Public Domain Mark"
+{{?licence=copyright}}document_licence = "In Copyright"
+{{?licence=unknown}}document_licence = "Not Known"
+{{?licence=other}}document_licence = raw"{{licenceOther}}"
+document_description = Dict{String, Any}("source" => raw"{{imageSource}}", "licence" => document_licence,
+	"shelfmark" => raw"{{shelfmark}}", "link" => raw"{{sourceLink}}", "language" => "{{language}}",  # its ISO 639 code
+	"script" => "{{script}}", "period" => raw"{{period}}", "direction" => text_direction, "pages" => basename.(image_files))
+{{?benchmark=no}}truth = nothing  # no transcription made by hand: Steps 1.2, 4 and 5 are left out
+open(io -> TOML.print(io, document_description), joinpath(document_folder, "document.toml"), "w")
+println("Source: ", document_description["source"], ", ", document_description["shelfmark"], " (", document_licence, ")")
 '''
 
 [[steps.substeps.inputs]]
-id = "direction"
-label = "Text Directionality"
-kind = "radio"
-tooltip = "Automatic: each line takes the direction of its first strong character, the first letter with a direction of its own (digits, spaces and punctuation have none), useful when a document mixes scripts. Left to Right: the Latin alphabet and the other European scripts. Right to Left: Arabic, Hebrew and Syriac. Top to Bottom: writing in columns, the first on the right (Chinese, Japanese) or on the left (Mongolian, Manchu). Mirror Writing: letters written backwards, from right to left, as in Leonardo da Vinci's notebooks; each page is turned over, as in a mirror, and read from left to right."
-default = "auto"
+id = "page"
+label = "Page Image"
+tooltip = "A JPEG or PNG file, or a folder of them, one file per page, read in the order of their names (f9 comes before f10). Write its full path, or only a file name to use the example's folder (data/examples in the Pollis Cabinet). The Choose buttons open at data/manuscripts in the Pollis Cabinet, where Paleography saves manuscript pages."
+default = "leipzig_ms758"
+defaultFolder = "data/examples"
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a Page..."
+fileTypes = ["jpg", "jpeg", "png"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+preview = true
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.jpg", "UBL_Ms758_228v.jpg", "UBL_Ms758_229r.jpg", "UBL_Ms758_229v.jpg", "UBL_Ms758_230r.jpg", "UBL_Ms758_230v.jpg", "UBL_Ms758_231r.jpg"]
+
+[[steps.substeps.inputs]]
+id = "imageSource"
+label = "Source"
+tooltip = "Where the pages come from: the library or archive that holds the manuscript, or the edition of the book. Saved with the transcription. Left empty, the example's."
+default = "Leipzig, Universitätsbibliothek"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "licence"
+label = "Licence"
+kind = "select"
+tooltip = "The licence of the images, as the library or the collection that published them gives it. Saved with the transcription. Left empty, the example's."
+default = "ccby"
+newRow = true
 
 [[steps.substeps.inputs.options]]
-value = "auto"
-label = "Automatic (by the First Strong Character)"
+value = "ccby"
+label = "CC BY 4.0"
 
 [[steps.substeps.inputs.options]]
-value = "ltr"
-label = "Left to Right"
+value = "ccbysa"
+label = "CC BY-SA 4.0"
 
 [[steps.substeps.inputs.options]]
-value = "rtl"
-label = "Right to Left"
+value = "ccbync"
+label = "CC BY-NC 4.0"
 
 [[steps.substeps.inputs.options]]
-value = "ttb"
-label = "Top to Bottom: Columns from the Right"
+value = "ccbyncsa"
+label = "CC BY-NC-SA 4.0"
 
 [[steps.substeps.inputs.options]]
-value = "ttbl"
-label = "Top to Bottom: Columns from the Left"
+value = "ccbynd"
+label = "CC BY-ND 4.0"
 
 [[steps.substeps.inputs.options]]
-value = "mirror"
-label = "Mirror Writing"
+value = "ccbyncnd"
+label = "CC BY-NC-ND 4.0"
 
-[[steps.substeps]]
-id = "language"
-title = "Language"
-optional = true
-optionalNote = "Optional: it describes the document, and is saved with the transcription."
-intro = "The main language of the text. It is saved with the transcription, as its ISO 639 code."
-code = '''
-document_language = "{{language}}"  # its ISO 639 code
-println("Language: ", document_language)
-'''
+[[steps.substeps.inputs.options]]
+value = "cc0"
+label = "CC0 1.0"
+
+[[steps.substeps.inputs.options]]
+value = "pdm"
+label = "Public Domain Mark"
+
+[[steps.substeps.inputs.options]]
+value = "copyright"
+label = "In Copyright"
+
+[[steps.substeps.inputs.options]]
+value = "unknown"
+label = "Not Known"
+
+[[steps.substeps.inputs.options]]
+value = "other"
+label = "Other..."
+
+[[steps.substeps.inputs]]
+id = "licenceOther"
+label = "Other Licence"
+tooltip = "The licence, in words or as its name and address."
+when = "licence=other"
+
+[[steps.substeps.inputs]]
+id = "shelfmark"
+label = "Shelfmark and Folios"
+tooltip = "The shelfmark of the manuscript, or the edition of the book, and the folios or pages of the images. Left empty, the example's."
+default = "Ms 758, folios 228r to 231r"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "sourceLink"
+label = "Link to the Source"
+tooltip = "The address where the images are published: the library's page of the manuscript, its IIIF manifest, or the collection they were taken from. Left empty, the example's: the folder of CREMMA Medieval LAT that holds its pages."
+default = "https://github.com/HTR-United/CREMMA-Medieval-LAT/tree/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758"
+newRow = true
 
 [[steps.substeps.inputs]]
 id = "language"
@@ -228,6 +269,7 @@ label = "Language"
 kind = "select"
 tooltip = "The main language of the text. Saved with the transcription, as its ISO 639 code (la for Latin)."
 default = "la"
+newRow = true
 
 [[steps.substeps.inputs.options]]
 value = "la"
@@ -320,17 +362,6 @@ label = "Arabic"
 [[steps.substeps.inputs.options]]
 value = "und"
 label = "Other or Not Known"
-[[steps.substeps]]
-id = "period"
-title = "Script and Period"
-optional = true
-optionalNote = "Optional: it describes the document, and is saved with the transcription."
-intro = "The kind of handwriting or type, and when the document was written or printed. Reading models depend on the script more than on the century. Both are saved with the transcription."
-code = '''
-document_script = "{{script}}"
-document_period = raw"{{period}}"
-println("Script: ", document_script, "; period: ", document_period)
-'''
 
 [[steps.substeps.inputs]]
 id = "script"
@@ -402,37 +433,77 @@ label = "Arabic Naskh"
 [[steps.substeps.inputs.options]]
 value = "other"
 label = "Other or Not Known"
+
 [[steps.substeps.inputs]]
 id = "period"
 label = "Period"
 tooltip = "When the document was written or printed, in words or as a year: 14th century, about 1450, 1687. Left empty, the example's."
 default = "14th century"
-
-[[steps.substeps]]
-id = "benchmarkReference"
-title = "Hand Transcription Benchmark Reference"
-optional = true
-optionalNote = "Optional: it needs a transcription of the pages made by hand, which most documents do not have."
-intro = "Who made the transcription of Step 1.6, and where it was published: it is saved with the comparisons of Steps 4 and 5."
-code = '''
-benchmark_reference = raw"{{benchmarkReference}}"  # who made the transcription by hand, and where it was published
-println("Benchmark: ", benchmark_reference)
-'''
+newRow = true
 
 [[steps.substeps.inputs]]
-id = "benchmarkReference"
-label = "Reference"
-tooltip = "Who made the transcription by hand, where it was published, and its licence. Left empty, the example's."
-default = "CREMMA Medieval LAT, transcribed in eScriptorium by the CREMMA project (CC BY 4.0)"
+id = "direction"
+label = "Text Directionality"
+kind = "select"
+tooltip = "Automatic: each line takes the direction of its first strong character, the first letter with a direction of its own (digits, spaces and punctuation have none), useful when a document mixes scripts. Left to Right: the Latin alphabet and the other European scripts. Right to Left: Arabic, Hebrew and Syriac. Top to Bottom: writing in columns, the first on the right (Chinese, Japanese) or on the left (Mongolian, Manchu). Mirror Writing: letters written backwards, from right to left, as in Leonardo da Vinci's notebooks; each page is turned over, as in a mirror, and read from left to right."
+default = "auto"
+
+[[steps.substeps.inputs.options]]
+value = "auto"
+label = "Automatic (by the First Strong Character)"
+
+[[steps.substeps.inputs.options]]
+value = "ltr"
+label = "Left to Right"
+
+[[steps.substeps.inputs.options]]
+value = "rtl"
+label = "Right to Left"
+
+[[steps.substeps.inputs.options]]
+value = "ttb"
+label = "Top to Bottom: Columns from the Right"
+
+[[steps.substeps.inputs.options]]
+value = "ttbl"
+label = "Top to Bottom: Columns from the Left"
+
+[[steps.substeps.inputs.options]]
+value = "mirror"
+label = "Mirror Writing"
+
+[[steps.substeps.inputs]]
+id = "benchmark"
+label = "The pages have a transcription made by hand (a benchmark)"
+kind = "checkbox"
+tooltip = "Tick it when the pages have a transcription made by hand and taken as correct, a ground truth: Step 1.2 then takes it, with who made it and how, and Steps 4 and 5 measure the text read against it. Unticked, those steps are left out."
+default = "yes"
+newRow = true
 
 [[steps.substeps]]
 id = "benchmark"
-title = "Hand Transcription Benchmark Text"
-optional = true
-optionalNote = "Optional: it needs a transcription of the pages made by hand, which most documents do not have. Steps 1.7, 4 and 5 use it."
-intro = "A transcription of the pages made by hand and taken as correct (a ground truth): ALTO or PAGE files, which also give the lines, or text files named after the page images. Step 1.7 counts its characters, Step 3.7 can read its lines, and Steps 4 and 5 measure the text read against it. Pages are matched by the names of their images."
+title = "Hand Transcription Benchmark"
+when = "benchmark=yes"
+intro = "A transcription of the pages made by hand and taken as correct (a ground truth), with who made it, where it was published, how it was transcribed and its licence: ALTO or PAGE files, which also give the lines, or text files named after the page images. Step 1.3 can count its characters, Step 3.7 can read its lines, and Steps 4 and 5 measure the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
 code = '''
 using Downloads: download
+{{?benchmarkKind=graphematic}}benchmark_kind = "graphematic: the letters and signs as written, abbreviations not expanded"
+{{?benchmarkKind=semidiplomatic}}benchmark_kind = "semi-diplomatic: abbreviations expanded, spelling kept"
+{{?benchmarkKind=normalised}}benchmark_kind = "normalised: abbreviations expanded, spelling and punctuation modernised"
+{{?benchmarkKind=unknown}}benchmark_kind = "not known"
+{{?benchmarkLicence=ccby}}benchmark_licence = "CC BY 4.0"
+{{?benchmarkLicence=ccbysa}}benchmark_licence = "CC BY-SA 4.0"
+{{?benchmarkLicence=ccbync}}benchmark_licence = "CC BY-NC 4.0"
+{{?benchmarkLicence=ccbyncsa}}benchmark_licence = "CC BY-NC-SA 4.0"
+{{?benchmarkLicence=ccbynd}}benchmark_licence = "CC BY-ND 4.0"
+{{?benchmarkLicence=ccbyncnd}}benchmark_licence = "CC BY-NC-ND 4.0"
+{{?benchmarkLicence=cc0}}benchmark_licence = "CC0 1.0"
+{{?benchmarkLicence=pdm}}benchmark_licence = "Public Domain Mark"
+{{?benchmarkLicence=copyright}}benchmark_licence = "In Copyright"
+{{?benchmarkLicence=unknown}}benchmark_licence = "Not Known"
+{{?benchmarkLicence=other}}benchmark_licence = raw"{{benchmarkLicenceOther}}"
+benchmark_reference = Dict{String, Any}("made_by" => raw"{{benchmarkMadeBy}}", "published_in" => raw"{{benchmarkPublished}}",
+	"transcription" => benchmark_kind, "licence" => benchmark_licence)
 truth_path = expanduser(raw"{{truthFile}}")  # a transcription made by hand, or a folder of them
 example_truth = basename(truth_path) == "ground_truth" && basename(dirname(truth_path)) == "leipzig_ms758"
 if example_truth && basename(source_path) != "leipzig_ms758"
@@ -449,8 +520,11 @@ else
 		end
 	end
 	truth = transcribed_pages(truth_path)  # the lines of each page, under the name of its image
+	document_description["benchmark"] = merge(benchmark_reference, Dict("files" => truth_path))
+	open(io -> TOML.print(io, document_description), joinpath(document_folder, "document.toml"), "w")
 	println(length(truth), " pages transcribed by hand: ", join(sort!(collect(keys(truth))), ", "))
 end
+println("Benchmark: ", benchmark_reference["made_by"], ", in ", benchmark_reference["published_in"], "; ", benchmark_kind, " (", benchmark_licence, ")")
 '''
 
 [[steps.substeps.inputs]]
@@ -467,16 +541,112 @@ fileTypes = ["xml", "txt"]
 folders = true
 chooseFolderLabel = "Choose a Folder..."
 
+[[steps.substeps.inputs]]
+id = "benchmarkMadeBy"
+label = "Made By"
+tooltip = "Who transcribed the pages by hand, and with what. Left empty, the example's."
+default = "The CREMMA project, in eScriptorium"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "benchmarkPublished"
+label = "Published In"
+tooltip = "The corpus, edition or article in which the transcription was published, with its address or DOI. Left empty, the example's."
+default = "CREMMA Medieval LAT, https://github.com/HTR-United/CREMMA-Medieval-LAT"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "benchmarkKind"
+label = "Kind of Transcription"
+kind = "select"
+tooltip = "How the transcription writes what is on the page. Graphematic: the letters and signs as written, abbreviations not expanded, as the CATMuS guidelines ask and CATMuS Medieval reads. Semi-Diplomatic: abbreviations expanded, the spelling kept. Normalised: abbreviations expanded, spelling and punctuation modernised. A model is measured against the benchmark's way of writing, so a benchmark of another kind than the model's raises its error rates. Left empty, the example's."
+default = "graphematic"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "graphematic"
+label = "Graphematic: Abbreviations as Written"
+
+[[steps.substeps.inputs.options]]
+value = "semidiplomatic"
+label = "Semi-Diplomatic: Abbreviations Expanded"
+
+[[steps.substeps.inputs.options]]
+value = "normalised"
+label = "Normalised: Spelling Modernised"
+
+[[steps.substeps.inputs.options]]
+value = "unknown"
+label = "Not Known"
+
+[[steps.substeps.inputs]]
+id = "benchmarkLicence"
+label = "Licence"
+kind = "select"
+tooltip = "The licence of the transcription. Left empty, the example's."
+default = "ccby"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "ccby"
+label = "CC BY 4.0"
+
+[[steps.substeps.inputs.options]]
+value = "ccbysa"
+label = "CC BY-SA 4.0"
+
+[[steps.substeps.inputs.options]]
+value = "ccbync"
+label = "CC BY-NC 4.0"
+
+[[steps.substeps.inputs.options]]
+value = "ccbyncsa"
+label = "CC BY-NC-SA 4.0"
+
+[[steps.substeps.inputs.options]]
+value = "ccbynd"
+label = "CC BY-ND 4.0"
+
+[[steps.substeps.inputs.options]]
+value = "ccbyncnd"
+label = "CC BY-NC-ND 4.0"
+
+[[steps.substeps.inputs.options]]
+value = "cc0"
+label = "CC0 1.0"
+
+[[steps.substeps.inputs.options]]
+value = "pdm"
+label = "Public Domain Mark"
+
+[[steps.substeps.inputs.options]]
+value = "copyright"
+label = "In Copyright"
+
+[[steps.substeps.inputs.options]]
+value = "unknown"
+label = "Not Known"
+
+[[steps.substeps.inputs.options]]
+value = "other"
+label = "Other..."
+
+[[steps.substeps.inputs]]
+id = "benchmarkLicenceOther"
+label = "Other Licence"
+tooltip = "The licence, in words or as its name and address."
+when = "benchmarkLicence=other"
+
 [[steps.substeps]]
 id = "alphabet"
 title = "Document Alphabet"
 optional = true
 optionalNote = "Optional: it needs a transcription of the document made by hand, or the characters typed. A later step never runs it first."
 runFirst = false
-intro = "The document alphabet: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.6 or typed by you. Running a later step does not run it: run it yourself. It is not the model alphabet, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model alphabet holds every character of the document alphabet. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
+intro = "The document alphabet: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. Running a later step does not run it: run it yourself. It is not the model alphabet, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model alphabet holds every character of the document alphabet. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
 cite = "Whi2026a"
 code = '''
-{{?alphabet=benchmark}}truth === nothing && error("Step 1.6 gives no transcription made by hand: type the characters instead.")
+{{?alphabet=benchmark}}truth === nothing && error("Step 1.2 gives no transcription made by hand: type the characters instead.")
 {{?alphabet=benchmark}}alphabet_text = transcription_text(truth_path)  # the text of its lines; a .txt file as it is
 {{?alphabet=typed}}alphabet_text = raw"""{{alphabetText}}"""
 # The characters expected, spaces left out, the most frequent first, counted in two ways
@@ -491,12 +661,13 @@ write_alphabet(joinpath(document_folder, "alphabet.json"), :NFD => decomposed, :
 id = "alphabet"
 label = "Characters Wanted"
 kind = "radio"
-tooltip = "From the Benchmark: the characters of the transcription made by hand of Step 1.6. Typed: type the characters yourself."
+tooltip = "From the Benchmark: the characters of the transcription made by hand of Step 1.2. Typed: type the characters yourself."
 default = "benchmark"
 
 [[steps.substeps.inputs.options]]
 value = "benchmark"
-label = "From the Benchmark (Step 1.6)"
+label = "From the Benchmark (Step 1.2)"
+when = "benchmark=yes"
 
 [[steps.substeps.inputs.options]]
 value = "typed"
@@ -515,7 +686,6 @@ okRuns = true
 kind = "alphabet"
 file = "{{page:dir}}/alphabet.json"
 empty = "The characters, and how often each appears, show here once you run this step."
-
 [[steps]]
 id = "segmentation"
 part = "Transcription"
@@ -931,12 +1101,12 @@ empty = "The model's row shows here once Step 3.4 has loaded its weights."
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check the Weights"
-intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model alphabet hold every character of the document alphabet (Step 1.7)? A character it does not hold can never be written. C is made only when Step 1.7 has been run."
+intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model alphabet hold every character of the document alphabet (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
 # A: do the weights fit the layers of Step 3.2? (They always do when both come from the same file.)
 # B: is the file of the weights sound? Its list of characters must give one character to each output.
-# C: does the model alphabet hold every character of the document alphabet (Step 1.7)? One it lacks is never written.
-# C is left out when Step 1.7, which is optional, has not been run.
+# C: does the model alphabet hold every character of the document alphabet (Step 1.3)? One it lacks is never written.
+# C is left out when Step 1.3, which is optional, has not been run.
 document_alphabet = @isdefined(alphabet_text) ? alphabet_text : nothing
 model_checks = check_model(model, recognizer_vgsl; text = document_alphabet, source = recognizer_weights, architecture = recognizer_file)
 show_checks(model_checks)
@@ -956,11 +1126,11 @@ title = "Load the Lines"
 optional = true
 skips = ["segmentation"]
 skipsLabel = "Lines of the Benchmark or of Your Own"
-intro = "The lines to read: those Step 2 found, those of the benchmark of Step 1.6, or a lines file of your own. With either of the last two, Step 2 is skipped."
+intro = "The lines to read: those Step 2 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Step 2 is skipped."
 code = '''
-{{?lines=truth}}truth === nothing && error("Step 1.6 gives no transcription made by hand, so no lines.")
+{{?lines=truth}}truth === nothing && error("Step 1.2 gives no transcription made by hand, so no lines.")
 {{?lines=truth}}lines_files = filter(file -> endswith(lowercase(file), ".xml"), page_files(truth_path; extensions = (".xml", ".txt")))
-{{?lines=truth}}isempty(lines_files) && error("The benchmark of Step 1.6 has no ALTO or PAGE files, which give the lines.")
+{{?lines=truth}}isempty(lines_files) && error("The benchmark of Step 1.2 has no ALTO or PAGE files, which give the lines.")
 {{?lines=own}}source_lines = expanduser(raw"{{linesFile}}")  # a lines file, or a folder of them
 {{?lines=own}}# The example: the ground truth of folios 228r to 231r of Leipzig, UB, Ms 758, beside its images, from CREMMA Medieval LAT (CC BY 4.0), downloaded the first time
 {{?lines=own}}if basename(source_lines) == "ground_truth" && basename(dirname(source_lines)) == "leipzig_ms758"
@@ -980,7 +1150,7 @@ end
 id = "lines"
 label = "Lines"
 kind = "radio"
-tooltip = "The Lines of Step 2: the lines the model found. The Lines of the Benchmark: those of the transcription made by hand of Step 1.6, when it is in ALTO or PAGE files. A Lines File of Your Own: an ALTO or PAGE file that gives the lines of a page, or a folder of them. With either of the last two, Step 2 is skipped."
+tooltip = "The Lines of Step 2: the lines the model found. The Lines of the Benchmark: those of the transcription made by hand of Step 1.2, when it is in ALTO or PAGE files. A Lines File of Your Own: an ALTO or PAGE file that gives the lines of a page, or a folder of them. With either of the last two, Step 2 is skipped."
 default = "find"
 
 [[steps.substeps.inputs.options]]
@@ -989,7 +1159,8 @@ label = "The Lines of Step 2"
 
 [[steps.substeps.inputs.options]]
 value = "truth"
-label = "The Lines of the Benchmark (Step 1.6)"
+label = "The Lines of the Benchmark (Step 1.2)"
+when = "benchmark=yes"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -1081,8 +1252,7 @@ write_tex(document_name * ".transcription.tex", pages, predictions; title = base
 	supplement_characters = "\U107A5ᶞꞦ♡", font_path = fonts_there ? font_folder : "", right_to_left = base_direction === :R)
 # The description of the document (Step 1) and of the reading
 using Seshat: JSON
-description = Dict("source" => image_source, "language" => document_language, "script" => document_script, "period" => document_period,
-	"benchmark" => truth === nothing ? nothing : benchmark_reference, "lines" => "{{lines}}", "recognition_model" => recognizer_weights_name)
+description = merge(document_description, Dict("lines" => "{{lines}}", "recognition_model" => recognizer_weights_name))
 write(document_name * ".description.json", JSON.json(description))
 println("Written: ", basename(document_name), ".transcription.txt, .transcription.tex and .description.json, and the .transcription.json and .transcription.xml of each page")
 '''
@@ -1123,16 +1293,15 @@ end
 id = "comparison"
 part = "Validation"
 title = "Validation against the Hand Transcription Benchmark"
-optional = true
-optionalNote = "Optional: it needs a transcription of the pages made by hand (Step 1.6), which most documents do not have."
-intro = "Measures the text read against the transcription made by hand of Step 1.6: side by side, as error rates, for the reading model alone, for the finding of the lines alone, and character by character."
+when = "benchmark=yes"
+intro = "Measures the text read against the transcription made by hand of Step 1.2: side by side, as error rates, for the reading model alone, for the finding of the lines alone, and character by character."
 
 [[steps.substeps]]
 id = "truth"
 title = "Side-by-Side Comparison"
 intro = "The text read on each page beside the benchmark, letter by letter, with the differences marked. A page whose benchmark leaves some lines empty, only partly transcribed, is left out: all that was read on its other lines would count as mistakes."
 code = '''
-truth === nothing && error("Step 1.6 gives no transcription made by hand to compare with.")
+truth === nothing && error("Step 1.2 gives no transcription made by hand to compare with.")
 # The pages read matched to the benchmark by the names of their images; a page whose benchmark leaves lines empty,
 # only partly transcribed, is left out
 compared, left_out = compare_pages(pages, predictions, truth)
@@ -1246,8 +1415,9 @@ default = "30"
 [[steps]]
 id = "systems"
 title = "Comparison among ATR Systems"
+when = "benchmark=yes"
 optional = true
-optionalNote = "Optional: it needs the benchmark of Step 1.6 in ALTO or PAGE files, and another system: a transcription, a recognition model, a vision-language model on this computer, or a coding agent."
+optionalNote = "Optional: it needs the benchmark of Step 1.2 in ALTO or PAGE files, and another system: a transcription, a recognition model, a vision-language model on this computer, or a coding agent."
 intro = "Other automatic text recognition (ATR) systems on the same pages, all measured against the same benchmark, beside the readings of Step 4.3: trained ATR models, and vision-language models, which read a line from its image and a written instruction, on this computer or a frontier model reached through your coding agent."
 
 [[steps.substeps]]

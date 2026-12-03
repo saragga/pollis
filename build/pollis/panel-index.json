@@ -315,6 +315,43 @@
 			]
 		},
 		{
+			"id": "agriculture",
+			"title": "Precision Agriculture",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.agriculture",
+					"menuTitles": [
+						"Precision Agriculture"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "parcels",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/agriculture.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"agriculture/crop-rotation.md",
+				"agriculture/decision-guide.md",
+				"agriculture/declared-parcels.md",
+				"agriculture/degree-days-and-soil.md",
+				"agriculture/diagnostics.md",
+				"agriculture/factsheet.md",
+				"agriculture/management-zones.md",
+				"agriculture/overview.md",
+				"agriculture/vegetation-indices.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl",
+				"ArchGDAL.jl"
+			]
+		},
+		{
 			"id": "alpv",
 			"source": "pollis",
 			"commands": [
@@ -1485,6 +1522,42 @@
 			"notebooks": [],
 			"packages": [
 				"EzXML.jl",
+				"DuckDB.jl",
+				"Tables.jl"
+			]
+		},
+		{
+			"id": "civic",
+			"title": "Access to Public Services and Citizen Engagement",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.civic",
+					"menuTitles": [
+						"Access to Public Services and Citizen Engagement"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "requests",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/civic.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"civic/crew-rounds.md",
+				"civic/decision-guide.md",
+				"civic/diagnostics.md",
+				"civic/factsheet.md",
+				"civic/overview.md",
+				"civic/participatory-budgeting.md",
+				"civic/permits.md",
+				"civic/service-deserts.md",
+				"civic/service-requests.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
 				"DuckDB.jl",
 				"Tables.jl"
 			]
@@ -5574,6 +5647,43 @@
 				"GeoStats.jl",
 				"DuckDB.jl",
 				"Tables.jl"
+			]
+		},
+		{
+			"id": "landuse",
+			"title": "Land Use and Spatial Planning",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.landuse",
+					"menuTitles": [
+						"Land Use and Spatial Planning"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "growth",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/landuse.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"landuse/building-density.md",
+				"landuse/decision-guide.md",
+				"landuse/diagnostics.md",
+				"landuse/factsheet.md",
+				"landuse/growth-simulation.md",
+				"landuse/land-use-efficiency.md",
+				"landuse/land-use-mix.md",
+				"landuse/overview.md",
+				"landuse/urban-growth.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl",
+				"ArchGDAL.jl"
 			]
 		},
 		{
@@ -10331,6 +10441,80 @@
 			]
 		},
 		{
+			"id": "smartbuildings",
+			"title": "Smart Buildings and Energy Grids",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.smartbuildings",
+					"menuTitles": [
+						"Smart Buildings and Energy Grids"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "meters",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/smartbuildings.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"smartbuildings/decision-guide.md",
+				"smartbuildings/diagnostics.md",
+				"smartbuildings/district-heating.md",
+				"smartbuildings/energy-baseline.md",
+				"smartbuildings/factsheet.md",
+				"smartbuildings/grid-mix.md",
+				"smartbuildings/load-shape.md",
+				"smartbuildings/microgrid.md",
+				"smartbuildings/overview.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl",
+				"JuMP.jl",
+				"HiGHS.jl"
+			]
+		},
+		{
+			"id": "smartwaste",
+			"title": "Smart Waste and Circular Economy",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.smartwaste",
+					"menuTitles": [
+						"Smart Waste and Circular Economy"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "bins",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/smartwaste.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"smartwaste/bin-sensors.md",
+				"smartwaste/circular-economy.md",
+				"smartwaste/collection-rounds.md",
+				"smartwaste/decision-guide.md",
+				"smartwaste/diagnostics.md",
+				"smartwaste/factsheet.md",
+				"smartwaste/municipal-waste.md",
+				"smartwaste/overview.md",
+				"smartwaste/waste-tonnage.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl"
+			]
+		},
+		{
 			"id": "smc",
 			"title": "Sequential Monte Carlo",
 			"source": "pollis",
@@ -11501,6 +11685,78 @@
 			]
 		},
 		{
+			"id": "urbanclimate",
+			"title": "Urban Climate and Environmental Resilience",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.urbanclimate",
+					"menuTitles": [
+						"Urban Climate and Environmental Resilience"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "air",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/urbanclimate.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"urbanclimate/air-quality.md",
+				"urbanclimate/decision-guide.md",
+				"urbanclimate/diagnostics.md",
+				"urbanclimate/drinking-water.md",
+				"urbanclimate/factsheet.md",
+				"urbanclimate/overview.md",
+				"urbanclimate/river-levels.md",
+				"urbanclimate/urban-heat-island.md",
+				"urbanclimate/urban-runoff.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl"
+			]
+		},
+		{
+			"id": "urbanmobility",
+			"title": "Urban Mobility and Traffic",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.urbanmobility",
+					"menuTitles": [
+						"Urban Mobility and Traffic"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "flow",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/urbanmobility.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"urbanmobility/bike-sharing.md",
+				"urbanmobility/decision-guide.md",
+				"urbanmobility/diagnostics.md",
+				"urbanmobility/factsheet.md",
+				"urbanmobility/fundamental-diagram.md",
+				"urbanmobility/micromobility-routing.md",
+				"urbanmobility/overview.md",
+				"urbanmobility/signal-timing.md",
+				"urbanmobility/transit-service.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl"
+			]
+		},
+		{
 			"id": "usgsee",
 			"title": "USGS EarthExplorer",
 			"source": "toolbox:pollis-toolbox-smart-regions",
@@ -11650,6 +11906,44 @@
 			],
 			"packages": [
 				"ARCHModels.jl"
+			]
+		},
+		{
+			"id": "water",
+			"title": "Water Resources and Irrigation",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.water",
+					"menuTitles": [
+						"Water Resources and Irrigation"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "need",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/water.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"water/crop-evapotranspiration.md",
+				"water/decision-guide.md",
+				"water/diagnostics.md",
+				"water/drought-index.md",
+				"water/factsheet.md",
+				"water/groundwater-trends.md",
+				"water/low-flows.md",
+				"water/overview.md",
+				"water/soil-water-balance.md",
+				"water/water-withdrawals.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl",
+				"ArchGDAL.jl"
 			]
 		},
 		{

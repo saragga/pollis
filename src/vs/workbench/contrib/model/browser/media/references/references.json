@@ -2008,6 +2008,33 @@
 			"open_access": true
 		},
 		{
+			"key": "AVM2026a",
+			"type": "misc",
+			"title": "Vélib - Vélos et bornes - Disponibilité temps réel",
+			"authors": [
+				"Syndicat Autolib' Vélib' Métropole"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://opendata.paris.fr/explore/dataset/velib-disponibilite-en-temps-reel/",
+			"abstract": "The availability of the docks and of the mechanical and electric bikes at the stations of Vélib' Métropole, the bike-sharing service of Paris and of the communes around it, updated every minute and published without a key, as JSON feeds in the GBFS format: the stations, their locations and capacities, and their numbers of bikes of each kind and free docks.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Vélib'",
+				"bike sharing",
+				"GBFS",
+				"docking stations",
+				"Paris",
+				"real-time data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "AW2003a",
 			"type": "article",
 			"title": "Gravity with Gravitas: A Solution to the Border Puzzle",
@@ -2138,6 +2165,42 @@
 			"checked": false,
 			"open_access": true,
 			"series": "Advances in Intelligent Systems Research"
+		},
+		{
+			"key": "AZKMA...2017a",
+			"type": "article",
+			"title": "Challenges and Opportunities of Waste Management in IoT-Enabled Smart Cities: A Survey",
+			"authors": [
+				"Anagnostopoulos, Theodoros",
+				"Zaslavsky, Arkady",
+				"Kolomvatsos, Kostas",
+				"Medvedev, Alexey",
+				"Amirian, Pouria",
+				"Morley, Jeremy",
+				"Hadjieftymiades, Stathes"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"journal": "IEEE Transactions on Sustainable Computing",
+			"volume": "2",
+			"number": "3",
+			"pages": "275-289",
+			"doi": "10.1109/TSUSC.2017.2691049",
+			"openalex": "W2604363612",
+			"abstract": "The new era of Web and Internet of Things (IoT) paradigm is being enabled by the proliferation of various devices like RFIDs, sensors, and actuators. Smart devices (devices having significant computational capabilities, transforming them to `smart things') are embedded in the environment to monitor and collect ambient information. In a city, this leads to Smart City frameworks. Intelligent services could be offered on top of such information related to any aspect of humans' activities. A typical example of services offered in the framework of Smart Cities is IoT-enabled waste management. Waste management involves not only the collection of the waste in the field but also the transport and disposal to the appropriate locations. In this paper, we present a comprehensive and thorough survey of ICT-enabled waste management models. Specifically, we focus on the adoption of smart devices as a key enabling technology in contemporary waste management. We report on the strengths and weaknesses of various models to reveal their characteristics. This survey sets up the basis for delivering new models in the domain as it reveals the needs for defining novel frameworks for waste management.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"waste management",
+				"Internet of Things",
+				"smart cities",
+				"waste collection"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "Aal1978a",
@@ -2419,6 +2482,35 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-18",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "All1972a",
+			"type": "article",
+			"title": "Estimating the traffic capacity of a signalized road junction",
+			"authors": [
+				"Allsop, Richard E."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1972,
+			"journal": "Transportation Research",
+			"volume": "6",
+			"number": "3",
+			"pages": "245-255",
+			"doi": "10.1016/0041-1647(72)90017-2",
+			"openalex": "W2091871120",
+			"keywords": [
+				"signalised junction",
+				"reserve capacity",
+				"traffic signal timing",
+				"saturation flow",
+				"junction capacity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -3075,6 +3167,37 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "BBKP2010a",
+			"type": "article",
+			"title": "Urban greening to cool towns and cities: A systematic review of the empirical evidence",
+			"authors": [
+				"Bowler, Diana E.",
+				"Buyung-Ali, Lisette",
+				"Knight, Teri M.",
+				"Pullin, Andrew S."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2010,
+			"journal": "Landscape and Urban Planning",
+			"volume": "97",
+			"number": "3",
+			"pages": "147-155",
+			"doi": "10.1016/j.landurbplan.2010.05.006",
+			"openalex": "W2074398030",
+			"keywords": [
+				"urban greening",
+				"parks",
+				"cooling",
+				"systematic review"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -3814,6 +3937,38 @@
 			"retrieved": "2026-11-13",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "BDV2014a",
+			"type": "article",
+			"title": "Municipal Solid Waste Collection and Management Problems: A Literature Review",
+			"authors": [
+				"Beliën, Jeroen",
+				"De Boeck, Liesje",
+				"Van Ackere, Jonas"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"journal": "Transportation Science",
+			"volume": "48",
+			"number": "1",
+			"pages": "78-102",
+			"doi": "10.1287/trsc.1120.0448",
+			"openalex": "W2113792279",
+			"abstract": "This paper presents a review of the available literature on solid waste management problems, with a particular focus on vehicle routing problems. The available papers are classified into different categories with the purpose of providing the reader with a guide that facilitates his or her search for papers in his or her field of interest. For each category, a table is presented that gives a summary of how each paper scores from that perspective. Additional explanation is presented about the characteristics of each category using some key references. Finally, this paper discovers unexplored areas of research and identifies trends in the literature.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"waste collection",
+				"vehicle routing",
+				"municipal solid waste",
+				"literature review"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "BEF1984a",
@@ -4608,6 +4763,33 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-18",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "BH2010a",
+			"type": "book",
+			"title": "Spacematrix: Space, Density and Urban Form",
+			"authors": [
+				"Berghauser Pont, Meta",
+				"Haupt, Per"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2010,
+			"publisher": "NAi Publishers",
+			"address": "Rotterdam",
+			"abstract": "A book on the relation between density and urban form: the measures of density of an area, the floor space index FSI, the ground space index GSI, the open space ratio OSR and the mean number of storeys L, and the Spacematrix, a diagram that relates them, applied to urban areas at the scales of the lot, the island, the fabric and the district.",
+			"abstract_source": "manual",
+			"keywords": [
+				"density",
+				"urban form",
+				"Spacematrix",
+				"floor space index"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -6627,6 +6809,39 @@
 			"retrieved": "2026-11-18",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "BRLK2004a",
+			"type": "article",
+			"title": "A new flashiness index: characteristics and applications to midwestern rivers and streams",
+			"authors": [
+				"Baker, David B.",
+				"Richards, R. Peter",
+				"Loftus, Timothy T.",
+				"Kramer, Jack W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2004,
+			"journal": "Journal of the American Water Resources Association",
+			"volume": "40",
+			"number": "2",
+			"pages": "503-522",
+			"doi": "10.1111/j.1752-1688.2004.tb01046.x",
+			"openalex": "W2135563212",
+			"abstract": "The term flashiness reflects the frequency and rapidity of short term changes in streamflow, especially during runoff events. Flashiness is an important component of a stream's hydrologic regime. A variety of land use and land management changes may lead to increased or decreased flashiness, often to the detriment of aquatic life. This paper presents a newly developed flashiness index, which is based on mean daily flows. The index is calculated by dividing the pathlength of flow oscillations for a time interval (i.e., the sum of the absolute values of day‐to‐day changes in mean daily flow) by total discharge during that time interval. This index has low interannual variability, relative to most flow regime indicators, and thus greater power to detect trends. Index values were calculated for 515 Midwestern streams for the 27‐year period from 1975 through 2001. Statistically significant increases were present in 22 percent of the streams, primarily in the eastern portion of the study area, while decreases were present in 9 percent, primarily in the western portion. Index values tend to decrease with increasing watershed area and with increasing unit area ground water inputs. Area compensated index values often shift at ecoregion boundaries. Potential index applications include evaluation of programs to restore more natural flow regimes.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"flashiness",
+				"streamflow",
+				"hydrologic regime",
+				"land use"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "BRWNA...2022a",
@@ -9319,6 +9534,31 @@
 			"open_access": false
 		},
 		{
+			"key": "CC2026a",
+			"type": "misc",
+			"title": "Building Permits",
+			"authors": [
+				"City of Chicago"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu",
+			"abstract": "The building permits issued by the City of Chicago from 2006 to the present, excluding permits voided or revoked after issuance, on the Chicago Data Portal: for each permit its type, review type, work, dates of application and issue, processing time, fees, reported cost, contacts and location.",
+			"abstract_source": "manual",
+			"keywords": [
+				"building permits",
+				"Chicago",
+				"open data",
+				"processing time"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "CCB2009a",
 			"type": "inproceedings",
 			"title": "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods",
@@ -9347,6 +9587,31 @@
 			"retrieved": "2026-10-30",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "CCBD2026a",
+			"type": "misc",
+			"title": "Participatory Budgeting Final Ballot Projects",
+			"authors": [
+				"City of Cambridge Budget Department"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://data.cambridgema.gov/Budget-Finance/Participatory-Budgeting-Final-Ballot-Projects/uhwd-9y6q",
+			"abstract": "The projects on the final ballots of the participatory budgeting of the City of Cambridge, Massachusetts, from its first cycle in 2014-2015, under the Open Data Commons Public Domain Dedication and License: for each project its cycle, votes, cost estimated by City staff, whether it won, the capital budget year of a winning project and its location. Residents 12 years of age and older are eligible to vote.",
+			"abstract_source": "manual",
+			"keywords": [
+				"participatory budgeting",
+				"Cambridge",
+				"open data",
+				"ballots"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "CCCKK2026a",
@@ -10513,6 +10778,38 @@
 			"open_access": true
 		},
 		{
+			"key": "CHG1997a",
+			"type": "article",
+			"title": "A Self-Modifying Cellular Automaton Model of Historical Urbanization in the San Francisco Bay Area",
+			"authors": [
+				"Clarke, K. C.",
+				"Hoppen, S.",
+				"Gaydos, L."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1997,
+			"journal": "Environment and Planning B: Planning and Design",
+			"volume": "24",
+			"number": "2",
+			"pages": "247-261",
+			"doi": "10.1068/b240247",
+			"openalex": "W2165780759",
+			"abstract": "In this paper we describe a cellular automaton (CA) simulation model developed to predict urban growth as part of a project for estimating the regional and broader impact of urbanization on the San Francisco Bay area's climate. The rules of the model are more complex than those of a typical CA and involve the use of multiple data sources, including topography, road networks, and existing settlement distributions, and their modification over time. In addition, the control parameters of the model are allowed to self-modify: that is, the CA adapts itself to the circumstances it generates, in particular, during periods of rapid growth or stagnation. In addition, the model was written to allow the accumulation of probabilistic estimates based on Monte Carlo methods. Calibration of the model has been accomplished by the use of historical maps to compare model predictions of urbanization, based solely upon the distribution in year 1900, with observed data for years 1940, 1954, 1962, 1974, and 1990. The complexity of this model has made calibration a particularly demanding step. Lessons learned about the methods, measures, and strategies developed to calibrate the model may be of use in other environmental modeling contexts. With the calibration complete, the model is being used to generate a set of future scenarios for the San Francisco Bay area along with their probabilities based on the Monte Carlo version of the model. Animated dynamic mapping of the simulations will be used to allow visualization of the impact of future urban growth.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"cellular automata",
+				"urban growth",
+				"SLEUTH",
+				"calibration"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "CHIM2009a",
 			"type": "article",
 			"title": "Dealing with limited overlap in estimation of average treatment effects",
@@ -11291,6 +11588,37 @@
 			"url": "https://www.jstor.org/stable/2118030",
 			"source": "manual",
 			"retrieved": "2026-11-18",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "CK1997a",
+			"type": "article",
+			"title": "Travel demand and the 3Ds: Density, diversity, and design",
+			"authors": [
+				"Cervero, Robert",
+				"Kockelman, Kara"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1997,
+			"journal": "Transportation Research Part D: Transport and Environment",
+			"volume": "2",
+			"number": "3",
+			"pages": "199-219",
+			"doi": "10.1016/S1361-9209(97)00009-6",
+			"openalex": "W1987233492",
+			"abstract": "A study of how three dimensions of the built environment, density, diversity of land uses and pedestrian-oriented design, relate to the travel demand of residents of the San Francisco Bay Area, with an entropy index among the measures of land-use diversity.",
+			"abstract_source": "manual",
+			"keywords": [
+				"built environment",
+				"land use mix",
+				"entropy index",
+				"travel demand"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -13211,6 +13539,36 @@
 			"open_access": true
 		},
 		{
+			"key": "Cab2004a",
+			"type": "article",
+			"title": "Participatory budgeting: a significant contribution to participatory democracy",
+			"authors": [
+				"Cabannes, Yves"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2004,
+			"journal": "Environment and Urbanization",
+			"volume": "16",
+			"number": "1",
+			"pages": "27-46",
+			"doi": "10.1630/095624704323026133",
+			"openalex": "W2024036342",
+			"abstract": "This paper describes participatory budgeting in Brazil and elsewhere as a significant area of innovation in democracy and local development. It draws on the experience of 25 municipalities in Latin America and Europe, selected based on the diversity of their participatory budgeting experience and their degree of innovation. The paper provides a systematic analysis of the range of experience that can be included in participatory budgeting – in terms of the level of funds being considered, the extent of control and mode of involvement of local citizens, the relationship with local government, the degree of institutionalization and the sustainability of the process – and it considers the questions that are raised by this diverse set of possibilities.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"participatory budgeting",
+				"participatory democracy",
+				"local government",
+				"public budgets"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Cao1997a",
 			"type": "article",
 			"title": "Practical method for determining the minimum embedding dimension of a scalar time series",
@@ -13381,6 +13739,37 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "Ced2016a",
+			"type": "book",
+			"title": "Public Transit Planning and Operation: Modeling, Practice and Behavior",
+			"authors": [
+				"Ceder, Avishai"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2016,
+			"publisher": "CRC Press",
+			"address": "Boca Raton",
+			"edition": "2",
+			"doi": "10.1201/b18689",
+			"openalex": "W4254564570",
+			"abstract": "Addresses the Challenges Facing Public Transport Policy Makers and OperatorsPublic Transit Planning and Operation: Modeling, Practice and Behavior, Second Edition offers new solutions for delivering both better services and greater efficiency, solutions which have been developed and tested by the author in over thirty years of research work with ma",
+			"abstract_source": "openalex",
+			"keywords": [
+				"public transport planning",
+				"transit operations",
+				"transit modeling",
+				"public transport policy",
+				"passenger behavior",
+				"urban transport"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -16638,6 +17027,36 @@
 			"open_access": true
 		},
 		{
+			"key": "Dag1994a",
+			"type": "article",
+			"title": "The cell transmission model: A dynamic representation of highway traffic consistent with the hydrodynamic theory",
+			"authors": [
+				"Daganzo, Carlos F."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1994,
+			"journal": "Transportation Research Part B: Methodological",
+			"volume": "28",
+			"number": "4",
+			"pages": "269-287",
+			"doi": "10.1016/0191-2615(94)90002-7",
+			"openalex": "W2037141248",
+			"keywords": [
+				"cell transmission model",
+				"highway traffic flow",
+				"hydrodynamic traffic model",
+				"shock waves",
+				"recurrence relations",
+				"traffic density"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Dam2012a",
 			"type": "book",
 			"title": "Investment Valuation: Tools and Techniques for Determining the Value of Any Asset",
@@ -17240,6 +17659,58 @@
 			"note": "Dataset"
 		},
 		{
+			"key": "EA2026a",
+			"type": "misc",
+			"title": "Hydrology API",
+			"authors": [
+				"Environment Agency"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://environment.data.gov.uk/hydrology/doc/reference",
+			"abstract": "The Environment Agency's API for the hydrometric data of its gauging stations in England, under the Open Government Licence: the stations, with their catchment areas and positions, and the readings of river flow and level every 15 minutes, of rainfall in each 15 minutes, and daily statistics, each reading with a quality grade, as JSON or CSV without an account.",
+			"abstract_source": "manual",
+			"keywords": [
+				"river flow",
+				"rainfall",
+				"gauging stations",
+				"England",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "EA2026b",
+			"type": "misc",
+			"title": "Real Time flood-monitoring API",
+			"authors": [
+				"Environment Agency"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://environment.data.gov.uk/flood-monitoring/doc/reference",
+			"abstract": "The Environment Agency's API for real-time flood monitoring in England, under the Open Government Licence: the flood alerts and warnings in force, updated every 15 minutes, the monitoring stations of river level, flow, tide and rainfall, with the scales of their levels (the typical range, the highest recent reading and the highest on record), and their readings over recent weeks.",
+			"abstract_source": "manual",
+			"keywords": [
+				"flood warnings",
+				"river levels",
+				"real-time data",
+				"England",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "EC2009a",
 			"type": "misc",
 			"title": "Commission Regulation (EC) No 976/2009 of 19 October 2009 implementing Directive 2007/2/EC of the European Parliament and of the Council as regards the Network Services",
@@ -17384,6 +17855,34 @@
 			"open_access": true
 		},
 		{
+			"key": "EC2024a",
+			"type": "techreport",
+			"title": "GHSL Data Package 2023",
+			"authors": [
+				"European Commission"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2024,
+			"address": "Luxembourg",
+			"institution": "Publications Office of the European Union",
+			"doi": "10.2760/098587",
+			"url": "https://ghsl.jrc.ec.europa.eu/documents/GHSL_Data_Package_2023.pdf",
+			"abstract": "The description of the datasets of the Global Human Settlement Layer of 2023: the grids of built-up surface, height and volume, population, settlement model, and their input data, methods, expected errors and technical details; the epochs observed by satellite and those interpolated or extrapolated, among them the projections of 2025 and 2030.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Global Human Settlement Layer",
+				"built-up surface",
+				"population grid",
+				"remote sensing"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "EC2026a",
 			"type": "misc",
 			"title": "The European Commission is transitioning the INSPIRE infrastructure to EU horizontal services to ensure long-term continuity and efficiency",
@@ -17447,6 +17946,32 @@
 			"url": "https://data.ecb.europa.eu/help/api/overview",
 			"legacy_key": "bank2024a",
 			"source": "manual",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "ECJRC2026a",
+			"type": "misc",
+			"title": "PVGIS: Photovoltaic Geographical Information System, API Non-Interactive Service",
+			"authors": [
+				"European Commission, Joint Research Centre"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/getting-started-pvgis/api-non-interactive-service_en",
+			"abstract": "The non-interactive service of PVGIS, the Photovoltaic Geographical Information System of the European Commission's Joint Research Centre, which answers requests over the web without an account: among them, the hourly radiation and the hourly output of a photovoltaic system of a given peak power, losses, mounting, slope and azimuth at a point, for the years of its radiation databases.",
+			"abstract_source": "manual",
+			"keywords": [
+				"PVGIS",
+				"photovoltaic output",
+				"solar radiation",
+				"hourly time series",
+				"web service"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -17653,6 +18178,31 @@
 			"open_access": true
 		},
 		{
+			"key": "EEA2026a",
+			"type": "misc",
+			"title": "Air Quality Download Service",
+			"authors": [
+				"European Environment Agency"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://eeadmz1-downloads-webapp.azurewebsites.net/",
+			"abstract": "The European Environment Agency's service for downloading the air quality measurements that the countries report under the European Union's air quality directives: hourly and daily concentrations at the sampling points of the monitoring stations, as verified data (E1a) and up-to-date, unverified data (E2a), in Parquet files that can be filtered by country, city, pollutant and period, through a web page or an API without an account.",
+			"abstract_source": "manual",
+			"keywords": [
+				"air quality",
+				"monitoring stations",
+				"e-reporting",
+				"Parquet"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "EG1987a",
 			"type": "article",
 			"title": "Co-Integration and Error Correction: Representation, Estimation, and Testing",
@@ -17712,6 +18262,40 @@
 			"retrieved": "2026-11-18",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "EGWTS2014a",
+			"type": "article",
+			"title": "New evidence on walking distances to transit stops: identifying redundancies and gaps using variable service areas",
+			"authors": [
+				"El-Geneidy, Ahmed",
+				"Grimsrud, Michael",
+				"Wasfi, Rania",
+				"Tétreault, Paul",
+				"Surprenant-Legault, Julien"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"journal": "Transportation",
+			"volume": "41",
+			"number": "1",
+			"pages": "193-210",
+			"doi": "10.1007/s11116-013-9508-z",
+			"openalex": "W2063395283",
+			"abstract": "An analysis of the walking distances of transit users to bus and commuter rail stops in Montreal, from an origin-destination survey, by mode, time and characteristics of the trip, and the use of variable service areas around stops, in place of a single walking distance, to find redundancies and gaps in transit service.",
+			"abstract_source": "manual",
+			"keywords": [
+				"walking distance",
+				"transit stops",
+				"service areas",
+				"accessibility"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "EI2016a",
@@ -18192,6 +18776,179 @@
 			"keywords_source": "manual",
 			"source": "manual",
 			"retrieved": "2026-11-20",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "EPCEU2008a",
+			"type": "misc",
+			"title": "Directive 2008/50/EC of the European Parliament and of the Council of 21 May 2008 on ambient air quality and cleaner air for Europe",
+			"authors": [
+				"European Parliament",
+				"Council of the European Union"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2008,
+			"journal": "Official Journal of the European Union",
+			"volume": "L 152",
+			"pages": "1-44",
+			"url": "https://eur-lex.europa.eu/eli/dir/2008/50/oj",
+			"abstract": "The directive on ambient air quality and cleaner air for Europe: the limit values, target values and alert thresholds for the concentrations of sulphur dioxide, nitrogen dioxide, particulate matter (PM10 and PM2.5), lead, benzene, carbon monoxide and ozone in ambient air, the assessment of air quality in zones and agglomerations, the criteria for the location of sampling points and the data quality objectives of the measurements, and the plans for areas where the limit values are exceeded.",
+			"abstract_source": "manual",
+			"keywords": [
+				"ambient air quality",
+				"limit values",
+				"air quality directive",
+				"European Union"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "EPCEU2018a",
+			"type": "misc",
+			"title": "Directive (EU) 2018/851 of the European Parliament and of the Council of 30 May 2018 amending Directive 2008/98/EC on waste",
+			"authors": [
+				"European Parliament",
+				"Council of the European Union"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2018,
+			"journal": "Official Journal of the European Union",
+			"volume": "L 150",
+			"pages": "109-140",
+			"url": "https://eur-lex.europa.eu/eli/dir/2018/851/oj",
+			"abstract": "The amendment of the European Union's waste framework directive of 2018: the waste hierarchy and measures to prevent waste, extended producer responsibility, the separate collection of waste, and targets for the preparing for re-use and the recycling of municipal waste of at least 55% by weight by 2025, 60% by 2030 and 65% by 2035, with rules for calculating them.",
+			"abstract_source": "manual",
+			"keywords": [
+				"waste framework directive",
+				"municipal waste",
+				"recycling targets",
+				"European Union"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "EPCEU2018b",
+			"type": "misc",
+			"title": "Directive (EU) 2018/852 of the European Parliament and of the Council of 30 May 2018 amending Directive 94/62/EC on packaging and packaging waste",
+			"authors": [
+				"European Parliament",
+				"Council of the European Union"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2018,
+			"journal": "Official Journal of the European Union",
+			"volume": "L 150",
+			"pages": "141-154",
+			"url": "https://eur-lex.europa.eu/eli/dir/2018/852/oj",
+			"abstract": "The amendment of the European Union's directive on packaging and packaging waste of 2018: targets for the recycling of packaging waste by 2025 and by 2030, for all packaging and for plastic, wood, ferrous metals, aluminium, glass and paper and cardboard, with rules for calculating them, extended producer responsibility for packaging, and measures to prevent packaging waste.",
+			"abstract_source": "manual",
+			"keywords": [
+				"packaging waste",
+				"recycling targets",
+				"extended producer responsibility",
+				"European Union"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "EPCEU2018c",
+			"type": "misc",
+			"title": "Directive (EU) 2018/850 of the European Parliament and of the Council of 30 May 2018 amending Directive 1999/31/EC on the landfill of waste",
+			"authors": [
+				"European Parliament",
+				"Council of the European Union"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2018,
+			"journal": "Official Journal of the European Union",
+			"volume": "L 150",
+			"pages": "100-108",
+			"url": "https://eur-lex.europa.eu/eli/dir/2018/850/oj",
+			"abstract": "The amendment of the European Union's landfill directive of 2018: the restriction of the landfill of waste suitable for recycling or other recovery, and the reduction of the municipal waste landfilled to 10% or less of the municipal waste generated, by weight, by 2035, with rules for calculating it.",
+			"abstract_source": "manual",
+			"keywords": [
+				"landfill",
+				"municipal waste",
+				"landfill target",
+				"European Union"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "EPCEU2020a",
+			"type": "misc",
+			"title": "Directive (EU) 2020/2184 of the European Parliament and of the Council of 16 December 2020 on the quality of water intended for human consumption (recast)",
+			"authors": [
+				"European Parliament",
+				"Council of the European Union"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2020,
+			"journal": "Official Journal of the European Union",
+			"volume": "L 435",
+			"pages": "1-62",
+			"url": "https://eur-lex.europa.eu/eli/dir/2020/2184/oj",
+			"abstract": "The recast of the European Union's drinking water directive: the minimum requirements for the microbiological, chemical and indicator parameters of water intended for human consumption, the monitoring of their values, a risk-based approach to safety from the catchment to the tap, remedial action when the values are not met, and information to the public.",
+			"abstract_source": "manual",
+			"keywords": [
+				"drinking water",
+				"water quality",
+				"parametric values",
+				"European Union"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "EPCEU2024a",
+			"type": "misc",
+			"title": "Directive (EU) 2024/2881 of the European Parliament and of the Council of 23 October 2024 on ambient air quality and cleaner air for Europe (recast)",
+			"authors": [
+				"European Parliament",
+				"Council of the European Union"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2024,
+			"journal": "Official Journal of the European Union",
+			"volume": "L 2024/2881",
+			"url": "https://eur-lex.europa.eu/eli/dir/2024/2881/oj",
+			"abstract": "The recast of the European Union's directives on ambient air quality: limit values and target values for the protection of human health to be attained by 2030, closer to the air quality guidelines of the World Health Organization, with their regular review in the light of scientific evidence, the assessment of air quality, air quality plans and roadmaps, information to the public, and access to justice and compensation for damage to health.",
+			"abstract_source": "manual",
+			"keywords": [
+				"ambient air quality",
+				"limit values",
+				"air quality directive",
+				"European Union"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -19021,6 +19778,109 @@
 			"open_access": true
 		},
 		{
+			"key": "Eur2026d",
+			"type": "misc",
+			"title": "Municipal waste by waste management operations (env_wasmun)",
+			"authors": [
+				"Eurostat"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://ec.europa.eu/eurostat/databrowser/view/env_wasmun/default/table",
+			"abstract": "Eurostat's table of the municipal waste generated and treated in the countries of Europe each year, in thousands of tonnes and in kilograms per inhabitant, by waste management operation: treatment, landfill and other disposal, incineration with and without energy recovery, material recycling, composting and digestion, and preparing for re-use.",
+			"abstract_source": "manual",
+			"keywords": [
+				"municipal waste",
+				"waste treatment",
+				"recycling",
+				"landfill",
+				"Europe"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "Eur2026e",
+			"type": "misc",
+			"title": "Recycling rate of municipal waste (cei_wm011)",
+			"authors": [
+				"Eurostat"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://ec.europa.eu/eurostat/databrowser/view/cei_wm011/default/table",
+			"abstract": "Eurostat's indicator of the circular economy monitoring framework: the share of the municipal waste generated in a country each year that is recycled, by material recycling, composting and anaerobic digestion, in per cent.",
+			"abstract_source": "manual",
+			"keywords": [
+				"municipal waste",
+				"recycling rate",
+				"circular economy",
+				"indicator",
+				"Europe"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "Eur2026f",
+			"type": "misc",
+			"title": "Packaging waste by waste management operations (env_waspac)",
+			"authors": [
+				"Eurostat"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://ec.europa.eu/eurostat/databrowser/view/env_waspac/default/table",
+			"abstract": "Eurostat's table of the packaging waste generated, recovered and recycled in the countries of Europe each year, by material (paper and cardboard, plastic, wood, metals, aluminium, ferrous metals, glass and other), in tonnes and kilograms per inhabitant, with the recovery and recycling rates, among them the recycling rates by the calculation rules of the targets for 2025 and onwards.",
+			"abstract_source": "manual",
+			"keywords": [
+				"packaging waste",
+				"recycling rate",
+				"packaging materials",
+				"Europe"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "Eur2026g",
+			"type": "misc",
+			"title": "Circular material use rate (env_ac_cur)",
+			"authors": [
+				"Eurostat"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://ec.europa.eu/eurostat/databrowser/view/env_ac_cur/default/table",
+			"abstract": "Eurostat's indicator of the share of the material resources used in a country that comes from recycled waste materials, the circular material use rate: the circular use of materials as a percentage of the overall material use, each year, in per cent.",
+			"abstract_source": "manual",
+			"keywords": [
+				"circular material use rate",
+				"circular economy",
+				"material flows",
+				"recycling",
+				"Europe"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Eva2013a",
 			"type": "article",
 			"title": "An Introduction to Stochastic Differential Equations",
@@ -19485,6 +20345,37 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-17",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "FJ1981a",
+			"type": "article",
+			"title": "A generalized assignment heuristic for vehicle routing",
+			"authors": [
+				"Fisher, Marshall L.",
+				"Jaikumar, Ramchandran"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1981,
+			"journal": "Networks",
+			"volume": "11",
+			"number": "2",
+			"pages": "109-124",
+			"doi": "10.1002/net.3230110205",
+			"openalex": "W2172122819",
+			"abstract": "We consider a common variant of the vehicle routing problem in which a vehicle fleet delivers products stored at a central depot to satisfy customer orders. Each vehicle has a fixed capacity, and each order uses a fixed portion of vehicle capacity. The routing decision involves determining which of the demands will be satisfied by each vehicle and what route each vehicle will follow in servicing its assigned demand in order to minimize total delivery cost. We present a heuristic for this problem in which an assignment of customers to vehicles is obtained by solving a generalized assignment problem with an objective function that approximates delivery cost. This heuristic has many attractive features. It has outperformed the best existing heuristics on a sample of standard test problems. It will always find a feasible solution if one exists, something no other existing heuristic can guarantee. It can be easily adapted to accommodate many additional problem complexities. By parametrically varying the number of vehicles in the fleet, our method can be used to optimally solve the problem of finding the minimum size fleet that can feasibly service the specified demand.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"vehicle routing",
+				"cluster first route second",
+				"generalized assignment",
+				"heuristics"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -20323,6 +21214,40 @@
 			"retrieved": "2026-11-18",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "FWH2013a",
+			"type": "article",
+			"title": "Bike Share: A Synthesis of the Literature",
+			"authors": [
+				"Fishman, Elliot",
+				"Washington, Simon",
+				"Haworth, Narelle"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Transport Reviews",
+			"volume": "33",
+			"number": "2",
+			"pages": "148-165",
+			"doi": "10.1080/01441647.2013.775612",
+			"openalex": "W1482982021",
+			"abstract": "This paper begins by providing an overview of bike share programs, followed by a critical examination of the growing body of literature on these programs. This synthesis of previous works, both peer-reviewed and gray, includes an identification of the current gaps in knowledge related to the impacts of bike sharing programs. This synthesis represents a critically needed evaluation of the current state of global bike share research, in order to better understand, and maximize the effectiveness of current and future programs. Several consistent themes have emerged within the growing body of research on bike share programs. Firstly, the importance bike share members place on convenience and value for money appears paramount in their motivation to sign up and use these programs. Secondly, and somewhat counter intuitively, scheme members are more likely to own and use private bicycles than nonmembers. Thirdly, users demonstrate a greater reluctance to wear helmets than private bicycle riders and helmets have acted as a deterrent in jurisdictions in which helmets are mandatory. Finally, and perhaps most importantly from a sustainable transport perspective, the majority of scheme users are substituting from sustainable modes of transport rather than the car.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"bike sharing",
+				"sustainable transport",
+				"travel behavior",
+				"mode substitution",
+				"helmet use",
+				"transport impacts"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "FYK2017a",
@@ -22116,6 +23041,39 @@
 			"open_access": true
 		},
 		{
+			"key": "GKSA2019a",
+			"type": "article",
+			"title": "Knapsack Voting for Participatory Budgeting",
+			"authors": [
+				"Goel, Ashish",
+				"Krishnaswamy, Anilesh K.",
+				"Sakshuwong, Sukolsak",
+				"Aitamurto, Tanja"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"journal": "ACM Transactions on Economics and Computation",
+			"volume": "7",
+			"number": "2",
+			"pages": "1-27",
+			"doi": "10.1145/3340230",
+			"openalex": "W2958191092",
+			"abstract": "We address the question of aggregating the preferences of voters in the context of participatory budgeting. We scrutinize the voting method currently used in practice, underline its drawbacks, and introduce a novel scheme tailored to this setting, which we call “Knapsack Voting.” We study its strategic properties—we show that it is strategy-proof under a natural model of utility (a dis-utility given by the ℓ 1 distance between the outcome and the true preference of the voter) and “partially” strategy-proof under general additive utilities. We extend Knapsack Voting to more general settings with revenues, deficits, or surpluses and prove a similar strategy-proofness result. To further demonstrate the applicability of our scheme, we discuss its implementation on the digital voting platform that we have deployed in partnership with the local government bodies in many cities across the nation. From voting data thus collected, we present empirical evidence that Knapsack Voting works well in practice.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"participatory budgeting",
+				"knapsack voting",
+				"social choice",
+				"voting rules"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "GKX2020a",
 			"type": "article",
 			"title": "Empirical Asset Pricing via Machine Learning",
@@ -23422,6 +24380,39 @@
 			"open_access": true
 		},
 		{
+			"key": "GTCSJ...2016a",
+			"type": "article",
+			"title": "Accuracy of automated measurement and verification (M&V) techniques for energy savings in commercial buildings",
+			"authors": [
+				"Granderson, Jessica",
+				"Touzani, Samir",
+				"Custodio, Claudine",
+				"Sohn, Michael D.",
+				"Jump, David",
+				"Fernandes, Samuel"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2016,
+			"journal": "Applied Energy",
+			"volume": "173",
+			"pages": "296-308",
+			"doi": "10.1016/j.apenergy.2016.04.049",
+			"openalex": "W2340004719",
+			"keywords": [
+				"measurement and verification",
+				"baseline model",
+				"CV(RMSE)",
+				"NMBE",
+				"whole-building energy"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "GTDC2024a",
 			"type": "misc",
 			"title": "ModelPredictiveControl.jl: Advanced Process Control Made Easy in Julia",
@@ -23552,6 +24543,37 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "GW2013a",
+			"type": "article",
+			"title": "Daily heat load variations in Swedish district heating systems",
+			"authors": [
+				"Gadd, Henrik",
+				"Werner, Sven"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Applied Energy",
+			"volume": "106",
+			"pages": "47-55",
+			"doi": "10.1016/j.apenergy.2013.01.030",
+			"openalex": "W2127772141",
+			"abstract": "Heat load variations in district heating systems are both seasonal and daily. Seasonal variations have mainly its origin from variations in outdoor temperature over the year. The origin of daily variations is mainly induced by social patterns due to customer social behaviours. Heat load variations cause increased costs because of increased peak heat load capacity and expensive peak fuels. Seasonal heat load variations are well-documented and analysed, but analyses of daily heat load variations are scarce. Published analyses are either case studies or models that try to predict daily heat load variations. There is a dearth of suitable assessment methods for more general analyses of existing daily load variations. In this paper, a novel assessment method for describing daily variations is presented. It is applied on district heating systems, but the method is generic and can be applied on every kind of activity where daily variations occur. The method was developed from two basic conditions: independent of system size and no use of external parameters other than of the time series analysed. The method consists of three parameters: the annual relative daily variation that is a benchmarking parameter between systems, the relative daily variation that describes the expected heat storage size to eliminate daily variations, and the relative hourly variation that describes the loading and unloading capacity to and from the heat storage. The assessment method could be used either for design purposes or for evaluation of existing storage. The method has been applied on 20 Swedish district heating systems ranging from small to large systems. The three parameters have been estimated for time series of hourly average heat loads for calendar years. The results show that the hourly heat load additions beyond the daily averages, vary between 3% and 6% of the annual volume of heat supplied to the network. Hereby, the daily variations are smaller than the seasonal variations, since the daily heat load additions, beyond the annual average heat load, are between 17% and 28% of the annual volume of heat supplied to the network. The size of short term heat storage to eliminate the daily heat load variations has been estimated to a heat volume corresponding to about 17% of the average daily heat supplied into the network. This conclusion can also be expressed as an average demand of 2.5 m3 of heat storage volume per TJ of heat supplied by assuming a water temperature difference of 40 °C. The capacity for loading and unloading the storage should be equal to about half of the annual average heat load for heat supplied into the network.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"district heating",
+				"heat load",
+				"daily variations",
+				"heat storage",
+				"seasonal variations"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "GXG2018a",
@@ -24349,6 +25371,34 @@
 			"note": "Dataset, HYDE 3.5, version 1.0, CC BY 4.0"
 		},
 		{
+			"key": "Gon1985a",
+			"type": "article",
+			"title": "Clustering to minimize the maximum intercluster distance",
+			"authors": [
+				"Gonzalez, Teofilo F."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1985,
+			"journal": "Theoretical Computer Science",
+			"volume": "38",
+			"pages": "293-306",
+			"doi": "10.1016/0304-3975(85)90224-5",
+			"openalex": "W1973264045",
+			"abstract": "The clustering of points into a given number of clusters so as to minimise the largest distance between two points of a cluster: an algorithm that picks the heads of the clusters one by one, each the point farthest from those already picked, and assigns every point to its nearest head, giving a solution within twice the optimum, and a proof that no polynomial-time algorithm comes closer unless P = NP.",
+			"abstract_source": "manual",
+			"keywords": [
+				"clustering",
+				"farthest-first traversal",
+				"approximation algorithms"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Goo1953a",
 			"type": "article",
 			"title": "The Population Frequencies of Species and the Estimation of Population Parameters",
@@ -24764,6 +25814,35 @@
 			"open_access": true
 		},
 		{
+			"key": "Gre1935a",
+			"type": "article",
+			"title": "A Study of Traffic Capacity",
+			"authors": [
+				"Greenshields, Bruce D."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1935,
+			"journal": "Highway Research Board Proceedings",
+			"openalex": "W16548326",
+			"url": "https://trid.trb.org/view/120649",
+			"abstract": "The results of a traffic capacity study started in june 1934 by the traffic bureau of the ohio state highway department are presented. The data were collected by the photographic method described in volume 13 of the PROCEEDINGS OF THE HIGHWAY RESEARCH BOARD. After a brief description of the method of collecting and tabulating the information, certain selected data are analyzed to secure a measure of the working capacity of a two-lane roadway and the amount of vehicle time lost under varying degrees of congestion. The study of 1180 groups of 100 vehicles each, including not over 10 percent trucks, reveals the average free moving speed to be about 43 miles per hour on either a two or three lane road. When the number of vehicles exceeds 400 to 600 per hour, the average speed decreases and the effect of a few slow-moving vehicles is more pronounced. The mean speed of 859 light trucks was 41.0 miles per hour, and of 225 heavy trucks, 32.4 miles per hour. for 18 buses, the average was 41.6 miles per hour. In the discussion, Mr. Bibbins discusses the method of obtaining over-all speeds over a stretch of highway by recording the tag number of the vehicle entering the stretch and checking the same tag number on leaving. Mr. Canning describes a method of obtaining average running speed. Mr. Miller discusses measurement of traffic delay by traffic counts and the progress of an automobile in traffic. The record of progress is obtained by means of an instrument attached to the automobile which marks a graduated ribbon indicating the speed of the vehicle and the time loss due to cross traffic, stop lights, slow moving traffic, congestion, road conditions, etc. In Pennsylvania, a number of touring cars were equipped with Recordographs that indicate the speed of a car graphically on a ribbon. The Recordograph traffic analysis was found to be an accurate method of determining the traffic capacity of highways and valuable aid in determining traffic conditions.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"traffic capacity",
+				"two-lane roads",
+				"vehicle speed",
+				"traffic congestion",
+				"truck speed",
+				"bus speed"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Gre2009a",
 			"type": "article",
 			"title": "How citation distortions create unfounded authority: analysis of a citation network",
@@ -25045,6 +26124,37 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "HAG1986a",
+			"type": "article",
+			"title": "Empirical analysis of freeway flow-density relationships",
+			"authors": [
+				"Hall, Fred L.",
+				"Allen, Brian L.",
+				"Gunter, Margot A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1986,
+			"journal": "Transportation Research Part A: General",
+			"volume": "20",
+			"number": "3",
+			"pages": "197-210",
+			"doi": "10.1016/0191-2607(86)90094-4",
+			"openalex": "W2019729492",
+			"keywords": [
+				"flow-density relationship",
+				"fundamental diagram",
+				"freeway traffic",
+				"loop detectors",
+				"occupancy"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "HAG2018a",
@@ -25637,6 +26747,37 @@
 			"retrieved": "2026-11-19",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "HH1967a",
+			"type": "incollection",
+			"title": "Factors affecting the response of small watersheds to precipitation in humid areas",
+			"authors": [
+				"Hewlett, John D.",
+				"Hibbert, Alden R."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1967,
+			"booktitle": "Forest Hydrology",
+			"editors": [
+				"Sopper, William E.",
+				"Lull, Howard W."
+			],
+			"publisher": "Pergamon Press",
+			"address": "Oxford",
+			"pages": "275-290",
+			"keywords": [
+				"quickflow",
+				"hydrograph separation",
+				"small watersheds",
+				"stormflow"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "HH1968a",
@@ -26485,6 +27626,37 @@
 			"legacy_key": "hansen2001b",
 			"source": "crossref",
 			"retrieved": "2026-10-23",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "HMG2012a",
+			"type": "article",
+			"title": "A new solar radiation database for estimating PV performance in Europe and Africa",
+			"authors": [
+				"Huld, Thomas",
+				"Müller, Richard",
+				"Gambardella, Attilio"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2012,
+			"journal": "Solar Energy",
+			"volume": "86",
+			"number": "6",
+			"pages": "1803-1815",
+			"doi": "10.1016/j.solener.2012.03.006",
+			"openalex": "W2019997048",
+			"keywords": [
+				"PVGIS",
+				"solar radiation",
+				"photovoltaic performance",
+				"satellite data",
+				"Europe"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -28647,6 +29819,36 @@
 			"open_access": false
 		},
 		{
+			"key": "Haw1993a",
+			"type": "article",
+			"title": "Asymptotic Determination of Runoff Curve Numbers from Data",
+			"authors": [
+				"Hawkins, Richard H."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1993,
+			"journal": "Journal of Irrigation and Drainage Engineering",
+			"volume": "119",
+			"number": "2",
+			"pages": "334-345",
+			"doi": "10.1061/(ASCE)0733-9437(1993)119:2(334)",
+			"openalex": "W2017003021",
+			"abstract": "Background, general instructions, and examples are given for determining runoff curve numbers (CN) from small watershed event rainfall and direct runoff data sets. The technique matches rank‐ordered (i.e., sorted) rainfall and runoffs, which preserves the return‐period matching between the rainfalls and the runoffs. Usually a secondary trend of CN with the storm rainfall itself emerges, and three different patterns are observed; complacent, standard, and violent. The standard and violent cases lead to a constant CN with increasing storm size, but the complacent case does not lead to a stable determination of curve number. Some measures of asymptotic attainment to the fitting equations and to the hydrologic definition of the watershed are also given.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"curve number",
+				"runoff",
+				"frequency matching",
+				"small watersheds"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Hei1998a",
 			"type": "article",
 			"title": "Monte Carlo Complexity of Global Solution of Integral Equations",
@@ -29314,6 +30516,32 @@
 			"legacy_key": "huber1964",
 			"source": "crossref",
 			"retrieved": "2026-10-23",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "Hub2026a",
+			"type": "misc",
+			"title": "API Qualité de l'eau potable",
+			"authors": [
+				"Hub'Eau"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://hubeau.eaufrance.fr/page/api-qualite-eau-potable",
+			"abstract": "Hub'Eau's API of the quality of drinking water in France, which distributes the data that the ministry in charge of health publishes on data.gouv.fr: the results of the sanitary checks of the water distributed in each commune, sample by sample and parameter by parameter, with the quality limits and references of each parameter and the conformity of each sample, as JSON or CSV without an account.",
+			"abstract_source": "manual",
+			"keywords": [
+				"drinking water",
+				"sanitary checks",
+				"water quality",
+				"France",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -31966,6 +33194,36 @@
 			"note": "Dataset of the article Page Layout Analysis System for Unconstrained Historic Documents, CC BY 4.0"
 		},
 		{
+			"key": "KH2021c",
+			"type": "article",
+			"title": "Bias in smart city governance: How socio-spatial disparities in 311 complaint behavior impact the fairness of data-driven decisions",
+			"authors": [
+				"Kontokosta, Constantine E.",
+				"Hong, Boyeong"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"journal": "Sustainable Cities and Society",
+			"volume": "64",
+			"pages": "102503",
+			"doi": "10.1016/j.scs.2020.102503",
+			"openalex": "W3092047133",
+			"abstract": "A study of the socio-spatial disparities in the complaints made to New York City's 311 and of how they affect the fairness of decisions that city agencies base on complaint data, with a model of the propensity of a neighbourhood to report a problem given the problem's actual occurrence.",
+			"abstract_source": "manual",
+			"keywords": [
+				"311",
+				"smart city governance",
+				"bias",
+				"complaint behaviour"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "KHA2024a",
 			"type": "misc",
 			"title": "Interpolations.jl: Fast, Flexible Interpolations",
@@ -32874,6 +34132,37 @@
 			"open_access": false
 		},
 		{
+			"key": "KRH2017a",
+			"type": "article",
+			"title": "Conceptualizing the circular economy: An analysis of 114 definitions",
+			"authors": [
+				"Kirchherr, Julian",
+				"Reike, Denise",
+				"Hekkert, Marko"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"journal": "Resources, Conservation and Recycling",
+			"volume": "127",
+			"pages": "221-232",
+			"doi": "10.1016/j.resconrec.2017.09.005",
+			"openalex": "W2756283300",
+			"abstract": "The circular economy concept has gained momentum both among scholars and practitioners. However, critics claim that it means many different things to different people. This paper provides further evidence for these critics. The aim of this paper is to create transparency regarding the current understandings of the circular economy concept. For this purpose, we have gathered 114 circular economy definitions which were coded on 17 dimensions. Our findings indicate that the circular economy is most frequently depicted as a combination of reduce, reuse and recycle activities, whereas it is oftentimes not highlighted that CE necessitates a systemic shift. We further find that the definitions show few explicit linkages of the circular economy concept to sustainable development. The main aim of the circular economy is considered to be economic prosperity, followed by environmental quality; its impact on social equity and future generations is barely mentioned. Furthermore, neither business models nor consumers are frequently outlined as enablers of the circular economy. We critically discuss the various circular economy conceptualizations throughout this paper. Overall, we hope to contribute via this study towards the coherence of the circular economy concept; we presume that significantly varying circular economy definitions may eventually result in the collapse of the concept.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"circular economy",
+				"definitions",
+				"4R framework",
+				"sustainable development"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "KS1969a",
 			"type": "article",
 			"title": "Computer Aided Design of Experiments",
@@ -33651,6 +34940,38 @@
 			"retrieved": "2026-11-12",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "KWV1997a",
+			"type": "article",
+			"title": "Socioeconomic inequalities in health: Measurement, computation, and statistical inference",
+			"authors": [
+				"Kakwani, Nanak",
+				"Wagstaff, Adam",
+				"van Doorslaer, Eddy"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1997,
+			"journal": "Journal of Econometrics",
+			"volume": "77",
+			"number": "1",
+			"pages": "87-103",
+			"doi": "10.1016/S0304-4076(96)01807-6",
+			"openalex": "W2104590203",
+			"abstract": "The measurement of socioeconomic inequalities in health by the concentration index: its computation from grouped and from individual data, among them as twice the covariance between health and the fractional rank of individuals in the distribution of income, divided by mean health, its standard error, and tests of the differences between concentration indices.",
+			"abstract_source": "manual",
+			"keywords": [
+				"concentration index",
+				"inequality",
+				"health",
+				"statistical inference"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "KWW2022a",
@@ -35504,6 +36825,39 @@
 			"open_access": false
 		},
 		{
+			"key": "LDGHL...2023a",
+			"type": "article",
+			"title": "JuMP 1.0: recent improvements to a modeling language for mathematical optimization",
+			"authors": [
+				"Lubin, Miles",
+				"Dowson, Oscar",
+				"Dias Garcia, Joaquim",
+				"Huchette, Joey",
+				"Legat, Benoît",
+				"Vielma, Juan Pablo"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"journal": "Mathematical Programming Computation",
+			"volume": "15",
+			"number": "3",
+			"pages": "581-589",
+			"doi": "10.1007/s12532-023-00239-3",
+			"openalex": "W4379162539",
+			"keywords": [
+				"JuMP",
+				"Julia",
+				"mathematical optimization",
+				"modeling language"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "LDHKP...2007a",
 			"type": "article",
 			"title": "The Factor Graph Approach to Model-Based Signal Processing",
@@ -35625,6 +36979,31 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "LH1979a",
+			"type": "inproceedings",
+			"title": "Stochastic time-variable rainfall-runoff modelling",
+			"authors": [
+				"Lyne, V.",
+				"Hollick, M."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1979,
+			"booktitle": "Institute of Engineers Australia National Conference",
+			"address": "Perth",
+			"pages": "89-93",
+			"keywords": [
+				"rainfall-runoff modelling",
+				"digital filter",
+				"baseflow"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -36668,6 +38047,35 @@
 			"open_access": true
 		},
 		{
+			"key": "LP2004a",
+			"type": "inproceedings",
+			"title": "Microgrid: a conceptual solution",
+			"authors": [
+				"Lasseter, R. H.",
+				"Paigi, P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2004,
+			"booktitle": "2004 IEEE 35th Annual Power Electronics Specialists Conference",
+			"pages": "4285-4290",
+			"doi": "10.1109/PESC.2004.1354758",
+			"openalex": "W2127761430",
+			"abstract": "Application of individual distributed generators can cause as many problems as it may solve. A better way to realize the emerging potential of distributed generation is to take a system approach which views generation and associated loads as a subsystem or a \"microgrid\". During disturbances, the generation and corresponding loads can separate from the distribution system to isolate the microgrid's load from the disturbance (providing UPS services) without harming the transmission grid's integrity. This ability to island generation and loads together has a potential to provide a higher local reliability than that provided by the power system as a whole. In this model it is also critical to be able to use the waste heat by placing the sources near the heat load. This implies that a unit can be placed at any point on the electrical system as required by the location of the heat load.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"microgrid",
+				"distributed generation",
+				"islanding",
+				"combined heat and power"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "LP2008a",
 			"type": "article",
 			"title": "Spatial Econometric Modeling of Origin-Destination Flows",
@@ -37486,6 +38894,37 @@
 			"open_access": true
 		},
 		{
+			"key": "LWNP2015a",
+			"type": "article",
+			"title": "Photovoltaic self-consumption in buildings: A review",
+			"authors": [
+				"Luthander, Rasmus",
+				"Widén, Joakim",
+				"Nilsson, Daniel",
+				"Palm, Jenny"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2015,
+			"journal": "Applied Energy",
+			"volume": "142",
+			"pages": "80-94",
+			"doi": "10.1016/j.apenergy.2014.12.028",
+			"openalex": "W2021682622",
+			"keywords": [
+				"photovoltaics",
+				"self-consumption",
+				"self-sufficiency",
+				"battery storage",
+				"demand-side management"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "LWTHA...2017a",
 			"type": "inproceedings",
 			"title": "Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments",
@@ -38095,6 +39534,35 @@
 			"source": "manual",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "Leo1968a",
+			"type": "techreport",
+			"title": "Hydrology for urban land planning: A guidebook on the hydrologic effects of urban land use",
+			"authors": [
+				"Leopold, Luna B."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1968,
+			"address": "Washington, DC",
+			"number": "Circular 554",
+			"institution": "U.S. Geological Survey",
+			"doi": "10.3133/cir554",
+			"openalex": "W1549241827",
+			"abstract": "This circular attempts to summarize existing knowledge of the effects of urbanization on hydrologic factors. It also attempts to express this knowledge in terms that the planner can use to test alternatives during the planning process. Because the available data used in this report are applied to a portion of the Brandywine Creek basin in Pennsylvania, this can be considered as a report on the basic hydrologic conditions of the Brandywine Creek basin prior to the beginning of major urbanization. Because the available data are not yet adequate, this report can be considered as a compilation of tentative suggestions in the form of an explanatory, not a definitive handbook. The application of current knowledge of the hydrologic effects of urbanization to the Brandywine should be viewed as a forecast of conditions which may be expected as urbanization proceeds. By making such forecasts in advance of actual urban development, the methods can be tested, data can be extended, and procedures improved as verification becomes possible.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"urbanization",
+				"urban hydrology",
+				"land use planning",
+				"floods"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "Lev1944a",
@@ -39486,6 +40954,32 @@
 			"open_access": false
 		},
 		{
+			"key": "MF2026a",
+			"type": "misc",
+			"title": "Données climatologiques de base - horaires",
+			"authors": [
+				"Météo-France"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-horaires/",
+			"abstract": "The basic hourly climatological data of the weather stations of Météo-France on meteo.data.gouv.fr, under the Licence Ouverte: for each department and decade, a file with the hourly observations of each station, among them rainfall, wind, temperature under shelter, humidity, cloud cover and sunshine, with the position and altitude of the station; the file of the current years is updated each day.",
+			"abstract_source": "manual",
+			"keywords": [
+				"weather stations",
+				"hourly observations",
+				"air temperature",
+				"France",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "MG2004a",
 			"type": "article",
 			"title": "An Exact Algorithm for the Robust Shortest Path Problem with Interval Data",
@@ -40147,6 +41641,46 @@
 			"open_access": true
 		},
 		{
+			"key": "MKPAP...2020a",
+			"type": "article",
+			"title": "The Building Data Genome Project 2, energy meter data from the ASHRAE Great Energy Predictor III competition",
+			"authors": [
+				"Miller, Clayton",
+				"Kathirgamanathan, Anjukan",
+				"Picchetti, Bianca",
+				"Arjunan, Pandarasamy",
+				"Park, June Young",
+				"Nagy, Zoltan",
+				"Raftery, Paul",
+				"Hobson, Brodie W.",
+				"Shi, Zixiao",
+				"Meggers, Forrest"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"journal": "Scientific Data",
+			"volume": "7",
+			"number": "1",
+			"pages": "368",
+			"doi": "10.1038/s41597-020-00712-x",
+			"openalex": "W3033693292",
+			"abstract": "This paper describes an open data set of 3,053 energy meters from 1,636 non-residential buildings with a range of two full years (2016 and 2017) at an hourly frequency (17,544 measurements per meter resulting in approximately 53.6 million measurements). These meters were collected from 19 sites across North America and Europe, with one or more meters per building measuring whole building electrical, heating and cooling water, steam, and solar energy as well as water and irrigation meters. Part of these data was used in the Great Energy Predictor III (GEPIII) competition hosted by the American Society of Heating, Refrigeration, and Air-Conditioning Engineers (ASHRAE) in October-December 2019. GEPIII was a machine learning competition for long-term prediction with an application to measurement and verification. This paper describes the process of data collection, cleaning, and convergence of time-series meter data, the meta-data about the buildings, and complementary weather data. This data set can be used for further prediction benchmarking and prototyping as well as anomaly detection, energy analysis, and building type classification.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"building energy",
+				"smart meters",
+				"open data",
+				"non-residential buildings",
+				"measurement and verification"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "MKSRV...2015a",
 			"type": "article",
 			"title": "Human-level Control through Deep Reinforcement Learning",
@@ -40540,6 +42074,105 @@
 			"open_access": true
 		},
 		{
+			"key": "MMFSG...2024a",
+			"type": "misc",
+			"title": "GHS-UCDB R2024A - GHS Urban Centre Database 2025",
+			"authors": [
+				"Mari Rivero, Ines",
+				"Melchiorri, Michele",
+				"Florio, Pietro",
+				"Schiavina, Marcello",
+				"Goch, Katarzyna",
+				"Politis, Panagiotis",
+				"Uhl, Johannes H.",
+				"Pesaresi, Martino",
+				"Maffenini, Luca",
+				"Sulis, Patrizia",
+				"Crippa, Monica",
+				"Guizzardi, Diego",
+				"Pisoni, Enrico",
+				"Belis, Claudio",
+				"Jacome Felix Oom, Duarte",
+				"Branco, Alfredo",
+				"Mwaniki, Dennis",
+				"Kochulem, Edwin",
+				"Githira, Daniel",
+				"Carioli, Alessandra",
+				"Ehrlich, Daniele",
+				"Tommasi, Pierpaolo",
+				"Kemper, Thomas",
+				"Dijkstra, Lewis"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "European Commission, Joint Research Centre (JRC)",
+			"doi": "10.2905/1a338be6-7eaf-480c-9664-3a8ade88cbcd",
+			"abstract": "The Urban Centre Database 2025 of the Global Human Settlement Layer of the European Commission's Joint Research Centre: the urban centres of the world delineated in 2025, with attributes in thematic domains, among them the built-up surface, volume and population of each epoch from 1975 to 2030 and the land use efficiency of SDG 11.3.1, as GeoPackage, CSV and spreadsheet, under the Creative Commons Attribution 4.0 licence.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Global Human Settlement Layer",
+				"urban centres",
+				"urbanisation",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "MMFSK...2024a",
+			"type": "techreport",
+			"title": "Stats in the City – the GHSL Urban Centre Database 2025",
+			"authors": [
+				"Melchiorri, Michele",
+				"Mari Rivero, Ines",
+				"Florio, Pietro",
+				"Schiavina, Marcello",
+				"Krasnodębska, Katarzyna",
+				"Politis, Panagiotis",
+				"Uhl, Johannes H.",
+				"Pesaresi, Martino",
+				"Maffenini, Luca",
+				"Sulis, Patrizia",
+				"Crippa, Monica",
+				"Guizzardi, Diego",
+				"Pisoni, Enrico",
+				"Belis, Claudio",
+				"Oom, Duarte",
+				"Branco, Alfredo",
+				"Mwaniki, Dennis",
+				"Githira, Daniel",
+				"Kochulem, Edwin",
+				"Tommasi, Pierpaolo",
+				"Carioli, Alessandra",
+				"Ehrlich, Daniele",
+				"Kemper, Thomas",
+				"Dijkstra, Lewis"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"address": "Luxembourg",
+			"institution": "Publications Office of the European Union",
+			"doi": "10.2760/3046391",
+			"abstract": "The report of the Urban Centre Database 2025 of the Global Human Settlement Layer: the delineation of the urban centres of the world in 2025, grid cells with a density of at least 1,500 inhabitants per square kilometre forming a cluster of at least 50,000 inhabitants, and the thematic domains, indicators and attributes of the database, with their sources and methods.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Global Human Settlement Layer",
+				"urban centres",
+				"degree of urbanisation",
+				"indicators"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "MMH2006a",
 			"type": "article",
 			"title": "Lessons from the JMCB Archive",
@@ -40909,6 +42542,74 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "MPFCK2019a",
+			"type": "article",
+			"title": "Principles and Applications of the Global Human Settlement Layer as Baseline for the Land Use Efficiency Indicator—SDG 11.3.1",
+			"authors": [
+				"Melchiorri, Michele",
+				"Pesaresi, Martino",
+				"Florczyk, Aneta J.",
+				"Corbane, Christina",
+				"Kemper, Thomas"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"journal": "ISPRS International Journal of Geo-Information",
+			"volume": "8",
+			"number": "2",
+			"pages": "96",
+			"doi": "10.3390/ijgi8020096",
+			"openalex": "W2895460600",
+			"abstract": "The Global Human Settlement Layer (GHSL) produces new global spatial information, evidence-based analytics describing the human presence on the planet that is based mainly on two quantitative factors: (i) the spatial distribution (density) of built-up structures and (ii) the spatial distribution (density) of resident people. Both of the factors are observed in the long-term temporal domain and per unit area, in order to support the analysis of the trends and indicators for monitoring the implementation of the 2030 Development Agenda and the related thematic agreements. The GHSL uses various input data, including global, multi-temporal archives of high-resolution satellite imagery, census data, and volunteered geographic information. In this paper, we present a global estimate for the Land Use Efficiency (LUE) indicator—SDG 11.3.1, for circa 10,000 urban centers, calculating the ratio of land consumption rate to population growth rate between 1990 and 2015. In addition, we analyze the characteristics of the GHSL information to demonstrate how the original frameworks of data (gridded GHSL data) and tools (GHSL tools suite), developed from Earth Observation and integrated with census information, could support Sustainable Development Goals monitoring. In particular, we demonstrate the potential of gridded, open and free, local yet globally consistent, multi-temporal data in filling the data gap for Sustainable Development Goal 11. The results of our research demonstrate that there is potential to raise SDG 11.3.1 from a Tier II classification (manifesting unavailability of data) to a Tier I, as GHSL provides a global baseline for the essential variables called by the SDG 11.3.1 metadata.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"Global Human Settlement Layer",
+				"SDG 11.3.1",
+				"land use efficiency",
+				"urbanisation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "MPKP2011a",
+			"type": "article",
+			"title": "Quantifying Changes in Building Electricity Use, With Application to Demand Response",
+			"authors": [
+				"Mathieu, Johanna L.",
+				"Price, Phillip N.",
+				"Kiliccote, Sila",
+				"Piette, Mary Ann"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2011,
+			"journal": "IEEE Transactions on Smart Grid",
+			"volume": "2",
+			"number": "3",
+			"pages": "507-518",
+			"doi": "10.1109/TSG.2011.2145010",
+			"openalex": "W2168257715",
+			"abstract": "We present methods for analyzing commercial and industrial facility 15-min-interval electric load data. These methods allow building managers to better understand their facility's electricity consumption over time and to compare it to other buildings, helping them to “ask the right questions” to discover opportunities for demand response, energy efficiency, electricity waste elimination, and peak load management. We primarily focus on demand response. Methods discussed include graphical representations of electric load data, a regression-based electricity load model that uses a time-of-week indicator variable and a piecewise linear and continuous outdoor air temperature dependence and the definition of various parameters that characterize facility electricity loads and demand response behavior. In the future, these methods could be translated into easy-to-use tools for building managers.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"interval meter data",
+				"load shape",
+				"baseline model",
+				"demand response",
+				"time of week"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -41550,6 +43251,38 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-14",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "MSP2001a",
+			"type": "article",
+			"title": "Quantification of the Influences of Wind and Cloud on the Nocturnal Urban Heat Island of a Large City",
+			"authors": [
+				"Morris, C. J. G.",
+				"Simmonds, I.",
+				"Plummer, N."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2001,
+			"journal": "Journal of Applied Meteorology",
+			"volume": "40",
+			"number": "2",
+			"pages": "169-182",
+			"doi": "10.1175/1520-0450(2001)040<0169:QOTIOW>2.0.CO;2",
+			"openalex": "W2125768885",
+			"abstract": "Analyses taken over all observed weather conditions of daily 0600 EST climate data from a network of monitoring stations in and around the large city of Melbourne, Australia, revealed a 20-yr mean urban heat island (UHI) value of 1.13°C. The UHI varied seasonally between summer (1.29°C), spring (1.25°C), autumn (1.02°C), and winter (0.98°C). Investigations undertaken with daily wind speed and cloud amount data enabled a detailed investigation of the relative importance of factors such as the turbulent and radiative exchanges on Melbourne’s UHI. Analysis of variance and regression techniques were used to explore these processes and to predict the behavior of the UHI in numerical terms for mean seasonal and annual periods between 1972 and 1991. Over the 20-yr period, analyses of the association among Melbourne’s UHI, wind, and cloud revealed that the UHI was inversely proportional to approximately the fourth root of both the wind speed and the cloud amount. This relationship explained more of the UHI variance during summer and the least variance during winter. Increases in the amount of cloud cover and in the frequency of wind speeds in excess of 2.0 m s−1 resulted in a statistically significant (95% confidence level) reduction in UHI magnitude. The influence of wind in limiting Melbourne’s UHI magnitude was greatest during clear to near-clear sky conditions. Similarly increases in cloud were most restrictive to UHI development during calm to low wind speeds. Unlike most previous studies, the linear regression analysis presented here revealed that cloud was more limiting than the wind speed to UHI development for all seasons except summer. Contour plots of the UHI are presented for the various associations between each category of cloud and wind. These plots enable a clear visual presentation of the most to least favorable conditions for UHI intensity and development. The analyses indicate that low wind speeds and little or no cloud were typically associated with the largest UHI development. Eight octas of cloud and wind speeds in excess of 5.0 m s−1 were usually associated with modest (but still apparent) UHI development.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"urban heat island",
+				"wind speed",
+				"cloud cover",
+				"Melbourne"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -42740,6 +44473,36 @@
 			"open_access": false
 		},
 		{
+			"key": "Min2016a",
+			"type": "article",
+			"title": "NYC 311: A Tract-Level Analysis of Citizen–Government Contacting in New York City",
+			"authors": [
+				"Minkoff, Scott L."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2016,
+			"journal": "Urban Affairs Review",
+			"volume": "52",
+			"number": "2",
+			"pages": "211-246",
+			"doi": "10.1177/1078087415577796",
+			"openalex": "W2045837898",
+			"abstract": "311 is a telephone and web service that allows residents of many cities to report nonemergency concerns and problems with city services to their local government. This article explores the Census-tract-level variation in 311 contacting volume within New York City. Drawing on previous research on citizen–government interaction, service delivery, and civic engagement, the article focuses on how contacting propensity and condition both explain spatial variations in contacting volume. These explanations are tested using indicators that describe the people who live and work in the space, the housing in the space, the economic development of the space, and the space’s representation in city government. 311 contacting is divided into three categories (government-provided goods, graffiti, and noise) that are separately analyzed using regression models that account for spatial and serial dependence. The article also discusses the theoretical and methodological challenges of using 311 data to understand the distribution of problems within a city.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"311",
+				"citizen-government contacting",
+				"New York City",
+				"census tracts"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Mob2026a",
 			"type": "misc",
 			"title": "GTFS Schedule Reference",
@@ -42765,6 +44528,33 @@
 			"checked": false,
 			"open_access": true,
 			"note": "Revised April 27, 2026"
+		},
+		{
+			"key": "Mob2026b",
+			"type": "misc",
+			"title": "General Bikeshare Feed Specification (GBFS) Reference",
+			"authors": [
+				"MobilityData"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://gbfs.org/documentation/reference/",
+			"abstract": "The specification of the General Bikeshare Feed Specification, an open data standard for real-time shared mobility information: the gbfs.json index of a system's feeds, and the files that describe the system, its vehicle types, its stations with their locations and capacities (station_information), their current numbers of vehicles and free docks (station_status), free-floating vehicles, pricing plans, geofencing zones and alerts, with their fields, types and requirements.",
+			"abstract_source": "manual",
+			"keywords": [
+				"GBFS",
+				"bike sharing",
+				"shared mobility",
+				"micromobility",
+				"specification",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "Mor1950a",
@@ -43368,6 +45158,37 @@
 			"open_access": false
 		},
 		{
+			"key": "NM1990a",
+			"type": "article",
+			"title": "Evaluation of automated techniques for base flow and recession analyses",
+			"authors": [
+				"Nathan, R. J.",
+				"McMahon, T. A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1990,
+			"journal": "Water Resources Research",
+			"volume": "26",
+			"number": "7",
+			"pages": "1465-1473",
+			"doi": "10.1029/WR026i007p01465",
+			"openalex": "W2160908538",
+			"abstract": "This paper presents an evaluation of several automated techniques concerned with base flow separation and recession analyses. Two base flow techniques were considered, one based on a digital filter and the other on simple smoothing and separation rules. A comparison between two commonly used techniques of recession analyses, the correlation method and the matching strip method, was also undertaken. The relative performances of the techniques were evaluated using the results obtained from the daily streamflow records of 186 catchments in southeastern Australia. The work described in this paper was undertaken within the general framework of defining the low‐flow characteristics of small rural catchments, the overall objective being the development of a regional model for use on ungauged catchments.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"baseflow separation",
+				"digital filter",
+				"recession analysis",
+				"low flows"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "NMKGI2018a",
 			"type": "article",
 			"title": "Benchmark dataset for mid-price forecasting of limit order book data with machine learning methods",
@@ -43808,6 +45629,31 @@
 			"open_access": true
 		},
 		{
+			"key": "NYC2026a",
+			"type": "misc",
+			"title": "311 Service Requests from 2020 to Present",
+			"authors": [
+				"NYC 311"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9",
+			"abstract": "The service requests made to New York City's 311 that can be directed to specific agencies, updated daily on NYC Open Data: for each request its complaint type, descriptor, the agency it was routed to, its dates of creation and closing, its status and resolution, its location, community board and borough, and the channel through which it was made.",
+			"abstract_source": "manual",
+			"keywords": [
+				"311",
+				"service requests",
+				"New York City",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "NYCDCP2026a",
 			"type": "misc",
 			"title": "2020 Neighborhood Tabulation Areas (NTAs)",
@@ -43882,6 +45728,32 @@
 			"keywords_source": "manual",
 			"source": "manual",
 			"retrieved": "2026-11-20",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "NYCDS2026a",
+			"type": "misc",
+			"title": "DSNY Monthly Tonnage Data",
+			"authors": [
+				"New York City Department of Sanitation"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://data.cityofnewyork.us/City-Government/DSNY-Monthly-Tonnage-Data/ebb7-mvp5",
+			"abstract": "The monthly collection tonnages that New York City's Department of Sanitation collects from residences and institutions, by borough and community district since 1990, on NYC Open Data: refuse, paper, metal, glass and plastic, and residential, school, leaf, Christmas tree and other organics, as CSV or JSON without an account.",
+			"abstract_source": "manual",
+			"keywords": [
+				"municipal waste",
+				"collection tonnage",
+				"recycling",
+				"New York City",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -44330,6 +46202,37 @@
 			"retrieved": "2026-10-31",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "OCB2007a",
+			"type": "inproceedings",
+			"title": "Sizing and Optimal Operation of Battery Energy Storage System for Peak Shaving Application",
+			"authors": [
+				"Oudalov, Alexandre",
+				"Cherkaoui, Rachid",
+				"Beguin, Antoine"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2007,
+			"booktitle": "2007 IEEE Lausanne Power Tech",
+			"pages": "621-625",
+			"doi": "10.1109/PCT.2007.4538388",
+			"openalex": "W2135811075",
+			"abstract": "This paper presents a sizing methodology and optimal operating strategy for a battery energy storage system (BESS) to provide a peak load shaving. The sizing methodology is used to maximize a customer's economic benefit by reducing the power demand payment with a BESS of a minimum capacity, i.e. a system with a lowest cost. The BESS optimal operating strategy is based on dynamic programming and is aimed to minimize the energy cost while satisfying battery physical constraints.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"battery energy storage",
+				"peak shaving",
+				"sizing",
+				"dynamic programming",
+				"demand charge"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "OCCB2019a",
@@ -45535,6 +47438,33 @@
 			"open_access": true
 		},
 		{
+			"key": "Oke1982a",
+			"type": "article",
+			"title": "The energetic basis of the urban heat island",
+			"authors": [
+				"Oke, T. R."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1982,
+			"journal": "Quarterly Journal of the Royal Meteorological Society",
+			"volume": "108",
+			"number": "455",
+			"pages": "1-24",
+			"doi": "10.1002/qj.49710845502",
+			"openalex": "W2004776481",
+			"keywords": [
+				"urban heat island",
+				"urban energy balance",
+				"urban climate"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Oks1998a",
 			"type": "book",
 			"title": "Stochastic Differential Equations: An Introduction with Applications",
@@ -45889,6 +47819,55 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "PBCCD...2008a",
+			"type": "article",
+			"title": "Comparing the input, output, and validation maps for several models of land change",
+			"authors": [
+				"Pontius, Robert Gilmore",
+				"Boersma, Wideke",
+				"Castella, Jean-Christophe",
+				"Clarke, Keith",
+				"de Nijs, Ton",
+				"Dietzel, Charles",
+				"Duan, Zengqiang",
+				"Fotsing, Eric",
+				"Goldstein, Noah",
+				"Kok, Kasper",
+				"Koomen, Eric",
+				"Lippitt, Christopher D.",
+				"McConnell, William",
+				"Mohd Sood, Alias",
+				"Pijanowski, Bryan",
+				"Pithadia, Snehal",
+				"Sweeney, Sean",
+				"Trung, Tran Ngoc",
+				"Veldkamp, A. Tom",
+				"Verburg, Peter H."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2008,
+			"journal": "The Annals of Regional Science",
+			"volume": "42",
+			"number": "1",
+			"pages": "11-37",
+			"doi": "10.1007/s00168-007-0138-2",
+			"openalex": "W2171730709",
+			"abstract": "A comparison of the input, output and validation maps of applications of several models of land change: the agreement between the change observed and the change predicted, measured by comparing three maps, the reference map of the initial time, the reference map of the subsequent time and the prediction map, with the figure of merit among the measures.",
+			"abstract_source": "manual",
+			"keywords": [
+				"land change models",
+				"validation",
+				"figure of merit",
+				"map comparison"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "PC1986a",
@@ -46630,6 +48609,34 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "PP2023a",
+			"type": "misc",
+			"title": "GHS-BUILT-S R2023A - GHS built-up surface grid, derived from Sentinel2 composite and Landsat, multitemporal (1975-2030)",
+			"authors": [
+				"Pesaresi, Martino",
+				"Politis, Panagiotis"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"publisher": "European Commission, Joint Research Centre (JRC)",
+			"doi": "10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA",
+			"abstract": "The grid of built-up surface of the Global Human Settlement Layer of the European Commission's Joint Research Centre: the square metres of built-up surface in each cell, residential and non-residential, for the epochs from 1975 to 2030 in steps of five years, at 100 m in World Mollweide and at other resolutions, derived from Landsat and a Sentinel-2 composite, under the Creative Commons Attribution 4.0 licence.",
+			"abstract_source": "manual",
+			"keywords": [
+				"built-up surface",
+				"Global Human Settlement Layer",
+				"Landsat",
+				"Sentinel-2",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "PPLAM...2018a",
@@ -48230,6 +50237,34 @@
 			"retrieved": "2026-10-24",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "Pri2010a",
+			"type": "techreport",
+			"title": "Methods for Analyzing Electric Load Shape and its Variability",
+			"authors": [
+				"Price, Philip"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2010,
+			"address": "Berkeley, CA",
+			"institution": "Lawrence Berkeley National Laboratory",
+			"doi": "10.2172/985909",
+			"openalex": "W2100294654",
+			"url": "https://www.osti.gov/biblio/985909",
+			"keywords": [
+				"load shape",
+				"near-base load",
+				"near-peak load",
+				"time-of-week-and-temperature model",
+				"demand response"
+			],
+			"keywords_source": "manual",
+			"source": "openalex",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "Pro2016a",
@@ -50483,6 +52518,65 @@
 			"open_access": true
 		},
 		{
+			"key": "RSL1977a",
+			"type": "article",
+			"title": "An Analysis of Several Heuristics for the Traveling Salesman Problem",
+			"authors": [
+				"Rosenkrantz, Daniel J.",
+				"Stearns, Richard E.",
+				"Lewis, Philip M., II"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1977,
+			"journal": "SIAM Journal on Computing",
+			"volume": "6",
+			"number": "3",
+			"pages": "563-581",
+			"doi": "10.1137/0206041",
+			"openalex": "W2956015669",
+			"abstract": "Several polynomial time algorithms finding “good,” but not necessarily optimal, tours for the traveling salesman problem are considered. We measure the closeness of a tour by the ratio of the obtained tour length to the minimal tour length. For the nearest neighbor method, we show the ratio is bounded above by a logarithmic function of the number of nodes. We also provide a logarithmic lower bound on the worst case. A class of approximation methods we call insertion methods are studied, and these are also shown to have a logarithmic upper bound. For two specific insertion methods, which we call nearest insertion and cheapest insertion, the ratio is shown to have a constant upper bound of 2, and examples are provided that come arbitrarily close to this upper bound. It is also shown that for any $n\\geqq 8$, there are traveling salesman problems with n nodes having tours which cannot be improved by making $n/4$ edge changes, but for which the ratio is $2(1-1/n)$.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"traveling salesman problem",
+				"heuristics",
+				"nearest neighbor",
+				"approximation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "RSM2026a",
+			"type": "misc",
+			"title": "Open data e controllo satellitare del trasporto pubblico (AVM)",
+			"authors": [
+				"Roma Servizi per la Mobilità"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://romamobilita.it/it/tecnologie/open-data",
+			"abstract": "The open data of the public transport of Rome: the scheduled service of the operators Atac, Troiani, SAP, BIS and TUSCIA as a GTFS feed (rome_static_gtfs.zip), updated almost daily with an MD5 file to detect new versions, and, for the fleets of Atac and Roma TPL, the real-time trip updates, vehicle positions and service alerts of the automatic vehicle monitoring system as GTFS Realtime feeds updated about every 60 seconds.",
+			"abstract_source": "manual",
+			"keywords": [
+				"GTFS",
+				"public transport",
+				"timetables",
+				"Rome",
+				"open data",
+				"GTFS Realtime"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "RSWFF...2018a",
 			"type": "misc",
 			"title": "QMIX: Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning",
@@ -50590,6 +52684,32 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "RTE2026a",
+			"type": "misc",
+			"title": "Données éCO2mix nationales temps réel",
+			"authors": [
+				"RTE Réseau de transport d'électricité"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/",
+			"abstract": "Real-time national data of RTE's éCO2mix application, refreshed every quarter of an hour and published on ODRE, Open Data Réseaux Énergies, under the Licence Ouverte v2.0: the electricity consumption of France and its forecasts made the day before and on the day, the production by source of the energy mix, the consumption of pumped-storage stations, the physical exchanges at the borders, an estimate of the carbon emissions of electricity production in France, and, every half hour, the commercial exchanges. The data come from telemetry of the installations, completed by estimates, and are replaced by consolidated and then definitive data in the following months.",
+			"abstract_source": "manual",
+			"keywords": [
+				"éCO2mix",
+				"electricity consumption",
+				"generation mix",
+				"carbon intensity",
+				"France"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "RU2000a",
@@ -52522,6 +54642,34 @@
 			"open_access": true
 		},
 		{
+			"key": "SCS1986a",
+			"type": "techreport",
+			"title": "Urban Hydrology for Small Watersheds",
+			"authors": [
+				"Soil Conservation Service"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 1986,
+			"address": "Washington, DC",
+			"number": "Technical Release 55",
+			"institution": "United States Department of Agriculture",
+			"url": "https://www.nrcs.usda.gov/sites/default/files/2022-10/tr55.pdf",
+			"abstract": "Technical Release 55, second edition, of the Soil Conservation Service of the United States Department of Agriculture: simplified procedures to calculate storm runoff volume, peak rate of discharge, hydrographs and storage volumes for small watersheds, especially urbanizing ones, from the runoff curve number of their soils and cover.",
+			"abstract_source": "manual",
+			"keywords": [
+				"curve number",
+				"storm runoff",
+				"urban hydrology",
+				"TR-55"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "SCZ2005a",
 			"type": "inproceedings",
 			"title": "MAA*: A Heuristic Search Algorithm for Solving Decentralized POMDPs",
@@ -53606,6 +55754,37 @@
 			"open_access": false
 		},
 		{
+			"key": "SMR2013a",
+			"type": "article",
+			"title": "Comparing measures of urban land use mix",
+			"authors": [
+				"Song, Yan",
+				"Merlin, Louis",
+				"Rodriguez, Daniel"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Computers, Environment and Urban Systems",
+			"volume": "42",
+			"pages": "1-13",
+			"doi": "10.1016/j.compenvurbsys.2013.08.001",
+			"openalex": "W1992310105",
+			"abstract": "A comparison of measures of urban land use mix, among them entropy-based indices, with an account of what each measures and of the relations among them.",
+			"abstract_source": "manual",
+			"keywords": [
+				"land use mix",
+				"entropy",
+				"measures",
+				"urban form"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "SMSM2000a",
 			"type": "inproceedings",
 			"title": "Policy Gradient Methods for Reinforcement Learning with Function Approximation",
@@ -53679,6 +55858,36 @@
 			"source": "crossref",
 			"retrieved": "2026-10-30",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "SO2012a",
+			"type": "article",
+			"title": "Local Climate Zones for Urban Temperature Studies",
+			"authors": [
+				"Stewart, Iain D.",
+				"Oke, T. R."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2012,
+			"journal": "Bulletin of the American Meteorological Society",
+			"volume": "93",
+			"number": "12",
+			"pages": "1879-1900",
+			"doi": "10.1175/BAMS-D-11-00019.1",
+			"openalex": "W2030737358",
+			"abstract": "The effect of urban development on local thermal climate is widely documented in scientific literature. Observations of urban–rural air temperature differences—or urban heat islands (UHIs)—have been reported for cities and regions worldwide, often with local field sites that are extremely diverse in their physical and climatological characteristics. These sites are usually described only as “urban” or “rural,” leaving much uncertainty about the actual exposure and land cover of the sites. To address the inadequacies of urban–rural description, the “local climate zone” (LCZ) classification system has been developed. The LCZ system comprises 17 zone types at the local scale (102 to 104 m). Each type is unique in its combination of surface structure, cover, and human activity. Classification of sites into appropriate LCZs requires basic metadata and surface characterization. The zone definitions provide a standard framework for reporting and comparing field sites and their temperature observations. The LCZ system is designed primarily for urban heat island researchers, but it has derivative uses for city planners, landscape ecologists, and global climate change investigators.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"local climate zones",
+				"urban heat island",
+				"site classification"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -56605,6 +58814,36 @@
 			"open_access": false
 		},
 		{
+			"key": "Ste2011a",
+			"type": "article",
+			"title": "A systematic review and scientific critique of methodology in modern urban heat island literature",
+			"authors": [
+				"Stewart, Iain D."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2011,
+			"journal": "International Journal of Climatology",
+			"volume": "31",
+			"number": "2",
+			"pages": "200-217",
+			"doi": "10.1002/joc.2141",
+			"openalex": "W2075784877",
+			"abstract": "In the modern era of urban climatology, much emphasis has been placed on observing and documenting heat island magnitudes in cities around the world. Urban climate literature consequently boasts a remarkable accumulation of observational heat island studies. Through time, however, methodologists have raised concerns about the authenticity of these studies, especially regarding the measurement, definition and reporting of heat island magnitudes. This paper substantiates these concerns through a systematic review and scientific critique of heat island literature from the period 1950–2007. The review uses nine criteria of experimental design and communication to critically assess methodological quality in a sample of 190 heat island studies. Results of this assessment are discouraging: the mean quality score of the sample is just 50 percent, and nearly half of all urban heat island magnitudes reported in the sample are judged to be scientifically indefensible. Two areas of universal weakness in the literature sample are controlled measurement and openness of method: one‐half of the sample studies fail to sufficiently control the confounding effects of weather, relief or time on reported ‘urban’ heat island magnitudes, and three‐quarters fail to communicate basic metadata regarding instrumentation and field site characteristics. A large proportion of observational heat island literature is therefore compromised by poor scientific practice. This paper concludes with recommendations for improving method and communication in heat island studies through better scrutiny of findings and more rigorous reporting of primary research. Copyright © 2010 Royal Meteorological Society",
+			"abstract_source": "openalex",
+			"keywords": [
+				"urban heat island",
+				"systematic review",
+				"methodology",
+				"field sites"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Str1966a",
 			"type": "article",
 			"title": "A New Representation for Stochastic Integrals and Equations",
@@ -56737,6 +58976,37 @@
 			"source": "manual",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "TA1998a",
+			"type": "article",
+			"title": "Assessing Spatial Equity: An Evaluation of Measures of Accessibility to Public Playgrounds",
+			"authors": [
+				"Talen, Emily",
+				"Anselin, Luc"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1998,
+			"journal": "Environment and Planning A: Economy and Space",
+			"volume": "30",
+			"number": "4",
+			"pages": "595-613",
+			"doi": "10.1068/a300595",
+			"openalex": "W2171405196",
+			"abstract": "Geographical and political research on urban service delivery—who benefits and why—has proliferated during the past two decades. Overall, this literature is not characterized by a particular attention to the importance of method in drawing conclusions about spatial equity based on empirical studies. Specifically, there has been scant interest in the effect of geographic methodology on assessing the relationship between access and socioeconomic characteristics that are spatially defined. In this paper we take a spatial analytical perspective to evaluate the importance of methodology in assessing whether or not, or to what degree the distribution of urban public services is equitable. We approach this issue by means of an empirical case study of the spatial distribution of playgrounds in Tulsa, Oklahoma, relative to that of the targeted constituencies (children) and other socioeconomic indicators. In addition to the ‘traditional’ measure (count of facilities in an areal unit), we consider a potential measure (based on the gravity model), average travel distance, and distance to the nearest playground as indicators of accessibility. We find significant differences between the spatial patterns in these measures that are suggested by local indicators of spatial association and other techniques of exploratory spatial data analysis. The choice of access measure not only implies a particular treatment of spatial externalities but also affects conclusions about the existence of spatial mismatch and inequity.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"spatial equity",
+				"accessibility",
+				"public facilities",
+				"playgrounds"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "TB1997a",
@@ -57660,6 +59930,31 @@
 			"open_access": true
 		},
 		{
+			"key": "TT2026a",
+			"type": "misc",
+			"title": "Socrata Open Data API (SODA): Queries using SODA",
+			"authors": [
+				"Tyler Technologies"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://dev.socrata.com/docs/queries/",
+			"abstract": "The documentation of the Socrata Open Data API: the SoQL clauses $select, $where, $group, $order, $limit and $offset with which the datasets of a Socrata open data portal are queried over HTTP, as JSON or CSV, and the paging of large results.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Socrata",
+				"SODA",
+				"SoQL",
+				"open data API"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "TV2004a",
 			"type": "article",
 			"title": "Random Matrix Theory and Wireless Communications",
@@ -58564,6 +60859,31 @@
 			"open_access": false
 		},
 		{
+			"key": "UNH2025a",
+			"type": "misc",
+			"title": "SDG indicator metadata: Indicator 11.3.1, Ratio of land consumption rate to population growth rate",
+			"authors": [
+				"United Nations Human Settlements Programme"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2025,
+			"url": "https://unstats.un.org/sdgs/metadata/files/Metadata-11-03-01.pdf",
+			"abstract": "The metadata of indicator 11.3.1 of the Sustainable Development Goals, of which UN-Habitat is the custodian: the land consumption rate, the change of the built-up area over the built-up area of the past year, divided by the years between; the population growth rate, the natural logarithm of the ratio of the populations, divided by the years between; their ratio; secondary indicators; and the limitations of interpreting the ratio, among them zero or negative population growth.",
+			"abstract_source": "manual",
+			"keywords": [
+				"SDG 11.3.1",
+				"land consumption rate",
+				"population growth rate",
+				"sustainable urbanisation"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "UO1930a",
 			"type": "article",
 			"title": "On the Theory of the Brownian Motion",
@@ -58639,6 +60959,56 @@
 			"checked": false,
 			"open_access": true,
 			"note": "Version 8"
+		},
+		{
+			"key": "USCB2026b",
+			"type": "misc",
+			"title": "TIGERweb REST Services",
+			"authors": [
+				"United States Census Bureau"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb_restmapservice.html",
+			"abstract": "The REST map services of TIGERweb, the Census Bureau's web map of its TIGER geographic database: the boundaries of states, counties, census tracts, block groups and blocks and other geographies, with their codes, land and water areas and internal points, queried by attribute and returned as JSON or GeoJSON.",
+			"abstract_source": "manual",
+			"keywords": [
+				"TIGERweb",
+				"census tracts",
+				"boundaries",
+				"United States Census Bureau"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "USCB2026c",
+			"type": "misc",
+			"title": "American Community Survey 5-Year Table-Based Summary File",
+			"authors": [
+				"United States Census Bureau"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://www.census.gov/programs-surveys/acs/data/summary-file.html",
+			"abstract": "The table-based summary files of the American Community Survey: for each detailed table, as B19013 (median household income in the past 12 months) or B01003 (total population), a pipe-delimited file of the estimates and margins of error of every geography of the United States, from the nation to block groups, downloadable without an API key.",
+			"abstract_source": "manual",
+			"keywords": [
+				"American Community Survey",
+				"summary file",
+				"median household income",
+				"census tracts"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "USGS2024a",
@@ -59951,6 +62321,37 @@
 			"open_access": true
 		},
 		{
+			"key": "WBN2014a",
+			"type": "article",
+			"title": "Urban green space, public health, and environmental justice: The challenge of making cities ‘just green enough’",
+			"authors": [
+				"Wolch, Jennifer R.",
+				"Byrne, Jason",
+				"Newell, Joshua P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"journal": "Landscape and Urban Planning",
+			"volume": "125",
+			"pages": "234-244",
+			"doi": "10.1016/j.landurbplan.2014.01.017",
+			"openalex": "W2054054553",
+			"abstract": "A review of research on urban green space, public health and environmental justice: the uneven access to green space of neighbourhoods by income and ethnicity, its benefits for health, and the risk that new green space raises property values and displaces the residents it was meant to serve, with the strategy of making cities 'just green enough'.",
+			"abstract_source": "manual",
+			"keywords": [
+				"urban green space",
+				"environmental justice",
+				"public health",
+				"parks"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "WC2026a",
 			"type": "misc",
 			"title": "Commons:When to use the PD-Art tag",
@@ -59973,6 +62374,32 @@
 			"keywords_source": "manual",
 			"source": "manual",
 			"retrieved": "2026-11-23",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "WCC2023a",
+			"type": "misc",
+			"title": "Wyndham Smart Bin Daily Fill level",
+			"authors": [
+				"Wyndham City Council"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2023,
+			"url": "https://data.gov.au/data/dataset/wyndham-smart-bin-fill-level-historical",
+			"abstract": "The daily fill levels of the smart bins that Wyndham City Council installed in Werribee and Point Cook, Victoria, from June 2018 to May 2021, on data.gov.au under the Creative Commons Attribution 2.5 Australia licence: for each bin, its serial number, description and position, its latest fullness of the day, its fullness threshold and the reason of its status, as GeoJSON.",
+			"abstract_source": "manual",
+			"keywords": [
+				"smart bins",
+				"fill level",
+				"waste collection",
+				"Victoria",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -60047,6 +62474,37 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "WE1993a",
+			"type": "article",
+			"title": "Cellular Automata and Fractal Urban Form: A Cellular Modelling Approach to the Evolution of Urban Land-Use Patterns",
+			"authors": [
+				"White, Roger",
+				"Engelen, Guy"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1993,
+			"journal": "Environment and Planning A: Economy and Space",
+			"volume": "25",
+			"number": "8",
+			"pages": "1175-1199",
+			"doi": "10.1068/a251175",
+			"openalex": "W2132227723",
+			"abstract": "Cellular automata belong to a family of discrete, connectionist techniques being used to investigate fundamental principles of dynamics, evolution, and self-organization. In this paper, a cellular automaton is developed to model the spatial structure of urban land use over time. For realistic parameter values, the model produces fractal or bifractal land-use structures for the urbanized area and for each individual land-use type. Data for a set of US cities show that they have very similar fractal dimensions. The cellular approach makes it possible to achieve a high level of spatial detail and realism and to link the results directly to general theories of structural evolution.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"cellular automata",
+				"urban form",
+				"fractals",
+				"land-use change"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "WELVR2011a",
@@ -60181,6 +62639,35 @@
 			"source": "manual",
 			"retrieved": "2026-10-31",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "WHO2021a",
+			"type": "book",
+			"title": "WHO global air quality guidelines: particulate matter (PM2.5 and PM10), ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide",
+			"authors": [
+				"World Health Organization"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2021,
+			"publisher": "World Health Organization",
+			"address": "Geneva",
+			"isbn": "9789240034433",
+			"url": "https://iris.who.int/handle/10665/345334",
+			"abstract": "The World Health Organization's guidelines of 2021 for ambient air quality: recommended air quality guideline levels and interim targets for the long-term and short-term concentrations of particulate matter (PM2.5 and PM10), ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide, from systematic reviews of the evidence on their effects on health, with good practice statements on the management of certain types of particulate matter.",
+			"abstract_source": "manual",
+			"keywords": [
+				"air quality guidelines",
+				"particulate matter",
+				"nitrogen dioxide",
+				"ozone",
+				"public health"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -60692,6 +63179,38 @@
 			"open_access": true
 		},
 		{
+			"key": "WPV1991a",
+			"type": "article",
+			"title": "On the measurement of inequalities in health",
+			"authors": [
+				"Wagstaff, Adam",
+				"Paci, Pierella",
+				"van Doorslaer, Eddy"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1991,
+			"journal": "Social Science & Medicine",
+			"volume": "33",
+			"number": "5",
+			"pages": "545-557",
+			"doi": "10.1016/0277-9536(91)90212-U",
+			"openalex": "W2009288217",
+			"abstract": "A comparison of measures of inequality in health between socioeconomic groups, the range, the Gini coefficient, the pseudo-Lorenz curve, the index of dissimilarity, the slope and relative indices of inequality and the concentration index, by whether they reflect the socioeconomic dimension of inequalities in health, include the whole population and are sensitive to changes in the distribution of the population across groups.",
+			"abstract_source": "manual",
+			"keywords": [
+				"concentration index",
+				"inequality",
+				"health",
+				"measurement"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "WR2015a",
 			"type": "book",
 			"title": "An Introduction to Agent-Based Modeling",
@@ -60722,6 +63241,41 @@
 			"publisher": "MIT Press",
 			"legacy_key": "wilensky2015b",
 			"source": "manual",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "WRFCG...2005a",
+			"type": "article",
+			"title": "The urban stream syndrome: current knowledge and the search for a cure",
+			"authors": [
+				"Walsh, Christopher J.",
+				"Roy, Allison H.",
+				"Feminella, Jack W.",
+				"Cottingham, Peter D.",
+				"Groffman, Peter M.",
+				"Morgan, Raymond P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2005,
+			"journal": "Journal of the North American Benthological Society",
+			"volume": "24",
+			"number": "3",
+			"pages": "706-723",
+			"doi": "10.1899/04-028.1",
+			"openalex": "W2170690812",
+			"abstract": "The term “urban stream syndrome” describes the consistently observed ecological degradation of streams draining urban land. This paper reviews recent literature to describe symptoms of the syndrome, explores mechanisms driving the syndrome, and identifies appropriate goals and methods for ecological restoration of urban streams. Symptoms of the urban stream syndrome include a flashier hydrograph, elevated concentrations of nutrients and contaminants, altered channel morphology, and reduced biotic richness, with increased dominance of tolerant species. More research is needed before generalizations can be made about urban effects on stream ecosystem processes, but reduced nutrient uptake has been consistently reported. The mechanisms driving the syndrome are complex and interactive, but most impacts can be ascribed to a few major large-scale sources, primarily urban stormwater runoff delivered to streams by hydraulically efficient drainage systems. Other stressors, such as combined or sanitary sewer overflows, wastewater treatment plant effluents, and legacy pollutants (long-lived pollutants from earlier land uses) can obscure the effects of stormwater runoff. Most research on urban impacts to streams has concentrated on correlations between instream ecological metrics and total catchment imperviousness. Recent research shows that some of the variance in such relationships can be explained by the distance between the stream reach and urban land, or by the hydraulic efficiency of stormwater drainage. The mechanisms behind such patterns require experimentation at the catchment scale to identify the best management approaches to conservation and restoration of streams in urban catchments. Remediation of stormwater impacts is most likely to be achieved through widespread application of innovative approaches to drainage design. Because humans dominate urban ecosystems, research on urban stream ecology will require a broadening of stream ecological research to integrate with social, behavioral, and economic research.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"urban streams",
+				"stormwater runoff",
+				"imperviousness",
+				"stream restoration"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -61240,6 +63794,39 @@
 			"open_access": false
 		},
 		{
+			"key": "Web1958a",
+			"type": "techreport",
+			"title": "Traffic Signal Settings",
+			"authors": [
+				"Webster, F. V."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1958,
+			"publisher": "Her Majesty's Stationery Office",
+			"address": "London",
+			"number": "39",
+			"institution": "Road Research Laboratory",
+			"openalex": "W138497752",
+			"url": "https://trid.trb.org/view/113579",
+			"abstract": "A COMPUTER SIMULATION TECHNIQUE WAS USED TO EVALUATE AND TO ASSIST IN DEVELOPING FORMULAS FOR DETERMINING OPTIMUM SIGNAL TIMING, INCLUDING SPLIT AND CYCLE LENGTH CALCULATION. THE FIRST PROBLEM APPROACHED IS THE EVALUATION OF DELAYS AT A SIGNALIZED INTERSECTION. AN APPROXIMATION FORMULA IS PRESENTED TO CALCULATE AVERAGE DELAY PER VEHICLE, ASSUMING RANDOM ARRIVALS. TO CALCULATE GREEN TIME FOR EACH PHASE, ONE INTERSECTION APPROACH FOR THE PHASE IS USED - THE ONE WITH THE HIGHEST RATIO OF FLOW TO SATURATION FLOW. CYCLE LENGTH IS CALCULATED TO MINIMIZE OVERALL DELAY USING A GIVEN FORMULA. A FORMULA, SENSITIVE TO CHANGES IN THE HIGHEST RATIO OF FLOW TO SATURATION FLOW AND THE TOTAL LOST TIME PER CYCLE IN SECONDS, IS PRESENTED TO CALCULATE THE CAPACITY OF THE INTERSECTION. INFORMATION AVAILABLE ON LOST TIME SUGGESTS A VALUE OF ABOUT 2 SECONDS PER PHASE PLUS ANY ALL- RED PERIODS. SATURATION FLOW IS DEFINED AS: WHEN THE GREEN PERIOD COMMENSES, A CERTAIN TIME ELAPSES WHILE VEHICLES ARE ACCELERATING TO NORMAL RUNNING SPEED, BUT AFTER A FEW SECONDS, THE QUEUE DISCHARGES AT A MORE OR LESS CONSTANT RATE. EMPIRICAL DATA WERE DEVELOPED FROM PREVIOUS RESEARCH TASKS AND FROM FIELD STUDIES AT THREE INTERSECTIONS IN THE LONDON AREA FOR THE PURPOSE OF VALIDATING RESULTS AND CALIBRATING THE VARIABLES.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"traffic signal timing",
+				"signalized intersection delay",
+				"green time allocation",
+				"cycle length optimization",
+				"lost time",
+				"intersection capacity"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false,
+			"series": "Road Research Technical Paper"
+		},
+		{
 			"key": "Wel1962a",
 			"type": "article",
 			"title": "Note on a Method for Calculating Corrected Sums of Squares and Products",
@@ -61289,6 +63876,36 @@
 			"retrieved": "2026-11-07",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "Wer2017a",
+			"type": "article",
+			"title": "International review of district heating and cooling",
+			"authors": [
+				"Werner, Sven"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"journal": "Energy",
+			"volume": "137",
+			"pages": "617-631",
+			"doi": "10.1016/j.energy.2017.04.045",
+			"openalex": "W2606133122",
+			"abstract": "The purpose with this review is to provide a presentation of the background for the current position for district heating and cooling in the world, with some deeper insights into European conditions. The review structure considers the market, technical, supply, environmental, institutional, and future contexts. The main global conclusions are low utilisation of district heating in buildings, varying implementation rates with respect to countries, moderate commitment to the fundamental idea of district heating, low recognition of possible carbon dioxide emission reductions, and low awareness in general of the district heating and cooling benefits. The cold deliveries from district cooling systems are much smaller than heat deliveries from district heating systems. The European situation can be characterised by higher commitment to the fundamental idea of district heating, lower specific carbon dioxide emissions, and higher awareness of the district heating and cooling benefits. The conclusions obtained from the six contexts analysed show that district heating and cooling systems have strong potentials to be viable heat and cold supply options in a future world. However, more efforts are required for identification, assessment, and implementation of these potentials in order to harvest the global benefits with district heating and cooling. • Low utilisation of district heating in buildings. • Low awareness of the district heating and cooling benefits. • Variation in reaching the fundamental idea of district heating. • Promising tool for further mitigation of climate change. • District cold deliveries are still small.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"district heating",
+				"district cooling",
+				"review",
+				"heat supply",
+				"carbon dioxide emissions"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "Whe1931a",
@@ -61891,6 +64508,36 @@
 			"journal": "Cengage (7th ed.)",
 			"legacy_key": "wooldridge2019",
 			"source": "manual",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "Wu2002a",
+			"type": "article",
+			"title": "Calibration of stochastic cellular automata: the application to rural-urban land conversions",
+			"authors": [
+				"Wu, Fulong"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2002,
+			"journal": "International Journal of Geographical Information Science",
+			"volume": "16",
+			"number": "8",
+			"pages": "795-818",
+			"doi": "10.1080/13658810210157769",
+			"openalex": "W2032568597",
+			"abstract": "Despite the recognition of cellular automata (CA) as a flexible and powerful tool for urban growth simulation, the calibration of CA had been largely heuristic until recent efforts to incorporate multi-criteria evaluation and artificial neural network into rule definition. This study developed a stochastic CA model, which derives its initial probability of simulation from observed sequential land use data. Furthermore, this initial probability is updated dynamically through local rules based on the strength of neighbourhood development. Consequentially the integration of global (static) and local (dynamic) factors produces more realistic simulation results. The procedure of calibrated CA can be applied in other contexts with minimum modification. In this study we applied the procedure to simulate rural-urban land conversions in the city of Guangzhou, China. Moreover, the study suggests the need to examine the result of CA through spatial, tabular and structural validation.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"cellular automata",
+				"calibration",
+				"logistic regression",
+				"land conversion"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -62554,6 +65201,43 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "ZAHJK...2011a",
+			"type": "article",
+			"title": "Indices for monitoring changes in extremes based on daily temperature and precipitation data",
+			"authors": [
+				"Zhang, Xuebin",
+				"Alexander, Lisa",
+				"Hegerl, Gabriele C.",
+				"Jones, Philip",
+				"Klein Tank, Albert",
+				"Peterson, Thomas C.",
+				"Trewin, Blair",
+				"Zwiers, Francis W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2011,
+			"journal": "WIREs Climate Change",
+			"volume": "2",
+			"number": "6",
+			"pages": "851-870",
+			"doi": "10.1002/wcc.147",
+			"openalex": "W2021530952",
+			"abstract": "Indices for climate variability and extremes have been used for a long time, often by assessing days with temperature or precipitation observations above or below specific physically‐based thresholds. While these indices provided insight into local conditions, few physically based thresholds have relevance in all parts of the world. Therefore, indices of extremes evolved over time and now often focus on relative thresholds that describe features in the tails of the distributions of meteorological variables. In order to help understand how extremes are changing globally, a subset of the wide range of possible indices is now being coordinated internationally which allows the results of studies from different parts of the world to fit together seamlessly. This paper reviews these as well as other indices of extremes and documents the obstacles to robustly calculating and analyzing indices and the methods developed to overcome these obstacles. Gridding indices are necessary in order to compare observations with climate model output. However, gridding indices from daily data are not always straightforward because averaging daily information from many stations tends to dampen gridded extremes. The paper describes recent progress in attribution of the changes in gridded indices of extremes that demonstrates human influence on the probability of extremes. The paper also describes model projections of the future and wraps up with a discussion of ongoing efforts to refine indices of extremes as they are being readied to contribute to the IPCC's Fifth Assessment Report. WIREs Clim Change 2011, 2:851–870. doi: 10.1002/wcc.147 This article is categorized under: Paleoclimates and Current Trends > Modern Climate Change",
+			"abstract_source": "openalex",
+			"keywords": [
+				"climate extremes",
+				"climate indices",
+				"daily temperature",
+				"ETCCDI"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": false
 		},
 		{

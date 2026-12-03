@@ -728,6 +728,8 @@ export interface IScaffoldStep {
 	readonly partHtml?: string;
 	/** For a step that may be skipped, the tooltip of its number, which is drawn in our yellow's outline alone. */
 	readonly optionalTitle?: string;
+	/** The condition on the inputs under which the pane is shown (`id=a|b`, several joined by `&`), already escaped. */
+	readonly when?: string;
 }
 
 /**
@@ -745,7 +747,7 @@ export const stepChevronHtml = `<span class="illus-chevron"><svg class="chevron-
 
 /** The panes of the Time Arrow style: they open and close as the sections do, numbered 1, 2, 3... from the top. */
 export function stepsHtml(steps: readonly IScaffoldStep[]): string {
-	return steps.map((step, index) => `${step.partHtml ? `<h3 class="step-part">${step.partHtml}</h3>\n\t\t` : ''}<div class="section step-pane" id="${step.id}">
+	return steps.map((step, index) => `${step.partHtml ? `<h3 class="step-part">${step.partHtml}</h3>\n\t\t` : ''}<div class="section step-pane" id="${step.id}"${step.when ? ` data-step-when="${step.when}"` : ''}>
 			<div class="step-head">
 				<button class="section-toggle">${stepChevronHtml}${stepNumberHtml(index + 1, step.optionalTitle)}<span class="step-title">${step.title}</span></button>${step.headHtml ?? ''}
 			</div>

@@ -136,6 +136,19 @@ ${radios}
 				</div>`;
 }
 
+/**
+ * A `checkbox` input: a tick box with its label beside it, over a hidden select of `no` and `yes` that holds the value,
+ * so that the input is read, and its conditions hold, as those of any select.
+ */
+function checkboxInputHtml(input: IModelInput, tooltip: string): string {
+	const ticked = input.default === 'yes';
+	return `\t\t\t<div class="form-group scaffold-input checkbox-input"${modelsAttr(input.models, input.when)}>
+				<select id="in-${input.id}" hidden><option value="no"${ticked ? '' : ' selected'}>no</option><option value="yes"${ticked ? ' selected' : ''}>yes</option></select>
+				<label class="form-label form-label-with-tooltip checkbox-option"><input type="checkbox"${ticked ? ' checked' : ''}><span class="checkbox-label">${namesLabelHtml(input.label)}</span>${tooltip}
+				</label>
+			</div>`;
+}
+
 /** The ids of the inputs that `radio` inputs show beside one of their choices. */
 function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
 	return new Set(inputs.flatMap(input => input.kind === 'radio' ? (input.options ?? []).flatMap(o => o.input ? [o.input] : []) : []));
@@ -149,6 +162,9 @@ export function namesLabelHtml(label: string): string {
 /** An input with its label above it, or, `withLabel` false, beside a choice of a `radio` input, which names it. */
 function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], previewBeside = false, withLabel = true): string {
 	const tooltip = input.tooltip ? `\n\t\t\t\t\t<span class="tooltip-icon">?</span>\n\t\t\t\t\t<span class="tooltip-text">${htmlEsc(input.tooltip)}</span>` : '';
+	if (input.kind === 'checkbox') {
+		return checkboxInputHtml(input, tooltip);
+	}
 	// A text area beside a choice is one line with OK (typedInputHtml); under a label, its default written in it, with a line more
 	const field = input.okRuns
 		? runInputHtml(input)
@@ -371,7 +387,7 @@ function substepsHtml(substeps: readonly IModelStep[], number: number | string, 
 	return substeps.map((substep, index) => {
 		const label = `${number}.${index + 1}`;
 		const id = substepKey(key, substep);
-		return `<div class="section step-pane substep-pane" id="${htmlEsc(id)}">
+		return `<div class="section step-pane substep-pane" id="${htmlEsc(id)}"${substep.when ? ` data-step-when="${htmlEsc(substep.when)}"` : ''}>
 			<div class="step-head">
 				<button class="section-toggle">${stepChevronHtml}${stepNumberHtml(label, substep.optional ? optionalStepTitle(substep) : undefined)}<span class="step-title">${htmlEsc(substep.title)}</span></button>
 			</div>
@@ -391,11 +407,13 @@ function stepKey(step: IModelStep): string {
  */
 function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step: IModelStep) => string = stepKey): string[] {
 	// Each step followed by its sub-steps, in the order of the page: `order` places them, `label` names them (3, 2.1)
+	// `shown`: the conditions under which the step is on the page, its step's and its own
+	const conditions = (...whens: (string | undefined)[]) => whens.filter(Boolean).join('&');
 	const flat = steps.flatMap((step, index) => [
-		{ step, label: String(index + 1), key: keyOf(step) },
-		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${subIndex + 1}`, key: substepKey(keyOf(step), substep) })),
+		{ step, label: String(index + 1), key: keyOf(step), shown: conditions(step.when) },
+		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${subIndex + 1}`, key: substepKey(keyOf(step), substep), shown: conditions(step.when, substep.when) })),
 	]);
-	return flat.flatMap(({ step, label, key }, index) => {
+	return flat.flatMap(({ step, label, key, shown }, index) => {
 		const order = index + 1;
 		// The places of the steps it needs, when it names them; its actions need it too
 		const needed = step.needs?.map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > 0 && number <= index);
@@ -403,8 +421,8 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '') =>
 			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, code: function() { return ${codeLinesJs(code)}; } }`;
 		return [
-			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code)] : []),
-			...step.actions.map(action => entry(action.id, false, action.label, action.code, action.when)),
+			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code, shown)] : []),
+			...step.actions.map(action => entry(action.id, false, action.label, action.code, conditions(shown, action.when))),
 		];
 	});
 }
@@ -423,14 +441,15 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 	// A route chosen by an input of the panel, a radio input say, has no hidden input of its own
 	const inputIds = new Set(panelSteps(data).flatMap(step => step.inputs.map(input => input.id)));
 	const hasNextSteps = !!data.actionGroups?.length;
-	const hasCode = hasNextSteps || steps.some(step => step.inputs.length || step.code.trim() || step.actions.length);
+	// Sub-steps count: a panel whose steps hold all their code in sub-steps still has code boxes
+	const hasCode = hasNextSteps || panelSteps(data).some(step => step.inputs.length || step.code.trim() || step.actions.length);
 	return buildWebviewHtml({
 		title: htmlEsc(title),
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
 		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps) : ''),
-		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}) })),
+		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}) })),
 		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
 		...(hasCode ? {
 			stepSetupJs,

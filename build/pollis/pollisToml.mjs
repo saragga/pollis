@@ -528,7 +528,7 @@ function asName(value         )         {
 /** The `[[steps.inputs]]` of a step, those without a name left out. */
 function stepInputs(value         )                {
 	return asTables(value).filter(input => asName(input.id)).map(input => {
-		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
+		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
 		const initial = ['string', 'number', 'boolean'].includes(typeof input.default) ? String(input.default) : undefined;
 		return {
 			id: asName(input.id),
@@ -634,6 +634,7 @@ function modelSteps(value         , nested = false)               {
 		...(step.optional === true ? { optional: true } : {}),
 		...(step.optional === true && asText(step.optionalNote) ? { optionalNote: asText(step.optionalNote) } : {}),
 		...(step.runFirst === false ? { runFirst: false } : {}),
+		...(asText(step.when) ? { when: asText(step.when) } : {}),
 		intro: asText(step.intro),
 		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),

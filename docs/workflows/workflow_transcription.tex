@@ -204,8 +204,9 @@ pages, their lines and their text, let people correct them, and train models on 
 \paragraph{The steps of the Transcription page.}\label{sec:flow} The Transcription page of Pollis
 (\S\ref{sec:pollis}) goes through these phases in five steps, drawn below from left to right as the page draws them
 above its steps. Not every step is needed. Validation against the Hand Transcription Benchmark (step 4) and Comparison
-among ATR Systems (step 5) are optional: each needs a transcription made by hand, which most documents do not have, and
-a dashed arrow goes around them. The lines of the benchmark, or a lines file of your own, taken in step 3.7, make the
+among ATR Systems (step 5) each need a transcription made by hand, which most documents do not have: they are on the
+page only when a tick box of step 1.1 says the pages have one, and greyed in the page's flowchart otherwise. Comparison
+among ATR Systems is optional as well, and a dashed arrow goes around it. The lines of the benchmark, or a lines file of your own, taken in step 3.7, make the
 Segmentation Phase (step 2) unneeded, as the dashed arrow under it shows.
 \begin{center}
 \resizebox{\linewidth}{!}{%
@@ -219,7 +220,7 @@ Segmentation Phase (step 2) unneeded, as the dashed arrow under it shows.
   around/.style={arrow, dashed},
   part/.style={font=\scriptsize\bfseries, text=soft}]
   \foreach \i/\t/\o in {1/Document/0, 2/Segmentation\\Phase/0, 3/Recognition\\Phase/0,
-      4/Validation\\against the\\Benchmark/1, 5/Comparison\\among ATR\\Systems/1} {
+      4/Validation\\against the\\Benchmark/0, 5/Comparison\\among ATR\\Systems/1} {
     \pgfmathsetmacro{\x}{(\i-1)*3.05}
     \ifnum\o=1 \node[optbox] (b\i) at (\x,0) {}; \node[optnum] at (\x-0.98,0) {\i};
     \else \node[box] (b\i) at (\x,0) {}; \node[num] at (\x-0.98,0) {\i}; \fi
@@ -234,7 +235,7 @@ Segmentation Phase (step 2) unneeded, as the dashed arrow under it shows.
     \node[part, anchor=south] at ($(b\a.north west)!0.5!(b\b.north east)+(0,0.95)$) {\n};
   }
   % the way around the optional steps, and around step 2
-  \draw[around] (b3.north) .. controls +(0,0.7) and +(0,0.7) .. (end.north);
+  \draw[around] (b4.north) .. controls +(0,0.7) and +(0,0.7) .. (end.north);
   \draw[around] (b1.south) .. controls +(0,-0.75) and +(0,-0.75) .. (b3.south);
   \node[font=\scriptsize\itshape, text=soft] at ($(b2.south)+(0,-0.78)$) {3.7 Lines of the benchmark or your own};
 \end{tikzpicture}}
@@ -445,7 +446,7 @@ direction twice:
     \texttt{:L} (left to right), \texttt{:R} (right to left), or \texttt{nothing}, each line by its first strong
     character.
 \end{itemize}
-Kraken keeps the two apart, and Seshat.jl after it. \ui{Text Directionality}, step 1.2 of the Transcription page, sets
+Kraken keeps the two apart, and Seshat.jl after it. \ui{Text Directionality}, in step 1.1 of the Transcription page, sets
 both at once, with one of six choices:
 
 \medskip
@@ -627,7 +628,7 @@ The lines of a right-to-left page are found just like those of any other page, b
 order: a page in two columns starts with the right-hand column. The line-finding model's setting
 \texttt{text\_direction} gives the reading order of the lines and blocks: \texttt{horizontal-rl} for a page written
 from right to left. Seshat.jl's \texttt{segment} takes the same values. On the Transcription page, choosing
-\ui{Text Directionality}\gt\ui{Right to Left} in step 1.2 sets
+\ui{Text Directionality}\gt\ui{Right to Left} in step 1.1 sets
 \texttt{text\_direction = "horizontal-rl"} for finding the lines in step 2.7, and \texttt{base\_direction = :R} for
 reading them with \texttt{recognize} in step 3.8. Then a line that starts with a number or a word in Latin letters is
 still read from the right.
@@ -932,7 +933,7 @@ and \ui{Validation}. The name of each part is written above its first step. Step
 architecture, what it takes and gives, its weights, what is known of it, the tests of its weights, then its run); steps
 4 and 5 measure the result. A flowchart of the steps, the one of \S\ref{sec:flow}, comes before them; a click on one of
 its boxes opens that step. Running a step first runs the earlier steps that have not run as they are, except Document
-Alphabet (step 1.7), Trained ATR Models (step 5.1) and the vision-language models (steps 5.3 and 5.4), which run only
+Alphabet (step 1.3), Trained ATR Models (step 5.1) and the vision-language models (steps 5.3 and 5.4), which run only
 when you run them. Each step has smaller steps,
 numbered 1.1, 1.2 and so on. A click on a step's title, its number or the arrow before them takes it from one of three
 states to the next: closed, the arrow pointing right; only its code boxes, folded, the arrow pointing down; and all of
@@ -950,42 +951,54 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
   \item \textbf{Document}: the pages, the direction of their writing, what is known of them, and a transcription of them
     made by hand, when there is one.
     \begin{enumerate}
-      \item[1.1] \textbf{Image Files}. \ui{Page Image} takes the photograph of a page (a JPEG or PNG file), or a folder
-        of them for the pages of a manuscript, read in the order of their names (\file{f9} comes before \file{f10}).
-        Write its path and click \ui{OK}, or use \ui{Choose a Page...} or \ui{Choose a Folder...}, which open at
-        \file{data/manuscripts} in the Pollis Cabinet, where the Paleography panel saves manuscript pages. A file name
-        on its own is looked for in the example's folder, \file{data/examples}. Left empty, the example is used:
-        folios 228r to 231r of the manuscript Leipzig, Universitätsbibliothek, Ms~758, Latin sermons of the 14th
+      \item[1.1] \textbf{Image Files and Description}. \ui{Page Image} takes the photograph of a page (a JPEG or PNG
+        file), or a folder of them for the pages of a manuscript, read in the order of their names (\file{f9} comes
+        before \file{f10}). Write its path and click \ui{OK}, or use \ui{Choose a Page...} or \ui{Choose a Folder...},
+        which open at \file{data/manuscripts} in the Pollis Cabinet, where the Paleography panel saves manuscript pages.
+        A file name on its own is looked for in the example's folder, \file{data/examples}. Left empty, the example is
+        used: folios 228r to 231r of the manuscript Leipzig, Universitätsbibliothek, Ms~758, Latin sermons of the 14th
         century written in a formal Gothic book hand (\emph{Textualis Libraria}), from the CREMMA Medieval LAT
         collection (free to reuse with credit, CC BY 4.0). It is downloaded to \file{data/examples/leipzig\_ms758}
         the first time. The image appears on the right half of the step once it is taken, not when the panel opens.
-        \ui{Source and Licence} says where the pages come from and the licence of the images; it is saved with the
-        transcription (step 3.10). The code lists the pages (\texttt{page\_files}).
-      \item[1.2] \textbf{Text Directionality}: which way the writing runs, with six choices:
-        \ui{Automatic (by the First Strong Character)}, the default; \ui{Left to Right}; \ui{Right to Left};
-        \ui{Top to Bottom: Columns from the Right}, as in Chinese and Japanese; \ui{Top to Bottom: Columns from the
-        Left}, as in Mongolian and Manchu; and \ui{Mirror Writing}, as in Leonardo da Vinci's notebooks. The choice
-        tells step 2 how to find and order the lines (the setting \texttt{text\_direction}) and step 3 how to order the
-        characters of each line (\texttt{base\_direction}). \S\ref{sec:directions} discusses each choice at length,
-        with what it sets, the pages it suits and where it goes wrong.
-      \item[1.3] \textbf{Language}, optional: the main language of the text, from a list (Latin, Old French, Middle
-        English, Hebrew and others), kept as its ISO~639 code (\texttt{la} for Latin).
-      \item[1.4] \textbf{Script and Period}, optional: the kind of handwriting, or of type for a printed book
-        (Textualis, Cursiva, Carolingian minuscule, Humanistic, Roman type, Blackletter type and others), and when the
-        document was written or printed, in words or as a year. Reading models depend on the script more than on the
-        century. Language, script and period are saved with the transcription (step 3.10).
-      \item[1.5] \textbf{Hand Transcription Benchmark Reference}, optional: who made the transcription of step 1.6,
-        where it was published, and its licence; left empty, the example's (CREMMA Medieval LAT, transcribed in
-        eScriptorium by the CREMMA project, CC BY 4.0).
-      \item[1.6] \textbf{Hand Transcription Benchmark Text}, optional, since most documents have none: a transcription of
+        On the left, under the page, is what is known of the document, each field left empty taking the example's:
+        \begin{itemize}
+          \item \ui{Source}: the library or archive that holds the manuscript, or the edition of the book;
+          \item \ui{Licence} of the images, from a list (CC BY 4.0, CC BY-SA 4.0, CC BY-NC 4.0, CC0 1.0, Public Domain
+            Mark, In Copyright and others), or \ui{Other...} with its name written in;
+          \item \ui{Shelfmark and Folios}, and \ui{Link to the Source}: the library's page of the manuscript, its IIIF
+            manifest, or the collection the images were taken from;
+          \item \ui{Language}: the main language of the text, from a list (Latin, Old French, Middle English, Hebrew
+            and others), kept as its ISO~639 code (\texttt{la} for Latin);
+          \item \ui{Script}: the kind of handwriting, or of type for a printed book (Textualis, Cursiva, Carolingian
+            minuscule, Humanistic, Roman type, Blackletter type and others); reading models depend on the script more
+            than on the century; and \ui{Period}, when the document was written or printed, in words or as a year;
+          \item \ui{Text Directionality}: which way the writing runs, with six choices: \ui{Automatic (by the First
+            Strong Character)}, the default; \ui{Left to Right}; \ui{Right to Left}; \ui{Top to Bottom: Columns from the
+            Right}, as in Chinese and Japanese; \ui{Top to Bottom: Columns from the Left}, as in Mongolian and Manchu;
+            and \ui{Mirror Writing}, as in Leonardo da Vinci's notebooks. The choice tells step 2 how to find and order
+            the lines (the setting \texttt{text\_direction}) and step 3 how to order the characters of each line
+            (\texttt{base\_direction}). \S\ref{sec:directions} discusses each choice at length, with what it sets, the
+            pages it suits and where it goes wrong;
+          \item the tick box \ui{The pages have a transcription made by hand (a benchmark)}. Ticked, step 1.2 takes it.
+            Unticked, step 1.2 and steps 4 and 5, which measure the text read against it, are left off the page, their
+            boxes in the flowchart greyed, and no later step runs their code.
+        \end{itemize}
+        The code lists the pages (\texttt{page\_files}) and writes the description to \file{document.toml} beside them;
+        step 3.10 saves it with the transcription.
+      \item[1.2] \textbf{Hand Transcription Benchmark}, shown when the tick box of step 1.1 is ticked: a transcription of
         the pages made by hand and taken as correct, the \emph{ground truth} (\S\ref{sec:evaluation}). \ui{Ground Truth}
         takes ALTO or PAGE files with the transcription of each line, which also give the lines, or text files named
         after the page images, one file or a folder of them. \texttt{transcribed\_pages} reads the lines of each page,
         matched to the pages read by the names of their images. Left empty, the example's ground truth, made by the
         CREMMA project, used only with the example's pages: with pages of your own, the code says there is no benchmark.
-        Step 1.7 counts its characters, step 3.7 can read its lines, and steps 4 and 5 measure the text read against it.
-      \item[1.7] \textbf{Document Alphabet}, optional: the characters the document uses (its \emph{document alphabet},
-        \S\ref{sec:alphabets}), taken \ui{From the Benchmark (Step 1.6)} or \ui{Typed} into a box, where \ui{OK} runs
+        Under it, what is known of the benchmark, added to \file{document.toml}: \ui{Made By}, \ui{Published In}, its
+        \ui{Licence}, and its \ui{Kind of Transcription}: \ui{Graphematic: Abbreviations as Written}, the letters and
+        signs as on the page, as the CATMuS guidelines ask; \ui{Semi-Diplomatic: Abbreviations Expanded}, the spelling
+        kept; or \ui{Normalised: Spelling Modernised}. A reading is measured against the benchmark's own way of writing,
+        so a benchmark of another kind than the model's raises its error rates (\S\ref{sec:evaluation}). Step 1.3 can
+        count its characters, step 3.7 can read its lines, and steps 4 and 5 measure the text read against it.
+      \item[1.3] \textbf{Document Alphabet}, optional: the characters the document uses (its \emph{document alphabet},
+        \S\ref{sec:alphabets}), taken \ui{From the Benchmark (Step 1.2)}, offered when there is one, or \ui{Typed} into a box, where \ui{OK} runs
         the step. Seshat.jl's \texttt{count\_characters} then counts the characters, leaving out spaces, the most
         frequent first. Running a later step does not run it.
 
@@ -1114,8 +1127,8 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         character may be given an output that does not exist. Two characters given the same output are already refused
         when the model is loaded.
       \item[(c)] \ui{C}, \textbf{Coverage}, in 3.6: \emph{does the model know every character you expect?} In other
-        words, is the document alphabet of step 1.7 contained in the model alphabet (\S\ref{sec:alphabets})? The
-        characters of step 1.7 are counted again in the Unicode form the model alphabet is written in, as its stored
+        words, is the document alphabet of step 1.3 contained in the model alphabet (\S\ref{sec:alphabets})? The
+        characters of step 1.3 are counted again in the Unicode form the model alphabet is written in, as its stored
         information says (NFD for CATMuS Medieval, and NFD when a model does not say). The characters the model lacks
         are listed, with how often each appears and their share of the text. A character the model does not know can
         never be written, so the transcription cannot be fully right. Because both are counted in the same form, a
@@ -1135,8 +1148,8 @@ of \emph{layers}, each transforming the image a little, until the last one gives
       \item \ui{B} shows the verdict on the reading model's alphabet, lists any outputs without a character or
         characters given outputs that do not exist, and shows the \ui{Model Alphabet} again, its columns \ui{Label} and
         \ui{Character} centred.
-      \item \ui{C} says how many characters of the document alphabet (step 1.7) the model alphabet holds, and lists those
-        it lacks. When step 1.7, which is optional, has not been run, \ui{C} says it was left out, and why.
+      \item \ui{C} says how many characters of the document alphabet (step 1.3) the model alphabet holds, and lists those
+        it lacks. When step 1.3, which is optional, has not been run, \ui{C} says it was left out, and why.
     \end{itemize}
     The code saves the tests, with \texttt{write\_model\_summary} and its \texttt{checks}, in a description of each
     model (\file{segmentation.model.json} and \file{recognition.model.json}, in the folder of the pages). The layers
@@ -1148,7 +1161,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     \textbf{Model Metadata Table (PollisATR)} and 2.6 \textbf{Check the Weights}, as above, then:
     \begin{enumerate}
       \item[2.7] \textbf{Run the Model}: the model finds the lines of each page (\S\ref{sec:segmenter}), in the
-        direction chosen in step 1.2.
+        direction chosen in step 1.1.
       \item[2.8] \textbf{Display and Save the Lines}: \ui{Layout Format}, \ui{ALTO} or \ui{PAGE}. The lines are saved
         next to each image, as \file{<image>.alto.xml} or \file{<image>.page.xml}, files that eScriptorium and
         Transkribus can open too, and the outline and baseline of every line are drawn on the page image as soon as the
@@ -1157,7 +1170,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
   \item \textbf{Recognition Phase}: reading the lines, with the smaller steps 3.1 to 3.6 as above, then:
     \begin{enumerate}
       \item[3.7] \textbf{Load the Lines}, optional, its number drawn as a yellow outline: \ui{The Lines of Step 2};
-        \ui{The Lines of the Benchmark (Step 1.6)}, when it is in ALTO or PAGE files; or \ui{A Lines File of Your Own}: an
+        \ui{The Lines of the Benchmark (Step 1.2)}, when it is in ALTO or PAGE files; or \ui{A Lines File of Your Own}: an
         ALTO or PAGE file, or a folder of them, written in the box or chosen with \ui{OK} and \ui{Choose a Lines
         File...}. The lines are drawn on the page image once they are taken. With the benchmark's lines or your own,
         step 2 is skipped; running any part of step 2 again switches back to its lines.
@@ -1177,9 +1190,9 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         \texttt{TextStyle} with \texttt{textColour="red"} or \texttt{strikethrough="true"}. Next to the page image or
         the folder, it saves the text of all the pages (\file{<image or folder>.transcription.txt}), a LaTeX file for
         printing (\file{<image or folder>.transcription.tex}), written by \texttt{write\_tex} for XeLaTeX or Tectonic,
-        and the description of the document (\file{<image or folder>.description.json}): its source and licence (1.1),
-        language (1.3), script and period (1.4), the reference of its benchmark (1.5), the lines read and the reading
-        model. The LaTeX file has a section for each page and one line of text for each line of the page, with red
+        and the description of the document (\file{<image or folder>.description.json}): what step 1.1 wrote to
+        \file{document.toml}, from the source and licence to the direction of writing, what step 1.2 added of its
+        benchmark, the lines read and the reading model. The LaTeX file has a section for each page and one line of text for each line of the page, with red
         words in red and crossed-out words crossed out with a red line. It is set in the Junicode~2 font and, for the
         characters Junicode lacks, Pollis Medieval Supplement (\S\ref{sec:junicode}), taken from the fonts of Pollis's
         documents (\file{\textasciitilde/.pollis/documents/build/fonts}) when they are there. Right-to-left text is set
@@ -1193,8 +1206,8 @@ of \emph{layers}, each transforming the image a little, until the last one gives
 
 \paragraph{Validation.}
 \begin{enumerate}\setcounter{enumi}{3}
-  \item \textbf{Validation against the Hand Transcription Benchmark}, optional, since most documents have no ground
-    truth: the text read is measured against the benchmark of step 1.6 (\S\ref{sec:evaluation}). Pages are matched by
+  \item \textbf{Validation against the Hand Transcription Benchmark}, on the page when the tick box of step 1.1 says
+    the pages have a transcription made by hand, which most documents do not have: the text read is measured against the benchmark of step 1.2 (\S\ref{sec:evaluation}). Pages are matched by
     the names of their images.
     \begin{enumerate}
       \item[4.1] \textbf{Side-by-Side Comparison}: the text read by steps 2 and 3 beside the benchmark.
@@ -1230,7 +1243,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         \texttt{show\_confusions} prints the \ui{Mistakes Shown} (30 by default), each character with its Unicode code
         and a mark on a dotted circle. They show what training the model further should fix.
     \end{enumerate}
-  \item \textbf{Comparison among ATR Systems}, optional: other automatic text recognition (ATR) systems on the same
+  \item \textbf{Comparison among ATR Systems}, on the page with a benchmark, as step 4, and optional: other automatic text recognition (ATR) systems on the same
     pages, all measured against the same benchmark, beside the readings of step 4.3: trained ATR models, and
     vision-language models, which read a line from its image and a written instruction.
     \begin{enumerate}
@@ -1291,7 +1304,7 @@ Two alphabets meet when a reading model reads a document, and they are easily co
   \item The \textbf{document alphabet} is the set of characters the document itself uses, with how often each
     appears. It belongs to the document. It can be known only from a transcription of the document made by hand (its
     ground truth), or of documents like it, or from a list you type. Most documents have no such transcription, which
-    is why Document Alphabet (step 1.7) is optional.
+    is why Document Alphabet (step 1.3) is optional.
   \item The \textbf{model alphabet} is the set of characters the reading model can write, one for each output of its
     last layer (Kraken calls it the \emph{codec}). It belongs to the model. It is fixed when the model is trained, by
     the characters of the pages it was trained on, and is stored in the model's file. CATMuS Medieval's has 251
@@ -1451,7 +1464,7 @@ end
   and crossed-out words marked as such; step 3.10 \\
 \texttt{write\_tex(path, pages, predictions)} & The LaTeX file of step 3.10 \\
 \texttt{transcribed\_pages(path)} & The lines of each page of a ground truth, or of another program's
-  transcription, by the name of its image; steps 1.6 and 5.1 \\
+  transcription, by the name of its image; steps 1.2 and 5.1 \\
 \texttt{compare\_pages(pages, predictions, truth)} & The pages read beside their ground truth, and the pages left out,
   their ground truth only partly transcribed; step 4.1 \\
 \texttt{write\_comparison(path, pages; left\_out)} & The comparison file of step 4.1 \\
@@ -1505,7 +1518,7 @@ A lines file, \file{.xml} & ALTO or PAGE: the name of the image and its lines; r
   licence of the pages, their language, script and period, the reference of the benchmark, the lines read and the
   reading model \\
 A ground truth, \file{.xml} or \file{.txt} & ALTO or PAGE files with the transcription of each line, or text files
-  named after the page images; read by step 1.6 \\
+  named after the page images; read by step 1.2 \\
 \file{transcription.comparison.json} & Saved in the folder of the pages by step 4.1: each page's text read and
   ground truth, split into stretches that match the other text or not, with the error rates \\
 \file{transcription.systems.json} & Saved in the folder of the pages by step 5.5: the error rates of the systems
@@ -2277,7 +2290,7 @@ reading order to keep them apart.
 \item[CTC] Connectionist temporal classification, a way of training a network to read a sequence, such as a line, without being told where each character lies in it. At each point the network gives a probability for each character and for the blank, and the measure of mistakes adds up every way the transcription could be laid along the line (\dcite{GFGS2006a}{Graves et al. (2006)}).
 \item[Default line-finding model] The trained network with which the Transcription page finds lines of text unless you import another (the panel's \ui{Default Segmentation Model}). Its file, \texttt{blla.mlmodel} (5 MB), is published under the Apache 2.0 licence (\S\ref{sec:models-origin}).
 \item[Diplomatic transcription] A transcription of the letters and signs exactly as they are written, short forms not written out; called \emph{graphematic} in the CATMuS rules. A \emph{semi-diplomatic} transcription keeps the spelling of the source but writes out short forms, or makes some letters and the punctuation regular.
-\item[Document alphabet] The set of characters a document uses, with how often each appears, known from a transcription of it made by hand; step 1.7 of the Transcription page, which is optional (\S\ref{sec:alphabets}).
+\item[Document alphabet] The set of characters a document uses, with how often each appears, known from a transcription of it made by hand; step 1.3 of the Transcription page, which is optional (\S\ref{sec:alphabets}).
 \item[Dropout] In training, a layer that switches off numbers, or whole channels, at random, so that the network does not lean on any one of them. It changes nothing when the model reads.
 \item[Epoch] One pass of training through all the training lines.
 \item[eScriptorium] A free web platform for transcribing documents, from the École Pratique des Hautes Études in Paris, which finds and reads the lines of pages and saves ALTO and PAGE files.
