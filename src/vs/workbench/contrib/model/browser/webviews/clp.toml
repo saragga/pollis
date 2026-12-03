@@ -253,10 +253,16 @@ context = "Non-convex shapes (rings, moons) connected by local similarity"
 purpose = "Cluster the leading eigenvectors of the graph Laplacian"
 
 [[inputs]]
-id = "X"
-label = "Feature Matrix"
-tooltip = "n_samples × n_features matrix of input features (one row per observation). Standardise the columns first when they are on different scales. The default, X_train, is the Wine data from PollisDatasets: 161 wines by 13 chemical measurements, standardised, with every tenth wine kept aside as X_new."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each. Every tenth row is kept aside as new data, and the measurements are standardised with the mean and standard deviation of the others."
+default = "wine"
+
+[[inputs]]
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not variables of the matrix, separated by commas, such as labels or identifiers."
+default = "cultivar"
 
 [[inputs]]
 id = "k"
@@ -313,17 +319,18 @@ models = ["spectral"]
 model = "km"
 code = '''
 using Clustering, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 Xt = permutedims(X)  # Clustering.jl expects p x n (one column per observation)
 k  = {{k}}  # number of clusters
 
@@ -340,17 +347,18 @@ centers = result.centers  # p x k centroids
 model = "kmed"
 code = '''
 using Clustering, Distances, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 Xt = permutedims(X)  # Clustering.jl expects p x n (one column per observation)
 k  = {{k}}  # number of clusters
 D  = pairwise(Euclidean(), X, dims=1)  # n x n distance matrix (any dissimilarity works)
@@ -368,17 +376,18 @@ medoids = result.medoids  # row indices of the representative observations
 model = "fcm"
 code = '''
 using Clustering, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 Xt = permutedims(X)  # Clustering.jl expects p x n (one column per observation)
 k  = {{k}}  # number of clusters
 m  = {{fuzziness}}  # fuzziness exponent
@@ -397,17 +406,18 @@ centers     = result.centers  # p x k cluster centres
 model = "dbscan"
 code = '''
 using Clustering, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 Xt = permutedims(X)  # Clustering.jl expects p x n (one column per observation)
 radius = {{eps}}  # neighbourhood radius epsilon
 minpts = {{minpts}}  # neighbours needed for a core point
@@ -425,17 +435,18 @@ model = "gmm"
 code = '''
 using Clustering, Distances, Statistics
 using BetaML: GaussianMixtureClusterer, fit!, predict  # only these: BetaML also exports a pairwise of its own
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 Xt = permutedims(X)  # Clustering.jl expects p x n (one column per observation)
 k  = {{k}}  # number of Gaussian components
 
@@ -457,17 +468,18 @@ labels = map(argmax, eachrow(probs))  # most probable component
 model = "spectral"
 code = '''
 using Clustering, Distances, LinearAlgebra, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 Xt = permutedims(X)  # Clustering.jl expects p x n (one column per observation)
 k     = {{k}}  # number of clusters
 sigma = {{sigma}}  # RBF bandwidth
