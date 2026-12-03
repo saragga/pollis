@@ -143,10 +143,16 @@ text = "TopicModelsVB.jl"
 detail = "variational Bayes implementation of LDA, fLDA, CTM, fCTM and CTPF"
 
 [[inputs]]
-id = "corpus"
-label = "Corpus"
-tooltip = "Array of text documents, e.g. docs = [\"first doc\", \"second doc\"]. The default, corpus, is the text of The Pollis Guide from PollisDatasets, one document per section."
-default = "corpus"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row. The default: The Pollis Guide, one row per section."
+default = "pollis_guide"
+
+[[inputs]]
+id = "text"
+label = "Text Column"
+tooltip = "Column of the documents' text. The default: text, the text of each section."
+default = "text"
 
 [[inputs]]
 id = "k"
@@ -164,11 +170,12 @@ default = "1000"
 model = "ctm"
 code = '''
 using TopicModelsVB
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} corpus = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
+{{?data=pollis_guide}} corpus = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} corpus = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -186,11 +193,12 @@ topicdist(model, 1)  # topic proportions of document 1 (sums to 1)
 model = "fctm"
 code = '''
 using TopicModelsVB
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} corpus = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
+{{?data=pollis_guide}} corpus = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} corpus = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -215,7 +223,7 @@ desc = "Highest-probability words for each discovered topic"
 code = '''
 using TopicModelsVB
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -234,7 +242,7 @@ desc = "Heatmap of the topic correlation matrix implied by the logistic-normal c
 code = '''
 using TopicModelsVB, LinearAlgebra, Plots
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -259,7 +267,7 @@ desc = "Perplexity on held-out documents: the topic mix of each is inferred from
 code = '''
 using TopicModelsVB, LinearAlgebra, Random
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -297,7 +305,7 @@ desc = "UMass coherence of each topic from how often its top words appear in the
 code = '''
 using TopicModelsVB, Statistics
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -332,7 +340,7 @@ desc = "Topic distribution for a new document"
 code = '''
 using TopicModelsVB
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -355,7 +363,7 @@ desc = "Documents most representative of a given topic"
 code = '''
 using TopicModelsVB
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -380,7 +388,7 @@ desc = "Held-out perplexity and topic coherence across numbers of topics"
 code = '''
 using TopicModelsVB, LinearAlgebra, Random, Statistics
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -430,7 +438,7 @@ desc = "Topic quality with and without background separation: held-out perplexit
 code = '''
 using TopicModelsVB, LinearAlgebra, Random, Statistics
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -483,7 +491,7 @@ desc = "Graph of positively correlated topic pairs"
 code = '''
 using TopicModelsVB, LinearAlgebra, Graphs, GraphPlot
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
@@ -505,7 +513,7 @@ desc = "Top-5 words as a label for each topic"
 code = '''
 using TopicModelsVB
 
-docs  = {{corpus}}  # vector of strings, one per document
+docs  = corpus  # vector of strings, one per document
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]  # lowercase words, punctuation stripped
 vocab = sort(unique(reduce(vcat, words)))  # vocabulary
 key   = Dict(w => i for (i, w) in enumerate(vocab))  # word -> vocabulary key
