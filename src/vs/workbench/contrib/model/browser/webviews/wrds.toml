@@ -423,7 +423,6 @@ id = "extract"
 title = "Extract"
 intro = "The query of Step 2 runs on WRDS, and only its result comes to your computer, as a named tuple of column vectors. Count Rows first: a query of daily data over many years can bring tens of millions of rows. A DuckDB database takes the data as a table named as the Julia variable, replaced if it is there."
 code = '''
-{{?destination!=variable}}PollisDB.install()  # DuckDB, which writes the file
 {{?destination!=variable}}folder = mkpath(expanduser(raw"{{folder}}"))
 {{?variable=}}{{?source=dataset}}{{?dataset=crspMonthly}}crsp_monthly = PollisDB.fetch(wrds, sql)  # a named tuple of column vectors
 {{?variable=}}{{?source=dataset}}{{?dataset=crspMonthly}}println(length(first(crsp_monthly)), " rows x ", length(crsp_monthly), " columns")
@@ -518,7 +517,6 @@ id = "merge"
 title = "Merge"
 intro = "Join stock data from CRSP to accounting data from Compustat, both extracted in Step 3, so that each stock and month has the accounting data investors could know by then. The join runs on this computer, in DuckDB, without WRDS. The stock data needs the columns `permno`, `gvkey` and `date`, as CRSP Monthly with GVKEY has; the firm data needs `gvkey` and `datadate`, and `rdq` for the quarterly rule."
 code = '''
-PollisDB.install()  # DuckDB, which joins the tables on this computer
 {{?sources=variables}}stocks = {{stocks}}
 {{?sources=variables}}{{?rule=annual}}firms = {{firmsAnnual}}
 {{?sources=variables}}{{?rule=quarterly}}firms = {{firmsQuarterly}}
