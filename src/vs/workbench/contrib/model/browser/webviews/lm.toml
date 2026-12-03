@@ -180,6 +180,43 @@ task = "OLS + Clustered / Driscoll-Kraay"
 context = "Grouped or panel data"
 purpose = "Errors are correlated within clusters, or across entities and over time"
 
+# Data, formula and the columns of the groups: for Clustered and Driscoll-Kraay (the other tabs simulate their data)
+
+[[inputs]]
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset holding the formula's columns, one row per entity and period. The default is Munnell (1990) from PollisDatasets: output, capital and employment of 48 US states observed yearly over 1970-1986."
+default = "produc"
+models = ["clustered", "dk"]
+
+[[inputs]]
+id = "formula"
+label = "Formula"
+tooltip = "Response ~ predictors. The default is the production function of Baltagi (2005, Table 2.6)."
+default = "log(gsp) ~ log(pcap) + log(pc) + log(emp) + unemp"
+models = ["clustered", "dk"]
+
+[[inputs]]
+id = "cluster"
+label = "Cluster Variable"
+tooltip = "Column of the data that identifies the clusters, within which the errors may be correlated."
+default = "state"
+models = ["clustered"]
+
+[[inputs]]
+id = "entity"
+label = "Entity"
+tooltip = "Column of the data that identifies the entities (states, firms, countries)."
+default = "state"
+models = ["dk"]
+
+[[inputs]]
+id = "time"
+label = "Time"
+tooltip = "Column of the data that identifies the periods; the errors may be correlated across entities in the same period."
+default = "year"
+models = ["dk"]
+
 [[codeBranches]]
 model = "*"
 code = '''
@@ -190,7 +227,7 @@ code = '''
 {{?model=standard}}# Simulated example data: 500 independent observations with constant error variance. Replace it with your own table.
 {{?model=hc}}# Simulated example data: 500 independent observations whose error variance grows with x1. Replace it with your own table.
 {{?model=hac}}# Simulated example data: one series observed over 200 periods, with autocorrelated errors. Replace it with your own table.
-{{?model=clustered|dk}}# Example data: Munnell (1990), output, capital and employment of 48 US states observed yearly over 1970-1986. Replace it with your own table.
+{{?model=clustered|dk}}{{?data=produc}}# Example data: Munnell (1990), output, capital and employment of 48 US states observed yearly over 1970-1986. Replace it with your own dataset in Data.
 {{?model!=clustered|dk}}rng  = Xoshiro(42);  # fixed seed: the same data on every run
 {{?model=standard|hc}}n  = 500;
 {{?model=standard|hc}}x1 = randn(rng, n);
@@ -208,13 +245,17 @@ code = '''
 {{?model!=clustered|dk}}y  = 1.0 .+ 2.0 .* x1 .- 1.5 .* x2 .+ e;  # true coefficients 1, 2 and -1.5
 {{?model=standard|hc}}data = (; y, x1, x2);  # a named tuple of columns is a Tables.jl table
 {{?model=hac}}data = (; y, x1, x2);  # rows in time order, as HAC requires
-{{?model=clustered|dk}}data = dataset("produc");  # one row per state and year; datasetinfo("produc") describes the columns
+{{?model=clustered|dk}}{{?data=produc}}data = dataset("produc");  # one row per state and year; datasetinfo("produc") describes the columns
+{{?model=clustered|dk}}{{?data!=produc}}data = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
 
 {{?model=standard}}model = lm(@formula(y ~ x1 + x2), data);  # least squares, classical standard errors
 {{?model=hc}}model = Regress.ols(data, @formula(y ~ x1 + x2)) + vcov(HC3());  # heteroskedasticity-robust; HC0, HC1, HC2 and HC3 all work
 {{?model=hac}}model = Regress.ols(data, @formula(y ~ x1 + x2)) + vcov(Bartlett{NeweyWest}());  # Newey-West HAC, data-driven bandwidth
-{{?model=clustered}}model = Regress.ols(data, @formula(log(gsp) ~ log(pcap) + log(pc) + log(emp) + unemp), save_cluster=:state) + vcov(CR1(:state));  # production function, cluster-robust by state
-{{?model=dk}}model = Regress.ols(data, @formula(log(gsp) ~ log(pcap) + log(pc) + log(emp) + unemp)) + vcov(DriscollKraay(Bartlett(2), tis=data.year, iis=data.state));  # production function, Driscoll-Kraay with 2 lags (rule of thumb for 17 years)
+{{?model=clustered|dk}}{{?formula=log(gsp) ~ log(pcap) + log(pc) + log(emp) + unemp}}f = @formula({{formula}});  # production function
+{{?model=clustered|dk}}{{?formula!=log(gsp) ~ log(pcap) + log(pc) + log(emp) + unemp}}f = @formula({{formula}});  # response ~ predictors
+{{?model=clustered}}model = Regress.ols(data, f, save_cluster=:{{cluster}}) + vcov(CR1(:{{cluster}}));  # cluster-robust by {{cluster}}
+{{?model=dk}}{{?data=produc}}model = Regress.ols(data, f) + vcov(DriscollKraay(Bartlett(2), tis=data.{{time}}, iis=data.{{entity}}));  # Driscoll-Kraay with 2 lags (rule of thumb for 17 years)
+{{?model=dk}}{{?data!=produc}}model = Regress.ols(data, f) + vcov(DriscollKraay(Bartlett(2), tis=data.{{time}}, iis=data.{{entity}}));  # Driscoll-Kraay with 2 lags
 
 display(coeftable(model))  # estimates, standard errors, t-values, p-values and 95% intervals
 println("R2 = ", r2(model))  # share of variance explained
@@ -396,7 +437,7 @@ s2 = deviance(model) / dof_residual(model);
 classical = sqrt.(s2 .* diag(inv(transpose(X) * X)));  # assumes iid errors
 se = ["Classical" => classical,
 	"HC1" => stderror(model + vcov(HC1())),  # robust to heteroskedasticity only
-	"Clustered" => stderror(model)];  # also robust to correlation within each state
+	"Clustered" => stderror(model)];  # also robust to correlation within each cluster
 @printf("%-12s", ""); foreach(p -> @printf("%14s", first(p)), se); println()
 for (i, name) in enumerate(coefnames(model))
 	@printf("%-12s", name); foreach(p -> @printf("%14.4f", last(p)[i]), se); println()
@@ -406,7 +447,7 @@ end
 [[actionGroups.actions]]
 id = "cross-sectional-dependence"
 label = "Cross-Sectional Dependence"
-desc = "Classical, clustered by state and Driscoll-Kraay standard errors"
+desc = "Classical, clustered by entity and Driscoll-Kraay standard errors"
 models = ["dk"]
 code = '''
 using Printf, LinearAlgebra
@@ -414,10 +455,10 @@ using Printf, LinearAlgebra
 X  = modelmatrix(model);
 s2 = deviance(model) / dof_residual(model);
 classical = sqrt.(s2 .* diag(inv(transpose(X) * X)));  # assumes iid errors
-clustered = Regress.ols(data, @formula(log(gsp) ~ log(pcap) + log(pc) + log(emp) + unemp), save_cluster=:state) + vcov(CR1(:state));
+clustered = Regress.ols(data, f, save_cluster=:{{entity}}) + vcov(CR1(:{{entity}}));
 se = ["Classical" => classical,
-	"Clustered" => stderror(clustered),  # correlation within each state over time
-	"Driscoll-Kraay" => stderror(model)];  # also correlation across states in the same year
+	"Clustered" => stderror(clustered),  # correlation within each entity over time
+	"Driscoll-Kraay" => stderror(model)];  # also correlation across entities in the same period
 @printf("%-12s", ""); foreach(p -> @printf("%14s", first(p)), se); println()
 for (i, name) in enumerate(coefnames(model))
 	@printf("%-12s", name); foreach(p -> @printf("%14.4f", last(p)[i]), se); println()
