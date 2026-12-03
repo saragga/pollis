@@ -127,10 +127,16 @@ context = "A smooth, sampleable latent space; generating new observations"
 purpose = "Encoder outputs a Gaussian posterior; the loss adds a beta-weighted KL term towards N(0, I)"
 
 [[inputs]]
-id = "X"
-label = "Feature Matrix"
-tooltip = "n_samples × n_features matrix, one row per observation. The code standardises it with the training mean and standard deviation and transposes it, since Flux Dense layers expect features × samples. The default, X_train, is the Wine data from PollisDatasets: 161 wines by 13 chemical measurements, standardised, with every tenth wine kept aside as X_new."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each. Every tenth row is kept aside as new data, and the measurements are standardised with the mean and standard deviation of the others."
+default = "wine"
+
+[[inputs]]
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not variables of the matrix, separated by commas, such as labels or identifiers."
+default = "cultivar"
 
 [[inputs]]
 id = "latent"
@@ -175,17 +181,18 @@ models = ["vae"]
 model = "ae"
 code = '''
 using Flux, Statistics, Random
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X    = {{X}}  # n x p feature matrix, one row per observation
+X    = X_train  # n x p feature matrix, one row per observation
 mu_x = mean(X, dims=1)
 sd_x = std(X, dims=1)
 prep(A) = Float32.(permutedims((A .- mu_x) ./ sd_x))  # standardise with training statistics, transpose to p x n
@@ -225,17 +232,18 @@ last(losses)
 model = "vae"
 code = '''
 using Flux, Statistics, Random
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X    = {{X}}  # n x p feature matrix, one row per observation
+X    = X_train  # n x p feature matrix, one row per observation
 mu_x = mean(X, dims=1)
 sd_x = std(X, dims=1)
 prep(A) = Float32.(permutedims((A .- mu_x) ./ sd_x))  # standardise with training statistics, transpose to p x n
