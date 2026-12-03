@@ -126,6 +126,105 @@ default = "PT"
 models = ["indicator"]
 
 
+[[inputs]]
+id = "indicators"
+label = "Indicators"
+tooltip = "World Development Indicator codes, separated by commas. The default: GDP per capita (constant US$) and life expectancy at birth."
+default = "NY.GDP.PCAP.KD, SP.DYN.LE00.IN"
+models = ["compare"]
+
+[[inputs]]
+id = "countries"
+label = "Countries"
+tooltip = "ISO2 or ISO3 country codes, separated by commas."
+default = "PT, ES, DE"
+models = ["compare"]
+
+[[inputs]]
+id = "from-year"
+label = "From"
+tooltip = "First year."
+default = "2010"
+models = ["compare"]
+
+[[inputs]]
+id = "to-year"
+label = "To"
+tooltip = "Last year, the one whose values are printed."
+default = "2023"
+models = ["compare"]
+
+[[inputs]]
+id = "agg-indicator"
+label = "Indicator"
+tooltip = "World Development Indicator code. The default is life expectancy at birth."
+default = "SP.DYN.LE00.IN"
+models = ["aggregates"]
+
+[[inputs]]
+id = "aggregates"
+label = "Aggregates"
+tooltip = "Codes of regions or income groups, separated by commas: WLD = World, EUU = European Union, HIC / UMC / LMC / LIC = high, upper-middle, lower-middle and low income."
+default = "WLD, EUU, HIC, UMC, LMC, LIC"
+models = ["aggregates"]
+
+[[inputs]]
+id = "agg-year"
+label = "Year"
+tooltip = "Year of the values."
+default = "2023"
+models = ["aggregates"]
+
+[[inputs]]
+id = "country-field"
+label = "Field"
+tooltip = "Field of the country list that the pattern is matched against."
+kind = "select"
+default = "income"
+models = ["countries"]
+
+[[inputs.options]]
+value = "name"
+label = "name"
+
+[[inputs.options]]
+value = "region"
+label = "region"
+
+[[inputs.options]]
+value = "capital"
+label = "capital"
+
+[[inputs.options]]
+value = "iso2c"
+label = "iso2c"
+
+[[inputs.options]]
+value = "iso3c"
+label = "iso3c"
+
+[[inputs.options]]
+value = "income"
+label = "income"
+
+[[inputs.options]]
+value = "lending"
+label = "lending"
+
+[[inputs]]
+id = "country-pattern"
+label = "Pattern"
+tooltip = "Regular expression matched against the field, ignoring case."
+default = "^Low income"
+models = ["countries"]
+
+[[inputs]]
+id = "wdi-search"
+label = "Search For"
+tooltip = "Regular expression matched against the names of the indicators, ignoring case."
+default = "unemployment, total"
+models = ["search"]
+
 [[codeBranches]]
 model = "indicator"
 code = """
@@ -146,14 +245,17 @@ model = "compare"
 code = """
 using WorldBankData, Tables
 
-# Two indicators for three countries in one call (ISO2 or ISO3 codes)
-indicators = ["NY.GDP.PCAP.KD", "SP.DYN.LE00.IN"]   # GDP per capita, life expectancy
-tbl = wdi(indicators, ["PT", "ES", "DE"], 2010, 2023)
+# Several indicators for several countries in one call (ISO2 or ISO3 codes)
+indicators = String.(split("{{indicators}}", [',', ' ']; keepempty = false))
+countries  = String.(split("{{countries}}", [',', ' ']; keepempty = false))
+tbl = wdi(indicators, countries, {{from-year}}, {{to-year}})
 
+{{?indicators!=NY.GDP.PCAP.KD, SP.DYN.LE00.IN}}columns = Symbol.(replace.(indicators, "." => "_"))  # each indicator's column: its code, with _ for .
 for r in Tables.rows(tbl)
-    r.year == 2023 || continue
-    println(rpad(r.country, 10), "  GDP pc ", round(r.NY_GDP_PCAP_KD; digits = 0),
-            "  life exp. ", round(r.SP_DYN_LE00_IN; digits = 1))
+    r.year == {{to-year}} || continue
+{{?indicators=NY.GDP.PCAP.KD, SP.DYN.LE00.IN}}     println(rpad(r.country, 10), "  GDP pc ", round(r.NY_GDP_PCAP_KD; digits = 0),
+{{?indicators=NY.GDP.PCAP.KD, SP.DYN.LE00.IN}}             "  life exp. ", round(r.SP_DYN_LE00_IN; digits = 1))
+{{?indicators!=NY.GDP.PCAP.KD, SP.DYN.LE00.IN}}     println(rpad(r.country, 10), join(["  $(c) $(round(getproperty(r, c); digits = 1))" for c in columns]))
 end
 """
 
@@ -164,10 +266,10 @@ using WorldBankData, Tables
 
 # Aggregates have codes too: WLD = World, EUU = European Union,
 # HIC / UMC / LMC / LIC = high, upper-middle, lower-middle, and low income
-groups = ["WLD", "EUU", "HIC", "UMC", "LMC", "LIC"]
-tbl = wdi("SP.DYN.LE00.IN", groups, 2023, 2023)
+groups = String.(split("{{aggregates}}", [',', ' ']; keepempty = false))
+tbl = wdi("{{agg-indicator}}", groups, {{agg-year}}, {{agg-year}})
 
-for (name, v) in zip(Tables.getcolumn(tbl, :country), Tables.getcolumn(tbl, :SP_DYN_LE00_IN))
+for (name, v) in zip(Tables.getcolumn(tbl, :country), Tables.getcolumn(tbl, Symbol(replace("{{agg-indicator}}", "." => "_"))))
     println(rpad(name, 22), round(v; digits = 1))
 end
 """
@@ -179,10 +281,12 @@ using WorldBankData, Tables
 
 # search_wdi("countries", field, regex): fields are name, region, capital,
 # iso2c, iso3c, income, and lending
-low = search_wdi("countries", "income", r"^Low income"i)
+found = search_wdi("countries", "{{country-field}}", r"{{country-pattern}}"i)
 
-println(length(Tables.rows(low)), " low-income economies:")
-for r in Tables.rows(low)
+{{?country-field=income}}{{?country-pattern=^Low income}}println(length(Tables.rows(found)), " low-income economies:")
+{{?country-field!=income}}println(length(Tables.rows(found)), " economies whose {{country-field}} matches {{country-pattern}}:")
+{{?country-field=income}}{{?country-pattern!=^Low income}}println(length(Tables.rows(found)), " economies whose income matches {{country-pattern}}:")
+for r in Tables.rows(found)
     println(rpad(r.iso3c, 5), rpad(r.name, 32), r.region)
 end
 """
@@ -201,7 +305,7 @@ url = "https://api.worldbank.org/v2/sources/2/indicators?per_page=2000&format=js
 _, wdilist = JSON.parse(String(HTTP.get(url).body))
 
 for i in wdilist
-    occursin(r"unemployment, total"i, i["name"]) && println(rpad(i["id"], 26), i["name"])
+    occursin(r"{{wdi-search}}"i, i["name"]) && println(rpad(i["id"], 26), i["name"])
 end
 """
 
