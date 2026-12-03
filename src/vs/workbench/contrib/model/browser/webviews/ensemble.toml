@@ -220,28 +220,30 @@ value = "regression"
 label = "Regression"
 
 [[inputs]]
-id = "X"
-label = "Train Feature Matrix"
-tooltip = "n_samples × n_features matrix of input features used to train the ensemble. The default, X_train, is the Wine data from PollisDatasets: 161 wines, with every tenth wine kept aside as X_test and three of those as X_new. Classification predicts the cultivar from the 13 chemical measurements; regression predicts the alcohol content from the other 12."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each. Every tenth row is kept aside as test data."
+default = "wine"
 
 [[inputs]]
-id = "y"
-label = "Train Target Variable"
-tooltip = "Target vector of length n_samples. Discrete class labels for classification; continuous values for regression."
-default = "y_train"
+id = "target-class"
+label = "Target"
+tooltip = "Column of the class labels to predict. The default: the cultivar of each wine."
+default = "cultivar"
+when = "task=classification"
 
 [[inputs]]
-id = "X_test"
-label = "Test Feature Matrix"
-tooltip = "n_samples × n_features feature matrix of held-out test data used to evaluate generalisation."
-default = "X_test"
+id = "target-reg"
+label = "Target"
+tooltip = "Column of the values to predict. The default: the alcohol content of each wine."
+default = "alcohol"
+when = "task=regression"
 
 [[inputs]]
-id = "y_test"
-label = "Test Target Variable"
-tooltip = "Target vector of the held-out test data."
-default = "y_test"
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not features, separated by commas, such as labels or identifiers; the target is never a feature."
+default = "cultivar"
 
 [[inputs]]
 id = "ntrees"
@@ -267,18 +269,19 @@ models = ["gbt", "xgb"]
 model = "rf"
 code = '''
 using DecisionTree, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} held  = 10:10:178;  # every tenth wine kept aside as test data
-{{?X=X_train}} train = setdiff(1:178, held);
-{{?X=X_train}} target = "{{task}}" == "classification" ? :cultivar : :alcohol;  # classification: the cultivar; regression: the alcohol content
-{{?X=X_train}} W = reduce(hcat, [w[c] for c in keys(w) if c != :cultivar && c != target]);  # the other chemical measurements
-{{?X=X_train}} X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
-{{?X=X_train}} X_new = W[held[1:3], :];  # three of the held-out wines, as new samples for Predict New
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+held  = 10:10:length(first(w));  # every tenth row kept aside as test data
+train = setdiff(1:length(first(w)), held);
+target = "{{task}}" == "classification" ? :{{target-class}} : :{{target-reg}};  # the column to predict
+W = reduce(hcat, [w[c] for c in keys(w) if !(c in leave) && c != target]);  # the features: the other columns
+X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
+X_new = W[held[1:3], :];  # three of the held-out rows, as new samples for Predict New
 
-X, y           = {{X}}, {{y}}  # training features (n x p) and target
-X_test, y_test = {{X_test}}, {{y_test}}  # held-out features and target
+X, y           = X_train, y_train  # training features (n x p) and target
 ntrees    = {{ntrees}}  # number of trees
 max_depth = {{maxdepth}}  # maximum depth of each tree
 {{?task=classification}} classes = sort(unique(y))  # class labels; probability columns follow this order
@@ -301,18 +304,19 @@ yhat(X) = predict(model, X)  # majority vote or mean over the trees
 model = "gbt"
 code = '''
 using EvoTrees, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} held  = 10:10:178;  # every tenth wine kept aside as test data
-{{?X=X_train}} train = setdiff(1:178, held);
-{{?X=X_train}} target = "{{task}}" == "classification" ? :cultivar : :alcohol;  # classification: the cultivar; regression: the alcohol content
-{{?X=X_train}} W = reduce(hcat, [w[c] for c in keys(w) if c != :cultivar && c != target]);  # the other chemical measurements
-{{?X=X_train}} X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
-{{?X=X_train}} X_new = W[held[1:3], :];  # three of the held-out wines, as new samples for Predict New
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+held  = 10:10:length(first(w));  # every tenth row kept aside as test data
+train = setdiff(1:length(first(w)), held);
+target = "{{task}}" == "classification" ? :{{target-class}} : :{{target-reg}};  # the column to predict
+W = reduce(hcat, [w[c] for c in keys(w) if !(c in leave) && c != target]);  # the features: the other columns
+X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
+X_new = W[held[1:3], :];  # three of the held-out rows, as new samples for Predict New
 
-X, y           = {{X}}, {{y}}  # training features (n x p) and target
-X_test, y_test = {{X_test}}, {{y_test}}  # held-out features and target
+X, y           = X_train, y_train  # training features (n x p) and target
 ntrees    = {{ntrees}}  # boosting rounds
 max_depth = {{maxdepth}}  # maximum depth of each tree
 eta       = {{eta}}  # learning rate (shrinkage)
@@ -337,18 +341,19 @@ model = EvoTrees.fit(config; x_train=X, y_train=y)  # each round fits a tree to 
 model = "xgb"
 code = '''
 using XGBoost, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} held  = 10:10:178;  # every tenth wine kept aside as test data
-{{?X=X_train}} train = setdiff(1:178, held);
-{{?X=X_train}} target = "{{task}}" == "classification" ? :cultivar : :alcohol;  # classification: the cultivar; regression: the alcohol content
-{{?X=X_train}} W = reduce(hcat, [w[c] for c in keys(w) if c != :cultivar && c != target]);  # the other chemical measurements
-{{?X=X_train}} X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
-{{?X=X_train}} X_new = W[held[1:3], :];  # three of the held-out wines, as new samples for Predict New
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+held  = 10:10:length(first(w));  # every tenth row kept aside as test data
+train = setdiff(1:length(first(w)), held);
+target = "{{task}}" == "classification" ? :{{target-class}} : :{{target-reg}};  # the column to predict
+W = reduce(hcat, [w[c] for c in keys(w) if !(c in leave) && c != target]);  # the features: the other columns
+X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
+X_new = W[held[1:3], :];  # three of the held-out rows, as new samples for Predict New
 
-X, y           = {{X}}, {{y}}  # training features (n x p) and target
-X_test, y_test = {{X_test}}, {{y_test}}  # held-out features and target
+X, y           = X_train, y_train  # training features (n x p) and target
 ntrees    = {{ntrees}}  # boosting rounds
 max_depth = {{maxdepth}}  # maximum depth of each tree
 eta       = {{eta}}  # learning rate (shrinkage)
@@ -373,18 +378,19 @@ eta       = {{eta}}  # learning rate (shrinkage)
 model = "ddt"
 code = '''
 using NeuroTreeModels, Tables, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} held  = 10:10:178;  # every tenth wine kept aside as test data
-{{?X=X_train}} train = setdiff(1:178, held);
-{{?X=X_train}} target = "{{task}}" == "classification" ? :cultivar : :alcohol;  # classification: the cultivar; regression: the alcohol content
-{{?X=X_train}} W = reduce(hcat, [w[c] for c in keys(w) if c != :cultivar && c != target]);  # the other chemical measurements
-{{?X=X_train}} X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
-{{?X=X_train}} X_new = W[held[1:3], :];  # three of the held-out wines, as new samples for Predict New
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not features
+held  = 10:10:length(first(w));  # every tenth row kept aside as test data
+train = setdiff(1:length(first(w)), held);
+target = "{{task}}" == "classification" ? :{{target-class}} : :{{target-reg}};  # the column to predict
+W = reduce(hcat, [w[c] for c in keys(w) if !(c in leave) && c != target]);  # the features: the other columns
+X_train, y_train, X_test, y_test = W[train, :], w[target][train], W[held, :], w[target][held];
+X_new = W[held[1:3], :];  # three of the held-out rows, as new samples for Predict New
 
-X, y           = {{X}}, {{y}}  # training features (n x p) and target
-X_test, y_test = {{X_test}}, {{y_test}}  # held-out features and target
+X, y           = X_train, y_train  # training features (n x p) and target
 ntrees    = {{ntrees}}  # trees per ensemble
 max_depth = {{maxdepth}}  # maximum depth of each tree
 {{?task=classification}} classes = sort(unique(y))  # class labels; probability columns follow this order
