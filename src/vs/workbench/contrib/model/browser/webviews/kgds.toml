@@ -330,6 +330,58 @@ task = "Load"
 context = "In-memory"
 purpose = "Read a downloaded CSV into Julia through the Tables.jl interface"
 
+[[inputs]]
+id = "kg-sort"
+label = "Sort By"
+tooltip = "Order of the list."
+kind = "select"
+default = "votes"
+models = ["browse"]
+
+[[inputs.options]]
+value = "hottest"
+label = "hottest"
+
+[[inputs.options]]
+value = "votes"
+label = "votes"
+
+[[inputs.options]]
+value = "updated"
+label = "updated"
+
+[[inputs.options]]
+value = "published"
+label = "published"
+
+[[inputs]]
+id = "kg-page-size"
+label = "Number"
+tooltip = "Number of datasets listed."
+default = "10"
+models = ["browse"]
+
+[[inputs]]
+id = "kg-dataset"
+label = "Dataset"
+tooltip = "A Kaggle dataset as owner/dataset, the end of its address on kaggle.com."
+default = "uciml/iris"
+models = ["info", "files", "download"]
+
+[[inputs]]
+id = "kg-search"
+label = "Search For"
+tooltip = "A word searched for in the catalogue, to find the dataset in it."
+default = "iris"
+models = ["info"]
+
+[[inputs]]
+id = "kg-archive"
+label = "Archive"
+tooltip = "File the downloaded .zip is written to, and read from."
+default = "dataset.zip"
+models = ["download", "load"]
+
 [[codeBranches]]
 model = "browse"
 code = """
@@ -338,8 +390,8 @@ using HTTP, JSON3
 # The Kaggle dataset catalogue is public: no credentials needed to browse.
 get_json(url) = JSON3.read(HTTP.get(url).body)
 
-# Most-voted datasets; sortBy is one of hottest, votes, updated, published
-res = get_json("https://www.kaggle.com/api/v1/datasets/list?sortBy=votes&pageSize=10")
+# Datasets sorted by {{kg-sort}}; sortBy is one of hottest, votes, updated, published
+res = get_json("https://www.kaggle.com/api/v1/datasets/list?sortBy={{kg-sort}}&pageSize={{kg-page-size}}")
 
 for d in res
     println(d.ref, "  votes=", d.voteCount, "  downloads=", d.downloadCount)
@@ -354,8 +406,8 @@ using HTTP, JSON3
 # Public metadata via the list endpoint: a free-text search, then the exact slug (no credentials needed)
 get_json(url) = JSON3.read(HTTP.get(url).body)
 
-slug = "uciml/iris"  # owner/dataset
-res = get_json("https://www.kaggle.com/api/v1/datasets/list?search=iris&pageSize=20")
+slug = "{{kg-dataset}}"  # owner/dataset
+res = get_json("https://www.kaggle.com/api/v1/datasets/list?search={{kg-search}}&pageSize=20")
 i = findfirst(x -> x.ref == slug, res)
 d = isnothing(i) ? first(res) : res[i]  # the exact slug when listed, else the top search hit
 
@@ -376,7 +428,7 @@ using HTTP, JSON3, Base64
 auth = ["Authorization" => "Basic " * base64encode(ENV["KAGGLE_USERNAME"] * ":" * ENV["KAGGLE_KEY"])]
 get_json(url) = JSON3.read(HTTP.get(url, auth).body)
 
-ref = "uciml/iris"   # ownerSlug/datasetSlug
+ref = "{{kg-dataset}}"   # ownerSlug/datasetSlug
 res = get_json("https://www.kaggle.com/api/v1/datasets/list-files/$ref")
 
 for f in res.datasetFiles
@@ -390,14 +442,14 @@ code = """
 using HTTP, Base64, ZipFile
 
 # Downloading needs a Kaggle token (KAGGLE_USERNAME / KAGGLE_KEY via "Set credentials").
-ref = "uciml/iris"
+ref = "{{kg-dataset}}"
 auth = ["Authorization" => "Basic " * base64encode(ENV["KAGGLE_USERNAME"] * ":" * ENV["KAGGLE_KEY"])]
 
 # The download endpoint returns a .zip of the dataset's files
 r = HTTP.get("https://www.kaggle.com/api/v1/datasets/download/$ref", auth)
-write("dataset.zip", r.body)
+write("{{kg-archive}}", r.body)
 
-z = ZipFile.Reader("dataset.zip")
+z = ZipFile.Reader("{{kg-archive}}")
 for f in z.files
     println(f.name, "  ", f.uncompressedsize, " bytes")
 end
@@ -410,7 +462,7 @@ code = """
 using ZipFile, CSV, Tables
 
 # Read a CSV straight out of the downloaded archive (no DataFrames needed)
-z = ZipFile.Reader("dataset.zip")
+z = ZipFile.Reader("{{kg-archive}}")
 entry = first(filter(f -> endswith(f.name, ".csv"), z.files))
 
 rows = CSV.File(read(entry))           # CSV.File is a Tables.jl source
