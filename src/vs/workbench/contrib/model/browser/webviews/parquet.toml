@@ -180,8 +180,8 @@ models = ["query"]
 [[inputs]]
 id = "data"
 label = "Data"
-tooltip = "Variable name of the table to write: any Tables.jl source (e.g. a named tuple of vectors). The default, data, writes the airquality example from PollisDatasets."
-default = "data"
+tooltip = "Name of the PollisDatasets dataset Write writes to the file. The default: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 37 missing ozone readings."
+default = "airquality"
 models = ["write"]
 
 [[inputs]]
@@ -276,14 +276,14 @@ model = "write"
 code = '''
 using DuckDB, Tables
 
-{{?data=data}} using PollisDatasets  # curated example datasets
-{{?data=data}} # Example data: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 37 missing ozone readings. Replace data with your own table.
-{{?data=data}} data = dataset("airquality");  # datasetinfo("airquality") describes the columns
+using PollisDatasets  # curated example datasets
+{{?data=airquality}} # Example data: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 37 missing ozone readings.
+data = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
 
 folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
 path = joinpath(folder, "{{path}}")  # an absolute path is kept as it is
 con = DBInterface.connect(DuckDB.DB)
-tbl = Tables.columntable({{data}})  # named tuple of column vectors, from any Tables.jl source
+tbl = Tables.columntable(data)  # named tuple of column vectors, from any Tables.jl source
 DuckDB.register_table(con, tbl, "tbl")  # DuckDB sees the Julia table as the view tbl, without copying it
 DBInterface.execute(con, "COPY tbl TO '$(path)' (FORMAT parquet, COMPRESSION {{compression}})")
 println("Wrote ", length(first(tbl)), " rows x ", length(tbl), " columns to ", path, " (", filesize(path), " bytes)")
