@@ -238,8 +238,8 @@ label = "JSON (read_json)"
 [[inputs]]
 id = "data"
 label = "Data"
-tooltip = "Variable name of the Julia table to save: any Tables.jl source, e.g. a named tuple of vectors, a CSV.File or a query result. The default, tbl, saves the airquality example from PollisDatasets."
-default = "tbl"
+tooltip = "Name of the PollisDatasets dataset Save Table saves in the database. The default: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 44 missing readings."
+default = "airquality"
 models = ["save"]
 
 [[inputs]]
@@ -375,14 +375,14 @@ if isdefined(Main, :{{owncon}})  # running it again: close the earlier connectio
 	isdefined(Main, :PollisDB) ? PollisDB.disconnect({{owncon}}) : DBInterface.close!({{owncon}})
 end
 
-{{?data=tbl}} using PollisDatasets  # curated example datasets
-{{?data=tbl}} # Example data: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 44 missing readings. Replace tbl with your own table.
-{{?data=tbl}} tbl = dataset("airquality");  # datasetinfo("airquality") describes the columns
+using PollisDatasets  # curated example datasets
+{{?data=airquality}} # Example data: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 44 missing readings.
+tbl = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
 folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
 database = joinpath(folder, "{{database}}")  # an absolute path is kept as it is
 
 {{owncon}} = DBInterface.connect(DuckDB.DB, database)  # creates the file if it does not exist
-DuckDB.register_table({{owncon}}, Tables.columntable({{data}}), "julia_data")  # a view of the Julia columns, not a copy
+DuckDB.register_table({{owncon}}, Tables.columntable(tbl), "julia_data")  # a view of the Julia columns, not a copy
 {{?mode=replace}}DBInterface.execute({{owncon}}, "CREATE OR REPLACE TABLE {{table}} AS SELECT * FROM julia_data")
 {{?mode=append}}DBInterface.execute({{owncon}}, "INSERT INTO {{table}} SELECT * FROM julia_data")
 DuckDB.unregister_table({{owncon}}, "julia_data")
