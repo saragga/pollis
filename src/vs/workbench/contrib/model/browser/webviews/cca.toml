@@ -136,16 +136,22 @@ context = "Wide data (p, q near or above n); prediction-oriented"
 purpose = "Pairs of directions with maximal covariance (PLS-SVD)"
 
 [[inputs]]
-id = "X"
-label = "X (n × p)"
-tooltip = "First data matrix: n observations × p variables, one row per observation. The default, X_train, is the Wine data from PollisDatasets: 161 wines by their 7 phenolic and colour measurements, with Y_train their 6 other chemical measurements; every tenth wine is kept aside as X_new and Y_new."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars. Every tenth row is kept aside as new data (X_new and Y_new)."
+default = "wine"
 
 [[inputs]]
-id = "Y"
-label = "Y (n × q)"
-tooltip = "Second data matrix: n observations × q variables. Must have the same rows (observations) as X."
-default = "Y_train"
+id = "x-cols"
+label = "X Columns"
+tooltip = "Columns of the first data matrix, separated by commas. The default: the 7 phenolic and colour measurements of the wines."
+default = "total_phenols, flavanoids, nonflavanoid_phenols, proanthocyanins, color_intensity, hue, od280_od315"
+
+[[inputs]]
+id = "y-cols"
+label = "Y Columns"
+tooltip = "Columns of the second data matrix, separated by commas. The default: the 6 other chemical measurements."
+default = "alcohol, malic_acid, ash, alcalinity_of_ash, magnesium, proline"
 
 [[inputs]]
 id = "k"
@@ -181,17 +187,18 @@ label = "Centre Only"
 model = "cca"
 code = '''
 using MultivariateStats, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} phenolic = [:total_phenols, :flavanoids, :nonflavanoid_phenols, :proanthocyanins, :color_intensity, :hue, :od280_od315];  # the phenolic and colour measurements
-{{?X=X_train}} other    = [:alcohol, :malic_acid, :ash, :alcalinity_of_ash, :magnesium, :proline];  # the other chemical measurements
-{{?X=X_train}} held, train = 10:10:178, setdiff(1:178, 10:10:178);  # every tenth wine kept aside as new data
-{{?X=X_train}} X_train, X_new = reduce(hcat, [w[c][train] for c in phenolic]), reduce(hcat, [w[c][held] for c in phenolic]);
-{{?X=X_train}} Y_train, Y_new = reduce(hcat, [w[c][train] for c in other]), reduce(hcat, [w[c][held] for c in other]);
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+xcols = Symbol.(split("{{x-cols}}", [',', ' ']; keepempty = false));  # the variables of X
+ycols = Symbol.(split("{{y-cols}}", [',', ' ']; keepempty = false));  # the variables of Y
+n = length(w[first(xcols)]); held, train = 10:10:n, setdiff(1:n, 10:10:n);  # every tenth row kept aside as new data
+X_train, X_new = reduce(hcat, [w[c][train] for c in xcols]), reduce(hcat, [w[c][held] for c in xcols]);
+Y_train, Y_new = reduce(hcat, [w[c][train] for c in ycols]), reduce(hcat, [w[c][held] for c in ycols]);
 
-X = {{X}}  # n x p, one row per observation
-Y = {{Y}}  # n x q, same rows as X
+X = X_train  # n x p, one row per observation
+Y = Y_train  # n x q, same rows as X
 k = {{k}}  # canonical dimensions, k <= min(p, q)
 
 function fit_cc(X, Y, k)
@@ -209,17 +216,18 @@ rho    = [cor(Zx[:, j], Zy[:, j]) for j in 1:k]  # correlation of each variate p
 model = "rcca"
 code = '''
 using LinearAlgebra, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} phenolic = [:total_phenols, :flavanoids, :nonflavanoid_phenols, :proanthocyanins, :color_intensity, :hue, :od280_od315];  # the phenolic and colour measurements
-{{?X=X_train}} other    = [:alcohol, :malic_acid, :ash, :alcalinity_of_ash, :magnesium, :proline];  # the other chemical measurements
-{{?X=X_train}} held, train = 10:10:178, setdiff(1:178, 10:10:178);  # every tenth wine kept aside as new data
-{{?X=X_train}} X_train, X_new = reduce(hcat, [w[c][train] for c in phenolic]), reduce(hcat, [w[c][held] for c in phenolic]);
-{{?X=X_train}} Y_train, Y_new = reduce(hcat, [w[c][train] for c in other]), reduce(hcat, [w[c][held] for c in other]);
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+xcols = Symbol.(split("{{x-cols}}", [',', ' ']; keepempty = false));  # the variables of X
+ycols = Symbol.(split("{{y-cols}}", [',', ' ']; keepempty = false));  # the variables of Y
+n = length(w[first(xcols)]); held, train = 10:10:n, setdiff(1:n, 10:10:n);  # every tenth row kept aside as new data
+X_train, X_new = reduce(hcat, [w[c][train] for c in xcols]), reduce(hcat, [w[c][held] for c in xcols]);
+Y_train, Y_new = reduce(hcat, [w[c][train] for c in ycols]), reduce(hcat, [w[c][held] for c in ycols]);
 
-X = {{X}}  # n x p, one row per observation
-Y = {{Y}}  # n x q, same rows as X
+X = X_train  # n x p, one row per observation
+Y = Y_train  # n x q, same rows as X
 k = {{k}}  # canonical dimensions, k <= min(p, q)
 lambda = {{lambda}}  # ridge penalty on the within-set covariances
 
@@ -245,17 +253,18 @@ rho    = [cor(Zx[:, j], Zy[:, j]) for j in 1:k]  # correlation of each variate p
 model = "pls"
 code = '''
 using LinearAlgebra, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} phenolic = [:total_phenols, :flavanoids, :nonflavanoid_phenols, :proanthocyanins, :color_intensity, :hue, :od280_od315];  # the phenolic and colour measurements
-{{?X=X_train}} other    = [:alcohol, :malic_acid, :ash, :alcalinity_of_ash, :magnesium, :proline];  # the other chemical measurements
-{{?X=X_train}} held, train = 10:10:178, setdiff(1:178, 10:10:178);  # every tenth wine kept aside as new data
-{{?X=X_train}} X_train, X_new = reduce(hcat, [w[c][train] for c in phenolic]), reduce(hcat, [w[c][held] for c in phenolic]);
-{{?X=X_train}} Y_train, Y_new = reduce(hcat, [w[c][train] for c in other]), reduce(hcat, [w[c][held] for c in other]);
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+xcols = Symbol.(split("{{x-cols}}", [',', ' ']; keepempty = false));  # the variables of X
+ycols = Symbol.(split("{{y-cols}}", [',', ' ']; keepempty = false));  # the variables of Y
+n = length(w[first(xcols)]); held, train = 10:10:n, setdiff(1:n, 10:10:n);  # every tenth row kept aside as new data
+X_train, X_new = reduce(hcat, [w[c][train] for c in xcols]), reduce(hcat, [w[c][held] for c in xcols]);
+Y_train, Y_new = reduce(hcat, [w[c][train] for c in ycols]), reduce(hcat, [w[c][held] for c in ycols]);
 
-X = {{X}}  # n x p, one row per observation
-Y = {{Y}}  # n x q, same rows as X
+X = X_train  # n x p, one row per observation
+Y = Y_train  # n x q, same rows as X
 k = {{k}}  # canonical dimensions, k <= min(p, q)
 
 function fit_cc(X, Y, k)
