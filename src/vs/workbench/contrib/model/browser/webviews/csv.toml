@@ -217,8 +217,8 @@ default = "data.csv"
 [[inputs]]
 id = "data"
 label = "Data"
-tooltip = "Variable name of the table to write: any Tables.jl source (e.g. a named tuple of vectors or a CSV.File). The default, data, writes the airquality example from PollisDatasets."
-default = "data"
+tooltip = "Name of the PollisDatasets dataset Write writes to the file. The default: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 44 missing readings."
+default = "airquality"
 models = ["write"]
 
 [[inputs]]
@@ -338,15 +338,15 @@ model = "write"
 code = '''
 using CSV, Tables
 
-{{?data=data}} using PollisDatasets  # curated example datasets
-{{?data=data}} # Example data: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 44 missing readings. Replace data with your own table.
-{{?data=data}} data = dataset("airquality");  # datasetinfo("airquality") describes the columns
+using PollisDatasets  # curated example datasets
+{{?data=airquality}} # Example data: Chambers et al. (1983), daily air quality in New York, May to September 1973, with 44 missing readings.
+data = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
 
 {{?delim=auto}}opts = (;)  # CSV.write uses commas by default
 {{?delim!=auto}}opts = (delim = '{{delim}}',)
 folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
 path = joinpath(folder, "{{path}}")  # an absolute path is kept as it is
-tbl = Tables.columntable({{data}})  # named tuple of column vectors, from any Tables.jl source
+tbl = Tables.columntable(data)  # named tuple of column vectors, from any Tables.jl source
 CSV.write(path, tbl; opts...)  # missing values are written as empty fields
 println("Wrote ", length(first(tbl)), " rows x ", length(tbl), " columns to ", path, " (", filesize(path), " bytes)")
 '''
