@@ -295,7 +295,7 @@ time.
   \item \textbf{The link}: Open in Table Viewer is a link of the terminal (\file{pollisTerminal.ts}, \file{browseLinks});
     the Julia extension asks Julia for the table through the socket, so nothing is typed into the REPL. It needs one
     click because the links of Pollis's own extensions do (\file{TerminalLink}, \file{oneClick}).
-  \item \textbf{The keys before code}: the code Pollis sends to the Julia REPL, such as that of a page's Run button,
+  \item \textbf{The keys before code}: the code Pollis sends to the Julia REPL, such as that of the triangle of a page's code box,
     comes after keys of no other use, ESC [ 6 9 \textasciitilde, which PollisDB binds in every mode of the REPL
     (\file{repl_keys}, \file{TO_JULIA}): to going to \file{julia>} from \file{pkg>} or \file{help>}, and in
     \file{julia>} to nothing; a Julia without PollisDB ignores them, as it does any keys ESC [ 6 and two more.

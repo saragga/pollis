@@ -164,6 +164,8 @@ function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { read
 				</div>`;
 }
 
+const DIAGRAM_LEGEND = localize('scaffoldViews.diagramLegend', "Each layer is drawn with the base-2 logarithm of its number of units n rounded up, ⌈log₂ n⌉ circles: 4 outputs, log₂ 4 = 2 circles; 128 units, log₂ 128 = 7 circles; an input 1,800 pixels high, ⌈log₂ 1800⌉ = 11 circles; a pooling or a normalisation has the circles of the layer before it. The shades of the links are for illustrative purposes only.");
+
 /**
  * The two windows of a model, side by side: on the left its layers one after the other and the same as a diagram of
  * nodes and links, in two tabs; on the right, for a recognition model, its alphabet in a table that sorts and filters,
@@ -175,7 +177,7 @@ function modelViewHtml(title: string): string {
 	const heading = (key: string, label: string) => `<th class="sortable" data-sort="${key}" data-label="${htmlEsc(label)}" title="${sort}">${htmlEsc(label)}</th>`;
 	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
 	const layers = `<div class="model-pane" data-pane="layers"><div class="model-layers"></div><div class="small model-total"></div></div>
-					<div class="model-pane" data-pane="diagram" hidden><svg class="model-diagram" role="img" aria-label="${htmlEsc(localize('scaffoldViews.diagram', "Layers Diagram"))}"></svg></div>`;
+					<div class="model-pane" data-pane="diagram" hidden><svg class="model-diagram" role="img" aria-label="${htmlEsc(localize('scaffoldViews.diagram', "Layers Diagram"))}"></svg><div class="small diagram-legend">${htmlEsc(DIAGRAM_LEGEND)}</div></div>`;
 	const side = `<div class="model-alphabet">
 						<input type="search" class="model-filter" placeholder="${filter}" aria-label="${filter}">
 						<div class="model-table-box"><table class="model-table stickyHead"><thead><tr>${heading('label', localize('scaffoldViews.label', "Label"))}${heading('text', localize('scaffoldViews.character', "Character"))}${heading('codepoints', localize('scaffoldViews.codePoints', "Code Points"))}${heading('category', localize('scaffoldViews.category', "Category"))}${heading('kind', localize('scaffoldViews.kind', "Kind"))}</tr></thead><tbody></tbody></table></div>
@@ -187,7 +189,7 @@ function modelViewHtml(title: string): string {
 					</div>`;
 	const tabs = [{ id: 'layers', label: localize('scaffoldViews.layers', "Layers List") }, { id: 'diagram', label: localize('scaffoldViews.diagram', "Layers Diagram") }];
 	const zip = localize('scaffoldViews.zipTitle', "Concordance Between Target Architecture and Implied Architecture from Weights");
-	const zipBody = `<div class="small zip-status"></div><div class="zip-scroll"><svg class="model-diagram zip-diagram" role="img" aria-label="${htmlEsc(zip)}"><title>${htmlEsc(localize('scaffoldViews.zipReplay', "Click to Zip Again"))}</title></svg></div>`;
+	const zipBody = `<div class="small zip-status"></div><div class="zip-scroll"><svg class="model-diagram zip-diagram" role="img" aria-label="${htmlEsc(zip)}"><title>${htmlEsc(localize('scaffoldViews.zipReplay', "Click to Zip Again"))}</title></svg></div><div class="small diagram-legend">${htmlEsc(DIAGRAM_LEGEND)}</div>`;
 	const internal = localize('scaffoldViews.internalTitle', "Internal Consistency Appraisal");
 	const coverage = localize('scaffoldViews.coverageTitle', "Coverage");
 	// A model with checks: a box for each, the concordance of the two architectures, the consistency of the file of the
@@ -231,7 +233,7 @@ function architectureViewHtml(): string {
 	const diagram = localize('scaffoldViews.diagram', "Layers Diagram");
 	return `<div class="model-windows architecture-windows">
 					${detailWindowHtml(localize('scaffoldViews.layers', "Layers List"), '<div class="model-layers architecture-scroll"></div>', [], false, false, true, 'list')}
-					${detailWindowHtml(diagram, `<div class="architecture-scroll"><svg class="model-diagram vertical" role="img" aria-label="${htmlEsc(diagram)}"></svg></div>`, [], false, false, true, 'diagram')}
+					${detailWindowHtml(diagram, `<div class="architecture-scroll"><svg class="model-diagram vertical" role="img" aria-label="${htmlEsc(diagram)}"></svg></div><div class="small diagram-legend">${htmlEsc(DIAGRAM_LEGEND)}</div>`, [], false, false, true, 'diagram')}
 				</div>`;
 }
 
@@ -346,6 +348,7 @@ export const stepViewCss = `
 		.layer-arrow { height: 12px; margin-left: 18px; border-left: 2px solid var(--vscode-widget-border); }
 		/* The diagram of the layers, as the card Build Neural Networks of Discover Pollis draws a network, in the colours of the list: a column in its layer's, the links into it too */
 		.model-diagram { display: block; width: 100%; max-height: 280px; }
+		.diagram-legend { margin: 6px 8px 2px 8px; }
 		.detail-window.maximised .model-diagram { max-height: calc(100vh - 60px); }
 		.model-diagram .nn-edge { fill: none; stroke: var(--kind-colour); }
 		.model-diagram .nn-node { fill: var(--kind-colour); stroke: var(--kind-colour); stroke-width: 1.5; }
@@ -958,7 +961,7 @@ export function stepViewJs(): string {
 			});
 			field.addEventListener('input', function() { fileStatus(field.dataset.typedInput, '', false); });
 		});
-		// ── A text with OK that runs its step: OK, or Enter, clicks the step's own Run ──
+		// ── A text with OK that runs its step: OK, or Enter, clicks the triangle of the step's code ──
 		function runStepOf(element) {
 			var pane = element.closest('.step-pane');
 			var run = pane ? pane.querySelector('[data-step-act="juliaRepl"]') : null;
@@ -1317,8 +1320,8 @@ export function stepViewJs(): string {
 			if (total) { total.textContent = fillText(VIEW_TEXT.total, { '0': numberText(model.weights) }); }
 		}
 		// The layers as a diagram: a column of nodes for each, linked to the next column, its name and size under it. A
-		// pooling or a normalisation links each node to its own; the other layers link every node to every one. The
-		// number of nodes grows with the size of the layer, from 3 to 7; the links' strengths are drawn, not the weights'.
+		// pooling or a normalisation links each node to its own; the other layers link every node to every one. A layer
+		// of n units has the base-2 logarithm of n nodes, rounded up (nodes); the links' strengths are drawn, not the weights'.
 		function svgElement(name, attributes, parent) {
 			var element = document.createElementNS(SVG_NS, name);
 			Object.keys(attributes).forEach(function(key) { element.setAttribute(key, String(attributes[key])); });
@@ -1338,25 +1341,27 @@ export function stepViewJs(): string {
 				var detail = [description.name, description.detail + (layer.weights ? ' \u00b7 ' + fillText(VIEW_TEXT.weights, { '0': numberText(layer.weights) }) : '')];
 				columns.push({ kind: description.kind, short: description.short, size: output.channels, label: label, detail: detail });
 			});
-			var nodes = function(size) { return Math.min(7, Math.max(3, Math.round(Math.log2(Math.max(2, size || 2))))); };
+			var nodes = function(size) { return Math.max(1, Math.ceil(Math.log2(Math.max(1, size || 1)))); };
+			var places = columns.map(function(column) {
+				return { column: column, count: column.kind === 'maxpool' || column.kind === 'groupnorm' ? null : nodes(column.size) };
+			});
+			// A pooling and a normalisation keep the nodes of the layer before them
+			places.forEach(function(place, index) { if (place.count === null) { place.count = places[index - 1].count; } });
 			// From left to right, the names under the columns; or, in the window of a VGSL, from top to bottom, a row of
-			// nodes for each layer, as high as its block in the list beside it, the names on the right
+			// nodes for each layer, as high as its block in the list beside it, the names on the right; as wide as the
+			// largest layer
 			var vertical = svg.classList.contains('vertical');
-			var step = vertical ? 58 : 56, gap = 24, radius = 7, top = 22, rows = 7, start = vertical ? 30 : 40;
+			var rows = Math.max.apply(null, [1].concat(places.map(function(place) { return place.count; })));
+			var step = vertical ? 58 : 56, gap = 24, radius = 7, top = 22, start = vertical ? 30 : 40;
 			var across = top + (rows - 1) * gap + (vertical ? 0 : 52);
 			var width = vertical ? across + 140 : start + (columns.length - 1) * step + 40;
 			var height = vertical ? start + (columns.length - 1) * step + 30 : across;
 			svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
 			if (vertical) { svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height)); }
-			// A pseudo-random draw, the same every time, for the strengths of the links and the shades of the nodes
+			// A pseudo-random draw, the same every time, for the strengths of the links; the nodes are all filled alike
 			var seed = 7;
 			var random = function() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-			var places = columns.map(function(column, index) {
-				var count = column.kind === 'maxpool' || column.kind === 'groupnorm' ? null : nodes(column.size);
-				return { column: column, count: count, along: start + index * step };
-			});
-			// A pooling and a normalisation keep the nodes of the layer before them
-			places.forEach(function(place, index) { if (place.count === null) { place.count = places[index - 1].count; } });
+			places.forEach(function(place, index) { place.along = start + index * step; });
 			var offset = function(place, i) { return top + ((rows - place.count) / 2 + i) * gap; };
 			// The centre of a node, and the point of its edge facing the next layer (+1) or the one before (-1)
 			var point = function(place, i, side) {
@@ -1383,7 +1388,7 @@ export function stepViewJs(): string {
 				svgElement('title', {}, group).textContent = place.column.detail.filter(Boolean).join(': ');
 				for (var i = 0; i < place.count; i++) {
 					var centre = point(place, i);
-					svgElement('circle', { class: 'nn-node', cx: centre[0], cy: centre[1], r: radius, 'fill-opacity': (0.25 + random() * 0.75).toFixed(2) }, group);
+					svgElement('circle', { class: 'nn-node', cx: centre[0], cy: centre[1], r: radius }, group);
 				}
 				// An LSTM feeds its state back to itself, from one column of the line to the next: a loop on its first node
 				if (place.column.kind === 'lstm') {
@@ -1861,7 +1866,7 @@ export function stepViewJs(): string {
 				if ((!target || target.kind === 'dropout') && (!implied || implied.kind === 'dropout')) { return; }
 				rows.push({ index: row.index, matches: !!row.matches, target: half(target, expectedModel, row.expected), implied: half(implied, model, row.found) });
 			});
-			var nodes = function(size) { return Math.min(7, Math.max(3, Math.round(Math.log2(Math.max(2, size || 2))))); };
+			var nodes = function(size) { return Math.max(1, Math.ceil(Math.log2(Math.max(1, size || 1)))); };
 			// A pooling and a normalisation keep the nodes of the layer before them, on each side
 			var longest = 0;
 			['target', 'implied'].forEach(function(side) {
@@ -1886,7 +1891,11 @@ export function stepViewJs(): string {
 			// The labels slanted at 35 degrees, above the target's columns and below the implied ones: how far they reach
 			var labelLength = longest * 6.4;
 			var rise = Math.max(36, labelLength * 0.574) + 12;
-			var left = 160, step = 50, gap = 13, radius = 5.5, apart = 64, stopAt = 46, labelAt = 52;
+			// The two halves, labels and frames set apart by half the largest column
+			var left = 160, step = 50, gap = 13, radius = 5.5;
+			var most = Math.max.apply(null, [1].concat(rows.map(function(row) { return Math.max(row.target ? row.target.count : 1, row.implied ? row.implied.count : 1); })));
+			var halfSpan = (most - 1) * gap / 2 + radius;
+			var apart = halfSpan + 19.5, stopAt = halfSpan + 1.5, labelAt = halfSpan + 7.5;
 			var centre = apart + labelAt + rise;
 			var width = Math.ceil(Math.max(left + Math.max(0, rows.length - 1) * step + labelLength * 0.82 + 24, 560));
 			var height = Math.ceil(centre + apart + labelAt + 8 + rise + 8);
@@ -1924,7 +1933,7 @@ export function stepViewJs(): string {
 					var sign = pair[1];
 					var group = svgElement('g', { class: 'zip-half nn-column ' + pair[0] + ' kind-' + part.kind + (row.matches ? ' match' : ' differs'), style: '--i:' + i + ';--from:' + (sign * apart) + 'px;--to:' + (row.matches ? 0 : sign * stopAt) + 'px' }, svg);
 					for (var k = 0; k < part.count; k++) {
-						svgElement('circle', { class: 'nn-node', cx: x(i), cy: y(part.count, k), r: radius, 'fill-opacity': (0.3 + random() * 0.7).toFixed(2) }, group);
+						svgElement('circle', { class: 'nn-node', cx: x(i), cy: y(part.count, k), r: radius }, group);
 					}
 					var labelX = x(i) - 3, labelY = centre + sign * labelAt + (sign > 0 ? 8 : 0);
 					svgElement('text', { class: 'zip-label', x: labelX, y: labelY, transform: 'rotate(' + (sign * 35) + ' ' + labelX + ' ' + labelY + ')' }, group).textContent = part.label;

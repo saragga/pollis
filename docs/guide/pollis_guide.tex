@@ -343,16 +343,18 @@ PollisDatasets, and then make your own.
 Click a section's name to open or close it.
 
 \subhead{Run the example}
-The buttons below the code send it where you want it:
+The bar on top of every code box reads \ui{Code:}, then the box's title, if it has one, starting where the code starts.
+The triangle at its left, over the line number 1, runs the code in the Julia REPL,
+starting it if needed; a query of Query in SQL runs in the DuckDB REPL. Its charts open in the \ui{Plots} tab, which
+keeps the latest 50, and its maps on pages of Pollis's browser. The triangle also says how the code, as it is now, last
+ran in this session: an outline in green until it is sent, the Pollis spinner while it runs, filled in green when it
+ran without an error, an outline in red when it did not, its tooltip saying which and when. The triangle stays in the
+bar when the box is minimised. The buttons below the code send it elsewhere:
 \begin{itemize}
-  \item \ui{Run} runs it in the Julia REPL, starting it if needed. Its charts open in the \ui{Plots} tab,
-    which keeps the latest 50, and its maps on pages of Pollis's browser.
   \item \ui{Jupyter} opens it in a new Jupyter notebook, with the Julia kernel.
   \item \ui{Pluto} opens it in a new Pluto notebook, in Pollis's browser.
   \item \ui{Editor} opens it in a new, unsaved Julia file.
 \end{itemize}
-The copy icon in the top-right corner of every code box copies its code; a tick takes its place for two seconds once
-the code is copied.
 Code sent to the Julia REPL or to a notebook starts with the line that installs any missing package.
 
 \newpage
@@ -400,8 +402,8 @@ and check that the variables and options still suit your question.
 \end{caution}
 
 \begin{trouble}
-\textbf{An error that a package is not found} & Use \ui{Run} or \ui{Jupyter}, which install it, or \ui{Install} on the \ui{Powered by:} line. \\
-\textbf{The send buttons are greyed out} & Finish editing (\ui{Save} or \ui{Cancel}); an added tab needs some code first. \\
+\textbf{An error that a package is not found} & Run the code with its triangle, or use \ui{Jupyter}, which install it, or \ui{Install} on the \ui{Powered by:} line. \\
+\textbf{The triangle and the send buttons are greyed out} & Finish editing (\ui{Save} or \ui{Cancel}); an added tab needs some code first. \\
 \end{trouble}
 
 \begin{note}{Not available yet}

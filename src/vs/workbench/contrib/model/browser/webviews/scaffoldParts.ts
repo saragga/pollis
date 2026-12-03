@@ -326,7 +326,7 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 	const aboveCode = (view: IModelStepView) => view.kind === 'architecture' || view.kind === 'alphabet';
 	views.filter(({ view }) => !view.beside && aboveCode(view)).forEach(({ html }) => parts.push(html));
 	if (step.code.trim()) {
-		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle || localize('scaffold.timeArrow.code', "Code of Step {0}", number)), ''));
+		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle || localize('scaffold.timeArrow.code', "Step {0}", number)), ''));
 	}
 	// The files the step's code writes, drawn under it
 	views.filter(({ view }) => !view.beside && !aboveCode(view)).forEach(({ html }) => parts.push(html));

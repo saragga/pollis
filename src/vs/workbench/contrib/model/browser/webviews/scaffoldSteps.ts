@@ -8,8 +8,8 @@ import { codeHeadHtml } from './webviewScaffold.js';
 
 /**
  * The inputs and code of the steps of a Time Arrow panel. A step's code is what the later steps need, and its actions
- * are further code of it. Each is a code box as that of Example Code, which Run (the Julia REPL), Editor, Notebook and Pluto send
- * with the code of the steps before it, as `before` (see `withStepsFirst` in model.handler.ts).
+ * are further code of it. Each is a code box as that of Example Code, which its triangle (the Julia REPL), Editor, Jupyter and
+ * Pluto send with the code of the steps before it, as `before` (see `withStepsFirst` in model.handler.ts).
  */
 export const stepCodeCss = `
 		.step-pane .scaffold-inputs { border-radius: 6px; }
@@ -36,8 +36,7 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 		restoreTip: localize('scaffoldSteps.restoreTip', "Move your version to the Trash and bring back the original code"),
 		save: localize('scaffoldSteps.save', "Save"),
 		cancel: localize('scaffoldSteps.cancel', "Cancel"),
-		repl: localize('scaffoldSteps.repl', "Run"),
-		replTip: localize('scaffoldSteps.replTip', "Run the code in the Julia REPL, after the steps before it that have not run there as they are now"),
+		replTip: localize('scaffoldSteps.replTip', "Run the code in the Julia REPL, after the steps before it that have not run there as they are now").replace(/"/g, '&quot;'),
 		editor: localize('scaffoldSteps.editor', "Editor"),
 		editorTip: localize('scaffoldSteps.editorTip', "Send the code to a new file in the editor, after that of the steps before it"),
 		notebook: localize('scaffoldSteps.notebook', "Jupyter"),
@@ -47,7 +46,7 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 	};
 	return `<div class="step-code" data-step-code="${key}">
 ${descHtml ? `\t\t\t<p class="hint">${descHtml}</p>\n` : ''}			<div class="code-preview-wrapper">
-				${codeHeadHtml(titleHtml, 'data-step-act="copy"', `<span class="code-custom-tag" title="${text.customisedTip}">${text.customised}</span>`)}
+				${codeHeadHtml(titleHtml, 'data-step-act="juliaRepl"', text.replTip, `<span class="code-custom-tag" title="${text.customisedTip}">${text.customised}</span>`)}
 				<div class="code-preview"></div>
 				<div class="code-edit-wrap">
 					<textarea class="code-edit" id="step-edit-${key}" spellcheck="false" aria-label="${text.edit}"></textarea>
@@ -62,7 +61,6 @@ ${descHtml ? `\t\t\t<p class="hint">${descHtml}</p>\n` : ''}			<div class="code-
 						<button class="code-action-btn" data-step-act="cancel" hidden>${text.cancel}</button>
 					</span>
 					<span class="code-btn-group">
-						<button class="code-action-btn current" data-step-act="juliaRepl" title="${text.replTip}">${text.repl}</button>
 						<button class="code-action-btn" data-step-act="newFile" title="${text.editorTip}">${text.editor}</button>
 						<button class="code-action-btn" data-step-act="notebook" title="${text.notebookTip}">${text.notebook}</button>
 						<button class="code-action-btn" data-step-act="pluto" title="${text.plutoTip}">${text.pluto}</button>
@@ -102,7 +100,7 @@ export function stepCodeJs(): string {
 			var title = root && root.querySelector('.code-title-text');
 			return { entry: entry, root: root, wrapper: root && root.querySelector('.code-preview-wrapper'), title: title ? title.textContent : '', shown: null, original: '', editing: false, timer: null };
 		});
-		// The code of a step's box, as its Run sends it, for the mark of code run
+		// The code of a step's box, as its triangle sends it, for the mark of code run
 		codeBoxSources.push(function(wrapper) {
 			var box = stepBoxes.find(function(b) { return b.wrapper === wrapper; });
 			return box ? box.shown || '' : undefined;
@@ -148,7 +146,7 @@ export function stepCodeJs(): string {
 			['edit', 'wrap'].forEach(function(act) { stepButton(box, act).hidden = box.editing; });
 			['save', 'cancel'].forEach(function(act) { stepButton(box, act).hidden = !box.editing; });
 			stepButton(box, 'restore').hidden = box.editing || !(custom || typeof customStepTitles[box.entry.key] === 'string');
-			['copy', 'juliaRepl', 'newFile', 'notebook', 'pluto'].forEach(function(act) { stepButton(box, act).disabled = box.editing; });
+			['juliaRepl', 'newFile', 'notebook', 'pluto'].forEach(function(act) { stepButton(box, act).disabled = box.editing; });
 		}
 		// Only the boxes whose code changed are drawn and coloured again
 		function refreshStepCode() {
@@ -215,8 +213,6 @@ export function stepCodeJs(): string {
 					restoreStep(box);
 				} else if (act === 'wrap') {
 					setCodeWrap(!wrapCode, true);
-				} else if (act === 'copy') {
-					copyCodeText(button, box.shown);
 				} else {
 					chooseRoute(box.entry);
 					vscode.postMessage({

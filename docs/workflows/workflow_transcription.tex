@@ -814,10 +814,12 @@ steps, numbered 1.1, 1.2 and so on. A click on a step's title, its number or the
 of three states to the next: closed, the arrow pointing right; only its code boxes, folded, the arrow pointing down;
 and all of it, a double arrow pointing down, the code boxes opened again as they were. A step that may be skipped has
 its number in a yellow ring rather than on a yellow disc, and its number's tooltip says why. A step with Julia code shows the
-code under its settings, and the code changes as you change the settings. A copy button sits at its top right, and
-the usual buttons of every code box in Pollis below it: \ui{Edit} and \ui{Wrap}, then \ui{Run}, \ui{Editor},
-\ui{Jupyter} and \ui{Pluto}. \ui{Run} sends the code to the Julia REPL. It first sends the code of any earlier step
-that has not yet run with its current settings, so you can start from any step. Code sent to the Editor, Jupyter or
+code under its settings, and the code changes as you change the settings. The triangle at the left of the code's
+bar, over its line numbers, runs the code in the Julia REPL, and says how it last ran: an outline in green until it is
+sent, the Pollis spinner while it runs, filled in green when it ran without an error, an outline in red when it did
+not. It first sends the code of any earlier step that has not yet run with its current settings, so you can start from
+any step. Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and \ui{Wrap}, then
+\ui{Editor}, \ui{Jupyter} and \ui{Pluto}. Code sent to the Editor, Jupyter or
 Pluto brings the earlier steps with it in the same way.
 
 \paragraph{Datasets.}
@@ -896,6 +898,11 @@ Pluto brings the earlier steps with it in the same way.
     layers of the code typed, built without any learnt numbers by \texttt{write\_vgsl\_summary}, each with how many
     numbers it will need to learn (its \emph{weights}) and the size of what it passes on. This is a way to check a
     design before training a model of it. A layer Seshat.jl cannot compute stops the code, with an error that names it.
+    In the diagram, as in the drawing of test A of step 4, a layer of $n$ units is drawn with $\lceil \log_2 n \rceil$
+    circles, the base-2 logarithm of $n$ rounded up: the 4 outputs of the line-finding model, $\log_2 4 = 2$ circles; 128
+    units, $\log_2 128 = 7$ circles; an input 1,800 pixels high, $\lceil \log_2 1800 \rceil = 11$ circles; a
+    pooling or a normalisation has the circles of the layer before it. The circles are all filled alike; the shades of the
+    links are for illustrative purposes only. A legend under each drawing says so.
     \begin{enumerate}
       \item[3.1] \textbf{Segmentation} (the model that finds the lines): \ui{Default Segmentation Model}, the file
         \file{blla.mlmodel}, downloaded from GitHub (5 MB) the first time and kept afterwards; or \ui{Import}, a model
@@ -1095,7 +1102,7 @@ lines three times larger. The scroll wheel changes the zoom from two to six time
 again, or Esc puts it away. Every image and view sits in a window with buttons at the right of its bar, each
 saying what it does when pointed to: \ui{Maximise Viewer} makes it fill the page, as the terminal can fill the place
 of the editor, and \ui{Restore Viewer Size} puts it back; \ui{Hide Viewer} hides it until it is needed again
-(\ui{OK}, or choosing a page or folder, brings back the page image, and \ui{Run} brings back the windows of its step).
+(\ui{OK}, or choosing a page or folder, brings back the page image, and running its code brings back the windows of its step).
 When the editor is too narrow for both, for example with the side bars open, a window beside a step's settings moves
 below them, and a page that is still too wide can be scrolled sideways.
 
