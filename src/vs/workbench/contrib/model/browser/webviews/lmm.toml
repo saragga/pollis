@@ -125,7 +125,7 @@ models = ["iv"]
 [[inputs]]
 id = "data"
 label = "Data"
-tooltip = "Name of a PollisDatasets dataset with the panel, one row per unit and period. The default: Grunfeld (1958), investment, value and capital of 11 US firms, 1935-1954; for IV / 2SLS the example adds last year\'s value, value_lag, the instrument."
+tooltip = "Name of a PollisDatasets dataset with the panel, one row per unit and period. The default: Grunfeld (1958), investment, value and capital of 11 US firms, 1935-1954; for IV / 2SLS the example adds last year's value, value_lag, the instrument."
 default = "grunfeld"
 
 [[inputs]]
