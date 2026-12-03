@@ -195,10 +195,16 @@ text = "Evaluation"
 detail = "accuracy and Cohen kappa against a hand-labelled sample and between two models (StatisticalMeasures.jl), plus token counts"
 
 [[inputs]]
-id = "texts"
-label = "Documents"
-tooltip = "A vector of strings, one per document. Example: texts = readlines(\"corpus.txt\") or texts = [\"doc1...\", \"doc2...\"]. The default, texts, is The Pollis Guide from PollisDatasets, one document per section."
-default = "texts"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row. The default: The Pollis Guide, one row per section."
+default = "pollis_guide"
+
+[[inputs]]
+id = "text"
+label = "Text Column"
+tooltip = "Column of the documents' text. The default: text, the text of each section."
+default = "text"
 
 [[inputs]]
 id = "chat-provider"
@@ -346,17 +352,17 @@ default = ""
 when = "chat-provider2=openai"
 
 [[inputs]]
-id = "tags"
+id = "tag-list"
 label = "Tags"
-tooltip = "A vector of tag strings, without commas or semicolons. Any number of tags may apply to a document. Example: tags = [\"finance\", \"technology\", \"health\", \"politics\"]. The default, tags, is a set of six chosen for the Guide."
-default = "tags"
+tooltip = "Candidate tags, separated by commas; any number may apply to a document. The default: six tags chosen for The Pollis Guide."
+default = "installation, data, finance, AI, collaboration, publishing"
 models = ["tag"]
 
 [[inputs]]
-id = "categories"
+id = "category-list"
 label = "Categories"
-tooltip = "A vector of mutually exclusive category strings. Each document gets exactly one. Example: categories = [\"positive\", \"negative\", \"neutral\"]. The default, categories, is a set of four chosen for the Guide."
-default = "categories"
+tooltip = "Mutually exclusive categories, separated by commas; each document gets exactly one. The default: four categories chosen for The Pollis Guide."
+default = "using Pollis, research workflow, data source, reference"
 models = ["classify"]
 
 [[inputs]]
@@ -367,10 +373,10 @@ default = "5"
 models = ["topics"]
 
 [[inputs]]
-id = "question"
+id = "question-text"
 label = "Question"
-tooltip = "A natural-language question about the corpus, as a Julia string. The most similar chunks are passed to the LLM as context. Example: \"What are the main risks mentioned across these reports?\". The default, question, asks about the Guide."
-default = "question"
+tooltip = "A question about the documents; the most similar chunks are passed to the language model as context. The default asks about The Pollis Guide."
+default = "How do I get alerts when a company files with the SEC?"
 models = ["qa"]
 
 [[inputs]]
@@ -404,7 +410,7 @@ default = "\"replace with a new document or question\""
 model = "tag"
 code = '''
 using PromptingTools  # aigenerate, aiembed and the model registry
-{{?texts=texts}} using PollisDatasets
+using PollisDatasets
 PT = PromptingTools
 
 # Register each model name with its provider, so any current model works (the built-in model list of PromptingTools is older)
@@ -435,11 +441,12 @@ tokens(msgs) = sum(m -> sum(m.tokens), msgs)  # prompt + reply tokens, comparabl
 
 using StatisticalMeasures  # confusion matrices, accuracy, Cohen kappa
 
-{{?texts=texts}} texts = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
-{{?tags=tags}} tags = ["installation", "data", "finance", "AI", "collaboration", "publishing"];  # any number may apply to a section
+{{?data=pollis_guide}} texts = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} texts = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+tags = String.(strip.(split("{{tag-list}}", ',')));  # any number may apply to a document
 
-docs     = {{texts}}  # one string per document
-tag_list = {{tags}}  # candidate tags; any number may apply to a document
+docs     = texts  # one string per document
+tag_list = tags  # candidate tags; any number may apply to a document
 
 # One call per document; the reply is checked against the tag list, so a model that breaks the format cannot invent tags
 tag_prompt(d) = "Tags: " * join(tag_list, "; ") * "\n\nDocument: " * d *
@@ -467,7 +474,7 @@ println("LLM tokens: ", tokens(msgs), " (", round(Int, tokens(msgs) / length(doc
 model = "classify"
 code = '''
 using PromptingTools  # aigenerate, aiembed and the model registry
-{{?texts=texts}} using PollisDatasets
+using PollisDatasets
 PT = PromptingTools
 
 # Register each model name with its provider, so any current model works (the built-in model list of PromptingTools is older)
@@ -498,11 +505,12 @@ tokens(msgs) = sum(m -> sum(m.tokens), msgs)  # prompt + reply tokens, comparabl
 
 using StatisticalMeasures  # confusion matrices, accuracy, Cohen kappa
 
-{{?texts=texts}} texts = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
-{{?categories=categories}} categories = ["using Pollis", "research workflow", "data source", "reference"];  # one per section
+{{?data=pollis_guide}} texts = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} texts = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+categories = String.(strip.(split("{{category-list}}", ',')));  # one per document
 
-docs = {{texts}}  # one string per document
-cats = {{categories}}  # mutually exclusive categories
+docs = texts  # one string per document
+cats = categories  # mutually exclusive categories
 
 # One call per document; a reply that matches no category exactly (ignoring case) becomes "unclassified"
 cat_prompt(d) = "Categories: " * join(cats, "; ") * "\n\nDocument: " * d *
@@ -527,7 +535,7 @@ println("LLM tokens: ", tokens(msgs), " (", round(Int, tokens(msgs) / length(doc
 model = "topics"
 code = '''
 using PromptingTools  # aigenerate, aiembed and the model registry
-{{?texts=texts}} using PollisDatasets
+using PollisDatasets
 PT = PromptingTools
 
 # Register each model name with its provider, so any current model works (the built-in model list of PromptingTools is older)
@@ -559,9 +567,10 @@ tokens(msgs) = sum(m -> sum(m.tokens), msgs)  # prompt + reply tokens, comparabl
 
 using LLMTextAnalysis  # build_index, build_clusters!
 
-{{?texts=texts}} texts = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
+{{?data=pollis_guide}} texts = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} texts = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
 
-docs = {{texts}}  # one string per document
+docs = texts  # one string per document
 k    = {{k}}  # number of topics
 
 index = build_index(docs; aiembed_kwargs = emb)  # embeddings, cosine distances and keywords of every document
@@ -583,7 +592,7 @@ end
 model = "qa"
 code = '''
 using PromptingTools  # aigenerate, aiembed and the model registry
-{{?texts=texts}} using PollisDatasets
+using PollisDatasets
 PT = PromptingTools
 
 # Register each model name with its provider, so any current model works (the built-in model list of PromptingTools is older)
@@ -615,10 +624,11 @@ tokens(msgs) = sum(m -> sum(m.tokens), msgs)  # prompt + reply tokens, comparabl
 
 import RAGTools  # build_index and airag, named in full since LLMTextAnalysis has a build_index too
 
-{{?texts=texts}} texts = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
-{{?question=question}} question = "How do I get alerts when a company files with the SEC?";
+{{?data=pollis_guide}} texts = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} texts = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+question = "{{question-text}}";
 
-docs  = {{texts}}  # one string per document
+docs  = texts  # one string per document
 top_n = {{top-n}}  # chunks passed to the LLM as context
 
 rag_index = RAGTools.build_index(docs; chunker_kwargs = (; sources = ["document $i" for i in eachindex(docs)]), embedder_kwargs = emb)  # chunk and embed
@@ -629,7 +639,7 @@ function ask(q; model = llm)
     (r, sum(r.conversations[:answer][end].tokens))
 end
 
-result, ntokens = ask({{question}})
+result, ntokens = ask(question)
 println(result.final_answer)
 println("\nSources: ", join(unique(result.sources), ", "), "   LLM tokens: ", ntokens)
 '''
@@ -786,7 +796,7 @@ isempty(llm2) && error("Enter a second chat model in the panel.")
 {{?model=topics}}     println(a.topic_idx, ". ", a.label, "   |   ", b.label)
 {{?model=topics}} end
 {{?model=topics}} index.topic_levels[k] = saved  # restore the labels and summaries of the first model
-{{?model=qa}} r2, ntokens2 = ask({{question}}; model = llm2)
+{{?model=qa}} r2, ntokens2 = ask(question; model = llm2)
 {{?model=qa}} println(llm, ":\n", result.final_answer, "\n\n", llm2, ":\n", r2.final_answer)
 '''
 
