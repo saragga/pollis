@@ -134,6 +134,118 @@ default = "AAPL"
 models = ["equity", "indicators"]
 alertMe = "quote"
 
+[[inputs]]
+id = "from-currency"
+label = "From Currency"
+tooltip = "Currency code, such as USD."
+default = "USD"
+models = ["forex"]
+
+[[inputs]]
+id = "to-currency"
+label = "To Currency"
+tooltip = "Currency code, such as EUR."
+default = "EUR"
+models = ["forex"]
+
+[[inputs]]
+id = "coin"
+label = "Coin"
+tooltip = "Digital currency code, such as BTC or ETH."
+default = "BTC"
+models = ["crypto"]
+
+[[inputs]]
+id = "market"
+label = "Market"
+tooltip = "Currency of the market the coin is priced in, such as USD."
+default = "USD"
+models = ["crypto"]
+
+[[inputs]]
+id = "gdp-interval"
+label = "GDP Interval"
+tooltip = "Annual or quarterly US real GDP."
+kind = "select"
+default = "annual"
+models = ["economic"]
+
+[[inputs.options]]
+value = "annual"
+label = "annual"
+
+[[inputs.options]]
+value = "quarterly"
+label = "quarterly"
+
+[[inputs]]
+id = "cpi-interval"
+label = "CPI Interval"
+tooltip = "Monthly or semiannual Consumer Price Index."
+kind = "select"
+default = "monthly"
+models = ["economic"]
+
+[[inputs.options]]
+value = "monthly"
+label = "monthly"
+
+[[inputs.options]]
+value = "semiannual"
+label = "semiannual"
+
+[[inputs]]
+id = "maturity"
+label = "Treasury Maturity"
+tooltip = "Maturity of the US treasury yield."
+kind = "select"
+default = "10year"
+models = ["economic"]
+
+[[inputs.options]]
+value = "3month"
+label = "3month"
+
+[[inputs.options]]
+value = "2year"
+label = "2year"
+
+[[inputs.options]]
+value = "5year"
+label = "5year"
+
+[[inputs.options]]
+value = "7year"
+label = "7year"
+
+[[inputs.options]]
+value = "10year"
+label = "10year"
+
+[[inputs.options]]
+value = "30year"
+label = "30year"
+
+[[inputs]]
+id = "yield-interval"
+label = "Yield Interval"
+tooltip = "Daily, weekly or monthly treasury yield."
+kind = "select"
+default = "monthly"
+models = ["economic"]
+
+[[inputs.options]]
+value = "daily"
+label = "daily"
+
+[[inputs.options]]
+value = "weekly"
+label = "weekly"
+
+[[inputs.options]]
+value = "monthly"
+label = "monthly"
+
 [[codeBranches]]
 model = "equity"
 code = """
@@ -160,11 +272,11 @@ code = """
 using AlphaVantage
 
 # Real-time exchange rate between two currencies
-rate = currency_exchange_rate("USD", "EUR")
+rate = currency_exchange_rate("{{from-currency}}", "{{to-currency}}")
 println(rate)
 
-# Daily FX time series for a currency pair
-fx = fx_daily("EUR", "USD"; outputsize="compact")
+# Daily FX time series for the pair, the other way round
+fx = fx_daily("{{to-currency}}", "{{from-currency}}"; outputsize="compact")
 println(fx)
 """
 
@@ -174,11 +286,11 @@ code = """
 using AlphaVantage
 
 # Daily digital-currency prices in a given market
-btc = digital_currency_daily("BTC", "USD")
-println(btc)
+daily = digital_currency_daily("{{coin}}", "{{market}}")
+println(daily)
 
 # Real-time exchange rate of the coin (the FCAS rating endpoint has been discontinued)
-rate = currency_exchange_rate("BTC", "USD")
+rate = currency_exchange_rate("{{coin}}", "{{market}}")
 println(rate)
 """
 
@@ -202,13 +314,13 @@ code = """
 using AlphaVantage
 
 # US real GDP (annual or quarterly)
-gdp = real_gdp("annual")
+gdp = real_gdp("{{gdp-interval}}")
 println(gdp)
 
-# Consumer Price Index and the 10-year treasury yield
-inflation = cpi("monthly")
-yield10y  = treasury_yield("monthly", "10year")
-println(yield10y)
+# Consumer Price Index and a treasury yield
+inflation = cpi("{{cpi-interval}}")
+yields    = treasury_yield("{{yield-interval}}", "{{maturity}}")
+println(yields)
 """
 
 # Next Steps action groups (task-oriented, matched to the AlphaVantage.jl data types)
