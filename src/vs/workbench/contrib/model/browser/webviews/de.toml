@@ -210,6 +210,22 @@ value = "multi"
 label = "Bidimensional"
 
 [[inputs]]
+id = "data-hist"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Old Faithful geyser, eruption durations in minutes, with two clear peaks."
+default = "faithful"
+models = ["histogram"]
+when = "hist-dim=uni"
+
+[[inputs]]
+id = "col-hist"
+label = "Column"
+tooltip = "Column of the values. The default: eruptions."
+default = "eruptions"
+models = ["histogram"]
+when = "hist-dim=uni"
+
+[[inputs]]
 id = "kde-dim"
 label = "Dimensions"
 kind = "tabs"
@@ -223,6 +239,22 @@ label = "Unidimensional"
 [[inputs.options]]
 value = "bi"
 label = "Bidimensional"
+
+[[inputs]]
+id = "data-kde"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Old Faithful geyser, eruption durations in minutes, with two clear peaks."
+default = "faithful"
+models = ["kde"]
+when = "kde-dim=uni"
+
+[[inputs]]
+id = "col-kde"
+label = "Column"
+tooltip = "Column of the values. The default: eruptions."
+default = "eruptions"
+models = ["kde"]
+when = "kde-dim=uni"
 
 [[inputs]]
 id = "kernel"
@@ -392,6 +424,102 @@ value = "MvNormal"
 label = "MvNormal"
 when = "param-dim=multi"
 
+[[inputs]]
+id = "data-cont"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Old Faithful geyser, eruption durations in minutes."
+default = "faithful"
+models = ["parametric"]
+when = "dist=Exponential|Gamma|GeneralizedExtremeValue|GeneralizedPareto|InverseGaussian|Laplace|LogNormal|Normal|Pareto|Rayleigh|Uniform|Weibull"
+
+[[inputs]]
+id = "col-cont"
+label = "Column"
+tooltip = "Column of the values. The default: eruptions."
+default = "eruptions"
+models = ["parametric"]
+when = "dist=Exponential|Gamma|GeneralizedExtremeValue|GeneralizedPareto|InverseGaussian|Laplace|LogNormal|Normal|Pareto|Rayleigh|Uniform|Weibull"
+
+[[inputs]]
+id = "threshold"
+label = "Threshold"
+tooltip = "The Generalised Pareto models the exceedances over this threshold. The default: 3 minutes."
+default = "3"
+models = ["parametric"]
+when = "dist=GeneralizedPareto"
+
+[[inputs]]
+id = "data-bern"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Harrell and Cason, the 1309 passengers of the Titanic."
+default = "titanic"
+models = ["parametric"]
+when = "dist=Bernoulli"
+
+[[inputs]]
+id = "col-bern"
+label = "Column"
+tooltip = "Column of the outcomes, 1 or 0. The default: survived."
+default = "survived"
+models = ["parametric"]
+when = "dist=Bernoulli"
+
+[[inputs]]
+id = "data-cat"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Harrell and Cason, the 1309 passengers of the Titanic."
+default = "titanic"
+models = ["parametric"]
+when = "dist=Categorical"
+
+[[inputs]]
+id = "col-cat"
+label = "Column"
+tooltip = "Column of the categories, numbered 1, 2, .... The default: pclass, the class of each passenger."
+default = "pclass"
+models = ["parametric"]
+when = "dist=Categorical"
+
+[[inputs]]
+id = "data-binom"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Dalal et al. (1989), the 23 shuttle flights before Challenger."
+default = "challenger"
+models = ["parametric"]
+when = "dist=Binomial"
+
+[[inputs]]
+id = "col-binom"
+label = "Column"
+tooltip = "Column of the successes out of Trials. The default: n_failures, the O-rings with thermal distress."
+default = "n_failures"
+models = ["parametric"]
+when = "dist=Binomial"
+
+[[inputs]]
+id = "trials"
+label = "Trials"
+tooltip = "Number of trials of each observation. The default: 6, the O-rings on each flight."
+default = "6"
+models = ["parametric"]
+when = "dist=Binomial"
+
+[[inputs]]
+id = "data-count"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Long (1990), 915 biochemistry PhD students."
+default = "biochemists"
+models = ["parametric"]
+when = "dist=Poisson|Geometric"
+
+[[inputs]]
+id = "col-count"
+label = "Column"
+tooltip = "Column of the counts. The default: art, the articles published in the last three years of the PhD."
+default = "art"
+models = ["parametric"]
+when = "dist=Poisson|Geometric"
+
 [[codeBranches]]
 model = "histogram"
 code = '''
@@ -399,8 +527,8 @@ code = '''
 {{?hist-dim=multi}} using StatsBase
 {{?hist-norm!=none}} using LinearAlgebra
 
-{{?hist-dim=uni}} # Example data: Old Faithful geyser eruption durations in minutes, with two clear peaks. Replace it with your own vector.
-{{?hist-dim=uni}} data = dataset("faithful").eruptions
+{{?hist-dim=uni}}{{?data-hist=faithful}} # Example data: Old Faithful geyser eruption durations in minutes, with two clear peaks.
+{{?hist-dim=uni}} data = dataset("{{data-hist}}").{{col-hist}}  # datasetinfo("{{data-hist}}") describes the columns
 {{?hist-dim=multi}} data = (randn(100), randn(100))  # two standard normal samples; change the number of draws
 {{?hist-mode=nbins}} h = fit(Histogram, data; nbins={{nbins}}, closed={{closed}})
 {{?hist-dim=uni}}{{?hist-mode=edges}} edges = {{edges}}
@@ -419,8 +547,8 @@ code = '''
 {{?kde-dim=uni}} using KernelDensity, Distributions, PollisDatasets
 {{?kde-dim=bi}} using KernelDensity, Distributions
 
-{{?kde-dim=uni}} # Example data: Old Faithful geyser eruption durations in minutes, with two clear peaks. Replace it with your own vector.
-{{?kde-dim=uni}} data = dataset("faithful").eruptions
+{{?kde-dim=uni}}{{?data-kde=faithful}} # Example data: Old Faithful geyser eruption durations in minutes, with two clear peaks.
+{{?kde-dim=uni}} data = dataset("{{data-kde}}").{{col-kde}}  # datasetinfo("{{data-kde}}") describes the columns
 {{?kde-dim=bi}} data = (randn(100), randn(100))  # two standard normal samples; change the number of draws
 bw = {{bandwidth}}
 k = kde(data; kernel={{kernel}}, bandwidth=bw)
@@ -436,24 +564,24 @@ code = '''
 {{?dist!=Beta|DiscreteUniform|Dirichlet|Multinomial|MvNormal}} using Distributions, PollisDatasets
 {{?dist=GeneralizedExtremeValue|GeneralizedPareto}} using Extremes  # adds fit for the GEV and GP distributions
 
-{{?dist=Exponential|Gamma|GeneralizedExtremeValue|GeneralizedPareto|InverseGaussian|Laplace|LogNormal|Normal|Pareto|Rayleigh|Uniform|Weibull}} # Example data: Old Faithful geyser eruption durations in minutes. Replace it with your own vector.
-{{?dist=Exponential|Gamma|GeneralizedExtremeValue|GeneralizedPareto|InverseGaussian|Laplace|LogNormal|Normal|Pareto|Rayleigh|Uniform|Weibull}} data = dataset("faithful").eruptions
-{{?dist=GeneralizedPareto}} data = data[data .> 3] .- 3  # GP models exceedances over a threshold (here 3 minutes)
-{{?dist=Bernoulli}} # Example data: Harrell and Cason, whether each of the 1309 Titanic passengers survived (1) or not (0). Replace it with your own vector.
-{{?dist=Bernoulli}} data = dataset("titanic").survived
-{{?dist=Categorical}} # Example data: Harrell and Cason, the class (1, 2 or 3) of each of the 1309 Titanic passengers. Replace it with your own vector.
-{{?dist=Categorical}} data = dataset("titanic").pclass
-{{?dist=Binomial}} # Example data: Dalal et al. (1989), O-rings with thermal distress out of 6 on the 23 shuttle flights before Challenger. Replace it with your own vector.
-{{?dist=Binomial}} data = dataset("challenger").n_failures
-{{?dist=Poisson|Geometric}} # Example data: Long (1990), articles published by 915 biochemistry PhD students in their last three years. Replace it with your own vector.
-{{?dist=Poisson|Geometric}} data = dataset("biochemists").art
+{{?dist=Exponential|Gamma|GeneralizedExtremeValue|GeneralizedPareto|InverseGaussian|Laplace|LogNormal|Normal|Pareto|Rayleigh|Uniform|Weibull}}{{?data-cont=faithful}} # Example data: Old Faithful geyser eruption durations in minutes.
+{{?dist=Exponential|Gamma|GeneralizedExtremeValue|GeneralizedPareto|InverseGaussian|Laplace|LogNormal|Normal|Pareto|Rayleigh|Uniform|Weibull}} data = dataset("{{data-cont}}").{{col-cont}}  # datasetinfo("{{data-cont}}") describes the columns
+{{?dist=GeneralizedPareto}} data = data[data .> {{threshold}}] .- {{threshold}}  # GP models exceedances over a threshold
+{{?dist=Bernoulli}}{{?data-bern=titanic}} # Example data: Harrell and Cason, whether each of the 1309 Titanic passengers survived (1) or not (0).
+{{?dist=Bernoulli}} data = dataset("{{data-bern}}").{{col-bern}}  # datasetinfo("{{data-bern}}") describes the columns
+{{?dist=Categorical}}{{?data-cat=titanic}} # Example data: Harrell and Cason, the class (1, 2 or 3) of each of the 1309 Titanic passengers.
+{{?dist=Categorical}} data = dataset("{{data-cat}}").{{col-cat}}  # datasetinfo("{{data-cat}}") describes the columns
+{{?dist=Binomial}}{{?data-binom=challenger}} # Example data: Dalal et al. (1989), O-rings with thermal distress out of 6 on the 23 shuttle flights before Challenger.
+{{?dist=Binomial}} data = dataset("{{data-binom}}").{{col-binom}}  # datasetinfo("{{data-binom}}") describes the columns
+{{?dist=Poisson|Geometric}}{{?data-count=biochemists}} # Example data: Long (1990), articles published by 915 biochemistry PhD students in their last three years.
+{{?dist=Poisson|Geometric}} data = dataset("{{data-count}}").{{col-count}}  # datasetinfo("{{data-count}}") describes the columns
 {{?dist=Beta}} data = rand(Beta(2, 5), 100)  # simulated proportions: the fit should recover about (2, 5); change the parameters or the number of draws
 {{?dist=DiscreteUniform}} data = rand(1:6, 100)  # simulated die rolls: the fit should recover about (1, 6); change the number of draws
 {{?dist=MvNormal}} data = randn(2, 100)  # two standard normal samples, one draw per column; change the number of draws
 {{?dist=Dirichlet}} data = rand(Dirichlet([2.0, 5.0]), 100)  # simulated shares, one draw per column: the fit should recover about [2, 5]
 {{?dist=Multinomial}} data = rand(Multinomial(10, [0.3, 0.7]), 100)  # simulated counts out of 10, one draw per column: the fit should recover about p = [0.3, 0.7]
 {{?dist!=Binomial}} d = fit({{dist}}, data)
-{{?dist=Binomial}} d = fit(Binomial, 6, data)  # 6 trials: the O-rings on each flight
+{{?dist=Binomial}} d = fit(Binomial, {{trials}}, data)  # the number of trials of each observation
 
 println("Parameters: ", params(d))
 println("Mean:       ", mean(d))
