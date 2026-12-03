@@ -296,13 +296,278 @@ value = "correlation-test"
 label = "Correlation test"
 models = ["multivariate"]
 
+
 [[inputs]]
-id = "x"
-label = "x"
-tooltip = "The sample, a vector of numbers (for the time series tests, the series in time order). With the default x, the code example loads example data chosen for the selected test; the comment above it names the source."
-default = "x"
-models = ["parametric",  "nonparametric",  "timeseries",  "multivariate"]
-when = "test=one-sample-t-test|two-sample-t-test|welch-t-test|one-sample-z-test|two-sample-z-test|f-test|ks-one-sample-test|ks-two-sample-test|sign-test|wilcoxon-signed-rank|mann-whitney-u-test|anderson-darling-test|wald-wolfowitz-test|shapiro-wilk-test|permutation-test|augmented-dickey-fuller|ljung-box|box-pierce|jarque-bera|correlation-test"
+id = "data-sleep"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Belenky et al. (2003), reaction times of drivers on days of restricted sleep, of which the example takes each driver's change from day 0 to day 9."
+default = "sleepstudy"
+models = ["parametric", "nonparametric"]
+when = "test=one-sample-t-test|sign-test|wilcoxon-signed-rank"
+
+[[inputs]]
+id = "col-sleep"
+label = "Column"
+tooltip = "Column of the sample."
+default = "reaction"
+models = ["parametric", "nonparametric"]
+when = "test=one-sample-t-test|sign-test|wilcoxon-signed-rank"
+
+[[inputs]]
+id = "data-mpg"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Henderson and Velleman (1981), Motor Trend 1974."
+default = "mtcars"
+models = ["parametric"]
+when = "test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test"
+
+[[inputs]]
+id = "col-mpg"
+label = "Column"
+tooltip = "Column of the two samples."
+default = "mpg"
+models = ["parametric"]
+when = "test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test"
+
+[[inputs]]
+id = "group-mpg"
+label = "Group"
+tooltip = "Column with two values that splits the rows into the two samples: x the rows of the first value, y those of the second."
+default = "am"
+models = ["parametric"]
+when = "test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test"
+
+[[inputs]]
+id = "data-iris"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Fisher (1936), 50 irises of each of three species."
+default = "iris"
+models = ["parametric", "nonparametric"]
+when = "test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test"
+
+[[inputs]]
+id = "col-iris"
+label = "Column"
+tooltip = "Column of the samples."
+default = "sepal_length"
+models = ["parametric", "nonparametric"]
+when = "test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test"
+
+[[inputs]]
+id = "group-iris"
+label = "Group"
+tooltip = "Column whose values split the rows into the samples, one per value."
+default = "species"
+models = ["parametric", "nonparametric"]
+when = "test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test"
+
+[[inputs]]
+id = "data-binom"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Gorman et al. (2014), Palmer penguins."
+default = "penguins"
+models = ["nonparametric"]
+when = "test=binomial-test"
+
+[[inputs]]
+id = "col-binom"
+label = "Column"
+tooltip = "Column of the outcomes; the recorded values are the trials (n)."
+default = "sex"
+models = ["nonparametric"]
+when = "test=binomial-test"
+
+[[inputs]]
+id = "success"
+label = "Success"
+tooltip = "Value of the column counted as a success (k)."
+default = "female"
+models = ["nonparametric"]
+when = "test=binomial-test"
+
+[[inputs]]
+id = "data-faith"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Härdle (1991), the waiting times between eruptions of the Old Faithful geyser, which the example standardises."
+default = "faithful"
+models = ["nonparametric"]
+when = "test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test"
+
+[[inputs]]
+id = "col-faith"
+label = "Column"
+tooltip = "Column of the sample."
+default = "waiting"
+models = ["nonparametric"]
+when = "test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test"
+
+[[inputs]]
+id = "data-wt"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Henderson and Velleman (1981), Motor Trend 1974."
+default = "mtcars"
+models = ["nonparametric"]
+when = "test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test"
+
+[[inputs]]
+id = "col-wt"
+label = "Column"
+tooltip = "Column of the two samples."
+default = "wt"
+models = ["nonparametric"]
+when = "test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test"
+
+[[inputs]]
+id = "group-wt"
+label = "Group"
+tooltip = "Column with two values that splits the rows into the two samples: x the rows of the first value, y those of the second."
+default = "am"
+models = ["nonparametric"]
+when = "test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test"
+
+[[inputs]]
+id = "data-adf"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Federal Reserve H.15, the daily 10-year US Treasury yield."
+default = "dgs10"
+models = ["timeseries"]
+when = "test=augmented-dickey-fuller"
+
+[[inputs]]
+id = "col-adf"
+label = "Column"
+tooltip = "Column of the series, in time order."
+default = "yield"
+models = ["timeseries"]
+when = "test=augmented-dickey-fuller"
+
+[[inputs]]
+id = "data-lynx"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Elton and Nicholson (1942), the annual lynx trappings in the Mackenzie River district, of which the example takes the log."
+default = "lynxmackenzie"
+models = ["timeseries"]
+when = "test=ljung-box|box-pierce"
+
+[[inputs]]
+id = "col-lynx"
+label = "Column"
+tooltip = "Column of the series, in time order."
+default = "lynx"
+models = ["timeseries"]
+when = "test=ljung-box|box-pierce"
+
+[[inputs]]
+id = "data-jb"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: daily prices of GameStop, of which the example takes the log returns."
+default = "gamestop"
+models = ["timeseries"]
+when = "test=jarque-bera"
+
+[[inputs]]
+id = "col-jb"
+label = "Column"
+tooltip = "Column of the series, in time order."
+default = "adj_close"
+models = ["timeseries"]
+when = "test=jarque-bera"
+
+[[inputs]]
+id = "data-reg"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: NOAA, monthly mean CO2 at Mauna Loa."
+default = "co2"
+models = ["timeseries"]
+when = "test=durbin-watson|breusch-godfrey|white-test"
+
+[[inputs]]
+id = "formula-reg"
+label = "Formula"
+tooltip = "Response ~ predictors of the regression whose residuals are tested, fitted by least squares. The default fits a straight-line trend."
+default = "average ~ decimal_date"
+models = ["timeseries"]
+when = "test=durbin-watson|breusch-godfrey|white-test"
+
+[[inputs]]
+id = "data-fc"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Cobb (1978), the annual flow of the Nile at Aswan."
+default = "nile"
+models = ["timeseries"]
+when = "test=clark-west|diebold-mariano"
+
+[[inputs]]
+id = "col-fc"
+label = "Column"
+tooltip = "Column of the series, in time order: e1 are the errors of its historical mean forecast one period ahead, e2 those of an AR(1) refitted each period, both from its 31st value on."
+default = "flow"
+models = ["timeseries"]
+when = "test=clark-west|diebold-mariano"
+
+[[inputs]]
+id = "data-hot"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Belenky et al. (2003), reaction times of drivers on days of restricted sleep, of which the example takes each driver's change from day 0 to day 5 and to day 9."
+default = "sleepstudy"
+models = ["multivariate"]
+when = "test=hotelling-s-t"
+
+[[inputs]]
+id = "cols-hot"
+label = "Columns"
+tooltip = "Columns of the data matrix, separated by commas, one variable each."
+default = "reaction"
+models = ["multivariate"]
+when = "test=hotelling-s-t"
+
+[[inputs]]
+id = "data-cov"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Fisher (1936), irises of three species."
+default = "iris"
+models = ["multivariate"]
+when = "test=equality-of-covariance"
+
+[[inputs]]
+id = "cols-cov"
+label = "Columns"
+tooltip = "Columns of the data matrices, separated by commas, one variable each."
+default = "sepal_length, sepal_width, petal_length, petal_width"
+models = ["multivariate"]
+when = "test=equality-of-covariance"
+
+[[inputs]]
+id = "group-cov"
+label = "Group"
+tooltip = "Column that splits the rows into the two matrices: X1 the rows of its first value, X2 those of the second."
+default = "species"
+models = ["multivariate"]
+when = "test=equality-of-covariance"
+
+[[inputs]]
+id = "data-cor"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset. The default: Galton (1886), heights of 934 children and their parents."
+default = "galton"
+models = ["multivariate"]
+when = "test=correlation-test"
+
+[[inputs]]
+id = "col-cor-x"
+label = "Column x"
+tooltip = "Column of the first of the paired samples."
+default = "midparent_height"
+models = ["multivariate"]
+when = "test=correlation-test"
+
+[[inputs]]
+id = "col-cor-y"
+label = "Column y"
+tooltip = "Column of the second of the paired samples."
+default = "child_height"
+models = ["multivariate"]
+when = "test=correlation-test"
 
 [[inputs]]
 id = "mu01"
@@ -313,14 +578,6 @@ models = ["parametric",  "nonparametric"]
 when = "test=one-sample-t-test|one-sample-z-test|sign-test|wilcoxon-signed-rank"
 
 [[inputs]]
-id = "y"
-label = "y"
-tooltip = "The second sample, a vector of numbers (for the correlation test, paired with x). With the defaults x and y, the code example loads example data chosen for the selected test."
-default = "y"
-models = ["parametric",  "nonparametric",  "multivariate"]
-when = "test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test|correlation-test"
-
-[[inputs]]
 id = "sig"
 label = "sigma"
 tooltip = ""
@@ -329,26 +586,18 @@ models = ["parametric"]
 when = "test=one-sample-z-test"
 
 [[inputs]]
-id = "grp1"
-label = "groups"
-tooltip = "Three or more samples, comma-separated vectors. The default x, y, z loads the sepal lengths of the three iris species (Fisher 1936)."
-default = "x, y, z"
-models = ["parametric",  "nonparametric"]
-when = "test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test"
-
-[[inputs]]
 id = "obs"
 label = "observed"
-tooltip = "A vector of observed counts, one per category. The default loads Mendel's 556 peas for the chi-squared test, and 600 simulated rolls of a loaded die for the power-divergence and likelihood-ratio tests, which test equal probabilities."
-default = "observed"
+tooltip = "A vector of observed counts, one per category. The default: Mendel's 556 peas, round yellow, round green, wrinkled yellow and wrinkled green."
+default = "[315, 108, 101, 32]"
 models = ["parametric"]
-when = "test=chi-squared-test|power-divergence-test|multinomial-lr-test"
+when = "test=chi-squared-test"
 
 [[inputs]]
 id = "exp"
 label = "expected"
 tooltip = "The expected counts or ratios, one per category; they are rescaled to proportions. The default is Mendel's 9:3:3:1."
-default = "expected"
+default = "[9, 3, 3, 1]"
 models = ["parametric"]
 when = "test=chi-squared-test"
 
@@ -361,22 +610,6 @@ models = ["parametric"]
 when = "test=power-divergence-test"
 
 [[inputs]]
-id = "k"
-label = "k"
-tooltip = "The number of successes. The default k and n load the females among the penguins whose sex was recorded (Palmer penguins)."
-default = "k"
-models = ["nonparametric"]
-when = "test=binomial-test"
-
-[[inputs]]
-id = "n"
-label = "n"
-tooltip = "The number of trials."
-default = "n"
-models = ["nonparametric"]
-when = "test=binomial-test"
-
-[[inputs]]
 id = "p0"
 label = "p0"
 tooltip = ""
@@ -387,8 +620,8 @@ when = "test=binomial-test"
 [[inputs]]
 id = "a"
 label = "a"
-tooltip = "Top-left cell of the 2 x 2 table [a b; c d]. The defaults a, b, c, d load Fisher's lady tasting tea: 3, 1, 1, 3."
-default = "a"
+tooltip = "Top-left cell of the 2 x 2 table [a b; c d]. The defaults are Fisher's lady tasting tea: 3, 1, 1, 3."
+default = "3"
 models = ["nonparametric"]
 when = "test=fisher-exact-test"
 
@@ -396,7 +629,7 @@ when = "test=fisher-exact-test"
 id = "b"
 label = "b"
 tooltip = ""
-default = "b"
+default = "1"
 models = ["nonparametric"]
 when = "test=fisher-exact-test"
 
@@ -404,7 +637,7 @@ when = "test=fisher-exact-test"
 id = "c"
 label = "c"
 tooltip = ""
-default = "c"
+default = "1"
 models = ["nonparametric"]
 when = "test=fisher-exact-test"
 
@@ -412,7 +645,7 @@ when = "test=fisher-exact-test"
 id = "d"
 label = "d"
 tooltip = ""
-default = "d"
+default = "3"
 models = ["nonparametric"]
 when = "test=fisher-exact-test"
 
@@ -457,44 +690,12 @@ models = ["timeseries"]
 when = "test=ljung-box|box-pierce"
 
 [[inputs]]
-id = "fitted"
-label = "model"
-tooltip = "A fitted GLM.jl regression model; the test uses its regressors and residuals. The default model fits a straight-line trend to the Mauna Loa CO2 series."
-default = "model"
-models = ["timeseries"]
-when = "test=durbin-watson|breusch-godfrey|white-test"
-
-[[inputs]]
-id = "e1"
-label = "e1"
-tooltip = "Forecast errors of the first model (for Clark-West, the smaller, nested one). The defaults e1 and e2 load one-year-ahead forecast errors of the Nile flow: the historical mean against an AR(1)."
-default = "e1"
-models = ["timeseries"]
-when = "test=clark-west|diebold-mariano"
-
-[[inputs]]
-id = "e2"
-label = "e2"
-tooltip = "Forecast errors of the second model (for Clark-West, the larger one), as many as e1."
-default = "e2"
-models = ["timeseries"]
-when = "test=clark-west|diebold-mariano"
-
-[[inputs]]
 id = "h"
 label = "h"
 tooltip = ""
 default = "1"
 models = ["timeseries"]
 when = "test=clark-west"
-
-[[inputs]]
-id = "X"
-label = "X"
-tooltip = "A data matrix, one observation per row and one variable per column. The default loads each sleep-study driver's change in reaction time to day 5 and to day 9."
-default = "X"
-models = ["multivariate"]
-when = "test=hotelling-s-t"
 
 [[inputs]]
 id = "mu02"
@@ -504,53 +705,49 @@ default = "[0.0, 0.0]"
 models = ["multivariate"]
 when = "test=hotelling-s-t"
 
-[[inputs]]
-id = "grp2"
-label = "groups"
-tooltip = "Two data matrices, comma-separated, with the same variables in their columns. The default X1, X2 loads the four measurements of setosa and versicolor irises."
-default = "X1, X2"
-models = ["multivariate"]
-when = "test=equality-of-covariance"
-
 [[codeBranches]]
 model = "parametric"
 code = '''
 using HypothesisTests
 {{?test=one-sample-z-test}} using Statistics
-{{?x=x}} {{?test=one-sample-t-test}} # Example data: Belenky et al. (2003), the change in mean reaction time (ms) of 18 drivers from day 0 to day 9 of sleep restricted to 3 hours a night; mu0 = 0 asks whether the restriction slowed them. Replace x with your own sample.
-{{?x=x}} {{?test=one-sample-t-test}} using PollisDatasets
-{{?x=x}} {{?test=one-sample-t-test}} study = dataset("sleepstudy"); rt = Dict((study.subject[i], study.days[i]) => study.reaction[i] for i in eachindex(study.reaction));
-{{?x=x}} {{?test=one-sample-t-test}} x = [rt[(i, 9)] - rt[(i, 0)] for i in unique(study.subject)];
-{{?x=x}} {{?test=one-sample-z-test}} # Example data: simulated, 40 draws from a normal distribution with mean 0.5 and the known standard deviation 1 (sigma) that the z-test assumes. Replace x with your own sample.
-{{?x=x}} {{?test=one-sample-z-test}} using Random
-{{?x=x}} {{?test=one-sample-z-test}} x = randn(Xoshiro(42), 40) .+ 0.5;
-{{?x=x}} {{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} # Example data: Henderson and Velleman (1981), Motor Trend 1974, miles per gallon of the 19 cars with automatic (x) and the 13 with manual (y) transmissions. Replace x and y with your own samples.
-{{?x=x}} {{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} using PollisDatasets
-{{?x=x}} {{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} cars = dataset("mtcars");
-{{?x=x}} {{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} x = cars.mpg[cars.am .== 0];
-{{?x=x}} {{?y=y}} {{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} y = cars.mpg[cars.am .== 1];
-{{?grp1=x, y, z}} {{?test=one-way-anova|levene-s-test|brown-forsythe-test}} # Example data: Fisher (1936), sepal length (cm) of 50 irises of each species: setosa (x), versicolor (y) and virginica (z). Replace x, y, z with your own groups.
-{{?grp1=x, y, z}} {{?test=one-way-anova|levene-s-test|brown-forsythe-test}} using PollisDatasets
-{{?grp1=x, y, z}} {{?test=one-way-anova|levene-s-test|brown-forsythe-test}} flowers = dataset("iris");
-{{?grp1=x, y, z}} {{?test=one-way-anova|levene-s-test|brown-forsythe-test}} x, y, z = (flowers.sepal_length[flowers.species .== sp] for sp in ("setosa", "versicolor", "virginica"));
-{{?obs=observed}} {{?test=chi-squared-test}} observed = [315, 108, 101, 32];  # Example data: Mendel (1866), 556 pea seeds: round yellow, round green, wrinkled yellow, wrinkled green. Replace it with your own counts.
-{{?obs=observed}} {{?exp=expected}} {{?test=chi-squared-test}} expected = [9, 3, 3, 1];  # the 9:3:3:1 ratio his theory predicts. Replace it with your own expected counts or ratios.
-{{?obs=observed}} {{?test=power-divergence-test|multinomial-lr-test}} # Example data: simulated, 600 rolls of a die loaded so that a six comes up a quarter of the time; the test asks whether all six faces are equally likely. Replace observed with your own counts.
-{{?obs=observed}} {{?test=power-divergence-test|multinomial-lr-test}} using Random
-{{?obs=observed}} {{?test=power-divergence-test|multinomial-lr-test}} rng = Xoshiro(1); rolls = [rand(rng) < 0.1 ? 6 : rand(rng, 1:6) for _ in 1:600];
-{{?obs=observed}} {{?test=power-divergence-test|multinomial-lr-test}} observed = [count(==(face), rolls) for face in 1:6];
-{{?test=one-sample-t-test}} result = OneSampleTTest({{x}}, {{mu01}})
-{{?test=two-sample-t-test}} result = EqualVarianceTTest({{x}}, {{y}})
-{{?test=welch-t-test}} result = UnequalVarianceTTest({{x}}, {{y}})
-{{?test=one-sample-z-test}} result = OneSampleZTest(mean({{x}}), {{sig}}, length({{x}}), {{mu01}})  # known sigma
-{{?test=two-sample-z-test}} result = EqualVarianceZTest({{x}}, {{y}})  # pooled variance estimated from the samples
-{{?test=f-test}} result = VarianceFTest({{x}}, {{y}})
-{{?test=one-way-anova}} result = OneWayANOVATest({{grp1}})
-{{?test=levene-s-test}} result = LeveneTest({{grp1}})
-{{?test=brown-forsythe-test}} result = BrownForsytheTest({{grp1}})
-{{?test=chi-squared-test}} result = ChisqTest({{obs}}, {{exp}} ./ sum({{exp}}))  # observed counts vs expected proportions
-{{?test=power-divergence-test}} result = PowerDivergenceTest({{obs}}; lambda={{lam}})
-{{?test=multinomial-lr-test}} result = PowerDivergenceTest({{obs}}; lambda=0.0)
+{{?test=one-sample-t-test}} {{?data-sleep=sleepstudy}} # Example data: Belenky et al. (2003), the change in mean reaction time (ms) of 18 drivers from day 0 to day 9 of sleep restricted to 3 hours a night; mu0 = 0 asks whether the restriction slowed them. Choose your own dataset and column in Data and Column.
+{{?test=one-sample-t-test}} using PollisDatasets
+{{?test=one-sample-t-test}} data = dataset("{{data-sleep}}");
+{{?test=one-sample-t-test}} {{?data-sleep=sleepstudy}} rt = Dict((data.subject[i], data.days[i]) => data.{{col-sleep}}[i] for i in eachindex(data.{{col-sleep}}));
+{{?test=one-sample-t-test}} {{?data-sleep=sleepstudy}} x = [rt[(i, 9)] - rt[(i, 0)] for i in unique(data.subject)];  # each driver's change from day 0 to day 9
+{{?test=one-sample-t-test}} {{?data-sleep!=sleepstudy}} x = collect(skipmissing(data.{{col-sleep}}));  # the sample
+{{?test=one-sample-z-test}} # Example data: simulated, 40 draws from a normal distribution with mean 0.5 and the known standard deviation 1 (sigma) that the z-test assumes. Replace x with your own sample.
+{{?test=one-sample-z-test}} using Random
+{{?test=one-sample-z-test}} x = randn(Xoshiro(42), 40) .+ 0.5;
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} {{?data-mpg=mtcars}} # Example data: Henderson and Velleman (1981), Motor Trend 1974, miles per gallon of the 19 cars with automatic (x) and the 13 with manual (y) transmissions. Choose your own dataset, column and group in Data, Column and Group.
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} using PollisDatasets
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} data = dataset("{{data-mpg}}");
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} levels = sort(unique(skipmissing(data.{{group-mpg}})));  # the two groups: x the rows of the first, y those of the second
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} x = collect(skipmissing(data.{{col-mpg}}[isequal.(data.{{group-mpg}}, levels[1])]));
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test}} y = collect(skipmissing(data.{{col-mpg}}[isequal.(data.{{group-mpg}}, levels[2])]));
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test}} {{?data-iris=iris}} # Example data: Fisher (1936), sepal length (cm) of 50 irises of each species: setosa, versicolor and virginica. Choose your own dataset, column and group in Data, Column and Group.
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test}} using PollisDatasets
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test}} data = dataset("{{data-iris}}");
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test}} groups = [collect(skipmissing(data.{{col-iris}}[isequal.(data.{{group-iris}}, g)])) for g in unique(skipmissing(data.{{group-iris}}))];  # one sample per value of the group
+{{?test=chi-squared-test}} {{?obs=[315, 108, 101, 32]}} # Example data: Mendel (1866), 556 pea seeds: round yellow, round green, wrinkled yellow, wrinkled green, against the 9:3:3:1 ratio his theory predicts. Replace them with your own counts in observed and expected.
+{{?test=chi-squared-test}} observed = {{obs}};  # counts, one per category
+{{?test=chi-squared-test}} expected = {{exp}};  # expected counts or ratios
+{{?test=power-divergence-test|multinomial-lr-test}} # Example data: simulated, 600 rolls of a die loaded so that a six comes up a quarter of the time; the test asks whether all six faces are equally likely. Replace observed with your own counts.
+{{?test=power-divergence-test|multinomial-lr-test}} using Random
+{{?test=power-divergence-test|multinomial-lr-test}} rng = Xoshiro(1); rolls = [rand(rng) < 0.1 ? 6 : rand(rng, 1:6) for _ in 1:600];
+{{?test=power-divergence-test|multinomial-lr-test}} observed = [count(==(face), rolls) for face in 1:6];
+{{?test=one-sample-t-test}} result = OneSampleTTest(x, {{mu01}})
+{{?test=two-sample-t-test}} result = EqualVarianceTTest(x, y)
+{{?test=welch-t-test}} result = UnequalVarianceTTest(x, y)
+{{?test=one-sample-z-test}} result = OneSampleZTest(mean(x), {{sig}}, length(x), {{mu01}})  # known sigma
+{{?test=two-sample-z-test}} result = EqualVarianceZTest(x, y)  # pooled variance estimated from the samples
+{{?test=f-test}} result = VarianceFTest(x, y)
+{{?test=one-way-anova}} result = OneWayANOVATest(groups...)
+{{?test=levene-s-test}} result = LeveneTest(groups...)
+{{?test=brown-forsythe-test}} result = BrownForsytheTest(groups...)
+{{?test=chi-squared-test}} result = ChisqTest(observed, expected ./ sum(expected))  # observed counts vs expected proportions
+{{?test=power-divergence-test}} result = PowerDivergenceTest(observed; lambda={{lam}})
+{{?test=multinomial-lr-test}} result = PowerDivergenceTest(observed; lambda=0.0)
 display(result)  # full report, including the test statistic
 println("p-value:        ", pvalue(result))
 {{?test=one-sample-t-test|two-sample-t-test|welch-t-test|one-sample-z-test|two-sample-z-test}} println("95% CI:         ", confint(result; level = 0.95))
@@ -562,46 +759,51 @@ code = '''
 using HypothesisTests
 {{?test=ks-one-sample-test|anderson-darling-test}} using Distributions  # the reference distribution
 {{?test=permutation-test}} using Statistics  # the default statistic, mean
-{{?k=k}} {{?test=binomial-test}} # Example data: Gorman et al. (2014), Palmer penguins, the females (k) among the 333 penguins whose sex was recorded (n); p0 = 0.5 asks whether the sexes are balanced. Replace k and n with your own counts.
-{{?k=k}} {{?test=binomial-test}} using PollisDatasets
-{{?k=k}} {{?test=binomial-test}} sex = dataset("penguins").sex;
-{{?k=k}} {{?test=binomial-test}} k = count(isequal("female"), sex);
-{{?k=k}} {{?n=n}} {{?test=binomial-test}} n = count(!ismissing, sex);
-{{?a=a}} {{?b=b}} {{?c=c}} {{?d=d}} {{?test=fisher-exact-test}} a, b, c, d = 3, 1, 1, 3;  # Example data: Fisher (1935), the lady tasting tea. Rows: the 4 cups with milk poured first, the 4 with tea first; columns: her guess, milk first or tea first. Replace a, b, c, d with your own 2 x 2 counts.
-{{?x=x}} {{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} # Example data: Härdle (1991), the 272 waiting times (minutes) between eruptions of the Old Faithful geyser, standardised to mean 0 and standard deviation 1: with two peaks they are far from normal. Estimating the mean and standard deviation from the data makes the KS and Anderson-Darling p-values conservative. Replace x with your own sample.
-{{?x=x}} {{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} using PollisDatasets, Statistics
-{{?x=x}} {{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} waiting = Float64.(dataset("faithful").waiting);
-{{?x=x}} {{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} x = (waiting .- mean(waiting)) ./ std(waiting);
-{{?x=x}} {{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} # Example data: Henderson and Velleman (1981), Motor Trend 1974, weights (1000 lb) of the 19 cars with automatic (x) and the 13 with manual (y) transmissions. Replace x and y with your own samples.
-{{?x=x}} {{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} using PollisDatasets
-{{?x=x}} {{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} cars = dataset("mtcars");
-{{?x=x}} {{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} x = cars.wt[cars.am .== 0];
-{{?x=x}} {{?y=y}} {{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} y = cars.wt[cars.am .== 1];
-{{?x=x}} {{?test=sign-test|wilcoxon-signed-rank}} # Example data: Belenky et al. (2003), the change in mean reaction time (ms) of 18 drivers from day 0 to day 9 of sleep restricted to 3 hours a night; mu0 = 0 asks whether the restriction slowed them. Replace x with your own sample.
-{{?x=x}} {{?test=sign-test|wilcoxon-signed-rank}} using PollisDatasets
-{{?x=x}} {{?test=sign-test|wilcoxon-signed-rank}} study = dataset("sleepstudy"); rt = Dict((study.subject[i], study.days[i]) => study.reaction[i] for i in eachindex(study.reaction));
-{{?x=x}} {{?test=sign-test|wilcoxon-signed-rank}} x = [rt[(i, 9)] - rt[(i, 0)] for i in unique(study.subject)];
-{{?grp1=x, y, z}} {{?test=kruskal-wallis-test|fligner-killeen-test}} # Example data: Fisher (1936), sepal length (cm) of 50 irises of each species: setosa (x), versicolor (y) and virginica (z). Replace x, y, z with your own groups.
-{{?grp1=x, y, z}} {{?test=kruskal-wallis-test|fligner-killeen-test}} using PollisDatasets
-{{?grp1=x, y, z}} {{?test=kruskal-wallis-test|fligner-killeen-test}} flowers = dataset("iris");
-{{?grp1=x, y, z}} {{?test=kruskal-wallis-test|fligner-killeen-test}} x, y, z = (flowers.sepal_length[flowers.species .== sp] for sp in ("setosa", "versicolor", "virginica"));
-{{?x=x}} {{?test=permutation-test}} # Example data: simulated, 5 measurements from each of two normal populations whose means differ by 1.5. The exact test goes through all 10! = 3,628,800 orderings of the pooled values, so it suits only very small samples. Replace x and y with your own samples.
-{{?x=x}} {{?test=permutation-test}} using Random
-{{?x=x}} {{?test=permutation-test}} rng = Xoshiro(1); x = randn(rng, 5) .+ 1.5;
-{{?x=x}} {{?y=y}} {{?test=permutation-test}} y = randn(rng, 5);
-{{?test=binomial-test}} result = BinomialTest({{k}}, {{n}}, {{p0}})
+{{?test=binomial-test}} {{?data-binom=penguins}} # Example data: Gorman et al. (2014), Palmer penguins, the females (k) among the 333 penguins whose sex was recorded (n); p0 = 0.5 asks whether the sexes are balanced. Choose your own dataset, column and success in Data, Column and Success.
+{{?test=binomial-test}} using PollisDatasets
+{{?test=binomial-test}} outcomes = dataset("{{data-binom}}").{{col-binom}};
+{{?test=binomial-test}} k = count(v -> !ismissing(v) && string(v) == "{{success}}", outcomes);  # successes
+{{?test=binomial-test}} n = count(!ismissing, outcomes);  # trials: the values recorded
+{{?test=fisher-exact-test}} {{?a=3}} {{?b=1}} {{?c=1}} {{?d=3}} # Example data: Fisher (1935), the lady tasting tea. Rows: the 4 cups with milk poured first, the 4 with tea first; columns: her guess, milk first or tea first. Replace a, b, c, d with your own 2 x 2 counts.
+{{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} {{?data-faith=faithful}} # Example data: Härdle (1991), the 272 waiting times (minutes) between eruptions of the Old Faithful geyser, standardised to mean 0 and standard deviation 1: with two peaks they are far from normal. Estimating the mean and standard deviation from the data makes the KS and Anderson-Darling p-values conservative. Choose your own dataset and column in Data and Column.
+{{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} using PollisDatasets, Statistics
+{{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} data = dataset("{{data-faith}}");
+{{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} {{?data-faith=faithful}} waiting = Float64.(data.{{col-faith}});
+{{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} {{?data-faith=faithful}} x = (waiting .- mean(waiting)) ./ std(waiting);  # standardised
+{{?test=ks-one-sample-test|anderson-darling-test|shapiro-wilk-test}} {{?data-faith!=faithful}} x = collect(skipmissing(data.{{col-faith}}));  # the sample
+{{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} {{?data-wt=mtcars}} # Example data: Henderson and Velleman (1981), Motor Trend 1974, weights (1000 lb) of the 19 cars with automatic (x) and the 13 with manual (y) transmissions. Choose your own dataset, column and group in Data, Column and Group.
+{{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} using PollisDatasets
+{{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} data = dataset("{{data-wt}}");
+{{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} levels = sort(unique(skipmissing(data.{{group-wt}})));  # the two groups: x the rows of the first, y those of the second
+{{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} x = collect(skipmissing(data.{{col-wt}}[isequal.(data.{{group-wt}}, levels[1])]));
+{{?test=ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test}} y = collect(skipmissing(data.{{col-wt}}[isequal.(data.{{group-wt}}, levels[2])]));
+{{?test=sign-test|wilcoxon-signed-rank}} {{?data-sleep=sleepstudy}} # Example data: Belenky et al. (2003), the change in mean reaction time (ms) of 18 drivers from day 0 to day 9 of sleep restricted to 3 hours a night; mu0 = 0 asks whether the restriction slowed them. Choose your own dataset and column in Data and Column.
+{{?test=sign-test|wilcoxon-signed-rank}} using PollisDatasets
+{{?test=sign-test|wilcoxon-signed-rank}} data = dataset("{{data-sleep}}");
+{{?test=sign-test|wilcoxon-signed-rank}} {{?data-sleep=sleepstudy}} rt = Dict((data.subject[i], data.days[i]) => data.{{col-sleep}}[i] for i in eachindex(data.{{col-sleep}}));
+{{?test=sign-test|wilcoxon-signed-rank}} {{?data-sleep=sleepstudy}} x = [rt[(i, 9)] - rt[(i, 0)] for i in unique(data.subject)];  # each driver's change from day 0 to day 9
+{{?test=sign-test|wilcoxon-signed-rank}} {{?data-sleep!=sleepstudy}} x = collect(skipmissing(data.{{col-sleep}}));  # the sample
+{{?test=kruskal-wallis-test|fligner-killeen-test}} {{?data-iris=iris}} # Example data: Fisher (1936), sepal length (cm) of 50 irises of each species: setosa, versicolor and virginica. Choose your own dataset, column and group in Data, Column and Group.
+{{?test=kruskal-wallis-test|fligner-killeen-test}} using PollisDatasets
+{{?test=kruskal-wallis-test|fligner-killeen-test}} data = dataset("{{data-iris}}");
+{{?test=kruskal-wallis-test|fligner-killeen-test}} groups = [collect(skipmissing(data.{{col-iris}}[isequal.(data.{{group-iris}}, g)])) for g in unique(skipmissing(data.{{group-iris}}))];  # one sample per value of the group
+{{?test=permutation-test}} # Example data: simulated, 5 measurements from each of two normal populations whose means differ by 1.5. The exact test goes through all 10! = 3,628,800 orderings of the pooled values, so it suits only very small samples. Replace x and y with your own samples.
+{{?test=permutation-test}} using Random
+{{?test=permutation-test}} rng = Xoshiro(1); x = randn(rng, 5) .+ 1.5;
+{{?test=permutation-test}} y = randn(rng, 5);
+{{?test=binomial-test}} result = BinomialTest(k, n, {{p0}})
 {{?test=fisher-exact-test}} result = FisherExactTest({{a}}, {{b}}, {{c}}, {{d}})
-{{?test=ks-one-sample-test}} result = ExactOneSampleKSTest({{x}}, {{dist}})
-{{?test=ks-two-sample-test}} result = ApproximateTwoSampleKSTest({{x}}, {{y}})
-{{?test=sign-test}} result = SignTest({{x}}, {{mu01}})
-{{?test=wilcoxon-signed-rank}} result = SignedRankTest({{x}} .- {{mu01}})
-{{?test=mann-whitney-u-test}} result = MannWhitneyUTest({{x}}, {{y}})
-{{?test=kruskal-wallis-test}} result = KruskalWallisTest({{grp1}})
-{{?test=anderson-darling-test}} result = OneSampleADTest({{x}}, {{dist}})
-{{?test=fligner-killeen-test}} result = FlignerKilleenTest({{grp1}})
-{{?test=wald-wolfowitz-test}} result = WaldWolfowitzTest([i <= length({{x}}) for i in sortperm(vcat({{x}}, {{y}}))])  # runs of x and y in the pooled sample sorted by value
-{{?test=shapiro-wilk-test}} result = ShapiroWilkTest({{x}})
-{{?test=permutation-test}} result = ExactPermutationTest({{x}}, {{y}}, {{f}})
+{{?test=ks-one-sample-test}} result = ExactOneSampleKSTest(x, {{dist}})
+{{?test=ks-two-sample-test}} result = ApproximateTwoSampleKSTest(x, y)
+{{?test=sign-test}} result = SignTest(x, {{mu01}})
+{{?test=wilcoxon-signed-rank}} result = SignedRankTest(x .- {{mu01}})
+{{?test=mann-whitney-u-test}} result = MannWhitneyUTest(x, y)
+{{?test=kruskal-wallis-test}} result = KruskalWallisTest(groups...)
+{{?test=anderson-darling-test}} result = OneSampleADTest(x, {{dist}})
+{{?test=fligner-killeen-test}} result = FlignerKilleenTest(groups...)
+{{?test=wald-wolfowitz-test}} result = WaldWolfowitzTest([i <= length(x) for i in sortperm(vcat(x, y))])  # runs of x and y in the pooled sample sorted by value
+{{?test=shapiro-wilk-test}} result = ShapiroWilkTest(x)
+{{?test=permutation-test}} result = ExactPermutationTest(x, y, {{f}})
 display(result)  # full report, including the test statistic
 println("p-value:        ", pvalue(result))
 {{?test=binomial-test|fisher-exact-test|sign-test|wilcoxon-signed-rank|mann-whitney-u-test}} println("95% CI:         ", confint(result; level = 0.95))
@@ -611,32 +813,34 @@ println("p-value:        ", pvalue(result))
 model = "timeseries"
 code = '''
 using HypothesisTests
-{{?x=x}} {{?test=augmented-dickey-fuller}} # Example data: Federal Reserve H.15, the daily 10-year US Treasury yield (%), January 1962 to October 2026: does it wander like a random walk? Replace x with your own series.
-{{?x=x}} {{?test=augmented-dickey-fuller}} using PollisDatasets
-{{?x=x}} {{?test=augmented-dickey-fuller}} x = dataset("dgs10").yield;
-{{?x=x}} {{?test=ljung-box|box-pierce}} # Example data: Elton and Nicholson (1942), the log of the annual lynx trappings in the Mackenzie River district, 1821-1934, with a cycle of about ten years. Replace x with your own series.
-{{?x=x}} {{?test=ljung-box|box-pierce}} using PollisDatasets
-{{?x=x}} {{?test=ljung-box|box-pierce}} x = log.(dataset("lynxmackenzie").lynx);
-{{?x=x}} {{?test=jarque-bera}} # Example data: Yahoo! Finance via Kaggle, daily log returns of GameStop, February 2002 to May 2024, with the short squeeze of January 2021 in its tails. Replace x with your own series.
-{{?x=x}} {{?test=jarque-bera}} using PollisDatasets
-{{?x=x}} {{?test=jarque-bera}} x = diff(log.(dataset("gamestop").adj_close));
-{{?fitted=model}} {{?test=durbin-watson|breusch-godfrey|white-test}} # Example data: NOAA, monthly mean CO2 (ppm) at Mauna Loa, March 1958 to August 2026, with a straight-line trend fitted by least squares: the seasonal cycle and the curvature the line misses stay in the residuals. Replace model with your own fitted GLM.jl model.
-{{?fitted=model}} {{?test=durbin-watson|breusch-godfrey|white-test}} using PollisDatasets, GLM
-{{?fitted=model}} {{?test=durbin-watson|breusch-godfrey|white-test}} model = lm(@formula(average ~ decimal_date), dataset("co2"));
-{{?e1=e1}} {{?test=clark-west|diebold-mariano}} # Example data: Cobb (1978), the annual flow of the Nile at Aswan, 1871-1970, forecast one year ahead for 1901-1970: e1 are the errors of the historical mean (the smaller, nested model), e2 those of an AR(1) refitted by least squares each year. Replace e1 and e2 with your own forecast errors.
-{{?e1=e1}} {{?test=clark-west|diebold-mariano}} using PollisDatasets, Statistics
-{{?e1=e1}} {{?test=clark-west|diebold-mariano}} flow = Float64.(dataset("nile").flow);
-{{?e1=e1}} {{?test=clark-west|diebold-mariano}} e1 = [flow[t + 1] - mean(flow[1:t]) for t in 30:99];
-{{?e1=e1}} {{?e2=e2}} {{?test=clark-west|diebold-mariano}} e2 = [(b = [ones(t - 1) flow[1:t - 1]] \ flow[2:t]; flow[t + 1] - b[1] - b[2] * flow[t]) for t in 30:99];
-{{?test=augmented-dickey-fuller}} result = ADFTest({{x}}, {{det}}, {{lags1}})
-{{?test=durbin-watson}} result = DurbinWatsonTest(modelmatrix({{fitted}}), residuals({{fitted}}))  # regressors and residuals of the fitted model
-{{?test=ljung-box}} result = LjungBoxTest({{x}}, {{lags2}})
-{{?test=box-pierce}} result = BoxPierceTest({{x}}, {{lags2}})
-{{?test=breusch-godfrey}} result = BreuschGodfreyTest(modelmatrix({{fitted}}), residuals({{fitted}}), {{lags1}})  # regressors and residuals of the fitted model
-{{?test=jarque-bera}} result = JarqueBeraTest({{x}})
-{{?test=clark-west}} result = ClarkWestTest({{e1}}, {{e2}}, {{h}})
-{{?test=diebold-mariano}} result = DieboldMarianoTest({{e1}}, {{e2}})
-{{?test=white-test}} result = WhiteTest(modelmatrix({{fitted}}), residuals({{fitted}}))  # regressors and residuals of the fitted model
+{{?test=augmented-dickey-fuller}} {{?data-adf=dgs10}} # Example data: Federal Reserve H.15, the daily 10-year US Treasury yield (%), January 1962 to October 2026: does it wander like a random walk? Choose your own dataset and column in Data and Column.
+{{?test=augmented-dickey-fuller}} using PollisDatasets
+{{?test=augmented-dickey-fuller}} x = dataset("{{data-adf}}").{{col-adf}};  # the series, in time order
+{{?test=ljung-box|box-pierce}} {{?data-lynx=lynxmackenzie}} # Example data: Elton and Nicholson (1942), the log of the annual lynx trappings in the Mackenzie River district, 1821-1934, with a cycle of about ten years. Choose your own dataset and column in Data and Column.
+{{?test=ljung-box|box-pierce}} using PollisDatasets
+{{?test=ljung-box|box-pierce}} {{?data-lynx=lynxmackenzie}} x = log.(dataset("{{data-lynx}}").{{col-lynx}});  # the log of the trappings
+{{?test=ljung-box|box-pierce}} {{?data-lynx!=lynxmackenzie}} x = dataset("{{data-lynx}}").{{col-lynx}};  # the series, in time order
+{{?test=jarque-bera}} {{?data-jb=gamestop}} # Example data: Yahoo! Finance via Kaggle, daily log returns of GameStop, February 2002 to May 2024, with the short squeeze of January 2021 in its tails. Choose your own dataset and column in Data and Column.
+{{?test=jarque-bera}} using PollisDatasets
+{{?test=jarque-bera}} {{?data-jb=gamestop}} x = diff(log.(dataset("{{data-jb}}").{{col-jb}}));  # the log returns
+{{?test=jarque-bera}} {{?data-jb!=gamestop}} x = dataset("{{data-jb}}").{{col-jb}};  # the series, in time order
+{{?test=durbin-watson|breusch-godfrey|white-test}} {{?data-reg=co2}} # Example data: NOAA, monthly mean CO2 (ppm) at Mauna Loa, March 1958 to August 2026, with a straight-line trend fitted by least squares: the seasonal cycle and the curvature the line misses stay in the residuals. Choose your own dataset and formula in Data and Formula.
+{{?test=durbin-watson|breusch-godfrey|white-test}} using PollisDatasets, GLM
+{{?test=durbin-watson|breusch-godfrey|white-test}} model = lm(@formula({{formula-reg}}), dataset("{{data-reg}}"));
+{{?test=clark-west|diebold-mariano}} {{?data-fc=nile}} # Example data: Cobb (1978), the annual flow of the Nile at Aswan, 1871-1970, forecast one year ahead for 1901-1970: e1 are the errors of the historical mean (the smaller, nested model), e2 those of an AR(1) refitted by least squares each year. Choose your own dataset and column in Data and Column.
+{{?test=clark-west|diebold-mariano}} using PollisDatasets, Statistics
+{{?test=clark-west|diebold-mariano}} series = Float64.(dataset("{{data-fc}}").{{col-fc}});
+{{?test=clark-west|diebold-mariano}} e1 = [series[t + 1] - mean(series[1:t]) for t in 30:length(series) - 1];  # errors of the historical mean, one period ahead
+{{?test=clark-west|diebold-mariano}} e2 = [(b = [ones(t - 1) series[1:t - 1]] \ series[2:t]; series[t + 1] - b[1] - b[2] * series[t]) for t in 30:length(series) - 1];  # errors of an AR(1) refitted each period
+{{?test=augmented-dickey-fuller}} result = ADFTest(x, {{det}}, {{lags1}})
+{{?test=durbin-watson}} result = DurbinWatsonTest(modelmatrix(model), residuals(model))  # regressors and residuals of the fitted model
+{{?test=ljung-box}} result = LjungBoxTest(x, {{lags2}})
+{{?test=box-pierce}} result = BoxPierceTest(x, {{lags2}})
+{{?test=breusch-godfrey}} result = BreuschGodfreyTest(modelmatrix(model), residuals(model), {{lags1}})  # regressors and residuals of the fitted model
+{{?test=jarque-bera}} result = JarqueBeraTest(x)
+{{?test=clark-west}} result = ClarkWestTest(e1, e2, {{h}})
+{{?test=diebold-mariano}} result = DieboldMarianoTest(e1, e2)
+{{?test=white-test}} result = WhiteTest(modelmatrix(model), residuals(model))  # regressors and residuals of the fitted model
 display(result)  # full report, including the test statistic
 println("p-value:        ", pvalue(result))
 '''
@@ -645,22 +849,26 @@ println("p-value:        ", pvalue(result))
 model = "multivariate"
 code = '''
 using HypothesisTests
-{{?X=X}} {{?test=hotelling-s-t}} # Example data: Belenky et al. (2003), for each of 18 drivers the change in mean reaction time (ms) from day 0 to day 5 and to day 9 of sleep restricted to 3 hours a night, one driver per row; mu0 = [0.0, 0.0] asks whether either changed. Replace X with your own n x p matrix.
-{{?X=X}} {{?test=hotelling-s-t}} using PollisDatasets
-{{?X=X}} {{?test=hotelling-s-t}} study = dataset("sleepstudy"); rt = Dict((study.subject[i], study.days[i]) => study.reaction[i] for i in eachindex(study.reaction));
-{{?X=X}} {{?test=hotelling-s-t}} X = [rt[(i, day)] - rt[(i, 0)] for i in unique(study.subject), day in (5, 9)];
-{{?grp2=X1, X2}} {{?test=equality-of-covariance}} # Example data: Fisher (1936), the four sepal and petal measurements (cm) of 50 setosa (X1) and 50 versicolor (X2) irises, one flower per row. Replace X1, X2 with your own matrices.
-{{?grp2=X1, X2}} {{?test=equality-of-covariance}} using PollisDatasets
-{{?grp2=X1, X2}} {{?test=equality-of-covariance}} flowers = dataset("iris"); M = hcat(flowers.sepal_length, flowers.sepal_width, flowers.petal_length, flowers.petal_width);
-{{?grp2=X1, X2}} {{?test=equality-of-covariance}} X1 = M[flowers.species .== "setosa", :]; X2 = M[flowers.species .== "versicolor", :];
-{{?x=x}} {{?test=correlation-test}} # Example data: Galton (1886), the midparent heights (x) and adult heights (y) in inches of 934 children of 205 families. Replace x and y with your own paired samples.
-{{?x=x}} {{?test=correlation-test}} using PollisDatasets
-{{?x=x}} {{?test=correlation-test}} heights = dataset("galton");
-{{?x=x}} {{?test=correlation-test}} x = heights.midparent_height;
-{{?x=x}} {{?y=y}} {{?test=correlation-test}} y = heights.child_height;
-{{?test=hotelling-s-t}} result = OneSampleHotellingT2Test({{X}}, {{mu02}})
-{{?test=equality-of-covariance}} result = BartlettTest({{grp2}})  # two data matrices, observations in rows
-{{?test=correlation-test}} result = CorrelationTest({{x}}, {{y}})
+{{?test=hotelling-s-t}} {{?data-hot=sleepstudy}} # Example data: Belenky et al. (2003), for each of 18 drivers the change in mean reaction time (ms) from day 0 to day 5 and to day 9 of sleep restricted to 3 hours a night, one driver per row; mu0 = [0.0, 0.0] asks whether either changed. Choose your own dataset and columns in Data and Columns.
+{{?test=hotelling-s-t}} using PollisDatasets
+{{?test=hotelling-s-t}} data = dataset("{{data-hot}}");
+{{?test=hotelling-s-t}} {{?data-hot=sleepstudy}} rt = Dict((data.subject[i], data.days[i]) => data.{{cols-hot}}[i] for i in eachindex(data.{{cols-hot}}));
+{{?test=hotelling-s-t}} {{?data-hot=sleepstudy}} X = [rt[(i, day)] - rt[(i, 0)] for i in unique(data.subject), day in (5, 9)];  # each driver's changes to day 5 and to day 9
+{{?test=hotelling-s-t}} {{?data-hot!=sleepstudy}} X = reduce(hcat, [getproperty(data, Symbol(c)) for c in split("{{cols-hot}}", [',', ' ']; keepempty = false)]);  # one column per variable
+{{?test=equality-of-covariance}} {{?data-cov=iris}} # Example data: Fisher (1936), the four sepal and petal measurements (cm) of 50 setosa (X1) and 50 versicolor (X2) irises, one flower per row. Choose your own dataset, columns and group in Data, Columns and Group.
+{{?test=equality-of-covariance}} using PollisDatasets
+{{?test=equality-of-covariance}} data = dataset("{{data-cov}}");
+{{?test=equality-of-covariance}} M = reduce(hcat, [getproperty(data, Symbol(c)) for c in split("{{cols-cov}}", [',', ' ']; keepempty = false)]);  # one column per variable
+{{?test=equality-of-covariance}} levels = unique(data.{{group-cov}});  # X1 the rows of the first value, X2 those of the second
+{{?test=equality-of-covariance}} X1 = M[data.{{group-cov}} .== levels[1], :]; X2 = M[data.{{group-cov}} .== levels[2], :];
+{{?test=correlation-test}} {{?data-cor=galton}} # Example data: Galton (1886), the midparent heights (x) and adult heights (y) in inches of 934 children of 205 families. Choose your own dataset and columns in Data, Column x and Column y.
+{{?test=correlation-test}} using PollisDatasets
+{{?test=correlation-test}} data = dataset("{{data-cor}}");
+{{?test=correlation-test}} x = data.{{col-cor-x}};
+{{?test=correlation-test}} y = data.{{col-cor-y}};
+{{?test=hotelling-s-t}} result = OneSampleHotellingT2Test(X, {{mu02}})
+{{?test=equality-of-covariance}} result = BartlettTest(X1, X2)  # two data matrices, observations in rows
+{{?test=correlation-test}} result = CorrelationTest(x, y)
 display(result)  # full report, including the test statistic
 println("p-value:        ", pvalue(result))
 {{?test=correlation-test}} println("95% CI:         ", confint(result, 0.95))
@@ -677,9 +885,9 @@ label = "Plot the Samples"
 desc = "Overlaid histograms of the samples being tested (time series tests: the series itself), with each sample mean marked"
 code = '''
 using Plots, Statistics
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 {{?model=timeseries}} plot(samples[1], lw=1.2, label=false, xlabel="t", title="Series")
 {{?model!=timeseries}} plot(title="Samples", xlabel="value", ylabel="density")
@@ -693,9 +901,9 @@ label = "Box Plots"
 desc = "Box plots with the individual points: location, spread, skew and outliers of each sample at a glance"
 code = '''
 using StatsPlots
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 g = reduce(vcat, [fill("sample $i", length(s)) for (i, s) in enumerate(samples)])
 v = reduce(vcat, samples)
@@ -713,9 +921,9 @@ label = "Check Test Assumptions"
 desc = "Per-sample size, Jarque-Bera normality p-value and standard deviation, plus Levene's test for equal variances: t-tests and ANOVA assume normal samples, the pooled versions also equal variances"
 code = '''
 using HypothesisTests, Statistics
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 for (i, s) in enumerate(samples)
     println("sample $i: n = ", length(s), "   sd = ", round(std(s), digits=4), "   normality (Jarque-Bera) p = ", round(pvalue(JarqueBeraTest(s)), digits=4))
@@ -729,9 +937,9 @@ label = "Normal Q-Q Plots"
 desc = "One normal Q-Q plot per sample: points bending away from the line show skew or heavy tails"
 code = '''
 using Plots, Distributions, Statistics
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 plot([begin
     z = sort((s .- mean(s)) ./ std(s)); q = quantile.(Normal(), ((1:length(z)) .- 0.5) ./ length(z))
@@ -751,9 +959,9 @@ desc = "Resamples the data at 0.5x to 3x the current sample size and reruns the 
 code = '''
 using HypothesisTests, Random, Plots
 {{?model=timeseries}} error("Resampling observations breaks the time ordering: not available for time series tests")
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 {{?test=one-sample-t-test}} testfun = s -> OneSampleTTest(s[1], {{mu01}})
 {{?test=two-sample-t-test}} testfun = s -> EqualVarianceTTest(s[1], s[2])
@@ -788,9 +996,9 @@ desc = "Percentile bootstrap interval (5,000 resamples) for the effect: the mean
 code = '''
 using Random, Statistics
 {{?model=timeseries}} error("Resampling observations breaks the time ordering: not available for time series tests")
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 effect = length(samples) == 1 ? (s -> mean(s[1]) - {{mu01}}) : length(samples) == 2 ? (s -> mean(s[1]) - mean(s[2])) : (s -> maximum(mean.(s)) - minimum(mean.(s)))
 rng = MersenneTwister(1)
@@ -806,7 +1014,7 @@ code = '''
 using Bootstrap, Statistics, Random
 {{?test!=one-sample-t-test|one-sample-z-test|sign-test|wilcoxon-signed-rank}} error("This action covers one-sample location tests: use Bootstrap Confidence Interval for two or more samples")
 Random.seed!(1)  # Bootstrap.jl draws with the global RNG
-x = Float64.({{x}})
+x = Float64.(x)
 {{?test=one-sample-t-test|one-sample-z-test}} stat = v -> mean(v) - {{mu01}}  # the effect the test measures
 {{?test=sign-test|wilcoxon-signed-rank}} stat = v -> median(v) - {{mu01}}
 bs = bootstrap(stat, x, BasicSampling(5000))
@@ -827,9 +1035,9 @@ label = "Parametric vs Nonparametric"
 desc = "Runs the parametric tests and their rank-based counterparts on the same samples: agreement makes the conclusion robust, disagreement points to violated assumptions"
 code = '''
 using HypothesisTests
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 k = length(samples); x = samples[1]
 tests = k == 1 ? ["one-sample t" => OneSampleTTest(x, {{mu01}}), "Wilcoxon signed-rank" => SignedRankTest(x .- {{mu01}}), "sign" => SignTest(x, {{mu01}})] :
@@ -844,9 +1052,9 @@ label = "Permutation p-Value"
 desc = "Distribution-free p-value from 10,000 random relabellings (sign flips for one sample): needs no normality assumption"
 code = '''
 using HypothesisTests, Random, Statistics
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 rng = MersenneTwister(1); B = 10_000
 if length(samples) == 1
@@ -870,9 +1078,9 @@ label = "Effect Size"
 desc = "How large the difference is, not just whether it is significant: Cohen's d for one sample, Hedges' g for two, eta-squared for several (d: 0.2 small, 0.5 medium, 0.8 large)"
 code = '''
 using Statistics
-{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [{{x}}]
-{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [{{x}}, {{y}}]
-{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = [{{grp1}}]
+{{?test=one-sample-t-test|one-sample-z-test|ks-one-sample-test|sign-test|wilcoxon-signed-rank|anderson-darling-test|shapiro-wilk-test|jarque-bera|augmented-dickey-fuller|ljung-box|box-pierce}} samples = [x]
+{{?test=two-sample-t-test|welch-t-test|two-sample-z-test|f-test|ks-two-sample-test|mann-whitney-u-test|wald-wolfowitz-test|permutation-test}} samples = [x, y]
+{{?test=one-way-anova|levene-s-test|brown-forsythe-test|kruskal-wallis-test|fligner-killeen-test}} samples = groups
 {{?test=chi-squared-test|power-divergence-test|multinomial-lr-test|binomial-test|fisher-exact-test|durbin-watson|breusch-godfrey|clark-west|diebold-mariano|white-test|hotelling-s-t|equality-of-covariance|correlation-test}} error("This action works on raw samples (location, scale and distribution tests): not available for the selected test")
 k = length(samples); n = length.(samples)
 if k == 1
