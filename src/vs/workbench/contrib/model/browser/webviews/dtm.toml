@@ -145,21 +145,27 @@ text = "BM25"
 detail = "probabilistic extension of TF-IDF with document-length normalisation; standard in information retrieval"
 
 [[inputs]]
-id = "corpus"
-label = "Corpus variable"
-tooltip = "A Julia vector of strings, one per document (e.g. a Vector{String} or a TextAnalysis.jl Corpus). The default, docs, is the text of The Pollis Guide from PollisDatasets, one document per section."
-default = "docs"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row. The default: The Pollis Guide, one row per section."
+default = "pollis_guide"
+
+[[inputs]]
+id = "text"
+label = "Text Column"
+tooltip = "Column of the documents' text. The default: text, the text of each section."
+default = "text"
 
 [[codeBranches]]
 model = "dtm"
 code = '''
 using TextAnalysis
-{{?corpus=docs}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=docs}} guide = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
-{{?corpus=docs}} docs = guide.text;  # 130 sections on 19 topics. Replace it with your own vector of strings.
+{{?data=pollis_guide}} docs = dataset("pollis_guide").{{text}};  # The Pollis Guide, 130 sections on 19 topics; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} docs = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # wrap strings as StringDocuments
+crps    = Corpus(map(StringDocument, docs))  # wrap strings as StringDocuments
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary from corpus
 m       = DocumentTermMatrix(crps)  # sparse DTM (D x V)
@@ -172,12 +178,12 @@ dtm(m, :sparse)  # sparse representation
 model = "tfidf"
 code = '''
 using TextAnalysis
-{{?corpus=docs}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=docs}} guide = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
-{{?corpus=docs}} docs = guide.text;  # 130 sections on 19 topics. Replace it with your own vector of strings.
+{{?data=pollis_guide}} docs = dataset("pollis_guide").{{text}};  # The Pollis Guide, 130 sections on 19 topics; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} docs = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # wrap strings as StringDocuments
+crps    = Corpus(map(StringDocument, docs))  # wrap strings as StringDocuments
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary from corpus
 m       = DocumentTermMatrix(crps)  # sparse DTM
@@ -189,12 +195,12 @@ weights = tf_idf(m)  # TF-IDF weighted matrix (D x V)
 model = "bm25"
 code = '''
 using TextAnalysis
-{{?corpus=docs}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=docs}} guide = dataset("pollis_guide");  # The Pollis Guide, one row per section; datasetinfo("pollis_guide") describes it
-{{?corpus=docs}} docs = guide.text;  # 130 sections on 19 topics. Replace it with your own vector of strings.
+{{?data=pollis_guide}} docs = dataset("pollis_guide").{{text}};  # The Pollis Guide, 130 sections on 19 topics; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} docs = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # wrap strings as StringDocuments
+crps    = Corpus(map(StringDocument, docs))  # wrap strings as StringDocuments
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary from corpus
 m       = DocumentTermMatrix(crps)  # sparse DTM
@@ -213,7 +219,7 @@ desc = "Top-N most frequent terms across the corpus"
 code = '''
 using TextAnalysis, Plots
 
-crps = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 lex  = lexicon(crps)  # term => count dictionary
@@ -229,7 +235,7 @@ desc = "Heatmap of TF-IDF weights (documents x terms)"
 code = '''
 using TextAnalysis, Plots
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps    = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m       = DocumentTermMatrix(crps)  # DTM
@@ -249,7 +255,7 @@ desc = "Fraction of zero entries in the DTM"
 code = '''
 using TextAnalysis, SparseArrays
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps    = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m       = DocumentTermMatrix(crps)  # DTM
@@ -266,7 +272,7 @@ desc = "Total vocabulary size and mean document statistics"
 code = '''
 using TextAnalysis, Statistics
 
-crps = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 
@@ -287,7 +293,7 @@ desc = "Represent a new query document as a raw count vector over the corpus voc
 code = '''
 using TextAnalysis
 
-crps  = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps  = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m     = DocumentTermMatrix(crps)  # DTM
@@ -304,7 +310,7 @@ desc = "Find the most similar documents to a query"
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps    = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m       = DocumentTermMatrix(crps)  # DTM
@@ -328,7 +334,7 @@ desc = "Side-by-side raw counts and TF-IDF weights for the first 10 terms"
 code = '''
 using TextAnalysis
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps    = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m       = DocumentTermMatrix(crps)  # DTM
@@ -347,7 +353,7 @@ desc = "Compare TF-IDF and BM25 rankings for a query"
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps     = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps     = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m        = DocumentTermMatrix(crps)  # DTM
@@ -376,7 +382,7 @@ desc = "Highest TF-IDF terms for the first 5 documents"
 code = '''
 using TextAnalysis
 
-crps    = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps    = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m       = DocumentTermMatrix(crps)  # DTM
@@ -396,7 +402,7 @@ desc = "Inverse document frequency for each vocabulary term"
 code = '''
 using TextAnalysis
 
-crps  = Corpus(map(StringDocument, {{corpus}}))  # build corpus
+crps  = Corpus(map(StringDocument, docs))  # build corpus
 prepare!(crps, strip_punctuation | strip_case | strip_stopwords)  # remove punctuation, lowercase, drop common words
 update_lexicon!(crps)  # build vocabulary
 m     = DocumentTermMatrix(crps)  # DTM
