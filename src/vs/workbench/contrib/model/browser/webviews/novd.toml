@@ -171,17 +171,31 @@ context = "A series with a known in-control baseline"
 purpose = "Detect small, sustained shifts in the mean as they happen"
 
 [[inputs]]
-id = "train"
-label = "Training Data"
-tooltip = "Clean training data containing only normal observations, as an n x p matrix, e.g. X_train\nThe default trains on wines of two cultivars from the Wine Recognition data in PollisDatasets and tests on held-out wines of those cultivars and on every wine of the third, the novel ones."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each."
+default = "wine"
 models = ["ocsvm", "gauss"]
 
 [[inputs]]
-id = "test"
-label = "Test Data"
-tooltip = "New observations to check for novelty, with the same columns as the training data, e.g. X_test"
-default = "X_test"
+id = "class-col"
+label = "Class"
+tooltip = "Column of the class of each row; the class is never a feature."
+default = "cultivar"
+models = ["ocsvm", "gauss"]
+
+[[inputs]]
+id = "novel"
+label = "Novel Class"
+tooltip = "Value of the class left out of training: its rows are the novelties to detect. Every fifth row of the other classes is held out with them, as normal new data."
+default = "3"
+models = ["ocsvm", "gauss"]
+
+[[inputs]]
+id = "plot-cols"
+label = "Plotted Columns"
+tooltip = "The two columns plotted, separated by a comma; the other columns follow them as features."
+default = "flavanoids, color_intensity"
 models = ["ocsvm", "gauss"]
 
 [[inputs]]
@@ -199,17 +213,31 @@ default = "0.01"
 models = ["gauss"]
 
 [[inputs]]
-id = "baseline"
-label = "Baseline"
-tooltip = "Clean in-control series used to estimate the normal mean and standard deviation, e.g. x_baseline\nThe default is the Nile's annual flow at Aswan in PollisDatasets: the years 1871-1890 as the baseline, and the whole series, which fell around 1898, monitored."
-default = "x_baseline"
+id = "data-cusum"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per period. The default: Cobb (1978), the annual flow of the Nile at Aswan, 1871-1970, which fell around 1898."
+default = "nile"
 models = ["cusum"]
 
 [[inputs]]
-id = "series"
-label = "Series"
-tooltip = "The series to monitor, e.g. x_new"
-default = "x_new"
+id = "col-cusum"
+label = "Column"
+tooltip = "Column of the series to monitor."
+default = "flow"
+models = ["cusum"]
+
+[[inputs]]
+id = "time-cusum"
+label = "Time"
+tooltip = "Column of the periods."
+default = "year"
+models = ["cusum"]
+
+[[inputs]]
+id = "baseline-end"
+label = "Baseline Until"
+tooltip = "Last period of the in-control baseline, from which the normal mean and standard deviation are estimated."
+default = "1890"
 models = ["cusum"]
 
 [[inputs]]
@@ -230,18 +258,21 @@ models = ["cusum"]
 model = "ocsvm"
 code = '''
 using LIBSVM, Statistics
-{{?train=X_train}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?train=X_train}} w = dataset("wine");  # 178 Italian wines of three cultivars (Aeberhard and Forina 1992). Replace it with your own data.
-{{?train=X_train}} feats = [:flavanoids; :color_intensity; [k for k in keys(w) if !(k in (:cultivar, :flavanoids, :color_intensity))]];  # 13 measurements, the two plotted first
-{{?train=X_train}} X = reduce(hcat, [float.(w[k]) for k in feats]);  # wines in rows
-{{?train=X_train}} known = findall(w.cultivar .!= 3); held = known[5:5:end];  # cultivars 1 and 2 are normal; every fifth such wine held out
-{{?train=X_train}} X_train = X[setdiff(known, held), :];  # train on normal wines only
-{{?train=X_train}} X_test = X[[held; findall(w.cultivar .== 3)], :];  # the held-out normal wines, then all of cultivar 3, never seen in training
+{{?data=wine}} w = dataset("wine");  # 178 Italian wines of three cultivars (Aeberhard and Forina 1992); datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+plotted = Symbol.(split("{{plot-cols}}", [',', ' ']; keepempty = false));  # the two columns plotted
+feats = [plotted; [k for k in keys(w) if !(k in plotted) && k != :{{class-col}}]];  # every column but the class, the two plotted first
+X = reduce(hcat, [float.(w[k]) for k in feats]);  # observations in rows
+novel = string.(w.{{class-col}}) .== "{{novel}}";  # the rows of the class never seen in training
+known = findall(.!novel); held = known[5:5:end];  # the other classes are normal; every fifth such row held out
+X_train = X[setdiff(known, held), :];  # train on normal rows only
+X_test = X[[held; findall(novel)], :];  # the held-out normal rows, then all of the novel class
 
-mu, sd = mean({{train}}, dims=1), std({{train}}, dims=1)
-Ztrain = permutedims(({{train}} .- mu) ./ sd)  # standardise; LIBSVM expects observations in columns
-Ztest  = permutedims(({{test}} .- mu) ./ sd)  # same scaling as the training data
+mu, sd = mean(X_train, dims=1), std(X_train, dims=1)
+Ztrain = permutedims((X_train .- mu) ./ sd)  # standardise; LIBSVM expects observations in columns
+Ztest  = permutedims((X_test .- mu) ./ sd)  # same scaling as the training data
 
 model = svmtrain(Ztrain; svmtype=OneClassSVM, nu={{nu}})  # RBF boundary around the normal data
 inside, dec = svmpredict(model, Ztest)  # true = inside the boundary
@@ -254,20 +285,23 @@ println("Novel points: ", sum(is_novel), " of ", length(is_novel))
 model = "gauss"
 code = '''
 using Statistics, LinearAlgebra, Distributions
-{{?train=X_train}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?train=X_train}} w = dataset("wine");  # 178 Italian wines of three cultivars (Aeberhard and Forina 1992). Replace it with your own data.
-{{?train=X_train}} feats = [:flavanoids; :color_intensity; [k for k in keys(w) if !(k in (:cultivar, :flavanoids, :color_intensity))]];  # 13 measurements, the two plotted first
-{{?train=X_train}} X = reduce(hcat, [float.(w[k]) for k in feats]);  # wines in rows
-{{?train=X_train}} known = findall(w.cultivar .!= 3); held = known[5:5:end];  # cultivars 1 and 2 are normal; every fifth such wine held out
-{{?train=X_train}} X_train = X[setdiff(known, held), :];  # train on normal wines only
-{{?train=X_train}} X_test = X[[held; findall(w.cultivar .== 3)], :];  # the held-out normal wines, then all of cultivar 3, never seen in training
+{{?data=wine}} w = dataset("wine");  # 178 Italian wines of three cultivars (Aeberhard and Forina 1992); datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+plotted = Symbol.(split("{{plot-cols}}", [',', ' ']; keepempty = false));  # the two columns plotted
+feats = [plotted; [k for k in keys(w) if !(k in plotted) && k != :{{class-col}}]];  # every column but the class, the two plotted first
+X = reduce(hcat, [float.(w[k]) for k in feats]);  # observations in rows
+novel = string.(w.{{class-col}}) .== "{{novel}}";  # the rows of the class never seen in training
+known = findall(.!novel); held = known[5:5:end];  # the other classes are normal; every fifth such row held out
+X_train = X[setdiff(known, held), :];  # train on normal rows only
+X_test = X[[held; findall(novel)], :];  # the held-out normal rows, then all of the novel class
 
-mu     = vec(mean({{train}}, dims=1))  # training mean vector
-SigInv = inv(cov({{train}}))  # inverse training covariance
-scores = [dot(x .- mu, SigInv * (x .- mu)) for x in eachrow({{test}})]  # squared Mahalanobis distance
+mu     = vec(mean(X_train, dims=1))  # training mean vector
+SigInv = inv(cov(X_train))  # inverse training covariance
+scores = [dot(x .- mu, SigInv * (x .- mu)) for x in eachrow(X_test)]  # squared Mahalanobis distance
 
-threshold = quantile(Chisq(size({{train}}, 2)), 1 - {{alpha}})  # chi-square with p degrees of freedom (exact only for the true mean and covariance; plug-in estimates make it approximate for small training sets)
+threshold = quantile(Chisq(size(X_train, 2)), 1 - {{alpha}})  # chi-square with p degrees of freedom (exact only for the true mean and covariance; plug-in estimates make it approximate for small training sets)
 is_novel  = scores .> threshold
 println("Novel points: ", sum(is_novel), " of ", length(is_novel))
 '''
@@ -276,14 +310,15 @@ println("Novel points: ", sum(is_novel), " of ", length(is_novel))
 model = "cusum"
 code = '''
 using Statistics
-{{?baseline=x_baseline}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?baseline=x_baseline}} nile = dataset("nile");  # annual flow of the Nile at Aswan, 1871-1970, which fell around 1898 (Cobb 1978). Replace it with your own data.
-{{?baseline=x_baseline}} x_baseline = nile.flow[nile.year .<= 1890];  # 1871-1890, before the change
-{{?baseline=x_baseline}} x_new = nile.flow;  # the whole series, monitored year by year
+{{?data-cusum=nile}} series = dataset("nile");  # annual flow of the Nile at Aswan, 1871-1970, which fell around 1898 (Cobb 1978); datasetinfo("nile") describes the columns
+{{?data-cusum!=nile}} series = dataset("{{data-cusum}}");  # datasetinfo("{{data-cusum}}") describes the columns
+x_baseline = series.{{col-cusum}}[series.{{time-cusum}} .<= {{baseline-end}}];  # the in-control baseline, up to {{baseline-end}}
+x_new = series.{{col-cusum}};  # the whole series, monitored period by period
 
-mu0, sigma0 = mean({{baseline}}), std({{baseline}})  # in-control mean and standard deviation
-z = ({{series}} .- mu0) ./ sigma0  # standardised series
+mu0, sigma0 = mean(x_baseline), std(x_baseline)  # in-control mean and standard deviation
+z = (x_new .- mu0) ./ sigma0  # standardised series
 k, h = {{k}}, {{h}}
 
 S_up, S_down = zeros(length(z)), zeros(length(z))  # upper and lower CUSUM statistics
@@ -307,9 +342,9 @@ desc = "Test points coloured by novelty, or the monitoring statistic over time"
 code = '''
 using Plots
 
-{{?model=ocsvm|gauss}}scatter({{train}}[:, 1], {{train}}[:, 2], color=:lightgray, markerstrokewidth=0, label="Training", xlabel="Feature 1", ylabel="Feature 2")
-{{?model=ocsvm|gauss}}scatter!({{test}}[.!is_novel, 1], {{test}}[.!is_novel, 2], color=:blue, markerstrokewidth=0, label="Normal")
-{{?model=ocsvm|gauss}}scatter!({{test}}[is_novel, 1], {{test}}[is_novel, 2], color=:red, marker=:star5, label="Novel")
+{{?model=ocsvm|gauss}}scatter(X_train[:, 1], X_train[:, 2], color=:lightgray, markerstrokewidth=0, label="Training", xlabel="Feature 1", ylabel="Feature 2")
+{{?model=ocsvm|gauss}}scatter!(X_test[.!is_novel, 1], X_test[.!is_novel, 2], color=:blue, markerstrokewidth=0, label="Normal")
+{{?model=ocsvm|gauss}}scatter!(X_test[is_novel, 1], X_test[is_novel, 2], color=:red, marker=:star5, label="Novel")
 {{?model=cusum}}plot([S_up S_down], label=["Upper CUSUM" "Lower CUSUM"], xlabel="Time", ylabel="S(t)")
 {{?model=cusum}}hline!([h], color=:red, linestyle=:dash, label="Threshold h")
 '''
@@ -327,7 +362,7 @@ using Statistics
 
 {{?model=ocsvm}}inside_train, _ = svmpredict(model, Ztrain)
 {{?model=ocsvm}}println("Training points outside the boundary: ", round(100 * mean(.!inside_train), digits=1), "% (nu = {{nu}})")
-{{?model=gauss}}train_scores = [dot(x .- mu, SigInv * (x .- mu)) for x in eachrow({{train}})]
+{{?model=gauss}}train_scores = [dot(x .- mu, SigInv * (x .- mu)) for x in eachrow(X_train)]
 {{?model=gauss}}println("Training points above the threshold: ", round(100 * mean(train_scores .> threshold), digits=1), "% (alpha = {{alpha}})")
 {{?model=cusum}}run_lengths = map(1:2000) do _  # simulated in-control run lengths
 {{?model=cusum}}	s_up, s_down, t = 0.0, 0.0, 0
@@ -351,7 +386,7 @@ desc = "Score a stream one observation at a time"
 code = '''
 using OnlineStats, Statistics
 
-{{?model=ocsvm|gauss}}stream = eachrow({{test}})  # replace with your incoming observations
+{{?model=ocsvm|gauss}}stream = eachrow(X_test)  # replace with your incoming observations
 {{?model=ocsvm|gauss}}rate = OnlineStats.fit!(Mean(), Float64[])  # running fraction of novel points
 {{?model=ocsvm|gauss}}for x in stream
 {{?model=ocsvm}}	novel = !svmpredict(model, reshape((collect(x) .- vec(mu)) ./ vec(sd), :, 1))[1][1]
@@ -359,10 +394,10 @@ using OnlineStats, Statistics
 {{?model=ocsvm|gauss}}	OnlineStats.fit!(rate, novel)
 {{?model=ocsvm|gauss}}end
 {{?model=ocsvm|gauss}}println("Novel fraction so far: ", round(OnlineStats.value(rate), digits=3), " over ", OnlineStats.nobs(rate), " points")
-{{?model=cusum}}stats = OnlineStats.fit!(Series(Mean(), Variance()), {{baseline}})  # single pass over the baseline
+{{?model=cusum}}stats = OnlineStats.fit!(Series(Mean(), Variance()), x_baseline)  # single pass over the baseline
 {{?model=cusum}}m0, s0 = OnlineStats.value(stats.stats[1]), sqrt(OnlineStats.value(stats.stats[2]))  # in-control mean and standard deviation
 {{?model=cusum}}let s_up = 0.0, s_down = 0.0
-{{?model=cusum}}	for (t, x) in enumerate({{series}})  # replace with your incoming observations
+{{?model=cusum}}	for (t, x) in enumerate(x_new)  # replace with your incoming observations
 {{?model=cusum}}		s_up, s_down = max(0.0, s_up + (x - m0) / s0 - {{k}}), max(0.0, s_down - (x - m0) / s0 - {{k}})
 {{?model=cusum}}		if max(s_up, s_down) > {{h}}
 {{?model=cusum}}			println("Alarm at step ", t); break
@@ -382,11 +417,11 @@ desc = "OC-SVM against the Gaussian detector, or CUSUM tuned for small against l
 code = '''
 using LIBSVM, Statistics, LinearAlgebra, Distributions
 
-{{?model=ocsvm|gauss}}mu_g, SigInv_g = vec(mean({{train}}, dims=1)), inv(cov({{train}}))
-{{?model=ocsvm|gauss}}gauss_novel = [dot(x .- mu_g, SigInv_g * (x .- mu_g)) for x in eachrow({{test}})] .> quantile(Chisq(size({{train}}, 2)), 0.99)
-{{?model=ocsvm|gauss}}mu_s, sd_s = mean({{train}}, dims=1), std({{train}}, dims=1)
-{{?model=ocsvm|gauss}}svm = svmtrain(permutedims(({{train}} .- mu_s) ./ sd_s); svmtype=OneClassSVM, nu=0.05)
-{{?model=ocsvm|gauss}}svm_novel = .!svmpredict(svm, permutedims(({{test}} .- mu_s) ./ sd_s))[1]
+{{?model=ocsvm|gauss}}mu_g, SigInv_g = vec(mean(X_train, dims=1)), inv(cov(X_train))
+{{?model=ocsvm|gauss}}gauss_novel = [dot(x .- mu_g, SigInv_g * (x .- mu_g)) for x in eachrow(X_test)] .> quantile(Chisq(size(X_train, 2)), 0.99)
+{{?model=ocsvm|gauss}}mu_s, sd_s = mean(X_train, dims=1), std(X_train, dims=1)
+{{?model=ocsvm|gauss}}svm = svmtrain(permutedims((X_train .- mu_s) ./ sd_s); svmtype=OneClassSVM, nu=0.05)
+{{?model=ocsvm|gauss}}svm_novel = .!svmpredict(svm, permutedims((X_test .- mu_s) ./ sd_s))[1]
 {{?model=ocsvm|gauss}}println("Agreement: ", round(100 * mean(svm_novel .== gauss_novel), digits=1), "%")
 {{?model=ocsvm|gauss}}println("Novel by OC-SVM only: ", findall(svm_novel .& .!gauss_novel), ", by Gaussian only: ", findall(gauss_novel .& .!svm_novel))
 {{?model=cusum}}for (kk, hh) in ((0.25, 8.0), ({{k}}, {{h}}), (1.0, 2.5))  # small k: sensitive to small shifts; large k: fewer false alarms
@@ -413,15 +448,15 @@ code = '''
 using Statistics
 
 {{?model=ocsvm|gauss}}top = argmax(scores)  # the most novel test point
-{{?model=ocsvm|gauss}}z = ({{test}}[top, :] .- vec(mean({{train}}, dims=1))) ./ vec(std({{train}}, dims=1))  # per-feature z-scores
+{{?model=ocsvm|gauss}}z = (X_test[top, :] .- vec(mean(X_train, dims=1))) ./ vec(std(X_train, dims=1))  # per-feature z-scores
 {{?model=ocsvm|gauss}}println("Most novel test point: row ", top)
 {{?model=ocsvm|gauss}}for j in sortperm(abs.(z), rev=true)
 {{?model=ocsvm|gauss}}	println("feature ", j, "  z = ", round(z[j], digits=2))
 {{?model=ocsvm|gauss}}end
 {{?model=cusum}}S = isempty(alarms) || S_up[alarms[1]] > h ? S_up : S_down  # the side that raised the alarm
-{{?model=cusum}}t0 = isempty(alarms) ? length({{series}}) + 1 : something(findlast(==(0.0), S[1:alarms[1]]), 0) + 1  # change-point estimate: just after the last zero of that CUSUM
+{{?model=cusum}}t0 = isempty(alarms) ? length(x_new) + 1 : something(findlast(==(0.0), S[1:alarms[1]]), 0) + 1  # change-point estimate: just after the last zero of that CUSUM
 {{?model=cusum}}isempty(alarms) || println("Estimated change point: ", t0, " (alarm at ", alarms[1], ")")
-{{?model=cusum}}before, after = {{baseline}}, {{series}}[t0:end]
+{{?model=cusum}}before, after = x_baseline, x_new[t0:end]
 {{?model=cusum}}if !isempty(after)
 {{?model=cusum}}	println("Mean: ", round(mean(before), digits=3), " -> ", round(mean(after), digits=3))
 {{?model=cusum}}	println("Std:  ", round(std(before), digits=3), " -> ", round(std(after), digits=3))
