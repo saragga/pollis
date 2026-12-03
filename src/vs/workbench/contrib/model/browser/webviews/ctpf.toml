@@ -119,16 +119,16 @@ text = "TopicModelsVB.jl"
 detail = "variational Bayes implementation of CTPF, LDA, fLDA, CTM and fCTM"
 
 [[inputs]]
-id = "corpus"
-label = "Corpus"
-tooltip = "Array of text documents (one per item), e.g. docs = [\"first doc\", \"second doc\"]. The default, corpus, is the text of The Pollis Guide from PollisDatasets, one document per section."
-default = "corpus"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row. The default: The Pollis Guide, one row per section."
+default = "pollis_guide"
 
 [[inputs]]
-id = "ratings"
-label = "Ratings"
-tooltip = "Sparse user-item rating matrix; rows = users, cols = items (documents). The default, ratings, is simulated: 50 readers rating about one section in twelve from 1 to 5."
-default = "ratings"
+id = "text"
+label = "Text Column"
+tooltip = "Column of the documents' text. The default: text, the text of each section."
+default = "text"
 
 [[inputs]]
 id = "k"
@@ -146,15 +146,16 @@ default = "1000"
 model = "main"
 code = '''
 using TopicModelsVB
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} corpus = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
-{{?ratings=ratings}} using Random, SparseArrays
-{{?ratings=ratings}} Random.seed!(1)
-{{?ratings=ratings}} ratings = Matrix(sprand(50, length({{corpus}}), 0.08, n -> rand(1:5, n)));  # simulated: 50 readers, each rating about one document in twelve from 1 to 5. Replace it with your own ratings.
+{{?data=pollis_guide}} corpus = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} corpus = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+using Random, SparseArrays
+Random.seed!(1)
+ratings = Matrix(sprand(50, length(corpus), 0.08, n -> rand(1:5, n)));  # simulated: 50 readers, each rating about one document in twelve from 1 to 5. Replace it with your own ratings.
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -187,8 +188,8 @@ desc = "Highest-weight words for each latent topic"
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -216,8 +217,8 @@ desc = "Latent topic preferences inferred per user"
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -253,8 +254,8 @@ desc = "Held-out perplexity of the text: fit on half of each document, score the
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -297,8 +298,8 @@ desc = "Hold out one reader per document, as in the TopicModelsVB README, train,
 code = '''
 using TopicModelsVB, Random, Statistics
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -349,8 +350,8 @@ desc = "Top-N document recommendations for a given user"
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -380,8 +381,8 @@ desc = "Topic mix of a new, unrated document and the users to recommend it to (c
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -420,8 +421,8 @@ desc = "Held-out recommendation rank and held-out word perplexity across topic c
 code = '''
 using TopicModelsVB, Random, Statistics
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -485,8 +486,8 @@ desc = "Topic quality with and without the rating signal, on the same held-out w
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -537,8 +538,8 @@ desc = "Top-5 words as a label for each topic"
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
@@ -566,8 +567,8 @@ desc = "Topic mix of each document from its text, E[theta_d], and with the topic
 code = '''
 using TopicModelsVB
 
-R     = {{ratings}}  # users x documents, positive integer ratings, 0 = unrated
-docs  = {{corpus}}
+R     = ratings  # users x documents, positive integer ratings, 0 = unrated
+docs  = corpus
 words = [split(lowercase(replace(d, r"[^A-Za-z ]" => " "))) for d in docs]
 vocab = sort(unique(reduce(vcat, words)))
 key   = Dict(w => i for (i, w) in enumerate(vocab))
