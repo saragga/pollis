@@ -160,6 +160,48 @@ default = "320193"
 models = ["submissions", "facts", "concept"]
 alertMe = "filings"
 
+[[inputs]]
+id = "taxonomy"
+label = "Taxonomy"
+tooltip = "XBRL taxonomy of the concept: us-gaap, ifrs-full, dei or srt."
+default = "us-gaap"
+models = ["frames"]
+
+[[inputs]]
+id = "concept"
+label = "Concept"
+tooltip = "XBRL concept, such as AccountsPayableCurrent or Revenues."
+default = "AccountsPayableCurrent"
+models = ["frames"]
+
+[[inputs]]
+id = "unit"
+label = "Unit"
+tooltip = "Unit of the values, such as USD, shares or USD-per-shares."
+default = "USD"
+models = ["frames"]
+
+[[inputs]]
+id = "period"
+label = "Period"
+tooltip = "Calendar period: CY2019 for a year, CY2019Q1 for a quarter; a trailing I for a point in time (instantaneous)."
+default = "CY2019Q1I"
+models = ["frames"]
+
+[[inputs]]
+id = "search-text"
+label = "Search For"
+tooltip = "Words or a phrase searched for in the text of the filings."
+default = "climate risk"
+models = ["search"]
+
+[[inputs]]
+id = "forms"
+label = "Forms"
+tooltip = "Form types to search, separated by commas, such as 10-K or 10-K,10-Q."
+default = "10-K"
+models = ["search"]
+
 [[codeBranches]]
 model = "submissions"
 code = """
@@ -223,7 +265,7 @@ using EDGAR
 
 # One concept, one period, every filer that reported it.
 # Trailing "I" = instantaneous (a point in time); omit it for durations.
-frame = xbrl_frames("us-gaap", "AccountsPayableCurrent", "USD", "CY2019Q1I")
+frame = xbrl_frames("{{taxonomy}}", "{{concept}}", "{{unit}}", "{{period}}")
 
 println("Filers reporting: ", length(frame.data))
 for d in first(frame.data, 5)
@@ -237,9 +279,9 @@ code = """
 using EDGAR
 # Contact is injected by Pollis as ENV["SEC_USER_AGENT"] and read automatically.
 
-# Full-text search across filing contents (2001 onward), limited to 10-K forms.
+# Full-text search across filing contents (2001 onward), limited to the forms chosen.
 # Returns one row per filing, ranked by relevance, 100 rows per page
-rows = full_text_search("climate risk"; forms = "10-K")
+rows = full_text_search("{{search-text}}"; forms = "{{forms}}")
 
 println("Hits on the first page: ", length(rows))
 for r in first(rows, 5)
