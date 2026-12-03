@@ -391,6 +391,13 @@ task = "Reinforcement Learning (RL)"
 context = "Environment"
 purpose = "Sequential decision-making, policy learning, and robotic control"
 
+[[inputs]]
+id = "kgm-text"
+label = "Text"
+tooltip = "Sentence whose sentiment is classified, positive or negative."
+default = "The film was a delight from start to finish."
+models = ["nlp"]
+
 [[codeBranches]]
 model = "multimodal"
 code = """
@@ -465,7 +472,7 @@ function classify(texts)  # (n_texts, 2) class probabilities, one forward pass
     mapslices(softmax, logits, dims = 2)
 end
 
-text  = "The film was a delight from start to finish."
+text  = "{{kgm-text}}"
 probs = vec(classify([text]))
 collect(zip(labels, round.(probs, digits = 3)))
 """
