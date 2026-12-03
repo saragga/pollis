@@ -409,6 +409,62 @@ task = "Dataset Info"
 context = "Metadata"
 purpose = "Read tags, licence, splits, and size without downloading the data"
 
+[[inputs]]
+id = "browse-sort"
+label = "Sort By"
+tooltip = "Order of the list, highest first."
+kind = "select"
+default = "downloads"
+models = ["browse"]
+
+[[inputs.options]]
+value = "downloads"
+label = "downloads"
+
+[[inputs.options]]
+value = "likes"
+label = "likes"
+
+[[inputs.options]]
+value = "trendingScore"
+label = "trendingScore"
+
+[[inputs.options]]
+value = "lastModified"
+label = "lastModified"
+
+[[inputs.options]]
+value = "createdAt"
+label = "createdAt"
+
+[[inputs]]
+id = "browse-limit"
+label = "Number"
+tooltip = "Number of datasets listed."
+default = "10"
+models = ["browse"]
+
+[[inputs]]
+id = "hf-dataset"
+label = "Dataset"
+tooltip = "Id of a dataset on the Hugging Face Hub: a name such as imdb, or owner/name."
+default = "imdb"
+models = ["load", "inspect", "files", "info"]
+
+[[inputs]]
+id = "hf-split"
+label = "Split"
+tooltip = "Split of the dataset, such as train, validation or test."
+default = "train"
+models = ["load", "inspect", "files"]
+
+[[inputs]]
+id = "hf-config"
+label = "Configuration"
+tooltip = "Configuration (subset) of the dataset whose Parquet shard is read; the listing above shows them."
+default = "plain_text"
+models = ["files"]
+
 [[codeBranches]]
 model = "browse"
 code = """
@@ -420,8 +476,8 @@ using HTTP, JSON3
 auth = haskey(ENV, "HUGGING_FACE_HUB_TOKEN") ? ["Authorization" => "Bearer $(ENV["HUGGING_FACE_HUB_TOKEN"])"] : Pair{String, String}[]
 get_json(url) = JSON3.read(HTTP.get(url, auth).body)
 
-# List the most-downloaded datasets, full metadata included
-url = "https://huggingface.co/api/datasets?sort=downloads&direction=-1&limit=10&full=true"
+# List the datasets highest by {{browse-sort}}, full metadata included
+url = "https://huggingface.co/api/datasets?sort={{browse-sort}}&direction=-1&limit={{browse-limit}}&full=true"
 datasets = get_json(url)
 
 for d in datasets
@@ -438,7 +494,7 @@ using HuggingFaceDatasets
 # first call sets up a one-time Conda environment. A token in
 # ENV["HUGGING_FACE_HUB_TOKEN"] is used automatically for gated datasets.
 # with_format("julia") returns native Julia objects rather than Python ones.
-train = load_dataset("imdb", split = "train").with_format("julia")
+train = load_dataset("{{hf-dataset}}", split = "{{hf-split}}").with_format("julia")
 
 println("rows: ", length(train))   # number of observations in the split
 first_row = train[1]                # one observation as a Julia object
@@ -450,7 +506,7 @@ model = "inspect"
 code = """
 using HuggingFaceDatasets
 
-train = load_dataset("imdb", split = "train").with_format("julia")
+train = load_dataset("{{hf-dataset}}", split = "{{hf-split}}").with_format("julia")
 
 # A Dataset behaves like a Julia collection: length, indexing, and slicing
 println("rows:   ", length(train))
@@ -460,7 +516,8 @@ batch = train[1:4]                  # a small batch of observations
 
 # Index-based iteration is memory-friendly for large splits
 for i in 1:3
-    println(i, "  label=", train[i]["label"])
+{{?hf-dataset=imdb}}     println(i, "  label=", train[i]["label"])
+{{?hf-dataset!=imdb}}     println(i, "  ", train[i])
 end
 """
 
@@ -473,11 +530,11 @@ auth = haskey(ENV, "HUGGING_FACE_HUB_TOKEN") ? ["Authorization" => "Bearer $(ENV
 
 # Hugging Face auto-converts every dataset to Parquet. List the shards (the
 # response is nested: config => split => [shard URLs]).
-listing = JSON3.read(HTTP.get("https://huggingface.co/api/datasets/imdb/parquet", auth).body)
+listing = JSON3.read(HTTP.get("https://huggingface.co/api/datasets/{{hf-dataset}}/parquet", auth).body)
 println(listing)
 
 # Download one Parquet shard and read it lazily through the Tables.jl interface
-shard = "https://huggingface.co/api/datasets/imdb/parquet/plain_text/train/0.parquet"
+shard = "https://huggingface.co/api/datasets/{{hf-dataset}}/parquet/{{hf-config}}/{{hf-split}}/0.parquet"
 path = download(shard)
 ds = Parquet2.Dataset(path)
 println(Tables.schema(ds))          # column names and types, without loading all rows
@@ -492,7 +549,7 @@ auth = haskey(ENV, "HUGGING_FACE_HUB_TOKEN") ? ["Authorization" => "Bearer $(ENV
 get_json(url) = JSON3.read(HTTP.get(url, auth).body)
 
 # Full metadata for one dataset: tags, licence, downloads, likes, ...
-info = get_json("https://huggingface.co/api/datasets/imdb")
+info = get_json("https://huggingface.co/api/datasets/{{hf-dataset}}")
 
 println("id:        ", info.id)
 println("downloads: ", get(info, :downloads, 0))
