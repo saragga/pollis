@@ -118,12 +118,13 @@ id = "formula"
 label = "Formula (replace example with your own)"
 tooltip = "Julia formula using the @formula macro. Response goes left of ~, predictors right. E.g. y ~ x1 + x2 + x3."
 default = "mpg ~ cyl + disp + hp + drat + wt + qsec + vs + am + gear + carb"
+models = ["lasso", "enet"]
 
 [[inputs]]
 id = "data"
-label = "Data variable"
-tooltip = "Table containing all variables referenced in the formula, e.g. a NamedTuple of columns. Column names must match formula symbols exactly.\nThe default is Motor Trend Cars (mtcars) from PollisDatasets: fuel consumption and ten design variables of 32 cars."
-default = "cars"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset holding the columns of the formula (or, for PLSR, of the predictors and the response). The default: Henderson and Velleman (1981), Motor Trend Cars, fuel consumption and ten design variables of 32 cars."
+default = "mtcars"
 
 [[inputs]]
 id = "lambda"
@@ -138,17 +139,17 @@ tooltip = "alpha = 1 — pure Lasso. alpha = 0 — pure Ridge. 0 < alpha < 1 —
 default = "0.5"
 
 [[inputs]]
-id = "plsr-X"
-label = "Feature Matrix"
-tooltip = "n_samples × n_features matrix.\nThe default is the ten design variables of Motor Trend Cars (mtcars) from PollisDatasets, with miles per gallon as the response."
-default = "X_train"
+id = "plsr-predictors"
+label = "Predictors"
+tooltip = "Columns of the predictors, separated by commas. The default: the ten design variables of the cars, strongly correlated."
+default = "cyl, disp, hp, drat, wt, qsec, vs, am, gear, carb"
 models = ["plsr"]
 
 [[inputs]]
-id = "plsr-y"
+id = "plsr-response"
 label = "Response"
-tooltip = "Response vector or matrix (n_samples × n_targets). Single continuous target for PLS1; multiple targets for PLS2."
-default = "y_train"
+tooltip = "Column of the response. The default: miles per gallon."
+default = "mpg"
 models = ["plsr"]
 
 [[inputs]]
@@ -169,12 +170,13 @@ models = ["plsr"]
 model = "lasso"
 code = '''
 using Lasso
-{{?data=cars}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?data=cars}} cars = dataset("mtcars");  # fuel consumption and ten design variables of 32 cars (Henderson and Velleman 1981). Replace it with your own data.
+{{?data=mtcars}} data = dataset("mtcars");  # fuel consumption and ten design variables of 32 cars (Henderson and Velleman 1981); datasetinfo("mtcars") describes the columns
+{{?data!=mtcars}} data = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
 
-{{?lambda=}} model = fit(LassoModel, @formula({{formula}}), {{data}})
-{{?lambda!=}} model = fit(LassoModel, @formula({{formula}}), {{data}}; λ = [{{lambda}}])
+{{?lambda=}} model = fit(LassoModel, @formula({{formula}}), data)
+{{?lambda!=}} model = fit(LassoModel, @formula({{formula}}), data; λ = [{{lambda}}])
 println(coef(model))
 '''
 
@@ -182,12 +184,13 @@ println(coef(model))
 model = "enet"
 code = '''
 using Lasso
-{{?data=cars}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?data=cars}} cars = dataset("mtcars");  # fuel consumption and ten design variables of 32 cars (Henderson and Velleman 1981). Replace it with your own data.
+{{?data=mtcars}} data = dataset("mtcars");  # fuel consumption and ten design variables of 32 cars (Henderson and Velleman 1981); datasetinfo("mtcars") describes the columns
+{{?data!=mtcars}} data = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
 
-{{?lambda=}} model = fit(LassoModel, @formula({{formula}}), {{data}}; α = {{alpha}})
-{{?lambda!=}} model = fit(LassoModel, @formula({{formula}}), {{data}}; α = {{alpha}}, λ = [{{lambda}}])
+{{?lambda=}} model = fit(LassoModel, @formula({{formula}}), data; α = {{alpha}})
+{{?lambda!=}} model = fit(LassoModel, @formula({{formula}}), data; α = {{alpha}}, λ = [{{lambda}}])
 println(coef(model))
 '''
 
@@ -195,14 +198,15 @@ println(coef(model))
 model = "plsr"
 code = '''
 using LinearAlgebra, Statistics
-{{?plsr-X=X_train}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?plsr-X=X_train}} cars = dataset("mtcars");  # fuel consumption and ten design variables of 32 cars (Henderson and Velleman 1981). Replace it with your own data.
-{{?plsr-X=X_train}} X_train = reduce(hcat, [float.(cars[k]) for k in (:cyl, :disp, :hp, :drat, :wt, :qsec, :vs, :am, :gear, :carb)]);  # the ten design variables, strongly correlated
-{{?plsr-X=X_train}} y_train = cars.mpg;  # miles per gallon
+{{?data=mtcars}} data = dataset("mtcars");  # fuel consumption and ten design variables of 32 cars (Henderson and Velleman 1981); datasetinfo("mtcars") describes the columns
+{{?data!=mtcars}} data = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+X_train = reduce(hcat, [float.(data[Symbol(k)]) for k in split("{{plsr-predictors}}", [',', ' ']; keepempty = false)]);  # the predictors, one column each
+y_train = data.{{plsr-response}};  # the response
 
-X = Matrix{Float64}({{plsr-X}})                       # n_samples x n_features
-Y = Float64.(reshape({{plsr-y}}, size(X, 1), :))      # n_samples x n_targets
+X = Matrix{Float64}(X_train)                       # n_samples x n_features
+Y = Float64.(reshape(y_train, size(X, 1), :))      # n_samples x n_targets
 mx, my = mean(X, dims=1), mean(Y, dims=1)
 E, F = X .- mx, Y .- my
 W, P, Q = zeros(size(X, 2), 0), zeros(size(X, 2), 0), zeros(size(Y, 2), 0)
@@ -372,7 +376,7 @@ desc = "Penalised coefficients beside unpenalised least squares: shrinkage towar
 code = '''
 using Lasso, GLM
 {{?model=plsr}} error("These steps cover Lasso and Elastic Net")
-ols = lm(@formula({{formula}}), {{data}})
+ols = lm(@formula({{formula}}), data)
 b = coef(model); nm = string.(vcat(coefnames(model))); b = b[end-length(nm)+1:end]
 bo = Dict(zip(coefnames(ols), coef(ols)))
 foreach((n, a) -> println(rpad(n, 20), " penalised = ", round(a, digits=4), "   OLS = ", round(bo[n], digits=4)), nm, b)
