@@ -253,31 +253,44 @@ text = "Temperature Scaling"
 detail = "single-parameter logit rescaling for neural networks; minimises NLL over a held-out set without changing accuracy (Optim.jl)"
 
 [[inputs]]
-id = "scores"
-label = "Raw Scores / Logits"
-tooltip = "Vector of uncalibrated classifier scores or logits from the validation set. For Platt/Isotonic use probability scores; for Temperature use raw logits.\nThe default is a simulated classifier's output from PollisDatasets: datasetinfo(\"sim_clf\") shows how it was made."
-default = "scores_val"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset holding the true labels and the scores. The default: a simulated classifier's output on 1000 held-out cases, one in five positive; datasetinfo(\"sim_clf\") shows how it was made."
+default = "sim_clf"
 
 [[inputs]]
-id = "y"
+id = "label"
 label = "True Labels"
-tooltip = "Binary ground-truth labels (0/1 or false/true) for the validation set corresponding to the scores vector."
-default = "y_val"
+tooltip = "Column of the true labels of the validation cases. The default: y, yes or no."
+default = "y"
+
+[[inputs]]
+id = "positive"
+label = "Positive Class"
+tooltip = "Value of the true labels that counts as 1, the class the scores refer to (true or 1 for labels already binary). The default: yes."
+default = "yes"
+
+[[inputs]]
+id = "score"
+label = "Scores"
+tooltip = "Column of the classifier's uncalibrated probabilities of the positive class; Temperature Scaling takes their logits. The default: score, the probability of yes."
+default = "score"
 
 [[codeBranches]]
 model = "platt"
 code = '''
 using GLM, Random
-{{?scores=scores_val}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?scores=scores_val}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
-{{?scores=scores_val}} y_val = d.y .== "yes";  # true labels as Bool. Replace them with your own.
-{{?scores=scores_val}} scores_val = d.score;  # the classifier's probabilities of "yes"
+{{?data=sim_clf}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
+{{?data!=sim_clf}} d = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+y_val = string.(d.{{label}}) .== "{{positive}}";  # true labels as Bool: true for the positive class
+scores_val = Float64.(d.{{score}});  # the classifier's probabilities of the positive class
 
-s   = clamp.(Float64.({{scores}}), 1e-6, 1 - 1e-6)  # probabilities kept off 0 and 1
-tbl = (logit_score = log.(s ./ (1 .- s)), y = {{y}})  # scores on the log-odds scale, as in Platt scaling
+s   = clamp.(Float64.(scores_val), 1e-6, 1 - 1e-6)  # probabilities kept off 0 and 1
+tbl = (logit_score = log.(s ./ (1 .- s)), y = y_val)  # scores on the log-odds scale, as in Platt scaling
 
-halves = shuffle(MersenneTwister(1), [isodd(i) ? 1 : 2 for i in eachindex({{y}})])  # two halves: each is calibrated by a fit on the other, so every calibrated probability is out of sample
+halves = shuffle(MersenneTwister(1), [isodd(i) ? 1 : 2 for i in eachindex(y_val)])  # two halves: each is calibrated by a fit on the other, so every calibrated probability is out of sample
 cal_probs = zeros(length(s))
 for k in 1:2
     fit_rows, out_rows = findall(halves .!= k), findall(halves .== k)
@@ -292,11 +305,12 @@ calibrate(p) = Float64.(predict(platt, (logit_score = log.(clamp.(p, 1e-6, 1 - 1
 [[codeBranches]]
 model = "isotonic"
 code = '''
-{{?scores=scores_val}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?scores=scores_val}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
-{{?scores=scores_val}} y_val = d.y .== "yes";  # true labels as Bool. Replace them with your own.
-{{?scores=scores_val}} scores_val = d.score;  # the classifier's probabilities of "yes"
+{{?data=sim_clf}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
+{{?data!=sim_clf}} d = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+y_val = string.(d.{{label}}) .== "{{positive}}";  # true labels as Bool: true for the positive class
+scores_val = Float64.(d.{{score}});  # the classifier's probabilities of the positive class
 
 using Random
 
@@ -323,15 +337,15 @@ function pav_fit(scores, labels)  # the fitted step function: sorted scores and 
 end
 step_at(fit, s) = fit.values[clamp(searchsortedlast(fit.scores, s), 1, length(fit.scores))]  # value of the step function at score s
 
-halves = shuffle(MersenneTwister(1), [isodd(i) ? 1 : 2 for i in eachindex({{y}})])  # two halves: each is calibrated by a fit on the other, so every calibrated probability is out of sample
-cal_probs = zeros(length({{y}}))
+halves = shuffle(MersenneTwister(1), [isodd(i) ? 1 : 2 for i in eachindex(y_val)])  # two halves: each is calibrated by a fit on the other, so every calibrated probability is out of sample
+cal_probs = zeros(length(y_val))
 for k in 1:2
     fit_rows, out_rows = findall(halves .!= k), findall(halves .== k)
-    f = pav_fit({{scores}}[fit_rows], {{y}}[fit_rows])
-    cal_probs[out_rows] = [step_at(f, s) for s in {{scores}}[out_rows]]
+    f = pav_fit(scores_val[fit_rows], y_val[fit_rows])
+    cal_probs[out_rows] = [step_at(f, s) for s in scores_val[out_rows]]
 end
 
-iso = pav_fit({{scores}}, {{y}})  # final fit on every case, for new data
+iso = pav_fit(scores_val, y_val)  # final fit on every case, for new data
 calibrate(p) = [step_at(iso, s) for s in p]  # calibrated probabilities for new scores
 '''
 
@@ -339,13 +353,14 @@ calibrate(p) = [step_at(iso, s) for s in p]  # calibrated probabilities for new 
 model = "temperature"
 code = '''
 using Optim, Random
-{{?scores=scores_val}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?scores=scores_val}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
-{{?scores=scores_val}} y_val = d.y .== "yes";  # true labels as Bool. Replace them with your own.
-{{?scores=scores_val}} scores_val = log.(d.score ./ (1 .- d.score));  # the classifier's logits: its probabilities of "yes" on the log-odds scale
+{{?data=sim_clf}} d = dataset("sim_clf");  # simulated: 1000 held-out cases, one in five positive; datasetinfo("sim_clf") shows how they were made
+{{?data!=sim_clf}} d = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+y_val = string.(d.{{label}}) .== "{{positive}}";  # true labels as Bool: true for the positive class
+scores_val = log.(Float64.(d.{{score}}) ./ (1 .- Float64.(d.{{score}})));  # the classifier's logits: its probabilities of the positive class on the log-odds scale
 
-logits = {{scores}}  # raw pre-sigmoid logits from the model
+logits = scores_val  # raw pre-sigmoid logits from the model
 
 function nll(T, l, yy)  # negative log-likelihood of labels yy for logits l under temperature T
     p = 1 ./ (1 .+ exp.(-l ./ T))  # sigmoid with temperature
@@ -353,14 +368,14 @@ function nll(T, l, yy)  # negative log-likelihood of labels yy for logits l unde
 end
 fit_T(l, yy) = exp(Optim.minimizer(optimize(th -> nll(exp(th[1]), l, yy), [0.0], LBFGS()))[1])  # optimised on log T, so T stays positive
 
-halves = shuffle(MersenneTwister(1), [isodd(i) ? 1 : 2 for i in eachindex({{y}})])  # two halves: each is calibrated by a fit on the other, so every calibrated probability is out of sample
+halves = shuffle(MersenneTwister(1), [isodd(i) ? 1 : 2 for i in eachindex(y_val)])  # two halves: each is calibrated by a fit on the other, so every calibrated probability is out of sample
 cal_probs = zeros(length(logits))
 for k in 1:2
     fit_rows, out_rows = findall(halves .!= k), findall(halves .== k)
-    cal_probs[out_rows] = 1 ./ (1 .+ exp.(-logits[out_rows] ./ fit_T(logits[fit_rows], {{y}}[fit_rows])))
+    cal_probs[out_rows] = 1 ./ (1 .+ exp.(-logits[out_rows] ./ fit_T(logits[fit_rows], y_val[fit_rows])))
 end
 
-T_opt = fit_T(logits, {{y}})  # final temperature from every case, for new data
+T_opt = fit_T(logits, y_val)  # final temperature from every case, for new data
 calibrate(l) = 1 ./ (1 .+ exp.(-l ./ T_opt))  # calibrated probabilities for new logits
 '''
 
@@ -384,7 +399,7 @@ frac_pos  = zeros(n_bins)  # observed positive fraction per bin
 for i in 1:n_bins
     mask         = (bins[i] .<= cal_probs .< bins[i+1]) .| ((i == n_bins) .& (cal_probs .== 1))  # the last bin includes 1
     mean_pred[i] = any(mask) ? mean(cal_probs[mask]) : NaN  # empty bins are left out, not drawn at 0
-    frac_pos[i]  = any(mask) ? mean({{y}}[mask]) : NaN
+    frac_pos[i]  = any(mask) ? mean(y_val[mask]) : NaN
 end
 
 plot([0,1], [0,1], lc=:grey, ls=:dash, label="Perfect calibration")  # diagonal reference
@@ -402,10 +417,10 @@ using CalibrationErrors
 ece_raw = ECE(UniformBinning(10))  # ECE estimator with 10 bins
 ece_cal = ECE(UniformBinning(10))  # 
 
-{{?model=temperature}}raw = 1 ./ (1 .+ exp.(-{{scores}}))  # uncalibrated probabilities: sigmoid of the logits (T = 1)
-{{?model!=temperature}}raw = {{scores}}  # uncalibrated probability scores
-ece_raw(raw, Bool.({{y}}))  # ECE of raw scores
-ece_cal(cal_probs, Bool.({{y}}))  # ECE after calibration
+{{?model=temperature}}raw = 1 ./ (1 .+ exp.(-scores_val))  # uncalibrated probabilities: sigmoid of the logits (T = 1)
+{{?model!=temperature}}raw = scores_val  # uncalibrated probability scores
+ece_raw(raw, Bool.(y_val))  # ECE of raw scores
+ece_cal(cal_probs, Bool.(y_val))  # ECE after calibration
 '''
 
 [[actionGroups]]
@@ -419,10 +434,10 @@ desc = "Mean squared error of probability predictions; lower is better — compa
 code = '''
 using Statistics
 
-{{?model=temperature}}raw = 1 ./ (1 .+ exp.(-{{scores}}))  # uncalibrated probabilities: sigmoid of the logits (T = 1)
-{{?model!=temperature}}raw = {{scores}}  # uncalibrated probability scores
-brier_raw = mean((raw .- {{y}}) .^ 2)  # Brier score of uncalibrated model
-brier_cal = mean((cal_probs .- {{y}}) .^ 2)  # Brier score after calibration
+{{?model=temperature}}raw = 1 ./ (1 .+ exp.(-scores_val))  # uncalibrated probabilities: sigmoid of the logits (T = 1)
+{{?model!=temperature}}raw = scores_val  # uncalibrated probability scores
+brier_raw = mean((raw .- y_val) .^ 2)  # Brier score of uncalibrated model
+brier_cal = mean((cal_probs .- y_val) .^ 2)  # Brier score after calibration
 
 println("Brier (raw):  ", round(brier_raw, digits=4))  # 
 println("Brier (cal):  ", round(brier_cal, digits=4))  # 
