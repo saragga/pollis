@@ -328,7 +328,6 @@ println(Tables.schema(tbl))
 [[codeBranches]]
 model = "import"
 code = '''
-isdefined(Main, :PollisDB) && PollisDB.install()  # DuckDB is built into Pollis
 using DuckDB, DBInterface, Tables
 
 # Your tables go in a database of your own: the built-in Pollis database is kept for the PollisDatasets.
@@ -364,7 +363,6 @@ println(Tables.schema(tbl))
 [[codeBranches]]
 model = "save"
 code = '''
-isdefined(Main, :PollisDB) && PollisDB.install()  # DuckDB is built into Pollis
 using DuckDB, DBInterface, Tables
 
 # Your tables go in a database of your own: the built-in Pollis database is kept for the PollisDatasets.
