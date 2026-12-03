@@ -110,10 +110,16 @@ text = "LinearAlgebra.jl"
 detail = "Julia standard library used for the truncated SVD decomposition"
 
 [[inputs]]
-id = "corpus"
-label = "Corpus"
-tooltip = "Array of text documents, e.g. docs = [\"first doc\", \"second doc\"]. The default, corpus, is the text of The Pollis Guide from PollisDatasets, one document per section. Its example also defines query_idx and new_text for the Query Documents and Fold-In actions."
-default = "corpus"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row. The default: The Pollis Guide, one row per section."
+default = "pollis_guide"
+
+[[inputs]]
+id = "text"
+label = "Text Column"
+tooltip = "Column of the documents' text. The default: text, the text of each section."
+default = "text"
 
 [[inputs]]
 id = "k"
@@ -121,17 +127,30 @@ label = "Dimensions (k)"
 tooltip = "Number of latent dimensions to retain from the SVD, at most the number of documents or terms; Deerwester et al. (1990) used 50-100 in various problems and 100 for the MED collection"
 default = "50"
 
+[[inputs]]
+id = "query"
+label = "Query Document"
+tooltip = "Number of the document whose nearest neighbours Query Documents lists. The default: 2, the section Install Pollis."
+default = "2"
+
+[[inputs]]
+id = "new-text"
+label = "New Document"
+tooltip = "Text of a new document that Fold-In places in the latent space."
+default = "How do I install Julia and the packages a panel needs?"
+
 [[codeBranches]]
 model = "main"
 code = '''
 using TextAnalysis, LinearAlgebra
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} corpus = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
-{{?corpus=corpus}} query_idx = 2;  # the section the Query Documents action finds neighbours of (Install Pollis)
-{{?corpus=corpus}} new_text = "How do I install Julia and the packages a panel needs?";  # a new document for the Fold-In action
+{{?data=pollis_guide}} corpus = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} corpus = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+query_idx = {{query}};  # the document the Query Documents action finds neighbours of
+new_text = "{{new-text}}";  # a new document for the Fold-In action
 
-crps    = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus from document array
+crps    = Corpus([StringDocument(d) for d in corpus])  # build corpus from document array
 prepare!(crps, strip_punctuation | strip_case)  # normalise text
 update_lexicon!(crps)  # build vocabulary
 
@@ -155,7 +174,7 @@ desc = "Cosine similarity between document vectors in latent space"
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 F   = svd(Matrix(tf_idf(DocumentTermMatrix(crps))))  # SVD
 k = min({{k}}, length(F.S))  # at most the number of singular values, min(documents, terms)
@@ -173,7 +192,7 @@ desc = "Every term on the first two latent dimensions, as a row of V_k S_k, the 
 code = '''
 using TextAnalysis, LinearAlgebra, Plots
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 dtm  = DocumentTermMatrix(crps)  # document-term matrix
 
@@ -195,7 +214,7 @@ desc = "Cumulative variance captured by the top-k singular values"
 code = '''
 using TextAnalysis, LinearAlgebra, Plots
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 S    = svd(Matrix(tf_idf(DocumentTermMatrix(crps)))).S  # singular values
 k    = min({{k}}, length(S))  # at most the number of singular values, min(documents, terms)
@@ -210,7 +229,7 @@ desc = "Frobenius norm of the rank-k approximation residual"
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 M    = Matrix(tf_idf(DocumentTermMatrix(crps)))  # TF-IDF matrix
 
@@ -231,7 +250,7 @@ desc = "Documents ranked by the cosine of their vectors U_k S_k with that of doc
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 F    = svd(Matrix(tf_idf(DocumentTermMatrix(crps))))  # SVD
 k = min({{k}}, length(F.S))  # at most the number of singular values, min(documents, terms)
@@ -248,7 +267,7 @@ desc = "Project a new document into the existing latent space"
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 dtm  = DocumentTermMatrix(crps)
 W    = Matrix(tf_idf(dtm))  # the matrix that was decomposed
@@ -280,7 +299,7 @@ desc = "Reconstruction error vs. number of dimensions"
 code = '''
 using TextAnalysis, LinearAlgebra, Plots
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 M    = Matrix(tf_idf(DocumentTermMatrix(crps))); F = svd(M)  # TF-IDF and SVD
 
@@ -296,7 +315,7 @@ desc = "Share of the squared Frobenius norm that the first k dimensions capture,
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 dtm   = DocumentTermMatrix(crps)  # document-term matrix
 
@@ -318,7 +337,7 @@ desc = "Highest-loading terms for each latent dimension"
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 dtm  = DocumentTermMatrix(crps)  # document-term matrix
 
@@ -337,7 +356,7 @@ desc = "Weights U_k S_k of the first 10 documents on the first 5 latent dimensio
 code = '''
 using TextAnalysis, LinearAlgebra
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus
 prepare!(crps, strip_punctuation | strip_case); update_lexicon!(crps)
 F    = svd(Matrix(tf_idf(DocumentTermMatrix(crps))))  # SVD decomposition
 
