@@ -150,6 +150,48 @@ default = "AAPL"
 models = ["price", "quote"]
 alertMe = "quote"
 
+[[inputs]]
+id = "intraday-symbol"
+label = "Intraday Symbol"
+tooltip = "Symbol of the intraday bars. A market open around the clock, such as a cryptocurrency, has bars at any hour."
+default = "BTC-USD"
+models = ["price"]
+
+[[inputs]]
+id = "company"
+label = "Symbol"
+tooltip = "A Yahoo Finance ticker, such as AMD."
+default = "AMD"
+models = ["fundamental", "options"]
+
+[[inputs]]
+id = "valuation-symbol"
+label = "Valuation Symbol"
+tooltip = "Ticker whose valuation multiples are fetched."
+default = "NFLX"
+models = ["fundamental"]
+
+[[inputs]]
+id = "query"
+label = "Name"
+tooltip = "A company or security name, or part of one, to look up symbols for."
+default = "micro"
+models = ["search"]
+
+[[inputs]]
+id = "exchange"
+label = "Exchange"
+tooltip = "Exchange whose listed symbols are fetched, such as NYSE or NASDAQ."
+default = "NYSE"
+models = ["search"]
+
+[[inputs]]
+id = "news-symbol"
+label = "News Symbol"
+tooltip = "Ticker whose latest news headlines are fetched."
+default = "MSFT"
+models = ["search"]
+
 [[codeBranches]]
 model = "price"
 code = """
@@ -170,7 +212,7 @@ for row in first(Tables.rows(ta), 3)
 end
 
 # Intraday bars and explicit date ranges are supported too
-intraday = get_prices("BTC-USD"; range="1d", interval="5m")
+intraday = get_prices("{{intraday-symbol}}"; range="1d", interval="5m")
 println("Bars: ", length(intraday["timestamp"]))
 """
 
@@ -201,15 +243,15 @@ using YFinance, Dates
 
 # Annual income statement for the last three years
 # (each statement line item comes back as a named column vector)
-inc = get_Fundamental("AMD", "income_statement", "annual", today() - Year(3), today())
+inc = get_Fundamental("{{company}}", "income_statement", "annual", today() - Year(3), today())
 println("Line items: ", keys(inc))
 
 # Valuation multiples: PE, PB, EV/EBITDA, PEG, ...
-val = get_Fundamental("NFLX", "valuation", "annual", today() - Year(3), today())
+val = get_Fundamental("{{valuation-symbol}}", "valuation", "annual", today() - Year(3), today())
 println("Periods: ", val["timestamp"])
 
 # Other statements: "balance_sheet", "cash_flow"
-cf = get_Fundamental("AMD", "cash_flow", "quarterly", today() - Year(1), today())
+cf = get_Fundamental("{{company}}", "cash_flow", "quarterly", today() - Year(1), today())
 println("Cash-flow items: ", length(keys(cf)))
 """
 
@@ -219,7 +261,7 @@ code = """
 using YFinance
 
 # Full options chain: calls and puts for the nearest expiry
-op = get_Options("AMD")
+op = get_Options("{{company}}")
 println("Sections: ", keys(op))
 
 calls = op["calls"]
@@ -236,15 +278,15 @@ code = """
 using YFinance
 
 # Resolve ticker symbols from a company or security name
-hits = get_symbols("micro")
+hits = get_symbols("{{query}}")
 println(hits)
 
 # Every symbol listed on a given exchange
-nyse = get_all_symbols("NYSE")
-println("NYSE symbols: ", length(nyse))
+listed = get_all_symbols("{{exchange}}")
+println("{{exchange}} symbols: ", length(listed))
 
 # Latest news headlines mentioning a ticker
-news = search_news("MSFT")
+news = search_news("{{news-symbol}}")
 println(titles(news))
 """
 
