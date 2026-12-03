@@ -164,10 +164,16 @@ context = "Observed variables driven by a few latent causes plus noise"
 purpose = "Shared variance through loadings; each variable keeps its own noise variance"
 
 [[inputs]]
-id = "X"
-label = "Feature Matrix"
-tooltip = "n_samples × n_features matrix, one row per observation. MultivariateStats.jl works with features × samples, so the code transposes it. The default, X_train, is the Wine data from PollisDatasets: 161 wines by 13 chemical measurements, standardised, with every tenth wine kept aside as X_new."
-default = "X_train"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines from three cultivars and 13 chemical measurements of each. Every tenth row is kept aside as new data, and the measurements are standardised with the mean and standard deviation of the others."
+default = "wine"
+
+[[inputs]]
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not variables of the matrix, separated by commas, such as labels or identifiers."
+default = "cultivar"
 
 [[inputs]]
 id = "k"
@@ -202,17 +208,18 @@ models = ["kpca"]
 model = "pca"
 code = '''
 using MultivariateStats, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 k  = {{k}}  # number of components or factors
 mu = mean(X, dims=1)
 {{?scaling=standardise}} sd = std(X, dims=1)
@@ -234,17 +241,18 @@ explained
 model = "kpca"
 code = '''
 using MultivariateStats, Statistics, LinearAlgebra
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 k  = {{k}}  # number of components or factors
 mu = mean(X, dims=1)
 {{?scaling=standardise}} sd = std(X, dims=1)
@@ -268,17 +276,18 @@ explained
 model = "fa"
 code = '''
 using MultivariateStats, Statistics
-{{?X=X_train}} using PollisDatasets
+using PollisDatasets
 
-{{?X=X_train}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
-{{?X=X_train}} W = reduce(hcat, collect(values(w))[2:end]);  # 178 x 13: the chemical measurements, cultivar left out
-{{?X=X_train}} held = 10:10:178;  # every tenth wine kept aside as new data
-{{?X=X_train}} W_train = W[setdiff(axes(W, 1), held), :];
-{{?X=X_train}} mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
-{{?X=X_train}} X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
-{{?X=X_train}} X_new = (W[held, :] .- mu) ./ sd;  # the held-out wines, on the training scale
+{{?data=wine}} w = dataset("wine");  # 178 wines from three cultivars; datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+W = reduce(hcat, [Float64.(getproperty(w, c)) for c in propertynames(w) if !(string(c) in split("{{leave-out}}", [',', ' ']; keepempty = false))]);  # one column per variable, those left out excepted
+held = 10:10:size(W, 1);  # every tenth row kept aside as new data
+W_train = W[setdiff(axes(W, 1), held), :];
+mu, sd = mean(W_train, dims=1), std(W_train, dims=1);
+X_train = (W_train .- mu) ./ sd;  # standardised: the measurements are on very different scales
+X_new = (W[held, :] .- mu) ./ sd;  # the held-out rows, on the training scale
 
-X  = {{X}}  # n x p feature matrix, one row per observation
+X  = X_train  # n x p feature matrix, one row per observation
 k  = {{k}}  # number of components or factors
 mu = mean(X, dims=1)
 {{?scaling=standardise}} sd = std(X, dims=1)
