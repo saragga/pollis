@@ -157,10 +157,16 @@ text = "Trigram"
 detail = "probability of each word given the two preceding words; P(w | w−₁, w−₂)"
 
 [[inputs]]
-id = "corpus"
-label = "Corpus"
-tooltip = "Array of text documents to train on, e.g. docs = [\"first text\", \"second text\"]. The default, corpus, is The Pollis Guide from PollisDatasets, one document per section, every tenth section held out as test_tokens; its example also defines new_sentence and context for the Predict actions."
-default = "corpus"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row. The default: The Pollis Guide, one row per section."
+default = "pollis_guide"
+
+[[inputs]]
+id = "text"
+label = "Text Column"
+tooltip = "Column of the documents' text. The default: text, the text of each section."
+default = "text"
 
 [[inputs]]
 id = "k"
@@ -168,20 +174,33 @@ label = "Smoothing k"
 tooltip = "Add-k smoothing constant; k=1 is Laplace smoothing; k=0 gives maximum likelihood"
 default = "1"
 
+[[inputs]]
+id = "new-sentence"
+label = "New Sentence"
+tooltip = "Words whose probability Sentence Probability gives, separated by spaces, in lower case."
+default = "open the panel and run the code"
+
+[[inputs]]
+id = "context"
+label = "Context"
+tooltip = "Words that Next Word Prediction continues, in lower case."
+default = "the"
+
 [[codeBranches]]
 model = "unigram"
 code = '''
 using TextAnalysis, Languages
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} guide  = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
-{{?corpus=corpus}} corpus = guide[setdiff(1:end, 10:10:end)];  # trained on 117 sections. Replace it with your own vector of strings.
-{{?corpus=corpus}} held   = Corpus([StringDocument(d) for d in guide[10:10:end]]); prepare!(held, strip_punctuation | strip_case)
-{{?corpus=corpus}} test_tokens  = vcat([tokens(d) for d in held]...);  # every tenth section held out, for Perplexity, OOV Rate and Compare Smoothing
-{{?corpus=corpus}} new_sentence = ["open", "the", "panel", "and", "run", "the", "code"];  # for Sentence Probability
-{{?corpus=corpus}} context      = "the";  # the word Next Word Prediction continues
+{{?data=pollis_guide}} texts = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} texts = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+corpus = texts[setdiff(1:end, 10:10:end)];  # the documents trained on
+held   = Corpus([StringDocument(d) for d in texts[10:10:end]]); prepare!(held, strip_punctuation | strip_case)
+test_tokens  = vcat([tokens(d) for d in held]...);  # every tenth document held out, for Perplexity, OOV Rate and Compare Smoothing
+new_sentence = String.(split("{{new-sentence}}"));  # for Sentence Probability
+context      = "{{context}}";  # the words Next Word Prediction continues
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus from documents
+crps = Corpus([StringDocument(d) for d in corpus])  # build corpus from documents
 prepare!(crps, strip_punctuation | strip_case)  # normalise text
 
 docs  = [tokens(d) for d in crps]  # one token list per document, so no n-gram crosses a document boundary
@@ -216,16 +235,17 @@ lm = ngram_model(1)  # unigram: each word on its own
 model = "bigram"
 code = '''
 using TextAnalysis, Languages
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} guide  = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
-{{?corpus=corpus}} corpus = guide[setdiff(1:end, 10:10:end)];  # trained on 117 sections. Replace it with your own vector of strings.
-{{?corpus=corpus}} held   = Corpus([StringDocument(d) for d in guide[10:10:end]]); prepare!(held, strip_punctuation | strip_case)
-{{?corpus=corpus}} test_tokens  = vcat([tokens(d) for d in held]...);  # every tenth section held out, for Perplexity, OOV Rate and Compare Smoothing
-{{?corpus=corpus}} new_sentence = ["open", "the", "panel", "and", "run", "the", "code"];  # for Sentence Probability
-{{?corpus=corpus}} context      = "the";  # the word Next Word Prediction continues
+{{?data=pollis_guide}} texts = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} texts = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+corpus = texts[setdiff(1:end, 10:10:end)];  # the documents trained on
+held   = Corpus([StringDocument(d) for d in texts[10:10:end]]); prepare!(held, strip_punctuation | strip_case)
+test_tokens  = vcat([tokens(d) for d in held]...);  # every tenth document held out, for Perplexity, OOV Rate and Compare Smoothing
+new_sentence = String.(split("{{new-sentence}}"));  # for Sentence Probability
+context      = "{{context}}";  # the words Next Word Prediction continues
 
-crps    = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus from documents
+crps    = Corpus([StringDocument(d) for d in corpus])  # build corpus from documents
 prepare!(crps, strip_punctuation | strip_case)  # normalise text
 
 docs  = [tokens(d) for d in crps]  # one token list per document, so no n-gram crosses a document boundary
@@ -260,16 +280,17 @@ lm = ngram_model(2)  # bigram: each word given the one before
 model = "trigram"
 code = '''
 using TextAnalysis, Languages
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} guide  = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
-{{?corpus=corpus}} corpus = guide[setdiff(1:end, 10:10:end)];  # trained on 117 sections. Replace it with your own vector of strings.
-{{?corpus=corpus}} held   = Corpus([StringDocument(d) for d in guide[10:10:end]]); prepare!(held, strip_punctuation | strip_case)
-{{?corpus=corpus}} test_tokens  = vcat([tokens(d) for d in held]...);  # every tenth section held out, for Perplexity, OOV Rate and Compare Smoothing
-{{?corpus=corpus}} new_sentence = ["open", "the", "panel", "and", "run", "the", "code"];  # for Sentence Probability
-{{?corpus=corpus}} context      = "the";  # the word Next Word Prediction continues
+{{?data=pollis_guide}} texts = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} texts = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
+corpus = texts[setdiff(1:end, 10:10:end)];  # the documents trained on
+held   = Corpus([StringDocument(d) for d in texts[10:10:end]]); prepare!(held, strip_punctuation | strip_case)
+test_tokens  = vcat([tokens(d) for d in held]...);  # every tenth document held out, for Perplexity, OOV Rate and Compare Smoothing
+new_sentence = String.(split("{{new-sentence}}"));  # for Sentence Probability
+context      = "{{context}}";  # the words Next Word Prediction continues
 
-crps     = Corpus([StringDocument(d) for d in {{corpus}}])  # build corpus from documents
+crps     = Corpus([StringDocument(d) for d in corpus])  # build corpus from documents
 prepare!(crps, strip_punctuation | strip_case)  # normalise text
 
 docs  = [tokens(d) for d in crps]  # one token list per document, so no n-gram crosses a document boundary
