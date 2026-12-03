@@ -225,55 +225,51 @@ text = "MAPE"
 detail = "mean absolute percentage error; scale-free relative error expressed as a percentage"
 
 [[inputs]]
-id = "yhat"
-label = "Predicted Values"
-tooltip = "Vector of model predictions ŷ (n_samples). Produced by predict(mach, X_test) or equivalent.\nThe default predicts the alcohol of the Wine Recognition wines in PollisDatasets from their 12 other measurements by least squares, holding out every tenth wine."
-default = "y_hat"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset, one row per observation. The default: Aeberhard and Forina (1992), 178 wines and 13 chemical measurements of each. A least-squares fit on the other columns predicts the target of every tenth row, held out; replace it with your own model's predictions."
+default = "wine"
 
 [[inputs]]
-id = "y"
-label = "Actual Values"
-tooltip = "Vector of ground-truth target values y (n_samples). Must be the same length as Predicted Values."
-default = "y_test"
+id = "target"
+label = "Target"
+tooltip = "Column of the values to predict. The default: the alcohol content of each wine."
+default = "alcohol"
 
 [[inputs]]
-id = "y-train"
-label = "Training Targets"
-tooltip = "Target values the model was trained on. Their mean is the R2 baseline, so the test R2 does not peek at the test targets; enter the Actual Values again for an in-sample fit."
-default = "y_train"
-
-[[inputs]]
-id = "p"
-label = "No. of Predictors"
-tooltip = "Number of features p used to train the model. Required only for Adjusted R²; does not affect RMSE, MAE, R² or MAPE."
-default = "p"
+id = "leave-out"
+label = "Leave Out"
+tooltip = "Columns that are not predictors, separated by commas, such as labels or identifiers; the target is never a predictor."
+default = "cultivar"
 
 [[codeBranches]]
 model = "main"
 code = '''
 using Statistics
-{{?yhat=y_hat}} using PollisDatasets  # curated example datasets
+using PollisDatasets  # curated example datasets
 
-{{?yhat=y_hat}} w = dataset("wine");  # 178 Italian wines (Aeberhard and Forina 1992). Replace it with your own data.
-{{?yhat=y_hat}} feats = [k for k in keys(w) if !(k in (:cultivar, :alcohol))];  # the 12 other measurements predict alcohol
-{{?yhat=y_hat}} X = [ones(length(w.alcohol)) reduce(hcat, [float.(w[k]) for k in feats])];  # intercept and predictors
-{{?yhat=y_hat}} held = 10:10:length(w.alcohol); train = setdiff(eachindex(w.alcohol), held);  # every tenth wine held out
-{{?yhat=y_hat}} y_train, y_test = w.alcohol[train], w.alcohol[held];
-{{?yhat=y_hat}} beta = X[train, :] \ y_train; y_hat = X[held, :] * beta; p = length(feats);  # least squares fit, test predictions
+{{?data=wine}} w = dataset("wine");  # 178 Italian wines (Aeberhard and Forina 1992); datasetinfo("wine") describes the columns
+{{?data!=wine}} w = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
+leave = Symbol.(split("{{leave-out}}", [',', ' ']; keepempty = false));  # columns that are not predictors
+feats = [k for k in keys(w) if !(k in leave) && k != :{{target}}];  # the other columns predict the target
+X = [ones(length(w.{{target}})) reduce(hcat, [float.(w[k]) for k in feats])];  # intercept and predictors
+held = 10:10:length(w.{{target}}); train = setdiff(eachindex(w.{{target}}), held);  # every tenth row held out
+y_train, y_test = w.{{target}}[train], w.{{target}}[held];
+beta = X[train, :] \ y_train; y_hat = X[held, :] * beta; p = length(feats);  # least squares fit, test predictions
 
-n         = length({{y}})  # number of observations
-residuals = {{y}} .- {{yhat}}  # raw residuals
+n         = length(y_test)  # number of observations
+residuals = y_test .- y_hat  # raw residuals
 ss_res    = sum(residuals .^ 2)  # sum of squared residuals
-ybar      = mean({{y-train}})  # baseline = TRAINING mean, so the test R2 does not peek at the test targets (enter the actual values for an in-sample fit)
-ss_tot    = sum(({{y}} .- ybar) .^ 2)  # total sum of squares around the baseline
+ybar      = mean(y_train)  # baseline = TRAINING mean, so the test R2 does not peek at the test targets
+ss_tot    = sum((y_test .- ybar) .^ 2)  # total sum of squares around the baseline
 
 rmse   = sqrt(ss_res / n)  # root mean squared error
 mae    = mean(abs.(residuals))  # mean absolute error
 r2     = 1 - ss_res / ss_tot  # coefficient of determination (can be negative out of sample)
-adj_r2 = 1 - (1 - r2) * (n - 1) / (n - {{p}} - 1)  # adjusted R2, penalised for {{p}} predictors; meaningful only IN-SAMPLE (training data), not on a test set
-nz     = abs.({{y}}) .> 1e-8 * maximum(abs.({{y}}))  # MAPE divides by y and explodes when actual values are near zero
+adj_r2 = 1 - (1 - r2) * (n - 1) / (n - p - 1)  # adjusted R2, penalised for p predictors; meaningful only IN-SAMPLE (training data), not on a test set
+nz     = abs.(y_test) .> 1e-8 * maximum(abs.(y_test))  # MAPE divides by y and explodes when actual values are near zero
 any(.!nz) && @warn "MAPE skips $(count(.!nz)) near-zero actual values; prefer MAE or RMSE for such targets"
-mape   = mean(abs.(residuals[nz] ./ {{y}}[nz])) * 100  # mean absolute percentage error (%)
+mape   = mean(abs.(residuals[nz] ./ y_test[nz])) * 100  # mean absolute percentage error (%)
 '''
 
 [[actionGroups]]
@@ -287,9 +283,9 @@ desc = "Scatter of residuals vs fitted values — reveals heteroscedasticity, no
 code = '''
 using Plots
 
-residuals = {{y}} .- {{yhat}}  # raw residuals
+residuals = y_test .- y_hat  # raw residuals
 
-scatter({{yhat}}, residuals;
+scatter(y_hat, residuals;
     xlabel="Fitted Values", ylabel="Residuals",
     title="Residuals vs Fitted", label=nothing,
     markersize=3, alpha=0.6)
@@ -303,7 +299,7 @@ desc = "Normal quantile-quantile plot of standardised residuals — checks the n
 code = '''
 using Plots, Statistics, Distributions
 
-residuals = {{y}} .- {{yhat}}  # raw residuals
+residuals = y_test .- y_hat  # raw residuals
 std_res   = (residuals .- mean(residuals)) ./ std(residuals)  # standardised
 
 n           = length(std_res)  # sample size
@@ -327,11 +323,11 @@ desc = "Scatter of model predictions against ground-truth values — points on t
 code = '''
 using Plots
 
-scatter({{y}}, {{yhat}};
+scatter(y_test, y_hat;
     xlabel="Actual", ylabel="Predicted",
     title="Predicted vs Actual", label=nothing,
     markersize=3, alpha=0.6)
-lims = extrema(vcat({{y}}, {{yhat}}))  # shared axis limits
+lims = extrema(vcat(y_test, y_hat))  # shared axis limits
 plot!(collect(lims), collect(lims); color=:red, linestyle=:dash, label="perfect fit")
 '''
 
@@ -342,7 +338,7 @@ desc = "Histogram of residuals with mean and zero lines — reveals systematic b
 code = '''
 using Plots, Statistics
 
-residuals = {{y}} .- {{yhat}}  # raw residuals
+residuals = y_test .- y_hat  # raw residuals
 
 histogram(residuals;
     xlabel="Residual", ylabel="Count",
