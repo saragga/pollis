@@ -111,10 +111,16 @@ text = "TextAnalysis.jl"
 detail = "corpus cleaning, document-term matrix and lda(dtm, k, iterations, ...); see the LSA panel for the SVD alternative"
 
 [[inputs]]
-id = "corpus"
-label = "Corpus"
-tooltip = "Vector of text documents, e.g. corpus = [\"first doc\", \"second doc\"]. The default, corpus, is the text of The Pollis Guide from PollisDatasets, one document per section."
-default = "corpus"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset with one document per row. The default: The Pollis Guide, one row per section."
+default = "pollis_guide"
+
+[[inputs]]
+id = "text"
+label = "Text Column"
+tooltip = "Column of the documents' text. The default: text, the text of each section."
+default = "text"
 
 [[inputs]]
 id = "k"
@@ -168,11 +174,12 @@ default = "\"replace with the text of a new document\""
 model = "lda"
 code = '''
 using TextAnalysis, SparseArrays, LinearAlgebra, Random  # corpus, DTM and lda; sparse counts; dot; seeding
-{{?corpus=corpus}} using PollisDatasets
+using PollisDatasets
 
-{{?corpus=corpus}} corpus = dataset("pollis_guide").text;  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it. Replace it with your own vector of strings.
+{{?data=pollis_guide}} corpus = dataset("pollis_guide").{{text}};  # The Pollis Guide, one document per section; datasetinfo("pollis_guide") describes it
+{{?data!=pollis_guide}} corpus = dataset("{{data}}").{{text}};  # one document per row; datasetinfo("{{data}}") describes the columns
 
-crps = Corpus([StringDocument(d) for d in {{corpus}}])  # one document per string
+crps = Corpus([StringDocument(d) for d in corpus])  # one document per string
 prepare!(crps, strip_punctuation | strip_case | strip_numbers | strip_stopwords)  # clean text and drop stop words
 update_lexicon!(crps)  # build the vocabulary
 dtm   = DocumentTermMatrix(crps)  # dtm.dtm: N x V sparse counts; dtm.terms: the V terms
@@ -282,7 +289,7 @@ using TextAnalysis  # corpus, DTM and lda
 
 # lda has no fold-in for unseen documents, so refit with the new document appended (same seed);
 # the topics are re-estimated, so they are labelled by their own top words
-crps2 = Corpus([StringDocument(d) for d in [{{corpus}}; {{new-doc}}]])
+crps2 = Corpus([StringDocument(d) for d in [corpus; {{new-doc}}]])
 prepare!(crps2, strip_punctuation | strip_case | strip_numbers | strip_stopwords)
 update_lexicon!(crps2)
 dtm2 = DocumentTermMatrix(crps2)
@@ -300,7 +307,7 @@ code = '''
 t = {{topic}}  # topic to inspect
 println("Topic $t: ", join(top_words(phi, t), ", "))
 for d in sortperm(replace(theta[t, :], NaN => 0.0), rev = true)[1:min(5, N)]  # documents ranked by p(topic | document)
-    println(round(theta[t, d]; digits = 2), "  document $d: ", first({{corpus}}[d], 80))
+    println(round(theta[t, d]; digits = 2), "  document $d: ", first(corpus[d], 80))
 end
 '''
 
