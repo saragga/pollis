@@ -229,7 +229,8 @@ using LSurvival, PollisDatasets  # curated example datasets
 {{?data=veteran}} data = dataset("veteran");  # datasetinfo("veteran") describes the columns; status 1 = died, 0 = censored
 {{?data!=veteran}} data = dataset("{{data}}");  # datasetinfo("{{data}}") describes the columns
 
-{{?dist=Lognormal|Weibull|Exponential|Gamma}} model = survreg(@formula(Surv({{time}}, {{event}}) ~ {{covariates}}), data, dist=LSurvival.{{dist}}())  # fit AFT model
+{{?dist=Weibull|Exponential|Gamma}} model = survreg(@formula(Surv({{time}}, {{event}}) ~ {{covariates}}), data, dist=LSurvival.{{dist}}())  # fit AFT model
+{{?dist=Lognormal}} model = survreg(@formula(Surv({{time}}, {{event}}) ~ {{covariates}}), data, dist=LSurvival.Lognormal(), fitint=false)  # fit AFT model; fitint=false skips LSurvival's intercept-only fit, which fails from its own starting values for the lognormal
 {{?dist=GGamma}} weibull = survreg(@formula(Surv({{time}}, {{event}}) ~ {{covariates}}), data, dist=LSurvival.Weibull())  # the generalised gamma's kappa = 0 case: LSurvival's own start, kappa = -10, does not converge
 {{?dist=GGamma}} model = survreg(@formula(Surv({{time}}, {{event}}) ~ {{covariates}}), data, dist=LSurvival.GGamma(), start=vcat(LSurvival.params(weibull), 0.0))  # fit AFT model, from the Weibull's estimates
 coeftable(model)  # estimated coefficients
@@ -389,7 +390,9 @@ desc = "Cox PH: likelihood ratio test against the model with no covariates, plus
 code = '''
 using Survival, Distributions, Plots
 {{?model=aj}} error("Available for Kaplan-Meier, Nelson-Aalen, Cox PH and AFT")
-{{?model=aft}} println("AIC = ", round(-2 * loglikelihood(model) + 2 * length(LSurvival.params(model)), digits=2), "   log-likelihood = ", round(loglikelihood(model), digits=3), "   intercept-only = ", round(nullloglikelihood(model), digits=3))  # AIC counting every parameter: see the Diagnostics wiki
+{{?model=aft}}{{?dist!=Lognormal}} println("AIC = ", round(-2 * loglikelihood(model) + 2 * length(LSurvival.params(model)), digits=2), "   log-likelihood = ", round(loglikelihood(model), digits=3), "   intercept-only = ", round(nullloglikelihood(model), digits=3))  # AIC counting every parameter: see the Diagnostics wiki
+{{?model=aft}}{{?dist=Lognormal}} ly = log.(data.{{time}}); null = survreg(@formula(Surv({{time}}, {{event}}) ~ 1), data, dist=LSurvival.Lognormal(), fitint=false, start=[mean(ly), log(std(ly))])  # the intercept-only model, fitted from the mean and spread of log time, as LSurvival's own start fails for the lognormal
+{{?model=aft}}{{?dist=Lognormal}} println("AIC = ", round(-2 * loglikelihood(model) + 2 * length(LSurvival.params(model)), digits=2), "   log-likelihood = ", round(loglikelihood(model), digits=3), "   intercept-only = ", round(loglikelihood(null), digits=3))  # AIC counting every parameter: see the Diagnostics wiki
 {{?model=cox}} LR = 2 * (loglikelihood(model) - nullloglikelihood(model))
 {{?model=cox}} println("LR = ", round(LR, digits=3), "  df = ", dof(model), "  p = ", round(ccdf(Chisq(dof(model)), LR), digits=5))
 {{?model=cox}} println("AIC = ", round(-2 * loglikelihood(model) + 2 * dof(model), digits=2))
