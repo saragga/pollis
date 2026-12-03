@@ -309,7 +309,6 @@ newRow = true
 [[codeBranches]]
 model = "query"
 code = '''
-isdefined(Main, :PollisDB) && PollisDB.install()  # DuckDB is built into Pollis
 using DuckDB, DBInterface, Tables
 
 if !isdefined(Main, :{{con}})  # connect once, to the built-in databases, as the Databases view does
@@ -401,7 +400,6 @@ println("Table {{table}}: ", n, " rows x ", length(tbl), " columns")
 [[codeBranches]]
 model = "export"
 code = '''
-isdefined(Main, :PollisDB) && PollisDB.install()  # DuckDB is built into Pollis
 using DuckDB, DBInterface, Tables
 
 if !isdefined(Main, :{{con}})  # connect once, to the built-in databases, as the Databases view does
