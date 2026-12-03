@@ -139,7 +139,7 @@ export function codeHeadActionsHtml(copyAttributes: string): string {
 
 /** The field that takes the place of a code box's title while Edit is on, so that the title is changed with the code. */
 export function codeTitleEditHtml(): string {
-	const label = localize('scaffold.codeTitle', "Title of the Code").replace(/"/g, '&quot;');
+	const label = localize('scaffold.codeTitle', "Title of the Script").replace(/"/g, '&quot;');
 	const hint = localize('scaffold.codeTitleHint', "The title of this code box, kept with your version of the code; left empty, the box has none").replace(/"/g, '&quot;');
 	return `<input class="code-title-edit" type="text" spellcheck="false" aria-label="${label}" placeholder="${label}" title="${hint}">`;
 }
