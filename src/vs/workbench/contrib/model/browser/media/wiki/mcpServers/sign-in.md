@@ -3,6 +3,9 @@
 ## How Signing In to a Remote MCP Server Works
 Signing in is done through OAuth by the agent and the browser, not by Pollis. **Add and Sign In** adds the server to the chosen agent and then starts the agent's own sign-in, which opens the browser at the provider's page. The token stays with the agent, so Pollis never sees or stores it. **Sign In** on a server already added starts the same step again. The commands are `claude mcp login`, `codex mcp login` and `opencode mcp auth`.
 
+## How Pollis Passes an API Key to a Remote MCP Server
+A server such as Data Commons takes an API key instead of a sign-in. **Add** then asks for the key in a masked input and writes it into the chosen agent's configuration, as a header of each request: for Claude Code by `claude mcp add --header`, reading the key from an environment variable of the terminal so that it is neither shown nor kept in the shell's history; for Codex as `http_headers` in `~/.codex/config.toml`; for OpenCode as `headers` in `opencode.json`. The key then stays in that file, as the agent's own tokens do, and Pollis keeps no copy. To change it, remove the server and add it again.
+
 ## Agents for Which MCP Sign-In Is Not Available
 When the MCP Servers page says "Sign-in to MCP servers is not documented for this agent yet", the server can be added but the sign-in step must follow the agent's own documentation. "Agent not installed" means the agent's command was not found on this computer: Compose > Coding Agents installs it, and the page updates once it regains focus.
 

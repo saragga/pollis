@@ -14,12 +14,13 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { ITerminalInstanceService, ITerminalService } from '../../terminal/browser/terminal.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
-import { commandLine, IMcpServer, MCP_SERVERS, MCP_SERVERS_COMMAND_ID, shellWord, UV_INSTALL_URL } from '../common/mcpServers.js';
+import { commandLine, IMcpServer, MCP_SERVERS, MCP_SERVERS_COMMAND_ID, shellWord, UV_INSTALL_URL, withHome } from '../common/mcpServers.js';
 import { CHOOSE_AGENT_COMMAND_ID, CODING_AGENTS, commandWords, findProgram, terminalEnvironment } from './pollisAgents.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
@@ -36,8 +37,11 @@ import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.j
 // its data. Remote servers are run by their provider; local ones run on the user's computer with uvx, and each
 // says who makes it and links to its source or terms. Pollis adds a server to the user's own agent, for every
 // folder, with the agent's own command or configuration file, in a terminal so that the user sees it; sign-in
-// (OAuth) happens in the agent and the browser, and Pollis holds no token. Whether a server is added, and
-// whether uv is installed, is read again each time the page is shown again or Pollis gets the focus back.
+// (OAuth) happens in the agent and the browser, and Pollis holds no token. A server that takes an API key gets it
+// from a masked input, written straight into the agent's configuration: through an environment variable of the
+// terminal, so that the key is not shown or kept in the shell's history, or by Pollis in the agent's file. Whether
+// a server is added, and whether uv is installed, is read again each time the page is shown again or Pollis gets
+// the focus back.
 
 /** How Pollis adds a server to an agent, signs in to it and removes it, and where the agent keeps it. */
 interface IMcpAgent {
@@ -49,6 +53,10 @@ interface IMcpAgent {
 	readonly has: (text: string, server: IMcpServer) => boolean;
 	/** The command lines; without `add` or `remove`, Pollis edits the configuration file itself. Only servers with `signIn` are signed in to. */
 	readonly add?: (server: IMcpServer) => string;
+	/** For a server with an API key: the command line that adds it, reading the key from an environment variable of the terminal. */
+	readonly addWithKey?: (server: IMcpServer, variable: string) => string;
+	/** For a server with an API key, when the agent's command cannot take the header: the entry Pollis adds to its configuration file. */
+	readonly entryWithKey?: (server: IMcpServer, key: string) => string;
 	readonly signIn: (server: IMcpServer) => string;
 	readonly remove?: (server: IMcpServer) => string;
 }
@@ -78,6 +86,7 @@ const MCP_AGENTS: readonly IMcpAgent[] = [
 		add: server => server.url
 			? `claude mcp add --transport http --scope user ${server.name} ${shellWord(server.url)}`
 			: `claude mcp add --scope user ${server.name}${environmentOptions(server, '-e')} -- ${localCommand(server)}`,
+		addWithKey: (server, variable) => `claude mcp add --transport http --scope user ${server.name} ${shellWord(server.url ?? '')} --header "${server.apiKey?.header}: $${variable}"`,
 		signIn: server => `claude mcp login ${server.name}`,
 		remove: server => `claude mcp remove --scope user ${server.name}`,
 	},
@@ -88,6 +97,8 @@ const MCP_AGENTS: readonly IMcpAgent[] = [
 		add: server => server.url
 			? `codex mcp add ${server.name} --url ${shellWord(server.url)}`
 			: `codex mcp add ${server.name}${environmentOptions(server, '--env')} -- ${localCommand(server)}`,
+		// codex mcp add has no option for a header, which config.toml takes as http_headers; JSON strings are TOML basic strings
+		entryWithKey: (server, key) => `[mcp_servers.${server.name}]\nurl = ${JSON.stringify(server.url)}\nhttp_headers = { ${JSON.stringify(server.apiKey?.header)} = ${JSON.stringify(key)} }\n`,
 		signIn: server => `codex mcp login ${server.name}`,
 		remove: server => `codex mcp remove ${server.name}`,
 	},
@@ -98,6 +109,9 @@ const MCP_AGENTS: readonly IMcpAgent[] = [
 		signIn: server => `opencode mcp auth ${server.name}`,
 	},
 ];
+
+/** The environment variable of the terminal that carries an API key to the agent's add command. */
+const KEY_VARIABLE = 'POLLIS_MCP_API_KEY';
 
 type McpMessage =
 	| { readonly command: 'ready' }
@@ -126,6 +140,7 @@ async function openMcpServersPage(accessor: ServicesAccessor, server: string | u
 	const notebookEditorModelResolverService = accessor.get(INotebookEditorModelResolverService);
 	const notebookKernelService = accessor.get(INotebookKernelService);
 	const storageService = accessor.get(IStorageService);
+	const quickInputService = accessor.get(IQuickInputService);
 
 	if (openPage && !openPage.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
@@ -158,7 +173,10 @@ async function openMcpServersPage(accessor: ServicesAccessor, server: string | u
 		disposables.dispose();
 	}));
 
-	const configFile = (mcpAgent: IMcpAgent) => joinPath(pathService.userHome({ preferLocal: true }), ...mcpAgent.config);
+	const home = pathService.userHome({ preferLocal: true });
+	const configFile = (mcpAgent: IMcpAgent) => joinPath(home, ...mcpAgent.config);
+	// The servers with the home folder in their commands, as the page shows them and the agents run them
+	const servers = () => MCP_SERVERS.map(server => withHome(server, home.fsPath));
 	const readConfig = async (mcpAgent: IMcpAgent): Promise<string> => {
 		try {
 			return (await fileService.readFile(configFile(mcpAgent))).value.toString();
@@ -177,33 +195,60 @@ async function openMcpServersPage(accessor: ServicesAccessor, server: string | u
 			const text = installed ? await readConfig(mcpAgent) : '';
 			let added: string[] = [];
 			try {
-				added = MCP_SERVERS.filter(server => mcpAgent.has(text, server)).map(server => server.name);
+				added = servers().filter(server => mcpAgent.has(text, server)).map(server => server.name);
 			} catch {
 				// A configuration file Pollis cannot read counts as one without the server
 			}
 			return { label: mcpAgent.agent, installed, added };
 		}));
 		const unsupported = CODING_AGENTS.map(agent => agent.label).filter(label => !MCP_AGENTS.some(mcpAgent => mcpAgent.agent === label));
-		const servers = MCP_SERVERS.map(item => ({ ...item, commandLine: item.command ? commandLine(item) : undefined }));
-		webviewInput.webview.postMessage({ command: 'state', servers, agents, unsupported, uv, reveal: revealServer });
+		const shown = servers().map(item => ({ ...item, commandLine: item.command ? commandLine(item) : undefined }));
+		webviewInput.webview.postMessage({ command: 'state', servers: shown, agents, unsupported, uv, reveal: revealServer });
 		revealServer = undefined;
 	};
 
-	const runInTerminal = async (name: string, lines: string[]) => {
-		const instance = await terminalService.createTerminal({ config: { name } });
+	const runInTerminal = async (name: string, lines: string[], env?: Record<string, string>) => {
+		const instance = await terminalService.createTerminal({ config: { name, env } });
 		terminalService.setActiveInstance(instance);
 		await terminalService.revealTerminal(instance);
 		await instance.sendText(lines.join(' && '), true);
 	};
 
 	// OpenCode has no command that adds a server, so Pollis writes it in its configuration file, keeping the rest
-	const editOpenCode = async (mcpAgent: IMcpAgent, server: IMcpServer, add: boolean) => {
+	const editOpenCode = async (mcpAgent: IMcpAgent, server: IMcpServer, add: boolean, key?: string) => {
 		const text = await readConfig(mcpAgent) || '{\n\t"$schema": "https://opencode.ai/config.json"\n}\n';
 		const value = !add ? undefined : server.url
-			? { type: 'remote', url: server.url }
+			? { type: 'remote', url: server.url, ...(server.apiKey && key ? { headers: { [server.apiKey.header]: key } } : {}) }
 			: { type: 'local', command: server.command, ...(server.env ? { environment: server.env } : {}) };
 		const edits = setProperty(text, ['mcp', server.name], value, { tabSize: 2, insertSpaces: false, eol: '\n' });
 		await fileService.writeFile(configFile(mcpAgent), VSBuffer.fromString(applyEdits(text, edits)));
+	};
+
+	// An entry added at the end of an agent's configuration file, unless the server is in it already
+	const appendConfig = async (mcpAgent: IMcpAgent, server: IMcpServer, entry: string) => {
+		const text = await readConfig(mcpAgent);
+		if (!mcpAgent.has(text, server)) {
+			await fileService.writeFile(configFile(mcpAgent), VSBuffer.fromString(`${text}${text && !text.endsWith('\n') ? '\n' : ''}${text ? '\n' : ''}${entry}`));
+		}
+	};
+
+	// The files a local server needs, written before it is added
+	const writeFiles = async (server: IMcpServer) => {
+		for (const [path, content] of Object.entries(server.files ?? {})) {
+			await fileService.writeFile(joinPath(home, ...path.split('/')), VSBuffer.fromString(content));
+		}
+	};
+
+	// The API key of a server, from a masked input; undefined when the user cancels
+	const askKey = async (server: IMcpServer, mcpAgent: IMcpAgent): Promise<string | undefined> => {
+		const key = await quickInputService.input({
+			password: true,
+			ignoreFocusLost: true,
+			title: localize('mcpServers.keyTitle', "{0} API Key for {1}", server.label, mcpAgent.agent),
+			prompt: localize('mcpServers.keyPrompt', "Paste your {0} API key, from {1}. It is written into the configuration of {2}, not kept by Pollis.", server.label, server.apiKey?.from ?? '', mcpAgent.agent),
+			validateInput: async value => /^[^\s"'\\]+$/.test(value.trim()) ? undefined : localize('mcpServers.keyInvalid', "An API key has no spaces, quotes or backslashes."),
+		});
+		return key?.trim() || undefined;
 	};
 
 	disposables.add(webviewInput.webview.onDidFocus(() => sendState()));
@@ -221,14 +266,27 @@ async function openMcpServersPage(accessor: ServicesAccessor, server: string | u
 		} else if (message.command === 'link' && (message.url === UV_INSTALL_URL || MCP_SERVERS.some(server => server.page === message.url))) {
 			commandService.executeCommand(OPEN_LINK_COMMAND_ID, message.url);
 		} else if (message.command === 'add' || message.command === 'signIn' || message.command === 'remove') {
-			const server = MCP_SERVERS.find(item => item.name === message.server);
+			const server = servers().find(item => item.name === message.server);
 			const mcpAgent = MCP_AGENTS.find(item => item.agent === message.agent);
 			if (!server || !mcpAgent) {
 				return;
 			}
 			const terminalName = localize('mcpServers.terminal', "{0} in {1}", server.label, mcpAgent.agent);
 			try {
-				if (message.command === 'add') {
+				if (message.command === 'add' && server.apiKey) {
+					const key = await askKey(server, mcpAgent);
+					if (!key) {
+						return;
+					}
+					if (mcpAgent.addWithKey) {
+						await runInTerminal(terminalName, [mcpAgent.addWithKey(server, KEY_VARIABLE)], { [KEY_VARIABLE]: key });
+					} else if (mcpAgent.entryWithKey) {
+						await appendConfig(mcpAgent, server, mcpAgent.entryWithKey(server, key));
+					} else {
+						await editOpenCode(mcpAgent, server, true, key);
+					}
+				} else if (message.command === 'add') {
+					await writeFiles(server);
 					const signIn = server.signIn ? [mcpAgent.signIn(server)] : [];
 					if (mcpAgent.add) {
 						await runInTerminal(terminalName, [mcpAgent.add(server), ...signIn]);
@@ -259,7 +317,7 @@ async function openMcpServersPage(accessor: ServicesAccessor, server: string | u
 function pageHtml(): string {
 	const text = {
 		title: localize('mcpServers.title', "MCP Servers"),
-		intro: localize('mcpServers.intro', "An MCP server lets your coding agent look things up while it works with you: search a data source, read its notes, fetch its data. Add a server to your agent once and it can use it in any folder. When a server needs an account, you sign in from the agent, in your browser; Pollis keeps no password or token."),
+		intro: localize('mcpServers.intro', "An MCP server lets your coding agent look things up while it works with you: search a data source, read its notes, fetch its data. Add a server to your agent once and it can use it in any folder. When a server needs an account, you sign in from the agent, in your browser, or give its API key when you add it; Pollis keeps no password, token or key."),
 		rule: localize('mcpServers.rule', "Remote servers are run by their provider; local servers run on your computer, with uv. Each server says who makes it and links to its source or terms. The panels still give you the reproducible Julia code."),
 		endpoint: localize('mcpServers.endpoint', "Endpoint"),
 		command: localize('mcpServers.command', "Command"),

@@ -27,10 +27,22 @@ export interface IMcpServer {
 	readonly tools: readonly string[];
 	/** Whether the agent signs in to it (OAuth) when it is added. */
 	readonly signIn: boolean;
+	/** A remote server that takes an API key in a header: Pollis asks for the key when it is added and writes it into the agent's configuration. */
+	readonly apiKey?: IMcpApiKey;
+	/** Files a local server needs, by their path from the home folder, written when it is added; `~/` in its command stands for the home folder. */
+	readonly files?: Readonly<Record<string, string>>;
 	/** What using it takes: an account, a program. */
 	readonly requires: string;
 	/** Its page, with its source or terms. */
 	readonly page: string;
+}
+
+/** The API key of a remote server, sent in a header of each request. */
+export interface IMcpApiKey {
+	/** The header that carries it. */
+	readonly header: string;
+	/** Where the key is obtained, named in the input that asks for it. */
+	readonly from: string;
 }
 
 /** What a local server run with uvx takes. */
@@ -56,6 +68,22 @@ export const MCP_SERVERS: readonly IMcpServer[] = [
 		page: 'https://fred.stlouisfed.org/help/data/connecting-fred-to-ai-services/FRED-MCP-Connector',
 	},
 	{
+		name: 'datacommons',
+		label: 'Data Commons',
+		provider: localize('mcpServers.dataCommonsProvider', "Data Commons, by Google"),
+		description: localize('mcpServers.dataCommonsDescription', "Public statistics of countries, regions and cities, gathered by Data Commons from statistical offices and international organisations: find the variables of a place and fetch their series."),
+		url: 'https://api.datacommons.org/mcp',
+		tools: [
+			localize('mcpServers.dataCommonsSearch', "Search the variables and topics of a place, or of the places within it"),
+			localize('mcpServers.dataCommonsMetadata', "Sources and dates of a variable"),
+			localize('mcpServers.dataCommonsObservations', "Series of a place, of the places within it, or between two places"),
+		],
+		signIn: false,
+		apiKey: { header: 'X-API-Key', from: 'apikeys.datacommons.org' },
+		requires: localize('mcpServers.dataCommonsRequires', "A free Data Commons API key for the api.datacommons.org domain, from apikeys.datacommons.org. Pollis asks for it when you add the server and writes it into the agent's configuration."),
+		page: 'https://docs.datacommons.org/mcp/',
+	},
+	{
 		name: 'huggingface',
 		label: 'Hugging Face',
 		provider: localize('mcpServers.huggingFaceProvider', "Hugging Face, MIT"),
@@ -74,15 +102,15 @@ export const MCP_SERVERS: readonly IMcpServer[] = [
 		name: 'duckdb',
 		label: 'DuckDB',
 		provider: localize('mcpServers.duckDbProvider', "MotherDuck, MIT"),
-		description: localize('mcpServers.duckDbDescription', "SQL with DuckDB on your computer, in an in-memory database: query CSV, Parquet and JSON files. It can read and write files on your computer."),
-		command: ['uvx', 'mcp-server-motherduck', '--db-path', ':memory:', '--read-write', '--allow-switch-databases'],
+		description: localize('mcpServers.duckDbDescription', "SQL with DuckDB 2.0, the version Pollis uses, in an in-memory database on your computer: query CSV, Parquet and JSON files, and attach DuckDB databases, Pollis's own included. It can read and write files on your computer."),
+		command: ['uvx', '--overrides', '~/.pollis/mcp/duckdb-overrides.txt', 'mcp-server-motherduck', '--db-path', ':memory:', '--read-write'],
+		files: { '.pollis/mcp/duckdb-overrides.txt': 'duckdb==2.0.1\n' },
 		tools: [
 			localize('mcpServers.duckDbQuery', "Run SQL queries, up to 1,024 rows per result"),
 			localize('mcpServers.duckDbList', "List the databases, tables and columns"),
-			localize('mcpServers.duckDbSwitch', "Switch to a database file"),
 		],
 		signIn: false,
-		requires: UV_REQUIRES,
+		requires: localize('mcpServers.duckDbRequires', "uv, which runs the server and fetches Python when needed. Pollis writes duckdb-overrides.txt in the .pollis/mcp folder of your home folder, so that the server runs on DuckDB 2.0."),
 		page: 'https://github.com/motherduckdb/mcp-server-motherduck',
 	},
 	{
@@ -104,18 +132,38 @@ export const MCP_SERVERS: readonly IMcpServer[] = [
 		name: 'zotero',
 		label: 'Zotero',
 		provider: localize('mcpServers.zoteroProvider', "Community server, MIT"),
-		description: localize('mcpServers.zoteroDescription', "Your Zotero library, read only: search it and read your references, their BibTeX and their full text."),
+		description: localize('mcpServers.zoteroDescription', "Your Zotero library: search it and read your references, their BibTeX and their full text. Once you allow it in Zotero, it can also add papers, annotate them and organise the library."),
 		command: ['uvx', '--from', 'zotero-mcp-server', 'zotero-mcp'],
 		env: { ZOTERO_LOCAL: 'true' },
 		tools: [
 			localize('mcpServers.zoteroSearch', "Search by title, author, tag, collection or full text"),
 			localize('mcpServers.zoteroRead', "Metadata, BibTeX and full text of a reference"),
+			localize('mcpServers.zoteroWrite', "Once allowed: add papers by DOI, URL, ISBN or BibTeX, annotate PDFs, manage collections and tags, merge duplicates"),
 		],
 		signIn: false,
-		requires: localize('mcpServers.zoteroRequires', "uv, and Zotero 7 or later open on this computer, with \"Allow other applications on this computer to communicate with Zotero\" ticked in Zotero's Settings > Advanced."),
+		requires: localize('mcpServers.zoteroRequires', "uv, and Zotero 7 or later open on this computer, with \"Allow other applications on this computer to communicate with Zotero\" ticked in Zotero's Settings > Advanced. Changes to the library need Zotero 10 or later and zotero-mcp authorize-local run once, or a Zotero web API key."),
 		page: 'https://github.com/54yyyu/zotero-mcp',
 	},
+	{
+		name: 'colab',
+		label: 'Google Colab',
+		provider: localize('mcpServers.colabProvider', "Google, Apache-2.0"),
+		description: localize('mcpServers.colabDescription', "A Colab notebook open in your browser, worked on by the agent: it adds and runs cells on Colab's runtime, GPUs included, and installs what they need."),
+		command: ['uvx', 'git+https://github.com/googlecolab/colab-mcp'],
+		tools: [
+			localize('mcpServers.colabConnect', "Open a Colab notebook in your browser and connect to it"),
+			localize('mcpServers.colabNotebook', "Once connected, Colab's own tools: add, edit and run cells, read their outputs"),
+		],
+		signIn: false,
+		requires: localize('mcpServers.colabRequires', "uv, a Google account signed in to Colab in your default browser, and an agent that updates its tools while it runs, as Claude Code does."),
+		page: 'https://github.com/googlecolab/colab-mcp',
+	},
 ];
+
+/** The server with `~/` in its command words turned into the home folder's path. */
+export function withHome(server: IMcpServer, home: string): IMcpServer {
+	return server.command ? { ...server, command: server.command.map(word => word.startsWith('~/') ? `${home}/${word.slice(2)}` : word) } : server;
+}
 
 /** A word of a command line, quoted for the shell when it has characters the shell would read. */
 export function shellWord(word: string): string {

@@ -595,19 +595,21 @@ fits your request, asks for it; the harness calls the server, and the answer goe
 context window, where the model can use it.
 
 \subhead{Remote and local servers}
-A \emph{remote} server runs at its provider, at a web address: FRED and Hugging Face. A \emph{local}
-server is a program on your computer that the agent starts when it needs it: DuckDB, arXiv and Zotero,
-run with \cmd{uvx}, part of the uv program, which fetches what they need.
+A \emph{remote} server runs at its provider, at a web address: FRED, Data Commons and Hugging Face. A
+\emph{local} server is a program on your computer that the agent starts when it needs it: DuckDB, arXiv,
+Zotero and Google Colab, run with \cmd{uvx}, part of the uv program, which fetches what they need.
 
-\subhead{The five servers Pollis recommends}
+\subhead{The seven servers Pollis recommends}
 \begin{center}\small\renewcommand{\arraystretch}{1.3}
 \begin{tabularx}{\linewidth}{@{}>{\bfseries}lXl@{}}
 \textbf{Server} & \textbf{What it gives an agent} & \textbf{Runs}\\\hline
 FRED & Economic time series from the Federal Reserve Bank of St.\ Louis: search, notes, observations & remote\\
+Data Commons & Public statistics of countries, regions and cities, with a free API key & remote\\
 Hugging Face & The Hub's models, datasets and Spaces: search, details, files & remote\\
-DuckDB & SQL on CSV, Parquet and JSON files, in an in-memory database & local\\
+DuckDB & SQL with DuckDB 2.0 on CSV, Parquet and JSON files and on DuckDB databases & local\\
 arXiv & Papers on arXiv: search, download, read & local\\
-Zotero & Your Zotero library, read only: references, BibTeX, full text & local\\
+Zotero & Your Zotero library: references, BibTeX, full text; changes once allowed in Zotero & local\\
+Google Colab & A Colab notebook in your browser: add and run cells on Colab's runtime & local\\
 \end{tabularx}
 \end{center}
 

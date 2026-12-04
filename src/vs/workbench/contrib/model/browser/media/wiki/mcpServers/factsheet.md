@@ -5,14 +5,14 @@
 | | |
 |---|---|
 | **Purpose** | Add, sign in to or remove an MCP server for each coding agent |
-| **Servers** | FRED, Hugging Face, DuckDB, arXiv, Zotero |
+| **Servers** | FRED, Data Commons, Hugging Face, DuckDB, arXiv, Zotero, Google Colab |
 | **Agents** | Claude Code, Codex and OpenCode |
 | **Shown for a server** | Endpoint or Command, Tools, Requires, About This Server and Its Terms |
 | **Actions** | Add and Sign In, Add, Sign In, Remove |
 | **Key choice** | Which servers an agent should be able to reach |
 
 ## When to Use MCP Servers
-- Letting a coding agent read economic series, models, a local database, papers or a Zotero library.
+- Letting a coding agent read economic series and public statistics, models, a local database, papers or a Zotero library, or run a Colab notebook.
 - Checking which servers an agent already has, since the page reads each agent's own configuration.
 - Installing `uv`, which the local servers need to run.
 - Removing a server from an agent.
