@@ -349,6 +349,43 @@
 			"open_access": true
 		},
 		{
+			"key": "ABDKM...2013a",
+			"type": "article",
+			"title": "GloFAS – Global Ensemble Streamflow Forecasting and Flood Early Warning",
+			"authors": [
+				"Alfieri, L.",
+				"Burek, P.",
+				"Dutra, E.",
+				"Krzeminski, B.",
+				"Muraro, D.",
+				"Thielen, J.",
+				"Pappenberger, F."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Hydrology and Earth System Sciences",
+			"volume": "17",
+			"number": "3",
+			"pages": "1161-1175",
+			"doi": "10.5194/hess-17-1161-2013",
+			"openalex": "W2043607614",
+			"abstract": "Anticipation and preparedness for large-scale flood events have a key role in mitigating their impact and optimizing the strategic planning of water resources. Although several developed countries have well-established systems for river monitoring and flood early warning, figures of populations affected every year by floods in developing countries are unsettling. This paper presents the Global Flood Awareness System (GloFAS), which has been set up to provide an overview on upcoming floods in large world river basins. GloFAS is based on distributed hydrological simulation of numerical ensemble weather predictions with global coverage. Streamflow forecasts are compared statistically to climatological simulations to detect probabilistic exceedance of warning thresholds. In this article, the system setup is described, together with an evaluation of its performance over a two-year test period and a qualitative analysis of a case study for the Pakistan flood, in summer 2010. It is shown that hazardous events in large river basins can be skilfully detected with a forecast horizon of up to 1 month. In addition, results suggest that an accurate simulation of initial model conditions and an improved parameterization of the hydrological model are key components to reproduce accurately the streamflow variability in the many different runoff regimes of the earth.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"flood forecasting",
+				"early warning",
+				"ensemble",
+				"streamflow",
+				"GloFAS"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "ABDLZ2014a",
 			"type": "article",
 			"title": "Bayesian Inference of Epidemics on Networks via Belief Propagation",
@@ -1690,6 +1727,40 @@
 			"open_access": true
 		},
 		{
+			"key": "APRS1998a",
+			"type": "techreport",
+			"title": "Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements",
+			"authors": [
+				"Allen, Richard G.",
+				"Pereira, Luis S.",
+				"Raes, Dirk",
+				"Smith, Martin"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1998,
+			"publisher": "Food and Agriculture Organization of the United Nations",
+			"address": "Rome",
+			"institution": "FAO Irrigation and Drainage Paper 56",
+			"isbn": "9251042195",
+			"openalex": "W1487923163",
+			"url": "https://www.fao.org/4/x0490e/x0490e00.htm",
+			"abstract": "(First edition: 1998, this reprint: 2004). This publication presents an updated procedure for calculating reference and crop evapotranspiration from meteorological data and crop coefficients. The procedure, first presented in FAO Irrigation and Drainage Paper No. 24, Crop water requirements, in 1977, allows estimation of the amount of water used by a crop, taking into account the effect of the climate and the crop characteristics. The publication incorporates advances in research and more accurate procedures for determining crop water use as recommended by a panel of high-level experts organised by FAO in May 1990. The first part of the guidelines includes procedures for determining reference crop evapotranspiration according to the FAO Penman-Monteith method. These are followed by updated procedures for estimating the evapotranspiration of different crops for different growth stages and ecological conditions.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"evapotranspiration",
+				"FAO Penman-Monteith",
+				"crop coefficient",
+				"irrigation",
+				"soil water balance"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "AR1949a",
 			"type": "article",
 			"title": "Estimation of the Parameters of a Single Equation in a Complete System of Stochastic Equations",
@@ -2779,6 +2850,60 @@
 			"open_access": true
 		},
 		{
+			"key": "Arc2026a",
+			"type": "misc",
+			"title": "Ma connexion internet : données ouvertes",
+			"authors": [
+				"Arcep"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://data.arcep.fr/fixe/maconnexioninternet/",
+			"abstract": "The open data of Arcep's Ma connexion internet, the eligibility of premises in France to fixed internet access, by commune, department and region, quarter by quarter since the third quarter of 2020: the number of premises; the share of them eligible to each technology, optical fibre to the premises, cable, copper lines (DSL), very-high-speed radio, fixed 4G, high-speed radio and satellite; and the share eligible to rates above 0.512, 3, 8, 30, 100 and 1000 Mbit/s, with all technologies, with terrestrial technologies and with wired ones, under the Licence Ouverte.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"fixed broadband",
+				"eligibility",
+				"optical fibre",
+				"France",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated quarterly"
+		},
+		{
+			"key": "Arc2026b",
+			"type": "misc",
+			"title": "Sites fournissant un service mobile",
+			"authors": [
+				"Arcep"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://data.arcep.fr/mobile/sites/documentation_sites.md",
+			"abstract": "Les \"sites\" désignent les équipements, généralement placés sur des points hauts, nécessaires à la transmission radio des réseaux mobiles. Un site comporte d'ordinaire plusieurs antennes et peut comporter plusieurs technologies (2G, 3G, 4G, 5G). Certains sites sont partagés entre plusieurs opérateurs : on dit alors que le site est \"mutualisé\". Les données sont collectées tous les trimestres par l'Arcep auprès des opérateurs. Liste des sites 2G/3G/4G/5G ouverts commercialement en France, dont la puissance isotrope rayonnée équivalente (PIRE) est supérieure à 5W, avec les sites issus du programme \"zones blanches – centres-bourgs\", du \"Dispositif de Couverture Ciblée\" et du programme \"France Mobile\".",
+			"abstract_source": "publisher",
+			"keywords": [
+				"mobile networks",
+				"antenna sites",
+				"5G",
+				"France",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated quarterly"
+		},
+		{
 			"key": "Ath1971a",
 			"type": "article",
 			"title": "The Role and Use of the Stochastic Linear-Quadratic-Gaussian Problem in Control System Design",
@@ -3634,6 +3759,42 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "BCDMS...2019a",
+			"type": "techreport",
+			"title": "IEA Wind TCP Task 37: Systems Engineering in Wind Energy - WP2.1 Reference Wind Turbines",
+			"authors": [
+				"Bortolotti, Pietro",
+				"Canet Tarres, Helena",
+				"Dykes, Katherine",
+				"Merz, Karl",
+				"Sethuraman, Latha",
+				"Verelst, David",
+				"Zahle, Frederik"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"address": "Golden, CO",
+			"number": "NREL/TP-5000-73492",
+			"institution": "National Renewable Energy Laboratory",
+			"doi": "10.2172/1529216",
+			"openalex": "W2955101994",
+			"abstract": "This report describes two wind turbine models developed within the second work package (WP2) of IEA Wind Task 37 on Wind Energy Systems Engineering: Integrated RD&D. The wind turbine models aim at acting as references for future research projects on wind energy, representing a modern land-based wind turbine and a next generation offshore wind turbine. The land-based design is a class IIIA geared configuration with a rated electrical power of 3.4-megawatts, a rotor diameter of 130 meters (m), and a hub height of 110 m. The offshore design is a class IA configuration with a rated electrical power of 10.0 megawatts, a rotor diameter of 198 m, and a hub height of 119 m. The offshore turbine adopts a direct-drive generator.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"reference wind turbine",
+				"IEA Wind Task 37",
+				"land-based turbine",
+				"offshore turbine",
+				"systems engineering"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -6583,6 +6744,42 @@
 			"open_access": false
 		},
 		{
+			"key": "BPRLV...2010a",
+			"type": "article",
+			"title": "Rainfall Thresholds for the Possible Occurrence of Landslides in Italy",
+			"authors": [
+				"Brunetti, M. T.",
+				"Peruccacci, S.",
+				"Rossi, M.",
+				"Luciani, S.",
+				"Valigi, D.",
+				"Guzzetti, F."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2010,
+			"journal": "Natural Hazards and Earth System Sciences",
+			"volume": "10",
+			"number": "3",
+			"pages": "447-458",
+			"doi": "10.5194/nhess-10-447-2010",
+			"openalex": "W2004580578",
+			"abstract": "In Italy, rainfall is the primary trigger of landslides that frequently cause fatalities and large economic damage. Using a variety of information sources, we have compiled a catalogue listing 753 rainfall events that have resulted in landslides in Italy. For each event in the catalogue, the exact or approximate location of the landslide and the time or period of initiation of the slope failure is known, together with information on the rainfall duration D, and the rainfall mean intensity I, that have resulted in the slope failure. The catalogue represents the single largest collection of information on rainfall-induced landslides in Italy, and was exploited to determine the minimum rainfall conditions necessary for landslide occurrence in Italy, and in the Abruzzo Region, central Italy. For the purpose, new national rainfall thresholds for Italy and new regional rainfall thresholds for the Abruzzo Region were established, using two independent statistical methods, including a Bayesian inference method and a new Frequentist approach. The two methods proved complementary, with the Bayesian method more suited to analyze small data sets, and the Frequentist method performing better when applied to large data sets. The new regional thresholds for the Abruzzo Region are lower than the new national thresholds for Italy, and lower than the regional thresholds proposed in the literature for the Piedmont and Lombardy Regions in northern Italy, and for the Campania Region in southern Italy. This is important, because it shows that landslides in Italy can be triggered by less severe rainfall conditions than previously recognized. The Frequentist method experimented in this work allows for the definition of multiple minimum rainfall thresholds, each based on a different exceedance probability level. This makes the thresholds suited for the design of probabilistic schemes for the prediction of rainfall-induced landslides. A scheme based on four probabilistic thresholds is proposed. The four thresholds separate five fields, each characterized by different rainfall intensity-duration conditions, and corresponding different probability of possible landslide occurrence. The scheme can be implemented in landslide warning systems that operate on rainfall thresholds, and on precipitation measurements or forecasts.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"rainfall thresholds",
+				"landslides",
+				"frequentist method",
+				"event rainfall",
+				"Italy"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "BPRS2018a",
 			"type": "article",
 			"title": "Automatic Differentiation in Machine Learning: a Survey",
@@ -8485,6 +8682,34 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "Bez1981a",
+			"type": "book",
+			"title": "Pattern Recognition with Fuzzy Objective Function Algorithms",
+			"authors": [
+				"Bezdek, James C."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1981,
+			"publisher": "Springer",
+			"doi": "10.1007/978-1-4757-0450-1",
+			"openalex": "W2113076747",
+			"url": "https://doi.org/10.1007/978-1-4757-0450-1",
+			"abstract": "A book on fuzzy clustering by objective functions: the fuzzy c-means algorithm, its convergence, and measures of the validity of a fuzzy partition, among them the partition coefficient and the partition entropy.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"fuzzy c-means",
+				"fuzzy clustering",
+				"partition coefficient",
+				"partition entropy"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "Bie2010a",
@@ -13569,6 +13794,37 @@
 			"open_access": false
 		},
 		{
+			"key": "Cai1980a",
+			"type": "article",
+			"title": "The Rainfall Intensity - Duration Control of Shallow Landslides and Debris Flows",
+			"authors": [
+				"Caine, Nel"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1980,
+			"journal": "Geografiska Annaler: Series A, Physical Geography",
+			"volume": "62",
+			"number": "1-2",
+			"pages": "23-27",
+			"doi": "10.1080/04353676.1980.11879996",
+			"openalex": "W2314389726",
+			"abstract": "Published records of the rainfall intensities and durations associated with shallow landsliding and debris flow activity suggests a limiting threshold for this type of slope instability. The limit has the general form:I = 14.82 D-0.39and is best defined for rainfall durations between 10 minutes and 10 days.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"rainfall intensity",
+				"duration",
+				"shallow landslides",
+				"debris flows",
+				"thresholds"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Cao1997a",
 			"type": "article",
 			"title": "Practical method for determining the minimum embedding dimension of a scalar time series",
@@ -14962,6 +15218,42 @@
 			"keywords_source": "manual",
 			"source": "crossref",
 			"retrieved": "2026-11-19",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "DFFKM...2021a",
+			"type": "article",
+			"title": "Applying the Degree of Urbanisation to the Globe: A New Harmonised Definition Reveals a Different Picture of Global Urbanisation",
+			"authors": [
+				"Dijkstra, Lewis",
+				"Florczyk, Aneta J.",
+				"Freire, Sergio",
+				"Kemper, Thomas",
+				"Melchiorri, Michele",
+				"Pesaresi, Martino",
+				"Schiavina, Marcello"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"journal": "Journal of Urban Economics",
+			"volume": "125",
+			"pages": "103312",
+			"doi": "10.1016/j.jue.2020.103312",
+			"openalex": "W3108189576",
+			"abstract": "The Degree of Urbanisation is a new definition of cities, towns and semi-dense areas, and rural areas endorsed by the UN Statistical Commission. The urban population share according to the Degree of Urbanisation is similar to the one based on national definitions in the Americas, Europe and Oceania, but considerably higher in Africa and Asia. An empirical analysis and a comparison of concepts suggest that towns are likely to be classified as rural areas in Africa and Asia and as urban areas in other parts of the world. The paper shows that cities cover only a small share of land, but this share doubled over the past forty years, as has the number of cities. Although cities have expanded rapidly, their population grew even faster leading to higher densities. The paper tests two classic urban facts: 1) the cities and towns as defined by the Degree of Urbanisation closely follow Zipf's law 2) the population shares in urban areas, cities and especially metropolitan areas are positively and significantly correlated with the level of economic development. Lastly, the sensitivity of the classification of population and land are tested by varying the population size and density thresholds as well using a different global population grid.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"Degree of Urbanisation",
+				"urbanisation",
+				"cities",
+				"rural areas",
+				"population grid"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -17563,6 +17855,35 @@
 			"open_access": false
 		},
 		{
+			"key": "Duf2020a",
+			"type": "misc",
+			"title": "turbine-models: NLR Wind Turbine Power Curve Archive",
+			"authors": [
+				"Duffy, Patrick"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"publisher": "National Renewable Energy Laboratory",
+			"doi": "10.11578/dc.20210112.1",
+			"url": "https://github.com/NatLabRockies/turbine-models",
+			"abstract": "The (wind) turbine-models GitHub repo hosts an archive/database of turbine models already in the public domain. This includes mainly tabular power and thrust (when available) curve data in .csv files, other technical data, as well as documentation and references built with Sphinx/GitHub Pages. There is a script called \"curve_parser.py\" to assist with the parsing of power and thrust curves, but this repo is mostly a central location for turbine model data.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"wind turbines",
+				"power curves",
+				"open data",
+				"NREL",
+				"turbine models"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true,
+			"note": "Software and data; BSD 3-Clause"
+		},
+		{
 			"key": "Dum2004a",
 			"type": "article",
 			"title": "Latent Semantic Analysis",
@@ -18662,6 +18983,32 @@
 			"open_access": true
 		},
 		{
+			"key": "EMSC2026a",
+			"type": "misc",
+			"title": "Seismic Portal: FDSN Event Web Service",
+			"authors": [
+				"European-Mediterranean Seismological Centre"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://www.seismicportal.eu/fdsn-wsevent.html",
+			"abstract": "This HTTP web service implements the FDSN WS-EVENT specification and provides access to the EMSC event catalogue. Event information can include all origins and all arrivals if requested. Output formats can be QuakeML, JSON or text (CSV). The data provided by this service is distributed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"earthquake catalogue",
+				"EMSC",
+				"FDSN",
+				"web service",
+				"seismicity"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "EMSZL...2020a",
 			"type": "misc",
 			"title": "AutoGluon-Tabular: Robust and Accurate AutoML for Structured Data",
@@ -19702,6 +20049,35 @@
 			"open_access": true
 		},
 		{
+			"key": "Eur2021a",
+			"type": "book",
+			"title": "Applying the Degree of Urbanisation: A Methodological Manual to Define Cities, Towns and Rural Areas for International Comparisons, 2021 Edition",
+			"authors": [
+				"Eurostat"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2021,
+			"publisher": "Publications Office of the European Union",
+			"address": "Luxembourg",
+			"doi": "10.2785/706535",
+			"url": "https://doi.org/10.2785/706535",
+			"abstract": "The methodological manual of the Degree of Urbanisation, developed by the European Commission with FAO, ILO, OECD, UN-Habitat and the World Bank and endorsed by the United Nations Statistical Commission in March 2020: it classifies the 1 km cells of a population grid into urban centres, urban clusters and rural grid cells by their density, contiguity and population, and from them the local units into cities, towns and semi-dense areas, and rural areas, so that countries can be compared on the same definitions.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Degree of Urbanisation",
+				"urban clusters",
+				"rural areas",
+				"population grid",
+				"territorial typologies"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Eur2026a",
 			"type": "misc",
 			"title": "GISCO: Geographic Information System of the Commission",
@@ -20263,6 +20639,38 @@
 			"open_access": false
 		},
 		{
+			"key": "FH2012a",
+			"type": "article",
+			"title": "Distance Transforms of Sampled Functions",
+			"authors": [
+				"Felzenszwalb, Pedro F.",
+				"Huttenlocher, Daniel P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2012,
+			"journal": "Theory of Computing",
+			"volume": "8",
+			"number": "1",
+			"pages": "415-428",
+			"doi": "10.4086/toc.2012.v008a019",
+			"openalex": "W1518641734",
+			"abstract": "We describe linear-time algorithms for solving a class of problems that involve transforming a cost function on a grid using spatial information. These problems can be viewed as a generalization of classical distance transforms of binary images, where the binary image is replaced by an arbitrary function on a grid. Alternatively they can be viewed in terms of the minimum convolution of two functions, which is an important operation in grayscale morphology. A consequence of our techniques is a simple and fast method for computing the Euclidean distance transform of a binary image. Our algorithms are also applicable to Viterbi decoding, belief propagation, and optimal control.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"distance transform",
+				"Euclidean distance",
+				"lower envelope",
+				"image processing",
+				"linear-time algorithm"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "FHBCK2016a",
 			"type": "article",
 			"title": "Automated feature extraction for prospection and analysis of monumental earthworks from aerial LiDAR in the Kingdom of Tonga",
@@ -20372,6 +20780,41 @@
 				"cluster first route second",
 				"generalized assignment",
 				"heuristics"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "FKSDW...2004a",
+			"type": "article",
+			"title": "Management Zone Analyst (MZA)",
+			"authors": [
+				"Fridgen, Jon J.",
+				"Kitchen, Newell R.",
+				"Sudduth, Kenneth A.",
+				"Drummond, Scott T.",
+				"Wiebold, William J.",
+				"Fraisse, Clyde W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2004,
+			"journal": "Agronomy Journal",
+			"volume": "96",
+			"number": "1",
+			"pages": "100-108",
+			"doi": "10.2134/agronj2004.0100",
+			"openalex": "W2020909248",
+			"abstract": "Producers using site-specific crop management (SSCM) have a need for strategies to delineate areas within fields to which management can be tailored. These areas are often referred to as management zones Quick and automated procedures are desirable for creating management zones and for testing the question of the number of zones to create. A software program called Management Zone Analyst (MZA) was developed using a fuzzy c-means unsupervised clustering algorithm that assigns field information into like classes, or potential management zones. An advantage of MZA over many other software programs is that it provides concurrent output for a range of cluster numbers so that the user can evaluate how many management zones should be used. Management Zone Analyst was developed using Microsoft Visual Basic 6.0 and operates on any computer with Microsoft Windows (95 or newer). Concepts and theory behind MZA are presented as are the sequential steps of the program. Management Zone Analyst calculates descriptive statistics, performs the unsupervised fuzzy classification procedure for a range of cluster numbers, and provides the user with two performance indices [fuzziness performance index (FPI) and normalized classification entropy (NCE)] to aid in deciding how many clusters are most appropriate for creating management zones. Example MZA output is provided for two Missouri claypan soil fields using soil electrical conductivity, slope, and elevation as clustering variables. Management Zone Analyst performance indices indicated that one field should be divided into either two (using NCE) or four (using FPI) management zones and the other field should be divided into four (using NCE or FPI) management zones.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"management zones",
+				"fuzzy c-means",
+				"precision agriculture",
+				"number of zones"
 			],
 			"keywords_source": "manual",
 			"source": "crossref",
@@ -22026,6 +22469,40 @@
 			"open_access": false
 		},
 		{
+			"key": "GBRHJ2018a",
+			"type": "article",
+			"title": "The Collection 6 MODIS Burned Area Mapping Algorithm and Product",
+			"authors": [
+				"Giglio, Louis",
+				"Boschetti, Luigi",
+				"Roy, David P.",
+				"Humber, Michael L.",
+				"Justice, Christopher O."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"journal": "Remote Sensing of Environment",
+			"volume": "217",
+			"pages": "72-85",
+			"doi": "10.1016/j.rse.2018.08.005",
+			"openalex": "W2887685367",
+			"abstract": "The two Moderate Resolution Imaging Spectroradiometer (MODIS) instruments on-board NASA's Terra and Aqua satellites have provided nearly two decades of global fire data. Here, we describe refinements made to the 500-m global burned area mapping algorithm that were implemented in late 2016 as part of the MODIS Collection 6 (C6) land-product reprocessing. The updated algorithm improves upon the heritage Collection 5.1 (C5.1) MCD64A1 and MCD45A1 algorithms by oﬀering significantly better detection of small burns, a modest reduction in burn-date temporal uncertainty, and a large reduction in the extent of unmapped areas. Comparison of the C6 and C5.1 MCD64A1 products for fifteen years (2002-2016) on a regional basis shows that the C6 product detects considerably more burned area globally (26%) and in almost every region considered. The sole exception was in Boreal North America, where the mean annual area burned was 6% lower for C6, primarily as a result of a large increase in the number of small lakes mapped (and subsequently masked) at high latitudes in the upstream C6 input data. With respect to temporal reporting accuracy, 44% of the C6 MCD64A1 burned grid cells were de-tected on the same day as an active fire, and 68% within 2 days, which represents a substantial reduction in temporal uncertainty compared to the C5.1 MCD64A1 and MCD45A1 products. In addition, an areal accuracy assessment of the C6 burned area product undertaken using high resolution burned area reference maps derived from 108 Landsat image pairs is reported.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"burned area",
+				"MODIS",
+				"MCD64A1",
+				"fire",
+				"remote sensing"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "GBS2024a",
 			"type": "article",
 			"title": "BilevelJuMP.jl: Modeling and Solving Bilevel Optimization Problems in Julia",
@@ -22833,6 +23310,37 @@
 			"open_access": true
 		},
 		{
+			"key": "GJBR2021a",
+			"type": "misc",
+			"title": "MODIS/Terra+Aqua Burned Area Monthly L3 Global 500m SIN Grid V061",
+			"authors": [
+				"Giglio, Louis",
+				"Justice, Christopher",
+				"Boschetti, Luigi",
+				"Roy, David"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"publisher": "NASA Land Processes Distributed Active Archive Center",
+			"doi": "10.5067/modis/mcd64a1.061",
+			"url": "https://doi.org/10.5067/MODIS/MCD64A1.061",
+			"abstract": "The Terra and Aqua combined MCD64A1 Version 6.1 Burned Area data product is a monthly, global gridded 500 meter (m) product containing per-pixel burned-area and quality information. The MCD64A1 burned-area mapping approach employs 500 m Moderate Resolution Imaging Spectroradiometer (MODIS) Surface Reflectance imagery coupled with 1 kilometer (km) MODIS active fire observations. The algorithm uses a burn sensitive Vegetation Index (VI) to create dynamic thresholds that are applied to the composite data. The VI is derived from MODIS shortwave infrared atmospherically corrected surface reflectance bands 5 and 7 with a measure of temporal texture. The algorithm identifies the date of burn for the 500 m grid cells within each individual MODIS tile. The date is encoded in a single data layer as the ordinal day of the calendar year on which the burn occurred with values assigned to unburned land pixels and additional special values reserved for missing data and water grid cells. The data layers provided in the MCD64A1 product include Burn Date, Burn Data Uncertainty, Quality Assurance, along with First Day and Last Day of reliable change detection of the year.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"burned area",
+				"MODIS",
+				"MCD64A1",
+				"fire",
+				"monthly"
+			],
+			"keywords_source": "manual",
+			"source": "datacite",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "GJL1990a",
 			"type": "article",
 			"title": "Troubled Debt Restructurings: An Empirical Study of Private Reorganization of Firms in Default",
@@ -23329,6 +23837,35 @@
 			"retrieved": "2026-11-27",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "GM1994a",
+			"type": "article",
+			"title": "Spectral Reflectance Changes Associated with Autumn Senescence of Aesculus hippocastanum L. and Acer platanoides L. Leaves. Spectral Features and Relation to Chlorophyll Estimation",
+			"authors": [
+				"Gitelson, Anatoly",
+				"Merzlyak, Mark N."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1994,
+			"journal": "Journal of Plant Physiology",
+			"volume": "143",
+			"number": "3",
+			"pages": "286-292",
+			"doi": "10.1016/s0176-1617(11)81633-0",
+			"openalex": "W1985555755",
+			"keywords": [
+				"red edge",
+				"chlorophyll",
+				"vegetation index",
+				"leaf reflectance"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "GMBAJ...2020a",
@@ -23845,6 +24382,40 @@
 			"open_access": false
 		},
 		{
+			"key": "GPRS2008a",
+			"type": "article",
+			"title": "The Rainfall Intensity–Duration Control of Shallow Landslides and Debris Flows: An Update",
+			"authors": [
+				"Guzzetti, Fausto",
+				"Peruccacci, Silvia",
+				"Rossi, Mauro",
+				"Stark, Colin P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2008,
+			"journal": "Landslides",
+			"volume": "5",
+			"number": "1",
+			"pages": "3-17",
+			"doi": "10.1007/s10346-007-0112-1",
+			"openalex": "W2044622173",
+			"abstract": "An update of the rainfall intensity–duration thresholds for the possible initiation of shallow landslides and debris flows. The authors compile from the literature a worldwide set of rainfall events that resulted in shallow landslides and debris flows, and from it determine new global intensity–duration thresholds, which they compare with the thresholds published for local, regional and global areas, including that of Caine (1980).",
+			"abstract_source": "manual",
+			"keywords": [
+				"rainfall thresholds",
+				"intensity-duration",
+				"shallow landslides",
+				"debris flows",
+				"global"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "GPSW2017a",
 			"type": "misc",
 			"title": "On Calibration of Modern Neural Networks",
@@ -23866,6 +24437,38 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "GR1944a",
+			"type": "article",
+			"title": "Frequency of Earthquakes in California",
+			"authors": [
+				"Gutenberg, B.",
+				"Richter, C. F."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1944,
+			"journal": "Bulletin of the Seismological Society of America",
+			"volume": "34",
+			"number": "4",
+			"pages": "185-188",
+			"doi": "10.1785/bssa0340040185",
+			"openalex": "W1904429860",
+			"abstract": "Estimates of the frequency of destructive shocks in California have usually been based on the very imperfect historical record. The present note attempts to revise these estimates by statistical comparison of earthquake frequency in California with that of the world as a whole.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"magnitude-frequency",
+				"Gutenberg-Richter",
+				"earthquakes",
+				"California",
+				"seismicity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "GR1994a",
@@ -25143,6 +25746,33 @@
 			"open_access": false
 		},
 		{
+			"key": "Glo2025a",
+			"type": "misc",
+			"title": "Global Forest Change 2000-2024, Version 1.12: Data Download",
+			"authors": [
+				"Global Land Analysis and Discovery laboratory, University of Maryland"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2025,
+			"url": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2024-v1.12/download.html",
+			"abstract": "Results from time-series analysis of Landsat images in characterizing global forest extent and change from 2000 through 2024. The Global Land Analysis and Discovery (GLAD) laboratory at the University of Maryland, in partnership with Global Forest Watch (GFW), provides annually updated global-scale forest loss data, derived using Landsat time-series imagery. These data are a relative indicator of spatiotemporal trends in forest loss dynamics globally; inconsistencies exist due to differences in Landsat sensor technology, data richness and algorithm adjustments. Definitive area estimation should not be made using pixel counts from the forest loss layers; the maps may be used as a stratifier in sample-based area estimation. Tree cover in the year 2000 is defined as canopy closure for all vegetation taller than 5 m in height; forest loss as a stand-replacement disturbance, or a change from a forest to non-forest state; forest gain 2000-2012 as the inverse of loss. Licensed under a Creative Commons Attribution 4.0 International License.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"forest loss",
+				"tree cover",
+				"Landsat",
+				"Global Forest Change",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, version 1.12; CC BY 4.0"
+		},
+		{
 			"key": "Gne1943a",
 			"type": "article",
 			"title": "Sur La Distribution Limite Du Terme Maximum D'Une Serie Aleatoire",
@@ -25938,6 +26568,37 @@
 			"open_access": true
 		},
 		{
+			"key": "Gri1963a",
+			"type": "article",
+			"title": "A Plotting Rule for Extreme Probability Paper",
+			"authors": [
+				"Gringorten, Irving I."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1963,
+			"journal": "Journal of Geophysical Research",
+			"volume": "68",
+			"number": "3",
+			"pages": "813-814",
+			"doi": "10.1029/jz068i003p00813",
+			"openalex": "W1966262860",
+			"abstract": "A primary purpose in plotting a set of ordered observations on probability paper is to simplify the inspection of their distribution. With this limited objective a plotting rule for the ith of n ordered observations from a double exponential distribution is obtained as i = (i - 0.44)/(n + 0.12), where n is the number of observations, i is the order of the observation from the smallest, and i is the estimate of the cumulative frequency of the ith term.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"plotting position",
+				"extreme values",
+				"Gumbel distribution",
+				"return period",
+				"probability paper"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Gri2003a",
 			"type": "book",
 			"title": "Spatial Autocorrelation and Spatial Filtering: Gaining Understanding Through Theory and Scientific Visualization",
@@ -26328,6 +26989,79 @@
 			"checked": false,
 			"open_access": true,
 			"note": "R package version 1.9-60"
+		},
+		{
+			"key": "HBBHH...2020a",
+			"type": "article",
+			"title": "The ERA5 global reanalysis",
+			"authors": [
+				"Hersbach, Hans",
+				"Bell, Bill",
+				"Berrisford, Paul",
+				"Hirahara, Shoji",
+				"Horányi, András",
+				"Muñoz-Sabater, Joaquín",
+				"Nicolas, Julien",
+				"Peubey, Carole",
+				"Radu, Raluca",
+				"Schepers, Dinand",
+				"Simmons, Adrian",
+				"Soci, Cornel",
+				"Abdalla, Saleh",
+				"Abellan, Xavier",
+				"Balsamo, Gianpaolo",
+				"Bechtold, Peter",
+				"Biavati, Gionata",
+				"Bidlot, Jean",
+				"Bonavita, Massimo",
+				"De Chiara, Giovanna",
+				"Dahlgren, Per",
+				"Dee, Dick",
+				"Diamantakis, Michail",
+				"Dragani, Rossana",
+				"Flemming, Johannes",
+				"Forbes, Richard",
+				"Fuentes, Manuel",
+				"Geer, Alan",
+				"Haimberger, Leo",
+				"Healy, Sean",
+				"Hogan, Robin J.",
+				"Hólm, Elías",
+				"Janisková, Marta",
+				"Keeley, Sarah",
+				"Laloyaux, Patrick",
+				"Lopez, Philippe",
+				"Lupu, Cristina",
+				"Radnoti, Gabor",
+				"de Rosnay, Patricia",
+				"Rozum, Iryna",
+				"Vamborg, Freja",
+				"Villaume, Sebastien",
+				"Thépaut, Jean-Noël"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"journal": "Quarterly Journal of the Royal Meteorological Society",
+			"volume": "146",
+			"number": "730",
+			"pages": "1999-2049",
+			"doi": "10.1002/qj.3803",
+			"openalex": "W3025949386",
+			"abstract": "Within the Copernicus Climate Change Service (C3S), ECMWF is producing the ERA5 reanalysis which, once completed, will embody a detailed record of the global atmosphere, land surface and ocean waves from 1950 onwards. This new reanalysis replaces the ERA‐Interim reanalysis (spanning 1979 onwards) which was started in 2006. ERA5 is based on the Integrated Forecasting System (IFS) Cy41r2 which was operational in 2016. ERA5 thus benefits from a decade of developments in model physics, core dynamics and data assimilation. In addition to a significantly enhanced horizontal resolution of 31 km, compared to 80 km for ERA‐Interim, ERA5 has hourly output throughout, and an uncertainty estimate from an ensemble (3‐hourly at half the horizontal resolution). This paper describes the general set‐up of ERA5, as well as a basic evaluation of characteristics and performance, with a focus on the dataset from 1979 onwards which is currently publicly available. Re‐forecasts from ERA5 analyses show a gain of up to one day in skill with respect to ERA‐Interim. Comparison with radiosonde and PILOT data prior to assimilation shows an improved fit for temperature, wind and humidity in the troposphere, but not the stratosphere. A comparison with independent buoy data shows a much improved fit for ocean wave height. The uncertainty estimate reflects the evolution of the observing systems used in ERA5. The enhanced temporal and spatial resolution allows for a detailed evolution of weather systems. For precipitation, global‐mean correlation with monthly‐mean GPCP data is increased from 67% to 77%. In general, low‐frequency variability is found to be well represented and from 10 hPa downwards general patterns of anomalies in temperature match those from the ERA‐Interim, MERRA‐2 and JRA‐55 reanalyses.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"reanalysis",
+				"ERA5",
+				"climate",
+				"data assimilation",
+				"Copernicus Climate Change Service"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "HBBZM...2021a",
@@ -28097,6 +28831,51 @@
 			"open_access": true
 		},
 		{
+			"key": "HPMHT...2013a",
+			"type": "article",
+			"title": "High-Resolution Global Maps of 21st-Century Forest Cover Change",
+			"authors": [
+				"Hansen, M. C.",
+				"Potapov, P. V.",
+				"Moore, R.",
+				"Hancher, M.",
+				"Turubanova, S. A.",
+				"Tyukavina, A.",
+				"Thau, D.",
+				"Stehman, S. V.",
+				"Goetz, S. J.",
+				"Loveland, T. R.",
+				"Kommareddy, A.",
+				"Egorov, A.",
+				"Chini, L.",
+				"Justice, C. O.",
+				"Townshend, J. R. G."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Science",
+			"volume": "342",
+			"number": "6160",
+			"pages": "850-853",
+			"doi": "10.1126/science.1244693",
+			"openalex": "W1981213426",
+			"abstract": "Quantification of global forest change has been lacking despite the recognized importance of forest ecosystem services. In this study, Earth observation satellite data were used to map global forest loss (2.3 million square kilometers) and gain (0.8 million square kilometers) from 2000 to 2012 at a spatial resolution of 30 meters. The tropics were the only climate domain to exhibit a trend, with forest loss increasing by 2101 square kilometers per year. Brazil's well-documented reduction in deforestation was offset by increasing forest loss in Indonesia, Malaysia, Paraguay, Bolivia, Zambia, Angola, and elsewhere. Intensive forestry practiced within subtropical forests resulted in the highest rates of forest change globally. Boreal forest loss due largely to fire and forestry was second to that in the tropics in absolute and proportional terms. These results depict a globally consistent and locally relevant record of forest change.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"forest loss",
+				"forest gain",
+				"Landsat",
+				"global forest change",
+				"deforestation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "HPY2000a",
 			"type": "inproceedings",
 			"title": "Mining Frequent Patterns without Candidate Generation",
@@ -28511,6 +29290,38 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "HSS1982a",
+			"type": "article",
+			"title": "Techniques of Trend Analysis for Monthly Water Quality Data",
+			"authors": [
+				"Hirsch, Robert M.",
+				"Slack, James R.",
+				"Smith, Richard A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1982,
+			"journal": "Water Resources Research",
+			"volume": "18",
+			"number": "1",
+			"pages": "107-121",
+			"doi": "10.1029/wr018i001p00107",
+			"openalex": "W2137595065",
+			"abstract": "Some of the characteristics that complicate the analysis of water quality time series are non‐normal distributions, seasonality, flow relatedness, missing values, values below the limit of detection, and serial correlation. Presented here are techniques that are suitable in the face of the complications listed above for the exploratory analysis of monthly water quality data for monotonie trends. The first procedure described is a nonparametric test for trend applicable to data sets with seasonality, missing values, or values reported as ‘less than’: the seasonal Kendall test. Under realistic stochastic processes (exhibiting seasonality, skewness, and serial correlation), it is robust in comparison to parametric alternatives, although neither the seasonal Kendall test nor the alternatives can be considered an exact test in the presence of serial correlation. The second procedure, the seasonal Kendall slope estimator, is an estimator of trend magnitude. It is an unbiased estimator of the slope of a linear trend and has considerably higher precision than a regression estimator where data are highly skewed but somewhat lower precision where the data are normal. The third procedure provides a means for testing for change over time in the relationship between constituent concentration and flow, thus avoiding the problem of identifying trends in water quality that are artifacts of the particular sequence of discharges observed (e.g., drought effects). In this method a flow‐adjusted concentration is defined as the residual (actual minus conditional expectation) based on a regression of concentration on some function of discharge. These flow‐adjusted concentrations, which may also be seasonal and non‐normal, can then be tested for trend by using the seasonal Kendall test.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"trend analysis",
+				"seasonal Kendall test",
+				"water quality",
+				"time series"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "HSS2004a",
@@ -29070,6 +29881,45 @@
 			"url": "https://proceedings.mlr.press/v80/haarnoja18b.html",
 			"legacy_key": "haarnoja2018",
 			"source": "manual",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "HZAPS...2020a",
+			"type": "article",
+			"title": "GloFAS-ERA5 Operational Global River Discharge Reanalysis 1979–Present",
+			"authors": [
+				"Harrigan, Shaun",
+				"Zsoter, Ervin",
+				"Alfieri, Lorenzo",
+				"Prudhomme, Christel",
+				"Salamon, Peter",
+				"Wetterhall, Fredrik",
+				"Barnard, Christopher",
+				"Cloke, Hannah",
+				"Pappenberger, Florian"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"journal": "Earth System Science Data",
+			"volume": "12",
+			"number": "3",
+			"pages": "2043-2060",
+			"doi": "10.5194/essd-12-2043-2020",
+			"openalex": "W2999232952",
+			"abstract": "Estimating how much water is flowing through rivers at the global scale is challenging due to a lack of observations in space and time. A way forward is to optimally combine the global network of earth system observations with advanced numerical weather prediction (NWP) models to generate consistent spatio-temporal maps of land, ocean, and atmospheric variables of interest, which is known as a reanalysis. While the current generation of NWP models output runoff at each grid cell, they currently do not produce river discharge at catchment scales directly and thus have limited utility in hydrological applications such as flood and drought monitoring and forecasting. This is overcome in the Global Flood Awareness System (GloFAS; http://www.globalfloods.eu/, last access: 28 June 2020) by coupling surface and sub-surface runoff from the Hydrology Tiled ECMWF Scheme for Surface Exchanges over Land (HTESSEL) land surface model used within ECMWF's latest global atmospheric reanalysis (ERA5) with the LISFLOOD hydrological and channel routing model. The aim of this paper is to describe and evaluate the GloFAS-ERA5 global river discharge reanalysis dataset launched on 5 November 2019 (version 2.1 release). The river discharge reanalysis is a global gridded dataset with a horizontal resolution of 0.1 ∘ at a daily time step. An innovative feature is that it is produced in an operational environment so is available to users from 1 January 1979 until near real time (2 to 5 d behind real time). The reanalysis was evaluated against a global network of 1801 daily river discharge observation stations. Results found that the GloFAS-ERA5 reanalysis was skilful against a mean flow benchmark in 86 % of catchments according to the modified Kling–Gupta efficiency skill score, although the strength of skill varied considerably with location. The global median Pearson correlation coefficient was 0.61 with an interquartile range of 0.44 to 0.74. The long-term and operational nature of the GloFAS-ERA5 reanalysis dataset provides a valuable dataset to the user community for applications ranging from monitoring global flood and drought conditions to the identification of hydroclimatic variability and change and as raw input for post-processing and machine learning methods that can add further value. The dataset is openly available from the Copernicus Climate Change Service Climate Data Store: https://cds.climate.copernicus.eu/cdsapp#!/dataset/cems-glofas-historical?tab=overview (last access: 28 June 2020) with the following DOI: https://doi.org/10.24381/cds.a4fdd6b9 (C3S, 2019).",
+			"abstract_source": "openalex",
+			"keywords": [
+				"river discharge",
+				"reanalysis",
+				"GloFAS",
+				"ERA5",
+				"hydrological modelling"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
 			"checked": false,
 			"open_access": true
 		},
@@ -30350,6 +31200,37 @@
 			"issue": "1"
 		},
 		{
+			"key": "Hos1990a",
+			"type": "article",
+			"title": "L-Moments: Analysis and Estimation of Distributions Using Linear Combinations of Order Statistics",
+			"authors": [
+				"Hosking, J. R. M."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1990,
+			"journal": "Journal of the Royal Statistical Society: Series B (Methodological)",
+			"volume": "52",
+			"number": "1",
+			"pages": "105-124",
+			"doi": "10.1111/j.2517-6161.1990.tb01775.x",
+			"openalex": "W1481794564",
+			"abstract": "SUMMARY L-moments are expectations of certain linear combinations of order statistics. They can be defined for any random variable whose mean exists and form the basis of a general theory which covers the summarization and description of theoretical probability distributions, the summarization and description of observed data samples, estimation of parameters and quantiles of probability distributions, and hypothesis tests for probability distributions. The theory involves such established procedures as the use of order statistics and Gini's mean difference statistic, and gives rise to some promising innovations such as the measures of skewness and kurtosis described in Section 2, and new methods of parameter estimation for several distributions. The theory of L-moments parallels the theory of (conventional) moments, as this list of applications might suggest. The main advantage of L-moments over conventional moments is that L-moments, being linear functions of the data, suffer less from the effects of sampling variability: L-moments are more robust than conventional moments to outliers in the data and enable more secure inferences to be made from small samples about an underlying probability distribution. L-moments sometimes yield more efficient parameter estimates than the maximum likelihood estimates.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"L-moments",
+				"order statistics",
+				"probability-weighted moments",
+				"distribution fitting",
+				"extreme values"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Hot1933a",
 			"type": "article",
 			"title": "Analysis of a Complex of Statistical Variables into Principal Components",
@@ -30546,6 +31427,87 @@
 			"open_access": true
 		},
 		{
+			"key": "Hub2026b",
+			"type": "misc",
+			"title": "API Piézométrie",
+			"authors": [
+				"Hub'Eau"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://hubeau.eaufrance.fr/page/api-piezometrie",
+			"abstract": "Les données de l'API \"Piézométrie\" sont issues du portail ADES (portail national d'accès aux données sur les eaux souterraines). Elles portent sur les mesures de piézométrie (niveau d'eau dans les nappes d'eau souterraine), France entière, en provenance de tous les partenaires du système d'information sur l'eau. Les mises à jour de la banque ADES sont intégrées quotidiennement à l'API. Les données sont exprimées en mètres NGF pour les niveaux (ou cotes) ; en mètres par rapport au repère de mesure pour les profondeurs.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"groundwater",
+				"piezometry",
+				"ADES",
+				"France",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated continuously"
+		},
+		{
+			"key": "Hub2026c",
+			"type": "misc",
+			"title": "API Hydrométrie",
+			"authors": [
+				"Hub'Eau"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://hubeau.eaufrance.fr/page/api-hydrometrie",
+			"abstract": "Les données de l'API \"Hydrométrie\" sont issues de la plate-forme HYDRO Centrale (PHyC), opérée par le Service Central Vigicrues. L'API permet d'interroger le référentiel hydrométrique (sites et stations d'observations du réseau français de mesures) ainsi que les observations de hauteur d'eau et de débit. Depuis le 24 novembre 2021, deux types d'observations élaborées (débits moyens journaliers et débits moyens mensuels) sont disponibles sur tout l'historique (depuis 1900 pour certaines stations).",
+			"abstract_source": "publisher",
+			"keywords": [
+				"river flow",
+				"hydrometry",
+				"streamflow",
+				"France",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated continuously"
+		},
+		{
+			"key": "Hub2026d",
+			"type": "misc",
+			"title": "API Prélèvements en eau",
+			"authors": [
+				"Hub'Eau"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://hubeau.eaufrance.fr/page/api-prelevements-eau",
+			"abstract": "L'API Prélèvements en eau fournit des informations sur les volumes annuels directement prélevés sur la ressource en eau, déclinés par localisation et catégorie d'usage de l'eau. Les données sont issues de la Banque Nationale des Prélèvements quantitatifs en Eau (BNPE) et de la gestion des redevances par les agences et offices de l'eau : les volumes prélevés pour des usages exonérés de redevance ne sont pas connus ; les petits volumes de prélèvement sont peu connus (les volumes inférieurs à 10 000 m3 n'étant pas déclarés au titre de la redevance pour prélèvement).",
+			"abstract_source": "publisher",
+			"keywords": [
+				"water withdrawals",
+				"irrigation",
+				"BNPE",
+				"France",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated continuously"
+		},
+		{
 			"key": "Hug1993a",
 			"type": "article",
 			"title": "The risk-free rate in heterogeneous-agent incomplete-insurance economies",
@@ -30582,6 +31544,68 @@
 			"source": "manual",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "IAADM...2016a",
+			"type": "techreport",
+			"title": "New Rural Access Index: Main Determinants and Correlation to Poverty",
+			"authors": [
+				"Iimi, Atsushi",
+				"Ahmed, Farhad",
+				"Anderson, Edward Charles",
+				"Diehl, Adam Stone",
+				"Maiyo, Laban",
+				"Peralta-Quirós, Tatiana",
+				"Rao, Kulwinder Singh"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2016,
+			"address": "Washington, DC",
+			"number": "Policy Research Working Paper 7876",
+			"institution": "World Bank",
+			"doi": "10.1596/1813-9450-7876",
+			"openalex": "W2548445321",
+			"abstract": "Transport connectivity is essential to sustain inclusive growth in developing countries, where many rural populations and businesses are still considered to be unconnected to the domestic, regional, or global market. The Rural Access Index is among the most important global indicators for measuring people?s transport accessibility in rural areas where the majority of the poor live. A new method to calculate the Rural Access Index was recently developed using spatial data and techniques. The characteristics of subnational Rural Access Index estimates were investigated in eight countries: Bangladesh, Ethiopia, Kenya, Mozambique, Nepal, Tanzania, Uganda, and Zambia. It was found that for the countries in Africa, road density and road condition are important determinants of the Rural Access Index. For the South Asian countries, improvement of road condition is particularly relevant. The evidence suggests that significant resources are likely to be required to achieve universal access through rehabilitating the existing road network and expanding the road network.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"Rural Access Index",
+				"road condition",
+				"spatial data",
+				"poverty",
+				"rural transport"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "IFDSN2026a",
+			"type": "misc",
+			"title": "FDSN Web Services",
+			"authors": [
+				"International Federation of Digital Seismograph Networks"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://www.fdsn.org/webservices/",
+			"abstract": "This specification defines RESTful web service interfaces for accessing common FDSN data types. This specification serves as a baseline level of compatibility allowing data request tools to work with any FDSN data center implementing these services. The full definition of FDSN web services are the combination of common characteristics and interface specific details, among them fdsnws-event, for access to event parameters.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"FDSN",
+				"web services",
+				"earthquake catalogue",
+				"seismology",
+				"fdsnws-event"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "IGN2026a",
@@ -30640,6 +31664,32 @@
 			"checked": false,
 			"open_access": true,
 			"note": "Dataset"
+		},
+		{
+			"key": "IGN2026c",
+			"type": "misc",
+			"title": "Registre parcellaire graphique (RPG)",
+			"authors": [
+				"Institut national de l'information géographique et forestière"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://geoservices.ign.fr/rpg",
+			"abstract": "The Registre parcellaire graphique (RPG) is the database of the agricultural parcels that farmers in France declare each year for the aid of the Common Agricultural Policy, published anonymised by IGN. From 2015 it gives each parcel's outline, area, declared crop and crop group, a vintage for each year, under the Licence Ouverte Etalab 2.0; the vintages are also served by the WFS of IGN's Géoplateforme.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"agricultural parcels",
+				"crops",
+				"common agricultural policy",
+				"France"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, a vintage each year"
 		},
 		{
 			"key": "IGR2024a",
@@ -30857,6 +31907,35 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "IME2026a",
+			"type": "misc",
+			"title": "10m Annual Land Use Land Cover (9-class) V2",
+			"authors": [
+				"Impact Observatory",
+				"Microsoft",
+				"Esri"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02",
+			"abstract": "Time series of annual global maps of land use and land cover (LULC). It currently has data from 2017-2023. The maps are derived from ESA Sentinel-2 imagery at 10m resolution. Each map is a composite of LULC predictions for 9 classes throughout the year in order to generate a representative snapshot of each year. This dataset was generated by Impact Observatory, which used billions of human-labeled pixels (curated by the National Geographic Society) to train a deep learning model for land classification. Each global map was produced by applying this model to the Sentinel-2 annual scene collections from the Microsoft Planetary Computer. Each of the maps has an assessed average accuracy of over 75%. These maps have been improved from Impact Observatory’s previous release and provide a relative reduction in the amount of anomalous change between classes, particularly between “Bare” and any of the vegetative classes “Trees,” “Crops,” “Flooded Vegetation,” and “Rangeland”. All years are available under a Creative Commons BY-4.0.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"land use and land cover",
+				"Sentinel-2",
+				"annual maps",
+				"Planetary Computer",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset on the Microsoft Planetary Computer; CC BY 4.0"
 		},
 		{
 			"key": "IMF2025a",
@@ -31103,6 +32182,32 @@
 			"open_access": false
 		},
 		{
+			"key": "ISRIC2026a",
+			"type": "misc",
+			"title": "SoilGrids: Web Coverage Services",
+			"authors": [
+				"ISRIC – World Soil Information"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://maps.isric.org/",
+			"abstract": "SoilGrids is ISRIC's system of global maps of soil properties on cells of 250 m, predicted by machine learning from soil profiles and environmental covariates, for six standard depths down to 2 m: for each property the mean, the median and the 0.05 and 0.95 quantiles of the prediction. The maps are served without an account as OGC Web Coverage Services and as Cloud-Optimised GeoTIFFs, under CC BY 4.0.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"soil properties",
+				"digital soil mapping",
+				"soil texture",
+				"soil organic carbon"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, version 2.0"
+		},
+		{
 			"key": "ITLFO...2020a",
 			"type": "article",
 			"title": "Monumental architecture at Aguada Fénix and the rise of Maya civilization",
@@ -31148,6 +32253,34 @@
 			"retrieved": "2026-11-25",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "IWG2007a",
+			"type": "misc",
+			"title": "Italian Seismological Instrumental and Parametric Database (ISIDe)",
+			"authors": [
+				"ISIDe Working Group"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2007,
+			"publisher": "Istituto Nazionale di Geofisica e Vulcanologia (INGV)",
+			"doi": "10.13127/iside",
+			"url": "https://doi.org/10.13127/ISIDE",
+			"abstract": "ISIDe, the Italian Seismological Instrumental and Parametric Database, contains parameters of earthquake locations performed by the INGV surveillance service. It consists of hundreds thousands events occurred in the Italian region since January 1985. To locate earthquakes more than 500 stations of the National Seismic Network (RSN) were used, a network operated by Istituto Nazionale di Geofisica e Vulcanologia (INGV) with the contribution from other regional and international networks operated by several providers.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"earthquake catalogue",
+				"Italy",
+				"INGV",
+				"seismicity",
+				"database"
+			],
+			"keywords_source": "manual",
+			"source": "datacite",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "Inn2018a",
@@ -31446,6 +32579,40 @@
 			"open_access": true
 		},
 		{
+			"key": "JCKGB2020a",
+			"type": "article",
+			"title": "A Review on the Complementarity of Renewable Energy Sources: Concept, Metrics, Application and Future Research Directions",
+			"authors": [
+				"Jurasz, J.",
+				"Canales, F. A.",
+				"Kies, A.",
+				"Guezgouz, M.",
+				"Beluco, A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"journal": "Solar Energy",
+			"volume": "195",
+			"pages": "703-724",
+			"doi": "10.1016/j.solener.2019.11.087",
+			"openalex": "W2933024154",
+			"abstract": "Global and regional trends indicate that energy demand will soon be covered by a widespread deployment of renewable energy sources. However, the weather and climate driven energy sources are characterized by a significant spatial and temporal variability. One of the commonly mentioned solutions to overcome the mismatch between demand and supply provided by renewable generation is a hybridization of two or more energy sources into a single power station (like wind-solar, solar-hydro or solar-wind-hydro). The operation of hybrid energy sources is based on the complementary nature of renewable sources. Considering the growing importance of such systems and increasing number of research activities in this area this paper presents a comprehensive review of studies which investigated, analyzed, quantified and utilized the effect of temporal, spatial and spatiotemporal complementarity between renewable energy sources. The review starts with a brief overview of available research papers, formulates detailed definition of major concepts, summarizes current research directions and ends with prospective future research activities. The review provides a chronological and spatial information with regard to the studies on the complementarity concept.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"complementarity",
+				"renewable energy",
+				"hybrid power systems",
+				"solar and wind",
+				"correlation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "JDLCL2019a",
 			"type": "inproceedings",
 			"title": "PubMedQA: A Dataset for Biomedical Research Question Answering",
@@ -31669,6 +32836,40 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-20",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "JHMG1978a",
+			"type": "article",
+			"title": "Methods for Estimating Wind Speed Frequency Distributions",
+			"authors": [
+				"Justus, C. G.",
+				"Hargraves, W. R.",
+				"Mikhail, Amir",
+				"Graber, Denise"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1978,
+			"journal": "Journal of Applied Meteorology",
+			"volume": "17",
+			"number": "3",
+			"pages": "350-353",
+			"doi": "10.1175/1520-0450(1978)017<0350:mfewsf>2.0.co;2",
+			"openalex": "W2179417658",
+			"abstract": "The Weibull function is discussed for representation of the wind speed frequency distribution. Methods are presented for estimating the two Weibull parameters (scale factor c and shape factor k) from simple wind statistics. Comparison is made with a recently proposed method based on the “square-root-normal” distribution with mean wind speed and fastest mile data as input statistics. The Weibull distribution is shown to give smaller root-mean-square errors than the square-root-normal distribution when fitting actual distributions of observed wind speed. Another advantage of the Weibull distribution is the available methodology for projecting to another height the observed Weibull distribution parameters at anemometer height.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"Weibull distribution",
+				"wind speed",
+				"frequency distribution",
+				"wind energy",
+				"parameter estimation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
 			"checked": false,
 			"open_access": false
 		},
@@ -32413,6 +33614,37 @@
 			"open_access": true
 		},
 		{
+			"key": "Jae2000a",
+			"type": "article",
+			"title": "Landscape Division, Splitting Index, and Effective Mesh Size: New Measures of Landscape Fragmentation",
+			"authors": [
+				"Jaeger, Jochen A. G."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2000,
+			"journal": "Landscape Ecology",
+			"volume": "15",
+			"number": "2",
+			"pages": "115-130",
+			"doi": "10.1023/a:1008129329289",
+			"openalex": "W2105259992",
+			"abstract": "Three new measures of landscape fragmentation: the degree of landscape division, the splitting index and the effective mesh size, built on the probability that two points chosen at random in a region lie in the same patch, that is, are connected. The effective mesh size, that probability multiplied by the total area of the region, is the area reachable from a point chosen at random without crossing a barrier, and is suited to comparing the fragmentation of regions of different total size.",
+			"abstract_source": "manual",
+			"keywords": [
+				"landscape fragmentation",
+				"effective mesh size",
+				"landscape division",
+				"splitting index",
+				"habitat connectivity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Jen1955a",
 			"type": "article",
 			"title": "The frequency distribution of the annual maximum (or minimum) values of meteorological elements",
@@ -32676,6 +33908,72 @@
 			"open_access": false
 		},
 		{
+			"key": "KAHLL2010a",
+			"type": "article",
+			"title": "A Global Landslide Catalog for Hazard Applications: Method, Results, and Limitations",
+			"authors": [
+				"Kirschbaum, Dalia Bach",
+				"Adler, Robert",
+				"Hong, Yang",
+				"Hill, Stephanie",
+				"Lerner-Lam, Arthur"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2010,
+			"journal": "Natural Hazards",
+			"volume": "52",
+			"number": "3",
+			"pages": "561-575",
+			"doi": "10.1007/s11069-009-9401-4",
+			"openalex": "W2153656222",
+			"abstract": "A systematic inventory of landslide events over the globe is valuable for estimating human and economic losses, quantifying the relationship between landslide occurrences and climate variations and for evaluating emerging global landslide prediction efforts based on remote sensing data. This study compiles a landslide catalog for rainfall-triggered events for several years, drawing upon news reports, scholarly articles, and other hazard databases to provide a landslide catalog at the global scale. While this database may only represent a subset of rainfall-triggered landslides globally, due to lack of reports, it presents a lower boundary on the number of events globally and provides initial insight into the spatiotemporal statistical trends in landslide distribution and impact. This article develops a methodology for landslide event compilation that can be used in evaluating global landslide forecasting initiatives and assessing patterns in landslide distribution and frequency worldwide.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"landslides",
+				"global catalog",
+				"rainfall-triggered",
+				"hazard",
+				"news reports"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "KB2006a",
+			"type": "techreport",
+			"title": "Landscape Assessment (LA): Sampling and Analysis Methods",
+			"authors": [
+				"Key, Carl H.",
+				"Benson, Nathan C."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2006,
+			"address": "Fort Collins, CO",
+			"number": "RMRS-GTR-164-CD",
+			"institution": "USDA Forest Service, Rocky Mountain Research Station",
+			"url": "https://research.fs.usda.gov/treesearch/24066",
+			"abstract": "Landscape Assessment primarily addresses the need to identify and quantify fire effects over large areas, at times involving many burns. In contrast to individual case studies, the ability to compare results is emphasized along with the capacity to aggregate information across broad regions and over time. Results show the spatial heterogeneity of burns and how fire interacts with vegetation and topography. The quantity measured and mapped is \"burn severity,\" defined here as a scaled index gauging the magnitude of ecological change caused by fire. In the process, two methodologies are integrated. Burn Remote Sensing (BR) involves remote sensing with Landsat 30-meter data and a derived radiometric value called the Normalized Burn Ratio (NBR). The NBR is temporally differenced between pre- and postfire datasets to determine the extent and degree of change detected from burning. Two timeframes of acquisition identify effects soon after fire and during the next growing season for Initial and Extended Assessments, respectively. The latter includes vegetative recovery potential and delayed mortality. The Burn Index (BI) adds a complementary field sampling approach, called the Composite Burn Index (CBI). It entails a relatively large plot, independent severity ratings for individual strata, and a synoptic rating for the whole plot area. Plot sampling may be used to calibrate and validate remote sensing results, to relate detected radiometric change to actual fire effects on the ground. Alternatively, plot sampling may be implemented in stand-alone field surveys for individual site assessment.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"burn severity",
+				"Normalized Burn Ratio",
+				"dNBR",
+				"Composite Burn Index",
+				"Landsat"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true,
+			"note": "In: Lutes, D. C. et al., FIREMON: Fire Effects Monitoring and Inventory System, LA-1–LA-55"
+		},
+		{
 			"key": "KB2007a",
 			"type": "article",
 			"title": "A Powerful and Efficient Algorithm for Numerical Function Optimization: Artificial Bee Colony (ABC) Algorithm",
@@ -32890,6 +34188,38 @@
 			"retrieved": "2026-11-20",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "KDKKS2019a",
+			"type": "misc",
+			"title": "International Best Track Archive for Climate Stewardship (IBTrACS) Project, Version 4",
+			"authors": [
+				"Knapp, Kenneth R.",
+				"Diamond, Howard J.",
+				"Kossin, James P.",
+				"Kruk, Michael C.",
+				"Schreck, Carl J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"publisher": "NOAA National Centers for Environmental Information",
+			"doi": "10.25921/82ty-9e16",
+			"url": "https://doi.org/10.25921/82ty-9e16",
+			"abstract": "The International Best Track Archive for Climate Stewardship (IBTrACS) provides location and intensity for global tropical cyclones. The data span from the 1840s to present, generally providing data at 3-hour intervals. While the best track data is focused on position and intensity (maximum sustained wind speed or minimum central pressure), other parameters are provided by some agencies (e.g., radius of maximum winds, environmental pressure, radius of hurricane force winds, etc.) and are likewise provided in IBTrACS. Files are available subset by Basin or time period.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"tropical cyclones",
+				"best track",
+				"IBTrACS",
+				"hurricanes",
+				"climate data"
+			],
+			"keywords_source": "manual",
+			"source": "datacite",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "KE1995a",
@@ -33341,6 +34671,77 @@
 			"checked": false,
 			"open_access": true,
 			"note": "Dataset, version 1.0.0"
+		},
+		{
+			"key": "KKLDN2010a",
+			"type": "article",
+			"title": "The International Best Track Archive for Climate Stewardship (IBTrACS): Unifying Tropical Cyclone Data",
+			"authors": [
+				"Knapp, Kenneth R.",
+				"Kruk, Michael C.",
+				"Levinson, David H.",
+				"Diamond, Howard J.",
+				"Neumann, Charles J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2010,
+			"journal": "Bulletin of the American Meteorological Society",
+			"volume": "91",
+			"number": "3",
+			"pages": "363-376",
+			"doi": "10.1175/2009bams2755.1",
+			"openalex": "W1645858368",
+			"abstract": "The goal of the International Best Track Archive for Climate Stewardship (IBTrACS) project is to collect the historical tropical cyclone best-track data from all available Regional Specialized Meteorological Centers (RSMCs) and other agencies, combine the disparate datasets into one product, and disseminate in formats used by the tropical cyclone community. Each RSMC forecasts and monitors storms for a specific region and annually archives best-track data, which consist of information on a storm's position, intensity, and other related parameters. IBTrACS is a new dataset based on the best-track data from numerous sources. Moreover, rather than preferentially selecting one track and intensity for each storm, the mean position, the original intensities from the agencies, and summary statistics are provided. This article discusses the dataset construction, explores the tropical cyclone climatology from IBTrACS, and concludes with an analysis of uncertainty in the tropical cyclone intensity record.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"tropical cyclones",
+				"best track",
+				"IBTrACS",
+				"climate data",
+				"intensity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "KKSMM...2021a",
+			"type": "inproceedings",
+			"title": "Global Land Use / Land Cover with Sentinel 2 and Deep Learning",
+			"authors": [
+				"Karra, Krishna",
+				"Kontgis, Caitlin",
+				"Statman-Weil, Zoe",
+				"Mazzariello, Joseph C.",
+				"Mathis, Mark",
+				"Brumby, Steven P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"booktitle": "2021 IEEE International Geoscience and Remote Sensing Symposium IGARSS",
+			"publisher": "IEEE",
+			"address": "Brussels",
+			"pages": "4704-4707",
+			"doi": "10.1109/igarss47720.2021.9553499",
+			"openalex": "W3207200417",
+			"abstract": "Land use/land cover (LULC) maps are foundational geospatial data products needed by analysts and decision makers across governments, civil society, industry, and finance to monitor global environmental change and measure risk to sustainable livelihoods and development. There is a strong need for high-level, automated geospatial analysis products that turn these pixels into actionable insights for non-geospatial experts. The Sentinel 2 satellites, first launched in mid-2015, are excellent candidates for LULC mapping due to their high spatial, spectral, and temporal resolution. Advances in deep learning and scalable cloud-based compute now provide the analysis capability required to unlock the value in global satellite imagery observations. Based on a novel, very large dataset of over 5 billion human-labeled Sentinel-2 pixels, we developed and deployed a deep learning segmentation model on Sentinel-2 data to create a global LULC map at 10m resolution that achieves state-of-the-art accuracy and enables automated LULC mapping from time series observations.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"land use and land cover",
+				"Sentinel-2",
+				"deep learning",
+				"global mapping",
+				"10 m"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "KKSP2017a",
@@ -34668,6 +36069,38 @@
 			"open_access": false
 		},
 		{
+			"key": "KSZ2015a",
+			"type": "article",
+			"title": "Spatial and Temporal Analysis of a Global Landslide Catalog",
+			"authors": [
+				"Kirschbaum, Dalia",
+				"Stanley, Thomas",
+				"Zhou, Yaping"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2015,
+			"journal": "Geomorphology",
+			"volume": "249",
+			"pages": "4-15",
+			"doi": "10.1016/j.geomorph.2015.03.016",
+			"openalex": "W2061940746",
+			"abstract": "Landslide inventories are critical to support investigations of where and when landslides have happened and may occur in the future; however, there is surprisingly little information on the historical occurrence of landslides at the global scale. This paper presents a new publicly available global landslide catalog (GLC), which is based on media reports, online databases, and other sources. This database is currently available at http://ojo-streamer.herokuapp.com/ . The 5741 points in the GLC provide a foundation for evaluating spatial and temporal trends in landslide activity from 2007 to 2013. Globally, landslides were reported most frequently from July to September. Most events occurred in Asia, North America and Southeast Asia. In contrast, fewer than 5% of the fatalities were reported in North America, suggesting a significant amount of under-reporting in other regions as well as potential discrepancies between developing and developed regions. Reported landslide events were also compared to satellite-based precipitation estimates from the Tropical Rainfall Measuring Mission (TRMM) to evaluate the co-occurrence of extreme precipitation and landslide activity. Of the 3550 points considered in a subset of the GLC, approximately 60% of the reported landslides have daily precipitation exceeding the 95th percentile of precipitation calculated over a 14-year TRMM record for the same location. This study also investigated how the recurrence interval of extreme precipitation corresponded to some of the most catastrophic landslide events. In spite of several reporting and cataloging biases, spatial and temporal analysis of the GLC suggests that it is a valuable database for characterizing global patterns of landslide occurrence and evaluating relationships with extreme precipitation at regional and global scales.",
+			"abstract_source": "semanticscholar",
+			"keywords": [
+				"landslides",
+				"global catalog",
+				"spatial analysis",
+				"temporal analysis",
+				"rainfall"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "KT1951a",
 			"type": "inproceedings",
 			"title": "Nonlinear Programming",
@@ -35360,6 +36793,32 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "Ken1975a",
+			"type": "book",
+			"title": "Rank Correlation Methods",
+			"authors": [
+				"Kendall, Maurice G."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1975,
+			"publisher": "Charles Griffin",
+			"address": "London",
+			"edition": "4",
+			"abstract": "The fourth edition of Kendall's book on the theory and use of rank correlation, among them Kendall's tau, its distribution and tests of significance, with ties.",
+			"abstract_source": "manual",
+			"keywords": [
+				"rank correlation",
+				"Kendall tau",
+				"nonparametric statistics"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "Ken2023a",
@@ -37129,6 +38588,40 @@
 			"open_access": true
 		},
 		{
+			"key": "LHLQO2006a",
+			"type": "article",
+			"title": "Adaptation of a crop sequence indicator based on a land parcel management system",
+			"authors": [
+				"Leteinturier, B.",
+				"Herman, J. L.",
+				"de Longueville, F.",
+				"Quintin, L.",
+				"Oger, R."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2006,
+			"journal": "Agriculture, Ecosystems & Environment",
+			"volume": "112",
+			"number": "4",
+			"pages": "324-334",
+			"doi": "10.1016/j.agee.2005.07.011",
+			"openalex": "W2091675565",
+			"abstract": "The agro-environmental advantages of a good crop sequence system are widely recognised. Crop rotation is considered to be a cornerstone of 'integrated farming', particularly in view of its ability to maintain soil fertility and increase productivity. This paper focuses initially on the implementation of a crop sequence indicator (using a Geographic Information System allowing successive land parcel plans to be superimposed) developed using the Indigo method [Bockstaller, C., Girardin, P., 1996. The crop sequence indicator: a tool to evaluate crop rotations in relation to the requirements of integrated Arable Farming Systems. Aspects Appl. Biol. 47, 405-408] and it then discusses possible improvements and adaptations of this indicator to pedoclimatic conditions that differ from the original ones. An illustration of both these aspects is provided by the example of Wallonia in Belgium. The results were mapped for the whole Walloon region, allowing many common rotation types to be assessed from an agro-environmental perspective. A system enabling the regional authorities to monitor and, above all, to promote ways of managing crop sequences that are compatible with environmental protection is put forward for the Agricultural Areas concerned.",
+			"abstract_source": "europepmc",
+			"keywords": [
+				"crop sequence",
+				"crop rotation",
+				"land parcel identification system",
+				"agri-environmental indicator"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "LHPHE...2015a",
 			"type": "misc",
 			"title": "Continuous control with deep reinforcement learning",
@@ -37726,6 +39219,40 @@
 			"open_access": true
 		},
 		{
+			"key": "LMBM2004a",
+			"type": "article",
+			"title": "Change Detection Techniques",
+			"authors": [
+				"Lu, D.",
+				"Mausel, P.",
+				"Brondízio, E.",
+				"Moran, E."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2004,
+			"journal": "International Journal of Remote Sensing",
+			"volume": "25",
+			"number": "12",
+			"pages": "2365-2401",
+			"doi": "10.1080/0143116031000139863",
+			"openalex": "W2165577558",
+			"abstract": "Timely and accurate change detection of Earth's surface features is extremely important for understanding relationships and interactions between human and natural phenomena in order to promote better decision making. Remote sensing data are primary sources extensively used for change detection in recent decades. Many change detection techniques have been developed. This paper summarizes and reviews these techniques. Previous literature has shown that image differencing, principal component analysis and post-classification comparison are the most common methods used for change detection. In recent years, spectral mixture analysis, artificial neural networks and integration of geographical information system and remote sensing data have become important techniques for change detection applications. Different change detection algorithms have their own merits and no single approach is optimal and applicable to all cases. In practice, different algorithms are often compared to find the best change detection results for a specific application. Research of change detection techniques is still an active topic and new techniques are needed to effectively use the increasingly diverse and complex remotely sensed data available or projected to be soon available from satellite and airborne sensors. This paper is a comprehensive exploration of all the major change detection approaches implemented as found in the literature.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"change detection",
+				"image differencing",
+				"vegetation index",
+				"remote sensing",
+				"review"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "LMGZB...2026a",
 			"type": "misc",
 			"title": "On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents",
@@ -38076,6 +39603,38 @@
 			"open_access": false
 		},
 		{
+			"key": "LP2007a",
+			"type": "article",
+			"title": "Landslide Hazard Mapping at Selangor, Malaysia Using Frequency Ratio and Logistic Regression Models",
+			"authors": [
+				"Lee, Saro",
+				"Pradhan, Biswajeet"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2007,
+			"journal": "Landslides",
+			"volume": "4",
+			"number": "1",
+			"pages": "33-41",
+			"doi": "10.1007/s10346-006-0047-y",
+			"openalex": "W2057039778",
+			"abstract": "Landslide hazard is mapped for Selangor, Malaysia, from landslide locations identified in aerial photographs and field surveys and from factors taken from topographic and geological maps and satellite images. The relation between the landslides and each factor is measured by the frequency ratio and by logistic regression, and the two resulting hazard maps are verified against the landslide locations and compared.",
+			"abstract_source": "manual",
+			"keywords": [
+				"frequency ratio",
+				"landslide hazard",
+				"logistic regression",
+				"GIS",
+				"Malaysia"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "LP2008a",
 			"type": "article",
 			"title": "Spatial Econometric Modeling of Origin-Destination Flows",
@@ -38414,6 +39973,37 @@
 			"retrieved": "2026-11-18",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "LS2002a",
+			"type": "article",
+			"title": "A Drought Climatology for Europe",
+			"authors": [
+				"Lloyd-Hughes, Benjamin",
+				"Saunders, Mark A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2002,
+			"journal": "International Journal of Climatology",
+			"volume": "22",
+			"number": "13",
+			"pages": "1571-1592",
+			"doi": "10.1002/joc.846",
+			"openalex": "W1996836686",
+			"abstract": "We present a high spatial resolution, multi‐temporal climatology for the incidence of 20th century European drought. The climatology provides, for a given location or region, the time series of drought strength, the number, the mean duration, and the maximum duration of droughts of a given intensity, and the trend in drought incidence. The drought climatology is based on monthly standardized precipitation indices (SPIs) calculated on a 0.5° grid over the European region 35–70 °N and 35 °E–10 °W at time scales of 3, 6, 9, 12, 18, and 24 months for the period 1901–99. The standardized property facilitates the quantitative comparison of drought incidence at different locations and over different time scales. The standardization procedure (probability transformation) has been tested rigorously assuming normal, log–normal, and gamma statistics for precipitation. Near equivalence is demonstrated between the Palmer drought severity index (PDSI) and SPIs on time scales of 9 to 12 months. The mean number and duration by grid cell of extreme European drought events (SPI ≤ −2) on a time scale of 12 months is 6 ± 2 months and 27 ± 8 months respectively. The mean maximum drought duration is 48 ± 17 months. Trends in SPI and PDSI values indicate that the proportion of Europe experiencing extreme and/or moderate drought conditions has changed insignificantly during the 20th century. We hope the climatology will provide a useful resource for assessing both the regional vulnerability to drought and the seasonal predictability of the phenomenon. Copyright © 2002 Royal Meteorological Society.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"drought",
+				"Standardized Precipitation Index",
+				"Europe",
+				"climatology"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "LS2017a",
@@ -39239,6 +40829,32 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "Lan2017a",
+			"type": "techreport",
+			"title": "Fiche 6.3 : Débit caractéristique d'étiage par corrélation linéaire",
+			"authors": [
+				"Lang, Michel"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"institution": "Document associé à la Charte Qualité de l'hydrométrie 2017, chapitre 6",
+			"url": "https://ofb.gouv.fr/sites/ofb-gouv-fr/files/pdf/Fiche%206-3-etiage_VF.pdf",
+			"abstract": "Le débit moyen mensuel minimum annuel de fréquence quinquennale sèche (couramment noté QMNA5) est, avec le dixième du module, un indicateur statistique relatif aux étiages, officiellement défini dans la réglementation française sur l'eau (cf. article R214-1 du code de l'environnement). La connaissance du QMNA5 reste réduite le long du réseau hydrographique car elle requiert l'existence de chroniques longues (de plus de 25 ans) pour calculer cette grandeur de manière fiable.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"low flows",
+				"QMNA5",
+				"hydrometry",
+				"France"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -40793,6 +42409,36 @@
 			"open_access": true
 		},
 		{
+			"key": "MDK1993a",
+			"type": "inproceedings",
+			"title": "The Relationship of Drought Frequency and Duration to Time Scales",
+			"authors": [
+				"McKee, Thomas B.",
+				"Doesken, Nolan J.",
+				"Kleist, John"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1993,
+			"booktitle": "Proceedings of the 8th Conference on Applied Climatology",
+			"publisher": "American Meteorological Society",
+			"pages": "179-184",
+			"openalex": "W2153179024",
+			"abstract": "Five practical issues become important in any analysis of drought. These include: 1) time scale, 2) probability, 3) precipitation deficit, 4) application of the definition to precipitation and to the five water supply variables, and 5) the relationship of the definition to the impacts of drought. Frequency, duration and intensity of drought all become functions that depend on the implicitly or explicitly established time scales. Our experience in providing drought information to a collection of decision makers in Colorado is that they have a need for current conditions expressed in terms of probability, water deficit, and water supply as a percent of average using recent climatic history (the last 30 to 100 years) as the basis for comparison. No single drought definition or analysis method has emerged that addresses all these issues well.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"drought",
+				"Standardized Precipitation Index",
+				"time scales",
+				"precipitation deficit"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "MDSG2020a",
 			"type": "article",
 			"title": "Smart Predict-and-Optimize for Hard Combinatorial Optimization Problems",
@@ -42034,6 +43680,37 @@
 			"open_access": false
 		},
 		{
+			"key": "MM1995a",
+			"type": "techreport",
+			"title": "FRAGSTATS: Spatial Pattern Analysis Program for Quantifying Landscape Structure",
+			"authors": [
+				"McGarigal, Kevin",
+				"Marks, Barbara J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1995,
+			"address": "Portland, OR",
+			"number": "General Technical Report PNW-GTR-351",
+			"institution": "U.S. Department of Agriculture, Forest Service, Pacific Northwest Research Station",
+			"doi": "10.2737/pnw-gtr-351",
+			"openalex": "W126936368",
+			"abstract": "This report describes a program, FRAGSTATS, developed to quantify landscape structure. FRAGSTATS offers a comprehensive choice of landscape metrics and was designed to be as versatile as possible. The program is almost completely automated and thus requires little technical training. Two separate versions of FRAGSTATS exist: one for vector images and one for raster images. The vector version is an Arc/Info AML that accepts Arc/Info polygon coverages. The raster version is a C program that accepts ASCII image files, 8- or 16-bit binary image files, Arc/Info SVF files, Erdas image files, and IDRISI image files. Both versions of FRAGSTATS generate the same array of metrics, including a variety of area metrics, patch density, size and variability metrics, edge metrics, shape metrics, core area metrics, diversity metrics, and contagion and interspersion metrics. The raster version also computes several nearest neighbor metrics. In this report, each metric calculated by FRAGSTATS is described in terms of its ecological application and limitations. Example landscapes are included, and a dis-cussionis provided of each metric as it relates to the sample landscapes. Several important concepts and definitions critical to the assessment of landscape structure are discussed. The appendices include a complete list of algorithms, the units and ranges of each metric, examples of the FRAGSTATS output files, and a users guide describing how to install and run FRAGSTATS.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"landscape metrics",
+				"FRAGSTATS",
+				"landscape structure",
+				"patches",
+				"edge density"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "MM2022a",
 			"type": "article",
 			"title": "Metaheuristics: A Julia Package for Single- and Multi-Objective Optimization",
@@ -42961,6 +44638,38 @@
 			"open_access": false
 		},
 		{
+			"key": "MS2003a",
+			"type": "article",
+			"title": "A Review and New Insights on the Estimation of the b-Value and Its Uncertainty",
+			"authors": [
+				"Marzocchi, W.",
+				"Sandri, L."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2003,
+			"journal": "Annals of Geophysics",
+			"volume": "46",
+			"number": "6",
+			"pages": "1271-1282",
+			"doi": "10.4401/ag-3472",
+			"openalex": "W2320274497",
+			"abstract": "The estimation of the b-value of the Gutenberg-Richter Law and its uncertainty is crucial in seismic hazard studies, as well as in verifying theoretical assertions, such as, for example, the universality of the Gutenberg-Richter Law. In spite of the importance of this issue, many scientific papers still adopt formulas that lead to different estimations. The aim of this paper is to review the main concepts relative to the estimation of the b-value and its uncertainty, and to provide some new analytical and numerical insights on the biases introduced by the unavoidable use of binned magnitudes, and by the measurement errors on the magnitude. It is remarked that, although corrections for binned magnitudes were suggested in the past, they are still very often neglected in the estimation of the b-value, implicitly by assuming that the magnitude is a continuous random variable. In particular, we show that: i) the assumption of continuous magnitude can lead to strong bias in the b-value estimation, and to a significant underestimation of its uncertainty, also for binning of ?M = 0.1; ii) a simple correction applied to the continuous formula causes a drastic reduction of both biases; iii) very simple formulas, until now mostly ignored, provide estimations without significant biases; iv) the effect on the bias due to the measurement errors is negligible compared to the use of binned magnitudes.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"b-value",
+				"Gutenberg-Richter",
+				"maximum likelihood",
+				"magnitude binning",
+				"uncertainty"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "MSA2003a",
 			"type": "article",
 			"title": "The complex-step derivative approximation",
@@ -43490,6 +45199,35 @@
 			"open_access": false
 		},
 		{
+			"key": "MW1997a",
+			"type": "article",
+			"title": "Growing degree-days: one equation, two interpretations",
+			"authors": [
+				"McMaster, Gregory S.",
+				"Wilhelm, W. W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1997,
+			"journal": "Agricultural and Forest Meteorology",
+			"volume": "87",
+			"number": "4",
+			"pages": "291-300",
+			"doi": "10.1016/s0168-1923(97)00027-0",
+			"openalex": "W1970004911",
+			"keywords": [
+				"growing degree-days",
+				"thermal time",
+				"base temperature",
+				"crop phenology"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "MW2009a",
 			"type": "article",
 			"title": "Benchmarking Derivative-Free Optimization Algorithms",
@@ -43695,6 +45433,33 @@
 			"journal": "Pearson Education",
 			"legacy_key": "maciejowski2002",
 			"source": "manual",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "Man1945a",
+			"type": "article",
+			"title": "Nonparametric Tests Against Trend",
+			"authors": [
+				"Mann, Henry B."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1945,
+			"journal": "Econometrica",
+			"volume": "13",
+			"number": "3",
+			"pages": "245-259",
+			"doi": "10.2307/1907187",
+			"openalex": "W2318680928",
+			"keywords": [
+				"trend test",
+				"nonparametric statistics",
+				"rank correlation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -44395,6 +46160,58 @@
 			"open_access": false
 		},
 		{
+			"key": "Mic2018a",
+			"type": "misc",
+			"title": "Bing Maps Tile System",
+			"authors": [
+				"Microsoft"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2018,
+			"url": "https://learn.microsoft.com/en-us/bingmaps/articles/bing-maps-tile-system",
+			"abstract": "Bing Maps provides a world map that users can directly manipulate to pan and zoom. To make this interaction as fast and responsive as possible, we chose to pre-render the map at many different levels of detail, and to cut each map into tiles for quick retrieval and display. This document describes the projection, coordinate systems, and addressing scheme of the map tiles, which collectively are called the Bing Maps Tile System.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"map tiles",
+				"Web Mercator",
+				"quadkey",
+				"tile coordinates",
+				"projection"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "Mic2026a",
+			"type": "misc",
+			"title": "Planetary Computer: MODIS Burned Area Monthly",
+			"authors": [
+				"Microsoft"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://planetarycomputer.microsoft.com/dataset/modis-64A1-061",
+			"abstract": "The Terra and Aqua combined MCD64A1 Version 6.1 Burned Area data product is a monthly, global gridded 500 meter (m) product containing per-pixel burned-area and quality information, served by the Microsoft Planetary Computer as Cloud-Optimized GeoTIFFs through its STAC API.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"burned area",
+				"MODIS",
+				"STAC",
+				"cloud-optimized GeoTIFF",
+				"Planetary Computer"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Mil1975a",
 			"type": "article",
 			"title": "Approximate Integration of Stochastic Differential Equations",
@@ -44680,6 +46497,36 @@
 			"open_access": true
 		},
 		{
+			"key": "Mul2013a",
+			"type": "article",
+			"title": "Twenty five years of remote sensing in precision agriculture: Key advances and remaining knowledge gaps",
+			"authors": [
+				"Mulla, David J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Biosystems Engineering",
+			"volume": "114",
+			"number": "4",
+			"pages": "358-371",
+			"doi": "10.1016/j.biosystemseng.2012.08.009",
+			"openalex": "W2038782607",
+			"abstract": "Precision agriculture dates back to the middle of the 1980's. Remote sensing applications in precision agriculture began with sensors for soil organic matter, and have quickly diversified to include satellite, aerial, and hand held or tractor mounted sensors. Wavelengths of electromagnetic radiation initially focused on a few key visible or near infrared bands. Today, electromagnetic wavelengths in use range from the ultraviolet to microwave portions of the spectrum, enabling advanced applications such as light detection and ranging (LiDAR), fluorescence spectroscopy, and thermal spectroscopy, along with more traditional applications in the visible and near infrared portions of the spectrum. Spectral bandwidth has decreased dramatically with the advent of hyperspectral remote sensing, allowing improved analysis of specific compounds, molecular interactions, crop stress, and crop biophysical or biochemical characteristics. A variety of spectral indices now exist for various precision agriculture applications, rather than a focus on only normalised difference vegetation indices. Spatial resolution of aerial and satellite remote sensing imagery has improved from 100's of m to sub-metre accuracy, allowing evaluation of soil and crop properties at fine spatial resolution at the expense of increased data storage and processing requirements. Temporal frequency of remote sensing imagery has also improved dramatically. At present there is considerable interest in collecting remote sensing data at multiple times in order to conduct near real time soil, crop and pest management.",
+			"abstract_source": "europepmc",
+			"keywords": [
+				"precision agriculture",
+				"remote sensing",
+				"vegetation indices",
+				"management zones"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Mun1990a",
 			"type": "article",
 			"title": "How Does Public Infrastructure Affect Regional Economic Performance?",
@@ -44886,6 +46733,59 @@
 			"open_access": true
 		},
 		{
+			"key": "NASA2026b",
+			"type": "misc",
+			"title": "POWER: Prediction Of Worldwide Energy Resources, Daily API",
+			"authors": [
+				"NASA Langley Research Center"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
+			"abstract": "The POWER project of NASA's Langley Research Center gives solar and meteorological data for any point of the globe through an API without an account: daily, monthly and climatological values of parameters such as the daily maximum and minimum temperature at 2 m and the corrected precipitation. Its meteorological parameters come from the GMAO MERRA-2 reanalysis, on cells of 0.5° of latitude by 0.625° of longitude, from 1981 to near real time.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"weather",
+				"temperature",
+				"precipitation",
+				"reanalysis",
+				"agroclimatology"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated continuously"
+		},
+		{
+			"key": "NASA2026c",
+			"type": "misc",
+			"title": "Global Landslide Catalog Export",
+			"authors": [
+				"NASA Goddard Space Flight Center"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://catalog.data.gov/dataset/global-landslide-catalog-export",
+			"abstract": "The Global Landslide Catalog (GLC) was developed with the goal of identifying rainfall-triggered landslide events around the world, regardless of size, impacts or location. The GLC considers all types of mass movements triggered by rainfall, which have been reported in the media, disaster databases, scientific reports, or other sources. The GLC has been compiled since 2007 at NASA Goddard Space Flight Center. This dataset on data.nasa.gov was a one-time export from the Global Landslide Catalog maintained separately.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"landslides",
+				"global catalog",
+				"rainfall-triggered",
+				"open data",
+				"NASA"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "NASEM2019a",
 			"type": "book",
 			"title": "Reproducibility and Replicability in Science",
@@ -45052,6 +46952,32 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "NHC2026a",
+			"type": "misc",
+			"title": "Saffir-Simpson Hurricane Wind Scale",
+			"authors": [
+				"National Hurricane Center"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://www.nhc.noaa.gov/aboutsshws.php",
+			"abstract": "The Saffir-Simpson Hurricane Wind Scale is a 1 to 5 rating based only on a hurricane's maximum sustained wind speed. This scale does not take into account other potentially deadly hazards such as storm surge, rainfall flooding, and tornadoes. The Saffir-Simpson Hurricane Wind Scale estimates potential property damage. While all hurricanes produce life-threatening winds, hurricanes rated Category 3 and higher are known as major hurricanes.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"Saffir-Simpson scale",
+				"hurricanes",
+				"wind speed",
+				"categories",
+				"tropical cyclones"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -46267,6 +48193,40 @@
 			"open_access": true
 		},
 		{
+			"key": "OCDMH2013a",
+			"type": "techreport",
+			"title": "Land-Use Requirements for Solar Power Plants in the United States",
+			"authors": [
+				"Ong, Sean",
+				"Campbell, Clinton",
+				"Denholm, Paul",
+				"Margolis, Robert",
+				"Heath, Garvin"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"address": "Golden, CO",
+			"number": "NREL/TP-6A20-56290",
+			"institution": "National Renewable Energy Laboratory",
+			"doi": "10.2172/1086349",
+			"openalex": "W2217934143",
+			"abstract": "This report provides data and analysis of the land use associated with utility-scale ground-mounted solar facilities, defined as installations greater than 1 MW. We begin by discussing standard land-use metrics as established in the life-cycle assessment literature and then discuss their applicability to solar power plants. We present total and direct land-use results for various solar technologies and system configurations, on both a capacity and an electricity-generation basis. The total area corresponds to all land enclosed by the site boundary. The direct area comprises land directly occupied by solar arrays, access roads, substations, service buildings, and other infrastructure. As of the third quarter of 2012, the solar projects we analyze represent 72% of installed and under-construction utility-scale PV and CSP capacity in the United States.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"land use",
+				"solar power plants",
+				"photovoltaics",
+				"concentrating solar power",
+				"capacity density"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "OCGLG...2020a",
 			"type": "article",
 			"title": "Automated detection of archaeological mounds using machine-learning classification of multisensor and multitemporal satellite data",
@@ -46450,6 +48410,67 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "OFB2026a",
+			"type": "misc",
+			"title": "Débit moyen minimal annuel (Minimum annual mean flow), Glossaire eau, milieu marin et biodiversité",
+			"authors": [
+				"Office français de la biodiversité"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://glossaire.eauetbiodiversite.fr/en/concept/minimum-annual-mean-flow",
+			"abstract": "Minimum annual mean flow calculated for n consecutive days. The VCN3 is used to characterize a situation of severe low water over a short period (3 days). The VCN30 gives information on the minimum resource over a month. Unlike low-flow (QMNA), it is calculated over a period of any 30 consecutive days. Using a sample of values of a parameter (e.g. VCN3), we calculate, for certain return periods, the statistic values of this parameter (e.g. biennial VCN3 or 2 years). Source: according to SCHAPI.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"low flows",
+				"VCN3",
+				"QMNA",
+				"hydrology",
+				"France"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "OFHSW...2014a",
+			"type": "article",
+			"title": "Good Practices for Estimating Area and Assessing Accuracy of Land Change",
+			"authors": [
+				"Olofsson, Pontus",
+				"Foody, Giles M.",
+				"Herold, Martin",
+				"Stehman, Stephen V.",
+				"Woodcock, Curtis E.",
+				"Wulder, Michael A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"journal": "Remote Sensing of Environment",
+			"volume": "148",
+			"pages": "42-57",
+			"doi": "10.1016/j.rse.2014.02.015",
+			"openalex": "W2011500029",
+			"abstract": "The remote sensing science and application communities have developed increasingly reliable, consistent, and robust approaches for capturing land dynamics to meet a range of information needs. Statistically robust and transparent approaches for assessing accuracy and estimating area of change are critical to ensure the integrity of land change information. We provide practitioners with a set of “good practice” recommendations for designing and implementing an accuracy assessment of a change map and estimating area based on the reference sample data. The good practice recommendations address the three major components: sampling design, response design and analysis. The primary good practice recommendations for assessing accuracy and estimating area are: (i) implement a probability sampling design that is chosen to achieve the priority objectives of accuracy and area estimation while also satisfying practical constraints such as cost and available sources of reference data; (ii) implement a response design protocol that is based on reference data sources that provide sufficient spatial and temporal representation to accurately label each unit in the sample (i.e., the “reference classification” will be considerably more accurate than the map classification being evaluated); (iii) implement an analysis that is consistent with the sampling design and response design protocols; (iv) summarize the accuracy assessment by reporting the estimated error matrix in terms of proportion of area and estimates of overall accuracy, user's accuracy (or commission error), and producer's accuracy (or omission error); (v) estimate area of classes (e.g., types of change such as wetland loss or types of persistence such as stable forest) based on the reference classification of the sample units; (vi) quantify uncertainty by reporting confidence intervals for accuracy and area parameters; (vii) evaluate variability and potential error in the reference classification; and (viii) document deviations from good practice that may substantially affect the results. An example application is provided to illustrate the recommended process.",
+			"abstract_source": "europepmc",
+			"keywords": [
+				"accuracy assessment",
+				"area estimation",
+				"land change",
+				"sampling design",
+				"error matrix"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "OG1995a",
@@ -47349,6 +49370,37 @@
 			"open_access": false
 		},
 		{
+			"key": "Oga1983a",
+			"type": "article",
+			"title": "Estimation of the Parameters in the Modified Omori Formula for Aftershock Frequencies by the Maximum Likelihood Procedure",
+			"authors": [
+				"Ogata, Yosihiko"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1983,
+			"journal": "Journal of Physics of the Earth",
+			"volume": "31",
+			"number": "2",
+			"pages": "115-124",
+			"doi": "10.4294/jpe1952.31.115",
+			"openalex": "W2075751550",
+			"abstract": "This paper proposes the maximum likelihood method to estimate the parameters of the modified Omori formula for aftershock sequences directly based on a time series of aftershocks. The likelihood function is derived by assuming that the aftershocks are distributed according to a certain non-stationary Poisson process. This method incidentally provides the asymptotic error distribution of the estimates. Statistical comparison of the characteristic parameters between two aftershock sequences, parameter estimation in case of the existence of the secondary aftershocks and other related problems are also discussed. As illustrative examples of calculations, some aftershock data are analyzed.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"aftershocks",
+				"modified Omori formula",
+				"maximum likelihood",
+				"point process",
+				"seismicity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Oga1988a",
 			"type": "article",
 			"title": "Statistical Models for Earthquake Occurrences and Residual Analysis for Point Processes",
@@ -47562,6 +49614,33 @@
 			"open_access": true
 		},
 		{
+			"key": "Ook2026a",
+			"type": "misc",
+			"title": "Speedtest by Ookla Global Fixed and Mobile Network Performance Map Tiles",
+			"authors": [
+				"Ookla"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/teamookla/ookla-open-data",
+			"abstract": "This dataset provides global fixed broadband and mobile (cellular) network performance metrics in zoom level 16 web mercator tiles (approximately 610.8 meters by 610.8 meters at the equator). Data is provided in both Shapefile format as well as Apache Parquet with geometries represented in Well Known Text (WKT) projected in EPSG:4326. Download speed, upload speed, and latency are collected via the Speedtest by Ookla applications for Android and iOS and averaged for each tile. Measurements are filtered to results containing GPS-quality location accuracy. The tile aggregates start in Q1 2019, are updated quarterly, and are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"broadband speed",
+				"mobile networks",
+				"Speedtest",
+				"map tiles",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated quarterly; CC BY-NC-SA 4.0"
+		},
+		{
 			"key": "Ope2022a",
 			"type": "misc",
 			"title": "Lidar Survey of Middle Usumacinta Region, Mexico",
@@ -47605,6 +49684,59 @@
 			"keywords_source": "manual",
 			"source": "manual",
 			"retrieved": "2026-11-20",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "Ope2026b",
+			"type": "misc",
+			"title": "Historical Weather API",
+			"authors": [
+				"Open-Meteo"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://open-meteo.com/en/docs/historical-weather-api",
+			"abstract": "Gap-free and consistent historical weather data using weather reanalysis from ERA5 (0.25°, from 1940) and ERA5-Land (0.1°, from 1950) and ECMWF IFS (9 km, from 2017). ERA5 is global, of 0.25° (~25 km), hourly, from 1940 to the present, and updated daily with 5 days delay.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"weather",
+				"reanalysis",
+				"ERA5",
+				"precipitation",
+				"API"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, updated continuously"
+		},
+		{
+			"key": "Ope2026c",
+			"type": "misc",
+			"title": "Flood API",
+			"authors": [
+				"Open-Meteo"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://open-meteo.com/en/docs/flood-api",
+			"abstract": "Simulated river discharge at 5 km resolution from 1984 up to 7 months forecast. This API uses reanalysis and forecast data from the Global Flood Awareness System (GloFAS). Per default, GloFAS version 4 with seamless data from 1984 until 7 months of forecast is used. Please note: Due to the 5 km resolution the closest river might not be selected correctly. Varying coordinates by 0.1° can help to get a more representable discharge rate.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"river discharge",
+				"GloFAS",
+				"flood",
+				"API",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-04",
 			"checked": false,
 			"open_access": true
 		},
@@ -48285,6 +50417,38 @@
 			"open_access": true
 		},
 		{
+			"key": "PH1978a",
+			"type": "article",
+			"title": "On the Use of Power Laws for Estimates of Wind Power Potential",
+			"authors": [
+				"Peterson, Ernest W.",
+				"Hennessey, Joseph P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1978,
+			"journal": "Journal of Applied Meteorology",
+			"volume": "17",
+			"number": "3",
+			"pages": "390-394",
+			"doi": "10.1175/1520-0450(1978)017<0390:otuopl>2.0.co;2",
+			"openalex": "W2166163865",
+			"abstract": "The evaluation of wind power potential at a proposed aerogenerator site by extrapolation from measured winds at a reference level is investigated. It is shown that the total mean wind power density is not particularly sensitive to the selection of roughness length or power law exponent; over the entire likely range of these parameters the wind power in the mean flow at typical aerogenerator hub heights is within 1.4–4 times the power at a reference height of about 10 m. In lieu of in situ profile measurements, it is suggested that a power law exponent of 1/7 is adequate for realistic but conservative estimates of the available wind power except at extremely rough sites where the estimates may only be conservative.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"wind shear",
+				"power law",
+				"wind power potential",
+				"hub height",
+				"extrapolation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "PHLLU...2024a",
 			"type": "misc",
 			"title": "NonlinearSolve.jl: High-Performance and Robust Solvers for Systems of Nonlinear Equations in Julia",
@@ -48411,6 +50575,38 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "PM2011a",
+			"type": "article",
+			"title": "Death to Kappa: Birth of Quantity Disagreement and Allocation Disagreement for Accuracy Assessment",
+			"authors": [
+				"Pontius, Robert Gilmore",
+				"Millones, Marco"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2011,
+			"journal": "International Journal of Remote Sensing",
+			"volume": "32",
+			"number": "15",
+			"pages": "4407-4429",
+			"doi": "10.1080/01431161.2011.552923",
+			"openalex": "W2104896032",
+			"abstract": "The family of Kappa indices of agreement claim to compare a map's observed classification accuracy relative to the expected accuracy of baseline maps that can have two types of randomness: (1) random distribution of the quantity of each category and (2) random spatial allocation of the categories. Use of the Kappa indices has become part of the culture in remote sensing and other fields. This article examines five different Kappa indices, some of which were derived by the first author in 2000. We expose the indices' properties mathematically and illustrate their limitations graphically, with emphasis on Kappa's use of randomness as a baseline, and the often-ignored conversion from an observed sample matrix to the estimated population matrix. This article concludes that these Kappa indices are useless, misleading and/or flawed for the practical applications in remote sensing that we have seen. After more than a decade of working with these indices, we recommend that the profession abandon the use of Kappa indices for purposes of accuracy assessment and map comparison, and instead summarize the cross-tabulation matrix with two much simpler summary parameters: quantity disagreement and allocation disagreement. This article shows how to compute these two parameters using examples taken from peer-reviewed literature.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"accuracy assessment",
+				"quantity disagreement",
+				"allocation disagreement",
+				"kappa",
+				"map comparison"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -49012,6 +51208,42 @@
 			"issue": "122"
 		},
 		{
+			"key": "PSBHK...2021a",
+			"type": "article",
+			"title": "SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty",
+			"authors": [
+				"Poggio, Laura",
+				"de Sousa, Luis M.",
+				"Batjes, Niels H.",
+				"Heuvelink, Gerard B. M.",
+				"Kempen, Bas",
+				"Ribeiro, Eloi",
+				"Rossiter, David"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"journal": "SOIL",
+			"volume": "7",
+			"number": "1",
+			"pages": "217-240",
+			"doi": "10.5194/soil-7-217-2021",
+			"openalex": "W3166420679",
+			"abstract": "SoilGrids produces maps of soil properties for the entire globe at medium spatial resolution (250 m cell size) using state-of-the-art machine learning methods to generate the necessary models. It takes as inputs soil observations from about 240 000 locations worldwide and over 400 global environmental covariates describing vegetation, terrain morphology, climate, geology and hydrology. The aim of this work was the production of global maps of soil properties, with cross-validation, hyper-parameter selection and quantification of spatially explicit uncertainty, as implemented in the SoilGrids version 2.0 product incorporating state-of-the-art practices and adapting them for global digital soil mapping with legacy data. The paper presents the evaluation of the global predictions produced for soil organic carbon content, total nitrogen, coarse fragments, pH (water), cation exchange capacity, bulk density and texture fractions at six standard depths (up to 200 cm). The quantitative evaluation showed metrics in line with previous global, continental and large-region studies. The qualitative evaluation showed that coarse-scale patterns are well reproduced. The spatial uncertainty at global scale highlighted the need for more soil observations, especially in high-latitude regions.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"SoilGrids",
+				"digital soil mapping",
+				"soil properties",
+				"prediction uncertainty"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "PSKB2023a",
 			"type": "inproceedings",
 			"title": "Do Users Write More Insecure Code with AI Assistants?",
@@ -49065,6 +51297,39 @@
 			"legacy_key": "price2005",
 			"source": "crossref",
 			"retrieved": "2026-10-23",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "PSM2004a",
+			"type": "article",
+			"title": "Detecting Important Categorical Land Changes While Accounting for Persistence",
+			"authors": [
+				"Pontius, Robert G.",
+				"Shusas, Emily",
+				"McEachern, Menzie"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2004,
+			"journal": "Agriculture, Ecosystems & Environment",
+			"volume": "101",
+			"number": "2-3",
+			"pages": "251-268",
+			"doi": "10.1016/j.agee.2003.09.008",
+			"openalex": "W2099397890",
+			"abstract": "The cross-tabulation matrix is a fundamental starting point in the analysis of land change, but many scientists fail to analyze the matrix according to its various components and thus fail to gain as much insight as possible concerning the potential processes that determine a pattern of land change. This paper examines the cross-tabulation matrix to assess the total change of land categories according to two pairs of components: net change and swap, as well as gross gains and gross losses. Analysis of these components can distinguish between a clearly systematic landscape transition and a seemingly random landscape transition. Multiple resolution analysis provides additional information concerning the distances over which land change occurs. An example of change among four land categories in central Massachusetts illustrates the methods. These methods enable scientists to focus on the strongest signals of systematic landscape transitions, which is necessary ultimately to link pattern to process.",
+			"abstract_source": "europepmc",
+			"keywords": [
+				"land change",
+				"cross-tabulation matrix",
+				"gross gain and loss",
+				"net change and swap",
+				"persistence"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
 		},
@@ -51841,6 +54106,52 @@
 			"open_access": false
 		},
 		{
+			"key": "RNTSZ...2019a",
+			"type": "article",
+			"title": "ENSPRESO - An Open, EU-28 Wide, Transparent and Coherent Database of Wind, Solar and Biomass Energy Potentials",
+			"authors": [
+				"Ruiz, P.",
+				"Nijs, W.",
+				"Tarvydas, D.",
+				"Sgobbi, A.",
+				"Zucker, A.",
+				"Pilli, R.",
+				"Jonsson, R.",
+				"Camia, A.",
+				"Thiel, C.",
+				"Hoyer-Klick, C.",
+				"Dalla Longa, F.",
+				"Kober, T.",
+				"Badger, J.",
+				"Volker, P.",
+				"Elbersen, B. S.",
+				"Brosowski, A.",
+				"Thrän, D."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"journal": "Energy Strategy Reviews",
+			"volume": "26",
+			"pages": "100379",
+			"doi": "10.1016/j.esr.2019.100379",
+			"openalex": "W2968313839",
+			"abstract": "Data on the potential generation of energy from wind, solar and biomass is crucial for analysing their development, as it sets the limits on how much additional capacity it is feasible to install. This paper presents the methodologies used for the development of ENSPRESO, ENergy System Potentials for Renewable Energy SOurces, an EU-28 wide, open dataset for energy models on renewable energy potentials, at national and regional levels for the 2010–2050 period. In ENSPRESO, coherent GIS-based land-restriction scenarios are developed. For wind, resource evaluation also considers setback distances, as well as high resolution geo-spatial wind speed data. For solar, potentials are derived from irradiation data and available area for solar applications. Both wind and solar have separately a potential electricity production which is equivalent to three times the EU's 2016 electricity demand, with wind onshore and solar requiring 16% and 1.4% of total land, respectively. For biomass, agriculture, forestry and waste sectors are considered. Their respective sustainable potentials are equivalent to a minimum 10%, 1.5% and 1% of the total EU primary energy use. ENSPRESO can enrich the results of any energy model (e.g. JRC-EU-TIMES) by improving its analyses of the competition and complementarity of energy technologies.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"renewable energy potentials",
+				"land restriction scenarios",
+				"wind",
+				"solar",
+				"GIS"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "RP2002a",
 			"type": "article",
 			"title": "Flexible parametric proportional-hazards and proportional-odds models for censored survival data, with application to prognostic modelling and estimation of treatment effects",
@@ -52569,6 +54880,37 @@
 				"Rome",
 				"open data",
 				"GTFS Realtime"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "RSR2006a",
+			"type": "techreport",
+			"title": "Rural Access Index: A Key Development Indicator",
+			"authors": [
+				"Roberts, Peter",
+				"Shyam, K. C.",
+				"Rastogi, Cordula"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2006,
+			"address": "Washington, DC",
+			"number": "Transport Papers TP-10",
+			"institution": "World Bank",
+			"url": "http://documents.worldbank.org/curated/en/721501468330324068",
+			"abstract": "This paper describes the establishment of the Rural Access Index, one of several Transport Headline Indicators endorsed by the World Bank Transport Sector Board in 2003. The index has been adopted for the Results Measurement System (RMS) of the 14th round of the International Development Association (IDA-14) which was launched in July, 2005. The Index was developed in response to the consensus led by borrowers that it identifies an important priority for poverty reduction strategies in view of the established links between physical isolation and poverty. This provides stronger linkage to the Millennium Development Goals (MDG) and better assesses the contribution of IDA assistance to the sustainable development of the beneficiary countries. The Rural Access Index provides a consistent basis for estimating the proportion of the rural population which has adequate access to the transport system.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"Rural Access Index",
+				"rural transport",
+				"all-season road",
+				"poverty",
+				"transport indicators"
 			],
 			"keywords_source": "manual",
 			"source": "manual",
@@ -54071,6 +56413,38 @@
 			"open_access": true
 		},
 		{
+			"key": "SB1982a",
+			"type": "article",
+			"title": "The Standard Error of the Magnitude-Frequency b Value",
+			"authors": [
+				"Shi, Yaolin",
+				"Bolt, Bruce A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1982,
+			"journal": "Bulletin of the Seismological Society of America",
+			"volume": "72",
+			"number": "5",
+			"pages": "1677-1687",
+			"doi": "10.1785/bssa0720051677",
+			"openalex": "W1923991055",
+			"abstract": "Estimated b values in log N = a − bM are widely used in seismicity comparisons and risk analysis, but uncertainties have been little explored. In this paper, the usual F probability density distribution for b is given and compared with an asymptotic form for temporally varying b. Convenient tables for the standard error of b are given that allow statistical tests to accompany investigations of both temporal and spatial variations of b. With large samples and slow temporal changes in b, the standard error of b is σ ( b ^ ) = 2.30 b 2 σ ( M _ ) , where σ 2 ( M _ ) = ∑ i − 1 n ( M i − M _ ) 2 / n ( n − 1 ) . In an example from central California, stable estimates of b require a space-time window containing about 100 earthquakes. From 1952 to 1978, the average b and 90 per cent confidence limits are 0.95 (+0.94, −0.30). Some fluctuations of b are statistically significant but some are not. Within 90 per cent confidence limits, b changes from a low of 0.60 (+0.11, −0.09) in 1955 to a high of 1.39 (+0.25, −0.21) in 1967 and drops to 0.72 (+0.13, −0.10) in 1975. In this example, no correlation between large earthquakes (M > 5) and b variations occurred.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"b-value",
+				"standard error",
+				"magnitude-frequency",
+				"maximum likelihood",
+				"seismicity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "SB1988a",
 			"type": "article",
 			"title": "Term-Weighting Approaches in Automatic Text Retrieval",
@@ -55000,6 +57374,36 @@
 			"open_access": true
 		},
 		{
+			"key": "SFM2023a",
+			"type": "misc",
+			"title": "GHS-POP R2023A - GHS population grid multitemporal (1975-2030)",
+			"authors": [
+				"Schiavina, Marcello",
+				"Freire, Sergio",
+				"MacManus, Kytt"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"publisher": "European Commission, Joint Research Centre (JRC)",
+			"doi": "10.2905/2ff68a52-5b5b-4a22-8f40-c41da8332cfe",
+			"url": "https://doi.org/10.2905/2ff68a52-5b5b-4a22-8f40-c41da8332cfe",
+			"abstract": "The spatial raster dataset depicts the distribution of population, expressed as the number of people per cell. Residential population estimates between 1975 and 2020 in 5 years intervals and projections to 2025 and 2030 derived from CIESIN GPWv4.11 were disaggregated from census or administrative units to grid cells, informed by the distribution, density, and classification of built-up as mapped in the Global Human Settlement Layer (GHSL) global layer per corresponding epoch. This dataset is an update of the product released in 2022. Major improvements are the following: use of built-up volume maps (GHS-BUILT-V R2022A); use of more recent and detailed population estimates derived from GPWv4.11 integrating both UN World Population Prospects 2022 country population data and World Urbanisation Prospects 2018 data on Cities; revision of GPWv4.11 population growthrates by convergence to upper administrative level growthrates; systematic improvement of census coastlines; systematic revision of census units declared as unpopulated; integration of non-residential built-up volume information (GHS-BUILT-V_NRES R2023A); spatial resolution of 100m Mollweide (and 3 arcseconds in WGS84); projections to 2030.",
+			"abstract_source": "datacite",
+			"keywords": [
+				"population grid",
+				"Global Human Settlement Layer",
+				"GHS-POP",
+				"census disaggregation",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "datacite",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "SGH2010a",
 			"type": "article",
 			"title": "Designing Novel Photonic Devices by Bio-Inspired Computing",
@@ -55192,6 +57596,37 @@
 			"legacy_key": "silver2018",
 			"source": "crossref",
 			"retrieved": "2026-10-23",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "SHW2012a",
+			"type": "techreport",
+			"title": "Standardized Precipitation Index User Guide",
+			"authors": [
+				"Svoboda, Mark",
+				"Hayes, Michael",
+				"Wood, Deborah"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2012,
+			"publisher": "World Meteorological Organization",
+			"address": "Geneva",
+			"institution": "WMO-No. 1090",
+			"isbn": "9789263110916",
+			"url": "https://library.wmo.int/idurl/4/39629",
+			"abstract": "The SPI is based on the probability of precipitation for any time scale. The probability of observed precipitation is then transformed into an index. Precipitation is the only input parameter. The SPI can be computed for different time scales, provide early warning of drought and help assess drought severity. This SPI user guide describes how to calculate and use the SPI, with its classification of values and the definition of a drought event.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"drought",
+				"Standardized Precipitation Index",
+				"drought monitoring",
+				"precipitation"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -55432,6 +57867,38 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "SL2000a",
+			"type": "article",
+			"title": "Modern Estimation of the Parameters of the Weibull Wind Speed Distribution for Wind Energy Analysis",
+			"authors": [
+				"Seguro, J. V.",
+				"Lambert, T. W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2000,
+			"journal": "Journal of Wind Engineering and Industrial Aerodynamics",
+			"volume": "85",
+			"number": "1",
+			"pages": "75-84",
+			"doi": "10.1016/s0167-6105(99)00122-1",
+			"openalex": "W1964342496",
+			"abstract": "Three methods of estimating the shape and scale parameters of the Weibull distribution of wind speed for wind energy analysis are compared on a sample of wind speed data: the maximum likelihood method, a modified maximum likelihood method for wind speeds given as a frequency distribution, and the graphical method. The maximum likelihood method is recommended for time series of wind speed, and the modified maximum likelihood method for wind speeds in the form of a frequency distribution.",
+			"abstract_source": "manual",
+			"keywords": [
+				"Weibull distribution",
+				"maximum likelihood",
+				"wind speed",
+				"wind energy",
+				"parameter estimation"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -56141,6 +58608,38 @@
 			"open_access": false
 		},
 		{
+			"key": "SR2006a",
+			"type": "article",
+			"title": "Soil Water Characteristic Estimates by Texture and Organic Matter for Hydrologic Solutions",
+			"authors": [
+				"Saxton, K. E.",
+				"Rawls, W. J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2006,
+			"journal": "Soil Science Society of America Journal",
+			"volume": "70",
+			"number": "5",
+			"pages": "1569-1578",
+			"doi": "10.2136/sssaj2005.0117",
+			"openalex": "W2083735459",
+			"abstract": "Hydrologic analyses often involve the evaluation of soil water infiltration, conductivity, storage, and plant‐water relationships. To define the hydrologic soil water effects requires estimating soil water characteristics for water potential and hydraulic conductivity using soil variables such as texture, organic matter (OM), and structure. Field or laboratory measurements are difficult, costly, and often impractical for many hydrologic analyses. Statistical correlations between soil texture, soil water potential, and hydraulic conductivity can provide estimates sufficiently accurate for many analyses and decisions. This study developed new soil water characteristic equations from the currently available USDA soil database using only the readily available variables of soil texture and OM. These equations are similar to those previously reported by Saxton et al. but include more variables and application range. They were combined with previously reported relationships for tensions and conductivities and the effects of density, gravel, and salinity to form a comprehensive predictive system of soil water characteristics for agricultural water management and hydrologic analyses. Verification was performed using independent data sets for a wide range of soil textures. The predictive system was programmed for a graphical computerized model to provide easy application and rapid solutions and is available at http://hydrolab.arsusda.gov/soilwater/Index.htm",
+			"abstract_source": "openalex",
+			"keywords": [
+				"soil water",
+				"pedotransfer functions",
+				"field capacity",
+				"wilting point",
+				"soil texture"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "SR2015a",
 			"type": "article",
 			"title": "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets",
@@ -56419,6 +58918,36 @@
 			"open_access": false
 		},
 		{
+			"key": "SS2018a",
+			"type": "article",
+			"title": "Identifying crop rotation practice by the typification of crop sequence patterns for arable farming systems – A case study from Central Europe",
+			"authors": [
+				"Stein, Susanne",
+				"Steinmann, Horst-Henning"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"journal": "European Journal of Agronomy",
+			"volume": "92",
+			"pages": "30-40",
+			"doi": "10.1016/j.eja.2017.09.010",
+			"openalex": "W2763045862",
+			"abstract": "During the last decades crop rotation practice in conventional farming systems was subjected to fundamental changes. This process was forced by agronomical innovations, market preferences and specialist food processing chains and resulted in the dominance of a few cash crops and short-term management plans. Classical crop rotation patterns became uncommon while short rotations and flexible sequence cropping characterize the standard crop rotation practice. The great variety and flexibility in cropping management as a reaction to economic demands and climatic challenges complicate the systematization of crop rotation practice and make historical systematization approaches less suitable. We present a generic typology approach for the analysis of crop rotation practice in a defined region based on administrative time series data. The typology forgoes the detection of fixed defined crop rotations but has its focus on crop sequence properties and a consideration of the main characteristics of crop rotation practice: i) the transition frequency of different crops and ii) the appropriate combination of crops with different physical properties (e.g. root system, nutritional needs) and growing seasons. The presented approach combines these characteristics and offers a diversity-related typology approach for the differentiation and localization of crop sequence patterns. The typology was successfully applied and examined with a data set of annual arable crop information available in the form of seven-year sequences for Lower Saxony in the north-western part of Germany. About 60% of the investigated area was cropped with the ten largest crop sequence types, which represent the full range of crop pattern diversity from continuous cropping to extreme diversified crop sequences. Maize played an ambivalent role as driver for simplified rotation practice in permanent cropping on the one hand and as element of diversified sequences on the other hand. It could be verified that the less diverse crop sequence types were more strongly related to explicit environmental and socio-economic factors than the widespread diverse sequence types.",
+			"abstract_source": "europepmc",
+			"keywords": [
+				"crop rotation",
+				"crop sequence",
+				"IACS",
+				"arable farming"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "SS2019a",
 			"type": "book",
 			"title": "Applied Stochastic Differential Equations",
@@ -56523,6 +59052,39 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "SSDS2017a",
+			"type": "misc",
+			"title": "Soil Survey Manual",
+			"authors": [
+				"Soil Science Division Staff"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2017,
+			"publisher": "United States Department of Agriculture",
+			"number": "18",
+			"url": "https://www.nrcs.usda.gov/resources/guides-and-instructions/soil-survey-manual",
+			"abstract": "The manual of the soil survey of the United States Department of Agriculture: the methods and standards for describing and mapping soils in the field, among them the classes of soil texture, defined by the shares of sand, silt and clay of the fine earth and shown in the soil texture triangle.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"soil survey",
+				"soil texture",
+				"texture triangle",
+				"soil description"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"editor": [
+				"Ditzler, C.",
+				"Scheffe, K.",
+				"Monger, H. C."
+			],
+			"series": "USDA Handbook"
 		},
 		{
 			"key": "SSEKX2017a",
@@ -57928,6 +60490,36 @@
 			"open_access": true
 		},
 		{
+			"key": "Sen1968a",
+			"type": "article",
+			"title": "Estimates of the Regression Coefficient Based on Kendall's Tau",
+			"authors": [
+				"Sen, Pranab Kumar"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1968,
+			"journal": "Journal of the American Statistical Association",
+			"volume": "63",
+			"number": "324",
+			"pages": "1379-1389",
+			"doi": "10.1080/01621459.1968.10480934",
+			"openalex": "W2018764772",
+			"abstract": "The least squares estimator of a regression coefficient β is vulnerable to gross errors and the associated confidence interval is, in addition, sensitive to non-normality of the parent distribution. In this paper, a simple and robust (point as well as interval) estimator of β based on Kendall's [6] rank correlation tau is studied. The point estimator is the median of the set of slopes (Yj - Yi )/(tj-ti ) joining pairs of points with ti ≠ ti , and is unbiased. The confidence interval is also determined by two order statistics of this set of slopes. Various properties of these estimators are studied and compared with those of the least squares and some other nonparametric estimators.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"robust regression",
+				"Kendall tau",
+				"slope estimator",
+				"nonparametric statistics"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Sha1948a",
 			"type": "article",
 			"title": "A Mathematical Theory of Communication",
@@ -58394,6 +60986,37 @@
 			"open_access": true
 		},
 		{
+			"key": "Sin1989a",
+			"type": "article",
+			"title": "Review Article: Digital Change Detection Techniques Using Remotely-Sensed Data",
+			"authors": [
+				"Singh, Ashbindu"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1989,
+			"journal": "International Journal of Remote Sensing",
+			"volume": "10",
+			"number": "6",
+			"pages": "989-1003",
+			"doi": "10.1080/01431168908903939",
+			"openalex": "W2036798369",
+			"abstract": "A variety of procedures for change detection based on comparison of multitemporal digital remote sensing data have been developed. An evaluation of results indicates that various procedures of change detection produce different maps of change even in the same environment.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"change detection",
+				"image differencing",
+				"remote sensing",
+				"multitemporal data",
+				"review"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Sin2013a",
 			"type": "book",
 			"title": "Volatility Trading",
@@ -58431,6 +61054,34 @@
 			"source": "manual",
 			"retrieved": "2026-10-31",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "Sma2001a",
+			"type": "article",
+			"title": "Low Flow Hydrology: A Review",
+			"authors": [
+				"Smakhtin, V. U."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2001,
+			"journal": "Journal of Hydrology",
+			"volume": "240",
+			"number": "3-4",
+			"pages": "147-186",
+			"doi": "10.1016/s0022-1694(00)00340-1",
+			"openalex": "W2142936519",
+			"keywords": [
+				"low flows",
+				"flow-duration curve",
+				"drought",
+				"streamflow"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -60490,6 +63141,36 @@
 			"open_access": false
 		},
 		{
+			"key": "Tho1958a",
+			"type": "article",
+			"title": "A Note on the Gamma Distribution",
+			"authors": [
+				"Thom, H. C. S."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1958,
+			"journal": "Monthly Weather Review",
+			"volume": "86",
+			"number": "4",
+			"pages": "117-122",
+			"doi": "10.1175/1520-0493(1958)086<0117:anotgd>2.0.co;2",
+			"openalex": "W2012402158",
+			"abstract": "The general properties of the gamma distribution, which has several applications in meteorology, are discussed. A short review of the general properties of good statistical estimators is given. This is applied to the gamma distribution to show that the maximum likelihood estimators are jointly sufficient. A new, simple approximation of the likelihood solutions is given, and the efficiency of the fitting procedure is computed.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"gamma distribution",
+				"maximum likelihood",
+				"precipitation",
+				"climatology"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Tia...2020a",
 			"type": "misc",
 			"title": "ReinforcementLearning.jl: A Reinforcement Learning Package for the Julia Programming Language",
@@ -60884,6 +63565,33 @@
 			"open_access": true
 		},
 		{
+			"key": "UNH2025b",
+			"type": "misc",
+			"title": "SDG indicator metadata: Indicator 11.2.1, Proportion of population that has convenient access to public transport, by sex, age and persons with disabilities",
+			"authors": [
+				"United Nations Human Settlements Programme"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2025,
+			"url": "https://unstats.un.org/sdgs/metadata/files/Metadata-11-02-01.pdf",
+			"abstract": "The metadata of indicator 11.2.1 of the Sustainable Development Goals, of which UN-Habitat is the custodian: access to public transport is convenient when an officially recognised stop is within a walking distance along the street network of 500 m from a reference point to a low-capacity system, such as a bus or Bus Rapid Transit, or 1 km to a high-capacity system, such as rail, metro or ferry; additional criteria are access for special-needs customers, frequent service during peak travel times, and a safe and comfortable station environment; cities are delineated by the Degree of Urbanisation, endorsed by the United Nations Statistical Commission in March 2020.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"SDG 11.2.1",
+				"public transport",
+				"walking distance",
+				"accessibility",
+				"indicator metadata"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Last updated 2025-04-23"
+		},
+		{
 			"key": "UO1930a",
 			"type": "article",
 			"title": "On the Theory of the Brownian Motion",
@@ -60905,6 +63613,39 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "UOM1995a",
+			"type": "article",
+			"title": "The Centenary of the Omori Formula for a Decay Law of Aftershock Activity",
+			"authors": [
+				"Utsu, Tokuji",
+				"Ogata, Yosihiko",
+				"Matsu'ura, Ritsuko S."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1995,
+			"journal": "Journal of Physics of the Earth",
+			"volume": "43",
+			"number": "1",
+			"pages": "1-33",
+			"doi": "10.4294/jpe1952.43.1",
+			"openalex": "W1999287311",
+			"abstract": "The Omori formula n(t)=K(t+c) -1 and its modified form n(t)=K(t+c) -P have been successfully applied to many aftershock sequences since the former was proposed just 100 years ago. This paper summarizes studies using these formulae. The problems of fitting these formulae and related point process models to observational data are discussed mainly. Studies published during the last 1/3 century confirmed that the modified Omori formula generally provides an appropriate representation of the temporal variation of aftershock activity. Although no systematic dependence of the index p has been found on the magnitude of the main shock and on the lowest limit of magnitude above which aftershocks are counted, this index (usually p = 0.9-1.5) differs from sequence to. sequence. This variability may be related to the tectonic condition of the region such as structural heterogeneity, stress, and temperature, but it is not clear which factor is most significant in controlling the p value. The constant c is a controversial quantity. It is strongly influenced by incomplete detection of small aftershocks in the early stage of sequence. Careful analyses indicate that c is positive at least for some sequences. Point process models for the temporal pattern of shallow seismicity must include the existence of aftershocks, most suitably expressed by the modified Omori law. Among such models, the ETAS model seems to best represent the main features of seismicity with only five parameters. An anomalous decrease in aftershock activity below the level predicted by the modified Omori formula sometimes precedes a large aftershock. An anomalous decrease in seismic activity of a region below the level predicted by the ETAS model is sometimes followed by a large earthquake in the same or in a neighboring region.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"aftershocks",
+				"Omori formula",
+				"decay law",
+				"p-value",
+				"seismicity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "URA2026a",
@@ -61007,6 +63748,34 @@
 			"keywords_source": "manual",
 			"source": "manual",
 			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "USGS2017a",
+			"type": "misc",
+			"title": "Advanced National Seismic System (ANSS) Comprehensive Catalog",
+			"authors": [
+				"U.S. Geological Survey"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2017,
+			"publisher": "U.S. Geological Survey",
+			"doi": "10.5066/f7ms3qzh",
+			"url": "https://doi.org/10.5066/F7MS3QZH",
+			"abstract": "The ANSS Comprehensive Earthquake Catalog (ComCat) contains earthquake source parameters and related products contributed by seismic networks around the world.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"earthquake catalogue",
+				"ComCat",
+				"ANSS",
+				"seismicity",
+				"USGS"
+			],
+			"keywords_source": "manual",
+			"source": "datacite",
+			"retrieved": "2026-12-04",
 			"checked": false,
 			"open_access": true
 		},
@@ -61354,6 +64123,37 @@
 			"retrieved": "2026-10-31",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "VF1994a",
+			"type": "article",
+			"title": "Flow-Duration Curves. I: New Interpretation and Confidence Intervals",
+			"authors": [
+				"Vogel, Richard M.",
+				"Fennessey, Neil M."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1994,
+			"journal": "Journal of Water Resources Planning and Management",
+			"volume": "120",
+			"number": "4",
+			"pages": "485-504",
+			"doi": "10.1061/(asce)0733-9496(1994)120:4(485)",
+			"openalex": "W2057385875",
+			"abstract": "A flow‐duration curve (FDC) is simply the complement of the cumulative distribution function of daily, weekly, monthly (or some other time interval of) streamflow. Applications of FDCs include, but are not limited to, hydropower planning, water‐quality management, river and reservoir sedimentation studies, habitat suitability, and low‐flow augmentation. Although FDCs have a long and rich history in the field of hydrology, they are sometimes criticized because, traditionally, their interpretation depends on the particular period of record on which they are based. If one considers n individual FDCs, each corresponding to one of the individual n years of record, then one may treat those n annual FDCs in much the same way one treats a sequence of annual maximum or annual minimum streamflows. This new annual‐based interpretation enables confidence intervals and recurrence intervals to be associated with FDCs in a nonparametric framework.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"flow-duration curve",
+				"streamflow",
+				"quantiles",
+				"confidence intervals"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "VFWHB2019a",
@@ -62209,6 +65009,34 @@
 			"open_access": false
 		},
 		{
+			"key": "WB2016a",
+			"type": "techreport",
+			"title": "Measuring Rural Access: Using New Technologies",
+			"authors": [
+				"World Bank"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2016,
+			"address": "Washington, DC",
+			"institution": "World Bank",
+			"url": "http://documents.worldbank.org/curated/en/367391472117815229",
+			"abstract": "Transport connectivity is an essential part of the enabling environment for inclusive and sustained growth. In many developing countries, particularly in Africa, the vast majority of farmers are still disconnected from local, regional, and global markets. To reduce poverty and support inclusive economic growth, rural access is key. The Sustainable Development Goals (SDGs) aim to build resilient infrastructure, promote inclusive and sustainable industrialization, and foster innovation (Goal 9), for which Target 9.1 is to develop quality, reliable, sustainable and resilient infrastructure to support economic development and human well-being, with a focus on affordable and equitable access for all. The Rural Access Index (RAI) is proposed as an indicator to measure this target. The definition is also simple enough to understand and use not only in transport, but also in the broader development context, such as poverty alleviation. In the initial study, the RAI was estimated at 68.3 percent based on household surveys, leaving a rural population of about one billion unconnected to a good quality road network. It is important to update the RAI in a timely manner and use it in actual operations. Unfortunately, however, the previous methodology has several disadvantages, such as inconsistency across countries, lack of sustainability of regular updates, and weak operational relevance and client ownership. In particular, it is generally costly to rely on a household survey, which limits the sustainability of the index. In addition, the household-based approach cannot be spatially representative enough, limiting operational usefulness. With different tools and innovative technologies, it is now becoming easier and very possible to collect data, update the condition of the road network, and revise the RAI more regularly.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"Rural Access Index",
+				"SDG 9.1.1",
+				"road condition",
+				"spatial data",
+				"rural transport"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "WB2019a",
 			"type": "misc",
 			"title": "whitebox: 'WhiteboxTools' R Frontend",
@@ -62264,6 +65092,33 @@
 			"source": "manual",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "WB2024b",
+			"type": "misc",
+			"title": "SDG indicator metadata: Indicator 9.1.1, Proportion of the rural population who live within 2 km of an all-season road",
+			"authors": [
+				"World Bank"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2024,
+			"url": "https://unstats.un.org/sdgs/metadata/files/Metadata-09-01-01.pdf",
+			"abstract": "The metadata of indicator 9.1.1 of the Sustainable Development Goals, commonly known as the Rural Access Index, of which the World Bank is the custodian: the share of the rural population that lives within 2 km of an all-season road, measured by combining where people live, the road network and road passability; the need for a consistent urban and rural definition to exclude urban areas, whose inclusion would bias the index upward; road data from governments or OpenStreetMap; and the all-season road, motorable all year round by the prevailing means of rural transport, a road likely to be impassable for 7 days or more a year not being all-season.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"SDG 9.1.1",
+				"Rural Access Index",
+				"all-season road",
+				"rural population",
+				"indicator metadata"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": true,
+			"note": "Last updated 2024-09-27"
 		},
 		{
 			"key": "WB2026a",
@@ -63098,6 +65953,115 @@
 			"open_access": true
 		},
 		{
+			"key": "WNGTP...2018a",
+			"type": "article",
+			"title": "A Global Map of Travel Time to Cities to Assess Inequalities in Accessibility in 2015",
+			"authors": [
+				"Weiss, D. J.",
+				"Nelson, A.",
+				"Gibson, H. S.",
+				"Temperley, W.",
+				"Peedell, S.",
+				"Lieber, A.",
+				"Hancher, M.",
+				"Poyart, E.",
+				"Belchior, S.",
+				"Fullman, N.",
+				"Mappin, B.",
+				"Dalrymple, U.",
+				"Rozier, J.",
+				"Lucas, T. C. D.",
+				"Howes, R. E.",
+				"Tusting, L. S.",
+				"Kang, S. Y.",
+				"Cameron, E.",
+				"Bisanzio, D.",
+				"Battle, K. E.",
+				"Bhatt, S.",
+				"Gething, P. W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"journal": "Nature",
+			"volume": "553",
+			"number": "7688",
+			"pages": "333-336",
+			"doi": "10.1038/nature25181",
+			"openalex": "W2783065878",
+			"abstract": "The economic and man-made resources that sustain human wellbeing are not distributed evenly across the world, but are instead heavily concentrated in cities. Poor access to opportunities and services offered by urban centres (a function of distance, transport infrastructure, and the spatial distribution of cities) is a major barrier to improved livelihoods and overall development. Advancing accessibility worldwide underpins the equity agenda of 'leaving no one behind' established by the Sustainable Development Goals of the United Nations. This has renewed international efforts to accurately measure accessibility and generate a metric that can inform the design and implementation of development policies. The only previous attempt to reliably map accessibility worldwide, which was published nearly a decade ago, predated the baseline for the Sustainable Development Goals and excluded the recent expansion in infrastructure networks, particularly in lower-resource settings. In parallel, new data sources provided by Open Street Map and Google now capture transportation networks with unprecedented detail and precision. Here we develop and validate a map that quantifies travel time to cities for 2015 at a spatial resolution of approximately one by one kilometre by integrating ten global-scale surfaces that characterize factors affecting human movement rates and 13,840 high-density urban centres within an established geospatial-modelling framework. Our results highlight disparities in accessibility relative to wealth as 50.9% of individuals living in low-income settings (concentrated in sub-Saharan Africa) reside within an hour of a city compared to 90.7% of individuals in high-income settings. By further triangulating this map against socioeconomic datasets, we demonstrate how access to urban centres stratifies the economic, educational, and health status of humanity.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"accessibility",
+				"travel time",
+				"cities",
+				"friction surface",
+				"Sustainable Development Goals"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "WNVGB...2020a",
+			"type": "article",
+			"title": "Global Maps of Travel Time to Healthcare Facilities",
+			"authors": [
+				"Weiss, D. J.",
+				"Nelson, A.",
+				"Vargas-Ruiz, C. A.",
+				"Gligorić, K.",
+				"Bavadekar, S.",
+				"Gabrilovich, E.",
+				"Bertozzi-Villa, A.",
+				"Rozier, J.",
+				"Gibson, H. S.",
+				"Shekel, T.",
+				"Kamath, C.",
+				"Lieber, A.",
+				"Schulman, K.",
+				"Shao, Y.",
+				"Qarkaxhija, V.",
+				"Nandi, A. K.",
+				"Keddie, S. H.",
+				"Rumisha, S.",
+				"Amratia, P.",
+				"Arambepola, R.",
+				"Chestnutt, E. G.",
+				"Millar, J. J.",
+				"Symons, T. L.",
+				"Cameron, E.",
+				"Battle, K. E.",
+				"Bhatt, S.",
+				"Gething, P. W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"journal": "Nature Medicine",
+			"volume": "26",
+			"number": "12",
+			"pages": "1835-1838",
+			"doi": "10.1038/s41591-020-1059-1",
+			"openalex": "W3089440935",
+			"abstract": "Access to healthcare is a requirement for human well-being that is constrained, in part, by the allocation of healthcare resources relative to the geographically dispersed human population. Quantifying access to care globally is challenging due to the absence of a comprehensive database of healthcare facilities. We harness major data collection efforts underway by OpenStreetMap, Google Maps and academic researchers to compile the most complete collection of facility locations to date. Leveraging the geographically variable strengths of our facility datasets, we use an established methodology to characterize travel time to healthcare facilities in unprecedented detail. We produce maps of travel time with and without access to motorized transport, thus characterizing travel time to healthcare for populations distributed across the wealth spectrum. We find that just 8.9% of the global population (646 million people) cannot reach healthcare within one hour if they have access to motorized transport, and that 43.3% (3.16 billion people) cannot reach a healthcare facility by foot within one hour. Our maps highlight an additional vulnerability faced by poorer individuals in remote areas and can help to estimate whether individuals will seek healthcare when it is needed, as well as providing an evidence base for efficiently distributing limited healthcare and transportation resources to underserved populations both now and in the future.",
+			"abstract_source": "publisher",
+			"keywords": [
+				"healthcare access",
+				"travel time",
+				"accessibility",
+				"OpenStreetMap",
+				"friction surface"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "WOBGG2007a",
 			"type": "article",
 			"title": "Multiscale Terrain Analysis of Multibeam Bathymetry Data for Habitat Mapping on the Continental Slope",
@@ -63580,6 +66544,70 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "WW2000a",
+			"type": "article",
+			"title": "Minimum Magnitude of Completeness in Earthquake Catalogs: Examples from Alaska, the Western United States, and Japan",
+			"authors": [
+				"Wiemer, Stefan",
+				"Wyss, Max"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2000,
+			"journal": "Bulletin of the Seismological Society of America",
+			"volume": "90",
+			"number": "4",
+			"pages": "859-869",
+			"doi": "10.1785/0119990114",
+			"openalex": "W2163379050",
+			"abstract": "We mapped the minimum magnitude of complete reporting, M c , for Alaska, the western United States, and for the JUNEC earthquake catalog of Japan. Mc was estimated based on its departure from the linear frequency-magnitude relation of the 250 closest earthquakes to grid nodes, spaced 10 km apart. In all catalogs studied, Mc was strongly heterogeneous. In offshore areas the Mc was typically one unit of magnitude higher than onshore. On land also, Mc can vary by one order of magnitude over distance less than 50 km. We recommend that seismicity studies that depend on complete sets of small earthquakes should be limited to areas with similar Mc, or the minimum magnitude for the analysis has to be raised to the highest common value of Mc. We believe that the data quality, as reflected by the Mc level, should be used to define the spatial extent of seismicity studies where Mc plays a role. The method we use calculates the goodness of fit between a power law fit to the data and the observed frequency-magnitude distribution as a function of a lower cutoff of the magnitude data. Mc is defined as the magnitude at which 90% of the data can be modeled by a power law fit. Mc in the 1990s is approximately 1.2 0.4 in most parts of California, 1.8 0.4 in most of Alaska (Aleutians and Panhandle excluded), and at a higher level in the JUNEC catalog for Japan. Various sources, such as explosions and earthquake families beneath volcanoes, can lead to distributions that cannot be fit well by power laws. For the Hokkaido region we demonstrate how neglecting the spatial variability of M c can lead to erroneous assumptions about deviations from self-similarity of earthquake scaling.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"magnitude of completeness",
+				"earthquake catalogue",
+				"maximum curvature",
+				"b-value",
+				"seismicity"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "WW2005a",
+			"type": "article",
+			"title": "Assessing the Quality of Earthquake Catalogues: Estimating the Magnitude of Completeness and Its Uncertainty",
+			"authors": [
+				"Woessner, Jochen",
+				"Wiemer, Stefan"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2005,
+			"journal": "Bulletin of the Seismological Society of America",
+			"volume": "95",
+			"number": "2",
+			"pages": "684-698",
+			"doi": "10.1785/0120040007",
+			"openalex": "W2104292910",
+			"abstract": "Abstract We introduce a new method to determine the magnitude of completeness M c and its uncertainty. Our method models the entire magnitude range (EMR method) consisting of the self-similar complete part of the frequency-magnitude distribution and the incomplete portion, thus providing a comprehensive seismicity model. We compare the EMR method with three existing techniques, finding that EMR shows a superior performance when applied to synthetic test cases or real data from regional and global earthquake catalogues. This method, however, is also the most computationally intensive. Accurate knowledge of M c is essential for many seismicity-based studies, and particularly for mapping out seismicity parameters such as the b-value of the Gutenberg-Richter relationship. By explicitly computing the uncertainties in M c using a bootstrap approach, we show that uncertainties in b-values are larger than traditionally assumed, especially when considering small sample sizes. As examples, we investigated temporal variations of M c for the 1992 Landers aftershock sequence and found that it was underestimated on average by 0.2 with former techniques. Mapping M c on a global scale, M c reveals considerable spatial variations for the Harvard Centroid Moment Tensor (CMT) (5.3 � M c � 6.0) and the International Seismological Centre (ISC) catalogue (4.3 � M c � 5.0).",
+			"abstract_source": "openalex",
+			"keywords": [
+				"magnitude of completeness",
+				"earthquake catalogue",
+				"bootstrap",
+				"uncertainty",
+				"b-value"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "WWSHL...2024a",
@@ -66275,6 +69303,38 @@
 			"open_access": true
 		},
 		{
+			"key": "ZWW2002a",
+			"type": "article",
+			"title": "Precision agriculture—a worldwide overview",
+			"authors": [
+				"Zhang, Naiqian",
+				"Wang, Maohua",
+				"Wang, Ning"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2002,
+			"journal": "Computers and Electronics in Agriculture",
+			"volume": "36",
+			"number": "2-3",
+			"pages": "113-132",
+			"doi": "10.1016/s0168-1699(02)00096-0",
+			"openalex": "W2011325105",
+			"abstract": "This article provides an overview of worldwide development and current status of precision-agriculture technologies based on literatures generated mainly during the past 2 years. The topics include natural-resource variability; variability management; management zone; impact of precision-agriculture technologies on farm profitability and environment; engineering innovations in sensors, controls, and remote sensing; information management; worldwide applications and adoption trend of precision-agriculture technologies; and potentials of the technologies in modernizing the agriculture in China.",
+			"abstract_source": "europepmc",
+			"keywords": [
+				"precision agriculture",
+				"site-specific management",
+				"within-field variability",
+				"yield mapping"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-03",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "ZWZZ2016a",
 			"type": "misc",
 			"title": "Minimal Gated Unit for Recurrent Neural Networks",
@@ -66487,6 +69547,33 @@
 			"keywords_source": "manual",
 			"source": "manual",
 			"retrieved": "2026-11-18",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "Zip2024a",
+			"type": "misc",
+			"title": "Open-Meteo.com Weather API",
+			"authors": [
+				"Zippenfenig, Patrick"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.7970649",
+			"url": "https://github.com/open-meteo/open-meteo",
+			"abstract": "Free Weather Forecast API for non-commercial use",
+			"abstract_source": "github",
+			"keywords": [
+				"weather API",
+				"reanalysis",
+				"ERA5",
+				"open data"
+			],
+			"keywords_source": "manual",
+			"source": "datacite",
+			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": true
 		},
@@ -82685,6 +85772,19 @@
 			]
 		},
 		{
+			"id": "atrModels",
+			"title": "ATR Models",
+			"commands": [
+				"pollis.transcription.atrModels"
+			],
+			"keys": [
+				"Kie2019a",
+				"PCVCC...2026a",
+				"CPVCC...2024a",
+				"Kie2020a"
+			]
+		},
+		{
 			"id": "attr",
 			"title": "Attractor & Basin Analysis",
 			"description": "Attractor Finding · Basins of Attraction · Bifurcation",
@@ -86286,7 +89386,6 @@
 				"HS1997a",
 				"Kie2020a",
 				"MHCCC...2026a",
-				"GL2025a",
 				"Hau2015a",
 				"Whi2026a"
 			]

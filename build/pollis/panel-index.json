@@ -4917,6 +4917,44 @@
 			]
 		},
 		{
+			"id": "hazards",
+			"title": "Natural Hazards",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.hazards",
+					"menuTitles": [
+						"Natural Hazards"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "fire",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/hazards.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"hazards/decision-guide.md",
+				"hazards/diagnostics.md",
+				"hazards/earthquakes.md",
+				"hazards/extreme-temperature.md",
+				"hazards/factsheet.md",
+				"hazards/landslides.md",
+				"hazards/overview.md",
+				"hazards/river-floods.md",
+				"hazards/tropical-storms.md",
+				"hazards/wildfire.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"ArchGDAL.jl",
+				"DuckDB.jl",
+				"Tables.jl"
+			]
+		},
+		{
 			"id": "hfcme",
 			"title": "High-Frequency Covariance Matrix Estimation",
 			"source": "toolbox:pollis-toolbox-finance",
@@ -10473,6 +10511,44 @@
 			"packages": [
 				"DuckDB.jl",
 				"SmartRegions.jl",
+				"Tables.jl"
+			]
+		},
+		{
+			"id": "siting",
+			"title": "Renewable Energy Siting",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.siting",
+					"menuTitles": [
+						"Renewable Energy Siting"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "solar",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/siting.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"siting/complementarity.md",
+				"siting/decision-guide.md",
+				"siting/diagnostics.md",
+				"siting/existing-plants.md",
+				"siting/factsheet.md",
+				"siting/grid-distance.md",
+				"siting/overview.md",
+				"siting/solar-yield.md",
+				"siting/suitable-land.md",
+				"siting/wind-resource.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"ArchGDAL.jl",
+				"DuckDB.jl",
 				"Tables.jl"
 			]
 		},
