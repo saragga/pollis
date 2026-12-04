@@ -657,6 +657,10 @@ export function embeddingPrefixes(file: string): IEmbeddingPrefixes {
 	if (name.includes('nomic-embed')) {
 		return { passage: 'search_document: {title}\n{text}', query: 'search_query: {text}' };
 	}
+	// dinghy-law, a Qwen3-Embedding fine-tuned on legal retrieval, with the query instruction it was trained with
+	if (name.includes('dinghy-law')) {
+		return { passage, query: 'Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:{text}' };
+	}
 	if (/qwen3-embedding|gte-qwen2/.test(name)) {
 		return { passage, query: 'Instruct: Given a question, retrieve the passages that answer it\nQuery: {text}' };
 	}

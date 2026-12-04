@@ -28,8 +28,11 @@ export type ModelKind = 'chat' | 'embedding' | 'reranker'
 /** What a model reads besides text, through its projector. */
 export type ModelMedia = 'image' | 'audio'
 
-/** The domain of a specialist chat model, which Set Active Models lists apart and does not offer as the answering model. */
-export type ModelDomain = 'medical' | 'translation' | 'sql' | 'ocr'
+/**
+ * The domain of a specialist model: a chat model Set Active Models lists apart and does not offer as the answering model,
+ * or an embedding model it lists with the others, its domain under its name.
+ */
+export type ModelDomain = 'medical' | 'finance' | 'legal' | 'translation' | 'sql' | 'ocr'
 
 /**
  * The specialist models, by the name of their file or repository: their files say they chat as any other model does, and
@@ -37,12 +40,14 @@ export type ModelDomain = 'medical' | 'translation' | 'sql' | 'ocr'
  */
 const DOMAINS: { domain: ModelDomain; pattern: RegExp }[] = [
     { domain: 'medical', pattern: /medgemma|meditron|biomistral|openbiollm|med42/i },
+    { domain: 'finance', pattern: /fin-r1|fingpt|finance/i },
+    { domain: 'legal', pattern: /dinghy-law|greenleaf-law|lawma|saul-|legalone|alea-r4|legal/i },
     { domain: 'translation', pattern: /translategemma|madlad|nllb|seed-x|hunyuan-mt|towerinstruct|tower-plus/i },
     { domain: 'sql', pattern: /sqlcoder|text-?2-?sql|text-to-sql|nsql|omnisql/i },
     { domain: 'ocr', pattern: /ocr|docling/i },
 ]
 
-/** The domain of a chat model of this computer, from the name of its file or of its repository; none for a general model. */
+/** The domain of a model of this computer, from the name of its file or of its repository; none for a general model. */
 function domainOf(file: string): ModelDomain | undefined {
     const names = `${path.basename(file)} ${repositoryOf(file) ?? ''}`
     return DOMAINS.find(({ pattern }) => pattern.test(names))?.domain
@@ -393,7 +398,7 @@ async function installedModels(): Promise<(LocalModel & { value: string; bytes: 
         value: localValue(model.file),
         bytes: (await fs.promises.stat(model.file).catch(() => undefined))?.size ?? 0,
         repository: repositoryOf(model.file),
-        domain: model.kind === 'chat' ? domainOf(model.file) : undefined,
+        domain: model.kind === 'reranker' ? undefined : domainOf(model.file),
         media: (await projectorOf(model.file))?.media ?? [],
         tools: model.kind === 'chat' ? await callsTools(model.file).catch(() => false) : undefined,
         tiers: tierFiles.filter((tier) => tier.file === path.resolve(model.file)).map((tier) => tier.tier),

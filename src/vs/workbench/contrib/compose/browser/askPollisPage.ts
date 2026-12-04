@@ -285,7 +285,7 @@ export async function askModels(commandService: ICommandService, configurationSe
 	const setting = configurationService.getValue<string>('pollis.ask.chatModel')?.trim() || ASK_CHAT_MODEL;
 	const chat = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels').catch(() => undefined) ?? []).filter(model => model.kind !== 'embedding' && model.kind !== 'reranker');
 	const current = chat.find(model => askModelName(model.file) === askModelName(setting));
-	// A specialist model (medicine, translation, SQL, OCR) is not offered to answer, unless it was set to before
+	// A specialist model (medicine, finance, law, translation, SQL, OCR) is not offered to answer, unless it was set to before
 	const installed = chat.filter(model => !model.domain || model === current);
 	const cloud = askCloudModel(configurationService.getValue<string>('pollis.ask.answerWith'));
 	return {
