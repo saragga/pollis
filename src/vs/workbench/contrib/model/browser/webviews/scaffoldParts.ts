@@ -216,12 +216,13 @@ function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false):
 	// An input shown beside a choice of a radio input has no row of its own
 	const beside = inputsBesideChoices(inputs);
 	for (const input of inputs.filter(i => i.kind !== 'tabs' && !beside.has(i.id))) {
-		if (!rows.length || input.newRow) {
+		if (!rows.length || input.newRow || input.separator) {
 			rows.push([]);
 		}
 		rows[rows.length - 1].push(input);
 	}
-	return rows.map(r => `\t\t<div class="form-row">\n${r.map(input => buildInputHtml(input, inputs, previewBeside)).join('\n')}\n\t\t</div>`).join('\n');
+	// A row whose first input asks for a separator has a line above it
+	return rows.map(r => `\t\t<div class="form-row${r[0].separator ? ' separated' : ''}">\n${r.map(input => buildInputHtml(input, inputs, previewBeside)).join('\n')}\n\t\t</div>`).join('\n');
 }
 
 /** The `tabs` inputs: a hidden select (read like any other) driven by a row of tabs above the code box. */
@@ -372,6 +373,11 @@ function routeInputsHtml(substeps: readonly IModelStep[], inputIds: ReadonlySet<
 	return [...routes].map(([id, values]) => `<select id="in-${htmlEsc(id)}" class="route-input" hidden>${values.map(value => `<option value="${htmlEsc(value)}">${htmlEsc(value)}</option>`).join('')}</select>`).join('\n');
 }
 
+/** The badges of a step beside its title, each shown while its condition holds. */
+function stepBadgesHtml(step: IModelStep): string {
+	return (step.badges ?? []).map(badge => `<span class="step-badge" data-step-when="${htmlEsc(badge.when)}">${htmlEsc(badge.label)}</span>`).join('');
+}
+
 /** The tooltip of the number of a step or sub-step that may be skipped: why, as the step says (`optionalNote`), or that its work may be done already. */
 function optionalStepTitle(step: IModelStep): string {
 	return htmlEsc(step.optionalNote ?? localize('scaffoldParts.optionalStep', "Optional: needed only when its work is not already done."));
@@ -448,8 +454,8 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
-		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps) : ''),
-		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}) })),
+		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps, (step, substep) => substepKey(stepKey(step), substep), hasCode) : ''),
+		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}), ...(step.badges?.length ? { headHtml: stepBadgesHtml(step) } : {}) })),
 		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
 		...(hasCode ? {
 			stepSetupJs,

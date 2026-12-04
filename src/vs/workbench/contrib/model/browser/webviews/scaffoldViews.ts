@@ -316,7 +316,14 @@ export const stepViewCss = `
 		/* The page image at most 280 pixels high, 420 beside the inputs, the height of the window when maximised: its frame
 		   as wide as that height gives at the image's proportions (--aspect, set once it has loaded) */
 		.file-preview .view-frame { max-width: calc(280px * var(--aspect, 1)); margin: 0 auto; }
-		.scaffold-inputs.with-preview .file-preview .view-frame { max-width: calc(420px * var(--aspect, 1)); }
+		/* Beside the inputs, the window of the image reaches down as far as they do, and at least 420 pixels: the image as
+		   high as the window leaves it (a size container), its frame as wide as that height gives at its proportions */
+		.scaffold-inputs.with-preview > .scaffold-inputs-beside:has(> .file-preview:not([hidden])) { display: flex; flex-direction: column; }
+		.scaffold-inputs.with-preview .file-preview:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; }
+		.scaffold-inputs.with-preview .file-preview .detail-window:not(.maximised):not(.minimised) { flex: 1 1 auto; }
+		.scaffold-inputs.with-preview .file-preview .detail-window:not(.maximised):not(.minimised) > .detail-body { flex: 1 1 auto; min-height: 426px; padding: 3px; container-type: size; }
+		.scaffold-inputs.with-preview .file-preview .detail-window:not(.maximised) .view-image { max-height: none; }
+		.scaffold-inputs.with-preview .file-preview .view-frame { max-width: calc(100cqh * var(--aspect, 1)); }
 		.file-preview .detail-window.maximised .view-frame { max-width: calc((100vh - 50px) * var(--aspect, 1)); }
 		/* A step with an image file input, or a view beside its inputs: the inputs on the left half of the card, the window on the right */
 		.scaffold-inputs.with-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-bottom: 16px; }

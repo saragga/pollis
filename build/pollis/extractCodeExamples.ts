@@ -158,9 +158,10 @@ class InputState {
 		return value;
 	}
 
-	/** Port of holds. */
+	/** Port of holds; every input is at its default here, so a value @default holds. */
 	holds(id: string, op: string, values: string): boolean {
-		return (values.split('|').indexOf(this.inputRaw(id)) >= 0) !== (op === '!=');
+		const raw = this.inputRaw(id);
+		return values.split('|').some(value => value === '@default' || value === raw) !== (op === '!=');
 	}
 
 	/** Port of whenHolds. */
@@ -169,10 +170,9 @@ class InputState {
 		return !m || this.holds(m[1], m[2], m[3]);
 	}
 
-	/** Port of codeLine: the plain source lines one template line renders to (none when its guard fails). */
+	/** Port of codeLine: the plain source lines one template line renders to (none when one of its guards fails). */
 	codeLine(s: string): string[] {
-		const m = GUARD_RE.exec(s);
-		if (m) {
+		for (let m = GUARD_RE.exec(s); m; m = GUARD_RE.exec(s)) {
 			if (!this.holds(m[1], m[2], m[3])) {
 				return [];
 			}
@@ -355,9 +355,11 @@ function checkInputs(panel: string, data: PanelToml, models: ModelToggle[], anom
 	};
 	const checkCode = (where: string, code: string) => {
 		for (const line of code.trim().split('\n')) {
-			const m = GUARD_RE.exec(line.trimEnd());
-			if (m) {
+			// Every guard of a line, as they stack
+			let rest = line.trimEnd();
+			for (let m = GUARD_RE.exec(rest); m; m = GUARD_RE.exec(rest)) {
 				checkCondition(`${where}: \`${line.trim()}\``, m[1], m[3]);
+				rest = rest.slice(m[0].length);
 			}
 		}
 	};

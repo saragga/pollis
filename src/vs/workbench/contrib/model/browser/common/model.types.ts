@@ -214,6 +214,8 @@ export interface IModelInput {
 	readonly when?: string;
 	/** Start a new form row with this input. */
 	readonly newRow?: boolean;
+	/** Start a new form row with this input, under a line that sets it and the rows after it apart from those before. */
+	readonly separator?: boolean;
 	/**
 	 * A text input with an Alert Me... button beside it, which opens Add Alert with its value filled in: a Yahoo Finance
 	 * symbol for an alert on its quote, a company's CIK for an alert on its SEC filings, or a series of FRED, the ECB,
@@ -476,6 +478,11 @@ export interface IModelStep {
 	 * code is not run before the later steps, and its box in the flowchart is greyed. A sub-step is also hidden with its step.
 	 */
 	readonly when?: string;
+	/**
+	 * Words beside the step's title, and under it in its box of the flowchart, each while its condition on the inputs
+	 * holds (`id=a|b`, several joined by `&`): a state of the step that the inputs decide, as With a Benchmark.
+	 */
+	readonly badges?: readonly IModelStepBadge[];
 	readonly intro: string;
 	/** The key of a work of the panel's `[[references]]` its introduction cites, at the end of its last sentence. */
 	readonly cite?: string;
@@ -519,8 +526,16 @@ export interface IModelStep {
 	readonly sets?: string;
 	/** A sub-step's: the ids of the steps before its own that it makes unneeded, drawn as a way around them in the flowchart. */
 	readonly skips?: readonly string[];
-	/** What the flowchart says of that way around them, after the sub-step's number; by default, its title. */
+	/** What the flowchart says of that way around them, a link to the sub-step; by default, its title. */
 	readonly skipsLabel?: string;
+	/** The condition on the inputs under which that way around them is open, and drawn; by default, always. */
+	readonly skipsWhen?: string;
+}
+
+/** A badge of a step (`[[steps.badges]]`): its words, shown while its condition on the inputs holds. */
+export interface IModelStepBadge {
+	readonly label: string;
+	readonly when: string;
 }
 
 /** A section of a step (`[[steps.sections]]`): a heading with a text or a list of items. */

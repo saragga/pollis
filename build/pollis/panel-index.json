@@ -1933,6 +1933,44 @@
 			]
 		},
 		{
+			"id": "connectivity",
+			"title": "Rural Accessibility and Connectivity",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.connectivity",
+					"menuTitles": [
+						"Rural Accessibility and Connectivity"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "rai",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/connectivity.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"connectivity/decision-guide.md",
+				"connectivity/diagnostics.md",
+				"connectivity/factsheet.md",
+				"connectivity/fixed-broadband.md",
+				"connectivity/measured-speeds.md",
+				"connectivity/mobile-sites.md",
+				"connectivity/overview.md",
+				"connectivity/public-transport-access.md",
+				"connectivity/rural-access-index.md",
+				"connectivity/travel-time.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"DuckDB.jl",
+				"Tables.jl",
+				"ArchGDAL.jl"
+			]
+		},
+		{
 			"id": "conquests",
 			"title": "Conquests",
 			"source": "toolbox:pollis-toolbox-historical-geography",

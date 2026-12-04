@@ -548,6 +548,7 @@ function stepInputs(value         )                {
 			} : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
 			...(input.newRow === true ? { newRow: true } : {}),
+			...(input.separator === true ? { separator: true } : {}),
 			// An input filled from a connection of the Databases view: the connection, the input it reads, the types of its columns
 			...(kind === 'library' && asText(input.connection) ? { connection: asText(input.connection) } : {}),
 			...((kind === 'table' || kind === 'columns' || kind === 'column') && asName(input.of) ? { of: asName(input.of) } : {}),
@@ -635,6 +636,7 @@ function modelSteps(value         , nested = false)               {
 		...(step.optional === true && asText(step.optionalNote) ? { optionalNote: asText(step.optionalNote) } : {}),
 		...(step.runFirst === false ? { runFirst: false } : {}),
 		...(asText(step.when) ? { when: asText(step.when) } : {}),
+		...(asTables(step.badges).some(badge => asText(badge.label) && asText(badge.when)) ? { badges: asTables(step.badges).filter(badge => asText(badge.label) && asText(badge.when)).map(badge => ({ label: asText(badge.label), when: asText(badge.when) })) } : {}),
 		intro: asText(step.intro),
 		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),
@@ -651,6 +653,7 @@ function modelSteps(value         , nested = false)               {
 		...(nested && /^[\w-]+=[\w-]+$/.test(asText(step.sets)) ? { sets: asText(step.sets) } : {}),
 		...(nested && asTexts(step.skips).length ? { skips: asTexts(step.skips) } : {}),
 		...(nested && asText(step.skipsLabel) ? { skipsLabel: asText(step.skipsLabel) } : {}),
+		...(nested && asText(step.skipsWhen) ? { skipsWhen: asText(step.skipsWhen) } : {}),
 	}));
 }
 

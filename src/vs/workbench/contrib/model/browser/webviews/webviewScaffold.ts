@@ -1072,6 +1072,8 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.subtab-btn.active { color: var(--vscode-foreground); border-bottom-color: var(--vscode-focusBorder); }
 		.subtab-btn[hidden] { display: none; }
 		.scaffold-inputs .form-row[hidden], .scaffold-input[hidden] { display: none; }
+		/* A row set apart from those before it by a line */
+		.scaffold-inputs .form-row.separated { border-top: 1px solid var(--vscode-widget-border); padding-top: 14px; margin-top: 4px; }
 		/* A radio input: its choices one below the other, slightly indented, each with its button before it and the input it brings beside it */
 		.radio-group { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-left: 12px; }
 		.radio-line { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 14px; }
@@ -1270,7 +1272,16 @@ ${parts.headScriptJs ?? ''}
 			if (head !== root + '/' && head !== root + '\\\\') { return null; }
 			return value.slice(root.length + 1).replace(/\\\\/g, '/');
 		}
-		function holds(id, op, values) { return (values.split('|').indexOf(inputRaw(id)) >= 0) !== (op === '!='); }
+		// A value @default holds while a text or file input is left at its default: empty, or written as its default
+		function atDefault(id) {
+			var el = document.getElementById('in-' + id);
+			var value = el && el.tagName !== 'SELECT' ? el.value.trim() : null;
+			return value !== null && (!value || value === el.dataset.default || value === el.placeholder);
+		}
+		function holds(id, op, values) {
+			var raw = inputRaw(id);
+			return values.split('|').some(function(value) { return value === '@default' ? atDefault(id) : value === raw; }) !== (op === '!=');
+		}
 		function codeLine(s) {
 			// Guards stack: every leading {{?id=a|b}} must hold.
 			var m;
@@ -2112,6 +2123,13 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			return wrapper === panelCodeWrapper() && panelAction && panelAction.language === 'sql' ? 'duckdb' : 'julia';
 		}
 		var replRan = { julia: {}, duckdb: {} };
+		// What became of code sent to a REPL, as it is now: its state (notRun, running, ran, or how it stopped) and when
+		function runStateOf(code, repl) {
+			var run = code ? replRan[repl][code.replace(/\\s+$/, '')] : undefined;
+			return { kind: run && RUN_STATE_TEXT[repl][run.state] ? run.state : 'notRun', time: run ? run.time : 0 };
+		}
+		// Further views of what became of code run, as the flowchart's Run All, drawn again with the boxes' triangles
+		var runStateViews = [];
 		var RUN_STATE_TEXT = ${JSON.stringify({
 			julia: {
 				notRun: localize('scaffold.codeNotRun', "Not yet sent to the Julia REPL in this session"),
@@ -2160,6 +2178,7 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				icon.title = icon.dataset.runTitle + (said ? '\\n' + said : '');
 				icon.setAttribute('aria-label', icon.title);
 			});
+			runStateViews.forEach(function(view) { view(); });
 		}
 		// After anything that may change a box's code: an input, a click, a message from the host
 		var runStateFrame = 0;

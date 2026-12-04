@@ -21,6 +21,10 @@ export const stepCodeCss = `
 		.step-code .code-preview-wrapper { margin-bottom: 8px; }
 		.scaffold-dropdown .dropdown-item.disabled { opacity: 0.45; cursor: default; }
 		.step-pane[hidden], h3.step-part[hidden] { display: none; }
+		/* A state of a step that the inputs decide, beside its title: in our yellow's outline */
+		.step-badge { font-size: 11px; font-weight: 600; padding: 1px 9px; border-radius: 10px; color: #e8a33d; box-shadow: inset 0 0 0 1px #e8a33d; white-space: nowrap; }
+		body.vscode-light .step-badge { color: #a8650d; box-shadow: inset 0 0 0 1px #a8650d; }
+		.step-badge[hidden] { display: none; }
 `;
 
 /** The HTML of a code box of a step. `key`, `titleHtml` and `descHtml` are escaped by the caller. */
@@ -154,7 +158,13 @@ export function stepCodeJs(): string {
 		function refreshStepPanes() {
 			document.querySelectorAll('[data-step-when]').forEach(function(el) {
 				var shown = whenHolds({ dataset: { when: el.dataset.stepWhen } });
-				if (el.classList.contains('flow-box')) { el.classList.toggle('flow-off', !shown); } else { el.hidden = !shown; }
+				// An element of the flowchart's SVG has no hidden property: the attribute, which the flowchart's styles honour;
+				// a step's box and its arrows are greyed instead
+				if (el.classList.contains('flow-box') || el.classList.contains('flow-fade')) { el.classList.toggle('flow-off', !shown); } else { el.toggleAttribute('hidden', !shown); }
+			});
+			// A line of the flowchart around steps the inputs leave out, drawn while they do
+			document.querySelectorAll('[data-step-unless]').forEach(function(el) {
+				el.toggleAttribute('hidden', whenHolds({ dataset: { when: el.dataset.stepUnless } }));
 			});
 			document.querySelectorAll('h3.step-part').forEach(function(heading) {
 				var shown = false;
@@ -266,6 +276,47 @@ export function stepCodeJs(): string {
 			onInputsChanged();
 			stepButton(box, 'juliaRepl').click();
 		}
+		// Run All of the flowchart: the last step on the page that runs first for others, after every step before it that
+		// has not run as it is now, whatever the steps it names as needed
+		function runAllBoxes() {
+			return stepBoxes.filter(function(b) {
+				return b.entry.own && !b.entry.alone && !b.entry.group && !b.root.hidden && (!b.entry.sets || whenHolds({ dataset: { when: b.entry.sets } }));
+			});
+		}
+		function runAllSteps() {
+			var last = runAllBoxes().pop();
+			if (!last || last.editing) { return; }
+			chooseRoute(last.entry);
+			vscode.postMessage({ command: 'runCode', target: 'juliaRepl', code: last.shown, box: last.entry.key, stepCode: true, before: stepsBefore(last.entry.step, ''), name: last.entry.name });
+		}
+		// Its icon as a code box's triangle: an outline until every step it runs has run without an error, then filled;
+		// red when one stopped; turning while one runs; dimmed while the last step's code is being edited
+		function refreshRunAll() {
+			var button = document.querySelector('.steps-flow .flow-run');
+			if (!button) { return; }
+			var boxes = runAllBoxes();
+			var last = boxes[boxes.length - 1];
+			var states = boxes.map(function(b) { return runStateOf(b.shown, 'julia'); });
+			var running = states.find(function(state) { return state.kind === 'running'; });
+			var stopped = states.find(function(state) { return state.kind !== 'notRun' && state.kind !== 'running' && state.kind !== 'ran'; });
+			var ran = states.length > 0 && states.every(function(state) { return state.kind === 'ran'; });
+			var said = running || stopped || (ran ? states.reduce(function(latest, state) { return state.time > latest.time ? state : latest; }) : null);
+			button.classList.toggle('running', !!running);
+			button.classList.toggle('failed', !running && !!stopped);
+			button.classList.toggle('ran', !running && !stopped && ran);
+			button.classList.toggle('disabled', !last || last.editing);
+			var title = button.querySelector('title');
+			var text = said ? RUN_STATE_TEXT.julia[said.kind].replace('{0}', new Date(said.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '';
+			title.textContent = button.dataset.runTitle + (text ? '\\n' + text : '');
+			button.setAttribute('aria-label', title.textContent);
+		}
+		runStateViews.push(refreshRunAll);
+		document.querySelectorAll('.steps-flow .flow-run').forEach(function(button) {
+			button.addEventListener('click', runAllSteps);
+			button.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); runAllSteps(); }
+			});
+		});
 		// After the scaffold's own listener, which takes the user's versions into customSteps
 		window.addEventListener('message', function(event) {
 			var msg = event.data;
