@@ -132,6 +132,7 @@ export class Pollis {
 	 * The commands that open a scaffold panel, in any of the forms Pollis uses (any spacing):
 	 *   registerCommand(<command>, accessor => openScaffoldWebview(accessor, LM_PANEL[, '<model>']))
 	 *   registerCommand(<command>, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, BOOT_PANEL))
+	 *   registerCommand(<command>, (accessor: ServicesAccessor, inputs?: …) => openScaffoldWebview(accessor, TRANSCRIPTION_PANEL, undefined, inputs))
 	 *   const GLM_SERVICES = (accessor: ServicesAccessor, initialFamily?: string) => openScaffoldWebview(accessor, GLM_PANEL, initialFamily);
 	 *   registerCommand(<command>, accessor => GLM_SERVICES(accessor[, '<model>']))  or  registerCommand(<command>, SBI_OPEN)
 	 */
@@ -141,8 +142,9 @@ export class Pollis {
 		}
 		const result: Registration[] = [];
 		const command = String.raw`registerCommand\(\s*(?<command>${STRING}|[A-Z][A-Z0-9_]*)\s*,\s*`;
-		const arrow = String.raw`(?:\(\s*accessor(?:\s*:\s*ServicesAccessor)?\s*\)|accessor)\s*=>\s*\{?\s*`;
-		const model = String.raw`(?:\s*,\s*(?<model>${STRING}))?`;
+		// Further parameters and arguments after them, as the inputs Transcription is opened with, are allowed
+		const arrow = String.raw`(?:\(\s*accessor(?:\s*:\s*ServicesAccessor)?(?:\s*,[^)]*)?\s*\)|accessor)\s*=>\s*\{?\s*`;
+		const model = String.raw`(?:\s*,\s*(?<model>${STRING}))?(?:\s*,\s*[\w.]+)*`;
 		for (const source of this.sources) {
 			const add = (match: RegExpMatchArray, panel: string) => {
 				const id = this.value(match.groups!.command);

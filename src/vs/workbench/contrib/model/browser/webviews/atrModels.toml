@@ -1,0 +1,52 @@
+# ATR Models Webview Configuration
+# A page of Explore > Transcription in the Catalogue style of the scaffold, not a panel: only its Powered by, Learn More
+# and References. Its models are those of automatic text recognition on this computer: the segmentation and recognition
+# models PollisATR keeps, the files in Seshat's folder of models and in ~/.pollis/atr/models, and Seshat's published
+# models not yet downloaded. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/atrModels.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "ATR Models"
+viewType = "pollis.atrModels"
+pageCommand = "pollis.transcription.atrModels"
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+
+[[wikis]]
+name = "Overview"
+file = "atrModels/overview.md"
+bundled = true
+description = "What the ATR Models page lists, where its models come from, and how to use one in the Transcription panel or find more on Zenodo"
+
+[[wikis]]
+name = "Factsheet"
+file = "atrModels/factsheet.md"
+bundled = true
+description = "The columns, the filters and the details of a model at a glance, and the folders and database the page reads"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Kie2019a"
+
+[[references]]
+key = "PCVCC...2026a"
+
+[[references]]
+separator = true
+label = "Datasets"
+
+[[references]]
+key = "CPVCC...2024a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "Kie2020a"

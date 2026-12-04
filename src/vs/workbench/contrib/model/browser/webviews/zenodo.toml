@@ -1,0 +1,23 @@
+# Zenodo Repository Webview Configuration
+# A page of Explore > Access Data Libraries in the Catalogue style of the scaffold, not a panel: Learn More only, as no
+# Julia package powers it. Its rows are the records of Zenodo that a search finds, read from Zenodo's REST API, with
+# their files downloaded on request. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/zenodo.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Zenodo Repository"
+viewType = "pollis.zenodo"
+pageCommand = "pollis.explore.zenodo"
+
+[[wikis]]
+name = "Overview"
+file = "zenodo/overview.md"
+bundled = true
+description = "What Zenodo holds, how the page searches it by words, type and community, and where Download Files saves a record's files"
+
+[[wikis]]
+name = "Factsheet"
+file = "zenodo/factsheet.md"
+bundled = true
+description = "The search fields, the columns, the filters and the details of a record at a glance, and the folders the files are saved in"

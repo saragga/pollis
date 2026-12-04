@@ -40,8 +40,8 @@ export interface IScaffoldPanel {
 	readonly apiKey?: IApiKeyProvider;
 }
 
-/** Open a scaffold panel, optionally on a given model toggle. */
-export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffoldPanel, initialModel?: string): void {
+/** Open a scaffold panel, optionally on a given model toggle and with some of its inputs set, by their ids. */
+export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffoldPanel, initialModel?: string, initialInputs?: Readonly<Record<string, string>>): void {
 	const webviewInput = accessor.get(IWebviewWorkbenchService).openWebview(
 		{
 			title: panel.title,
@@ -83,5 +83,6 @@ export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffold
 		accessor.get(IRequestService),
 		accessor.get(IDatabaseConnectionsService),
 		panel.apiKey,
+		initialInputs,
 	);
 }

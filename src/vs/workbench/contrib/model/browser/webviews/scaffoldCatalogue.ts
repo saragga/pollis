@@ -121,6 +121,15 @@ export interface ICataloguePage {
 	/** The rows per page at first, as the user last chose them. */
 	readonly rows: number;
 	readonly actions?: readonly ICatalogueAction[];
+	/**
+	 * HTML above Search and Filter by, in the band that stays at the top, as the search form of a catalogue whose rows
+	 * come from a server, as Zenodo Repository's; its script, `extraJs`, posts what the page's handler reads.
+	 */
+	readonly headHtml?: string;
+	/** The page's own script, after the catalogue's, where its functions and `TEXT` are known. */
+	readonly extraJs?: string;
+	/** Leave out Search, for a catalogue whose `headHtml` searches its server in its place. */
+	readonly omitSearch?: boolean;
 	readonly text: {
 		/** "{0} of {1} models". */
 		readonly count: string;
@@ -493,7 +502,7 @@ const CATALOGUE_JS = `
 		filterField = filterSelect.value;
 		render();
 	});
-	document.getElementById('search').addEventListener('input', event => {
+	document.getElementById('search')?.addEventListener('input', event => {
 		search = event.target.value.trim().toLowerCase();
 		page = 0;
 		render();
@@ -643,8 +652,9 @@ ${CATALOGUE_CSS}`,
 <div class="catalogue">
 	<div class="problems" id="problems" hidden></div>
 	<div class="stickyBand" id="band">
-		<div class="controls">
-			<label>${htmlEsc(text.search)} <input type="search" id="search" title="${htmlEsc(page.text.searchHint)}"></label>
+${page.headHtml ?? ''}
+		<div class="controls">${page.omitSearch ? '' : `
+			<label>${htmlEsc(text.search)} <input type="search" id="search" title="${htmlEsc(page.text.searchHint)}"></label>`}
 			<label>${htmlEsc(text.filterBy)} <select id="filterField"></select></label>
 			<button class="link" id="clearFilters" hidden>${htmlEsc(text.clearFilters)}</button>
 			<span class="count" id="count">${htmlEsc(page.text.loading)}</span>
@@ -667,6 +677,7 @@ ${CATALOGUE_CSS}`,
 	${stickyHeadScript()}
 	${sortHeadingsScript()}
 	${page.actions?.length ? ONE_BLUE_BUTTON_JS : ''}
-	${CATALOGUE_JS}`,
+	${CATALOGUE_JS}
+	${page.extraJs ?? ''}`,
 	});
 }

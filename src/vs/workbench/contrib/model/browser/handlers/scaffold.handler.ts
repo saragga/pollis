@@ -151,6 +151,7 @@ export function registerScaffoldWebviewHandlers(
 	requestService: IRequestService,
 	databaseConnectionsService: IDatabaseConnectionsService,
 	apiKeyProvider: IApiKeyProvider | undefined,
+	initialInputs?: Readonly<Record<string, string>>,
 ): DisposableStore {
 	const disposables = new DisposableStore();
 	const lastCode: { [target: string]: string } = {};
@@ -203,6 +204,10 @@ export function registerScaffoldWebviewHandlers(
 		postLearnMoreData(webviewInput.webview, data);
 		if (initialModel) {
 			webviewInput.webview.postMessage({ command: 'setModel', model: initialModel });
+		}
+		// The inputs another page opened the panel with, as Use in Transcription of Browse ATR Models sets its models
+		for (const [input, value] of Object.entries(initialInputs ?? {})) {
+			webviewInput.webview.postMessage({ command: 'setInputValue', input, value });
 		}
 		// The languages spoken and written of Ask Pollis beside the title, which the HTML is made without
 		webviewInput.webview.postMessage({ command: 'voiceLanguage', value: getVoiceLanguage(storageService) });

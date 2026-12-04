@@ -62,14 +62,16 @@ import { SHOW_MEDIA_COVERAGE_COMMAND_ID } from '../../monitor/browser/mediaCover
 import { JOURNAL_METRICS_COMMAND_ID, NEW_CONNECTION_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, WRDS_PAGE_COMMAND_ID } from '../../databases/common/databaseDrivers.js';
 import { ASK_POLLIS_OPEN_PDF_COMMAND_ID } from '../../compose/common/askPollis.js';
 import { PDF_VIEWER_OPEN_COMMAND_ID } from '../../../common/pdfViewer.js';
+import { ATR_MODELS_PAGE_COMMAND_ID } from './atrModelsPage.js';
+import './zenodoPage.js';
+import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
-import { TRANSCRIPTION_PANEL } from '../../model/browser/commands/transcription.command.js';
+import { TRANSCRIPTION_COMMAND_ID, TRANSCRIPTION_PANEL } from '../../model/browser/commands/transcription.command.js';
 import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
 const DSTATS_ID = 'chiara.explore.dstats';
 const OA_ID = 'chiara.explore.oa';
-const TRANSCRIPTION_ID = 'pollis.transcription';
 const NOD_ID = 'chiara.explore.nod';
 const ANDE_ID = 'chiara.explore.ande';
 const NOVD_ID = 'chiara.explore.novd';
@@ -135,7 +137,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
-CommandsRegistry.registerCommand(TRANSCRIPTION_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, TRANSCRIPTION_PANEL));
+CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openScaffoldWebview(accessor, TRANSCRIPTION_PANEL, undefined, inputs));
 CommandsRegistry.registerCommand(WRDS_PAGE_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WRDS_PANEL));
 
 CommandsRegistry.registerCommand(NOD_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, NOD_PANEL));
@@ -999,8 +1001,9 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 });
 
 // Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
-// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml), and the corpora
-// models of automatic transcription are trained and tested on (trainingCorporaPage.ts)
+// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml), the corpora
+// models of automatic transcription are trained and tested on (trainingCorporaPage.ts), and the models on this computer
+// (atrModelsPage.ts)
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
@@ -1012,7 +1015,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcription',
-	command: { id: TRANSCRIPTION_ID, title: localize('showExplore.transcribeDocument', "Transcribe a Document...") },
+	command: { id: TRANSCRIPTION_COMMAND_ID, title: localize('showExplore.transcribeDocument', "Transcribe a Document...") },
 	order: 1,
 });
 
@@ -1020,6 +1023,12 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcription',
 	command: { id: TRAINING_CORPORA_PAGE_COMMAND_ID, title: localize('showExplore.trainingCorpora', "Browse Training Corpora...") },
 	order: 2,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '1_transcription',
+	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse ATR Models...") },
+	order: 3,
 });
 
 // Explore > Access Databases, below Access Files, in a place of its own, as Pollis keeps its own databases (the
@@ -1197,6 +1206,16 @@ MenuRegistry.appendMenuItem(ADRSubmenuId, {
 	},
 	order: 2,
 }); // Kaggle API + CSV.jl
+
+// Zenodo's records, searched through its REST API, with their files downloaded on request (zenodoPage.ts)
+MenuRegistry.appendMenuItem(ADRSubmenuId, {
+	group: '1_ds',
+	command: {
+		id: ZENODO_REPOSITORY_COMMAND_ID,
+		title: localize('ds.zenodo', "Zenodo Repository"),
+	},
+	order: 3,
+});
 
 MenuRegistry.appendMenuItem(ADRSubmenuId, {
 	group: '2_ds',
