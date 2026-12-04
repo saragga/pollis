@@ -682,7 +682,8 @@ export function stepViewJs(): string {
 				RGB: localize('scaffoldViews.metaColour', "Colour"),
 				'1': localize('scaffoldViews.metaBlackWhite', "Black and White"),
 			},
-			modelsOf: localize('scaffoldViews.modelsOf', "{0}: the information stored with its weights, in the highlighted row, beside the other models loaded before, kept in PollisATR ({1} in all)."),
+			modelsOf: localize('scaffoldViews.modelsOf', "{0}: the information stored with its weights, in the highlighted row, beside the other models of its kind loaded before, kept in the database PollisATR, which holds {1} of them."),
+			modelsFirst: localize('scaffoldViews.modelsFirst', "{0}: the information stored with its weights, kept in the database PollisATR, where it is the only model of its kind so far."),
 			modelsAlone: localize('scaffoldViews.modelsAlone', "{0}: the information stored with its weights. It is not kept in PollisATR, as its file is not known."),
 			sortHint: sortHint(),
 			columns: {
@@ -1888,7 +1889,7 @@ export function stepViewJs(): string {
 			var models = Array.isArray(msg.models) ? msg.models : [];
 			renderModelsTable(holder, models, msg.current, model.modelType);
 			var label = msg.currentLabel || msg.name || model.name || '';
-			fillStatus(status, msg.current ? VIEW_TEXT.check.modelsOf : VIEW_TEXT.check.modelsAlone, { '0': label, '1': numberText(models.length) }, ['0']);
+			fillStatus(status, !msg.current ? VIEW_TEXT.check.modelsAlone : models.length > 1 ? VIEW_TEXT.check.modelsOf : VIEW_TEXT.check.modelsFirst, { '0': label, '1': numberText(models.length) }, ['0']);
 			status.classList.remove('missing');
 			body.hidden = holder.hidden;
 		}
