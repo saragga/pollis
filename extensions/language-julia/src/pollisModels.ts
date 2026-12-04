@@ -28,6 +28,26 @@ export type ModelKind = 'chat' | 'embedding' | 'reranker'
 /** What a model reads besides text, through its projector. */
 export type ModelMedia = 'image' | 'audio'
 
+/** The domain of a specialist chat model, which Set Active Models lists apart and does not offer as the answering model. */
+export type ModelDomain = 'medical' | 'translation' | 'sql' | 'ocr'
+
+/**
+ * The specialist models, by the name of their file or repository: their files say they chat as any other model does, and
+ * the tags in them cannot be relied on.
+ */
+const DOMAINS: { domain: ModelDomain; pattern: RegExp }[] = [
+    { domain: 'medical', pattern: /medgemma|meditron|biomistral|openbiollm|med42/i },
+    { domain: 'translation', pattern: /translategemma|madlad|nllb|seed-x|hunyuan-mt|towerinstruct|tower-plus/i },
+    { domain: 'sql', pattern: /sqlcoder|text-?2-?sql|text-to-sql|nsql|omnisql/i },
+    { domain: 'ocr', pattern: /ocr|docling/i },
+]
+
+/** The domain of a chat model of this computer, from the name of its file or of its repository; none for a general model. */
+function domainOf(file: string): ModelDomain | undefined {
+    const names = `${path.basename(file)} ${repositoryOf(file) ?? ''}`
+    return DOMAINS.find(({ pattern }) => pattern.test(names))?.domain
+}
+
 export const MODELS_DIR = path.join(os.homedir(), '.pollis', 'models')
 
 /** The most parameters of a model offered from Hugging Face: about 2.5 GB for chat at Q4_K_M, 0.6 GB for embeddings and rerankers at Q8_0. */
@@ -361,9 +381,10 @@ export function valueFile(value: string): string {
 
 /**
  * The models on this computer for Compose > Local AI Models > Set Active Models, by name: each with its size in bytes,
- * its repository, what it reads besides text, and the tiers of Model Tasks and Routing that run on it.
+ * its repository, the domain of a specialist model, what it reads besides text, and the tiers of Model Tasks and Routing
+ * that run on it.
  */
-async function installedModels(): Promise<(LocalModel & { value: string; bytes: number; repository?: string; media: ModelMedia[]; tools?: boolean; tiers: string[] })[]> {
+async function installedModels(): Promise<(LocalModel & { value: string; bytes: number; repository?: string; domain?: ModelDomain; media: ModelMedia[]; tools?: boolean; tiers: string[] })[]> {
     const tierCells = vscode.workspace.getConfiguration('pollis.agents').get<Record<string, { model?: string }>>('tierCells', {})
     const tierFiles = Object.entries(tierCells).filter(([, cell]) => typeof cell?.model === 'string' && cell.model.startsWith('local:') && cell.model.length > 'local:'.length)
         .map(([tier, cell]) => ({ tier, file: path.resolve(valueFile(cell.model!.slice('local:'.length))) }))
@@ -372,6 +393,7 @@ async function installedModels(): Promise<(LocalModel & { value: string; bytes: 
         value: localValue(model.file),
         bytes: (await fs.promises.stat(model.file).catch(() => undefined))?.size ?? 0,
         repository: repositoryOf(model.file),
+        domain: model.kind === 'chat' ? domainOf(model.file) : undefined,
         media: (await projectorOf(model.file))?.media ?? [],
         tools: model.kind === 'chat' ? await callsTools(model.file).catch(() => false) : undefined,
         tiers: tierFiles.filter((tier) => tier.file === path.resolve(model.file)).map((tier) => tier.tier),
@@ -420,7 +442,7 @@ async function modelVersions(file: string): Promise<{ value: string; name: strin
 }
 
 /**
- * The day each repository was published on Hugging Face (`YYYY-MM-DD`), for the Date column of Set Active Models. A day
+ * The day each repository was published on Hugging Face (`YYYY-MM-DD`), for the Published column of Set Active Models. A day
  * does not change, so each is kept in ~/.pollis/models/published.json and asked for once; one that cannot be had is left out.
  */
 async function publishedDates(repositories: string[]): Promise<Record<string, string>> {

@@ -35,9 +35,10 @@ import { COMPARE_MODELS_COMMAND_ID } from './compareModelsPage.js';
 import { COMPARE_RERANKERS_COMMAND_ID } from './compareRerankersPage.js';
 
 // Compose > Local AI Models > Set Active Models, in the Time Arrow style of the scaffold. Step 1, Browse Models, is a table
-// with a section each for the local embedding, reranker and answering models, the GGUF models on this computer, those
-// Pollis downloaded and those in the Hugging Face cache, which the llama.cpp that comes with Pollis runs, and one for the
-// cloud models, which answer. Each shows what it reads (images and audio through the projector beside it), whether it
+// with a section each for the local embedding, reranker, answering and specialist models (medicine, translation, SQL,
+// OCR: chat models for one domain, not offered to answer), the GGUF models on this computer, those Pollis downloaded and
+// those in the Hugging Face cache, which the llama.cpp that comes with Pollis runs, and one for the cloud models, which
+// answer. Each shows what it reads (images and audio through the projector beside it), whether it
 // calls tools (from its chat template), its size and the day its repository was published on Hugging Face. A local one also has an icon that opens its folder and
 // Other Versions: the other files of its repository on Hugging Face (other quantisations, its projector), each with its
 // size and a link to download it. A click on a column's header sorts the models of each section by it, by name at first.
@@ -55,6 +56,8 @@ export interface IInstalledModel {
 	readonly kind?: 'chat' | 'embedding' | 'reranker';
 	readonly bytes: number;
 	readonly repository?: string;
+	/** The domain of a specialist chat model, from the name of its file or repository; none for a general model. */
+	readonly domain?: 'medical' | 'translation' | 'sql' | 'ocr';
 	readonly media: readonly ('image' | 'audio')[];
 	readonly tools?: boolean;
 	readonly tiers: readonly string[];
@@ -240,6 +243,14 @@ function pageHtml(): string {
 		localEmbeddingModels: localize('modelsInstalled.localEmbeddingModels', "Local Embedding Models"),
 		localRerankerModels: localize('modelsInstalled.localRerankerModels', "Local Reranker Models"),
 		localAnsweringModels: localize('modelsInstalled.localAnsweringModels', "Local Answering Models"),
+		localSpecialistModels: localize('modelsInstalled.localSpecialistModels', "Local Specialist Models"),
+		noSpecialists: localize('modelsInstalled.noSpecialists', "None on this computer yet: a model made for medicine, translation, SQL or optical character recognition (OCR), such as MedGemma or TranslateGemma, is listed here, not under Local Answering Models."),
+		domains: {
+			medical: localize('modelsInstalled.domainMedical', "Medical"),
+			translation: localize('modelsInstalled.domainTranslation', "Translation"),
+			sql: localize('modelsInstalled.domainSql', "Text to SQL"),
+			ocr: localize('modelsInstalled.domainOcr', "Optical Character Recognition (OCR)"),
+		},
 		cloudModels: localize('modelsInstalled.cloudModels', "Cloud Models"),
 		noneInSection: localize('modelsInstalled.noneInSection', "None on this computer yet: Get Models from Hugging Face offers them."),
 		setModels: localize('modelsInstalled.setModels', "Set Models"),
@@ -265,7 +276,8 @@ function pageHtml(): string {
 		toolsTooltip: localize('modelsInstalled.toolsTooltip', "Whether the model can call tools, from its chat template: the agent of a Model Tasks and Routing tier needs a model that can."),
 		sortTooltip: sortHint(),
 		size: localize('modelsInstalled.size', "Size"),
-		date: localize('modelsInstalled.date', "Date"),
+		published: localize('modelsInstalled.published', "Published"),
+		publishedTooltip: localize('modelsInstalled.publishedTooltip', "The day the model's repository was published on Hugging Face, which for a quantised copy can be later than the model itself."),
 		embedding: localize('modelsInstalled.embedding', "Embedding"),
 		reranker: localize('modelsInstalled.reranker', "Reranker"),
 		openFolder: localize('modelsInstalled.openFolder', "Open Folder"),
@@ -386,14 +398,15 @@ function pageHtml(): string {
 		{ label: TEXT.reads, key: model => model.media.length },
 		{ label: TEXT.tools, title: TEXT.toolsTooltip, key: model => model.tools === undefined ? -1 : model.tools ? 1 : 0 },
 		{ label: TEXT.size, key: model => model.bytes },
-		{ label: TEXT.date, key: model => published[model.repository] || '' },
+		{ label: TEXT.published, title: TEXT.publishedTooltip, key: model => published[model.repository] || '' },
 	];
 	const sort = { column: 0, ascending: true };
-	// The sections of the table: a local model without a kind answers, as in Set Models
+	// The sections of the table: a local model without a kind answers, as in Set Models, unless it is made for one domain
 	const SECTIONS = [
 		{ label: TEXT.localEmbeddingModels, has: model => model.kind === 'embedding' },
 		{ label: TEXT.localRerankerModels, has: model => model.kind === 'reranker' },
-		{ label: TEXT.localAnsweringModels, has: model => !model.provider && model.kind !== 'embedding' && model.kind !== 'reranker' },
+		{ label: TEXT.localAnsweringModels, has: model => !model.provider && !model.domain && model.kind !== 'embedding' && model.kind !== 'reranker' },
+		{ label: TEXT.localSpecialistModels, has: model => !!model.domain, none: TEXT.noSpecialists },
 		{ label: TEXT.cloudModels, has: model => !!model.provider },
 	];
 
@@ -529,7 +542,7 @@ function pageHtml(): string {
 			models.appendChild(wideRow('group', section.label));
 			const inSection = sorted.filter(section.has);
 			if (!inSection.length) {
-				models.appendChild(wideRow('noModels', TEXT.noneInSection));
+				models.appendChild(wideRow('noModels', section.none || TEXT.noneInSection));
 			}
 			for (const model of inSection) {
 				const row = element('tr');
@@ -542,6 +555,10 @@ function pageHtml(): string {
 					name.appendChild(mark);
 				}
 				name.appendChild(element('div', 'name', model.name));
+				// A specialist's domain under its name
+				if (model.domain) {
+					name.appendChild(element('div', 'small', TEXT.domains[model.domain]));
+				}
 				name.title = model.file || model.id;
 				row.appendChild(name);
 				row.appendChild(element('td', '', [TEXT.text, ...model.media.map(medium => medium === 'image' ? TEXT.image : TEXT.audio)].join(', ')));
