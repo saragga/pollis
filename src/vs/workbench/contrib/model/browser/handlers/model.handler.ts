@@ -299,12 +299,16 @@ export interface IReplTerminal {
  */
 type ReplRunState = 'running' | 'waiting' | 'ran' | 'failed' | 'skipped' | 'stopped' | 'unknown' | 'untracked';
 
-/** The code of a box sent to a REPL: when it was sent, or ended, what became of it, its run, and the terminal it went to. */
+/**
+ * The code of a box sent to a REPL: when it was sent, or ended, what became of it, its run, the terminal it went to,
+ * and when it started, when that is known: code sent alone, or a part of `Pollis.run_first` that said so.
+ */
 interface IReplRun {
 	readonly time: number;
 	readonly state: ReplRunState;
 	readonly batch: number;
 	terminal?: number;
+	readonly started?: number;
 }
 
 /**
@@ -369,7 +373,7 @@ function recordReplRuns(repl: 'julia' | 'duckdb', codes: readonly string[], expe
 	const batch = newBatch(repl, codes, expected);
 	const runs = repl === 'julia' ? replExamples.ran : duckdbRuns;
 	for (const code of codes) {
-		runs.set(trimmedCode(code), { time: batch.time, state: 'running', batch: batch.id });
+		runs.set(trimmedCode(code), { time: batch.time, state: 'running', batch: batch.id, ...(codes.length === 1 ? { started: batch.time } : {}) });
 	}
 	runsChanged();
 	return batch;
@@ -473,8 +477,10 @@ export function noteRunPart(part: number, total: number): void {
 			return;
 		}
 		const state: ReplRunState = index + 1 < part ? 'ran' : index + 1 === part ? 'running' : 'waiting';
-		if (run.state !== state) {
-			replExamples.ran.set(key, { ...run, time: state === 'running' && run.state !== 'running' || state === 'ran' ? now : run.time, state });
+		if (state === 'running' && run.started === undefined) {
+			replExamples.ran.set(key, { ...run, time: now, state, started: now });
+		} else if (run.state !== state) {
+			replExamples.ran.set(key, { ...run, time: state === 'ran' ? now : run.time, state });
 		}
 	});
 	runsChanged();
@@ -527,12 +533,12 @@ async function followDuckDBTerminals(commandService: ICommandService): Promise<v
  * The code of the boxes sent to the Julia REPL in its session, and the queries sent to the DuckDB REPL, with what became
  * of each and when, for the marks of a page's code boxes.
  */
-function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number; state: ReplRunState; repl: 'julia' | 'duckdb' }[] } {
+function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number; state: ReplRunState; repl: 'julia' | 'duckdb'; started?: number }[] } {
 	return {
 		command: 'replRuns',
 		ran: [
-			...[...replExamples.ran].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'julia' as const })),
-			...[...duckdbRuns].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'duckdb' as const })),
+			...[...replExamples.ran].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'julia' as const, started: run.started })),
+			...[...duckdbRuns].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'duckdb' as const, started: run.started })),
 		],
 	};
 }

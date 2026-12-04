@@ -474,6 +474,18 @@ export interface IModelStep {
 	/** False for a step that a later step never runs first: it runs only when it is run, as an optional step most skip. */
 	readonly runFirst?: boolean;
 	/**
+	 * Conditions on the inputs (`id=a|b`, several joined by `&`), one of which must hold for the step to run first for a
+	 * later step or with Run All, as when it has something to work on; while none holds it runs only when it is run.
+	 */
+	readonly runWhen?: readonly string[];
+	/** Of an optional step that later steps need: Run All takes it even with the choice Required Steps Only. */
+	readonly runAllAlways?: boolean;
+	/**
+	 * What Run All takes the step only with: the name of a choice of its own, All Steps with {runAllWith}, for a step that
+	 * costs money or a long download. Steps that share the name share the choice.
+	 */
+	readonly runAllWith?: string;
+	/**
 	 * Show the step or sub-step only while an input matches, as `id=a|b` or `id!=a|b`, several joined by `&`: hidden, its
 	 * code is not run before the later steps, and its box in the flowchart is greyed. A sub-step is also hidden with its step.
 	 */

@@ -280,12 +280,12 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
 		: view.kind === 'alphabet' ? localize('scaffoldViews.documentAlphabet', "Document Alphabet")
-		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Model Metadata Table (PollisATR)")
+		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Model Metadata Table")
 		: view.kind === 'rules' ? localize('scaffoldViews.rulesTitle', "Input and Output Rules")
 		: view.kind === 'tensors' ? localize('scaffoldViews.tensors', "Tensors")
 		: view.kind === 'systems' ? localize('scaffoldViews.systemsRates', "Error Rates by System")
 		: view.kind === 'text' ? localize('scaffoldViews.textFileTitle', "Text")
-		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Ground Truth") : localize('scaffoldViews.textTitle', "Text Read"));
+		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Benchmark Transcription") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
 	const body = view.kind === 'model' ? modelViewHtml(title)
 		: view.kind === 'architecture' ? architectureViewHtml()
@@ -631,7 +631,7 @@ export function stepViewJs(): string {
 		architecture: localize('scaffoldViews.architecture', "{0} layers, to be filled with {1} weights once they are loaded, described by the VGSL code of {3}"),
 		alphabetTitle: localize('scaffoldViews.modelAlphabet', "Model Alphabet"),
 		check: {
-			about: localize('scaffoldViews.checkAbout', "Model Metadata Table (PollisATR)"),
+			about: localize('scaffoldViews.checkAbout', "Model Metadata Table"),
 			weightsMetadata: localize('scaffoldViews.weightsMetadata', "Weights Metadata"),
 			formNFD: localize('scaffoldViews.formNFD', "This model writes a letter with an accent as two characters, the letter and then the accent (NFD): so é is e and an accent, each on its own row below."),
 			formNFC: localize('scaffoldViews.formNFC', "This model writes a letter with an accent as one character where Unicode has one (NFC): so é is one row below."),
@@ -810,11 +810,13 @@ export function stepViewJs(): string {
 		blank: localize('scaffoldViews.blank', "blank: no character"),
 		space: localize('scaffoldViews.space', "a space"),
 		compared: localize('scaffoldViews.compared', "Issues: {0} of the letters, {1} of the words, over {2} pages, in {3}"),
-		comparedLeftOut: localize('scaffoldViews.comparedLeftOut', "Left out: {0}, only {1} of its {2} lines transcribed in the ground truth"),
+		comparedCounts: localize('scaffoldViews.comparedCounts', "Issues: {0} of the letters ({4} of {5}), {1} of the words ({6} of {7}), over {2} pages, in {3}"),
+		comparedLeftOut: localize('scaffoldViews.comparedLeftOut', "Left out: {0}, only {1} of its {2} lines transcribed in the benchmark transcription"),
 		comparedPage: localize('scaffoldViews.comparedPage', "Issues: {0} of the letters, {1} of the words"),
+		comparedPageCounts: localize('scaffoldViews.comparedPageCounts', "Issues: {0} of the letters ({2} of {3}), {1} of the words ({4} of {5})"),
 		compareRead: localize('scaffoldViews.compareRead', "Text Read"),
-		compareTruth: localize('scaffoldViews.compareTruth', "Ground Truth"),
-		compareReadDiff: localize('scaffoldViews.compareReadDiff', "Not in the ground truth: misread, or read where there is nothing"),
+		compareTruth: localize('scaffoldViews.compareTruth', "Benchmark Transcription"),
+		compareReadDiff: localize('scaffoldViews.compareReadDiff', "Not in the benchmark transcription: misread, or read where there is nothing"),
 		compareTruthDiff: localize('scaffoldViews.compareTruthDiff', "Missing from the text read: misread, or not read"),
 		noRate: localize('scaffoldViews.noRate', "none"),
 		kinds: {
@@ -2253,6 +2255,10 @@ export function stepViewJs(): string {
 			return typeof value === 'number' ? numberText(value) : String(value);
 		}
 		// A rate as a percentage, one decimal
+		// Whether a comparison gives the letters and words of the benchmark and those read wrongly (Seshat 0.1.8 on)
+		function hasCounts(rates) {
+			return typeof rates.characters === 'number' && typeof rates.characterErrors === 'number' && typeof rates.words === 'number' && typeof rates.wordErrors === 'number';
+		}
 		function rateText(rate) {
 			return typeof rate === 'number' ? (rate * 100).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : VIEW_TEXT.noRate;
 		}
@@ -2297,7 +2303,9 @@ export function stepViewJs(): string {
 				name.className = 'compare-name';
 				name.textContent = page.name;
 				var rates = document.createElement('span');
-				rates.textContent = fillText(VIEW_TEXT.comparedPage, { '0': rateText(page.cer), '1': rateText(page.wer) });
+				rates.textContent = hasCounts(page)
+					? fillText(VIEW_TEXT.comparedPageCounts, { '0': rateText(page.cer), '1': rateText(page.wer), '2': numberText(page.characterErrors), '3': numberText(page.characters), '4': numberText(page.wordErrors), '5': numberText(page.words) })
+					: fillText(VIEW_TEXT.comparedPage, { '0': rateText(page.cer), '1': rateText(page.wer) });
 				head.appendChild(name);
 				head.appendChild(rates);
 				var grid = document.createElement('div');
@@ -2328,7 +2336,9 @@ export function stepViewJs(): string {
 				body.hidden = true;
 				return;
 			}
-			fillStatus(status, VIEW_TEXT.compared, { '0': rateText(msg.comparison.cer), '1': rateText(msg.comparison.wer), '2': String(msg.comparison.pages.length), '3': msg.name || '' }, ['3']);
+			var all = msg.comparison;
+			fillStatus(status, hasCounts(all) ? VIEW_TEXT.comparedCounts : VIEW_TEXT.compared, { '0': rateText(all.cer), '1': rateText(all.wer), '2': String(all.pages.length), '3': msg.name || '',
+				'4': numberText(all.characterErrors), '5': numberText(all.characters), '6': numberText(all.wordErrors), '7': numberText(all.words) }, ['3']);
 			// Each page left out, on a line of its own under the rates
 			(msg.comparison.leftOut || []).forEach(function(page) {
 				var line = document.createElement('div');

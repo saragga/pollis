@@ -416,16 +416,19 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 	// `shown`: the conditions under which the step is on the page, its step's and its own
 	const conditions = (...whens: (string | undefined)[]) => whens.filter(Boolean).join('&');
 	const flat = steps.flatMap((step, index) => [
-		{ step, label: String(index + 1), key: keyOf(step), shown: conditions(step.when) },
-		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${subIndex + 1}`, key: substepKey(keyOf(step), substep), shown: conditions(step.when, substep.when) })),
+		{ step, label: String(index + 1), key: keyOf(step), shown: conditions(step.when), optional: !!step.optional },
+		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${subIndex + 1}`, key: substepKey(keyOf(step), substep), shown: conditions(step.when, substep.when), optional: !!(step.optional || substep.optional) })),
 	]);
-	return flat.flatMap(({ step, label, key, shown }, index) => {
+	return flat.flatMap(({ step, label, key, shown, optional }, index) => {
 		const order = index + 1;
 		// The places of the steps it needs, when it names them; its actions need it too
 		const needed = step.needs?.map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > 0 && number <= index);
 		const needs = (own: boolean) => needed ? `[${(own ? needed : [...needed, order]).join(', ')}]` : 'null';
+		// What Run All takes it with: `optional` (its own or its step's), left out by Required Steps Only unless `always`;
+		// `runWhen`, conditions one of which must hold for it to run first; `with`, the name of the choice it needs
+		const runAll = `optional: ${optional}, always: ${step.runAllAlways === true}, runWhen: ${JSON.stringify(step.runWhen ?? []).replace(/</g, '\\u003c')}, with: '${jsEscape(step.runAllWith ?? '')}'`;
 		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '') =>
-			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, code: function() { return ${codeLinesJs(code)}; } }`;
+			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, ${runAll}, code: function() { return ${codeLinesJs(code)}; } }`;
 		return [
 			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code, shown)] : []),
 			...step.actions.map(action => entry(action.id, false, action.label, action.code, conditions(shown, action.when))),

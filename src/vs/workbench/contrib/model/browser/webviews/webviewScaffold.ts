@@ -2123,10 +2123,28 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			return wrapper === panelCodeWrapper() && panelAction && panelAction.language === 'sql' ? 'duckdb' : 'julia';
 		}
 		var replRan = { julia: {}, duckdb: {} };
+		var DURATION_TEXT = ${JSON.stringify({
+			seconds: localize('scaffold.durationSeconds', "{0} s"),
+			minutes: localize('scaffold.durationMinutes', "{0} min {1} s"),
+			hours: localize('scaffold.durationHours', "{0} h {1} min"),
+			took: localize('scaffold.durationTook', "Took {0}"),
+		}).replace(/</g, '\\u003c')};
 		// What became of code sent to a REPL, as it is now: its state (notRun, running, ran, or how it stopped) and when
 		function runStateOf(code, repl) {
 			var run = code ? replRan[repl][code.replace(/\\s+$/, '')] : undefined;
-			return { kind: run && RUN_STATE_TEXT[repl][run.state] ? run.state : 'notRun', time: run ? run.time : 0 };
+			var kind = run && RUN_STATE_TEXT[repl][run.state] ? run.state : 'notRun';
+			// How long it took, or has taken so far, when its start is known
+			var took = run && run.started !== null && run.started !== undefined && (kind === 'running' || kind === 'ran' || kind === 'failed')
+				? (kind === 'running' ? Date.now() : run.time) - run.started : null;
+			return { kind: kind, time: run ? run.time : 0, took: took };
+		}
+		// A time taken, as 45 s, 2 min 13 s or 1 h 5 min
+		function durationText(ms) {
+			var seconds = Math.max(0, Math.round(ms / 1000));
+			if (seconds < 60) { return DURATION_TEXT.seconds.replace('{0}', String(seconds)); }
+			var minutes = Math.floor(seconds / 60);
+			if (minutes < 60) { return DURATION_TEXT.minutes.replace('{0}', String(minutes)).replace('{1}', String(seconds % 60)); }
+			return DURATION_TEXT.hours.replace('{0}', String(Math.floor(minutes / 60))).replace('{1}', String(minutes % 60));
 		}
 		// Further views of what became of code run, as the flowchart's Run All, drawn again with the boxes' triangles
 		var runStateViews = [];
@@ -2176,6 +2194,8 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				icon.classList.toggle('ran', code !== null && kind === 'ran');
 				icon.classList.toggle('failed', code !== null && failed);
 				var said = code === null ? '' : RUN_STATE_TEXT[repl][kind].replace('{0}', run ? new Date(run.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+				var took = code === null ? null : runStateOf(code, repl).took;
+				if (said && took !== null) { said += '\\n' + DURATION_TEXT.took.replace('{0}', durationText(took)); }
 				icon.title = icon.dataset.runTitle + (said ? '\\n' + said : '');
 				icon.setAttribute('aria-label', icon.title);
 			});
@@ -2192,7 +2212,7 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			if (msg && msg.command === 'replRuns' && Array.isArray(msg.ran)) {
 				replRan = { julia: {}, duckdb: {} };
 				msg.ran.forEach(function(run) {
-					if (run && typeof run.code === 'string' && typeof run.time === 'number' && replRan[run.repl]) { replRan[run.repl][run.code.replace(/\\s+$/, '')] = { time: run.time, state: run.state }; }
+					if (run && typeof run.code === 'string' && typeof run.time === 'number' && replRan[run.repl]) { replRan[run.repl][run.code.replace(/\\s+$/, '')] = { time: run.time, state: run.state, started: typeof run.started === 'number' ? run.started : null }; }
 				});
 			}
 			refreshRunStatesSoon();

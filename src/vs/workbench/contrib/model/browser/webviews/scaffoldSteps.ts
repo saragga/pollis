@@ -85,8 +85,10 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
  * `own` (the step's own code, not an action), `group` (the row of a Minimal panel whose steps it is among, or empty for
  * those of the panel), `needs` (the places of the steps that run before it, or null for all those before it), `name`
  * (what Julia calls it), `when`, `sets` (the route of a sub-step, `id=value`, or empty), `alone` (a step that runs only
- * when it is run, never first for a later one) and `code`, a function that
- * gives its lines as the scaffold's `codeLine` does.
+ * when it is run, never first for a later one), `optional` (left out by Run All's Required Steps Only unless `always`),
+ * `runWhen` (conditions, one of which must hold for it to run first or with Run All; none, always), `with` (the choice
+ * of Run All it needs, All Steps with it, or empty) and `code`, a function that gives its lines as the scaffold's
+ * `codeLine` does.
  */
 export function stepCodeJs(): string {
 	// `</` cannot end the script element from inside a JSON text
@@ -125,10 +127,14 @@ export function stepCodeJs(): string {
 		}
 		// The code of the steps before the step at place step, in their order: those of the panel, or of a row of a Minimal
 		// panel; only the steps placed in needs, for a step that names those it needs; of sub-steps that are alternatives,
-		// only those of the route chosen; never a step that runs alone, only when it is run (an optional step most skip)
+		// only those of the route chosen; never a step that runs alone, only when it is run (an optional step most skip), nor
+		// one that has nothing to work on yet (runWhen)
+		function runsNow(entry) {
+			return !entry.runWhen.length || entry.runWhen.some(function(when) { return whenHolds({ dataset: { when: when } }); });
+		}
 		function stepsBefore(step, group, needs) {
 			return STEP_CODE.filter(function(entry) {
-				return entry.own && !entry.alone && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
+				return entry.own && !entry.alone && runsNow(entry) && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
 					&& (!entry.sets || whenHolds({ dataset: { when: entry.sets } })) && (!entry.when || whenHolds({ dataset: { when: entry.when } }));
 			}).map(function(entry) {
 				return { step: entry.label || entry.step, code: currentStepCode(entry) };
@@ -276,18 +282,41 @@ export function stepCodeJs(): string {
 			onInputsChanged();
 			stepButton(box, 'juliaRepl').click();
 		}
-		// Run All of the flowchart: the last step on the page that runs first for others, after every step before it that
-		// has not run as it is now, whatever the steps it names as needed
+		// Run All of the flowchart: the steps on the page that its choice takes, in order, each after those before it that
+		// have not run as they are now. All Steps: every step that has something to work on (runWhen), the optional ones and
+		// those that run only when run included; Required Steps Only: not the optional ones, unless later steps need them
+		// (always); All Steps with a name: also the steps that need that choice (with), which no other choice takes
+		var runMode = 'all';
+		function runAllTakes(entry) {
+			if (!runsNow(entry)) { return false; }
+			if (entry.with) { return runMode === 'with:' + entry.with; }
+			return runMode !== 'required' || !entry.optional || entry.always;
+		}
 		function runAllBoxes() {
 			return stepBoxes.filter(function(b) {
-				return b.entry.own && !b.entry.alone && !b.entry.group && !b.root.hidden && (!b.entry.sets || whenHolds({ dataset: { when: b.entry.sets } }));
+				return b.entry.own && !b.entry.group && !b.root.hidden && (!b.entry.sets || whenHolds({ dataset: { when: b.entry.sets } })) && runAllTakes(b.entry);
 			});
 		}
 		function runAllSteps() {
-			var last = runAllBoxes().pop();
+			var boxes = runAllBoxes();
+			var last = boxes.pop();
 			if (!last || last.editing) { return; }
 			chooseRoute(last.entry);
-			vscode.postMessage({ command: 'runCode', target: 'juliaRepl', code: last.shown, box: last.entry.key, stepCode: true, before: stepsBefore(last.entry.step, ''), name: last.entry.name });
+			var before = boxes.map(function(b) { return { step: b.entry.label || b.entry.step, code: currentStepCode(b.entry) }; });
+			vscode.postMessage({ command: 'runCode', target: 'juliaRepl', code: last.shown, box: last.entry.key, stepCode: true, before: before, name: last.entry.name });
+		}
+		// The choice under Run All, its words in the flowchart over a select that shows them all
+		var runChoice = document.querySelector('.steps-flow .flow-run-choice select');
+		function showRunChoice() {
+			document.querySelectorAll('.steps-flow .flow-run-mode').forEach(function(words) { words.toggleAttribute('hidden', words.dataset.mode !== runMode); });
+		}
+		if (runChoice) {
+			runChoice.addEventListener('change', function() {
+				runMode = runChoice.value;
+				showRunChoice();
+				refreshRunAll();
+			});
+			showRunChoice();
 		}
 		// Its icon as a code box's triangle: an outline until every step it runs has run without an error, then filled;
 		// red when one stopped; turning while one runs; dimmed while the last step's code is being edited
@@ -314,23 +343,43 @@ export function stepCodeJs(): string {
 		// Under each step of the flowchart its sub-steps, each marked as its code box's triangle is: ticked once run without
 		// an error, turning while it runs, crossed when it stopped, greyed when Run All does not run it; a step's outline
 		// green once all it runs has run, red when one stopped; the end's, green once all has run, red when a step stopped
+		var flowTimer = 0;
 		function refreshFlowSteps(boxes) {
 			var stateOf = function(box) { return runStateOf(box.shown, 'julia').kind; };
 			var stopped = function(kind) { return kind === 'failed' || kind === 'stopped'; };
+			var svg = document.querySelector('.steps-flow svg');
+			var lineHeight = svg ? Number(svg.dataset.line) : 0;
 			var columns = {};
+			var running = false;
 			document.querySelectorAll('.steps-flow .flow-sub').forEach(function(item) {
 				var box = stepBoxes.find(function(b) { return b.entry.own && b.entry.key === item.dataset.substep; });
-				var kind = box ? stateOf(box) : 'notRun';
+				var state = box ? runStateOf(box.shown, 'julia') : { kind: 'notRun', took: null };
+				var kind = state.kind;
 				item.classList.toggle('sub-off', !box || boxes.indexOf(box) < 0);
 				item.classList.toggle('sub-ran', kind === 'ran');
 				item.classList.toggle('sub-running', kind === 'running');
 				item.classList.toggle('sub-failed', stopped(kind));
+				running = running || kind === 'running';
+				// The time it took, or has taken so far while it runs, on a line of its own
+				var time = item.querySelector('.flow-sub-time');
+				var took = state.took === null ? '' : kind === 'running' ? svg.dataset.soFar.replace('{0}', durationText(state.took)) : durationText(state.took);
+				time.textContent = took;
 				// One under another, those the inputs leave out taking no room
 				var column = item.dataset.column;
 				var top = columns[column] === undefined ? Number(item.dataset.y) : columns[column];
 				item.setAttribute('transform', 'translate(0 ' + (top - Number(item.dataset.y)) + ')');
-				if (!item.hasAttribute('hidden')) { columns[column] = top + Number(item.dataset.height); }
+				if (!item.hasAttribute('hidden')) { columns[column] = top + Number(item.dataset.height) + (took ? lineHeight : 0); }
 			});
+			// The flowchart as tall as its longest list
+			if (svg) {
+				var height = Math.max.apply(null, [Number(svg.dataset.baseHeight)].concat(Object.keys(columns).map(function(column) { return columns[column] + 6; })));
+				var box = svg.getAttribute('viewBox').split(' ');
+				svg.setAttribute('viewBox', box[0] + ' ' + box[1] + ' ' + box[2] + ' ' + height);
+				svg.setAttribute('height', String(height));
+			}
+			// The time so far, again each second while a sub-step runs
+			clearTimeout(flowTimer);
+			if (running) { flowTimer = setTimeout(refreshRunAll, 1000); }
 			document.querySelectorAll('.steps-flow .flow-box[data-keys]').forEach(function(flowBox) {
 				var keys = flowBox.dataset.keys.split(' ');
 				var kinds = boxes.filter(function(b) { return keys.indexOf(b.entry.key) >= 0; }).map(stateOf);

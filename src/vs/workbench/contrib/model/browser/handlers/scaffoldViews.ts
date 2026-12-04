@@ -397,27 +397,29 @@ export function createStepFilesWiring(
 				}
 				post({ found: true, alphabet: { forms } });
 			} else if (kind === 'textCompare') {
-				// The text read on each page beside its ground truth, as write_comparison writes it: each text cut into runs that
-				// match the other text or not, with the character and word error rates of the page and of all the pages
+				// The text read on each page beside its benchmark transcription, as write_comparison writes it: each text cut into
+				// runs that match the other text or not, with the character and word error rates of the page and of all the pages,
+				// and, from Seshat 0.1.8, the letters and words of the benchmark and those read wrongly
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
 				const rate = (value: unknown) => typeof value === 'number' && isFinite(value) ? value : null;
 				const runs = (value: unknown) => (Array.isArray(value) ? value : [])
 					.filter((run): run is Record<string, unknown> => typeof run === 'object' && run !== null && typeof run.text === 'string')
 					.map(run => ({ text: run.text as string, same: run.same === true }));
+				const counts = (value: Record<string, unknown>) => ({ characters: rate(value.characters), words: rate(value.words), characterErrors: rate(value.character_errors), wordErrors: rate(value.word_errors) });
 				const pages = (Array.isArray(record.pages) ? record.pages : [])
 					.filter((page): page is Record<string, unknown> => typeof page === 'object' && page !== null)
-					.map(page => ({ name: typeof page.name === 'string' ? page.name : '', cer: rate(page.cer), wer: rate(page.wer), read: runs(page.read), truth: runs(page.truth) }));
+					.map(page => ({ name: typeof page.name === 'string' ? page.name : '', cer: rate(page.cer), wer: rate(page.wer), ...counts(page), read: runs(page.read), truth: runs(page.truth) }));
 				if (!pages.length) {
 					post({ found: false, error: localize('scaffoldViews.notComparison', "{0} compares no pages.", basename(file)) });
 					return;
 				}
-				// The pages left out, their ground truth only partly transcribed, with its lines transcribed and all its lines
+				// The pages left out, their benchmark transcription only partly transcribed, with its lines transcribed and all its lines
 				const count = (value: unknown) => typeof value === 'number' && isFinite(value) ? value : 0;
 				const leftOut = (Array.isArray(record.left_out) ? record.left_out : [])
 					.filter((page): page is Record<string, unknown> => typeof page === 'object' && page !== null && typeof page.name === 'string')
 					.map(page => ({ name: page.name as string, transcribed: count(page.transcribed), lines: count(page.lines) }));
-				post({ found: true, comparison: { pages, cer: rate(record.cer), wer: rate(record.wer), leftOut } });
+				post({ found: true, comparison: { pages, cer: rate(record.cer), wer: rate(record.wer), ...counts(record), leftOut } });
 			} else {
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};

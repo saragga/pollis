@@ -5688,6 +5688,44 @@
 			]
 		},
 		{
+			"id": "landcover",
+			"title": "Land Cover Change",
+			"source": "toolbox:pollis-toolbox-smart-regions",
+			"commands": [
+				{
+					"id": "pollis.smartRegions.landcover",
+					"menuTitles": [
+						"Land Cover Change"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "accounts",
+			"decisionFirstColumn": "Tab",
+			"toml": "toolboxes/pollis-toolbox-smart-regions/panels/landcover.toml",
+			"wikiRoot": "toolboxes/pollis-toolbox-smart-regions/wiki",
+			"notebookRoot": "toolboxes/pollis-toolbox-smart-regions/notebooks",
+			"wikis": [
+				"landcover/corine-flows.md",
+				"landcover/decision-guide.md",
+				"landcover/diagnostics.md",
+				"landcover/factsheet.md",
+				"landcover/forest-loss.md",
+				"landcover/land-cover-accounts.md",
+				"landcover/landscape-metrics.md",
+				"landcover/map-agreement.md",
+				"landcover/overview.md",
+				"landcover/recent-change.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"SmartRegions.jl",
+				"ArchGDAL.jl",
+				"DuckDB.jl",
+				"Tables.jl"
+			]
+		},
+		{
 			"id": "landuse",
 			"title": "Land Use and Spatial Planning",
 			"source": "toolbox:pollis-toolbox-smart-regions",
