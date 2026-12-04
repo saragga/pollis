@@ -10,7 +10,7 @@ import { TerminalSettingId } from '../../../../platform/terminal/common/terminal
 import { ICommandDetectionCapability, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { ITerminalInstance, ITerminalService } from '../../terminal/browser/terminal.js';
-import { IReplTerminal, noteTerminalCommand, REPL_TERMINAL_COMMAND_ID } from './handlers/model.handler.js';
+import { IReplTerminal, noteRunPart, noteTerminalCommand, REPL_RUN_PART_COMMAND_ID, REPL_TERMINAL_COMMAND_ID } from './handlers/model.handler.js';
 
 /**
  * Follows the commands each terminal says it has finished, with their exit codes (shell integration, OSC 633), as the
@@ -33,6 +33,12 @@ class ReplRunsContribution extends Disposable implements IWorkbenchContribution 
 			const instance = typeof id === 'number' ? terminalService.getInstanceFromId(id) : terminalService.activeInstance;
 			const reports = configurationService.getValue<boolean>(TerminalSettingId.ShellIntegrationEnabled) === true || !!instance?.capabilities.has(TerminalCapability.CommandDetection);
 			return { id: instance?.instanceId, reports };
+		}));
+		// Pollis.run_first, through the Julia extension, as each part of what it runs starts
+		this._register(CommandsRegistry.registerCommand(REPL_RUN_PART_COMMAND_ID, (_accessor, part?: unknown, total?: unknown) => {
+			if (typeof part === 'number' && typeof total === 'number') {
+				noteRunPart(part, total);
+			}
 		}));
 		for (const instance of terminalService.instances) {
 			this.follow(instance);

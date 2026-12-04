@@ -298,7 +298,7 @@ export function stepCodeJs(): string {
 			var last = boxes[boxes.length - 1];
 			var states = boxes.map(function(b) { return runStateOf(b.shown, 'julia'); });
 			var running = states.find(function(state) { return state.kind === 'running'; });
-			var stopped = states.find(function(state) { return state.kind !== 'notRun' && state.kind !== 'running' && state.kind !== 'ran'; });
+			var stopped = states.find(function(state) { return state.kind === 'failed' || state.kind === 'stopped'; });
 			var ran = states.length > 0 && states.every(function(state) { return state.kind === 'ran'; });
 			var said = running || stopped || (ran ? states.reduce(function(latest, state) { return state.time > latest.time ? state : latest; }) : null);
 			button.classList.toggle('running', !!running);
@@ -309,6 +309,40 @@ export function stepCodeJs(): string {
 			var text = said ? RUN_STATE_TEXT.julia[said.kind].replace('{0}', new Date(said.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '';
 			title.textContent = button.dataset.runTitle + (text ? '\\n' + text : '');
 			button.setAttribute('aria-label', title.textContent);
+			refreshFlowSteps(boxes);
+		}
+		// Under each step of the flowchart its sub-steps, each marked as its code box's triangle is: ticked once run without
+		// an error, turning while it runs, crossed when it stopped, greyed when Run All does not run it; a step's outline
+		// green once all it runs has run, red when one stopped; the end's, green once all has run, red when a step stopped
+		function refreshFlowSteps(boxes) {
+			var stateOf = function(box) { return runStateOf(box.shown, 'julia').kind; };
+			var stopped = function(kind) { return kind === 'failed' || kind === 'stopped'; };
+			var columns = {};
+			document.querySelectorAll('.steps-flow .flow-sub').forEach(function(item) {
+				var box = stepBoxes.find(function(b) { return b.entry.own && b.entry.key === item.dataset.substep; });
+				var kind = box ? stateOf(box) : 'notRun';
+				item.classList.toggle('sub-off', !box || boxes.indexOf(box) < 0);
+				item.classList.toggle('sub-ran', kind === 'ran');
+				item.classList.toggle('sub-running', kind === 'running');
+				item.classList.toggle('sub-failed', stopped(kind));
+				// One under another, those the inputs leave out taking no room
+				var column = item.dataset.column;
+				var top = columns[column] === undefined ? Number(item.dataset.y) : columns[column];
+				item.setAttribute('transform', 'translate(0 ' + (top - Number(item.dataset.y)) + ')');
+				if (!item.hasAttribute('hidden')) { columns[column] = top + Number(item.dataset.height); }
+			});
+			document.querySelectorAll('.steps-flow .flow-box[data-keys]').forEach(function(flowBox) {
+				var keys = flowBox.dataset.keys.split(' ');
+				var kinds = boxes.filter(function(b) { return keys.indexOf(b.entry.key) >= 0; }).map(stateOf);
+				flowBox.classList.toggle('flow-failed', kinds.some(stopped));
+				flowBox.classList.toggle('flow-ran', kinds.length > 0 && kinds.every(function(kind) { return kind === 'ran'; }));
+			});
+			var end = document.querySelector('.steps-flow .flow-end-pill');
+			if (end) {
+				var kinds = boxes.map(stateOf);
+				end.classList.toggle('flow-failed', kinds.some(stopped));
+				end.classList.toggle('flow-ran', kinds.length > 0 && kinds.every(function(kind) { return kind === 'ran'; }));
+			}
 		}
 		runStateViews.push(refreshRunAll);
 		document.querySelectorAll('.steps-flow .flow-run').forEach(function(button) {
@@ -336,5 +370,6 @@ export function stepCodeJs(): string {
 		});
 		applyInputsForModel();
 		refreshStepCode();
+		refreshRunAll();
 `;
 }

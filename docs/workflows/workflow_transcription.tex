@@ -203,13 +203,15 @@ pages, their lines and their text, let people correct them, and train models on 
 
 \paragraph{The steps of the Transcription page.}\label{sec:flow} The Transcription page of Pollis
 (\S\ref{sec:pollis}) goes through these phases in five steps, drawn below from left to right as the page draws them
-above its steps, where Run All, before Document, runs every step in order, except those that run only when run themselves. Not every step is needed. Validation Against Transcription Benchmark (step 4) and Comparison
+above its steps, where Run All, before Document, runs every step in order, except those that run only when run themselves.
+Under each step the page lists its sub-steps, each ticked once it has run without an error; a step's box turns green
+once all its sub-steps have run, and End red when a step stopped. Not every step is needed. Validation Against Transcription Benchmark (step 4) and Comparison
 among ATR Systems (step 5) each need a transcription benchmark, which most documents do not have: they are on the
 page only when the choice at the top of step 1 says the pages have one, and greyed in the page's flowchart otherwise,
 where a line then goes over them from the Recognition Phase to the end. Comparison
 among ATR Systems is optional as well: its box is dashed, and a line goes around it. The lines of the benchmark, taken in step 3.7,
-make the Segmentation Phase (step 2) unneeded, as the line under it shows, whose name opens step 3.7; so does a
-lines file of your own.
+make the Segmentation Phase (step 2) unneeded, as the line over it shows, Loading the Lines of the Benchmark, whose name
+opens step 3.7; so does a lines file of your own.
 \begin{center}
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[font=\footnotesize, x=1cm, y=1cm,
@@ -229,6 +231,10 @@ lines file of your own.
     \node[title] at (\x-0.68,0) {\t};
   }
   \node[draw=soft, rounded corners=6pt, minimum width=1cm, minimum height=0.55cm, font=\scriptsize, text=soft] (end) at (14.1,0) {End};
+  % Run All, before the first step, with the green triangle of the page
+  \node[draw=soft, rounded corners=6pt, minimum width=1.55cm, minimum height=0.55cm, font=\scriptsize, text=soft] (run) at (-2.85,0)
+    {\tikz[baseline=-0.6ex]\draw[green!55!black, line width=0.6pt, line join=round] (0,-0.09) -- (0.16,0) -- (0,0.09) -- cycle;\enspace Run All};
+  \draw[arrow] (run.east) -- (b1.west);
   \foreach \i/\j in {1/2, 2/3, 3/4, 4/5} {\draw[arrow] (b\i.east) -- (b\j.west);}
   \draw[arrow] (b5.east) -- (end.west);
   % the parts
@@ -236,13 +242,13 @@ lines file of your own.
     \draw[soft!60, line width=0.4pt] ($(b\a.north west)+(0,0.9)$) -- ($(b\b.north east)+(0,0.9)$);
     \node[part, anchor=south] at ($(b\a.north west)!0.5!(b\b.north east)+(0,0.95)$) {\n};
   }
-  % the way around the optional steps, and around step 2
+  % the ways around the optional step, and around step 2, named over it
   \draw[around] (b4.north) -- ++(0,0.45) -| (end.north);
-  \draw[around] (b1.south) -- ++(0,-0.45) -| (b3.south);
-  \node[font=\scriptsize\itshape, text=soft, anchor=north] at ($(b2.south)+(0,-0.5)$) {\hyperref[step:lines]{\color{pblue}Using Lines from the Benchmark Segmentation}};
+  \draw[around] (b1.north) -- ++(0,0.45) -| (b3.north);
+  \node[font=\scriptsize\itshape, text=soft, anchor=south, inner sep=1pt] at ($(b2.north)+(0,0.47)$) {\hyperref[step:lines]{\color{pblue}Loading the Lines of the Benchmark}};
 \end{tikzpicture}}
 
-{\scriptsize\color{soft} Dashed: an optional step. A line over a step goes around it; a line under steps, around them.}
+{\scriptsize\color{soft} Dashed: an optional step. A line over steps goes around them.}
 \end{center}
 
 \section{Photographing and preparing the page}\label{sec:image}

@@ -22,15 +22,19 @@ const LINE_CHARS = 15;
 /** The radius of the corners of the lines that go around steps. */
 const CORNER = 6;
 const RUN_WIDTH = 74;
+/** The sub-steps listed under a step's box: their characters to a line, the height of a line, and their first line. */
+const SUB_CHARS = 22;
+const SUB_LINE = 12;
+const SUB_TOP = 16;
 /** The codicon run-all, as Jupyter notebooks show it on their Run All button (16 by 16). */
 const RUN_ALL_PATH = 'M3.43934 13.5569C3.72064 13.8382 4.10218 13.9962 4.5 13.9962C4.75753 13.9943 5.01038 13.9272 5.235 13.8012L13.235 9.30123C13.4661 9.17048 13.6583 8.98073 13.7921 8.75136C13.9258 8.522 13.9963 8.26125 13.9963 7.99573C13.9963 7.73022 13.9258 7.46946 13.7921 7.2401C13.6583 7.01074 13.4661 6.82099 13.235 6.69023L5.225 2.18423C4.99595 2.06392 4.73997 2.00411 4.48133 2.01047C4.22269 2.01682 3.96996 2.08914 3.7471 2.22055C3.52423 2.35196 3.33863 2.53812 3.20789 2.76137C3.07714 2.98462 3.00558 3.23757 3 3.49623V12.4962C3 12.8941 3.15804 13.2756 3.43934 13.5569ZM4.14645 3.14268C4.24021 3.04891 4.36739 2.99623 4.5 2.99623C4.58579 2.99723 4.66999 3.01957 4.745 3.06123L12.745 7.56123C12.8219 7.60484 12.886 7.66808 12.9305 7.7445C12.975 7.82092 12.9985 7.90779 12.9985 7.99623C12.9985 8.08468 12.975 8.17154 12.9305 8.24796C12.886 8.32438 12.8219 8.38762 12.745 8.43123L4.755 12.9252C4.67964 12.9729 4.59272 12.9993 4.50355 13.0014C4.41438 13.0035 4.32631 12.9814 4.24876 12.9373C4.17121 12.8932 4.10709 12.8289 4.06328 12.7512C4.01946 12.6735 3.99759 12.5854 4 12.4962V3.49623C4 3.36362 4.05268 3.23645 4.14645 3.14268ZM10.76 11.8362L11.98 11.1562C11.992 11.2391 11.9987 11.3226 12 11.4062C11.9997 11.6721 11.9293 11.9333 11.7958 12.1632C11.6624 12.3932 11.4707 12.584 11.24 12.7162L6.16 15.5762C5.64826 15.8471 5.07898 15.9911 4.5 15.9962C4.19188 15.9987 3.88513 15.9548 3.59 15.8662C2.98312 15.7119 2.43205 15.3895 2 14.9362C1.35803 14.2865 0.99862 13.4096 1 12.4962V6.90624C1.00252 6.59959 1.10003 6.30126 1.27912 6.05233C1.45821 5.80339 1.71006 5.6161 2 5.51624V12.4962C2.00429 12.9285 2.12001 13.3523 2.33598 13.7268C2.55195 14.1013 2.86087 14.4137 3.23287 14.6339C3.60487 14.8541 4.02738 14.9746 4.45957 14.9837C4.89175 14.9929 5.319 14.8904 5.7 14.6862L10.75 11.8462C10.7527 11.8462 10.7552 11.8452 10.7571 11.8433C10.759 11.8414 10.76 11.8389 10.76 11.8362Z';
 
-/** A title in lines of at most about `LINE_CHARS` characters, broken between words. */
-function titleLines(title: string): string[] {
+/** A title in lines of at most about `chars` characters, broken between words. */
+function titleLines(title: string, chars = LINE_CHARS): string[] {
 	const lines: string[] = [];
 	for (const word of title.split(/\s+/)) {
 		const last = lines.length - 1;
-		if (last >= 0 && lines[last].length + 1 + word.length <= LINE_CHARS) {
+		if (last >= 0 && lines[last].length + 1 + word.length <= chars) {
 			lines[last] += ' ' + word;
 		} else {
 			lines.push(word);
@@ -49,15 +53,22 @@ function whenAttribute(when: string): string {
 	return when ? ` data-step-when="${esc(when)}"` : '';
 }
 
+/** The keys of the code of a step and of a sub-step, which are also the id of the sub-step's pane. */
+export interface IFlowchartKeys {
+	step(step: IModelStep): string;
+	substep(step: IModelStep, substep: IModelStep): string;
+}
+
 /**
- * The flowchart of the steps of a Time Arrow panel, from left to right: with `runAll`, a Run All button that runs every
- * step, then a box for each step, under the name of its part, joined by arrows, then the end. An optional step has a dashed box, its number in a ring, and a line over it
- * from the step before to the one after; steps that the inputs leave out (`when`) are greyed, with a line over them
- * from the step before to the one after. A sub-step that lets steps be skipped (`skips`) has a line under them, from
- * the step before them to its own, named by `skipsLabel`, a link to the sub-step, whose pane `substepPaneId` gives.
- * A click on a box opens its step.
+ * The flowchart of the steps of a Time Arrow panel, from left to right: a box for each step, under the name of its part,
+ * joined by arrows, then the end. An optional step has a dashed box, its number in a ring, and a line over it from the
+ * step before to the one after; steps that the inputs leave out (`when`) are greyed, with a line over them from the step
+ * before to the one after. A sub-step that lets steps be skipped (`skips`) has a line over them, from the step before
+ * them to its own, named by `skipsLabel`, a link to the sub-step. With `runAll`, for a panel whose steps run code, a Run
+ * All button before the first step, and under each step its sub-steps, each marked as its code runs, the page's script
+ * colouring the outlines of the steps and of the end. A click on a box or a sub-step opens it.
  */
-export function stepsFlowchartHtml(steps: readonly IModelStep[], substepPaneId: (step: IModelStep, substep: IModelStep) => string, runAll: boolean): string {
+export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchartKeys, runAll: boolean): string {
 	const firstLeft = LEFT + (runAll ? RUN_WIDTH + GAP : 0);
 	const x = (index: number) => firstLeft + index * (BOX_WIDTH + GAP);
 	const middle = BOX_TOP + BOX_HEIGHT / 2;
@@ -94,7 +105,8 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], substepPaneId: 
 		const firstLine = middle - (lines.length - 1) * lineHeight / 2 + 4 - (badges.length ? 7 : 0);
 		const badgeLine = firstLine + lines.length * lineHeight + 1;
 		const tip = step.optional ? `${step.title}. ${step.optionalNote ?? localize('stepsFlowchart.optional', "Optional.")}` : step.title;
-		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}" data-step="step-${number}"${step.when ? ` data-step-when="${esc(step.when)}"` : ''} role="button" tabindex="0" aria-label="${esc(localize('stepsFlowchart.open', "Open Step {0}, {1}", number, step.title))}">`
+		const codeKeys = [keys.step(step), ...(step.substeps ?? []).map(substep => keys.substep(step, substep))];
+		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}" data-step="step-${number}" data-keys="${esc(codeKeys.join(' '))}"${step.when ? ` data-step-when="${esc(step.when)}"` : ''} role="button" tabindex="0" aria-label="${esc(localize('stepsFlowchart.open', "Open Step {0}, {1}", number, step.title))}">`
 			+ `<title>${esc(tip)}</title>`
 			+ `<rect x="${left}" y="${BOX_TOP}" width="${BOX_WIDTH}" height="${BOX_HEIGHT}" rx="6"/>`
 			+ `<circle class="flow-number" cx="${left + 20}" cy="${middle}" r="11"/>`
@@ -110,7 +122,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], substepPaneId: 
 
 	// A way around steps `firstStep` to `last`, over them: up from the step before them, or the start, across, and down to
 	// the one after them, or the end, its corners rounded, drawn while `attributes` let it
-	const over = (firstStep: number, last: number, attributes: string) => {
+	const over = (firstStep: number, last: number, attributes: string, labelHtml = '') => {
 		const fromRun = firstStep === 0 && runAll;
 		const from = firstStep > 0 ? x(firstStep - 1) + BOX_WIDTH / 2 : fromRun ? LEFT + RUN_WIDTH / 2 : x(0) - 4;
 		const leave = fromRun ? middle - 12 : BOX_TOP;
@@ -118,7 +130,10 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], substepPaneId: 
 		const to = toEnd ? endX + END_WIDTH / 2 : x(last + 1) + BOX_WIDTH / 2;
 		const top = BOX_TOP - 22;
 		const arrive = (toEnd ? middle - 12 : BOX_TOP) - 3;
-		arrows.push(`<path class="flow-arrow flow-bypass"${attributes} d="M ${from} ${leave} V ${top + CORNER} Q ${from} ${top} ${from + CORNER} ${top} H ${to - CORNER} Q ${to} ${top} ${to} ${top + CORNER} V ${arrive}" marker-end="url(#flow-head)"/>`);
+		const path = `<path class="flow-arrow flow-bypass" d="M ${from} ${leave} V ${top + CORNER} Q ${from} ${top} ${from + CORNER} ${top} H ${to - CORNER} Q ${to} ${top} ${to} ${top + CORNER} V ${arrive}" marker-end="url(#flow-head)"/>`;
+		// Its name over it, in the middle
+		const label = labelHtml && `<text class="flow-branch flow-link" x="${(from + to) / 2}" y="${top - 5}" text-anchor="middle"${labelHtml}</text>`;
+		arrows.push(`<g${attributes}>${path}${label}</g>`);
 	};
 	// Around each optional step, while it and the step before it are on the page
 	steps.forEach((step, index) => {
@@ -138,30 +153,41 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], substepPaneId: 
 		over(index, last, ` data-step-unless="${esc(step.when)}"`);
 	});
 
-	// The ways around steps that a sub-step makes unneeded, under them, named by the sub-step
+	// The ways around steps that a sub-step makes unneeded, over them from the step before them to the sub-step's step,
+	// named over them by a link that opens the sub-step; drawn while the sub-step is on the page and the way is open
 	steps.forEach((step, index) => {
 		(step.substeps ?? []).forEach((substep, subIndex) => {
 			const skipped = (substep.skips ?? []).map(id => steps.findIndex(other => other.id === id)).filter(found => found >= 0 && found < index);
 			if (!skipped.length) {
 				return;
 			}
-			const firstSkipped = Math.min(...skipped);
-			const fromRun = firstSkipped === 0 && runAll;
-			const from = firstSkipped > 0 ? x(firstSkipped - 1) + BOX_WIDTH / 2 : fromRun ? LEFT + RUN_WIDTH / 2 : x(0) - 4;
-			const leave = fromRun ? middle + 12 : bottom;
-			const to = x(index) + BOX_WIDTH / 2;
-			// Down from the step before them, across, and up to the sub-step's step, its corners rounded, named under it by
-			// a link that opens the sub-step; drawn while the sub-step is on the page and the way is open
-			const low = bottom + 22;
-			const label = substep.skipsLabel ?? substep.title;
 			const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, subIndex + 1, substep.title);
-			arrows.push(`<g${whenAttribute(conditions(step.when, substep.when, substep.skipsWhen))}>`
-				+ `<path class="flow-arrow flow-bypass" d="M ${from} ${leave} V ${low - CORNER} Q ${from} ${low} ${from + CORNER} ${low} H ${to - CORNER} Q ${to} ${low} ${to} ${low - CORNER} V ${bottom + 3}" marker-end="url(#flow-head)"/>`
-				+ `<text class="flow-branch flow-link" x="${(from + to) / 2}" y="${low + 14}" text-anchor="middle" data-step="step-${index + 1}" data-substep="${esc(substepPaneId(step, substep))}" role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>${esc(label)}</text>`
-				+ `</g>`);
-			height = Math.max(height, low + 22);
+			over(Math.min(...skipped), index - 1, whenAttribute(conditions(step.when, substep.when, substep.skipsWhen)),
+				` data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>${esc(substep.skipsLabel ?? substep.title)}`);
 		});
 	});
+
+	// Under each step its sub-steps, numbered, each with the mark of its code: a tick once it has run without an error,
+	// turning while it runs, a cross when it stopped; laid out again by the page's script as the inputs hide some
+	const substeps: string[] = [];
+	if (runAll) {
+		steps.forEach((step, index) => {
+			const left = x(index);
+			let y = bottom + SUB_TOP;
+			(step.substeps ?? []).forEach((substep, subIndex) => {
+				const lines = titleLines(`${index + 1}.${subIndex + 1} ${substep.title}`, SUB_CHARS);
+				const itemHeight = lines.length * SUB_LINE + 3;
+				const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, subIndex + 1, substep.title);
+				const [number, ...rest] = lines[0].split(' ');
+				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}"${whenAttribute(conditions(step.when, substep.when))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
+					+ `<g class="flow-mark" transform="translate(${left + 1} ${y + 1})"><path class="flow-tick" d="M 1.5 5.5 L 4 8 L 8.5 2.5"/><path class="flow-cross" d="M 2 2 L 8 8 M 8 2 L 2 8"/><path class="flow-turn" d="M 5 1 A 4 4 0 1 1 1 5"/></g>`
+					+ lines.map((line, lineIndex) => `<text class="flow-sub-text" x="${left + 14}" y="${y + 9 + lineIndex * SUB_LINE}">${lineIndex ? esc(line) : `<tspan class="flow-sub-number">${esc(number)}</tspan> ${esc(rest.join(' '))}`}</text>`).join('')
+					+ `</g>`);
+				y += itemHeight;
+			});
+			height = Math.max(height, y + 6);
+		});
+	}
 
 	// Run All: the pill of the end's shape, the codicon of Jupyter's Run All in the green of the code boxes' triangles
 	const runLabel = localize('stepsFlowchart.runAll', "Run All");
@@ -172,17 +198,18 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], substepPaneId: 
 		+ `<g class="flow-run-spin"><path d="M2.5 6.5A5.5 5.5 0 0 1 12.8 5"/><path d="M13 2.5v2.7h-2.7"/><path d="M13.5 9.5A5.5 5.5 0 0 1 3.2 11"/><path d="M3 13.5v-2.7h2.7"/></g></g>`
 		+ `<text class="flow-run-text" x="${LEFT + 29}" y="${middle + 4}">${esc(runLabel)}</text></g>`
 		+ `<line class="flow-arrow" x1="${LEFT + RUN_WIDTH}" y1="${middle}" x2="${firstLeft - 3}" y2="${middle}" marker-end="url(#flow-head)"/>` : '';
-	const end = `<rect class="flow-end" x="${endX}" y="${middle - 12}" width="${END_WIDTH}" height="24" rx="12"/>`
-		+ `<text class="flow-end-text" x="${endX + END_WIDTH / 2}" y="${middle + 4}" text-anchor="middle">${esc(localize('stepsFlowchart.end', "End"))}</text>`;
+	const end = `<g class="flow-end-pill"><rect class="flow-end" x="${endX}" y="${middle - 12}" width="${END_WIDTH}" height="24" rx="12"/>`
+		+ `<text class="flow-end-text" x="${endX + END_WIDTH / 2}" y="${middle + 4}" text-anchor="middle">${esc(localize('stepsFlowchart.end', "End"))}</text></g>`;
 	const legend = runAll
-		? localize('stepsFlowchart.legendRun', "Run All: every step, in order. Dashed: an optional step. A line over a step goes around it; a line under steps, around them. Greyed: a step left out. Click a step to open it.")
-		: localize('stepsFlowchart.legend', "Dashed: an optional step. A line over a step goes around it; a line under steps, around them. Greyed: a step left out. Click a step to open it.");
+		? localize('stepsFlowchart.legendRun', "Run All: every step, in order. Under each step, its sub-steps, ticked as they run; a step turns green once run, and the end red if a step stopped. Dashed: an optional step. A line over steps goes around them. Greyed: a step left out. Click a step to open it.")
+		: localize('stepsFlowchart.legend', "Dashed: an optional step. A line over steps goes around them. Greyed: a step left out. Click a step to open it.");
 	return `<figure class="steps-flow">
 			<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="group" aria-label="${esc(localize('stepsFlowchart.label', "The steps, from left to right"))}">
 				<defs><marker id="flow-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs>
 				${parts.join('')}
 				${arrows.join('')}
 				${boxes.join('')}
+				${substeps.join('')}
 				${run}
 				${end}
 			</svg>
@@ -221,6 +248,21 @@ export const stepsFlowchartCss = `
 		.steps-flow .flow-off { opacity: 0.35; }
 		/* Run All, its icon coloured as a code box's triangle: an outline until every step it runs has run without an
 		   error, then filled; red when one stopped; turning while one runs */
+		/* The sub-steps under each step, their marks as a code box's triangle: green once run, red when stopped */
+		.steps-flow .flow-sub { cursor: pointer; outline: none; }
+		.steps-flow .flow-sub-text { font-size: 10px; fill: var(--vscode-descriptionForeground); }
+		.steps-flow .flow-sub-number { font-weight: 600; }
+		.steps-flow .flow-sub:hover .flow-sub-text, .steps-flow .flow-sub:focus-visible .flow-sub-text { fill: var(--vscode-textLink-foreground); }
+		.steps-flow .flow-sub.sub-off { opacity: 0.45; }
+		.steps-flow .flow-mark path { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; display: none; }
+		.steps-flow .flow-sub.sub-ran .flow-tick { display: inline; stroke: var(--vscode-testing-iconPassed, #73c991); }
+		.steps-flow .flow-sub.sub-failed .flow-cross { display: inline; stroke: var(--vscode-testing-iconFailed, #f14c4c); }
+		.steps-flow .flow-sub.sub-running .flow-turn { display: inline; stroke: var(--vscode-testing-runAction, #73c991); transform-box: fill-box; transform-origin: center; animation: flow-spin 1.2s linear infinite; }
+		.steps-flow .flow-sub.sub-running .flow-sub-text { fill: var(--vscode-foreground); }
+		.steps-flow .flow-box.flow-ran rect { stroke: var(--vscode-testing-iconPassed, #73c991); stroke-width: 1.5; }
+		.steps-flow .flow-box.flow-failed rect { stroke: var(--vscode-testing-iconFailed, #f14c4c); stroke-width: 1.5; }
+		.steps-flow .flow-end-pill.flow-ran .flow-end { stroke: var(--vscode-testing-iconPassed, #73c991); stroke-width: 1.5; }
+		.steps-flow .flow-end-pill.flow-failed .flow-end { stroke: var(--vscode-testing-iconFailed, #f14c4c); stroke-width: 1.5; }
 		.steps-flow .flow-run { cursor: pointer; outline: none; color: var(--vscode-testing-runAction, #73c991); }
 		.steps-flow .flow-run-pill { fill: var(--vscode-editor-background); stroke: var(--vscode-descriptionForeground); stroke-width: 1; }
 		.steps-flow .flow-run:hover:not(.disabled) .flow-run-pill { fill: var(--vscode-toolbar-hoverBackground); }
@@ -245,7 +287,7 @@ export const stepsFlowchartCss = `
  * of a line under steps, it opens the sub-step's step and the sub-step.
  */
 export const stepsFlowchartJs = `
-		document.querySelectorAll('.steps-flow .flow-box, .steps-flow .flow-link').forEach(function(box) {
+		document.querySelectorAll('.steps-flow .flow-box, .steps-flow .flow-link, .steps-flow .flow-sub').forEach(function(box) {
 			function openPane(section) {
 				if (typeof setStepState === 'function') {
 					if (section.classList.contains('collapsed') || section.classList.contains('codes-only')) { setStepState(section, 'open'); }

@@ -292,12 +292,12 @@ export interface IReplTerminal {
 }
 
 /**
- * What became of the code of a box sent to a REPL: running; run without an error; stopped with an error; not run, since
- * the code before it in the same run stopped with an error; not finished, since the REPL was stopped or restarted while
- * it ran; ended in a way that was not followed (`unknown`); or sent to a terminal that does not say how its commands
- * end (`untracked`).
+ * What became of the code of a box sent to a REPL: running; waiting for the code before it in the same run, as
+ * `Pollis.run_first` says (`noteRunPart`); run without an error; stopped with an error; not run, since the code before
+ * it in the same run stopped with an error; not finished, since the REPL was stopped or restarted while it ran; ended in
+ * a way that was not followed (`unknown`); or sent to a terminal that does not say how its commands end (`untracked`).
  */
-type ReplRunState = 'running' | 'ran' | 'failed' | 'skipped' | 'stopped' | 'unknown' | 'untracked';
+type ReplRunState = 'running' | 'waiting' | 'ran' | 'failed' | 'skipped' | 'stopped' | 'unknown' | 'untracked';
 
 /** The code of a box sent to a REPL: when it was sent, or ended, what became of it, its run, and the terminal it went to. */
 interface IReplRun {
@@ -447,6 +447,37 @@ export function noteTerminalCommand(terminal: number, commandLine: string, exitC
 	if (!text.slice(batch.cursor).trim()) {
 		finishBatch(batch, 'followed');
 	}
+}
+
+/**
+ * The command that `Pollis.run_first` (Pollis.jl) reaches through the notification `pollis/runPart` of the Julia
+ * extension as part `part` of its `total` parts starts (from 1).
+ */
+export const REPL_RUN_PART_COMMAND_ID = '_pollis.model.replRunPart';
+
+/**
+ * Part `part` of the `total` parts of the Julia batch running starts, those before it having run without an error: they
+ * are marked run, it running, and those after it waiting, so that a page shows which step is running. The batch is the
+ * first sent to the Julia REPL not yet over with that many parts, as the REPL runs them in the order sent.
+ */
+export function noteRunPart(part: number, total: number): void {
+	const batch = pendingBatches.find(b => b.repl === 'julia' && b.text !== undefined && b.codes.length === total);
+	if (!batch || part < 1 || part > total) {
+		return;
+	}
+	const now = Date.now();
+	batch.codes.forEach((code, index) => {
+		const key = trimmedCode(code);
+		const run = replExamples.ran.get(key);
+		if (run?.batch !== batch.id) {
+			return;
+		}
+		const state: ReplRunState = index + 1 < part ? 'ran' : index + 1 === part ? 'running' : 'waiting';
+		if (run.state !== state) {
+			replExamples.ran.set(key, { ...run, time: state === 'running' && run.state !== 'running' || state === 'ran' ? now : run.time, state });
+		}
+	});
+	runsChanged();
 }
 
 /**

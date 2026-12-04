@@ -877,12 +877,29 @@ function run_first(example::Union{AbstractString, AbstractVector{<:AbstractStrin
 	printstyled("Running $first first, so that $then can use the results…\n"; color = :cyan)
 	pieces = example isa AbstractString ? [example] : example
 	for (part, piece) in enumerate(pieces)
+		notify_part(part, length(pieces) + 1)
 		stopped = run_statements(piece, uppercasefirst(first))
 		stopped === nothing || throw(RunError(stopped..., part, "$(uppercasefirst(then)) did not run, since $first stopped with an error."))
 	end
 	printstyled("Running $then…\n"; color = :cyan)
+	notify_part(length(pieces) + 1, length(pieces) + 1)
 	stopped = run_statements(step, uppercasefirst(then))
 	stopped === nothing || throw(RunError(stopped..., length(pieces) + 1, ""))
+	return nothing
+end
+
+"""
+Tells Pollis that part `part` of the `total` parts of `run_first` starts, those before it having run without an error,
+with the notification `pollis/runPart`, so that a page marks each step as it runs. Outside Pollis, nothing.
+"""
+function notify_part(part::Integer, total::Integer)
+	server = isdefined(Main, :VSCodeServer) ? Main.VSCodeServer : nothing
+	(server === nothing || server.conn_endpoint[] === nothing) && return nothing
+	try
+		server.JSONRPC.send_notification(server.conn_endpoint[], "pollis/runPart", Dict("part" => part, "total" => total))
+	catch
+		# The marks of the page are not worth stopping the run for
+	end
 	return nothing
 end
 

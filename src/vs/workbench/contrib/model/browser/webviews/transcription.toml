@@ -1151,7 +1151,7 @@ id = "lines"
 title = "Load the Lines"
 optional = true
 skips = ["segmentation"]
-skipsLabel = "Using Lines from the Benchmark Segmentation"
+skipsLabel = "Loading the Lines of the Benchmark"
 skipsWhen = "benchmark=yes"
 intro = "The lines to read: those Step 2 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Step 2 is skipped."
 code = '''
@@ -1392,8 +1392,7 @@ function show_rates(rows, unit = "Pages")
 	println(rpad("Reading", 56), lpad(unit, 6), lpad("CER", 8), lpad("WER", 8))
 	foreach(row -> println(rpad(row.name, 56), lpad(row.count, 6), lpad(percent(row.cer), 8), lpad(percent(row.wer), 8)), rows)
 end
-show_rates(readings) = show_rates(rates_rows(readings))
-show_rates(readings)
+show_rates(rates_rows(readings))
 '''
 
 [[steps.substeps]]

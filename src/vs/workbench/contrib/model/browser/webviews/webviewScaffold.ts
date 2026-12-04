@@ -2134,6 +2134,7 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			julia: {
 				notRun: localize('scaffold.codeNotRun', "Not yet sent to the Julia REPL in this session"),
 				running: localize('scaffold.codeRunning', "Running in the Julia REPL since {0}"),
+				waiting: localize('scaffold.codeWaiting', "Waiting in the Julia REPL for the code before it, sent at {0}"),
 				ran: localize('scaffold.codeRanWell', "Ran without an error in the Julia REPL at {0}"),
 				failed: localize('scaffold.codeFailed', "Stopped with an error in the Julia REPL at {0}"),
 				skipped: localize('scaffold.codeSkipped', "Not run in the Julia REPL: the code before it stopped with an error"),
@@ -2167,7 +2168,7 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				var repl = replOfBox(wrapper);
 				var run = code ? replRan[repl][code.replace(/\\s+$/, '')] : undefined;
 				var kind = run && RUN_STATE_TEXT[repl][run.state] ? run.state : 'notRun';
-				var failed = kind !== 'notRun' && kind !== 'running' && kind !== 'ran';
+				var failed = kind !== 'notRun' && kind !== 'running' && kind !== 'waiting' && kind !== 'ran';
 				state.classList.toggle('running', code !== null && kind === 'running');
 				if (!icon) { return; }
 				// A box whose code is not followed has its triangle filled, and says only where it runs
