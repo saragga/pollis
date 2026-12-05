@@ -11,7 +11,6 @@
 **/extensions/ipynb/notebook-out/**
 **/extensions/markdown-language-features/media/**
 **/extensions/markdown-language-features/notebook-out/**
-**/extensions/markdown-math/notebook-out/**
 **/extensions/mermaid-chat-features/chat-webview-out/**
 **/extensions/notebook-renderers/renderer-out/index.js
 **/extensions/pdf-viewer/pdfjs/**

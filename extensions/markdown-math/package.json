@@ -20,9 +20,6 @@
       "supported": true
     }
   },
-  "main": "./out/extension",
-  "browser": "./dist/browser/extension",
-  "activationEvents": [],
   "contributes": {
     "languages": [
       {
@@ -68,21 +65,6 @@
         }
       }
     ],
-    "notebookRenderer": [
-      {
-        "id": "vscode.markdown-it-katex-extension",
-        "displayName": "Markdown it KaTeX renderer",
-        "entrypoint": {
-          "extends": "vscode.markdown-it-renderer",
-          "path": "./notebook-out/katex.js"
-        }
-      }
-    ],
-    "markdown.markdownItPlugins": true,
-    "markdown.previewStyles": [
-      "./notebook-out/katex.min.css",
-      "./preview-styles/index.css"
-    ],
     "configuration": [
       {
         "title": "Markdown Math",
@@ -91,34 +73,13 @@
             "type": "boolean",
             "default": true,
             "description": "%config.markdown.math.enabled%"
-          },
-          "markdown.math.macros": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "default": {},
-            "description": "%config.markdown.math.macros%",
-            "scope": "resource"
           }
         }
       }
     ]
   },
-  "scripts": {
-    "compile": "npm run build-notebook",
-    "watch": "npm run build-notebook",
-    "build-notebook": "node ./esbuild.notebook.mts"
-  },
-  "devDependencies": {
-    "@types/markdown-it": "^0.0.0",
-    "@types/vscode-notebook-renderer": "^1.60.0"
-  },
   "repository": {
     "type": "git",
     "url": "https://github.com/microsoft/vscode.git"
-  },
-  "dependencies": {
-    "@vscode/markdown-it-katex": "^1.1.2"
   }
 }

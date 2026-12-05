@@ -325,8 +325,6 @@ export async function updateDeps() {
     await download('https://cdn.jsdelivr.net/npm/vega-embed@6', 'libs/vega-embed/vega-embed.min.js')
     await download('https://cdn.jsdelivr.net/npm/plotly.js@2/dist/plotly.min.js', 'libs/plotly/plotly.min.js')
 
-    await download('https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js', 'libs/webfont/webfont.js')
-
     await download(
         'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/fontawesome.min.css',
         'libs/fontawesome/fontawesome.min.css'

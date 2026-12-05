@@ -1,6 +1,5 @@
 {
 	"displayName": "Markdown Math",
-	"description": "Adds math support to Markdown in notebooks.",
-	"config.markdown.math.enabled": "Enable/disable rendering math in the built-in Markdown preview.",
-	"config.markdown.math.macros": "A collection of custom macros. Each macro is a key-value pair where the key is a new command name and the value is the expansion of the macro."
+	"description": "Colours math in Markdown files, and turns the typesetting of math in Markdown on or off.",
+	"config.markdown.math.enabled": "Enable/disable typesetting math in the Markdown preview and in the Markdown cells of notebooks."
 }

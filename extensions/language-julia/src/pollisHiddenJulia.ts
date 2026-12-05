@@ -12,6 +12,9 @@
 //   PDF (pdf_tools.jl, ~/.pollis/pdf/julia/vX.Y), through the commands `language-julia.pollisPoppler`, with a request
 //   such as {op: 'run', tool: 'pdftotext', args, dir?} or {op: 'pages', file, parts: [{pages, out}]}, and
 //   `language-julia.pollisPdfSample`, with the request {op: 'sample', file: 'sample.pdf'}.
+// - The formulas of the documentation browser, typeset by Tectonic (PollisTeX) and turned into SVG by Poppler_jll
+//   (math_tools.jl, ~/.pollis/math/julia/vX.Y), through the command `language-julia.pollisMath`, with a request such as
+//   {op: 'render', dir, formulas: [{key, tex, display}]}.
 // The workbench gets the script's answer. A process starts with the first request and quits after ten minutes without one.
 
 import * as child_process from 'child_process'
@@ -159,12 +162,14 @@ export function activate(context: vscode.ExtensionContext, executableFeature: Ex
     const alertStatistics = new HiddenJulia(context, executableFeature, 'alert_stats.jl', 'the statistics of the alerts')
     const eventStudies = new HiddenJulia(context, executableFeature, 'event_studies.jl', 'the event studies')
     const pdfTools = new HiddenJulia(context, executableFeature, 'pdf_tools.jl', 'the Poppler tools of the PDF Viewer')
+    const math = new HiddenJulia(context, executableFeature, 'math_tools.jl', 'the formulas of the documentation browser')
     context.subscriptions.push(
         vscode.commands.registerCommand('language-julia.pollisAlertStatistics', (request: Answer) => alertStatistics.answer(request)),
         vscode.commands.registerCommand('language-julia.pollisEventStudies', (request: Answer) => eventStudies.answer(request)),
         vscode.commands.registerCommand('language-julia.pollisEventStudiesProgress', (token: string) => eventStudies.progress(token)),
         vscode.commands.registerCommand('language-julia.pollisPdfSample', (request: Answer) => pdfTools.answer(request)),
         vscode.commands.registerCommand('language-julia.pollisPoppler', (request: Answer) => pdfTools.answer(request)),
-        { dispose: () => { alertStatistics.stop(); eventStudies.stop(); pdfTools.stop() } }
+        vscode.commands.registerCommand('language-julia.pollisMath', (request: Answer) => math.answer(request)),
+        { dispose: () => { alertStatistics.stop(); eventStudies.stop(); pdfTools.stop(); math.stop() } }
     )
 }

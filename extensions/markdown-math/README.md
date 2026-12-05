@@ -1,5 +1,5 @@
 # Markdown Math
 
-**Notice:** This extension is bundled with Visual Studio Code. It can be disabled but not uninstalled.
+**Notice:** This extension is bundled with Pollis. It can be disabled but not uninstalled.
 
-Adds math rendering using [KaTeX](https://katex.org) to VS Code's built-in markdown preview and markdown cells in notebooks.
+Colours math in Markdown files, and holds the setting `markdown.math.enabled`. The math of the Markdown preview and of the Markdown cells of notebooks is typeset by Tectonic, through the Julia extension.

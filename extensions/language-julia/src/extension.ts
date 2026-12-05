@@ -22,6 +22,7 @@ import * as pollisEncyclopediaTexts from './pollisEncyclopediaTexts'
 import * as pollisKnowledgeBase from './pollisKnowledgeBase'
 import * as pollisDuckDB from './pollisDuckDB'
 import * as pollisDocuments from './pollisDocuments'
+import * as mathHost from './math/mathHost'
 import * as pollisHiddenJulia from './pollisHiddenJulia'
 import * as pollisLlamaServer from './pollisLlamaServer'
 import * as pollisModels from './pollisModels'
@@ -116,6 +117,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
         // POLLIS: OnlineStats.jl for the alerts on statistical conditions, EventStudies.jl for the event studies.
         pollisHiddenJulia.activate(context, executableFeature)
+        // POLLIS: the formulas of the Markdown preview and of notebooks' Markdown cells, typeset by Tectonic
+        mathHost.activate(context)
         // POLLIS: the package vignettes, compiled with PollisTeX when Help > Documentation > Packages opens one.
         pollisDocuments.activate(context, executableFeature)
         // POLLIS: the evaluation of Evaluate Answering Models, with RAGTools.jl.
@@ -187,6 +190,8 @@ export async function activate(context: vscode.ExtensionContext) {
                 return await installJuliaOrJuliaupTask(executableFeature.taskRunner, customCommand)
             },
             executeInREPL: repl.executeInREPL,
+            // POLLIS: the plugin of the Markdown preview, as package.json contributes markdown.markdownItPlugins
+            extendMarkdownIt: mathHost.extendMarkdownIt,
         }
 
         console.debug(`[julia activation] total: ${(performance.now() - activateStart).toFixed(1)}ms`)

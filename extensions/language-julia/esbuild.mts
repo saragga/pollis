@@ -44,9 +44,12 @@ async function main() {
         logLevel: 'warning',
         plugins: [esbuildProblemMatcherPlugin],
     })
-    // Pollis: the notebook renderer of maps, which runs in the notebook's page as an ES module
+    // Pollis: the notebook renderers of maps and of formulas, which run in the notebook's page as ES modules
     const rendererCtx = await esbuild.context({
-        entryPoints: [{ in: 'src/renderers/pollisMapRenderer.mts', out: 'pollisMapRenderer' }],
+        entryPoints: [
+            { in: 'src/renderers/pollisMapRenderer.mts', out: 'pollisMapRenderer' },
+            { in: 'src/renderers/pollisMathRenderer.mts', out: 'pollisMathRenderer' },
+        ],
         bundle: true,
         format: 'esm',
         minify: production,

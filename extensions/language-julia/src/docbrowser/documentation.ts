@@ -4,6 +4,8 @@ import * as vscode from 'vscode'
 import { constructCommandString, onEvent, registerCommand } from '../utils'
 import * as repl from '../interactive/repl'
 import { hoverMarkdown, HoveredName, nameAt } from './hoverName'
+import { Formula, formulaOf, svgOf, toTypeset, typeset } from '../math/mathCache'
+import { mathSyntax, sourceHtml, typesetHtml } from '../math/mathSyntax'
 
 const DOC_NO_REPL_MESSAGE =
     'Documentation is looked up from the Julia REPL. Start the Julia REPL (and load the relevant packages), then search again.'
@@ -121,14 +123,28 @@ function openArgs(href: string) {
     return { uri, line }
 }
 
+/** What rendering a page collects: the formulas that have no SVG yet. */
+interface MathEnv {
+    readonly missing: Formula[]
+}
+
+/** A formula of the documentation browser: its SVG when typeset, else its source, noted in `env` to be typeset. */
+function browserFormula(tex: string, display: boolean, env: unknown): string {
+    const formula = formulaOf(tex, display)
+    const svg = svgOf(formula)
+    if (svg) {
+        return typesetHtml(svg, display)
+    }
+    const missing = (env as MathEnv | undefined)?.missing
+    if (missing && toTypeset(formula) && !missing.some((other) => other.key === formula.key)) {
+        missing.push(formula)
+    }
+    return sourceHtml(tex, display)
+}
+
+// POLLIS: the formulas are typeset by Tectonic (math/), not KaTeX
 const md = new markdownit()
-    .use(
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        require('@traptitech/markdown-it-katex'),
-        {
-            output: 'html',
-        }
-    )
+    .use((md) => mathSyntax(md, browserFormula))
     .use(
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         require('markdown-it-footnote')
@@ -239,7 +255,7 @@ class DocumentationViewProvider implements vscode.WebviewViewProvider {
             return
         }
         const content = docAsMD.trim() === '' ? `No documentation found for \`${word}\`.` : docAsMD
-        this.setHTML(this.createWebviewHTML(content))
+        this.showPage(content)
     }
 
     async getDocumentationFromWord(word: string): Promise<string | undefined> {
@@ -270,7 +286,31 @@ class DocumentationViewProvider implements vscode.WebviewViewProvider {
             return
         }
         const content = docAsMD.trim() === '' ? `No documentation found for \`${word}\`.` : docAsMD
-        this.setHTML(this.createWebviewHTML(content))
+        this.showPage(content)
+    }
+
+    /** Shows `markdown` as a new page, then draws it again once the formulas it shows as their source are typeset. */
+    private showPage(markdown: string) {
+        const env: MathEnv = { missing: [] }
+        const html = this.createWebviewHTML(markdown, env)
+        this.setHTML(html)
+        if (env.missing.length) {
+            this.typesetPage(markdown, html, env)
+        }
+    }
+
+    /** Typesets the formulas of the page `html`, and draws it again, in its place in the history, if any were typeset. */
+    private async typesetPage(markdown: string, html: string, env: MathEnv) {
+        const typesetKeys = await typeset(env.missing, () => this.backStack.includes(html))
+        const index = this.backStack.lastIndexOf(html)
+        if (!typesetKeys.length || index < 0) {
+            return
+        }
+        const redrawn = this.createWebviewHTML(markdown)
+        this.backStack[index] = redrawn
+        if (index === this.backStack.length - 1 && this.view) {
+            this.view.webview.html = redrawn
+        }
     }
 
     private setTransientHTML(markdown: string) {
@@ -285,8 +325,8 @@ class DocumentationViewProvider implements vscode.WebviewViewProvider {
         return range ? editor.document.getText(range) : undefined
     }
 
-    createWebviewHTML(docAsMD: string) {
-        const docAsHTML = md.render(docAsMD)
+    createWebviewHTML(docAsMD: string, env: MathEnv = { missing: [] }) {
+        const docAsHTML = md.render(docAsMD, env)
 
         const extensionPath = this.context.extensionPath
 
@@ -305,13 +345,6 @@ class DocumentationViewProvider implements vscode.WebviewViewProvider {
         const documenterStylesheetcss = this.view.webview.asWebviewUri(
             vscode.Uri.file(path.join(extensionPath, 'libs', 'documenter', 'documenter-vscode.css'))
         )
-        const katexcss = this.view.webview.asWebviewUri(
-            vscode.Uri.file(path.join(extensionPath, 'libs', 'katex', 'katex.min.css'))
-        )
-
-        const webfontjs = this.view.webview.asWebviewUri(
-            vscode.Uri.file(path.join(extensionPath, 'libs', 'webfont', 'webfont.js'))
-        )
 
         return `
     <html lang="en" class='theme--documenter-vscode'>
@@ -324,17 +357,7 @@ class DocumentationViewProvider implements vscode.WebviewViewProvider {
         <link href=${fontawesomecss} rel="stylesheet" type="text/css" />
         <link href=${solidcss} rel="stylesheet" type="text/css" />
         <link href=${brandscss} rel="stylesheet" type="text/css" />
-        <link href=${katexcss} rel="stylesheet" type="text/css" />
         <link href=${documenterStylesheetcss} rel="stylesheet" type="text/css">
-
-        <script type="text/javascript">
-            WebFontConfig = {
-                custom: {
-                    families: ['KaTeX_AMS', 'KaTeX_Caligraphic:n4,n7', 'KaTeX_Fraktur:n4,n7','KaTeX_Main:n4,n7,i4,i7', 'KaTeX_Math:i4,i7', 'KaTeX_Script','KaTeX_SansSerif:n4,n7,i4', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4', 'KaTeX_Typewriter'],
-                    urls: ['${katexcss}']
-                },
-            }
-        </script>
 
         <style>
         html, body {
@@ -427,8 +450,6 @@ class DocumentationViewProvider implements vscode.WebviewViewProvider {
             outline-offset: 0px;
         }
         </style>
-
-        <script src=${webfontjs}></script>
     </head>
 
     <body>

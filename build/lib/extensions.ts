@@ -622,7 +622,6 @@ const esbuildMediaScripts = [
 	'ipynb/esbuild.notebook.mts',
 	'markdown-language-features/esbuild.notebook.mts',
 	'markdown-language-features/esbuild.webview.mts',
-	'markdown-math/esbuild.notebook.mts',
 	'notebook-renderers/esbuild.notebook.mts',
 	'simple-browser/esbuild.webview.mts',
 ];
