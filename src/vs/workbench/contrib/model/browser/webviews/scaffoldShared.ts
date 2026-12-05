@@ -781,7 +781,7 @@ export const stepsCss = `.step-head { display: flex; align-items: center; gap: 1
 		.step-pane.codes-only .step-pane > .step-head .illus-chevron .chevron-one { display: block; }
 		.step-pane.codes-only .step-pane > .step-head .illus-chevron .chevron-all { display: none; }
 		/* The heading of a part of the steps, above its first step */
-		.step-part { margin: 28px 0 12px 0; padding-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vscode-descriptionForeground); border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35)); }
+		.step-part { margin: 28px 0 12px 0; padding-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vscode-descriptionForeground); border-bottom: 1px solid color-mix(in srgb, var(--vscode-foreground) 35%, transparent); }
 		.step-part:first-child { margin-top: 0; }
 		/* The tick boxes in the colours of the theme, as the browser's own stay white */
 		input[type=checkbox] { appearance: none; -webkit-appearance: none; box-sizing: border-box; position: relative; width: 14px; height: 14px; margin: 0; flex-shrink: 0; vertical-align: -2px; border: 1px solid var(--vscode-descriptionForeground); border-radius: 3px; background: var(--vscode-button-secondaryBackground); cursor: pointer; }

@@ -18,7 +18,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.14"
+minimum = "0.1.15"
 
 [[wikis]]
 name = "Overview"

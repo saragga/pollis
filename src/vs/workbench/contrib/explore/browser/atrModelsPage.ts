@@ -429,12 +429,14 @@ function knownModels(): IKnownModel[] {
 	const manuscriptAndPrint = localize('atrModels.manuscriptAndPrint', "Manuscript and Print");
 	const printLanguages = [localize('atrModels.french', "French"), localize('atrModels.spanish', "Spanish"), localize('atrModels.german', "German"), localize('atrModels.english', "English"), localize('atrModels.corsican', "Corsican"), localize('atrModels.catalan', "Catalan"), localize('atrModels.latin', "Latin"), localize('atrModels.italian', "Italian")];
 	const printPeriod = localize('atrModels.printPeriod', "16th to 21st century");
-	const catmusPrint = (file: string, size: string, record: string): IKnownModel => ({
+	const catmusPrint = (file: string, size: string, record: string, weights?: number): IKnownModel => ({
 		file, kind: 'recognition', name: `CATMuS-Print [${size}]`, material: print, languages: printLanguages, script: latin, period: printPeriod,
 		// Its record says only that it was trained on the data of several projects, published as no corpus
 		source: 'Zenodo', url: `https://zenodo.org/records/${record}`, paper: 'GCR2023a',
 		// Each was published once, in January 2024
 		lexicon: false, year: 2024,
+		// Its tensors, counted by Seshat.jl's weight_tensors, for those counted
+		...(weights === undefined ? {} : { weights }),
 	});
 	return [
 		{
@@ -512,7 +514,7 @@ function knownModels(): IKnownModel[] {
 			year: 2026,
 			yearHint: localize('atrModels.ppocrYear', "Published on Zenodo on 4 August 2026, its newest version; Kraken's default recognition model since Kraken 7.3, of 4 December 2026. Pollis's default recognition model is CATMuS Medieval, which Seshat.jl runs"),
 		},
-		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716'),
+		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716', 5721725),
 		catmusPrint('catmus-print-fondue-small-2024-01-31.mlmodel', 'Small', '10602307'),
 		catmusPrint('catmus-print-fondue-tiny-2024-01-31.mlmodel', 'Tiny', '10602357'),
 		...tesseractModels(),
