@@ -84,7 +84,8 @@ Photorealistic 3D cities & The Maps JavaScript API, \dcite{Goo2026a}{Google (202
 \end{tabularx}
 \end{center}
 ECharts, MapLibre GL JS and MapillaryJS are bundled with Pollis, in the folder \file{libs} of the Julia extension, so
-they draw without the internet; the base maps of MapLibre and the Google maps need it.
+they draw without the internet; the base maps of MapLibre and the Google maps need it. Two other chart libraries are
+bundled beside ECharts, Plotly and Vega, for the charts of other Julia packages (\S\ref{sec:chartlibs}).
 
 \section{Charts: ECharts}\label{sec:charts}
 ECharts describes a chart as one JSON object, its \emph{option}: the series to draw and how, the axes, the legend,
@@ -150,7 +151,7 @@ A Pluto notebook, as with \ui{Pluto} & The cell's output & The cell's output, Ma
 \end{tabularx}
 \end{center}
 The \ui{Plots} tab also draws pictures of other kinds that a Julia package shows: PNG, SVG and GIF images, Vega and
-Vega-Lite charts, and Plotly charts.
+Vega-Lite charts, and Plotly charts (\S\ref{sec:chartlibs}).
 
 \subsection{When memory is short}\label{sec:memory}
 Charts and maps shown from the Julia REPL do not cost the same memory.
@@ -198,6 +199,51 @@ Pollis both the page and the map's JSON, of the type \file{application/vnd.polli
 \file{pollis/map}. Pollis reads \ui{Plots: Show Maps In} and opens the page in its browser or in the external viewer,
 or draws the JSON in the \ui{Plots} tab. Notebooks and Pluto notebooks draw every map in the cell's output, whatever the setting.
 
+\section{The three chart libraries: ECharts, Plotly and Vega}\label{sec:chartlibs}
+Pollis bundles three JavaScript libraries that draw charts, in the folder \file{libs} of the Julia extension. Only
+ECharts is Pollis's choice; Plotly and Vega came with the Julia extension of VS Code, on which Pollis's is built, so
+that the charts of the Julia packages written for them show in the \ui{Plots} tab.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}p{0.25\linewidth}p{0.22\linewidth}L@{}}
+\toprule
+\textbf{Library} & \textbf{Versions} & \textbf{Julia packages} & \textbf{Where Pollis uses it}\\
+\midrule
+Apache ECharts & 6.0.0 & ECharts.jl; PollisECharts.jl, to come & The charts of the panels of Pollis and its
+  toolboxes (\S\ref{sec:charts}): in the \ui{Plots} tab with the copy in \file{libs/echarts}, in notebook and Pluto
+  cells with the copy each chart of ECharts.jl carries\\
+Plotly.js & 2.35.3 & PlotlyJS.jl and PlotlyBase.jl; Plots.jl with its plotly backend & Plotly charts shown in the
+  \ui{Plots} tab. No panel of Pollis or of its toolboxes draws with it\\
+Vega and Vega-Lite & Vega 5.33.1, 4.4.0 and 3.3.1; Vega-Lite 5.23.0, 4.17.0, 3.4.0 and 2.7.0; vega-embed 6.29.0 &
+  VegaLite.jl and Vega.jl & Vega and Vega-Lite charts shown in the \ui{Plots} tab. No panel of Pollis or of its
+  toolboxes draws with it\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The panels are counted on 5 December 2026. Plotly.js is at \url{https://github.com/plotly/plotly.js}, Vega at
+\url{https://github.com/vega/vega} and Vega-Lite at \url{https://github.com/vega/vega-lite}.
+
+\subsection{How the \ui{Plots} tab picks a library}
+A value shown in the Julia REPL is offered in every format its package can write, the richest first: Vega-Lite 5 down
+to 2, Vega 5 down to 3, Plotly, a map of \file{Pollis.webmap}, HTML, and then images. The \ui{Plots} tab draws the
+first it knows, each with its library from \file{libs}: a Plotly chart, of the type
+\file{application/vnd.plotly.v1+json}, with Plotly.js; a chart of the type \file{application/vnd.vegalite.v5+json}
+or \file{application/vnd.vega.v5+json}, and the earlier versions, with Vega through vega-embed. A chart of ECharts.jl
+comes as HTML, and the tab draws it with its own copy of ECharts.
+
+A Vega or Vega-Lite chart names the version it was written for, which is why there are several. Vega-Lite 2 is drawn
+with Vega 3, Vega-Lite 3, 4 and 5 with Vega 5, and a Vega chart with the Vega of its version. VegaLite.jl writes
+Vega-Lite 5 today; the older versions serve charts written before.
+
+\subsection{Where they are not used}
+\begin{itemize}
+  \item \textbf{Jupyter notebooks}: a cell sends every format of its value, but Pollis has no notebook renderer for
+    Plotly or Vega, so a cell shows such a chart in another format its package gives, such as HTML or an image. The
+    copies in \file{libs} serve the \ui{Plots} tab only.
+  \item \textbf{Pollis's own pages}: the charts of the pages of Pollis, such as Evaluate Answering Models and Benchmark
+    Answering Models, are drawn in SVG by the pages themselves, with none of the three.
+\end{itemize}
+
 \section{When ECharts is not enough}\label{sec:beyond}
 Some pictures need a library made for them, and the panels that use one open a page of their own in Pollis's browser.
 \begin{itemize}
@@ -233,6 +279,11 @@ Some pictures need a library made for them, and the panels that use one open a p
 \file{extensions/language-julia/src/interactive/plots.ts} & The \ui{Plots} tab: each kind of picture it draws, and
   ECharts.jl's charts drawn with the tab's own copy of ECharts\\
 \file{extensions/language-julia/libs/echarts} & ECharts 6.0.0\\
+\file{extensions/language-julia/libs/plotly} & Plotly.js 2.35.3\\
+\file{extensions/language-julia/libs/vega-3}, \file{vega-4}, \file{vega-5}, \file{vega-lite-2} to \file{vega-lite-5},
+  \file{vega-embed} & Vega, Vega-Lite and vega-embed, for the \ui{Plots} tab\\
+\file{extensions/language-julia/scripts/packages/VSCodeServer/src/display.jl} & The formats a value of the REPL is
+  offered in, the richest first\\
 \file{extensions/language-julia/libs/maplibre}, \file{.../libs/mapillary} & MapLibre GL JS 5.24.0, MapillaryJS 4.1.2\\
 \file{extensions/language-julia/scripts/terminalserver/Pollis.jl} & \file{Pollis.webmap}, \file{Pollis.layer},
   \file{Pollis.tiles}, \file{Pollis.streetview}, and the pages of the maps\\
