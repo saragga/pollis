@@ -257,7 +257,7 @@ export function registerScaffoldWebviewHandlers(
 				}
 				// A step of a Time Arrow panel goes after the steps before it; a Next Step of a Classical one after its Code Example
 				const ordered = msg.before
-					? await withStepsFirst({ code: msg.code, target: msg.target, before: msg.before, stepCode: msg.stepCode, name: msg.name ?? '', box: msg.box ?? '' }, panelId, webviewInput.webview, commandService)
+					? await withStepsFirst({ code: msg.code, target: msg.target, before: msg.before, stepCode: msg.stepCode, name: msg.name ?? '', box: msg.box ?? '' }, panelId, webviewInput.webview, commandService, { fileService, pathService })
 					: await withExampleFirst(msg, webviewInput.webview, commandService);
 				const code = pkgStatus.withPackageCheck(ordered, msg.target);
 				if (msg.target === 'newFile') {

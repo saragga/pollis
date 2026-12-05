@@ -344,6 +344,9 @@ const PPOCR_LANGUAGES: readonly string[] = [
 	'Romanian', 'Russian', 'Serbian (Cyrillic)', 'Slovak', 'Slovenian', 'Spanish', 'Swedish', 'Syriac', 'Ukrainian', 'Urdu', 'Yiddish',
 ];
 
+/** The newest version of Kraken, the engine the Engine column names for the models it runs. */
+const KRAKEN_NEWEST = { version: '7.3', date: new Date(2026, 11, 4) };
+
 /** The newest version of Tesseract, and the version Pollis runs, that of Tesseract_jll. */
 const TESSERACT_NEWEST = { version: '5.5.5', date: new Date(2026, 10, 26) };
 const TESSERACT_RUN = { version: '5.1.0', date: new Date(2022, 2, 1) };
@@ -371,14 +374,14 @@ function tesseractModels(): IKnownModel[] {
 		fewest[4].toLocaleString(), plain(fewest[1]), fewest[0], most[4].toLocaleString(), plain(most[1]), most[0], count('chi_sim.traineddata'), count('script/HanS.traineddata'), count('chi_tra.traineddata'), count('script/HanT.traineddata'));
 	const sizes = TESSDATA_BEST.map(([, , , bytes]) => bytes);
 	const list = 'https://tesseract-ocr.github.io/tessdoc/Data-Files-in-different-versions.html';
-	// Each named with the newest version of the engine, as BLLA with the release of Kraken that has it
+	// Each named without the version of the engine, which the Engine column gives
 	return [
 		{
 			// Its layout analysis finds the columns, blocks and lines by rules with parameters, from the tab-stops of the page
 			file: 'tesseract-layout-analysis',
 			kind: 'segmentation',
 			engine: 'tesseract',
-			name: localize('atrModels.tesseractLayoutName', "Tesseract Layout Analysis {0}", TESSERACT_NEWEST.version),
+			name: localize('atrModels.tesseractLayoutName', "Tesseract Layout Analysis"),
 			material: print,
 			languages: [],
 			source: 'Tesseract',
@@ -394,7 +397,7 @@ function tesseractModels(): IKnownModel[] {
 			file: 'tessdata_best',
 			kind: 'recognition',
 			engine: 'tesseract',
-			name: `Tesseract tessdata_best ${TESSERACT_NEWEST.version}`,
+			name: 'Tesseract tessdata_best',
 			material: print,
 			languages,
 			scripts,
@@ -457,9 +460,9 @@ function knownModels(): IKnownModel[] {
 			file: 'blla.mlmodel',
 			kind: 'segmentation',
 			// Kraken's default segmentation model, BLLA (baseline layout analysis), as Kraken 7.2 has it, the release
-			// Seshat.jl downloads it from; its name links to the work that describes its method. Seshat.jl downloads it into
-			// kiessling-2020, its name before
-			name: 'BLLA (Kraken 7.2)',
+			// Seshat.jl downloads it from; its name links to the work that describes its method, and the Engine column gives
+			// the version of Kraken. Seshat.jl downloads it into kiessling-2020, its name before
+			name: 'BLLA',
 			folder: 'kiessling-2020',
 			material: manuscriptAndPrint,
 			languages: [],
@@ -849,10 +852,10 @@ function rowTexts() {
 		segmentationOnly: localize('atrModels.segmentationOnly', "A segmentation model only: it finds the lines a recognition model reads"),
 		segmentationTask: localize('atrModels.segmentationTask', "Segmentation"),
 		recognitionTask: localize('atrModels.recognitionTask', "Recognition"),
-		kraken: localize('atrModels.kraken', "Kraken"),
-		tesseract: localize('atrModels.tesseract', "Tesseract"),
-		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019)"),
-		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007), which Pollis runs through Tesseract_jll"),
+		kraken: localize('atrModels.krakenVersion', "Kraken {0}", KRAKEN_NEWEST.version),
+		tesseract: localize('atrModels.tesseractVersion', "Tesseract {0}", TESSERACT_NEWEST.version),
+		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019): {0}, of {1}, its newest version. Seshat.jl ports Kraken 7.2, which Step 5.1 of the Transcription panel runs", KRAKEN_NEWEST.version, KRAKEN_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })),
+		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007): {0}, of {1}, its newest version. Pollis runs Tesseract {2}, through Tesseract_jll", TESSERACT_NEWEST.version, TESSERACT_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), TESSERACT_RUN.version),
 		seshatEngine: localize('atrModels.seshatEngine', "A model fine-tuned by Seshat.jl, which runs it in Julia"),
 		noLexicon: localize('atrModels.noLexicon', "A segmentation model reads no text, so it has no lexicon"),
 		kindGuessed: localize('atrModels.kindGuessed', "Read from the name of the file: PollisATR records the kind once the Transcription panel loads the model"),
@@ -1229,7 +1232,7 @@ function pageHtml(rows: number): string {
 		],
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
-			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to: Kraken, Tesseract, or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
+			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to, with its newest version: Kraken or Tesseract, or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskHint', "Segmentation for a model that finds the lines of a page, Recognition for one that reads each line"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "How it finds or reads the lines: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcription panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },

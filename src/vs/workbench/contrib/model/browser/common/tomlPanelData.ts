@@ -580,6 +580,8 @@ function stepInputs(value: unknown): IModelInput[] {
 			// A text greyed in the empty field in place of its default, and OK beside the field that runs its step
 			...(asText(input.placeholder) ? { placeholder: asText(input.placeholder) } : {}),
 			...(input.okRuns === true ? { okRuns: true } : {}),
+			// A text area whose lines wrap, for prose
+			...(input.wrap === true ? { wrap: true } : {}),
 		};
 	});
 }
@@ -646,6 +648,7 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		...(step.optional === true ? { optional: true } : {}),
 		...(step.optional === true && asText(step.optionalNote) ? { optionalNote: asText(step.optionalNote) } : {}),
 		...(step.runFirst === false ? { runFirst: false } : {}),
+		...(step.runFirst === false && asTexts(step.runFirstFor).length ? { runFirstFor: asTexts(step.runFirstFor) } : {}),
 		...(asTexts(step.runWhen).length ? { runWhen: asTexts(step.runWhen) } : {}),
 		...(step.runAllAlways === true ? { runAllAlways: true } : {}),
 		...(asText(step.runAllWith) ? { runAllWith: asText(step.runAllWith) } : {}),

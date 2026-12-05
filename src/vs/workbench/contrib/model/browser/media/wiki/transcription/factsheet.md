@@ -109,12 +109,14 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `by_line(readings)` | A reading line by line, each line's text under its page's name and number, for Steps 4.3, 5.1 and 5.5 |
 | `system_rates(readings, truth)`, `show_rates(rows)` | The character and word error rates of each reading against the benchmark, over the pages, or the lines of Step 5.2, it shares with it, and the table they make, for Steps 4.3 and 5.5 |
 | `compare_systems(path, systems, truth; line_systems, vision_systems, lines, line_truth)` | The error rates of every system, printed and written to the file of Step 5.5, with, for the lines of Step 5.2, each system's reading |
-| `kraken_pages(images, folder; format)` | BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2 in Python, on the page images, writing ALTO or PAGE files; Python, Kraken 7.2 and PyTorch are installed the first time by `CondaPkg`, for Step 5.1 |
+| `kraken_pages(images, folder; format)` | BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2 in Python, on the page images, writing ALTO or PAGE files; Kraken 7.2 runs in a Python environment of the user's own, found by `kraken_command`, for Step 5.1 |
+| `kraken_command()` | The `kraken` program of the user's own Python environment with Kraken 7.2 (`pip install kraken==7.2`): `ENV["SESHAT_KRAKEN"]`, else the one on the PATH; an error when there is none |
 | `kraken_readings(files, folder; format)` | CATMuS Medieval 1.6.2, run by Kraken 7.2, on the lines of the benchmark's ALTO or PAGE files, for Step 5.1 |
 | `line_scores(found, truth; threshold)` | The lines found against the lines of a ground truth, matched by the intersection over union of their outlines: matched, missed, extra, split and merged, precision, recall and F1, for Step 4.4 |
 | `confusions(compared)` | Each character of a ground truth read as another, missed, or read where there is none, with how many times, the most frequent first, for Step 4.5 |
+| `line_instructions(description; transcription)` | The Instructions to the Model of Step 5.2 when the field is left empty, written from the document's description (language, script, period, material) and the benchmark's Kind of Transcription |
 | `write_line_images(folder, pages; instructions, count)` | A sample of the lines of a ground truth cut out as images, with the instructions every vision-language model receives, for Step 5.2 |
-| `line_image_count(folder)`, `show_line_images(lines, folder)` | How many line images Step 5.2 wrote, an error when none, and each with its page and line, printed, for Steps 5.2 to 5.4 |
+| `line_image_count(folder)`, `show_line_images(lines, folder)` | How many line images Step 5.2 wrote, an error when none; and how many, from how many pages, with the instructions, printed, for Steps 5.2 to 5.4 |
 | `vision_read(url, folder)` | The line images of a folder read by a vision-language model behind an OpenAI-compatible API, such as a llama-server of Pollis, for Step 5.3 |
 | `line_readings(folder, file)` | The readings of the line images of a folder by page and line, written by a coding agent or by `vision_read`, for Steps 5.3 and 5.4 |
 | `show_line_readings(readings, lines, truth)` | The first line images, each with its reading and the benchmark's text, printed, for Steps 5.3 and 5.4 |

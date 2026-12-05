@@ -295,6 +295,8 @@ export interface IModelInput {
 	 * Enter does the same. On a file input, OK, Enter or Choose... runs the step once the file is taken.
 	 */
 	readonly okRuns?: boolean;
+	/** Of a text area under its label: its lines wrap at its width, for prose rather than code. */
+	readonly wrap?: boolean;
 }
 
 /**
@@ -487,6 +489,11 @@ export interface IModelStep {
 	readonly optionalNote?: string;
 	/** False for a step that a later step never runs first: it runs only when it is run, as an optional step most skip. */
 	readonly runFirst?: boolean;
+	/**
+	 * Of a step with `runFirst` false: the ids of the later steps that do run it first, as those that use what it writes
+	 * and that run only when they are run themselves.
+	 */
+	readonly runFirstFor?: readonly string[];
 	/**
 	 * Conditions on the inputs (`id=a|b`, several joined by `&`), one of which must hold for the step to run first for a
 	 * later step or with Run All, as when it has something to work on; while none holds it runs only when it is run.

@@ -12,6 +12,7 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IQuickInputService, IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IModelPackage, IModelPaper, IModelNotebook, IModelWiki, IModelVideo, IModelReference } from '../common/model.types.js';
 import { URI } from '../../../../../base/common/uri.js';
+import { joinPath } from '../../../../../base/common/resources.js';
 import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { disposableTimeout } from '../../../../../base/common/async.js';
@@ -368,12 +369,17 @@ function newBatch(repl: 'julia' | 'duckdb', codes: readonly string[], expected: 
 	return batch;
 }
 
-/** Record `codes` as sent now to a REPL, in one go whose text holds `expected`, and tell the pages, whose code boxes show them running. */
+/**
+ * Record `codes` as sent now to a REPL, in one go whose text holds `expected`, and tell the pages, whose code boxes show
+ * them running; the codes of a batch of several Julia codes wait until `Pollis.run_first` says which part runs
+ * (`noteRunPart`), so that only that one shows running.
+ */
 function recordReplRuns(repl: 'julia' | 'duckdb', codes: readonly string[], expected: string): IReplBatch {
 	const batch = newBatch(repl, codes, expected);
 	const runs = repl === 'julia' ? replExamples.ran : duckdbRuns;
+	const state: ReplRunState = repl === 'julia' && codes.length > 1 ? 'waiting' : 'running';
 	for (const code of codes) {
-		runs.set(trimmedCode(code), { time: batch.time, state: 'running', batch: batch.id, ...(codes.length === 1 ? { started: batch.time } : {}) });
+		runs.set(trimmedCode(code), { time: batch.time, state, batch: batch.id, ...(codes.length === 1 ? { started: batch.time } : {}) });
 	}
 	runsChanged();
 	return batch;
@@ -610,7 +616,7 @@ export async function withExampleFirst(msg: { code: string; setup?: string; targ
 async function followReplSession(commandService: ICommandService): Promise<void> {
 	const session = await commandService.executeCommand<number>('language-julia.replSession') ?? 0;
 	if (replExamples.session !== session) {
-		const stopped = [...replExamples.ran].filter(([, run]) => run.state === 'running').map(([code, run]): [string, IReplRun] => [code, { time: run.time, state: 'stopped', batch: run.batch }]);
+		const stopped = [...replExamples.ran].filter(([, run]) => run.state === 'running' || run.state === 'waiting').map(([code, run]): [string, IReplRun] => [code, { time: run.time, state: 'stopped', batch: run.batch }]);
 		replExamples = { session, codes: new Set(), steps: new Map(), ran: new Map(stopped), version: replExamples.version };
 		pendingBatches = pendingBatches.filter(batch => batch.repl !== 'julia');
 		runsChanged();
@@ -631,13 +637,20 @@ export interface IStepsRunMessage {
 	readonly box: string;
 }
 
+/** Where the Julia REPL finds the code of a run of several steps, written to a file: in `~/.pollis/repl`. */
+export interface IRunFileTarget {
+	readonly fileService: IFileService;
+	readonly pathService: IPathService;
+}
+
 /**
  * The code to send for a step of a Time Arrow panel, which uses the results of the steps before it: a new file,
  * notebook or Pluto notebook gets all of them, then the code. The Julia REPL gets only those from the first step it
  * has not run as it is now, so that a later input, as a threshold, does not run a slow earlier step again. A step run
- * by itself leaves the steps after it to be run again.
+ * by itself leaves the steps after it to be run again. With `runFile`, the `Pollis.run_first` call of several steps
+ * goes to a file the REPL reads, so that the REPL shows one short line in place of all their code.
  */
-export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, webview: { postMessage(message: unknown): void }, commandService: ICommandService): Promise<string> {
+export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, webview: { postMessage(message: unknown): void }, commandService: ICommandService, runFile?: IRunFileTarget): Promise<string> {
 	const repl = msg.target === 'juliaRepl';
 	let first = 0;
 	if (repl) {
@@ -664,10 +677,26 @@ export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, web
 	if (!repl) { return withoutRepeatedImports(`${setup}\n\n${msg.code}`); }
 	const name = from === to ? `Step ${from}` : `Steps ${from} to ${to}`;
 	// Each step a piece of its own, so that the REPL says which one stopped with an error (Pollis.RunError)
-	const code = `Pollis.run_first([${steps.map(before => juliaRawString(before.code)).join(', ')}], ${juliaRawString(msg.code)}; first = ${juliaRawString(name)}, then = ${juliaRawString(msg.name)})`;
+	const call = `Pollis.run_first([${steps.map(before => juliaRawString(before.code)).join(', ')}], ${juliaRawString(msg.code)}; first = ${juliaRawString(name)}, then = ${juliaRawString(msg.name)})`;
+	const code = runFile ? await runFirstFromFile(call, runFile) ?? call : call;
 	recordReplRuns('julia', [...steps.map(before => before.code), msg.code], code);
 	return code;
 }
+
+/**
+ * `Pollis.run_first(file)`, which reads the call `call` from `file`, written now in `~/.pollis/repl` under a name of its
+ * own, and removes it; or nothing when it cannot be written, for the call to be sent as it is.
+ */
+async function runFirstFromFile(call: string, target: IRunFileTarget): Promise<string | undefined> {
+	try {
+		const file = joinPath(await target.pathService.userHome(), '.pollis', 'repl', `run-first-${Date.now()}-${++runFileCount}.jl`);
+		await target.fileService.writeFile(file, VSBuffer.fromString(call));
+		return `Pollis.run_first(${juliaRawString(file.fsPath)})`;
+	} catch {
+		return undefined;
+	}
+}
+let runFileCount = 0;
 
 /** Code joined from several steps, each `using` or `import` line at the start of a line kept only where it first comes. */
 function withoutRepeatedImports(code: string): string {

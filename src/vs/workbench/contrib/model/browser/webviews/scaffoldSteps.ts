@@ -85,7 +85,8 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
  * `own` (the step's own code, not an action), `group` (the row of a Minimal panel whose steps it is among, or empty for
  * those of the panel), `needs` (the places of the steps that run before it, or null for all those before it), `name`
  * (what Julia calls it), `when`, `sets` (the route of a sub-step, `id=value`, or empty), `alone` (a step that runs only
- * when it is run, never first for a later one), `optional` (left out by Run All's Required Steps Only unless `always`),
+ * when it is run, never first for a later one), `firstFor` (the places of the later steps that run it first all the
+ * same), `optional` (left out by Run All's Required Steps Only unless `always`),
  * `runWhen` (conditions, one of which must hold for it to run first or with Run All; none, always), `with` (the choice
  * of Run All it needs, All Steps with it, or empty) and `code`, a function that gives its lines as the scaffold's
  * `codeLine` does.
@@ -127,14 +128,14 @@ export function stepCodeJs(): string {
 		}
 		// The code of the steps before the step at place step, in their order: those of the panel, or of a row of a Minimal
 		// panel; only the steps placed in needs, for a step that names those it needs; of sub-steps that are alternatives,
-		// only those of the route chosen; never a step that runs alone, only when it is run (an optional step most skip), nor
-		// one that has nothing to work on yet (runWhen)
+		// only those of the route chosen; never a step that runs alone, only when it is run (an optional step most skip),
+		// unless it runs first for the step whose box is run, owner; nor one that has nothing to work on yet (runWhen)
 		function runsNow(entry) {
 			return !entry.runWhen.length || entry.runWhen.some(function(when) { return whenHolds({ dataset: { when: when } }); });
 		}
-		function stepsBefore(step, group, needs) {
+		function stepsBefore(step, group, needs, owner) {
 			return STEP_CODE.filter(function(entry) {
-				return entry.own && !entry.alone && runsNow(entry) && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
+				return entry.own && (!entry.alone || entry.firstFor.indexOf(owner) >= 0) && runsNow(entry) && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
 					&& (!entry.sets || whenHolds({ dataset: { when: entry.sets } })) && (!entry.when || whenHolds({ dataset: { when: entry.when } }));
 			}).map(function(entry) {
 				return { step: entry.label || entry.step, code: currentStepCode(entry) };
@@ -251,7 +252,7 @@ export function stepCodeJs(): string {
 					vscode.postMessage({
 						command: 'runCode', target: act, code: box.shown, box: box.entry.key, stepCode: box.entry.own,
 						// An action uses the code of its own step too
-						before: stepsBefore(box.entry.own ? box.entry.step : box.entry.step + 1, box.entry.group, box.entry.needs), name: box.entry.name,
+						before: stepsBefore(box.entry.own ? box.entry.step : box.entry.step + 1, box.entry.group, box.entry.needs, box.entry.step), name: box.entry.name,
 					});
 				}
 			});
@@ -326,7 +327,8 @@ export function stepCodeJs(): string {
 			var boxes = runAllBoxes();
 			var last = boxes[boxes.length - 1];
 			var states = boxes.map(function(b) { return runStateOf(b.shown, 'julia'); });
-			var running = states.find(function(state) { return state.kind === 'running'; });
+			// Running while a step runs, or waits in the Julia REPL for the code before it (the packages installed first)
+			var running = states.find(function(state) { return state.kind === 'running'; }) || states.find(function(state) { return state.kind === 'waiting'; });
 			var stopped = states.find(function(state) { return state.kind === 'failed' || state.kind === 'stopped'; });
 			var ran = states.length > 0 && states.every(function(state) { return state.kind === 'ran'; });
 			var said = running || stopped || (ran ? states.reduce(function(latest, state) { return state.time > latest.time ? state : latest; }) : null);

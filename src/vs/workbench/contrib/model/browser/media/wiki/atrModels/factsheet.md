@@ -8,8 +8,8 @@ The headings of the columns stand under those of their groups: Model, Training a
 
 | Group | Column | What it gives |
 |---|---|---|
-| Model | Name | The model's name, a link to the work that documents it when there is one; BLLA (Kraken 7.2) for Kraken's default segmentation model, as the release of Kraken Seshat.jl downloads it from has it; Tesseract Layout Analysis 5.5.5 and Tesseract tessdata_best 5.5.5, with Tesseract's newest version, for its two rows; PP-OCRv6 [Medium] for Kraken's default recognition model |
-| Model | Engine | The engine of automatic text recognition the model belongs to: Kraken, Tesseract, or Seshat.jl for a model fine-tuned by it |
+| Model | Name | The model's name, a link to the work that documents it when there is one; BLLA for Kraken's default segmentation model; Tesseract Layout Analysis and Tesseract tessdata_best for Tesseract's two rows; the names carry no version of the engine, which the Engine column gives; PP-OCRv6 [Medium] for Kraken's default recognition model |
+| Model | Engine | The engine of automatic text recognition the model belongs to, with its newest version: Kraken 7.3 or Tesseract 5.5.5, or Seshat.jl for a model fine-tuned by it |
 | Model | Task | Segmentation for a model that finds the lines of a page, Recognition for one that reads each line |
 | Model | Architecture | The kinds of layer of its network, as CNN + BiLSTM, CNN + LSTM for the models of tessdata_best or CNN + Transformer for PP-OCRv6; Rules for Tesseract Layout Analysis |
 | Model | Fine-Tune | For a model fine-tuned by Seshat.jl, the label given to `fine_tune`, as `:my_fine_tune_01`; a dash for any other model |
@@ -63,7 +63,7 @@ What PollisATR does not keep, for a model the Transcription panel has not loaded
 | Place | What it holds |
 |---|---|
 | `~/.pollis/atr/PollisATR.duckdb` | The database PollisATR, with the tables `recognition_models` and `segmentation_models`, one row for each model downloaded, loaded or found |
-| `models/atr` in the Pollis Cabinet | The models Zenodo Repository and `Seshat.jl` downloaded, each in a folder named after it, as `catmus-print-large`; BLLA (Kraken 7.2) in `kiessling-2020` |
+| `models/atr` in the Pollis Cabinet | The models Zenodo Repository and `Seshat.jl` downloaded, each in a folder named after it, as `catmus-print-large`; BLLA in `kiessling-2020` |
 | `~/.julia/scratchspaces/c4158f39-fa67-4ebc-83e4-d9175d156aae/models` | The published models `Seshat.jl` downloads outside Pollis, read only when there is no Pollis Cabinet |
 
 The pointer on the count of models, above the table, gives the path of PollisATR. The page reads all three again each time it has the focus, and keeps in PollisATR a model file of the two folders that it lacks.

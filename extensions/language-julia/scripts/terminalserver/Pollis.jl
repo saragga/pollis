@@ -889,6 +889,20 @@ function run_first(example::Union{AbstractString, AbstractVector{<:AbstractStrin
 end
 
 """
+    Pollis.run_first(file)
+
+The call of `run_first` that Pollis wrote to `file`, in `~/.pollis/repl`, with the code of the steps it runs: so
+that the REPL shows this one line, not all of their code. The file is removed once read.
+"""
+function run_first(file::AbstractString)
+	call = Meta.parse(read(file, String))
+	rm(file; force = true)
+	Meta.isexpr(call, :call) && call.args[1] == :(Pollis.run_first) ||
+		error("$(file) does not hold a call of Pollis.run_first.")
+	return Core.eval(Main, call)
+end
+
+"""
 Tells Pollis that part `part` of the `total` parts of `run_first` starts, those before it having run without an error,
 with the notification `pollis/runPart`, so that a page marks each step as it runs. Outside Pollis, nothing.
 """

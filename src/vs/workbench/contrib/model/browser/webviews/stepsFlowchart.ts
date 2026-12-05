@@ -262,7 +262,8 @@ export const stepsFlowchartCss = `
 		.steps-flow svg { display: block; max-width: 100%; height: auto; }
 		.steps-flow figcaption { margin: 2px 0 0 0; }
 		.steps-flow .flow-part { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; fill: var(--vscode-descriptionForeground); }
-		.steps-flow .flow-part-line { stroke: var(--vscode-widget-border, rgba(128, 128, 128, 0.35)); stroke-width: 1; }
+		/* As the line under a group of columns of a Catalogue: one pixel, sharp, however the flowchart is scaled */
+		.steps-flow .flow-part-line { stroke: var(--vscode-widget-border, rgba(128, 128, 128, 0.35)); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 		.steps-flow .flow-box { cursor: pointer; outline: none; }
 		.steps-flow .flow-box rect { fill: var(--vscode-editor-background); stroke: var(--vscode-descriptionForeground); stroke-width: 1; }
 		.steps-flow .flow-box:hover rect, .steps-flow .flow-box:focus-visible rect { stroke: var(--vscode-textLink-foreground); stroke-width: 1.5; }

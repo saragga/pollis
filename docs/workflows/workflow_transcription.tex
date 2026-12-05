@@ -1274,8 +1274,9 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     \begin{enumerate}
       \item[5.1] \textbf{Trained ATR Models}, optional, run only when you run it, or by Run All. \ui{Reference Implementation}, by
         default \ui{Kraken 7.2 (Kiessling, 2019)}, runs Kraken 7.2 (\dcite{Kie2019a}{Kiessling (2019)}), the engine
-        Seshat.jl ports, on the processor, installed the first time by CondaPkg with Python and PyTorch (about 1 to
-        2~GB), with the two models of the table under it: BLLA, which finds the lines, and CATMuS Medieval 1.6.2, which
+        Seshat.jl ports, on the processor, in a Python environment of your own with PyTorch
+        (\texttt{pip install kraken==7.2}), whose \texttt{kraken} is on the PATH or named by
+        \texttt{ENV["SESHAT\_KRAKEN"]}, with the two models of the table under it: BLLA, which finds the lines, and CATMuS Medieval 1.6.2, which
         reads them, each with its file in \file{models/atr} and its SHA-256 checksum. What they read is measured against
         the benchmark beside the other systems; when step 3.7 read the benchmark's lines, CATMuS Medieval 1.6.2, run by
         Kraken 7.2, reads them too.
@@ -1286,11 +1287,13 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         \ui{Tesseract}: \ui{Tesseract (Smith, 2007)}, the model of tessdata\_best named in \ui{tessdata\_best Model} reading the
         benchmark's lines, or \ui{Tesseract (Smith, 2009)}, the same model reading the lines its layout analysis finds.
         Any may be given, or more than one.
-      \item[5.2] \textbf{Lines and Instructions for the Vision-Language Models}, optional: a sample of the
+      \item[5.2] \textbf{Lines and Instructions for the Vision-Language Models}, optional, run only before steps 5.3
+        and 5.4, or by Run All with \ui{All Steps with Vision-Language Models}: a sample of the
         benchmark's lines, the \ui{Number of Lines} (20 by default), each cut out of its page by
         \texttt{write\_line\_images} into an image, in the folder \file{vision} beside the files of the document,
         with the \ui{Instructions to the Model}: the one text, word for word, that every vision-language model receives
-        with each image. Nothing else is sent. The lines are drawn at random once, so that a larger number keeps the
+        with each image. Nothing else is sent. Left empty, \texttt{line\_instructions} writes them from step 1: the
+        document's language, script, period and material, and the benchmark's \ui{Kind of Transcription}. The lines are drawn at random once, so that a larger number keeps the
         lines of a smaller one. It needs a benchmark in ALTO or PAGE files, which give the lines.
       \item[5.3] \textbf{Local Vision-Language Models}, optional, run only when you run it or by Run All with
         \ui{All Steps with Vision-Language Models}: a \ui{Vision-Language

@@ -987,6 +987,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		textarea.form-input { resize: none; overflow-x: auto; overflow-y: hidden; white-space: nowrap; height: 37px; line-height: 1.4; }
 		textarea.form-input::-webkit-scrollbar { display: none; }
 		textarea.form-input.multiline { height: auto; white-space: pre; overflow-y: auto; resize: vertical; }
+		textarea.form-input.multiline.wraps { width: 100%; max-width: 100%; box-sizing: border-box; field-sizing: content; min-height: 4.4em; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
 		/* Beside a choice: as wide as its text, up to the room there is, then on more lines, as high as they are */
 		textarea.form-input.grows { field-sizing: content; height: auto; min-height: 37px; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 		select.form-input { height: 37px; cursor: pointer; }

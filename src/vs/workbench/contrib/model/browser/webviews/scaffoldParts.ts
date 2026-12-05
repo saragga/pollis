@@ -176,7 +176,7 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		: input.kind === 'textarea' && !withLabel
 		? typedInputHtml(input)
 		: input.kind === 'textarea'
-		? `<textarea id="in-${input.id}" class="form-input multiline" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false" data-default="${htmlEsc(input.default ?? '')}">${htmlEsc(input.default ?? '')}</textarea>`
+		? `<textarea id="in-${input.id}" class="form-input multiline${input.wrap ? ' wraps' : ''}" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false"${input.placeholder ? ` placeholder="${htmlEsc(input.placeholder)}"` : ''} data-default="${htmlEsc(input.default ?? '')}">${htmlEsc(input.default ?? '')}</textarea>`
 		: input.kind === 'select'
 		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
 		: input.kind === 'radio'
@@ -448,11 +448,13 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 		// The places of the steps it needs, when it names them; its actions need it too
 		const needed = step.needs?.map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > 0 && number <= index);
 		const needs = (own: boolean) => needed ? `[${(own ? needed : [...needed, order]).join(', ')}]` : 'null';
+		// The places of the later steps that run it first, though it runs alone
+		const firstFor = `[${(step.runFirstFor ?? []).map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > order).join(', ')}]`;
 		// What Run All takes it with: `optional` (its own or its step's), left out by Required Steps Only unless `always`;
 		// `runWhen`, conditions one of which must hold for it to run first; `with`, the name of the choice it needs
 		const runAll = `optional: ${optional}, always: ${step.runAllAlways === true}, runWhen: ${JSON.stringify(step.runWhen ?? []).replace(/</g, '\\u003c')}, with: '${jsEscape(step.runAllWith ?? '')}'`;
 		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '') =>
-			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, ${runAll}, code: function() { return ${codeLinesJs(code)}; } }`;
+			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, firstFor: ${firstFor}, ${runAll}, code: function() { return ${codeLinesJs(code)}; } }`;
 		return [
 			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code, shown)] : []),
 			...step.actions.map(action => entry(action.id, false, action.label, action.code, conditions(shown, action.when))),
