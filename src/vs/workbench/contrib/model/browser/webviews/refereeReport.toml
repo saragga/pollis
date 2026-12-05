@@ -1,6 +1,6 @@
 # Referee Report Webview Configuration
-# A page of Compose > Orchestration in the Time Arrow style of the scaffold, not a panel: only its Learn More. `pageCommand`
-# is the command that opens it, which a panel's contribution file would say. No Julia package powers it. The build script generates:
+# A page of Compose > Orchestration in the Time Arrow style of the scaffold, not a panel: only its Powered by and Learn More. `pageCommand`
+# is the command that opens it, which a panel's contribution file would say. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/refereeReport.data.ts
 # Run: npm run gulp compile-toml
 
@@ -8,6 +8,11 @@
 title = "Referee Report"
 viewType = "pollis.refereeReport"
 pageCommand = "pollis.orchestration.refereeReport"
+
+# pdftotext of Poppler, from Poppler_jll, reads the text of a draft given as a PDF, for the referees
+[[packages]]
+name = "Poppler_jll.jl"
+github = "https://github.com/JuliaBinaryWrappers/Poppler_jll.jl"
 
 [[wikis]]
 name = "Overview"

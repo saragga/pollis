@@ -23,13 +23,13 @@ import { homedir } from 'os';
 import { gunzipSync } from 'zlib';
 import { Emitter } from '../../../../base/common/event.js';
 import { join } from '../../../../base/common/path.js';
-import { IOcrCheck, IOcrContentsEntry, IOcrCopy, IOcrDisagreement, IOcrEbookPages, IOcrExtract, IOcrFiles, IOcrFlagged, IOcrPage, IOcrProgress, IOcrScanSize, IOcrSourceInfo, IOcrWord, OcrFlag } from '../common/ocrFiles.js';
+import { IOcrCheck, IOcrContentsEntry, IOcrCopy, IOcrDisagreement, IOcrEbookPages, IOcrExtract, IOcrFiles, IOcrFlagCount, IOcrFlagged, IOcrPage, IOcrProgress, IOcrScanSize, IOcrSourceInfo, IOcrWord, OcrFlag } from '../common/ocrFiles.js';
 import { Hunspell } from './hunspell.js';
 
 const ARCHIVE = 'https://archive.org';
 /** The width of the page images asked of the Internet Archive, which gives the nearest it has, 1385 pixels for a book. */
 const IMAGE_WIDTH = 1000;
-/** A word the dictionaries know is still flagged when the OCR's confidence in it is below this. */
+/** A word the dictionaries know is marked in the Read step when the OCR's confidence in it is below this, not extracted for correction. */
 const LOW_CONFIDENCE = 20;
 /** The characters of a page of a Gutenberg ebook, which has no pages of its own. */
 const GUTENBERG_PAGE = 3000;
@@ -95,10 +95,60 @@ const CONFUSIONS: readonly (readonly [string, readonly string[]])[] = [
 /** The accents a word may have lost, tried two at a time, as in societe for société. */
 // allow-any-unicode-next-line
 const ACCENTS = new Set(['é', 'è', 'ê', 'à', 'â', 'ô', 'ù', 'û', 'î', 'ç']);
+/** The letters a word's one letter may be changed to or added, when no common confusion explains the word. */
+// allow-any-unicode-next-line
+const LETTERS = [...'abcdefghijklmnopqrstuvwxyz', ...ACCENTS, 'ë', 'ï', 'ü', 'ö', 'ä', 'á', 'í', 'ó', 'ú', 'ã', 'õ', 'ñ', 'œ', 'ß'];
 
 /** The ligatures and old letters of a scan's text, as the dictionaries spell them. */
 // allow-any-unicode-next-line
 const LIGATURES: readonly (readonly [string, string])[] = [['ﬁ', 'fi'], ['ﬂ', 'fl'], ['ﬀ', 'ff'], ['ﬃ', 'ffi'], ['ﬄ', 'ffl'], ['ſ', 's'], ['\u00ad', '']];
+
+/**
+ * The commonest words of each language, by which the languages of a text are found: each word of a sample of its pages
+ * counts for the languages whose list has it, shared among them, so that the words of one language alone decide.
+ */
+const COMMON_WORDS: Readonly<Record<string, readonly string[]>> = {
+	en: ['the', 'and', 'of', 'to', 'is', 'that', 'which', 'with', 'was', 'for', 'this', 'have', 'from', 'not', 'but', 'are', 'were', 'been', 'would', 'they', 'it', 'he', 'she', 'his'],
+	// allow-any-unicode-next-line
+	fr: ['le', 'la', 'les', 'et', 'des', 'est', 'une', 'que', 'qui', 'dans', 'pour', 'pas', 'sur', 'mais', 'avec', 'sont', 'cette', 'je', 'vous', 'nous', 'très', 'était', 'ai', 'du', 'au', 'aux', 'il', 'ce', 'ne', 'en', 'un', 'de'],
+	nl: ['het', 'een', 'van', 'dat', 'niet', 'zijn', 'voor', 'met', 'ook', 'maar', 'aan', 'bij', 'wel', 'nog', 'naar', 'hij', 'zij', 'werd', 'deze', 'die', 'ik', 'heb', 'hebben', 'zoo', 'zeer', 'veel', 'mijn', 'wat', 'en', 'de', 'te', 'is', 'op'],
+	de: ['der', 'die', 'und', 'das', 'ist', 'nicht', 'ein', 'eine', 'mit', 'sich', 'auf', 'auch', 'dem', 'den', 'von', 'zu', 'es', 'ich', 'sie', 'wir', 'aber', 'wie', 'noch', 'nach', 'bei', 'wird', 'wurde', 'sind', 'war', 'in'],
+	// allow-any-unicode-next-line
+	es: ['el', 'los', 'las', 'del', 'que', 'y', 'una', 'por', 'con', 'para', 'se', 'no', 'es', 'lo', 'como', 'más', 'pero', 'sus', 'fue', 'muy', 'en', 'de', 'la'],
+	// allow-any-unicode-next-line
+	it: ['il', 'di', 'che', 'è', 'della', 'per', 'un', 'non', 'una', 'sono', 'del', 'gli', 'nel', 'alla', 'anche', 'come', 'più', 'ma', 'questo', 'delle', 'la', 'le'],
+	// allow-any-unicode-next-line
+	pt: ['o', 'os', 'as', 'do', 'da', 'dos', 'das', 'em', 'um', 'uma', 'não', 'com', 'para', 'se', 'que', 'por', 'mais', 'ao', 'pelo', 'foi', 'é', 'de', 'e'],
+	la: ['et', 'in', 'est', 'non', 'ad', 'cum', 'quod', 'sed', 'ut', 'ex', 'qui', 'quae', 'enim', 'autem', 'esse', 'sunt', 'ab', 'per', 'atque', 'etiam', 'quam'],
+	// allow-any-unicode-next-line
+	ca: ['els', 'les', 'del', 'amb', 'per', 'que', 'una', 'és', 'són', 'aquest', 'aquesta', 'però', 'més', 'també', 'la', 'el', 'de', 'i'],
+	da: ['og', 'er', 'det', 'at', 'til', 'af', 'ikke', 'med', 'som', 'han', 'var', 'jeg', 'paa', 'hun', 'den', 'en'],
+	nb: ['og', 'er', 'det', 'ikke', 'til', 'av', 'som', 'med', 'jeg', 'han', 'hun', 'var', 'den', 'en'],
+	// allow-any-unicode-next-line
+	sv: ['och', 'är', 'det', 'att', 'inte', 'som', 'med', 'för', 'på', 'jag', 'han', 'var', 'till', 'av', 'en'],
+	// allow-any-unicode-next-line
+	pl: ['nie', 'się', 'jest', 'że', 'na', 'w', 'i', 'z', 'do', 'to', 'jak', 'ale', 'przez', 'tak', 'już'],
+	// allow-any-unicode-next-line
+	cs: ['je', 'se', 'na', 'že', 'to', 'není', 'jako', 'ale', 'jsou', 'být', 'by', 'pro', 'který', 'také'],
+	// allow-any-unicode-next-line
+	ro: ['și', 'în', 'de', 'la', 'cu', 'nu', 'este', 'care', 'pe', 'un', 'o', 'mai', 'din', 'pentru', 'sunt'],
+	// allow-any-unicode-next-line
+	hu: ['a', 'az', 'és', 'hogy', 'nem', 'is', 'egy', 'meg', 'van', 'volt', 'de', 'csak', 'mint', 'már'],
+	// allow-any-unicode-next-line
+	ru: ['и', 'в', 'не', 'на', 'что', 'он', 'с', 'как', 'это', 'по', 'но', 'она', 'его', 'был'],
+	// allow-any-unicode-next-line
+	uk: ['і', 'в', 'не', 'на', 'що', 'він', 'з', 'як', 'це', 'та', 'але'],
+	// allow-any-unicode-next-line
+	bg: ['и', 'в', 'не', 'на', 'че', 'се', 'да', 'от', 'за', 'е', 'са'],
+	// allow-any-unicode-next-line
+	el: ['και', 'το', 'η', 'ο', 'της', 'του', 'να', 'τα', 'σε', 'με', 'για', 'δεν', 'που'],
+};
+
+/** The pages of a text sampled for its languages, spread over it. */
+const LANGUAGE_SAMPLE_PAGES = 60;
+/** A language is one of a text's when its words are at least this share of the common words found, and at least so many. */
+const LANGUAGE_SHARE = 0.12;
+const LANGUAGE_WORDS = 25;
 
 /** The codes of languages, by their MARC codes and their English names, as the Internet Archive and Gutenberg give them. */
 const LANGUAGE_CODES: Readonly<Record<string, string>> = {
@@ -214,6 +264,7 @@ export class OcrFiles implements IOcrFiles {
 			offset: pageOffset(printed),
 			summary: first(meta.description)?.length && first(meta.description)!.length > 40 ? first(meta.description) : undefined,
 			summarySource: first(meta.description)?.length && first(meta.description)!.length > 40 ? `${ARCHIVE}/details/${identifier}` : undefined,
+			textLanguages: await textLanguages(folder, leaves.length),
 		};
 		await fs.writeFile(join(folder, 'source.json'), JSON.stringify({ kind: 'archive', identifier, info } satisfies ISourceRecord));
 		this._onDidProgress.fire({ folder, phase: 'words', done: leaves.length, total: leaves.length });
@@ -288,6 +339,7 @@ export class OcrFiles implements IOcrFiles {
 			images: false,
 			summary: record?.summary,
 			summarySource: release || record ? `https://www.gutenberg.org/ebooks/${ebook}` : undefined,
+			textLanguages: await textLanguages(folder, pages.length),
 		};
 		await fs.writeFile(join(folder, 'source.json'), JSON.stringify({ kind: 'gutenberg', identifier: digits, info } satisfies ISourceRecord));
 		return info;
@@ -317,6 +369,7 @@ export class OcrFiles implements IOcrFiles {
 			pages: count,
 			contents: rangesOf(entries, count),
 			images: true,
+			textLanguages: await textLanguages(folder, count),
 		};
 		await fs.writeFile(join(folder, 'source.json'), JSON.stringify({ kind: 'pdf', identifier: '', info } satisfies ISourceRecord));
 		await fs.rm(join(folder, 'text.html'), { force: true });
@@ -389,21 +442,7 @@ export class OcrFiles implements IOcrFiles {
 
 	async extract(folder: string, pages: readonly number[], check: IOcrCheck): Promise<IOcrExtract> {
 		const source = await sourceOf(folder);
-		const stored: { page: number; data: IStoredPage }[] = [];
-		for (const page of [...new Set(pages)].sort((a, b) => a - b)) {
-			if (page >= 1 && page <= source.info.pages) {
-				stored.push({ page, data: await this.storedPage(folder, page) });
-			}
-		}
-		const { text, words } = joinPages(stored, await this.printedPages(folder));
-		const checked = await this.checkWords(words.map(word => ({ text: word.word, confidence: word.confidence })), check);
-		const flagged: IOcrFlagged[] = [];
-		words.forEach((word, index) => {
-			const flag = checked[index].flag;
-			if (flag) {
-				flagged.push({ start: word.start, end: word.end, word: word.word, page: word.page, box: word.box, confidence: word.confidence, flag, suggestions: checked[index].suggestions ?? [] });
-			}
-		});
+		const { stored, text, words, flagged } = await this.flagged(folder, pages, check);
 		const images = [];
 		for (const { page, data } of stored) {
 			const image = imageFile(folder, page);
@@ -417,6 +456,36 @@ export class OcrFiles implements IOcrFiles {
 			}
 		}
 		return { text, flagged, images, pageStarts };
+	}
+
+	async countFlags(folder: string, pages: readonly number[], check: IOcrCheck): Promise<IOcrFlagCount> {
+		const { flagged } = await this.flagged(folder, pages, check);
+		const names = flagged.filter(word => word.flag === 'name');
+		return { words: flagged.length, distinct: new Set(flagged.map(word => word.word)).size, names: names.length, distinctNames: new Set(names.map(word => word.word)).size };
+	}
+
+	/**
+	 * The text of `pages` and its words to correct: those in no dictionary, and names, but not those the dictionaries know
+	 * that the OCR was unsure of, which are mostly read right, as Je and Il at the start of letters.
+	 */
+	private async flagged(folder: string, pages: readonly number[], check: IOcrCheck) {
+		const source = await sourceOf(folder);
+		const stored: { page: number; data: IStoredPage }[] = [];
+		for (const page of [...new Set(pages)].sort((a, b) => a - b)) {
+			if (page >= 1 && page <= source.info.pages) {
+				stored.push({ page, data: await this.storedPage(folder, page) });
+			}
+		}
+		const { text, words } = joinPages(stored, await this.printedPages(folder));
+		const checked = await this.checkWords(words.map(word => ({ text: word.word, confidence: word.confidence })), check);
+		const flagged: IOcrFlagged[] = [];
+		words.forEach((word, index) => {
+			const flag = checked[index].flag;
+			if (flag && flag !== 'confidence') {
+				flagged.push({ start: word.start, end: word.end, word: word.word, page: word.page, box: word.box, confidence: word.confidence, flag, suggestions: checked[index].suggestions ?? [] });
+			}
+		});
+		return { stored, text, words, flagged };
 	}
 
 	async checkText(content: string, check: IOcrCheck): Promise<readonly IOcrFlagged[]> {
@@ -626,7 +695,8 @@ export class OcrFiles implements IOcrFiles {
 				if (accepted(word)) {
 					result = confidence !== undefined && confidence < LOW_CONFIDENCE ? { flag: 'confidence' } : {};
 				} else {
-					result = { flag: 'dictionary', suggestions: suggestions(word, accepted) };
+					// A word with a capital and small letters after it, most often a name: Gauguin, Arles
+					result = { flag: /^\p{Lu}\p{Ll}/u.test(word) ? 'name' : 'dictionary', suggestions: suggestions(word, accepted) };
 				}
 				results.set(key, result);
 			}
@@ -721,6 +791,36 @@ interface IArchiveDoc {
 	readonly date?: string | string[];
 	readonly volume?: string | string[];
 	readonly contributor?: string | string[];
+}
+
+/**
+ * The languages of a work's text, by its commonest words on pages spread over it (COMMON_WORDS), those whose words are
+ * a share of them of LANGUAGE_SHARE at least, the language of most of it first; none when too few words are found.
+ */
+async function textLanguages(folder: string, pages: number): Promise<string[]> {
+	const counts = new Map<string, number>();
+	const listed = new Map<string, string[]>();
+	for (const [language, words] of Object.entries(COMMON_WORDS)) {
+		for (const word of words) {
+			listed.set(word, [...listed.get(word) ?? [], language]);
+		}
+	}
+	let found = 0;
+	const sample = Math.min(pages, LANGUAGE_SAMPLE_PAGES);
+	for (let index = 0; index < sample; index++) {
+		const page = 1 + Math.floor((index + 0.5) * pages / sample);
+		const stored = JSON.parse(await fs.readFile(pageFile(folder, page), 'utf8').catch(() => '{"words":[]}')) as IStoredPage;
+		for (const word of stored.words) {
+			const languages = listed.get(word.t.toLocaleLowerCase().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''));
+			if (languages) {
+				found++;
+				for (const language of languages) {
+					counts.set(language, (counts.get(language) ?? 0) + 1 / languages.length);
+				}
+			}
+		}
+	}
+	return [...counts].filter(([, count]) => count >= LANGUAGE_WORDS && count >= LANGUAGE_SHARE * found).sort((a, b) => b[1] - a[1]).map(([language]) => language);
 }
 
 async function sourceOf(folder: string): Promise<ISourceRecord> {
@@ -1255,7 +1355,8 @@ function respellings(word: string, rules: readonly (readonly [RegExp, string])[]
 
 /**
  * The corrections of a word the dictionaries do not know: one of the OCR's confusions, then two of them (the accents
- * lost, two at a time), then the word as two (`Auversest`, Auvers est), each kept when the dictionaries know it.
+ * lost, two at a time), then one letter changed, left out, added or swapped (`ppmmes`, pommes), then the word as two
+ * (`Auversest`, Auvers est), each kept when the dictionaries know it.
  */
 function suggestions(word: string, accepted: (word: string) => boolean): string[] {
 	const found: string[] = [];
@@ -1290,7 +1391,30 @@ function suggestions(word: string, accepted: (word: string) => boolean): string[
 			}
 		}
 	}
-	// The word as two, only when no confusion explains it
+	// One letter changed, left out, added or swapped with the next, only when no confusion explains the word: ppmmes, pommes
+	if (!found.length && word.length >= 3) {
+		const letters = [...word];
+		const edited = (at: number, remove: number, insert: string) => [...letters.slice(0, at), insert, ...letters.slice(at + remove)].join('');
+		for (let at = 0; at < letters.length && found.length < SUGGESTIONS; at++) {
+			for (const letter of LETTERS) {
+				if (letter !== letters[at].toLocaleLowerCase()) {
+					add(edited(at, 1, at === 0 && letters[0] !== letters[0].toLocaleLowerCase() ? letter.toLocaleUpperCase() : letter));
+				}
+			}
+		}
+		for (let at = 0; at < letters.length && found.length < SUGGESTIONS; at++) {
+			add(edited(at, 1, ''));
+			if (at + 1 < letters.length) {
+				add(edited(at, 2, letters[at + 1] + letters[at]));
+			}
+		}
+		for (let at = 0; at <= letters.length && found.length < SUGGESTIONS; at++) {
+			for (const letter of LETTERS) {
+				add(edited(at, 0, letter));
+			}
+		}
+	}
+	// The word as two, only when nothing above explains it
 	if (!found.length && word.length >= 5) {
 		for (let at = 2; at <= word.length - 2; at++) {
 			const left = word.slice(0, at);

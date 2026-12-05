@@ -1,5 +1,5 @@
 # OCR Files and Snippets Webview Configuration
-# A page in the Time Arrow style of the scaffold, not a panel: only its Learn More. Its works are read by the utility
+# A page in the Time Arrow style of the scaffold, not a panel: only its Powered by and Learn More. Its works are read by the utility
 # process of compose/node/ocrFiles.ts, and the page is compose/browser/ocrFilesPage.ts. `pageCommand` is the command
 # that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/ocrFiles.data.ts
@@ -9,6 +9,11 @@
 title = "OCR Files and Snippets"
 viewType = "pollis.ocrFiles"
 pageCommand = "pollis.ocrFiles.works"
+
+# The PDF tools of Poppler (pdfinfo, pdftotext, pdftohtml, pdftoppm), from Poppler_jll, read a scanned PDF's text and draw its pages
+[[packages]]
+name = "Poppler_jll.jl"
+github = "https://github.com/JuliaBinaryWrappers/Poppler_jll.jl"
 
 [[wikis]]
 name = "Overview"

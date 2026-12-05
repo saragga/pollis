@@ -8,7 +8,7 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IUtilityProcessWorkerWorkbenchService } from '../../../services/utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
-import { IOcrCheck, IOcrCopy, IOcrDisagreement, IOcrEbookPages, IOcrExtract, IOcrFiles, IOcrFilesService, IOcrFlagged, IOcrPage, IOcrProgress, IOcrScanSize, IOcrSourceInfo } from '../common/ocrFiles.js';
+import { IOcrCheck, IOcrCopy, IOcrDisagreement, IOcrEbookPages, IOcrExtract, IOcrFiles, IOcrFilesService, IOcrFlagCount, IOcrFlagged, IOcrPage, IOcrProgress, IOcrScanSize, IOcrSourceInfo } from '../common/ocrFiles.js';
 
 /** The downloads and checks of OCR Files and Snippets, which a utility process does: started when first asked, and again when it has ended. */
 class OcrFilesService extends Disposable implements IOcrFilesService {
@@ -64,6 +64,10 @@ class OcrFilesService extends Disposable implements IOcrFilesService {
 
 	async extract(folder: string, pages: readonly number[], check: IOcrCheck): Promise<IOcrExtract> {
 		return (await this.get()).proxy.extract(folder, pages, check);
+	}
+
+	async countFlags(folder: string, pages: readonly number[], check: IOcrCheck): Promise<IOcrFlagCount> {
+		return (await this.get()).proxy.countFlags(folder, pages, check);
 	}
 
 	async checkText(text: string, check: IOcrCheck): Promise<readonly IOcrFlagged[]> {

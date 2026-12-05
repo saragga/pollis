@@ -121,7 +121,9 @@ export type OcrFlag =
 	/** Another scan of the same edition reads it otherwise. */
 	| 'secondScan'
 	/** The language model finds that it does not fit its sentence. */
-	| 'model';
+	| 'model'
+	/** In none of the dictionaries, and written with a capital: most often a name, Gauguin, Arles. */
+	| 'name';
 
 /** A word of a page of the scan, with its box on the page image and the OCR's confidence. */
 export interface IOcrWord {
@@ -168,6 +170,11 @@ export interface IOcrSourceInfo {
 	readonly offset?: number;
 	readonly summary?: string;
 	readonly summarySource?: string;
+	/**
+	 * The languages the text itself is in, by its commonest words on a sample of its pages, the language of most of it
+	 * first, which the record takes when the source names other languages, or none.
+	 */
+	readonly textLanguages?: readonly string[];
 }
 
 /** The settings of the checks: the work's languages, its year (for its period's spellings) and its own words. */
@@ -217,6 +224,14 @@ export interface IOcrDisagreement {
 	readonly other: string;
 }
 
+/** How many words of some pages the checks flag: all, the different ones, and those of them that are names. */
+export interface IOcrFlagCount {
+	readonly words: number;
+	readonly distinct: number;
+	readonly names: number;
+	readonly distinctNames: number;
+}
+
 /** The scan's size and the free disk space, for the choice between fetching pages when shown and downloading them all. */
 export interface IOcrScanSize {
 	readonly pages: number;
@@ -251,8 +266,13 @@ export interface IOcrFiles {
 	fingerprint(path: string): Promise<string>;
 	/** The page `page` of the work with its words checked; its image fetched for an Internet Archive item when `fetchImage`. */
 	page(folder: string, page: number, check: IOcrCheck, fetchImage: boolean): Promise<IOcrPage>;
-	/** The text of `pages`, its paragraphs joined across lines and pages, and its words flagged. */
+	/**
+	 * The text of `pages`, its paragraphs joined across lines and pages, and its words flagged: those in no dictionary,
+	 * names apart, and not those the dictionaries know that the OCR was unsure of, which only the Read step marks.
+	 */
 	extract(folder: string, pages: readonly number[], check: IOcrCheck): Promise<IOcrExtract>;
+	/** How many words of `pages` `extract` would flag, before extracting them. */
+	countFlags(folder: string, pages: readonly number[], check: IOcrCheck): Promise<IOcrFlagCount>;
 	/** Whether each word is in a dictionary of `check`, or one of the work's words: the words not, with suggestions. */
 	checkText(text: string, check: IOcrCheck): Promise<readonly IOcrFlagged[]>;
 	/** The other copies of an Internet Archive item's edition. */
@@ -493,6 +513,57 @@ export function scanPages(range: string, printed: readonly string[], offset: num
 		result.push(page);
 	}
 	return result;
+}
+
+/** A contents entry as the Choose Parts step shows it: how deep it is, whether it holds other entries, and its scan's pages. */
+export interface IOcrContentsPart {
+	/** How many entries hold it: 0 for one at the top. */
+	readonly depth: number;
+	/** Whether other entries are within its pages, as a part of a book holds its chapters: a heading, not chosen itself. */
+	readonly holdsOthers: boolean;
+	/** Its scan's pages; none for an entry whose pages are not set. */
+	readonly pages: readonly number[];
+}
+
+/**
+ * The contents entries as parts: an entry with pages from to holds the entries after it that begin within them, before
+ * its last page, and end by it; an entry open at its end (`280-`) ends before the next entry that begins after it, and by
+ * the end of the entry that holds it, else at the end of the scan.
+ */
+export function contentsParts(contents: readonly IOcrContentsEntry[], printed: readonly string[], offset: number, pages: number): IOcrContentsPart[] {
+	const starts = contents.map(entry => {
+		const from = firstPage(entry.pages);
+		return from === undefined ? undefined : scanPages(from, printed, offset, pages)[0];
+	});
+	const closed = contents.map(entry => /-\s*\S/.test(entry.pages) ? scanPages(entry.pages, printed, offset, pages) : undefined);
+	const closedEnd = (index: number) => closed[index]?.length ? closed[index]![closed[index]!.length - 1] : undefined;
+	// The entries that hold each entry, by the rule above
+	const holders = contents.map((_, index) => {
+		const start = starts[index];
+		const end = closedEnd(index);
+		return start === undefined ? [] : contents.map((__, other) => other).filter(other => {
+			const otherStart = starts[other];
+			const otherEnd = closedEnd(other);
+			return other < index && otherStart !== undefined && otherEnd !== undefined && start >= otherStart && start < otherEnd && (end === undefined || end <= otherEnd)
+				&& otherEnd - otherStart > (end ?? start) - start;
+		});
+	});
+	return contents.map((entry, index) => {
+		const start = starts[index];
+		let entryPages: number[] = [];
+		if (start !== undefined) {
+			if (closed[index]) {
+				entryPages = closed[index]!;
+			} else if (/-\s*$/.test(entry.pages)) {
+				const next = starts.find((other, at) => at > index && other !== undefined && other > start);
+				const limit = Math.min(next !== undefined ? next - 1 : pages, ...holders[index].map(holder => closedEnd(holder)!));
+				entryPages = Array.from({ length: Math.max(1, limit - start + 1) }, (_, at) => start + at);
+			} else {
+				entryPages = [start];
+			}
+		}
+		return { depth: holders[index].length, holdsOthers: holders.some(held => held.includes(index)), pages: entryPages };
+	});
 }
 
 /** The first printed page of a contents entry's range, by which the entry before it ends. */

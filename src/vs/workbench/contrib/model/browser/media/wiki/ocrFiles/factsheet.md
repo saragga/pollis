@@ -13,14 +13,15 @@ A Project Gutenberg text has no scan, so Read shows its text without page images
 | Check | What it flags | Shown as |
 |---|---|---|
 | A dictionary of the language | A word in no dictionary of the work's languages | Wavy underline, In no dictionary of the work's languages |
+| A dictionary, and a capital | A word in no dictionary that begins with a capital, most often a name | Dashed underline, and Names in Extract and Correct |
 | Word lists and rules of the work's time | Nothing itself: an old spelling found in them is not flagged | — |
 | The work's own words | Nothing itself: a word accepted once is not flagged again | — |
-| The OCR's own confidence | A word the dictionaries know, read with a confidence below 20 of 100 | Dotted underline, The OCR was unsure of it |
+| The OCR's own confidence | A word the dictionaries know, read with a confidence below 20 of 100, marked in Read only | Dotted underline, The OCR was unsure of it |
 | Common OCR confusions | Nothing itself: they give the suggestions for a flagged word | Suggestions |
 | A second scan | A word another copy of the same edition reads otherwise | Another copy reads it otherwise |
 | The language model | A word the model finds misread in its sentence, as a suggestion only | The language model finds it misread |
 
-Numbers, roman numerals and single letters are not checked. A word with a hyphen is known when each of its parts is.
+Numbers, roman numerals and single letters are not checked. A word with a hyphen is known when each of its parts is. Extract and Correct lists each flagged word once, with how often it occurs, and the names apart.
 
 ## The Dictionaries of the Checks
 The dictionaries are the free Hunspell dictionaries that LibreOffice uses, downloaded from LibreOffice's dictionaries repository into `~/.pollis/dictionaries` the first time a language is checked. Pollis reads them in Hunspell's own format, with their affixes and the rules by which German, Dutch and other languages join words into compounds. There are dictionaries for 35 languages:
@@ -30,7 +31,7 @@ The dictionaries are the free Hunspell dictionaries that LibreOffice uses, downl
 | af, bg, br, ca, cs, da, de, el, en, eo, es, et, fr, gd, gl, he, hr, hu, is, it |
 | lt, lv, nb, nl, nn, oc, pl, pt, pt-BR, ro, ru, sk, sl, sv, uk |
 
-A work in a language with no dictionary, Latin for one, is checked by the OCR's confidence only. The English dictionary is that of British English.
+A work in a language with no dictionary, Latin for one, has its words marked by the OCR's confidence only, in Read; Extract and Correct then flags only what a second scan or the language model finds. The English dictionary is that of British English.
 
 ## Old Spellings and the Work's Year
 Modern dictionaries flag the spellings of older works, so the record's **Year** brings in the spelling of the work's time. For European Portuguese before the Orthographic Agreement of 1990, Pollis downloads a dictionary of the earlier spelling from the Natura project of the University of Minho. For spellings that no list holds, rules respell a word the modern way before it is looked up again:
@@ -45,7 +46,7 @@ Modern dictionaries flag the spellings of older works, so the record's **Year** 
 | French | 1835 | j'avois, étoit, enfans, tems |
 
 ## Suggestions From Common OCR Confusions
-The suggestions for a flagged word come from the letters OCR commonly confuses: é and è read as 6 or £, c and e, rn and m, li and h, ô read as ö, ç read as q, the long s read as f, and accents lost. Pollis tries each confusion in the word and keeps the readings a dictionary knows, at most three. When no single confusion gives a known word, it tries two accents together, as in societe for société, and when that fails, the word split in two, as in two words run together.
+The suggestions for a flagged word come from the letters OCR commonly confuses: é and è read as 6 or £, c and e, rn and m, li and h, ô read as ö, ç read as q, the long s read as f, and accents lost. Pollis tries each confusion in the word and keeps the readings a dictionary knows, at most three. When no single confusion gives a known word, it tries two accents together, as in societe for société; then one letter changed, left out, added or swapped with the next, as in ppmmes for pommes; and when that fails, the word split in two, as in two words run together.
 
 ## A Second Scan of the Same Edition
 The Internet Archive often holds more than one scan of a book, from different libraries. **Find Other Copies** searches it for items of the same title, author, year and volume, and **Compare** downloads the plain text of the copy chosen and aligns it with the snippet's text word by word. A word the two scans read differently is flagged, with the other copy's reading as its suggestion. Unlike the dictionary, this finds misreads that are themselves real words, but only where the other copy reads them right.
@@ -55,7 +56,7 @@ The Internet Archive often holds more than one scan of a book, from different li
 |---|---|
 | `id` | The short name of the work's folder |
 | `title`, `author`, `editor`, `translator`, `year` | As printed, when known |
-| `languages` | The languages of the text, as codes, the language of most of it first |
+| `languages` | The languages of the text, as codes, the language of most of it first; those the text's commonest words show when they differ from the source's |
 | `entryType`, `referenceKey` | The BibTeX entry type, and the work's key in PollisReferences |
 | `summary`, `summarySource` | A few sentences on the work, and where they come from |
 | `[scan]` | `archive`, `gutenberg`, or `sha256` and `path` for a PDF; `offset`, the difference between scan and printed pages |
@@ -64,6 +65,9 @@ The Internet Archive often holds more than one scan of a book, from different li
 | `[[glossary]]` | Each `term`, with its translation under each language code |
 
 Every field but `id` and the scan is optional.
+
+## Languages Read From the Text of a Work
+When a work is opened, Pollis counts the commonest words of 20 languages on up to 60 pages spread over the work: articles, pronouns, prepositions and conjunctions, such as `de`, `het`, `je` and `que`. A word several languages share is counted for each in part. A language is kept when at least 25 of its words are found and they are at least 12 of every 100 words counted, so a language that only quotes a few phrases is left out. The languages it can find are en, fr, nl, de, es, it, pt, la, ca, da, nb, sv, pl, cs, ro, hu, ru, uk, bg and el. When the text's languages differ from the source's, the record takes those of the text, and a notification gives both; **Languages**, under The Work's Record, can still be changed by hand.
 
 ## The File of a Snippet
 | Field | What it holds |

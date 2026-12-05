@@ -47,7 +47,7 @@ import { asWebviewUri } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IAskPollisMessage, IAskPollisService } from '../common/askPollis.js';
-import { firstPage, IOcrCopy, IOcrCorrection, IOcrExtract, IOcrFilesService, IOcrFlagged, IOcrGlossaryTerm, IOcrSnippet, IOcrSourceInfo, IOcrTranslation, IOcrWork, OCR_FILES_COMMANDS, OCR_WORKS_FOLDER, OcrStep, scanPages, snippetFromToml, snippetToml, wordChanges, workFromToml, workToml } from '../common/ocrFiles.js';
+import { contentsParts, IOcrCopy, IOcrCorrection, IOcrExtract, IOcrFilesService, IOcrFlagged, IOcrGlossaryTerm, IOcrSnippet, IOcrSourceInfo, IOcrTranslation, IOcrWork, OCR_FILES_COMMANDS, OCR_WORKS_FOLDER, OcrStep, scanPages, snippetFromToml, snippetToml, wordChanges, workFromToml, workToml } from '../common/ocrFiles.js';
 import { compareCss } from './compareShared.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
 
@@ -76,11 +76,13 @@ type OcrMessage =
 	| { readonly command: 'stopDownload' }
 	| { readonly command: 'page'; readonly page: number }
 	| { readonly command: 'acceptWord'; readonly word: string }
+	| { readonly command: 'acceptWords'; readonly words: readonly string[] }
 	| { readonly command: 'addEntry'; readonly label: string; readonly page: number }
 	| { readonly command: 'removeEntry'; readonly index: number }
 	| { readonly command: 'entryHere'; readonly index: number; readonly page: number }
 	| { readonly command: 'setOffset'; readonly page: number; readonly printed: number }
 	| { readonly command: 'extract'; readonly entries: readonly number[]; readonly range: string }
+	| { readonly command: 'countParts'; readonly entries: readonly number[]; readonly range: string }
 	| { readonly command: 'recheck'; readonly text: string }
 	| { readonly command: 'copies' }
 	| { readonly command: 'compare'; readonly identifier: string; readonly text: string }
@@ -197,6 +199,12 @@ function languageName(code: string): string {
 function modelLabel(model: IInstalledModel): string {
 	return model.file.split(/[\\/]/).pop()!.replace(/\.gguf$/i, '');
 }
+
+/**
+ * The work Open the Example opens, so that every step can be tried at once: volume 3 of Van Gogh's letters to his
+ * brother, Brieven aan zijn broeder (1914), on the Internet Archive, his letters of 1886 to 1890, mostly in French.
+ */
+const EXAMPLE_SOURCE = 'brievenaanzijnbr03gogh';
 
 /** The source the user typed: an Internet Archive identifier or link, or a Project Gutenberg number or link. */
 function parseSource(source: string): { readonly archive?: string; readonly gutenberg?: number } | undefined {
@@ -365,6 +373,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 			inCabinet: current?.inCabinet ?? false,
 			pages,
 			printed,
+			parts: parts(),
 			hasImages,
 			copies,
 			snippet: snippet ? { ...snippet } : undefined,
@@ -434,12 +443,28 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 		return id;
 	};
 
+	/**
+	 * The languages of a new work's record: those its text is in, by its commonest words, when they differ from those its
+	 * source names, as the Internet Archive names German for Van Gogh's letters in Dutch and French; the notification says so.
+	 */
+	const recordLanguages = (info: IOcrSourceInfo): readonly string[] => {
+		const found = info.textLanguages ?? [];
+		if (!found.length || (found.length === info.languages.length && found.every(language => info.languages.includes(language)))) {
+			return info.languages.length ? info.languages : found;
+		}
+		const names = (codes: readonly string[]) => codes.map(languageName).join(', ');
+		notificationService.info(info.languages.length
+			? localize('ocrFiles.languagesFound', "The source gives the language of {0} as {1}, but its text reads as {2}: the record has {2}, which you can change in its Languages.", info.title ?? '', names(info.languages), names(found))
+			: localize('ocrFiles.languagesRead', "The text of {0} reads as {1}: the record has {1}, which you can change in its Languages.", info.title ?? '', names(found)));
+		return found;
+	};
+
 	const recordFrom = (id: string, info: IOcrSourceInfo, scan: IOcrWork['scan']): IOcrWork => ({
 		id,
 		title: info.title,
 		author: info.author,
 		year: info.year,
-		languages: info.languages,
+		languages: recordLanguages(info),
 		entryType: 'book',
 		summary: info.summary,
 		summarySource: info.summarySource,
@@ -654,19 +679,31 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 
 	// ---- Extracting and correcting
 
-	/** The scan's pages of the chosen contents entries and page range. */
+	/** The contents entries of the work open as parts: how deep each is, whether it holds others, and its scan's pages. */
+	const parts = () => current ? contentsParts(current.work.contents, printed, current.work.scan.offset ?? 0, pages) : [];
+
+	/** The scan's pages of the chosen contents entries and page range; an entry that holds others is a heading, not chosen. */
 	const chosenPages = (entries: readonly number[], range: string): number[] => {
 		if (!current) {
 			return [];
 		}
-		const contents = current.work.contents;
-		const offset = current.work.scan.offset ?? 0;
-		const chosen = entries.flatMap(index => {
-			const entry = contents[index];
-			const next = contents.slice(index + 1).map(item => firstPage(item.pages)).find(start => start !== undefined);
-			return entry ? scanPages(entry.pages, printed, offset, pages, next) : [];
-		});
+		const all = parts();
+		const chosen = entries.flatMap(index => all[index] && !all[index].holdsOthers ? all[index].pages : []);
 		return [...new Set([...chosen, ...rangePages(range, pages)])].sort((a, b) => a - b);
+	};
+
+	/** How many words the chosen parts hold to check, said in Choose Parts before they are extracted. */
+	const countParts = async (entries: readonly number[], range: string) => {
+		const chosen = chosenPages(entries, range);
+		if (!current || !chosen.length) {
+			post({ command: 'partsCount', text: '' });
+			return;
+		}
+		const count = await ocrFilesService.countFlags(sourceFolder(current.work.id).fsPath, chosen, check());
+		post({
+			command: 'partsCount',
+			text: localize('ocrFiles.partsCount', "Pages {0}: {1} words to check, {2} of them different, and {3} names, {4} of them different.", pageRanges(chosen), count.words - count.names, count.distinct - count.distinctNames, count.names, count.distinctNames),
+		});
 	};
 
 	const runExtract = async (entries: readonly number[], range: string) => {
@@ -1116,6 +1153,19 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 						await runExtract(message.entries.filter((index): index is number => typeof index === 'number'), message.range);
 					}
 					break;
+				case 'countParts':
+					if (Array.isArray(message.entries) && typeof message.range === 'string') {
+						await countParts(message.entries.filter((index): index is number => typeof index === 'number'), message.range);
+					}
+					break;
+				case 'acceptWords':
+					if (current && Array.isArray(message.words)) {
+						const accepted = message.words.filter((word): word is string => typeof word === 'string').map(word => word.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(word => word);
+						const words = [...new Set([...current.work.words, ...accepted])].sort((a, b) => a.localeCompare(b));
+						await writeWork(current, { ...current.work, words });
+						await sendState();
+					}
+					break;
 				case 'recheck':
 					if (typeof message.text === 'string') {
 						post({ command: 'flags', flagged: await ocrFilesService.checkText(message.text, check()), kind: 'dictionary' });
@@ -1250,9 +1300,12 @@ function pageHtml(): string {
 		sourcePlaceholder: localize('ocrFiles.sourcePlaceholder', "An identifier or link, such as brievenaanzijnbr03gogh, or a Gutenberg number, such as 16659"),
 		open: localize('ocrFiles.open', "Open"),
 		openPdf: localize('ocrFiles.openPdf', "Open a PDF..."),
+		openExample: localize('ocrFiles.openExample', "Open the Example"),
+		openExampleHint: localize('ocrFiles.openExampleHint', "Open Van Gogh's letters to his brother of 1886 to 1890, Brieven aan zijn broeder, volume 3 (1914), a scan of the Internet Archive with its text, to try each step"),
+		exampleSource: EXAMPLE_SOURCE,
 		opening: localize('ocrFiles.opening', "Opening {0}: downloading its text and the words of its pages..."),
 		works: localize('ocrFiles.works', "Works"),
-		noWorks: localize('ocrFiles.noWorks', "No work yet: open one above."),
+		noWorks: localize('ocrFiles.noWorks', "No work yet: open one above, or Open the Example, Van Gogh's letters of 1886 to 1890."),
 		titleColumn: localize('ocrFiles.titleColumn', "Title"),
 		authorColumn: localize('ocrFiles.authorColumn', "Author"),
 		yearColumn: localize('ocrFiles.yearColumn', "Year"),
@@ -1308,10 +1361,23 @@ function pageHtml(): string {
 		flagConfidence: localize('ocrFiles.flagConfidence', "The OCR was unsure of it: confidence {0}"),
 		flagSecondScan: localize('ocrFiles.flagSecondScan', "Another copy reads it otherwise"),
 		flagModel: localize('ocrFiles.flagModel', "The language model finds it misread"),
+		flagName: localize('ocrFiles.flagName', "In no dictionary, with a capital: most often a name"),
+		wordsToCheck: localize('ocrFiles.wordsToCheck', "{0} words, {1} different"),
+		typeCorrection: localize('ocrFiles.typeCorrection', "The field beside each word holds its correction: type the right word in it, or click a suggestion, then Correct or press Enter."),
+		correctionPlaceholder: localize('ocrFiles.correctionPlaceholder', "Type the right word"),
+		names: localize('ocrFiles.names', "Names"),
+		namesHelp: localize('ocrFiles.namesHelp', "Words with a capital that no dictionary of the work's languages has: most often names, such as Gauguin or Arles, sometimes a misread word. Accepted, they are the work's words and are no longer flagged."),
+		acceptAllNames: localize('ocrFiles.acceptAllNames', "Accept All as the Work's Words"),
+		occurrences: localize('ocrFiles.occurrences', "×{0}"),
+		correctAll: localize('ocrFiles.correctAll', "Correct All"),
+		keepAll: localize('ocrFiles.keepAll', "Keep All"),
+		showEach: localize('ocrFiles.showEach', "Show Each"),
+		hideEach: localize('ocrFiles.hideEach', "Hide Each"),
+		heldEntries: localize('ocrFiles.heldEntries', "A part of the work, holding the entries under it: choose them, or give its pages below"),
 		suggestions: localize('ocrFiles.suggestionsLabel', "Suggestions: {0}"),
 		acceptWord: localize('ocrFiles.acceptWord', "Accept as the Work's Word"),
 		accepted: localize('ocrFiles.accepted', "{0} is one of the work's words now."),
-		legend: localize('ocrFiles.legend', "Underlined: in no dictionary of the work's languages. Dotted: the OCR was unsure of it. Click a word to see why, and to accept a name or an old spelling as the work's word."),
+		legend: localize('ocrFiles.legend', "Underlined: in no dictionary of the work's languages. Dashed: the same, with a capital, most often a name. Dotted: the OCR was unsure of it, which Extract and Correct leaves out. Click a word to see why, and to accept a name or an old spelling as the work's word."),
 		// Choose parts
 		partsHelp: localize('ocrFiles.partsHelp', "Choose one or more contents entries, or give pages of the scan, or both."),
 		pagesLabel: localize('ocrFiles.pagesRange', "Pages of the Scan"),
@@ -1438,6 +1504,12 @@ function pageHtml(): string {
 		.ocr .speaker { display: inline-flex; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
 		.ocr .speaker svg { width: 14px; height: 14px; }
 		.ocr .choice { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 3px 0; cursor: pointer; }
+		.ocr .partHeading { font-size: 12px; font-weight: 600; margin: 8px 0 3px 0; }
+		.ocr .partHeading .pages { font-weight: normal; color: var(--vscode-descriptionForeground); }
+		.ocr .w.name, .ocr .flagWord.name { text-decoration: underline dashed #e8a33d; text-underline-offset: 3px; cursor: pointer; }
+		.ocr .count { color: var(--vscode-descriptionForeground); margin-left: 6px; }
+		.ocr .occurrences { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+		.ocr .occurrence { display: grid; grid-template-columns: 220px 1fr; gap: 10px; align-items: center; }
 		.ocr .progressBar { height: 4px; background: var(--vscode-editorWidget-background); border-radius: 2px; overflow: hidden; margin-top: 6px; }
 		.ocr .progressBar div { height: 100%; background: var(--vscode-progressBar-background); }
 		.ocr .error { color: var(--vscode-errorForeground); font-size: 12px; margin-top: 6px; white-space: pre-wrap; }
@@ -1474,6 +1546,10 @@ function pageHtml(): string {
 	let copies;
 	let chosenEntries = new Set();
 	let range = '';
+	// What the chosen parts hold to check, from the page's handler, and the words whose occurrences are shown one by one
+	let partsCount = '';
+	let countTimer;
+	const shownEach = new Set();
 	let glossaryRows;
 	let speaking = false;
 
@@ -1568,6 +1644,8 @@ function pageHtml(): string {
 		bar.appendChild(input);
 		bar.appendChild(button(TEXT.open, send));
 		bar.appendChild(button(TEXT.openPdf, () => { errorText = ''; vscode.postMessage({ command: 'openScannedPdf' }); }));
+		const example = bar.appendChild(button(TEXT.openExample, () => { errorText = ''; vscode.postMessage({ command: 'openSource', source: TEXT.exampleSource }); }));
+		example.title = TEXT.openExampleHint;
 		box.appendChild(bar);
 		if (focused) { input.focus(); }
 		if (busy) { box.appendChild(element('p', 'status', busy)); }
@@ -1668,6 +1746,7 @@ function pageHtml(): string {
 		if (word.flag === 'dictionary') { return TEXT.flagDictionary; }
 		if (word.flag === 'confidence') { return format(TEXT.flagConfidence, word.confidence); }
 		if (word.flag === 'secondScan') { return TEXT.flagSecondScan; }
+		if (word.flag === 'name') { return TEXT.flagName; }
 		return TEXT.flagModel;
 	}
 	function drawRead() {
@@ -1768,6 +1847,8 @@ function pageHtml(): string {
 		if (!contents.length) { side.appendChild(element('p', 'hint', TEXT.noContents)); }
 		contents.forEach((entry, index) => {
 			const row = element('div', 'entry');
+			const part = (state.parts || [])[index];
+			if (part && part.depth) { row.style.marginLeft = (part.depth * 14) + 'px'; }
 			const label = element('div', 'entryLabel', entry.label);
 			label.addEventListener('click', () => {
 				const start = firstScanPage(entry.pages);
@@ -1820,17 +1901,32 @@ function pageHtml(): string {
 		if (!state.current) { inactive(box, TEXT.noWork); }
 		box.appendChild(element('p', 'hint', TEXT.partsHelp));
 		const contents = (state.current && state.current.contents) || [];
+		const parts = state.parts || [];
 		if (contents.length) {
 			box.appendChild(element('div', 'label', TEXT.contents));
 			contents.forEach((entry, index) => {
+				const part = parts[index] || { depth: 0, holdsOthers: false, pages: [] };
+				const indent = (part.depth * 18) + 'px';
+				// A part that holds other entries is a heading over them, not chosen itself
+				if (part.holdsOthers) {
+					const heading = element('div', 'partHeading', entry.label + ' ');
+					heading.appendChild(element('span', 'pages', '· ' + (entry.pages || TEXT.noPagesYet)));
+					heading.title = TEXT.heldEntries;
+					heading.style.marginLeft = indent;
+					box.appendChild(heading);
+					return;
+				}
 				const choice = element('label', 'choice');
+				choice.style.marginLeft = indent;
 				const tick = element('input');
 				tick.type = 'checkbox';
 				tick.checked = chosenEntries.has(index);
-				tick.disabled = !entry.pages;
-				tick.addEventListener('change', () => { if (tick.checked) { chosenEntries.add(index); } else { chosenEntries.delete(index); } });
+				tick.disabled = !part.pages.length;
+				tick.addEventListener('change', () => { if (tick.checked) { chosenEntries.add(index); } else { chosenEntries.delete(index); } askCount(); });
 				choice.appendChild(tick);
-				choice.appendChild(document.createTextNode(entry.label + ' · ' + (entry.pages || TEXT.noPagesYet)));
+				// Its pages as they are resolved: an entry open at its end ends where the next begins
+				const shown = part.pages.length ? (entry.pages.endsWith('-') ? entry.pages + ' (' + part.pages.length + ')' : entry.pages) : TEXT.noPagesYet;
+				choice.appendChild(document.createTextNode(entry.label + ' · ' + shown));
 				box.appendChild(choice);
 			});
 		}
@@ -1840,11 +1936,20 @@ function pageHtml(): string {
 		input.type = 'text';
 		input.placeholder = TEXT.pagesPlaceholder;
 		input.value = range;
-		input.addEventListener('input', () => { range = input.value; });
+		input.addEventListener('input', () => { range = input.value; askCount(); });
 		bar.appendChild(input);
 		bar.appendChild(button(TEXT.extract, () => { errorText = ''; vscode.postMessage({ command: 'extract', entries: [...chosenEntries], range: input.value }); }));
 		box.appendChild(bar);
+		const count = element('p', 'status', partsCount);
+		count.id = 'partsCount';
+		box.appendChild(count);
 		if (busy && busy.startsWith(TEXT.extracting.split('{0}')[0])) { box.appendChild(element('p', 'status', busy)); }
+	}
+
+	// How many words the parts chosen hold to check, asked of the page's handler once the choice rests
+	function askCount() {
+		clearTimeout(countTimer);
+		countTimer = setTimeout(() => vscode.postMessage({ command: 'countParts', entries: [...chosenEntries], range }), 400);
 	}
 
 	// ---- 4. Extract and Correct
@@ -1946,6 +2051,8 @@ function pageHtml(): string {
 		box.appendChild(element('p', 'hint', TEXT.correctionsKept));
 		showError(box);
 	}
+	// The words to check, each once with how often it occurs: one correction for all its occurrences, or each shown with
+	// its piece of the scan; then the names, apart, which can be accepted all at once as the work's words
 	function drawChecks() {
 		const checks = document.getElementById('checks');
 		if (!checks || !extractState) { return; }
@@ -1953,47 +2060,116 @@ function pageHtml(): string {
 		const text = extractState.text;
 		const shown = flags.map(flag => locate(flag, text)).filter(Boolean);
 		if (!shown.length) { checks.appendChild(element('p', 'hint', TEXT.noFlagged)); return; }
-		for (const flag of shown) {
-			const row = element('div', 'check');
-			row.appendChild(crop(flag));
-			const body = element('div', 'checkBody');
-			const why = element('div');
-			why.appendChild(element('span', 'flagWord ' + (flag.flag === 'confidence' ? 'confidence' : 'dictionary'), flag.word));
-			why.appendChild(document.createTextNode(' · ' + flagText(flag)));
-			body.appendChild(why);
-			body.appendChild(contextOf(text, flag.start, flag.end));
-			const bar = element('div', 'bar');
-			const input = element('input');
-			input.type = 'text';
-			input.value = (flag.suggestions && flag.suggestions[0]) || flag.word;
-			bar.appendChild(input);
-			if (flag.suggestions && flag.suggestions.length > 1) {
-				for (const suggestion of flag.suggestions.slice(1)) { bar.appendChild(button(suggestion, () => { input.value = suggestion; })); }
+		const groupsOf = list => {
+			const groups = new Map();
+			for (const flag of list) {
+				if (!groups.has(flag.word)) { groups.set(flag.word, []); }
+				groups.get(flag.word).push(flag);
 			}
-			bar.appendChild(button(TEXT.correct, () => correct(flag, input.value)));
-			bar.appendChild(button(TEXT.keep, () => dismiss(flag)));
-			bar.appendChild(button(TEXT.acceptWord, () => { vscode.postMessage({ command: 'acceptWord', word: flag.word }); flags = flags.filter(other => other.word !== flag.word); drawChecks(); }));
-			body.appendChild(bar);
-			row.appendChild(body);
-			checks.appendChild(row);
+			return [...groups.values()];
+		};
+		const words = groupsOf(shown.filter(flag => flag.flag !== 'name'));
+		const names = groupsOf(shown.filter(flag => flag.flag === 'name'));
+		if (words.length) {
+			checks.appendChild(element('div', 'small', format(TEXT.wordsToCheck, words.reduce((sum, group) => sum + group.length, 0), words.length)));
+			checks.appendChild(element('p', 'hint', TEXT.typeCorrection));
+			for (const group of words) { checks.appendChild(groupRow(group, text)); }
 		}
+		if (names.length) {
+			checks.appendChild(element('div', 'label', TEXT.names + ' · ' + format(TEXT.wordsToCheck, names.reduce((sum, group) => sum + group.length, 0), names.length)));
+			checks.appendChild(element('p', 'hint', TEXT.namesHelp));
+			checks.appendChild(buttonRow(button(TEXT.acceptAllNames, () => {
+				const accepted = names.map(group => group[0].word);
+				vscode.postMessage({ command: 'acceptWords', words: accepted });
+				flags = flags.filter(other => !accepted.includes(other.word));
+				drawChecks();
+			})));
+			for (const group of names) { checks.appendChild(groupRow(group, text)); }
+		}
+	}
+	// A word to check: its first occurrence's piece of the scan and context, how often it occurs, and what to do with all of them
+	function groupRow(group, text) {
+		const flag = group[0];
+		const row = element('div', 'check');
+		row.appendChild(crop(flag));
+		const body = element('div', 'checkBody');
+		const why = element('div');
+		why.appendChild(element('span', 'flagWord ' + (flag.flag === 'name' ? 'name' : 'dictionary'), flag.word));
+		if (group.length > 1) { why.appendChild(element('span', 'count', format(TEXT.occurrences, group.length))); }
+		why.appendChild(document.createTextNode(' · ' + flagText(flag)));
+		body.appendChild(why);
+		body.appendChild(contextOf(text, flag.start, flag.end));
+		const bar = element('div', 'bar');
+		const input = element('input');
+		input.type = 'text';
+		input.value = (flag.suggestions && flag.suggestions[0]) || flag.word;
+		input.placeholder = TEXT.correctionPlaceholder;
+		input.addEventListener('keydown', event => { if (event.key === 'Enter') { correctAll(group, input.value); } });
+		bar.appendChild(input);
+		if (flag.suggestions && flag.suggestions.length > 1) {
+			for (const suggestion of flag.suggestions.slice(1)) { bar.appendChild(button(suggestion, () => { input.value = suggestion; })); }
+		}
+		bar.appendChild(button(group.length > 1 ? TEXT.correctAll : TEXT.correct, () => correctAll(group, input.value)));
+		bar.appendChild(button(group.length > 1 ? TEXT.keepAll : TEXT.keep, () => { flags = flags.filter(other => !sameGroup(other, flag)); drawChecks(); }));
+		bar.appendChild(button(TEXT.acceptWord, () => { vscode.postMessage({ command: 'acceptWord', word: flag.word }); flags = flags.filter(other => other.word !== flag.word); drawChecks(); }));
+		if (group.length > 1) {
+			const open = shownEach.has(flag.word);
+			bar.appendChild(button(open ? TEXT.hideEach : TEXT.showEach, () => { if (open) { shownEach.delete(flag.word); } else { shownEach.add(flag.word); } drawChecks(); }));
+		}
+		body.appendChild(bar);
+		// Each occurrence, beside its piece of the scan, to correct or keep where its context decides
+		if (group.length > 1 && shownEach.has(flag.word)) {
+			const list = element('div', 'occurrences');
+			for (const item of group) {
+				const line = element('div', 'occurrence');
+				line.appendChild(crop(item));
+				const right = element('div');
+				right.appendChild(contextOf(text, item.start, item.end));
+				const itemBar = element('div', 'bar');
+				const itemInput = element('input');
+				itemInput.type = 'text';
+				itemInput.value = input.value;
+				itemInput.placeholder = TEXT.correctionPlaceholder;
+				itemInput.addEventListener('keydown', event => { if (event.key === 'Enter') { correct(item, itemInput.value); } });
+				itemBar.appendChild(itemInput);
+				itemBar.appendChild(button(TEXT.correct, () => correct(item, itemInput.value)));
+				itemBar.appendChild(button(TEXT.keep, () => dismiss(item)));
+				right.appendChild(itemBar);
+				line.appendChild(right);
+				list.appendChild(line);
+			}
+			body.appendChild(list);
+		}
+		row.appendChild(body);
+		return row;
+	}
+	// Whether two flags are of the same word to check: the same word, both names or both not
+	function sameGroup(flag, other) {
+		return flag.word === other.word && (flag.flag === 'name') === (other.flag === 'name');
+	}
+	// Every occurrence corrected, the last first, so that the places of those before it stay as they are
+	function correctAll(group, value) {
+		for (const item of flags.filter(other => sameGroup(other, group[0])).sort((a, b) => b.start - a.start)) {
+			correct(item, value, true);
+		}
+		drawChecks();
 	}
 	function dismiss(flag) {
 		flags = flags.filter(other => !(other.start === flag.start && other.word === flag.word));
 		drawChecks();
 	}
-	function correct(flag, value) {
+	function correct(flag, value, later) {
 		const at = locate(flag, extractState.text);
 		if (!at) { return; }
 		const delta = value.length - (at.end - at.start);
 		extractState.text = extractState.text.slice(0, at.start) + value + extractState.text.slice(at.end);
 		flags = flags.filter(other => other !== flag).map(other => other.start > at.start ? Object.assign({}, other, { start: other.start + delta, end: other.end + delta }) : other);
 		if (textArea) { textArea.value = extractState.text; }
-		drawChecks();
+		if (!later) { drawChecks(); }
 	}
 	function addFlags(found, kind) {
-		// The checks of one kind replace those of the same kind; the others stay
-		flags = flags.filter(flag => flag.flag !== kind);
+		// The checks of one kind replace those of the same kind, the dictionary's its names too; the others stay
+		flags = flags.filter(flag => flag.flag !== kind && !(kind === 'dictionary' && flag.flag === 'name'));
 		for (const flag of found) {
 			if (!flags.some(other => other.start === flag.start && other.end === flag.end)) { flags.push(flag); }
 		}
@@ -2273,6 +2449,7 @@ function pageHtml(): string {
 				busy = '';
 				extractState = { work: state.current && state.current.id, text: message.extract.text, label: message.label, images: message.extract.images, pagesLabel: message.pagesLabel, saved: '' };
 				flags = message.extract.flagged.slice();
+				shownEach.clear();
 				drawParts();
 				drawExtract();
 				openStep('extract');
@@ -2281,6 +2458,12 @@ function pageHtml(): string {
 				busy = '';
 				if (extractState) { extractState.busy = false; addFlags(message.flagged, message.kind); drawExtract(); }
 				break;
+			case 'partsCount': {
+				partsCount = message.text;
+				const line = document.getElementById('partsCount');
+				if (line) { line.textContent = partsCount; }
+				break;
+			}
 			case 'copies':
 				copies = message.copies;
 				drawExtract();

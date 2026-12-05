@@ -115,8 +115,8 @@ header of its text and Project Gutenberg's catalogue record (its RDF file, at th
 a summary; for a PDF, its document details.
 
 The record of the third volume of Van Gogh's letters to Theo. Pollis filled the title, author, year and contents
-from the Internet Archive. The archive's metadata gives the language as German (\file{ger}), so the languages were
-corrected to French and Dutch, and the editor and summary added by hand. Gachet and Gruby were accepted as the work's
+from the Internet Archive. The archive's metadata gives the language as German (\file{ger}); the commonest words of
+the text show French and Dutch, which the record takes, with a notification. The editor and summary were added by hand. Gachet and Gruby were accepted as the work's
 own words. Two of the 50 contents entries are shown:
 \begin{lstlisting}
 id = "brievenaanzijnbr03gogh"
@@ -149,8 +149,16 @@ word = "Gruby"
 term = "le midi"
 en = "the South"
 \end{lstlisting}
-Pages are printed pages. A range such as \file{81-}, as an entry added in the reader has, runs to the first page of
-the next entry.
+Pages are printed pages. A range such as \file{81-}, as an entry added in the reader has, runs to the page before
+the next entry that begins later.
+
+\subsection{Languages read from the text}
+A source's language is often wrong or missing, and the checks depend on it. When a work is opened, Pollis counts the
+commonest words of 20 languages, articles, pronouns, prepositions and conjunctions, on up to 60 pages spread over the
+work, a word shared by several languages counted for each in part. A language is kept with at least 25 such words and
+a share of at least 12 per cent, so that quoted phrases do not count. In volume 3 the text gives French first and
+Dutch second, the editor's notes. When these differ from the source's, the record takes them and a notification says
+so; \ui{Languages} can still be changed by hand.
 
 \section{Contents}\label{sec:contents}
 Each contents entry points to pages of the scan, so choosing parts works the same for every work. You pick one entry or
@@ -186,7 +194,15 @@ difference once for the work, with \ui{Printed number of this page} in the reade
 An entry's pages end where the next entry's begin. An entry that names a range of letters, such as ``Verblijf in
 Arles. \ldots\ Brief 463---590'', holds the entries of the letters in that range, and ends where the first entry
 outside it begins: Arles reads \file{6-314}, up to the section on Saint-R\'emy at page 315. When the next entry has no
-page, the range stays open, \file{280-}, and runs to the next entry that has one.
+page, the range stays open, \file{280-}, and ends on the page before the next entry that begins later, and never past
+the end of the entry that holds it.
+
+\subsection{Parts within parts}
+An entry whose pages hold other entries, Arles holding its letters, is shown in \ui{Choose Parts} as a heading over
+them, not as a part to tick, and the entries it holds are indented under it, as they are in the contents beside the
+reader. Ticking Arles and its letters would extract the same pages twice; its pages as a whole can still be given under
+\ui{Pages of the Scan}. Below the entries, the step counts, for the pages chosen, the words to check and how many of
+them differ, and the names, before anything is extracted.
 
 \needspace{16\baselineskip}
 \section{Opening the source}\label{sec:source}
@@ -240,10 +256,12 @@ without you.
 \textbf{Check} & \textbf{What it catches} & \textbf{Example} \\
 \midrule
 The OCR's own confidence & Words a dictionary knows but the OCR read with a confidence below 20 of 100: the
-  Internet Archive's hOCR file gives every word its box on the page and a confidence & ``Je'' and ``Il'' at the start of
+  Internet Archive's hOCR file gives every word its box on the page and a confidence. Marked in the reader only, not
+  in \ui{Extract and Correct}: such words are mostly read right & ``Je'' and ``Il'' at the start of
   letters, confidence 6 to 11 \\
 A dictionary of the language & Words in no dictionary of the work's languages, from the Hunspell dictionaries that
   LibreOffice uses, 35 languages & ``s6rie'', ``Auversest'' \\
+Names & Words in no dictionary that begin with a capital, most often names, listed apart & Gauguin, Arles \\
 Spellings of the work's time & Old spellings that a modern dictionary flags: a word list of European Portuguese
   before 1990, and rules that respell Dutch before 1947 and 1900, German before 1996 and 1902, Portuguese before 1911
   and French before 1835 & ``gelukwenschen'' in Dutch before 1947 \\
@@ -260,9 +278,12 @@ The language model & Words that do not fit their sentence, as suggestions only: 
 \end{tabularx}
 \end{center}
 
-In the reader, a word in no dictionary is underlined with a wavy line and a word the OCR was unsure of with dots, on
-the text and outlined on the scan. In \ui{Extract and Correct}, each flagged word comes with its piece of the scan, its
-context and its suggestions, to \ui{Correct} or \ui{Keep}. Every correction is kept as ``read as X, corrected to Y'',
+In the reader, a word in no dictionary is underlined with a wavy line, a name with dashes, and a word the OCR was
+unsure of with dots, on the text and outlined on the scan. In \ui{Extract and Correct}, each flagged word is listed
+once, with how often it occurs, its first occurrence's piece of the scan, its context and its suggestions:
+\ui{Correct All} and \ui{Keep All} settle every occurrence, and \ui{Show Each} lists them one by one, each with its
+own piece of the scan, where the context decides. The names come apart, below, where \ui{Accept All as the Work's
+Words} accepts them at once. Every correction is kept as ``read as X, corrected to Y'',
 with its page, so the scan's reading can always be restored. A second scan
 is the strongest check, and the Internet Archive often has more than one copy of a book: Pollis offers the other copies
 of the same edition it finds.
@@ -406,7 +427,7 @@ The submenu \ui{Explore}\gt\ui{OCR Files and Snippets}, below \ui{PDF Files}. It
 \textbf{Item} & \textbf{What it does} \\
 \midrule
 \ui{Open Work...} & Opens the page at Open a Work, the cursor in the field for an Internet Archive identifier or
-  link or a Gutenberg number, beside \ui{Open a PDF...} \\
+  link or a Gutenberg number, beside \ui{Open a PDF...} and \ui{Open the Example}, Van Gogh's letters of 1886 to 1890 \\
 \ui{Works} & Lists the works opened, with their title, author, year, languages and source, and the record of the one
   open \\
 \ui{Read} & The scan's pages beside their text, the flagged words highlighted, the contents at the side \\

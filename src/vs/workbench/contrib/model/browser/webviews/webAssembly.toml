@@ -13,6 +13,15 @@ pageCommand = "pollis.compilation.webAssembly"
 name = "WebAssemblyCompiler.jl"
 github = "https://github.com/tshort/WebAssemblyCompiler.jl"
 
+# clang and wasm-ld of the route through C, which the page's code installs once in a project of its folder
+[[packages]]
+name = "Clang_jll.jl"
+github = "https://github.com/JuliaBinaryWrappers/Clang_jll.jl"
+
+[[packages]]
+name = "LLD_jll.jl"
+github = "https://github.com/JuliaBinaryWrappers/LLD_jll.jl"
+
 [[wikis]]
 name = "Overview"
 file = "webAssembly/overview.md"
