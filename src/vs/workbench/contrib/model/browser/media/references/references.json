@@ -61248,6 +61248,66 @@
 			"open_access": false
 		},
 		{
+			"key": "Smi2007a",
+			"type": "inproceedings",
+			"title": "An Overview of the Tesseract OCR Engine",
+			"authors": [
+				"Smith, R."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2007,
+			"booktitle": "Ninth International Conference on Document Analysis and Recognition (ICDAR 2007)",
+			"publisher": "IEEE",
+			"volume": "2",
+			"pages": "629-633",
+			"doi": "10.1109/ICDAR.2007.4376991",
+			"openalex": "W2001642682",
+			"abstract": "The Tesseract OCR engine, as was the HP Research Prototype in the UNLV Fourth Annual Test of OCR Accuracy, is described in a comprehensive overview. Emphasis is placed on aspects that are novel or at least unusual in an OCR engine, including in particular the line finding, features/classification methods, and the adaptive classifier.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"optical character recognition",
+				"feature classification",
+				"adaptive classifier"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-05",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "Smi2009a",
+			"type": "inproceedings",
+			"title": "Hybrid Page Layout Analysis via Tab-Stop Detection",
+			"authors": [
+				"Smith, Raymond W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2009,
+			"booktitle": "2009 10th International Conference on Document Analysis and Recognition",
+			"publisher": "IEEE",
+			"pages": "241-245",
+			"doi": "10.1109/ICDAR.2009.257",
+			"openalex": "W2129265797",
+			"abstract": "A new hybrid page layout analysis algorithm is proposed, which uses bottom-up methods to form an initial data-type hypothesis and locate the tab-stops that were used when the page was formatted. The detected tab-stops, are used to deduce the column layout of the page. The column layout is then applied in a top-down manner to impose structure and reading-order on the detected regions. The complete C++ source code implementation is available as part of the Tesseract open source OCR engine at http://code.google.com/p/tesseract-ocr.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"document layout analysis",
+				"column layout",
+				"bottom-up parsing",
+				"reading order",
+				"document image analysis",
+				"Tesseract OCR"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-05",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Smy2020a",
 			"type": "article",
 			"title": "A hybrid method of exponential smoothing and recurrent neural networks for time series forecasting",
@@ -83726,6 +83786,30 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "Smi2007a",
+			"count": 1698,
+			"source": "crossref",
+			"date": "2026-12-05"
+		},
+		{
+			"key": "Smi2007a",
+			"count": 3829,
+			"source": "openalex",
+			"date": "2026-12-05"
+		},
+		{
+			"key": "Smi2009a",
+			"count": 81,
+			"source": "crossref",
+			"date": "2026-12-05"
+		},
+		{
+			"key": "Smi2009a",
+			"count": 141,
+			"source": "openalex",
+			"date": "2026-12-05"
+		},
+		{
 			"key": "Smy2020a",
 			"count": 853,
 			"source": "openalex",
@@ -85808,7 +85892,9 @@
 				"PCVCC...2026a",
 				"CPVCC...2024a",
 				"Kie2020a",
-				"GCR2023a"
+				"GCR2023a",
+				"Smi2007a",
+				"Smi2009a"
 			]
 		},
 		{

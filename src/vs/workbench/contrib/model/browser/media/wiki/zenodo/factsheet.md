@@ -30,7 +30,7 @@ The rows come in Zenodo's order at first; a heading sorts them. Filter by offers
 
 ## What the Details of a Record on Zenodo Repository Show
 
-Expand, at the end of a row of Zenodo Repository, shows the details of a record:
+Expand, under the tick of a row of Zenodo Repository, shows the details of a record:
 
 | Detail | What it gives |
 |---|---|

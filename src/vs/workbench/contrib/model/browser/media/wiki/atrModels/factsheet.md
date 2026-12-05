@@ -8,32 +8,36 @@ The headings of the columns stand under those of their groups: Model, Training a
 
 | Group | Column | What it gives |
 |---|---|---|
-| Model | Name | The model's name, a link to the work that documents it when there is one; Kiessling (2020) for Kraken's default segmentation model |
-| Model | Kind | Segmentation, which finds the lines of a page, or Recognition, which reads each line |
-| Model | Family | The kinds of layer of its network, as CNN + BiLSTM, read from its VGSL specification |
-| Model | Format | mlmodel, Kraken's Core ML format, or safetensors |
+| Model | Name | The model's name, a link to the work that documents it when there is one; BLLA (Kiessling, 2020) for Kraken's default segmentation model |
+| Model | Segmentation | How it finds the lines of a page: the network of a segmentation model, as CNN + BiLSTM; Rules for Tesseract's layout analysis; a dash for a recognition model |
+| Model | Recognition | How it reads each line: the network of a recognition model, as CNN + BiLSTM or, for Tesseract, CNN + LSTM; a dash for a segmentation model |
+| Model | Lexicon | Yes for a model that holds a list of words its reading prefers, as Tesseract's do; No for Kraken's |
+| Model | Year | The year of its newest version; for Tesseract, of Tesseract 5.5.5, though Pollis runs 5.1.0 |
+| Model | Format | mlmodel, Kraken's Core ML format, safetensors, or traineddata, Tesseract's |
 | Model | Weights | The number of its weights, in millions |
-| Model | Size | The size of its file |
+| Model | Size | The size of its file; for Tesseract, the smallest and the largest of its models |
 | Training | Corpus | The corpus of transcribed lines it was trained on |
 | Training | Material | Manuscript or Print: what the model was trained on, when known |
-| Training | Languages | The languages of the lines it was trained on, as text |
+| Training | Languages | The languages of the lines it was trained on, as text; for Tesseract, how many languages its models read, a link to the page of Tesseract's documentation that lists them |
+| Training | Scripts | The scripts of the lines it was trained on, as Latin; for Tesseract, how many scripts its models read, a link to the same page |
 | Training | Period | The centuries of its training documents, when known |
-| Training | Alphabet | The number of characters a recognition model can write |
+| Training | Character Set | The number of characters a recognition model can write: letters, signs and digits, or the characters of Chinese, Japanese or Korean; for Tesseract, the fewest and the most among its models |
 | Accuracy | Character | The share of characters read right on its validation lines, at the best point of its training |
 | Accuracy | Word | The share of words read right on the same lines |
-| | Source | Zenodo, Kraken, or Your Own File |
+| | Source | Zenodo, Kraken, tessdata_best, or Your Own File |
 
-Filter by offers Kind, Family, Format, Corpus, Material and Source. Search finds the models by their name, file, corpus and languages, so that Castilian, typed in Search, shows the models trained on Castilian lines. The tick boxes of the rows, under the heading Select, pick the models for Use in Transcription and Open Folder. Expand, at the end of a row, shows its details.
+Filter by offers Segmentation, Recognition, Lexicon, Year, Format, Corpus, Material, Scripts and Source. Search finds the models by their name, file, corpus and languages, so that Castilian, typed in Search, shows the models trained on Castilian lines. The tick boxes of the rows, under the heading Select, pick the models for Use in Transcription and Open Folder. Expand, under the tick of a row, shows its details, and Restore Size closes them.
 
 ## What the Details of a Model on the ATR Models Page Show
 
-Expand, at the end of a row of the ATR Models page, shows the details of a model:
+Expand, under the tick of a row of the ATR Models page, shows the details of a model:
 
 | Detail | What it gives |
 |---|---|
 | File | The path of the model's file |
-| On this computer | Shown only when the file is not there: Downloaded When First Used, for a published model of Seshat.jl, or File Not Found |
+| On this computer | Shown only when the file is not there: Downloaded When First Used, for a published model of Seshat.jl; Not Downloaded, for Tesseract, whose models the Transcription panel does not run yet; or File Not Found |
 | VGSL | Its VGSL specification, the layers of its network |
+| Trained | When and on what Tesseract's models were trained |
 | Base model | The model it was fine-tuned from, when it was |
 | Unicode normalization | The Unicode normalization of the text a recognition model writes |
 | Sees the page in | Greyscale, Colour, or Black and White |
@@ -52,7 +56,7 @@ What PollisATR does not keep, for a model the Transcription panel has not loaded
 | Place | What it holds |
 |---|---|
 | `~/.pollis/atr/PollisATR.duckdb` | The database PollisATR, with the tables `recognition_models` and `segmentation_models`, one row for each model downloaded, loaded or found |
-| `models/atr` in the Pollis Cabinet | The models Zenodo Repository and `Seshat.jl` downloaded, each in a folder named after it, as `catmus-print-large` or `kiessling-2020` |
+| `models/atr` in the Pollis Cabinet | The models Zenodo Repository and `Seshat.jl` downloaded, each in a folder named after it, as `catmus-print-large`; BLLA (Kiessling, 2020) in `kiessling-2020` |
 | `~/.julia/scratchspaces/c4158f39-fa67-4ebc-83e4-d9175d156aae/models` | The published models `Seshat.jl` downloaded outside Pollis, or before it downloaded them into the Pollis Cabinet |
 
 The pointer on the count of models, above the table, gives the path of PollisATR. The page reads all three again each time it has the focus, and keeps in PollisATR a model file of the two folders that it lacks.

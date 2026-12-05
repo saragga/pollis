@@ -717,7 +717,7 @@ intro = "The model that finds the lines of writing on each page, and the order t
 [[steps.substeps]]
 id = "segmentationModel"
 title = "Model"
-intro = "The model that finds the lines: the default model of Kraken, Kiessling (2020), or a model file loaded from this computer."
+intro = "The model that finds the lines: the default model of Kraken, BLLA (Kiessling, 2020), or a model file loaded from this computer."
 code = '''
 {{?segmenter=default}}segmenter_file, segmenter_name = model_path(:default_segmentation), "Default Segmentation Model"  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}isempty(strip(raw"{{segmenterFile}}")) && error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
@@ -731,12 +731,12 @@ println(segmenter_name, ": a ", segmenter_specification.task, " model, in ", bas
 id = "segmenter"
 label = "Segmentation Model"
 kind = "radio"
-tooltip = "Kiessling (2020): the default model of Kraken for finding lines (5 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
+tooltip = "BLLA (Kiessling, 2020): the default model of Kraken for finding lines, by baseline layout analysis (5 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
 default = "default"
 
 [[steps.substeps.inputs.options]]
 value = "default"
-label = "Kiessling (2020)"
+label = "BLLA (Kiessling, 2020)"
 cite = "Kie2020a"
 citeAsLabel = true
 

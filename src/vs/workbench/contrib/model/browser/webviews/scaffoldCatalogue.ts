@@ -14,7 +14,8 @@ import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
  * column, to tick those to keep, and a value in a cell filters by it when clicked; a heading sorts the rows; Expand
  * shows a row's details under it; the pager shows them some rows at a time. With `groups`, a line of headings over
  * those of the columns names each group of them. With `actions`, a tick box picks each row, under the heading Select,
- * and a row of buttons acts on those picked. The page's handler reads its data and sends it as rows of cells
+ * and a row of buttons acts on those picked. Expand is in the first column, under the tick when there is one, so that
+ * a table wider than the page keeps it in sight, as Manage Competition Datasets does. The page's handler reads its data and sends it as rows of cells
  * (`ICatalogueState`); the page draws them, the same on every catalogue.
  */
 
@@ -192,8 +193,8 @@ const CATALOGUE_CSS = `
 		.catalogue .muted { color: var(--vscode-descriptionForeground); }
 		.catalogue .yellow { color: #e8a33d; }
 		body.vscode-light .catalogue .yellow { color: #a8650d; }
-		/* Expand and Restore Size, in the first column of a row */
-		.catalogue button.expand { display: block; margin: 0 auto; padding: 2px; line-height: 0; cursor: pointer; background: none; border: none; border-radius: 3px; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
+		/* Expand and Restore Size, in the first column of a row, under the tick when there is one */
+		.catalogue button.expand { display: block; margin: 2px auto 0 auto; padding: 2px; line-height: 0; cursor: pointer; background: none; border: none; border-radius: 3px; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
 		.catalogue button.expand:hover { background: var(--vscode-toolbar-hoverBackground); }
 		.catalogue button.expand svg { width: 14px; height: 14px; }
 		.catalogue button.tag { font: inherit; font-size: 11px; cursor: pointer; margin: 0 4px 2px 0; padding: 0 6px; border-radius: 3px; background: none; color: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-widget-border); }
@@ -319,8 +320,8 @@ const CATALOGUE_JS = `
 		return tick;
 	}
 
-	// The headings: with groups, a line of the groups' headings over those of the columns, where the headings of Select,
-	// of the columns in no group and of Expand span both lines
+	// The headings: with groups, a line of the groups' headings over those of the columns, where the headings of Select
+	// (or of Expand alone, without ticks) and of the columns in no group span both lines
 	function drawHead() {
 		const head = document.getElementById('head');
 		head.textContent = '';
@@ -331,9 +332,11 @@ const CATALOGUE_JS = `
 			if (grouped) { node.rowSpan = 2; }
 			return node;
 		};
-		// Select, the name of the column of the ticks
+		// Select, the name of the column of the ticks and of Expand under them; without ticks, a column of Expand alone
 		if (ACTIONS.length) {
 			top.appendChild(spanning(element('th', 'tickCell', TEXT.select)));
+		} else if (hasDetails()) {
+			top.appendChild(spanning(element('th', 'expandCell')));
 		}
 		COLUMNS.forEach((declared, index) => {
 			const group = declared.group && GROUPS.find(candidate => candidate.id === declared.group);
@@ -355,10 +358,6 @@ const CATALOGUE_JS = `
 			}
 			bottom.appendChild(heading);
 		});
-		// Expand, at the end of each row
-		if (hasDetails()) {
-			top.appendChild(spanning(element('th', 'expandCell')));
-		}
 	}
 	function expandButton(row) {
 		const expand = element('button', 'expand');
@@ -391,14 +390,18 @@ const CATALOGUE_JS = `
 	}
 	function rowElement(row, withDetails) {
 		const tr = element('tr', 'catalogueRow' + (row.id === opened ? ' opened' : '') + (picked.has(row.id) ? ' picked' : ''));
-		if (ACTIONS.length) {
-			tr.appendChild(element('td', 'tickCell')).appendChild(tickBox(row.id, picked.has(row.id), titleOf(row)));
+		// The tick, and Expand under it; without ticks, Expand alone
+		if (ACTIONS.length || withDetails) {
+			const first = tr.appendChild(element('td', ACTIONS.length ? 'tickCell' : 'expandCell'));
+			if (ACTIONS.length) {
+				first.appendChild(tickBox(row.id, picked.has(row.id), titleOf(row)));
+			}
+			if (withDetails) {
+				first.appendChild(expandButton(row));
+			}
 		}
 		for (const column of COLUMNS) {
 			tr.appendChild(cellElement(column, row.cells[column.id]));
-		}
-		if (withDetails) {
-			tr.appendChild(element('td', 'expandCell')).appendChild(expandButton(row));
 		}
 		return tr;
 	}
@@ -529,7 +532,7 @@ const CATALOGUE_JS = `
 		for (const row of shownRows.slice(page * size, (page + 1) * size)) {
 			body.appendChild(rowElement(row, withDetails));
 			if (row.id === opened) {
-				body.appendChild(detailsRow(row, COLUMNS.length + (withDetails ? 1 : 0) + (ACTIONS.length ? 1 : 0)));
+				body.appendChild(detailsRow(row, COLUMNS.length + (withDetails || ACTIONS.length ? 1 : 0)));
 			}
 		}
 		fillPager(shownRows.length, pages);
