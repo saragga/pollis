@@ -32,6 +32,7 @@ import { GestureEvent } from '../../../base/browser/touch.js';
 import { IPaneCompositePart } from './paneCompositePart.js';
 import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
 import { IViewsService } from '../../services/views/common/viewsService.js';
+import { SideBarViewFilter } from '../../services/views/common/sideBarViewFilter.js';
 
 interface IPlaceholderViewContainer {
 	readonly id: string;
@@ -228,6 +229,13 @@ export class PaneCompositeBar extends Disposable {
 
 		// POLLIS: an extension that has started may now show its views, or none
 		this._register(this.extensionService.onDidChangeExtensionsStatus(ids => this.onDidChangeExtensionsStatus(ids)));
+
+		// POLLIS: the active Pollis View hides some view containers, or shows them again
+		this._register(SideBarViewFilter.onDidChange(() => {
+			for (const viewContainer of this.viewDescriptorService.getViewContainersByLocation(this.location)) {
+				this.showOrHideViewContainer(viewContainer);
+			}
+		}));
 
 		// Extension registration
 		this.extensionService.whenInstalledExtensionsRegistered().then(() => {
@@ -472,6 +480,11 @@ export class PaneCompositeBar extends Disposable {
 	private shouldBeHidden(viewContainerOrId: string | ViewContainer, cachedViewContainer?: ICachedViewContainer): boolean {
 		const viewContainer = isString(viewContainerOrId) ? this.getViewContainer(viewContainerOrId) : viewContainerOrId;
 		const viewContainerId = isString(viewContainerOrId) ? viewContainerOrId : viewContainerOrId.id;
+
+		// POLLIS: a container the active Pollis View hides, whether or not it hides when empty
+		if (SideBarViewFilter.isHidden(viewContainerId)) {
+			return true;
+		}
 
 		if (viewContainer) {
 			if (viewContainer.hideIfEmpty) {

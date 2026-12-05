@@ -8,17 +8,25 @@ import { VSBuffer } from '../../../../base/common/buffer.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { parse } from '../../../../base/common/json.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { basename, extname, joinPath } from '../../../../base/common/resources.js';
+import { basename, extname, isEqualOrParent, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ICommandActionTitle } from '../../../../platform/action/common/action.js';
 import { IMenuItem, isIMenuItem, ISubmenuItem, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
 import { MenuViewFilter, MenuViewScope } from '../../../../platform/actions/common/menuViewFilter.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
 import { FileSystemProviderCapabilities, IFileService } from '../../../../platform/files/common/files.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
+import { Registry } from '../../../../platform/registry/common/platform.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { localize } from '../../../../nls.js';
+import { IViewContainersRegistry, IViewDescriptorService, ViewContainer, ViewContainerLocation, Extensions as ViewExtensions } from '../../../common/views.js';
+import { ExtensionsRegistry, IExtensionPointUser } from '../../../services/extensions/common/extensionsRegistry.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { IPollisMenuNode, IPollisView, IPollisViewsService, MAX_VIEW_NAME, POLLIS_VIEW_SETTING } from '../common/pollisViews.js';
+import { EXTENSIONS_VIEW_CONTAINER_ID, SideBarViewFilter } from '../../../services/views/common/sideBarViewFilter.js';
+import { TOOLBOX_SUBMENU_PREFIX } from '../../compose/common/toolboxPanels.js';
+import { IPollisMenuNode, IPollisView, IPollisViewsService, IPollisViewToolbox, MAX_VIEW_NAME, POLLIS_VIEW_SETTING } from '../common/pollisViews.js';
 
 /** The menus a View can trim with its `show` list, in menu bar order. */
 const POLLIS_MENUS = [MenuId.MenubarExploreMenu, MenuId.MenubarModelMenu, MenuId.MenubarSimulateMenu, MenuId.MenubarOptimiseMenu, MenuId.MenubarExtendMenu, MenuId.MenubarComposeMenu];
@@ -75,6 +83,59 @@ const BUILTIN_VIEWS: readonly IPollisView[] = [
 	},
 ];
 
+/** The side bars whose view containers a View can hide: the primary and the secondary. */
+const SIDE_BARS = [ViewContainerLocation.Sidebar, ViewContainerLocation.AuxiliaryBar];
+
+/** The Views of the toolboxes read last time, applied at startup until the extensions are read. */
+const TOOLBOX_VIEWS_STORAGE_KEY = 'pollis.views.toolboxViews';
+
+/** A View contributed by an extension (a toolbox): a JSON file in it, in the form of the files of ~/.pollis/views. */
+interface IViewContribution {
+	readonly path: string;
+}
+
+const viewsExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IViewContribution[]>({
+	extensionPoint: 'pollisViews',
+	jsonSchema: {
+		description: localize('pollisViews.extensionPoint', "Contributes Pollis Views: the menu items and side bar views Pollis shows. A View of a toolbox is locked: while it is in use, no other View can be, until the toolbox is uninstalled or disabled. Pollis asks once whether to use it."),
+		type: 'array',
+		items: {
+			type: 'object',
+			required: ['path'],
+			properties: {
+				path: { type: 'string', description: localize('pollisViews.extensionPoint.path', "The View's JSON file, relative to the extension folder, with its name and its show, hide and sideBar lists, as in the files of ~/.pollis/views.") },
+			},
+		},
+	},
+});
+
+/** The part of a toolbox manifest that names what its View always shows. */
+interface IToolboxItems {
+	readonly id?: unknown;
+	readonly panels?: readonly { readonly command?: unknown; readonly tabs?: readonly { readonly command?: unknown }[] }[];
+	readonly pages?: readonly { readonly command?: unknown }[];
+}
+
+/**
+ * The menu ids and commands of the toolboxes an extension contributes: the toolbox menus (with everything below
+ * them) and, for a toolbox whose panels go straight into Extend, each panel's and page's command.
+ */
+function toolboxItems(extension: IExtensionPointUser<unknown>): string[] {
+	const contributes = extension.description.contributes as { readonly pollisToolboxes?: unknown } | undefined;
+	const toolboxes: readonly IToolboxItems[] = Array.isArray(contributes?.pollisToolboxes) ? contributes.pollisToolboxes : [];
+	const items: string[] = [];
+	for (const toolbox of toolboxes) {
+		if (typeof toolbox.id === 'string') {
+			items.push(`${TOOLBOX_SUBMENU_PREFIX}${toolbox.id}`);
+		}
+		for (const panel of toolbox.panels ?? []) {
+			items.push(...[panel.command, ...(panel.tabs ?? []).map(tab => tab.command)].filter((command): command is string => typeof command === 'string'));
+		}
+		items.push(...(toolbox.pages ?? []).map(page => page.command).filter((command): command is string => typeof command === 'string'));
+	}
+	return items;
+}
+
 export class PollisViewsService extends Disposable implements IPollisViewsService {
 
 	declare readonly _serviceBrand: undefined;
@@ -85,7 +146,10 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 	readonly folder: URI;
 
 	private userViews: readonly IPollisView[] = [];
+	private toolboxViews: readonly IPollisView[] = [];
 	private readonly readScheduler = this._register(new RunOnceScheduler(() => this.readViews(), 300));
+	/** Counts the reads of the toolboxes' Views, so a slower earlier one does not overwrite a later one. */
+	private toolboxGeneration = 0;
 
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
@@ -93,12 +157,21 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 		@IPathService pathService: IPathService,
 		@ILogService private readonly logService: ILogService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IStorageService private readonly storageService: IStorageService,
+		@IViewDescriptorService private readonly viewDescriptorService: IViewDescriptorService,
 	) {
 		super();
 		this.folder = joinPath(pathService.userHome({ preferLocal: true }), '.pollis', 'views');
 
-		// A built-in View applies at once; a View in a file once the folder is read.
+		// A built-in View applies at once, a toolbox's View as it was read last time (so a locked View holds from the
+		// start), and a View in a file once the folder is read.
+		this.toolboxViews = this.readStoredToolboxViews();
 		this.apply();
+		viewsExtensionPoint.setHandler(extensions => this.readToolboxViews(extensions));
+		// The side bar views a View hides: those registered later, or moved between bars, too
+		const viewContainersRegistry = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry);
+		this._register(viewContainersRegistry.onDidRegister(() => this.applySideBar()));
+		this._register(this.viewDescriptorService.onDidChangeContainerLocation(() => this.applySideBar()));
 		this._register(this.configurationService.onDidChangeConfiguration(e => {
 			if (e.affectsConfiguration(POLLIS_VIEW_SETTING)) {
 				this.apply();
@@ -110,7 +183,7 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 	}
 
 	getViews(): readonly IPollisView[] {
-		return [...BUILTIN_VIEWS, ...this.userViews];
+		return [...BUILTIN_VIEWS, ...this.toolboxViews, ...this.userViews];
 	}
 
 	getActiveView(): IPollisView {
@@ -119,28 +192,38 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 	}
 
 	async setActiveView(name: string): Promise<void> {
+		const lock = this.getLock();
+		if (lock && name !== this.getActiveView().name) {
+			throw new Error(localize('pollisViews.locked', "The View \"{0}\" comes with the toolbox {1}, which locks it: uninstall or disable the toolbox to use another View.", this.getActiveView().name, lock.title));
+		}
 		await this.configurationService.updateValue(POLLIS_VIEW_SETTING, name, ConfigurationTarget.USER);
+	}
+
+	getLock(): IPollisViewToolbox | undefined {
+		return this.getActiveView().toolbox;
 	}
 
 	async createView(name: string, base: IPollisView): Promise<URI> {
 		const resource = joinPath(this.folder, `${name.replace(/[\\/:*?"<>|]/g, '-')}.json`);
-		await this.writeView(resource, { ...base, name });
+		// A copy of a toolbox's View lists the toolbox's menus, which that View shows without listing them
+		const show = base.show && base.toolbox ? [...base.show, ...base.toolbox.items] : base.show;
+		await this.writeView(resource, { name, show, hide: base.hide, sideBar: base.sideBar });
 		return resource;
 	}
 
 	async editView(view: IPollisView): Promise<URI> {
 		if (!view.resource) {
-			throw new Error(`The built-in View "${view.name}" cannot be edited.`);
+			throw new Error(`The View "${view.name}" is built in or comes with a toolbox, so it cannot be edited.`);
 		}
 		await this.writeView(view.resource, view);
 		return view.resource;
 	}
 
-	async updateView(view: IPollisView, show: readonly string[] | undefined, hide: readonly string[]): Promise<void> {
+	async updateView(view: IPollisView, show: readonly string[] | undefined, hide: readonly string[], sideBar: readonly string[] | undefined): Promise<void> {
 		if (!view.resource) {
-			throw new Error(`The built-in View "${view.name}" cannot be changed.`);
+			throw new Error(`The View "${view.name}" is built in or comes with a toolbox, so it cannot be changed.`);
 		}
-		await this.writeView(view.resource, { ...view, show, hide });
+		await this.writeView(view.resource, { ...view, show, hide, sideBar });
 	}
 
 	getMenuTree(): readonly IPollisMenuNode[] {
@@ -181,9 +264,15 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 		return tree;
 	}
 
+	getSideBarTree(): readonly IPollisMenuNode[] {
+		return this.sideBarContainers()
+			.filter(container => this.viewDescriptorService.getViewContainerModel(container).allViewDescriptors.length)
+			.map(container => ({ id: container.id, title: titleOf(container.title), pollis: false, sideBar: true }));
+	}
+
 	async deleteView(view: IPollisView): Promise<void> {
 		if (!view.resource) {
-			throw new Error(`The built-in View "${view.name}" cannot be deleted.`);
+			throw new Error(`The View "${view.name}" is built in or comes with a toolbox, so it cannot be deleted.`);
 		}
 		if (this.getActiveView().name === view.name) {
 			await this.setActiveView(MAX_VIEW_NAME);
@@ -240,7 +329,29 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 				lines.push(`\t\t${JSON.stringify(id)},`);
 			}
 		}
-		lines.push('\t],', `\t"hide": ${JSON.stringify(view.hide ?? [])}`, '}', '');
+		lines.push('\t],', `\t"hide": ${JSON.stringify(view.hide ?? [])},`);
+
+		// The views of the side bars, each on its line when the View lists them, else as a comment
+		const containers = this.getSideBarTree();
+		if (view.sideBar) {
+			const sideBar = new Set(view.sideBar);
+			lines.push(
+				'\t// The views of the side bars that show, by the id of their icon. Comment out a line to hide the icon;',
+				'\t// leave out "sideBar" to show them all. Extensions always shows.',
+				'\t"sideBar": [',
+				...containers.map(container => `\t\t${sideBar.has(container.id) ? '' : '// '}${JSON.stringify(container.id)}, // ${container.title}`),
+				// Ids of views the side bars don't have now are kept
+				...view.sideBar.filter(id => !containers.some(container => container.id === id)).map(id => `\t\t${JSON.stringify(id)},`),
+				'\t],',
+			);
+		} else {
+			lines.push(
+				'\t// Every view of the side bars shows. To show only some of them, add "sideBar": [...] with the ids of',
+				'\t// their icons, which are now:',
+				...containers.map(container => `\t// ${JSON.stringify(container.id)}, // ${container.title}`),
+			);
+		}
+		lines.push('}', '');
 
 		await this.fileService.writeFile(resource, VSBuffer.fromString(lines.join('\n')));
 		await this.readViews();
@@ -248,7 +359,73 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 
 	private apply(): void {
 		const view = this.getActiveView();
-		MenuViewFilter.set(view.show || view.hide?.length ? { show: view.show && new Set(view.show), hide: new Set(view.hide) } : undefined);
+		// A toolbox's View shows the toolbox's own menus and panels, whatever its list says
+		const show = view.show && new Set([...view.show, ...(view.toolbox?.items ?? [])]);
+		MenuViewFilter.set(show || view.hide?.length ? { show, hide: new Set(view.hide) } : undefined);
+		this.applySideBar();
+	}
+
+	/** Hides the view containers of the side bars that the active View does not list. */
+	private applySideBar(): void {
+		const sideBar = this.getActiveView().sideBar;
+		const shown = new Set(sideBar);
+		SideBarViewFilter.set(new Set(sideBar ? this.sideBarContainers().map(container => container.id).filter(id => !shown.has(id)) : []));
+	}
+
+	/** The view containers of the side bars, in the order of their bars, but Extensions, which always shows. */
+	private sideBarContainers(): ViewContainer[] {
+		return SIDE_BARS.flatMap(location => [...this.viewDescriptorService.getViewContainersByLocation(location)]
+			.sort((a, b) => (a.order ?? Number.MAX_VALUE) - (b.order ?? Number.MAX_VALUE)))
+			.filter(container => container.id !== EXTENSIONS_VIEW_CONTAINER_ID);
+	}
+
+	/** The toolboxes' Views read when Pollis last ran. */
+	private readStoredToolboxViews(): IPollisView[] {
+		try {
+			const value = JSON.parse(this.storageService.get(TOOLBOX_VIEWS_STORAGE_KEY, StorageScope.APPLICATION, '[]'));
+			return Array.isArray(value) ? value.filter((view: IPollisView) => typeof view?.name === 'string' && typeof view.toolbox?.extensionId === 'string') : [];
+		} catch {
+			return [];
+		}
+	}
+
+	/** Reads the Views of the installed toolboxes. */
+	private async readToolboxViews(extensions: readonly IExtensionPointUser<IViewContribution[]>[]): Promise<void> {
+		const generation = ++this.toolboxGeneration;
+		const views: IPollisView[] = [];
+		for (const extension of extensions) {
+			const location = extension.description.extensionLocation;
+			const toolbox: IPollisViewToolbox = {
+				extensionId: ExtensionIdentifier.toKey(extension.description.identifier),
+				title: extension.description.displayName ?? extension.description.name,
+				items: toolboxItems(extension),
+			};
+			for (const contribution of extension.value) {
+				const resource = typeof contribution.path === 'string' ? joinPath(location, contribution.path) : undefined;
+				if (!resource || !isEqualOrParent(resource, location)) {
+					extension.collector.error(localize('pollisViews.extensionPoint.outside', "The View {0} must be a file inside the extension folder.", String(contribution.path)));
+					continue;
+				}
+				try {
+					const json: { name?: unknown; show?: unknown; hide?: unknown; sideBar?: unknown } | undefined = parse((await this.fileService.readFile(resource)).value.toString());
+					const name = typeof json?.name === 'string' && json.name.trim() ? json.name.trim() : toolbox.title;
+					if (BUILTIN_VIEWS.some(view => view.name === name) || views.some(view => view.name === name)) {
+						extension.collector.error(localize('pollisViews.extensionPoint.name', "The View {0} is left out: a built-in View or another toolbox's View has its name, {1}.", contribution.path, name));
+						continue;
+					}
+					views.push({ name, show: stringsOf(json?.show), hide: stringsOf(json?.hide), sideBar: stringsOf(json?.sideBar), toolbox });
+				} catch (error) {
+					extension.collector.error(localize('pollisViews.extensionPoint.read', "Cannot read the View {0}: {1}", contribution.path, String(error)));
+				}
+			}
+		}
+		if (generation !== this.toolboxGeneration) {
+			return;
+		}
+		this.toolboxViews = views.sort((a, b) => a.name.localeCompare(b.name));
+		this.storageService.store(TOOLBOX_VIEWS_STORAGE_KEY, JSON.stringify(this.toolboxViews), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		this.apply();
+		this._onDidChange.fire();
 	}
 
 	private async watchViews(): Promise<void> {
@@ -271,13 +448,17 @@ export class PollisViewsService extends Disposable implements IPollisViewsServic
 				}
 				try {
 					const content = (await this.fileService.readFile(child.resource)).value.toString();
-					const json: { name?: unknown; show?: unknown; hide?: unknown } | undefined = parse(content);
+					const json: { name?: unknown; show?: unknown; hide?: unknown; sideBar?: unknown } | undefined = parse(content);
 					const name = typeof json?.name === 'string' && json.name.trim() ? json.name.trim() : basename(child.resource).slice(0, -'.json'.length);
 					if (BUILTIN_VIEWS.some(view => view.name === name)) {
 						this.logService.warn(`[Pollis Views] ${child.resource.fsPath} is skipped: "${name}" is a built-in View.`);
 						continue;
 					}
-					views.push({ name, show: stringsOf(json?.show), hide: stringsOf(json?.hide), resource: child.resource });
+					if (this.toolboxViews.some(view => view.name === name)) {
+						this.logService.warn(`[Pollis Views] ${child.resource.fsPath} is skipped: "${name}" is the View of a toolbox.`);
+						continue;
+					}
+					views.push({ name, show: stringsOf(json?.show), hide: stringsOf(json?.hide), sideBar: stringsOf(json?.sideBar), resource: child.resource });
 				} catch (error) {
 					this.logService.warn(`[Pollis Views] Cannot read ${child.resource.fsPath}: ${error}`);
 				}
@@ -295,7 +476,7 @@ function stringsOf(value: unknown): string[] | undefined {
 	return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : undefined;
 }
 
-function titleOf(title: string | ICommandActionTitle): string {
+function titleOf(title: string | ICommandActionTitle | { readonly value: string }): string {
 	return (typeof title === 'string' ? title : title.value).replace(/&&/g, '');
 }
 

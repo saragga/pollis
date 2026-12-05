@@ -609,8 +609,8 @@ International Monetary Fund Datasets, World Bank Indicators and the Kenneth Fren
 % =====================================================================
 \topic{Customisation}{Pollis Views · Settings}{Showing only the menus you need, and making Pollis yours.}
 
-Pollis has hundreds of panels. A \emph{View} is a named set of the menu items Pollis shows: a course can
-keep only its own topics, a researcher only their field. The panels you hide are still there; another
+Pollis has hundreds of panels. A \emph{View} is a named set of the menu items and side bar views Pollis
+shows: a course can keep only its own topics, a researcher only their field. The panels you hide are still there; another
 View shows them again.
 
 \subhead{Choose a View}
@@ -634,6 +634,9 @@ Switching applies at once, to every menu. The built-in Views cannot be changed o
 \end{enumerate}
 \ui{Explore}, \ui{Model}, \ui{Simulate}, \ui{Optimise}, \ui{Extend} and \ui{Compose} can be trimmed to the
 items you tick; in the other menus, such as \ui{File} or \ui{Help}, you can hide single items.
+\ui{Side Bars}, at the end of the \ui{Views} panel, lists the views of the side bars, such as \ui{Explorer},
+\ui{Julia} and \ui{Databases}: untick one and its icon leaves the activity bar or the secondary side bar.
+\ui{Extensions} always stays.
 
 \newpage
 \subhead{Edit, delete and share Views}
@@ -645,6 +648,13 @@ items you tick; in the other menus, such as \ui{File} or \ui{Help}, you can hide
     there. Copy a file to another computer, or give it to your students, to use the same View.
 \end{itemize}
 The View in use is kept in the setting \setting{pollis.view}.
+
+\subhead{A View that comes with a toolbox}
+A toolbox can bring a View of its own, such as one with only what a Julia package needs. When you install
+it, Pollis asks once whether to use it: \ui{Use It}, or \ui{Not Now} to choose it later in the Views menu.
+Such a View is locked: while it is in use, no other View can be, and it cannot be changed. The Views menu
+says \ui{Locked by the Toolbox}, and \ui{Show the Toolbox in Extensions} finds it there; uninstalling or
+disabling the toolbox ends the lock. Its own panels are in the menus at once, where its author put them.
 
 \subhead{Settings}
 Choose the \ui{Manage} gear at the bottom left, then \ui{Settings}, and type in the search box a word or a
@@ -684,6 +694,8 @@ panel. A View is not a way to stop students from opening a panel.
 \begin{trouble}
 \textbf{A menu item has gone} & The View in use hides it: switch to \ui{Max}, or tick it in your View. \\
 \textbf{The items cannot be ticked} & The View in use is built in: choose \ui{Save View As...} to make an editable copy. \\
+\textbf{No other View can be chosen} & A toolbox's View is in use: uninstall or disable the toolbox in Extensions. \\
+\textbf{An icon has gone from a side bar} & The View in use hides it: tick it under \ui{Side Bars}, or switch to \ui{Max}. \\
 \textbf{An extension is not found} & It is not on Open VSX. Look for an open alternative there. \\
 \end{trouble}
 
@@ -751,6 +763,10 @@ your coding agent (Orchestration, \pg{Orchestration}), with a skill that writes 
   \item Choose \ui{Compose > Package a Toolbox...} The agent starts in a terminal.
   \item Tell it which panels you want, by their menu titles, the menus they go in and their order, and the
     toolbox's name and description. It asks for what is missing.
+  \item For a toolbox of one Julia package, it can also make the toolbox's View (Customisation,
+    \pg{Customisation}): the Pollis panels powered by the package's dependencies, such as Hypothesis
+    Testing for HypothesisTests, and plotting, databases or data sources if the package needs them. It
+    lists which dependency brought in which panel, so you can leave some out.
   \item It writes a short spec, builds the toolbox and its README, and says where the \texttt{.vsix} file is.
     Each toolbox has a folder of its own, in the \texttt{toolboxes} folder of your Pollis Cabinet
     (Reports, \pg{Reports}, says how to make one), with its spec, \texttt{toolbox.toml}, its README and its \texttt{.vsix} files, in

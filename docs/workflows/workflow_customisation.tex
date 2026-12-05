@@ -101,9 +101,12 @@ lists them all at a glance.
 \subsection{Pollis Views}
 \begin{itemize}
   \setitem{Pollis: View}{pollis.view}{Max}
-    the View in use: which menu items Pollis shows. \ui{Max} shows every item; \ui{Min} shows a short selection; your
-    own Views are JSON files in \file{~/.pollis/views}. Change it with the name of the View in the title bar, such as
-    \ui{View: Max}, or the command \ui{Pollis: Select View...}. The Pollis Guide describes how to make a View.
+    the View in use: which menu items and side bar views Pollis shows. \ui{Max} shows everything; \ui{Min} shows a
+    short selection; your own Views are JSON files in \file{~/.pollis/views}, whose list \file{"sideBar"}, when it is
+    there, names the side bar views kept, \ui{Extensions} always among them. A toolbox can bring a View of its own,
+    which Pollis offers once when the toolbox is installed; it is locked: while it is in use, the setting cannot
+    change, until the toolbox is uninstalled or disabled. Change it with the name of the View in the title bar, such
+    as \ui{View: Max}, or the command \ui{Pollis: Select View...}. The Pollis Guide describes how to make a View.
 \end{itemize}
 
 \section{Julia}\label{sec:julia}

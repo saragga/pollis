@@ -23,8 +23,28 @@ export interface IPollisView {
 	readonly show?: readonly string[];
 	/** Items hidden anywhere in the menu bar. */
 	readonly hide?: readonly string[];
+	/**
+	 * When set, only these view containers of the side bars (ids such as `workbench.view.explorer`) show; the
+	 * others lose their icons. Extensions always shows.
+	 */
+	readonly sideBar?: readonly string[];
 	/** The file the View was read from, `undefined` for a built-in View. */
 	readonly resource?: URI;
+	/**
+	 * The toolbox the View comes with. Such a View is locked: while it is in use, no other View can be, until the
+	 * toolbox is uninstalled or disabled.
+	 */
+	readonly toolbox?: IPollisViewToolbox;
+}
+
+/** The toolbox (an installed extension) that contributes a View. */
+export interface IPollisViewToolbox {
+	/** The extension's id, as `ExtensionIdentifier.toKey` gives it. */
+	readonly extensionId: string;
+	/** Its display name. */
+	readonly title: string;
+	/** The menus of its toolboxes and the commands of their panels and pages, which its View always shows. */
+	readonly items: readonly string[];
 }
 
 /** An item of the menu bar, as the Views panel shows it. */
@@ -34,6 +54,8 @@ export interface IPollisMenuNode {
 	readonly title: string;
 	/** Whether the node is inside one of the Pollis menus, which a View trims with its `show` list. */
 	readonly pollis: boolean;
+	/** Whether the node is a view container of the side bars, which a View trims with its `sideBar` list. */
+	readonly sideBar?: boolean;
 	/** The items of a submenu, `undefined` for a menu item. */
 	readonly children?: readonly IPollisMenuNode[];
 }
@@ -49,14 +71,20 @@ export interface IPollisViewsService {
 	/** The folder of the user's Views, ~/.pollis/views. */
 	readonly folder: URI;
 
-	/** The built-in Views first, then the user's Views by name. */
+	/** The built-in Views first, then the toolboxes' Views, then the user's Views, each by name. */
 	getViews(): readonly IPollisView[];
 
 	/** The View in use. */
 	getActiveView(): IPollisView;
 
-	/** Makes a View the active one (stored in the user settings). */
+	/**
+	 * Makes a View the active one (stored in the user settings). Throws while a toolbox's View is in use and
+	 * `name` is another View's.
+	 */
 	setActiveView(name: string): Promise<void>;
+
+	/** The toolbox whose View is in use, which locks it, if any. */
+	getLock(): IPollisViewToolbox | undefined;
 
 	/**
 	 * Writes a new View that starts as a copy of `base`, with every item of the Pollis menus on
@@ -71,13 +99,16 @@ export interface IPollisViewsService {
 	editView(view: IPollisView): Promise<URI>;
 
 	/**
-	 * Saves new `show` and `hide` lists for one of the user's Views, in the form of
+	 * Saves new `show`, `hide` and `sideBar` lists for one of the user's Views, in the form of
 	 * {@link editView}.
 	 */
-	updateView(view: IPollisView, show: readonly string[] | undefined, hide: readonly string[]): Promise<void>;
+	updateView(view: IPollisView, show: readonly string[] | undefined, hide: readonly string[], sideBar: readonly string[] | undefined): Promise<void>;
 
 	/** The menus of the menu bar, in menu bar order, with every item below them. */
 	getMenuTree(): readonly IPollisMenuNode[];
+
+	/** The view containers of the side bars that a View can hide, in the order of their bars; Extensions is not among them. */
+	getSideBarTree(): readonly IPollisMenuNode[];
 
 	/**
 	 * Moves one of the user's Views to the trash (deletes it when there is no trash). Deleting the

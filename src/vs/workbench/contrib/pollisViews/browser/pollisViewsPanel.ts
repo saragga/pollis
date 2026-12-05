@@ -109,9 +109,13 @@ class MenuElementRenderer implements ITreeRenderer<IMenuElement, void, IMenuElem
 	}
 }
 
+/** The id of the Side Bars node of the tree, which holds the view containers of the side bars. */
+const SIDE_BARS_NODE_ID = 'pollis.views.sideBars';
+
 /**
- * The Views panel: every menu and menu item of the menu bar (but Help) with a tick, ticked when
- * it shows with the View in use. Ticking or unticking saves the View at once.
+ * The Views panel: every menu and menu item of the menu bar (but Help), then every view of the
+ * side bars (but Extensions), with a tick, ticked when it shows with the View in use. Ticking or
+ * unticking saves the View at once.
  */
 export class PollisViewsView extends ViewPane {
 
@@ -179,7 +183,7 @@ export class PollisViewsView extends ViewPane {
 					getAriaLabel: (element: IMenuElement) => element.state === false
 						? localize('pollisViewsPanel.aria.hidden', "{0}, hidden", element.node.title)
 						: localize('pollisViewsPanel.aria.shown', "{0}, shown", element.node.title),
-					getWidgetAriaLabel: () => localize('pollisViewsPanel.aria', "Menu Items of the View"),
+					getWidgetAriaLabel: () => localize('pollisViewsPanel.aria', "Menu Items and Side Bar Views of the View"),
 				},
 			},
 		));
@@ -210,22 +214,35 @@ export class PollisViewsView extends ViewPane {
 			return;
 		}
 		if (readMenus || !this.menus.length) {
-			this.menus = this.viewsService.getMenuTree();
+			const sideBars = this.viewsService.getSideBarTree();
+			this.menus = [
+				...this.viewsService.getMenuTree(),
+				...(sideBars.length ? [{ id: SIDE_BARS_NODE_ID, title: localize('pollisViewsPanel.sideBars', "Side Bars"), pollis: false, sideBar: true, children: sideBars }] : []),
+			];
 		}
 		const view = this.viewsService.getActiveView();
-		this.headerMessage.textContent = view.resource
-			? localize('pollisViewsPanel.editable', "View \"{0}\": tick an item to show it in the menus, untick it to hide it. Changes apply at once.", view.name)
-			: localize('pollisViewsPanel.builtin', "View \"{0}\" is built in, so it cannot be changed. Save it as a View of your own to choose its menu items.", view.name);
-		this.footer.classList.toggle('hidden', !!view.resource);
+		this.headerMessage.textContent = view.toolbox
+			? localize('pollisViewsPanel.toolbox', "View \"{0}\" comes with the toolbox {1}, which locks it: it cannot be changed, and no other View can be used until the toolbox is uninstalled or disabled in Extensions.", view.name, view.toolbox.title)
+			: view.resource
+				? localize('pollisViewsPanel.editable', "View \"{0}\": tick an item to show it in the menus or side bars, untick it to hide it. Changes apply at once.", view.name)
+				: localize('pollisViewsPanel.builtin', "View \"{0}\" is built in, so it cannot be changed. Save it as a View of your own to choose its menu items and side bar views.", view.name);
+		this.footer.classList.toggle('hidden', !!view.resource || !!view.toolbox);
 
-		const show = view.show && new Set(view.show);
+		const show = view.show && new Set([...view.show, ...(view.toolbox?.items ?? [])]);
 		const hide = new Set(view.hide);
+		const sideBar = view.sideBar && new Set(view.sideBar);
 		const toTreeElements = (nodes: readonly IPollisMenuNode[], parentPath: string, shownByMenu: boolean, hiddenByMenu: boolean): IObjectTreeElement<IMenuElement>[] => nodes.map(node => {
 			const path = parentPath ? `${parentPath}/${node.id}` : node.id;
 			const hidden = hiddenByMenu || hide.has(node.id);
 			const element = this.elements.get(path) ?? { node, path, state: false, shown: 0, total: 0 };
 			element.node = node;
 			this.elements.set(path, element);
+			if (!node.children && node.sideBar) {
+				element.state = !sideBar || sideBar.has(node.id);
+				element.shown = element.state ? 1 : 0;
+				element.total = 1;
+				return { element };
+			}
 			if (!node.children) {
 				element.state = !hidden && (!node.pollis || !show || shownByMenu || show.has(node.id));
 				element.shown = element.state ? 1 : 0;
@@ -283,9 +300,26 @@ export class PollisViewsView extends ViewPane {
 			}
 			return { shown, total };
 		};
+		// The views of the side bars that show, every one of them listed when some are hidden
+		const sideBarShown: string[] = [];
+		const sideBarIds = new Set<string>();
+		let everySideBarShown = true;
 		const derive = (nodes: readonly IPollisMenuNode[], parentPath: string) => {
 			for (const node of nodes) {
 				const path = parentPath ? `${parentPath}/${node.id}` : node.id;
+				if (node.sideBar) {
+					if (node.children) {
+						derive(node.children, path);
+					} else {
+						sideBarIds.add(node.id);
+						if (visibleItems.get(path)) {
+							sideBarShown.push(node.id);
+						} else {
+							everySideBarShown = false;
+						}
+					}
+					continue;
+				}
 				inTree.add(node.id);
 				const { shown, total } = count(node, path);
 				if (node.pollis) {
@@ -324,12 +358,14 @@ export class PollisViewsView extends ViewPane {
 		const keptShow = (view.show ?? []).filter(id => !inTree.has(id));
 		const keptHide = (view.hide ?? []).filter(id => !inTree.has(id));
 		const newShow = everythingShown && !keptShow.length ? undefined : [...new Set([...show, ...keptShow])];
-		this.save(view, newShow, [...new Set([...hide, ...keptHide])]);
+		const keptSideBar = (view.sideBar ?? []).filter(id => !sideBarIds.has(id));
+		const newSideBar = everySideBarShown && !keptSideBar.length ? undefined : [...sideBarShown, ...keptSideBar];
+		this.save(view, newShow, [...new Set([...hide, ...keptHide])], newSideBar);
 	}
 
-	private async save(view: IPollisView, show: readonly string[] | undefined, hide: readonly string[]): Promise<void> {
+	private async save(view: IPollisView, show: readonly string[] | undefined, hide: readonly string[], sideBar: readonly string[] | undefined): Promise<void> {
 		try {
-			await this.viewsService.updateView(view, show, hide);
+			await this.viewsService.updateView(view, show, hide, sideBar);
 		} catch (error) {
 			this.notificationService.error(localize('pollisViewsPanel.saveFailed', "Could not save the View \"{0}\": {1}", view.name, String(error)));
 			this.refresh(false);

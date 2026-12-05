@@ -31,6 +31,7 @@ import { IApiKeyField, IApiKeyProvider } from '../../model/browser/handlers/mode
 import { buildScaffoldHtml } from '../../model/browser/webviews/scaffoldParts.js';
 import { IAskPollisEvalItem } from '../common/askPollis.js';
 import { IToolboxDocumentInfo, IToolboxInfo, IToolboxTextInfo, IToolboxPanelsService, IToolboxPlace, IToolboxPlacement, TOOLBOX_END_GROUP, TOOLBOX_MENU, TOOLBOX_SUBMENU_PREFIX } from '../common/toolboxPanels.js';
+import { IPollisViewsService } from '../../pollisViews/common/pollisViews.js';
 
 /** A panel of a toolbox contributed by an extension. */
 interface IToolboxPanelContribution {
@@ -459,12 +460,15 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 	/** Counts the loads, so a slower earlier one does not overwrite a later one. */
 	private generation = 0;
 	private loaded: readonly ILoadedToolbox[] = [];
+	/** The extension whose View is in use, whose toolboxes are in their default places. */
+	private lockedBy: string | undefined;
 
 	constructor(
 		@IFileService private readonly fileService: IFileService,
 		@ILogService private readonly logService: ILogService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ISecretStorageService private readonly secretStorageService: ISecretStorageService,
+		@IPollisViewsService private readonly viewsService: IPollisViewsService,
 	) {
 		super();
 		// The toolboxes are read a moment after the menu bar is built: show the menus as they were, so the menu bar does not move
@@ -472,6 +476,15 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 		toolboxesExtensionPoint.setHandler(extensions => this.load(extensions));
 		// Publishing in another window changes the menus here too
 		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, PUBLISHED_STORAGE_KEY, this._store)(() => this.register()));
+		// A toolbox's View puts its panels in their default places while it is in use
+		this.lockedBy = this.viewsService.getLock()?.extensionId;
+		this._register(this.viewsService.onDidChange(() => {
+			const lockedBy = this.viewsService.getLock()?.extensionId;
+			if (lockedBy !== this.lockedBy) {
+				this.lockedBy = lockedBy;
+				this.register();
+			}
+		}));
 	}
 
 	getToolboxes(extensionId?: string): readonly IToolboxInfo[] {
@@ -693,8 +706,9 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 		for (const loaded of this.loaded) {
 			const { toolbox, location } = loaded;
 			const entry = published[publishedKey(loaded)];
-			// Until the user publishes it, a toolbox is in its default places: its menu at the end of Extend, with every panel
-			const placement = entry ? placementOf(loaded, entry) : defaultPlacement(loaded);
+			// Until the user publishes it, a toolbox is in its default places: its menu at the end of Extend, with every
+			// panel. So it is while its own View is in use, which shows its menu whatever the user published
+			const placement = entry && loaded.extensionId !== this.lockedBy ? placementOf(loaded, entry) : defaultPlacement(loaded);
 			const submenu = this.submenus.get(toolbox.id) ?? MenuId.for(`${TOOLBOX_SUBMENU_PREFIX}${toolbox.id}`);
 			this.submenus.set(toolbox.id, submenu);
 			if (placement.menu && (loaded.planned.length || loaded.pages.length || loaded.panels.some(({ contribution }) => placement.panels[contribution.id]?.menu === TOOLBOX_MENU))) {

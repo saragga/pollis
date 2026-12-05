@@ -20,6 +20,7 @@ import { ILogger, ILoggerService } from '../../../../platform/log/common/log.js'
 import { CounterSet } from '../../../../base/common/map.js';
 import { Lazy } from '../../../../base/common/lazy.js';
 import { windowLogGroup } from '../../log/common/logConstants.js';
+import { SideBarViewFilter } from './sideBarViewFilter.js';
 
 export function getViewsStateStorageId(viewContainerStorageId: string): string { return `${viewContainerStorageId}.hidden`; }
 
@@ -337,6 +338,8 @@ export class ViewContainerModel extends Disposable implements IViewContainerMode
 		this.logger = new Lazy(() => loggerService.createLogger(VIEWS_LOG_ID, { name: VIEWS_LOG_NAME, group: windowLogGroup }));
 
 		this._register(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(this.contextKeys))(() => this.onDidChangeContext()));
+		// POLLIS: the active View can hide the container, which makes its views inactive
+		this._register(SideBarViewFilter.onDidChange(() => this.onDidChangeContext()));
 		this.viewDescriptorsState = this._register(instantiationService.createInstance(ViewDescriptorsState, viewContainer.storageId || `${viewContainer.id}.state`, typeof viewContainer.title === 'string' ? viewContainer.title : viewContainer.title.original));
 		this._register(this.viewDescriptorsState.onDidChangeStoredState(items => this.updateVisibility(items)));
 
@@ -524,7 +527,7 @@ export class ViewContainerModel extends Disposable implements IViewContainerMode
 				};
 			}
 			this.viewDescriptorsState.set(viewDescriptor.id, state);
-			state.active = this.contextKeyService.contextMatchesRules(viewDescriptor.when);
+			state.active = this.isActive(viewDescriptor);
 			addedItems.push({ viewDescriptor, state });
 		}
 		this.viewDescriptorItems.push(...addedItems);
@@ -590,13 +593,20 @@ export class ViewContainerModel extends Disposable implements IViewContainerMode
 		}
 	}
 
+	/**
+	 * POLLIS: whether a view is active: its `when` clause holds and the active Pollis View does not hide its container.
+	 */
+	private isActive(viewDescriptor: IViewDescriptor): boolean {
+		return !SideBarViewFilter.isHidden(this.viewContainer.id) && this.contextKeyService.contextMatchesRules(viewDescriptor.when);
+	}
+
 	private onDidChangeContext(): void {
 		const addedActiveItems: { item: IViewDescriptorItem; visibleWhenActive: boolean }[] = [];
 		const removedActiveItems: IViewDescriptorItem[] = [];
 
 		for (const item of this.viewDescriptorItems) {
 			const wasActive = item.state.active;
-			const isActive = this.contextKeyService.contextMatchesRules(item.viewDescriptor.when);
+			const isActive = this.isActive(item.viewDescriptor);
 			if (wasActive !== isActive) {
 				if (isActive) {
 					addedActiveItems.push({ item, visibleWhenActive: this.isViewDescriptorVisibleWhenActive(item) });
