@@ -1,6 +1,6 @@
 # ATR Models: Overview
 
-The ATR Models page, from Explore > Transcription > Browse ATR Models..., lists the models of automatic text recognition (ATR) on this computer and Tesseract's published models, and opens the Transcription panel with the models picked.
+The ATR Models page, from Explore > Transcription > Browse ATR Models..., lists the models of automatic text recognition (ATR) on this computer and Tesseract's published models.
 
 ## What the ATR Models Page Lists
 
@@ -14,15 +14,13 @@ The rows of the ATR Models page are those of PollisATR, the database of the mode
 
 - **Downloaded**: Zenodo Repository saves a model of Kraken in `models/atr` of the Pollis Cabinet, in a folder named after it, where `Seshat.jl` also downloads its published models, and keeps it in PollisATR at once, with what can be read without loading it: its kind, network, name, languages, script, accuracy and alphabet, from the file and its `metadata.json`, and its authors, licence and page on Zenodo.
 - **Loaded**: the Transcription panel keeps every model it loads, with what `Seshat.jl` reads in it, merged with what its download recorded.
-- **Found**: a model file in `models/atr` or in the scratch space of `Seshat.jl` that PollisATR lacks, as one copied there by hand, is kept in it when the ATR Models page reads the folders.
+- **Found**: a model file in `models/atr`, or, without a Pollis Cabinet, in the scratch space of `Seshat.jl`, that PollisATR lacks, as one copied there by hand, is kept in it when the ATR Models page reads the folders.
 
 ## Using a Model in the Transcription Panel
 
-Use in Transcription sets the models ticked in the Transcription panel, at most one recognition model and one segmentation model: in the panel open, else in a new one. A published model of `Seshat.jl` is chosen as the panel's Default Recognition Model, or as BLLA (Kiessling, 2020) for segmentation. Any other model is chosen by Load, with the path of its file written in the field beside it.
-
 Steps 2.1 and 3.1 of the Transcription panel lead back here: Browse ATR Models..., beside the field of Load, opens this page, and Search Zenodo... opens Zenodo Repository.
 
-Open Folder shows the files of the models ticked in their folder. A model marked File Not Found is one PollisATR keeps whose file has been moved or deleted since the Transcription panel loaded it.
+A model marked File Not Found is one PollisATR keeps whose file has been moved or deleted since the Transcription panel loaded it.
 
 ## Finding More Models on Zenodo
 
@@ -38,11 +36,17 @@ The Segmentation and Recognition columns of the ATR Models page name the kinds o
 
 Tesseract is an engine of optical character recognition that does both steps itself ([Smith (2007)](#ref-Smi2007a)): its layout analysis finds the lines, by rules, and an LSTM network reads each line. The layout analysis finds the tab-stops the page was set with, deduces its columns from them, and orders the regions for reading ([Smith (2009)](#ref-Smi2009a)). The name of a model of Tesseract opens the overview of the engine, Smith (2007). Its models are `.traineddata` files, and the ATR Models page lists Tesseract in one row for the 160 of tessdata_best, its most accurate models: 123 for a language each, such as English or Latin, and 37 for a script each, such as Latin or Cyrillic, which read the languages written in it. The Languages and Scripts columns give their numbers, 123 languages and 37 scripts, each a link to the page of Tesseract's documentation that lists them; Search finds Tesseract by any language or script among them. All were trained on 29 June 2017, for Tesseract 4, on lines rendered in many fonts from the texts of langdata_lstm, so their Material is Print. Their Segmentation is Rules, their Recognition CNN + LSTM, Character Set gives the fewest and the most characters a model can write, from 69 for Hebrew to 4,603 for Traditional Chinese, and Size the smallest and the largest file. The two files of tessdata_best that read no text, `osd.traineddata`, which finds the orientation and script of a page, and `equ.traineddata`, which finds equations, are left out.
 
-The Transcription panel runs Tesseract through `Seshat.jl` and `Tesseract_jll`, and `Seshat.jl` downloads each model of tessdata_best the first time it reads with it, into `models/atr/tesseract` of the Pollis Cabinet. Until then Tesseract is marked Downloaded When First Used; afterwards its details list the Models on This Computer. Use in Transcription with Tesseract ticked chooses Tesseract in Step 3.1 of the Transcription panel, and in Step 2.1 too when no segmentation model is ticked.
+The Transcription panel runs Tesseract through `Seshat.jl` and `Tesseract_jll`, and `Seshat.jl` downloads each model of tessdata_best the first time it reads with it, into `models/atr/tesseract` of the Pollis Cabinet. Until then Tesseract is marked Downloaded When First Used; afterwards its details list the Models on This Computer.
 
 ## The Lexicon of a Model
 
 The Lexicon column of the ATR Models page says whether a model holds a list of words that its reading prefers. Every model of Tesseract holds one, the words of its language, and Tesseract takes words of one's own as well: a file of words, given with `--user-words`, adds to them, and a list of patterns, given with `--user-patterns`, describes words such as dates or shelf marks; a lexicon of one's own replaces the model's with the training tools `wordlist2dawg` and `combine_tessdata`. A lexicon of Tesseract is a list of whole words, so a dictionary with rules for the forms of words, such as those of Hunspell, must first be expanded into all its forms. A model of Kraken holds no lexicon: it reads each line character by character.
+
+## The Fine-Tune, Programming Language and Framework of a Model
+
+The Fine-Tune column of the ATR Models page gives, for a model fine-tuned by `Seshat.jl`, as the Transcription panel fine-tunes one, the label given to `fine_tune`, as `:my_fine_tune_01`. `Seshat.jl` keeps in the model's file a label made of the label of the model it was fine-tuned from, a colon and that label, and PollisATR records it once the Transcription panel loads the model. Any other model shows a dash, a model fine-tuned by Kraken's own tools too.
+
+The Programming Language and Framework columns name the software that trained a model. Kraken trains its models in Python with PyTorch, and writes them as mlmodel or safetensors files; Tesseract trained its models of tessdata_best with its own tool, `lstmtraining`, in C++, with neural network code of its own, so its Framework is Own; `Seshat.jl` fine-tunes a model in Julia, with layers of its own computed with `NNlib.jl`. Pollis reads every one of them from Julia, whatever trained it: `Seshat.jl` computes Kraken's networks as Kraken does, and runs Tesseract through `Tesseract_jll`.
 
 ## The Year of a Model and the Version of Tesseract
 

@@ -9,10 +9,13 @@ The headings of the columns stand under those of their groups: Model, Training a
 | Group | Column | What it gives |
 |---|---|---|
 | Model | Name | The model's name, a link to the work that documents it when there is one; BLLA (Kiessling, 2020) for Kraken's default segmentation model |
+| Model | Fine-Tune | For a model fine-tuned by Seshat.jl, the label given to `fine_tune`, as `:my_fine_tune_01`; a dash for any other model |
 | Model | Segmentation | How it finds the lines of a page: the network of a segmentation model, as CNN + BiLSTM; Rules for Tesseract's layout analysis; a dash for a recognition model |
 | Model | Recognition | How it reads each line: the network of a recognition model, as CNN + BiLSTM or, for Tesseract, CNN + LSTM; a dash for a segmentation model |
 | Model | Lexicon | Yes for a model that holds a list of words its reading prefers, as Tesseract's do; No for Kraken's |
 | Model | Year | The year of its newest version; for Tesseract, of Tesseract 5.5.5, though Pollis runs 5.1.0 |
+| Model | Programming Language | Python for Kraken's models, C++ for Tesseract's, Julia for a model fine-tuned by Seshat.jl |
+| Model | Framework | PyTorch for Kraken's models, Seshat.jl for a model fine-tuned by it, Own for Tesseract's, which Tesseract trains with code of its own |
 | Model | Format | mlmodel, Kraken's Core ML format, safetensors, or traineddata, Tesseract's |
 | Model | Weights | The number of its weights, in millions |
 | Model | Size | The size of its file; for Tesseract, the smallest and the largest of its models |
@@ -26,7 +29,7 @@ The headings of the columns stand under those of their groups: Model, Training a
 | Accuracy | Word | The share of words read right on the same lines |
 | | Source | Zenodo, Kraken, tessdata_best, or Your Own File |
 
-Filter by offers Segmentation, Recognition, Lexicon, Year, Format, Corpus, Material, Scripts and Source. Search finds the models by their name, file, corpus and languages, so that Castilian, typed in Search, shows the models trained on Castilian lines. The tick boxes of the rows, under the heading Select, pick the models for Use in Transcription and Open Folder. Expand, under the tick of a row, shows its details, and Restore Size closes them.
+Filter by offers Segmentation, Recognition, Lexicon, Year, Programming Language, Framework, Format, Corpus, Material, Scripts and Source. Search finds the models by their name, file, corpus and languages, so that Castilian, typed in Search, shows the models trained on Castilian lines. The tick boxes of the rows stand under the heading Select. Expand, under the tick of a row, shows its details, and Restore Size closes them.
 
 ## What the Details of a Model on the ATR Models Page Show
 
@@ -58,7 +61,7 @@ What PollisATR does not keep, for a model the Transcription panel has not loaded
 |---|---|
 | `~/.pollis/atr/PollisATR.duckdb` | The database PollisATR, with the tables `recognition_models` and `segmentation_models`, one row for each model downloaded, loaded or found |
 | `models/atr` in the Pollis Cabinet | The models Zenodo Repository and `Seshat.jl` downloaded, each in a folder named after it, as `catmus-print-large`; BLLA (Kiessling, 2020) in `kiessling-2020` |
-| `~/.julia/scratchspaces/c4158f39-fa67-4ebc-83e4-d9175d156aae/models` | The published models `Seshat.jl` downloaded outside Pollis, or before it downloaded them into the Pollis Cabinet |
+| `~/.julia/scratchspaces/c4158f39-fa67-4ebc-83e4-d9175d156aae/models` | The published models `Seshat.jl` downloads outside Pollis, read only when there is no Pollis Cabinet |
 
 The pointer on the count of models, above the table, gives the path of PollisATR. The page reads all three again each time it has the focus, and keeps in PollisATR a model file of the two folders that it lacks.
 

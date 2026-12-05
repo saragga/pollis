@@ -14,7 +14,7 @@ import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
  * column, to tick those to keep, and a value in a cell filters by it when clicked; a heading sorts the rows; Expand
  * shows a row's details under it; the pager shows them some rows at a time. With `groups`, a line of headings over
  * those of the columns names each group of them. With `actions`, a tick box picks each row, under the heading Select,
- * and a row of buttons acts on those picked. Expand is in the first column, under the tick when there is one, so that
+ * and a row of buttons acts on those picked; with `ticks`, the tick boxes are there without buttons. Expand is in the first column, under the tick when there is one, so that
  * a table wider than the page keeps it in sight, as Manage Competition Datasets does. The page's handler reads its data and sends it as rows of cells
  * (`ICatalogueState`); the page draws them, the same on every catalogue.
  */
@@ -137,6 +137,8 @@ export interface ICataloguePage {
 	/** The rows per page at first, as the user last chose them. */
 	readonly rows: number;
 	readonly actions?: readonly ICatalogueAction[];
+	/** Whether each row has a tick box, under the heading Select, without `actions`; with them, it always has. */
+	readonly ticks?: boolean;
 	/**
 	 * HTML above Search and Filter by, in the band that stays at the top, as the search form of a catalogue whose rows
 	 * come from a server, as Zenodo Repository's; its script, `extraJs`, posts what the page's handler reads.
@@ -216,6 +218,7 @@ const CATALOGUE_JS = `
 	const FILTERS = [...COLUMNS.filter(column => column.filter), ...TABLE.filters];
 	const TITLE = (COLUMNS.find(column => column.kind === 'title') || COLUMNS[0]).id;
 	const ACTIONS = TABLE.actions;
+	const TICKS = TABLE.ticks;
 
 	let catalogue;
 	let filters = {};
@@ -333,7 +336,7 @@ const CATALOGUE_JS = `
 			return node;
 		};
 		// Select, the name of the column of the ticks and of Expand under them; without ticks, a column of Expand alone
-		if (ACTIONS.length) {
+		if (TICKS) {
 			top.appendChild(spanning(element('th', 'tickCell', TEXT.select)));
 		} else if (hasDetails()) {
 			top.appendChild(spanning(element('th', 'expandCell')));
@@ -391,9 +394,9 @@ const CATALOGUE_JS = `
 	function rowElement(row, withDetails) {
 		const tr = element('tr', 'catalogueRow' + (row.id === opened ? ' opened' : '') + (picked.has(row.id) ? ' picked' : ''));
 		// The tick, and Expand under it; without ticks, Expand alone
-		if (ACTIONS.length || withDetails) {
-			const first = tr.appendChild(element('td', ACTIONS.length ? 'tickCell' : 'expandCell'));
-			if (ACTIONS.length) {
+		if (TICKS || withDetails) {
+			const first = tr.appendChild(element('td', TICKS ? 'tickCell' : 'expandCell'));
+			if (TICKS) {
 				first.appendChild(tickBox(row.id, picked.has(row.id), titleOf(row)));
 			}
 			if (withDetails) {
@@ -532,7 +535,7 @@ const CATALOGUE_JS = `
 		for (const row of shownRows.slice(page * size, (page + 1) * size)) {
 			body.appendChild(rowElement(row, withDetails));
 			if (row.id === opened) {
-				body.appendChild(detailsRow(row, COLUMNS.length + (withDetails || ACTIONS.length ? 1 : 0)));
+				body.appendChild(detailsRow(row, COLUMNS.length + (withDetails || TICKS ? 1 : 0)));
 			}
 		}
 		fillPager(shownRows.length, pages);
@@ -668,6 +671,7 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		groups: page.groups ?? [],
 		filters: page.filters ?? [],
 		actions: page.actions ?? [],
+		ticks: !!page.actions?.length || !!page.ticks,
 		sortColumn: page.sortColumn ?? '',
 		rows: page.rows,
 		fewestRows: FEWEST_ROWS,
