@@ -1068,7 +1068,11 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     \ui{Use in Transcription} writes the one picked in the box; \ui{Search Zenodo...} opens Zenodo Repository on the
     community of Kraken's models, to download more. The grey name in the box is only an example;
     if the box is left empty, the code stops with an error asking for a file. Seshat.jl's \texttt{model\_specification}
-    reads the model's file without loading its weights.
+    reads the model's file without loading its weights. Each step also offers Tesseract (\S\ref{sec:tesseract}):
+    \ui{Tesseract (Smith, 2009)} in Step 2.1, its layout analysis, and \ui{Tesseract (Smith, 2007)} in Step 3.1, with
+    the model of tessdata\_best named in the box beside it, \texttt{lat} by default. Tesseract has no network to take
+    apart, so the flowchart greys Steps 2.2 to 2.6 or 3.2 to 3.6 when it is chosen, and Step 3.1 says what its model's
+    file holds instead.
   \item \textbf{Computation Graph (Architecture): VGSL} (2.2, 3.2): the list of the model's layers, its
     \emph{architecture}, read from its file. The file describes the layers in VGSL, a short code in which, for example,
     Cr3,3,32 means a convolution and Lbx200 an LSTM. The code prints each layer in words beside its VGSL code, and
@@ -1660,6 +1664,32 @@ of \texttt{segment} follows the Python libraries the model was made with (NumPy,
 and PyTorch; \S\ref{sec:models-origin}). One detail: one of the model's normalisations comes after an LSTM along the
 height, where PyTorch adds numbers in an order that depends on how many processor cores (\emph{threads}) it uses. The
 last digits of the result change with that order, so \texttt{segment} takes the number of threads to copy, 1 by default.
+
+\subsection{Tesseract}\label{sec:tesseract}
+Tesseract (\dcite{Smi2007a}{Smith (2007)}) is an engine of optical character recognition made for printed pages, and
+the most widely used free one. It does both phases itself. Its \emph{layout analysis} finds the columns, blocks and lines
+of a page by rules with parameters, not by a network: it looks for the \emph{tab-stops} the page was set with, the
+edges that the lines of a column start or end at, deduces the columns from them, and puts the blocks in reading order
+(\dcite{Smi2009a}{Smith (2009)}). Its \emph{models} read each line with an LSTM network, as Kraken's do, and prefer the
+words of a lexicon, a list of the words of their language that each model holds. Its most accurate models, tessdata\_best,
+are 160, one for each of 123 languages and 37 scripts, all trained on 29 June 2017 on lines rendered in many fonts.
+
+Seshat.jl runs Tesseract with \texttt{Tesseract\_jll}, the build of Tesseract for Julia, through Tesseract's own library,
+in an extension loaded with \texttt{using Tesseract\_jll}. \texttt{TesseractSegmenter()} is the layout analysis alone, run
+without any model: each line it finds has its baseline and the box around it, and each block of text is a region of its
+kind (text, heading, caption...). \texttt{load\_tesseract("lat")} is a model of tessdata\_best, downloaded the first time
+into the folder \file{tesseract} of \file{models/atr} in the Pollis Cabinet; several are read together when joined by
+\texttt{+}, as \texttt{"lat+ita"}. It reads each line alone, cut out of the page as the box around it, since the lines
+Seshat.jl cuts for Kraken's models are black outside the line, which Tesseract would take for ink; each character read
+comes with Tesseract's confidence. \texttt{tesseract\_specification} reads what the file of a model holds without
+Tesseract: its version, its network when the version gives it, its lexicon and its characters.
+
+Pollis runs Tesseract 5.1.0, of 1 March 2022, the newest version of \texttt{Tesseract\_jll}; the newest version of
+Tesseract, 5.5.5, of 26 November 2026, reads the same models with a better layout analysis. On the example's
+thirteenth-century pages, \texttt{lat} reads the lines of the benchmark with a character error rate of 56\%: its models
+were trained on printed Latin, without the abbreviations of manuscripts, and its layout analysis, made for print, finds
+52 pieces of line on a page of 31 lines. For a manuscript, BLLA and CATMuS Medieval are the better choice; Tesseract is
+for printed books, and for measuring the others against in Step 5.1.
 
 \subsection{What runs in Julia}
 Everything that runs the default line-finding model in Pollis is written in Julia, apart from one geometry library and
@@ -2402,6 +2432,8 @@ reading order to keep them apart.
 \dref{PA2010a}{Pletschacher, S. and Antonacopoulos, A. (2010). The PAGE (Page Analysis and Ground-Truth Elements) Format Framework. In \emph{2010 20th International Conference on Pattern Recognition}, 257--260. IEEE. \ddoi{10.1109/ICPR.2010.72}}
 \dref{Pui2017a}{Puigcerver, J. (2017). Are Multidimensional Recurrent Layers Really Necessary for Handwritten Text Recognition? In \emph{2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR)}, 67--72. IEEE. \ddoi{10.1109/ICDAR.2017.20}}
 \dref{RSWP2018a}{Reul, C., Springmann, U., Wick, C. and Puppe, F. (2018). Improving OCR Accuracy on Early Printed Books by Utilizing Cross Fold Training and Voting. In \emph{2018 13th IAPR International Workshop on Document Analysis Systems (DAS)}, 423--428. IEEE. \ddoi{10.1109/DAS.2018.30}}
+\dref{Smi2007a}{Smith, R. (2007). An Overview of the Tesseract OCR Engine. In \emph{Ninth International Conference on Document Analysis and Recognition (ICDAR 2007)}, 2, 629--633. IEEE. \ddoi{10.1109/ICDAR.2007.4376991}}
+\dref{Smi2009a}{Smith, R.\,W. (2009). Hybrid Page Layout Analysis via Tab-Stop Detection. In \emph{2009 10th International Conference on Document Analysis and Recognition}, 241--245. IEEE. \ddoi{10.1109/ICDAR.2009.257}}
 \dref{Tor2025a}{Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. \ddoi{10.48550/arXiv.2503.22714}}
 \dref{VSPUJ...2017a}{Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.\,N., Kaiser, L. and Polosukhin, I. (2017). Attention Is All You Need. In \emph{NeurIPS}.}
 \dref{Whi2026a}{Whistler, K. (2026). Unicode Standard Annex \#15: Unicode Normalization Forms, revision 58, Unicode 18.0.0. The Unicode Consortium. \href{https://www.unicode.org/reports/tr15/tr15-58.html}{\color{pblue}unicode.org/reports/tr15/tr15-58.html}}

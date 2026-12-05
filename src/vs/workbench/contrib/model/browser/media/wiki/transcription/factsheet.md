@@ -67,14 +67,17 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `model_specification(path)` | The architecture of a model read from its file without its weights: its task, its VGSL specification, each layer with what it computes and whether Seshat.jl computes it, and its alphabet or the kinds of object it finds, for Steps 2.1 to 2.3 and 3.1 to 3.3 |
 | `write_vgsl_summary(path, vgsl)` | The layers of the network a VGSL specification describes, built without weights, each with its number of weights and the shape of its output, for the windows of Steps 2.2 and 3.2 |
 | `load_segmenter(path)` | A segmentation model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 2.4 |
-| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 3.4 |
+| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 3.4; a model of Tesseract from its `.traineddata` file, for Step 5.1 |
+| `load_tesseract(languages)` | A model of Tesseract for one language or script of tessdata_best, or several joined by +, downloaded the first time, for Step 3.1 |
+| `tesseract_specification(model)` | What the file of each model of Tesseract holds: its version, its network when the version gives it, whether it has a lexicon, and its characters, for Step 3.1 |
+| `TesseractSegmenter()` | Tesseract's layout analysis, which `segment` runs in Step 2.7 when it is chosen in Step 2.1 |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
 | `write_model_summary(path, model; source)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, with its tensors and its row of the Model Metadata Table, as JSON, for the windows of Steps 2.4 to 2.6 and 3.4 to 3.6 |
 | `weight_tensors(model)` | The tensors of a model's weights, each with its name as Kraken names it, its shape in PyTorch's order, its type (F32) and its count of numbers, for Steps 2.4 and 3.4 |
 | `write_rules_summary(path, file)` | What a model takes and gives, read from its file without its weights: the height and colours of its input, and its alphabet or the kinds of object it finds, for Steps 2.3 and 3.3 |
 | `model_record(model; source)` | A model as one row: its label, the languages and lines it was trained on, its references, its accuracy in training and each setting of its training, every entry of its metadata even when empty, as Steps 2.5 and 3.5 keep it in PollisATR |
 | `read_image(path)` | The page image, read by Step 2.7 to find its lines |
-| `segment(segmenter, image; text_direction)` | The text lines and regions of a page image, in reading order |
+| `segment(segmenter, image; text_direction)` | The text lines and regions of a page image, in reading order; with Tesseract's layout analysis, its blocks and lines, each line with its baseline and box |
 | `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of Step 2.8, in ALTO or PAGE XML |
 | `read_page(path)` | The image and text lines of an ALTO or PAGE file |
 | `recognize(model, page; base_direction, colours = false)` | The text of each line, read on Julia's threads, for Step 3.8 |

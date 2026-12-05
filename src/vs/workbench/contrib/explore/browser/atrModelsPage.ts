@@ -315,7 +315,7 @@ const TESSDATA_BEST: readonly (readonly [file: string, name: string, script: boo
 const TESSERACT_NEWEST = { version: '5.5.5', date: new Date(2026, 10, 26) };
 const TESSERACT_RUN = { version: '5.1.0', date: new Date(2022, 2, 1) };
 
-/** Tesseract, with its models of tessdata_best, in one row; the Transcription panel does not run them yet. */
+/** Tesseract, with its models of tessdata_best, in one row, which Seshat.jl runs with Tesseract_jll. */
 function tesseractModel(): IKnownModel {
 	const date = (value: Date) => value.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 	const yearHint = localize('atrModels.tesseractYear', "Tesseract {0}, published on {1}, the newest version of the engine. Pollis runs Tesseract {2}, of {3}, the newest version of Tesseract_jll; the models were trained on 29 June 2017 and read the same in both.", TESSERACT_NEWEST.version, date(TESSERACT_NEWEST.date), TESSERACT_RUN.version, date(TESSERACT_RUN.date));
@@ -445,6 +445,8 @@ interface IAtrModel {
 	readonly metadata?: IKrakenMetadata;
 	/** Its VGSL specification, from PollisATR or from its file. */
 	readonly vgsl?: string;
+	/** For Tesseract, the models of tessdata_best on this computer, by their names, as lat or script/Latin. */
+	readonly downloaded?: readonly string[];
 }
 
 function field(record: IAtrModelRecord | undefined, name: string): AtrValue | undefined {
@@ -669,11 +671,36 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, file: joinPath(seshatFolder(model), model.file), onComputer: false, known: model });
 		}
 	}
-	// Tesseract, listed but not downloaded: the Transcription panel does not run its models yet
+	// Tesseract, with the models of tessdata_best Seshat.jl has downloaded, in its folder tesseract of models/atr, or of
+	// its scratch space outside Pollis
 	for (const model of known.filter(candidate => candidate.engine === 'tesseract')) {
-		models.push({ id: 'tesseract', kind: model.kind, kindGuessed: false, onComputer: false, known: model });
+		const folders = [...(cabinetModels ? [joinPath(cabinetModels, 'tesseract')] : []), joinPath(scratchFolder, 'tesseract')];
+		const found = await Promise.all(folders.map(folder => tesseractFiles(fileService, folder)));
+		const at = found.findIndex(names => names.length);
+		const downloaded = [...new Set(found.flat())].sort();
+		models.push({ id: 'tesseract', kind: model.kind, kindGuessed: false, file: folders[Math.max(at, 0)], onComputer: downloaded.length > 0, known: model, downloaded });
 	}
 	return models;
+}
+
+/** The models of Tesseract in `folder`, by their names: `lat` for lat.traineddata, `script/Latin` for script/Latin.traineddata. */
+async function tesseractFiles(fileService: IFileService, folder: URI): Promise<string[]> {
+	const names: string[] = [];
+	const read = async (at: URI, prefix: string) => {
+		try {
+			for (const child of (await fileService.resolve(at)).children ?? []) {
+				if (child.isDirectory && !prefix && child.name === 'script') {
+					await read(child.resource, 'script/');
+				} else if (!child.isDirectory && child.name.endsWith('.traineddata')) {
+					names.push(prefix + child.name.slice(0, -'.traineddata'.length));
+				}
+			}
+		} catch {
+			// A folder not made yet has no models
+		}
+	};
+	await read(folder, '');
+	return names;
 }
 
 /**
@@ -719,8 +746,8 @@ function rowTexts() {
 		scriptCount: (count: number) => localize('atrModels.scriptCount', "{0} scripts", count),
 		listHint: localize('atrModels.listHint', "Open the page of Tesseract's documentation that lists them; Search finds Tesseract by any of them"),
 		krakenLexicon: localize('atrModels.krakenLexicon', "Kraken reads each line character by character, with no list of words"),
-		notDownloaded: localize('atrModels.notDownloaded', "Not Downloaded"),
-		notDownloadedHint: localize('atrModels.notDownloadedHint', "The Transcription panel does not run Tesseract's models yet"),
+		tesseractFirstUsed: localize('atrModels.tesseractFirstUsed', "Seshat.jl downloads a model of Tesseract the first time the Transcription panel reads with it"),
+		tesseractModels: localize('atrModels.tesseractModels', "Models on this computer"),
 		trained: localize('atrModels.trained', "Trained"),
 		print: localize('atrModels.print', "Print"),
 		notRecorded: localize('atrModels.notRecorded', "Not Recorded"),
@@ -817,9 +844,10 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		}
 	};
 	add(text.file, model.file?.fsPath);
-	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.notDownloaded}: ${text.notDownloadedHint}` : `${text.notFound}: ${text.notFoundHint}`);
+	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.whenFirstUsed}: ${text.tesseractFirstUsed}` : `${text.notFound}: ${text.notFoundHint}`);
 	add(text.vgsl, model.vgsl?.replace(/\{[^}]*\}/g, ''));
 	add(text.trained, known?.trained);
+	add(text.tesseractModels, model.downloaded?.join(', '));
 
 	add(text.baseModel, textField(record, 'base_model'));
 	add(text.normalization, textField(record, 'normalization'));
@@ -882,7 +910,8 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 
 /**
  * The inputs of the Transcription panel that load the models picked, at most one of each kind: a published model of
- * Seshat.jl by its choice, another by Load with the path of its file; undefined, with the reason, when they cannot be loaded.
+ * Seshat.jl by its choice, Tesseract by its choice in Step 3.1, and in Step 2.1 too without a segmentation model
+ * picked, another by Load with the path of its file; undefined, with the reason, when they cannot be loaded.
  */
 function transcriptionInputs(picked: readonly IAtrModel[]): { inputs?: Record<string, string>; problem?: string } {
 	const inputs: Record<string, string> = {};
@@ -896,7 +925,8 @@ function transcriptionInputs(picked: readonly IAtrModel[]): { inputs?: Record<st
 			continue;
 		}
 		if (model.known?.engine === 'tesseract') {
-			return { problem: localize('atrModels.noTesseract', "The Transcription panel does not run Tesseract's models yet: pick a model of Kraken.") };
+			// Tesseract reads the lines, and finds them too when no segmentation model is picked
+			Object.assign(inputs, { recognizer: 'tesseract' }, picked.some(other => other.kind === 'segmentation') ? {} : { segmenter: 'tesseract' });
 		} else if (model.known?.seshat) {
 			Object.assign(inputs, model.known.seshat);
 		} else if (model.file && model.onComputer) {
@@ -1014,7 +1044,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet, and Tesseract, with its models of tessdata_best for 123 languages and 37 scripts, which the Transcription panel does not run yet. A model's name opens the work that documents it. Use in Transcription sets the models picked in the Transcription panel, one of each kind at most."));
+	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet, and Tesseract, with its models of tessdata_best for 123 languages and 37 scripts. A model's name opens the work that documents it. Use in Transcription sets the models picked in the Transcription panel, one of each kind at most."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on Kraken's community of models, whose files the Transcription panel reads");
 	return buildCatalogueHtml({
@@ -1052,7 +1082,7 @@ function pageHtml(rows: number): string {
 			{ id: 'source', label: localize('atrModels.source', "Source"), hint: localize('atrModels.sourceHint', "Where it is published: Zenodo, Kraken, tessdata_best, or Your Own File for a model loaded from a file of yours"), filter: true },
 		],
 		actions: [
-			{ id: 'transcription', label: localize('atrModels.useInTranscription', "Use in Transcription"), hint: localize('atrModels.useInTranscriptionHint', "Set the models picked in the Transcription panel, one recognition model and one segmentation model at most: in the one open, else in a new one") },
+			{ id: 'transcription', label: localize('atrModels.useInTranscription', "Use in Transcription"), hint: localize('atrModels.useInTranscriptionHint', "Set the models picked in the Transcription panel, one recognition model and one segmentation model at most, Tesseract for both when no segmentation model is picked: in the one open, else in a new one") },
 			{ id: 'folder', label: localize('atrModels.openFolder', "Open Folder"), hint: localize('atrModels.openFolderHint', "Show the files of the models picked in their folder") },
 		],
 		text: {

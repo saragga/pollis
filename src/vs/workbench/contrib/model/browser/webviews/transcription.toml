@@ -18,7 +18,10 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.8"
+minimum = "0.1.10"
+
+[requires]
+packages = ["Tesseract_jll.jl"]
 
 [[wikis]]
 name = "Overview"
@@ -85,6 +88,12 @@ key = "HS1997a"
 
 [[references]]
 key = "Kie2020a"
+
+[[references]]
+key = "Smi2007a"
+
+[[references]]
+key = "Smi2009a"
 
 [[references]]
 key = "MHCCC...2026a"
@@ -717,27 +726,36 @@ intro = "The model that finds the lines of writing on each page, and the order t
 [[steps.substeps]]
 id = "segmentationModel"
 title = "Model"
-intro = "The model that finds the lines: the default model of Kraken, BLLA (Kiessling, 2020), or a model file loaded from this computer."
+intro = "The model that finds the lines: the default model of Kraken, BLLA (Kiessling, 2020); Tesseract's layout analysis, which finds them by rules, not by a network, so that Steps 2.2 to 2.6 do not apply to it; or a model file loaded from this computer."
 code = '''
 {{?segmenter=default}}segmenter_file, segmenter_name = model_path(:default_segmentation), "Default Segmentation Model"  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}isempty(strip(raw"{{segmenterFile}}")) && error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenter=own}}segmenter_file = expanduser(raw"{{segmenterFile}}")
 {{?segmenter=own}}segmenter_name = basename(segmenter_file)
-segmenter_specification = model_specification(segmenter_file)  # read from the file, without loading its weights
-println(segmenter_name, ": a ", segmenter_specification.task, " model, in ", basename(segmenter_file))
+{{?segmenter!=tesseract}}segmenter_specification = model_specification(segmenter_file)  # read from the file, without loading its weights
+{{?segmenter!=tesseract}}println(segmenter_name, ": a ", segmenter_specification.task, " model, in ", basename(segmenter_file))
+{{?segmenter=tesseract}}using Tesseract_jll  # Tesseract, which Seshat.jl runs once it is loaded
+{{?segmenter=tesseract}}segmenter, segmenter_name = TesseractSegmenter(), "Tesseract's Layout Analysis"
+{{?segmenter=tesseract}}println(segmenter_name, ": the blocks and lines of each page found by rules, from the tab-stops the page was set with, not by a network")
 '''
 
 [[steps.substeps.inputs]]
 id = "segmenter"
 label = "Segmentation Model"
 kind = "radio"
-tooltip = "BLLA (Kiessling, 2020): the default model of Kraken for finding lines, by baseline layout analysis (5 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
+tooltip = "BLLA (Kiessling, 2020): the default model of Kraken for finding lines, by baseline layout analysis (5 MB), downloaded the first time. Tesseract (Smith, 2009): Tesseract's layout analysis, which finds the blocks and lines of a page by rules, made for printed pages. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
 default = "default"
 
 [[steps.substeps.inputs.options]]
 value = "default"
 label = "BLLA (Kiessling, 2020)"
 cite = "Kie2020a"
+citeAsLabel = true
+
+[[steps.substeps.inputs.options]]
+value = "tesseract"
+label = "Tesseract (Smith, 2009)"
+cite = "Smi2009a"
 citeAsLabel = true
 
 [[steps.substeps.inputs.options]]
@@ -768,6 +786,7 @@ tooltip = "Zenodo Repository on the community of Kraken's models, ocr_models, to
 
 [[steps.substeps]]
 id = "segmentationArchitecture"
+when = "segmenter!=tesseract"
 title = "Computation Graph (Architecture): VGSL"
 intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. If `Seshat.jl` cannot run one of the layers, the model cannot be loaded in Step 2.4."
 code = '''
@@ -810,6 +829,7 @@ empty = "The layers show here once you click OK or run this step."
 
 [[steps.substeps]]
 id = "segmentationRules"
+when = "segmenter!=tesseract"
 title = "Input and Output Rules"
 intro = "What the model takes and gives, read from its file: each page scaled to a fixed height, in colour or in shades of grey; and the maps of the page it gives, one for each kind of object it finds, from which the lines are traced and put in reading order."
 code = '''
@@ -827,6 +847,7 @@ empty = "What the model takes and gives shows here once this step has run."
 
 [[steps.substeps]]
 id = "segmentationWeights"
+when = "segmenter!=tesseract"
 title = "Weights"
 intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 2.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
 code = '''
@@ -877,6 +898,7 @@ empty = "The tensors show here once this step has run."
 
 [[steps.substeps]]
 id = "segmentationRecord"
+when = "segmenter!=tesseract"
 title = "Model Metadata Table"
 intro = "What is known of the model: where it comes from, what it was trained on, how well it did in training, and the settings of its training. Under the code, it is one row, highlighted, of a table of every segmentation model loaded so far, kept in the database PollisATR."
 code = '''
@@ -895,6 +917,7 @@ empty = "The model's row shows here once Step 2.4 has loaded its weights."
 
 [[steps.substeps]]
 id = "segmentationChecks"
+when = "segmenter!=tesseract"
 title = "Check the Weights"
 intro = "A test, in a box under the code. A: do the weights fit the layers of Step 2.2? The two are compared layer by layer and zipped together, even when they come from the same file and must fit."
 code = '''
@@ -969,21 +992,35 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: the Default Recognition Model, CATMuS Medieval, or a model file loaded from this computer."
+intro = "The model that reads the lines: the Default Recognition Model, CATMuS Medieval; a model of Tesseract, for a language or a script, which Tesseract runs itself, so that Steps 3.2 to 3.6 do not apply to it and this step says what its file holds; or a model file loaded from this computer."
 code = '''
 {{?recognizer=catmus}}recognizer_file, recognizer_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2"  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recognizer=own}}isempty(strip(raw"{{modelFile}}")) && error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recognizer=own}}recognizer_file = expanduser(raw"{{modelFile}}")
 {{?recognizer=own}}recognizer_name = basename(recognizer_file)
-recognizer_specification = model_specification(recognizer_file)  # read from the file, without loading its weights
-println(recognizer_name, ": a ", recognizer_specification.task, " model, in ", basename(recognizer_file))
+{{?recognizer!=tesseract}}recognizer_specification = model_specification(recognizer_file)  # read from the file, without loading its weights
+{{?recognizer!=tesseract}}println(recognizer_name, ": a ", recognizer_specification.task, " model, in ", basename(recognizer_file))
+{{?recognizer=tesseract}}using Tesseract_jll  # Tesseract, which Seshat.jl runs once it is loaded
+{{?recognizer=tesseract}}model = load_tesseract(raw"{{tesseractModel}}")  # downloaded from tessdata_best the first time, then kept
+{{?recognizer=tesseract}}recognizer_name = recognizer_weights_name = "Tesseract " * join(model.languages, '+')
+{{?recognizer=tesseract}}# What the file of each model holds: its version, its network (VGSL, when the version gives it), its lexicon and characters
+{{?recognizer=tesseract}}for file in tesseract_specification(model)
+{{?recognizer=tesseract}}	println(file.language, ": ", file.version, file.vgsl === nothing ? "" : ", network " * file.vgsl,
+{{?recognizer=tesseract}}		file.lexicon ? ", with a lexicon" : ", no lexicon", ", ", length(file.characters), " characters")
+{{?recognizer=tesseract}}end
+{{?recognizer=tesseract}}# Does the model hold every character of the document alphabet (Step 1.3)? One it lacks is never written.
+{{?recognizer=tesseract}}if @isdefined(alphabet_text)
+{{?recognizer=tesseract}}	written = Set(Base.Unicode.normalize(c, :NFC) for file in tesseract_specification(model) for c in file.characters)
+{{?recognizer=tesseract}}	lacking = setdiff(Set(Base.Unicode.graphemes(Base.Unicode.normalize(alphabet_text, :NFC))), written, Set([" ", "\n"]))
+{{?recognizer=tesseract}}	println(isempty(lacking) ? "It holds every character of the document alphabet." : "Characters of the document alphabet it lacks: " * join(sort!(collect(lacking)), " "))
+{{?recognizer=tesseract}}end
 '''
 
 [[steps.substeps.inputs]]
 id = "recognizer"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
+tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time. Tesseract (Smith, 2007): a model of Tesseract's tessdata_best for the language or script written beside it, trained on printed lines, downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -992,9 +1029,29 @@ label = "Default Recognition Model"
 cite = "CPVCC...2024a"
 
 [[steps.substeps.inputs.options]]
+value = "tesseract"
+label = "Tesseract (Smith, 2007)"
+cite = "Smi2007a"
+citeAsLabel = true
+input = "tesseractModel"
+
+[[steps.substeps.inputs.options]]
 value = "own"
 label = "Load"
 input = "modelFile"
+
+[[steps.substeps.inputs]]
+id = "tesseractModel"
+label = "Tesseract Model"
+tooltip = "The model of tessdata_best Tesseract reads with, named as Tesseract names it: a language, as lat (Latin), eng, deu_latf (German in Fraktur) or ita_old, or a script, as script/Latin, which reads every language written in it; several joined by +, as lat+ita. Browse ATR Models... gives the link to the list of its 123 languages and 37 scripts."
+default = "lat"
+placeholder = "lat"
+when = "recognizer=tesseract"
+
+[[steps.substeps.inputs.buttons]]
+label = "Browse ATR Models..."
+command = "pollis.transcription.atrModels"
+tooltip = "The segmentation and recognition models on this computer, and Tesseract, whose row links to the list of its languages and scripts"
 
 [[steps.substeps.inputs]]
 id = "modelFile"
@@ -1019,6 +1076,7 @@ tooltip = "Zenodo Repository on the community of Kraken's models, ocr_models, to
 
 [[steps.substeps]]
 id = "recognitionArchitecture"
+when = "recognizer!=tesseract"
 title = "Computation Graph (Architecture): VGSL"
 intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. If `Seshat.jl` cannot run one of the layers, the model cannot be loaded in Step 3.4."
 code = '''
@@ -1061,6 +1119,7 @@ empty = "The layers show here once you click OK or run this step."
 
 [[steps.substeps]]
 id = "recognitionRules"
+when = "recognizer!=tesseract"
 title = "Input and Output Rules"
 intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Alphabet."
 code = '''
@@ -1077,6 +1136,7 @@ empty = "What the model takes and gives shows here once this step has run."
 
 [[steps.substeps]]
 id = "recognitionWeights"
+when = "recognizer!=tesseract"
 title = "Weights"
 intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 3.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
 code = '''
@@ -1127,6 +1187,7 @@ empty = "The tensors show here once this step has run."
 
 [[steps.substeps]]
 id = "recognitionRecord"
+when = "recognizer!=tesseract"
 title = "Model Metadata Table"
 intro = "What is known of the model: where it comes from, the languages and lines it was trained on, how well it did in training, how it writes letters with accents, and the settings of its training. Under the code, it is one row, highlighted, of a table of every recognition model loaded so far, kept in the database PollisATR."
 code = '''
@@ -1145,6 +1206,7 @@ empty = "The model's row shows here once Step 3.4 has loaded its weights."
 
 [[steps.substeps]]
 id = "recognitionChecks"
+when = "recognizer!=tesseract"
 title = "Check the Weights"
 intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model alphabet hold every character of the document alphabet (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
@@ -1477,7 +1539,7 @@ optional = true
 optionalNote = "Optional: it needs another system's transcription of the same pages, or another recognition model. A later step never runs it first; Run All runs it once either is given."
 runFirst = false
 runWhen = ["otherFile!=@default", "otherModel!=@default"]
-intro = "Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print or a model you trained further, read by `Seshat.jl` on the benchmark's lines. Give either, or both."
+intro = "Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model of Tesseract (a `.traineddata` file), read on the benchmark's lines. Give either, or both."
 code = '''
 other_transcription = expanduser(String(strip(raw"{{otherFile}}")))
 other_model = expanduser(String(strip(raw"{{otherModel}}")))
@@ -1486,6 +1548,9 @@ systems = copy(readings)  # the readings of Steps 4.2 and, when it has run, 4.3
 isempty(other_transcription) || push!(systems, basename(rstrip(other_transcription, '/')) => transcribed_pages(other_transcription))
 if !isempty(other_model)
 	isempty(truth_pages) && error("Another recognition model reads the benchmark's lines, which need ALTO or PAGE files.")
+	if endswith(lowercase(other_model), ".traineddata")
+		using Tesseract_jll  # a model of Tesseract, which Seshat.jl runs once Tesseract is loaded
+	end
 	other = load_model(other_model)
 	push!(systems, basename(other_model) * " (on the benchmark's lines)" =>
 		Dict(page_stem(page.image) => [p.text for p in recognize(other, page; base_direction, colours = false)] for page in truth_pages))
@@ -1508,11 +1573,11 @@ chooseFolderLabel = "Choose a Folder..."
 [[steps.substeps.inputs]]
 id = "otherModel"
 label = "Another Recognition Model"
-tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, read on the lines of the benchmark. The grey name in the box is only an example."
+tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, or a model of Tesseract, a .traineddata file, read on the lines of the benchmark. The grey name in the box is only an example."
 default = ""
 placeholder = "another_recognition_model.safetensors"
 chooseLabel = "Choose a Model..."
-fileTypes = ["safetensors", "mlmodel"]
+fileTypes = ["safetensors", "mlmodel", "traineddata"]
 newRow = true
 
 [[steps.substeps]]

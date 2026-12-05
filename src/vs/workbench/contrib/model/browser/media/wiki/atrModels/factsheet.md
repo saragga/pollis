@@ -35,9 +35,10 @@ Expand, under the tick of a row of the ATR Models page, shows the details of a m
 | Detail | What it gives |
 |---|---|
 | File | The path of the model's file |
-| On this computer | Shown only when the file is not there: Downloaded When First Used, for a published model of Seshat.jl; Not Downloaded, for Tesseract, whose models the Transcription panel does not run yet; or File Not Found |
+| On this computer | Shown only when the file is not there: Downloaded When First Used, for a published model of Seshat.jl or for Tesseract before any of its models is downloaded; or File Not Found |
 | VGSL | Its VGSL specification, the layers of its network |
 | Trained | When and on what Tesseract's models were trained |
+| Models on this computer | For Tesseract, the models of tessdata_best downloaded, as lat or script/Latin |
 | Base model | The model it was fine-tuned from, when it was |
 | Unicode normalization | The Unicode normalization of the text a recognition model writes |
 | Sees the page in | Greyscale, Colour, or Black and White |
