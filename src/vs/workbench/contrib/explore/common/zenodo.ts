@@ -16,5 +16,5 @@ export interface IZenodoSearch {
 	readonly community?: string;
 }
 
-/** The community of Zenodo where the models of Kraken, and so of Seshat.jl, are published. */
+/** The community of Zenodo where models that Kraken runs, and so Seshat.jl, are published. */
 export const KRAKEN_MODELS_COMMUNITY = 'ocr_models';

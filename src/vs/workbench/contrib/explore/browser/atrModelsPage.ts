@@ -46,7 +46,7 @@ import { IZenodoSearch, KRAKEN_MODELS_COMMUNITY, ZENODO_REPOSITORY_COMMAND_ID } 
 // Repository and Seshat.jl (told by SESHAT_MODELS, which Pollis gives Julia) save each model in a folder named after it
 // (modelFolderName), or, without a Cabinet, in Seshat.jl's scratch space, its folder outside Pollis, that PollisATR does not keep yet, as one copied
 // there by hand, is kept in it when the page reads it (keepModelFile). What PollisATR does not hold comes from the models
-// Pollis knows (knownModels), from the metadata.json Kraken's models are published with, and from the file itself: its
+// Pollis knows (knownModels), from the metadata.json a model is published with on Zenodo, and from the file itself: its
 // VGSL specification and kind, near its start. The link of
 // the introduction opens Zenodo Repository on Kraken's community of models.
 
@@ -116,24 +116,46 @@ interface IKnownModel {
 	readonly seshat?: Readonly<Record<string, string>>;
 	/** The folder Seshat.jl downloads it into, in models/atr, when it is not named after the model. */
 	readonly folder?: string;
-	/** The engine that runs it, for a model of Tesseract; else a model of Kraken, which Seshat.jl runs. */
+	/** The engine that runs it, when Tesseract does; else Kraken, which Seshat.jl ports. */
 	readonly engine?: 'tesseract';
 	/** The format of its file, when it is not on this computer to be read by its extension. */
 	readonly format?: string;
-	/** How it finds the lines and how it reads them, for a model whose network is not read from a VGSL specification. */
-	readonly segmentation?: string;
-	readonly recognition?: string;
+	/**
+	 * Its architecture, for a model whose network is not read from a VGSL specification, as CNN + Transformer, or Rules
+	 * for Tesseract's layout analysis, and what the pointer on it says.
+	 */
+	readonly architecture?: string;
+	readonly architectureHint?: string;
+	/** For Tesseract's layout analysis, which finds the lines by rules and was never trained: why it has no training, file or accuracy. */
+	readonly untrained?: string;
+	/**
+	 * For a model that Kraken runs and neither Seshat.jl nor Tesseract does, as PP-OCRv6, listed whether its file is on this
+	 * computer or not: why Pollis does not run it.
+	 */
+	readonly notRun?: string;
+	/** For a model whose file is not read for them: the characters it writes and its weights. */
+	readonly characters?: number;
+	readonly weights?: number;
+	/** Its accuracies on characters and words, as its publication gives them, and what the pointer on them says. */
+	readonly accuracy?: number;
+	readonly wordAccuracy?: number;
+	readonly accuracyHint?: string;
 	/** Whether it holds a lexicon, a list of words that its reading prefers. */
 	readonly lexicon?: boolean;
 	/**
-	 * For Tesseract, which has a model for each language and script, all in one row: the number of characters its models
-	 * can write and the sizes of their files, the fewest and the most; the scripts it reads, which Search finds, as it
-	 * finds the languages; and the page of its documentation that lists both, which the counts link to.
+	 * For the recognition models of tessdata_best, which Tesseract runs, a model for each language and script, all in one row: the number of characters
+	 * its models can write and the sizes of their files, the fewest and the most. A model of many scripts, as those of tessdata_best
+	 * or PP-OCRv6, gives its languages and scripts as numbers, which Search finds it by, each linked to the page that
+	 * lists them: Tesseract's documentation, or the record of PP-OCRv6, whose list is also on the pointer.
 	 */
 	readonly characterRange?: readonly [number, number];
+	/** The range of characters in words, which models have the fewest and the most, and what the pointer on it says. */
+	readonly characterText?: string;
+	readonly characterHint?: string;
 	readonly sizeRange?: readonly [number, number];
 	readonly scripts?: readonly string[];
-	readonly listUrl?: string;
+	readonly languagesUrl?: string;
+	readonly scriptsUrl?: string;
 	/** The year of its newest version, or of the newest version of the engine that runs it, and what that version is. */
 	readonly year?: number;
 	readonly yearHint?: string;
@@ -142,7 +164,7 @@ interface IKnownModel {
 }
 
 /**
- * The models of Tesseract in tessdata_best, its most accurate models, as their file, name, whether it is that of a
+ * The models of tessdata_best, the most accurate Tesseract runs, as their file, name, whether it is that of a
  * script, size and number of characters: one for each language and one for each script, all trained on 29 June 2017
  * for Tesseract 4, which Tesseract 5 reads. Each holds an LSTM network and a lexicon of words (lstm-word-dawg), as the
  * table of contents of each file says. osd.traineddata, which finds the orientation and script of a page, and
@@ -311,51 +333,97 @@ const TESSDATA_BEST: readonly (readonly [file: string, name: string, script: boo
 	['script/Vietnamese.traineddata', 'Vietnamese', true, 12435419, 270],
 ];
 
+/**
+ * The 44 languages of PP-OCRv6 [Medium], as the table of its training data names them, without its mixed lines; those
+ * of Classical Armenian and Geʽez are synthetic only.
+ */
+const PPOCR_LANGUAGES: readonly string[] = [
+	'Ancient Greek', 'Arabic', 'Catalan', 'Church Slavonic', 'Classical Armenian', 'Corsican', 'Czech', 'Danish', 'Dutch', 'English', 'Finnish',
+	'French', 'Georgian', 'German', 'German (shorthand)', 'Geʽez', 'Hebrew', 'Hungarian', 'Irish', 'Italian', 'Latin', 'Latvian', 'Lithuanian',
+	'Malayalam', 'Middle Dutch', 'Middle French', 'Norwegian', 'Occitan', 'Ottoman Turkish', 'Persian', 'Picard', 'Polish', 'Portuguese',
+	'Romanian', 'Russian', 'Serbian (Cyrillic)', 'Slovak', 'Slovenian', 'Spanish', 'Swedish', 'Syriac', 'Ukrainian', 'Urdu', 'Yiddish',
+];
+
 /** The newest version of Tesseract, and the version Pollis runs, that of Tesseract_jll. */
 const TESSERACT_NEWEST = { version: '5.5.5', date: new Date(2026, 10, 26) };
 const TESSERACT_RUN = { version: '5.1.0', date: new Date(2022, 2, 1) };
 
-/** Tesseract, with its models of tessdata_best, in one row, which Seshat.jl runs with Tesseract_jll. */
-function tesseractModel(): IKnownModel {
+/**
+ * Tesseract, which Seshat.jl runs with Tesseract_jll, in two rows: its layout analysis, which finds the lines by rules,
+ * and its recognition models of tessdata_best, in one row.
+ */
+function tesseractModels(): IKnownModel[] {
 	const date = (value: Date) => value.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 	const yearHint = localize('atrModels.tesseractYear', "Tesseract {0}, published on {1}, the newest version of the engine. Pollis runs Tesseract {2}, of {3}, the newest version of Tesseract_jll; the models were trained on 29 June 2017 and read the same in both.", TESSERACT_NEWEST.version, date(TESSERACT_NEWEST.date), TESSERACT_RUN.version, date(TESSERACT_RUN.date));
+	const layoutYearHint = localize('atrModels.tesseractLayoutYear', "Tesseract {0}, published on {1}, the newest version of the engine. Pollis runs Tesseract {2}, of {3}, the newest version of Tesseract_jll, whose layout analysis lacks the fix of a regression since 5.0.0 (in 5.3.3) and the layout analysis of 5.5.5, which finds more text, inside scan borders, between leaders and at the edges of the image.", TESSERACT_NEWEST.version, date(TESSERACT_NEWEST.date), TESSERACT_RUN.version, date(TESSERACT_RUN.date));
 	const trained = localize('atrModels.tesseractTrained', "29 June 2017, for Tesseract 4, on lines rendered in many fonts from the texts of langdata_lstm");
 	const print = localize('atrModels.print', "Print");
-	const rules = localize('atrModels.rules', "Rules");
 	const languages = TESSDATA_BEST.filter(([, , script]) => !script).map(([, name]) => name);
 	const scripts = TESSDATA_BEST.filter(([, , script]) => script).map(([, name]) => name);
 	const characters = TESSDATA_BEST.map(([, , , , count]) => count);
+	// The models with the fewest and the most characters, and those of Chinese, by the name of their file
+	const fewest = TESSDATA_BEST.reduce((least, model) => model[4] < least[4] ? model : least);
+	const most = TESSDATA_BEST.reduce((largest, model) => model[4] > largest[4] ? model : largest);
+	const count = (file: string) => (TESSDATA_BEST.find(([name]) => name === file)?.[4] ?? 0).toLocaleString();
+	const plain = (name: string) => name.replace(/ \((?<qualifier>[^)]*)\)$/, ', $<qualifier>');
+	const characterText = localize('atrModels.tesseractCharacters', "{0} ({1}) to {2} ({3})", fewest[4].toLocaleString(), plain(fewest[1]), most[4].toLocaleString(), plain(most[1]));
+	const characterHint = localize('atrModels.tesseractCharactersHint', "The fewest and the most among its models: {0} for {1}, {2}, and {3} for {4}, {5}. Chinese in its Simplified characters, as in Mainland China and Singapore: {6} for the language (chi_sim) and {7} for the script (script/HanS); in its Traditional characters, as in Taiwan, Hong Kong and Macau: {8} for the language (chi_tra) and {9} for the script (script/HanT). Every model writes Unicode characters, whatever standard a text is encoded in, as GB18030 in Mainland China or Big5 in Taiwan and Hong Kong; forms of a character that differ only by region share one Unicode character, as Unicode unifies them, and are written as that one.",
+		fewest[4].toLocaleString(), plain(fewest[1]), fewest[0], most[4].toLocaleString(), plain(most[1]), most[0], count('chi_sim.traineddata'), count('script/HanS.traineddata'), count('chi_tra.traineddata'), count('script/HanT.traineddata'));
 	const sizes = TESSDATA_BEST.map(([, , , bytes]) => bytes);
-	return {
-		file: 'tessdata_best',
-		kind: 'recognition',
-		engine: 'tesseract',
-		name: 'Tesseract',
-		material: print,
-		languages,
-		scripts,
-		listUrl: 'https://tesseract-ocr.github.io/tessdoc/Data-Files-in-different-versions.html',
-		trainedOn: 'langdata_lstm',
-		source: 'tessdata_best',
-		url: 'https://github.com/tesseract-ocr/tessdata_best',
-		// The overview of the engine, with its line finding; its layout analysis is that of Smi2009a
-		paper: 'Smi2007a',
-		format: 'traineddata',
-		// Its layout analysis finds the lines by rules with parameters, not by a network
-		segmentation: rules,
-		recognition: 'CNN + LSTM',
-		lexicon: true,
-		characterRange: [Math.min(...characters), Math.max(...characters)],
-		sizeRange: [Math.min(...sizes), Math.max(...sizes)],
-		year: TESSERACT_NEWEST.date.getFullYear(),
-		yearHint,
-		trained,
-	};
+	const list = 'https://tesseract-ocr.github.io/tessdoc/Data-Files-in-different-versions.html';
+	// Each named with the newest version of the engine, as BLLA with the release of Kraken that has it
+	return [
+		{
+			// Its layout analysis finds the columns, blocks and lines by rules with parameters, from the tab-stops of the page
+			file: 'tesseract-layout-analysis',
+			kind: 'segmentation',
+			engine: 'tesseract',
+			name: localize('atrModels.tesseractLayoutName', "Tesseract Layout Analysis {0}", TESSERACT_NEWEST.version),
+			material: print,
+			languages: [],
+			source: 'Tesseract',
+			url: 'https://github.com/tesseract-ocr/tesseract',
+			paper: 'Smi2009a',
+			architecture: localize('atrModels.rules', "Rules"),
+			architectureHint: localize('atrModels.rulesHint', "Tesseract's layout analysis: it finds the columns, blocks and lines of a page by rules with parameters, not by a neural network, from the tab-stops the page was set with (Smith, 2009)"),
+			untrained: localize('atrModels.untrained', "Rules written in C++, part of Tesseract itself: never trained, with no file of its own"),
+			year: TESSERACT_NEWEST.date.getFullYear(),
+			yearHint: layoutYearHint,
+		},
+		{
+			file: 'tessdata_best',
+			kind: 'recognition',
+			engine: 'tesseract',
+			name: `Tesseract tessdata_best ${TESSERACT_NEWEST.version}`,
+			material: print,
+			languages,
+			scripts,
+			languagesUrl: `${list}#languages`,
+			scriptsUrl: `${list}#scripts`,
+			trainedOn: 'langdata_lstm',
+			source: 'tessdata_best',
+			url: 'https://github.com/tesseract-ocr/tessdata_best',
+			// The overview of the engine, with its LSTM line recogniser
+			paper: 'Smi2007a',
+			format: 'traineddata',
+			architecture: 'CNN + LSTM',
+			architectureHint: localize('atrModels.tesseractNetwork', "Tesseract's LSTM engine: convolutions, then LSTM layers that read along the line"),
+			lexicon: true,
+			characterRange: [Math.min(...characters), Math.max(...characters)],
+			characterText,
+			characterHint,
+			sizeRange: [Math.min(...sizes), Math.max(...sizes)],
+			year: TESSERACT_NEWEST.date.getFullYear(),
+			yearHint,
+			trained,
+		},
+	];
 }
 
 function knownModels(): IKnownModel[] {
 	const latin = localize('atrModels.latinScript', "Latin");
 	const print = localize('atrModels.print', "Print");
+	const manuscriptAndPrint = localize('atrModels.manuscriptAndPrint', "Manuscript and Print");
 	const printLanguages = [localize('atrModels.french', "French"), localize('atrModels.spanish', "Spanish"), localize('atrModels.german', "German"), localize('atrModels.english', "English"), localize('atrModels.corsican', "Corsican"), localize('atrModels.catalan', "Catalan"), localize('atrModels.latin', "Latin"), localize('atrModels.italian', "Italian")];
 	const printPeriod = localize('atrModels.printPeriod', "16th to 21st century");
 	const catmusPrint = (file: string, size: string, record: string): IKnownModel => ({
@@ -388,11 +456,12 @@ function knownModels(): IKnownModel[] {
 		{
 			file: 'blla.mlmodel',
 			kind: 'segmentation',
-			// Kraken's default segmentation model, BLLA (baseline layout analysis), with the work that describes it, as the
-			// Transcription panel names it; Seshat.jl downloads it into kiessling-2020, its name before
-			name: 'BLLA (Kiessling, 2020)',
+			// Kraken's default segmentation model, BLLA (baseline layout analysis), as Kraken 7.2 has it, the release
+			// Seshat.jl downloads it from; its name links to the work that describes its method. Seshat.jl downloads it into
+			// kiessling-2020, its name before
+			name: 'BLLA (Kraken 7.2)',
 			folder: 'kiessling-2020',
-			material: localize('atrModels.manuscriptAndPrint', "Manuscript and Print"),
+			material: manuscriptAndPrint,
 			languages: [],
 			source: 'Kraken',
 			url: 'https://github.com/mittagessen/kraken',
@@ -400,14 +469,50 @@ function knownModels(): IKnownModel[] {
 			bytes: 5047641,
 			seshat: { segmenter: 'default' },
 			lexicon: false,
-			// The newest BLLA model of Kraken, committed to its repository on 21 September 2026
+			// The newest version of BLLA, committed to Kraken's repository on 21 September 2026
 			year: 2026,
-			yearHint: localize('atrModels.bllaYear', "The newest version of BLLA, Kraken's default segmentation model, of 21 September 2026; the work it is named after describes its method"),
+			yearHint: localize('atrModels.bllaYear', "BLLA as Kraken 7.2 has it, of 20 November 2026, the release Seshat.jl downloads it from and is checked against: the model of 21 September 2026, its newest version, which Kraken 7.3, of 4 December 2026, has too; Kiessling (2020), which its name links to, describes its method"),
+		},
+		{
+			// Kraken's default recognition model from Kraken 7.3, which kraken ocr reads with when no model is named; the
+			// medium of its three sizes, tiny, small and medium. Its file has no VGSL specification: its network is described here
+			file: 'medium.safetensors',
+			kind: 'recognition',
+			name: 'PP-OCRv6 [Medium]',
+			material: manuscriptAndPrint,
+			// The languages of the table of its training data, as its record names them
+			languages: PPOCR_LANGUAGES,
+			// Both listed in the table of its training data, in its record
+			languagesUrl: 'https://zenodo.org/records/21788410',
+			scriptsUrl: 'https://zenodo.org/records/21788410',
+			scripts: [localize('atrModels.arabicScript', "Arabic"), localize('atrModels.armenianScript', "Armenian"), localize('atrModels.cyrillicScript', "Cyrillic"), localize('atrModels.ethiopicScript', "Ethiopic"), localize('atrModels.georgianScript', "Georgian"), localize('atrModels.greekScript', "Greek"), localize('atrModels.hebrewScript', "Hebrew"), latin, localize('atrModels.malayalamScript', "Malayalam"), localize('atrModels.syriacScript', "Syriac")],
+			// 160 public datasets its record links to, 55 private ones its table counts, and lines made by pangoline
+			trainedOn: localize('atrModels.ppocrTrainedOn', "{0} published and {1} private datasets, and synthetic lines", 160, 55),
+			source: 'Zenodo',
+			url: 'https://zenodo.org/records/21788410',
+			paper: 'Kie2026a',
+			bytes: 63779644,
+			format: 'safetensors',
+			architecture: 'CNN + Transformer',
+			architectureHint: localize('atrModels.ppocrNetwork', "PP-OCRv6 as Kraken has it: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character"),
+			notRun: localize('atrModels.ppocrNotRun', "Seshat.jl has no port of PP-OCRv6, so Pollis does not run it; Kraken 7.1 or later does. Zenodo Repository downloads its file into models/atr from its record, where Published at leads"),
+			lexicon: false,
+			// The codec of its file, read from the header of medium.safetensors, and its tensors, with BatchNorm's running statistics
+			characters: 1622,
+			weights: 15920372,
+			// 1 minus its error rates on all the lines of its test set, as its record gives them
+			accuracy: 0.9609,
+			wordAccuracy: 0.8502,
+			accuracyHint: localize('atrModels.ppocrAccuracy', "As its record gives them, on its test set, 5% of the pages of each language and at most 100: 3.91% of characters and 14.98% of words wrong over all lines; 4.93% and 19.07% as averages over its languages. Its test pages come from the same documents as its training pages, so they measure how it reads documents like those it was trained on"),
+			trained: localize('atrModels.ppocrTrained', "With Kraken, on three NVIDIA H100, for 12 epochs, on lines normalised to Unicode NFD"),
+			// Version of 4 August 2026, the newest of its record
+			year: 2026,
+			yearHint: localize('atrModels.ppocrYear', "Published on Zenodo on 4 August 2026, its newest version; Kraken's default recognition model since Kraken 7.3, of 4 December 2026. Pollis's default recognition model is CATMuS Medieval, which Seshat.jl runs"),
 		},
 		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716'),
 		catmusPrint('catmus-print-fondue-small-2024-01-31.mlmodel', 'Small', '10602307'),
 		catmusPrint('catmus-print-fondue-tiny-2024-01-31.mlmodel', 'Tiny', '10602357'),
-		tesseractModel(),
+		...tesseractModels(),
 	];
 }
 
@@ -420,10 +525,10 @@ interface IKrakenMetadata {
 	readonly graphemes?: readonly string[];
 }
 
-/** The names of the scripts of ISO 15924 that Kraken's models name. */
+/** The names of the scripts of ISO 15924 that the metadata of the models name. */
 const SCRIPTS: Readonly<Record<string, string>> = { Latn: 'Latin', Grek: 'Greek', Cyrl: 'Cyrillic', Hebr: 'Hebrew', Arab: 'Arabic', Syrc: 'Syriac', Armn: 'Armenian', Geor: 'Georgian', Copt: 'Coptic', Goth: 'Gothic', Runr: 'Runic', Ethi: 'Ethiopic', Deva: 'Devanagari' };
 
-/** The names of the languages of ISO 639 that Kraken's models name. */
+/** The names of the languages of ISO 639 that the metadata of the models name. */
 const LANGUAGES: Readonly<Record<string, string>> = {
 	lat: 'Latin', fro: 'Old French', frm: 'Middle French', fra: 'French', fre: 'French', ita: 'Italian', spa: 'Spanish', osp: 'Old Spanish', cat: 'Catalan',
 	oci: 'Occitan', pro: 'Old Occitan', dum: 'Middle Dutch', nld: 'Dutch', dut: 'Dutch', deu: 'German', ger: 'German', gmh: 'Middle High German', eng: 'English',
@@ -516,7 +621,7 @@ async function fileVgsl(fileService: IFileService, file: { resource: URI; mtime:
 	return vgsl;
 }
 
-/** The metadata.json Kraken's models are published with, in the folder of `file`, when it is there and describes it. */
+/** The metadata.json a model is published with on Zenodo, in the folder of `file`, when it is there and describes it. */
 async function krakenMetadata(fileService: IFileService, file: URI): Promise<IKrakenMetadata | undefined> {
 	try {
 		const folder = await fileService.resolve(dirname(file));
@@ -605,7 +710,7 @@ export async function keepModelFile(fileService: IFileService, commandService: I
 /**
  * The models of the page: PollisATR's, after keeping in it the model files of models/atr of the Pollis Cabinet, or,
  * without a Cabinet, of Seshat.jl's scratch space, that it lacks; then the files it could not keep; then Seshat.jl's
- * published models not downloaded; then Tesseract.
+ * published models not downloaded; then the models Kraken runs and Pollis does not, not downloaded; then Tesseract.
  */
 async function readModels(fileService: IFileService, commandService: ICommandService, userHome: URI, cabinetModels: URI | undefined): Promise<IAtrModel[]> {
 	const scratchFolder = joinPath(userHome, '.julia', 'scratchspaces', SESHAT_UUID, 'models');
@@ -671,9 +776,19 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, file: joinPath(seshatFolder(model), model.file), onComputer: false, known: model });
 		}
 	}
-	// Tesseract, with the models of tessdata_best Seshat.jl has downloaded, in its folder tesseract of models/atr, or,
-	// without a Cabinet, of its scratch space
+	// The models Kraken runs and Pollis does not, as PP-OCRv6, whose file is not in models/atr
+	for (const model of known.filter(candidate => candidate.notRun)) {
+		if (!models.some(other => other.known === model)) {
+			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, onComputer: false, known: model });
+		}
+	}
+	// Tesseract: its layout analysis, part of Tesseract itself, with no file; and its recognition models, with those of
+	// tessdata_best Seshat.jl has downloaded, in its folder tesseract of models/atr, or, without a Cabinet, of its scratch space
 	for (const model of known.filter(candidate => candidate.engine === 'tesseract')) {
+		if (model.kind === 'segmentation') {
+			models.push({ id: 'tesseract-layout-analysis', kind: model.kind, kindGuessed: false, onComputer: true, known: model });
+			continue;
+		}
 		const folder = joinPath(cabinetModels ?? scratchFolder, 'tesseract');
 		const downloaded = (await tesseractFiles(fileService, folder)).sort();
 		models.push({ id: 'tesseract', kind: model.kind, kindGuessed: false, file: folder, onComputer: downloaded.length > 0, known: model, downloaded });
@@ -681,7 +796,7 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	return models;
 }
 
-/** The models of Tesseract in `folder`, by their names: `lat` for lat.traineddata, `script/Latin` for script/Latin.traineddata. */
+/** The models of tessdata_best in `folder`, by their names: `lat` for lat.traineddata, `script/Latin` for script/Latin.traineddata. */
 async function tesseractFiles(fileService: IFileService, folder: URI): Promise<string[]> {
 	const names: string[] = [];
 	const read = async (at: URI, prefix: string) => {
@@ -732,8 +847,14 @@ function rowTexts() {
 		none: '\u2013',
 		recognitionOnly: localize('atrModels.recognitionOnly', "A recognition model only: it reads the lines a segmentation model finds"),
 		segmentationOnly: localize('atrModels.segmentationOnly', "A segmentation model only: it finds the lines a recognition model reads"),
-		rulesHint: localize('atrModels.rulesHint', "Tesseract's layout analysis: it finds the columns, blocks and lines of a page by rules with parameters, not by a neural network, from the tab-stops the page was set with (Smith, 2009)"),
-		tesseractNetwork: localize('atrModels.tesseractNetwork', "Tesseract's LSTM engine: convolutions, then LSTM layers that read along the line"),
+		segmentationTask: localize('atrModels.segmentationTask', "Segmentation"),
+		recognitionTask: localize('atrModels.recognitionTask', "Recognition"),
+		kraken: localize('atrModels.kraken', "Kraken"),
+		tesseract: localize('atrModels.tesseract', "Tesseract"),
+		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019)"),
+		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007), which Pollis runs through Tesseract_jll"),
+		seshatEngine: localize('atrModels.seshatEngine', "A model fine-tuned by Seshat.jl, which runs it in Julia"),
+		noLexicon: localize('atrModels.noLexicon', "A segmentation model reads no text, so it has no lexicon"),
 		kindGuessed: localize('atrModels.kindGuessed', "Read from the name of the file: PollisATR records the kind once the Transcription panel loads the model"),
 		yes: localize('atrModels.yes', "Yes"),
 		no: localize('atrModels.no', "No"),
@@ -743,6 +864,7 @@ function rowTexts() {
 		languageCount: (count: number) => localize('atrModels.languageCount', "{0} languages", count),
 		scriptCount: (count: number) => localize('atrModels.scriptCount', "{0} scripts", count),
 		listHint: localize('atrModels.listHint', "Open the page of Tesseract's documentation that lists them; Search finds Tesseract by any of them"),
+		listedHint: (list: string) => localize('atrModels.listedHint', "{0}. Open its record, whose table of training data gives each language with its script; Search finds the model by any of them", list),
 		krakenLexicon: localize('atrModels.krakenLexicon', "Kraken reads each line character by character, with no list of words"),
 		python: localize('atrModels.python', "Python"),
 		cpp: localize('atrModels.cpp', "C++"),
@@ -755,7 +877,7 @@ function rowTexts() {
 		seshatMade: localize('atrModels.seshatMade', "Fine-tuned by fine_tune of Seshat.jl, in Julia: Seshat's own layers, computed with NNlib.jl"),
 		fineTuneHint: (base: string) => localize('atrModels.fineTuneHint', "Fine-tuned from {0} by fine_tune of Seshat.jl, with this label", base),
 		notFineTuned: localize('atrModels.notFineTuned', "Not a model fine-tuned by Seshat.jl"),
-		tesseractFirstUsed: localize('atrModels.tesseractFirstUsed', "Seshat.jl downloads a model of Tesseract the first time the Transcription panel reads with it"),
+		tesseractFirstUsed: localize('atrModels.tesseractFirstUsed', "Seshat.jl downloads a model of tessdata_best the first time the Transcription panel reads with it"),
 		tesseractModels: localize('atrModels.tesseractModels', "Models on this computer"),
 		trained: localize('atrModels.trained', "Trained"),
 		print: localize('atrModels.print', "Print"),
@@ -764,6 +886,7 @@ function rowTexts() {
 		whenFirstUsed: localize('atrModels.whenFirstUsed', "Downloaded When First Used"),
 		whenFirstUsedHint: localize('atrModels.whenFirstUsedHint', "Seshat.jl downloads the model the first time the Transcription panel runs it"),
 		notFound: localize('atrModels.notFound', "File Not Found"),
+		notDownloaded: localize('atrModels.notDownloaded', "Not Downloaded"),
 		notFoundHint: localize('atrModels.notFoundHint', "PollisATR keeps the model, but its file is no longer where it was loaded from"),
 		paperHint: localize('atrModels.paperHint', "Open the work that documents the model"),
 		model: localize('atrModels.modelSection', "Model"),
@@ -813,9 +936,10 @@ function paperLine(reference: IReference): ICatalogueDetailLine {
 }
 
 /**
- * A model as a row of the catalogue: its name, linked to the work that documents it, its fine-tune, how it finds the
- * lines and how it reads them, its lexicon, year, programming language, framework, format, weights and size; its training corpus, material, languages, period and
- * character set; its accuracies on characters and words; and its source. Its file, whether it is on this computer, VGSL, how it reads, its training and papers in its details.
+ * A model as a row of the catalogue: its name, linked to the work that documents it, its engine, task and architecture,
+ * its fine-tune, lexicon, year, programming language, framework, format, weights and size; its training corpus, material,
+ * languages, period and character set; its accuracies on characters and words; and its source. Its file, whether it is
+ * on this computer, VGSL, how it reads, its training and papers in its details.
  */
 function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text: ReturnType<typeof rowTexts>): ICatalogueRow {
 	const { record, known, metadata } = model;
@@ -830,14 +954,16 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	// Where it is published: the page Pollis knows, else the one its download recorded
 	const sourceUrl = known?.url ?? textField(record, 'source');
 	const source = known?.source ?? (sourceUrl && /zenodo\.org/.test(sourceUrl) ? 'Zenodo' : undefined);
-	const accuracy = numberField(record, 'best_accuracy') ?? metadata?.accuracy;
-	const wordAccuracy = numberField(record, 'best_word_accuracy');
-	const characters = numberField(record, 'labels') ?? (metadata?.graphemes?.length || undefined);
-	const weights = numberField(record, 'weights');
+	const accuracy = numberField(record, 'best_accuracy') ?? metadata?.accuracy ?? known?.accuracy;
+	const wordAccuracy = numberField(record, 'best_word_accuracy') ?? known?.wordAccuracy;
+	// The pointer on the accuracies, for those its publication gives
+	const accuracyHint = numberField(record, 'best_accuracy') === undefined && metadata?.accuracy === undefined && known?.accuracyHint ? { hint: known.accuracyHint } : {};
+	const characters = numberField(record, 'labels') ?? (metadata?.graphemes?.length || undefined) ?? known?.characters;
+	const weights = numberField(record, 'weights') ?? known?.weights;
 	const bytes = model.bytes ?? known?.bytes;
-	const family = known?.recognition ?? (model.vgsl ? familyOf(model.vgsl) : undefined);
+	const family = known?.architecture ?? (model.vgsl ? familyOf(model.vgsl) : undefined);
 	const format = known?.format ?? formatOf(model.file);
-	// Every model of Kraken reads without a lexicon; the models Pollis knows say whether they hold one
+	// Every model Kraken runs reads without a lexicon; the models Pollis knows say whether they hold one
 	const lexicon = known?.lexicon ?? false;
 	const script = known?.script ?? textField(record, 'script') ?? (metadata?.script?.length ? metadata.script.map(code => SCRIPTS[code] ?? code).join(', ') : undefined);
 	const tesseract = known?.engine === 'tesseract';
@@ -846,10 +972,17 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const baseModel = textField(record, 'base_model');
 	const label = textField(record, 'label');
 	const fineTune = baseModel ? (label?.startsWith(`${baseModel}:`) ? label.slice(baseModel.length) : label) : undefined;
-	// The software that trained it: Tesseract's own, Seshat.jl for a fine-tune of its, else Kraken, which wrote its file
-	const made = tesseract ? { language: text.cpp, framework: text.ownFramework, hint: text.tesseractMade }
-		: baseModel ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
-			: { language: text.python, framework: text.pytorch, hint: text.krakenMade };
+	// The software that trained it: Tesseract's own, Seshat.jl for a fine-tune of its, else Kraken, which wrote its file;
+	// Tesseract's layout analysis, never trained, is written in C++ with no framework
+	const untrained = known?.untrained ? { text: text.none, hint: known.untrained } : undefined;
+	const made = untrained ? { language: text.cpp, framework: text.none, hint: untrained.hint }
+		: tesseract ? { language: text.cpp, framework: text.ownFramework, hint: text.tesseractMade }
+			: baseModel ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
+				: { language: text.python, framework: text.pytorch, hint: text.krakenMade };
+	// The engine it belongs to: Tesseract, Seshat.jl for a fine-tune of its, else Kraken
+	const engine = tesseract ? { text: text.tesseract, hint: text.tesseractEngine }
+		: baseModel ? { text: text.seshatFramework, hint: text.seshatEngine }
+			: { text: text.kraken, hint: text.krakenEngine };
 	// The work that documents the model: the one Pollis knows, else the first its record cites
 	const keys = [...new Set([...(known?.paper ? [known.paper] : []), ...(textField(record, 'references')?.split(/[\s,;]+/).filter(key => key) ?? [])])];
 	const paper = keys.map(key => papers.get(key)).find(reference => reference);
@@ -862,7 +995,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		}
 	};
 	add(text.file, model.file?.fsPath);
-	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.whenFirstUsed}: ${text.tesseractFirstUsed}` : `${text.notFound}: ${text.notFoundHint}`);
+	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.whenFirstUsed}: ${text.tesseractFirstUsed}` : known?.notRun ? `${text.notDownloaded}: ${known.notRun}` : `${text.notFound}: ${text.notFoundHint}`);
 	add(text.vgsl, model.vgsl?.replace(/\{[^}]*\}/g, ''));
 	add(text.trained, known?.trained);
 	add(text.tesseractModels, model.downloaded?.join(', '));
@@ -892,12 +1025,10 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		details.push({ heading: text.papers, lines: cited.map(paperLine) });
 	}
 	const notRecorded = { text: text.notRecorded, muted: true };
-	// How the model finds the lines and how it reads them: the family of its network for its own kind, a dash for the
-	// other kind, and Tesseract's rules
-	const network = family ? { text: family, hint: tesseract ? text.tesseractNetwork : model.vgsl?.replace(/\{[^}]*\}/g, '') } : notRecorded;
-	const guessed = model.kindGuessed ? { hint: text.kindGuessed } : {};
-	const segmentation = known?.segmentation ? { text: known.segmentation, hint: text.rulesHint } : model.kind === 'segmentation' ? { ...network, ...guessed } : { text: text.none, hint: text.recognitionOnly, ...guessed };
-	const recognition = model.kind === 'recognition' ? { ...network, ...guessed } : { text: text.none, hint: text.segmentationOnly, ...guessed };
+	// Its task, whether it finds the lines or reads them, and its architecture: the family of its network, from its VGSL
+	// specification or as Pollis knows it, or Tesseract's rules
+	const task = model.kind === 'segmentation' ? { text: text.segmentationTask, hint: model.kindGuessed ? text.kindGuessed : text.segmentationOnly } : { text: text.recognitionTask, hint: model.kindGuessed ? text.kindGuessed : text.recognitionOnly };
+	const architecture = family ? { text: family, hint: known?.architectureHint ?? model.vgsl?.replace(/\{[^}]*\}/g, '') } : notRecorded;
 	const year = known?.year;
 
 	return {
@@ -905,24 +1036,27 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		search: [words, ...languages, ...known?.scripts ?? [script ?? '']].join(' ').toLowerCase(),
 		cells: {
 			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : {}) },
+			engine,
+			task,
+			architecture,
 			fineTune: fineTune && baseModel ? { text: fineTune, hint: text.fineTuneHint(baseModel) } : { text: text.none, hint: text.notFineTuned },
-			segmentation,
-			recognition,
-			lexicon: { text: lexicon ? text.yes : text.no, hint: lexicon ? text.tesseractLexicon : text.krakenLexicon },
+			lexicon: model.kind === 'segmentation' ? { text: text.none, hint: text.noLexicon } : { text: lexicon ? text.yes : text.no, hint: lexicon ? text.tesseractLexicon : text.krakenLexicon },
 			year: year === undefined ? {} : { text: String(year), sort: year, ...(known?.yearHint ? { hint: known.yearHint } : {}) },
 			language: { text: made.language, hint: made.hint },
 			framework: { text: made.framework, hint: made.hint },
-			format: format ? { text: format } : {},
-			weights: weights === undefined ? {} : { text: `${(weights / 1e6).toFixed(1)} M`, sort: weights, hint: weights.toLocaleString() },
-			size: known?.sizeRange ? { text: text.range(megabytes(known.sizeRange[0]), megabytes(known.sizeRange[1])), sort: known.sizeRange[1], hint: text.rangeHint } : bytes === undefined ? {} : { text: megabytes(bytes), sort: bytes },
-			trainedOn: trainedOn ? { text: trainedOn } : notRecorded,
-			material: material ? { text: material } : notRecorded,
-			languages: known?.listUrl ? { text: text.languageCount(languages.length), url: `${known.listUrl}#languages`, hint: text.listHint } : languages.length ? { text: languages.join(', ') } : notRecorded,
-			scripts: known?.listUrl && known.scripts ? { text: text.scriptCount(known.scripts.length), url: `${known.listUrl}#scripts`, hint: text.listHint } : script ? { text: script } : notRecorded,
-			period: known?.period ? { text: known.period } : notRecorded,
-			characters: known?.characterRange ? { text: text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: text.rangeHint } : characters === undefined ? {} : { number: characters },
-			accuracy: accuracy === undefined ? {} : { text: percent(accuracy), sort: accuracy },
-			wordAccuracy: wordAccuracy === undefined ? {} : { text: percent(wordAccuracy), sort: wordAccuracy },
+			format: untrained ?? (format ? { text: format } : {}),
+			weights: untrained ?? (weights === undefined ? {} : { text: `${(weights / 1e6).toFixed(1)} M`, sort: weights, hint: weights.toLocaleString() }),
+			size: untrained ? untrained : known?.sizeRange ? { text: text.range(megabytes(known.sizeRange[0]), megabytes(known.sizeRange[1])), sort: known.sizeRange[1], hint: text.rangeHint } : bytes === undefined ? {} : { text: megabytes(bytes), sort: bytes },
+			trainedOn: untrained ?? (trainedOn ? { text: trainedOn } : notRecorded),
+			material: untrained ?? (material ? { text: material } : notRecorded),
+			// A model of many scripts gives its languages and scripts as numbers, linked to the page that lists them: Tesseract's
+			// documentation, or the record of PP-OCRv6, whose list is on the pointer too
+			languages: untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(languages.join(', ')) } : languages.length ? { text: languages.join(', ') } : notRecorded),
+			scripts: untrained ?? (known?.scripts ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(known.scripts.join(', ')) } : script ? { text: script } : notRecorded),
+			period: untrained ?? (known?.period ? { text: known.period } : notRecorded),
+			characters: untrained ? untrained : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters },
+			accuracy: untrained ?? (accuracy === undefined ? {} : { text: percent(accuracy), sort: accuracy, ...accuracyHint }),
+			wordAccuracy: untrained ?? (wordAccuracy === undefined ? {} : { text: percent(wordAccuracy), sort: wordAccuracy, ...accuracyHint }),
 			source: { text: source ?? text.yourOwnFile },
 		},
 		...(details.length ? { details } : {}),
@@ -1065,33 +1199,44 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet, and Tesseract, with its models of tessdata_best for 123 languages and 37 scripts. A model's name opens the work that documents it."));
+	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet; with Tesseract's layout analysis and the models of tessdata_best, which Tesseract runs, for 123 languages and 37 scripts, and PP-OCRv6 [Medium], Kraken's default recognition model. A model's name opens the work that documents it."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
-	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on Kraken's community of models, whose files the Transcription panel reads");
+	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcription panel reads");
 	return buildCatalogueHtml({
 		title: localize('atrModels.title', "ATR Models"),
 		omitPoweredBy: !ATRMODELS_METADATA.atrModels.packages.length,
 		introHtml: `${intro} <button class="link findMore" data-url="${ZENODO_LINK}" title="${htmlEsc(moreHint)}">${htmlEsc(more)}</button>`,
 		extraCss: `${compareCss}
 		.container { max-width: none; }
+		.catalogue thead th, .catalogue thead th.number, .catalogue tr.catalogueRow td, .catalogue tr.catalogueRow td.number { text-align: center; }
+		/*
+		 * Brighter lines between the rows, under the headings and under the heading of each group of columns, and more space
+		 * before Learn More; more specific than the Catalogue's rules, which come after these
+		 */
+		div.catalogue { --rowLine: color-mix(in srgb, var(--vscode-foreground) 35%, transparent); margin-bottom: 32px; }
+		.catalogue table.stickyHead td { border-bottom-color: var(--rowLine); }
+		.catalogue table.stickyHead th { box-shadow: inset 0 -1px var(--rowLine); }
+		.catalogue table.stickyHead th.groupHeading { box-shadow: none; }
+		.catalogue table.stickyHead th.groupHeading span { border-bottom-color: var(--rowLine); }
 		button.findMore { color: var(--vscode-textLink-foreground); cursor: pointer; background: none; border: none; padding: 0; font: inherit; }
 		button.findMore:hover { text-decoration: underline; }`,
 		rows,
 		sortColumn: 'name',
 		groups: [
-			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name and fine-tune, how it finds and reads the lines, its lexicon and year, the programming language and framework it was trained with, and its file") },
+			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, task and architecture, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
 			{ id: 'training', label: localize('atrModels.trainingGroup', "Training"), hint: localize('atrModels.trainingGroupHint', "The lines it was trained on") },
 			{ id: 'accuracy', label: localize('atrModels.accuracyGroup', "Accuracy"), hint: localize('atrModels.accuracyGroupHint', "The share read right on its validation lines, at the best point of its training") },
 		],
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
+			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to: Kraken, Tesseract, or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
+			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskHint', "Segmentation for a model that finds the lines of a page, Recognition for one that reads each line"), filter: true, group: 'model' },
+			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "How it finds or reads the lines: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcription panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },
-			{ id: 'segmentation', label: localize('atrModels.segmentationColumn', "Segmentation"), hint: localize('atrModels.segmentationHint', "How it finds the lines of a page: the kinds of layer of a segmentation model's network, read from its VGSL specification, Rules for Tesseract's layout analysis, a dash for a model that does not find lines"), filter: true, group: 'model' },
-			{ id: 'recognition', label: localize('atrModels.recognitionColumn', "Recognition"), hint: localize('atrModels.recognitionHint', "How it reads each line: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units; a dash for a model that does not read"), filter: true, group: 'model' },
 			{ id: 'lexicon', label: localize('atrModels.lexicon', "Lexicon"), hint: localize('atrModels.lexiconHint', "Whether it holds a list of words that its reading prefers"), filter: true, group: 'model' },
 			{ id: 'year', label: localize('atrModels.year', "Year"), hint: localize('atrModels.yearHint', "The year of its newest version, or, for Tesseract, of the newest version of Tesseract"), filter: true, group: 'model' },
 			{ id: 'language', label: localize('atrModels.programmingLanguage', "Programming Language"), hint: localize('atrModels.programmingLanguageHint', "The programming language of the software that trained it: Python for Kraken, C++ for Tesseract, Julia for Seshat.jl"), filter: true, group: 'model' },
-			{ id: 'framework', label: localize('atrModels.framework', "Framework"), hint: localize('atrModels.frameworkHint', "The framework of neural networks it was trained with: PyTorch for Kraken, Seshat.jl for a model fine-tuned by it, Own for Tesseract, which trains its networks with code of its own"), filter: true, group: 'model' },
+			{ id: 'framework', label: localize('atrModels.framework', "Framework"), hint: localize('atrModels.frameworkHint', "The framework of neural networks it was trained with: PyTorch for Kraken, Seshat.jl for a model fine-tuned by it, Own for Tesseract, which trains its networks with code of its own; a dash for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
 			{ id: 'format', label: localize('atrModels.format', "Format"), hint: localize('atrModels.formatHint', "The format of its file: mlmodel, Kraken's Core ML format, safetensors, or traineddata, Tesseract's"), filter: true, group: 'model' },
 			{ id: 'weights', label: localize('atrModels.weights', "Weights"), hint: localize('atrModels.weightsHint', "The number of its weights, in millions"), kind: 'number', group: 'model' },
 			{ id: 'size', label: localize('atrModels.size', "Size"), hint: localize('atrModels.sizeHint', "The size of its file"), kind: 'number', group: 'model' },
@@ -1103,7 +1248,7 @@ function pageHtml(rows: number): string {
 			{ id: 'characters', label: localize('atrModels.characterSet', "Character Set"), hint: localize('atrModels.characterSetHint', "The number of characters a recognition model can write: letters, signs and digits, or the characters of Chinese, Japanese or Korean"), kind: 'number', group: 'training' },
 			{ id: 'accuracy', label: localize('atrModels.characterAccuracy', "Character"), hint: localize('atrModels.characterAccuracyHint', "The share of characters read right on its validation lines, at the best point of its training, as its file or its published metadata records it"), kind: 'number', group: 'accuracy' },
 			{ id: 'wordAccuracy', label: localize('atrModels.wordAccuracy', "Word"), hint: localize('atrModels.wordAccuracyHint', "The share of words read right on its validation lines, at the best point of its training"), kind: 'number', group: 'accuracy' },
-			{ id: 'source', label: localize('atrModels.source', "Source"), hint: localize('atrModels.sourceHint', "Where it is published: Zenodo, Kraken, tessdata_best, or Your Own File for a model loaded from a file of yours"), filter: true },
+			{ id: 'source', label: localize('atrModels.source', "Source"), hint: localize('atrModels.sourceHint', "Where it is published: Zenodo, Kraken, Tesseract, tessdata_best, or Your Own File for a model loaded from a file of yours"), filter: true },
 		],
 		ticks: true,
 		text: {

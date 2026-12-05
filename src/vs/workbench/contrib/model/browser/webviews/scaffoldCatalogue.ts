@@ -188,7 +188,7 @@ const CATALOGUE_CSS = `
 		.catalogue tr.catalogueRow.picked td { background: var(--vscode-list-inactiveSelectionBackground); }
 		.catalogue td.tickCell, .catalogue th.tickCell, .catalogue td.expandCell, .catalogue th.expandCell { width: 1%; text-align: center; }
 		/* The heading of a group of columns, over theirs, and a line under it as wide as they are */
-		.catalogue th.groupHeading { text-align: center; padding-bottom: 2px; }
+		.catalogue th.groupHeading { text-align: center; padding-bottom: 2px; box-shadow: none; }
 		.catalogue th.groupHeading span { display: block; padding-bottom: 2px; border-bottom: 1px solid var(--vscode-widget-border); }
 		.catalogue td.titleCell { min-width: 200px; font-size: 13px; font-weight: 600; }
 		.catalogue td.number, .catalogue th.number { text-align: right; }

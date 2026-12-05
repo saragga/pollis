@@ -43,7 +43,7 @@ import { atrModelsFolder, IModelOrigin, keepModelFile, modelFolderName } from '.
 // style of the scaffold (scaffoldCatalogue.ts), with a search form above it: the records of Zenodo that a search finds,
 // by words, resource type and community, read from Zenodo's REST API 100 at a time (four requests of 25, the most it
 // answers without a key), with More Results for the next 100. Download Files saves the files of the records picked: those
-// of a record of models of Kraken in models/atr of the Pollis Cabinet, each model kept in PollisATR as it is saved, which
+// of a record of ATR models in models/atr of the Pollis Cabinet, each model kept in PollisATR as it is saved, which
 // Browse ATR Models lists, the others in the data folder of the Pollis Cabinet.
 
 /** The name of the page for the rows the user chose (webviewPager.ts). */
@@ -236,10 +236,10 @@ function zenodoRow(record: IZenodoRecord, rank: number, text: ReturnType<typeof 
 	};
 }
 
-/** Whether a record's files are those of a model of Kraken: one `.mlmodel` file at least, beside only its metadata. */
+/** Whether a record's files are those of an ATR model: one `.mlmodel` or `.safetensors` file at least, as PP-OCRv6's `medium.safetensors`, beside only its metadata. */
 function isKrakenModel(record: IZenodoRecord): boolean {
 	const files = record.files ?? [];
-	return files.some(file => /\.mlmodel$/i.test(file.key)) && files.every(file => /\.(?:mlmodel|json|md|txt)$/i.test(file.key));
+	return files.some(file => /\.(?:mlmodel|safetensors)$/i.test(file.key)) && files.every(file => /\.(?:mlmodel|safetensors|json|md|txt)$/i.test(file.key));
 }
 
 /** The open page, so a second request shows it again. */
@@ -329,7 +329,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 			notificationService.info(localize('zenodo.nothingToDownload', "None of the records picked has open files to download."));
 			return;
 		}
-		// The models of Kraken go in models/atr of the Pollis Cabinet, the other records in zenodo/ of its data folder; a
+		// ATR models go in models/atr of the Pollis Cabinet, the other records in zenodo/ of its data folder; a
 		// folder is asked for only when one of them is needed and there is no Pollis Cabinet
 		const needsModels = open.some(isKrakenModel);
 		const needsData = open.some(record => !isKrakenModel(record));
@@ -388,7 +388,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 				}
 				done++;
 			}
-			// Each model of Kraken whose files are all saved kept in PollisATR, with its record's authors, licence and page,
+			// Each ATR model whose files are all saved kept in PollisATR, with its record's authors, licence and page,
 			// once its metadata.json, which says more of it, is saved beside it
 			for (const record of open.filter(isKrakenModel)) {
 				const recordFiles = files.filter(file => file.record === record);
@@ -475,7 +475,7 @@ function searchHtml(search: IZenodoSearch): string {
 		<div class="controls zenodoSearch">
 			<label>${htmlEsc(localize('zenodo.searchLabel', "Search Zenodo:"))} <input type="search" id="zenodoQuery" value="${htmlEsc(search.query ?? '')}" title="${htmlEsc(localize('zenodo.queryHint', "Words of the records' titles, descriptions, authors or key words; Zenodo's query syntax works too, as \"exact words\", AND, OR, or title:words. With no words, the most recent records first."))}"></label>
 			<label>${htmlEsc(localize('zenodo.typeLabel', "Type:"))} <select id="zenodoType" title="${htmlEsc(localize('zenodo.typeHint', "The resource type of the records: Model for trained models, Dataset for data"))}">${types.map(([value, label]) => `<option value="${value}"${value === (search.type ?? '') ? ' selected' : ''}>${htmlEsc(label)}</option>`).join('')}</select></label>
-			<label>${htmlEsc(localize('zenodo.communityLabel', "Community:"))} <input type="text" id="zenodoCommunity" value="${htmlEsc(search.community ?? '')}" placeholder="${htmlEsc(localize('zenodo.communityPlaceholder', "Any"))}" title="${htmlEsc(localize('zenodo.communityHint', "The id of a community of Zenodo, as in its address zenodo.org/communities/id: ocr_models holds the models of Kraken"))}"></label>
+			<label>${htmlEsc(localize('zenodo.communityLabel', "Community:"))} <input type="text" id="zenodoCommunity" value="${htmlEsc(search.community ?? '')}" placeholder="${htmlEsc(localize('zenodo.communityPlaceholder', "Any"))}" title="${htmlEsc(localize('zenodo.communityHint', "The id of a community of Zenodo, as in its address zenodo.org/communities/id: ocr_models holds models that Kraken runs"))}"></label>
 			<button class="action" id="zenodoSearchButton">${htmlEsc(localize('zenodo.searchButton', "Search"))}</button>
 		</div>`;
 }
@@ -528,7 +528,7 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 	return buildCatalogueHtml({
 		title: localize('zenodo.title', "Zenodo Repository"),
 		omitPoweredBy: !ZENODO_METADATA.zenodo.packages.length,
-		introHtml: htmlEsc(localize('zenodo.intro', "Zenodo Repository searches Zenodo, the open repository of CERN, for datasets, trained models, software and publications, by their words, resource type and community. Download Files saves the open files of the records picked in the Pollis Cabinet: a model of Kraken in models/atr, where Browse ATR Models lists it, the others in the data folder.")),
+		introHtml: htmlEsc(localize('zenodo.intro', "Zenodo Repository searches Zenodo, the open repository of CERN, for datasets, trained models, software and publications, by their words, resource type and community. Download Files saves the open files of the records picked in the Pollis Cabinet: an ATR model in models/atr, where Browse ATR Models lists it, the others in the data folder.")),
 		extraCss: `${compareCss}
 		.container { max-width: 1300px; }
 		.catalogue .zenodoSearch { margin-bottom: 8px; }
@@ -555,7 +555,7 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 			{ id: 'downloads', label: localize('zenodo.downloads', "Downloads"), hint: localize('zenodo.downloadsHint', "How many times the record's files were downloaded"), kind: 'number' },
 		],
 		actions: [
-			{ id: 'download', label: localize('zenodo.downloadFiles', "Download Files"), hint: localize('zenodo.downloadFilesHint', "Save the open files of the records picked, each record in a folder of its own: a model of Kraken in models/atr of the Pollis Cabinet, kept in PollisATR for Browse ATR Models, the others in the data folder") },
+			{ id: 'download', label: localize('zenodo.downloadFiles', "Download Files"), hint: localize('zenodo.downloadFilesHint', "Save the open files of the records picked, each record in a folder of its own: an ATR model in models/atr of the Pollis Cabinet, kept in PollisATR for Browse ATR Models, the others in the data folder") },
 			{ id: 'open', label: localize('zenodo.openOnZenodo', "Open on Zenodo"), hint: localize('zenodo.openOnZenodoHint', "Open the page of each record picked on Zenodo") },
 		],
 		text: {

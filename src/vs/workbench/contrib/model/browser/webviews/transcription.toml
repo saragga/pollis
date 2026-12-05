@@ -18,10 +18,15 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.12"
+minimum = "0.1.13"
 
-[requires]
-packages = ["Tesseract_jll.jl"]
+[[packages]]
+name = "Tesseract_jll.jl"
+github = "https://github.com/JuliaBinaryWrappers/Tesseract_jll.jl"
+
+[[packages]]
+name = "CondaPkg.jl"
+github = "https://github.com/JuliaPy/CondaPkg.jl"
 
 [[wikis]]
 name = "Overview"
@@ -143,11 +148,10 @@ title = "Image Files and Description"
 intro = "The photograph of a page (a JPEG or PNG file), or a folder of them for several pages, read in the order of their names, and what is known of the document: where the pages come from and their licence, its language, script, period and material, and which way its writing runs. Left empty, the example is used: seven pages of a 14th-century Latin manuscript in Leipzig (Universitätsbibliothek, Ms 758, folios 228r to 231r), downloaded the first time."
 code = '''
 using Seshat
-using TOML
 source_path = expanduser(raw"{{page}}")  # a page image, or a folder of them
 {{?page=@default}}example_document(:leipzig_ms758, source_path)  # the example's pages and their ground truth, downloaded the first time
 image_files = page_files(source_path)  # the pages, in the order of their names
-document_folder = isdir(source_path) ? source_path : dirname(source_path)
+document_folder = pages_folder(source_path)  # the folder of the pages, where the files of the document are written
 println(length(image_files), " pages: ", join(basename.(image_files), ", "))
 # Which way the writing runs: Step 2 puts the lines of a page in order by it, and Step 3 the letters of each line
 {{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing  # each line in the direction of its first strong character
@@ -157,18 +161,9 @@ println(length(image_files), " pages: ", join(basename.(image_files), ", "))
 {{?direction=ttbl}}text_direction, base_direction = "vertical-lr", nothing  # columns from top to bottom, the first on the left, as in Mongolian
 {{?direction=mirror}}text_direction, base_direction = "horizontal-lr", :L  # mirror writing: each page turned over, then read from left to right
 page_images = image_files  # the images the models read
-{{?direction=mirror}}using Seshat: FileIO  # the package Seshat reads and saves images with
-{{?direction=mirror}}mirror_folder = joinpath(document_folder, "mirrored")  # each page turned over, under its own name
-{{?direction=mirror}}mkpath(mirror_folder)
-{{?direction=mirror}}page_images = map(image_files) do image_file
-{{?direction=mirror}}	mirrored_file = joinpath(mirror_folder, basename(image_file))
-{{?direction=mirror}}	if !isfile(mirrored_file) || mtime(mirrored_file) < mtime(image_file)
-{{?direction=mirror}}		FileIO.save(mirrored_file, reverse(FileIO.load(image_file); dims = 2))  # left and right swapped
-{{?direction=mirror}}	end
-{{?direction=mirror}}	mirrored_file
-{{?direction=mirror}}end
-{{?direction=mirror}}println(length(page_images), " pages turned over in ", mirror_folder)
+{{?direction=mirror}}page_images = mirror_pages(image_files, joinpath(document_folder, "mirrored"))  # each page turned over, under its own name
 println("Lines: ", text_direction, "; characters: ", something(base_direction, "the direction of each line's first strong character"))
+alphabet_text = nothing  # the characters of Step 1.3, once it has run
 # What is known of the document, written to document.toml beside its pages
 {{?licence=ccby}}document_licence = "CC BY 4.0"
 {{?licence=ccbysa}}document_licence = "CC BY-SA 4.0"
@@ -185,7 +180,7 @@ document_description = Dict{String, Any}("source" => raw"{{imageSource}}", "lice
 	"link" => raw"{{sourceLink}}", "language" => "{{language}}",  # its ISO 639 code
 	"script" => "{{script}}", "period" => raw"{{period}}", "material" => "{{material}}", "direction" => text_direction, "pages" => basename.(image_files))
 {{?benchmark=no}}truth = nothing  # no transcription benchmark: Steps 1.2, 4 and 5 are left out
-open(io -> TOML.print(io, document_description), joinpath(document_folder, "document.toml"), "w")
+write_description(joinpath(document_folder, "document.toml"), document_description)
 println("Source: ", document_description["source"], " (", document_licence, ")")
 '''
 
@@ -543,11 +538,9 @@ benchmark_reference = Dict{String, Any}("made_by" => raw"{{benchmarkMadeBy}}", "
 truth_path = expanduser(raw"{{truthFile}}")  # a transcription benchmark, or a folder of them
 {{?truthFile=@default}}{{?page!=@default}}error("The example's transcription benchmark is of the example's pages only: give the transcription benchmark of your pages, or choose at the top of Step 1 that they have none.")
 truth = transcribed_pages(truth_path)  # the lines of each page, under the name of its image
-# The format of its files, read from them: ALTO or PAGE XML, or plain text
-truth_format = join(unique([endswith(lowercase(file), ".txt") ? "plain text" : occursin("<PcGts", read(file, String)) ? "PAGE XML" : "ALTO XML"
-	for file in page_files(truth_path; extensions = (".xml", ".txt"))]), ", ")
+truth_format = transcription_format(truth_path)  # the format of its files, read from them: ALTO or PAGE XML, or plain text
 document_description["benchmark"] = merge(benchmark_reference, Dict("files" => truth_path, "format" => truth_format))
-open(io -> TOML.print(io, document_description), joinpath(document_folder, "document.toml"), "w")
+write_description(joinpath(document_folder, "document.toml"), document_description)
 println(length(truth), " pages in the benchmark, in ", truth_format, ": ", join(sort!(collect(keys(truth))), ", "))
 println("Benchmark: ", benchmark_reference["made_by"], ", in ", benchmark_reference["published_in"], "; ", benchmark_kind, " (", benchmark_licence, ")")
 '''
@@ -677,7 +670,7 @@ runWhen = ["alphabet=benchmark&benchmark=yes", "alphabetText!=@default"]
 intro = "The document alphabet: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. A later step runs it first, and so does Run All, when it has the benchmark or characters you typed, not the example's. It is not the model alphabet, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model alphabet holds every character of the document alphabet. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
 cite = "Whi2026a"
 code = '''
-{{?alphabet=benchmark}}truth === nothing && error("Step 1.2 gives no transcription benchmark: type the characters instead.")
+{{?alphabet=benchmark}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark: type the characters instead.")
 {{?alphabet=benchmark}}alphabet_text = transcription_text(truth_path)  # the text of its lines; a .txt file as it is
 {{?alphabet=typed}}alphabet_text = raw"""{{alphabetText}}"""
 # The characters expected, spaces left out, the most frequent first, counted in two ways
@@ -726,36 +719,27 @@ intro = "The model that finds the lines of writing on each page, and the order t
 [[steps.substeps]]
 id = "segmentationModel"
 title = "Model"
-intro = "The model that finds the lines: the Default Segmentation Model; Tesseract's layout analysis, which finds them by rules, not by a network, so that Steps 2.2 to 2.6 do not apply to it; or a model file loaded from this computer."
+intro = "The model that finds the lines: the Default Segmentation Model, or a model file loaded from this computer."
 code = '''
 {{?segmenter=default}}segmenter_file, segmenter_name = model_path(:default_segmentation), "Default Segmentation Model"  # downloaded the first time (5 MB), then kept
-{{?segmenter=own}}isempty(strip(raw"{{segmenterFile}}")) && error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
+{{?segmenter=own}}{{?segmenterFile=@default}}error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenter=own}}segmenter_file = expanduser(raw"{{segmenterFile}}")
 {{?segmenter=own}}segmenter_name = basename(segmenter_file)
-{{?segmenter!=tesseract}}segmenter_specification = model_specification(segmenter_file)  # read from the file, without loading its weights
-{{?segmenter!=tesseract}}println(segmenter_name, ": a ", segmenter_specification.task, " model, in ", basename(segmenter_file))
-{{?segmenter=tesseract}}using Tesseract_jll  # Tesseract, which Seshat.jl runs once it is loaded
-{{?segmenter=tesseract}}segmenter, segmenter_name = TesseractSegmenter(), "Tesseract's Layout Analysis"
-{{?segmenter=tesseract}}println(segmenter_name, ": the blocks and lines of each page found by rules, from the tab-stops the page was set with, not by a network")
+segmenter_specification = model_specification(segmenter_file)  # read from the file, without loading its weights
+println(segmenter_name, ": a ", segmenter_specification.task, " model, in ", basename(segmenter_file))
 '''
 
 [[steps.substeps.inputs]]
 id = "segmenter"
 label = "Segmentation Model"
 kind = "radio"
-tooltip = "Default Segmentation Model: the standard model for finding lines (5 MB), downloaded the first time. Tesseract (Smith, 2009): Tesseract's layout analysis, which finds the blocks and lines of a page by rules, made for printed pages. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
+tooltip = "Default Segmentation Model: the standard model for finding lines (5 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
 default = "default"
 
 [[steps.substeps.inputs.options]]
 value = "default"
 label = "Default Segmentation Model"
 cite = "Kie2020a"
-
-[[steps.substeps.inputs.options]]
-value = "tesseract"
-label = "Tesseract (Smith, 2009)"
-cite = "Smi2009a"
-citeAsLabel = true
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -781,24 +765,18 @@ tooltip = "The segmentation and recognition models on this computer"
 label = "Search Zenodo..."
 command = "pollis.explore.zenodo"
 args = '{"community": "ocr_models"}'
-tooltip = "Zenodo Repository on the community of Kraken's models, ocr_models, to download more"
+tooltip = "Zenodo Repository on the community ocr_models, where models Kraken runs are published, to download more"
 
 [[steps.substeps]]
 id = "segmentationArchitecture"
-when = "segmenter!=tesseract"
 title = "Computation Graph (Architecture): VGSL"
 intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. If `Seshat.jl` cannot run one of the layers, the model cannot be loaded in Step 2.4."
 code = '''
-println(segmenter_specification.vgsl)
-for layer in segmenter_specification.layers
-	println(rpad(layer.vgsl, 22), layer.layer, layer.computed ? "" : "  (not computed by Seshat)")
-end
+show_layers(segmenter_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
-{{?segmenter=default}}segmenter_vgsl = strip(raw"""{{segmenterVgsl}}""")
-{{?segmenter=own}}segmenter_vgsl = strip(raw"""{{segmenterOwnVgsl}}""")
-isempty(segmenter_vgsl) && (segmenter_vgsl = segmenter_specification.vgsl)
-write_vgsl_summary(joinpath(document_folder, "segmentation.architecture.json"), segmenter_vgsl;
-	name = segmenter_vgsl == segmenter_specification.vgsl ? segmenter_name : "VGSL Written")
+{{?segmenter=default}}segmenter_vgsl = written_vgsl(raw"""{{segmenterVgsl}}""", segmenter_specification)
+{{?segmenter=own}}segmenter_vgsl = written_vgsl(raw"""{{segmenterOwnVgsl}}""", segmenter_specification)
+write_vgsl_summary(joinpath(document_folder, "segmentation.architecture.json"), segmenter_vgsl, segmenter_specification; name = segmenter_name)
 '''
 
 [[steps.substeps.inputs]]
@@ -828,15 +806,11 @@ empty = "The layers show here once you click OK or run this step."
 
 [[steps.substeps]]
 id = "segmentationRules"
-when = "segmenter!=tesseract"
 title = "Input and Output Rules"
 intro = "What the model takes and gives, read from its file: each page scaled to a fixed height, in colour or in shades of grey; and the maps of the page it gives, one for each kind of object it finds, from which the lines are traced and put in reading order."
 code = '''
 write_rules_summary(joinpath(document_folder, "segmentation.rules.json"), segmenter_file; name = segmenter_name)  # shown under this code
-println("Input: each page scaled to ", segmenter_specification.height, " pixels high, ", segmenter_specification.channels == 3 ? "in colour" : "in shades of grey")
-for (channel, group, name) in sort!([(channel, group, name) for (group, names) in segmenter_specification.class_mapping for (name, channel) in names])
-	println("Output map ", channel, ": ", group, ", ", name)
-end
+show_rules(segmenter_specification)  # the height and colours of its input, and the maps of its output
 '''
 
 [[steps.substeps.views]]
@@ -846,22 +820,18 @@ empty = "What the model takes and gives shows here once this step has run."
 
 [[steps.substeps]]
 id = "segmentationWeights"
-when = "segmenter!=tesseract"
 title = "Weights"
 intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 2.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
 code = '''
 {{?segmenterWeights=model}}segmenter_weights, segmenter_weights_name = segmenter_file, segmenter_name
-{{?segmenterWeights=own}}isempty(strip(raw"{{segmenterWeightsFile}}")) && error("Import: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
+{{?segmenterWeights=own}}{{?segmenterWeightsFile=@default}}error("Import: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenterWeights=own}}segmenter_weights = expanduser(raw"{{segmenterWeightsFile}}")  # such as a model fine-tuned from the default one
 {{?segmenterWeights=own}}segmenter_weights_name = basename(segmenter_weights)
 segmenter = load_segmenter(segmenter_weights)
 # The model's description, with its tensors (shown under this code) and its row of the table of models (Step 2.5)
 write_model_summary(joinpath(document_folder, "segmentation.weights.json"), segmenter; name = segmenter_weights_name, source = segmenter_weights)
 segmenter_tensors = weight_tensors(segmenter)
-println(length(segmenter_tensors), " tensors, ", sum(t -> t.count, segmenter_tensors), " numbers")
-for t in segmenter_tensors
-	println(rpad(t.name, 34), rpad(join(t.shape, " × "), 18), t.dtype)
-end
+show_tensors(segmenter_tensors)
 '''
 
 [[steps.substeps.inputs]]
@@ -897,15 +867,12 @@ empty = "The tensors show here once this step has run."
 
 [[steps.substeps]]
 id = "segmentationRecord"
-when = "segmenter!=tesseract"
 title = "Model Metadata Table"
 intro = "What is known of the model: where it comes from, what it was trained on, how well it did in training, and the settings of its training. Under the code, it is one row, highlighted, of a table of every segmentation model loaded so far, kept in the database PollisATR."
 code = '''
 # The model in one row of the table of models, kept in PollisATR, shown under this code
 segmenter_record = model_record(segmenter; name = segmenter_weights_name, source = segmenter_weights)
-for key in ("label", "languages", "training_data", "base_model", "references", "best_accuracy")
-	println(rpad(key, 16), something(segmenter_record[key], "-"))
-end
+show_record(segmenter_record)
 '''
 
 [[steps.substeps.views]]
@@ -916,7 +883,6 @@ empty = "The model's row shows here once Step 2.4 has loaded its weights."
 
 [[steps.substeps]]
 id = "segmentationChecks"
-when = "segmenter!=tesseract"
 title = "Check the Weights"
 intro = "A test, in a box under the code. A: do the weights fit the layers of Step 2.2? The two are compared layer by layer and zipped together, even when they come from the same file and must fit."
 code = '''
@@ -940,12 +906,8 @@ title = "Run the Model"
 sets = "lines=find"
 intro = "The model marks every point of the page with how likely it is to lie on a line, at the start or end of a line, or in a block of text. The lines are traced from these marks and put in reading order. With a folder, each page is done in turn."
 code = '''
-segmentations = map(image_files, page_images) do image_file, page_image
-	# The lines file, saved next to the page, names the image the lines were found on
-	segmentation = segment(segmenter, read_image(page_image); path = relpath(page_image, dirname(image_file)), text_direction)
-	println(length(segmentation.lines), " lines found on ", basename(image_file))
-	segmentation
-end
+# The lines file of each page names the image the lines were found on
+segmentations = segment_pages(segmenter, image_files, page_images; text_direction)
 '''
 
 [[steps.substeps]]
@@ -954,13 +916,7 @@ title = "Display and Save the Lines"
 sets = "lines=find"
 intro = "Saves the lines of each page in a file next to its image, in ALTO or PAGE, two standard formats that other transcription tools also read, and draws them on the page."
 code = '''
-lines_files = map(zip(image_files, segmentations)) do (image_file, segmentation)
-	lines_file = splitext(image_file)[1] * ".{{format}}.xml"
-{{?format=alto}}	write_alto(lines_file, segmentation)
-{{?format=page}}	write_page_xml(lines_file, segmentation)
-	println(length(segmentation.lines), " lines in ", basename(lines_file))
-	lines_file
-end
+lines_files = write_lines(image_files, segmentations; format = :{{format}})  # beside each page, as .{{format}}.xml
 '''
 
 [[steps.substeps.inputs]]
@@ -991,35 +947,21 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: the Default Recognition Model, CATMuS Medieval; a model of Tesseract, for a language or a script, which Tesseract runs itself, so that Steps 3.2 to 3.6 do not apply to it and this step says what its file holds; or a model file loaded from this computer."
+intro = "The model that reads the lines: the Default Recognition Model, CATMuS Medieval, or a model file loaded from this computer."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2"  # downloaded from Zenodo the first time (16 MB), then kept
-{{?recogniser=own}}isempty(strip(raw"{{modelFile}}")) && error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
+{{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}")
 {{?recogniser=own}}recogniser_name = basename(recogniser_file)
-{{?recogniser!=tesseract}}recogniser_specification = model_specification(recogniser_file)  # read from the file, without loading its weights
-{{?recogniser!=tesseract}}println(recogniser_name, ": a ", recogniser_specification.task, " model, in ", basename(recogniser_file))
-{{?recogniser=tesseract}}using Tesseract_jll  # Tesseract, which Seshat.jl runs once it is loaded
-{{?recogniser=tesseract}}model = load_tesseract(raw"{{tesseractModel}}")  # downloaded from tessdata_best the first time, then kept
-{{?recogniser=tesseract}}recogniser_name = recogniser_weights_name = "Tesseract " * join(model.languages, '+')
-{{?recogniser=tesseract}}# What the file of each model holds: its version, its network (VGSL, when the version gives it), its lexicon and characters
-{{?recogniser=tesseract}}for file in tesseract_specification(model)
-{{?recogniser=tesseract}}	println(file.language, ": ", file.version, file.vgsl === nothing ? "" : ", network " * file.vgsl,
-{{?recogniser=tesseract}}		file.lexicon ? ", with a lexicon" : ", no lexicon", ", ", length(file.characters), " characters")
-{{?recogniser=tesseract}}end
-{{?recogniser=tesseract}}# Does the model hold every character of the document alphabet (Step 1.3)? One it lacks is never written.
-{{?recogniser=tesseract}}if @isdefined(alphabet_text)
-{{?recogniser=tesseract}}	written = Set(Base.Unicode.normalize(c, :NFC) for file in tesseract_specification(model) for c in file.characters)
-{{?recogniser=tesseract}}	lacking = setdiff(Set(Base.Unicode.graphemes(Base.Unicode.normalize(alphabet_text, :NFC))), written, Set([" ", "\n"]))
-{{?recogniser=tesseract}}	println(isempty(lacking) ? "It holds every character of the document alphabet." : "Characters of the document alphabet it lacks: " * join(sort!(collect(lacking)), " "))
-{{?recogniser=tesseract}}end
+recogniser_specification = model_specification(recogniser_file)  # read from the file, without loading its weights
+println(recogniser_name, ": a ", recogniser_specification.task, " model, in ", basename(recogniser_file))
 '''
 
 [[steps.substeps.inputs]]
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time. Tesseract (Smith, 2007): a model of Tesseract's tessdata_best for the language or script written beside it, trained on printed lines, downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file as Kraken's published models are; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
+tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -1028,29 +970,14 @@ label = "Default Recognition Model"
 cite = "CPVCC...2024a"
 
 [[steps.substeps.inputs.options]]
-value = "tesseract"
-label = "Tesseract (Smith, 2007)"
-cite = "Smi2007a"
-citeAsLabel = true
-input = "tesseractModel"
-
-[[steps.substeps.inputs.options]]
 value = "own"
 label = "Load"
 input = "modelFile"
 
-[[steps.substeps.inputs]]
-id = "tesseractModel"
-label = "Tesseract Model"
-tooltip = "The model of tessdata_best Tesseract reads with, named as Tesseract names it: a language, as lat (Latin), eng, deu_latf (German in Fraktur) or ita_old, or a script, as script/Latin, which reads every language written in it; several joined by +, as lat+ita. Browse ATR Models... gives the link to the list of its 123 languages and 37 scripts."
-default = "lat"
-placeholder = "lat"
-when = "recogniser=tesseract"
-
 [[steps.substeps.inputs.buttons]]
 label = "Browse ATR Models..."
 command = "pollis.transcription.atrModels"
-tooltip = "The segmentation and recognition models on this computer, and Tesseract, whose row links to the list of its languages and scripts"
+tooltip = "The segmentation and recognition models on this computer"
 
 [[steps.substeps.inputs]]
 id = "modelFile"
@@ -1071,24 +998,18 @@ tooltip = "The segmentation and recognition models on this computer"
 label = "Search Zenodo..."
 command = "pollis.explore.zenodo"
 args = '{"community": "ocr_models"}'
-tooltip = "Zenodo Repository on the community of Kraken's models, ocr_models, to download more"
+tooltip = "Zenodo Repository on the community ocr_models, where models Kraken runs are published, to download more"
 
 [[steps.substeps]]
 id = "recognitionArchitecture"
-when = "recogniser!=tesseract"
 title = "Computation Graph (Architecture): VGSL"
 intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. If `Seshat.jl` cannot run one of the layers, the model cannot be loaded in Step 3.4."
 code = '''
-println(recogniser_specification.vgsl)
-for layer in recogniser_specification.layers
-	println(rpad(layer.vgsl, 22), layer.layer, layer.computed ? "" : "  (not computed by Seshat)")
-end
+show_layers(recogniser_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
-{{?recogniser=catmus}}recogniser_vgsl = strip(raw"""{{recogniserVgsl}}""")
-{{?recogniser=own}}recogniser_vgsl = strip(raw"""{{recogniserOwnVgsl}}""")
-isempty(recogniser_vgsl) && (recogniser_vgsl = recogniser_specification.vgsl)
-write_vgsl_summary(joinpath(document_folder, "recognition.architecture.json"), recogniser_vgsl;
-	name = recogniser_vgsl == recogniser_specification.vgsl ? recogniser_name : "VGSL Written")
+{{?recogniser=catmus}}recogniser_vgsl = written_vgsl(raw"""{{recogniserVgsl}}""", recogniser_specification)
+{{?recogniser=own}}recogniser_vgsl = written_vgsl(raw"""{{recogniserOwnVgsl}}""", recogniser_specification)
+write_vgsl_summary(joinpath(document_folder, "recognition.architecture.json"), recogniser_vgsl, recogniser_specification; name = recogniser_name)
 '''
 
 [[steps.substeps.inputs]]
@@ -1118,14 +1039,11 @@ empty = "The layers show here once you click OK or run this step."
 
 [[steps.substeps]]
 id = "recognitionRules"
-when = "recogniser!=tesseract"
 title = "Input and Output Rules"
 intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Alphabet."
 code = '''
 write_rules_summary(joinpath(document_folder, "recognition.rules.json"), recogniser_file; name = recogniser_name)  # shown under this code
-println("Input: each line scaled to ", recogniser_specification.height, " pixels high, ", recogniser_specification.channels == 3 ? "in colour" : "in shades of grey")
-println("Output: ", length(recogniser_specification.alphabet) + 1, " labels, the blank and ", length(recogniser_specification.alphabet),
-	" characters, written in ", something(recogniser_specification.normalisation, "NFD (not said)"))
+show_rules(recogniser_specification)  # the height and colours of its input, and its labels
 '''
 
 [[steps.substeps.views]]
@@ -1135,22 +1053,18 @@ empty = "What the model takes and gives shows here once this step has run."
 
 [[steps.substeps]]
 id = "recognitionWeights"
-when = "recogniser!=tesseract"
 title = "Weights"
 intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 3.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
 code = '''
 {{?recogniserWeights=model}}recogniser_weights, recogniser_weights_name = recogniser_file, recogniser_name
-{{?recogniserWeights=own}}isempty(strip(raw"{{recogniserWeightsFile}}")) && error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
+{{?recogniserWeights=own}}{{?recogniserWeightsFile=@default}}error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniserWeights=own}}recogniser_weights = expanduser(raw"{{recogniserWeightsFile}}")  # such as a model fine-tuned from CATMuS Medieval
 {{?recogniserWeights=own}}recogniser_weights_name = basename(recogniser_weights)
 model = load_model(recogniser_weights)
 # The model's description, with its tensors (shown under this code) and its row of the table of models (Step 3.5)
 write_model_summary(joinpath(document_folder, "recognition.weights.json"), model; name = recogniser_weights_name, source = recogniser_weights)
 model_tensors = weight_tensors(model)
-println(length(model_tensors), " tensors, ", sum(t -> t.count, model_tensors), " numbers")
-for t in model_tensors
-	println(rpad(t.name, 34), rpad(join(t.shape, " × "), 18), t.dtype)
-end
+show_tensors(model_tensors)
 '''
 
 [[steps.substeps.inputs]]
@@ -1186,15 +1100,12 @@ empty = "The tensors show here once this step has run."
 
 [[steps.substeps]]
 id = "recognitionRecord"
-when = "recogniser!=tesseract"
 title = "Model Metadata Table"
 intro = "What is known of the model: where it comes from, the languages and lines it was trained on, how well it did in training, how it writes letters with accents, and the settings of its training. Under the code, it is one row, highlighted, of a table of every recognition model loaded so far, kept in the database PollisATR."
 code = '''
 # The model in one row of the table of models, kept in PollisATR, shown under this code
 model_row = model_record(model; name = recogniser_weights_name, source = recogniser_weights)
-for key in ("label", "languages", "training_data", "base_model", "references", "normalization", "best_accuracy")
-	println(rpad(key, 16), something(model_row[key], "-"))
-end
+show_record(model_row)
 '''
 
 [[steps.substeps.views]]
@@ -1205,7 +1116,6 @@ empty = "The model's row shows here once Step 3.4 has loaded its weights."
 
 [[steps.substeps]]
 id = "recognitionChecks"
-when = "recogniser!=tesseract"
 title = "Check the Weights"
 intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model alphabet hold every character of the document alphabet (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
@@ -1213,8 +1123,7 @@ code = '''
 # B: is the file of the weights sound? Its list of characters must give one character to each output.
 # C: does the model alphabet hold every character of the document alphabet (Step 1.3)? One it lacks is never written.
 # C is left out when Step 1.3, which is optional, has not been run.
-document_alphabet = @isdefined(alphabet_text) ? alphabet_text : nothing
-model_checks = check_model(model, recogniser_vgsl; text = document_alphabet, source = recogniser_weights, architecture = recogniser_file)
+model_checks = check_model(model, recogniser_vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file)
 show_checks(model_checks)
 # The tests, shown under this code
 write_model_summary(joinpath(document_folder, "recognition.model.json"), model;
@@ -1236,16 +1145,12 @@ skipsLabel = "Loading the Lines of the Benchmark"
 skipsWhen = "benchmark=yes"
 intro = "The lines to read: those Step 2 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Step 2 is skipped."
 code = '''
-{{?lines=truth}}truth === nothing && error("Step 1.2 gives no transcription benchmark, so no lines.")
-{{?lines=truth}}lines_files = filter(file -> endswith(lowercase(file), ".xml"), page_files(truth_path; extensions = (".xml", ".txt")))
-{{?lines=truth}}isempty(lines_files) && error("The benchmark of Step 1.2 has no ALTO or PAGE files, which give the lines.")
+{{?lines=truth}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark, so no lines.")
+{{?lines=truth}}lines_files = layout_files(truth_path)  # its ALTO or PAGE files, which give the lines
 {{?lines=own}}source_lines = expanduser(raw"{{linesFile}}")  # a lines file, or a folder of them
 {{?lines=own}}{{?linesFile=@default}}example_document(:leipzig_ms758, dirname(source_lines))  # the example's pages and their ground truth, whose lines these are, downloaded the first time
 {{?lines=own}}lines_files = page_files(source_lines; extensions = (".xml",))
-pages = read_page.(lines_files)
-for (lines_file, page) in zip(lines_files, pages)
-	println(length(page.lines), " lines in ", basename(lines_file))
-end
+pages = read_pages(lines_files)  # each page's image and lines; an error when there is no ALTO or PAGE file
 '''
 
 [[steps.substeps.inputs]]
@@ -1301,11 +1206,7 @@ id = "read"
 title = "Run the Model"
 intro = "The model reads every line of each page. The work is shared among the processor cores Julia may use."
 code = '''
-predictions = map(pages) do page
-	lines_read = recognise(model, page; base_direction, colours = false)
-	println(length(lines_read), " lines read on ", basename(page.image))
-	lines_read
-end
+predictions = recognise_pages(model, pages; base_direction)  # each page's lines, read on Julia's threads
 '''
 
 [[steps.substeps]]
@@ -1315,10 +1216,7 @@ optional = true
 optionalNote = "Optional: it needs colour images of pages with red ink."
 intro = "Finds which words are written in red ink (rubrics) and which are crossed out with a red line (corrections), by looking at the colours of the page image."
 code = '''
-predictions = [ink_colours(model, page, lines_read; red_share = {{redShare}}) for (page, lines_read) in zip(pages, predictions)]
-for (page, lines_read) in zip(pages, predictions)
-	println(basename(page.image), ": ", count(p -> :red in p.colours, lines_read), " lines with words in red ink, ", count(p -> :struck in p.colours, lines_read), " with words struck through in red")
-end
+predictions = ink_colours(model, pages, predictions; red_share = {{redShare}})  # the colour of the ink of each word read
 '''
 
 [[steps.substeps.inputs]]
@@ -1332,30 +1230,18 @@ id = "save"
 title = "Display and Save the Transcription"
 intro = "Saves the text read next to the files of the pages: line by line (`.transcription.json`), word by word in ALTO or PAGE (`.transcription.xml`), all the pages as plain text (`.transcription.txt`), a LaTeX file (`.transcription.tex`) to print it in a medieval font, with the red words in red, and the description of the document (`.description.json`). Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
 code = '''
-for (lines_file, page, lines_read) in zip(lines_files, pages, predictions)
-	write_predictions(splitext(lines_file)[1] * ".transcription.json", page, lines_read)
-	write_texts(lines_file, splitext(lines_file)[1] * ".transcription.xml", lines_read)
-end
-document_name = isdir(source_path) ? source_path : splitext(source_path)[1]
-# The text of all the pages, each under its image's name, in one file
-open(document_name * ".transcription.txt", "w") do io
-	for (page, lines_read) in zip(pages, predictions)
-		println(io, "[", basename(page.image), "]")
-		foreach(prediction -> println(io, prediction.text), lines_read)
-		println(io)
-	end
-end
+write_transcriptions(lines_files, pages, predictions)  # beside each lines file, its .transcription.json and .transcription.xml
+document_name = document_path(source_path)
+write_plain_text(document_name * ".transcription.txt", pages, predictions)  # the text of all the pages, each under its image's name
 # Junicode, and Pollis Medieval Supplement for the characters of CATMuS Medieval it lacks and for the abbreviation sign
-# U+F1AC, drawn as the 3 of Gothic hands, from the fonts of Pollis's documents
+# U+F1AC, drawn as the 3 of Gothic hands, from the fonts of Pollis's documents; Junicode as installed when they are not there
 font_folder = joinpath(homedir(), ".pollis", "documents", "build", "fonts")
-fonts_there = isfile(joinpath(font_folder, "Junicode-Regular.otf"))
 write_tex(document_name * ".transcription.tex", pages, predictions; title = basename(document_name),
-	font = fonts_there ? "Junicode-Regular.otf" : "Junicode", supplement = fonts_there ? "PollisMedievalSupplement-Regular.otf" : "",
-	supplement_characters = "\U107A5ᶞꞦ♡", font_path = fonts_there ? font_folder : "", right_to_left = base_direction === :R)
+	font = "Junicode-Regular.otf", supplement = "PollisMedievalSupplement-Regular.otf", supplement_characters = "\U107A5ᶞꞦ♡",
+	font_path = font_folder, fallback_font = "Junicode", right_to_left = base_direction === :R)
 # The description of the document (Step 1) and of the reading
-using Seshat: JSON
 description = merge(document_description, Dict("lines" => "{{lines}}", "recognition_model" => recogniser_weights_name))
-write(document_name * ".description.json", JSON.json(description))
+write_description(document_name * ".description.json", description)
 println("Written: ", basename(document_name), ".transcription.txt, .transcription.tex and .description.json, and the .transcription.json and .transcription.xml of each page")
 '''
 
@@ -1383,12 +1269,7 @@ label = "The Text Read"
 desc = "Prints the text read in the Julia REPL, page after page, one line of writing to a line."
 code = '''
 # predictions holds what Step 3 read: for each page, one entry for each line, in reading order
-for (page, lines_read) in zip(pages, predictions)
-	println("[", basename(page.image), "]")
-	for prediction in lines_read
-		println(prediction.text)  # the text read on that line
-	end
-end
+show_transcription(pages, predictions)  # each page under its image's name, then the text read on each line
 '''
 
 [[steps]]
@@ -1403,15 +1284,12 @@ id = "truth"
 title = "Side-by-Side Comparison"
 intro = "The text read on each page beside the benchmark, letter by letter, with the differences marked. A page whose benchmark leaves some lines empty, only partly transcribed, is left out: all that was read on its other lines would count as mistakes."
 code = '''
-truth === nothing && error("Step 1.2 gives no transcription benchmark to compare with.")
+{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark to compare with.")
 # The pages read matched to the benchmark by the names of their images; a page whose benchmark leaves lines empty,
 # only partly transcribed, is left out
 compared, left_out = compare_pages(pages, predictions, truth)
-for (name, transcribed, lines) in left_out
-	println("Left out: ", name, ", only ", transcribed, " of its ", lines, " lines transcribed in the benchmark")
-end
-isempty(compared) && error(isempty(left_out) ? "No page of the benchmark has the name of a page read." : "No page read has a benchmark with all its lines transcribed.")
-write_comparison(joinpath(document_folder, "transcription.comparison.json"), compared; left_out)
+show_left_out(left_out)
+write_comparison(joinpath(document_folder, "transcription.comparison.json"), compared; left_out)  # an error when no page is compared
 println(length(compared), " of ", length(pages), " pages compared")
 '''
 
@@ -1425,40 +1303,19 @@ id = "rates"
 title = "Character and Word Error Rates: Segmentation and Recognition"
 intro = "Counts the mistakes of Steps 2 and 3 together: how many letters (or words) must be added, removed or changed to turn the text read into the benchmark, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
 code = '''
-percent(rate) = rate === nothing ? "-" : string(round(100rate; digits = 1), "%")
-println(rpad("Page", 30), lpad("CER", 8), lpad("WER", 8), lpad("Characters", 12), lpad("Words", 8))
-for (name, read, truth_lines) in compared
-	rates = error_rates(read, truth_lines)
-	println(rpad(name, 30), lpad(percent(rates.cer), 8), lpad(percent(rates.wer), 8), lpad(rates.characters, 12), lpad(rates.words, 8))
-end
-total = error_rates(reduce(vcat, [c[2] for c in compared]), reduce(vcat, [c[3] for c in compared]))
-println(rpad("All pages", 30), lpad(percent(total.cer), 8), lpad(percent(total.wer), 8), lpad(total.characters, 12), lpad(total.words, 8))
+show_error_rates(compared)  # each page, and all of them
 # For Steps 4.3 and 5, each reading: its name, and what it read on each page; the benchmark of the pages compared in Step 4.1
-page_stem(name) = splitext(basename(name))[1]
-compared_truth = Dict(page_stem(name) => truth_lines for (name, _, truth_lines) in compared)
-readings = Pair{String, Dict{String, Vector{String}}}[]
-push!(readings, "Segmentation and recognition (Steps 2 and 3)" => Dict(page_stem(name) => read for (name, read, _) in compared))
+compared_read, compared_truth = compared_readings(compared)
+readings = ["Segmentation and recognition (Steps 2 and 3)" => compared_read]
+systems = readings  # with the systems of Step 5.1, once it has run
 # The pages of the benchmark with their lines (ALTO or PAGE files), which Steps 4.3, 4.4, 5.1 and 5.2 read
-truth_files = filter(file -> endswith(lowercase(file), ".xml"), page_files(truth_path; extensions = (".xml", ".txt")))
-truth_pages = filter(page -> haskey(compared_truth, page_stem(page.image)) && isfile(page.image) && !isempty(page.lines), read_page.(truth_files))
-# The readings of the benchmark's lines line by line, under each line's page and number, for the lines of Step 5.2
-by_line(read) = Dict((stem, line) => text for (stem, texts) in read for (line, text) in enumerate(texts))
+truth_files = layout_files(truth_path)
+truth_pages = ground_truth_pages(truth_files; stems = keys(compared_truth))
+# The readings of the benchmark's lines line by line, under each line's page and number; the line images of Step 5.2,
+# with the benchmark's text of each, and the readings of the vision-language models of Steps 5.3 and 5.4
 line_systems = Pair{String, Dict{Tuple{String, Int}, String}}[]
-# The error rates of each reading, over the pages it shares with the benchmark
-function rates_rows(readings)
-	rows = NamedTuple{(:name, :count, :cer, :wer), Tuple{String, Int, Any, Any}}[]
-	for (name, read) in readings
-		common = [stem for stem in keys(compared_truth) if haskey(read, stem)]
-		isempty(common) && continue
-		rates = error_rates(reduce(vcat, [read[stem] for stem in common]), reduce(vcat, [compared_truth[stem] for stem in common]))
-		push!(rows, (name = name, count = length(common), cer = rates.cer, wer = rates.wer))
-	end
-	return rows
-end
-function show_rates(rows, unit = "Pages")
-	println(rpad("Reading", 56), lpad(unit, 6), lpad("CER", 8), lpad("WER", 8))
-	foreach(row -> println(rpad(row.name, 56), lpad(row.count, 6), lpad(percent(row.cer), 8), lpad(percent(row.wer), 8)), rows)
-end
+vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[]
+vision_lines, line_truth = [], Dict{Tuple{String, Int}, String}()
 '''
 
 [[steps.substeps]]
@@ -1470,16 +1327,8 @@ runFirst = false
 intro = "The reading model alone, given the lines of the benchmark rather than those of Step 2, beside the result of Steps 2 and 3. Since the lines are then right, the difference shows how many mistakes come from finding the lines rather than reading them. It needs a benchmark in ALTO or PAGE files, which give the lines."
 code = '''
 # The recognition model alone, on the lines of the benchmark of Step 4.2, in place of an earlier run's reading
-filter!(reading -> !endswith(first(reading), "(on the benchmark's lines)"), readings)
-filter!(system -> !endswith(first(system), "(on the benchmark's lines)"), line_systems)
-if isempty(truth_pages)
-	println("Left out: the benchmark gives no lines to read; the recognition model alone needs ALTO or PAGE files.")
-else
-	push!(readings, "Recognition alone (on the benchmark's lines)" =>
-		Dict(page_stem(page.image) => [p.text for p in recognise(model, page; base_direction, colours = false)] for page in truth_pages))
-	push!(line_systems, last(readings)[1] => by_line(last(readings)[2]))
-end
-show_rates(rates_rows(readings))
+add_reading!(readings, line_systems, "Recognition alone (on the benchmark's lines)", model_readings(model, truth_pages; base_direction))
+show_rates(system_rates(readings, compared_truth))
 '''
 
 [[steps.substeps]]
@@ -1491,13 +1340,10 @@ runFirst = false
 runWhen = ["lines=find"]
 intro = "The lines Step 2 found against the lines of the benchmark, matched by their outlines: a line found and a line of the benchmark match when the area they share is at least the Threshold of the area of the two together (their intersection over union). Given for each page and for all: the lines matched, missed (split when two or more lines found each cover a fifth of it), extra (merged when it covers half of two or more lines of the benchmark), with the precision, recall and F1 score."
 code = '''
-@isdefined(segmentations) || error("Step 2 has not run: Segmentation Alone measures the lines it found.")
-if isempty(truth_files)  # the benchmark's ALTO or PAGE files, of Step 4.2
-	println("Left out: Segmentation Alone needs a benchmark in ALTO or PAGE files, which give the lines.")
-else
-	line_matches = line_scores(segmentations, read_page.(truth_files); threshold = {{iouThreshold}})
-	show_line_scores(line_matches)
-end
+{{?lines!=find}}error("Segmentation Alone measures the lines Step 2 finds: choose The Lines of Step 2 in Load the Lines (Step 3.7).")
+# Without ALTO or PAGE files in the benchmark of Step 4.2, which give the lines, no page is compared
+line_matches = line_scores(segmentations, read_page.(truth_files); threshold = {{iouThreshold}})
+show_line_scores(line_matches)
 '''
 
 [[steps.substeps.inputs]]
@@ -1513,7 +1359,7 @@ optional = true
 optionalNote = "Optional: it needs the comparison of Step 4.1."
 intro = "The mistakes of the reading, character by character: which character of the benchmark was read as which, or missed, or read where there is none, the most frequent first. They show what training the model further should fix."
 code = '''
-mistakes = confusions(reduce(vcat, [c[2] for c in compared]), reduce(vcat, [c[3] for c in compared]))  # in NFD, as the error rates
+mistakes = confusions(compared)  # in NFD, as the error rates
 show_confusions(mistakes; top = {{top}})
 '''
 
@@ -1528,39 +1374,78 @@ id = "systems"
 title = "Comparison among ATR Systems"
 when = "benchmark=yes"
 optional = true
-optionalNote = "Optional: it needs the benchmark of Step 1.2 in ALTO or PAGE files, and another system: a transcription, a recognition model, a vision-language model on this computer, or a coding agent."
-intro = "Other automatic text recognition (ATR) systems on the same pages, all measured against the same benchmark, beside the readings of Steps 4.2 and 4.3: trained ATR models, and vision-language models, which read a line from its image and a written instruction, on this computer or a frontier model reached through your coding agent."
+optionalNote = "Optional: it needs the benchmark of Step 1.2 in ALTO or PAGE files. Kraken 7.2 runs by default; other systems are a transcription, a recognition model, a vision-language model on this computer, or a coding agent."
+intro = "Other automatic text recognition (ATR) systems on the same pages, all measured against the same benchmark, beside the readings of Steps 4.2 and 4.3: Kraken 7.2, the program `Seshat.jl` ports, other trained ATR models, and vision-language models, which read a line from its image and a written instruction, on this computer or a frontier model reached through your coding agent."
 
 [[steps.substeps]]
 id = "trained"
 title = "Trained ATR Models"
 optional = true
-optionalNote = "Optional: it needs another system's transcription of the same pages, or another recognition model. A later step never runs it first; Run All runs it once either is given."
+optionalNote = "Optional: the first time, it installs Python, Kraken 7.2 and PyTorch, about 1 to 2 GB. A later step never runs it first; Run All runs it."
 runFirst = false
-runWhen = ["otherFile!=@default", "otherModel!=@default"]
-intro = "Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model of Tesseract (a `.traineddata` file), read on the benchmark's lines. Give either, or both."
+runWhen = ["reference!=none", "otherFile!=@default", "otherModel!=@default", "tesseract!=@default"]
+tableAfter = "reference"
+tableWhen = "reference=kraken"
+tableColumns = ["Task", "Model", "File in models/atr", "SHA-256"]
+tableCiteColumn = 2
+intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and CATMuS Medieval 1.6.2, which reads them, measured against the benchmark beside the other systems. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model Tesseract runs (a `.traineddata` file), read on the benchmark's lines; or Tesseract, an engine of optical character recognition made for printed pages, in C++ (Smith, 2007), with a model of tessdata_best, reading the benchmark's lines or the lines its own layout analysis finds (Smith, 2009). Give any of them, or more than one."
 code = '''
-other_transcription = expanduser(String(strip(raw"{{otherFile}}")))
-other_model = expanduser(String(strip(raw"{{otherModel}}")))
-isempty(other_transcription) && isempty(other_model) && error("Give another system's transcription of the same pages, or another recognition model, or both.")
+{{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}{{?tesseract=none}}error("Give the reference implementation, another system's transcription of the same pages, another recognition model or a model Tesseract runs, or more than one.")
 systems = copy(readings)  # the readings of Steps 4.2 and, when it has run, 4.3
-isempty(other_transcription) || push!(systems, basename(rstrip(other_transcription, '/')) => transcribed_pages(other_transcription))
-if !isempty(other_model)
-	isempty(truth_pages) && error("Another recognition model reads the benchmark's lines, which need ALTO or PAGE files.")
-	if endswith(lowercase(other_model), ".traineddata")
-		using Tesseract_jll  # a model of Tesseract, which Seshat.jl runs once Tesseract is loaded
-	end
-	other = load_model(other_model)
-	push!(systems, basename(other_model) * " (on the benchmark's lines)" =>
-		Dict(page_stem(page.image) => [p.text for p in recognise(other, page; base_direction, colours = false)] for page in truth_pages))
-	push!(line_systems, last(systems)[1] => by_line(last(systems)[2]))
-end
-println(length(systems) - length(readings), " systems added: ", join(first.(systems[length(readings) + 1:end]), ", "))
+{{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
+{{?reference=kraken}}# CATMuS Medieval 1.6.2 reads them, written in the Layout Format of Step 2.8. Python 3.12, Kraken 7.2 and PyTorch
+{{?reference=kraken}}# are installed the first time, about 1 to 2 GB
+{{?reference=kraken}}kraken_folder = joinpath(document_folder, "kraken-7.2")  # the files Kraken writes
+{{?reference=kraken}}kraken_read = kraken_pages(page_images, kraken_folder; format = :{{format}}, text_direction, base_direction)
+{{?reference=kraken}}add_reading!(systems, "BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2", page_readings(kraken_read))
+{{?reference=kraken}}{{?lines=truth}}# Step 3.7 read the benchmark's lines: CATMuS Medieval 1.6.2, run by Kraken, reads them too, measured line by line
+{{?reference=kraken}}{{?lines=truth}}kraken_lines = kraken_readings(truth_files, kraken_folder; format = :{{format}}, base_direction, stems = keys(compared_truth))
+{{?reference=kraken}}{{?lines=truth}}add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)", kraken_lines)
+{{?otherFile!=@default}}other_transcription = expanduser(String(strip(raw"{{otherFile}}")))
+{{?otherFile!=@default}}add_reading!(systems, basename(rstrip(other_transcription, '/')), transcribed_pages(other_transcription))
+{{?otherModel!=@default}}other_model = expanduser(String(strip(raw"{{otherModel}}")))  # read on the benchmark's lines
+{{?otherModel!=@default}}other_readings = model_readings(load_model(other_model), truth_pages; base_direction)
+{{?otherModel!=@default}}add_reading!(systems, line_systems, basename(other_model) * " (on the benchmark's lines)", other_readings)
+{{?tesseract!=none}}tesseract_name = String(strip(raw"{{tesseractModel}}"))
+{{?tesseract!=none}}tesseract = load_tesseract(tesseract_name)  # downloaded from tessdata_best the first time, then kept
+{{?tesseract=recognition}}tesseract_readings = model_readings(tesseract, truth_pages)  # on the benchmark's lines
+{{?tesseract=recognition}}add_reading!(systems, line_systems, "Tesseract " * tesseract_name * " (on the benchmark's lines)", tesseract_readings)
+{{?tesseract=layout}}# On the lines Tesseract's layout analysis finds, which are not the benchmark's: measured page by page, not line by line
+{{?tesseract=layout}}tesseract_readings = model_readings(tesseract, truth_pages; segmenter = TesseractSegmenter())
+{{?tesseract=layout}}add_reading!(systems, "Tesseract " * tesseract_name * " (on its own lines)", tesseract_readings)
 '''
+
+[[steps.substeps.tableRows]]
+cells = ["Segmentation", "BLLA", "`kiessling-2020/blla.mlmodel`", "a3ccc730…4073"]
+tooltip = "BLLA: the file blla.mlmodel shipped in the repository of Kraken 7.2, downloaded by Seshat.jl the first time into models/atr/kiessling-2020 of the Pollis Cabinet. SHA-256: a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073"
+cite = "Kie2020a"
+
+[[steps.substeps.tableRows]]
+cells = ["Recognition", "CATMuS Medieval 1.6.2", "`catmus-medieval-1.6.2/catmus-medieval-1.6.0.mlmodel`", "227d10f1…bc9c"]
+tooltip = "CATMuS Medieval 1.6.2: the file of its record on Zenodo (doi:10.5281/zenodo.21488839), which keeps the name of the weights of 1.6.0, downloaded by Seshat.jl the first time into models/atr/catmus-medieval-1.6.2 of the Pollis Cabinet. SHA-256: 227d10f15a936c2492105b7796a6152647c742f248af117856f417008eadbc9c"
+cite = "PCVCC...2026a"
+
+[[steps.substeps.inputs]]
+id = "reference"
+label = "Reference Implementation"
+kind = "radio"
+tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and CATMuS Medieval 1.6.2, which reads them; when Step 3.7 read the benchmark's lines, CATMuS Medieval 1.6.2 reads those too. Installed the first time, with Python and PyTorch (about 1 to 2 GB), in the Python CondaPkg installs. Not Used: Kraken 7.2 is not run."
+default = "kraken"
+
+[[steps.substeps.inputs.options]]
+value = "kraken"
+label = "Kraken 7.2 (Kiessling, 2019)"
+cite = "Kie2019a"
+citeAsLabel = true
+
+[[steps.substeps.inputs.options]]
+value = "none"
+label = "Not Used"
 
 [[steps.substeps.inputs]]
 id = "otherFile"
 label = "Another System's Transcription"
+newRow = true
 tooltip = "Another program's transcription of the same pages (for example from eScriptorium or Transkribus), as ALTO, PAGE or .txt files named after the page images, a file or a folder."
 default = ""
 chooseFrom = "data/manuscripts"
@@ -1572,12 +1457,49 @@ chooseFolderLabel = "Choose a Folder..."
 [[steps.substeps.inputs]]
 id = "otherModel"
 label = "Another Recognition Model"
-tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, or a model of Tesseract, a .traineddata file, read on the lines of the benchmark. The grey name in the box is only an example."
+tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, or a model Tesseract runs, a .traineddata file, read on the lines of the benchmark. The grey name in the box is only an example."
 default = ""
 placeholder = "another_recognition_model.safetensors"
 chooseLabel = "Choose a Model..."
 fileTypes = ["safetensors", "mlmodel", "traineddata"]
 newRow = true
+
+[[steps.substeps.inputs]]
+id = "tesseract"
+label = "Tesseract"
+kind = "radio"
+tooltip = "Not Used: Tesseract is not compared. Tesseract (Smith, 2007): a model of tessdata_best, run by Tesseract, reads each line of the benchmark, cut out of its page as the box around it, measured line by line as the other systems are. Tesseract (Smith, 2009): Tesseract's layout analysis finds the lines, by rules, from the tab-stops the page was set with, and the model reads them, measured page by page, as they are not the benchmark's lines."
+default = "none"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "none"
+label = "Not Used"
+
+[[steps.substeps.inputs.options]]
+value = "recognition"
+label = "Tesseract (Smith, 2007)"
+cite = "Smi2007a"
+citeAsLabel = true
+
+[[steps.substeps.inputs.options]]
+value = "layout"
+label = "Tesseract (Smith, 2009)"
+cite = "Smi2009a"
+citeAsLabel = true
+
+[[steps.substeps.inputs]]
+id = "tesseractModel"
+label = "tessdata_best Model"
+tooltip = "The model of tessdata_best Tesseract reads with, named as Tesseract names it: a language, as lat (Latin), eng, deu_latf (German in Fraktur) or ita_old, or a script, as script/Latin, which reads every language written in it; several joined by +, as lat+ita. Browse ATR Models... gives the link to the list of its 123 languages and 37 scripts."
+default = "lat"
+placeholder = "lat"
+when = "tesseract!=none"
+
+[[steps.substeps.inputs.buttons]]
+label = "Browse ATR Models..."
+command = "pollis.transcription.atrModels"
+tooltip = "The segmentation and recognition models on this computer, and Tesseract's two rows, its layout analysis and its models of tessdata_best, which links to the list of its languages and scripts"
 
 [[steps.substeps]]
 id = "visionLines"
@@ -1588,18 +1510,9 @@ intro = "A sample of the benchmark's lines, each cut out of its page into an ima
 code = '''
 vision_folder = joinpath(document_folder, "vision")
 vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[]  # filled by Steps 5.3 and 5.4
-if isempty(truth_pages)
-	vision_lines = []
-	println("Left out: the vision-language models read the benchmark's lines, which need ALTO or PAGE files.")
-else
-	vision_lines = write_line_images(vision_folder, truth_pages; count = {{lineCount}}, instructions = raw"""{{instructions}}""")
-	# The benchmark's text of each line, under its page and number
-	line_truth = Dict((page_stem(page.image), line) => text_line.text for page in truth_pages for (line, text_line) in enumerate(page.lines))
-	println(length(vision_lines), " line images written in ", vision_folder, ", with lines.json, instructions.txt and TASK.md")
-	for (file, page, line) in vision_lines
-		println(file, "  ", page, ", line ", line)
-	end
-end
+vision_lines = write_line_images(vision_folder, truth_pages; count = {{lineCount}}, instructions = raw"""{{instructions}}""")
+line_truth = by_line(page_readings(truth_pages))  # the benchmark's text of each line, under its page and number
+show_line_images(vision_lines, vision_folder)
 '''
 
 [[steps.substeps.inputs]]
@@ -1625,18 +1538,13 @@ runFirst = false
 runAllWith = "Vision-Language Models"
 intro = "A vision-language model run on this computer by llama.cpp, which Pollis ships, reads each line image of Step 5.2 with the Instructions to the Model. A model reads images with its projector (mmproj), a second file, which Pollis downloads from the model's repository on Hugging Face the first time. Run it again with another model to add that one too."
 code = '''
-isempty(vision_lines) && error("Step 5.2 wrote no line images: the vision-language models read the benchmark's lines, which need ALTO or PAGE files.")
+line_image_count(vision_folder)  # an error when Step 5.2 wrote no line images
 vision_model = String(strip(raw"{{visionModel}}"))
-isempty(vision_model) && error("Choose a vision-language model in the panel.")
 vision_url = Pollis.llama_server(vision_model; images = true)  # started for the model, with its projector
 vision_name = splitext(basename(vision_model))[1]
 local_readings = vision_read(vision_url, vision_folder; file = "readings." * vision_name * ".json")
-filter!(system -> first(system) != vision_name, vision_systems)
-push!(vision_systems, vision_name => local_readings)
-# The first lines, each beside the benchmark
-for (file, page, line) in first(vision_lines, 5)
-	println(file, "\n  read:      ", local_readings[(page, line)], "\n  benchmark: ", line_truth[(page, line)])
-end
+add_reading!(vision_systems, vision_name, local_readings)
+show_line_readings(local_readings, vision_lines, line_truth)  # the first lines, each beside the benchmark
 '''
 
 [[steps.substeps.inputs]]
@@ -1655,11 +1563,11 @@ runFirst = false
 runAllWith = "Vision-Language Models"
 intro = "Your coding agent, on the model of the Strong tier of Compose > Orchestration > Model Routing, reads the line images of Step 5.2 by the skill Transcribe Lines, which tells it to read each image itself and to follow the Instructions to the Model, and nothing else. It starts in a terminal in the folder `vision`, which holds the images and the instructions but not the benchmark, and writes `readings.json` there. Once it has finished, The Agent's Transcription reads that file. The Agent's Instructions shows what it was given: its first message and the skill, word for word; the Instructions to the Model reach it in `TASK.md`."
 code = '''
-isempty(vision_lines) && error("Step 5.2 wrote no line images: the vision-language models read the benchmark's lines, which need ALTO or PAGE files.")
 rm(joinpath(vision_folder, "readings.json"); force = true)  # an earlier agent's
 rm(joinpath(vision_folder, "agent-instructions.md"); force = true)  # written again when the agent starts
-Pollis.agent("transcribe-lines", vision_folder; title = string("Transcribe ", length(vision_lines), " Lines"))
-println("The coding agent reads ", length(vision_lines), " line images in its terminal and writes readings.json in ", vision_folder, ".")
+vision_count = line_image_count(vision_folder)  # an error when Step 5.2 wrote no line images
+Pollis.agent("transcribe-lines", vision_folder; title = string("Transcribe ", vision_count, " Lines"))
+println("The coding agent reads ", vision_count, " line images in its terminal and writes readings.json in ", vision_folder, ".")
 println("Once it has finished, run The Agent's Transcription.")
 '''
 
@@ -1669,12 +1577,8 @@ label = "The Agent's Transcription"
 desc = "Reads readings.json, which the coding agent wrote, and adds it to the systems compared."
 code = '''
 agent_readings = line_readings(vision_folder)  # an image the agent left out counts as a line not read
-agent_name = "Frontier model (coding agent)"
-filter!(system -> first(system) != agent_name, vision_systems)
-push!(vision_systems, agent_name => agent_readings)
-for (file, page, line) in first(vision_lines, 5)
-	println(file, "\n  read:      ", agent_readings[(page, line)], "\n  benchmark: ", line_truth[(page, line)])
-end
+add_reading!(vision_systems, "Frontier model (coding agent)", agent_readings)
+show_line_readings(agent_readings, vision_lines, line_truth)  # the first lines, each beside the benchmark
 '''
 
 [[steps.substeps.views]]
@@ -1688,25 +1592,10 @@ id = "table"
 title = "All Systems Side by Side"
 intro = "The character and word error rates of every reading, one row each, over the pages each shares with the benchmark: Steps 2 and 3, the reading model alone (Step 4.3, when it has run), and the systems of Step 5.1. Then, when Steps 5.3 or 5.4 have run, every system that read the benchmark's lines, on the lines of Step 5.2 only, so that all are measured on the same lines."
 code = '''
-page_rows = rates_rows(@isdefined(systems) ? systems : readings)
-show_rates(page_rows)
-# On the lines of Step 5.2, every system that read the benchmark's lines, when the vision-language models have read them
-line_rows, sample = [], []
-if @isdefined(vision_systems) && !isempty(vision_systems) && !isempty(vision_lines)
-	sampled = [(page, line) for (_, page, line) in vision_lines]
-	sampled_truth = [line_truth[key] for key in sampled]
-	line_readers = vcat(line_systems, vision_systems)
-	for (name, read) in line_readers
-		rates = error_rates([get(read, key, "") for key in sampled], sampled_truth)
-		push!(line_rows, (name = name, count = length(sampled), cer = rates.cer, wer = rates.wer))
-	end
-	println("\nOn the ", length(sampled), " lines of Step 5.2")
-	show_rates(line_rows, "Lines")
-	sample = [Dict("file" => file, "page" => page, "line" => line, "truth" => line_truth[(page, line)],
-		"readings" => [get(read, (page, line), "") for (_, read) in line_readers]) for (file, page, line) in vision_lines]
-end
-using Seshat: JSON
-write(joinpath(document_folder, "transcription.systems.json"), JSON.json(Dict("pages" => page_rows, "lines" => line_rows, "sample" => sample)))
+# The error rates of every reading over the pages it shares with the benchmark; then, once the vision-language models of
+# Steps 5.3 and 5.4 have read the lines of Step 5.2, of every system that read the benchmark's lines, on those lines only
+compare_systems(joinpath(document_folder, "transcription.systems.json"), systems, compared_truth;
+	line_systems, vision_systems, lines = vision_lines, line_truth)
 '''
 
 [[steps.substeps.views]]

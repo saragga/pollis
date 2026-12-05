@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // No runtime imports: the build (build/lib/toml-to-ts.ts) runs this file directly under Node.
-import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelStep, IModelStepView, IModelWiki, IScaffoldPanelData } from './model.types.js';
+import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelStep, IModelStepTable, IModelStepView, IModelWiki, IScaffoldPanelData } from './model.types.js';
 
 /** A table of a parsed TOML file. */
 export interface TomlValue {
@@ -663,12 +663,33 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
 		actions: stepActions(step.actions),
 		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
+		...(asTexts(step.tableColumns).length ? { table: stepTable(step) } : {}),
 		...(!nested && asTables(step.substeps).length ? { substeps: modelSteps(step.substeps, true) } : {}),
 		...(nested && /^[\w-]+=[\w-]+$/.test(asText(step.sets)) ? { sets: asText(step.sets) } : {}),
 		...(nested && asTexts(step.skips).length ? { skips: asTexts(step.skips) } : {}),
 		...(nested && asText(step.skipsLabel) ? { skipsLabel: asText(step.skipsLabel) } : {}),
 		...(nested && asText(step.skipsWhen) ? { skipsWhen: asText(step.skipsWhen) } : {}),
 	}));
+}
+
+/**
+ * The table of a step: its columns (`tableColumns`), the input after whose row it is shown (`tableAfter`), its condition
+ * (`tableWhen`), the column of its citations (`tableCiteColumn`, 1 by default) and its rows (`[[tableRows]]`), each
+ * with its `cells`, `tooltip` and `cite`.
+ */
+function stepTable(step: TomlValue): IModelStepTable {
+	const citeColumn = typeof step.tableCiteColumn === 'number' && Number.isInteger(step.tableCiteColumn) && step.tableCiteColumn >= 1 ? step.tableCiteColumn : 1;
+	return {
+		...(asName(step.tableAfter) ? { after: asName(step.tableAfter) } : {}),
+		...(asText(step.tableWhen) ? { when: asText(step.tableWhen) } : {}),
+		columns: asTexts(step.tableColumns),
+		citeColumn,
+		rows: asTables(step.tableRows).map(row => ({
+			cells: asTexts(row.cells),
+			...(asText(row.tooltip) ? { tooltip: asText(row.tooltip) } : {}),
+			...(asText(row.cite) ? { cite: asText(row.cite) } : {}),
+		})),
+	};
 }
 
 /**

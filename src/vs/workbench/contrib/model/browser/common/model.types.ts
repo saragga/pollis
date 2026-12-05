@@ -539,6 +539,8 @@ export interface IModelStep {
 	readonly actions: readonly IModelAction[];
 	/** The files the step's code writes, drawn on their page image under its code. */
 	readonly views?: readonly IModelStepView[];
+	/** A table of the step, as the models its code runs, shown with its inputs. */
+	readonly table?: IModelStepTable;
 	/**
 	 * Its sub-steps (`[[steps.substeps]]`), numbered 2.1, 2.2... inside its pane, each with its inputs, code, views and
 	 * actions, run after the steps before them as the steps are.
@@ -556,6 +558,28 @@ export interface IModelStep {
 	readonly skipsLabel?: string;
 	/** The condition on the inputs under which that way around them is open, and drawn; by default, always. */
 	readonly skipsWhen?: string;
+}
+
+/**
+ * The table of a step (`tableColumns`, `[[steps.tableRows]]`): shown after the row of its input `after`, else before its
+ * inputs, while its condition `when` on the inputs holds; each row's citation after its cell in the column `citeColumn`
+ * (counted from 1).
+ */
+export interface IModelStepTable {
+	readonly after?: string;
+	readonly when?: string;
+	readonly columns: readonly string[];
+	readonly citeColumn: number;
+	readonly rows: readonly IModelStepTableRow[];
+}
+
+/** A row of the table of a step: its cells, names in backticks in their yellow, its tooltip, and the work it cites (`cite`). */
+export interface IModelStepTableRow {
+	readonly cells: readonly string[];
+	readonly tooltip?: string;
+	readonly cite?: string;
+	/** That work as the row cites it, made by the build from `cite`: its authors and year, and its link. */
+	readonly citation?: { readonly text: string; readonly url?: string };
 }
 
 /** A badge of a step (`[[steps.badges]]`): its words, shown while its condition on the inputs holds. */

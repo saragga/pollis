@@ -11,7 +11,7 @@ import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectio
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
 import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs } from './stepsFlowchart.js';
-import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
+import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 
 /**
@@ -216,7 +216,7 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 			</div>`;
 }
 
-function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false): string {
+function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false, after?: { readonly input: string; readonly html: string }): string {
 	const rows: IModelInput[][] = [];
 	// An input shown beside a choice of a radio input has no row of its own
 	const beside = inputsBesideChoices(inputs);
@@ -227,7 +227,17 @@ function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false):
 		rows[rows.length - 1].push(input);
 	}
 	// A row whose first input asks for a separator has a line above it
-	return rows.map(r => `\t\t<div class="form-row${r[0].separator ? ' separated' : ''}">\n${r.map(input => buildInputHtml(input, inputs, previewBeside)).join('\n')}\n\t\t</div>`).join('\n');
+	// What is shown after the row of the input `after.input`, as the table of a step
+	return rows.map(r => `\t\t<div class="form-row${r[0].separator ? ' separated' : ''}">\n${r.map(input => buildInputHtml(input, inputs, previewBeside)).join('\n')}\n\t\t</div>`
+		+ (after && r.some(input => input.id === after.input) ? `\n${after.html}` : '')).join('\n');
+}
+
+/** The table of a step: shown while its condition holds, the names in backticks in their yellow, each row's citation in its column. */
+function stepTableHtml(table: IModelStepTable): string {
+	const head = table.columns.map(column => `<th>${htmlEsc(column)}</th>`).join('');
+	const body = table.rows.map(row => `<tr${row.tooltip ? ` title="${htmlEsc(row.tooltip)}"` : ''}>${row.cells.map((cell, index) =>
+		`<td>${namesLabelHtml(cell)}${row.citation && index === table.citeColumn - 1 ? ` ${citationHtml(row.citation)}` : ''}</td>`).join('')}</tr>`).join('\n');
+	return `<table class="matrix step-table"${table.when ? ` data-step-when="${htmlEsc(table.when)}"` : ''}><thead><tr>${head}</tr></thead><tbody>\n${body}\n</tbody></table>`;
 }
 
 /** The `tabs` inputs: a hidden select (read like any other) driven by a row of tabs above the code box. */
@@ -249,6 +259,8 @@ const TIME_ARROW_CSS = `${compareCss}
 		table.matrix { border-collapse: collapse; margin: 4px 0 18px 0; font-size: 12px; }
 		table.matrix th, table.matrix td { text-align: left; vertical-align: top; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--vscode-widget-border); }
 		table.matrix th { font-weight: 600; color: var(--vscode-descriptionForeground); }
+		/* A step's table among its inputs, as the models a step runs */
+		table.step-table { margin: 2px 0 10px 0; }
 		.step-pane h4 { font-size: 13px; font-weight: 600; margin: 14px 0 4px 0; }
 		.step-pane ul { margin: 0; padding-left: 20px; }
 		.step-pane li { margin: 3px 0; line-height: 1.45; }
@@ -338,10 +350,17 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 	const previewInput = step.inputs.find(input => input.preview && input.fileTypes?.length && !input.kind);
 	const views = (step.views ?? []).map((view, index) => ({ view, html: stepViewHtml(view, `${key}-view-${index + 1}`) }));
 	const beside = [...previewInput ? [filePreviewHtml(previewInput)] : [], ...views.filter(({ view }) => view.beside).map(({ html }) => html)];
+	// The step's table, after the row of its input, else before the inputs
+	const table = step.table ? stepTableHtml(step.table) : '';
+	const tableAfter = step.table?.after;
+	const after = tableAfter && step.inputs.some(input => input.id === tableAfter) ? { input: tableAfter, html: table } : undefined;
+	if (table && !after) {
+		parts.push(table);
+	}
 	if (beside.length) {
-		parts.push(`<div class="scaffold-inputs with-preview">\n<div class="scaffold-inputs-fields">\n${buildInputsHtml(step.inputs, !!previewInput)}\n</div>\n<div class="scaffold-inputs-beside">\n${beside.join('\n')}\n</div>\n</div>`);
+		parts.push(`<div class="scaffold-inputs with-preview">\n<div class="scaffold-inputs-fields">\n${buildInputsHtml(step.inputs, !!previewInput, after)}\n</div>\n<div class="scaffold-inputs-beside">\n${beside.join('\n')}\n</div>\n</div>`);
 	} else if (step.inputs.length) {
-		parts.push(`<div class="scaffold-inputs">\n${buildInputsHtml(step.inputs)}\n</div>`);
+		parts.push(`<div class="scaffold-inputs">\n${buildInputsHtml(step.inputs, false, after)}\n</div>`);
 	}
 	// What the inputs give at once, between the inputs and the code: a network's layers from the VGSL written, the
 	// characters of a transcription counted

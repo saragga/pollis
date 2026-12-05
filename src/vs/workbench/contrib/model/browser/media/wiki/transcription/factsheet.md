@@ -53,6 +53,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | **Document description** (`.description.json`) | Written | By Step 3.10, next to the page image or the folder: the source and licence of the pages, their language, script and period, the reference of the benchmark, the lines read and the recognition model |
 | **Comparison file** (`transcription.comparison.json`) | Written | By Step 4.1, in the folder of the pages: for each page, the text read and its ground truth in runs that match the other text or not, with its character and word error rates, and the rates of all the pages |
 | **Another system's transcription** (`.xml` or `.txt`), or a folder of them | Read | By Step 5.1, which is optional: the same pages transcribed by another system, in ALTO or PAGE files or text files named after the page images |
+| **Kraken's files** (folder `kraken-7.2`) | Written | By Step 5.1, in the folder of the pages, when Reference Implementation is Kraken 7.2: for each page, the lines BLLA found and CATMuS Medieval 1.6.2 read, both run by Kraken 7.2 (`.kraken.alto.xml`); when Step 3.7 read the benchmark's lines, a copy of each file of the benchmark and what CATMuS Medieval 1.6.2, run by Kraken 7.2, read on its lines (`.kraken-benchmark.alto.xml`), in the Layout Format of Step 2.8, ALTO or PAGE (`.page.xml`) |
 | **Systems compared** (`transcription.systems.json`) | Written | By Step 5.5, in the folder of the pages: the character and word error rates of the systems compared, over the pages and over the lines of Step 5.2, with each of those lines and what every system read, shown in Error Rates by System and Line by Line |
 | **Line images for the vision-language models** (folder `vision`) | Written | By Step 5.2, in the folder of the pages: the line images (`line-01.png`, ...), `lines.json` (the page and line of each, without its text), `instructions.txt` and `TASK.md` |
 | **Readings of the vision-language models** (`readings.<model>.json`, `readings.json`) | Written | In the folder `vision`: by Step 5.3 for each local model, and by the coding agent of Step 5.4 |
@@ -63,37 +64,60 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | Function | Task |
 |---|---|
 | `page_files(path)` | The pages of a document: the file, or the images of a folder in the order of their names, digits taken as numbers |
+| `pages_folder(path)`, `document_path(path)` | The folder of the pages, where the files of the document are written, and the name the files of the whole document start with, for Steps 1.1 and 3.10 |
+| `mirror_pages(images, folder)` | Each page turned over, left and right swapped, for mirror writing, for Step 1.1 |
+| `write_description(path, description)` | The description of the document, as TOML (`document.toml`, Steps 1.1 and 1.2) or JSON (`.description.json`, Step 3.10) |
+| `transcription_format(path)` | The format of the files of the benchmark, ALTO XML, PAGE XML or plain text, read from them, for Step 1.2 |
 | `model_path(:default_segmentation)`, `model_path(:catmus_medieval)` | The file of a published model, downloaded the first time and checked by its SHA-256 checksum |
 | `model_specification(path)` | The architecture of a model read from its file without its weights: its task, its VGSL specification, each layer with what it computes and whether Seshat.jl computes it, and its alphabet or the kinds of object it finds, for Steps 2.1 to 2.3 and 3.1 to 3.3 |
-| `write_vgsl_summary(path, vgsl)` | The layers of the network a VGSL specification describes, built without weights, each with its number of weights and the shape of its output, for the windows of Steps 2.2 and 3.2 |
+| `show_layers(specification)`, `written_vgsl(text, specification)` | A model's VGSL specification and each of its layers, printed, and the VGSL code of the field, or the model's own when the field is empty, for Steps 2.2 and 3.2 |
+| `show_rules(specification)` | The height and colours of a model's input, and the maps or labels of its output, printed, for Steps 2.3 and 3.3 |
+| `write_vgsl_summary(path, vgsl, specification; name)` | The layers of the network a VGSL specification describes, built without weights, each with its number of weights and the shape of its output, for the windows of Steps 2.2 and 3.2 |
 | `load_segmenter(path)` | A segmentation model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 2.4 |
-| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 3.4; a model of Tesseract from its `.traineddata` file, for Step 5.1 |
-| `load_tesseract(languages)` | A model of Tesseract for one language or script of tessdata_best, or several joined by +, downloaded the first time, for Step 3.1 |
-| `tesseract_specification(model)` | What the file of each model of Tesseract holds: its version, its network when the version gives it, whether it has a lexicon, and its characters, for Step 3.1 |
-| `TesseractSegmenter()` | Tesseract's layout analysis, which `segment` runs in Step 2.7 when it is chosen in Step 2.1 |
+| `load_model(path)` | A recognition model from its `.mlmodel` or `.safetensors` file, with its weights, for Step 3.4; a model Tesseract runs from its `.traineddata` file, for Step 5.1 |
+| `load_tesseract(languages)` | A model of tessdata_best, which Tesseract runs, for one language or script, or several joined by +, downloaded the first time, for Step 5.1 |
+| `TesseractSegmenter()` | Tesseract's layout analysis, which `segment` runs in Step 5.1 when Tesseract (Smith, 2009) is chosen |
 | `save_model(path, model)` | A recognition model saved as a `.safetensors` or `.mlmodel` file |
 | `write_model_summary(path, model; source)` | The layers and alphabet of a recognition model, or the layers and kinds of object of a segmentation model, with its tensors and its row of the Model Metadata Table, as JSON, for the windows of Steps 2.4 to 2.6 and 3.4 to 3.6 |
+| `show_tensors(tensors)`, `show_record(record)` | A model's tensors, and the main entries of its row of the Model Metadata Table, printed, for Steps 2.4, 2.5, 3.4 and 3.5 |
 | `weight_tensors(model)` | The tensors of a model's weights, each with its name as Kraken names it, its shape in PyTorch's order, its type (F32) and its count of numbers, for Steps 2.4 and 3.4 |
 | `write_rules_summary(path, file)` | What a model takes and gives, read from its file without its weights: the height and colours of its input, and its alphabet or the kinds of object it finds, for Steps 2.3 and 3.3 |
 | `model_record(model; source)` | A model as one row: its label, the languages and lines it was trained on, its references, its accuracy in training and each setting of its training, every entry of its metadata even when empty, as Steps 2.5 and 3.5 keep it in PollisATR |
 | `read_image(path)` | The page image, read by Step 2.7 to find its lines |
 | `segment(segmenter, image; text_direction)` | The text lines and regions of a page image, in reading order; with Tesseract's layout analysis, its blocks and lines, each line with its baseline and box |
-| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of Step 2.8, in ALTO or PAGE XML |
-| `read_page(path)` | The image and text lines of an ALTO or PAGE file |
-| `recognise(model, page; base_direction, colours = false)` | The text of each line, read on Julia's threads, for Step 3.8 |
-| `ink_colours(model, page, predictions; red_share)` | The colour of the ink of each word read, red, black, or black struck through in red, measured on the page image in colour without reading the lines again, for Step 3.9 |
-| `write_predictions(path, page, predictions)` | The results file of Step 3.10 |
+| `segment_pages(segmenter, files, images; text_direction)` | The lines found on each page, by `segment`, for Step 2.7 |
+| `write_lines(files, segmentations; format)` | The lines file of each page, by `write_alto` or `write_page_xml`, in ALTO or PAGE XML, for Step 2.8 |
+| `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | A lines file, in ALTO or PAGE XML |
+| `read_page(path)`, `read_pages(files)` | The image and text lines of an ALTO or PAGE file, or of each of several, for Step 3.7 |
+| `layout_files(path)` | The ALTO and PAGE files of a benchmark, which give its lines, for Steps 3.7 and 4.2 |
+| `recognise(model, page; base_direction, colours = false)`, `recognise_pages(model, pages; base_direction)` | The text of each line of a page, or of each page, read on Julia's threads, for Step 3.8 |
+| `ink_colours(model, pages, predictions; red_share)` | The colour of the ink of each word read, red, black, or black struck through in red, measured on the page image in colour without reading the lines again, for Step 3.9 |
+| `write_transcriptions(files, pages, predictions)` | Beside each lines file, the results file and the lines file with the text read, by `write_predictions` and `write_texts`, for Step 3.10 |
+| `write_plain_text(path, pages, predictions)`, `show_transcription(pages, predictions)` | The text read on all the pages, written to the text file of Step 3.10, or printed by The Text Read |
+| `write_predictions(path, page, predictions)` | The results file of a page |
 | `write_texts(source, destination, predictions)` | The text file of Step 3.10: the lines file `source` with the text read, word by word |
 | `write_tex(path, pages, predictions)` | The LaTeX file of Step 3.10 |
 | `transcribed_pages(path)` | The lines of each page of a ground truth, or of another program's transcription, by the name of its image, for Steps 1.2 and 5.1 |
 | `compare_pages(pages, predictions, truth)` | The pages read beside their ground truth, and the pages left out because their ground truth leaves lines empty, for Step 4.1 |
-| `write_comparison(path, pages; left_out)` | The comparison file of Step 4.1 |
+| `write_comparison(path, pages; left_out)`, `show_left_out(left_out)` | The comparison file of Step 4.1, and the pages left out, printed |
+| `show_error_rates(compared)` | The character and word error rates of each page compared and of all of them, printed, for Step 4.2 |
+| `compared_readings(compared)`, `ground_truth_pages(files; stems)` | The pages compared as two readings, the text read and the benchmark, and the pages of the benchmark whose lines can be read again, for Step 4.2 |
 | `error_rates(read, truth)` | The character and word error rates of a text read against its ground truth, with the counts they come from, for Steps 4.2, 4.3 and 5.5 |
+| `page_stem(name)` | The name of a page image without its folder and extension, under which a page, its benchmark and every reading of it are matched, for Steps 4.2 to 5.5 |
+| `page_readings(pages)`, `model_readings(model, pages; base_direction)` | A reading, the text of each line under its page's name: from pages or their ALTO or PAGE files, or read by a recognition model on the lines of the pages given, for Steps 4.3 and 5.1 |
+| `add_reading!(readings, line_readings, name, reading)` | A reading added to those compared, in place of one of the same name, and line by line when it read the benchmark's lines, for Steps 4.3 and 5.1 to 5.4 |
+| `by_line(readings)` | A reading line by line, each line's text under its page's name and number, for Steps 4.3, 5.1 and 5.5 |
+| `system_rates(readings, truth)`, `show_rates(rows)` | The character and word error rates of each reading against the benchmark, over the pages, or the lines of Step 5.2, it shares with it, and the table they make, for Steps 4.3 and 5.5 |
+| `compare_systems(path, systems, truth; line_systems, vision_systems, lines, line_truth)` | The error rates of every system, printed and written to the file of Step 5.5, with, for the lines of Step 5.2, each system's reading |
+| `kraken_pages(images, folder; format)` | BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2 in Python, on the page images, writing ALTO or PAGE files; Python, Kraken 7.2 and PyTorch are installed the first time by `CondaPkg`, for Step 5.1 |
+| `kraken_readings(files, folder; format)` | CATMuS Medieval 1.6.2, run by Kraken 7.2, on the lines of the benchmark's ALTO or PAGE files, for Step 5.1 |
 | `line_scores(found, truth; threshold)` | The lines found against the lines of a ground truth, matched by the intersection over union of their outlines: matched, missed, extra, split and merged, precision, recall and F1, for Step 4.4 |
-| `confusions(read, truth)` | Each character of a ground truth read as another, missed, or read where there is none, with how many times, the most frequent first, for Step 4.5 |
+| `confusions(compared)` | Each character of a ground truth read as another, missed, or read where there is none, with how many times, the most frequent first, for Step 4.5 |
 | `write_line_images(folder, pages; instructions, count)` | A sample of the lines of a ground truth cut out as images, with the instructions every vision-language model receives, for Step 5.2 |
+| `line_image_count(folder)`, `show_line_images(lines, folder)` | How many line images Step 5.2 wrote, an error when none, and each with its page and line, printed, for Steps 5.2 to 5.4 |
 | `vision_read(url, folder)` | The line images of a folder read by a vision-language model behind an OpenAI-compatible API, such as a llama-server of Pollis, for Step 5.3 |
 | `line_readings(folder, file)` | The readings of the line images of a folder by page and line, written by a coding agent or by `vision_read`, for Steps 5.3 and 5.4 |
+| `show_line_readings(readings, lines, truth)` | The first line images, each with its reading and the benchmark's text, printed, for Steps 5.3 and 5.4 |
 
 ## References
 
@@ -103,7 +127,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 
 <a id="ref-Kie2020a"></a>Kiessling, B. (2020). A Modular Region and Text Line Layout Analysis System. In *2020 17th International Conference on Frontiers in Handwriting Recognition (ICFHR)*, 313–318. IEEE. [doi:10.1109/ICFHR2020.2020.00064](https://doi.org/10.1109/ICFHR2020.2020.00064)
 
-<a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Kraken recognition model, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
+<a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
 
 ## See Also
 - [Beyond CATMuS Medieval](beyond-catmus.md)
