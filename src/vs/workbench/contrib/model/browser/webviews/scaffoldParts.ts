@@ -128,7 +128,12 @@ function radioGroupHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label.replace(/`/g, ''))}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
 	const radios = options.map(o => {
 		const beside = o.input ? inputs.find(i => i.id === o.input && i.kind !== 'radio') : undefined;
-		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="radio-label">${namesLabelHtml(o.label)}</span>${o.citation ? ` ${citationHtml(o.citation)}` : ''}</label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
+		// A label that is its citation links to the work, with no citation after it
+		const label = o.citeAsLabel && o.citation?.url
+			? `<a class="cite-link" href="${htmlEsc(o.citation.url)}" title="${htmlEsc(o.citation.url)}">${htmlEsc(o.label)}</a>`
+			: namesLabelHtml(o.label);
+		const cited = o.citation && !(o.citeAsLabel && o.citation.url) ? ` ${citationHtml(o.citation)}` : '';
+		return `\t\t\t\t\t<div class="radio-line"><label class="radio-option"><input type="radio" name="radio-${input.id}" value="${htmlEsc(o.value)}"${o === chosen ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="radio-label">${label}</span>${cited}</label>${beside ? buildInputHtml(beside, inputs, previewBeside, false) : ''}</div>`;
 	}).join('\n');
 	return `<div class="radio-group" role="radiogroup" aria-label="${htmlEsc(input.label)}">
 					${select}

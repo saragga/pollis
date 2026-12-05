@@ -36,9 +36,10 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 	const chooseFolder = input.folders
 		? `<button class="action choose-file-btn" data-input="${input.id}" data-folder="true"${runs}>${htmlEsc(input.chooseFolderLabel || localize('scaffoldViews.chooseFolder', "Choose a Folder..."))}</button>`
 		: '';
+	const buttons = (input.buttons ?? []).map(button => `<button class="action command-btn" data-command="${htmlEsc(button.command)}" data-args="${htmlEsc(button.args ?? '')}"${button.tooltip ? ` title="${htmlEsc(button.tooltip)}"` : ''}>${htmlEsc(button.label)}</button>`).join('');
 	return `<div class="input-with-action file-input">
 					<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-file-input="${input.id}"${runs}>
-					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}"${runs}>${ok}</button><button class="action choose-file-btn" data-input="${input.id}"${runs}>${choose}</button>${chooseFolder}</span>
+					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}"${runs}>${ok}</button><button class="action choose-file-btn" data-input="${input.id}"${runs}>${choose}</button>${chooseFolder}${buttons}</span>
 				</div>
 				<div class="small file-status" data-file-status="${input.id}"></div>${input.preview && !previewBeside ? `
 				${filePreviewHtml(input)}` : ''}`;
@@ -1069,6 +1070,12 @@ export function stepViewJs(): string {
 		document.querySelectorAll('[data-run-input]').forEach(function(field) {
 			field.addEventListener('keydown', function(event) {
 				if (event.key === 'Enter') { event.preventDefault(); runStepOf(field); }
+			});
+		});
+		// A button after Choose... that runs a command of Pollis, which the handler runs only when the panel declares it
+		document.querySelectorAll('.command-btn').forEach(function(button) {
+			button.addEventListener('click', function() {
+				vscode.postMessage({ command: 'runCommand', id: button.dataset.command, args: button.dataset.args || '' });
 			});
 		});
 		document.querySelectorAll('.choose-file-btn').forEach(function(button) {

@@ -176,6 +176,18 @@ export interface IModelInputOption {
 	readonly cite?: string;
 	/** That work as the choice cites it, made by the build from `cite`: its authors and year, and its link. */
 	readonly citation?: { readonly text: string; readonly url?: string };
+	/** In a `radio` input, the label is itself the citation of `cite`, as `Kiessling (2020)`, a link to the work, with no citation after it. */
+	readonly citeAsLabel?: boolean;
+}
+
+/** A button beside a file input that runs a command of Pollis, as Browse ATR Models... beside the model file of Transcription. */
+export interface IModelInputButton {
+	readonly label: string;
+	/** The id of the command it runs. */
+	readonly command: string;
+	readonly tooltip?: string;
+	/** The argument of the command, written as JSON, as `{"community": "ocr_models"}`. */
+	readonly args?: string;
 }
 
 /**
@@ -243,6 +255,8 @@ export interface IModelInput {
 	 * file picker. The code reads it as `expanduser(raw"{{id}}")`.
 	 */
 	readonly fileTypes?: string[];
+	/** Buttons after Choose... of a file input, each running a command of Pollis. */
+	readonly buttons?: readonly IModelInputButton[];
 	/**
 	 * The folder of the default file of a file input, as `folder` names one (`data/examples`): in the open Pollis
 	 * Cabinet, otherwise in Pollis's own folder (~/.pollis). The default, a name, is shown in grey.

@@ -10,6 +10,7 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
+import { WebviewInput } from '../../../webviewPanel/browser/webviewEditorInput.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../../notebook/common/notebookKernelService.js';
 import { ILanguageService } from '../../../../../editor/common/languages/language.js';
@@ -40,9 +41,25 @@ export interface IScaffoldPanel {
 	readonly apiKey?: IApiKeyProvider;
 }
 
-/** Open a scaffold panel, optionally on a given model toggle and with some of its inputs set, by their ids. */
+/** The panel of each id opened last and still open, which a request to set its inputs sets in place of opening another. */
+const lastOpened = new Map<string, WebviewInput>();
+
+/**
+ * Open a scaffold panel, optionally on a given model toggle and with some of its inputs set, by their ids. With inputs,
+ * the panel of the same id opened last, when it is still open, is shown with them set, as Use in Transcription of
+ * Browse ATR Models sets the models of the Transcription panel it was opened from.
+ */
 export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffoldPanel, initialModel?: string, initialInputs?: Readonly<Record<string, string>>): void {
-	const webviewInput = accessor.get(IWebviewWorkbenchService).openWebview(
+	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
+	const open = lastOpened.get(panel.id);
+	if (initialInputs && open && !open.isDisposed()) {
+		webviewWorkbenchService.revealWebview(open, open.group ?? -1, false);
+		for (const [input, value] of Object.entries(initialInputs)) {
+			open.webview.postMessage({ command: 'setInputValue', input, value });
+		}
+		return;
+	}
+	const webviewInput = webviewWorkbenchService.openWebview(
 		{
 			title: panel.title,
 			options: { retainContextWhenHidden: true },
@@ -56,6 +73,12 @@ export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffold
 	);
 
 	webviewInput.webview.setHtml(panel.html());
+	lastOpened.set(panel.id, webviewInput);
+	webviewInput.webview.onDidDispose(() => {
+		if (lastOpened.get(panel.id) === webviewInput) {
+			lastOpened.delete(panel.id);
+		}
+	});
 
 	registerScaffoldWebviewHandlers(
 		webviewInput,

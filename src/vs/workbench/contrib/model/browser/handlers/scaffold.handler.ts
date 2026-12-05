@@ -358,6 +358,7 @@ export function registerScaffoldWebviewHandlers(
 				break;
 			case 'takeFile':
 			case 'chooseFile':
+			case 'runCommand':
 			case 'stepViews':
 				await stepFiles.handle(msg);
 				break;

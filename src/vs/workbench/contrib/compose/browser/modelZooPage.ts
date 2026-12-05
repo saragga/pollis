@@ -19,7 +19,7 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IModelPaper } from '../../model/browser/common/model.types.js';
-import { ReferenceLibrary, referencePaper } from '../../model/browser/common/referenceLibrary.js';
+import { citedAuthors, ReferenceLibrary, referencePaper } from '../../model/browser/common/referenceLibrary.js';
 import { parseToml, TomlValue } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
@@ -293,7 +293,8 @@ async function openModelZooPage(accessor: ServicesAccessor): Promise<void> {
 		const keys = new Set(models.flatMap(model => model.references.map(reference => reference.key)));
 		const papers: Record<string, IModelPaper> = {};
 		for (const reference of references.filter(candidate => keys.has(candidate.key))) {
-			papers[reference.key] = referencePaper(reference);
+			// Its authors as Pollis cites them: three at most, else the first and et al.
+			papers[reference.key] = { ...referencePaper(reference), authors: citedAuthors(reference) };
 		}
 		const text = rowTexts();
 		const inJulia = models.filter(model => model.julia);

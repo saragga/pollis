@@ -18,7 +18,7 @@ A search shows its first 100 records; More Results, under the table, adds the ne
 
 ## Downloading the Files of a Record
 
-Download Files saves the open files of the records ticked, each record in a folder named by its number, after saying how many files there are and their size. The files of a model of Kraken, a record whose files are `.mlmodel` files and their metadata, go in `~/.pollis/atr/models`, where Browse ATR Models lists them and Use in Transcription loads them. The files of any other record go in `zenodo` in the data folder of the Pollis Cabinet, or, without a Pollis Cabinet, in a folder chosen when asked.
+Download Files saves the open files of the records ticked, each record in a folder of its own, after saying how many files there are and their size. The files of a model of Kraken, a record whose files are `.mlmodel` files and their metadata, go in `models/atr` of the Pollis Cabinet, in a folder named after the model, as `catmus-print-large` for CATMuS-Print [Large], and each model is kept at once in PollisATR, the database of the models of automatic text recognition, with its authors, licence and page on Zenodo; Browse ATR Models lists it, and Use in Transcription loads it. The files of any other record go in a folder named by its number in `zenodo` in the data folder of the Pollis Cabinet, or, without a Pollis Cabinet, in a folder chosen when asked.
 
 A file already saved whole is not downloaded again. Cancel, on the notification that shows the progress, stops the download at once and keeps the files saved before it. Records whose access is Restricted, Embargoed or Closed have no files to download.
 

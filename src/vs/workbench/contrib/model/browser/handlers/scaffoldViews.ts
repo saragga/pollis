@@ -45,6 +45,7 @@ const SUPPLEMENT = 'vs/workbench/contrib/model/browser/media/fonts/PollisMedieva
 export type StepFilesMessage =
 	| { command: 'takeFile'; input: string; value: string }
 	| { command: 'chooseFile'; input: string; value: string; folder?: boolean }
+	| { command: 'runCommand'; id: string; args: string }
 	| { command: 'stepViews'; views: readonly { key: string; kind: string; file: string }[] };
 
 /** The outline and baseline of a text line, as points (x, y) on the image. */
@@ -520,6 +521,14 @@ export function createStepFilesWiring(
 		handle: async message => {
 			if (message.command === 'stepViews') {
 				await watchViews(message);
+				return;
+			}
+			// A button of a file input runs its command, only one the panel declares, with the argument it declares
+			if (message.command === 'runCommand') {
+				const button = inputs.flatMap(input => input.buttons ?? []).find(candidate => candidate.command === message.id && (candidate.args ?? '') === message.args);
+				if (button) {
+					await commandService.executeCommand(button.command, ...(button.args ? [JSON.parse(button.args)] : []));
+				}
 				return;
 			}
 			const input = inputs.find(candidate => candidate.id === message.input);

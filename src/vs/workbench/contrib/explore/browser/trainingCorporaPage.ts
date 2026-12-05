@@ -26,8 +26,8 @@ import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
 // Training Corpora, from Explore > Transcription > Browse Training Corpora... (explore.contribution.ts). A page of the
-// scaffold in the Minimal style: a table of the corpora of manuscripts with their transcriptions on which models of
-// automatic transcription are trained and tested, each opening at its source. It shares the Learn More of the
+// scaffold in the Minimal style: a table of the corpora of manuscripts and printed books with their transcriptions on
+// which models of automatic transcription are trained and tested, each opening at its source. It shares the Learn More of the
 // Transcription page (transcription.toml), whose Training Corpora wiki describes them.
 
 /** The command that opens the page, from Explore > Transcription > Browse Training Corpora... */
@@ -63,6 +63,18 @@ function corpora(): ICorpus[] {
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.catmusCite', "Clérice et al. (2024)"),
 			describedInUrl: 'https://inria.hal.science/hal-04453952v1/document',
+		},
+		{
+			name: 'McCATMuS',
+			url: 'https://zenodo.org/records/18926781',
+			where: 'Zenodo',
+			holds: localize('trainingCorpora.mccatmusHolds', "CATMuS Modern and Contemporary: more than 118,000 lines of handwritten, printed and typewritten documents from the 16th to the 21st century, gathered from earlier corpora, with their page images"),
+			languages: localize('trainingCorpora.mccatmusLanguages', "French, Middle French, Spanish, German, English, Italian, Latin and Occitan"),
+			transcription: localize('trainingCorpora.mccatmusTranscription', "Graphematic, brought to the CATMuS guidelines after the fact"),
+			size: '16.4 GB',
+			licence: 'CC BY 4.0',
+			describedIn: localize('trainingCorpora.mccatmusCite', "Chagué (2026)"),
+			describedInUrl: 'https://zenodo.org/records/18926781',
 		},
 		{
 			name: localize('trainingCorpora.icdarName', "ICDAR 2026 Competition Test Set"),
@@ -166,7 +178,7 @@ async function openTrainingCorporaPage(accessor: ServicesAccessor): Promise<void
 function pageHtml(): string {
 	const text = {
 		title: localize('trainingCorpora.title', "Training Corpora"),
-		intro: localize('trainingCorpora.intro', "Corpora of manuscripts with their transcriptions made by hand, on which models of automatic transcription are trained and tested. Each opens at its source, from which it is downloaded."),
+		intro: localize('trainingCorpora.intro', "Corpora of manuscripts and printed books with their transcriptions made by hand, on which models of automatic transcription are trained and tested. Each opens at its source, from which it is downloaded."),
 		hint: localize('trainingCorpora.hint', "A model reads best the text transcribed as its training corpus was: graphematic, with abbreviations as written, or semi-diplomatic, with abbreviations expanded. A model is tested on pages it was not trained on, such as those of the competition's test set."),
 		corpus: localize('trainingCorpora.corpus', "Corpus"),
 		holds: localize('trainingCorpora.holds', "What It Holds"),

@@ -321,6 +321,15 @@ export function referenceVenue(reference: IReference): string | undefined {
 	return reference.journal ?? reference.booktitle ?? reference.publisher ?? reference.institution;
 }
 
+/** The authors of a work as Pollis cites them: their surnames, two joined by and, three listed, four or more the first and et al. */
+export function citedAuthors(reference: Pick<IReference, 'authors' | 'authors_complete'>): string {
+	const surnames = (reference.authors ?? []).map(name => name.split(',')[0].trim()).filter(name => name);
+	if (surnames.length > 3 || (surnames.length && reference.authors_complete === false)) {
+		return `${surnames[0]} et al.`;
+	}
+	return surnames.length > 1 ? `${surnames.slice(0, -1).join(', ')} and ${surnames[surnames.length - 1]}` : surnames[0] ?? '';
+}
+
 /** A work as a panel lists it. */
 export function referencePaper(reference: IReference): IModelPaper {
 	const authors = (reference.authors ?? []).join('; ');

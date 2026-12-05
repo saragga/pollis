@@ -10,11 +10,11 @@ The Transcription panel reads manuscript pages with Seshat.jl, a Julia package f
 | **Published on** | Zenodo, [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839) |
 | **Licence** | Creative Commons Attribution 4.0 (CC BY 4.0) |
 | **Kind of model** | Recognition model, a file of 16 MB (`catmus-medieval-1.6.0.mlmodel`) |
-| **Languages of its training data** | Old and Middle French, Latin, Spanish and other languages of Spain, Italian |
+| **Languages of its training data** | Latin, Old French, Middle French, Italian, Castilian, Catalan, Navarrese |
 | **Transcription** | Graphematic: abbreviations not expanded, each diacritic a character of its own (NFD) |
 | **Input** | A line image in grey, scaled to 120 pixels high |
 | **Network** | Four convolutions, three bidirectional LSTM layers of 200 units, 252 outputs |
-| **Downloaded to** | Seshat.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
+| **Downloaded to** | A folder named after it in `models/atr` of the Pollis Cabinet, once, checked by its SHA-256 checksum |
 
 ## Default Segmentation Model
 
@@ -27,7 +27,7 @@ The Transcription panel reads manuscript pages with Seshat.jl, a Julia package f
 | **Input** | A page image in colour, scaled to 1,800 pixels high |
 | **Network** | Six convolutions, four bidirectional LSTM layers of 32 units, four output maps |
 | **Output** | Baselines, the starts and ends of lines, and text regions |
-| **Downloaded to** | Seshat.jl's scratch space in the Julia depot, once, checked by its SHA-256 checksum |
+| **Downloaded to** | A folder named after it in `models/atr` of the Pollis Cabinet, once, checked by its SHA-256 checksum |
 
 ## The CATMuS Medieval Dataset
 

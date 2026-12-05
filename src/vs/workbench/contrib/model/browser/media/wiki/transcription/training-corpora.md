@@ -1,6 +1,6 @@
 # Training Corpora
 
-The Training Corpora page, in Explore > Transcription > Browse Training Corpora..., lists corpora of manuscripts with their transcriptions made by hand, on which models of automatic transcription are trained and tested. Each corpus opens at its source, from which it is downloaded.
+The Training Corpora page, in Explore > Transcription > Browse Training Corpora..., lists corpora of manuscripts and printed books with their transcriptions made by hand, on which models of automatic transcription are trained and tested. Each corpus opens at its source, from which it is downloaded.
 
 ## What a Training Corpus for Automatic Transcription Holds
 
@@ -11,6 +11,7 @@ A training corpus for automatic transcription, its ground truth, holds page imag
 | Corpus | Source | Transcription | Licence |
 |---|---|---|---|
 | **CATMuS Medieval** | Hugging Face | Graphematic, under the CATMuS guidelines | CC BY 4.0 |
+| **McCATMuS** | Zenodo | Graphematic, brought to the CATMuS guidelines after the fact | CC BY 4.0 |
 | **ICDAR 2026 Competition Test Set** | Zenodo | Graphematic, under the CATMuS guidelines | CC BY 4.0 |
 | **TRIDIS** | Hugging Face | Semi-diplomatic: abbreviations expanded | MIT |
 | **PERO Layout Dataset** | Zenodo | Layout of the pages | CC BY 4.0 |
@@ -18,6 +19,10 @@ A training corpus for automatic transcription, its ground truth, holds page imag
 ## The Test Set of the ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition
 
 The ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition (CMMHWR26) tests how well models of automatic transcription read manuscripts in languages they were and were not trained on, in three tasks ([Clérice and Kiessling (2026)](#ref-CK2026a)). Task 1 tests manuscripts in eight Romance languages, the languages of the competition's training set: Castilian, Catalan, French, Galician, Italian, Latin, Navarrese and Venetian. Task 2 tests manuscripts in Occitan, a Romance language absent from the training set. Task 3 tests manuscripts in Czech, a language of another family, in hands like those of the training set. The test set was first published without its transcriptions, for the competition, and then with them, so that any model can be scored on it.
+
+## McCATMuS, the CATMuS Corpus of Modern and Contemporary Documents
+
+McCATMuS (CATMuS Modern and Contemporary) gathers more than 118,000 lines of documents from the 16th to the 21st century: handwritten, printed and typewritten, mostly in French, with Middle French, Spanish, German, English, Italian, Latin and Occitan. It joins earlier corpora of several projects, among them corpora of printed books of the 16th, 17th and 18th centuries, and brings their transcriptions to the CATMuS guidelines after the fact, so that they can be used together. Each line keeps its date, its language, its kind of writing (handwritten, printed or typewritten), its genre and the project it comes from, so that a model can be tested on one kind of writing or one century at a time. Its curator has also published on Zenodo a recognition model of Kraken trained on it, also named McCATMuS. It continues, for later documents and for print, what CATMuS Medieval does for manuscripts up to the 16th century.
 
 ## The TRIDIS Corpus of Documentary Manuscripts
 

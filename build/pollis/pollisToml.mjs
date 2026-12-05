@@ -544,6 +544,7 @@ function stepInputs(value         )                {
 					...(option.disabled === true ? { disabled: true } : {}),
 					...(kind === 'radio' && asName(option.input) ? { input: asName(option.input) } : {}),
 					...(kind === 'radio' && asText(option.cite) ? { cite: asText(option.cite) } : {}),
+					...(kind === 'radio' && option.citeAsLabel === true ? { citeAsLabel: true } : {}),
 				})),
 			} : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
@@ -560,6 +561,15 @@ function stepInputs(value         )                {
 			...(asText(input.defaultFolder) ? { defaultFolder: asText(input.defaultFolder) } : {}),
 			...(asText(input.chooseFrom) ? { chooseFrom: asText(input.chooseFrom) } : {}),
 			...(asText(input.chooseLabel) ? { chooseLabel: asText(input.chooseLabel) } : {}),
+			// Buttons after Choose... that run a command, with its argument as JSON
+			...(asTables(input.buttons).some(button => asText(button.label) && asText(button.command)) ? {
+				buttons: asTables(input.buttons).filter(button => asText(button.label) && asText(button.command)).map(button => ({
+					label: asText(button.label),
+					command: asText(button.command),
+					...(asText(button.tooltip) ? { tooltip: asText(button.tooltip) } : {}),
+					...(asText(button.args) ? { args: asText(button.args) } : {}),
+				})),
+			} : {}),
 			...(input.preview === true ? { preview: true } : {}),
 			...(/^https:\/\//.test(asText(input.downloadUrl)) ? { downloadUrl: asText(input.downloadUrl) } : {}),
 			// A file input that also takes a folder of pages, the label of its Choose a Folder..., and the pages of a default folder

@@ -12,7 +12,8 @@ import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
  * The Catalogue style of the scaffold: a page whose middle is a table of things to browse, filter and pick from, as
  * Model Zoo lists the models of PollisCompetitions.jl. Search finds rows by their words; Filter by shows the values of a
  * column, to tick those to keep, and a value in a cell filters by it when clicked; a heading sorts the rows; Expand
- * shows a row's details under it; the pager shows them some rows at a time. With `actions`, a tick box picks each row,
+ * shows a row's details under it; the pager shows them some rows at a time. With `groups`, a line of headings over
+ * those of the columns names each group of them. With `actions`, a tick box picks each row, under the heading Select,
  * and a row of buttons acts on those picked. The page's handler reads its data and sends it as rows of cells
  * (`ICatalogueState`); the page draws them, the same on every catalogue.
  */
@@ -27,6 +28,16 @@ export interface ICatalogueColumn {
 	readonly kind?: 'title' | 'number';
 	/** Offered by Filter by: the values of its tags, or its text when it has none. */
 	readonly filter?: boolean;
+	/** The id of the group of `groups` it is in, whose heading spans the columns of the group next to each other. */
+	readonly group?: string;
+}
+
+/** A group of columns of a catalogue, its heading over theirs. */
+export interface ICatalogueColumnGroup {
+	readonly id: string;
+	readonly label: string;
+	/** Said when the pointer is on its heading. */
+	readonly hint: string;
 }
 
 /** A value of a cell that filters by itself when clicked. */
@@ -51,6 +62,8 @@ export interface ICatalogueCell {
 	readonly hint?: string;
 	/** What it sorts by, when not its text or number. */
 	readonly sort?: string | number;
+	/** A page its text links to, as the paper that documents a model, opened in Pollis's browser. */
+	readonly url?: string;
 }
 
 /** A line of a row's details: what it is (greyed), its text, and a link after it. */
@@ -114,6 +127,8 @@ export interface ICataloguePage {
 	/** The page's CSS, starting with `compareCss` of compareShared.ts for the buttons of `actions`. */
 	readonly extraCss: string;
 	readonly columns: readonly ICatalogueColumn[];
+	/** The groups of the columns, whose headings make a line over those of the columns; a column in none spans both lines. */
+	readonly groups?: readonly ICatalogueColumnGroup[];
 	/** Further filters of Filter by, after those of the columns, which tags of the cells name in their `field`. */
 	readonly filters?: readonly { readonly id: string; readonly label: string; readonly hint: string }[];
 	/** The column sorted by at first; by default the title column. */
@@ -169,6 +184,9 @@ const CATALOGUE_CSS = `
 		.catalogue tr.catalogueRow:hover td, .catalogue tr.catalogueRow.opened td { background: var(--vscode-list-hoverBackground); }
 		.catalogue tr.catalogueRow.picked td { background: var(--vscode-list-inactiveSelectionBackground); }
 		.catalogue td.tickCell, .catalogue th.tickCell, .catalogue td.expandCell, .catalogue th.expandCell { width: 1%; text-align: center; }
+		/* The heading of a group of columns, over theirs, and a line under it as wide as they are */
+		.catalogue th.groupHeading { text-align: center; padding-bottom: 2px; }
+		.catalogue th.groupHeading span { display: block; padding-bottom: 2px; border-bottom: 1px solid var(--vscode-widget-border); }
 		.catalogue td.titleCell { min-width: 200px; font-size: 13px; font-weight: 600; }
 		.catalogue td.number, .catalogue th.number { text-align: right; }
 		.catalogue .muted { color: var(--vscode-descriptionForeground); }
@@ -193,6 +211,7 @@ const CATALOGUE_JS = `
 	const EXPAND_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>';
 	const RESTORE_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg>';
 	const COLUMNS = TABLE.columns;
+	const GROUPS = TABLE.groups;
 	const FILTERS = [...COLUMNS.filter(column => column.filter), ...TABLE.filters];
 	const TITLE = (COLUMNS.find(column => column.kind === 'title') || COLUMNS[0]).id;
 	const ACTIONS = TABLE.actions;
@@ -300,24 +319,45 @@ const CATALOGUE_JS = `
 		return tick;
 	}
 
+	// The headings: with groups, a line of the groups' headings over those of the columns, where the headings of Select,
+	// of the columns in no group and of Expand span both lines
 	function drawHead() {
 		const head = document.getElementById('head');
 		head.textContent = '';
+		const grouped = COLUMNS.some(column => column.group && GROUPS.some(group => group.id === column.group));
+		const top = head.appendChild(element('tr'));
+		const bottom = grouped ? head.appendChild(element('tr')) : top;
+		const spanning = node => {
+			if (grouped) { node.rowSpan = 2; }
+			return node;
+		};
+		// Select, the name of the column of the ticks
 		if (ACTIONS.length) {
-			const all = shownRows.length > 0 && shownRows.every(row => picked.has(row.id));
-			const tick = head.appendChild(element('th', 'tickCell')).appendChild(tickBox('', all, TEXT.pickAll));
-			tick.id = 'pickAll';
-			tick.title = TEXT.pickAll;
+			top.appendChild(spanning(element('th', 'tickCell', TEXT.select)));
 		}
-		if (hasDetails()) {
-			head.appendChild(element('th', 'expandCell'));
-		}
-		for (const declared of COLUMNS) {
+		COLUMNS.forEach((declared, index) => {
+			const group = declared.group && GROUPS.find(candidate => candidate.id === declared.group);
 			const heading = element('th', 'sortable' + (declared.kind === 'number' ? ' number' : ''));
 			heading.dataset.sort = declared.id;
 			heading.title = declared.hint + '. ' + TEXT.sortHint;
 			setSortArrow(heading, declared.label, declared.id === sortField, sortDescending);
-			head.appendChild(heading);
+			if (!group) {
+				top.appendChild(spanning(heading));
+				return;
+			}
+			if (index === 0 || COLUMNS[index - 1].group !== declared.group) {
+				let span = 1;
+				while (index + span < COLUMNS.length && COLUMNS[index + span].group === declared.group) { span++; }
+				const groupHeading = top.appendChild(element('th', 'groupHeading'));
+				groupHeading.colSpan = span;
+				groupHeading.title = group.hint;
+				groupHeading.appendChild(element('span', '', group.label));
+			}
+			bottom.appendChild(heading);
+		});
+		// Expand, at the end of each row
+		if (hasDetails()) {
+			top.appendChild(spanning(element('th', 'expandCell')));
 		}
 	}
 	function expandButton(row) {
@@ -338,7 +378,10 @@ const CATALOGUE_JS = `
 			td.textContent = String(cell.number);
 			return td;
 		}
-		if (cell.text) {
+		if (cell.text && cell.url) {
+			const linked = td.appendChild(link(cell.url, cell.text));
+			linked.classList.add('cellText');
+		} else if (cell.text) {
 			td.appendChild(element('span', 'cellText' + (cell.muted ? ' muted' : cell.yellow ? ' yellow' : ''), cell.text));
 		}
 		for (const value of cell.tags || []) {
@@ -351,11 +394,11 @@ const CATALOGUE_JS = `
 		if (ACTIONS.length) {
 			tr.appendChild(element('td', 'tickCell')).appendChild(tickBox(row.id, picked.has(row.id), titleOf(row)));
 		}
-		if (withDetails) {
-			tr.appendChild(element('td', 'expandCell')).appendChild(expandButton(row));
-		}
 		for (const column of COLUMNS) {
 			tr.appendChild(cellElement(column, row.cells[column.id]));
+		}
+		if (withDetails) {
+			tr.appendChild(element('td', 'expandCell')).appendChild(expandButton(row));
 		}
 		return tr;
 	}
@@ -513,14 +556,10 @@ const CATALOGUE_JS = `
 			setFilter(box.dataset.field, box.dataset.value, box.checked);
 		}
 	});
-	// A row's tick picks it; the heading's picks, or unpicks, every row the search and the filters show
+	// A row's tick picks it
 	document.getElementById('table').addEventListener('change', event => {
 		const box = event.target;
-		if (box.id === 'pickAll') {
-			const all = box.checked;
-			shownRows.forEach(row => all ? picked.add(row.id) : picked.delete(row.id));
-			render();
-		} else if (box.dataset && box.dataset.pick) {
+		if (box.dataset && box.dataset.pick) {
 			if (box.checked) { picked.add(box.dataset.pick); } else { picked.delete(box.dataset.pick); }
 			render();
 		}
@@ -614,7 +653,7 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		previous: localize('catalogue.previous', "Previous"),
 		next: localize('catalogue.next', "Next"),
 		page: localize('catalogue.page', "Page {0} of {1}"),
-		pickAll: localize('catalogue.pickAll', "Pick every row shown, or none"),
+		select: localize('catalogue.select', "Select"),
 		picked: localize('catalogue.picked', "{0} picked"),
 		pickFirst: localize('catalogue.pickFirst', "Tick the rows to act on first."),
 		sortHint: sortHint(),
@@ -623,6 +662,7 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 	};
 	const table = {
 		columns: page.columns,
+		groups: page.groups ?? [],
 		filters: page.filters ?? [],
 		actions: page.actions ?? [],
 		sortColumn: page.sortColumn ?? '',
@@ -663,7 +703,7 @@ ${page.headHtml ?? ''}
 		<div class="chips" id="chips"></div>${actionsHtml}
 	</div>
 	<table class="stickyHead" id="table" hidden>
-		<thead><tr id="head"></tr></thead>
+		<thead id="head"></thead>
 		<tbody id="rows"></tbody>
 	</table>
 	<p class="hint" id="note" hidden></p>

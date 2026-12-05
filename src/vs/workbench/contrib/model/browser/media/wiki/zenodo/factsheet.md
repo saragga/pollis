@@ -30,6 +30,8 @@ The rows come in Zenodo's order at first; a heading sorts them. Filter by offers
 
 ## What the Details of a Record on Zenodo Repository Show
 
+Expand, at the end of a row of Zenodo Repository, shows the details of a record:
+
 | Detail | What it gives |
 |---|---|
 | Authors | Every author, when there are several |
@@ -45,7 +47,7 @@ The rows come in Zenodo's order at first; a heading sorts them. Filter by offers
 
 | Records | Folder |
 |---|---|
-| Models of Kraken: `.mlmodel` files with their metadata | `~/.pollis/atr/models/<record number>` |
+| Models of Kraken: `.mlmodel` files with their metadata, each also kept in PollisATR | `models/atr/<model name>` in the Pollis Cabinet, as `models/atr/catmus-print-large`; with the record number after the name when two records picked have the same title |
 | Any other record | `zenodo/<record number>` in the data folder of the Pollis Cabinet, or in a folder chosen when there is no Pollis Cabinet |
 
 The pointer on the count of records, above the table, gives the address of the search on Zenodo's REST API.

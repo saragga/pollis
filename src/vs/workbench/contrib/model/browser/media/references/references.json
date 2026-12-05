@@ -22744,6 +22744,32 @@
 			"open_access": false
 		},
 		{
+			"key": "GCR2023a",
+			"type": "article",
+			"title": "OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more)",
+			"authors": [
+				"Gabay, Simon",
+				"Clérice, Thibault",
+				"Reul, Christian"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"journal": "Journal of Data Mining and Digital Humanities",
+			"volume": "2023",
+			"doi": "10.46298/jdmdh.6492",
+			"openalex": "W3045327706",
+			"url": "https://doi.org/10.46298/jdmdh.6492",
+			"oa_url": "https://jdmdh.episciences.org/11401/pdf",
+			"abstract": "Machine learning begins with machine teaching: in the following paper, we present the data that we have prepared to kick-start the training of reliable OCR models for 17th century prints written in French. The construction of a representative corpus is a major challenge: we need to gather documents from different decades and of different genres to cover as many sizes, weights and styles as possible. Historical prints containing glyphs and typefaces that have now disappeared, transcription is a complex act, for which we present guidelines. Finally, we provide preliminary results based on these training data and experiments to improve them.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-04",
+			"checked": false,
+			"open_access": true,
+			"issue": "Dataset"
+		},
+		{
 			"key": "GCSDV...2013a",
 			"type": "book",
 			"title": "Bayesian Data Analysis",
@@ -85781,7 +85807,8 @@
 				"Kie2019a",
 				"PCVCC...2026a",
 				"CPVCC...2024a",
-				"Kie2020a"
+				"Kie2020a",
+				"GCR2023a"
 			]
 		},
 		{
