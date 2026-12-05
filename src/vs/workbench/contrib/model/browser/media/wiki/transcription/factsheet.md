@@ -80,7 +80,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `segment(segmenter, image; text_direction)` | The text lines and regions of a page image, in reading order; with Tesseract's layout analysis, its blocks and lines, each line with its baseline and box |
 | `write_alto(path, segmentation)`, `write_page_xml(path, segmentation)` | The lines file of Step 2.8, in ALTO or PAGE XML |
 | `read_page(path)` | The image and text lines of an ALTO or PAGE file |
-| `recognize(model, page; base_direction, colours = false)` | The text of each line, read on Julia's threads, for Step 3.8 |
+| `recognise(model, page; base_direction, colours = false)` | The text of each line, read on Julia's threads, for Step 3.8 |
 | `ink_colours(model, page, predictions; red_share)` | The colour of the ink of each word read, red, black, or black struck through in red, measured on the page image in colour without reading the lines again, for Step 3.9 |
 | `write_predictions(path, page, predictions)` | The results file of Step 3.10 |
 | `write_texts(source, destination, predictions)` | The text file of Step 3.10: the lines file `source` with the text read, word by word |

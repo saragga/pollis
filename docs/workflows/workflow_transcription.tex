@@ -453,7 +453,7 @@ direction twice:
     \texttt{vertical-lr} and \texttt{vertical-rl}.
   \item \textbf{To read a line}, it needs to put the characters it sees in the order a reader meets them. The reading
     model always looks at a line image from left to right, and gives its characters in the order they stand on the
-    image. The setting \texttt{base\_direction} of \texttt{recognize} says how to put them in reading order:
+    image. The setting \texttt{base\_direction} of \texttt{recognise} says how to put them in reading order:
     \texttt{:L} (left to right), \texttt{:R} (right to left), or \texttt{nothing}, each line by its first strong
     character.
 \end{itemize}
@@ -641,7 +641,7 @@ order: a page in two columns starts with the right-hand column. The line-finding
 from right to left. Seshat.jl's \texttt{segment} takes the same values. On the Transcription page, choosing
 \ui{Text Directionality}\gt\ui{Right to Left} in step 1.1 sets
 \texttt{text\_direction = "horizontal-rl"} for finding the lines in step 2.7, and \texttt{base\_direction = :R} for
-reading them with \texttt{recognize} in step 3.8. Then a line that starts with a number or a word in Latin letters is
+reading them with \texttt{recognise} in step 3.8. Then a line that starts with a number or a word in Latin letters is
 still read from the right.
 
 \subsection{Numbers and Latin words in a right-to-left line}
@@ -676,7 +676,7 @@ characters, and a number or a Latin word at either end of a line keeps its place
 
 \subsection{Right-to-left text in Pollis}
 Seshat.jl reorders text exactly as the models were trained, with that version of the algorithm, rule by rule, and the
-tables of Unicode 17.0.0. \texttt{recognize} puts each line read in reading order, each character keeping its place
+tables of Unicode 17.0.0. \texttt{recognise} puts each line read in reading order, each character keeping its place
 on the line and its confidence. \texttt{fine\_tune} puts each transcription in display order before training on it.
 Both do so with \texttt{reorder = true}, the default, and \texttt{base\_direction}: \texttt{:L} (left to right),
 \texttt{:R} (right to left) or \texttt{nothing} (the direction of the first strong character). A line in
@@ -1203,7 +1203,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         File...}. The lines are drawn on the page image once they are taken. With the benchmark's lines or your own,
         step 2 is skipped; running any part of step 2 again switches back to its lines.
       \item[3.8] \textbf{Run the Model}: the reading model reads every line of each page. The work is shared among the
-        processor cores Julia may use (its \emph{threads}). Only the text is read here (\texttt{recognize} with
+        processor cores Julia may use (its \emph{threads}). Only the text is read here (\texttt{recognise} with
         \texttt{colours = false}).
       \item[3.9] \textbf{Rubrication}, optional, as it needs colour images of pages with red ink: finds the words written
         in red ink (\emph{rubrication}) as opposed to black, and the words crossed out with a red line
@@ -1433,7 +1433,7 @@ The code of step 3, for its lines file \file{page.alto.xml}:
 \begin{lstlisting}
 model = load_model(:catmus_medieval)
 page = read_page("page.alto.xml")
-predictions = recognize(model, page; colours = false)
+predictions = recognise(model, page; colours = false)
 predictions = ink_colours(model, page, predictions; red_share = 0.5)
 write_predictions("page.transcription.json", page, predictions)
 write_texts("page.alto.xml", "page.transcription.xml", predictions)
@@ -1451,7 +1451,7 @@ show_confusions(confusions(text_read, truth))   # the characters read wrongly, t
 Reading (step 3) every page of the folder of the example's ground truth, whose images are in the folder above it:
 \begin{lstlisting}
 for file in page_files("leipzig_ms758/ground_truth"; extensions = (".xml",))
-    predictions = recognize(model, read_page(file))
+    predictions = recognise(model, read_page(file))
     write_texts(file, splitext(file)[1] * ".transcription.xml", predictions)
 end
 \end{lstlisting}
@@ -1488,7 +1488,7 @@ end
 \texttt{write\_page\_xml(path, segmentation)} & The lines file of step 2.8, in PAGE \\
 \texttt{read\_page(path)} & The image and lines of an ALTO or PAGE file, the image being found next to the file or in
   the folder above \\
-\texttt{recognize(model, page)} & The text of each line, read using several processor cores, and, unless
+\texttt{recognise(model, page)} & The text of each line, read using several processor cores, and, unless
   \texttt{colours = false}, the colour of the ink of each word; step 3.8 \\
 \texttt{ink\_colours(model, page, predictions)} & The colour of the ink of each word read (red, black, or black crossed
   out in red) without reading the lines again; step 3.9 \\
@@ -2062,11 +2062,11 @@ backward pass of group normalisation.
 \end{itemize}
 Seshat and the Recognition step of the Transcription panel read either file.
 
-\texttt{recognize}, \texttt{fine\_tune} and \texttt{segment} work with any model that answers a short list of questions
-Seshat asks of it (its \emph{interface}, \texttt{AbstractRecognizer} or \texttt{AbstractSegmenter}): how to prepare a
+\texttt{recognise}, \texttt{fine\_tune} and \texttt{segment} work with any model that answers a short list of questions
+Seshat asks of it (its \emph{interface}, \texttt{AbstractRecogniser} or \texttt{AbstractSegmenter}): how to prepare a
 line image (or a page), what the network gives, and how to turn that into text; and, for training, the network's layers
 with their weights, how to give the model new layers and outputs, and how to save it. The models read from these
-files, in either format, are \texttt{LineRecognizer} and \texttt{BaselineSegmenter}.
+files, in either format, are \texttt{LineRecogniser} and \texttt{BaselineSegmenter}.
 
 The model \texttt{fine\_tune} returns carries the metadata of a trained model: the validation accuracies of each epoch
 up to the best, whether its training lines were grey or in colour, and its alphabet and VGSL code. The settings of the

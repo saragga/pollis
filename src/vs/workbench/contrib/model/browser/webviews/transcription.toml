@@ -18,7 +18,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.10"
+minimum = "0.1.11"
 
 [requires]
 packages = ["Tesseract_jll.jl"]
@@ -1303,7 +1303,7 @@ title = "Run the Model"
 intro = "The model reads every line of each page. The work is shared among the processor cores Julia may use."
 code = '''
 predictions = map(pages) do page
-	lines_read = recognize(model, page; base_direction, colours = false)
+	lines_read = recognise(model, page; base_direction, colours = false)
 	println(length(lines_read), " lines read on ", basename(page.image))
 	lines_read
 end
@@ -1477,7 +1477,7 @@ if isempty(truth_pages)
 	println("Left out: the benchmark gives no lines to read; the recognition model alone needs ALTO or PAGE files.")
 else
 	push!(readings, "Recognition alone (on the benchmark's lines)" =>
-		Dict(page_stem(page.image) => [p.text for p in recognize(model, page; base_direction, colours = false)] for page in truth_pages))
+		Dict(page_stem(page.image) => [p.text for p in recognise(model, page; base_direction, colours = false)] for page in truth_pages))
 	push!(line_systems, last(readings)[1] => by_line(last(readings)[2]))
 end
 show_rates(rates_rows(readings))
@@ -1553,7 +1553,7 @@ if !isempty(other_model)
 	end
 	other = load_model(other_model)
 	push!(systems, basename(other_model) * " (on the benchmark's lines)" =>
-		Dict(page_stem(page.image) => [p.text for p in recognize(other, page; base_direction, colours = false)] for page in truth_pages))
+		Dict(page_stem(page.image) => [p.text for p in recognise(other, page; base_direction, colours = false)] for page in truth_pages))
 	push!(line_systems, last(systems)[1] => by_line(last(systems)[2]))
 end
 println(length(systems) - length(readings), " systems added: ", join(first.(systems[length(readings) + 1:end]), ", "))
