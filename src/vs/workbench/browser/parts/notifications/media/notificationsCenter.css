@@ -11,7 +11,7 @@
 	display: none;
 	overflow: hidden;
 	border: 1px solid var(--vscode-editorWidget-border);
-	border-radius: 0; /* Pollis: square corners, so the severity bar at the left edge is straight (notificationsList.css) */
+	border-radius: 0; /* Pollis: square corners, as the header filled with our yellow */
 	box-shadow: var(--vscode-shadow-lg);
 }
 
@@ -54,6 +54,15 @@
 
 .monaco-workbench > .notifications-center > .notifications-center-header > .notifications-center-header-toolbar .actions-container {
 	justify-content: flex-end;
+}
+
+/* Pollis: the buttons of the header in the colour of its title, on our yellow */
+.monaco-workbench > .notifications-center > .notifications-center-header > .notifications-center-header-toolbar .action-label {
+	color: inherit !important;
+}
+
+.monaco-workbench > .notifications-center > .notifications-center-header > .notifications-center-header-title {
+	font-weight: 600;
 }
 
 .monaco-workbench > .notifications-center .notifications-list-container .monaco-list-row:not(:last-child) > .notification-list-item {

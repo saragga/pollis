@@ -9,7 +9,7 @@
 	right: 3px;
 	bottom: 25px; /* 22px status bar height + 3px */
 	display: none;
-	border-radius: 0; /* Pollis: square corners, so the severity bar at the left edge is straight (notificationsList.css) */
+	border-radius: 0; /* Pollis: square corners, as the band along the top of each toast */
 }
 
 .monaco-workbench.nostatusbar > .notifications-toasts {
@@ -44,6 +44,12 @@
 
 .monaco-workbench > .notifications-toasts .notifications-list-container {
 	box-shadow: var(--vscode-shadow-lg);
+}
+
+/* Pollis: a band of our yellow, the colour of the header of the notifications center, along the top of each toast */
+.monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast {
+	border-top-width: 4px !important;
+	border-top-color: var(--vscode-notificationCenterHeader-background) !important;
 }
 
 .monaco-workbench > .notifications-toasts .notifications-list-container,

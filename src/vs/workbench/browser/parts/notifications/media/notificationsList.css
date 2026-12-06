@@ -19,7 +19,7 @@
 	box-sizing: border-box;
 }
 
-/* Pollis: severity shown by a bar at the left edge and the icon colour (info green, warning grey, error red), on the standard background */
+/* Pollis: severity shown by the colour of the icon (info green, warning orange, error red), on the standard background, with no bar at the left edge */
 .monaco-workbench .notifications-list-container .notification-list-item.severity-info {
 	--pollis-notification-accent: var(--vscode-notificationsInfo-accent);
 }
@@ -30,10 +30,6 @@
 
 .monaco-workbench .notifications-list-container .notification-list-item.severity-error {
 	--pollis-notification-accent: var(--vscode-notificationsError-accent);
-}
-
-.monaco-workbench .notifications-list-container .notification-list-item:is(.severity-info, .severity-warning, .severity-error) {
-	box-shadow: inset 4px 0 0 var(--pollis-notification-accent);
 }
 
 .monaco-workbench .notifications-list-container .notification-list-item:is(.severity-info, .severity-warning, .severity-error) .notification-list-item-icon.codicon {
@@ -176,4 +172,15 @@
 
 .monaco-workbench .notifications-list-container .progress-bit {
 	bottom: 0;
+}
+
+/* Pollis: no frame of the focus colour around a notification or the list that holds it; the header of the
+notifications center, in our yellow, and the band along the top of a toast mark them */
+.monaco-workbench .notifications-list-container .monaco-list .monaco-list-row.focused,
+.monaco-workbench .notifications-list-container .monaco-list .monaco-list-row.selected {
+	outline: none !important;
+}
+
+.monaco-workbench .notifications-list-container .monaco-list:focus::before {
+	outline: none !important;
 }

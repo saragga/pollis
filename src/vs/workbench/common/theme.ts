@@ -805,21 +805,21 @@ export const NOTIFICATIONS_INFO_ACCENT = registerColor('notificationsInfo.accent
 	light: Color.fromHex('#1A7F37'),
 	hcDark: NOTIFICATIONS_INFO_ICON_FOREGROUND,
 	hcLight: NOTIFICATIONS_INFO_ICON_FOREGROUND
-}, localize('notificationsInfoAccent', "Accent color of info notifications: the bar at the left edge, the icon and a faint tint. Notifications slide in from the bottom right of the window."));
+}, localize('notificationsInfoAccent', "Accent color of info notifications: the colour of the icon. Notifications slide in from the bottom right of the window."));
 
 export const NOTIFICATIONS_WARNING_ACCENT = registerColor('notificationsWarning.accent', {
-	dark: Color.fromHex('#9D9D9D'),
-	light: Color.fromHex('#6E6E6E'),
+	dark: Color.fromHex('#F0883E'),
+	light: Color.fromHex('#BC4C00'),
 	hcDark: NOTIFICATIONS_WARNING_ICON_FOREGROUND,
 	hcLight: NOTIFICATIONS_WARNING_ICON_FOREGROUND
-}, localize('notificationsWarningAccent', "Accent color of warning notifications: the bar at the left edge, the icon and a faint tint. Notifications slide in from the bottom right of the window."));
+}, localize('notificationsWarningAccent', "Accent color of warning notifications: the colour of the icon. Notifications slide in from the bottom right of the window."));
 
 export const NOTIFICATIONS_ERROR_ACCENT = registerColor('notificationsError.accent', {
 	dark: Color.fromHex('#F14C4C'),
 	light: Color.fromHex('#C72E2E'),
 	hcDark: NOTIFICATIONS_ERROR_ICON_FOREGROUND,
 	hcLight: NOTIFICATIONS_ERROR_ICON_FOREGROUND
-}, localize('notificationsErrorAccent', "Accent color of error notifications: the bar at the left edge, the icon and a faint tint. Notifications slide in from the bottom right of the window."));
+}, localize('notificationsErrorAccent', "Accent color of error notifications: the colour of the icon. Notifications slide in from the bottom right of the window."));
 
 export const WINDOW_ACTIVE_BORDER = registerColor('window.activeBorder', {
 	dark: null,
