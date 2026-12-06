@@ -203,9 +203,12 @@ pages, their lines and their text, let people correct them, and train models on 
 
 \paragraph{The steps of the Transcription page.}\label{sec:flow} The Transcription page of Pollis
 (\S\ref{sec:pollis}) goes through these phases in five steps, drawn below from left to right as the page draws them
-above its steps, where Run All, before Document, runs in order the steps chosen under it: \ui{All Steps}, the optional
-ones included; \ui{Required Steps Only}; or \ui{All Steps with Vision-Language Models}, the only choice that runs
-steps 5.3 and 5.4, which download a model or are paid for by the line. A step with nothing to work on, as step 5.1
+above its steps. The boxes of the steps are cards to pick: a click on one chooses the step for Run, the button before
+Document, or leaves it out. Steps 1 to 3 are chosen at first. A step chosen is outlined and tinted in blue, with a
+check in its corner, and its number shows in a small yellow circle in Run, as Run 1 2 3. Run runs the steps
+chosen in order, their optional sub-steps included, each after the steps before it that have not run as they are now.
+While step 5 is chosen, a switch under it, \ui{Vision-Language Models}, off at first, decides whether Run also runs
+steps 5.2 to 5.4, which download a model or are paid for by the line. A sub-step with nothing to work on, as step 5.1
 with \ui{Reference Implementation} \ui{Not Used} and no other system, is left out.
 Under each step the page lists its sub-steps, each ticked once it has run without an error, with the time it took; a step's box turns green
 once all its sub-steps have run, and End red when a step stopped. Not every step is needed. Validation Against Transcription Benchmark (step 4) and Comparison
@@ -234,9 +237,9 @@ opens step 3.7; so does a lines file of your own.
     \node[title] at (\x-0.68,0) {\t};
   }
   \node[draw=soft, rounded corners=6pt, minimum width=1cm, minimum height=0.55cm, font=\scriptsize, text=soft] (end) at (14.1,0) {End};
-  % Run All, before the first step, with the green triangle of the page
+  % Run, before the first step, with the green triangle of the page and the numbers of the steps chosen
   \node[draw=soft, rounded corners=6pt, minimum width=1.55cm, minimum height=0.55cm, font=\scriptsize, text=soft] (run) at (-2.85,0)
-    {\tikz[baseline=-0.6ex]\draw[green!55!black, line width=0.6pt, line join=round] (0,-0.09) -- (0.16,0) -- (0,0.09) -- cycle;\enspace Run All};
+    {\tikz[baseline=-0.6ex]\draw[green!55!black, line width=0.6pt, line join=round] (0,-0.09) -- (0.16,0) -- (0,0.09) -- cycle;\enspace Run\enspace\tikz[baseline=-0.6ex]\foreach \n in {1, 2, 3} \node[circle, fill=deepamber, text=white, font=\bfseries\tiny, inner sep=0pt, minimum size=2.6mm] at (0.32*\n, 0) {\n};};
   \draw[arrow] (run.east) -- (b1.west);
   \foreach \i/\j in {1/2, 2/3, 3/4, 4/5} {\draw[arrow] (b\i.east) -- (b\j.west);}
   \draw[arrow] (b5.east) -- (end.west);
@@ -1020,7 +1023,7 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
       \item[1.3] \textbf{Document Character Set}, optional: the characters the document uses (its \emph{document character set},
         \S\ref{sec:alphabets}), taken \ui{From the Benchmark (Step 1.2)}, offered when there is one, or \ui{Typed} into a box, where \ui{OK} runs
         the step. Seshat.jl's \texttt{count\_characters} then counts the characters, leaving out spaces, the most
-        frequent first. A later step runs it first, and so does Run All, when it has the benchmark or characters typed
+        frequent first. A later step runs it first, and so does Run, when it has the benchmark or characters typed
         other than the example's, so that test C of step 3.6 compares the model character set with it.
 
         It counts them in two ways, because Unicode can store a letter with an accent in two ways
@@ -1246,13 +1249,13 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         \texttt{error\_rates}, of the share of letters and of words read wrongly on each page and on all the pages, with
         the number of letters and words of the benchmark.
       \item[4.3] \textbf{Character and Word Error Rates: Recognition on the Benchmark's Lines}, optional, run only when
-        it is run itself or by Run All, since it reads every line again: the error rates of steps
+        it is run itself or by Run, since it reads every line again: the error rates of steps
         2 and 3 beside those of the reading model alone, given the lines of the benchmark. Since the lines are then
         right, its mistakes leave out those of finding the lines, and the difference between the two shows how many come
         from finding them. It needs a benchmark in ALTO or PAGE files, which give the lines; with text files it says it
         was left out.
       \item[4.4] \textbf{Segmentation Alone: Lines Found against the Benchmark's Lines}, optional, run only when it is run
-        itself or by Run All, when step 2 found the lines: the lines of step 2
+        itself or by Run, when step 2 found the lines: the lines of step 2
         against the lines of the benchmark, by Seshat.jl's \texttt{line\_scores}, printed by \texttt{show\_line\_scores}.
         Two lines are compared by their outlines: they match when the area they share is at least \ui{Threshold} (0.5 by
         default) of the area of the two together, their \emph{intersection over union}, each line matched once, the best
@@ -1272,7 +1275,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     pages, all measured against the same benchmark, beside the readings of step 4.3: trained ATR models, and
     vision-language models, which read a line from its image and a written instruction.
     \begin{enumerate}
-      \item[5.1] \textbf{Trained ATR Models}, optional, run only when you run it, or by Run All. \ui{Reference Implementation}, by
+      \item[5.1] \textbf{Trained ATR Models}, optional, run only when you run it, or by Run. \ui{Reference Implementation}, by
         default \ui{Kraken 7.2 (Kiessling, 2019)}, runs Kraken 7.2 (\dcite{Kie2019a}{Kiessling (2019)}), the engine
         Seshat.jl ports, on the processor, in a Python environment of your own with PyTorch
         (\texttt{pip install kraken==7.2}), whose \texttt{kraken} is given in \ui{Kraken Program}, or else is on the
@@ -1288,21 +1291,21 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         benchmark's lines, or \ui{Tesseract (Smith, 2009)}, the same model reading the lines its layout analysis finds.
         Any may be given, or more than one.
       \item[5.2] \textbf{Lines and Instructions for the Vision-Language Models}, optional, run only before steps 5.3
-        and 5.4, or by Run All with \ui{All Steps with Vision-Language Models}: a sample of the
+        and 5.4, or by Run with step 5 chosen and its switch \ui{Vision-Language Models} on: a sample of the
         benchmark's lines, the \ui{Number of Lines} (20 by default), each cut out of its page by
         \texttt{write\_line\_images} into an image, in the folder \file{vision} beside the files of the document,
         with the \ui{Instructions to the Model}: the one text, word for word, that every vision-language model receives
         with each image. Nothing else is sent. Left empty, \texttt{line\_instructions} writes them from step 1: the
         document's language, script, period and material, and the benchmark's \ui{Kind of Transcription}. The lines are drawn at random once, so that a larger number keeps the
         lines of a smaller one. It needs a benchmark in ALTO or PAGE files, which give the lines.
-      \item[5.3] \textbf{Local Vision-Language Models}, optional, run only when you run it or by Run All with
-        \ui{All Steps with Vision-Language Models}: a \ui{Vision-Language
+      \item[5.3] \textbf{Local Vision-Language Models}, optional, run only when you run it or by Run with
+        step 5 chosen and its switch \ui{Vision-Language Models} on: a \ui{Vision-Language
         Model} run on this computer by the llama-server of llama.cpp, which Pollis ships (Gemma 4 E4B by default, or any
         model of \ui{Choose...}), reads each image of step 5.2 with the instructions, by \texttt{vision\_read}. A model
         reads images with its projector (mmproj), a second file, downloaded from the model's repository on Hugging Face
         the first time. Run again with another model, it adds that one.
-      \item[5.4] \textbf{Frontier Vision-Language Models}, optional, run only when you run it or by Run All with
-        \ui{All Steps with Vision-Language Models}: your coding agent
+      \item[5.4] \textbf{Frontier Vision-Language Models}, optional, run only when you run it or by Run with
+        step 5 chosen and its switch \ui{Vision-Language Models} on: your coding agent
         (\menupath{Compose}\gt\menupath{Coding Agents}), on the model of the Strong tier of
         \menupath{Compose}\gt\menupath{Orchestration}\gt\menupath{Model Routing}, reads the images of step 5.2 by the
         skill Transcribe Lines, which tells it to read each image itself, with no program that reads text, and to

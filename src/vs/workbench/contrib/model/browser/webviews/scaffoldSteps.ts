@@ -86,10 +86,10 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
  * those of the panel), `needs` (the places of the steps that run before it, or null for all those before it), `name`
  * (what Julia calls it), `when`, `sets` (the route of a sub-step, `id=value`, or empty), `alone` (a step that runs only
  * when it is run, never first for a later one), `firstFor` (the places of the later steps that run it first all the
- * same), `optional` (left out by Run All's Required Steps Only unless `always`),
- * `runWhen` (conditions, one of which must hold for it to run first or with Run All; none, always), `with` (the choice
- * of Run All it needs, All Steps with it, or empty) and `code`, a function that gives its lines as the scaffold's
- * `codeLine` does.
+ * same), `optional` (not run by the flowchart's Run when its step is not chosen, unless `always`, as later steps
+ * need it), `runWhen` (conditions, one of which must hold for it to run first or with Run; none, always), `with` (the
+ * choice it needs, a switch under its step in the flowchart, or empty) and `code`, a function that gives its lines as
+ * the scaffold's `codeLine` does.
  */
 export function stepCodeJs(): string {
 	// `</` cannot end the script element from inside a JSON text
@@ -283,20 +283,31 @@ export function stepCodeJs(): string {
 			onInputsChanged();
 			stepButton(box, 'juliaRepl').click();
 		}
-		// Run All of the flowchart: the steps on the page that its choice takes, in order, each after those before it that
-		// have not run as they are now. All Steps: every step that has something to work on (runWhen), the optional ones and
-		// those that run only when run included; Required Steps Only: not the optional ones, unless later steps need them
-		// (always); All Steps with a name: also the steps that need that choice (with), which no other choice takes
-		var runMode = 'all';
-		function runAllTakes(entry) {
+		// Run of the flowchart: the steps chosen on it, a click on a box choosing a step or leaving it out, those the
+		// flowchart marks chosen at first. Of a chosen step, every sub-step that has something to work on (runWhen), the optional ones and those that
+		// run only when run included, and those that need a choice (with) while its switch is on; of a step not chosen
+		// before the last chosen, the sub-steps later steps need (not optional, or always), which run only when they have
+		// not run as they are now. Each in order, after those before it that have not run as they are now
+		var chosenSteps = {};
+		var switchedOn = {};
+		document.querySelectorAll('.steps-flow .flow-choosable').forEach(function(flowBox) { chosenSteps[flowBox.dataset.number] = flowBox.classList.contains('flow-chosen'); });
+		function stepNumberOf(entry) { return Number(String(entry.label).split('.')[0]); }
+		function lastChosen() {
+			return Math.max.apply(null, [0].concat(Object.keys(chosenSteps).filter(function(number) { return chosenSteps[number]; }).map(Number)));
+		}
+		function runAllTakes(entry, last, chosen) {
 			if (!runsNow(entry)) { return false; }
-			if (entry.with) { return runMode === 'with:' + entry.with; }
-			return runMode !== 'required' || !entry.optional || entry.always;
+			if (chosen) { return !entry.with || !!switchedOn[entry.with]; }
+			return stepNumberOf(entry) < last && !entry.with && (!entry.optional || entry.always);
+		}
+		function stepBoxesOnPage() {
+			return stepBoxes.filter(function(b) {
+				return b.entry.own && !b.entry.group && !b.root.hidden && (!b.entry.sets || whenHolds({ dataset: { when: b.entry.sets } }));
+			});
 		}
 		function runAllBoxes() {
-			return stepBoxes.filter(function(b) {
-				return b.entry.own && !b.entry.group && !b.root.hidden && (!b.entry.sets || whenHolds({ dataset: { when: b.entry.sets } })) && runAllTakes(b.entry);
-			});
+			var last = lastChosen();
+			return stepBoxesOnPage().filter(function(b) { return runAllTakes(b.entry, last, !!chosenSteps[stepNumberOf(b.entry)]); });
 		}
 		function runAllSteps() {
 			var boxes = runAllBoxes();
@@ -306,18 +317,55 @@ export function stepCodeJs(): string {
 			var before = boxes.map(function(b) { return { step: b.entry.label || b.entry.step, code: currentStepCode(b.entry) }; });
 			vscode.postMessage({ command: 'runCode', target: 'juliaRepl', code: last.shown, box: last.entry.key, stepCode: true, before: before, name: last.entry.name });
 		}
-		// The choice under Run All, its words in the flowchart over a select that shows them all
-		var runChoice = document.querySelector('.steps-flow .flow-run-choice select');
-		function showRunChoice() {
-			document.querySelectorAll('.steps-flow .flow-run-mode').forEach(function(words) { words.toggleAttribute('hidden', words.dataset.mode !== runMode); });
+		// A click on a step's box chooses it for Run, or leaves it out: outlined, tinted and ticked in blue while chosen, and
+		// its switch shown
+		function chooseStep(flowBox) {
+			var number = flowBox.dataset.number;
+			chosenSteps[number] = !chosenSteps[number];
+			flowBox.classList.toggle('flow-chosen', chosenSteps[number]);
+			flowBox.setAttribute('aria-checked', String(chosenSteps[number]));
+			document.querySelectorAll('.steps-flow .flow-switch[data-number="' + number + '"]').forEach(function(toggle) { toggle.toggleAttribute('hidden', !chosenSteps[number]); });
+			refreshRunAll();
 		}
-		if (runChoice) {
-			runChoice.addEventListener('change', function() {
-				runMode = runChoice.value;
-				showRunChoice();
-				refreshRunAll();
+		document.querySelectorAll('.steps-flow .flow-choosable').forEach(function(flowBox) {
+			flowBox.addEventListener('click', function() { chooseStep(flowBox); });
+			flowBox.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); chooseStep(flowBox); }
 			});
-			showRunChoice();
+		});
+		// The switch under a chosen step, as Vision-Language Models under Step 5: its sub-steps that need it run only while on
+		function flipSwitch(toggle) {
+			var name = toggle.dataset.with;
+			switchedOn[name] = !switchedOn[name];
+			document.querySelectorAll('.steps-flow .flow-switch').forEach(function(other) {
+				if (other.dataset.with === name) {
+					other.classList.toggle('on', switchedOn[name]);
+					other.setAttribute('aria-checked', String(switchedOn[name]));
+				}
+			});
+			refreshRunAll();
+		}
+		document.querySelectorAll('.steps-flow .flow-switch').forEach(function(toggle) {
+			toggle.toggleAttribute('hidden', !chosenSteps[toggle.dataset.number]);
+			toggle.addEventListener('click', function() { flipSwitch(toggle); });
+			toggle.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); flipSwitch(toggle); }
+			});
+		});
+		// In Run, after its label, the numbers of the steps chosen that have something to run on the page
+		function refreshRunNumbers(boxes) {
+			var label = document.querySelector('.steps-flow .flow-run-text');
+			var group = document.querySelector('.steps-flow .flow-run-numbers');
+			if (!label || !group) { return; }
+			var shown = {};
+			boxes.forEach(function(b) { if (chosenSteps[stepNumberOf(b.entry)]) { shown[stepNumberOf(b.entry)] = true; } });
+			var place = 0;
+			group.setAttribute('transform', 'translate(' + (Number(label.getAttribute('x')) + (label.getComputedTextLength() || label.textContent.length * 6.5) + 10) + ' ' + (Number(label.getAttribute('y')) - 4) + ')');
+			group.querySelectorAll('.flow-run-number').forEach(function(mark) {
+				var on = !!shown[mark.dataset.number];
+				mark.toggleAttribute('hidden', !on);
+				if (on) { mark.setAttribute('transform', 'translate(' + (place++ * 13) + ' 0)'); }
+			});
 		}
 		// Its icon as a code box's triangle: an outline until every step it runs has run without an error, then filled;
 		// red when one stopped; turning while one runs; dimmed while the last step's code is being edited
@@ -340,11 +388,13 @@ export function stepCodeJs(): string {
 			var text = said ? RUN_STATE_TEXT.julia[said.kind].replace('{0}', new Date(said.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '';
 			title.textContent = button.dataset.runTitle + (text ? '\\n' + text : '');
 			button.setAttribute('aria-label', title.textContent);
+			refreshRunNumbers(boxes);
 			refreshFlowSteps(boxes);
 		}
 		// Under each step of the flowchart its sub-steps, each marked as its code box's triangle is: ticked once run without
-		// an error, turning while it runs, crossed when it stopped, greyed when Run All does not run it; a step's outline
-		// green once all it runs has run, red when one stopped; the end's, green once all has run, red when a step stopped
+		// an error, turning while it runs, crossed when it stopped, greyed when Run does not run it; a step's outline green
+		// once all it would run when chosen has run, red when one stopped; the end's, green once all Run runs has run, red
+		// when a step stopped
 		var flowTimer = 0;
 		// Clear Timings: the times of runs started before it are not shown; the host keeps it while Pollis runs
 		var timingsFrom = 0;
@@ -360,6 +410,11 @@ export function stepCodeJs(): string {
 			var columns = {};
 			var running = false;
 			var timed = false;
+			// A switch under a step moves its sub-steps down while it shows
+			document.querySelectorAll('.steps-flow .flow-switch:not([hidden])').forEach(function(toggle) {
+				var item = document.querySelector('.steps-flow .flow-sub[data-column="' + toggle.dataset.column + '"]');
+				if (item) { columns[toggle.dataset.column] = Number(item.dataset.y) + Number(svg.dataset.switchHeight); }
+			});
 			document.querySelectorAll('.steps-flow .flow-sub').forEach(function(item) {
 				var box = stepBoxes.find(function(b) { return b.entry.own && b.entry.key === item.dataset.substep; });
 				var state = box ? runStateOf(box.shown, 'julia') : { kind: 'notRun', took: null };
@@ -381,9 +436,19 @@ export function stepCodeJs(): string {
 				item.setAttribute('transform', 'translate(0 ' + (top - Number(item.dataset.y)) + ')');
 				if (!item.hasAttribute('hidden')) { columns[column] = top + Number(item.dataset.height) + (took ? lineHeight : 0); }
 			});
-			// The flowchart as tall as its longest list
+			// The flowchart as tall as its longest list, with the row of Clear Timings and Save Timings under it, at the
+			// right, Clear Timings before Save Timings
 			if (svg) {
 				var height = Math.max.apply(null, [Number(svg.dataset.baseHeight)].concat(Object.keys(columns).map(function(column) { return columns[column] + 6; })));
+				var row = Number(svg.dataset.timingsRow);
+				var right = Number(svg.getAttribute('width')) - 8;
+				Array.prototype.slice.call(document.querySelectorAll('.steps-flow .flow-timing')).reverse().forEach(function(link) {
+					link.setAttribute('y', String(height + row - 6));
+					link.setAttribute('x', String(right));
+					// Its words, after its tooltip
+					right -= (link.getComputedTextLength() || (link.lastChild ? link.lastChild.textContent.length : 0) * 5.6) + 16;
+				});
+				height += row;
 				var box = svg.getAttribute('viewBox').split(' ');
 				svg.setAttribute('viewBox', box[0] + ' ' + box[1] + ' ' + box[2] + ' ' + height);
 				svg.setAttribute('height', String(height));
@@ -397,9 +462,13 @@ export function stepCodeJs(): string {
 				link.classList.toggle('disabled', off);
 				link.setAttribute('aria-disabled', String(off));
 			});
+			// A step chosen by what Run runs of it; one not chosen by what Run would run of it if it were
+			var onPage = stepBoxesOnPage();
+			var last = lastChosen();
 			document.querySelectorAll('.steps-flow .flow-box[data-keys]').forEach(function(flowBox) {
 				var keys = flowBox.dataset.keys.split(' ');
-				var kinds = boxes.filter(function(b) { return keys.indexOf(b.entry.key) >= 0; }).map(stateOf);
+				var own = chosenSteps[flowBox.dataset.number] ? boxes : onPage.filter(function(b) { return runAllTakes(b.entry, last, true); });
+				var kinds = own.filter(function(b) { return keys.indexOf(b.entry.key) >= 0; }).map(stateOf);
 				flowBox.classList.toggle('flow-failed', kinds.some(stopped));
 				flowBox.classList.toggle('flow-ran', kinds.length > 0 && kinds.every(function(kind) { return kind === 'ran'; }));
 			});

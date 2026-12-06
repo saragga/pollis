@@ -13,14 +13,14 @@ viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
 flowchart = true
-intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 4.3, 4.4, 5.1, 5.3 and 5.4, which run only when you run them or with Run All, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 4.3, 4.4, 5.1, 5.3 and 5.4, which run only when you run them or with Run, at the top, when their step is chosen, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
 minimum = "0.1.17"
 
-# Save Timings, under Run All: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
+# Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
 # of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Steps 4 and 5 when they have run
 [timings]
@@ -685,9 +685,9 @@ newRow = true
 id = "alphabet"
 title = "Document Character Set"
 optional = true
-optionalNote = "Optional: it needs a transcription benchmark of the document, or characters you type. Without either, a later step does not run it first, nor does Run All."
+optionalNote = "Optional: it needs a transcription benchmark of the document, or characters you type. Without either, a later step does not run it first, nor does Run."
 runWhen = ["alphabet=benchmark&benchmark=yes", "alphabetText!=@default"]
-intro = "The document character set: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. A later step runs it first, and so does Run All, when it has the benchmark or characters you typed, not the example's. It is not the model character set, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model character set holds every character of the document character set. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
+intro = "The document character set: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. A later step runs it first, and so does Run, when it has the benchmark or characters you typed, not the example's. It is not the model character set, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model character set holds every character of the document character set. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
 cite = "Whi2026a"
 code = '''
 {{?alphabet=benchmark}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark: type the characters instead.")
@@ -1355,7 +1355,7 @@ show_rates(system_rates(readings, compared_truth))
 id = "lineScores"
 title = "Segmentation Alone: Lines Found against the Benchmark's Lines"
 optional = true
-optionalNote = "Optional: it needs the lines of Step 2 and a benchmark in ALTO or PAGE files, which give the lines. A later step never runs it first; Run All runs it when Step 2 finds the lines."
+optionalNote = "Optional: it needs the lines of Step 2 and a benchmark in ALTO or PAGE files, which give the lines. A later step never runs it first; Run runs it, with Step 4 chosen, when Step 2 finds the lines."
 runFirst = false
 runWhen = ["lines=find"]
 intro = "The lines Step 2 found against the lines of the benchmark, matched by their outlines: a line found and a line of the benchmark match when the area they share is at least the Threshold of the area of the two together (their intersection over union). Given for each page and for all: the lines matched, missed (split when two or more lines found each cover a fifth of it), extra (merged when it covers half of two or more lines of the benchmark), with the precision, recall and F1 score."
@@ -1401,7 +1401,7 @@ intro = "Other automatic text recognition (ATR) systems on the same pages, all m
 id = "trained"
 title = "Trained ATR Models"
 optional = true
-optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run All runs it."
+optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run runs it, with Step 5 chosen."
 runFirst = false
 runWhen = ["reference!=none", "otherFile!=@default", "otherModel!=@default", "tesseract!=@default"]
 tableAfter = "reference"
@@ -1570,7 +1570,7 @@ tooltip = "The segmentation and recognition models on this computer, and Tessera
 id = "visionLines"
 title = "Lines and Instructions for the Vision-Language Models"
 optional = true
-optionalNote = "Optional: it needs a benchmark in ALTO or PAGE files, which give the lines. It runs only before Steps 5.3 and 5.4, and with Run All's All Steps with Vision-Language Models."
+optionalNote = "Optional: it needs a benchmark in ALTO or PAGE files, which give the lines. It runs only before Steps 5.3 and 5.4, and with Run, with Step 5 chosen and its switch Vision-Language Models on."
 runFirst = false
 runFirstFor = ["localVision", "frontierVision"]
 runAllWith = "Vision-Language Models"
@@ -1605,7 +1605,7 @@ newRow = true
 id = "localVision"
 title = "Local Vision-Language Models"
 optional = true
-optionalNote = "Optional: it needs the line images of Step 5.2, and may download a model of several GB. A later step never runs it first; Run All runs it only with All Steps with Vision-Language Models."
+optionalNote = "Optional: it needs the line images of Step 5.2, and may download a model of several GB. A later step never runs it first; Run runs it only with Step 5 chosen and its switch Vision-Language Models on."
 runFirst = false
 runAllWith = "Vision-Language Models"
 intro = "A vision-language model run on this computer by llama.cpp, which Pollis ships, reads each line image of Step 5.2 with the Instructions to the Model. A model reads images with its projector (mmproj), a second file, which Pollis downloads from the model's repository on Hugging Face the first time. Run it again with another model to add that one too."
@@ -1630,7 +1630,7 @@ modelFile = "chat"
 id = "frontierVision"
 title = "Frontier Vision-Language Models"
 optional = true
-optionalNote = "Optional: it needs the line images of Step 5.2 and a coding agent (Compose > Coding Agents), paid for by the line. A later step never runs it first; Run All runs it only with All Steps with Vision-Language Models."
+optionalNote = "Optional: it needs the line images of Step 5.2 and a coding agent (Compose > Coding Agents), paid for by the line. A later step never runs it first; Run runs it only with Step 5 chosen and its switch Vision-Language Models on."
 runFirst = false
 runAllWith = "Vision-Language Models"
 intro = "Your coding agent, on the model of the Strong tier of Compose > Orchestration > Model Routing, reads the line images of Step 5.2 by the skill Transcribe Lines, which tells it to read each image itself and to follow the Instructions to the Model, and nothing else. It starts in a terminal in the folder `vision`, which holds the images and the instructions but not the benchmark, and writes `readings.json` there. Once it has finished, The Agent's Transcription reads that file. The Agent's Instructions shows what it was given: its first message and the skill, word for word; the Instructions to the Model reach it in `TASK.md`."

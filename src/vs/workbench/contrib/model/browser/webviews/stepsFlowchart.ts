@@ -21,14 +21,17 @@ const END_WIDTH = 44;
 const LINE_CHARS = 15;
 /** The radius of the corners of the lines that go around steps. */
 const CORNER = 6;
-const RUN_WIDTH = 74;
+/** The pill of Run: its width before the numbers of the steps chosen, and the room of each number. */
+const RUN_BASE = 58;
+const RUN_NUMBER = 13;
+/** The switch under a chosen step that has steps run only with a choice of their own, and the room it takes. */
+const SWITCH_HEIGHT = 16;
+/** The row of Clear Timings and Save Timings, at the bottom right. */
+const TIMINGS_ROW = 20;
 /** The sub-steps listed under a step's box: their characters to a line, the height of a line, and their first line. */
 const SUB_CHARS = 22;
 const SUB_LINE = 12;
 const SUB_TOP = 16;
-/** The words of the choice under Run All: their characters to a line, and their space to the first step. */
-const CHOICE_CHARS = 16;
-const CHOICE_WIDTH = RUN_WIDTH + GAP - 10;
 /** The codicon run-all, as Jupyter notebooks show it on their Run All button (16 by 16). */
 const RUN_ALL_PATH = 'M3.43934 13.5569C3.72064 13.8382 4.10218 13.9962 4.5 13.9962C4.75753 13.9943 5.01038 13.9272 5.235 13.8012L13.235 9.30123C13.4661 9.17048 13.6583 8.98073 13.7921 8.75136C13.9258 8.522 13.9963 8.26125 13.9963 7.99573C13.9963 7.73022 13.9258 7.46946 13.7921 7.2401C13.6583 7.01074 13.4661 6.82099 13.235 6.69023L5.225 2.18423C4.99595 2.06392 4.73997 2.00411 4.48133 2.01047C4.22269 2.01682 3.96996 2.08914 3.7471 2.22055C3.52423 2.35196 3.33863 2.53812 3.20789 2.76137C3.07714 2.98462 3.00558 3.23757 3 3.49623V12.4962C3 12.8941 3.15804 13.2756 3.43934 13.5569ZM4.14645 3.14268C4.24021 3.04891 4.36739 2.99623 4.5 2.99623C4.58579 2.99723 4.66999 3.01957 4.745 3.06123L12.745 7.56123C12.8219 7.60484 12.886 7.66808 12.9305 7.7445C12.975 7.82092 12.9985 7.90779 12.9985 7.99623C12.9985 8.08468 12.975 8.17154 12.9305 8.24796C12.886 8.32438 12.8219 8.38762 12.745 8.43123L4.755 12.9252C4.67964 12.9729 4.59272 12.9993 4.50355 13.0014C4.41438 13.0035 4.32631 12.9814 4.24876 12.9373C4.17121 12.8932 4.10709 12.8289 4.06328 12.7512C4.01946 12.6735 3.99759 12.5854 4 12.4962V3.49623C4 3.36362 4.05268 3.23645 4.14645 3.14268ZM10.76 11.8362L11.98 11.1562C11.992 11.2391 11.9987 11.3226 12 11.4062C11.9997 11.6721 11.9293 11.9333 11.7958 12.1632C11.6624 12.3932 11.4707 12.584 11.24 12.7162L6.16 15.5762C5.64826 15.8471 5.07898 15.9911 4.5 15.9962C4.19188 15.9987 3.88513 15.9548 3.59 15.8662C2.98312 15.7119 2.43205 15.3895 2 14.9362C1.35803 14.2865 0.99862 13.4096 1 12.4962V6.90624C1.00252 6.59959 1.10003 6.30126 1.27912 6.05233C1.45821 5.80339 1.71006 5.6161 2 5.51624V12.4962C2.00429 12.9285 2.12001 13.3523 2.33598 13.7268C2.55195 14.1013 2.86087 14.4137 3.23287 14.6339C3.60487 14.8541 4.02738 14.9746 4.45957 14.9837C4.89175 14.9929 5.319 14.8904 5.7 14.6862L10.75 11.8462C10.7527 11.8462 10.7552 11.8452 10.7571 11.8433C10.759 11.8414 10.76 11.8389 10.76 11.8362Z';
 
@@ -67,14 +70,21 @@ export interface IFlowchartKeys {
  * joined by arrows, then the end. An optional step has a dashed box, its number in a ring, and a line over it from the
  * step before to the one after; steps that the inputs leave out (`when`) are greyed, with a line over them from the step
  * before to the one after. A sub-step that lets steps be skipped (`skips`) has a line over them, from the step before
- * them to its own, named by `skipsLabel`, a link to the sub-step. With `runAll`, for a panel whose steps run code, a Run
- * All button before the first step, under it the choice of the steps it runs when some are optional, and under each step
- * its sub-steps, each marked as its code runs, the page's script colouring the outlines of the steps and of the end;
- * under Run All, Clear Timings, after which the times of the sub-steps are those of runs started later, and, with
- * `saveTimings`, Save Timings, which adds them to the panel's table of timings. A click on a box or a sub-step opens it.
+ * them to its own, named by `skipsLabel`, a link to the sub-step. A click on a box or a sub-step opens it.
+ *
+ * With `runAll`, for a panel whose steps run code, the boxes are cards to pick: a click chooses the step for Run, or
+ * leaves it out, a step chosen having a blue outline, a tint and a check, and its number in Run, the button before the
+ * first step, which runs the steps chosen. The steps neither optional nor shown only under a condition are chosen at
+ * first. A step with sub-steps that run only with a choice of their own (`runAllWith`) has, while it is chosen, a
+ * switch under it for that choice. Under each step its sub-steps are listed, each marked as its code runs and opening it when clicked, the
+ * page's script colouring the outlines of the steps and of the end. At the bottom right, Clear Timings, after which the
+ * times of the sub-steps are those of runs started later, and, with `saveTimings`, Save Timings, which adds them to the
+ * panel's table of timings.
  */
 export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchartKeys, runAll: boolean, saveTimings = false): string {
-	const firstLeft = LEFT + (runAll ? RUN_WIDTH + GAP : 0);
+	// Run, as wide as its label and the numbers of all the steps
+	const runWidth = Math.max(74, RUN_BASE + steps.length * RUN_NUMBER);
+	const firstLeft = LEFT + (runAll ? runWidth + GAP : 0);
 	const x = (index: number) => firstLeft + index * (BOX_WIDTH + GAP);
 	const middle = BOX_TOP + BOX_HEIGHT / 2;
 	const bottom = BOX_TOP + BOX_HEIGHT;
@@ -111,11 +121,20 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		const badgeLine = firstLine + lines.length * lineHeight + 1;
 		const tip = step.optional ? `${step.title}. ${step.optionalNote ?? localize('stepsFlowchart.optional', "Optional.")}` : step.title;
 		const codeKeys = [keys.step(step), ...(step.substeps ?? []).map(substep => keys.substep(step, substep))];
-		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}" data-step="step-${number}" data-keys="${esc(codeKeys.join(' '))}"${step.when ? ` data-step-when="${esc(step.when)}"` : ''} role="button" tabindex="0" aria-label="${esc(localize('stepsFlowchart.open', "Open Step {0}, {1}", number, step.title))}">`
-			+ `<title>${esc(tip)}</title>`
+		// With Run, a click chooses the step for it, or leaves it out, as a card picked from others: chosen at first, the
+		// steps neither optional nor on the page only under a condition of the inputs; else it opens the step
+		const chosen = runAll && !step.optional && !step.when;
+		const action = runAll
+			? `role="checkbox" aria-checked="${chosen}" aria-label="${esc(localize('stepsFlowchart.choose', "Choose Step {0}, {1}, for Run", number, step.title))}"`
+			: `role="button" aria-label="${esc(localize('stepsFlowchart.open', "Open Step {0}, {1}", number, step.title))}"`;
+		const boxTip = runAll ? `${tip}\n${localize('stepsFlowchart.chooseTip', "Click to choose it for Run, or to leave it out; click a sub-step under it to open it.")}` : tip;
+		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}${runAll ? ` flow-choosable${chosen ? ' flow-chosen' : ''}` : ''}" data-step="step-${number}" data-number="${number}" data-keys="${esc(codeKeys.join(' '))}"${step.when ? ` data-step-when="${esc(step.when)}"` : ''} tabindex="0" ${action}>`
+			+ `<title>${esc(boxTip)}</title>`
 			+ `<rect x="${left}" y="${BOX_TOP}" width="${BOX_WIDTH}" height="${BOX_HEIGHT}" rx="6"/>`
 			+ `<circle class="flow-number" cx="${left + 20}" cy="${middle}" r="11"/>`
 			+ `<text class="flow-number-text" x="${left + 20}" y="${middle + 4}" text-anchor="middle">${number}</text>`
+			// The check of a chosen card, in its top right corner
+			+ (runAll ? `<g class="flow-check" transform="translate(${left + BOX_WIDTH - 11} ${BOX_TOP + 11})"><circle r="6"/><path d="M -2.8 0.2 L -0.8 2.2 L 2.8 -1.8"/></g>` : '')
 			+ lines.map((line, lineIndex) => `<text class="flow-title" x="${left + 38}" y="${firstLine + lineIndex * lineHeight}">${esc(line)}</text>`).join('')
 			+ badges.map(badge => `<text class="flow-badge" x="${left + 38}" y="${badgeLine}" data-step-when="${esc(badge.when)}">${esc(badge.label)}</text>`).join('')
 			+ `</g>`);
@@ -129,7 +148,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 	// the one after them, or the end, its corners rounded, drawn while `attributes` let it
 	const over = (firstStep: number, last: number, attributes: string, labelHtml = '') => {
 		const fromRun = firstStep === 0 && runAll;
-		const from = firstStep > 0 ? x(firstStep - 1) + BOX_WIDTH / 2 : fromRun ? LEFT + RUN_WIDTH / 2 : x(0) - 4;
+		const from = firstStep > 0 ? x(firstStep - 1) + BOX_WIDTH / 2 : fromRun ? LEFT + runWidth / 2 : x(0) - 4;
 		const leave = fromRun ? middle - 12 : BOX_TOP;
 		const toEnd = last + 1 >= steps.length;
 		const to = toEnd ? endX + END_WIDTH / 2 : x(last + 1) + BOX_WIDTH / 2;
@@ -175,10 +194,19 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 	// Under each step its sub-steps, numbered, each with the mark of its code: a tick once it has run without an error,
 	// turning while it runs, a cross when it stopped; laid out again by the page's script as the inputs hide some
 	const substeps: string[] = [];
+	const switches: string[] = [];
 	if (runAll) {
 		steps.forEach((step, index) => {
 			const left = x(index);
 			let y = bottom + SUB_TOP;
+			// The switch of a choice its sub-steps need (runAllWith), shown while the step is chosen, off at first; the
+			// sub-steps under it move down while it shows
+			for (const name of new Set((step.substeps ?? []).map(substep => substep.runAllWith).filter((value): value is string => !!value))) {
+				const tip = localize('stepsFlowchart.switchTip', "Run Step {0} with {1}, or without them", index + 1, name);
+				switches.push(`<g class="flow-switch" data-column="${index}" data-number="${index + 1}" data-with="${esc(name)}" role="switch" aria-checked="false" tabindex="0" aria-label="${esc(tip)}" hidden><title>${esc(tip)}</title>`
+					+ `<rect class="flow-switch-track" x="${left + 1}" y="${bottom + 5}" width="20" height="11" rx="5.5"/><circle class="flow-switch-knob" cx="${left + 6.5}" cy="${bottom + 10.5}" r="3.5"/>`
+					+ `<text class="flow-switch-text" x="${left + 26}" y="${bottom + 14}">${esc(name)}</text></g>`);
+			}
 			(step.substeps ?? []).forEach((substep, subIndex) => {
 				const lines = titleLines(`${index + 1}.${subIndex + 1} ${substep.title}`, SUB_CHARS);
 				const itemHeight = lines.length * SUB_LINE + 3;
@@ -196,74 +224,50 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		});
 	}
 
-	// The choice of the steps Run All runs, when some are optional or need a choice of their own (runAllWith): its words
-	// under the button, a link, over a select whose list names them all
-	const everyStep = steps.flatMap(step => [step, ...step.substeps ?? []]);
-	const withNames = [...new Set(everyStep.map(step => step.runAllWith).filter((name): name is string => !!name))];
-	const choices = runAll && (withNames.length || everyStep.some(step => step.optional && !step.runAllAlways)) ? [
-		{ value: 'all', label: localize('stepsFlowchart.allSteps', "All Steps") },
-		{ value: 'required', label: localize('stepsFlowchart.requiredSteps', "Required Steps Only") },
-		...withNames.map(name => ({ value: `with:${name}`, label: localize('stepsFlowchart.allStepsWith', "All Steps with {0}", name) })),
-	] : [];
-	let choice = '';
-	let underRun = middle + 18;
-	if (choices.length) {
-		const top = middle + 18;
-		const lineCount = Math.max(...choices.map(entry => titleLines(entry.label, CHOICE_CHARS).length));
-		const choiceHeight = lineCount * SUB_LINE + 6;
-		const label = localize('stepsFlowchart.runChoice', "Steps Run All Runs");
-		choice = `<g class="flow-run-choice">`
-			+ choices.map(entry => {
-				const lines = titleLines(entry.label, CHOICE_CHARS);
-				return `<g class="flow-run-mode" data-mode="${esc(entry.value)}"${entry.value === 'all' ? '' : ' hidden'}>`
-					+ lines.map((line, index) => `<text x="${LEFT + 2}" y="${top + 10 + index * SUB_LINE}">${esc(line)}${index === lines.length - 1 ? ' \u25BE' : ''}</text>`).join('')
-					+ `</g>`;
-			}).join('')
-			+ `<foreignObject x="${LEFT}" y="${top}" width="${CHOICE_WIDTH}" height="${choiceHeight}"><select aria-label="${esc(label)}" title="${esc(label)}">`
-			+ choices.map(entry => `<option value="${esc(entry.value)}">${esc(entry.label)}</option>`).join('')
-			+ `</select></foreignObject></g>`;
-		height = Math.max(height, top + choiceHeight + 6);
-		underRun = top + choiceHeight + 6;
-	}
-
-	// Under them, Clear Timings and Save Timings, links greyed while no sub-step shows a time
+	// At the bottom right, Clear Timings and, with a table of timings, Save Timings beside it, links greyed while no
+	// sub-step shows a time; the page's script keeps them under the sub-steps as their times show
 	const timingLinks = runAll ? [
 		{ action: 'clear', label: localize('stepsFlowchart.clearTimings', "Clear Timings"), tip: localize('stepsFlowchart.clearTimingsTip', "Clear Timings: the sub-steps show only the times of runs started from now on. The steps already run stay run.") },
 		...(saveTimings ? [{ action: 'save', label: localize('stepsFlowchart.saveTimings', "Save Timings"), tip: localize('stepsFlowchart.saveTimingsTip', "Save Timings: adds the times shown to the table of timings in the reports folder of the Pollis Cabinet, one row, with the versions and models of the run, written by the Julia REPL that ran the steps.") }] : []),
 	] : [];
-	const timings = timingLinks.map((link, index) => {
-		const y = underRun + 10 + index * (SUB_LINE + 4);
-		height = Math.max(height, y + 8);
-		return `<text class="flow-timing" x="${LEFT + 2}" y="${y}" data-timing="${link.action}" role="button" tabindex="0" aria-label="${esc(link.tip)}"><title>${esc(link.tip)}</title>${esc(link.label)}</text>`;
-	}).join('');
+	const timingsY = height + TIMINGS_ROW - 6;
+	// From the right: Save Timings at the edge, Clear Timings before it, placed again by the page's script once drawn
+	let timingsRight = width - LEFT;
+	const timings = timingLinks.reverse().map(link => {
+		const text = `<text class="flow-timing" x="${timingsRight}" y="${timingsY}" text-anchor="end" data-timing="${link.action}" role="button" tabindex="0" aria-label="${esc(link.tip)}"><title>${esc(link.tip)}</title>${esc(link.label)}</text>`;
+		timingsRight -= link.label.length * 5.6 + 16;
+		return text;
+	}).reverse().join('');
+	if (timingLinks.length) {
+		height += TIMINGS_ROW;
+	}
 
-	// Run All: the pill of the end's shape, the codicon of Jupyter's Run All in the green of the code boxes' triangles
-	const runLabel = localize('stepsFlowchart.runAll', "Run All");
-	const runTip = choices.length
-		? localize('stepsFlowchart.runChosenTip', "Run All: the steps chosen under it, in order, after the steps already run as they are now")
-		: localize('stepsFlowchart.runAllTip', "Run All Steps: each step on the page, in order, after the steps already run as they are now, except those that run only when run themselves");
+	// Run: the pill of the end's shape, the codicon of Jupyter's Run All in the green of the code boxes' triangles, then
+	// the numbers of the steps chosen, in our yellow, placed by the page's script after its label
+	const runLabel = localize('stepsFlowchart.run', "Run");
+	const runTip = localize('stepsFlowchart.runChosenTip', "Run: the steps chosen on the flowchart, in order, each after the steps before it that have not run as they are now");
+	const numbers = steps.map((_, index) => `<g class="flow-run-number" data-number="${index + 1}" hidden><circle r="5.5"/><text y="3" text-anchor="middle">${index + 1}</text></g>`).join('');
 	const run = runAll ? `<g class="flow-run" role="button" tabindex="0" aria-label="${esc(runTip)}" data-run-title="${esc(runTip)}"><title>${esc(runTip)}</title>`
-		+ `<rect class="flow-run-pill" x="${LEFT}" y="${middle - 12}" width="${RUN_WIDTH}" height="24" rx="12"/>`
+		+ `<rect class="flow-run-pill" x="${LEFT}" y="${middle - 12}" width="${runWidth}" height="24" rx="12"/>`
 		+ `<g transform="translate(${LEFT + 9} ${middle - 8})"><path class="flow-run-fill" d="M 3.5 2.6 L 13.6 8 L 3.5 13.4 Z"/><path class="flow-run-icon" d="${RUN_ALL_PATH}"/>`
 		+ `<g class="flow-run-spin"><path d="M2.5 6.5A5.5 5.5 0 0 1 12.8 5"/><path d="M13 2.5v2.7h-2.7"/><path d="M13.5 9.5A5.5 5.5 0 0 1 3.2 11"/><path d="M3 13.5v-2.7h2.7"/></g></g>`
-		+ `<text class="flow-run-text" x="${LEFT + 29}" y="${middle + 4}">${esc(runLabel)}</text></g>`
-		+ `<line class="flow-arrow" x1="${LEFT + RUN_WIDTH}" y1="${middle}" x2="${firstLeft - 3}" y2="${middle}" marker-end="url(#flow-head)"/>` : '';
+		+ `<text class="flow-run-text" x="${LEFT + 29}" y="${middle + 4}">${esc(runLabel)}</text>`
+		+ `<g class="flow-run-numbers" transform="translate(${LEFT + 29 + runLabel.length * 6.5 + 10} ${middle})">${numbers}</g></g>`
+		+ `<line class="flow-arrow" x1="${LEFT + runWidth}" y1="${middle}" x2="${firstLeft - 3}" y2="${middle}" marker-end="url(#flow-head)"/>` : '';
 	const end = `<g class="flow-end-pill"><rect class="flow-end" x="${endX}" y="${middle - 12}" width="${END_WIDTH}" height="24" rx="12"/>`
 		+ `<text class="flow-end-text" x="${endX + END_WIDTH / 2}" y="${middle + 4}" text-anchor="middle">${esc(localize('stepsFlowchart.end', "End"))}</text></g>`;
-	const legend = choices.length
-		? localize('stepsFlowchart.legendChoice', "Run All: the steps chosen under it, in order: all of them, those not optional, or all with those that cost money or a long download. Under each step, its sub-steps, ticked as they run, with the time each took; a step turns green once run, and the end red if a step stopped. Dashed: an optional step. A line over steps goes around them. Greyed: a step left out. Click a step to open it.")
-		: runAll
-		? localize('stepsFlowchart.legendRun', "Run All: every step, in order. Under each step, its sub-steps, ticked as they run; a step turns green once run, and the end red if a step stopped. Dashed: an optional step. A line over steps goes around them. Greyed: a step left out. Click a step to open it.")
+	const legend = runAll
+		? localize('stepsFlowchart.legendChoose', "Click a step to choose it for Run, or to leave it out: a step chosen is outlined and ticked in blue, its number in Run, which runs the steps chosen in order, with the steps before them that have not run. Under each step, its sub-steps, ticked as they run, with the time each took; click one to open it. A step not chosen turns green once run, and a step and the end red when one stopped. Dashed: an optional step. A line over steps goes around them. Greyed: a step left out.")
 		: localize('stepsFlowchart.legend', "Dashed: an optional step. A line over steps goes around them. Greyed: a step left out. Click a step to open it.");
 	return `<figure class="steps-flow">
-			<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-base-height="${height}" data-line="${SUB_LINE}" data-so-far="${esc(localize('stepsFlowchart.soFar', "{0} so far"))}" role="group" aria-label="${esc(localize('stepsFlowchart.label', "The steps, from left to right"))}">
+			<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-base-height="${height - (timingLinks.length ? TIMINGS_ROW : 0)}" data-timings-row="${timingLinks.length ? TIMINGS_ROW : 0}" data-switch-height="${SWITCH_HEIGHT}" data-line="${SUB_LINE}" data-so-far="${esc(localize('stepsFlowchart.soFar', "{0} so far"))}" role="group" aria-label="${esc(localize('stepsFlowchart.label', "The steps, from left to right"))}">
 				<defs><marker id="flow-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs>
 				${parts.join('')}
 				${arrows.join('')}
 				${boxes.join('')}
 				${substeps.join('')}
+				${switches.join('')}
 				${run}
-				${choice}
 				${timings}
 				${end}
 			</svg>
@@ -316,6 +320,13 @@ export const stepsFlowchartCss = `
 		.steps-flow .flow-sub.sub-running .flow-sub-text { fill: var(--vscode-foreground); }
 		.steps-flow .flow-sub-time { font-size: 9.5px; font-style: italic; fill: var(--vscode-descriptionForeground); }
 		.steps-flow .flow-box.flow-ran rect { stroke: var(--vscode-testing-iconPassed, #73c991); stroke-width: 1.5; }
+		/* A card chosen for Run: a blue outline, over the green of a step run, a blue tint and a check in its corner; red
+		   still shows a step that stopped */
+		.steps-flow .flow-box.flow-chosen rect, .steps-flow .flow-box.flow-chosen:hover rect { stroke: var(--vscode-button-background, #0078d4); stroke-width: 2; fill: color-mix(in srgb, var(--vscode-button-background, #0078d4) 10%, var(--vscode-editor-background)); }
+		.steps-flow .flow-check { display: none; }
+		.steps-flow .flow-box.flow-chosen .flow-check { display: inline; }
+		.steps-flow .flow-check circle { fill: var(--vscode-button-background, #0078d4); }
+		.steps-flow .flow-check path { fill: none; stroke: var(--vscode-button-foreground, #ffffff); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 		.steps-flow .flow-box.flow-failed rect { stroke: var(--vscode-testing-iconFailed, #f14c4c); stroke-width: 1.5; }
 		.steps-flow .flow-end-pill.flow-ran .flow-end { stroke: var(--vscode-testing-iconPassed, #73c991); stroke-width: 1.5; }
 		.steps-flow .flow-end-pill.flow-failed .flow-end { stroke: var(--vscode-testing-iconFailed, #f14c4c); stroke-width: 1.5; }
@@ -334,12 +345,18 @@ export const stepsFlowchartCss = `
 		@media (prefers-reduced-motion: reduce) { .steps-flow .flow-run-spin { animation: none; } }
 		.steps-flow .flow-run.disabled { opacity: 0.35; cursor: default; }
 		.steps-flow .flow-run-text { font-size: 11px; fill: var(--vscode-foreground); }
-		/* The choice under Run All: its words a link, over a select of no colour whose list names every choice */
-		.steps-flow .flow-run-mode text { font-size: 10.5px; fill: var(--vscode-textLink-foreground); }
-		.steps-flow .flow-run-choice:hover .flow-run-mode text { text-decoration: underline; }
-		.steps-flow .flow-run-choice select { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: none; appearance: none; background: transparent; color: transparent; cursor: pointer; font-size: 11px; }
-		.steps-flow .flow-run-choice select:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
-		.steps-flow .flow-run-choice option { color: var(--vscode-dropdown-foreground, var(--vscode-foreground)); background: var(--vscode-dropdown-background, var(--vscode-editor-background)); }
+		/* The numbers of the steps chosen, in Run: tiny, in our yellow */
+		.steps-flow .flow-run-number circle { fill: #e8a33d; }
+		.steps-flow .flow-run-number text { font-size: 8px; font-weight: 600; fill: var(--vscode-editor-background); }
+		body.vscode-light .steps-flow .flow-run-number circle { fill: #a8650d; }
+		/* The switch under a chosen step for a choice of its own: off, an outline; on, filled in blue */
+		.steps-flow .flow-switch { cursor: pointer; outline: none; }
+		.steps-flow .flow-switch-track { fill: none; stroke: var(--vscode-descriptionForeground); stroke-width: 1; }
+		.steps-flow .flow-switch-knob { fill: var(--vscode-descriptionForeground); transition: transform 0.15s; }
+		.steps-flow .flow-switch.on .flow-switch-track { fill: var(--vscode-button-background, #0078d4); stroke: var(--vscode-button-background, #0078d4); }
+		.steps-flow .flow-switch.on .flow-switch-knob { fill: var(--vscode-button-foreground, #ffffff); transform: translateX(9px); }
+		.steps-flow .flow-switch:focus-visible .flow-switch-track { stroke: var(--vscode-focusBorder); }
+		.steps-flow .flow-switch-text { font-size: 10px; fill: var(--vscode-foreground); }
 		/* Clear Timings and Save Timings: links, greyed while no sub-step shows a time */
 		.steps-flow .flow-timing { font-size: 10.5px; fill: var(--vscode-textLink-foreground); cursor: pointer; outline: none; }
 		.steps-flow .flow-timing:hover, .steps-flow .flow-timing:focus-visible { text-decoration: underline; }
@@ -349,11 +366,12 @@ export const stepsFlowchartCss = `
 `;
 
 /**
- * A click on a box of the flowchart, or Enter or Space on it, opens its step whole and brings it into view; on the name
- * of a line under steps, it opens the sub-step's step and the sub-step.
+ * A click on a box of the flowchart, or Enter or Space on it, opens its step whole and brings it into view, unless it
+ * chooses the step for Run; on the name of a line under steps, or on a sub-step, it opens the sub-step's step and the
+ * sub-step.
  */
 export const stepsFlowchartJs = `
-		document.querySelectorAll('.steps-flow .flow-box, .steps-flow .flow-link, .steps-flow .flow-sub').forEach(function(box) {
+		document.querySelectorAll('.steps-flow .flow-box:not(.flow-choosable), .steps-flow .flow-link, .steps-flow .flow-sub').forEach(function(box) {
 			function openPane(section) {
 				if (typeof setStepState === 'function') {
 					if (section.classList.contains('collapsed') || section.classList.contains('codes-only')) { setStepState(section, 'open'); }

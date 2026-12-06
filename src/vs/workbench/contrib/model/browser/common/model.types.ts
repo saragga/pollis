@@ -513,14 +513,15 @@ export interface IModelStep {
 	readonly runFirstFor?: readonly string[];
 	/**
 	 * Conditions on the inputs (`id=a|b`, several joined by `&`), one of which must hold for the step to run first for a
-	 * later step or with Run All, as when it has something to work on; while none holds it runs only when it is run.
+	 * later step or with the flowchart's Run, as when it has something to work on; while none holds it runs only when it is
+	 * run.
 	 */
 	readonly runWhen?: readonly string[];
-	/** Of an optional step that later steps need: Run All takes it even with the choice Required Steps Only. */
+	/** Of an optional step that later steps need: the flowchart's Run takes it even when its step is not chosen. */
 	readonly runAllAlways?: boolean;
 	/**
-	 * What Run All takes the step only with: the name of a choice of its own, All Steps with {runAllWith}, for a step that
-	 * costs money or a long download. Steps that share the name share the choice.
+	 * What the flowchart's Run takes the step only with: the name of a choice of its own, a switch under its step while
+	 * the step is chosen, for a step that costs money or a long download. Steps that share the name share the switch.
 	 */
 	readonly runAllWith?: string;
 	/**

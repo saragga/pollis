@@ -450,8 +450,9 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 		const needs = (own: boolean) => needed ? `[${(own ? needed : [...needed, order]).join(', ')}]` : 'null';
 		// The places of the later steps that run it first, though it runs alone
 		const firstFor = `[${(step.runFirstFor ?? []).map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > order).join(', ')}]`;
-		// What Run All takes it with: `optional` (its own or its step's), left out by Required Steps Only unless `always`;
-		// `runWhen`, conditions one of which must hold for it to run first; `with`, the name of the choice it needs
+		// What the flowchart's Run takes it with: `optional` (its own or its step's), left out when its step is not chosen
+		// unless `always`; `runWhen`, conditions one of which must hold for it to run first; `with`, the name of the switch
+		// it needs
 		const runAll = `optional: ${optional}, always: ${step.runAllAlways === true}, runWhen: ${JSON.stringify(step.runWhen ?? []).replace(/</g, '\\u003c')}, with: '${jsEscape(step.runAllWith ?? '')}'`;
 		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '') =>
 			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, firstFor: ${firstFor}, ${runAll}, code: function() { return ${codeLinesJs(code)}; } }`;
