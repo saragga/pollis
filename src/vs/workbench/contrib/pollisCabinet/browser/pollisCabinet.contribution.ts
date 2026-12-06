@@ -59,7 +59,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 });
 
 /** The kinds of file a Pollis Cabinet has a folder for. */
-export type PollisCabinetFolder = 'data' | 'knowledge_base' | 'reports' | 'methods' | 'workflows' | 'panels' | 'toolboxes' | 'programs' | 'orchestration' | 'games' | 'works' | 'documents' | 'models' | 'changes';
+export type PollisCabinetFolder = 'data' | 'knowledge_base' | 'reports' | 'methods' | 'workflows' | 'panels' | 'toolboxes' | 'programs' | 'orchestration' | 'games' | 'works' | 'documents' | 'models' | 'excel' | 'changes';
 
 /** The folder of each kind, as a new workspace names it, what its README says it holds, and its subfolders. */
 const FOLDERS: Readonly<Record<PollisCabinetFolder, { readonly name: string; readonly readme: string; readonly subfolders?: readonly string[] }>> = {
@@ -76,6 +76,7 @@ const FOLDERS: Readonly<Record<PollisCabinetFolder, { readonly name: string; rea
 	works: { name: 'works', readme: 'The scanned works you read in Explore > OCR Files and Snippets and add to the Pollis Cabinet, one folder each: its record, work.toml, with its contents, its own words and its glossary, and its snippets in snippets/, each with its corrections and translations. The scans themselves stay in ~/.pollis/works.' },
 	documents: { name: 'documents', readme: 'Your own documents, written in LaTeX, which Help > Documentation > User Documents lists and compiles with PollisTeX: a .tex file here, or in a folder of its own, with its .bib files and its images in resources/. Edit the LaTeX Source, in the title bar of the PDF Viewer, copies a document of Pollis here, a guide or a vignette, to make it yours.' },
 	models: { name: 'models', readme: 'The trained models you download, by kind: those of automatic text recognition in atr/, which Zenodo Repository (Explore > Access Data Sources) and Seshat.jl save each in a folder named after it, and Browse ATR Models (Explore > Transcription) lists.', subfolders: ['atr'] },
+	excel: { name: 'excel', readme: 'The startup file of Pollis in Excel, startup.jl: the Julia code run when Julia\'s server for Excel starts (Compose > Pollis in Excel Lab > Set Up Excel...), with the packages your worksheets use and the functions you make worksheet functions with @excel.' },
 	changes: { name: 'changes', readme: 'Your changes to the panels, workflows, wikis and notebooks that come with Pollis and its toolboxes, one small file each.' },
 };
 

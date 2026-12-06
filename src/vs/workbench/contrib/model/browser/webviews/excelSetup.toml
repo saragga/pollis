@@ -1,0 +1,26 @@
+# Set Up Excel Webview Configuration
+# A page of Compose > Pollis in Excel Lab in the Time Arrow style of the scaffold, not a panel: only its Powered by
+# and Learn More. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/excelSetup.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Set Up Excel"
+viewType = "pollis.excelSetup"
+pageCommand = "pollis.excel.setUp"
+
+[[packages]]
+name = "PollisExcel.jl"
+github = "https://github.com/Trumpingtons/PollisExcel.jl"
+
+[[wikis]]
+name = "Overview"
+file = "excelSetup/overview.md"
+bundled = true
+description = "How a formula of Excel reaches Julia, the five steps of Set Up Excel, and what the add-in can and cannot do"
+
+[[wikis]]
+name = "Factsheet"
+file = "excelSetup/factsheet.md"
+bundled = true
+description = "Steps, worksheet functions, Julia functions, files and the values each way at a glance"

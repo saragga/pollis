@@ -28,6 +28,7 @@ import { REPLICATE_ARTICLE_COMMAND_ID } from './replicateArticle.js';
 import { SPEED_UP_COMMAND_ID } from './speedUpPage.js';
 import { TRANSLATE_RUST_COMMAND_ID } from './translateRustPage.js';
 import { WEB_ASSEMBLY_COMMAND_ID } from './webAssemblyPage.js';
+import { EXCEL_SETUP_COMMAND_ID } from './excelSetupPage.js';
 import { MANY_ANALYSTS_COMMAND_ID } from './manyAnalystsPage.js';
 import { SPECIFICATION_CURVE_COMMAND_ID } from './specificationCurvePage.js';
 import { AGENT_FORECASTING_COMMAND_ID } from './agentForecastingPage.js';
@@ -101,6 +102,7 @@ const AUTOMATIONS_COMMAND_ID = 'pollis.workflows.automations';
 const CorrectnessMenu = new MenuId('menubarCorrectnessMenu');
 const ComparisonsMenu = new MenuId('menubarComparisonsMenu');
 const CompileGaloreMenu = new MenuId('menubarCompileGaloreMenu');
+const ExcelLabMenu = new MenuId('menubarExcelLabMenu');
 const CollaborationMenu = new MenuId('menubarCollaborationMenu');
 const LiteratureMenu = new MenuId('menubarLiteratureMenu');
 const ForecastingCompetitionsMenu = new MenuId('menubarForecastingCompetitionsMenu');
@@ -305,6 +307,13 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	submenu: CompileGaloreMenu,
 	title: localize('pollisCompileGalore.menu', "Compilation Lab"),
 	order: 3,
+});
+
+MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
+	group: '5_compose',
+	submenu: ExcelLabMenu,
+	title: localize('pollisExcelLab.menu', "Pollis in Excel Lab"),
+	order: 4,
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
@@ -843,6 +852,13 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	group: '2_languages',
 	command: { id: 'pollis.compilation.duckdbFunctions', title: localize('compilation.duckdbFunctions', "Julia Functions in DuckDB...") },
 	order: 3,
+});
+
+// Pollis in Excel Lab: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl
+MenuRegistry.appendMenuItem(ExcelLabMenu, {
+	group: '1_setup',
+	command: { id: EXCEL_SETUP_COMMAND_ID, title: localize('excelLab.setUp', "Set Up Excel...") },
+	order: 1,
 });
 
 // Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or as slides, see reports.ts
