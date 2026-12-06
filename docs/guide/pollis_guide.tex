@@ -1918,8 +1918,7 @@ Pollis Cabinet (\pg{Reports}); \ui{Choose...}, beside \ui{Folder}, picks another
 \subhead{Other Languages}
 \compilationtable{%
 \ui{Mix Julia with Compiled Code...} & Call C, Call Fortran, Call C++, Julia Callback, Julia from C & Julia calling compiled code with \texttt{@ccall}, a compiled loop calling back into Julia, and a C program calling Julia\\
-\ui{Translate Julia to Rust...} & The Function, Translate, Build, Compare & The function written in Rust, built with cargo and called from Julia; \ui{Translate with Agent} hands your own function to your coding agent\\
-\ui{Julia Functions in DuckDB...} & Julia Function, Rust Extension & The function inside SQL queries: registered from the Julia session, or compiled into a DuckDB extension\\}
+\ui{Translate Julia to Rust...} & The Function, Translate, Build, Compare & The function written in Rust, built with cargo and called from Julia; \ui{Translate with Agent} hands your own function to your coding agent\\}
 
 \subhead{Three tools for libraries and programs}
 The tabs of Shared Library and Executable are three ways to compile the same Julia code. \ui{JuliaC}, the
@@ -1972,8 +1971,12 @@ do unless asked.
 An entry asks to install the Julia packages it needs when it opens; the code of the JuliaC tabs installs
 JuliaC itself the first time it runs.
 
-\subhead{Excel Lab}
-\ui{Compose > Excel Lab}, below Compilation Lab, brings Julia functions into the formulas of Excel for
+\subhead{Julia Functions in DuckDB and in Excel}
+\ui{Compose > Julia Functions in DuckDB...}, below Compilation Lab after a separator, calls the same function
+from SQL in two tabs: \ui{Julia Function} registers it in a database opened from the Julia session, and
+\ui{Rust Extension} compiles it, written in Rust, into an extension that DuckDB loads.
+
+\ui{Compose > Julia Functions in Excel}, below it, brings Julia functions into the formulas of Excel for
 Mac with PollisExcel.jl. \ui{Set Up Excel...} has five steps: \ui{Install PollisExcel}; \ui{Start the Server}, in
 the Julia REPL, after the startup file in the \texttt{excel} folder of the Pollis Cabinet, which \ui{Edit Startup
 File} opens; \ui{Install the

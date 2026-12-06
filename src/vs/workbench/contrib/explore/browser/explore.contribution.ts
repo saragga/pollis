@@ -195,7 +195,7 @@ CommandsRegistry.registerCommand(CSV_ID, (accessor: ServicesAccessor) => openSca
 // PDF... in the + of Ask Pollis: a PDF picked, in the PDF Viewer, whose Send to Ask Pollis attaches its areas to the question
 CommandsRegistry.registerCommand(ASK_POLLIS_OPEN_PDF_COMMAND_ID, (accessor: ServicesAccessor) => accessor.get(ICommandService).executeCommand(PDF_VIEWER_OPEN_COMMAND_ID));
 
-// Its menu item is in Compose > Excel Lab (compose.contribution.ts)
+// Its menu item is in Compose > Julia Functions in Excel (compose.contribution.ts)
 CommandsRegistry.registerCommand(XLSX_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, XLSX_PANEL));
 CommandsRegistry.registerCommand(PARQUET_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PARQUET_PANEL));
 CommandsRegistry.registerCommand(JSON_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, JSON_PANEL));

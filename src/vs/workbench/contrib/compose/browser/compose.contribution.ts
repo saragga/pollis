@@ -310,11 +310,18 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	order: 3,
 });
 
+// Julia functions called from other programs, below a separator: in DuckDB's SQL and in Excel's formulas
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
-	group: '5_compose',
+	group: '6_juliaFunctions',
+	command: { id: 'pollis.compilation.duckdbFunctions', title: localize('compilation.duckdbFunctions', "Julia Functions in DuckDB...") },
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
+	group: '6_juliaFunctions',
 	submenu: ExcelLabMenu,
-	title: localize('pollisExcelLab.menu', "Excel Lab"),
-	order: 4,
+	title: localize('pollisExcelLab.menu', "Julia Functions in Excel"),
+	order: 2,
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
@@ -849,13 +856,7 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	order: 2,
 });
 
-MenuRegistry.appendMenuItem(CompileGaloreMenu, {
-	group: '2_languages',
-	command: { id: 'pollis.compilation.duckdbFunctions', title: localize('compilation.duckdbFunctions', "Julia Functions in DuckDB...") },
-	order: 3,
-});
-
-// Excel Lab: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl
+// Julia Functions in Excel: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl
 CommandsRegistry.registerCommand('pollis.excel.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, EXCELSETUP_PANEL));
 
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
