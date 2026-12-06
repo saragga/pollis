@@ -312,7 +312,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	group: '5_compose',
 	submenu: ExcelLabMenu,
-	title: localize('pollisExcelLab.menu', "Pollis in Excel Lab"),
+	title: localize('pollisExcelLab.menu', "Excel Lab"),
 	order: 4,
 });
 
@@ -854,12 +854,19 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	order: 3,
 });
 
-// Pollis in Excel Lab: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl
+// Excel Lab: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '1_setup',
 	command: { id: EXCEL_SETUP_COMMAND_ID, title: localize('excelLab.setUp', "Set Up Excel...") },
 	order: 1,
 });
+
+// The Excel Workbooks panel, whose command is registered in explore.contribution.ts
+MenuRegistry.appendMenuItem(ExcelLabMenu, {
+	group: '2_workbooks',
+	command: { id: 'chiara.explore.conn.xlsx', title: localize('excelLab.workbooks', "Excel Workbooks") },
+	order: 1,
+});  // XLSX.jl
 
 // Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or as slides, see reports.ts
 MenuRegistry.appendMenuItem(ReportsMenu, {

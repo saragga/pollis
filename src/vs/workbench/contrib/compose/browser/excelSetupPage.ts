@@ -41,7 +41,7 @@ import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
 
-// Set Up Excel, from Compose > Pollis in Excel Lab (compose.contribution.ts). A page of the scaffold in the Time Arrow
+// Set Up Excel, from Compose > Excel Lab (compose.contribution.ts). A page of the scaffold in the Time Arrow
 // style, in five steps that bring Julia functions into the worksheet formulas of Excel for Mac with PollisExcel.jl:
 // 1, install PollisExcel; 2, start its server in the Julia REPL, with the startup file in the Pollis Cabinet; 3, put
 // the add-in Pollis in Excel into Excel; 4, open it in Excel; 5, try formulas, with the separator of arguments that
@@ -457,7 +457,7 @@ function pageHtml(): string {
 
 registerAction2(class extends Action2 {
 	constructor() {
-		super({ id: EXCEL_SETUP_COMMAND_ID, title: localize2('excelSetup.action', "Set Up Excel..."), category: localize2('excelLab.category', "Pollis in Excel Lab"), f1: true });
+		super({ id: EXCEL_SETUP_COMMAND_ID, title: localize2('excelSetup.action', "Set Up Excel..."), category: localize2('excelLab.category', "Excel Lab"), f1: true });
 	}
 	run(accessor: ServicesAccessor): Promise<void> {
 		return openExcelSetupPage(accessor);

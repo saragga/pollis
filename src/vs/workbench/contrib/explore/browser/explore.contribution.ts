@@ -195,6 +195,7 @@ CommandsRegistry.registerCommand(CSV_ID, (accessor: ServicesAccessor) => openSca
 // PDF... in the + of Ask Pollis: a PDF picked, in the PDF Viewer, whose Send to Ask Pollis attaches its areas to the question
 CommandsRegistry.registerCommand(ASK_POLLIS_OPEN_PDF_COMMAND_ID, (accessor: ServicesAccessor) => accessor.get(ICommandService).executeCommand(PDF_VIEWER_OPEN_COMMAND_ID));
 
+// Its menu item is in Compose > Excel Lab (compose.contribution.ts)
 CommandsRegistry.registerCommand(XLSX_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, XLSX_PANEL));
 CommandsRegistry.registerCommand(PARQUET_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PARQUET_PANEL));
 CommandsRegistry.registerCommand(JSON_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, JSON_PANEL));
@@ -1319,12 +1320,6 @@ MenuRegistry.appendMenuItem(CONNSubmenuId, {
 	command: { id: CSV_ID, title: localize('conn.csv', 'CSV Files') },
 	order: 1,
 });  // CSV.jl
-
-MenuRegistry.appendMenuItem(CONNSubmenuId, {
-	group: '1_tables',
-	command: { id: XLSX_ID, title: localize('conn.excel', 'Excel Workbooks') },
-	order: 2,
-});  // XLSX.jl
 
 MenuRegistry.appendMenuItem(CONNSubmenuId, {
 	group: '1_tables',

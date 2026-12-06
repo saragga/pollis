@@ -1,5 +1,5 @@
 # Set Up Excel Webview Configuration
-# A page of Compose > Pollis in Excel Lab in the Time Arrow style of the scaffold, not a panel: only its Powered by
+# A page of Compose > Excel Lab in the Time Arrow style of the scaffold, not a panel: only its Powered by
 # and Learn More. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/excelSetup.data.ts
 # Run: npm run gulp compile-toml
