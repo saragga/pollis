@@ -204,8 +204,8 @@ pages, their lines and their text, let people correct them, and train models on 
 \paragraph{The steps of the Transcription page.}\label{sec:flow} The Transcription page of Pollis
 (\S\ref{sec:pollis}) goes through these phases in five steps, drawn below from left to right as the page draws them
 above its steps. The boxes of the steps are cards to pick: a click on one chooses the step for Run, the button before
-Document, or leaves it out. Steps 1 to 3 are chosen at first. A step chosen is outlined and tinted in blue, with a
-check in its corner, and its number shows in a small yellow circle in Run, as Run 1 2 3. Run runs the steps
+Document, or leaves it out. Steps 1 to 3 are chosen at first. A step chosen is outlined in blue, and its number shows in
+a small yellow circle in Run, as Run 1 2 3; once it has run, it turns green, with a check in its corner. Run runs the steps
 chosen in order, their optional sub-steps included, each after the steps before it that have not run as they are now.
 While step 5 is chosen, a switch under it, \ui{Vision-Language Models}, off at first, decides whether Run also runs
 steps 5.2 to 5.4, which download a model or are paid for by the line. A sub-step with nothing to work on, as step 5.1
@@ -1209,13 +1209,16 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         without reading the line again. \ui{Red Share}, 0.5 by default, is how much of a word's ink must be red for the
         word to count as red.
       \item[3.10] \textbf{Display and Save the Transcription}. Next to each lines file it saves the text read line by line
-        (\file{<lines file>.transcription.json}) and word by word, in ALTO or PAGE (\file{<lines
-        file>.transcription.xml}), with red words and crossed-out words marked as such: in ALTO, a \texttt{TextStyle}
-        with \texttt{FONTCOLOR="FF0000"} named in \texttt{STYLEREFS}, or \texttt{STYLE="strikethrough"}; in PAGE, a
-        \texttt{TextStyle} with \texttt{textColour="red"} or \texttt{strikethrough="true"}. Next to the page image or
-        the folder, it saves the text of all the pages (\file{<image or folder>.transcription.txt}), a LaTeX file for
-        printing (\file{<image or folder>.transcription.tex}), written by \texttt{write\_tex} for XeLaTeX or Tectonic,
-        and the description of the document (\file{<image or folder>.description.json}): what step 1.1 wrote to
+        (\file{<lines file>.transcription.json}). In the folder \file{transcription} of the pages,
+        \texttt{write\_transcription} saves it word by word in ALTO and PAGE XML, a file of each to a page
+        (\file{<image>.alto.xml}, \file{<image>.page.xml}), with red words and crossed-out words marked as such: in
+        ALTO, a \texttt{TextStyle} with \texttt{FONTCOLOR="FF0000"} named in \texttt{STYLEREFS}, or
+        \texttt{STYLE="strikethrough"}; in PAGE, a \texttt{TextStyle} with \texttt{textColour="red"} or
+        \texttt{strikethrough="true"}. In the same folder go all the pages in hOCR (\file{<image or folder>.hocr.html}),
+        the HTML that Kraken and Tesseract write, as plain text (\file{<image or folder>.txt}), a LaTeX file for
+        printing (\file{<image or folder>.tex}), written by \texttt{write\_tex} for XeLaTeX or Tectonic, and the
+        description of the document (\file{<image or folder>.description.json}), the path of each file printed as it
+        is written: what step 1.1 wrote to
         \file{document.toml}, from the source and licence to the direction of writing, what step 1.2 added of its
         benchmark, the lines read and the reading model. The LaTeX file has a section for each page and one line of text for each line of the page, with red
         words in red and crossed-out words crossed out with a red line. It is set in the Junicode~2 font and, for the
@@ -1446,8 +1449,8 @@ page = read_page("page.alto.xml")
 predictions = recognise(model, page; colours = false)
 predictions = ink_colours(model, page, predictions; red_share = 0.5)
 write_predictions("page.transcription.json", page, predictions)
-write_texts("page.alto.xml", "page.transcription.xml", predictions)
-write_tex("page.transcription.tex", [page], [predictions])
+# page.alto.xml, page.page.xml, page.hocr.html, page.txt and page.tex in the folder transcription
+write_transcription("transcription", "page", [page], [predictions]; files = ["page.alto.xml"])
 \end{lstlisting}
 The code of step 4, for the page's ground truth \file{truth.xml}, which names the same image:
 \begin{lstlisting}
@@ -1460,10 +1463,10 @@ show_confusions(confusions(text_read, truth))   # the characters read wrongly, t
 \end{lstlisting}
 Reading (step 3) every page of the folder of the example's ground truth, whose images are in the folder above it:
 \begin{lstlisting}
-for file in page_files("leipzig_ms758/ground_truth"; extensions = (".xml",))
-    predictions = recognise(model, read_page(file))
-    write_texts(file, splitext(file)[1] * ".transcription.xml", predictions)
-end
+files = page_files("leipzig_ms758/ground_truth"; extensions = (".xml",))
+pages = read_pages(files)
+predictions = recognise_pages(model, pages)   # each page's time printed as it is read
+write_transcription("leipzig_ms758/transcription", "leipzig_ms758", pages, predictions; files)
 \end{lstlisting}
 
 \begin{center}\small
@@ -1550,14 +1553,16 @@ A lines file, \file{.xml} & ALTO or PAGE: the name of the image and its lines; r
 \file{<lines file>.transcription.json} & Saved next to the lines file by step 3.10: the image and, for each line, its
   identifier, baseline, outline, the text read, the lines file's own transcription, and the text read split into
   stretches of one colour of ink \\
-\file{<lines file>.transcription.xml} & Saved next to the lines file by step 3.10: the lines file, ALTO or PAGE, with
-  the text read word by word, each word, space and character with its outline and how confident the model was, and
-  red and crossed-out words marked \\
-\file{<image or folder>.transcription.txt} & Saved next to the page image or the folder by step 3.10: the text read on
-  every page, page after page, each under its image's name \\
-\file{<image or folder>.transcription.tex} & Saved next to the page image or the folder by step 3.10: the text read, to
-  print with XeLaTeX or Tectonic, a section for each page \\
-\file{<image or folder>.description.json} & Saved next to the page image or the folder by step 3.10: the source and
+\file{transcription/<image>.alto.xml}, \file{.page.xml} & Saved by step 3.10, a file of each format to a page: the
+  text lines in ALTO or PAGE XML, with the text read word by word, each word, space and character with its outline and
+  how confident the model was, and red and crossed-out words marked; the lines file, in its own format, kept whole \\
+\file{transcription/<image or folder>.hocr.html} & Saved by step 3.10: every page in hOCR, each line with its box and
+  baseline, each word with its box and confidence \\
+\file{transcription/<image or folder>.txt} & Saved by step 3.10: the text read on every page, page after page, each
+  under its image's name \\
+\file{transcription/<image or folder>.tex} & Saved by step 3.10: the text read, to print with XeLaTeX or Tectonic, a
+  section for each page \\
+\file{transcription/<image or folder>.description.json} & Saved by step 3.10: the source and
   licence of the pages, their language, script and period, the reference of the benchmark, the lines read and the
   reading model \\
 A ground truth, \file{.xml} or \file{.txt} & ALTO or PAGE files with the transcription of each line, or text files

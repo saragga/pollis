@@ -73,8 +73,8 @@ export interface IFlowchartKeys {
  * them to its own, named by `skipsLabel`, a link to the sub-step. A click on a box or a sub-step opens it.
  *
  * With `runAll`, for a panel whose steps run code, the boxes are cards to pick: a click chooses the step for Run, or
- * leaves it out, a step chosen having a blue outline, a tint and a check, and its number in Run, the button before the
- * first step, which runs the steps chosen. The steps neither optional nor shown only under a condition are chosen at
+ * leaves it out, a step chosen having a blue outline and its number in Run, the button before the first step, which
+ * runs the steps chosen; a step run turns green, with a check in its corner. The steps neither optional nor shown only under a condition are chosen at
  * first. A step with sub-steps that run only with a choice of their own (`runAllWith`) has, while it is chosen, a
  * switch under it for that choice. Under each step its sub-steps are listed, each marked as its code runs and opening it when clicked, the
  * page's script colouring the outlines of the steps and of the end. At the bottom right, Clear Timings, after which the
@@ -133,7 +133,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 			+ `<rect x="${left}" y="${BOX_TOP}" width="${BOX_WIDTH}" height="${BOX_HEIGHT}" rx="6"/>`
 			+ `<circle class="flow-number" cx="${left + 20}" cy="${middle}" r="11"/>`
 			+ `<text class="flow-number-text" x="${left + 20}" y="${middle + 4}" text-anchor="middle">${number}</text>`
-			// The check of a chosen card, in its top right corner
+			// The check of a step run, in its top right corner
 			+ (runAll ? `<g class="flow-check" transform="translate(${left + BOX_WIDTH - 11} ${BOX_TOP + 11})"><circle r="6"/><path d="M -2.8 0.2 L -0.8 2.2 L 2.8 -1.8"/></g>` : '')
 			+ lines.map((line, lineIndex) => `<text class="flow-title" x="${left + 38}" y="${firstLine + lineIndex * lineHeight}">${esc(line)}</text>`).join('')
 			+ badges.map(badge => `<text class="flow-badge" x="${left + 38}" y="${badgeLine}" data-step-when="${esc(badge.when)}">${esc(badge.label)}</text>`).join('')
@@ -257,7 +257,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 	const end = `<g class="flow-end-pill"><rect class="flow-end" x="${endX}" y="${middle - 12}" width="${END_WIDTH}" height="24" rx="12"/>`
 		+ `<text class="flow-end-text" x="${endX + END_WIDTH / 2}" y="${middle + 4}" text-anchor="middle">${esc(localize('stepsFlowchart.end', "End"))}</text></g>`;
 	const legend = runAll
-		? localize('stepsFlowchart.legendChoose', "Click a step to choose it for Run, or to leave it out: a step chosen is outlined and ticked in blue, its number in Run, which runs the steps chosen in order, with the steps before them that have not run. Under each step, its sub-steps, ticked as they run, with the time each took; click one to open it. A step not chosen turns green once run, and a step and the end red when one stopped. Dashed: an optional step. A line over steps goes around them. Greyed: a step left out.")
+		? localize('stepsFlowchart.legendChoose', "Click a step to choose it for Run, or to leave it out: a step chosen is outlined in blue, its number in Run, which runs the steps chosen in order, with the steps before them that have not run. Under each step, its sub-steps, ticked as they run, with the time each took; click one to open it. A step turns green, with a check, once run, and a step and the end red when one stopped. Dashed: an optional step. A line over steps goes around them. Greyed: a step left out.")
 		: localize('stepsFlowchart.legend', "Dashed: an optional step. A line over steps goes around them. Greyed: a step left out. Click a step to open it.");
 	return `<figure class="steps-flow">
 			<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-base-height="${height - (timingLinks.length ? TIMINGS_ROW : 0)}" data-timings-row="${timingLinks.length ? TIMINGS_ROW : 0}" data-switch-height="${SWITCH_HEIGHT}" data-line="${SUB_LINE}" data-so-far="${esc(localize('stepsFlowchart.soFar', "{0} so far"))}" role="group" aria-label="${esc(localize('stepsFlowchart.label', "The steps, from left to right"))}">
@@ -319,15 +319,15 @@ export const stepsFlowchartCss = `
 		.steps-flow .flow-sub.sub-running .flow-turn { display: inline; stroke: var(--vscode-testing-runAction, #73c991); transform-box: fill-box; transform-origin: center; animation: flow-spin 1.2s linear infinite; }
 		.steps-flow .flow-sub.sub-running .flow-sub-text { fill: var(--vscode-foreground); }
 		.steps-flow .flow-sub-time { font-size: 9.5px; font-style: italic; fill: var(--vscode-descriptionForeground); }
-		.steps-flow .flow-box.flow-ran rect { stroke: var(--vscode-testing-iconPassed, #73c991); stroke-width: 1.5; }
-		/* A card chosen for Run: a blue outline, over the green of a step run, a blue tint and a check in its corner; red
-		   still shows a step that stopped */
-		.steps-flow .flow-box.flow-chosen rect, .steps-flow .flow-box.flow-chosen:hover rect { stroke: var(--vscode-button-background, #0078d4); stroke-width: 2; fill: color-mix(in srgb, var(--vscode-button-background, #0078d4) 10%, var(--vscode-editor-background)); }
+		/* A card chosen for Run: a blue outline, its background as it was; green once the step has run, with a check in
+		   its corner, and red when it stopped */
+		.steps-flow .flow-box.flow-chosen rect, .steps-flow .flow-box.flow-chosen:hover rect { stroke: var(--vscode-button-background, #0078d4); stroke-width: 2; }
+		.steps-flow .flow-box.flow-ran rect, .steps-flow .flow-box.flow-ran:hover rect { stroke: var(--vscode-testing-iconPassed, #73c991); stroke-width: 2; }
 		.steps-flow .flow-check { display: none; }
-		.steps-flow .flow-box.flow-chosen .flow-check { display: inline; }
-		.steps-flow .flow-check circle { fill: var(--vscode-button-background, #0078d4); }
-		.steps-flow .flow-check path { fill: none; stroke: var(--vscode-button-foreground, #ffffff); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-		.steps-flow .flow-box.flow-failed rect { stroke: var(--vscode-testing-iconFailed, #f14c4c); stroke-width: 1.5; }
+		.steps-flow .flow-box.flow-ran .flow-check { display: inline; }
+		.steps-flow .flow-check circle { fill: var(--vscode-testing-iconPassed, #73c991); }
+		.steps-flow .flow-check path { fill: none; stroke: var(--vscode-editor-background); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+		.steps-flow .flow-box.flow-failed rect, .steps-flow .flow-box.flow-failed:hover rect { stroke: var(--vscode-testing-iconFailed, #f14c4c); stroke-width: 2; }
 		.steps-flow .flow-end-pill.flow-ran .flow-end { stroke: var(--vscode-testing-iconPassed, #73c991); stroke-width: 1.5; }
 		.steps-flow .flow-end-pill.flow-failed .flow-end { stroke: var(--vscode-testing-iconFailed, #f14c4c); stroke-width: 1.5; }
 		.steps-flow .flow-run { cursor: pointer; outline: none; color: var(--vscode-testing-runAction, #73c991); }

@@ -18,7 +18,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.17"
+minimum = "0.1.22"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -1248,21 +1248,25 @@ default = "0.5"
 [[steps.substeps]]
 id = "save"
 title = "Display and Save the Transcription"
-intro = "Saves the text read next to the files of the pages: line by line (`.transcription.json`), word by word in ALTO or PAGE (`.transcription.xml`), all the pages as plain text (`.transcription.txt`), a LaTeX file (`.transcription.tex`) to print it in a medieval font, with the red words in red, and the description of the document (`.description.json`). Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
+intro = "Saves the text read line by line next to each lines file (`.transcription.json`), and in the folder `transcription` of the pages: word by word in ALTO and PAGE XML, a file to a page (`.alto.xml`, `.page.xml`), all the pages in hOCR (`.hocr.html`), as plain text (`.txt`) and in LaTeX (`.tex`), to print in a medieval font with the red words in red, and the description of the document (`.description.json`), each file's path printed as it is written. Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
 code = '''
-write_transcriptions(lines_files, pages, predictions);  # beside each lines file, its .transcription.json and .transcription.xml
-document_name = document_path(source_path);
-write_plain_text(document_name * ".transcription.txt", pages, predictions);  # the text of all the pages, each under its image's name
-# Junicode, and Pollis Medieval Supplement for the characters of CATMuS Medieval it lacks and for the abbreviation sign
-# U+F1AC, drawn as the 3 of Gothic hands, from the fonts of Pollis's documents; Junicode as installed when they are not there
+# Beside each lines file, the text read on its lines, which the view under this code shows
+for (file, page, lines_read) in zip(lines_files, pages, predictions)
+	write_predictions(splitext(file)[1] * ".transcription.json", page, lines_read);
+end
+# In the folder transcription: ALTO and PAGE XML (a file to a page), hOCR, plain text and LaTeX. The LaTeX file in Junicode,
+# and Pollis Medieval Supplement for the characters of CATMuS Medieval it lacks and for the abbreviation sign U+F1AC,
+# drawn as the 3 of Gothic hands, from the fonts of Pollis's documents; Junicode as installed when they are not there
+transcription_folder = joinpath(document_folder, "transcription");
+document_name = last(splitpath(document_path(source_path)));
 font_folder = joinpath(homedir(), ".pollis", "documents", "build", "fonts");
-write_tex(document_name * ".transcription.tex", pages, predictions; title = basename(document_name),
-	font = "Junicode-Regular.otf", supplement = "PollisMedievalSupplement-Regular.otf", supplement_characters = "\U107A5ᶞꞦ♡",
-	font_path = font_folder, fallback_font = "Junicode", right_to_left = base_direction === :R);
+write_transcription(transcription_folder, document_name, pages, predictions; files = lines_files,
+	language = document_description["language"],
+	tex = (; font = "Junicode-Regular.otf", supplement = "PollisMedievalSupplement-Regular.otf", supplement_characters = "\U107A5ᶞꞦ♡\uF1AC",
+		font_path = font_folder, fallback_font = "Junicode", right_to_left = base_direction === :R));
 # The description of the document (Step 1) and of the reading
 description = merge(document_description, Dict("lines" => "{{lines}}", "recognition_model" => recogniser_weights_name));
-write_description(document_name * ".description.json", description);
-println("Written: ", basename(document_name), ".transcription.txt, .transcription.tex and .description.json, and the .transcription.json and .transcription.xml of each page")
+write_description(joinpath(transcription_folder, document_name * ".description.json"), description);
 '''
 
 [[steps.substeps.views]]

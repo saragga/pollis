@@ -317,8 +317,7 @@ export function stepCodeJs(): string {
 			var before = boxes.map(function(b) { return { step: b.entry.label || b.entry.step, code: currentStepCode(b.entry) }; });
 			vscode.postMessage({ command: 'runCode', target: 'juliaRepl', code: last.shown, box: last.entry.key, stepCode: true, before: before, name: last.entry.name });
 		}
-		// A click on a step's box chooses it for Run, or leaves it out: outlined, tinted and ticked in blue while chosen, and
-		// its switch shown
+		// A click on a step's box chooses it for Run, or leaves it out: outlined in blue while chosen, and its switch shown
 		function chooseStep(flowBox) {
 			var number = flowBox.dataset.number;
 			chosenSteps[number] = !chosenSteps[number];
