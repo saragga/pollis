@@ -1275,8 +1275,8 @@ of \emph{layers}, each transforming the image a little, until the last one gives
       \item[5.1] \textbf{Trained ATR Models}, optional, run only when you run it, or by Run All. \ui{Reference Implementation}, by
         default \ui{Kraken 7.2 (Kiessling, 2019)}, runs Kraken 7.2 (\dcite{Kie2019a}{Kiessling (2019)}), the engine
         Seshat.jl ports, on the processor, in a Python environment of your own with PyTorch
-        (\texttt{pip install kraken==7.2}), whose \texttt{kraken} is on the PATH or named by
-        \texttt{ENV["SESHAT\_KRAKEN"]}, with the two models of the table under it: BLLA, which finds the lines, and CATMuS Medieval 1.6.2, which
+        (\texttt{pip install kraken==7.2}), whose \texttt{kraken} is given in \ui{Kraken Program}, or else is on the
+        PATH or named by \texttt{ENV["SESHAT\_KRAKEN"]}, with the two models of the table under it: BLLA, which finds the lines, and CATMuS Medieval 1.6.2, which
         reads them, each with its file in \file{models/atr} and its SHA-256 checksum. What they read is measured against
         the benchmark beside the other systems; when step 3.7 read the benchmark's lines, CATMuS Medieval 1.6.2, run by
         Kraken 7.2, reads them too.

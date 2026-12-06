@@ -1387,6 +1387,7 @@ systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
 {{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
 {{?reference=kraken}}# CATMuS Medieval 1.6.2 reads them, written in the Layout Format of Step 2.8. Kraken runs in your own Python
 {{?reference=kraken}}# environment (pip install kraken==7.2): its kraken on the PATH, or ENV["SESHAT_KRAKEN"] = its path
+{{?reference=kraken}}{{?krakenProgram!=@default}}ENV["SESHAT_KRAKEN"] = expanduser(String(strip(raw"{{krakenProgram}}")));  # the kraken of your Python environment
 {{?reference=kraken}}kraken_folder = joinpath(document_folder, "kraken-7.2");  # the files Kraken writes
 {{?reference=kraken}}kraken_read = kraken_pages(page_images, kraken_folder; format = :{{format}}, text_direction, base_direction);
 {{?reference=kraken}}add_reading!(systems, "BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2", page_readings(kraken_read));
@@ -1434,6 +1435,15 @@ citeAsLabel = true
 [[steps.substeps.inputs.options]]
 value = "none"
 label = "Not Used"
+
+[[steps.substeps.inputs]]
+id = "krakenProgram"
+label = "Kraken Program"
+tooltip = "The kraken program of the Python environment you made for Kraken 7.2 (pip install kraken==7.2, which brings PyTorch), as ~/kraken/.venv/bin/kraken. Left empty, the kraken on the PATH, or the one ENV[\"SESHAT_KRAKEN\"] names already. Seshat.jl installs no Python."
+default = ""
+placeholder = "the kraken on the PATH"
+when = "reference=kraken"
+newRow = true
 
 [[steps.substeps.inputs]]
 id = "otherFile"
