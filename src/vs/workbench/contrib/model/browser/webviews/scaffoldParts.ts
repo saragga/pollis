@@ -176,14 +176,14 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		: input.kind === 'textarea' && !withLabel
 		? typedInputHtml(input)
 		: input.kind === 'textarea'
-		? `<textarea id="in-${input.id}" class="form-input multiline${input.wrap ? ' wraps' : ''}" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false"${input.placeholder ? ` placeholder="${htmlEsc(input.placeholder)}"` : ''} data-default="${htmlEsc(input.default ?? '')}">${htmlEsc(input.default ?? '')}</textarea>`
+		? `<textarea id="in-${input.id}" class="form-input multiline${input.wrap ? ' wraps' : ''}" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false"${input.placeholder ? ` placeholder="${htmlEsc(input.placeholder)}"` : ''} data-default="${htmlEsc(input.default ?? '')}"${input.remember ? ' data-remember' : ''}>${htmlEsc(input.default ?? '')}</textarea>`
 		: input.kind === 'select'
 		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
 		: input.kind === 'radio'
 		? radioGroupHtml(input, inputs, previewBeside)
 		: isConnectionInput(input)
 		? connectionInputHtml(input)
-		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}">`;
+		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}"${input.remember ? ' data-remember' : ''}>`;
 	// A symbol (or company) input with Alert Me... beside it, which opens Add Alert with its value
 	const alertTitle = input.alertMe === 'filings'
 		? 'Open Add Alert with this company: Pollis looks at its filings at the SEC while it is open, and tells you when a new one of the forms you choose is published'
@@ -235,7 +235,7 @@ function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false, 
 /** The table of a step: shown while its condition holds, the names in backticks in their yellow, each row's citation in its column. */
 function stepTableHtml(table: IModelStepTable): string {
 	const head = table.columns.map(column => `<th>${htmlEsc(column)}</th>`).join('');
-	const body = table.rows.map(row => `<tr${row.tooltip ? ` title="${htmlEsc(row.tooltip)}"` : ''}>${row.cells.map((cell, index) =>
+	const body = table.rows.map(row => `<tr${row.tooltip ? ` title="${htmlEsc(row.tooltip)}"` : ''}${row.when ? ` data-step-when="${htmlEsc(row.when)}"` : ''}>${row.cells.map((cell, index) =>
 		`<td>${namesLabelHtml(cell)}${row.citation && index === table.citeColumn - 1 ? ` ${citationHtml(row.citation)}` : ''}</td>`).join('')}</tr>`).join('\n');
 	return `<table class="matrix step-table"${table.when ? ` data-step-when="${htmlEsc(table.when)}"` : ''}><thead><tr>${head}</tr></thead><tbody>\n${body}\n</tbody></table>`;
 }

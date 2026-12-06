@@ -27,11 +27,11 @@ import { panelSteps } from '../common/tomlPanelData.js';
 import { AtrValue, ATR_MODELS_COMMAND_ID, IAtrModelRecord } from '../../../compose/common/askPollis.js';
 import { FileAccess } from '../../../../../base/common/network.js';
 
-/** Junicode 2 (SIL Open Font License, media/fonts/Junicode-OFL.txt), for the text read and the alphabet of a model. */
+/** Junicode 2 (SIL Open Font License, media/fonts/Junicode-OFL.txt), for the text read and the character set of a model. */
 const JUNICODE = 'vs/workbench/contrib/model/browser/media/fonts/JunicodeVF-Roman.woff2';
 /**
  * Pollis Medieval Supplement (SIL Open Font License, media/fonts/PollisMedievalSupplement-OFL.txt), the characters of
- * CATMuS Medieval's alphabet that Junicode lacks, built from its outlines (docs/fonts/source/pollis_medieval_supplement.py).
+ * CATMuS Medieval's character set that Junicode lacks, built from its outlines (docs/fonts/source/pollis_medieval_supplement.py).
  */
 const SUPPLEMENT = 'vs/workbench/contrib/model/browser/media/fonts/PollisMedievalSupplement-Regular.woff2';
 
@@ -321,7 +321,7 @@ export function createStepFilesWiring(
 				const image = await namedImage(name, file, fileService);
 				post({ found: true, shapes: lineShapes(text, alto), image: image ? pageUri(image) : undefined });
 			} else if (kind === 'model' || kind === 'weights') {
-				// A recognition or segmentation model, as write_model_summary writes it: its layers, and its alphabet or the kinds
+				// A recognition or segmentation model, as write_model_summary writes it: its layers, and its character set or the kinds
 				// of object it finds, drawn by the page
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
@@ -342,7 +342,7 @@ export function createStepFilesWiring(
 				const models = row ? await commandService.executeCommand<readonly IAtrModelRecord[]>(ATR_MODELS_COMMAND_ID, row).catch(() => undefined) : undefined;
 				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, checks, metadata: tables(record.metadata) }, models: models ?? (row ? [row] : undefined), current: row?.sha256 ?? null, currentLabel: row?.label ?? null });
 			} else if (kind === 'rules') {
-				// What a model takes and gives, as write_rules_summary writes it: its input, and its alphabet or the kinds of
+				// What a model takes and gives, as write_rules_summary writes it: its input, and its character set or the kinds of
 				// object it finds
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
@@ -486,7 +486,7 @@ export function createStepFilesWiring(
 				webview.postMessage({ command: 'stepViewData', key: view.key, found: false });
 				continue;
 			}
-			// A network from its VGSL is written as a model is, without the weights' alphabet or kinds of object; the
+			// A network from its VGSL is written as a model is, without the weights' character set or kinds of object; the
 			// metadata of a model's weights is read from its description, and the model kept in PollisATR
 			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' || view.kind === 'rules' || view.kind === 'tensors' || view.kind === 'systems' || view.kind === 'text' ? view.kind : 'lineText', file);
 		}

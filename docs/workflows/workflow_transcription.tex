@@ -30,7 +30,7 @@
 \newcommand{\ui}[1]{\textbf{#1}}
 
 % Junicode 2 (Peter S. Baker, SIL Open Font License), shipped in docs/fonts, for the characters of medieval
-% manuscripts; Pollis Medieval Supplement, beside it, for those of CATMuS Medieval's alphabet Junicode lacks
+% manuscripts; Pollis Medieval Supplement, beside it, for those of CATMuS Medieval's character set Junicode lacks
 \newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]
 \newfontfamily\supplement{PollisMedievalSupplement-Regular.otf}[Path={../fonts/}]
 % A character by its code point, in Junicode, on a dotted circle when it has no width (a combining mark of the Private
@@ -312,7 +312,7 @@ Medieval. How a line is cut matters: a model reads best lines cut the same way a
 
 \section{Reading the lines}\label{sec:recognition}
 The reading model (or \emph{recognition model}) looks along the line, and at each point it gives, for every character
-it knows, how likely that character is to be there. The list of characters a model knows is its \emph{alphabet}.
+it knows, how likely that character is to be there. The list of characters a model knows is its \emph{character set}.
 
 \subsection{Networks that look at shapes and read in sequence}
 The most widely used models read the image of a line from left to right as a series of narrow vertical strips
@@ -944,7 +944,7 @@ and \ui{Validation}. The name of each part is written above its first step. Step
 architecture, what it takes and gives, its weights, what is known of it, the tests of its weights, then its run); steps
 4 and 5 measure the result. A flowchart of the steps, the one of \S\ref{sec:flow}, comes before them; a click on one of
 its boxes opens that step. Running a step first runs the earlier steps that have not run as they are, except Document
-Alphabet (step 1.3), Trained ATR Models (step 5.1) and the vision-language models (steps 5.3 and 5.4), which run only
+Character Set (step 1.3), Trained ATR Models (step 5.1) and the vision-language models (steps 5.3 and 5.4), which run only
 when you run them. Each step has smaller steps,
 numbered 1.1, 1.2 and so on. A click on a step's title, its number or the arrow before them takes it from one of three
 states to the next: closed, the arrow pointing right; only its code boxes, folded, the arrow pointing down; and all of
@@ -1017,11 +1017,11 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
         so a benchmark of another kind than the model's raises its error rates (\S\ref{sec:evaluation}). Step 1.3 can
         count its characters, step 3.7 can read its lines, and steps 4 and 5 measure the text read against it. The code
         reads from the files themselves whether they are in ALTO XML, PAGE XML or plain text, and adds it too.
-      \item[1.3] \textbf{Document Alphabet}, optional: the characters the document uses (its \emph{document alphabet},
+      \item[1.3] \textbf{Document Character Set}, optional: the characters the document uses (its \emph{document character set},
         \S\ref{sec:alphabets}), taken \ui{From the Benchmark (Step 1.2)}, offered when there is one, or \ui{Typed} into a box, where \ui{OK} runs
         the step. Seshat.jl's \texttt{count\_characters} then counts the characters, leaving out spaces, the most
         frequent first. A later step runs it first, and so does Run All, when it has the benchmark or characters typed
-        other than the example's, so that test C of step 3.6 compares the model alphabet with it.
+        other than the example's, so that test C of step 3.6 compares the model character set with it.
 
         It counts them in two ways, because Unicode can store a letter with an accent in two ways
         (\dcite{Whi2026a}{Whistler (2026)}):
@@ -1036,7 +1036,7 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
             letters that medieval scribes wrote above other letters, such as an i above a q, stay apart in NFC too.
         \end{itemize}
         The two forms are the same text, drawn the same way, and either can be turned into the other. They differ only
-        in what counts as one character, and so in the size of the alphabet: NFD's is the smaller.
+        in what counts as one character, and so in the size of the character set: NFD's is the smaller.
 
         \texttt{show\_alphabet} prints the characters of each form, each with its Unicode code, how often it appears and
         its kind; a mark is drawn on a dotted circle. \texttt{write\_alphabet} saves both lists in
@@ -1090,7 +1090,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     its baseline and scaled to 120 pixels high in shades of grey for CATMuS Medieval. The output: for the line-finding
     model, the \ui{Kinds of Object} it finds, one map of the page for each (the start and end of a line, the line, the
     block of text), from which the lines are traced and put in reading order; for a reading model, the \ui{Model
-    Alphabet}: every output of the model, the blank first, with its character, its Unicode code, its Unicode category
+    Character Set}: every output of the model, the blank first, with its character, its Unicode code, its Unicode category
     and its kind, in a table you can sort and search, and a line saying how the model writes letters with accents (NFD
     or NFC). At each point along the line the likeliest output is kept, repeats and blanks dropped (\S\ref{sec:decoding}).
   \item \textbf{Weights} (2.4, 3.4). An architecture is only an empty shape. What a model learnt in training is a long
@@ -1141,16 +1141,16 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         \texttt{show\_checks} prints that there is nothing to compare, and the panel shows the comparison all the same.
         For a layer that does not fit, hovering over its red frame shows how it is written in each and the sizes of
         their weights. For example, a code for 300 characters against a model of 252 differs only in the last layer
-        ($300\times400$ against $252\times400$ weights); training the model further with the larger alphabet resolves it.
+        ($300\times400$ against $252\times400$ weights); training the model further with the larger character set resolves it.
       \item[(b)] \ui{B}, \textbf{Internal Consistency Appraisal}, in 3.6: \emph{is the file of the weights sound?} This
         test looks at the weights file alone, so the VGSL code plays no part, and it is always made. A file that fails
-        is damaged or badly made. The reading model's alphabet must give exactly one character to each of its outputs.
+        is damaged or badly made. The reading model's character set must give exactly one character to each of its outputs.
         Output 0 is kept for the blank (``no character here''); every other output must have a character, and no
         character may be given an output that does not exist. Two characters given the same output are already refused
         when the model is loaded.
       \item[(c)] \ui{C}, \textbf{Coverage}, in 3.6: \emph{does the model know every character you expect?} In other
-        words, is the document alphabet of step 1.3 contained in the model alphabet (\S\ref{sec:alphabets})? The
-        characters of step 1.3 are counted again in the Unicode form the model alphabet is written in, as its stored
+        words, is the document character set of step 1.3 contained in the model character set (\S\ref{sec:alphabets})? The
+        characters of step 1.3 are counted again in the Unicode form the model character set is written in, as its stored
         information says (NFD for CATMuS Medieval, and NFD when a model does not say). The characters the model lacks
         are listed, with how often each appears and their share of the text. A character the model does not know can
         never be written, so the transcription cannot be fully right. Because both are counted in the same form, a
@@ -1167,10 +1167,10 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         red. Once all are zipped, the links between the layers appear, a green wave runs along the network; the verdict
         is the line above the drawing. A click plays it again; if your system asks for reduced motion, the end is shown
         at once.
-      \item \ui{B} shows the verdict on the reading model's alphabet, lists any outputs without a character or
-        characters given outputs that do not exist, and shows the \ui{Model Alphabet} again, its columns \ui{Label} and
+      \item \ui{B} shows the verdict on the reading model's character set, lists any outputs without a character or
+        characters given outputs that do not exist, and shows the \ui{Model Character Set} again, its columns \ui{Label} and
         \ui{Character} centred.
-      \item \ui{C} says how many characters of the document alphabet (step 1.3) the model alphabet holds, and lists those
+      \item \ui{C} says how many characters of the document character set (step 1.3) the model character set holds, and lists those
         it lacks. When step 1.3, which is optional, has not been run, \ui{C} says it was left out, and why.
     \end{itemize}
     The code saves the tests, with \texttt{write\_model\_summary} and its \texttt{checks}, in a description of each
@@ -1333,29 +1333,29 @@ of the editor, and \ui{Restore Viewer Size} puts it back; \ui{Hide Viewer} hides
 When the editor is too narrow for both, for example with the side bars open, a window beside a step's settings moves
 below them, and a page that is still too wide can be scrolled sideways.
 
-The text read, the ground truth and the characters of the alphabet are shown in the Junicode~2 font (by Peter S.
+The text read, the ground truth and the characters of the character set are shown in the Junicode~2 font (by Peter S.
 Baker, free under the SIL Open Font License) and, for the few characters it lacks, Pollis Medieval Supplement
 (\S\ref{sec:junicode}). Pollis ships both fonts, so the letters, abbreviation signs and accents of medieval
 manuscripts show correctly on macOS, Windows and Linux alike, whatever fonts the computer has.
 
-\subsection{The document alphabet and the model alphabet}\label{sec:alphabets}
-Two alphabets meet when a reading model reads a document, and they are easily confused.
+\subsection{The document character set and the model character set}\label{sec:alphabets}
+Two character sets meet when a reading model reads a document, and they are easily confused.
 \begin{itemize}
-  \item The \textbf{document alphabet} is the set of characters the document itself uses, with how often each
+  \item The \textbf{document character set} is the set of characters the document itself uses, with how often each
     appears. It belongs to the document. It can be known only from a transcription of the document made by hand (its
     ground truth), or of documents like it, or from a list you type. Most documents have no such transcription, which
-    is why Document Alphabet (step 1.3) is optional.
-  \item The \textbf{model alphabet} is the set of characters the reading model can write, one for each output of its
+    is why Document Character Set (step 1.3) is optional.
+  \item The \textbf{model character set} is the set of characters the reading model can write, one for each output of its
     last layer (Kraken calls it the \emph{codec}). It belongs to the model. It is fixed when the model is trained, by
     the characters of the pages it was trained on, and is stored in the model's file. CATMuS Medieval's has 251
     characters, from the medieval manuscripts of its training corpus (\S\ref{sec:recognition}).
 \end{itemize}
-The two need not match. A character of the document alphabet missing from the model alphabet can never be written,
+The two need not match. A character of the document character set missing from the model character set can never be written,
 wherever it stands in the document, so the transcription cannot be fully right; this is what test \ui{C},
-\textbf{Coverage}, of step 3.6 looks for. A character of the model alphabet missing from the document alphabet is
+\textbf{Coverage}, of step 3.6 looks for. A character of the model character set missing from the document character set is
 never needed, but the model may still write it by mistake. When characters are missing, the model can be trained
-further on transcribed pages of the document, with an alphabet made larger to hold them (\S\ref{sec:training}).
-Both alphabets are counted in the same Unicode form, that of the model alphabet, so that é written as one character
+further on transcribed pages of the document, with a character set made larger to hold them (\S\ref{sec:training}).
+Both character sets are counted in the same Unicode form, that of the model character set, so that é written as one character
 in one and as e followed by an accent in the other is the same character.
 
 \subsection{Beyond the text: red ink and corrections}\label{sec:beyond}
@@ -1405,10 +1405,10 @@ features for medieval texts, and a version whose weight and width can be changed
 which is free under the SIL Open Font License: one form of it for the Transcription page, and the regular style for
 this drill-down, which the typesetting program XeTeX reads from Pollis's \file{docs/fonts}. The \texttt{junicode}
 package that comes with Tectonic (the same as TeX Live 2022) has only the older Junicode, which lacks 47 of the 251
-characters of CATMuS Medieval's alphabet, among them all its Greek letters. How Pollis prints its documents, and
+characters of CATMuS Medieval's character set, among them all its Greek letters. How Pollis prints its documents, and
 with which fonts, is explained in the drill-down PollisTeX and Tectonic.
 
-Junicode~2 lacks five characters of CATMuS Medieval's alphabet. Four of them are in Pollis Medieval Supplement, a small
+Junicode~2 lacks five characters of CATMuS Medieval's character set. Four of them are in Pollis Medieval Supplement, a small
 font made for Pollis, used after Junicode by both the Transcription page and this drill-down. It was built from
 Junicode's own letter shapes with the font editor FontForge, so that the two match:
 \begin{itemize}
@@ -1418,7 +1418,7 @@ Junicode's own letter shapes with the font editor FontForge, so that the two mat
     s with a slanting stroke;
   \item a white (outline) heart, drawn with the same thin stroke.
 \end{itemize}
-It also has the open box that shows a space where the alphabet is listed, and the abbreviation sign for \emph{-bus},
+It also has the open box that shows a space where the character set is listed, and the abbreviation sign for \emph{-bus},
 \emph{-que} and \emph{sed} (U+F1AC), shaped like a 3, as the scribe of Leipzig Ms 758 and most Gothic hands write it,
 taken from Junicode's sign for \emph{et} (U+A76B). Junicode does have U+F1AC, but drawn as a semicolon, the sign's
 earlier shape, so the page and this drill-down take U+F1AC from the supplement only. Being built from Junicode, the
@@ -1473,7 +1473,7 @@ end
 \texttt{model\_path(name)} & The file of a published model, \texttt{:default\_segmentation} or \texttt{:catmus\_medieval},
   downloaded the first time and checked against a fingerprint of its content (its SHA-256 checksum) \\
 \texttt{model\_specification(path)} & What a model is made of, read from its file without its weights: what it does,
-  its VGSL code, each layer with what it does and whether Seshat.jl can run it, and its alphabet or the kinds of
+  its VGSL code, each layer with what it does and whether Seshat.jl can run it, and its character set or the kinds of
   object it finds; steps 2.1 to 2.3 and 3.1 to 3.3 \\
 \texttt{load\_segmenter(:default\_segmentation)} & The default line-finding model, with its weights; step 2.4 \\
 \texttt{load\_model(:catmus\_medieval)} & The CATMuS Medieval reading model, with its weights; step 3.4 \\
@@ -1484,7 +1484,7 @@ end
 \texttt{weight\_tensors(model)} & The tensors of a model's weights, as Kraken names them, each with its shape in PyTorch's
   order, its type (F32) and its count of numbers; steps 2.4 and 3.4 \\
 \texttt{write\_rules\_summary(path, file)} & What a model takes and gives, read from its file without its weights: the
-  height and colours of its input, and its alphabet or the kinds of object it finds; steps 2.3 and 3.3 \\
+  height and colours of its input, and its character set or the kinds of object it finds; steps 2.3 and 3.3 \\
 \texttt{model\_record(model; source)} & A model as one row: its label, the languages and lines it was trained on, its
   references, its accuracy in training and each setting of its training, every entry of its metadata even when empty;
   steps 2.5 and 3.5 keep it in PollisATR \\
@@ -1578,7 +1578,7 @@ page does in each of its parts, the files it reads, how a line is read from its 
 model finds the lines of a page, and what the error rates measure; the \textbf{Factsheet}, the models, the files the
 page reads and writes, and the Seshat.jl functions it uses; \textbf{Training Corpora}, the collections of transcribed
 manuscripts that reading models are trained and tested on; and \textbf{Beyond CATMuS Medieval}, the words in red ink
-and those crossed out in red and how they are found, and how a model's alphabet is checked.
+and those crossed out in red and how they are found, and how a model's character set is checked.
 
 \section{Transcription and the rest of Pollis}\label{sec:related}
 Other parts of Pollis give the Transcription page pages to read and transcribed lines to train on, and one shows, on
@@ -1735,7 +1735,7 @@ CATMuS Medieval, like the default line-finding model, is data, not a program. It
 \file{catmus-medieval-1.6.0.mlmodel} (16 MB), holds three things:
 \begin{itemize}
   \item the network's \textbf{weights}, the numbers it learnt in training;
-  \item its \textbf{alphabet} (in Kraken's terms, its \emph{codec}): which character each of the network's outputs
+  \item its \textbf{character set} (in Kraken's terms, its \emph{codec}): which character each of the network's outputs
     stands for. Output 0 is the \emph{blank}, meaning ``no character here''; CATMuS Medieval has 252 outputs, the blank
     and 251 characters;
   \item the description of the network's \textbf{layers}, both as Core ML's list of layers and as a line of VGSL, a
@@ -1778,8 +1778,8 @@ grid of numbers of a new size; the last column gives that size (when a size is h
 \end{tabularx}
 \end{center}
 
-\textbf{The alphabet.} The network does not give letters directly. For each column of the line image it gives the
-probability of each of its 252 numbered outputs, and the alphabet says which character each output stands for. Output
+\textbf{The character set.} The network does not give letters directly. For each column of the line image it gives the
+probability of each of its 252 numbered outputs, and the character set says which character each output stands for. Output
 0 is the blank; outputs 1 to 251 are CATMuS Medieval's 251 characters. For example, output 57 is \emph{a}, and output
 228 is \emph{p} with a stroke through its tail, {\junicode ꝑ} (U+A751), the scribes' short form of \emph{per}. The
 characters are:
@@ -1818,10 +1818,10 @@ Unicode in 2021), the small eth written above the line (U+1D9E), the capital R w
 white heart (U+2661). So is the abbreviation sign U+F1AC, drawn as the 3 of Gothic hands rather than Junicode's
 semicolon. The fifth, U+F2DA, a character of the Private Use Area that the CATMuS transcription rules do not list, is
 shown by its code. The model can write only these 251 characters. To read a character it lacks, it must first be
-trained further with a larger alphabet (\texttt{resize = :union}).
+trained further with a larger character set (\texttt{resize = :union}).
 
 So the file holds the blueprint of the network (its layers), the numbers that fill it (its weights) and the key to
-its outputs (its alphabet). Seshat.jl reads all three. \texttt{load\_model} builds the network from the description in
+its outputs (its character set). Seshat.jl reads all three. \texttt{load\_model} builds the network from the description in
 the file, rather than having CATMuS Medieval's network written into the package. Any other model built from the same
 kinds of layer, such as a model file of your own in the Transcription panel, is therefore read in the same way
 (\S\ref{sec:model-layers}). Each layer calculates exactly as PyTorch does:
@@ -1910,7 +1910,7 @@ in a batch:
   \item \textbf{New characters}: by default, a character the model has no output for is an error. With
     \texttt{resize = :union}, each such character gets a new output, and the output layer a new row of weights for
     it. With \texttt{resize = :new}, the model keeps only the outputs for the characters found in the training texts,
-    for a smaller alphabet, and the characters it lacks get new outputs.
+    for a smaller character set, and the characters it lacks get new outputs.
   \item \textbf{Batches}: the lines are shuffled at each pass through them (each \emph{epoch}) and taken
     \texttt{batch\_size} at a time (by default as many as the computer has processor cores, see below). The lines of
     a batch are padded to the width of the widest for the convolutions, and the LSTMs read each only up to its own
@@ -2062,10 +2062,10 @@ backward pass of group normalisation.
 \texttt{save\_model} saves a reading model in the format its file name ends with:
 \begin{itemize}
   \item As \file{.safetensors}, it writes the weights of each layer laid out as PyTorch lays them out, with the
-    information stored with the model (its \emph{metadata}), its alphabet and its VGSL code as they now are, whatever
+    information stored with the model (its \emph{metadata}), its character set and its VGSL code as they now are, whatever
     file the model was read from. A Core ML model can thus be turned into a safetensors file.
   \item As \file{.mlmodel}, for a model read from a Core ML file, it writes that file with the weights of each layer,
-    the number of outputs, the alphabet, the VGSL code and the metadata as they now are. A model saved unchanged gives
+    the number of outputs, the character set, the VGSL code and the metadata as they now are. A model saved unchanged gives
     back the very same file, byte for byte.
 \end{itemize}
 Seshat and the Recognition step of the Transcription panel read either file.
@@ -2077,7 +2077,7 @@ with their weights, how to give the model new layers and outputs, and how to sav
 files, in either format, are \texttt{LineRecogniser} and \texttt{BaselineSegmenter}.
 
 The model \texttt{fine\_tune} returns carries the metadata of a trained model: the validation accuracies of each epoch
-up to the best, whether its training lines were grey or in colour, and its alphabet and VGSL code. The settings of the
+up to the best, whether its training lines were grey or in colour, and its character set and VGSL code. The settings of the
 model's earlier training, including the Unicode form of its texts, are kept, so that a model trained again writes its
 texts as before. It also carries where it comes from, in the entry \texttt{seshat} of its metadata: a label, the
 label and references of the model it started from, the folders of the lines it was trained on, and the
@@ -2102,7 +2102,7 @@ Two steps of AdamW & On those lines, one step after the other, with a weight dec
   350.3677. The change of every weight: within $1.2\times10^{-4}$ of the largest change in its group
   ($1.5\times10^{-4}$ with Enzyme) \\
 Saving & CATMuS Medieval saved unchanged is its own file, byte for byte. Saved with two outputs added and every weight
-  changed, it is read by Kraken (\S\ref{sec:models-origin}) with the same alphabet, VGSL code and metadata, and Kraken
+  changed, it is read by Kraken (\S\ref{sec:models-origin}) with the same character set, VGSL code and metadata, and Kraken
   reads both lines of the page as Seshat does, its probabilities within $1.6\times10^{-6}$ of Seshat's \\
 \bottomrule
 \end{tabularx}
@@ -2162,7 +2162,7 @@ CATMuS Medieval 1.6.2 & 5.43\% & 31.27\% & 8.78\% & 42.21\% & 32.22\% & 61.40\% 
 \end{tabularx}
 \end{center}
 No model writes the long s. CATMuS-Print is trained on texts in a Unicode form (NFKD) that turns ſ into s, and McCATMuS
-has no ſ in its alphabet. CATMuS Medieval has it, but of the 212 s inside words, where the page prints ſ, it writes ſ
+has no ſ in its character set. CATMuS Medieval has it, but of the 212 s inside words, where the page prints ſ, it writes ſ
 only once. CATMuS Medieval writes u for v, as medieval transcriptions do, and colons for commas and semicolons.
 CATMuS-Print's mistakes are mostly spaces, the italic letters of the diagrams' points (c read as e) and the running
 heads. On the page of mathematics, the line-finding model cuts fractions and powers, which are stacked above one
@@ -2311,7 +2311,7 @@ Greek is another script, with its own letters, accents and breathings, and its o
 CATMuS Medieval learnt from manuscripts in the Latin alphabet, so a Greek page needs a model of Greek: one trained on
 Greek manuscripts, or CATMuS Medieval trained further on transcribed Greek pages with new outputs for the letters it
 lacks (\texttt{resize = :new} or \texttt{:union}, \S\ref{sec:finetune}); Coverage (step 3.6) lists, before
-reading, the characters of a document alphabet that the model cannot write (\S\ref{sec:alphabets}). The Clarke Plato
+reading, the characters of a document character set that the model cannot write (\S\ref{sec:alphabets}). The Clarke Plato
 (Bodleian Library, Oxford, MS. E. D. Clarke 39), copied in 895, is among the oldest dated Greek manuscripts in
 minuscule. The Venetus A of the \emph{Iliad} (Biblioteca Nazionale Marciana, Venice, Gr.\ Z.\ 454), of the 10th
 century, puts Homer's text in the middle of the page and the \emph{scholia}, the notes of ancient commentators, in
@@ -2350,14 +2350,14 @@ reading order to keep them apart.
 \item[BLAS] Basic Linear Algebra Subprograms, the standard fast library for multiplying vectors and matrices, which Julia uses for its multiplications of matrices.
 \item[CATMuS] Consistent Approaches to Transcribing ManuScripts: shared rules for transcribing manuscripts in the Latin alphabet, collections of pages transcribed by them (\dcite{CPVCC...2024a}{Clérice et al. (2024)}), and reading models trained on these, such as CATMuS Medieval (\dcite{PCVCC...2026a}{Pinche et al. (2026)}).
 \item[Character error rate (CER)] The number of characters to add, remove or change to turn the text read into the ground truth (their \emph{edit} or \emph{Levenshtein distance}), divided by the number of characters of the ground truth.
-\item[Codec] Kraken's word for a reading model's alphabet: the character each of the network's outputs stands for.
+\item[Codec] Kraken's word for a reading model's character set: the character each of the network's outputs stands for.
 \item[Confidence] How likely the reading model thinks the character it reads is, at the point where it reads it.
 \item[Convolution] A layer that slides small filters over an image, each saying, at every position, how closely the pixels under it match its pattern, such as a stroke or a curve. A network of such layers is a convolutional neural network (CNN); the first layers of both models the Transcription panel uses are convolutions.
 \item[Core ML] Apple's file format for trained models, \texttt{.mlmodel}, in which CATMuS Medieval and the default line-finding model are saved.
 \item[CTC] Connectionist temporal classification, a way of training a network to read a sequence, such as a line, without being told where each character lies in it. At each point the network gives a probability for each character and for the blank, and the measure of mistakes adds up every way the transcription could be laid along the line (\dcite{GFGS2006a}{Graves et al. (2006)}).
 \item[Default line-finding model] The trained network with which the Transcription page finds lines of text unless you import another (the panel's \ui{Default Segmentation Model}). Its file, \texttt{blla.mlmodel} (5 MB), is published under the Apache 2.0 licence (\S\ref{sec:models-origin}).
 \item[Diplomatic transcription] A transcription of the letters and signs exactly as they are written, short forms not written out; called \emph{graphematic} in the CATMuS rules. A \emph{semi-diplomatic} transcription keeps the spelling of the source but writes out short forms, or makes some letters and the punctuation regular.
-\item[Document alphabet] The set of characters a document uses, with how often each appears, known from a transcription of it made by hand; step 1.3 of the Transcription page, which is optional (\S\ref{sec:alphabets}).
+\item[Document character set] The set of characters a document uses, with how often each appears, known from a transcription of it made by hand; step 1.3 of the Transcription page, which is optional (\S\ref{sec:alphabets}).
 \item[Dropout] In training, a layer that switches off numbers, or whole channels, at random, so that the network does not lean on any one of them. It changes nothing when the model reads.
 \item[Epoch] One pass of training through all the training lines.
 \item[eScriptorium] A free web platform for transcribing documents, from the École Pratique des Hautes Études in Paris, which finds and reads the lines of pages and saves ALTO and PAGE files.
@@ -2368,7 +2368,7 @@ reading order to keep them apart.
 \item[Ground truth] The transcription of a page's lines, checked by people, on which a model is trained or against which it is measured; usually in ALTO or PAGE files, with the baseline and outline of each line.
 \item[Group normalisation] A layer that rescales the channels of an image, in groups, to an average of 0 and a spread (variance) of 1, and then by factors learnt in training. The default line-finding model has six.
 \item[IIIF] International Image Interoperability Framework, the standard by which many libraries serve the images of their manuscripts on the web, at any size and of any part of a page.
-\item[Label] One of the outputs of a reading network at each point, standing for a character of the alphabet, or for the blank.
+\item[Label] One of the outputs of a reading network at each point, standing for a character of the character set, or for the blank.
 \item[Lanczos filtering] A way of resizing an image in which each new pixel is calculated from the old pixels around it. Seshat.jl scales the line images with it, calculated as the Python library Pillow does.
 \item[Layer] One stage of a neural network, such as a convolution or an LSTM, which calculates its result from the result of the stage before it.
 \item[Learning rate] How far the weights move at each step of training, in the direction the optimiser chooses.
@@ -2379,8 +2379,8 @@ reading order to keep them apart.
 \item[Medieval Unicode Font Initiative (MUFI)] The initiative that lists the characters of medieval texts in the Latin alphabet, and gives those Unicode lacks a code in Unicode's Private Use Area, the same in every font that follows its recommendation, Junicode among them (\dcite{Hau2015a}{Haugen (2015)}). The abbreviation sign U+F1AC of CATMuS Medieval's transcriptions is one of them.
 \item[Metadata] Information stored with a model's weights about the model: for example, how it writes letters with accents, the kind of lines it reads and its best accuracy in training. Steps 2.5 and 3.5 show it as one row of \ui{Model Metadata Table}, a table of every model loaded so far, kept in PollisATR.
 \item[METS] Metadata Encoding and Transmission Standard, a file format (in XML), kept with the Library of Congress, that describes a digitised object, such as a manuscript or a book, as a whole: its files, such as the images of its pages and their ALTO files, their order, and what is known about it. Libraries often deliver METS and ALTO together.
-\item[Model] A trained neural network: its architecture, its weights and, for reading, its alphabet, saved together in a model file, \texttt{.mlmodel} or \texttt{.safetensors}.
-\item[Model alphabet] The set of characters a reading model can write, one for each output of its last layer, fixed by the pages it was trained on and stored in its file (\S\ref{sec:alphabets}).
+\item[Model] A trained neural network: its architecture, its weights and, for reading, its character set, saved together in a model file, \texttt{.mlmodel} or \texttt{.safetensors}.
+\item[Model character set] The set of characters a reading model can write, one for each output of its last layer, fixed by the pages it was trained on and stored in its file (\S\ref{sec:alphabets}).
 \item[NFC] One of Unicode's two ways of storing a letter with an accent (\emph{Normalization Form C}, ``composed''): as one character where Unicode has one, such as ā, and as the letter followed by the accent where it has none (\dcite{Whi2026a}{Whistler (2026)}).
 \item[NFD] The other way (\emph{Normalization Form D}, ``decomposed''): a letter with an accent, such as ā, is always stored as the letter followed by the accent (\dcite{Whi2026a}{Whistler (2026)}). CATMuS Medieval reads in NFD.
 \item[NNlib.jl] Julia's library of neural-network functions, among them convolutions, pooling and activations, on which Flux.jl and Lux.jl are built.

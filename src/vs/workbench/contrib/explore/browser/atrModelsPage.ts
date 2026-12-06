@@ -500,7 +500,7 @@ function knownModels(): IKnownModel[] {
 			format: 'safetensors',
 			architecture: 'CNN + Transformer',
 			architectureHint: localize('atrModels.ppocrNetwork', "PP-OCRv6 as Kraken has it: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character"),
-			notRun: localize('atrModels.ppocrNotRun', "Seshat.jl has no port of PP-OCRv6, so Pollis does not run it; Kraken 7.1 or later does. Zenodo Repository downloads its file into models/atr from its record, where Published at leads"),
+			notRun: localize('atrModels.ppocrNotRun', "Seshat.jl has no port of PP-OCRv6, so Pollis does not run it in Julia; Kraken 7.1 or later does, as Step 5.1 of the Transcription panel runs it with Kraken 7.2. Zenodo Repository downloads its file into models/atr from its record, where Published at leads"),
 			lexicon: false,
 			// The codec of its file, read from the header of medium.safetensors, and its tensors, with BatchNorm's running statistics
 			characters: 1622,

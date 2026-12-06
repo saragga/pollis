@@ -2487,6 +2487,14 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			}
 		});
 
+		// A field Pollis remembers (remember in the TOML): what is typed goes to the panel's handler, which keeps it
+		document.addEventListener('input', function(e) {
+			var field = e.target;
+			if (field && field.id && field.id.indexOf('in-') === 0 && field.hasAttribute('data-remember')) {
+				vscode.postMessage({ command: 'rememberInput', input: field.id.slice(3), value: field.value });
+			}
+		});
+
 		renderExplore();
 		setModel('${parts.defaultModel ?? ''}');
 ${parts.tailScriptJs ?? ''}

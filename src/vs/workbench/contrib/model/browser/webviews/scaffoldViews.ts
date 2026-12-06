@@ -11,7 +11,7 @@ import { sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss } from './
  * The file inputs and the views of the steps of a Time Arrow panel. A file input has OK and Choose... beside it, and
  * an image file input shows the image it takes, small and framed, under it. A view draws a file the step's code writes
  * on the page image the file names, as soon as the Julia REPL writes it: the lines of an ALTO or PAGE file, or the text
- * read on each line beside the image, or the layers and alphabet of a recognition model. The image of a file input and
+ * read on each line beside the image, or the layers and character set of a recognition model. The image of a file input and
  * every view are shown in a window, which fills the panel or hides. The scaffold's handler
  * (handlers/scaffoldViews.ts) reads and watches the files.
  */
@@ -168,7 +168,7 @@ function detailWindowHtml(title: string, bodyHtml: string, tabs: readonly { read
 const DIAGRAM_LEGEND = localize('scaffoldViews.diagramLegend', "Each layer is drawn with the base-2 logarithm of its number of units n rounded up, ⌈log₂ n⌉ circles: 4 outputs, log₂ 4 = 2 circles; 128 units, log₂ 128 = 7 circles; an input 1,800 pixels high, ⌈log₂ 1800⌉ = 11 circles; a pooling or a normalisation has the circles of the layer before it. The arrow around a BiLSTM layer marks that it feeds back into itself, from one column of the line to the next. The shades of the links are for illustrative purposes only.");
 
 /**
- * What a model gives, for the window beside its layers or its input: for a recognition model its alphabet in a table that
+ * What a model gives, for the window beside its layers or its input: for a recognition model its character set in a table that
  * sorts and filters, for a segmentation model the kinds of object it finds, which the script shows once it knows the
  * model's kind.
  */
@@ -190,12 +190,12 @@ function modelOutputHtml(): string {
 
 /**
  * What a model takes and gives, in two windows side by side: its input, the page or the line image and how it is
- * scaled, and its output, the Model Alphabet of a recognition model or the kinds of object a segmentation model finds.
+ * scaled, and its output, the Model Character Set of a recognition model or the kinds of object a segmentation model finds.
  */
 function rulesViewHtml(): string {
 	return `<div class="model-windows rules-windows">
 				<div class="model-main">${detailWindowHtml(localize('scaffoldViews.rulesInput', "Input"), '<div class="rules-input"></div>', [], false, false, true, 'box')}</div>
-				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.modelAlphabet', "Model Alphabet"), modelOutputHtml(), [], false, false, true, 'table')}</div>
+				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.modelAlphabet', "Model Character Set"), modelOutputHtml(), [], false, false, true, 'table')}</div>
 			</div>`;
 }
 
@@ -218,7 +218,7 @@ function tensorsViewHtml(): string {
 
 /**
  * The two windows of a model, side by side: on the left its layers one after the other and the same as a diagram of
- * nodes and links, in two tabs; on the right, for a recognition model, its alphabet in a table that sorts and filters,
+ * nodes and links, in two tabs; on the right, for a recognition model, its character set in a table that sorts and filters,
  * for a segmentation model the kinds of object it finds, which the script shows once it knows the model's kind.
  */
 function modelViewHtml(title: string): string {
@@ -243,7 +243,7 @@ function modelViewHtml(title: string): string {
 			<div class="model-checks-window" hidden>${detailWindowHtml(localize('scaffoldViews.weightsMetadata', "Weights Metadata"), '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>
 			<div class="model-windows">
 				<div class="model-main"><div class="model-layers-holder">${detailWindowHtml(title, layers, tabs, false, false, true, 'layers')}</div></div>
-				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.modelAlphabet', "Model Alphabet"), side)}</div>
+				<div class="model-side">${detailWindowHtml(localize('scaffoldViews.modelAlphabet', "Model Character Set"), side)}</div>
 			</div>`;
 }
 
@@ -280,7 +280,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 	const empty = view.empty || localize('scaffoldViews.empty', "Shown here once this step has run.");
 	const title = view.title || (view.kind === 'layout' ? localize('scaffoldViews.layoutTitle', "Lines on the Page")
 		: view.kind === 'model' ? localize('scaffoldViews.modelTitle', "Recognition Model")
-		: view.kind === 'alphabet' ? localize('scaffoldViews.documentAlphabet', "Document Alphabet")
+		: view.kind === 'alphabet' ? localize('scaffoldViews.documentAlphabet', "Document Character Set")
 		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Model Metadata Table")
 		: view.kind === 'rules' ? localize('scaffoldViews.rulesTitle', "Input and Output Rules")
 		: view.kind === 'tensors' ? localize('scaffoldViews.tensors', "Tensors")
@@ -411,7 +411,7 @@ export const stepViewCss = `
 		.model-diagram .nn-size { font-size: 9.5px; fill: var(--vscode-descriptionForeground); text-anchor: middle; }
 		.model-diagram .nn-column:hover .nn-name { fill: var(--vscode-textLink-foreground); }
 		.model-total, .model-count { margin-top: 6px; color: var(--vscode-descriptionForeground); }
-		/* A model's alphabet: the table scrolls in its box, its headings staying on top */
+		/* A model's character set: the table scrolls in its box, its headings staying on top */
 		.model-filter { width: 100%; margin: 0 0 6px 0; padding: 3px 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
 		.model-filter:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		.model-table-box { max-height: 250px; overflow: auto; }
@@ -440,7 +440,7 @@ export const stepViewCss = `
 		/* The letter of a test, A, B or C, in a yellow circle before its title */
 		.check-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; margin-right: -4px; border: 1.5px solid #e8a33d; border-radius: 50%; color: #e8a33d; font-size: 11px; font-weight: 700; line-height: 1; box-sizing: border-box; }
 		body.vscode-light .check-letter { color: #a8650d; border-color: #a8650d; }
-		/* The label and the character of the alphabet, centred, in the box of the test that reads it */
+		/* The label and the character of the character set, centred, in the box of the test that reads it */
 		.internal-alphabet table.model-table :is(th, td):nth-child(-n+2) { text-align: center; }
 		.model-checks { font-size: 12px; line-height: 1.5; }
 		.check-line { margin: 2px 0; }
@@ -473,7 +473,7 @@ export const stepViewCss = `
 		.step-view { margin: 4px 0 12px 0; max-width: 900px; }
 		/* The lines on a page, alone in their card: a narrower window, in the middle */
 		.step-view[data-kind="layout"] { max-width: 600px; margin-inline: auto; }
-		/* A model under the code, some space below its buttons: its layers on the left half, its alphabet or kinds of object on the right */
+		/* A model under the code, some space below its buttons: its layers on the left half, its character set or kinds of object on the right */
 		.step-view[data-kind="model"] { max-width: none; margin-top: 24px; }
 		.scaffold-inputs-beside .step-view[data-kind="model"] { margin-top: 0; }
 		.model-windows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -630,7 +630,7 @@ export function stepViewJs(): string {
 		model: localize('scaffoldViews.model', "{0} layers, {1} weights (numbers learnt in training) and {2} labels (the characters it can write, and the blank), from {3}"),
 		segmenter: localize('scaffoldViews.segmenter', "{0} layers, {1} weights (numbers learnt in training) and {2} kinds of object it finds, from {3}"),
 		architecture: localize('scaffoldViews.architecture', "{0} layers, to be filled with {1} weights once they are loaded, described by the VGSL code of {3}"),
-		alphabetTitle: localize('scaffoldViews.modelAlphabet', "Model Alphabet"),
+		alphabetTitle: localize('scaffoldViews.modelAlphabet', "Model Character Set"),
 		check: {
 			about: localize('scaffoldViews.checkAbout', "Model Metadata Table"),
 			weightsMetadata: localize('scaffoldViews.weightsMetadata', "Weights Metadata"),
@@ -656,10 +656,10 @@ export function stepViewJs(): string {
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
 			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
 			coverage: localize('scaffoldViews.checkCoverage', "Coverage"),
-			covered: localize('scaffoldViews.checkCovered', "The model alphabet holds all {0} characters of the document alphabet (Step 1.7): the model can write every character of the ground truth."),
-			lackingOne: localize('scaffoldViews.checkLackingOne', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 1.7), but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
-			lackingMany: localize('scaffoldViews.checkLackingMany', "The model alphabet holds {0} of the {1} characters of the document alphabet (Step 1.7), but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
-			coverageLeftOut: localize('scaffoldViews.checkCoverageLeftOut', "Left out: the document alphabet (Step 1.7) has not been run. Step 1.7 is optional; run it, with a transcription of the document made by hand, to check that the model alphabet holds every character of the document."),
+			covered: localize('scaffoldViews.checkCovered', "The model character set holds all {0} characters of the document character set (Step 1.3): the model can write every character of the ground truth."),
+			lackingOne: localize('scaffoldViews.checkLackingOne', "The model character set holds {0} of the {1} characters of the document character set (Step 1.3), but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			lackingMany: localize('scaffoldViews.checkLackingMany', "The model character set holds {0} of the {1} characters of the document character set (Step 1.3), but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
+			coverageLeftOut: localize('scaffoldViews.checkCoverageLeftOut', "Left out: the document character set (Step 1.3) has not been run. Step 1.3 is optional; run it, with a transcription of the document made by hand, to check that the model character set holds every character of the document."),
 			lackingOnce: localize('scaffoldViews.checkLackingOnce', "{0}, {1}: once in the text"),
 			lackingTimes: localize('scaffoldViews.checkLackingTimes', "{0}, {1}: {2} times in the text"),
 			names: {
@@ -736,7 +736,7 @@ export function stepViewJs(): string {
 			status: localize('scaffoldViews.rulesStatus', "What {0} takes and gives, read from its file"),
 			lineCut: localize('scaffoldViews.rulesLineCut', "Each line is cut out of the page along its outline and straightened along its baseline."),
 			pageScaled: localize('scaffoldViews.rulesPageScaled', "Each page is scaled; the lines are then traced from the maps of the output and put in reading order."),
-			labels: localize('scaffoldViews.rulesLabels', "At each point along the line, {0} outputs: the blank (no character) and {1} characters, the Model Alphabet. The likeliest output at each point is kept, repeats and blanks dropped."),
+			labels: localize('scaffoldViews.rulesLabels', "At each point along the line, {0} outputs: the blank (no character) and {1} characters, the Model Character Set. The likeliest output at each point is kept, repeats and blanks dropped."),
 			classes: localize('scaffoldViews.rulesClasses', "{0} maps of the page, one for each kind of object below."),
 		},
 		textFileStatus: localize('scaffoldViews.textFileStatus', "{0}, word for word"),
@@ -1338,7 +1338,7 @@ export function stepViewJs(): string {
 			});
 			lensFill(view);
 		}
-		// ── A model's window: its layers one after the other, and its alphabet ──
+		// ── A model's window: its layers one after the other, and its character set ──
 		function fillText(template, values) {
 			return template.replace(/[{](\\d)[}]/g, function(_, key) { return key in values ? String(values[key]) : '{' + key + '}'; });
 		}
@@ -1516,7 +1516,7 @@ export function stepViewJs(): string {
 				svgElement('text', { class: 'nn-size', x: sizeAt[0], y: sizeAt[1] }, group).textContent = String(place.column.label == null ? '' : place.column.label);
 			});
 		}
-		// The alphabet, sorted by the heading clicked and filtered by what is written: one character finds the labels
+		// The character set, sorted by the heading clicked and filtered by what is written: one character finds the labels
 		// that begin with it, anything longer a code point, a category or a kind
 		function alphabetKey(row, key) {
 			return key === 'label' || key === 'count' ? row[key] : key === 'codepoints' ? (row.codepoints || []).join(' ')
@@ -1532,13 +1532,13 @@ export function stepViewJs(): string {
 			widthContext.font = '40px "Junicode Pollis"';
 			return widthContext.measureText(text).width < 0.5;
 		}
-		// The rows of a window's alphabet: a recognition model's labels, or the characters wanted of a transcription in the
+		// The rows of a window's character set: a recognition model's labels, or the characters wanted of a transcription in the
 		// normalization form of the window
 		function alphabetRows(view, pane) {
 			if (view.dataset.kind === 'alphabet') { return pane.alphabetRows || null; }
 			return view.modelData && !isSegmenter(view.modelData) ? view.modelData.labels : null;
 		}
-		// Every alphabet window of a view: a model's one, or the characters wanted in each normalization form
+		// Every character set window of a view: a model's one, or the characters wanted in each normalization form
 		function renderAlphabet(view) {
 			view.querySelectorAll('.model-alphabet').forEach(function(pane) { renderAlphabetPane(view, pane); });
 		}
@@ -1674,7 +1674,7 @@ export function stepViewJs(): string {
 			renderMetadata(view.querySelector('.model-checks-window'), checks ? [] : model.metadata);
 			view.querySelector('.model-check-boxes').hidden = !checks;
 			view.querySelector('.model-windows').hidden = !!checks;
-			// With checks, the alphabet is shown in the box of the check that reads it, Internal Consistency Appraisal
+			// With checks, the character set is shown in the box of the check that reads it, Internal Consistency Appraisal
 			var alphabet = view.querySelector('.model-alphabet');
 			if (checks && !segmenter) { view.querySelector('.internal-alphabet').appendChild(alphabet); } else { view.querySelector('.model-classes').before(alphabet); }
 			body.hidden = false;
@@ -1692,7 +1692,7 @@ export function stepViewJs(): string {
 			view.querySelectorAll('.lens-window').forEach(contentLensFill);
 		}
 		// What a model takes and gives, read from its file: its input, how a page or a line becomes that input, and its
-		// output, the Model Alphabet of a recognition model or the kinds of object of a segmentation model
+		// output, the Model Character Set of a recognition model or the kinds of object of a segmentation model
 		function renderRulesView(view, msg) {
 			var status = view.querySelector('.step-view-status');
 			var body = view.querySelector('.step-view-body');
@@ -2024,20 +2024,20 @@ export function stepViewJs(): string {
 			box.appendChild(row);
 			return row;
 		}
-		// Internal Consistency Appraisal: the file of the weights against itself, for a recognition model: its alphabet, one
-		// character for each output of its last layer and the blank, the alphabet under the verdict
+		// Internal Consistency Appraisal: the file of the weights against itself, for a recognition model: its character set, one
+		// character for each output of its last layer and the blank, the character set under the verdict
 		function renderInternal(view, model) {
 			var checks = model.checks;
 			var text = VIEW_TEXT.check;
 			var outputs = typeof checks.outputs === 'number' ? checks.outputs : 0;
 			var box = view.querySelector('.check-internal .model-checks');
 			box.textContent = '';
-			// The normalization form the characters of the alphabet are written in, said above its table
+			// The normalization form the characters of the character set are written in, said above its table
 			var named = typeof checks.normalization === 'string' ? checks.normalization : '';
 			view.querySelector('.check-internal .alphabet-form').textContent = named === 'NFD' ? text.formNFD : named === 'NFC' ? text.formNFC : named ? fillText(text.formOther, { '0': named }) : text.formAssumed;
 			var ok = !!checks.alphabet_matches;
 			var row = checkLine(box, ok ? 'ok' : 'bad', ok ? fillText(text.alphabetMatches, { '0': numberText(outputs) }) : fillText(text.alphabetDiffers, { '0': numberText(checks.labels), '1': numberText(outputs - 1) }));
-			// What is wrong with the alphabet, under the verdict
+			// What is wrong with the character set, under the verdict
 			var faults = [];
 			if (checks.blank_free === false) { faults.push(text.blankTaken); }
 			if (Array.isArray(checks.unlabelled) && checks.unlabelled.length) { faults.push(fillText(text.unlabelled, { '0': checks.unlabelled.join(', ') })); }
@@ -2053,7 +2053,7 @@ export function stepViewJs(): string {
 				row.appendChild(list);
 			}
 		}
-		// Coverage: how much of the alphabet wanted the recognition model reads, \u2713 all of it, or \u26a0 with the characters
+		// Coverage: how much of the character set wanted the recognition model reads, \u2713 all of it, or \u26a0 with the characters
 		// it lacks, each with its code points and its count; for a recognition model without it, why it was left out
 		function renderCoverage(view, checks, segmenter) {
 			var holder = view.querySelector('.check-coverage');
@@ -2082,7 +2082,7 @@ export function stepViewJs(): string {
 				glyph.className = 'check-char';
 				var characterText = String(character.text || '');
 				var mark = /^\\p{M}/u.test(characterText) || hasNoWidth(characterText);
-				// A combining mark on a dotted circle, as in the Alphabet step, since it stands on no letter here
+				// A combining mark on a dotted circle, as in the Document Character Set step, since it stands on no letter here
 				if (mark) {
 					var holder = document.createElement('span');
 					holder.className = 'alpha-mark';
@@ -2096,7 +2096,7 @@ export function stepViewJs(): string {
 				} else {
 					glyph.textContent = characterText;
 				}
-				// What it is, in the words of the Alphabet step's Kind, its code points and how often it stands in the text
+				// What it is, in the words of the Document Character Set step's Kind, its code points and how often it stands in the text
 				var kind = mark ? 'mark' : /^\\p{N}/u.test(characterText) ? 'digit' : /^\\p{Script=Latin}/u.test(characterText) ? 'latin' : /^\\p{L}/u.test(characterText) ? 'letter' : 'sign';
 				var count = character.count || 0;
 				item.append(glyph, document.createTextNode(' ' + fillText(count === 1 ? text.lackingOnce : text.lackingTimes, { '0': VIEW_TEXT.kinds[kind], '1': (character.codepoints || []).join(' '), '2': numberText(count) })));
@@ -2583,8 +2583,8 @@ export function stepViewJs(): string {
 				refreshStepViews();
 			}
 			if (msg.command === 'stepViewData' && typeof msg.key === 'string') { renderStepView(msg); }
-			// Junicode and its supplement, from Pollis's own files, for the text read and the characters of an alphabet; once
-			// Junicode is loaded, the alphabets are drawn again, their characters of no width on a dotted circle
+			// Junicode and its supplement, from Pollis's own files, for the text read and the characters of a character set; once
+			// Junicode is loaded, the character sets are drawn again, their characters of no width on a dotted circle
 			if (msg.command === 'viewFont' && typeof msg.url === 'string' && !document.getElementById('view-font')) {
 				var face = document.createElement('style');
 				face.id = 'view-font';

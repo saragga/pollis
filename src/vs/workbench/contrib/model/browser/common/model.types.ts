@@ -297,6 +297,11 @@ export interface IModelInput {
 	readonly okRuns?: boolean;
 	/** Of a text area under its label: its lines wrap at its width, for prose rather than code. */
 	readonly wrap?: boolean;
+	/**
+	 * Of a text input or text area: Pollis remembers what is typed in it, for this panel, and writes it in again
+	 * when the panel opens, after the window reloads or Pollis starts again. Left empty, it is forgotten.
+	 */
+	readonly remember?: boolean;
 }
 
 /**
@@ -309,7 +314,7 @@ export interface IModelStepView {
 	 * `layout`: the text lines of an ALTO or PAGE file, the outline and baseline of each, drawn on the image. `lineText`:
 	 * the text read on each line, as Seshat.jl's `write_predictions` writes it, beside the image, a line and its
 	 * outline lit together. `model`: a recognition or segmentation model, as Seshat.jl's `write_model_summary`
-	 * writes it, in two windows side by side: its layers, one after the other and as a diagram, and its alphabet or the
+	 * writes it, in two windows side by side: its layers, one after the other and as a diagram, and its character set or the
 	 * kinds of object it finds, in a table. `textCompare`: the text read on each page beside its ground truth, as
 	 * Seshat.jl's `write_comparison` writes it, what differs marked, with the character and word error rates.
 	 * `architecture`: a network's layers from its VGSL alone, as Seshat.jl's `write_vgsl_summary` writes it, in two
@@ -321,7 +326,7 @@ export interface IModelStepView {
 	 * `weights`: the metadata of a model's weights, from the description `write_model_summary` writes: the model's row
 	 * of the table of models of its kind kept in PollisATR, highlighted among the others.
 	 * `rules`: what a model takes and gives, as Seshat.jl's `write_rules_summary` writes it, in two windows side by side:
-	 * its input, and its output, the Model Alphabet of a recognition model or the kinds of object a segmentation model
+	 * its input, and its output, the Model Character Set of a recognition model or the kinds of object a segmentation model
 	 * finds, in a table.
 	 * `tensors`: the tensors of a model's weights, from the description `write_model_summary` writes, in a table of their
 	 * names, shapes, types and numbers.
@@ -585,6 +590,8 @@ export interface IModelStepTableRow {
 	readonly cells: readonly string[];
 	readonly tooltip?: string;
 	readonly cite?: string;
+	/** The condition on the inputs under which the row is shown, as a step's `when`. */
+	readonly when?: string;
 	/** That work as the row cites it, made by the build from `cite`: its authors and year, and its link. */
 	readonly citation?: { readonly text: string; readonly url?: string };
 }

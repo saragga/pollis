@@ -1,5 +1,5 @@
 # Transcription Webview Configuration
-# A Time Arrow panel of Explore, in five steps in three parts: Datasets (the document, its benchmark and alphabet),
+# A Time Arrow panel of Explore, in five steps in three parts: Datasets (the document, its benchmark and character set),
 # Transcription (the segmentation and recognition phases, each with its model, architecture, rules, weights, metadata,
 # checks and run) and Validation (against the benchmark, and among ATR systems).
 # The Training Corpora page (trainingCorporaPage.ts) shares its Learn More.
@@ -13,12 +13,12 @@ viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
 flowchart = true
-intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 4.3, 4.4, 5.1, 5.3 and 5.4, which run only when you run them or with Run All, and Document Alphabet (Step 1.3) while it has neither the benchmark nor characters you typed."
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 4.3, 4.4, 5.1, 5.3 and 5.4, which run only when you run them or with Run All, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.16"
+minimum = "0.1.17"
 
 [[wikis]]
 name = "Overview"
@@ -655,11 +655,11 @@ newRow = true
 
 [[steps.substeps]]
 id = "alphabet"
-title = "Document Alphabet"
+title = "Document Character Set"
 optional = true
 optionalNote = "Optional: it needs a transcription benchmark of the document, or characters you type. Without either, a later step does not run it first, nor does Run All."
 runWhen = ["alphabet=benchmark&benchmark=yes", "alphabetText!=@default"]
-intro = "The document alphabet: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. A later step runs it first, and so does Run All, when it has the benchmark or characters you typed, not the example's. It is not the model alphabet, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model alphabet holds every character of the document alphabet. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
+intro = "The document character set: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. A later step runs it first, and so does Run All, when it has the benchmark or characters you typed, not the example's. It is not the model character set, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model character set holds every character of the document character set. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
 cite = "Whi2026a"
 code = '''
 {{?alphabet=benchmark}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark: type the characters instead.")
@@ -670,7 +670,7 @@ decomposed = count_characters(alphabet_text, :NFD);  # NFD: each accent a charac
 composed = count_characters(alphabet_text, :NFC);  # NFC: an accented letter one character where possible, so é is é
 show_alphabet(decomposed; form = :NFD)  # each with its Unicode code, count, kind and note
 show_alphabet(composed; form = :NFC)
-write_alphabet(joinpath(document_folder, "alphabet.json"), :NFD => decomposed, :NFC => composed);  # for the Document Alphabet windows
+write_alphabet(joinpath(document_folder, "alphabet.json"), :NFD => decomposed, :NFC => composed);  # for the Document Character Set windows
 '''
 
 [[steps.substeps.inputs]]
@@ -1032,7 +1032,7 @@ empty = "The layers show here once you click OK or run this step."
 [[steps.substeps]]
 id = "recognitionRules"
 title = "Input and Output Rules"
-intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Alphabet."
+intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Character Set."
 code = '''
 write_rules_summary(joinpath(document_folder, "recognition.rules.json"), recogniser_file; name = recogniser_name);  # shown under this code
 show_rules(recogniser_specification)  # the height and colours of its input, and its labels
@@ -1109,11 +1109,11 @@ empty = "The model's row shows here once Step 3.4 has loaded its weights."
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check the Weights"
-intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model alphabet hold every character of the document alphabet (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
+intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
 # A: do the weights fit the layers of Step 3.2? (They always do when both come from the same file.)
 # B: is the file of the weights sound? Its list of characters must give one character to each output.
-# C: does the model alphabet hold every character of the document alphabet (Step 1.3)? One it lacks is never written.
+# C: does the model character set hold every character of the document character set (Step 1.3)? One it lacks is never written.
 # C is left out when Step 1.3, which is optional, has not been run.
 model_checks = check_model(model, recogniser_vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
 show_checks(model_checks)
@@ -1380,20 +1380,26 @@ tableAfter = "reference"
 tableWhen = "reference=kraken"
 tableColumns = ["Task", "Model", "File in models/atr", "SHA-256"]
 tableCiteColumn = 2
-intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and CATMuS Medieval 1.6.2, which reads them, measured against the benchmark beside the other systems. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model Tesseract runs (a `.traineddata` file), read on the benchmark's lines; or Tesseract, an engine of optical character recognition made for printed pages, in C++ (Smith, 2007), with a model of tessdata_best, reading the benchmark's lines or the lines its own layout analysis finds (Smith, 2009). Give any of them, or more than one."
+intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2, which `Seshat.jl` ports, or PP-OCRv6 [Medium], Kraken's default recognition model from Kraken 7.3, which only Kraken runs, or both, one after the other. Kraken prints the time each took, to compare with those of Steps 2.7 and 3.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model Tesseract runs (a `.traineddata` file), read on the benchmark's lines; or Tesseract, an engine of optical character recognition made for printed pages, in C++ (Smith, 2007), with a model of tessdata_best, reading the benchmark's lines or the lines its own layout analysis finds (Smith, 2009). Give any of them, or more than one."
 code = '''
 {{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}{{?tesseract=none}}error("Give the reference implementation, another system's transcription of the same pages, another recognition model or a model Tesseract runs, or more than one.")
 systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
 {{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
-{{?reference=kraken}}# CATMuS Medieval 1.6.2 reads them, written in the Layout Format of Step 2.8. Kraken runs in your own Python
+{{?reference=kraken}}# the recognition model reads them, written in the Layout Format of Step 2.8; once it ends, it prints the time it
+{{?reference=kraken}}# took. PP-OCRv6 [Medium] only Kraken runs: Seshat.jl has no port of it. Kraken runs in your own Python
 {{?reference=kraken}}# environment (pip install kraken==7.2): its kraken on the PATH, or ENV["SESHAT_KRAKEN"] = its path
 {{?reference=kraken}}{{?krakenProgram!=@default}}ENV["SESHAT_KRAKEN"] = expanduser(String(strip(raw"{{krakenProgram}}")));  # the kraken of your Python environment
-{{?reference=kraken}}kraken_folder = joinpath(document_folder, "kraken-7.2");  # the files Kraken writes
-{{?reference=kraken}}kraken_read = kraken_pages(page_images, kraken_folder; format = :{{format}}, text_direction, base_direction);
-{{?reference=kraken}}add_reading!(systems, "BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2", page_readings(kraken_read));
-{{?reference=kraken}}{{?lines=truth}}# Step 3.7 read the benchmark's lines: CATMuS Medieval 1.6.2, run by Kraken, reads them too, measured line by line
-{{?reference=kraken}}{{?lines=truth}}kraken_lines = kraken_readings(truth_files, kraken_folder; format = :{{format}}, base_direction, stems = keys(compared_truth));
-{{?reference=kraken}}{{?lines=truth}}add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)", kraken_lines);
+{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_folder = joinpath(document_folder, "kraken-7.2");  # the files Kraken writes
+{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_read = kraken_pages(page_images, kraken_folder; format = :{{format}}, text_direction, base_direction);
+{{?reference=kraken}}{{?krakenModel=catmus|both}}add_reading!(systems, "BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2", page_readings(kraken_read));
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_folder = joinpath(document_folder, "kraken-7.2-ppocr");  # downloaded into models/atr the first time
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_read = kraken_pages(page_images, ppocr_folder; format = :{{format}}, text_direction, base_direction, model = :ppocr_medium);
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}add_reading!(systems, "BLLA and PP-OCRv6 [Medium], run by Kraken 7.2", page_readings(ppocr_read));
+{{?reference=kraken}}{{?lines=truth}}# Step 3.7 read the benchmark's lines: the recognition model, run by Kraken, reads them too, measured line by line
+{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}kraken_lines = kraken_readings(truth_files, kraken_folder; format = :{{format}}, base_direction, stems = keys(compared_truth));
+{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)", kraken_lines);
+{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}ppocr_lines = kraken_readings(truth_files, ppocr_folder; format = :{{format}}, base_direction, stems = keys(compared_truth), model = :ppocr_medium);
+{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}add_reading!(systems, line_systems, "PP-OCRv6 [Medium], run by Kraken 7.2 (on the benchmark's lines)", ppocr_lines);
 {{?otherFile!=@default}}other_transcription = expanduser(String(strip(raw"{{otherFile}}")));
 {{?otherFile!=@default}}add_reading!(systems, basename(rstrip(other_transcription, '/')), transcribed_pages(other_transcription));
 {{?otherModel!=@default}}other_model = expanduser(String(strip(raw"{{otherModel}}")));  # read on the benchmark's lines
@@ -1418,12 +1424,19 @@ cite = "Kie2020a"
 cells = ["Recognition", "CATMuS Medieval 1.6.2", "`catmus-medieval-1.6.2/catmus-medieval-1.6.0.mlmodel`", "227d10f1…bc9c"]
 tooltip = "CATMuS Medieval 1.6.2: the file of its record on Zenodo (doi:10.5281/zenodo.21488839), which keeps the name of the weights of 1.6.0, downloaded by Seshat.jl the first time into models/atr/catmus-medieval-1.6.2 of the Pollis Cabinet. SHA-256: 227d10f15a936c2492105b7796a6152647c742f248af117856f417008eadbc9c"
 cite = "PCVCC...2026a"
+when = "krakenModel=catmus|both"
+
+[[steps.substeps.tableRows]]
+cells = ["Recognition", "PP-OCRv6 [Medium]", "`pp-ocrv6-medium/medium.safetensors`", "15313b51…1ac9"]
+tooltip = "PP-OCRv6 [Medium]: the file of its record on Zenodo (doi:10.5281/zenodo.21788410), Kraken's default recognition model from Kraken 7.3, downloaded by Seshat.jl the first time into models/atr/pp-ocrv6-medium of the Pollis Cabinet. Only Kraken runs it. SHA-256: 15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9"
+cite = "Kie2026a"
+when = "krakenModel=ppocr|both"
 
 [[steps.substeps.inputs]]
 id = "reference"
 label = "Reference Implementation"
 kind = "radio"
-tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and CATMuS Medieval 1.6.2, which reads them; when Step 3.7 read the benchmark's lines, CATMuS Medieval 1.6.2 reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["SESHAT_KRAKEN"]. Not Used: Kraken 7.2 is not run."
+tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Kraken Recognition Model, which reads them; when Step 3.7 read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["SESHAT_KRAKEN"]. Not Used: Kraken 7.2 is not run."
 default = "kraken"
 
 [[steps.substeps.inputs.options]]
@@ -1437,13 +1450,34 @@ value = "none"
 label = "Not Used"
 
 [[steps.substeps.inputs]]
+id = "krakenModel"
+label = "Kraken Recognition Model"
+kind = "select"
+tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2: the model Steps 3 and 4 read with in Julia, so that the two engines compare on the same model. PP-OCRv6 [Medium]: Kraken's default recognition model from Kraken 7.3, a network of convolutions and attention that Seshat.jl has no port of, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
+default = "catmus"
+when = "reference=kraken"
+
+[[steps.substeps.inputs.options]]
+value = "catmus"
+label = "CATMuS Medieval 1.6.2"
+
+[[steps.substeps.inputs.options]]
+value = "ppocr"
+label = "PP-OCRv6 [Medium]"
+
+[[steps.substeps.inputs.options]]
+value = "both"
+label = "Both, One after the Other"
+
+[[steps.substeps.inputs]]
 id = "krakenProgram"
 label = "Kraken Program"
-tooltip = "The kraken program of the Python environment you made for Kraken 7.2 (pip install kraken==7.2, which brings PyTorch), as ~/kraken/.venv/bin/kraken. Left empty, the kraken on the PATH, or the one ENV[\"SESHAT_KRAKEN\"] names already. Seshat.jl installs no Python."
+tooltip = "The kraken program of the Python environment you made for Kraken 7.2 (pip install kraken==7.2, which brings PyTorch), as ~/kraken/.venv/bin/kraken. Left empty, the kraken on the PATH, or the one ENV[\"SESHAT_KRAKEN\"] names already. Seshat.jl installs no Python. Pollis remembers what you type here."
 default = ""
 placeholder = "the kraken on the PATH"
 when = "reference=kraken"
 newRow = true
+remember = true
 
 [[steps.substeps.inputs]]
 id = "otherFile"

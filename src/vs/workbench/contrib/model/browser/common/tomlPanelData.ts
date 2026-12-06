@@ -582,6 +582,8 @@ function stepInputs(value: unknown): IModelInput[] {
 			...(input.okRuns === true ? { okRuns: true } : {}),
 			// A text area whose lines wrap, for prose
 			...(input.wrap === true ? { wrap: true } : {}),
+			// A text Pollis remembers, written in again when the panel opens
+			...(input.remember === true ? { remember: true } : {}),
 		};
 	});
 }
@@ -678,7 +680,7 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 /**
  * The table of a step: its columns (`tableColumns`), the input after whose row it is shown (`tableAfter`), its condition
  * (`tableWhen`), the column of its citations (`tableCiteColumn`, 1 by default) and its rows (`[[tableRows]]`), each
- * with its `cells`, `tooltip` and `cite`.
+ * with its `cells`, `tooltip`, `cite` and `when`.
  */
 function stepTable(step: TomlValue): IModelStepTable {
 	const citeColumn = typeof step.tableCiteColumn === 'number' && Number.isInteger(step.tableCiteColumn) && step.tableCiteColumn >= 1 ? step.tableCiteColumn : 1;
@@ -691,6 +693,7 @@ function stepTable(step: TomlValue): IModelStepTable {
 			cells: asTexts(row.cells),
 			...(asText(row.tooltip) ? { tooltip: asText(row.tooltip) } : {}),
 			...(asText(row.cite) ? { cite: asText(row.cite) } : {}),
+			...(asText(row.when) ? { when: asText(row.when) } : {}),
 		})),
 	};
 }

@@ -54,6 +54,29 @@ export function folderUri(path: string, home: URI): URI {
 /** Whether the panels wrap the long lines of their code, the same for every panel. */
 const CODE_WRAP_KEY = 'pollis.panels.codeWrap';
 
+/** What was typed in the fields of a panel that Pollis remembers (`remember` in its TOML), by input, for each panel. */
+function rememberedInputsKey(panelId: string): string {
+	return `pollis.panels.remembered.${panelId}`;
+}
+
+/** The fields of a panel that Pollis remembers, with their texts. */
+function rememberedInputs(storageService: IStorageService, panelId: string): Record<string, string> {
+	try {
+		const parsed: unknown = JSON.parse(storageService.get(rememberedInputsKey(panelId), StorageScope.PROFILE, '{}'));
+		const inputs: Record<string, string> = {};
+		if (parsed && typeof parsed === 'object') {
+			for (const [input, value] of Object.entries(parsed)) {
+				if (typeof value === 'string') {
+					inputs[input] = value;
+				}
+			}
+		}
+		return inputs;
+	} catch {
+		return {};
+	}
+}
+
 /** Messages a scaffold panel sends that are not handled by the shared wirings of model.handler.ts. */
 type ScaffoldWebviewMessage =
 	| { command: 'openNotebook'; target: string }
@@ -73,6 +96,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'voiceLanguage'; value: string }
 	| { command: 'voiceWriteIn'; value: string }
 	| { command: 'codeWrap'; value: boolean }
+	| { command: 'rememberInput'; input: string; value: string }
 	| { command: 'connectionInputs'; values?: unknown }
 	| StepFilesMessage;
 
@@ -205,7 +229,13 @@ export function registerScaffoldWebviewHandlers(
 		if (initialModel) {
 			webviewInput.webview.postMessage({ command: 'setModel', model: initialModel });
 		}
-		// The inputs another page opened the panel with, as Use in Transcription of Browse ATR Models sets its models
+		// The fields Pollis remembers, as Kraken Program of Transcription, written in again; then the inputs another
+		// page opened the panel with, as Use in Transcription of Browse ATR Models sets its models
+		for (const [input, value] of Object.entries(rememberedInputs(storageService, panelId))) {
+			if (initialInputs?.[input] === undefined) {
+				webviewInput.webview.postMessage({ command: 'setInputValue', input, value });
+			}
+		}
 		for (const [input, value] of Object.entries(initialInputs ?? {})) {
 			webviewInput.webview.postMessage({ command: 'setInputValue', input, value });
 		}
@@ -355,6 +385,17 @@ export function registerScaffoldWebviewHandlers(
 				break;
 			case 'codeWrap':
 				storageService.store(CODE_WRAP_KEY, msg.value === true, StorageScope.PROFILE, StorageTarget.USER);
+				break;
+			case 'rememberInput':
+				if (typeof msg.input === 'string' && typeof msg.value === 'string') {
+					const remembered = rememberedInputs(storageService, panelId);
+					if (msg.value.trim()) {
+						remembered[msg.input] = msg.value;
+					} else {
+						delete remembered[msg.input];
+					}
+					storageService.store(rememberedInputsKey(panelId), JSON.stringify(remembered), StorageScope.PROFILE, StorageTarget.USER);
+				}
 				break;
 			case 'takeFile':
 			case 'chooseFile':
