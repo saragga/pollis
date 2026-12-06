@@ -7,8 +7,8 @@ The steps, worksheet functions, Julia functions, files and values of Set Up Exce
 | Step | What it does | Done |
 |---|---|---|
 | **Install PollisExcel** | Installs PollisExcel.jl in the active Julia environment, with `Pollis.packages` | Once |
-| **Start the Server** | `serve(startup = ...)`: runs the startup file, then answers Excel at http://localhost:2700 in the background of the Julia REPL | Each Julia session |
-| **Install the Add-in** | `install_addin()`: puts the add-in Pollis in Excel in the folder Excel for Mac loads add-ins in development from | Once |
+| **Start the Server** | `serve(; startup)`: runs the startup file, then answers Excel at http://localhost:2700 in the background of the Julia REPL; **Edit Startup File** opens the file, **Stop the Server** runs `stop()` | Each Julia session |
+| **Install the Add-in** | `install_addin()`: puts the add-in Pollis in Excel in the folder Excel for Mac loads add-ins in development from; **Uninstall the Add-in** runs `uninstall_addin()` | Once |
 | **Open It in Excel** | Quit and reopen Excel; on the Home tab, Add-ins, then Pollis in Excel | Once, and after registering a function |
 | **Try It** | Example formulas, with the separator of arguments chosen, and a function of your own registered with `@excel` | As needed |
 

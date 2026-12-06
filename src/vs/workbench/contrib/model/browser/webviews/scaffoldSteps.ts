@@ -14,6 +14,8 @@ import { codeHeadHtml } from './webviewScaffold.js';
 export const stepCodeCss = `
 		.step-pane .scaffold-inputs { border-radius: 6px; }
 		.step-code { margin-top: 12px; }
+		/* The buttons of a step, under its introduction, that run a command of Pollis */
+		.step-buttons { margin: 8px 0 4px; }
 		.step-code .code-edit { border-radius: 6px; }
 		.step-code.editing .code-edit-wrap { display: block; }
 		.step-code.customised .code-custom-tag { display: inline-block; }

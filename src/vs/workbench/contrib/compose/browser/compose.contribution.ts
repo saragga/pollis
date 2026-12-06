@@ -28,7 +28,7 @@ import { REPLICATE_ARTICLE_COMMAND_ID } from './replicateArticle.js';
 import { SPEED_UP_COMMAND_ID } from './speedUpPage.js';
 import { TRANSLATE_RUST_COMMAND_ID } from './translateRustPage.js';
 import { WEB_ASSEMBLY_COMMAND_ID } from './webAssemblyPage.js';
-import { EXCEL_SETUP_COMMAND_ID } from './excelSetupPage.js';
+import './excelLab.js';
 import { MANY_ANALYSTS_COMMAND_ID } from './manyAnalystsPage.js';
 import { SPECIFICATION_CURVE_COMMAND_ID } from './specificationCurvePage.js';
 import { AGENT_FORECASTING_COMMAND_ID } from './agentForecastingPage.js';
@@ -82,6 +82,7 @@ import { MIXCOMPILED_PANEL } from '../../model/browser/commands/mixCompiled.comm
 import { SHAREDLIB_PANEL } from '../../model/browser/commands/sharedLib.command.js';
 import { COMPILEEXE_PANEL } from '../../model/browser/commands/compileExe.command.js';
 import { DUCKDBFUNCTIONS_PANEL } from '../../model/browser/commands/duckdbFunctions.command.js';
+import { EXCELSETUP_PANEL } from '../../model/browser/commands/excelSetup.command.js';
 
 // The Core Mathematics, Finance and Economics Toolboxes come from their extensions (toolboxes/pollis-toolbox-*, not built in:
 // installed from the Toolboxes section of the Extensions pane), see toolboxExtensions.ts
@@ -855,9 +856,11 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 });
 
 // Excel Lab: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl
+CommandsRegistry.registerCommand('pollis.excel.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, EXCELSETUP_PANEL));
+
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '1_setup',
-	command: { id: EXCEL_SETUP_COMMAND_ID, title: localize('excelLab.setUp', "Set Up Excel...") },
+	command: { id: 'pollis.excel.setUp', title: localize('excelLab.setUp', "Set Up Excel...") },
 	order: 1,
 });
 

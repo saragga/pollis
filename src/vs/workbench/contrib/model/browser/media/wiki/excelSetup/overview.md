@@ -12,7 +12,7 @@ Add-ins for Excel can be written in three ways: as an XLL, a compiled library th
 
 ## What Does the Startup File of Pollis in Excel Do?
 
-The startup file of Pollis in Excel, `startup.jl`, is Julia code that **Start the Server** runs before the server answers Excel. It loads the packages the worksheets use and registers the functions you make worksheet functions, so every cell finds them, whatever order Excel calculates the cells in. Set Up Excel keeps it in the folder `excel` of the Pollis Cabinet, or in `~/.pollis/excel` when no Pollis Cabinet is open. The first time the server starts, PollisExcel.jl writes a template there, which loads LinearAlgebra and registers the worksheet function `JL.ADD`.
+The startup file of Pollis in Excel, `startup.jl`, is Julia code that **Start the Server** runs before the server answers Excel. It loads the packages the worksheets use and registers the functions you make worksheet functions, so every cell finds them, whatever order Excel calculates the cells in. It belongs to the server, not to a workbook: every workbook open in Excel calls the same server, so the startup file serves them all. Set Up Excel keeps it in the folder `excel` of the Pollis Cabinet, or in `~/.pollis/excel` when no Pollis Cabinet is open. The first time the server starts, PollisExcel.jl writes a template there, which loads LinearAlgebra and registers the worksheet function `JL.ADD`; **Edit Startup File**, in **Start the Server**, opens it in the editor.
 
 ## How Is a Julia Function Made a Worksheet Function?
 

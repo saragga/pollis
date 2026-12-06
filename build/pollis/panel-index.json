@@ -3960,6 +3960,20 @@
 			]
 		},
 		{
+			"id": "excelSetup",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.excel.setUp",
+					"menuTitles": [
+						"Set Up Excel..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/excelSetup.template.ts does not call buildScaffoldHtml"
+		},
+		{
 			"id": "exp",
 			"title": "Expectations",
 			"source": "pollis",

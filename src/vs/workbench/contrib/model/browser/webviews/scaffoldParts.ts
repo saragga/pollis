@@ -6,7 +6,7 @@
 import { localize } from '../../../../../nls.js';
 import { compareCss } from '../../../compose/browser/compareShared.js';
 import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffoldSteps.js';
-import { fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
+import { commandButtonHtml, fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
@@ -329,6 +329,9 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 	const parts: string[] = [];
 	if (step.intro) {
 		parts.push(stepIntroHtml(step));
+	}
+	if (step.buttons?.length) {
+		parts.push(`<div class="step-buttons"><span class="bar">${step.buttons.map((button, index) => commandButtonHtml(button, index === 0)).join('')}</span></div>`);
 	}
 	if (step.dataset || step.datasetText) {
 		const name = htmlEsc(step.datasetText || step.dataset);

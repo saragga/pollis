@@ -1,6 +1,7 @@
 # Set Up Excel Webview Configuration
-# A page of Compose > Excel Lab in the Time Arrow style of the scaffold, not a panel: only its Powered by
-# and Learn More. `pageCommand` is the command that opens it. The build script generates:
+# A Time Arrow panel of Compose > Julia Functions in Excel, in five steps that bring Julia functions into the worksheet
+# formulas of Excel for Mac with PollisExcel.jl: install it, start its server in the Julia REPL, install the add-in,
+# open it in Excel, and try formulas. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/excelSetup.data.ts
 # Run: npm run gulp compile-toml
 
@@ -8,6 +9,8 @@
 title = "Set Up Excel"
 viewType = "pollis.excelSetup"
 pageCommand = "pollis.excel.setUp"
+style = "timeArrow"
+intro = "Set Up Excel brings Julia into the formulas of Excel for Mac: `PollisExcel.jl` runs a small server in the Julia REPL, and the add-in Pollis in Excel sends it the formulas whose functions begin with JL. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "PollisExcel.jl"
@@ -24,3 +27,124 @@ name = "Factsheet"
 file = "excelSetup/factsheet.md"
 bundled = true
 description = "Steps, worksheet functions, Julia functions, files and the values each way at a glance"
+
+[[steps]]
+id = "install"
+title = "Install PollisExcel"
+intro = "Installs `PollisExcel.jl`, from the Pollis registry, and the packages it needs, `HTTP.jl`, `JSON3.jl` and `Tables.jl`, in the active Julia environment, if this Julia does not have them."
+code = '''
+Pollis.packages("PollisExcel")  # installs PollisExcel if this Julia does not have it
+'''
+
+[[steps]]
+id = "serve"
+title = "Start the Server"
+intro = "The server runs in the background of the Julia REPL, which stays free. Every workbook open in Excel calls the same server, so they share the Julia session: a variable or function defined in the REPL is what the formulas find. The startup file runs first, with the packages the workbooks use and the functions you make worksheet functions; it is `startup.jl` in the folder `excel` of the Pollis Cabinet, and the first start writes a template there, which loads `LinearAlgebra` and registers the worksheet function JL.ADD."
+code = '''
+using PollisExcel
+# The startup file: in the folder excel of the Pollis Cabinet, else of ~/.pollis; the first start writes a template there
+startup = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "excel", "startup.jl")
+serve(; startup)  # Julia answers Excel at http://localhost:2700, in the background of the Julia REPL
+'''
+
+[[steps.buttons]]
+label = "Edit Startup File"
+command = "pollis.excel.editStartupFile"
+tooltip = "Open startup.jl, in the folder excel of the Pollis Cabinet, in the editor. Start the server again after changing it, and quit and reopen Excel for a new worksheet function."
+
+[[steps.actions]]
+id = "stopServer"
+label = "Stop the Server"
+desc = "Formulas of Julia give #VALUE! until the server is started again."
+code = '''
+using PollisExcel
+stop()
+'''
+
+[[steps]]
+id = "addin"
+title = "Install the Add-in"
+intro = "Puts the add-in Pollis in Excel, an XML file, in the folder Excel for Mac loads add-ins in development from, `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef`. The add-in asks the server for the worksheet functions and its pane, so it works only while the server runs. Excel for Windows loads add-ins in development from a shared folder instead: this step is for Excel for Mac."
+needs = ["install"]
+code = '''
+using PollisExcel
+install_addin()  # puts the add-in Pollis in Excel into Excel for Mac, and returns its file
+'''
+
+[[steps.actions]]
+id = "uninstallAddin"
+label = "Uninstall the Add-in"
+desc = "Excel drops Pollis in Excel once it is quit and reopened."
+code = '''
+using PollisExcel
+uninstall_addin()
+'''
+
+[[steps]]
+id = "open"
+title = "Open It in Excel"
+intro = "Excel reads its add-ins and their worksheet functions when it starts: quit and reopen it after installing the add-in, after registering a new function, or after updating `PollisExcel.jl`."
+
+[[steps.sections]]
+heading = "In Excel"
+items = ["Quit Excel, if it is open, and open it again.", "Open a workbook, a new blank one or your own.", "On the Home tab, choose Add-ins, then Pollis in Excel.", "The pane Pollis in Excel opens beside the sheet, and a Julia tab is added to the ribbon. The pane says whether the server answers, lists the worksheet functions, and shows the errors of the last formulas, which Excel for Mac does not show."]
+
+[[steps]]
+id = "try"
+title = "Try It"
+intro = "Excel separates the arguments of a function with a semicolon where numbers are written with a decimal comma, as in Portuguese, French or German, and with a comma otherwise: choose the one your Excel uses, as a formula with the other one is taken as text. Type numbers in A1:B2 and A3:A4 first, for the formulas to read. `@excel` makes a Julia function a worksheet function, named in capitals after it, with its description and argument names as help in the formula bar; put such definitions in the startup file to have them in every session."
+codeTitle = "Register a Function of Your Own"
+tableAfter = "separator"
+tableColumns = ["Formula", "What It Gives"]
+code = '''
+using PollisExcel
+@excel "Three times x." triple(x) = 3x  # the worksheet function JL.TRIPLE, once Excel is quit and reopened
+'''
+
+[[steps.inputs]]
+id = "separator"
+label = "Separator of Arguments"
+kind = "radio"
+tooltip = "The separator of the arguments of a function in your Excel: a semicolon where numbers are written with a decimal comma, a comma otherwise."
+default = "semicolon"
+
+[[steps.inputs.options]]
+value = "semicolon"
+label = "Semicolon ;"
+
+[[steps.inputs.options]]
+value = "comma"
+label = "Comma ,"
+
+[[steps.tableRows]]
+cells = ['=JL.EVAL("sqrt(2)")', "The square root of 2: any Julia expression, as text, gives its value."]
+
+[[steps.tableRows]]
+cells = ['=JL.ADD(A1:A2; B1:B2)', "The two ranges added element by element, by the function add of the startup file, spilled over two cells."]
+when = "separator=semicolon"
+
+[[steps.tableRows]]
+cells = ['=JL.ADD(A1:A2, B1:B2)', "The two ranges added element by element, by the function add of the startup file, spilled over two cells."]
+when = "separator=comma"
+
+[[steps.tableRows]]
+cells = ['=JL.CALL("eigvals"; A1:B2)', "The eigenvalues of the 2 by 2 matrix in A1:B2, by eigvals of LinearAlgebra, which the startup file loads."]
+when = "separator=semicolon"
+
+[[steps.tableRows]]
+cells = ['=JL.CALL("eigvals", A1:B2)', "The eigenvalues of the 2 by 2 matrix in A1:B2, by eigvals of LinearAlgebra, which the startup file loads."]
+when = "separator=comma"
+
+[[steps.tableRows]]
+cells = ['=JL.CALL("Statistics.mean"; A1:A4)', "The mean of A1:A4: a name with its module loads the module the first time, when it is installed in Julia."]
+when = "separator=semicolon"
+
+[[steps.tableRows]]
+cells = ['=JL.CALL("Statistics.mean", A1:A4)', "The mean of A1:A4: a name with its module loads the module the first time, when it is installed in Julia."]
+when = "separator=comma"
+
+[[steps.tableRows]]
+cells = ['=JL.EVAL("(city = [""Oxford"", ""Bruges""], population = [162100, 118000])")', "A table, spilled with its column names as a header row: in the text of a formula, Excel writes a quote as two quotes."]
+
+[[steps.tableRows]]
+cells = ['=JL.TRIPLE(7)', "21, once triple is registered with the code below and Excel is quit and reopened."]

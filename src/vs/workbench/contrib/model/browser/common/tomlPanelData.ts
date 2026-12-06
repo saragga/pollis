@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // No runtime imports: the build (build/lib/toml-to-ts.ts) runs this file directly under Node.
-import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelStep, IModelStepTable, IModelStepView, IModelWiki, IScaffoldPanelData } from './model.types.js';
+import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelInputButton, IModelStep, IModelStepTable, IModelStepView, IModelWiki, IScaffoldPanelData } from './model.types.js';
 
 /** A table of a parsed TOML file. */
 export interface TomlValue {
@@ -563,14 +563,7 @@ function stepInputs(value: unknown): IModelInput[] {
 			...(asText(input.chooseFrom) ? { chooseFrom: asText(input.chooseFrom) } : {}),
 			...(asText(input.chooseLabel) ? { chooseLabel: asText(input.chooseLabel) } : {}),
 			// Buttons after Choose... that run a command, with its argument as JSON
-			...(asTables(input.buttons).some(button => asText(button.label) && asText(button.command)) ? {
-				buttons: asTables(input.buttons).filter(button => asText(button.label) && asText(button.command)).map(button => ({
-					label: asText(button.label),
-					command: asText(button.command),
-					...(asText(button.tooltip) ? { tooltip: asText(button.tooltip) } : {}),
-					...(asText(button.args) ? { args: asText(button.args) } : {}),
-				})),
-			} : {}),
+			...(commandButtons(input.buttons).length ? { buttons: commandButtons(input.buttons) } : {}),
 			...(input.preview === true ? { preview: true } : {}),
 			...(/^https:\/\//.test(asText(input.downloadUrl)) ? { downloadUrl: asText(input.downloadUrl) } : {}),
 			// A file input that also takes a folder of pages, the label of its Choose a Folder..., and the pages of a default folder
@@ -598,6 +591,16 @@ function stepViews(value: unknown): IModelStepView[] {
 		...(view.beside === true ? { beside: true } : {}),
 		...(asText(view.when) ? { when: asText(view.when) } : {}),
 		...(asText(view.empty) ? { empty: asText(view.empty) } : {}),
+	}));
+}
+
+/** The `buttons` of a file input or of a step, each running a command of Pollis; those without a label or a command left out. */
+function commandButtons(value: unknown): IModelInputButton[] {
+	return asTables(value).filter(button => asText(button.label) && asText(button.command)).map(button => ({
+		label: asText(button.label),
+		command: asText(button.command),
+		...(asText(button.tooltip) ? { tooltip: asText(button.tooltip) } : {}),
+		...(asText(button.args) ? { args: asText(button.args) } : {}),
 	}));
 }
 
@@ -659,6 +662,7 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		...(asText(step.when) ? { when: asText(step.when) } : {}),
 		...(asTables(step.badges).some(badge => asText(badge.label) && asText(badge.when)) ? { badges: asTables(step.badges).filter(badge => asText(badge.label) && asText(badge.when)).map(badge => ({ label: asText(badge.label), when: asText(badge.when) })) } : {}),
 		intro: asText(step.intro),
+		...(commandButtons(step.buttons).length ? { buttons: commandButtons(step.buttons) } : {}),
 		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),
 		datasetText: asText(step.datasetText),

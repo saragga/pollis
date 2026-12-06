@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../nls.js';
-import { IModelInput, IModelStepView } from '../common/model.types.js';
+import { IModelInput, IModelInputButton, IModelStepView } from '../common/model.types.js';
 import { sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss } from './webviewPager.js';
 
 /**
@@ -19,6 +19,11 @@ import { sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss } from './
 /** Escape HTML special characters. */
 function htmlEsc(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/** A button that runs a command of Pollis, of a file input or a step: in blue when `current`. */
+export function commandButtonHtml(button: IModelInputButton, current: boolean): string {
+	return `<button class="action${current ? ' current' : ''} command-btn" data-command="${htmlEsc(button.command)}" data-args="${htmlEsc(button.args ?? '')}"${button.tooltip ? ` title="${htmlEsc(button.tooltip)}"` : ''}>${htmlEsc(button.label)}</button>`;
 }
 
 /**
@@ -36,7 +41,7 @@ export function fileInputHtml(input: IModelInput, previewBeside = false): string
 	const chooseFolder = input.folders
 		? `<button class="action choose-file-btn" data-input="${input.id}" data-folder="true"${runs}>${htmlEsc(input.chooseFolderLabel || localize('scaffoldViews.chooseFolder', "Choose a Folder..."))}</button>`
 		: '';
-	const buttons = (input.buttons ?? []).map(button => `<button class="action command-btn" data-command="${htmlEsc(button.command)}" data-args="${htmlEsc(button.args ?? '')}"${button.tooltip ? ` title="${htmlEsc(button.tooltip)}"` : ''}>${htmlEsc(button.label)}</button>`).join('');
+	const buttons = (input.buttons ?? []).map(button => commandButtonHtml(button, false)).join('');
 	return `<div class="input-with-action file-input">
 					<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}" data-file-input="${input.id}"${runs}>
 					<span class="bar"><button class="action current file-ok-btn" data-input="${input.id}" title="${okTip}"${runs}>${ok}</button><button class="action choose-file-btn" data-input="${input.id}"${runs}>${choose}</button>${chooseFolder}${buttons}</span>

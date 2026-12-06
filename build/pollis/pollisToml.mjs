@@ -562,14 +562,7 @@ function stepInputs(value         )                {
 			...(asText(input.chooseFrom) ? { chooseFrom: asText(input.chooseFrom) } : {}),
 			...(asText(input.chooseLabel) ? { chooseLabel: asText(input.chooseLabel) } : {}),
 			// Buttons after Choose... that run a command, with its argument as JSON
-			...(asTables(input.buttons).some(button => asText(button.label) && asText(button.command)) ? {
-				buttons: asTables(input.buttons).filter(button => asText(button.label) && asText(button.command)).map(button => ({
-					label: asText(button.label),
-					command: asText(button.command),
-					...(asText(button.tooltip) ? { tooltip: asText(button.tooltip) } : {}),
-					...(asText(button.args) ? { args: asText(button.args) } : {}),
-				})),
-			} : {}),
+			...(commandButtons(input.buttons).length ? { buttons: commandButtons(input.buttons) } : {}),
 			...(input.preview === true ? { preview: true } : {}),
 			...(/^https:\/\//.test(asText(input.downloadUrl)) ? { downloadUrl: asText(input.downloadUrl) } : {}),
 			// A file input that also takes a folder of pages, the label of its Choose a Folder..., and the pages of a default folder
@@ -579,6 +572,10 @@ function stepInputs(value         )                {
 			// A text greyed in the empty field in place of its default, and OK beside the field that runs its step
 			...(asText(input.placeholder) ? { placeholder: asText(input.placeholder) } : {}),
 			...(input.okRuns === true ? { okRuns: true } : {}),
+			// A text area whose lines wrap, for prose
+			...(input.wrap === true ? { wrap: true } : {}),
+			// A text Pollis remembers, written in again when the panel opens
+			...(input.remember === true ? { remember: true } : {}),
 		};
 	});
 }
@@ -596,6 +593,16 @@ function stepViews(value         )                   {
 	}));
 }
 
+/** The `buttons` of a file input or of a step, each running a command of Pollis; those without a label or a command left out. */
+function commandButtons(value         )                      {
+	return asTables(value).filter(button => asText(button.label) && asText(button.command)).map(button => ({
+		label: asText(button.label),
+		command: asText(button.command),
+		...(asText(button.tooltip) ? { tooltip: asText(button.tooltip) } : {}),
+		...(asText(button.args) ? { args: asText(button.args) } : {}),
+	}));
+}
+
 /** The `[[steps.actions]]` of a step, those without a name or code left out. */
 function stepActions(value         )                 {
 	return asTables(value).filter(action => asName(action.id) && asText(action.code).trim()).map(action => ({
@@ -609,21 +616,23 @@ function stepActions(value         )                 {
 
 /**
  * What a panel has when its `[meta]` says style = "timeArrow": `intro`, the `[matrix]` before the steps, and its
- * `[[steps]]`, each with its sections, inputs, code and actions. A TOML read while Pollis runs can be anyone's, so a
- * value of another type is empty.
+ * `[[steps]]`, each with its sections, inputs, code and actions, and the `[timings]` of its flowchart. A TOML read while
+ * Pollis runs can be anyone's, so a value of another type is empty.
  */
-function timeArrowData(data           )                                                                                             {
+function timeArrowData(data           )                                                                                                         {
 	const meta = asTable(data.meta);
 	if (meta.style !== 'timeArrow') {
 		return undefined;
 	}
 	const matrix = asTable(data.matrix);
+	const timings = asTable(data.timings);
 	return {
 		style: 'timeArrow',
 		intro: asText(meta.intro),
 		matrix: { columns: asTexts(matrix.columns), rows: asTables(matrix.rows).map(row => asTexts(row.cells)) },
 		steps: modelSteps(data.steps),
 		...(meta.flowchart === true ? { flowchart: true } : {}),
+		...(meta.flowchart === true && asText(timings.file).trim() && asText(timings.code).trim() ? { timings: { file: asText(timings.file).trim(), code: asText(timings.code) } } : {}),
 	};
 }
 
@@ -645,12 +654,14 @@ function modelSteps(value         , nested = false)               {
 		...(step.optional === true ? { optional: true } : {}),
 		...(step.optional === true && asText(step.optionalNote) ? { optionalNote: asText(step.optionalNote) } : {}),
 		...(step.runFirst === false ? { runFirst: false } : {}),
+		...(step.runFirst === false && asTexts(step.runFirstFor).length ? { runFirstFor: asTexts(step.runFirstFor) } : {}),
 		...(asTexts(step.runWhen).length ? { runWhen: asTexts(step.runWhen) } : {}),
 		...(step.runAllAlways === true ? { runAllAlways: true } : {}),
 		...(asText(step.runAllWith) ? { runAllWith: asText(step.runAllWith) } : {}),
 		...(asText(step.when) ? { when: asText(step.when) } : {}),
 		...(asTables(step.badges).some(badge => asText(badge.label) && asText(badge.when)) ? { badges: asTables(step.badges).filter(badge => asText(badge.label) && asText(badge.when)).map(badge => ({ label: asText(badge.label), when: asText(badge.when) })) } : {}),
 		intro: asText(step.intro),
+		...(commandButtons(step.buttons).length ? { buttons: commandButtons(step.buttons) } : {}),
 		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),
 		datasetText: asText(step.datasetText),
@@ -662,12 +673,34 @@ function modelSteps(value         , nested = false)               {
 		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
 		actions: stepActions(step.actions),
 		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
+		...(asTexts(step.tableColumns).length ? { table: stepTable(step) } : {}),
 		...(!nested && asTables(step.substeps).length ? { substeps: modelSteps(step.substeps, true) } : {}),
 		...(nested && /^[\w-]+=[\w-]+$/.test(asText(step.sets)) ? { sets: asText(step.sets) } : {}),
 		...(nested && asTexts(step.skips).length ? { skips: asTexts(step.skips) } : {}),
 		...(nested && asText(step.skipsLabel) ? { skipsLabel: asText(step.skipsLabel) } : {}),
 		...(nested && asText(step.skipsWhen) ? { skipsWhen: asText(step.skipsWhen) } : {}),
 	}));
+}
+
+/**
+ * The table of a step: its columns (`tableColumns`), the input after whose row it is shown (`tableAfter`), its condition
+ * (`tableWhen`), the column of its citations (`tableCiteColumn`, 1 by default) and its rows (`[[tableRows]]`), each
+ * with its `cells`, `tooltip`, `cite` and `when`.
+ */
+function stepTable(step           )                  {
+	const citeColumn = typeof step.tableCiteColumn === 'number' && Number.isInteger(step.tableCiteColumn) && step.tableCiteColumn >= 1 ? step.tableCiteColumn : 1;
+	return {
+		...(asName(step.tableAfter) ? { after: asName(step.tableAfter) } : {}),
+		...(asText(step.tableWhen) ? { when: asText(step.tableWhen) } : {}),
+		columns: asTexts(step.tableColumns),
+		citeColumn,
+		rows: asTables(step.tableRows).map(row => ({
+			cells: asTexts(row.cells),
+			...(asText(row.tooltip) ? { tooltip: asText(row.tooltip) } : {}),
+			...(asText(row.cite) ? { cite: asText(row.cite) } : {}),
+			...(asText(row.when) ? { when: asText(row.when) } : {}),
+		})),
+	};
 }
 
 /**

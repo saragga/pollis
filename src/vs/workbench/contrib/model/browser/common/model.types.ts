@@ -535,6 +535,11 @@ export interface IModelStep {
 	 */
 	readonly badges?: readonly IModelStepBadge[];
 	readonly intro: string;
+	/**
+	 * Buttons under the introduction (`[[steps.buttons]]`), each running a command of Pollis, the first in blue: as Edit
+	 * Startup File of Set Up Excel, which opens a file the step's code reads.
+	 */
+	readonly buttons?: readonly IModelInputButton[];
 	/** The key of a work of the panel's `[[references]]` its introduction cites, at the end of its last sentence. */
 	readonly cite?: string;
 	/** That work as the introduction cites it, made by the build from `cite`: its authors and year, and its link. */

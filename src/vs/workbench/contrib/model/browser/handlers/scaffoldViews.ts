@@ -523,9 +523,9 @@ export function createStepFilesWiring(
 				await watchViews(message);
 				return;
 			}
-			// A button of a file input runs its command, only one the panel declares, with the argument it declares
+			// A button of a file input or a step runs its command, only one the panel declares, with the argument it declares
 			if (message.command === 'runCommand') {
-				const button = inputs.flatMap(input => input.buttons ?? []).find(candidate => candidate.command === message.id && (candidate.args ?? '') === message.args);
+				const button = [...inputs.flatMap(input => input.buttons ?? []), ...panelSteps(data).flatMap(step => step.buttons ?? [])].find(candidate => candidate.command === message.id && (candidate.args ?? '') === message.args);
 				if (button) {
 					await commandService.executeCommand(button.command, ...(button.args ? [JSON.parse(button.args)] : []));
 				}
