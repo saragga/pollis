@@ -1,6 +1,6 @@
 # ATR Models: Overview
 
-The ATR Models page, from Explore > Transcription > Browse ATR Models..., lists the models of automatic text recognition (ATR) on this computer, Tesseract's layout analysis and published models, and PP-OCRv6 [Medium], Kraken's default recognition model.
+The ATR Models page, from Explore > Transcription > Browse ATR Models..., lists the models of automatic text recognition (ATR) on this computer, Tesseract's layout analysis and published models, and PP-OCRv6 [Medium], the recognition model Kraken runs by default.
 
 ## What the ATR Models Page Lists
 
@@ -42,7 +42,7 @@ The row Tesseract tessdata_best of the ATR Models page stands for the 160 models
 
 The Transcription panel runs Tesseract in Step 5.1, Trained ATR Models, as a system to measure its own models against, through `Seshat.jl` and `Tesseract_jll`, and `Seshat.jl` downloads each model of tessdata_best the first time it reads with it, into `models/atr/tesseract` of the Pollis Cabinet. Until then Tesseract tessdata_best is marked Downloaded When First Used; afterwards its details list the Models on This Computer.
 
-## Kraken's Default Recognition Model, PP-OCRv6 [Medium]
+## PP-OCRv6 [Medium], the Recognition Model Kraken Runs by Default
 
 Kraken, like Tesseract, offers a model of each kind: BLLA finds the lines, and PP-OCRv6 [Medium] reads them, the model `kraken ocr` reads with when no model is named since Kraken 7.3, of 4 December 2026 ([Kiessling (2026)](#ref-Kie2026a)). It is the medium of three sizes, tiny, small and medium, with 15.9 million weights, trained on 160 published datasets, 55 private ones and synthetic lines, in 44 languages and 10 scripts, from manuscripts and print. Its network is not one of Kraken's VGSL networks: a convolutional backbone, PPLCNetV4, then a neck of SVTR blocks, multi-head self-attention along the line, and a CTC head, so its Architecture is CNN + Transformer. Its Languages and Scripts columns give their numbers, 44 and 10, each a link to its record, whose table of training data gives each language with its script, and the pointer on each lists them; Character Set gives the 1,622 characters it writes. Its Character and Word accuracies, 96.09% and 85.02%, are those its record gives on its test set, pages drawn from the same documents as its training pages.
 
@@ -60,7 +60,7 @@ The Programming Language and Framework columns name the software that trained a 
 
 ## The Year of a Model and the Version of Tesseract
 
-The Year column of the ATR Models page gives the year of a model's newest version: 2026 for CATMuS Medieval, whose version 1.6.2 was published on 22 July 2026; 2024 for CATMuS-Print; 2026 for BLLA, Kraken's default segmentation model, whose newest version is of 21 September 2026, though the work that describes its method is of 2020; 2026 for PP-OCRv6 [Medium], published on 4 August 2026. For Tesseract's two rows, its layout analysis and the models of tessdata_best, trained in 2017, the Year is that of its newest version, 5.5.5, published on 26 November 2026.
+The Year column of the ATR Models page gives the year of a model's newest version: 2026 for CATMuS Medieval, whose version 1.6.2 was published on 22 July 2026; 2024 for CATMuS-Print; 2026 for BLLA, the segmentation model Kraken runs by default, whose newest version is of 21 September 2026, though the work that describes its method is of 2020; 2026 for PP-OCRv6 [Medium], published on 4 August 2026. For Tesseract's two rows, its layout analysis and the models of tessdata_best, trained in 2017, the Year is that of its newest version, 5.5.5, published on 26 November 2026.
 
 Pollis runs an older version, Tesseract 5.1.0 of 1 March 2022, as `Tesseract_jll`, the build of Tesseract for Julia, has no later one. Both read the same models of tessdata_best. Tesseract 5.1.0 lacks what came after it: the fix of a regression of its layout analysis since 5.0.0 (in 5.3.3), the PAGE XML output and a better PDF output (5.4), the fixes of 28 security advisories against crafted images and model files (5.5.3 to 5.5.5), and the layout analysis of 5.5.5, which finds more text, inside scan borders, between leaders and at the edges of the image. The pointers on the Year of Tesseract's two rows say so, that of Tesseract Layout Analysis naming what its layout analysis lacks.
 

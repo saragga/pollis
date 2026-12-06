@@ -461,7 +461,7 @@ function knownModels(): IKnownModel[] {
 		{
 			file: 'blla.mlmodel',
 			kind: 'segmentation',
-			// Kraken's default segmentation model, BLLA (baseline layout analysis), as Kraken 7.2 has it, the release
+			// The segmentation model Kraken runs by default, BLLA (baseline layout analysis), as Kraken 7.2 has it, the release
 			// Seshat.jl downloads it from; its name links to the work that describes its method, and the Engine column gives
 			// the version of Kraken. Seshat.jl downloads it into kiessling-2020, its name before
 			name: 'BLLA',
@@ -479,7 +479,7 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.bllaYear', "BLLA as Kraken 7.2 has it, of 20 November 2026, the release Seshat.jl downloads it from and is checked against: the model of 21 September 2026, its newest version, which Kraken 7.3, of 4 December 2026, has too; Kiessling (2020), which its name links to, describes its method"),
 		},
 		{
-			// Kraken's default recognition model from Kraken 7.3, which kraken ocr reads with when no model is named; the
+			// The recognition model Kraken runs by default from Kraken 7.3, which kraken ocr reads with when no model is named; the
 			// medium of its three sizes, tiny, small and medium. Its file has no VGSL specification: its network is described here
 			file: 'medium.safetensors',
 			kind: 'recognition',
@@ -512,7 +512,7 @@ function knownModels(): IKnownModel[] {
 			trained: localize('atrModels.ppocrTrained', "With Kraken, on three NVIDIA H100, for 12 epochs, on lines normalised to Unicode NFD"),
 			// Version of 4 August 2026, the newest of its record
 			year: 2026,
-			yearHint: localize('atrModels.ppocrYear', "Published on Zenodo on 4 August 2026, its newest version; Kraken's default recognition model since Kraken 7.3, of 4 December 2026. Pollis's default recognition model is CATMuS Medieval, which Seshat.jl runs"),
+			yearHint: localize('atrModels.ppocrYear', "Published on Zenodo on 4 August 2026, its newest version; the recognition model Kraken runs by default since Kraken 7.3, of 4 December 2026. Pollis's default recognition model is CATMuS Medieval, which Seshat.jl runs"),
 		},
 		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716', 5721725),
 		catmusPrint('catmus-print-fondue-small-2024-01-31.mlmodel', 'Small', '10602307'),
@@ -1204,7 +1204,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet; with Tesseract's layout analysis and the models of tessdata_best, which Tesseract runs, for 123 languages and 37 scripts, and PP-OCRv6 [Medium], Kraken's default recognition model. A model's name opens the work that documents it."));
+	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet; with Tesseract's layout analysis and the models of tessdata_best, which Tesseract runs, for 123 languages and 37 scripts, and PP-OCRv6 [Medium], the recognition model Kraken runs by default. A model's name opens the work that documents it."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcription panel reads");
 	return buildCatalogueHtml({

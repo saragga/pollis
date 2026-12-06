@@ -1380,7 +1380,7 @@ tableAfter = "reference"
 tableWhen = "reference=kraken"
 tableColumns = ["Task", "Model", "File in models/atr", "SHA-256"]
 tableCiteColumn = 2
-intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2, which `Seshat.jl` ports, or PP-OCRv6 [Medium], Kraken's default recognition model from Kraken 7.3, which only Kraken runs, or both, one after the other. Kraken prints the time each took, to compare with those of Steps 2.7 and 3.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model Tesseract runs (a `.traineddata` file), read on the benchmark's lines; or Tesseract, an engine of optical character recognition made for printed pages, in C++ (Smith, 2007), with a model of tessdata_best, reading the benchmark's lines or the lines its own layout analysis finds (Smith, 2009). Give any of them, or more than one."
+intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2, which `Seshat.jl` ports, or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, which only Kraken runs, or both, one after the other. Kraken prints the time each took, to compare with those of Steps 2.7 and 3.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model Tesseract runs (a `.traineddata` file), read on the benchmark's lines; or Tesseract, an engine of optical character recognition made for printed pages, in C++ (Smith, 2007), with a model of tessdata_best, reading the benchmark's lines or the lines its own layout analysis finds (Smith, 2009). Give any of them, or more than one."
 code = '''
 {{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}{{?tesseract=none}}error("Give the reference implementation, another system's transcription of the same pages, another recognition model or a model Tesseract runs, or more than one.")
 systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
@@ -1428,7 +1428,7 @@ when = "krakenModel=catmus|both"
 
 [[steps.substeps.tableRows]]
 cells = ["Recognition", "PP-OCRv6 [Medium]", "`pp-ocrv6-medium/medium.safetensors`", "15313b51…1ac9"]
-tooltip = "PP-OCRv6 [Medium]: the file of its record on Zenodo (doi:10.5281/zenodo.21788410), Kraken's default recognition model from Kraken 7.3, downloaded by Seshat.jl the first time into models/atr/pp-ocrv6-medium of the Pollis Cabinet. Only Kraken runs it. SHA-256: 15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9"
+tooltip = "PP-OCRv6 [Medium]: the file of its record on Zenodo (doi:10.5281/zenodo.21788410), the recognition model Kraken runs by default from Kraken 7.3, downloaded by Seshat.jl the first time into models/atr/pp-ocrv6-medium of the Pollis Cabinet. Only Kraken runs it. SHA-256: 15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9"
 cite = "Kie2026a"
 when = "krakenModel=ppocr|both"
 
@@ -1436,7 +1436,7 @@ when = "krakenModel=ppocr|both"
 id = "reference"
 label = "Reference Implementation"
 kind = "radio"
-tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Kraken Recognition Model, which reads them; when Step 3.7 read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["SESHAT_KRAKEN"]. Not Used: Kraken 7.2 is not run."
+tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Recognition Model Run by Kraken, which reads them; when Step 3.7 read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["SESHAT_KRAKEN"]. Not Used: Kraken 7.2 is not run."
 default = "kraken"
 
 [[steps.substeps.inputs.options]]
@@ -1451,9 +1451,9 @@ label = "Not Used"
 
 [[steps.substeps.inputs]]
 id = "krakenModel"
-label = "Kraken Recognition Model"
+label = "Recognition Model Run by Kraken"
 kind = "select"
-tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2: the model Steps 3 and 4 read with in Julia, so that the two engines compare on the same model. PP-OCRv6 [Medium]: Kraken's default recognition model from Kraken 7.3, a network of convolutions and attention that Seshat.jl has no port of, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
+tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2: the model Steps 3 and 4 read with in Julia, so that the two engines compare on the same model. PP-OCRv6 [Medium]: the recognition model Kraken runs by default from Kraken 7.3, a network of convolutions and attention that Seshat.jl has no port of, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
 default = "catmus"
 when = "reference=kraken"
 
