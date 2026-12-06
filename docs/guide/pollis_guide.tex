@@ -1215,7 +1215,7 @@ name (it starts as \texttt{PollisCabinet}, in your Documents), and click \ui{Cre
 puts a \texttt{pollis.toml} file in it and a folder for each kind of file, each with a README: \texttt{data}
 (your datasets and saved copies), \texttt{knowledge\_base} (your books, articles and reports, and your references), \texttt{reports},
 \texttt{methods}, \texttt{workflows}, \texttt{panels}, \texttt{toolboxes} (the toolboxes you make to share your
-panels), \texttt{programs} (the programs and libraries compiled in Compilation Lab), \texttt{documents} (your own documents in LaTeX, which \ui{Help > Documentation > User Documents} lists and compiles) and \texttt{changes}, and opens it. Pollis looks in these
+panels), \texttt{programs} (the programs and libraries compiled in Compilation Lab), \texttt{documents} (your own documents in LaTeX, which \ui{Help > Documentation > User Documents} lists and compiles), \texttt{excel} (the startup file of Pollis in Excel) and \texttt{changes}, and opens it. Pollis looks in these
 folders first; \texttt{pollis.toml} names them, so a folder you rename is renamed there too. Next time, choose
 \ui{File > Open Pollis Cabinet...}, or \ui{File > Open Recent}. Opened with it, a folder that is not a
 Pollis Cabinet yet becomes one if you agree, keeping what it has. The Julia REPL and the notebooks know the
@@ -1971,6 +1971,15 @@ do unless asked.
 \end{itemize}
 An entry asks to install the Julia packages it needs when it opens; the code of the JuliaC tabs installs
 JuliaC itself the first time it runs.
+
+\subhead{Pollis in Excel Lab}
+\ui{Compose > Pollis in Excel Lab}, below Compilation Lab, brings Julia functions into the formulas of Excel for
+Mac with PollisExcel.jl. \ui{Set Up Excel...} has five steps: \ui{Install PollisExcel}; \ui{Start the Server}, in
+the Julia REPL, after the startup file in the \texttt{excel} folder of the Pollis Cabinet; \ui{Install the
+Add-in}; \ui{Open It in Excel}, with \ui{Home > Add-ins > Pollis in Excel} once Excel is quit and reopened; and
+\ui{Try It}. A cell then calls Julia with \texttt{=JL.EVAL("sqrt(2)")} or \texttt{=JL.CALL("eigvals"; A1:B2)},
+and \texttt{@excel} makes a Julia function a worksheet function of its own. The page shows whether the server is
+running and the add-in installed; the server must run whenever Excel calculates these cells.
 
 \seealso{Profiling and Correctness Tests, \pg{Profiling and Correctness Tests}.\quad Orchestration, \pg{Orchestration}.\quad \ui{Help > Documentation > Drill-downs > Compilation Lab}, for how each entry works.}
 
