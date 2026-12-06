@@ -404,7 +404,9 @@ function finishBatch(batch: IReplBatch, end: 'followed' | 'unknown' | 'untracked
 		const state: ReplRunState = batch.failedPart !== undefined
 			? (part < batch.failedPart ? 'ran' : part === batch.failedPart ? 'failed' : 'skipped')
 			: batch.failed ? 'failed' : end === 'followed' ? 'ran' : end;
-		runs.set(key, { ...run, time: state === 'ran' || state === 'failed' ? now : run.time, state });
+		// A part already marked as run when the next one started keeps that time, the end of its own run, not the batch's
+		const ended = (state === 'ran' || state === 'failed') && run.state !== 'ran';
+		runs.set(key, { ...run, time: ended ? now : run.time, state });
 		if (batch.repl === 'julia' && (state === 'failed' || state === 'skipped')) {
 			replExamples.codes.delete(code);
 			for (const [panel, steps] of replExamples.steps) {
