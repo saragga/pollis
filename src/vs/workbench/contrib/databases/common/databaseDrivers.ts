@@ -91,7 +91,7 @@ export const JOURNAL_METRICS_COMMAND_ID = 'pollis.databases.journalMetrics';
 /** The command that opens the connection form; followed by `.` and a driver id, it opens the form on that driver. */
 export const NEW_CONNECTION_COMMAND_ID = 'pollis.databases.newConnection';
 
-/** The command of the WRDS page, Explore > Access Data Libraries > Wharton Research Data Services (WRDS). */
+/** The command of the WRDS page, Explore > Access Data Sources > Wharton Research Data Services (WRDS). */
 export const WRDS_PAGE_COMMAND_ID = 'pollis.wrds';
 
 /** The command that opens the connection form filled in for WRDS ({@link WRDS_PRESET}). */

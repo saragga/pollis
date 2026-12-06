@@ -277,7 +277,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 });
 
 
-// Explore > PDF Files, below Access Files (explore.contribution.ts) after a separator, in the group of the menus that
+// Explore > PDF Files, below Access Data Files (explore.contribution.ts) after a separator, in the group of the menus that
 // read documents (1_files), with its items below
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_files',

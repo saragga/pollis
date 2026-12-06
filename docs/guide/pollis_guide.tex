@@ -415,7 +415,7 @@ The microphone and speaker buttons beside the title: voice comes in a later vers
 % =====================================================================
 % PAGES 6–7 — DATA AND DATABASES
 % =====================================================================
-\topic{Data and Databases}{Databases view · Explore > Access Files · Explore > Access Databases}{The datasets that come with Pollis, your own databases, and the Databases view.}
+\topic{Data and Databases}{Databases view · Explore > Access Data Files · Explore > Access Databases}{The datasets that come with Pollis, your own databases, and the Databases view.}
 
 Pollis comes with a collection of real datasets, PollisDatasets, that its examples use, and connects to
 DuckDB, SQLite and PostgreSQL databases. All the work with data is done in Julia: the Databases view shows
@@ -538,12 +538,12 @@ from \texttt{PGPASSWORD} or \texttt{\textasciitilde/.pgpass}.
 
 \subhead{Panels for data}
 \begin{itemize}
-  \item \ui{Explore > Access Files}: the formats by kind, tables (\ui{CSV Files}, \ui{Excel Workbooks}), maps, sound and voice, music, and \ui{Life Sciences}, a submenu for medical
+  \item \ui{Explore > Access Data Files}: the formats by kind, tables (\ui{CSV Files}, \ui{Excel Workbooks}), maps, sound and voice, music, and \ui{Life Sciences}, a submenu for medical
     imaging, biosignals, genomics and clinical records; the formats not in Pollis yet, such as Parquet,
     GeoJSON or DICOM, are greyed out, and the toolboxes of a field can bring more.
   \item \ui{Explore > Access Databases}: SQL databases, Pollis's own among them (query, import a CSV, Parquet or
     JSON file, save a table, export a query).
-  \item \ui{Explore > Access Data Libraries}: Hugging Face and Kaggle datasets, Yahoo Finance, Alpha Vantage,
+  \item \ui{Explore > Access Data Sources}: Hugging Face and Kaggle datasets, Yahoo Finance, Alpha Vantage,
     US SEC EDGAR, FRED and the European Central Bank. A provider that needs an API key shows
     \ui{Set API key} on the \ui{Powered by:} line; the key is kept in your system's secure storage.
 \end{itemize}
@@ -599,7 +599,7 @@ temporary folder that is emptied when Pollis quits; \ui{File > Save As...} keeps
 
 \begin{note}{Not available yet}
 International Monetary Fund Datasets, World Bank Indicators and the Kenneth French Data Library are in
-\ui{Access Data Libraries}, greyed out.
+\ui{Access Data Sources}, greyed out.
 \end{note}
 
 \seealso{Getting Started, \pg{Getting Started}.\quad Collaboration, \pg{Collaboration}, for sharing datasets and databases.}
@@ -1170,7 +1170,7 @@ PollisDatasets & 69 small, well-known datasets for examples and teaching, as Tab
 PollisTeX & Typesets LaTeX from Julia with Tectonic, downloaded on first use &
   \ui{Compose > Reports} (Reports, \pg{Reports}) \\
 EDGAR & Fetches SEC EDGAR filings and financial data &
-  \ui{Explore > Access Data Libraries > US SEC EDGAR} \\
+  \ui{Explore > Access Data Sources > US SEC EDGAR} \\
 HARE & Heteroskedasticity and autocorrelation estimators &
   \ui{Model > Linear Models}: \ui{Linear Models with Heteroskedasticity}, \ui{with Autocorrelation} and
   \ui{with Heteroskedasticity + AR(1)} \\
@@ -1599,7 +1599,7 @@ filings made while Pollis is closed for longer are missed. With it, the full-tex
 as needed, though it may index a filing some minutes after it is published.
 
 \subhead{Alert Me... in the panels}
-In \ui{Explore > Access Data Libraries}, \ui{Yahoo Finance} and \ui{Alpha Vantage} have \ui{Alert Me...}
+In \ui{Explore > Access Data Sources}, \ui{Yahoo Finance} and \ui{Alpha Vantage} have \ui{Alert Me...}
 beside their \ui{Symbol}, \ui{US SEC EDGAR} beside its \ui{CIK}, \ui{FRED}, \ui{ECB} and \ui{IMF} beside each
 tab's \ui{Series}, and \ui{World Bank} on its \ui{One Indicator} tab: it opens \ui{Add Alert} with the
 symbol, company or series filled in.

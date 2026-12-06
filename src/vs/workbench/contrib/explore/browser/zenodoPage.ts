@@ -39,7 +39,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { IZenodoSearch, ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { atrModelsFolder, IModelOrigin, keepModelFile, modelFolderName } from './atrModelsPage.js';
 
-// Zenodo Repository, from Explore > Access Data Libraries > Zenodo Repository (explore.contribution.ts), in the Catalogue
+// Zenodo Repository, from Explore > Access Data Sources > Zenodo Repository (explore.contribution.ts), in the Catalogue
 // style of the scaffold (scaffoldCatalogue.ts), with a search form above it: the records of Zenodo that a search finds,
 // by words, resource type and community, read from Zenodo's REST API 100 at a time (four requests of 25, the most it
 // answers without a key), with More Results for the next 100. Download Files saves the files of the records picked: those

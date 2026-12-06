@@ -965,12 +965,12 @@ CommandsRegistry.registerCommand(TSVIZ_OHLC_ID, (accessor: ServicesAccessor) => 
 	);
 });
 
-// Define a new submenu ID for "Dataset Repositories"
+// Explore > Access Data Sources (its id kept from its earlier name, for the panel index and the Views)
 const ADRSubmenuId = new MenuId('menubarADRSubmenu');
 
 // "Access Model Repositories" (Hugging Face and Kaggle Models) moved to Compose > Local AI Models (compose.contribution.ts)
 
-// Explore > Access Files (its id kept from its earlier name, for the panel index and the Views)
+// Explore > Access Data Files (its id kept from its earlier name, for the panel index and the Views)
 const CONNSubmenuId = new MenuId('menubarCONNSubmenu');
 
 // Define a new submenu ID for "Data Visualization"
@@ -989,14 +989,14 @@ const ANSubmenuId = new MenuId('menubarANSubmenu');
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_explore',
 	submenu: ADRSubmenuId,
-	title: localize('showExplore.adr', 'Access Data Libraries'),
+	title: localize('showExplore.adr', 'Access Data Sources'),
 	order: 2,
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_explore',
 	submenu: CONNSubmenuId,
-	title: localize('showExplore.files', 'Access Files'),
+	title: localize('showExplore.files', 'Access Data Files'),
 	order: 4,
 });
 
@@ -1031,7 +1031,7 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	order: 3,
 });
 
-// Explore > Access Databases, below Access Files, in a place of its own, as Pollis keeps its own databases (the
+// Explore > Access Databases, below Access Data Files, in a place of its own, as Pollis keeps its own databases (the
 // Databases view): the connection form opened on each database engine, in alphabetical order, then on ODBC, which
 // reaches the others, then the Connections of the Databases view and the SQL Databases panel
 const ADBSubmenuId = new MenuId('menubarADBSubmenu');
@@ -1338,7 +1338,7 @@ MenuRegistry.appendMenuItem(CONNSubmenuId, {
 	order: 4,
 });  // DuckDB.jl + JSON.jl
 
-// Access Files > Life Sciences: a few of the most common formats of each family, the rest to come with the toolboxes
+// Access Data Files > Life Sciences: a few of the most common formats of each family, the rest to come with the toolboxes
 // of their fields, which can add theirs to this submenu
 const LifeSciencesSubmenuId = new MenuId('menubarLifeSciencesSubmenu');
 MenuRegistry.appendMenuItem(CONNSubmenuId, {

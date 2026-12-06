@@ -1,5 +1,5 @@
 # Zenodo Repository Webview Configuration
-# A page of Explore > Access Data Libraries in the Catalogue style of the scaffold, not a panel: Learn More only, as no
+# A page of Explore > Access Data Sources in the Catalogue style of the scaffold, not a panel: Learn More only, as no
 # Julia package powers it. Its rows are the records of Zenodo that a search finds, read from Zenodo's REST API, with
 # their files downloaded on request. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/zenodo.data.ts

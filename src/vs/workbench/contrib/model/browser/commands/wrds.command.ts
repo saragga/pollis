@@ -7,7 +7,7 @@ import { IScaffoldPanel } from './scaffold.command.js';
 import { WRDS_METADATA } from '../webviews/wrds.data.js';
 import { getWrdsHtml } from '../webviews/wrds.template.js';
 
-/** Wharton Research Data Services (WRDS), from Explore > Access Data Libraries: connect, choose, extract and merge, with LibPQ.jl in the Julia REPL. */
+/** Wharton Research Data Services (WRDS), from Explore > Access Data Sources: connect, choose, extract and merge, with LibPQ.jl in the Julia REPL. */
 export const WRDS_PANEL: IScaffoldPanel = {
 	id: 'wrds',
 	viewType: 'pollis.wrds',

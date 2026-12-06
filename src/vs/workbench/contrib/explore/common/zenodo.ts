@@ -3,7 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/** The command that opens Zenodo Repository, from Explore > Access Data Libraries > Zenodo Repository, with an `IZenodoSearch` when given. */
+/** The command that opens Zenodo Repository, from Explore > Access Data Sources > Zenodo Repository, with an `IZenodoSearch` when given. */
 export const ZENODO_REPOSITORY_COMMAND_ID = 'pollis.explore.zenodo';
 
 /** A search Zenodo Repository opens with, as Browse ATR Models opens it on Kraken's community of models. */
