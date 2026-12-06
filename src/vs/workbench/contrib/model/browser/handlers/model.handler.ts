@@ -401,9 +401,11 @@ function finishBatch(batch: IReplBatch, end: 'followed' | 'unknown' | 'untracked
 		if (run?.batch !== batch.id) {
 			return;
 		}
+		// A part `Pollis.run_first` has said ran keeps that, when the terminal lost the end of the batch, as when it was
+		// cleared while it ran
 		const state: ReplRunState = batch.failedPart !== undefined
 			? (part < batch.failedPart ? 'ran' : part === batch.failedPart ? 'failed' : 'skipped')
-			: batch.failed ? 'failed' : end === 'followed' ? 'ran' : end;
+			: batch.failed ? 'failed' : end === 'followed' || run.state === 'ran' ? 'ran' : end;
 		// A part already marked as run when the next one started keeps that time, the end of its own run, not the batch's
 		const ended = (state === 'ran' || state === 'failed') && run.state !== 'ran';
 		runs.set(key, { ...run, time: ended ? now : run.time, state });
@@ -469,12 +471,18 @@ export const REPL_RUN_PART_COMMAND_ID = '_pollis.model.replRunPart';
 
 /**
  * Part `part` of the `total` parts of the Julia batch running starts, those before it having run without an error: they
- * are marked run, it running, and those after it waiting, so that a page shows which step is running. The batch is the
- * first sent to the Julia REPL not yet over with that many parts, as the REPL runs them in the order sent.
+ * are marked run, it running, and those after it waiting, so that a page shows which step is running. Part `total` + 1
+ * is the end of the batch, all of its parts run without an error: the batch is over, whatever the terminal says of it
+ * later. The batch is the first sent to the Julia REPL not yet over with that many parts, as the REPL runs them in the
+ * order sent.
  */
 export function noteRunPart(part: number, total: number): void {
 	const batch = pendingBatches.find(b => b.repl === 'julia' && b.text !== undefined && b.codes.length === total);
-	if (!batch || part < 1 || part > total) {
+	if (!batch || part < 1 || part > total + 1) {
+		return;
+	}
+	if (part === total + 1) {
+		finishBatch(batch, 'followed');
 		return;
 	}
 	const now = Date.now();

@@ -2187,7 +2187,9 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				var repl = replOfBox(wrapper);
 				var run = code ? replRan[repl][code.replace(/\\s+$/, '')] : undefined;
 				var kind = run && RUN_STATE_TEXT[repl][run.state] ? run.state : 'notRun';
-				var failed = kind !== 'notRun' && kind !== 'running' && kind !== 'waiting' && kind !== 'ran';
+				// Red for code that stopped or did not run; code whose end was not followed, or that went to a terminal that
+				// does not say, keeps its outline, its tooltip saying so
+				var failed = kind === 'failed' || kind === 'skipped' || kind === 'stopped';
 				state.classList.toggle('running', code !== null && kind === 'running');
 				if (!icon) { return; }
 				// A box whose code is not followed has its triangle filled, and says only where it runs

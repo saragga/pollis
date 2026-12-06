@@ -885,6 +885,8 @@ function run_first(example::Union{AbstractString, AbstractVector{<:AbstractStrin
 	notify_part(length(pieces) + 1, length(pieces) + 1)
 	stopped = run_statements(step, uppercasefirst(then))
 	stopped === nothing || throw(RunError(stopped..., length(pieces) + 1, ""))
+	# all of them ran without an error: the part after the last, so that Pollis knows the end without the terminal
+	notify_part(length(pieces) + 2, length(pieces) + 1)
 	return nothing
 end
 
@@ -904,7 +906,8 @@ end
 
 """
 Tells Pollis that part `part` of the `total` parts of `run_first` starts, those before it having run without an error,
-with the notification `pollis/runPart`, so that a page marks each step as it runs. Outside Pollis, nothing.
+with the notification `pollis/runPart`, so that a page marks each step as it runs; part `total` + 1, that all of them
+have run without an error. Outside Pollis, nothing.
 """
 function notify_part(part::Integer, total::Integer)
 	server = isdefined(Main, :VSCodeServer) ? Main.VSCodeServer : nothing
