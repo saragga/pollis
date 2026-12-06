@@ -441,6 +441,18 @@ export interface IScaffoldPanelData {
 	readonly steps?: IModelStep[];
 	/** Time Arrow: whether a flowchart of the steps, from left to right, comes before them (`[meta] flowchart = true`). */
 	readonly flowchart?: boolean;
+	/** Time Arrow with a flowchart: the table Save Timings adds the times of the steps to (`[timings]`). */
+	readonly timings?: IModelTimings;
+}
+
+/**
+ * The table of the times of a Time Arrow panel's steps (`[timings]`): `file`, its name in the reports folder of the
+ * Pollis Cabinet, and `code`, Julia code run in the Julia REPL that gives the columns before the times, as pairs of a
+ * column and its value: the document, the version of a package, the models run.
+ */
+export interface IModelTimings {
+	readonly file: string;
+	readonly code: string;
 }
 
 /** The table of a Time Arrow panel (`[matrix]`): its columns and the cells of each of its rows. */

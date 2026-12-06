@@ -2130,14 +2130,15 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			hours: localize('scaffold.durationHours', "{0} h {1} min"),
 			took: localize('scaffold.durationTook', "Took {0}"),
 		}).replace(/</g, '\\u003c')};
-		// What became of code sent to a REPL, as it is now: its state (notRun, running, ran, or how it stopped) and when
+		// What became of code sent to a REPL, as it is now: its state (notRun, running, ran, or how it stopped) and when,
+		// how long it took, when it started, and which run of it in the Julia session it is, when known
 		function runStateOf(code, repl) {
 			var run = code ? replRan[repl][code.replace(/\\s+$/, '')] : undefined;
 			var kind = run && RUN_STATE_TEXT[repl][run.state] ? run.state : 'notRun';
 			// How long it took, or has taken so far, when its start is known
 			var took = run && run.started !== null && run.started !== undefined && (kind === 'running' || kind === 'ran' || kind === 'failed')
 				? (kind === 'running' ? Date.now() : run.time) - run.started : null;
-			return { kind: kind, time: run ? run.time : 0, took: took };
+			return { kind: kind, time: run ? run.time : 0, took: took, started: run ? run.started : null, round: run ? run.round : null };
 		}
 		// A time taken, as 45 s, 2 min 13 s or 1 h 5 min
 		function durationText(ms) {
@@ -2215,7 +2216,7 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			if (msg && msg.command === 'replRuns' && Array.isArray(msg.ran)) {
 				replRan = { julia: {}, duckdb: {} };
 				msg.ran.forEach(function(run) {
-					if (run && typeof run.code === 'string' && typeof run.time === 'number' && replRan[run.repl]) { replRan[run.repl][run.code.replace(/\\s+$/, '')] = { time: run.time, state: run.state, started: typeof run.started === 'number' ? run.started : null }; }
+					if (run && typeof run.code === 'string' && typeof run.time === 'number' && replRan[run.repl]) { replRan[run.repl][run.code.replace(/\\s+$/, '')] = { time: run.time, state: run.state, started: typeof run.started === 'number' ? run.started : null, round: typeof run.round === 'number' ? run.round : null }; }
 				});
 			}
 			refreshRunStatesSoon();

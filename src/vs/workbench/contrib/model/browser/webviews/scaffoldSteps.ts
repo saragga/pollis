@@ -346,6 +346,12 @@ export function stepCodeJs(): string {
 		// an error, turning while it runs, crossed when it stopped, greyed when Run All does not run it; a step's outline
 		// green once all it runs has run, red when one stopped; the end's, green once all has run, red when a step stopped
 		var flowTimer = 0;
+		// Clear Timings: the times of runs started before it are not shown; the host keeps it while Pollis runs
+		var timingsFrom = 0;
+		// The time a sub-step's code took, or has taken so far, in milliseconds, when its run started after Clear Timings
+		function shownTook(state) {
+			return state.took === null || (timingsFrom && (state.started === null || state.started < timingsFrom)) ? null : state.took;
+		}
 		function refreshFlowSteps(boxes) {
 			var stateOf = function(box) { return runStateOf(box.shown, 'julia').kind; };
 			var stopped = function(kind) { return kind === 'failed' || kind === 'stopped'; };
@@ -353,6 +359,7 @@ export function stepCodeJs(): string {
 			var lineHeight = svg ? Number(svg.dataset.line) : 0;
 			var columns = {};
 			var running = false;
+			var timed = false;
 			document.querySelectorAll('.steps-flow .flow-sub').forEach(function(item) {
 				var box = stepBoxes.find(function(b) { return b.entry.own && b.entry.key === item.dataset.substep; });
 				var state = box ? runStateOf(box.shown, 'julia') : { kind: 'notRun', took: null };
@@ -364,8 +371,10 @@ export function stepCodeJs(): string {
 				running = running || kind === 'running';
 				// The time it took, or has taken so far while it runs, on a line of its own
 				var time = item.querySelector('.flow-sub-time');
-				var took = state.took === null ? '' : kind === 'running' ? svg.dataset.soFar.replace('{0}', durationText(state.took)) : durationText(state.took);
+				var ms = shownTook(state);
+				var took = ms === null ? '' : kind === 'running' ? svg.dataset.soFar.replace('{0}', durationText(ms)) : durationText(ms);
 				time.textContent = took;
+				timed = timed || !!took;
 				// One under another, those the inputs leave out taking no room
 				var column = item.dataset.column;
 				var top = columns[column] === undefined ? Number(item.dataset.y) : columns[column];
@@ -382,6 +391,12 @@ export function stepCodeJs(): string {
 			// The time so far, again each second while a sub-step runs
 			clearTimeout(flowTimer);
 			if (running) { flowTimer = setTimeout(refreshRunAll, 1000); }
+			// Clear Timings and Save Timings greyed while no sub-step shows a time; Save Timings also while one runs
+			document.querySelectorAll('.steps-flow .flow-timing').forEach(function(link) {
+				var off = !timed || (link.dataset.timing === 'save' && running);
+				link.classList.toggle('disabled', off);
+				link.setAttribute('aria-disabled', String(off));
+			});
 			document.querySelectorAll('.steps-flow .flow-box[data-keys]').forEach(function(flowBox) {
 				var keys = flowBox.dataset.keys.split(' ');
 				var kinds = boxes.filter(function(b) { return keys.indexOf(b.entry.key) >= 0; }).map(stateOf);
@@ -396,6 +411,33 @@ export function stepCodeJs(): string {
 			}
 		}
 		runStateViews.push(refreshRunAll);
+		// Save Timings: each sub-step under its number and title, with the seconds it took as shown, or none; and which
+		// run of their code in the Julia session the times are of, 1 for the first, which holds the compilation
+		function timingAction(link) {
+			if (link.classList.contains('disabled')) { return; }
+			if (link.dataset.timing === 'clear') {
+				timingsFrom = Date.now();
+				vscode.postMessage({ command: 'clearTimings', time: timingsFrom });
+				refreshRunAll();
+				return;
+			}
+			var rounds = [];
+			var times = Array.prototype.map.call(document.querySelectorAll('.steps-flow .flow-sub'), function(item) {
+				var box = stepBoxes.find(function(b) { return b.entry.own && b.entry.key === item.dataset.substep; });
+				var state = box ? runStateOf(box.shown, 'julia') : null;
+				var ms = state && state.kind === 'ran' ? shownTook(state) : null;
+				if (ms !== null && state.round && rounds.indexOf(state.round) < 0) { rounds.push(state.round); }
+				return { step: item.dataset.label, seconds: ms === null ? null : ms / 1000 };
+			});
+			rounds.sort(function(a, b) { return a - b; });
+			vscode.postMessage({ command: 'saveTimings', times: times, run: rounds.join(', ') });
+		}
+		document.querySelectorAll('.steps-flow .flow-timing').forEach(function(link) {
+			link.addEventListener('click', function() { timingAction(link); });
+			link.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); timingAction(link); }
+			});
+		});
 		document.querySelectorAll('.steps-flow .flow-run').forEach(function(button) {
 			button.addEventListener('click', runAllSteps);
 			button.addEventListener('keydown', function(event) {
@@ -409,6 +451,7 @@ export function stepCodeJs(): string {
 			if (msg.command === 'runStepWith' && typeof msg.input === 'string' && typeof msg.value === 'string') { runStepWith(msg.input, msg.value); }
 			if (msg.command === 'customExamples') { refreshStepCode(); }
 			if (msg.command === 'stepsFirst') { showStepsNote(msg); }
+			if (msg.command === 'timingsFrom' && typeof msg.time === 'number') { timingsFrom = msg.time; refreshRunAll(); }
 			if (msg.command === 'colorizedCode' && typeof msg.target === 'string' && msg.target.indexOf('step:') === 0) {
 				var box = stepBoxes.find(function(b) { return 'step:' + b.entry.key === msg.target; });
 				var preview = box && box.root.querySelector('.code-preview');

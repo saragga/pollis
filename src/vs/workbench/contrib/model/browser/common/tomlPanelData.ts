@@ -614,21 +614,23 @@ function stepActions(value: unknown): IModelAction[] {
 
 /**
  * What a panel has when its `[meta]` says style = "timeArrow": `intro`, the `[matrix]` before the steps, and its
- * `[[steps]]`, each with its sections, inputs, code and actions. A TOML read while Pollis runs can be anyone's, so a
- * value of another type is empty.
+ * `[[steps]]`, each with its sections, inputs, code and actions, and the `[timings]` of its flowchart. A TOML read while
+ * Pollis runs can be anyone's, so a value of another type is empty.
  */
-function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'matrix' | 'steps' | 'flowchart'> | undefined {
+function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'matrix' | 'steps' | 'flowchart' | 'timings'> | undefined {
 	const meta = asTable(data.meta);
 	if (meta.style !== 'timeArrow') {
 		return undefined;
 	}
 	const matrix = asTable(data.matrix);
+	const timings = asTable(data.timings);
 	return {
 		style: 'timeArrow',
 		intro: asText(meta.intro),
 		matrix: { columns: asTexts(matrix.columns), rows: asTables(matrix.rows).map(row => asTexts(row.cells)) },
 		steps: modelSteps(data.steps),
 		...(meta.flowchart === true ? { flowchart: true } : {}),
+		...(meta.flowchart === true && asText(timings.file).trim() && asText(timings.code).trim() ? { timings: { file: asText(timings.file).trim(), code: asText(timings.code) } } : {}),
 	};
 }
 

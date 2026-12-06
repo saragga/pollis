@@ -13,7 +13,7 @@ import { IWorkspaceContextService } from '../../../../../platform/workspace/comm
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { INotificationService } from '../../../../../platform/notification/common/notification.js';
+import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
@@ -41,7 +41,8 @@ import { getVoiceLanguage, getVoiceWriteIn, setVoiceLanguage, setVoiceWriteIn } 
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { findPollisCabinet, PollisCabinetFolder, pollisCabinetFolderPath } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
+import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, PollisCabinetFolder, pollisCabinetFolder, pollisCabinetFolderPath } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
+import { juliaString } from '../../../databases/common/databaseDrivers.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 
@@ -98,7 +99,27 @@ type ScaffoldWebviewMessage =
 	| { command: 'codeWrap'; value: boolean }
 	| { command: 'rememberInput'; input: string; value: string }
 	| { command: 'connectionInputs'; values?: unknown }
+	| { command: 'clearTimings'; time: number }
+	| { command: 'saveTimings'; times: unknown; run: string }
 	| StepFilesMessage;
+
+/** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
+const timingsCleared = new Map<string, number>();
+
+/**
+ * The Julia code that adds a row to the panel's table of timings, `path`: the columns of `about` (the `[timings]` code
+ * of its TOML), then the seconds of each sub-step that came from the page, those not timed empty; none when the page
+ * sent no sub-step.
+ */
+function saveTimingsCode(path: string, about: string, times: unknown, run: string): string | undefined {
+	const steps: { step: string; seconds: number | null }[] = (Array.isArray(times) ? times : []).filter(time =>
+		typeof time?.step === 'string' && (time.seconds === null || (typeof time.seconds === 'number' && isFinite(time.seconds))));
+	if (!steps.length) {
+		return undefined;
+	}
+	const pairs = steps.map(time => `\t${juliaString(time.step)} => ${time.seconds === null ? 'nothing' : time.seconds.toFixed(3)},`).join('\n');
+	return `Pollis.save_timings(${juliaString(path)}, (${about.trim()}), [\n${pairs}\n]; run = ${juliaString(run)})`;
+}
 
 /**
  * Handle the messages of a panel built on the shared scaffold (see scaffoldParts.ts): Learn More,
@@ -247,6 +268,10 @@ export function registerScaffoldWebviewHandlers(
 		void apiKey?.postStatus();
 		void postPollisCabinet();
 		void postFolderDefaults();
+		const cleared = timingsCleared.get(panelId);
+		if (cleared !== undefined) {
+			webviewInput.webview.postMessage({ command: 'timingsFrom', time: cleared });
+		}
 		void stepFiles.postDefaults();
 		connectionInputs.post();
 	}, 0);
@@ -406,6 +431,31 @@ export function registerScaffoldWebviewHandlers(
 			case 'connectionInputs':
 				connectionInputs.handle(msg);
 				break;
+			case 'clearTimings':
+				if (typeof msg.time === 'number') {
+					timingsCleared.set(panelId, msg.time);
+				}
+				break;
+			case 'saveTimings': {
+				// One row of the table of timings in the reports folder of the Pollis Cabinet, written by the Julia REPL that
+				// ran the steps, so that it holds the versions it loaded
+				if (!data.timings) {
+					break;
+				}
+				const workspace = await findPollisCabinet(workspaceContextService, fileService, configurationService);
+				if (workspace?.scheme !== Schemas.file) {
+					notificationService.prompt(Severity.Info, localize('scaffold.timingsNoCabinet', "Timings are saved in the reports folder of a Pollis Cabinet: open one or make a new one first."), [
+						{ label: localize('scaffold.timingsNewCabinet', "Create a Pollis Cabinet..."), run: () => commandService.executeCommand(NEW_POLLIS_CABINET_COMMAND_ID) },
+					]);
+					break;
+				}
+				const table = joinPath(await pollisCabinetFolder(fileService, workspace, 'reports'), data.timings.file);
+				const code = saveTimingsCode(table.fsPath, data.timings.code, msg.times, typeof msg.run === 'string' ? msg.run : '');
+				if (code) {
+					await sendToJuliaRepl(code, commandService);
+				}
+				break;
+			}
 		}
 	}));
 

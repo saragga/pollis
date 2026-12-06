@@ -310,6 +310,8 @@ interface IReplRun {
 	readonly batch: number;
 	terminal?: number;
 	readonly started?: number;
+	/** Which run of the code it is in the Julia REPL's session, 1 for the first, whose time holds the compilation. */
+	readonly round?: number;
 }
 
 /**
@@ -379,7 +381,8 @@ function recordReplRuns(repl: 'julia' | 'duckdb', codes: readonly string[], expe
 	const runs = repl === 'julia' ? replExamples.ran : duckdbRuns;
 	const state: ReplRunState = repl === 'julia' && codes.length > 1 ? 'waiting' : 'running';
 	for (const code of codes) {
-		runs.set(trimmedCode(code), { time: batch.time, state, batch: batch.id, ...(codes.length === 1 ? { started: batch.time } : {}) });
+		const key = trimmedCode(code);
+		runs.set(key, { time: batch.time, state, batch: batch.id, round: (runs.get(key)?.round ?? 0) + 1, ...(codes.length === 1 ? { started: batch.time } : {}) });
 	}
 	runsChanged();
 	return batch;
@@ -408,7 +411,8 @@ function finishBatch(batch: IReplBatch, end: 'followed' | 'unknown' | 'untracked
 			: batch.failed ? 'failed' : end === 'followed' || run.state === 'ran' ? 'ran' : end;
 		// A part already marked as run when the next one started keeps that time, the end of its own run, not the batch's
 		const ended = (state === 'ran' || state === 'failed') && run.state !== 'ran';
-		runs.set(key, { ...run, time: ended ? now : run.time, state });
+		// A part not run, as the one before it stopped, is not counted as a run
+		runs.set(key, { ...run, time: ended ? now : run.time, state, ...(state === 'skipped' && run.round ? { round: run.round - 1 } : {}) });
 		if (batch.repl === 'julia' && (state === 'failed' || state === 'skipped')) {
 			replExamples.codes.delete(code);
 			for (const [panel, steps] of replExamples.steps) {
@@ -549,11 +553,11 @@ async function followDuckDBTerminals(commandService: ICommandService): Promise<v
  * The code of the boxes sent to the Julia REPL in its session, and the queries sent to the DuckDB REPL, with what became
  * of each and when, for the marks of a page's code boxes.
  */
-function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number; state: ReplRunState; repl: 'julia' | 'duckdb'; started?: number }[] } {
+function replRunsMessage(): { command: 'replRuns'; ran: { code: string; time: number; state: ReplRunState; repl: 'julia' | 'duckdb'; started?: number; round?: number }[] } {
 	return {
 		command: 'replRuns',
 		ran: [
-			...[...replExamples.ran].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'julia' as const, started: run.started })),
+			...[...replExamples.ran].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'julia' as const, started: run.started, round: run.round })),
 			...[...duckdbRuns].map(([code, run]) => ({ code, time: run.time, state: run.state, repl: 'duckdb' as const, started: run.started })),
 		],
 	};

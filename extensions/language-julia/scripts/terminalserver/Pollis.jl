@@ -839,6 +839,93 @@ function record(path::Union{AbstractString, Nothing}, title::AbstractString, rec
 	return nothing
 end
 
+"""
+    Pollis.save_timings(path, about, times; run = "")
+
+Adds a row to the CSV table `path`, made with its folder when there is none: when it is saved; the pairs of `about`,
+column => value, as the document, a package's version or the models a panel ran; Julia's version, its threads, the
+matrix library and the processor; `run`, which run of the steps in the Julia session the times are of, 1 for the
+first, whose times hold the compilation; then the pairs of `times`, a step => the seconds it took, or `nothing` when it
+has no time. A column the table does not have yet is added to it, empty in its earlier rows. Pollis's Time Arrow
+panels call it from Save Timings, under Run All.
+"""
+function save_timings(path::AbstractString, about, times; run::AbstractString = "")
+	text(value) = value === nothing || value === missing ? "" : string(value)
+	row = ["Saved" => Libc.strftime("%Y-%m-%d %H:%M", time())]
+	append!(row, [string(column) => text(value) for (column, value) in about])
+	append!(row, ["Julia" => string(VERSION), "Threads" => string(Threads.nthreads()), "Matrix Library" => matrix_library(),
+		"Processor" => Sys.CPU_NAME, "Run in Session" => run])
+	append!(row, [string(step, " (s)") => seconds === nothing ? "" : string(round(seconds; digits = 1)) for (step, seconds) in times])
+	quoted(field) = occursin(r"[\",\n]", field) ? "\"" * replace(field, "\"" => "\"\"") * "\"" : field
+	line(fields) = join(quoted.(fields), ",") * "\n"
+	columns = first.(row)
+	earlier = isfile(path) ? csv_rows(read(path, String)) : Vector{String}[]
+	mkpath(dirname(abspath(path)))
+	if isempty(earlier)
+		write(path, line(columns) * line(last.(row)))
+	elseif earlier[1] == columns
+		open(io -> write(io, line(last.(row))), path, "a")
+	else
+		# The columns of the table, then those it does not have yet: every row written again under them
+		header = [earlier[1]; filter(column -> column ∉ earlier[1], columns)]
+		values = Dict(row)
+		rows = [[get(Dict(zip(earlier[1], fields)), column, "") for column in header] for fields in earlier[2:end]]
+		write(path, line(header) * join(line.(rows)) * line([get(values, column, "") for column in header]))
+	end
+	println("Timings saved: row ", max(length(earlier) - 1, 0) + 1, " of ", abspath(path))
+	return nothing
+end
+
+"""The rows of the CSV text `text`, each a vector of its fields, quoted fields read as they were written."""
+function csv_rows(text::AbstractString)
+	rows = Vector{String}[]
+	fields = String[]
+	field = IOBuffer()
+	inquotes = false
+	chars = collect(text)
+	i = 1
+	while i <= length(chars)
+		c = chars[i]
+		if inquotes
+			if c == '"' && i < length(chars) && chars[i + 1] == '"'
+				print(field, '"')
+				i += 1
+			elseif c == '"'
+				inquotes = false
+			else
+				print(field, c)
+			end
+		elseif c == '"'
+			inquotes = true
+		elseif c == ','
+			push!(fields, String(take!(field)))
+		elseif c == '\n'
+			push!(fields, String(take!(field)))
+			push!(rows, fields)
+			fields = String[]
+		elseif c != '\r'
+			print(field, c)
+		end
+		i += 1
+	end
+	if position(field) > 0 || !isempty(fields)
+		push!(fields, String(take!(field)))
+		push!(rows, fields)
+	end
+	return rows
+end
+
+const LINEAR_ALGEBRA = Base.PkgId(Base.UUID("37e2e46d-f89d-539d-b4ee-838fcccc9c8e"), "LinearAlgebra")
+
+"""The matrix library Julia's BLAS calls go to, by its name: Accelerate, oneMKL or OpenBLAS."""
+function matrix_library()
+	LinearAlgebra = Base.require(LINEAR_ALGEBRA)
+	libraries = Base.invokelatest(LinearAlgebra.BLAS.get_config).loaded_libs
+	isempty(libraries) && return "none"
+	name = lowercase(basename(last(libraries).libname))
+	return occursin("accelerate", name) ? "Accelerate" : occursin("mkl", name) ? "oneMKL" : occursin("openblas", name) ? "OpenBLAS" : name
+end
+
 const REPL_ID = Base.PkgId(Base.UUID("3fa0cd96-eef1-5676-8a61-b3b8758bbffb"), "REPL")
 
 """

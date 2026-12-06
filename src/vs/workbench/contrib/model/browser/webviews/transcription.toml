@@ -20,6 +20,34 @@ name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
 minimum = "0.1.17"
 
+# Save Timings, under Run All: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
+# the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
+# of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Steps 4 and 5 when they have run
+[timings]
+file = "transcription_timings.csv"
+code = '''
+let
+	local rows = @isdefined(systems) && @isdefined(compared_truth) ? system_rates(systems, compared_truth) : []
+	percent(rate) = rate === nothing ? "" : string(round(100rate; digits = 1))
+	rate(name, field) = (at = findfirst(row -> row.name == name, rows); at === nothing ? nothing : percent(getfield(rows[at], field)))
+	local own = ["Segmentation and recognition (Steps 2 and 3)", "Recognition alone (on the benchmark's lines)"]
+	local others = [string(row.name, ": CER ", percent(row.cer), "%, WER ", percent(row.wer), "%") for row in rows if !(row.name in own)]
+	local vision = @isdefined(vision_systems) && !isempty(vision_systems) ? [string(row.name, ": CER ", percent(row.cer), "%, WER ", percent(row.wer), "% on ", row.count, " lines") for row in system_rates(vision_systems, vision_lines, line_truth)] : String[]
+	[
+		"Document" => @isdefined(document_folder) ? last(splitpath(document_folder)) : nothing,
+		"Pages" => @isdefined(image_files) ? length(image_files) : nothing,
+		"Seshat.jl" => @isdefined(Seshat) ? pkgversion(Seshat) : nothing,
+		"Segmentation Model" => @isdefined(segmenter_name) ? segmenter_name : nothing,
+		"Recognition Model" => @isdefined(recogniser_name) ? recogniser_name : nothing,
+		"CER, Steps 2 and 3 (%)" => rate(own[1], :cer),
+		"WER, Steps 2 and 3 (%)" => rate(own[1], :wer),
+		"CER, Recognition Alone (%)" => rate(own[2], :cer),
+		"WER, Recognition Alone (%)" => rate(own[2], :wer),
+		"Step 5 Systems" => join([others; vision], "; "),
+	]
+end
+'''
+
 [[wikis]]
 name = "Overview"
 file = "transcription/overview.md"

@@ -69,10 +69,11 @@ export interface IFlowchartKeys {
  * before to the one after. A sub-step that lets steps be skipped (`skips`) has a line over them, from the step before
  * them to its own, named by `skipsLabel`, a link to the sub-step. With `runAll`, for a panel whose steps run code, a Run
  * All button before the first step, under it the choice of the steps it runs when some are optional, and under each step
- * its sub-steps, each marked as its code runs, the page's script colouring the outlines of the steps and of the end. A
- * click on a box or a sub-step opens it.
+ * its sub-steps, each marked as its code runs, the page's script colouring the outlines of the steps and of the end;
+ * under Run All, Clear Timings, after which the times of the sub-steps are those of runs started later, and, with
+ * `saveTimings`, Save Timings, which adds them to the panel's table of timings. A click on a box or a sub-step opens it.
  */
-export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchartKeys, runAll: boolean): string {
+export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchartKeys, runAll: boolean, saveTimings = false): string {
 	const firstLeft = LEFT + (runAll ? RUN_WIDTH + GAP : 0);
 	const x = (index: number) => firstLeft + index * (BOX_WIDTH + GAP);
 	const middle = BOX_TOP + BOX_HEIGHT / 2;
@@ -183,7 +184,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 				const itemHeight = lines.length * SUB_LINE + 3;
 				const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, subIndex + 1, substep.title);
 				const [number, ...rest] = lines[0].split(' ');
-				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}"${whenAttribute(conditions(step.when, substep.when))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
+				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" data-label="${esc(`${index + 1}.${subIndex + 1} ${substep.title}`)}"${whenAttribute(conditions(step.when, substep.when))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
 					+ `<g class="flow-mark" transform="translate(${left + 1} ${y + 1})"><path class="flow-tick" d="M 1.5 5.5 L 4 8 L 8.5 2.5"/><path class="flow-cross" d="M 2 2 L 8 8 M 8 2 L 2 8"/><path class="flow-turn" d="M 5 1 A 4 4 0 1 1 1 5"/></g>`
 					+ lines.map((line, lineIndex) => `<text class="flow-sub-text" x="${left + 14}" y="${y + 9 + lineIndex * SUB_LINE}">${lineIndex ? esc(line) : `<tspan class="flow-sub-number">${esc(number)}</tspan> ${esc(rest.join(' '))}`}</text>`).join('')
 					// The time it took, or has taken so far, on a line of its own once known
@@ -205,6 +206,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		...withNames.map(name => ({ value: `with:${name}`, label: localize('stepsFlowchart.allStepsWith', "All Steps with {0}", name) })),
 	] : [];
 	let choice = '';
+	let underRun = middle + 18;
 	if (choices.length) {
 		const top = middle + 18;
 		const lineCount = Math.max(...choices.map(entry => titleLines(entry.label, CHOICE_CHARS).length));
@@ -221,7 +223,19 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 			+ choices.map(entry => `<option value="${esc(entry.value)}">${esc(entry.label)}</option>`).join('')
 			+ `</select></foreignObject></g>`;
 		height = Math.max(height, top + choiceHeight + 6);
+		underRun = top + choiceHeight + 6;
 	}
+
+	// Under them, Clear Timings and Save Timings, links greyed while no sub-step shows a time
+	const timingLinks = runAll ? [
+		{ action: 'clear', label: localize('stepsFlowchart.clearTimings', "Clear Timings"), tip: localize('stepsFlowchart.clearTimingsTip', "Clear Timings: the sub-steps show only the times of runs started from now on. The steps already run stay run.") },
+		...(saveTimings ? [{ action: 'save', label: localize('stepsFlowchart.saveTimings', "Save Timings"), tip: localize('stepsFlowchart.saveTimingsTip', "Save Timings: adds the times shown to the table of timings in the reports folder of the Pollis Cabinet, one row, with the versions and models of the run, written by the Julia REPL that ran the steps.") }] : []),
+	] : [];
+	const timings = timingLinks.map((link, index) => {
+		const y = underRun + 10 + index * (SUB_LINE + 4);
+		height = Math.max(height, y + 8);
+		return `<text class="flow-timing" x="${LEFT + 2}" y="${y}" data-timing="${link.action}" role="button" tabindex="0" aria-label="${esc(link.tip)}"><title>${esc(link.tip)}</title>${esc(link.label)}</text>`;
+	}).join('');
 
 	// Run All: the pill of the end's shape, the codicon of Jupyter's Run All in the green of the code boxes' triangles
 	const runLabel = localize('stepsFlowchart.runAll', "Run All");
@@ -250,6 +264,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 				${substeps.join('')}
 				${run}
 				${choice}
+				${timings}
 				${end}
 			</svg>
 			<figcaption class="hint">${esc(legend)}</figcaption>
@@ -325,6 +340,10 @@ export const stepsFlowchartCss = `
 		.steps-flow .flow-run-choice select { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: none; appearance: none; background: transparent; color: transparent; cursor: pointer; font-size: 11px; }
 		.steps-flow .flow-run-choice select:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
 		.steps-flow .flow-run-choice option { color: var(--vscode-dropdown-foreground, var(--vscode-foreground)); background: var(--vscode-dropdown-background, var(--vscode-editor-background)); }
+		/* Clear Timings and Save Timings: links, greyed while no sub-step shows a time */
+		.steps-flow .flow-timing { font-size: 10.5px; fill: var(--vscode-textLink-foreground); cursor: pointer; outline: none; }
+		.steps-flow .flow-timing:hover, .steps-flow .flow-timing:focus-visible { text-decoration: underline; }
+		.steps-flow .flow-timing.disabled { fill: var(--vscode-disabledForeground, var(--vscode-descriptionForeground)); cursor: default; text-decoration: none; }
 		.steps-flow .flow-end { fill: none; stroke: var(--vscode-descriptionForeground); stroke-width: 1; }
 		.steps-flow .flow-end-text { font-size: 11px; fill: var(--vscode-descriptionForeground); }
 `;
