@@ -1,0 +1,922 @@
+% Pollis drill-down: Profiling, making Julia code faster step by step, shown on Seshat's segmentation of a manuscript
+% page (Step 2.7 of the Transcription panel): how each part is measured (time, bytes, allocations), how the slow parts
+% are found, each change with its cause, its code and its effect, and the checks that the results stay the same
+% (6 December 2026). For anyone who writes Julia code that has to be fast, and for whoever maintains Seshat.
+% Compile with: tectonic workflow_profiling.tex
+\input{workflow_style}
+
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{listings}
+
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Profiling}
+\fancyfoot[R]{\footnotesize\color{soft}\thepage}
+
+\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
+\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\parskip}{4pt}
+
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
+  backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
+  framexleftmargin=6pt, aboveskip=4pt, belowskip=4pt, upquote=true, tabsize=2}
+
+\usepackage{xurl}
+\newcommand{\file}[1]{{\small\nolinkurl{#1}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{19mm}}
+\newcommand{\ui}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+\workflowhead[Drill-Down]{Profiling}
+  {Making Julia code faster, step by step}
+  {How the slow parts of a Julia program are found, measured by time, memory and number of allocations, and made
+   faster one change at a time, each change checked to give the same result: Seshat finding the lines of a medieval
+   manuscript page.}
+
+\begin{nbox}
+{\color{amber}\bfseries Drill-down.}\enspace
+A worked example of making Julia code faster. Each change is told with what pointed to it, the code before and after,
+and three numbers before and after: the time, the memory allocated and the number of allocations. It is for anyone
+who writes Julia code that has to be fast, and for whoever maintains Seshat. It describes the state of 6 December 2026.
+\end{nbox}
+
+\tableofcontents
+
+\section{The example}\label{sec:example}
+Seshat is Pollis's package for reading manuscripts and early printed books: a port to Julia of Kraken, the engine of
+\dcite{Kie2019a}{Kiessling (2019)}, which runs the same models and finds and reads the same lines. In the Transcription
+panel, Step 2.7 finds the lines of each page with BLLA, the line-finding model of \dcite{Kie2020a}{Kiessling (2020)},
+and Step 3.8 reads them with CATMuS Medieval. On the seven pages of the panel's example, folios 228r to 231r of
+Leipzig, Universitätsbibliothek, Ms~758, Seshat 0.1.19 took 4~min~37~s to find the lines and 3~min~34~s to read them,
+against Kraken's 2~min~29~s and 2~min~14~s, both on one thread.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{images/profiling_flowchart_0119.png}
+\caption{\small The Transcription panel's flowchart after a run of all its steps on the seven pages of the example with Seshat 0.1.19, OpenBLAS and one thread, the models run a second time in the session: 4~min~37~s to find the lines (Step~2.7), 3~min~34~s to read them (Step~3.8) and 3~min~2~s to read the benchmark's own lines (Step~4.3).}
+\label{fig:flowchart0119}
+\end{figure}
+
+Finding the lines of a page has two parts. BLLA's network turns the page into maps, one for each kind of line, that say
+for each pixel whether it lies on a line; then the maps are turned into lines: a ridge filter (the Sato filter) brings
+out the baselines, these are traced into paths, and the outline of each line is cut around it. This drill-down follows
+the changes that made the first part, finding the lines, faster, on one page, folio 228r, on which BLLA finds 31
+lines.
+
+\section{Measuring}\label{sec:measuring}
+Every part is measured by three numbers, all given by Julia's \code{@timed}: the \textbf{time}, the \textbf{bytes
+allocated}, and the \textbf{number of allocations}, which \code{Base.gc\_alloc\_count} reads from the statistics of
+the garbage collector. The number of allocations matters on its own: each one is work for the allocator and, later,
+for the garbage collector, and a count in the millions points to a loop that allocates at each step, often the sign of a
+type Julia could not infer.
+
+\begin{lstlisting}
+function measure(f, label; runs = 3)
+	f()                                  # compiled first, so that compiling is not timed
+	best = nothing
+	for _ in 1:runs
+		GC.gc()
+		s = @timed f()
+		(best === nothing || s.time < best.time) && (best = s)
+	end
+	@printf("%-40s %8.3f s %9.1f MiB %10d allocations\n", label, best.time, best.bytes / 2^20,
+		Base.gc_alloc_count(best.gcstats))
+	best.value
+end
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{The fastest of three runs.} Other programs on the computer slow a run down, never speed it up, so the
+  fastest of several runs is the one they disturbed least. On a computer busy with other work, single runs of the same
+  code differed by tens of percent.
+\item \textbf{One thread.} Julia was started with one thread and OpenBLAS with one
+  (\code{OPENBLAS\_NUM\_THREADS=1}), on an Apple M4, with Julia 1.13.4, as Kraken was run with one thread of PyTorch.
+\item \textbf{The same result.} Before each change, the outputs were saved: the map of the Sato filter, the image
+  features, and the lines found, serialised to bytes. After each change, they were compared with \code{==}, which for
+  numbers means the same bits. Only the change of the matrix library (\S\ref{sec:blas}) gives other bits, and for it
+  the lines found were compared.
+\item \textbf{One session.} All was run in one Julia session with Revise, which loads each change to Seshat's files
+  without starting Julia again, so that the packages are not loaded and compiled anew for each check.
+\end{itemize}
+
+\section{Finding where the time goes}\label{sec:finding}
+A first look was taken with Julia's sampling profiler, \code{Profile.@profile}, printed flat and sorted by count:
+the lines of code where the samples fall most often, and the functions that hold them. It named the right suspects: the
+filters of \file{filters.jl}, with most of their samples in allocating memory (\code{GenericMemory}) and in indexing
+(\code{getindex}, \code{checkbounds}), the outlines of the lines, cut with GEOS through LibGEOS.jl, and the
+convolutions of the network.
+
+\begin{pbox}{A profile's shares are not times}
+The profiler slows a program down, and not evenly: here it nearly doubled the time of the whole, slowing the code that
+allocated most far more than the network's matrix products. Spread over the time of a run without the profiler, its
+shares gave BLLA's network about 12~s of a page; timed on its own, the network took 16 to 19~s. The profile tells where
+to look; the time of each part is measured on its own, with \code{@timed}.
+\end{pbox}
+
+For the allocations, Julia's allocation profiler, \code{Profile.Allocs.@profile} with \code{sample\_rate = 0.01},
+records one allocation in a hundred with its stack. Each one was charged to the innermost line of Seshat in its stack,
+and to the line that allocates, which names the culprit directly:
+
+\begin{lstlisting}
+Profile.Allocs.clear()
+Profile.Allocs.@profile sample_rate = 0.01 segment_maps(...)
+for a in Profile.Allocs.fetch().allocs
+	k = findfirst(f -> occursin("Seshat", string(f.file)), a.stacktrace)
+	# count a, and a.size, under a.stacktrace[k]
+end
+\end{lstlisting}
+
+At Seshat 0.1.19, folio 228r was measured as:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{Part} & \textbf{Time} & \textbf{Allocated} & \textbf{Allocations} \\
+\midrule
+BLLA's network & 16--19 s & 4,363 MiB & 58,121 \\
+The maps turned into lines & 16.6 s & 4,301 MiB & 17,621,349 \\
+\quad of which the Sato filter & 10.6 s & 1,844 MiB & 151,132 \\
+\quad of which the image features & 0.19 s & 152 MiB & 6,051 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{The filters}\label{sec:filters}
+The Sato filter follows scikit-image and SciPy, as Kraken calls them, to the bit: for each of five scales it smooths
+the map with Gaussian kernels and their derivatives, ten one-dimensional passes along the rows or the columns, each
+pass a correlation, \code{correlate1d}, that sums as SciPy's C code sums, in pairs from the outside in, each step a
+fused multiply-add. A map of 1200 by 1800 pixels and kernels of up to 103 values make about 3 billion multiply-adds a
+page.
+
+\subsection{Types Julia can infer}\label{sec:types}
+Two lines of the 0.1.19 code kept Julia from knowing the types in the loop over the pixels:
+\begin{lstlisting}
+function correlate1d(input, weights, dim; mode = :constant, cval = 0.0,
+		T::Type{<:AbstractFloat} = eltype(input))
+	symmetric = 0
+	if isodd(n)
+		symmetric = all(...) ? 1 : 0          # assigned again
+		...
+	end
+	out = Matrix{T}(undef, length_, lines)
+	Threads.@threads for line in 1:lines
+		...
+			if symmetric > 0                     # in the loop over the pixels
+	...
+			out[l, line] = T(s)
+\end{lstlisting}
+\begin{itemize}
+\item \textbf{A captured variable assigned twice is boxed.} \code{symmetric} is assigned more than once before the
+  closure that \code{Threads.@threads} makes of the loop captures it, so Julia keeps it in a box, of unknown type,
+  and each pixel's test of it is decided at run time.
+\item \textbf{A type argument without a type parameter.} Julia does not specialise a function on an argument
+  declared \code{T::Type\{<:AbstractFloat\}}, so \code{Matrix\{T\}} has no concrete type inside the function, and each
+  \code{out[l, line] = T(s)} is a call decided at run time.
+\item \textbf{Transposed copies.} A pass along the second dimension transposed the whole map with
+  \code{permutedims} before and after, for each of the 25 such passes of a page, and each line had a buffer of its own.
+\end{itemize}
+
+In the new code the kernel's symmetry is decided once, made a type with \code{Val}, and handed to functions behind a
+function barrier, where it is a constant, each of its three values written out, so that even the barrier is decided
+when the code is compiled; the output is allocated by the caller, with its element type known; a pass
+along the rows copies 64 rows at a time into a buffer, read in the order of memory; and the buffers of a thread are
+allocated once. The outputs of a line are computed step by step for all of them together, which the processor does
+several at a time, each output with the same steps in the same order as alone, hence with the same bits.
+
+\begin{lstlisting}
+symmetry = kernel_symmetry(weights)          # 1, -1 or 0
+if symmetry == 1
+	correlate_lines!(out, input, weights, Val(1), dim, mode == :reflect, cval)
+elseif symmetry == -1
+	correlate_lines!(out, input, weights, Val(-1), dim, mode == :reflect, cval)
+else
+	correlate_lines!(out, input, weights, Val(0), dim, mode == :reflect, cval)
+end
+\end{lstlisting}
+Written as \code{correlate\_lines!(..., Val(kernel\_symmetry(weights)), ...)}, the barrier works as well, but the
+one call to it is decided at run time, a few times a page; written out, no call is, which the tests of
+\S\ref{sec:checks} can then require.
+The Sato filter itself keeps six matrices for all five scales, and the largest value so far, scale after scale, in
+place of a matrix for each filter and each scale.
+
+\subsection{Sums kept in registers}\label{sec:registers}
+After the first change, each step of a kernel read the partial sum of each output from memory and wrote it back. The
+second change computes eight outputs at a time, their sums held in a tuple that stays in the processor's registers
+from the first step to the last. \code{Base.Cartesian.@ntuple} writes out the eight expressions without a closure:
+\begin{lstlisting}
+sums = Base.Cartesian.@ntuple 8 k -> buffer[c + k - 1] * w
+for j in -size1:-1
+	w = weights[size1 + 1 + j]
+	sums = Base.Cartesian.@ntuple 8 k -> fma(buffer[c + k - 1 + j] + buffer[c + k - 1 - j], w, sums[k])
+end
+\end{lstlisting}
+Sixteen outputs at a time were no faster (1.76~s against 1.79~s), so eight were kept.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{The Sato filter} & \textbf{Time} & \textbf{Allocated} & \textbf{Allocations} \\
+\midrule
+Seshat 0.1.19 & 10.6 s & 1,844 MiB & 151,132 \\
+Types inferred, blocks of rows, buffers reused & 3.6 s & 112 MiB & 724 \\
+Sums in registers & 1.8 s & 112 MiB & 724 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The map, the image features and the lines found are the same, bit for bit. SciPy's Gaussian filters, which Kraken calls
+from Python, took 4.5~s for the same filter.
+
+\section{The outlines of the lines}\label{sec:outlines}
+With the filters done, the allocation profile put three quarters of the 17.5 million allocations of a page on one line:
+\begin{lstlisting}
+geos_coordinates(g) = LibGEOS.GeoInterface.coordinates(g)
+\end{lstlisting}
+
+\subsection{Coordinates read at once}\label{sec:coordinates}
+GeoInterface's \code{coordinates}, as LibGEOS.jl defines it, makes of each point of a line a GEOS point, with a
+finalizer that destroys it later, then reads its coordinates into a vector of their own. LibGEOS.jl also reads a whole
+coordinate sequence at once, into a vector of x and one of y, with the same numbers:
+\begin{lstlisting}
+function geos_xy(g::Union{LibGEOS.LineString, LibGEOS.LinearRing})
+	context = LibGEOS.get_context(g)
+	sequence = LibGEOS.getCoordSeq(g, context)
+	LibGEOS.getX(sequence, context), LibGEOS.getY(sequence, context)
+end
+\end{lstlisting}
+The same change took up the next line of the profile, the tracing of the outline of each baseline, which allocated at
+each step and made tuple types at run time: the eight neighbours of the current pixel were made by a comprehension,
+a closure capturing \code{current}, which the loop assigns again, so that \code{current} was boxed. The new loop
+counts round the eight steps of Moore's neighbourhood with integers and makes no array.
+
+\subsection{Lines cloned within GEOS}\label{sec:clone}
+For each ray from a baseline, the parts of the other lines near it were made into one geometry by reading out all
+their coordinates into vectors and building it again. LibGEOS.jl builds a \code{MultiLineString} from the lines
+themselves, cloned within GEOS, their points never reaching Julia:
+\begin{lstlisting}
+nearby = LibGEOS.MultiLineString(LibGEOS.LineString[parts[k] for k in found])
+\end{lstlisting}
+
+\subsection{The last boxes}\label{sec:boxes}
+Two small changes followed. In the tracing, the search for the first pixel captured \code{start}, assigned in the loop,
+in a generator: a name of the pass's own removed the box. In \code{numpy\_sum}, which sums as NumPy does with eight
+partial sums, the sums were a vector made at each call; they are now a tuple. A first version wrote it with
+\code{ntuple(k -> r[k] + v[i + k - 1], Val(8))}, a closure that captures \code{r}, which the loop assigns again: the
+allocations after the network went from 642,000 to 7.9 million. Written with \code{Base.Cartesian.@ntuple}, without a
+closure, they went down to 589,000. A closure that captures a variable assigned again is the trap of
+\S\ref{sec:types}, \S\ref{sec:coordinates} and this section alike. The same function sums more than 128 values in
+two halves, each by a call to itself; inference stops at such a recursion and leaves the type of each half unknown, so
+the sum of the two is decided at run time. Asserting the type, \code{numpy\_sum(view(v, 1:half))::Float64}, tells
+Julia what the call returns.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{The maps turned into lines} & \textbf{Time} & \textbf{Allocated} & \textbf{Allocations} \\
+\midrule
+Seshat 0.1.19 & 16.6 s & 4,301 MiB & 17,621,349 \\
+The filters (\S\ref{sec:filters}) & 8.9 s & 2,498 MiB & 17,464,932 \\
+Coordinates read at once, tracing without arrays & 6.9 s & 1,926 MiB & 5,141,289 \\
+Lines cloned within GEOS & 5.6 s & 1,810 MiB & 1,313,950 \\
+The tracing's start unboxed & 5.3 s & 1,829 MiB & 641,539 \\
+The partial sums of \code{numpy\_sum} in a tuple & 5.2 s & 1,811 MiB & 589,292 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The lines found are the same, bit for bit, at every row. Most of the bytes left are large arrays made once for each
+line, such as the patch of the page around it; the allocations left are spread over many lines of code, most of them
+the small vectors of two coordinates from which LibGEOS.jl builds its geometries.
+
+\section{The network and the matrix library}\label{sec:blas}
+Timed layer by layer, in a single run, BLLA's network spent 21~s of 28.5~s in its convolutions, 16~s in the two
+largest alone. NNlib computes a convolution by copying the patches of the image into a matrix and multiplying it by the
+weights, and PyTorch, in Kraken, does the same here (\code{aten::\_slow\_conv2d\_forward}). The product of the largest
+convolution, 135,000 by 2,304 by 256, measured alone, explained it:
+\begin{lstlisting}
+julia> BLAS.get_config()
+LBTConfig([ILP64] libopenblas64_.0.3.30.dylib)
+julia> unsafe_string(ccall((:openblas_get_corename64_, lib), Cstring, ()))
+"neoversen1"
+\end{lstlisting}
+OpenBLAS ran on the M4 with its kernel for Arm's Neoverse N1 server cores, at 16 billion operations a second (16
+GFLOP/s), and the convolution, product included, at 12.5. PyTorch is built with Apple's Accelerate, which uses the
+chip's matrix unit. AppleAccelerate.jl makes Accelerate Julia's matrix library for the whole session, through
+libblastrampoline, with no change to Seshat's code:
+\begin{lstlisting}
+using AppleAccelerate   # BLAS.get_config() now names Accelerate
+\end{lstlisting}
+Seshat loads AppleAccelerate.jl itself, so that on a Mac with macOS 13.4 or later Accelerate is its matrix library with
+nothing for the user to do; elsewhere the package does nothing. On a processor of Intel, Intel's oneMKL is taken the
+same way, with \code{using MKL} before Seshat's functions run; it is not loaded by Seshat, since it is a large download
+and of no use on Apple silicon or on processors of other makers.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R@{}}
+\toprule
+\textbf{Folio 228r} & \textbf{OpenBLAS} & \textbf{Accelerate} \\
+\midrule
+The product 135,000 by 2,304 by 256 & 16 GFLOP/s & 170 GFLOP/s \\
+The convolution, 256 to 256 channels & 12.7 s & 2.3 s \\
+BLLA's network, the fastest of 3 runs & 16.3--17.4 s & 6.4--7.2 s \\
+Reading the 31 lines with CATMuS Medieval, the fastest of 3 & 20.6 s & 12.2 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The ranges are those of two rounds of measurement, each library in turn. Accelerate runs on no more of the processor's
+cores than OpenBLAS: the process's CPU time stays below the time elapsed, since the matrix unit's work is not counted
+as CPU time.
+
+Accelerate adds up the products in another order than OpenBLAS, so the network's outputs are not the same bits: they
+differ by up to $3.8 \times 10^{-5}$. On the seven pages of the example, the 257 lines found from them are the same as
+with OpenBLAS, bit for bit, CATMuS Medieval reads them with the same text, line for line, and the error rates against
+the benchmark are the same: a character error rate of 3.77\% and a word error rate of 19.81\% for the lines found, and
+2.15\% and 13.17\% for the benchmark's own lines. Accelerate exists only on macOS, and once loaded it is the matrix
+library of every package in the session, not of Seshat alone.
+
+\section{The other filters}\label{sec:others}
+Besides SciPy's \code{correlate1d} and \code{gaussian\_filter}, finding the lines uses twelve more image
+transformations and filters that Seshat ports, each computing as its library does:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth} p{0.3\linewidth} L@{}}
+\toprule
+\textbf{Seshat} & \textbf{Ported from} & \textbf{In finding the lines} \\
+\midrule
+\code{resize} & Pillow, Lanczos & The page scaled to 1,800 pixels high \\
+\code{heatmaps} & PyTorch, nearest interpolation & The maps scaled back, through a sigmoid \\
+\code{sato} & scikit-image \code{sato} & The ridge filter on the baseline map \\
+Sobel, in \code{image\_features} & scikit-image \code{sobel} & The edges the outlines are cut along \\
+\code{skeletonize} & scikit-image \code{skeletonize} & The baselines thinned to one pixel \\
+\code{label\_components} & SciPy \code{label} & The connected components \\
+\code{skeleton\_paths} & scikit-image \code{MCP\_Connect} & The paths between the end points \\
+\code{window\_maximum} & SciPy \code{maximum\_filter} & The start or end near a line's end \\
+\code{draw\_line} & scikit-image \code{draw.line} & The pixels of a baseline in a patch \\
+\code{chessboard\_distance} & SciPy \code{distance\_transform\_cdt} & A patch's distance from the baseline \\
+\code{erode\_cross} & SciPy \code{binary\_erosion} & The outside of a region, shrunk \\
+\code{rotate\_patch} & SciPy \code{affine\_transform} & A patch turned level for the seam \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Timed one by one on folio 228r, with the profile of the outlines for the three called inside them, only three took
+time that counts: the resize, 0.50~s; the erosion, about 0.15~s; and the distance, about 0.09~s. The heatmaps, the
+Sobel features, the thinning, the components, the paths, the window maximum, the lines drawn and the rotation took
+0.01 to 0.05~s each.
+\begin{itemize}
+\item \textbf{The resize.} Its sums are of integers, Pillow's fixed point, so their order cannot change a bit. The
+  vertical pass summed each output pixel down its column, reading memory a row apart at each step; it now computes a
+  whole row of outputs at a time, each input row read in the order of memory, and both passes check no bounds.
+\item \textbf{The erosion.} Each pass made a new grid by a comprehension calling a closure that tested the bounds of
+  each neighbour; it now erodes one grid into another, both with a border of set pixels, as SciPy's
+  \code{border\_value=True}, so that no neighbour is tested.
+\item \textbf{The distance.} Three rewrites, with a border in place of the tests of bounds, the grid transposed so
+  that the passes read memory in order, or both, were each about three times slower than the code as it was, on
+  patches with a baseline drawn through them, 0.027 to 0.029~s against 0.0097~s for six; it is kept as it was.
+\end{itemize}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R@{}}
+\toprule
+\textbf{Folio 228r} & \textbf{Before} & \textbf{After} \\
+\midrule
+The resize, the page's three bands & 0.47 s & 0.16 s \\
+The erosion, twice, six grids & 0.0037 s & 0.0004 s \\
+The page prepared for the network (\code{segmentation\_input}) & 0.50 s & 0.24 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The outputs are the same, bit for bit, and the 31 lines and outlines of folio 228r too.
+
+\section{The LSTM layers, a step at a time together}\label{sec:lstm}
+After the matrix library, BLLA's four LSTM layers took about 4.4~s of the network. Each row of the map (each column,
+in a vertical layer) is a sequence: 450 or 300 of them, of 300 or 450 steps. Seshat ran each sequence on its own, so
+that each step multiplied the recurrent weights, 128 by 32, by one vector of 32 hidden states, in a loop of its own.
+PyTorch takes the sequences of a batch together: each step is one product of the recurrent weights with the hidden
+states of all of them, a matrix product of 450 by 32 by 128 that the matrix library does at speed.
+
+Running them together showed first that the product had not been the cost. Timed apart, in one direction of the first
+layer, a step's product of all the rows took 0.02~ms, the 300 of the layer 6~ms; the cells, with their sigmoids and
+tanh, 0.23~s; and making each row a contiguous sequence, the permutation of the 138~MB input, 0.34~s. Three changes
+followed:
+\begin{itemize}
+\item \textbf{No permutation.} In the layout of the map, (width, height, channels), the columns are contiguous at each
+  step: the input of all steps, multiplied by the input weights of both directions, is one product of the map as it
+  is, and the hidden states are kept column by column. A horizontal layer transposes the map's two dimensions
+  first, a cheaper permutation.
+\item \textbf{One product for both directions}, the input weights of the forward and the backward direction stacked.
+\item \textbf{NNlib's \code{tanh\_fast}} in the cells, 14 times as fast as Julia's \code{tanh} (5.5 against 78~ms for
+  ten million values) and within 4 units of its last place; PyTorch's tanh is not Julia's either.
+\end{itemize}
+\begin{lstlisting}
+for s in 1:steps
+	t = backward ? steps + 1 - s : s
+	mul!(z, h, transpose(direction.recurrent))     # all the columns, one product
+	@inbounds for k in 1:n
+		@simd for j in 1:m
+			i = sigmoid(z[j, k] + gates[q, t, k])        # q = the column of j
+			...
+			g = tanh_fast(z[j, 2n + k] + gates[q, t, 2n + k])
+\end{lstlisting}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{BLLA's four LSTM layers, Accelerate} & \textbf{Each row alone} & \textbf{Together} & \textbf{Allocations} \\
+\midrule
+The rows together, the input permuted & 4.86 s & 4.76 s & 57,068 to 264 \\
+No permutation, one product for both directions & 2.14 s & 1.44 s & 57,068 to 188 \\
+With \code{tanh\_fast} & 2.05 s & 0.50 s & 57,068 to 188 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Each row of the table is a round of measurement: each layer timed one way and then the other, the fastest of three
+runs each, on the inputs of the network of folio 228r, so that the two columns of a row compare under the same load;
+the computer was busier in the first round than in the others. The memory allocated fell from 2,240 to 990~MiB. The outputs differ from those of each row on its own by up to
+$2.2 \times 10^{-6}$, those of the network by up to $3.0 \times 10^{-5}$. On the seven pages of the example the lines
+found, the texts read and the error rates are the same, and on the drawn page of Seshat's tests the network stays
+within $5 \times 10^{-4}$ of PyTorch's.
+
+\section{Reading the lines}\label{sec:reading}
+Step 3.8 reads each line with CATMuS Medieval: four convolutions with max pooling between them, which turn the line
+image, 120 pixels high, into a sequence along its width, then three bidirectional LSTM layers of 200 units, then the
+output layer. The changes were measured on six lines of folio 228r, of 251 to 305 steps.
+
+\subsection{The lines of a page together}\label{sec:together}
+Seshat read each line on its own, on Julia's threads, so that each step of an LSTM layer multiplied the recurrent
+weights, 800 by 200, by one vector, in Seshat's own loop. As for BLLA's rows (\S\ref{sec:lstm}), the lines are now
+taken together: the convolutions and the poolings still run on each line, then the lines are put one below the
+other, each from its first step, and go through the LSTM layers and the output layer together, each step one product
+for all of them. Each line keeps its own length: a step after its end is left out, and the backward direction starts
+at its own last step, not at the end of the longest line, so that a line reads what it read alone.
+\begin{lstlisting}
+for s in 1:maximum(lengths)
+	mul!(z, h, transpose(direction.recurrent))     # all the lines, one product
+	for k in 1:n, j in 1:m
+		len = lengths[j]
+		s <= len || continue                         # the line has ended
+		t = backward ? len + 1 - s : s               # from its own end
+		...
+\end{lstlisting}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{Six lines of folio 228r} & \textbf{Time} & \textbf{Allocated} & \textbf{Allocations} \\
+\midrule
+Each line on its own & 1.10 s & 1,191 MiB & 1,884 \\
+The lines together & 0.91 s & 1,152 MiB & 1,159 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The six lines read the same text, the probabilities within $6.2 \times 10^{-6}$ of those of each line alone. The gain
+was small, and timing the layers one by one on the same six lines said why: the second convolution, of a kernel 13
+wide and 3 high from 32 channels to 32, took 0.62~s, more than the three LSTM layers together, 0.52~s.
+
+\subsection{Convolutions a block at a time}\label{sec:blocks}
+NNlib computes a convolution by copying the patch of the image under the kernel, at every place of the output, into
+one matrix (\code{im2col}), which it multiplies by the weights. For a kernel of 13 by 3 that matrix holds the image 39
+times over: for a line of 1,100 by 60 by 32 channels, some 330~MB were it made whole, far more than the processor's
+caches hold.
+
+A first change did without the matrix: the image padded once, and for each of the 39 places of the kernel one product
+of the image, shifted, with the weights of that place, added into the output. It took the convolution from 0.50 to
+0.36~s, little, as each of these products sums over 32 values only, too few to keep the matrix unit busy.
+
+The second copies the patches a block of 512 places of the output at a time, into a matrix of 512 by 1,248 (13 by 3
+places by 32 channels), 2.5~MB, which stays in the cache while it is multiplied. The size of the block is what
+matters: blocks of 4,096 places, 20~MB, were no faster than the shifted products.
+\begin{lstlisting}
+for start in 1:block:places
+	m = min(block, places - start + 1)
+	fill_patch!(patch, rows, m, start - 1, kw, kh, channels, padded)
+	mul!(view(wide, start:start + m - 1, :), view(patch, 1:m, :), weights)
+end
+\end{lstlisting}
+The image is padded once and laid out row after row, so that the patch of a place of the kernel is a range of its
+rows, copied without index arithmetic; the output is computed on the padded width and the extra columns dropped, the
+bias and the ReLU added in the same pass. The columns of the patch are in NNlib's order and the same matrix library
+multiplies them, so that the sums are the same: the output is NNlib's, bit for bit.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R@{}}
+\toprule
+\textbf{Six lines, the 13 by 3 convolution, 32 to 32} & \textbf{Time} & \\
+\midrule
+NNlib, the whole matrix of patches & 0.50 s & \\
+A product for each place of the kernel & 0.36 s & \\
+Blocks of 4,096 places & 0.37 s & \\
+Blocks of 1,024 places & 0.12 s & \\
+Blocks of 512 places & 0.11 s & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Every convolution of stride 1 now goes this way:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R@{}}
+\toprule
+\textbf{Six lines, CATMuS Medieval's convolutions} & \textbf{NNlib} & \textbf{Blocks} \\
+\midrule
+13 by 3, 32 to 32 channels & 0.51 s & 0.11 s \\
+13 by 3, 1 to 32 & 0.10 s & 0.04 s \\
+9 by 3, 32 to 64 & 0.12 s & 0.03 s \\
+9 by 3, 64 to 64 & 0.07 s & 0.02 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+With both changes, the six lines are read in 0.34~s, against 1.10~s before, with the same text.
+
+\subsection{The output a block at a time}\label{sec:output}
+The blocks still wrote their products into a matrix of the whole output on the padded width, from which the bias and
+the ReLU were then copied into the output proper: two arrays the size of the output, and the image copied once more,
+padded, so that a convolution took about three times the bytes of its output, and a convolution of 1 by 1, which needs
+no padding, a whole copy of its input for nothing. BLLA's output layer, 64 channels in and 4 out, took 70~MiB, its
+output 2~MiB. Each block's product now goes to a matrix of its own, of the block's size, used again for every block,
+from which \code{write\_places!} writes the places of the output with the bias and the activation, ReLU or tanh, the
+columns of the padding left out; a kernel of 1 by 1 multiplies the rows of the image as they are, with no copy and no
+patch:
+\begin{lstlisting}
+for start in 1:block:places
+	m = min(block, places - start + 1)
+	if direct
+		mul!(view(product, 1:m, :), view(pixels, start:start + m - 1, :, b), weights)
+	else
+		fill_patch!(patch, rows, m, start - 1, kw, kh, channels, padded)
+		mul!(view(product, 1:m, :), view(patch, 1:m, :), weights)
+	end
+	write_places!(y, b, product, m, start - 1, padded, layer.bias, layer.activation)
+end
+\end{lstlisting}
+The product, written in a small matrix that stays in the cache rather than in a large one first touched, is also
+faster. The best block then depends on the kernel: timed from 32 to 512 places on every convolution of the two
+networks, the fastest kept the patch within about 1.25~MiB, so that \code{patch\_block} takes the largest power of 2,
+from 32 to 512, that does: 128 places for BLLA's convolutions of 256 channels in (3 by 3 by 256 values a place), 256
+for those of 128, 512 for a kernel of 1 by 1. The block changes the time, not the output. On folio 228r, each
+convolution on its own input, the fastest of five runs, both ways in the same session:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L R R R R R@{}}
+\toprule
+\textbf{Convolution of stride 1} & \textbf{Block} & \textbf{Time before} & \textbf{Time now} & \textbf{MiB before} & \textbf{MiB now} \\
+\midrule
+BLLA \code{Cr3,3,128} & 256 & 0.104 s & 0.109 s & 202 & 134 \\
+BLLA \code{Cr3,3,256}, the first & 256 & 0.178 s & 0.175 s & 334 & 200 \\
+BLLA \code{Cr3,3,256}, the second & 128 & 0.640 s & 0.455 s & 403 & 267 \\
+BLLA \code{Cr1,1,32} & 512 & 0.011 s & 0.005 s & 66 & 16.5 \\
+BLLA \code{O2l4} & 512 & 0.009 s & 0.002 s & 70 & 2.4 \\
+CATMuS \code{Cr3,13,32}, the first & 512 & 0.209 s & 0.204 s & 1,978 & 995 \\
+CATMuS \code{Cr3,13,32}, the second & 256 & 0.619 s & 0.575 s & 804 & 535 \\
+CATMuS \code{Cr3,9,64}, the first & 256 & 0.156 s & 0.150 s & 430 & 244 \\
+CATMuS \code{Cr3,9,64}, the second & 128 & 0.083 s & 0.088 s & 209 & 93 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The outputs are the same, bit for bit, and every convolution now takes fewer bytes than NNlib took in Seshat 0.1.19
+(\S\ref{sec:layers}): BLLA's second of 256 filters 267~MiB against 396, its output layer 2.4~MiB against 4.9,
+CATMuS Medieval's first 995~MiB against 2,944. The bytes left are the padded copy of the image and the output. The
+number of allocations did not change, 13 to 17 a convolution.
+
+CATMuS Medieval's second convolution gained least. Timed in its parts on the 31 lines, 1.9 million places: the
+patches 0.23~s, the products 0.21~s, at 714 billion operations a second, close to what Accelerate reaches on bare
+matrices of that shape, writing the output 0.03~s, and the padded copies 0.04~s. What is left is the copying of the
+patches, 9.7~GB a page, which only more threads would share.
+
+\subsection{Max pooling within the convolution}\label{sec:pooling}
+CATMuS Medieval's first three convolutions are each followed by a dropout, which passes its input on when reading, and
+a max pooling of 2 by 2, which keeps the largest of each square and so a quarter of the output. \code{run\_layers}
+finds a convolution of stride 1 with ReLU followed by such a pooling, the dropouts between them skipped, and
+\code{blocked\_convolution} then writes each value of a block straight to its square, which keeps the largest
+(\code{write\_pooled!}): the full output is never made. The largest of a few numbers is the same in any order, and
+ReLU, which keeps or zeroes a number, gives the same largest before or after, so that the output is NNlib's pooling of
+the convolution, bit for bit, as a test checks on sizes that leave a last row and column out of the squares, with
+blocks that cut the rows. Written a value at a time, with a division for the square of each, it took 1.55~s against
+1.11~s; written a whole square of two columns at a time, a loop the compiler turns into vector instructions, with the
+squares a block cuts written a value at a time, it is faster than the two layers apart. On the 31 lines, alternating
+the two ways, the fastest of seven runs:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L R R@{}}
+\toprule
+\textbf{CATMuS Medieval, 31 lines} & \textbf{Layer after layer} & \textbf{Pooling in the convolution} \\
+\midrule
+\code{Cr3,13,32}, the first, and \code{Mp2,2} & 0.362 s & 0.207 s \\
+\code{Cr3,13,32}, the second, and \code{Mp2,2} & 0.621 s & 0.590 s \\
+\code{Cr3,9,64}, the first, and \code{Mp2,2} & 0.163 s & 0.153 s \\
+All the layers before the LSTMs & 1.196 s & 1.021 s \\
+\quad bytes & 2,302~MiB & 886~MiB \\
+\quad allocations & 3,352 & 2,606 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The LSTM layers in their parts}\label{sec:lstmparts}
+Each LSTM layer of the two networks was timed in its parts on folio 228r: the transposes of a layer along the rows,
+which reads the rows of the map as the columns of its transpose (\S\ref{sec:lstm}), and back; the product of the input
+with the input weights of both directions for every step, and the bias (the gates); and the loop over the steps, in
+which each step is one product of the hidden states with the recurrent weights, then the gates' sigmoids and
+\code{tanh\_fast}, the cell and the hidden state. The products were timed alone, at the same sizes:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L R R R R R@{}}
+\toprule
+\textbf{Layer} & \textbf{Whole} & \textbf{Transposes} & \textbf{Gates} & \textbf{Loop} & \textbf{of which products} \\
+\midrule
+BLLA \code{Lbx32}, the first, 256 channels in & 0.169 s & 0.041 s & 0.047 s & 0.069 s & 0.005 s \\
+BLLA \code{Lby32}, the first & 0.116 s & & 0.036 s & 0.070 s & 0.004 s \\
+BLLA \code{Lby32}, the second & 0.107 s & & 0.038 s & 0.077 s & 0.005 s \\
+BLLA \code{Lbx32}, the second & 0.130 s & 0.018 s & 0.045 s & 0.069 s & 0.004 s \\
+CATMuS \code{Lbx200}, the first & 0.180 s & 0.010 s & 0.047 s & 0.103 s & 0.008 s \\
+CATMuS \code{Lbx200}, the second & 0.148 s & 0.006 s & 0.028 s & 0.116 s & 0.007 s \\
+CATMuS \code{Lbx200}, the third & 0.143 s & 0.006 s & 0.023 s & 0.111 s & 0.007 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The step products, small for BLLA's 32 units, take 4 to 8~ms a layer, 5 to 14~$\mu$s each, at 430 to 890 billion
+operations a second: the matrix library's overhead on a small product is not what costs, as they are a twentieth of
+the loop. The transposes of a layer along the rows weigh only on BLLA's first,
+whose map has 256 channels: 0.041 of its 0.169~s. The time is in the rest of the loop, the gates' arithmetic, and
+there CATMuS Medieval's layers took 26~ns an update of a cell, against BLLA's 7.4~ns.
+
+The reason was in \code{run\_lines!}, the loop of lines of their own lengths. Its loop over the lines skipped a line
+past its end, and read each line's gates from a step of its own when running backward, so that the compiler could not
+turn it into vector instructions, as it does BLLA's loop. The gates of each line are now first laid out from its first
+step to its last, read from its own end when backward, so that at each step every line reads the same place; a line
+past its end keeps its state, its outputs there not written; the hidden states are written back into the layer's
+output at the end. The loop is the same arithmetic in the same order, and the output is the same, bit for bit:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{CATMuS Medieval, 31 lines} & \textbf{Loop before} & \textbf{Loop now} & \textbf{Whole layer now} \\
+\midrule
+\code{Lbx200}, the first & 0.099 s & 0.062 s & 0.124 s \\
+\code{Lbx200}, the second & 0.099 s & 0.061 s & 0.094 s \\
+\code{Lbx200}, the third & 0.096 s & 0.061 s & 0.094 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The loop over the lines is 31 long, so that its vector instructions do less than BLLA's over 300 or 450. Taking the
+200 units innermost instead, with the product of the recurrent weights by the hidden states the other way round, gave
+the same output, bit for bit, but three times the time. A sigmoid with one division in place of NNlib's two gives the
+same value for each of the 2\textsuperscript{32} numbers of single precision, but took 5.0~ns against 1.1~ns, as the
+compiler made vector instructions of NNlib's and not of it.
+
+\section{The first page of a session}\label{sec:first}
+Julia compiles a function the first time it is called with arguments of new types, so the first page a session reads
+pays for compiling Steps 2 and 3. \code{@timed} gives that time apart (\code{compile\_time}). Measured in a new Julia
+session on folio 228r, with all the changes above:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R R@{}}
+\toprule
+\textbf{Folio 228r, a new session} & \textbf{Step 2} & \textbf{of which compiling} & \textbf{Step 3} & \textbf{of which compiling} \\
+\midrule
+Without a workload & 21.1 s & 10.4 s & 16.1 s & 11.8 s \\
+With PrecompileTools' workload & 14.1 s & 2.3 s & 10.2 s & 6.6 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+PrecompileTools.jl runs a workload when the package is precompiled, once after it is installed or updated, and keeps
+the code it compiles in the package's cache, from which each session loads it. Seshat's workload, in
+\file{src/precompile.jl}, cannot use BLLA or CATMuS Medieval, which are downloaded later, so it builds small
+networks of the same layers (convolutions of stride 2 and 1, group normalisations, max poolings, LSTM layers along the
+width and the height, the output layer) with weights drawn at random, and draws the maps of a page with three lines in
+a region, as BLLA draws them:
+\begin{lstlisting}
+PrecompileTools.@setup_workload begin
+	models = precompile_models()
+	PrecompileTools.@compile_workload begin
+		output = network_output(models.segmenter, segmentation_input(models.segmenter, models.page))
+		segmentation = segment_maps(models.segmenter, models.maps, models.scaled, 480, 320)
+		recognise(models.recogniser, models.page, segmentation.lines)
+	end
+end
+\end{lstlisting}
+Code is compiled for the types of its arguments, not their sizes, so a network of 8 channels compiles what one of 256
+runs. Seshat's precompilation takes 33~s, and loading it 4.0~s, against 3.6~s. The 6.6~s Step 3 still compiles are
+of code the workload does not reach, not yet found.
+
+\section{Layer by layer}\label{sec:layers}
+Each layer of the two networks was timed on folio 228r with Seshat 0.1.19 and with Seshat now, on the same input:
+the page as BLLA takes it, and its 31 lines as CATMuS Medieval takes them, 120 pixels high and 1,469 to 2,347 wide.
+Each layer ran on the output of the one before, the fastest of three runs counted, with one Julia thread. Seshat now
+was timed twice: with OpenBLAS on one thread, as 0.1.19 ran, so that the column shows what the code alone changed, and
+with Accelerate, on threads of its own, 10 on the M4 by default. The rows follow the networks' VGSL code.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}L R R R R R@{}}
+\toprule
+\textbf{BLLA, one page} & \textbf{0.1.19} & \textbf{Now, OpenBLAS} & \textbf{Now, Accelerate} & \textbf{Allocations, 0.1.19} & \textbf{Allocations, now} \\
+\midrule
+\code{Cr7,7,64,2,2} & 0.280 s & 0.276 s & 0.091 s & 20 & 20 \\
+\code{Cr3,3,128,2,2} & 0.504 s & 0.568 s & 0.145 s & 20 & 20 \\
+\code{Cr3,3,128} & 1.056 s & 0.993 s & 0.128 s & 20 & 15 \\
+\code{Cr3,3,256}, the first & 1.932 s & 1.836 s & 0.305 s & 20 & 15 \\
+\code{Cr3,3,256}, the second & 3.899 s & 3.563 s & 0.725 s & 20 & 15 \\
+\code{Gn32}, all six & 0.090 s & 0.095 s & 0.115 s & 910 & 910 \\
+\code{Lbx32}, the first & 0.894 s & 0.497 s & 0.206 s & 17,114 & 50 \\
+\code{Lby32}, the first & 0.609 s & 0.211 s & 0.133 s & 11,420 & 44 \\
+\code{Cr1,1,32} & 0.022 s & 0.025 s & 0.013 s & 20 & 15 \\
+\code{Lby32}, the second & 0.502 s & 0.171 s & 0.131 s & 11,420 & 44 \\
+\code{Lbx32}, the second & 0.503 s & 0.228 s & 0.151 s & 17,114 & 50 \\
+\code{O2l4} & 0.010 s & 0.011 s & 0.010 s & 17 & 15 \\
+\midrule
+\textbf{The network} & \textbf{10.30 s} & \textbf{8.47 s} & \textbf{2.15 s} & \textbf{58,115} & \textbf{1,213} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\begin{tabularx}{\linewidth}{@{}L R R R R R@{}}
+\toprule
+\textbf{CATMuS Medieval, 31 lines} & \textbf{0.1.19} & \textbf{Now, OpenBLAS} & \textbf{Now, Accelerate} & \textbf{Allocations, 0.1.19} & \textbf{Allocations, now} \\
+\midrule
+\code{Cr3,13,32}, the first & 0.963 s & 0.902 s & 0.337 s & 624 & 469 \\
+\code{Cr3,13,32}, the second & 6.029 s & 4.211 s & 0.835 s & 624 & 469 \\
+\code{Cr3,9,64}, the first & 1.710 s & 1.207 s & 0.132 s & 624 & 469 \\
+\code{Cr3,9,64}, the second & 0.960 s & 0.661 s & 0.071 s & 624 & 469 \\
+\code{Mp2,2}, all three & 0.058 s & 0.062 s & 0.060 s & 1,035 & 1,035 \\
+\code{S1(1x0)1,3} & 0.006 s & 0.006 s & 0.008 s & 469 & 469 \\
+The lines stacked & & 0.011 s & 0.012 s & & 347 \\
+\code{Lbx200}, all three & 2.361 s & 2.127 s & 0.385 s & 4,662 & 153 \\
+\code{O1c252} & 0.037 s & 0.043 s & 0.009 s & 438 & 14 \\
+\midrule
+\textbf{The network} & \textbf{12.12 s} & \textbf{9.23 s} & \textbf{1.85 s} & \textbf{9,128} & \textbf{3,910} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The dropouts (\code{Do}) do nothing when reading and are left out of the rows, but not of the totals of allocations;
+CATMuS Medieval's softmax, line by line in both, is left out of both. The two tables say:
+\begin{itemize}
+\item \textbf{The matrix library did most for the convolutions.} With OpenBLAS on one thread, the blocks of
+  \S\ref{sec:blocks} saved 5 to 10\% on BLLA's convolutions of stride 1 and about 30\% on CATMuS Medieval's last three;
+  Accelerate then made them 5 to 9 times as fast, all but CATMuS Medieval's first, of one channel, 2.7 times. BLLA's
+  convolutions of stride 2 still go through NNlib, and only Accelerate changed them, 3 and 3.9 times.
+\item \textbf{The code did most for BLLA's LSTM layers.} With OpenBLAS alike, the four took 2.51~s in 0.1.19 and 1.11~s
+  now (\S\ref{sec:lstm}), their allocations 57,068 against 188; Accelerate brought them to 0.62~s. CATMuS Medieval's
+  three, the lines of the page read together (\S\ref{sec:together}), gained 10\% with OpenBLAS on one thread and 6 times
+  with Accelerate, whose larger multiplications they feed.
+\item \textbf{The normalisations, max poolings and reshape did not change}, nor did they need to: 0.18~s of the two
+  networks' 4.0~s.
+\item \textbf{Where the time is now.} In BLLA, the second convolution of 256 filters, 0.73 of 2.15~s, and the first,
+  0.31~s; its two convolutions of stride 2 take 0.24~s together. In CATMuS Medieval, the second convolution of 13 by 3,
+  0.84 of 1.85~s, and the first, 0.34~s.
+\item \textbf{Memory.} The blocks held a padded copy of the image and a matrix of the whole output, so that a
+  convolution of stride 1 took more bytes than in 0.1.19 while allocating fewer times: BLLA's \code{Cr3,3,128} 332~MiB
+  against 198~MiB, its \code{Cr1,1,32} 96~MiB against 50~MiB, and its output layer 68~MiB against 5~MiB, where a
+  filter of 1 by 1 needs no padding at all. \S\ref{sec:output} brings all of them below 0.1.19's.
+\end{itemize}
+
+\section{Where Seshat stands}\label{sec:stands}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{Folio 228r, one thread} & \textbf{Seshat 0.1.19} & \textbf{Now} & \textbf{Kraken} \\
+\midrule
+BLLA's network & 16--19 s & 2.8 s & 12.9 s \\
+\quad of which the LSTM layers & & 0.5 s & 3.4 s \\
+The Sato filter & 10.6 s & 1.6--1.8 s & 4.5 s \\
+The maps turned into lines & 16.6 s & 5.2 s & 11.0 s \\
+Allocations after the network & 17,621,349 & 589,292 & \\
+\midrule
+\textbf{Seven pages, one thread} & & & \\
+Step 2: Segmentation & 4 min 37 s & 55 s & 2 min 29 s \\
+Step 3: Recognition & 3 min 34 s & 43 s & 2 min 14 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Kraken's times are those of one run under Python's and PyTorch's profilers, which slowed it little. The network's time
+now is with Accelerate and the LSTM layers of \S\ref{sec:lstm}, the fastest of four runs on a computer less busy than
+for the measurements of \S\ref{sec:blas}, which gave 6.4 to 7.2~s before the LSTM layers changed.
+
+The parts left to look at, with what the measurements say of each:
+\begin{itemize}
+\item \textbf{The convolutions of stride 1}, 1.2 of BLLA's 2.15~s and 1.4 of CATMuS Medieval's 1.85~s
+  (\S\ref{sec:layers}), before \S\ref{sec:output}; CATMuS Medieval's second of 13 by 3 is now bound by copying its
+  patches, which threads would share.
+\item \textbf{The allocations of reading}, which reading the lines together raised from 1.55 to 2.21 million a page.
+\item \textbf{BLLA's first two convolutions}, of stride 2, which still go through NNlib, with an array of their own for
+  the bias and another for the activation: 0.24~s together.
+\item \textbf{The 6.6~s Step 3 still compiles} at a session's first page (\S\ref{sec:first}).
+\end{itemize}
+
+\section{The workflow, measured on every system}\label{sec:checks}
+A gain is kept only if a later change cannot lose it unseen. Seshat runs the four steps of the Transcription panel
+from Julia's REPL, each printing its time, its memory, its number of allocations and the matrix library:
+\begin{lstlisting}
+using Seshat
+doc   = document(:leipzig_ms758)       # Step 1: the pages and the benchmark
+lines = segment(doc)                   # Step 2: the lines found, with BLLA
+texts = recognise(doc, lines)          # Step 3: the lines read, with CATMuS Medieval
+rates = evaluate(doc, texts)           # Step 4: the error rates against the benchmark
+\end{lstlisting}
+\code{transcribe(:leipzig\_ms758)} runs all four. On the seven pages, on the M4, on one thread:
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L R R R@{}}
+\toprule
+\textbf{Seven pages, one thread} & \textbf{Seshat 0.1.19} & \textbf{Now} & \textbf{Kraken} \\
+\midrule
+Step 2: Segmentation & 4 min 37 s & 55 s & 2 min 29 s \\
+Step 3: Recognition & 3 min 34 s & 43 s & 2 min 14 s \\
+Step 4: Comparison with the benchmark & 3 min 2 s & 32 s & 1 min 50 s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Seshat 0.1.19's times are those of Steps 2.7, 3.8 and 4.3 of the Transcription panel, each run a second time in the
+session, its code compiled, with OpenBLAS. Those of now are of a new Julia session, Seshat precompiled with its
+workload (\S\ref{sec:first}), with Accelerate, all the changes of this drill-down made: 5.0, 5.0 and 5.7 times as
+fast. Kraken's are of one call of \code{kraken segment -bl ... ocr}, its reading the sum of its progress bars. Step~4
+reads the benchmark's own lines again, to separate the errors of reading from those of finding the lines.
+
+The 257 lines found are those of the reference, the texts read the same, line by line, and so the error rates: a
+character error rate of 3.77\% and a word error rate of 19.81\% on the lines found, 2.15\% and 13.17\% on the
+benchmark's. On folio 228r alone, compiled, the steps took 8.7, 4.8 and 3.9~s. Reading the lines together made more
+allocations, not fewer: 2.21 million in Step~3 on folio 228r, against 1.55 million, and 568,000 in Step~4, against
+281,000, within the limits of the test, 4 million and 720,000.
+
+Three kinds of test, in Seshat's \file{test} folder, run on GitHub at each change, on one thread, on macOS with
+Accelerate, on Ubuntu with OpenBLAS and with oneMKL, and on Windows with oneMKL:
+\begin{itemize}
+\item \textbf{Calls decided at run time}, with JET.jl's \code{@test\_opt}, on the kernels of the filters, the Sato
+  filter, NumPy's sum, the tracing of an outline and a direction of an LSTM. A variable boxed again, or a type Julia
+  can no longer infer, fails the test before its time is measured; it is how the barrier and the recursion of
+  \S\ref{sec:types} and \S\ref{sec:boxes} were found.
+\item \textbf{Allocations}, with AllocCheck.jl's \code{check\_allocs}, which proves from the compiled code that the
+  innermost kernels allocate nothing, whatever they are called on, and with \code{@allocations}, which counts those of
+  the Sato filter against a limit.
+\item \textbf{The workflow}: the four steps on the seven pages, the lines found and the texts read compared line by
+  line with those of the M4, and the error rates; then each step again on one page, compiled, its time, memory and
+  allocations printed, and its allocations held under a limit a little above those measured, so that a loop that
+  allocates again fails.
+\end{itemize}
+
+\section{The lessons at a glance}\label{sec:lessons}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}L@{}}
+\toprule
+\textbf{Lesson} & \textbf{Where} \\
+\midrule
+Measure time, bytes and the number of allocations; take the fastest of several runs & \S\ref{sec:measuring} \\
+A profile says where to look; time each part on its own & \S\ref{sec:finding} \\
+Allocations in the millions point to a type Julia could not infer & \S\ref{sec:types}, \S\ref{sec:outlines} \\
+A variable a closure captures and the code assigns again is boxed & \S\ref{sec:types}, \S\ref{sec:coordinates},
+  \S\ref{sec:boxes} \\
+Declare a type argument with a type parameter, or hand it on behind a function barrier & \S\ref{sec:types} \\
+Read memory in its order; copy blocks rather than transpose & \S\ref{sec:types} \\
+Keep partial sums in registers, several outputs at a time & \S\ref{sec:registers} \\
+Batch many small products into one; time the parts before choosing what to change & \S\ref{sec:lstm} \\
+Work in the data's own layout rather than permute it & \S\ref{sec:lstm} \\
+Sequences of different lengths batch together, each with its own end & \S\ref{sec:together} \\
+Work on blocks that stay in the cache, not on a copy no cache holds & \S\ref{sec:blocks} \\
+Compile at precompilation with a workload of small models of the same types & \S\ref{sec:first} \\
+Keep the order of the operations of each output, and the bits stay the same & \S\ref{sec:types},
+  \S\ref{sec:registers} \\
+Read a library's data in bulk, not point by point & \S\ref{sec:coordinates}, \S\ref{sec:clone} \\
+Check which matrix library runs, and with which kernel & \S\ref{sec:blas} \\
+Assert the type a recursive call returns & \S\ref{sec:boxes} \\
+Test for calls decided at run time and for allocations, so that a gain stays & \S\ref{sec:checks} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Where things are}\label{sec:where}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}L@{}}
+\toprule
+\textbf{File of Seshat} & \textbf{What changed} \\
+\midrule
+\file{src/filters.jl} & \code{correlate1d!}, \code{correlate\_line!}, \code{correlate\_eight}, \code{gaussian\_filter!},
+  \code{sato}, \code{numpy\_sum} \\
+\file{src/outlines.jl} & \code{erode\_cross}, \code{geos\_coordinates}, \code{geos\_xy}, \code{geos\_points}, the nearby lines of
+  \code{closest\_intersects} \\
+\file{src/baselines.jl} & \code{boundary\_tracing} \\
+\file{src/pillow.jl} & \code{resize} \\
+\file{src/network.jl} & \code{lstm\_columns}, \code{run\_columns!}, \code{run\_lines!}, \code{step\_lines!}, the LSTM
+  layer's sequences together; \code{blocked\_convolution}, \code{patch\_block}, \code{fill\_patch!},
+  \code{write\_places!}, \code{write\_pooled!}, \code{run\_layers} \\
+\file{src/model.jl}, \file{src/recognise.jl} & \code{network\_outputs}: the lines of a page read together \\
+\file{src/precompile.jl} & The workload of PrecompileTools.jl \\
+\file{src/workflow.jl} & \code{document}, \code{segment}, \code{recognise}, \code{evaluate}, \code{transcribe} \\
+\file{test/performance/runtests.jl} & The tests of JET.jl and AllocCheck.jl, in an environment of their own \\
+\file{test/workflow.jl}, \file{test/data/workflow.json} & The workflow's test, its texts, rates and limits \\
+\file{.github/workflows/CI.yml} & The four systems and matrix libraries \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\references
+\dref{Kie2019a}{Kiessling, B. (2019). Kraken - a Universal Text Recognizer for the Humanities. In \emph{Digital Humanities 2019 (DH2019)}, Utrecht. DataverseNL. \ddoi{10.34894/z9g2ex}}
+\dref{Kie2020a}{Kiessling, B. (2020). A Modular Region and Text Line Layout Analysis System. In \emph{2020 17th International Conference on Frontiers in Handwriting Recognition (ICFHR)}, 313--318. IEEE. \ddoi{10.1109/ICFHR2020.2020.00064}}
+
+\end{document}
