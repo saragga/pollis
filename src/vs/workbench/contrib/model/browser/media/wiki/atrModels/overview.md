@@ -18,7 +18,7 @@ The rows of the ATR Models page are those of PollisATR, the database of the mode
 
 ## Using a Model in the Transcription Panel
 
-Steps 2.1 and 3.1 of the Transcription panel lead back here: Browse ATR Models..., beside the field of Load, opens this page, and Search Zenodo... opens Zenodo Repository.
+Steps 2.1 and 3.1 of the Transcription panel offer, as their choices, the models of their task marked Yes in the Ported column of the ATR Models page: BLLA in Step 2.1, CATMuS Medieval 1.6.2 in Step 3.1, and the models `Seshat.jl` fine-tuned from them whose file is on this computer. A model marked No is loaded there with Load, from its file, and Search Zenodo... opens Zenodo Repository.
 
 A model marked File Not Found is one PollisATR keeps whose file has been moved or deleted since the Transcription panel loaded it.
 
@@ -46,7 +46,7 @@ The Transcription panel runs Tesseract in Step 5.1, Trained ATR Models, as a sys
 
 Kraken, like Tesseract, offers a model of each kind: BLLA finds the lines, and PP-OCRv6 [Medium] reads them, the model `kraken ocr` reads with when no model is named since Kraken 7.3, of 4 December 2026 ([Kiessling (2026)](#ref-Kie2026a)). It is the medium of three sizes, tiny, small and medium, with 15.9 million weights, trained on 160 published datasets, 55 private ones and synthetic lines, in 44 languages and 10 scripts, from manuscripts and print. Its network is not one of Kraken's VGSL networks: a convolutional backbone, PPLCNetV4, then a neck of SVTR blocks, multi-head self-attention along the line, and a CTC head, so its Architecture is CNN + Transformer. Its Languages and Scripts columns give their numbers, 44 and 10, each a link to its record, whose table of training data gives each language with its script, and the pointer on each lists them; Character Set gives the 1,622 characters it writes. Its Character and Word accuracies, 96.09% and 85.02%, are those its record gives on its test set, pages drawn from the same documents as its training pages.
 
-`Seshat.jl` has no port of its network, so Pollis does not run it, and its details say Not Downloaded until Zenodo Repository downloads its file into `models/atr`, from its record, `10.5281/zenodo.21788409`. The Transcription panel's Default Recognition Model stays CATMuS Medieval, which `Seshat.jl` runs.
+`Seshat.jl` ports its network to Julia, so its Ported column says Yes, and its details say Not Downloaded until Zenodo Repository or `Seshat.jl` downloads its file into `models/atr`, from its record, `10.5281/zenodo.21788409`. Step 3.1 of the Transcription panel does not offer it yet: Steps 3.2 to 3.4 read a model's VGSL specification, which PP-OCRv6 has none of. The Transcription panel's Default Recognition Model stays CATMuS Medieval 1.6.2.
 
 ## The Lexicon of a Model
 

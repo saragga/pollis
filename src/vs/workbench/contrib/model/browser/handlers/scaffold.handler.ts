@@ -251,7 +251,7 @@ export function registerScaffoldWebviewHandlers(
 			webviewInput.webview.postMessage({ command: 'setModel', model: initialModel });
 		}
 		// The fields Pollis remembers, as Kraken Program of Transcription, written in again; then the inputs another
-		// page opened the panel with, as Use in Transcription of Browse ATR Models sets its models
+		// page opened the panel with
 		for (const [input, value] of Object.entries(rememberedInputs(storageService, panelId))) {
 			if (initialInputs?.[input] === undefined) {
 				webviewInput.webview.postMessage({ command: 'setInputValue', input, value });

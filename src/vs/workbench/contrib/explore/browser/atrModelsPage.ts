@@ -22,8 +22,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { compareCss } from '../../compose/browser/compareShared.js';
-import { ATR_MODELS_COMMAND_ID, AtrValue, IAtrModelRecord } from '../../compose/common/askPollis.js';
-import { TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
+import { ATR_MODELS_COMMAND_ID, AtrValue, IAtrModelRecord, PORTED_MODELS } from '../../compose/common/askPollis.js';
 import { citedAuthors, IReference, ReferenceLibrary, referenceVenue } from '../../model/browser/common/referenceLibrary.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
@@ -129,10 +128,10 @@ interface IKnownModel {
 	/** For Tesseract's layout analysis, which finds the lines by rules and was never trained: why it has no training, file or accuracy. */
 	readonly untrained?: string;
 	/**
-	 * For a model that Kraken runs and neither Seshat.jl nor Tesseract does, as PP-OCRv6, listed whether its file is on this
-	 * computer or not: why Pollis does not run it.
+	 * For a model of Seshat.jl that the Transcription panel does not offer, as PP-OCRv6, listed whether its file is on this
+	 * computer or not: why the panel does not offer it.
 	 */
-	readonly notRun?: string;
+	readonly notOffered?: string;
 	/** For a model whose file is not read for them: the characters it writes and its weights. */
 	readonly characters?: number;
 	readonly weights?: number;
@@ -500,7 +499,9 @@ function knownModels(): IKnownModel[] {
 			format: 'safetensors',
 			architecture: 'CNN + Transformer',
 			architectureHint: localize('atrModels.ppocrNetwork', "PP-OCRv6 as Kraken has it: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character"),
-			notRun: localize('atrModels.ppocrNotRun', "Seshat.jl has no port of PP-OCRv6, so Pollis does not run it in Julia; Kraken 7.1 or later does, as Step 5.1 of the Transcription panel runs it with Kraken 7.2. Zenodo Repository downloads its file into models/atr from its record, where Published at leads"),
+			// Seshat.jl downloads it into pp-ocrv6-medium
+			folder: 'pp-ocrv6-medium',
+			notOffered: localize('atrModels.ppocrNotOffered', "Seshat.jl runs PP-OCRv6 in Julia, with the texts and positions Kraken 7.2 gives, but the Transcription panel does not offer it in Step 3.1: its Steps 3.2 to 3.4 read the VGSL specification of a model, which the file of PP-OCRv6 has none of. Kraken 7.1 or later runs it too, as Step 5.1 of the panel does with Kraken 7.2. Seshat.jl's model_path(:ppocr_medium) downloads its file into models/atr, as Zenodo Repository does from its record, where Published at leads"),
 			lexicon: false,
 			// The codec of its file, read from the header of medium.safetensors, and its tensors, with BatchNorm's running statistics
 			characters: 1622,
@@ -726,6 +727,11 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	const knownAt = (file: URI | undefined) => file ? known.find(model => model.file === basename(file) && (!model.seshat || isEqual(dirname(file), seshatFolder(model)) || isEqual(dirname(file), scratchFolder))) : undefined;
 	// The models in models/atr of the Pollis Cabinet, where Pollis has Seshat.jl download them; Seshat.jl's scratch space,
 	// where it downloads them run outside Pollis, only when there is no Cabinet
+	// A published model Seshat.jl ports, by the checksum of its file, which PollisATR holds before it is downloaded
+	const portedAt = (sha256: string | null) => {
+		const ported = PORTED_MODELS.find(model => model.sha256 === sha256);
+		return ported ? known.find(model => model.name === ported.name) : undefined;
+	};
 	const files = await modelFiles(fileService, cabinetModels ?? scratchFolder);
 	const records = async () => [...await atrRecords(commandService, 'recognition'), ...await atrRecords(commandService, 'segmentation')];
 	let kept = await records();
@@ -747,7 +753,9 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	};
 	for (const record of kept) {
 		const path = textField(record, 'file');
-		const file = path ? URI.file(path) : undefined;
+		const ported = path ? undefined : portedAt(record.sha256);
+		// A ported model not downloaded yet: where Seshat.jl downloads it
+		const file = path ? URI.file(path) : ported ? joinPath(seshatFolder(ported), ported.file) : undefined;
 		const found = file ? files.find(candidate => isEqual(candidate.resource, file)) : undefined;
 		const onComputer = !!found || (!!file && await fileService.exists(file));
 		await add({
@@ -758,7 +766,7 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 			bytes: found?.bytes,
 			onComputer,
 			record,
-			known: knownAt(file),
+			known: knownAt(file) ?? ported,
 		}, found);
 	}
 	for (const found of files) {
@@ -781,8 +789,8 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, file: joinPath(seshatFolder(model), model.file), onComputer: false, known: model });
 		}
 	}
-	// The models Kraken runs and Pollis does not, as PP-OCRv6, whose file is not in models/atr
-	for (const model of known.filter(candidate => candidate.notRun)) {
+	// The models of Seshat.jl the Transcription panel does not offer, as PP-OCRv6, when PollisATR does not hold them
+	for (const model of known.filter(candidate => candidate.notOffered)) {
 		if (!models.some(other => other.known === model)) {
 			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, onComputer: false, known: model });
 		}
@@ -862,6 +870,8 @@ function rowTexts() {
 		noLexicon: localize('atrModels.noLexicon', "A segmentation model reads no text, so it has no lexicon"),
 		kindGuessed: localize('atrModels.kindGuessed', "Read from the name of the file: PollisATR records the kind once the Transcription panel loads the model"),
 		yes: localize('atrModels.yes', "Yes"),
+		portedHint: localize('atrModels.portedYes', "Seshat.jl runs it in Julia, its results checked against Kraken's; Steps 2.1 and 3.1 of the Transcription panel offer it, PP-OCRv6 [Medium] aside"),
+		notPortedHint: localize('atrModels.portedNo', "Seshat.jl does not run it as a checked port; a model Kraken runs can still be read in Julia through Load, in Steps 2.1 and 3.1 of the Transcription panel"),
 		no: localize('atrModels.no', "No"),
 		tesseractLexicon: localize('atrModels.tesseractLexicon', "Each model holds a list of the words of its language, which its reading prefers; Tesseract takes words of your own as well"),
 		range: (low: string, high: string) => localize('atrModels.range', "{0} to {1}", low, high),
@@ -941,10 +951,10 @@ function paperLine(reference: IReference): ICatalogueDetailLine {
 }
 
 /**
- * A model as a row of the catalogue: its name, linked to the work that documents it, its engine, task and architecture,
- * its fine-tune, lexicon, year, programming language, framework, format, weights and size; its training corpus, material,
- * languages, period and character set; its accuracies on characters and words; and its source. Its file, whether it is
- * on this computer, VGSL, how it reads, its training and papers in its details.
+ * A model as a row of the catalogue: its name, linked to the work that documents it, its engine, whether Seshat.jl ports
+ * it, its task and architecture, its fine-tune, lexicon, year, programming language, framework, format, weights and size;
+ * its training corpus, material, languages, period and character set; its accuracies on characters and words; and its
+ * source. Its file, whether it is on this computer, VGSL, how it reads, its training and papers in its details.
  */
 function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text: ReturnType<typeof rowTexts>): ICatalogueRow {
 	const { record, known, metadata } = model;
@@ -1000,7 +1010,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		}
 	};
 	add(text.file, model.file?.fsPath);
-	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.whenFirstUsed}: ${text.tesseractFirstUsed}` : known?.notRun ? `${text.notDownloaded}: ${known.notRun}` : `${text.notFound}: ${text.notFoundHint}`);
+	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.whenFirstUsed}: ${text.tesseractFirstUsed}` : known?.notOffered ? `${text.notDownloaded}: ${known.notOffered}` : `${text.notFound}: ${text.notFoundHint}`);
 	add(text.vgsl, model.vgsl?.replace(/\{[^}]*\}/g, ''));
 	add(text.trained, known?.trained);
 	add(text.tesseractModels, model.downloaded?.join(', '));
@@ -1035,6 +1045,8 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const task = model.kind === 'segmentation' ? { text: text.segmentationTask, hint: model.kindGuessed ? text.kindGuessed : text.segmentationOnly } : { text: text.recognitionTask, hint: model.kindGuessed ? text.kindGuessed : text.recognitionOnly };
 	const architecture = family ? { text: family, hint: known?.architectureHint ?? model.vgsl?.replace(/\{[^}]*\}/g, '') } : notRecorded;
 	const year = known?.year;
+	// Ported: a published model Seshat.jl ports, or one fine-tuned from it, as PollisATR marks it
+	const ported = record?.ported === true || (!!known && PORTED_MODELS.some(model => model.name === known.name));
 
 	return {
 		id: model.id,
@@ -1042,6 +1054,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		cells: {
 			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : {}) },
 			engine,
+			ported: { text: ported ? text.yes : text.no, hint: ported ? text.portedHint : text.notPortedHint },
 			task,
 			architecture,
 			fineTune: fineTune && baseModel ? { text: fineTune, hint: text.fineTuneHint(baseModel) } : { text: text.none, hint: text.notFineTuned },
@@ -1066,36 +1079,6 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		},
 		...(details.length ? { details } : {}),
 	};
-}
-
-/**
- * The inputs of the Transcription panel that load the models picked, at most one of each kind: a published model of
- * Seshat.jl by its choice, Tesseract by its choice in Step 3.1, and in Step 2.1 too without a segmentation model
- * picked, another by Load with the path of its file; undefined, with the reason, when they cannot be loaded.
- */
-function transcriptionInputs(picked: readonly IAtrModel[]): { inputs?: Record<string, string>; problem?: string } {
-	const inputs: Record<string, string> = {};
-	for (const kind of ['recognition', 'segmentation'] as const) {
-		const models = picked.filter(model => model.kind === kind);
-		if (models.length > 1) {
-			return { problem: localize('atrModels.oneOfEach', "Pick at most one recognition model and one segmentation model: the Transcription panel loads one of each.") };
-		}
-		const model = models[0];
-		if (!model) {
-			continue;
-		}
-		if (model.known?.engine === 'tesseract') {
-			// Tesseract reads the lines, and finds them too when no segmentation model is picked
-			Object.assign(inputs, { recogniser: 'tesseract' }, picked.some(other => other.kind === 'segmentation') ? {} : { segmenter: 'tesseract' });
-		} else if (model.known?.seshat) {
-			Object.assign(inputs, model.known.seshat);
-		} else if (model.file && model.onComputer) {
-			Object.assign(inputs, kind === 'recognition' ? { recogniser: 'own', modelFile: model.file.fsPath } : { segmenter: 'own', segmenterFile: model.file.fsPath });
-		} else {
-			return { problem: localize('atrModels.noFile', "The file of {0} is no longer on this computer.", model.file ? basename(model.file) : model.id) };
-		}
-	}
-	return { inputs };
 }
 
 /** The open page, so a second request shows it again. */
@@ -1176,25 +1159,6 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 				await commandService.executeCommand(ZENODO_REPOSITORY_COMMAND_ID, search);
 			} else if (message.command === 'link' && hasKey(message, { url: true }) && typeof message.url === 'string' && /^https?:\/\//.test(message.url)) {
 				await openInBrowser(message.url, commandService);
-			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true })) {
-				const picked = models.filter(model => message.ids.includes(model.id));
-				if (message.action === 'transcription') {
-					const { inputs, problem } = transcriptionInputs(picked);
-					if (problem || !inputs) {
-						notificationService.info(problem ?? '');
-						return;
-					}
-					await commandService.executeCommand(TRANSCRIPTION_COMMAND_ID, inputs);
-				} else if (message.action === 'folder') {
-					const files = picked.filter(model => model.onComputer && model.file);
-					if (!files.length) {
-						notificationService.info(localize('atrModels.noFolder', "None of the models picked is on this computer yet."));
-						return;
-					}
-					for (const model of files) {
-						await commandService.executeCommand('revealFileInOS', model.file);
-					}
-				}
 			}
 		} catch (error) {
 			notificationService.error(toErrorMessage(error));
@@ -1228,13 +1192,14 @@ function pageHtml(rows: number): string {
 		rows,
 		sortColumn: 'name',
 		groups: [
-			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, task and architecture, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
+			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task and architecture, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
 			{ id: 'training', label: localize('atrModels.trainingGroup', "Training"), hint: localize('atrModels.trainingGroupHint', "The lines it was trained on") },
 			{ id: 'accuracy', label: localize('atrModels.accuracyGroup', "Accuracy"), hint: localize('atrModels.accuracyGroupHint', "The share read right on its validation lines, at the best point of its training") },
 		],
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
 			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to, with its newest version: Kraken or Tesseract, or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
+			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], and the models Seshat.jl fine-tuned from them"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskHint', "Segmentation for a model that finds the lines of a page, Recognition for one that reads each line"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "How it finds or reads the lines: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcription panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },
@@ -1255,7 +1220,6 @@ function pageHtml(rows: number): string {
 			{ id: 'wordAccuracy', label: localize('atrModels.wordAccuracy', "Word"), hint: localize('atrModels.wordAccuracyHint', "The share of words read right on its validation lines, at the best point of its training"), kind: 'number', group: 'accuracy' },
 			{ id: 'source', label: localize('atrModels.source', "Source"), hint: localize('atrModels.sourceHint', "Where it is published: Zenodo, Kraken, Tesseract, tessdata_best, or Your Own File for a model loaded from a file of yours"), filter: true },
 		],
-		ticks: true,
 		text: {
 			count: localize('atrModels.count', "{0} of {1} models"),
 			searchHint: localize('atrModels.searchHint', "The models whose name, file, corpus or languages hold these words"),

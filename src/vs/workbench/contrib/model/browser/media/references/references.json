@@ -37008,6 +37008,38 @@
 			"series": "Lecture Notes in Computer Science"
 		},
 		{
+			"key": "Kie2026a",
+			"type": "misc",
+			"title": "PP-OCRv6 (medium) multilingual handwritten and printed text recognition model",
+			"authors": [
+				"Kiessling, Benjamin"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.21788410",
+			"url": "https://zenodo.org/records/21788410",
+			"abstract": "This is the medium variant (~15.92M parameters) of a family of PP-OCRv6 text-line recognition models (tiny, small, medium) for kraken. The models are trained from scratch with baseline + bounding polygon data with a very diverse corpus containing historical, contemporary and born-digital document line images, handwritten and machine-printed, covering 44 languages across 10 scripts (Arabic, Armenian, Cyrillic, Ethiopic, Georgian, Greek, Hebrew, Latin, Malayalam, and Syriac). PP-OCRv6 is a conventional CTC-based line recognizer consisting of a lightweight convolutional backbone and a non-recurrent sequence-modelling neck. The original architecture published as part of PaddlePaddle has been adapted for historical ATR by increasing line height to 128px, uncapping line width/CTC label budget, and replacing the optimizer with Adam+Muon.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"handwritten-text-recognition",
+				"optical-character-recognition",
+				"htr",
+				"ocr",
+				"kraken",
+				"ppocr",
+				"ppocrv6",
+				"multilingual"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-05",
+			"checked": false,
+			"open_access": true,
+			"note": "Recognition model trained with Kraken, Apache-2.0"
+		},
+		{
 			"key": "Kim1994a",
 			"type": "article",
 			"title": "Dynamic linear models with Markov-switching",
@@ -85890,6 +85922,7 @@
 			"keys": [
 				"Kie2019a",
 				"PCVCC...2026a",
+				"Kie2026a",
 				"CPVCC...2024a",
 				"Kie2020a",
 				"GCR2023a",

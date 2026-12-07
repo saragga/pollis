@@ -10,6 +10,7 @@ The headings of the columns stand under those of their groups: Model, Training a
 |---|---|---|
 | Model | Name | The model's name, a link to the work that documents it when there is one; BLLA for the segmentation model Kraken runs by default; Tesseract Layout Analysis and Tesseract tessdata_best for Tesseract's two rows; the names carry no version of the engine, which the Engine column gives; PP-OCRv6 [Medium] for the recognition model Kraken runs by default |
 | Model | Engine | The engine of automatic text recognition the model belongs to, with its newest version: Kraken 7.3 or Tesseract 5.5.5, or Seshat.jl for a model fine-tuned by it |
+| Model | Ported | Yes for a model `Seshat.jl` runs in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], and the models `Seshat.jl` fine-tuned from them; No for the others, which Steps 2.1 and 3.1 of the Transcription panel load only with Load |
 | Model | Task | Segmentation for a model that finds the lines of a page, Recognition for one that reads each line |
 | Model | Architecture | The kinds of layer of its network, as CNN + BiLSTM, CNN + LSTM for the models of tessdata_best or CNN + Transformer for PP-OCRv6; Rules for Tesseract Layout Analysis |
 | Model | Fine-Tune | For a model fine-tuned by Seshat.jl, the label given to `fine_tune`, as `:my_fine_tune_01`; a dash for any other model |
@@ -32,11 +33,11 @@ The headings of the columns stand under those of their groups: Model, Training a
 
 Tesseract Layout Analysis, rules never trained and with no file, shows a dash in Format, Weights and Size and in the columns of Training and Accuracy, its pointer saying why.
 
-Filter by offers Engine, Task, Architecture, Lexicon, Year, Programming Language, Framework, Format, Corpus, Material, Scripts and Source. Search finds the models by their name, file, corpus and languages, so that Castilian, typed in Search, shows the models trained on Castilian lines. The tick boxes of the rows stand under the heading Select. Expand, under the tick of a row, shows its details, and Restore Size closes them.
+Filter by offers Engine, Task, Architecture, Lexicon, Year, Programming Language, Framework, Format, Corpus, Material, Scripts and Source. Search finds the models by their name, file, corpus and languages, so that Castilian, typed in Search, shows the models trained on Castilian lines. Expand, in the first column of a row, shows its details, and Restore Size closes them.
 
 ## What the Details of a Model on the ATR Models Page Show
 
-Expand, under the tick of a row of the ATR Models page, shows the details of a model:
+Expand, in the first column of a row of the ATR Models page, shows the details of a model:
 
 | Detail | What it gives |
 |---|---|

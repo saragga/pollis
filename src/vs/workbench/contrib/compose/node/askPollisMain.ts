@@ -30,7 +30,7 @@ import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { Server as ChildProcessServer } from '../../../../base/parts/ipc/node/ipc.cp.js';
 import { Server as UtilityProcessServer } from '../../../../base/parts/ipc/node/ipc.mp.js';
 import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTypes.js';
-import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
+import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, PORTED_MODELS, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
 import { DUCKDB_FUNCTION_FORMS_SQL, duckdbFunctionKinds, IDuckDBFunctionForm, IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 
 const DATABASE = join(os.homedir(), '.pollis', 'documents', 'PollisDocuments.duckdb');
@@ -464,31 +464,62 @@ const MODEL_EVALUATIONS_DATABASE: IActivityDatabase = {
  * model a row known by the SHA-256 checksum of its file: where it comes from, how it reads, its training (its settings
  * as JSON), when it was first and last loaded; then, added later, the VGSL specification of its network, its script,
  * its authors, licence and source, the page where it is published, and when it was downloaded, for a model saved by
- * Zenodo Repository.
+ * Zenodo Repository; and whether Seshat.jl ports it to Julia (`ported`).
  */
 const ATR_COLUMNS = {
-	recognition_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'normalization', 'normalize_whitespace', 'seg_type', 'one_channel_mode', 'legacy_polygons', 'labels', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded'],
-	segmentation_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'topline', 'kinds', 'one_channel_mode', 'legacy_polygons', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded'],
+	recognition_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'normalization', 'normalize_whitespace', 'seg_type', 'one_channel_mode', 'legacy_polygons', 'labels', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported'],
+	segmentation_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'topline', 'kinds', 'one_channel_mode', 'legacy_polygons', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported'],
 } as const;
 
 /** The columns added to PollisATR after its tables were first made, added to an older database when it is opened. */
-const ATR_ADDED_COLUMNS = ['vgsl', 'script', 'authors', 'licence', 'source', 'downloaded'] as const;
+const ATR_ADDED_COLUMNS = ['vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported'] as const;
 
 /** The SQL type of each column of PollisATR.duckdb; a column not named is VARCHAR. */
 const ATR_TYPES: Readonly<Record<string, string>> = {
 	sha256: 'VARCHAR PRIMARY KEY', normalize_whitespace: 'BOOLEAN', legacy_polygons: 'BOOLEAN', topline: 'BOOLEAN', labels: 'INTEGER', weights: 'BIGINT',
 	best_accuracy: 'DOUBLE', best_word_accuracy: 'DOUBLE', checkpoints: 'INTEGER', last_train_loss: 'DOUBLE', hyper_params: 'JSON', first_loaded: 'BIGINT', last_loaded: 'BIGINT', downloaded: 'BIGINT',
+	ported: 'BOOLEAN',
 };
+
+/** The table of PollisATR of models of the kind `kind`. */
+function atrTable(kind: 'recognition' | 'segmentation'): keyof typeof ATR_COLUMNS {
+	return kind === 'segmentation' ? 'segmentation_models' : 'recognition_models';
+}
+
+/**
+ * The published models Seshat.jl ports, each a row of PollisATR marked ported from the first, by the checksum of its
+ * file, with its label and name: a row the model's download or loading later fills, by the same checksum.
+ */
+const ATR_PORTED_ROWS = PORTED_MODELS.map(model => `INSERT INTO PollisATR.${atrTable(model.model_type)} (sha256, label, name, model_type, ported) VALUES (${[model.sha256, model.label, model.name, model.model_type].map(sqlString).join(', ')}, true)
+	ON CONFLICT (sha256) DO UPDATE SET ported = true`);
+
+/**
+ * Marks ported each model fine-tuned by Seshat.jl from a ported model, whose `base_model` is the label of one, a
+ * generation at a time, so that a fine-tune of a fine-tune is marked too.
+ */
+async function markPortedFineTunes(connection: DuckDBConnection): Promise<void> {
+	for (const table of Object.keys(ATR_COLUMNS)) {
+		const published = PORTED_MODELS.map(model => sqlString(model.label)).join(', ');
+		for (let generation = 0; generation < 4; generation++) {
+			const marked = await connection.run(`UPDATE PollisATR.${table} SET ported = true WHERE ported IS NOT TRUE AND base_model IS NOT NULL
+				AND (base_model IN (${published}) OR base_model IN (SELECT label FROM PollisATR.${table} WHERE ported AND label IS NOT NULL))`);
+			if (!marked.rowsChanged) {
+				break;
+			}
+		}
+	}
+}
 
 const POLLIS_ATR_DATABASE: IActivityDatabase = {
 	file: POLLIS_ATR, copy: POLLIS_ATR_COPY, name: 'PollisATR',
 	tables: [
 		...Object.entries(ATR_COLUMNS).map(([table, columns]) => `CREATE TABLE IF NOT EXISTS PollisATR.${table}(${columns.map(column => `"${column}" ${ATR_TYPES[column] ?? 'VARCHAR'}`).join(', ')})`),
 		...Object.keys(ATR_COLUMNS).flatMap(table => ATR_ADDED_COLUMNS.map(column => `ALTER TABLE PollisATR.${table} ADD COLUMN IF NOT EXISTS "${column}" ${ATR_TYPES[column] ?? 'VARCHAR'}`)),
+		...ATR_PORTED_ROWS,
 	],
 	comments: {
-		recognition_models: 'The recognition models loaded in Explore > Transcription (Step 4.3), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), how it reads (normalization, kind of line, colour mode, labels, weights), its training (best character and word accuracies on the lines set aside, checkpoints, last training loss, the settings as JSON), when it was first and last loaded, in milliseconds since 1970, the VGSL specification of its network, its script, authors, licence and source, and when it was downloaded, for a model saved by Zenodo Repository.',
-		segmentation_models: 'The segmentation models loaded in Explore > Transcription (Step 4.1), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), what it finds (toplines or baselines, the kinds of line and region), its colour mode and weights, its training, when it was first and last loaded, in milliseconds since 1970, the VGSL specification of its network, its script, authors, licence and source, and when it was downloaded, for a model saved by Zenodo Repository.',
+		recognition_models: 'The recognition models loaded in Explore > Transcription (Step 4.3), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), how it reads (normalization, kind of line, colour mode, labels, weights), its training (best character and word accuracies on the lines set aside, checkpoints, last training loss, the settings as JSON), when it was first and last loaded, in milliseconds since 1970, the VGSL specification of its network, its script, authors, licence and source, and when it was downloaded, for a model saved by Zenodo Repository; and whether Seshat.jl ports it to Julia (ported).',
+		segmentation_models: 'The segmentation models loaded in Explore > Transcription (Step 4.1), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), what it finds (toplines or baselines, the kinds of line and region), its colour mode and weights, its training, when it was first and last loaded, in milliseconds since 1970, the VGSL specification of its network, its script, authors, licence and source, and when it was downloaded, for a model saved by Zenodo Repository; and whether Seshat.jl ports it to Julia (ported).',
 	},
 	made: 'recognition_models',
 };
@@ -1366,7 +1397,7 @@ class AskPollisIndex implements IAskPollisIndex {
 	}
 
 	async atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]> {
-		const table = record.model_type === 'segmentation' ? 'segmentation_models' : 'recognition_models';
+		const table = atrTable(record.model_type);
 		const columns: readonly string[] = ATR_COLUMNS[table];
 		return this.withActivityDatabase(POLLIS_ATR_DATABASE, async connection => {
 			// The weights kept again, by their checksum, each field merged: a value given replaces the one kept, an empty one
@@ -1385,6 +1416,7 @@ class AskPollisIndex implements IAskPollisIndex {
 					return value === undefined ? null : typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
 				}));
 				await statement.run();
+				await markPortedFineTunes(connection);
 			}
 			const rows = (await connection.runAndReadAll(`SELECT * FROM PollisATR.${table} ORDER BY last_loaded DESC`)).getRowObjectsJson();
 			return rows.map(row => {

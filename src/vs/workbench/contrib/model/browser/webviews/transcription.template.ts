@@ -3,9 +3,10 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { TRANSCRIPTION_METADATA } from './transcription.data.js';
+import { IScaffoldPanelData } from '../common/model.types.js';
 import { buildScaffoldHtml } from './scaffoldParts.js';
 
-export function getTranscriptionHtml(): string {
-	return buildScaffoldHtml('transcription', TRANSCRIPTION_METADATA.transcription, { title: 'Transcription', defaultModel: '' });
+/** The page of Transcription, from `data`: its TOML's, with the choices of models PollisATR gives (transcription.command.ts). */
+export function getTranscriptionHtml(data: IScaffoldPanelData): string {
+	return buildScaffoldHtml('transcription', data, { title: 'Transcription', defaultModel: '' });
 }

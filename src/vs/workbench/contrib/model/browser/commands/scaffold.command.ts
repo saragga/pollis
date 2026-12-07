@@ -46,8 +46,7 @@ const lastOpened = new Map<string, WebviewInput>();
 
 /**
  * Open a scaffold panel, optionally on a given model toggle and with some of its inputs set, by their ids. With inputs,
- * the panel of the same id opened last, when it is still open, is shown with them set, as Use in Transcription of
- * Browse ATR Models sets the models of the Transcription panel it was opened from.
+ * the panel of the same id opened last, when it is still open, is shown with them set.
  */
 export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffoldPanel, initialModel?: string, initialInputs?: Readonly<Record<string, string>>): void {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);

@@ -66,7 +66,7 @@ import { ATR_MODELS_PAGE_COMMAND_ID } from './atrModelsPage.js';
 import './zenodoPage.js';
 import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
-import { TRANSCRIPTION_COMMAND_ID, TRANSCRIPTION_PANEL } from '../../model/browser/commands/transcription.command.js';
+import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
@@ -137,7 +137,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
-CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openScaffoldWebview(accessor, TRANSCRIPTION_PANEL, undefined, inputs));
+CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openTranscription(accessor, inputs));
 CommandsRegistry.registerCommand(WRDS_PAGE_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WRDS_PANEL));
 
 CommandsRegistry.registerCommand(NOD_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, NOD_PANEL));

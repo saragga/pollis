@@ -18,7 +18,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.23"
+minimum = "0.1.24"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -739,12 +739,14 @@ intro = "The model that finds the lines of writing on each page, and the order t
 [[steps.substeps]]
 id = "segmentationModel"
 title = "Model"
-intro = "The model that finds the lines: the Default Segmentation Model, or a model file loaded from this computer."
+intro = "The model that finds the lines: one of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model and those fine-tuned from it, as PollisATR lists them, or a model file loaded from this computer."
 code = '''
 {{?segmenter=default}}segmenter_file, segmenter_name = model_path(:default_segmentation), "Default Segmentation Model";  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}{{?segmenterFile=@default}}error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenter=own}}segmenter_file = expanduser(raw"{{segmenterFile}}");
 {{?segmenter=own}}segmenter_name = basename(segmenter_file);
+{{?segmenter!=default|own}}segmenter_file = expanduser(raw"{{segmenter}}");  # a model fine-tuned by Seshat.jl
+{{?segmenter!=default|own}}segmenter_name = basename(segmenter_file);
 segmenter_specification = model_specification(segmenter_file);  # read from the file, without loading its weights
 println(segmenter_name, ": a ", segmenter_specification.task, " model, in ", basename(segmenter_file))
 '''
@@ -753,7 +755,7 @@ println(segmenter_name, ": a ", segmenter_specification.task, " model, in ", bas
 id = "segmenter"
 label = "Segmentation Model"
 kind = "radio"
-tooltip = "Default Segmentation Model: the standard model for finding lines (5 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
+tooltip = "The segmentation models Seshat.jl ports to Julia, as PollisATR lists them: the Default Segmentation Model, the standard model for finding lines (5 MB), downloaded the first time, and the models fine-tuned from it. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "default"
 
 [[steps.substeps.inputs.options]]
@@ -777,11 +779,6 @@ fileTypes = ["safetensors", "mlmodel"]
 when = "segmenter=own"
 
 [[steps.substeps.inputs.buttons]]
-label = "Browse ATR Models..."
-command = "pollis.transcription.atrModels"
-tooltip = "The segmentation and recognition models on this computer"
-
-[[steps.substeps.inputs.buttons]]
 label = "Search Zenodo..."
 command = "pollis.explore.zenodo"
 args = '{"community": "ocr_models"}'
@@ -795,7 +792,7 @@ code = '''
 show_layers(segmenter_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
 {{?segmenter=default}}segmenter_vgsl = written_vgsl(raw"""{{segmenterVgsl}}""", segmenter_specification);
-{{?segmenter=own}}segmenter_vgsl = written_vgsl(raw"""{{segmenterOwnVgsl}}""", segmenter_specification);
+{{?segmenter!=default}}segmenter_vgsl = written_vgsl(raw"""{{segmenterOwnVgsl}}""", segmenter_specification);
 write_vgsl_summary(joinpath(document_folder, "segmentation.architecture.json"), segmenter_vgsl, segmenter_specification; name = segmenter_name);
 '''
 
@@ -817,7 +814,7 @@ okRuns = true
 tooltip = "A short code describing the network, as above. Left empty, the code stored in the model file you imported. OK runs this step and draws the layers."
 default = ""
 placeholder = "Left empty, the VGSL of the model file"
-when = "segmenter=own"
+when = "segmenter!=default"
 
 [[steps.substeps.views]]
 kind = "architecture"
@@ -967,12 +964,14 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: the Default Recognition Model, CATMuS Medieval, or a model file loaded from this computer."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, and those fine-tuned from it, as PollisATR lists them, or a model file loaded from this computer."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}recogniser_name = basename(recogniser_file);
+{{?recogniser!=catmus|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|own}}recogniser_name = basename(recogniser_file);
 recogniser_specification = model_specification(recogniser_file);  # read from the file, without loading its weights
 println(recogniser_name, ": a ", recogniser_specification.task, " model, in ", basename(recogniser_file))
 '''
@@ -981,7 +980,7 @@ println(recogniser_name, ": a ", recogniser_specification.task, " model, in ", b
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "Default Recognition Model: CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Browse ATR Models... lists the models on this computer, and Search Zenodo... finds more to download."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time, and the models fine-tuned from it. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -994,11 +993,6 @@ value = "own"
 label = "Load"
 input = "modelFile"
 
-[[steps.substeps.inputs.buttons]]
-label = "Browse ATR Models..."
-command = "pollis.transcription.atrModels"
-tooltip = "The segmentation and recognition models on this computer"
-
 [[steps.substeps.inputs]]
 id = "modelFile"
 label = "Recognition Model File"
@@ -1008,11 +1002,6 @@ placeholder = "my_recognition_model.safetensors"
 chooseLabel = "Choose a Model..."
 fileTypes = ["safetensors", "mlmodel"]
 when = "recogniser=own"
-
-[[steps.substeps.inputs.buttons]]
-label = "Browse ATR Models..."
-command = "pollis.transcription.atrModels"
-tooltip = "The segmentation and recognition models on this computer"
 
 [[steps.substeps.inputs.buttons]]
 label = "Search Zenodo..."
@@ -1028,7 +1017,7 @@ code = '''
 show_layers(recogniser_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
 {{?recogniser=catmus}}recogniser_vgsl = written_vgsl(raw"""{{recogniserVgsl}}""", recogniser_specification);
-{{?recogniser=own}}recogniser_vgsl = written_vgsl(raw"""{{recogniserOwnVgsl}}""", recogniser_specification);
+{{?recogniser!=catmus}}recogniser_vgsl = written_vgsl(raw"""{{recogniserOwnVgsl}}""", recogniser_specification);
 write_vgsl_summary(joinpath(document_folder, "recognition.architecture.json"), recogniser_vgsl, recogniser_specification; name = recogniser_name);
 '''
 
@@ -1050,7 +1039,7 @@ okRuns = true
 tooltip = "A short code describing the network, as above. Left empty, the code stored in the model file you imported. OK runs this step and draws the layers."
 default = ""
 placeholder = "Left empty, the VGSL of the model file"
-when = "recogniser=own"
+when = "recogniser!=catmus"
 
 [[steps.substeps.views]]
 kind = "architecture"
@@ -1560,15 +1549,10 @@ citeAsLabel = true
 [[steps.substeps.inputs]]
 id = "tesseractModel"
 label = "tessdata_best Model"
-tooltip = "The model of tessdata_best Tesseract reads with, named as Tesseract names it: a language, as lat (Latin), eng, deu_latf (German in Fraktur) or ita_old, or a script, as script/Latin, which reads every language written in it; several joined by +, as lat+ita. Browse ATR Models... gives the link to the list of its 123 languages and 37 scripts."
+tooltip = "The model of tessdata_best Tesseract reads with, named as Tesseract names it: a language, as lat (Latin), eng, deu_latf (German in Fraktur) or ita_old, or a script, as script/Latin, which reads every language written in it; several joined by +, as lat+ita."
 default = "lat"
 placeholder = "lat"
 when = "tesseract!=none"
-
-[[steps.substeps.inputs.buttons]]
-label = "Browse ATR Models..."
-command = "pollis.transcription.atrModels"
-tooltip = "The segmentation and recognition models on this computer, and Tesseract's two rows, its layout analysis and its models of tessdata_best, which links to the list of its languages and scripts"
 
 [[steps.substeps]]
 id = "visionLines"

@@ -1091,6 +1091,30 @@ export interface IAtrModelRecord {
 	readonly [field: string]: AtrValue | Readonly<Record<string, AtrValue>> | undefined;
 }
 
+/** A published model that Seshat.jl ports to Julia, its results checked against Kraken's. */
+export interface IPortedModel {
+	/** The SHA-256 checksum of its file, which PollisATR knows it by. */
+	readonly sha256: string;
+	readonly model_type: 'recognition' | 'segmentation';
+	/** Its label in Seshat.jl, which a model fine-tuned from it names as its `base_model`. */
+	readonly label: string;
+	readonly name: string;
+	/** The choice of Step 2.1 or 3.1 of the Transcription panel that loads it, when the panel offers it. */
+	readonly choice?: string;
+}
+
+/**
+ * The published models that Seshat.jl ports to Julia, which PollisATR holds from the first, marked `ported`, so that the
+ * Transcription panel offers them before they are downloaded; a model fine-tuned by Seshat.jl from one of them is
+ * ported too. PP-OCRv6 [Medium] has no choice: Steps 3.2 to 3.4 of the Transcription panel read a VGSL specification,
+ * which it has none of.
+ */
+export const PORTED_MODELS: readonly IPortedModel[] = [
+	{ sha256: 'a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073', model_type: 'segmentation', label: 'default-segmentation', name: 'BLLA', choice: 'default' },
+	{ sha256: '227d10f15a936c2492105b7796a6152647c742f248af117856f417008eadbc9c', model_type: 'recognition', label: 'catmus-medieval-1.6.2', name: 'CATMuS Medieval 1.6.2', choice: 'catmus' },
+	{ sha256: '15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9', model_type: 'recognition', label: 'pp-ocrv6-medium', name: 'PP-OCRv6 [Medium]' },
+];
+
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */
 export const ATR_MODELS_COMMAND_ID = '_pollis.atr.models';
 
