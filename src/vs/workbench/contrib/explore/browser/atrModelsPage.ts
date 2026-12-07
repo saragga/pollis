@@ -127,11 +127,6 @@ interface IKnownModel {
 	readonly architectureHint?: string;
 	/** For Tesseract's layout analysis, which finds the lines by rules and was never trained: why it has no training, file or accuracy. */
 	readonly untrained?: string;
-	/**
-	 * For a model of Seshat.jl that the Transcription panel does not offer, as PP-OCRv6, listed whether its file is on this
-	 * computer or not: why the panel does not offer it.
-	 */
-	readonly notOffered?: string;
 	/** For a model whose file is not read for them: the characters it writes and its weights. */
 	readonly characters?: number;
 	readonly weights?: number;
@@ -501,7 +496,7 @@ function knownModels(): IKnownModel[] {
 			architectureHint: localize('atrModels.ppocrNetwork', "PP-OCRv6 as Kraken has it: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character"),
 			// Seshat.jl downloads it into pp-ocrv6-medium
 			folder: 'pp-ocrv6-medium',
-			notOffered: localize('atrModels.ppocrNotOffered', "Seshat.jl runs PP-OCRv6 in Julia, with the texts and positions Kraken 7.2 gives, but the Transcription panel does not offer it in Step 3.1: its Steps 3.2 to 3.4 read the VGSL specification of a model, which the file of PP-OCRv6 has none of. Kraken 7.1 or later runs it too, as Step 5.1 of the panel does with Kraken 7.2. Seshat.jl's model_path(:ppocr_medium) downloads its file into models/atr, as Zenodo Repository does from its record, where Published at leads"),
+			seshat: { recogniser: 'ppocr' },
 			lexicon: false,
 			// The codec of its file, read from the header of medium.safetensors, and its tensors, with BatchNorm's running statistics
 			characters: 1622,
@@ -789,12 +784,6 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, file: joinPath(seshatFolder(model), model.file), onComputer: false, known: model });
 		}
 	}
-	// The models of Seshat.jl the Transcription panel does not offer, as PP-OCRv6, when PollisATR does not hold them
-	for (const model of known.filter(candidate => candidate.notOffered)) {
-		if (!models.some(other => other.known === model)) {
-			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, onComputer: false, known: model });
-		}
-	}
 	// Tesseract: its layout analysis, part of Tesseract itself, with no file; and its recognition models, with those of
 	// tessdata_best Seshat.jl has downloaded, in its folder tesseract of models/atr, or, without a Cabinet, of its scratch space
 	for (const model of known.filter(candidate => candidate.engine === 'tesseract')) {
@@ -901,7 +890,6 @@ function rowTexts() {
 		whenFirstUsed: localize('atrModels.whenFirstUsed', "Downloaded When First Used"),
 		whenFirstUsedHint: localize('atrModels.whenFirstUsedHint', "Seshat.jl downloads the model the first time the Transcription panel runs it"),
 		notFound: localize('atrModels.notFound', "File Not Found"),
-		notDownloaded: localize('atrModels.notDownloaded', "Not Downloaded"),
 		notFoundHint: localize('atrModels.notFoundHint', "PollisATR keeps the model, but its file is no longer where it was loaded from"),
 		paperHint: localize('atrModels.paperHint', "Open the work that documents the model"),
 		model: localize('atrModels.modelSection', "Model"),
@@ -1010,7 +998,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		}
 	};
 	add(text.file, model.file?.fsPath);
-	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.whenFirstUsed}: ${text.tesseractFirstUsed}` : known?.notOffered ? `${text.notDownloaded}: ${known.notOffered}` : `${text.notFound}: ${text.notFoundHint}`);
+	add(text.onComputer, model.onComputer ? undefined : known?.seshat ? `${text.whenFirstUsed}: ${text.whenFirstUsedHint}` : tesseract ? `${text.whenFirstUsed}: ${text.tesseractFirstUsed}` : `${text.notFound}: ${text.notFoundHint}`);
 	add(text.vgsl, model.vgsl?.replace(/\{[^}]*\}/g, ''));
 	add(text.trained, known?.trained);
 	add(text.tesseractModels, model.downloaded?.join(', '));

@@ -18,7 +18,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.24"
+minimum = "0.1.26"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -84,6 +84,9 @@ key = "Kie2025a"
 
 [[references]]
 key = "PCVCC...2026a"
+
+[[references]]
+key = "Kie2026a"
 
 [[references]]
 separator = true
@@ -739,7 +742,7 @@ intro = "The model that finds the lines of writing on each page, and the order t
 [[steps.substeps]]
 id = "segmentationModel"
 title = "Model"
-intro = "The model that finds the lines: one of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model and those fine-tuned from it, as PollisATR lists them, or a model file loaded from this computer."
+intro = "The model that finds the lines: one of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model and those fine-tuned from it, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, so Steps 2.2 and 2.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 2.4, to check that `Seshat.jl` can run its layers."
 code = '''
 {{?segmenter=default}}segmenter_file, segmenter_name = model_path(:default_segmentation), "Default Segmentation Model";  # downloaded the first time (5 MB), then kept
 {{?segmenter=own}}{{?segmenterFile=@default}}error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
@@ -787,7 +790,10 @@ tooltip = "Zenodo Repository on the community ocr_models, where models Kraken ru
 [[steps.substeps]]
 id = "segmentationArchitecture"
 title = "Computation Graph (Architecture): VGSL"
-intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. If `Seshat.jl` cannot run one of the layers, the model cannot be loaded in Step 2.4."
+optional = true
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 2.4, it runs only for a model loaded with Load."
+runWhen = ["segmenter=own"]
+intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 2.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
 code = '''
 show_layers(segmenter_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
@@ -824,7 +830,10 @@ empty = "The layers show here once you click OK or run this step."
 [[steps.substeps]]
 id = "segmentationRules"
 title = "Input and Output Rules"
-intro = "What the model takes and gives, read from its file: each page scaled to a fixed height, in colour or in shades of grey; and the maps of the page it gives, one for each kind of object it finds, from which the lines are traced and put in reading order."
+optional = true
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 2.4, it runs only for a model loaded with Load."
+runWhen = ["segmenter=own"]
+intro = "What the model takes and gives, read from its file: each page scaled to a fixed height, in colour or in shades of grey; and the maps of the page it gives, one for each kind of object it finds, from which the lines are traced and put in reading order. For a model `Seshat.jl` ports to Julia, it only describes them; for a model loaded with Load, it runs before Step 2.4."
 code = '''
 write_rules_summary(joinpath(document_folder, "segmentation.rules.json"), segmenter_file; name = segmenter_name);  # shown under this code
 show_rules(segmenter_specification)  # the height and colours of its input, and the maps of its output
@@ -901,10 +910,12 @@ empty = "The model's row shows here once Step 2.4 has loaded its weights."
 [[steps.substeps]]
 id = "segmentationChecks"
 title = "Check the Weights"
-intro = "A test, in a box under the code. A: do the weights fit the layers of Step 2.2? The two are compared layer by layer and zipped together, even when they come from the same file and must fit."
+intro = "A test, in a box under the code. A: do the weights fit the network? For a model loaded with Load, the layers of Step 2.2; for a model `Seshat.jl` ports to Julia, the layers its file of Step 2.1 describes. The two are compared layer by layer and zipped together, even when they come from the same file and must fit."
 code = '''
-# A: do the weights fit the layers of Step 2.2? (They always do when both come from the same file.)
-segmenter_checks = check_model(segmenter, segmenter_vgsl; source = segmenter_weights, architecture = segmenter_file);
+# A: do the weights fit the network? The layers of Step 2.2 for a model loaded with Load, those of the file of Step 2.1
+# for a model Seshat.jl ports to Julia. (They always fit when both come from the same file.)
+{{?segmenter=own}}segmenter_checks = check_model(segmenter, segmenter_vgsl; source = segmenter_weights, architecture = segmenter_file);
+{{?segmenter!=own}}segmenter_checks = check_model(segmenter, segmenter_specification.vgsl; source = segmenter_weights, architecture = segmenter_file);
 show_checks(segmenter_checks)
 # The tests, shown under this code
 write_model_summary(joinpath(document_folder, "segmentation.model.json"), segmenter;
@@ -964,29 +975,35 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, and those fine-tuned from it, as PollisATR lists them, or a model file loaded from this computer."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, so Steps 3.2 and 3.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 3.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] has no VGSL code, so Step 3.2 is left out for it."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
+{{?recogniser=ppocr}}recogniser_file, recogniser_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}recogniser_name = basename(recogniser_file);
-{{?recogniser!=catmus|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
-{{?recogniser!=catmus|own}}recogniser_name = basename(recogniser_file);
+{{?recogniser!=catmus|ppocr|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|own}}recogniser_name = basename(recogniser_file);
 recogniser_specification = model_specification(recogniser_file);  # read from the file, without loading its weights
-println(recogniser_name, ": a ", recogniser_specification.task, " model, in ", basename(recogniser_file))
+println(recogniser_name, ": a ", recogniser_specification.task, " model (", recogniser_specification.architecture, "), in ", basename(recogniser_file))
 '''
 
 [[steps.substeps.inputs]]
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB), downloaded the first time, and the models fine-tuned from it. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
 value = "catmus"
 label = "Default Recognition Model"
 cite = "CPVCC...2024a"
+
+[[steps.substeps.inputs.options]]
+value = "ppocr"
+label = "PP-OCRv6 [Medium]"
+cite = "Kie2026a"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -1012,7 +1029,11 @@ tooltip = "Zenodo Repository on the community ocr_models, where models Kraken ru
 [[steps.substeps]]
 id = "recognitionArchitecture"
 title = "Computation Graph (Architecture): VGSL"
-intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. If `Seshat.jl` cannot run one of the layers, the model cannot be loaded in Step 3.4."
+optional = true
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 3.4, it runs only for a model loaded with Load."
+runWhen = ["recogniser=own"]
+when = "recogniser!=ppocr"
+intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 3.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
 code = '''
 show_layers(recogniser_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
@@ -1039,7 +1060,7 @@ okRuns = true
 tooltip = "A short code describing the network, as above. Left empty, the code stored in the model file you imported. OK runs this step and draws the layers."
 default = ""
 placeholder = "Left empty, the VGSL of the model file"
-when = "recogniser!=catmus"
+when = "recogniser!=catmus|ppocr"
 
 [[steps.substeps.views]]
 kind = "architecture"
@@ -1049,7 +1070,10 @@ empty = "The layers show here once you click OK or run this step."
 [[steps.substeps]]
 id = "recognitionRules"
 title = "Input and Output Rules"
-intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Character Set."
+optional = true
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 3.4, it runs only for a model loaded with Load."
+runWhen = ["recogniser=own"]
+intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Character Set. For a model `Seshat.jl` ports to Julia, it only describes them; for a model loaded with Load, it runs before Step 3.4. Step 3.6 tests the Model Character Set of every model."
 code = '''
 write_rules_summary(joinpath(document_folder, "recognition.rules.json"), recogniser_file; name = recogniser_name);  # shown under this code
 show_rules(recogniser_specification)  # the height and colours of its input, and its labels
@@ -1126,13 +1150,16 @@ empty = "The model's row shows here once Step 3.4 has loaded its weights."
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check the Weights"
-intro = "Three tests, each in its own box under the code. A: do the weights fit the layers of Step 3.2? B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
+intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 3.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 3.1 describes, and for PP-OCRv6 [Medium] the network of its size, tensor by tensor. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
-# A: do the weights fit the layers of Step 3.2? (They always do when both come from the same file.)
+# A: do the weights fit the network? The layers of Step 3.2 for a model loaded with Load, those of the file of Step 3.1
+# for a model Seshat.jl ports to Julia, and for PP-OCRv6 [Medium] the network of its size. (They fit when both come from the same file.)
 # B: is the file of the weights sound? Its list of characters must give one character to each output.
 # C: does the model character set hold every character of the document character set (Step 1.3)? One it lacks is never written.
 # C is left out when Step 1.3, which is optional, has not been run.
-model_checks = check_model(model, recogniser_vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
+{{?recogniser=own}}model_checks = check_model(model, recogniser_vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
+{{?recogniser!=own|ppocr}}model_checks = check_model(model, recogniser_specification.vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
+{{?recogniser=ppocr}}model_checks = check_model(model; text = alphabet_text, source = recogniser_weights);
 show_checks(model_checks)
 # The tests, shown under this code
 write_model_summary(joinpath(document_folder, "recognition.model.json"), model;

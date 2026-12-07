@@ -1064,16 +1064,23 @@ of \emph{layers}, each transforming the image a little, until the last one gives
 \begin{itemize}
   \item \textbf{Model} (2.1, 3.1): the \ui{Default Segmentation Model}, the file \file{blla.mlmodel} (\dcite{Kie2020a}{Kiessling (2020)}), downloaded from GitHub (5 MB) the first time and kept
     afterwards, or the \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}),
-    downloaded from Zenodo (16 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
+    downloaded from Zenodo (16 MB), or PP-OCRv6 [Medium] (\dcite{Kie2026a}{Kiessling (2026)}), downloaded from Zenodo
+    (64 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
     \file{.mlmodel} file, the format in which the models Kraken runs are published (\S\ref{sec:models-origin}), written in the box or chosen with
     \ui{OK} and \ui{Choose a Model...}. The choices are the models Seshat.jl ports to Julia, as PollisATR lists them, with the models Seshat.jl fine-tuned from them whose file is on this computer; \ui{Search Zenodo...} opens Zenodo Repository on the
     community \texttt{ocr\_models}, where models that Kraken runs are published, to download more. The grey name in the box is only an example;
     if the box is left empty, the code stops with an error asking for a file. Seshat.jl's \texttt{model\_specification}
     reads the model's file without loading its weights.
+
+    A model Seshat.jl ports to Julia (the Ported column of ATR Models) has been checked against Kraken's results, so
+    steps 2.2 and 2.3, or 3.2 and 3.3, only describe it: they are optional, and \ui{Run} leaves them out unless they are
+    chosen. A model loaded with \ui{Load} has not been checked, so they run before its weights are loaded in step 2.4 or
+    3.4. PP-OCRv6 [Medium] has no VGSL code, its network being of another kind, so step 3.2 is left out for it.
   \item \textbf{Computation Graph (Architecture): VGSL} (2.2, 3.2): the list of the model's layers, its
     \emph{architecture}, read from its file. The file describes the layers in VGSL, a short code in which, for example,
     Cr3,3,32 means a convolution and Lbx200 an LSTM. The code prints each layer in words beside its VGSL code, and
-    whether Seshat.jl can run it (\S\ref{sec:model-layers}); a model with a layer Seshat.jl cannot run cannot be loaded.
+    whether Seshat.jl can run it (\S\ref{sec:model-layers}); a model loaded with \ui{Load} with a layer Seshat.jl
+    cannot run cannot be loaded.
     The box \ui{VGSL Specification} lets you type a VGSL code of your own instead; its grey default is the code of the
     model chosen. \ui{OK}, or Enter, runs the step. Two windows then appear side by side above the code: the \ui{Layers
     List} and the \ui{Layers Diagram}, drawn from top to bottom, which scroll together. Each has a magnifying glass and a
@@ -1090,7 +1097,8 @@ of \emph{layers}, each transforming the image a little, until the last one gives
   \item \textbf{Input and Output Rules} (2.3, 3.3): what the model takes and gives, read from its file by
     \texttt{write\_rules\_summary}, in two windows side by side. \ui{Input}: the page, scaled to 1,800 pixels high in
     colour for the default line-finding model, or each line, cut out of the page along its outline, straightened along
-    its baseline and scaled to 120 pixels high in shades of grey for CATMuS Medieval. The output: for the line-finding
+    its baseline and scaled to 120 pixels high in shades of grey for CATMuS Medieval, or 96 pixels high in colour for
+    PP-OCRv6 [Medium]. The output: for the line-finding
     model, the \ui{Kinds of Object} it finds, one map of the page for each (the start and end of a line, the line, the
     block of text), from which the lines are traced and put in reading order; for a reading model, the \ui{Model
     Character Set}: every output of the model, the blank first, with its character, its Unicode code, its Unicode category
@@ -1136,8 +1144,9 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     \texttt{show\_checks}, one for the line-finding model, three for the reading model:
     \begin{enumerate}
       \item[(a)] \ui{A}, \textbf{Concordance Between Target Architecture and Implied Architecture from Weights}:
-        \emph{do the weights fit the layers of step 2.2 or 3.2?} The weights are compared with the VGSL code (the
-        model's own, or one you typed), layer by layer, starting with the size of the image the model takes. A layer
+        \emph{do the weights fit the network?} For a model loaded with \ui{Load}, the layers of step 2.2 or 3.2; for a
+        ported model, the layers its file describes, and for PP-OCRv6 [Medium] the network of its size, tensor by tensor.
+        The weights are compared with the VGSL code (the model's own, or one you typed), layer by layer, starting with the size of the image the model takes. A layer
         fits when it is of the same kind, does the same thing (with the same sizes and number of units) and has weights
         of the same sizes. When the weights come from the same file as the layers, as with the default models, they
         always fit: \texttt{check\_model}, given that file as \texttt{architecture}, says so (\texttt{same\_file}),
