@@ -1065,7 +1065,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
   \item \textbf{Model} (2.1, 3.1): the \ui{Default Segmentation Model}, the file \file{blla.mlmodel} (\dcite{Kie2020a}{Kiessling (2020)}), downloaded from GitHub (5 MB) the first time and kept
     afterwards, or the \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}),
     downloaded from Zenodo (16 MB), or PP-OCRv6 [Medium] (\dcite{Kie2026a}{Kiessling (2026)}), downloaded from Zenodo
-    (64 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
+    (64 MB), or CATMuS-Print [Large] (\dcite{GCR2023a}{Gabay, Clérice and Reul (2023)}), downloaded from Zenodo (23 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
     \file{.mlmodel} file, the format in which the models Kraken runs are published (\S\ref{sec:models-origin}), written in the box or chosen with
     \ui{OK} and \ui{Choose a Model...}. The choices are the models Seshat.jl ports to Julia, as PollisATR lists them, with the models Seshat.jl fine-tuned from them whose file is on this computer; \ui{Search Zenodo...} opens Zenodo Repository on the
     community \texttt{ocr\_models}, where models that Kraken runs are published, to download more. The grey name in the box is only an example;
@@ -1097,7 +1097,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
   \item \textbf{Input and Output Rules} (2.3, 3.3): what the model takes and gives, read from its file by
     \texttt{write\_rules\_summary}, in two windows side by side. \ui{Input}: the page, scaled to 1,800 pixels high in
     colour for the default line-finding model, or each line, cut out of the page along its outline, straightened along
-    its baseline and scaled to 120 pixels high in shades of grey for CATMuS Medieval, or 96 pixels high in colour for
+    its baseline and scaled to 120 pixels high in shades of grey for CATMuS Medieval and CATMuS-Print [Large], or 96 pixels high in colour for
     PP-OCRv6 [Medium]. The output: for the line-finding
     model, the \ui{Kinds of Object} it finds, one map of the page for each (the start and end of a line, the line, the
     block of text), from which the lines are traced and put in reading order; for a reading model, the \ui{Model
@@ -1178,7 +1178,8 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         the left: each pair of layers that fits slides into one column, and a pair that does not stops apart, framed in
         red. Once all are zipped, the links between the layers appear, a green wave runs along the network; the verdict
         is the line above the drawing. A click plays it again; if your system asks for reduced motion, the end is shown
-        at once.
+        at once. For a model without VGSL code, as PP-OCRv6 [Medium], \ui{A} draws nothing: its verdict says whether
+        every tensor of the file fits the network by its name and shape, and lists those that do not.
       \item \ui{B} shows the verdict on the reading model's character set, lists any outputs without a character or
         characters given outputs that do not exist, and shows the \ui{Model Character Set} again, its columns \ui{Label} and
         \ui{Character} centred.
@@ -1218,13 +1219,15 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         without reading the line again. \ui{Red Share}, 0.5 by default, is how much of a word's ink must be red for the
         word to count as red.
       \item[3.10] \textbf{Display and Save the Transcription}. Next to each lines file it saves the text read line by line
-        (\file{<lines file>.transcription.json}). In the folder \file{transcription} of the pages,
+        (\file{<lines file>.transcription.json}), always. In the folder \file{transcription} of the pages, it saves the
+        formats ticked, all by default: \ui{Plain Text}, \ui{LaTeX}, \ui{hOCR}, \ui{ALTO XML}, \ui{PAGE XML} and
+        \ui{Description of the Document}.
         \texttt{write\_transcription} saves it word by word in ALTO and PAGE XML, a file of each to a page
         (\file{<image>.alto.xml}, \file{<image>.page.xml}), with red words and crossed-out words marked as such: in
         ALTO, a \texttt{TextStyle} with \texttt{FONTCOLOR="FF0000"} named in \texttt{STYLEREFS}, or
         \texttt{STYLE="strikethrough"}; in PAGE, a \texttt{TextStyle} with \texttt{textColour="red"} or
         \texttt{strikethrough="true"}. In the same folder go all the pages in hOCR (\file{<image or folder>.hocr.html}),
-        the HTML that Kraken and Tesseract write, as plain text (\file{<image or folder>.txt}), a LaTeX file for
+        the HTML that Kraken writes, as plain text (\file{<image or folder>.txt}), a LaTeX file for
         printing (\file{<image or folder>.tex}), written by \texttt{write\_tex} for XeLaTeX or Tectonic, and the
         description of the document (\file{<image or folder>.description.json}), the path of each file printed as it
         is written: what step 1.1 wrote to
@@ -1298,9 +1301,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         Its files are kept in the folder \file{kraken-7.2}, in the \ui{Layout Format} of step 2.8, ALTO or PAGE. Besides: \ui{Another System's Transcription}
         of the same pages, as ALTO or PAGE files (from eScriptorium or Transkribus, for example) or text files, and
         \ui{Another Recognition Model}, a \file{.safetensors} or \file{.mlmodel} file, such as CATMuS-Print or a model
-        you trained further, read by Seshat.jl on the benchmark's lines; and Tesseract (\S\ref{sec:tesseract}), by the radio buttons of
-        \ui{Tesseract}: \ui{Tesseract (Smith, 2007)}, the model of tessdata\_best named in \ui{tessdata\_best Model} reading the
-        benchmark's lines, or \ui{Tesseract (Smith, 2009)}, the same model reading the lines its layout analysis finds.
+        you trained further, read by Seshat.jl on the benchmark's lines.
         Any may be given, or more than one.
       \item[5.2] \textbf{Lines and Instructions for the Vision-Language Models}, optional, run only before steps 5.3
         and 5.4, or by Run with step 5 chosen and its switch \ui{Vision-Language Models} on: a sample of the
@@ -1688,33 +1689,6 @@ of \texttt{segment} follows the Python libraries the model was made with (NumPy,
 and PyTorch; \S\ref{sec:models-origin}). One detail: one of the model's normalisations comes after an LSTM along the
 height, where PyTorch adds numbers in an order that depends on how many processor cores (\emph{threads}) it uses. The
 last digits of the result change with that order, so \texttt{segment} takes the number of threads to copy, 1 by default.
-
-\subsection{Tesseract}\label{sec:tesseract}
-Tesseract (\dcite{Smi2007a}{Smith (2007)}) is an engine of optical character recognition made for printed pages, written
-in C++, and the most widely used free one. In the Transcription panel it is a system of Step 5.1, measured against the
-benchmark beside the panel's own models, which Seshat.jl computes in Julia. It does both phases itself. Its \emph{layout analysis} finds the columns, blocks and lines
-of a page by rules with parameters, not by a network: it looks for the \emph{tab-stops} the page was set with, the
-edges that the lines of a column start or end at, deduces the columns from them, and puts the blocks in reading order
-(\dcite{Smi2009a}{Smith (2009)}). Its \emph{models} read each line with an LSTM network, as Kraken's do, and prefer the
-words of a lexicon, a list of the words of their language that each model holds. Its most accurate models, tessdata\_best,
-are 160, one for each of 123 languages and 37 scripts, all trained on 29 June 2017 on lines rendered in many fonts.
-
-Seshat.jl runs Tesseract with \texttt{Tesseract\_jll}, the build of Tesseract for Julia, through Tesseract's own library,
-in an extension loaded with \texttt{using Tesseract\_jll}. \texttt{TesseractSegmenter()} is the layout analysis alone, run
-without any model, in Step 5.1 when \ui{Tesseract (Smith, 2009)} is chosen: each line it finds has its baseline and the box around it, and each block of text is a region of its
-kind (text, heading, caption...). \texttt{load\_tesseract("lat")} is a model of tessdata\_best, downloaded the first time
-into the folder \file{tesseract} of \file{models/atr} in the Pollis Cabinet; several are read together when joined by
-\texttt{+}, as \texttt{"lat+ita"}. It reads each line alone, cut out of the page as the box around it, since the lines
-Seshat.jl cuts for the models Kraken runs are black outside the line, which Tesseract would take for ink; each character read
-comes with Tesseract's confidence. \texttt{tesseract\_specification} reads what the file of a model holds without
-Tesseract: its version, its network when the version gives it, its lexicon and its characters.
-
-Pollis runs Tesseract 5.1.0, of 1 March 2022, the newest version of \texttt{Tesseract\_jll}; the newest version of
-Tesseract, 5.5.5, of 26 November 2026, reads the same models with a better layout analysis. On the example's
-thirteenth-century pages, \texttt{lat} reads the lines of the benchmark with a character error rate of 56\%: its models
-were trained on printed Latin, without the abbreviations of manuscripts, and its layout analysis, made for print, finds
-52 pieces of line on a page of 31 lines. For a manuscript, the Default Segmentation Model and CATMuS Medieval are the better choice; Tesseract is
-for printed books, and for measuring the others against in Step 5.1.
 
 \subsection{What runs in Julia}
 Everything that runs the default line-finding model in Pollis is written in Julia, apart from one geometry library and
@@ -2433,6 +2407,7 @@ reading order to keep them apart.
 \dref{DS1979a}{Dawid, A.\,P. and Skene, A.\,M. (1979). Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm. \emph{Applied Statistics} 28(1), 20--28. \ddoi{10.2307/2346806}}
 \dref{Fis1997a}{Fiscus, J.\,G. (1997). A post-processing system to yield reduced word error rates: Recognizer Output Voting Error Reduction (ROVER). In \emph{1997 IEEE Workshop on Automatic Speech Recognition and Understanding Proceedings}, 347--354. IEEE. \ddoi{10.1109/ASRU.1997.659110}}
 \dref{GC2024b}{Gabay, S. and Clérice, T. (2024). CATMuS-Print [Large]. Recognition model trained with Kraken, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.10592716}}
+\dref{GCR2023a}{Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). \emph{Journal of Data Mining and Digital Humanities}, 2023(Dataset). \ddoi{10.46298/jdmdh.6492}}
 \dref{GFGS2006a}{Graves, A., Fernández, S., Gomez, F. and Schmidhuber, J. (2006). Connectionist Temporal Classification: Labelling Unsegmented Sequence Data with Recurrent Neural Networks. In \emph{Proceedings of the 23rd International Conference on Machine Learning}, 369--376. ACM Press. \ddoi{10.1145/1143844.1143891}}
 \dref{GLFBB...2009a}{Graves, A., Liwicki, M., Fernández, S., Bertolami, R., Bunke, H. and Schmidhuber, J. (2009). A Novel Connectionist System for Unconstrained Handwriting Recognition. \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 31(5), 855--868. \ddoi{10.1109/TPAMI.2008.137}}
 \dref{GLSML2019a}{Grüning, T., Leifert, G., Strauß, T., Michael, J. and Labahn, R. (2019). A two-stage method for text line detection in historical documents. \emph{International Journal on Document Analysis and Recognition (IJDAR)} 22(3), 285--302. \ddoi{10.1007/s10032-019-00332-1}}
@@ -2457,8 +2432,6 @@ reading order to keep them apart.
 \dref{PA2010a}{Pletschacher, S. and Antonacopoulos, A. (2010). The PAGE (Page Analysis and Ground-Truth Elements) Format Framework. In \emph{2010 20th International Conference on Pattern Recognition}, 257--260. IEEE. \ddoi{10.1109/ICPR.2010.72}}
 \dref{Pui2017a}{Puigcerver, J. (2017). Are Multidimensional Recurrent Layers Really Necessary for Handwritten Text Recognition? In \emph{2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR)}, 67--72. IEEE. \ddoi{10.1109/ICDAR.2017.20}}
 \dref{RSWP2018a}{Reul, C., Springmann, U., Wick, C. and Puppe, F. (2018). Improving OCR Accuracy on Early Printed Books by Utilizing Cross Fold Training and Voting. In \emph{2018 13th IAPR International Workshop on Document Analysis Systems (DAS)}, 423--428. IEEE. \ddoi{10.1109/DAS.2018.30}}
-\dref{Smi2007a}{Smith, R. (2007). An Overview of the Tesseract OCR Engine. In \emph{Ninth International Conference on Document Analysis and Recognition (ICDAR 2007)}, 2, 629--633. IEEE. \ddoi{10.1109/ICDAR.2007.4376991}}
-\dref{Smi2009a}{Smith, R.\,W. (2009). Hybrid Page Layout Analysis via Tab-Stop Detection. In \emph{2009 10th International Conference on Document Analysis and Recognition}, 241--245. IEEE. \ddoi{10.1109/ICDAR.2009.257}}
 \dref{Tor2025a}{Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. \ddoi{10.48550/arXiv.2503.22714}}
 \dref{VSPUJ...2017a}{Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.\,N., Kaiser, L. and Polosukhin, I. (2017). Attention Is All You Need. In \emph{NeurIPS}.}
 \dref{Whi2026a}{Whistler, K. (2026). Unicode Standard Annex \#15: Unicode Normalization Forms, revision 58, Unicode 18.0.0. The Unicode Consortium. \href{https://www.unicode.org/reports/tr15/tr15-58.html}{\color{pblue}unicode.org/reports/tr15/tr15-58.html}}

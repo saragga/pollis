@@ -646,6 +646,9 @@ export function stepViewJs(): string {
 			zipSame: localize('scaffoldViews.zipSame', "\u2713 The layers of the VGSL code and the weights come from the same file, so they fit: {0} layers."),
 			zipMatch: localize('scaffoldViews.zipMatch', "\u2713 The weights fit the layers of the VGSL code: all {0} layers."),
 			zipDiffer: localize('scaffoldViews.zipDiffer', "\u2717 The weights do not fit the layers of the VGSL code: {0} of {1} layers differ, framed in red."),
+			tensorsMatch: localize('scaffoldViews.tensorsMatch', "\u2713 The {0} tensors of the file fit the network of {1}, each by its name and shape."),
+			tensorsDiffer: localize('scaffoldViews.tensorsDiffer', "\u2717 {0} of the {1} tensors of the file do not fit the network of {2}:"),
+			tensorDiffers: localize('scaffoldViews.tensorDiffers', "{0}: the network has {1}, the file {2}"),
 			zipTarget: localize('scaffoldViews.zipTarget', "Target Architecture"),
 			zipTargetOf: localize('scaffoldViews.zipTargetOf', "from the VGSL Code"),
 			zipImplied: localize('scaffoldViews.zipImplied', "Implied Architecture"),
@@ -1688,7 +1691,9 @@ export function stepViewJs(): string {
 				// checks have both networks
 				var zipping = Array.isArray(checks.compared) && Array.isArray(checks.expected_layers);
 				view.querySelector('.check-concordance').hidden = !zipping;
-				if (zipping) { renderZip(view, model); }
+				// A network of its own kind, without VGSL code, has no diagram: its tensors are checked by name and shape
+				view.querySelectorAll('.check-concordance :is(.zip-scroll, .diagram-legend)').forEach(function(part) { part.hidden = !!model.architecture; });
+				if (zipping) { if (model.architecture) { renderTensors(view, model); } else { renderZip(view, model); } }
 				// Internal Consistency Appraisal, for a recognition model only
 				view.querySelector('.check-internal').hidden = segmenter;
 				if (!segmenter) { renderInternal(view, model); }
@@ -2234,6 +2239,27 @@ export function stepViewJs(): string {
 			status.textContent = verdict;
 			status.className = 'small zip-status ' + (good ? 'ok' : 'bad');
 			zipPlay(view);
+		}
+		// The tensors of a network without VGSL code against those of its file, by name and shape: the verdict, and each that differs
+		function renderTensors(view, model) {
+			var checks = model.checks;
+			var text = VIEW_TEXT.check;
+			var status = view.querySelector('.zip-status');
+			view.zipShown = undefined;
+			status.textContent = '';
+			var differing = checks.compared.filter(function(row) { return !row.matches; });
+			var good = !!checks.architecture_matches && !differing.length;
+			var verdict = document.createElement('div');
+			verdict.textContent = good
+				? fillText(text.tensorsMatch, { '0': numberText(checks.compared.length), '1': model.architecture })
+				: fillText(text.tensorsDiffer, { '0': numberText(differing.length), '1': numberText(checks.compared.length), '2': model.architecture });
+			status.appendChild(verdict);
+			differing.forEach(function(row) {
+				var line = document.createElement('div');
+				line.textContent = fillText(text.tensorDiffers, { '0': row.layer, '1': row.expected || text.none, '2': row.found || text.none });
+				status.appendChild(line);
+			});
+			status.className = 'small zip-status ' + (good ? 'ok' : 'bad');
 		}
 		// Plays the zip from apart: the halves zipped on the next frames, the rest once the last layer has zipped
 		function zipPlay(view) {

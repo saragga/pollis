@@ -18,7 +18,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.26"
+minimum = "0.1.27"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -89,6 +89,9 @@ key = "PCVCC...2026a"
 key = "Kie2026a"
 
 [[references]]
+key = "GCR2023a"
+
+[[references]]
 separator = true
 label = "Datasets"
 
@@ -116,12 +119,6 @@ key = "HS1997a"
 
 [[references]]
 key = "Kie2020a"
-
-[[references]]
-key = "Smi2007a"
-
-[[references]]
-key = "Smi2009a"
 
 [[references]]
 key = "MHCCC...2026a"
@@ -975,15 +972,16 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, so Steps 3.2 and 3.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 3.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] has no VGSL code, so Step 3.2 is left out for it."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, so Steps 3.2 and 3.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 3.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] has no VGSL code, so Step 3.2 is left out for it."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recogniser=ppocr}}recogniser_file, recogniser_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
+{{?recogniser=catmusPrint}}recogniser_file, recogniser_name = model_path(:catmus_print_large), "CATMuS-Print [Large]";  # downloaded from Zenodo the first time (23 MB), then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}recogniser_name = basename(recogniser_file);
-{{?recogniser!=catmus|ppocr|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
-{{?recogniser!=catmus|ppocr|own}}recogniser_name = basename(recogniser_file);
+{{?recogniser!=catmus|ppocr|catmusPrint|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|catmusPrint|own}}recogniser_name = basename(recogniser_file);
 recogniser_specification = model_specification(recogniser_file);  # read from the file, without loading its weights
 println(recogniser_name, ": a ", recogniser_specification.task, " model (", recogniser_specification.architecture, "), in ", basename(recogniser_file))
 '''
@@ -992,7 +990,7 @@ println(recogniser_name, ": a ", recogniser_specification.task, " model (", reco
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -1004,6 +1002,11 @@ cite = "CPVCC...2024a"
 value = "ppocr"
 label = "PP-OCRv6 [Medium]"
 cite = "Kie2026a"
+
+[[steps.substeps.inputs.options]]
+value = "catmusPrint"
+label = "CATMuS-Print [Large]"
+cite = "GCR2023a"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -1264,26 +1267,75 @@ default = "0.5"
 [[steps.substeps]]
 id = "save"
 title = "Display and Save the Transcription"
-intro = "Saves the text read line by line next to each lines file (`.transcription.json`), and in the folder `transcription` of the pages: word by word in ALTO and PAGE XML, a file to a page (`.alto.xml`, `.page.xml`), all the pages in hOCR (`.hocr.html`), as plain text (`.txt`) and in LaTeX (`.tex`), to print in a medieval font with the red words in red, and the description of the document (`.description.json`), each file's path printed as it is written. Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
+intro = "Saves the text read line by line next to each lines file (`.transcription.json`), always, and in the folder `transcription` of the pages, in the formats ticked: word by word in ALTO and PAGE XML, a file to a page (`.alto.xml`, `.page.xml`), all the pages in hOCR (`.hocr.html`), as plain text (`.txt`) and in LaTeX (`.tex`), to print in a medieval font with the red words in red, and the description of the document (`.description.json`), each file's path printed as it is written. Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
 code = '''
 # Beside each lines file, the text read on its lines, which the view under this code shows
 for (file, page, lines_read) in zip(lines_files, pages, predictions)
 	write_predictions(splitext(file)[1] * ".transcription.json", page, lines_read);
 end
-# In the folder transcription: ALTO and PAGE XML (a file to a page), hOCR, plain text and LaTeX. The LaTeX file in Junicode,
+# In the folder transcription, the formats ticked: ALTO and PAGE XML (a file to a page), hOCR, plain text and LaTeX
+formats = Symbol[];
+{{?saveTxt=yes}}push!(formats, :txt);
+{{?saveTex=yes}}push!(formats, :tex);
+{{?saveHocr=yes}}push!(formats, :hocr);
+{{?saveAlto=yes}}push!(formats, :alto);
+{{?savePage=yes}}push!(formats, :page);
+# The LaTeX file in Junicode,
 # and Pollis Medieval Supplement for the characters of CATMuS Medieval it lacks and for the abbreviation sign U+F1AC,
 # drawn as the 3 of Gothic hands, from the fonts of Pollis's documents; Junicode as installed when they are not there
 transcription_folder = joinpath(document_folder, "transcription");
 document_name = last(splitpath(document_path(source_path)));
 font_folder = joinpath(homedir(), ".pollis", "documents", "build", "fonts");
-write_transcription(transcription_folder, document_name, pages, predictions; files = lines_files,
+write_transcription(transcription_folder, document_name, pages, predictions; files = lines_files, formats,
 	language = document_description["language"],
 	tex = (; font = "Junicode-Regular.otf", supplement = "PollisMedievalSupplement-Regular.otf", supplement_characters = "\U107A5ᶞꞦ♡\uF1AC",
 		font_path = font_folder, fallback_font = "Junicode", right_to_left = base_direction === :R));
-# The description of the document (Step 1) and of the reading
-description = merge(document_description, Dict("lines" => "{{lines}}", "recognition_model" => recogniser_weights_name));
-write_description(joinpath(transcription_folder, document_name * ".description.json"), description);
+{{?saveDescription=yes}}# The description of the document (Step 1) and of the reading
+{{?saveDescription=yes}}description = merge(document_description, Dict("lines" => "{{lines}}", "recognition_model" => recogniser_weights_name));
+{{?saveDescription=yes}}write_description(joinpath(transcription_folder, document_name * ".description.json"), description);
 '''
+
+[[steps.substeps.inputs]]
+id = "saveTxt"
+label = "Plain Text (`.txt`)"
+kind = "checkbox"
+default = "yes"
+tooltip = "The text read on all the pages, each page under the name of its image, a line of writing to a line."
+
+[[steps.substeps.inputs]]
+id = "saveTex"
+label = "LaTeX (`.tex`)"
+kind = "checkbox"
+default = "yes"
+tooltip = "The text read, for XeLaTeX or Tectonic, to print in a medieval font with the words in red ink in red and those struck through struck through."
+
+[[steps.substeps.inputs]]
+id = "saveHocr"
+label = "hOCR (`.hocr.html`)"
+kind = "checkbox"
+default = "yes"
+tooltip = "All the pages in hOCR, the HTML that Kraken writes: each line with its box and baseline, each word with its box and confidence."
+
+[[steps.substeps.inputs]]
+id = "saveAlto"
+label = "ALTO XML (`.alto.xml`)"
+kind = "checkbox"
+default = "yes"
+tooltip = "A file to a page in ALTO XML, the text read word by word, each word and character with its outline and confidence, the words in red ink and those struck through marked as such."
+
+[[steps.substeps.inputs]]
+id = "savePage"
+label = "PAGE XML (`.page.xml`)"
+kind = "checkbox"
+default = "yes"
+tooltip = "A file to a page in PAGE XML, the text read word by word, each word and character with its outline and confidence, the words in red ink and those struck through marked as such."
+
+[[steps.substeps.inputs]]
+id = "saveDescription"
+label = "Description of the Document (`.description.json`)"
+kind = "checkbox"
+default = "yes"
+tooltip = "The description of the document: the source and licence of the pages, their language, script and period, the reference of the benchmark, the lines read and the recognition model."
 
 [[steps.substeps.views]]
 kind = "lineText"
@@ -1423,18 +1475,18 @@ title = "Trained ATR Models"
 optional = true
 optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run runs it, with Step 5 chosen."
 runFirst = false
-runWhen = ["reference!=none", "otherFile!=@default", "otherModel!=@default", "tesseract!=@default"]
+runWhen = ["reference!=none", "otherFile!=@default", "otherModel!=@default"]
 tableAfter = "reference"
 tableWhen = "reference=kraken"
 tableColumns = ["Task", "Model", "File in models/atr", "SHA-256"]
 tableCiteColumn = 2
-intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2, which `Seshat.jl` ports, or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, which only Kraken runs, or both, one after the other. Kraken prints the time each took, to compare with those of Steps 2.7 and 3.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print, a model you trained further or a model Tesseract runs (a `.traineddata` file), read on the benchmark's lines; or Tesseract, an engine of optical character recognition made for printed pages, in C++ (Smith, 2007), with a model of tessdata_best, reading the benchmark's lines or the lines its own layout analysis finds (Smith, 2009). Give any of them, or more than one."
+intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2 or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, both of which `Seshat.jl` ports, or the two, one after the other. Kraken prints the time each took, to compare with those of Steps 2.7 and 3.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print or a model you trained further, read on the benchmark's lines. Give any of them, or more than one."
 code = '''
-{{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}{{?tesseract=none}}error("Give the reference implementation, another system's transcription of the same pages, another recognition model or a model Tesseract runs, or more than one.")
+{{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}error("Give the reference implementation, another system's transcription of the same pages or another recognition model, or more than one.")
 systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
 {{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
 {{?reference=kraken}}# the recognition model reads them, written in the Layout Format of Step 2.8; once it ends, it prints the time it
-{{?reference=kraken}}# took. PP-OCRv6 [Medium] only Kraken runs: Seshat.jl has no port of it. Kraken runs in your own Python
+{{?reference=kraken}}# took. Seshat.jl ports CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] alike. Kraken runs in your own Python
 {{?reference=kraken}}# environment (pip install kraken==7.2): its kraken on the PATH, or ENV["SESHAT_KRAKEN"] = its path
 {{?reference=kraken}}{{?krakenProgram!=@default}}ENV["SESHAT_KRAKEN"] = expanduser(String(strip(raw"{{krakenProgram}}")));  # the kraken of your Python environment
 {{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_folder = joinpath(document_folder, "kraken-7.2");  # the files Kraken writes
@@ -1453,14 +1505,6 @@ systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
 {{?otherModel!=@default}}other_model = expanduser(String(strip(raw"{{otherModel}}")));  # read on the benchmark's lines
 {{?otherModel!=@default}}other_readings = model_readings(load_model(other_model), truth_pages; base_direction);
 {{?otherModel!=@default}}add_reading!(systems, line_systems, basename(other_model) * " (on the benchmark's lines)", other_readings);
-{{?tesseract!=none}}Pollis.packages("Tesseract_jll")  # Tesseract, installed only when it is chosen: it needs older libraries than many environments have
-{{?tesseract!=none}}tesseract_name = String(strip(raw"{{tesseractModel}}"));
-{{?tesseract!=none}}tesseract = load_tesseract(tesseract_name);  # downloaded from tessdata_best the first time, then kept
-{{?tesseract=recognition}}tesseract_readings = model_readings(tesseract, truth_pages);  # on the benchmark's lines
-{{?tesseract=recognition}}add_reading!(systems, line_systems, "Tesseract " * tesseract_name * " (on the benchmark's lines)", tesseract_readings);
-{{?tesseract=layout}}# On the lines Tesseract's layout analysis finds, which are not the benchmark's: measured page by page, not line by line
-{{?tesseract=layout}}tesseract_readings = model_readings(tesseract, truth_pages; segmenter = TesseractSegmenter());
-{{?tesseract=layout}}add_reading!(systems, "Tesseract " * tesseract_name * " (on its own lines)", tesseract_readings);
 '''
 
 [[steps.substeps.tableRows]]
@@ -1476,7 +1520,7 @@ when = "krakenModel=catmus|both"
 
 [[steps.substeps.tableRows]]
 cells = ["Recognition", "PP-OCRv6 [Medium]", "`pp-ocrv6-medium/medium.safetensors`", "15313b51…1ac9"]
-tooltip = "PP-OCRv6 [Medium]: the file of its record on Zenodo (doi:10.5281/zenodo.21788410), the recognition model Kraken runs by default from Kraken 7.3, downloaded by Seshat.jl the first time into models/atr/pp-ocrv6-medium of the Pollis Cabinet. Only Kraken runs it. SHA-256: 15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9"
+tooltip = "PP-OCRv6 [Medium]: the file of its record on Zenodo (doi:10.5281/zenodo.21788410), the recognition model Kraken runs by default from Kraken 7.3, downloaded by Seshat.jl the first time into models/atr/pp-ocrv6-medium of the Pollis Cabinet. Seshat.jl ports it to Julia, its results checked against Kraken's. SHA-256: 15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9"
 cite = "Kie2026a"
 when = "krakenModel=ppocr|both"
 
@@ -1501,7 +1545,7 @@ label = "Not Used"
 id = "krakenModel"
 label = "Recognition Model Run by Kraken"
 kind = "select"
-tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2: the model Steps 3 and 4 read with in Julia, so that the two engines compare on the same model. PP-OCRv6 [Medium]: the recognition model Kraken runs by default from Kraken 7.3, a network of convolutions and attention that Seshat.jl has no port of, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
+tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] are both models Seshat.jl ports, so that the two engines compare on the same model when it is the one chosen in Step 3.1. PP-OCRv6 [Medium]: the recognition model Kraken runs by default from Kraken 7.3, a network of convolutions and attention, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
 default = "catmus"
 when = "reference=kraken"
 
@@ -1542,44 +1586,12 @@ chooseFolderLabel = "Choose a Folder..."
 [[steps.substeps.inputs]]
 id = "otherModel"
 label = "Another Recognition Model"
-tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, or a model Tesseract runs, a .traineddata file, read on the lines of the benchmark. The grey name in the box is only an example."
+tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, read on the lines of the benchmark. The grey name in the box is only an example."
 default = ""
 placeholder = "another_recognition_model.safetensors"
 chooseLabel = "Choose a Model..."
-fileTypes = ["safetensors", "mlmodel", "traineddata"]
+fileTypes = ["safetensors", "mlmodel"]
 newRow = true
-
-[[steps.substeps.inputs]]
-id = "tesseract"
-label = "Tesseract"
-kind = "radio"
-tooltip = "Not Used: Tesseract is not compared. Tesseract (Smith, 2007): a model of tessdata_best, run by Tesseract, reads each line of the benchmark, cut out of its page as the box around it, measured line by line as the other systems are. Tesseract (Smith, 2009): Tesseract's layout analysis finds the lines, by rules, from the tab-stops the page was set with, and the model reads them, measured page by page, as they are not the benchmark's lines."
-default = "none"
-newRow = true
-
-[[steps.substeps.inputs.options]]
-value = "none"
-label = "Not Used"
-
-[[steps.substeps.inputs.options]]
-value = "recognition"
-label = "Tesseract (Smith, 2007)"
-cite = "Smi2007a"
-citeAsLabel = true
-
-[[steps.substeps.inputs.options]]
-value = "layout"
-label = "Tesseract (Smith, 2009)"
-cite = "Smi2009a"
-citeAsLabel = true
-
-[[steps.substeps.inputs]]
-id = "tesseractModel"
-label = "tessdata_best Model"
-tooltip = "The model of tessdata_best Tesseract reads with, named as Tesseract names it: a language, as lat (Latin), eng, deu_latf (German in Fraktur) or ita_old, or a script, as script/Latin, which reads every language written in it; several joined by +, as lat+ita."
-default = "lat"
-placeholder = "lat"
-when = "tesseract!=none"
 
 [[steps.substeps]]
 id = "visionLines"

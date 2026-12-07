@@ -1112,6 +1112,7 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: 'a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073', model_type: 'segmentation', label: 'default-segmentation', name: 'BLLA', choice: 'default' },
 	{ sha256: '227d10f15a936c2492105b7796a6152647c742f248af117856f417008eadbc9c', model_type: 'recognition', label: 'catmus-medieval-1.6.2', name: 'CATMuS Medieval 1.6.2', choice: 'catmus' },
 	{ sha256: '15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9', model_type: 'recognition', label: 'pp-ocrv6-medium', name: 'PP-OCRv6 [Medium]', choice: 'ppocr' },
+	{ sha256: '1ed39e732b26ccdd0f14b9abd3edc66c4b04a02e3d827d7f9e96a7fe7b585b64', model_type: 'recognition', label: 'catmus-print-large', name: 'CATMuS-Print [Large]', choice: 'catmusPrint' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */

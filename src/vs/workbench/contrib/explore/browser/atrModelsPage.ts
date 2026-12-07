@@ -423,7 +423,7 @@ function knownModels(): IKnownModel[] {
 	const manuscriptAndPrint = localize('atrModels.manuscriptAndPrint', "Manuscript and Print");
 	const printLanguages = [localize('atrModels.french', "French"), localize('atrModels.spanish', "Spanish"), localize('atrModels.german', "German"), localize('atrModels.english', "English"), localize('atrModels.corsican', "Corsican"), localize('atrModels.catalan', "Catalan"), localize('atrModels.latin', "Latin"), localize('atrModels.italian', "Italian")];
 	const printPeriod = localize('atrModels.printPeriod', "16th to 21st century");
-	const catmusPrint = (file: string, size: string, record: string, weights?: number): IKnownModel => ({
+	const catmusPrint = (file: string, size: string, record: string, weights?: number, ported?: Partial<IKnownModel>): IKnownModel => ({
 		file, kind: 'recognition', name: `CATMuS-Print [${size}]`, material: print, languages: printLanguages, script: latin, period: printPeriod,
 		// Its record says only that it was trained on the data of several projects, published as no corpus
 		source: 'Zenodo', url: `https://zenodo.org/records/${record}`, paper: 'GCR2023a',
@@ -431,6 +431,7 @@ function knownModels(): IKnownModel[] {
 		lexicon: false, year: 2024,
 		// Its tensors, counted by Seshat.jl's weight_tensors, for those counted
 		...(weights === undefined ? {} : { weights }),
+		...ported,
 	});
 	return [
 		{
@@ -510,7 +511,8 @@ function knownModels(): IKnownModel[] {
 			year: 2026,
 			yearHint: localize('atrModels.ppocrYear', "Published on Zenodo on 4 August 2026, its newest version; the recognition model Kraken runs by default since Kraken 7.3, of 4 December 2026. Pollis's default recognition model is CATMuS Medieval, which Seshat.jl runs"),
 		},
-		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716', 5721725),
+		// Seshat.jl downloads it into catmus-print-large
+		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716', 5721725, { bytes: 22874456, seshat: { recogniser: 'catmusPrint' } }),
 		catmusPrint('catmus-print-fondue-small-2024-01-31.mlmodel', 'Small', '10602307'),
 		catmusPrint('catmus-print-fondue-tiny-2024-01-31.mlmodel', 'Tiny', '10602357'),
 		...tesseractModels(),
@@ -859,7 +861,7 @@ function rowTexts() {
 		noLexicon: localize('atrModels.noLexicon', "A segmentation model reads no text, so it has no lexicon"),
 		kindGuessed: localize('atrModels.kindGuessed', "Read from the name of the file: PollisATR records the kind once the Transcription panel loads the model"),
 		yes: localize('atrModels.yes', "Yes"),
-		portedHint: localize('atrModels.portedYes', "Seshat.jl runs it in Julia, its results checked against Kraken's; Steps 2.1 and 3.1 of the Transcription panel offer it, PP-OCRv6 [Medium] aside"),
+		portedHint: localize('atrModels.portedYes', "Seshat.jl runs it in Julia, its results checked against Kraken's; Steps 2.1 and 3.1 of the Transcription panel offer it"),
 		notPortedHint: localize('atrModels.portedNo', "Seshat.jl does not run it as a checked port; a model Kraken runs can still be read in Julia through Load, in Steps 2.1 and 3.1 of the Transcription panel"),
 		no: localize('atrModels.no', "No"),
 		tesseractLexicon: localize('atrModels.tesseractLexicon', "Each model holds a list of the words of its language, which its reading prefers; Tesseract takes words of your own as well"),
@@ -1187,7 +1189,7 @@ function pageHtml(rows: number): string {
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
 			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to, with its newest version: Kraken or Tesseract, or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
-			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], and the models Seshat.jl fine-tuned from them"), filter: true, group: 'model' },
+			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskHint', "Segmentation for a model that finds the lines of a page, Recognition for one that reads each line"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "How it finds or reads the lines: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcription panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },

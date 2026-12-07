@@ -337,10 +337,12 @@ export function createStepFilesWiring(
 				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
 				// The checks of check_model, when the description has them, drawn above the model's windows
 				const checks = typeof record.checks === 'object' && record.checks !== null && !Array.isArray(record.checks) ? record.checks : null;
+				// The name of a network of its own kind, which has no VGSL code, as PP-OCRv6 [Medium]
+				const architecture = !record.vgsl && typeof record.architecture === 'string' && record.architecture ? record.architecture : null;
 				// The metadata of the weights: the model kept in PollisATR, with the models kept before, of its kind, in one table
 				const row = kind === 'weights' ? atrRecord(record.record, modelType) : undefined;
 				const models = row ? await commandService.executeCommand<readonly IAtrModelRecord[]>(ATR_MODELS_COMMAND_ID, row).catch(() => undefined) : undefined;
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, checks, metadata: tables(record.metadata) }, models: models ?? (row ? [row] : undefined), current: row?.sha256 ?? null, currentLabel: row?.label ?? null });
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, checks, architecture, metadata: tables(record.metadata) }, models: models ?? (row ? [row] : undefined), current: row?.sha256 ?? null, currentLabel: row?.label ?? null });
 			} else if (kind === 'rules') {
 				// What a model takes and gives, as write_rules_summary writes it: its input, and its character set or the kinds of
 				// object it finds

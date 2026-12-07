@@ -18,7 +18,7 @@ The rows of the ATR Models page are those of PollisATR, the database of the mode
 
 ## Using a Model in the Transcription Panel
 
-Steps 2.1 and 3.1 of the Transcription panel offer, as their choices, the models of their task marked Yes in the Ported column of the ATR Models page: BLLA in Step 2.1, CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] in Step 3.1, and the models `Seshat.jl` fine-tuned from them whose file is on this computer. For these, the panel's Steps 2.2 and 2.3, or 3.2 and 3.3, only describe the model. A model marked No is loaded there with Load, from its file, and those steps then check that `Seshat.jl` can run its layers before its weights are loaded; Search Zenodo... opens Zenodo Repository.
+Steps 2.1 and 3.1 of the Transcription panel offer, as their choices, the models of their task marked Yes in the Ported column of the ATR Models page: BLLA in Step 2.1, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium] and CATMuS-Print [Large] in Step 3.1, and the models `Seshat.jl` fine-tuned from them whose file is on this computer. For these, the panel's Steps 2.2 and 2.3, or 3.2 and 3.3, only describe the model. A model marked No is loaded there with Load, from its file, and those steps then check that `Seshat.jl` can run its layers before its weights are loaded; Search Zenodo... opens Zenodo Repository.
 
 A model marked File Not Found is one PollisATR keeps whose file has been moved or deleted since the Transcription panel loaded it.
 
