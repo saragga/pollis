@@ -1,7 +1,7 @@
 # Fine-Tune a Model Webview Configuration
-# A Time Arrow panel of Explore > Transcription, in six steps: the transcribed pages and how they are split, the base
-# model and the characters it lacks, the settings, the training (in a Julia process of its own, followed live), the
-# test on the pages held out, and the model saved where Transcription finds it.
+# A Time Arrow panel of Explore > Transcription, in six steps: the transcribed pages and their lines drawn at random for
+# training, validation and testing, the base model and the characters it lacks, the settings, the training (in a Julia
+# process of its own, followed live), the test on the lines held out, and the model saved where Transcription finds it.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/fineTune.data.ts
 # Run: npm run gulp compile-toml
@@ -17,7 +17,7 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.29"
+minimum = "0.1.30"
 
 [[wikis]]
 name = "Overview"
@@ -41,7 +41,7 @@ description = "The presets, optimisers, learning rate schedules, warmup, epochs,
 name = "Reading the Results"
 file = "fineTune/results.md"
 bundled = true
-description = "The table of epochs, the best epoch, the error rates on the pages held out, and the lines read better and worse"
+description = "The table of epochs, the best epoch, the error rates on the lines held out, and the lines read better and worse"
 
 [[references]]
 separator = true
@@ -86,7 +86,7 @@ key = "LH2019a"
 id = "data"
 part = "Data and Model"
 title = "Training Data"
-intro = "The pages the model learns from: page images with a transcription made by hand, in ALTO or PAGE files, which also give the lines. Some pages check the model after each epoch, and some can be kept out of the training altogether, to test it at the end."
+intro = "The pages the model learns from: page images with a transcription made by hand, in ALTO or PAGE files, which also give the lines. Their lines are drawn at random: some check the model after each epoch, some are kept out of the training altogether, to test it at the end, and the others train it."
 
 [[steps.substeps]]
 id = "pages"
@@ -117,40 +117,36 @@ chooseFolderLabel = "Choose a Folder..."
 
 [[steps.substeps]]
 id = "split"
-title = "Training, Validation and Held-Out Pages"
-intro = "The validation pages measure the error rates after each epoch, and the epoch with the lowest is the model kept. The held-out pages take no part in the training: Step 5 tests the model on them. The other pages train it. Without validation pages, a tenth of the training lines, drawn at random, validate."
+title = "Training, Validation and Held-Out Lines"
+intro = "The transcribed lines of all the pages, drawn at random. The validation lines measure the error rates after each epoch, and the epoch with the lowest is the model kept. The held-out lines take no part in the training: Step 5 tests the model on them. The other lines train it. The same seed draws the same lines."
 code = '''
-{{?pages=@default}}{{?validationPages=@default}}validation_names = ["UBL_Ms758_230r"];
-{{?pages=@default}}{{?heldOutPages=@default}}held_out_names = ["UBL_Ms758_230v", "UBL_Ms758_231r"];
-{{?pages!=@default}}{{?validationPages=@default}}validation_names = String[];
-{{?pages!=@default}}{{?heldOutPages=@default}}held_out_names = String[];
-{{?validationPages!=@default}}validation_names = split(raw"{{validationPages}}", r"[,;\s]+"; keepempty = false);
-{{?heldOutPages!=@default}}held_out_names = split(raw"{{heldOutPages}}", r"[,;\s]+"; keepempty = false);
-unknown_names = setdiff([validation_names; held_out_names], page_stem.(page_xml));
-isempty(unknown_names) || error("Not among the pages of Step 1.1: ", join(unknown_names, ", "))
-validation_files = filter(file -> page_stem(file) in validation_names, page_xml);
-held_out_files = filter(file -> page_stem(file) in held_out_names, page_xml);
-training_files = filter(file -> !(file in validation_files || file in held_out_files), page_xml);
-isempty(training_files) && error("No page is left to train on: name fewer validation or held-out pages.")
-println("Training: ", join(page_stem.(training_files), ", "))
-println("Validation: ", isempty(validation_files) ? "a tenth of the training lines, at random" : join(page_stem.(validation_files), ", "))
-println("Held out: ", isempty(held_out_files) ? "none, so Step 5 has nothing to test on" : join(page_stem.(held_out_files), ", "))
+using Random
+# Each line a pair of its page file and its number on the page, drawn from the lines with a transcription
+drawn_lines = draw_lines(page_xml; validation = {{validationShare}} / 100, held_out = {{heldOutShare}} / 100, rng = Xoshiro({{seed}}));
+write(joinpath(run_folder, "lines.json"), Seshat.JSON.json(Dict("seed" => {{seed}}, "lines" =>
+	[Dict("page" => basename(page), "line" => line, "set" => string(set)) for set in keys(drawn_lines) for (page, line) in drawn_lines[set]])));
+println(sum(length, drawn_lines), " transcribed lines: ", length(drawn_lines.training), " to train on, ", length(drawn_lines.validation),
+	" to validate on, ", length(drawn_lines.held_out), " held out")
+println("Held out, by page: ", join(["$(page_stem(file)) $(count(line -> first(line) == file, drawn_lines.held_out))" for file in page_xml], ", "))
 '''
 
 [[steps.substeps.inputs]]
-id = "validationPages"
-label = "Validation Pages"
-tooltip = "The names of the pages that check the model after each epoch, without their extension, separated by commas. Left empty, the example's page 230r with the example; with your own pages, a tenth of the training lines, drawn at random."
-default = ""
-placeholder = "UBL_Ms758_230r"
+id = "validationShare"
+label = "Validation Lines (%)"
+tooltip = "The share of the transcribed lines, in percent, that check the model after each epoch, drawn at random; at least one line."
+default = "10"
 
 [[steps.substeps.inputs]]
-id = "heldOutPages"
-label = "Held-Out Pages"
-tooltip = "The names of the pages kept out of the training, without their extension, separated by commas, for Step 5 to test the model on. Left empty, the example's pages 230v and 231r with the example; with your own pages, none."
-default = ""
-placeholder = "UBL_Ms758_230v, UBL_Ms758_231r"
-newRow = true
+id = "heldOutShare"
+label = "Held-Out Lines (%)"
+tooltip = "The share of the transcribed lines, in percent, kept out of the training for Step 5 to test the model on, drawn at random. 0 holds out none, and Step 5 has nothing to test on."
+default = "10"
+
+[[steps.substeps.inputs]]
+id = "seed"
+label = "Seed"
+tooltip = "The number that starts the random draw of the lines: the same seed draws the same lines, so that two base models or two settings can be compared on the same lines."
+default = "1"
 
 [[steps]]
 id = "base"
@@ -234,7 +230,7 @@ id = "characters"
 title = "Characters"
 intro = "The characters of the training texts that the base model has no label for, and so can never write. The model can be given a label for each, or keep only the characters of the training texts."
 code = '''
-model_lacks = missing_characters(base_model, training_files);  # the characters of the training texts without a label
+model_lacks = missing_characters(base_model, drawn_lines.training);  # the characters of the training texts without a label
 println(isempty(model_lacks) ? "The model has a label for every character of the training texts." :
 	string(length(model_lacks), " characters of the training texts without a label: ", join(model_lacks, " ")))
 {{?resize=union}}training_resize = :union;  # a label added for each
@@ -272,7 +268,7 @@ id = "preset"
 title = "Preset"
 intro = "Few Pages: 10 epochs in batches of 8 lines, the learning rate rising over the first epoch and falling along a cosine, as suits a few pages. Kraken's Defaults: the settings Kraken trains the base model with, made for large corpora, which can take many hours. Settings of Your Own: Steps 3.2 and 3.3."
 code = '''
-training_line_count = sum(file -> count(line -> !isempty(strip(line.text)), read_page(file).lines), training_files);  # the lines transcribed of the training pages
+training_line_count = length(drawn_lines.training);  # the training lines of Step 1.2
 {{?preset=few}}training_settings = Dict{Symbol, Any}(:epochs => 10, :batch_size => 8, :warmup => cld(training_line_count, 8), :schedule => :cosine);
 {{?preset=kraken}}training_settings = Dict{Symbol, Any}();  # the base model's own: Kraken's defaults for it
 {{?preset=own}}training_settings = Dict{Symbol, Any}();  # filled by Steps 3.2 and 3.3
@@ -474,13 +470,13 @@ intro = "The training runs in a Julia process of its own, so that the Julia REPL
 id = "start"
 title = "Start"
 runFirst = false
-intro = "Starts the training with the pages of Step 1, the model of Step 2 and the settings of Step 3, starting again from the base model."
+intro = "Starts the training with the lines of Step 1, the model of Step 2 and the settings of Step 3, starting again from the base model."
 code = '''
 @isdefined(training_process) && process_running(training_process) && error("A training is running: stop it first (Step 4.3).")
 using Serialization
 foreach(rm, filter(isfile, joinpath.(run_folder, ["progress.json", "best.safetensors", "training.log"])))
 training_keywords = merge(training_settings, Dict{Symbol, Any}(:resize => training_resize, :label => training_label, :languages => training_languages));
-serialize(joinpath(run_folder, "training.jls"), (base = base_file, pages = training_files, validation = validation_files, keywords = training_keywords));
+serialize(joinpath(run_folder, "training.jls"), (base = base_file, lines = drawn_lines.training, validation = drawn_lines.validation, keywords = training_keywords));
 training_script = joinpath(run_folder, "train.jl");
 write(training_script, """
 using Seshat, Serialization, Random
@@ -488,7 +484,7 @@ Base.exit_on_sigint(false)  # Stop interrupts the training, which keeps the mode
 job = deserialize(joinpath(@__DIR__, "training.jls"))
 progress = training_progress(@__DIR__)  # progress.json after each epoch, and best.safetensors, the best model so far
 try
-	fine_tune(load_model(job.base), job.pages; validation = job.validation, job.keywords..., rng = Xoshiro(1), on_epoch = progress)
+	fine_tune(load_model(job.base), job.lines; validation = job.validation, job.keywords..., rng = Xoshiro(1), on_epoch = progress)
 	progress(nothing, nothing; state = "finished")
 catch problem
 	progress(nothing, nothing; state = problem isa InterruptException ? "stopped" : "failed", message = sprint(showerror, problem))
@@ -539,21 +535,22 @@ end
 [[steps]]
 id = "test"
 part = "Results"
-title = "Test on the Held-Out Pages"
+title = "Test on the Held-Out Lines"
 optional = true
 runFirst = false
-optionalNote = "It needs held-out pages (Step 1.2)."
-intro = "Reads the held-out pages with the base model and with the model of the best epoch, and measures both against their transcription, on the lines it transcribes: the character and word error rates of each, then the lines one reads better than the other."
+optionalNote = "It needs held-out lines (Step 1.2)."
+intro = "Reads the held-out lines with the base model and with the model of the best epoch, and measures both against their transcription: the character and word error rates of each, then the lines one reads better than the other. A held-out line comes from a page trained on, in the same hand: the test measures how well the model reads more of these pages."
 code = '''
-isempty(held_out_files) && error("Step 1.2 holds out no page: name one or more under Held-Out Pages, and train again.")
+isempty(drawn_lines.held_out) && error("Step 1.2 holds out no line: give Held-Out Lines a share, and train again.")
 tuned_model = load_model(joinpath(run_folder, "best.safetensors"));  # the model of the best epoch, kept by Step 4
-# The lines transcribed of each page, by their numbers: an empty line of the transcription was not transcribed
-test_lines = Dict(page => findall(text -> !isempty(strip(text)), texts) for (page, texts) in page_readings(held_out_files));
-transcribed_only(reading) = Dict(page => texts[test_lines[page]] for (page, texts) in reading);
-test_truth = transcribed_only(page_readings(held_out_files));
+held_out_files = unique(first.(drawn_lines.held_out));  # the pages with held-out lines
+# The held-out lines of each page, by their numbers on the page
+test_lines = Dict(page_stem(read_page(file).image) => [line for (page, line) in drawn_lines.held_out if page == file] for file in held_out_files);
+held_out_only(reading) = Dict(page => texts[test_lines[page]] for (page, texts) in reading);
+test_truth = held_out_only(page_readings(held_out_files));
 test_systems = Pair{String, Any}[];
-add_reading!(test_systems, base_name, transcribed_only(model_readings(base_model, held_out_files)));
-add_reading!(test_systems, string(base_name, ", fine-tuned"), transcribed_only(model_readings(tuned_model, held_out_files)));
+add_reading!(test_systems, base_name, held_out_only(model_readings(base_model, held_out_files)));
+add_reading!(test_systems, string(base_name, ", fine-tuned"), held_out_only(model_readings(tuned_model, held_out_files)));
 compare_systems(joinpath(run_folder, "test.systems.json"), test_systems, test_truth);  # shown under this code
 # The lines with fewer or more character errors after the fine-tuning, the most improved first
 base_read, tuned_read = last(test_systems[1]), last(test_systems[2]);

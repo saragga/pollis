@@ -18,18 +18,19 @@ Fine-Tune a Model trains recognition models with `Seshat.jl`, a Julia package fo
 | **Transcribed pages** (`.xml`), or a folder of them | Read by Step 1.1 | ALTO or PAGE files, each giving the lines of a page with their outlines and text; the page image beside the file or in the folder above |
 | **Folder** `fine-tuning` | Step 1.1 | Beside the transcribed pages: the files of the run below |
 | `base.weights.json` | Step 2.2 | The base model's tensors and its row of the table of models |
-| `training.jls` | Step 4.1 | The base model's file, the training and validation pages and the settings, for the training process |
+| `lines.json` | Step 1.2 | The seed, and each transcribed line drawn: its page, its number on the page and its set (training, validation or held out) |
+| `training.jls` | Step 4.1 | The base model's file, the training and validation lines and the settings, for the training process |
 | `train.jl` | Step 4.1 | The script the training process runs |
 | `training.log` | The training process | What it prints: a line for each epoch, and any error |
 | `progress.json` | The training process, after each epoch | The state (training, finished, stopped or failed), each epoch's loss, error rates, learning rate and seconds, the best epoch, the lines trained and validated on, those left out, and the characters added and removed |
 | `best.safetensors` | The training process, after each best epoch | The model of the best epoch so far |
-| `test.systems.json` | Step 5 | The error rates of the base and fine-tuned models on the held-out pages |
+| `test.systems.json` | Step 5 | The error rates of the base and fine-tuned models on the held-out lines |
 | `tuned.weights.json` | Step 6 | The saved model's tensors and its row of the table of models |
 | **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name |
 
 ## The Example Pages of Fine-Tune a Model
 
-Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. With the example, folio 230r validates and folios 230v and 231r are held out, unless other pages are named in Step 1.2.
+Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. Step 1.2 draws the lines of the seven pages together.
 
 ## Key Functions of Seshat.jl in Fine-Tune a Model
 

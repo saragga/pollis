@@ -20,9 +20,9 @@ The best epoch is the epoch with the lowest CER on the validation lines, highlig
 
 A training line is left out when it has no text, when it is wider than the network can take, or when its text has more characters than the line has columns for the model to write them in. Training Progress gives their number. Characters added are those of the training texts the base model had no label for, given new labels when Characters Without a Label is Add a Label for Each or Only Those of the Training Texts. Characters removed are the base model's characters that no training text uses, removed with Only Those of the Training Texts. A character added is learnt only from the lines that have it, so a character seen a few times is read less reliably than one seen often.
 
-## Error Rates on the Held-Out Pages
+## Error Rates on the Held-Out Lines
 
-Step 5 reads the held-out pages with the base model and with the model of the best epoch, and Error Rates by System gives the CER and WER of each over the lines of those pages that the transcription transcribes, a line left empty being left out. These are the rates to report: the held-out pages took no part in the training nor in choosing the best epoch, where the validation rates of Training Progress chose the model and so tend to flatter it. The held-out rates measure how much the fine-tuning helps on further pages of the same kind. On pages of another hand or another period, the fine-tuned model can read worse than its base model.
+Step 5 reads the held-out lines with the base model and with the model of the best epoch, and Error Rates by System gives the CER and WER of each over those lines. These are the rates to report: the held-out lines took no part in the training nor in choosing the best epoch, where the validation rates of Training Progress chose the model and so tend to flatter it. A held-out line comes from a page whose other lines trained the model, in the same hand and ink, so the held-out rates measure how much the fine-tuning helps on further lines of those pages. The error rates of a few held-out lines vary with the lines drawn, as another Seed shows. On pages of another hand or another period, the fine-tuned model can read worse than its base model.
 
 ## Lines Read Better and Worse After Fine-Tuning
 
