@@ -17,7 +17,7 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.28"
+minimum = "0.1.29"
 
 [[wikis]]
 name = "Overview"
@@ -441,7 +441,7 @@ id = "augment"
 label = "Distort the Lines at Random"
 kind = "checkbox"
 default = "no"
-tooltip = "Each training line distorted at random before each step, as Kraken's --augment: half the lines are left as they are, the others warped, blurred, darkened or given noise, among other distortions. The validation lines are not distorted. Not for PP-OCRv6, whose lines are in colour: its training stops with an error."
+tooltip = "Each training line distorted at random before each step, as Kraken's --augment: half the lines are left as they are, the others warped, blurred, darkened or given noise, among other distortions. A line in colour, as PP-OCRv6 reads it, is distorted in its three channels alike, and its colour changed in brightness, contrast, saturation and hue. The validation lines are not distorted."
 
 [[steps.substeps]]
 id = "label"
