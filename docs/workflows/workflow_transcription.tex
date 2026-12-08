@@ -583,7 +583,7 @@ ordinary hands does not know the reversed letters. Kraken's four directions of w
 folder \file{mirrored} next to the pages; a page is turned again only when it is new, or has changed since it was last
 turned. The lines are then found on the turned page and taken from the left (\texttt{horizontal-lr}), and read from
 left to right (\texttt{base\_direction = :L}), like any page in the Latin alphabet: the letters now face the right
-way, and the text comes out in the order the writer wrote it. The lines file is still saved next to the original
+way, and the text comes out in the order the writer wrote it. A lines file is still saved next to the original
 page, and names the turned page, so that the lines and the text read are drawn in step 2.8's and step 3.10's windows on
 the page as it reads in a mirror.
 
@@ -1197,10 +1197,12 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     \begin{enumerate}
       \item[2.7] \textbf{Run the Model}: the model finds the lines of each page (\S\ref{sec:segmenter}), in the
         direction chosen in step 1.1.
-      \item[2.8] \textbf{Display and Save the Lines}: \ui{Layout Format}, \ui{ALTO} or \ui{PAGE}. The lines are saved
-        next to each image, as \file{<image>.alto.xml} or \file{<image>.page.xml}, files that eScriptorium and
-        Transkribus can open too, and the outline and baseline of every line are drawn on the page image as soon as the
-        file is saved.
+      \item[2.8] \textbf{Display and Save the Lines}: tick boxes, \ui{ALTO XML}, ticked by default, and \ui{PAGE XML}.
+        The lines are saved next to each image, in the folder of the document, in each format ticked, as
+        \file{<image>.alto.xml} and \file{<image>.page.xml}, files that eScriptorium and Transkribus can open too, and
+        the outline and baseline of every line are drawn on the page image. With no box ticked, no lines file is
+        written: the lines are drawn from a copy in ALTO in the hidden folder \file{.lines} of the pages, and step 3
+        reads the lines step 2.7 found all the same.
     \end{enumerate}
   \item \textbf{Recognition Phase}: reading the lines, with the smaller steps 3.1 to 3.6 as above, then:
     \begin{enumerate}
@@ -1218,8 +1220,9 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         line out again and measures the colour of each word on the strips of the line where the model read its letters,
         without reading the line again. \ui{Red Share}, 0.5 by default, is how much of a word's ink must be red for the
         word to count as red.
-      \item[3.10] \textbf{Display and Save the Transcription}. Next to each lines file it saves the text read line by line
-        (\file{<lines file>.transcription.json}), always. In the folder \file{transcription} of the pages, it saves the
+      \item[3.10] \textbf{Display and Save the Transcription}. Next to each page image, for the lines of step 2, or next to each
+        lines file, for the others, it saves the text read line by line (\file{<image>.transcription.json},
+        \file{<lines file>.transcription.json}), always. In the folder \file{transcription} of the pages, it saves the
         formats ticked, all by default: \ui{Plain Text}, \ui{LaTeX}, \ui{hOCR}, \ui{ALTO XML}, \ui{PAGE XML} and
         \ui{Description of the Document}.
         \texttt{write\_transcription} saves it word by word in ALTO and PAGE XML, a file of each to a page
@@ -1298,7 +1301,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         reads them, each with its file in \file{models/atr} and its SHA-256 checksum. What they read is measured against
         the benchmark beside the other systems; when step 3.7 read the benchmark's lines, CATMuS Medieval 1.6.2, run by
         Kraken 7.2, reads them too.
-        Its files are kept in the folder \file{kraken-7.2}, in the \ui{Layout Format} of step 2.8, ALTO or PAGE. Besides: \ui{Another System's Transcription}
+        Its files are kept in the folder \file{kraken-7.2}, in ALTO. Besides: \ui{Another System's Transcription}
         of the same pages, as ALTO or PAGE files (from eScriptorium or Transkribus, for example) or text files, and
         \ui{Another Recognition Model}, a \file{.safetensors} or \file{.mlmodel} file, such as CATMuS-Print or a model
         you trained further, read by Seshat.jl on the benchmark's lines.
@@ -2030,22 +2033,31 @@ runs can crash Julia. With Enzyme, the garbage collector is therefore switched o
 and frees memory after it. Mooncake gives the same gradient without that problem, but on CATMuS Medieval's lines it
 takes about ten times longer than Enzyme.
 
+\textbf{PP-OCRv6 [Medium]} is trained further with Kraken's settings for it:
+\begin{itemize}
+  \item the optimiser \texttt{KrakenMuon(5e-4)}, Kraken's AdamW+Muon: Muon for the weight matrices of the two
+    Transformer blocks of the neck, its learning rate scaled to match the size of AdamW's steps, and AdamW for the
+    other weights, with a weight decay of 0.01 except for the biases and the weights of the normalisations;
+  \item with \texttt{schedule = :cosine}, a learning rate of 0 at the first step, rising over \texttt{warmup} steps
+    (1,000 by default) and falling along a cosine to \texttt{cosine\_minimum} at the end of the training, the steps
+    counted as the epochs times the batches of all the training lines; with \texttt{:constant}, the same rate at every
+    step;
+  \item the loss of a batch the mean over its lines of each line's loss divided by its number of characters; 100
+    epochs and batches of 64 lines by default;
+  \item lines wider than 2,560 columns, or with more characters than an eighth of their columns, left out; each line
+    through the network at its own width, where Kraken pads the lines of a batch to the widest;
+  \item the batch normalisations keeping the means and variances they were trained with, their weights and biases
+    trained; the CTC loss alone, without that of the model's second head (NRTR), which reading does not use; and no
+    distortion of the lines yet.
+\end{itemize}
+Its backward pass is written for the network as it is laid out for reading, each batch normalisation folded into the
+convolution before it, and carries the gradient of each folded convolution back to the weight of the convolution and
+the weight and bias of its batch normalisation.
+
 \subsection{What \texttt{fine\_tune} leaves out}
 \texttt{fine\_tune} trains in one function, on the processor's threads, and returns the best model with a report of
-its epochs. Two options of training in PyTorch are not in it:
-
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}L@{}}
-\toprule
-\textbf{Option} & \textbf{What it does} \\
-\midrule
-Gradient accumulation & Adds up the gradients of several batches before taking a step, which has the effect of a larger
-  batch \\
-Muon & AdamW combined with Muon, another optimiser, which Optimisers.jl does not have \\
-\bottomrule
-\end{tabularx}
-\end{center}
-Texts written from right to left are put in order as in reading (\S\ref{sec:rtl}). Reading models with group
+its epochs. Gradient accumulation, which adds up the gradients of several batches before taking a step, with the
+effect of a larger batch, is not in it. Texts written from right to left are put in order as in reading (\S\ref{sec:rtl}). Reading models with group
 normalisation, such as CATMuS-Print's, are trained only with Seshat's own backward pass, which includes PyTorch's
 backward pass of group normalisation.
 
@@ -2095,9 +2107,49 @@ Two steps of AdamW & On those lines, one step after the other, with a weight dec
 Saving & CATMuS Medieval saved unchanged is its own file, byte for byte. Saved with two outputs added and every weight
   changed, it is read by Kraken (\S\ref{sec:models-origin}) with the same character set, VGSL code and metadata, and Kraken
   reads both lines of the page as Seshat does, its probabilities within $1.6\times10^{-6}$ of Seshat's \\
+PP-OCRv6 [Medium] & On the same two lines, its gradient within $5\times10^{-4}$ of the largest value of each tensor;
+  two steps of AdamW+Muon, the lengths of the gradients within a relative $10^{-4}$ of PyTorch's, and the change of each
+  weight within $10^{-3}$ of the largest change of its tensor. With the neck's dropout, on a line of folio 230v, the
+  gradient along a random direction of each part of the network against central differences of the loss: $-0.0313$
+  against $-0.0312$ and $-0.0316$ in the Transformer blocks, $-0.0949$ against $-0.0948$ and $-0.0944$ in the rest of
+  the neck, $0.00575$ against $0.00563$ and $0.00572$ in the head, and $-0.0232$ against $-0.0218$ and $-0.0202$ in the
+  backbone, where a loss in single precision makes the differences least precise \\
 \bottomrule
 \end{tabularx}
 \end{center}
+\textbf{A fault of PyTorch.} In PyTorch 2.14.0, the backward pass of \texttt{BatchNorm2d} on the processor (not on
+Apple's graphics, MPS) gives a wrong gradient of its input when the gradient of its output is laid out in memory
+otherwise than its input. In PP-OCRv6, the neck hands the batch normalisation of its local convolution such a gradient,
+so 204 of its 235 tensors get a wrong gradient in training, the whole backbone included: \texttt{ketos train} of
+PP-OCRv6 on the processor trains it with wrong gradients, and on MPS it does not. Seshat was checked against PyTorch on
+the processor with the gradient of each batch normalisation's output laid out as its input.
+
+\textbf{A fine-tuning on the example.} PP-OCRv6 [Medium] was fine-tuned on folios 228r to 229v of the example (141
+lines) by Seshat and by \texttt{ketos train -i}, with the same settings: 10 epochs, batches of 8 lines, AdamW+Muon at
+$5\times10^{-4}$, the cosine schedule with a warm-up of 18 steps, and \texttt{resize = :union}. Folio 230r (41 lines)
+was the validation page, from which each kept the model of its best epoch; folio 230v and the two transcribed lines of
+folio 231r (42 lines) were held out. Kraken ran on Apple's graphics, with batches of 2 lines and the gradients of 4
+added up before each step, since batches of 8 lines padded to 2,560 columns did not fit in 16~GB of memory, and with
+PyTorch's compiler switched off (\texttt{TORCHDYNAMO\_DISABLE=1}), since it failed on the last batch, of one line.
+Scored by Seshat on the same lines, the character error rates were:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L>{\raggedleft\arraybackslash}p{0.24\linewidth}>{\raggedleft\arraybackslash}p{0.2\linewidth}@{}}
+\toprule
+\textbf{Model} & \textbf{Validation, folio 230r} & \textbf{Held out} \\
+\midrule
+PP-OCRv6 [Medium], as published & 4.71\% (111 characters) & 4.77\% (107) \\
+Fine-tuned by Seshat, epoch 5 & 4.28\% (101) & 3.57\% (80) \\
+Fine-tuned by Kraken, epoch 8 & 5.68\% (134) & 4.63\% (104) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Both fine-tuned models learned the edition's spellings, \emph{u} where the published model read \emph{v} (12 times on
+folio 230r, then none) and \emph{i} where it read \emph{j} (6 times, then none), and both dropped more tildes, the marks
+of abbreviation: 14 (Seshat's) and 10 (Kraken's), against 3. Seshat's model added more spaces (13, against 5);
+Kraken's made more small misreadings, such as \emph{m} for \emph{i}, \emph{l} for \emph{h} and \emph{g} for \emph{t},
+reading 20 lines of folio 230r worse than the published model and 10 better. Seshat took 105 minutes on 4 threads of an
+Apple M4, Kraken 38.5 minutes on its graphics.
+
 The first \texttt{fine\_tune} of a session takes about 10 seconds longer, while Julia compiles the backward pass; after
 that, the gradient on the two lines takes 0.8 seconds. With Enzyme, the first takes about two minutes longer, while
 Enzyme compiles the gradient of the network, and after that a batch of 8 lines takes about 10 to 12 seconds on 8
@@ -2317,6 +2369,9 @@ reading order to keep them apart.
 \midrule
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Transcribe a Document...} & Opens the Transcription page, with its five steps
   (\S\ref{sec:pollis}) \\
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune a Model...} & Opens Fine-Tune a Model: a recognition model trained
+  further on transcribed pages, in a Julia process of its own, followed epoch by epoch, tested on held-out pages and
+  saved where Transcription's Step 3.1 offers it \\
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & Opens the Training Corpora page: the collections
   of transcribed pages of \S\ref{sec:training}, each opening at its source \\
 \ui{Help}\gt\ui{Documentation}\gt\ui{Drill-downs}\gt\ui{Automatic Transcription} & Opens this drill-down \\

@@ -1,0 +1,50 @@
+# Overview
+
+## What Fine-Tune a Model Does
+
+Fine-Tune a Model, in Explore > Transcription, trains a recognition model further on pages transcribed by hand, so that it reads their hand, their abbreviations and their way of transcribing better. It works in six steps. Step 1, Training Data, takes the transcribed pages and splits them into training, validation and held-out pages. Step 2, Base Model, chooses the model the training starts from and lists the characters of the training texts it cannot write. Step 3, Settings, chooses a preset or settings of one's own. Step 4, Training, runs the training in a Julia process of its own and follows it epoch by epoch. Step 5 tests the fine-tuned model on the held-out pages against the base model, and Step 6 saves it where the Transcription panel finds it. The code of every step runs in the Julia REPL with the package `Seshat.jl`, which reads and trains Kraken's recognition models in Julia, without Python.
+
+## Why Fine-Tune a Recognition Model
+
+A recognition model reads best the kind of writing it was trained on. A model trained on many manuscripts, such as CATMuS Medieval ([Pinche et al. (2026)](#ref-PCVCC...2026a)), trained on the CATMuS Medieval dataset ([Clérice et al. (2024)](#ref-CPVCC...2024a)), reads a new manuscript fairly well, but its errors gather on the letter forms, abbreviations and signs particular to that hand or scribe. A few pages of the same manuscript transcribed by hand are often enough to teach the model those, because the model already knows how to read; the training only adjusts its weights. Fine-tuning starts from the weights of a trained model, where training from scratch starts from random weights and needs far more lines. Kraken, the text recognition engine whose model files `Seshat.jl` reads, trains models this way with its command `ketos train` and the option `--load` ([Kiessling (2019)](#ref-Kie2019a)).
+
+## Training, Validation and Held-Out Pages in Fine-Tune a Model
+
+Step 1.2 splits the pages of Step 1.1 into three sets. The training pages are those whose lines the model learns from. The validation pages are read after each epoch, and their character error rate decides which epoch's model is kept: the training never learns from them, but it chooses by them. The held-out pages take no part in the training at all, so Step 5 can measure the fine-tuned model on pages that neither trained nor chose it. Pages are named without their extension, as the names of their files. Without validation pages, a tenth of the training lines, drawn at random, serves as validation. Without held-out pages, Step 5 has nothing to test on.
+
+## The Base Model and Its Characters in Fine-Tune a Model
+
+Step 2.1 offers the recognition models that `Seshat.jl` ports to Julia, the Default Recognition Model (CATMuS Medieval 1.6.2), PP-OCRv6 [Medium] ([Kiessling (2026)](#ref-Kie2026a)) and CATMuS-Print [Large] ([Gabay, Clérice and Reul (2023)](#ref-GCR2023a)), then the models fine-tuned from them that PollisATR lists, then Load, for a model file on the computer. Step 2.2, optional, shows the base model's row of the table of models. Step 2.3 lists the characters of the training texts the base model has no label for: a model can only write the characters of its labels. Add a Label for Each gives the model a new output for each, Only Those of the Training Texts keeps only the characters the training texts use, and Stop ends the training with an error.
+
+## Training in a Julia Process of Its Own
+
+Step 4.1, Start, writes the pages, the base model and the settings to the folder `fine-tuning` beside the pages, with a short script, `train.jl`, and starts it in a new Julia process, with as many threads as the computer has cores. The Julia REPL stays free while the training runs, and closing the panel does not stop it. After each epoch, the training process writes `progress.json`, which the table of Step 4.2 follows by itself, and, when the epoch is the best so far, its model, `best.safetensors`. What the process prints, the line of each epoch and any error, goes to `training.log`. Starting again removes the files of the earlier run and starts from the base model.
+
+## Stopping a Training and the Best Model So Far
+
+Step 4.3, Stop, interrupts the training process at its next step. The process marks the training stopped in `progress.json` and ends. Because each best epoch's model is written as soon as that epoch ends, the model of the best epoch so far stays in `best.safetensors`, and Steps 5 and 6 can test and save it as they would after a training that finished. A training also ends by itself: after its number of epochs, or, without one, once the validation has not improved for the number of epochs of Patience.
+
+## Testing the Fine-Tuned Model on the Held-Out Pages
+
+Step 5 reads the held-out pages twice, with the base model and with the model of the best epoch, and measures both readings against their transcription, on the lines it transcribes: a line left empty in the transcription was not transcribed, and is left out with the character error rate (CER) and word error rate (WER). The table Error Rates by System shows the two side by side. The step then prints the lines whose number of character errors changed, the lines read better first, each with what the base model read, what the fine-tuned model read and the transcription. Step 5 runs only when it is run, and never starts the training again.
+
+## Saving the Fine-Tuned Model and Using It in Transcription
+
+Step 6 copies the model of the best epoch to the folder of models, `models/atr` of the Pollis Cabinet, under the Model Name given, as a `.safetensors` file, and adds its row to the table of recognition models of PollisATR. Its metadata records the base model, the training pages and their languages, and the label of the training after the base model's label, as `catmus-medieval-1.6.2:fine-tuned`. Because it is fine-tuned from a model `Seshat.jl` ports to Julia, PollisATR marks it ported, and the Transcription panel offers it in Step 3.1, as Fine-Tune a Model offers it in Step 2.1, to be fine-tuned again. A model of the same name is never overwritten.
+
+## References
+
+<a id="ref-CPVCC...2024a"></a>Clérice, T., Pinche, A., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S., O'Connor, P., Haverals, W., Kestemont, M., Vandyck, C. and Kiessling, B. (2024). CATMuS Medieval: A Multilingual Large-Scale Cross-Century Dataset in Latin Script for Handwritten Text Recognition and Beyond. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 174–194. Springer Nature Switzerland. [doi:10.1007/978-3-031-70543-4_11](https://doi.org/10.1007/978-3-031-70543-4_11)
+
+<a id="ref-GCR2023a"></a>Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). *Journal of Data Mining and Digital Humanities*, 2023(Dataset). [doi:10.46298/jdmdh.6492](https://doi.org/10.46298/jdmdh.6492)
+
+<a id="ref-Kie2019a"></a>Kiessling, B. (2019). Kraken - a Universal Text Recognizer for the Humanities. In *Digital Humanities 2019 (DH2019)*, Utrecht. DataverseNL. [doi:10.34894/z9g2ex](https://doi.org/10.34894/z9g2ex)
+
+<a id="ref-Kie2026a"></a>Kiessling, B. (2026). PP-OCRv6 (medium) multilingual handwritten and printed text recognition model. Recognition model trained with Kraken, Apache-2.0. Zenodo. [doi:10.5281/zenodo.21788410](https://doi.org/10.5281/zenodo.21788410)
+
+<a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
+
+## See Also
+- [Factsheet](factsheet.md)
+- [Settings](settings.md)
+- [Reading the Results](results.md)

@@ -933,36 +933,59 @@ intro = "The model marks every point of the page with how likely it is to lie on
 code = '''
 # The lines file of each page names the image the lines were found on
 segmentations = segment_pages(segmenter, image_files, page_images; text_direction);
+# The pages with the lines found, kept in memory for Step 3, whether or not Step 2.8 saves them
+found_pages = [Page(abspath(joinpath(dirname(file), s.image)), s.width, s.height, s.lines) for (file, s) in zip(image_files, segmentations)];
 '''
 
 [[steps.substeps]]
 id = "saveLines"
 title = "Display and Save the Lines"
 sets = "lines=find"
-intro = "Saves the lines of each page in a file next to its image, in ALTO or PAGE, two standard formats that other transcription tools also read, and draws them on the page."
+intro = "Saves the lines of each page in the formats ticked, a file to a page next to its image, in the folder of the document: ALTO (`.alto.xml`) and PAGE XML (`.page.xml`), two standard formats that other transcription tools also read. The lines are drawn on the page. With no format ticked, no lines file is written, only a copy of the lines to draw them, in the hidden folder `.lines` of the pages; Step 3 reads the lines Step 2.7 found all the same."
 code = '''
-lines_files = write_lines(image_files, segmentations; format = :{{format}});  # beside each page, as .{{format}}.xml
+# The formats ticked, a file of lines to a page, next to its image in the folder of the document; none, no file
+lines_files = nothing;
+{{?saveLinesPage=yes}}lines_files = write_lines(image_files, segmentations; format = :page);  # as name.page.xml
+{{?saveLinesAlto=yes}}lines_files = write_lines(image_files, segmentations; format = :alto);  # as name.alto.xml
+{{?saveLinesAlto=no}}{{?saveLinesPage=no}}# With no format ticked, the lines only to draw them on the page, in the hidden folder .lines of the pages
+{{?saveLinesAlto=no}}{{?saveLinesPage=no}}for (file, s) in zip(image_files, segmentations)
+{{?saveLinesAlto=no}}{{?saveLinesPage=no}}	drawing = joinpath(dirname(file), ".lines", splitext(basename(file))[1] * ".alto.xml");
+{{?saveLinesAlto=no}}{{?saveLinesPage=no}}	mkpath(dirname(drawing));
+{{?saveLinesAlto=no}}{{?saveLinesPage=no}}	write_alto(drawing, Segmentation(joinpath("..", s.image), s.width, s.height, s.lines, s.kinds, s.regions, s.line_regions));
+{{?saveLinesAlto=no}}{{?saveLinesPage=no}}end
 '''
 
 [[steps.substeps.inputs]]
-id = "format"
-label = "Layout Format"
-kind = "radio"
-tooltip = "ALTO saves as name.alto.xml, PAGE as name.page.xml, after the image's name. Step 3 reads either."
-default = "alto"
+id = "saveLinesAlto"
+label = "ALTO XML (`.alto.xml`)"
+kind = "checkbox"
+default = "yes"
+tooltip = "The lines of each page in ALTO XML, saved as name.alto.xml after the image's name: each line with its baseline and outline, and the blocks of text."
 
-[[steps.substeps.inputs.options]]
-value = "alto"
-label = "ALTO"
-
-[[steps.substeps.inputs.options]]
-value = "page"
-label = "PAGE"
+[[steps.substeps.inputs]]
+id = "saveLinesPage"
+label = "PAGE XML (`.page.xml`)"
+kind = "checkbox"
+default = "no"
+tooltip = "The lines of each page in PAGE XML, saved as name.page.xml after the image's name: each line with its baseline and outline, and the blocks of text."
 
 [[steps.substeps.views]]
 kind = "layout"
-file = "{{page:stem}}.{{format}}.xml"
+file = "{{page:stem}}.alto.xml"
+when = "saveLinesAlto=yes"
 empty = "The lines show here, drawn on the page, once this step has saved them."
+
+[[steps.substeps.views]]
+kind = "layout"
+file = "{{page:stem}}.page.xml"
+when = "saveLinesAlto=no&saveLinesPage=yes"
+empty = "The lines show here, drawn on the page, once this step has saved them."
+
+[[steps.substeps.views]]
+kind = "layout"
+file = "{{page:dir}}/.lines/{{page:name}}.alto.xml"
+when = "saveLinesAlto=no&saveLinesPage=no"
+empty = "The lines show here, drawn on the page, once this step has run."
 
 [[steps]]
 id = "recognition"
@@ -1189,7 +1212,8 @@ code = '''
 {{?lines=own}}source_lines = expanduser(raw"{{linesFile}}");  # a lines file, or a folder of them
 {{?lines=own}}{{?linesFile=@default}}example_document(:leipzig_ms758, dirname(source_lines));  # the example's pages and their ground truth, whose lines these are, downloaded the first time
 {{?lines=own}}lines_files = page_files(source_lines; extensions = (".xml",));
-pages = read_pages(lines_files);  # each page's image and lines; an error when there is no ALTO or PAGE file
+{{?lines!=find}}pages = read_pages(lines_files);  # each page's image and lines; an error when there is no ALTO or PAGE file
+{{?lines=find}}pages = found_pages;  # the pages of Step 2.7, kept in memory, whether or not Step 2.8 saved them
 '''
 
 [[steps.substeps.inputs]]
@@ -1267,10 +1291,13 @@ default = "0.5"
 [[steps.substeps]]
 id = "save"
 title = "Display and Save the Transcription"
-intro = "Saves the text read line by line next to each lines file (`.transcription.json`), always, and in the folder `transcription` of the pages, in the formats ticked: word by word in ALTO and PAGE XML, a file to a page (`.alto.xml`, `.page.xml`), all the pages in hOCR (`.hocr.html`), as plain text (`.txt`) and in LaTeX (`.tex`), to print in a medieval font with the red words in red, and the description of the document (`.description.json`), each file's path printed as it is written. Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
+intro = "Saves the text read line by line next to each lines file, or next to each page image when the lines are those of Step 2 (`.transcription.json`), always, and in the folder `transcription` of the pages, in the formats ticked: word by word in ALTO and PAGE XML, a file to a page (`.alto.xml`, `.page.xml`), all the pages in hOCR (`.hocr.html`), as plain text (`.txt`) and in LaTeX (`.tex`), to print in a medieval font with the red words in red, and the description of the document (`.description.json`), each file's path printed as it is written. Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
 code = '''
-# Beside each lines file, the text read on its lines, which the view under this code shows
-for (file, page, lines_read) in zip(lines_files, pages, predictions)
+# Beside each lines file, or each page image for the lines of Step 2, the text read on its lines, which the view under
+# this code shows
+{{?lines=find}}result_files = image_files;
+{{?lines!=find}}result_files = lines_files;
+for (file, page, lines_read) in zip(result_files, pages, predictions)
 	write_predictions(splitext(file)[1] * ".transcription.json", page, lines_read);
 end
 # In the folder transcription, the formats ticked: ALTO and PAGE XML (a file to a page), hOCR, plain text and LaTeX
@@ -1339,7 +1366,7 @@ tooltip = "The description of the document: the source and licence of the pages,
 
 [[steps.substeps.views]]
 kind = "lineText"
-file = "{{page:stem}}.{{format}}.transcription.json"
+file = "{{page:stem}}.transcription.json"
 when = "lines=find"
 empty = "The text shows here once this step has saved it."
 
@@ -1485,20 +1512,20 @@ code = '''
 {{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}error("Give the reference implementation, another system's transcription of the same pages or another recognition model, or more than one.")
 systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
 {{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
-{{?reference=kraken}}# the recognition model reads them, written in the Layout Format of Step 2.8; once it ends, it prints the time it
+{{?reference=kraken}}# the recognition model reads them, written in ALTO; once it ends, it prints the time it
 {{?reference=kraken}}# took. Seshat.jl ports CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] alike. Kraken runs in your own Python
 {{?reference=kraken}}# environment (pip install kraken==7.2): its kraken on the PATH, or ENV["SESHAT_KRAKEN"] = its path
 {{?reference=kraken}}{{?krakenProgram!=@default}}ENV["SESHAT_KRAKEN"] = expanduser(String(strip(raw"{{krakenProgram}}")));  # the kraken of your Python environment
 {{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_folder = joinpath(document_folder, "kraken-7.2");  # the files Kraken writes
-{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_read = kraken_pages(page_images, kraken_folder; format = :{{format}}, text_direction, base_direction);
+{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_read = kraken_pages(page_images, kraken_folder; format = :alto, text_direction, base_direction);
 {{?reference=kraken}}{{?krakenModel=catmus|both}}add_reading!(systems, "BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2", page_readings(kraken_read));
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_folder = joinpath(document_folder, "kraken-7.2-ppocr");  # downloaded into models/atr the first time
-{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_read = kraken_pages(page_images, ppocr_folder; format = :{{format}}, text_direction, base_direction, model = :ppocr_medium);
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_read = kraken_pages(page_images, ppocr_folder; format = :alto, text_direction, base_direction, model = :ppocr_medium);
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}add_reading!(systems, "BLLA and PP-OCRv6 [Medium], run by Kraken 7.2", page_readings(ppocr_read));
 {{?reference=kraken}}{{?lines=truth}}# Step 3.7 read the benchmark's lines: the recognition model, run by Kraken, reads them too, measured line by line
-{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}kraken_lines = kraken_readings(truth_files, kraken_folder; format = :{{format}}, base_direction, stems = keys(compared_truth));
+{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}kraken_lines = kraken_readings(truth_files, kraken_folder; format = :alto, base_direction, stems = keys(compared_truth));
 {{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)", kraken_lines);
-{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}ppocr_lines = kraken_readings(truth_files, ppocr_folder; format = :{{format}}, base_direction, stems = keys(compared_truth), model = :ppocr_medium);
+{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}ppocr_lines = kraken_readings(truth_files, ppocr_folder; format = :alto, base_direction, stems = keys(compared_truth), model = :ppocr_medium);
 {{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}add_reading!(systems, line_systems, "PP-OCRv6 [Medium], run by Kraken 7.2 (on the benchmark's lines)", ppocr_lines);
 {{?otherFile!=@default}}other_transcription = expanduser(String(strip(raw"{{otherFile}}")));
 {{?otherFile!=@default}}add_reading!(systems, basename(rstrip(other_transcription, '/')), transcribed_pages(other_transcription));

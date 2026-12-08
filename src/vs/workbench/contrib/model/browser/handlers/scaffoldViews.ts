@@ -382,6 +382,20 @@ export function createStepFilesWiring(
 				post({ found: true, pages: rows(record.pages), lines: rows(record.lines), sample });
 			} else if (kind === 'text') {
 				post({ found: true, text });
+			} else if (kind === 'training') {
+				// The progress of a training, as Seshat's training_progress writes it after each epoch
+				const json: unknown = JSON.parse(text);
+				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
+				const number = (value: unknown) => typeof value === 'number' ? value : null;
+				const strings = (value: unknown) => (Array.isArray(value) ? value : []).filter((item): item is string => typeof item === 'string');
+				const epochs = (Array.isArray(record.epochs) ? record.epochs : [])
+					.filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null && typeof item.epoch === 'number')
+					.map(item => ({ epoch: item.epoch as number, loss: number(item.loss), cer: number(item.cer), wer: number(item.wer), rate: number(item.learning_rate), seconds: number(item.seconds) }));
+				post({
+					found: true, state: typeof record.state === 'string' ? record.state : '', message: typeof record.message === 'string' ? record.message : '',
+					epochs, best: number(record.best), trainingLines: number(record.training_lines), validationLines: number(record.validation_lines),
+					skippedLines: number(record.skipped_lines), added: strings(record.added_characters), removed: strings(record.removed_characters),
+				});
 			} else if (kind === 'alphabet') {
 				// The characters wanted of a transcription in one or more normalization forms, as write_alphabet writes them:
 				// each character with its code points, category, kind, note and count; a file of one form alone, without
@@ -490,7 +504,7 @@ export function createStepFilesWiring(
 			}
 			// A network from its VGSL is written as a model is, without the weights' character set or kinds of object; the
 			// metadata of a model's weights is read from its description, and the model kept in PollisATR
-			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' || view.kind === 'rules' || view.kind === 'tensors' || view.kind === 'systems' || view.kind === 'text' ? view.kind : 'lineText', file);
+			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' || view.kind === 'rules' || view.kind === 'tensors' || view.kind === 'systems' || view.kind === 'text' || view.kind === 'training' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {

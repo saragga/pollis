@@ -1,0 +1,64 @@
+# Factsheet
+
+Fine-Tune a Model trains recognition models with `Seshat.jl`, a Julia package for automatic text recognition that reads, runs and trains models in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a); [Kiessling (2025)](#ref-Kie2025a)).
+
+## The Base Models of Fine-Tune a Model
+
+| Base model | Network | Kraken's defaults for training it |
+|---|---|---|
+| **Default Recognition Model**, CATMuS Medieval 1.6.2 ([Pinche et al. (2026)](#ref-PCVCC...2026a)) | Four convolutions, three bidirectional LSTM layers, a line image in grey 120 pixels high | AdamW, a learning rate of 0.001, constant, until the validation has not improved for 10 epochs |
+| **PP-OCRv6 [Medium]** ([Kiessling (2026)](#ref-Kie2026a)) | A convolutional backbone and a neck of Transformer blocks, a line image in colour 96 pixels high | AdamW+Muon, a learning rate of 0.0005, 1,000 warmup steps and a cosine schedule, 100 epochs in batches of 64 lines |
+| **CATMuS-Print [Large]** ([Gabay, Clérice and Reul (2023)](#ref-GCR2023a)) | Convolutions and bidirectional LSTM layers, a line image in grey 120 pixels high | AdamW, a learning rate of 0.001, constant, until the validation has not improved for 10 epochs |
+| **Load** | A `.safetensors` or `.mlmodel` recognition model in Kraken's format | Those of its kind of network |
+
+## The Files of a Training Run in Fine-Tune a Model
+
+| File | Written by | Content |
+|---|---|---|
+| **Transcribed pages** (`.xml`), or a folder of them | Read by Step 1.1 | ALTO or PAGE files, each giving the lines of a page with their outlines and text; the page image beside the file or in the folder above |
+| **Folder** `fine-tuning` | Step 1.1 | Beside the transcribed pages: the files of the run below |
+| `base.weights.json` | Step 2.2 | The base model's tensors and its row of the table of models |
+| `training.jls` | Step 4.1 | The base model's file, the training and validation pages and the settings, for the training process |
+| `train.jl` | Step 4.1 | The script the training process runs |
+| `training.log` | The training process | What it prints: a line for each epoch, and any error |
+| `progress.json` | The training process, after each epoch | The state (training, finished, stopped or failed), each epoch's loss, error rates, learning rate and seconds, the best epoch, the lines trained and validated on, those left out, and the characters added and removed |
+| `best.safetensors` | The training process, after each best epoch | The model of the best epoch so far |
+| `test.systems.json` | Step 5 | The error rates of the base and fine-tuned models on the held-out pages |
+| `tuned.weights.json` | Step 6 | The saved model's tensors and its row of the table of models |
+| **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name |
+
+## The Example Pages of Fine-Tune a Model
+
+Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. With the example, folio 230r validates and folios 230v and 231r are held out, unless other pages are named in Step 1.2.
+
+## Key Functions of Seshat.jl in Fine-Tune a Model
+
+| Function | Task |
+|---|---|
+| `example_document(:leipzig_ms758, folder)` | The example's pages and transcription, downloaded the first time |
+| `page_files(path; extensions = (".xml",))` | The ALTO or PAGE files of a folder, in page order |
+| `model_path(name)`, `load_model(path)` | The file of a published model, downloaded the first time, and a recognition model read from a file |
+| `write_model_summary(path, model; name, source)` | A model's tensors and its row of the table of models, for Steps 2.2 and 6 |
+| `missing_characters(model, pages)` | The characters of the training texts the model has no label for, for Step 2.3 |
+| `fine_tune(model, pages; validation, on_epoch, ...)` | The training: the model of the best epoch, and a report of the epochs |
+| `training_progress(folder)` | A function for `on_epoch` that writes `progress.json` after each epoch and `best.safetensors` after each best one |
+| `model_readings(model, pages)`, `page_readings(pages)` | What a model reads on each line of the pages, and their transcription, for Step 5 |
+| `add_reading!(readings, name, reading)`, `compare_systems(path, readings, truth)` | The readings compared: their error rates, printed and written for Error Rates by System |
+| `error_rates(read, truth)` | The character and word error rates of a text, with the numbers of errors |
+
+## References
+
+<a id="ref-GCR2023a"></a>Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). *Journal of Data Mining and Digital Humanities*, 2023(Dataset). [doi:10.46298/jdmdh.6492](https://doi.org/10.46298/jdmdh.6492)
+
+<a id="ref-Kie2019a"></a>Kiessling, B. (2019). Kraken - a Universal Text Recognizer for the Humanities. In *Digital Humanities 2019 (DH2019)*, Utrecht. DataverseNL. [doi:10.34894/z9g2ex](https://doi.org/10.34894/z9g2ex)
+
+<a id="ref-Kie2025a"></a>Kiessling, B. (2025). Version 5 of the Kraken ATR Engine for the Humanities. In *Document Analysis and Recognition – ICDAR 2025*, Lecture Notes in Computer Science, 443–458. Springer Nature Switzerland. [doi:10.1007/978-3-032-04624-6_26](https://doi.org/10.1007/978-3-032-04624-6_26)
+
+<a id="ref-Kie2026a"></a>Kiessling, B. (2026). PP-OCRv6 (medium) multilingual handwritten and printed text recognition model. Recognition model trained with Kraken, Apache-2.0. Zenodo. [doi:10.5281/zenodo.21788410](https://doi.org/10.5281/zenodo.21788410)
+
+<a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
+
+## See Also
+- [Overview](overview.md)
+- [Settings](settings.md)
+- [Reading the Results](results.md)

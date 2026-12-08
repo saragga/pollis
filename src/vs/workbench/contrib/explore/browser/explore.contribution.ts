@@ -67,6 +67,7 @@ import './zenodoPage.js';
 import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
+import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
@@ -138,6 +139,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
 CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openTranscription(accessor, inputs));
+CommandsRegistry.registerCommand(FINE_TUNE_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTune(accessor, inputs));
 CommandsRegistry.registerCommand(WRDS_PAGE_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WRDS_PANEL));
 
 CommandsRegistry.registerCommand(NOD_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, NOD_PANEL));
@@ -1002,9 +1004,9 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 });
 
 // Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
-// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml), the corpora
-// models of automatic transcription are trained and tested on (trainingCorporaPage.ts), and the models on this computer
-// (atrModelsPage.ts)
+// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml), a reading
+// model trained further on transcribed pages (the Time Arrow panel fineTune.toml), the corpora models of automatic
+// transcription are trained and tested on (trainingCorporaPage.ts), and the models on this computer (atrModelsPage.ts)
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
@@ -1022,14 +1024,20 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcription',
-	command: { id: TRAINING_CORPORA_PAGE_COMMAND_ID, title: localize('showExplore.trainingCorpora', "Browse Training Corpora...") },
+	command: { id: FINE_TUNE_COMMAND_ID, title: localize('showExplore.fineTuneModel', "Fine-Tune a Model...") },
 	order: 2,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcription',
-	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse ATR Models...") },
+	command: { id: TRAINING_CORPORA_PAGE_COMMAND_ID, title: localize('showExplore.trainingCorpora', "Browse Training Corpora...") },
 	order: 3,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '1_transcription',
+	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse ATR Models...") },
+	order: 4,
 });
 
 // Explore > Access Databases, below Access Data Files, in a place of its own, as Pollis keeps its own databases (the

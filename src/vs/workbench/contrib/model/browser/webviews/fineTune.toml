@@ -1,0 +1,607 @@
+# Fine-Tune a Model Webview Configuration
+# A Time Arrow panel of Explore > Transcription, in six steps: the transcribed pages and how they are split, the base
+# model and the characters it lacks, the settings, the training (in a Julia process of its own, followed live), the
+# test on the pages held out, and the model saved where Transcription finds it.
+# `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/fineTune.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Fine-Tune a Model"
+viewType = "pollis.fineTune"
+pageCommand = "pollis.fineTune"
+style = "timeArrow"
+flowchart = true
+intro = "Fine-tuning trains a recognition model further on pages transcribed by hand, so that it reads their hand better. The training runs in a Julia process of its own, with `Seshat.jl`, and the page follows it epoch by epoch. Steps 4.2, 4.3, 5 and 6 run only when you run them; no later step starts the training again."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+minimum = "0.1.28"
+
+[[wikis]]
+name = "Overview"
+file = "fineTune/overview.md"
+bundled = true
+description = "What Fine-Tune a Model does, step by step, and the files it reads and writes"
+
+[[wikis]]
+name = "Factsheet"
+file = "fineTune/factsheet.md"
+bundled = true
+description = "The base models, the Julia functions the page runs, and the files of a training run"
+
+[[wikis]]
+name = "Settings"
+file = "fineTune/settings.md"
+bundled = true
+description = "The presets, optimisers, learning rate schedules, warmup, epochs, batches, distortion and frozen backbone"
+
+[[wikis]]
+name = "Reading the Results"
+file = "fineTune/results.md"
+bundled = true
+description = "The table of epochs, the best epoch, the error rates on the pages held out, and the lines read better and worse"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Kie2019a"
+
+[[references]]
+key = "Kie2025a"
+
+[[references]]
+key = "PCVCC...2026a"
+
+[[references]]
+key = "Kie2026a"
+
+[[references]]
+key = "GCR2023a"
+
+[[references]]
+separator = true
+label = "Datasets"
+
+[[references]]
+key = "CPVCC...2024a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "GFGS2006a"
+
+[[references]]
+key = "KB2015a"
+
+[[references]]
+key = "LH2019a"
+
+[[steps]]
+id = "data"
+part = "Data and Model"
+title = "Training Data"
+intro = "The pages the model learns from: page images with a transcription made by hand, in ALTO or PAGE files, which also give the lines. Some pages check the model after each epoch, and some can be kept out of the training altogether, to test it at the end."
+
+[[steps.substeps]]
+id = "pages"
+title = "Transcribed Pages"
+intro = "A folder of ALTO or PAGE files, or one of them, each beside or one folder below its page image. Left empty, the example: seven pages of Leipzig, Universitätsbibliothek, Ms 758, transcribed by the CREMMA project. The run keeps its files in the folder `fine-tuning` beside the pages."
+code = '''
+pages_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
+{{?pages=@default}}example_document(:leipzig_ms758, dirname(pages_path));  # the example's pages and their transcription, downloaded the first time
+page_xml = page_files(pages_path; extensions = (".xml",));
+pages_folder = isdir(pages_path) ? pages_path : dirname(pages_path);
+run_folder = mkpath(joinpath(pages_folder, "fine-tuning"));  # where this run keeps its files
+println(length(page_xml), " transcribed pages: ", join(page_stem.(page_xml), ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "pages"
+label = "Transcribed Pages"
+tooltip = "ALTO or PAGE files, each giving the lines of a page and their text, in a folder, or one file. The image of each page is found beside its file, or in the folder above. Left empty, the example: seven pages of Leipzig, Ms 758, transcribed by the CREMMA project."
+default = "leipzig_ms758/ground_truth"
+defaultFolder = "data/examples"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.xml", "UBL_Ms758_228v.xml", "UBL_Ms758_229r.xml", "UBL_Ms758_229v.xml", "UBL_Ms758_230r.xml", "UBL_Ms758_230v.xml", "UBL_Ms758_231r.xml"]
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+
+[[steps.substeps]]
+id = "split"
+title = "Training, Validation and Held-Out Pages"
+intro = "The validation pages measure the error rates after each epoch, and the epoch with the lowest is the model kept. The held-out pages take no part in the training: Step 5 tests the model on them. The other pages train it. Without validation pages, a tenth of the training lines, drawn at random, validate."
+code = '''
+{{?pages=@default}}{{?validationPages=@default}}validation_names = ["UBL_Ms758_230r"];
+{{?pages=@default}}{{?heldOutPages=@default}}held_out_names = ["UBL_Ms758_230v", "UBL_Ms758_231r"];
+{{?pages!=@default}}{{?validationPages=@default}}validation_names = String[];
+{{?pages!=@default}}{{?heldOutPages=@default}}held_out_names = String[];
+{{?validationPages!=@default}}validation_names = split(raw"{{validationPages}}", r"[,;\s]+"; keepempty = false);
+{{?heldOutPages!=@default}}held_out_names = split(raw"{{heldOutPages}}", r"[,;\s]+"; keepempty = false);
+unknown_names = setdiff([validation_names; held_out_names], page_stem.(page_xml));
+isempty(unknown_names) || error("Not among the pages of Step 1.1: ", join(unknown_names, ", "))
+validation_files = filter(file -> page_stem(file) in validation_names, page_xml);
+held_out_files = filter(file -> page_stem(file) in held_out_names, page_xml);
+training_files = filter(file -> !(file in validation_files || file in held_out_files), page_xml);
+isempty(training_files) && error("No page is left to train on: name fewer validation or held-out pages.")
+println("Training: ", join(page_stem.(training_files), ", "))
+println("Validation: ", isempty(validation_files) ? "a tenth of the training lines, at random" : join(page_stem.(validation_files), ", "))
+println("Held out: ", isempty(held_out_files) ? "none, so Step 5 has nothing to test on" : join(page_stem.(held_out_files), ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "validationPages"
+label = "Validation Pages"
+tooltip = "The names of the pages that check the model after each epoch, without their extension, separated by commas. Left empty, the example's page 230r with the example; with your own pages, a tenth of the training lines, drawn at random."
+default = ""
+placeholder = "UBL_Ms758_230r"
+
+[[steps.substeps.inputs]]
+id = "heldOutPages"
+label = "Held-Out Pages"
+tooltip = "The names of the pages kept out of the training, without their extension, separated by commas, for Step 5 to test the model on. Left empty, the example's pages 230v and 231r with the example; with your own pages, none."
+default = ""
+placeholder = "UBL_Ms758_230v, UBL_Ms758_231r"
+newRow = true
+
+[[steps]]
+id = "base"
+title = "Base Model"
+intro = "The recognition model that the training starts from, what is known of it, and the characters of the training texts it has no label for."
+
+[[steps.substeps]]
+id = "baseModel"
+title = "Choose a Model"
+intro = "One of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer."
+code = '''
+{{?recogniser=catmus}}base_file, base_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
+{{?recogniser=ppocr}}base_file, base_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
+{{?recogniser=catmusPrint}}base_file, base_name = model_path(:catmus_print_large), "CATMuS-Print [Large]";  # downloaded from Zenodo the first time (23 MB), then kept
+{{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
+{{?recogniser=own}}base_file = expanduser(raw"{{modelFile}}");
+{{?recogniser=own}}base_name = basename(base_file);
+{{?recogniser!=catmus|ppocr|catmusPrint|own}}base_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|catmusPrint|own}}base_name = basename(base_file);
+base_specification = model_specification(base_file);  # read from the file, without loading its weights
+println(base_name, ": a ", base_specification.task, " model (", base_specification.architecture, "), in ", basename(base_file))
+base_model = load_model(base_file);
+'''
+
+[[steps.substeps.inputs]]
+id = "recogniser"
+label = "Base Model"
+kind = "radio"
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century (23 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors or .mlmodel file."
+default = "catmus"
+
+[[steps.substeps.inputs.options]]
+value = "catmus"
+label = "Default Recognition Model"
+cite = "CPVCC...2024a"
+
+[[steps.substeps.inputs.options]]
+value = "ppocr"
+label = "PP-OCRv6 [Medium]"
+cite = "Kie2026a"
+
+[[steps.substeps.inputs.options]]
+value = "catmusPrint"
+label = "CATMuS-Print [Large]"
+cite = "GCR2023a"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Load"
+input = "modelFile"
+
+[[steps.substeps.inputs]]
+id = "modelFile"
+label = "Recognition Model File"
+tooltip = "A model that reads lines of text, saved as a .safetensors or .mlmodel file. The grey name in the box is only an example."
+default = ""
+placeholder = "my_recognition_model.safetensors"
+chooseLabel = "Choose a Model..."
+fileTypes = ["safetensors", "mlmodel"]
+when = "recogniser=own"
+
+[[steps.substeps]]
+id = "baseRecord"
+title = "Model Metadata"
+optional = true
+optionalNote = "The training does not need it: this step only describes the base model."
+intro = "What is known of the base model: where it comes from, the languages and lines it was trained on, how well it did in training and the settings of its training, as a row of the table of models kept in PollisATR."
+code = '''
+# The base model in one row of the table of models, kept in PollisATR, shown under this code
+write_model_summary(joinpath(run_folder, "base.weights.json"), base_model; name = base_name, source = base_file);
+'''
+
+[[steps.substeps.views]]
+kind = "weights"
+title = "Model Metadata"
+file = "{{pages:dir}}/fine-tuning/base.weights.json"
+empty = "The base model's row shows here once this step has run."
+
+[[steps.substeps]]
+id = "characters"
+title = "Characters"
+intro = "The characters of the training texts that the base model has no label for, and so can never write. The model can be given a label for each, or keep only the characters of the training texts."
+code = '''
+model_lacks = missing_characters(base_model, training_files);  # the characters of the training texts without a label
+println(isempty(model_lacks) ? "The model has a label for every character of the training texts." :
+	string(length(model_lacks), " characters of the training texts without a label: ", join(model_lacks, " ")))
+{{?resize=union}}training_resize = :union;  # a label added for each
+{{?resize=new}}training_resize = :new;  # only the characters of the training texts
+{{?resize=fail}}training_resize = :fail;  # the training stops on a character without a label
+'''
+
+[[steps.substeps.inputs]]
+id = "resize"
+label = "Characters Without a Label"
+kind = "radio"
+tooltip = "Add a Label for Each: the model keeps its characters and learns the new ones (Kraken's --resize union). Only Those of the Training Texts: the model's other characters are removed, and a label is added for each new one (--resize new). Stop: the training stops with an error when a training text has a character the model has no label for."
+default = "union"
+
+[[steps.substeps.inputs.options]]
+value = "union"
+label = "Add a Label for Each"
+
+[[steps.substeps.inputs.options]]
+value = "new"
+label = "Only Those of the Training Texts"
+
+[[steps.substeps.inputs.options]]
+value = "fail"
+label = "Stop"
+
+[[steps]]
+id = "settings"
+part = "Training"
+title = "Settings"
+intro = "How the model is trained: a preset, or settings of your own, and the name the trained model is known by."
+
+[[steps.substeps]]
+id = "preset"
+title = "Preset"
+intro = "Few Pages: 10 epochs in batches of 8 lines, the learning rate rising over the first epoch and falling along a cosine, as suits a few pages. Kraken's Defaults: the settings Kraken trains the base model with, made for large corpora, which can take many hours. Settings of Your Own: Steps 3.2 and 3.3."
+code = '''
+training_line_count = sum(file -> count(line -> !isempty(strip(line.text)), read_page(file).lines), training_files);  # the lines transcribed of the training pages
+{{?preset=few}}training_settings = Dict{Symbol, Any}(:epochs => 10, :batch_size => 8, :warmup => cld(training_line_count, 8), :schedule => :cosine);
+{{?preset=kraken}}training_settings = Dict{Symbol, Any}();  # the base model's own: Kraken's defaults for it
+{{?preset=own}}training_settings = Dict{Symbol, Any}();  # filled by Steps 3.2 and 3.3
+println(training_line_count, " training lines; settings: ", isempty(training_settings) ? "the base model's defaults" : join(["$(k) = $(v)" for (k, v) in training_settings], ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "preset"
+label = "Preset"
+kind = "radio"
+tooltip = "Few Pages: 10 epochs, batches of 8 lines, a warmup of one epoch and a cosine schedule. Kraken's Defaults: for PP-OCRv6, 100 epochs in batches of 64 lines with AdamW+Muon; for the other models, AdamW until the validation has not improved for 10 epochs. Settings of Your Own: chosen in Steps 3.2 and 3.3."
+default = "few"
+
+[[steps.substeps.inputs.options]]
+value = "few"
+label = "Few Pages"
+
+[[steps.substeps.inputs.options]]
+value = "kraken"
+label = "Kraken's Defaults"
+cite = "Kie2019a"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Settings of Your Own"
+
+[[steps.substeps]]
+id = "optimiser"
+title = "Optimiser and Learning Rate"
+when = "preset=own"
+intro = "The rule that changes the weights after each batch, the size of its steps (the learning rate), how that rate changes over the training (the schedule), and over how many steps it first rises from zero (the warmup)."
+code = '''
+{{?optimiser=adamw}}training_settings[:optimiser] = Seshat.Optimisers.AdamW(1e-3, (0.9, 0.999), 0.0);  # Kraken's AdamW, without weight decay
+{{?optimiser=adam}}training_settings[:optimiser] = Seshat.Optimisers.Adam(1e-4);  # CATMuS Medieval's own training
+{{?optimiser=muon}}training_settings[:optimiser] = KrakenMuon(5e-4);  # Kraken's AdamW+Muon
+{{?optimiser=momentum}}training_settings[:optimiser] = Seshat.Optimisers.Momentum(1e-3, 0.9);  # SGD with momentum
+{{?learningRate!=@default}}training_settings[:learning_rate] = {{learningRate}};
+{{?schedule!=model}}training_settings[:schedule] = :{{schedule}};
+{{?warmup!=@default}}training_settings[:warmup] = {{warmup}};
+'''
+
+[[steps.substeps.inputs]]
+id = "optimiser"
+label = "Optimiser"
+kind = "select"
+tooltip = "The Base Model's Own: Kraken's AdamW+Muon for PP-OCRv6, Kraken's AdamW for the others. AdamW: Adam with weight decay kept apart. Adam: CATMuS Medieval's own training. AdamW+Muon: Kraken's, Muon for the matrices of the network and AdamW for the rest. SGD with Momentum."
+default = "model"
+
+[[steps.substeps.inputs.options]]
+value = "model"
+label = "The Base Model's Own"
+
+[[steps.substeps.inputs.options]]
+value = "adamw"
+label = "AdamW"
+cite = "LH2019a"
+
+[[steps.substeps.inputs.options]]
+value = "adam"
+label = "Adam"
+cite = "KB2015a"
+
+[[steps.substeps.inputs.options]]
+value = "muon"
+label = "AdamW+Muon"
+
+[[steps.substeps.inputs.options]]
+value = "momentum"
+label = "SGD with Momentum"
+
+[[steps.substeps.inputs]]
+id = "learningRate"
+label = "Learning Rate"
+tooltip = "The size of the steps of the optimiser, such as 1e-4. Left empty, the optimiser's own."
+default = ""
+placeholder = "the optimiser's own"
+
+[[steps.substeps.inputs]]
+id = "schedule"
+label = "Schedule"
+kind = "select"
+tooltip = "How the learning rate changes: Constant; Cosine, falling along a cosine; Exponential, times 0.1 after each epoch; Step, times 0.1 every 10 epochs; Reduce on Plateau, times 0.1 when the validation has not improved for 5 epochs; One Cycle, rising then falling. AdamW+Muon takes Constant or Cosine only."
+default = "model"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "model"
+label = "The Base Model's Own"
+
+[[steps.substeps.inputs.options]]
+value = "constant"
+label = "Constant"
+
+[[steps.substeps.inputs.options]]
+value = "cosine"
+label = "Cosine"
+
+[[steps.substeps.inputs.options]]
+value = "exponential"
+label = "Exponential"
+
+[[steps.substeps.inputs.options]]
+value = "step"
+label = "Step"
+
+[[steps.substeps.inputs.options]]
+value = "reduce_on_plateau"
+label = "Reduce on Plateau"
+
+[[steps.substeps.inputs.options]]
+value = "one_cycle"
+label = "One Cycle"
+
+[[steps.substeps.inputs]]
+id = "warmup"
+label = "Warmup Steps"
+tooltip = "The number of batches over which the learning rate rises from zero to its full value. Left empty, the base model's own: 1,000 for PP-OCRv6, none for the others."
+default = ""
+placeholder = "the base model's own"
+
+[[steps.substeps]]
+id = "epochs"
+title = "Epochs, Batches and Stopping"
+when = "preset=own"
+intro = "How long the training lasts, how many lines each step of it takes, whether the lines are distorted at random, and whether the layers below the output first keep their weights."
+code = '''
+{{?epochs!=@default}}training_settings[:epochs] = {{epochs}};
+{{?epochs=@default}}training_settings[:lag] = {{lag}};  # with no number of epochs: the epochs without a better validation before it stops
+{{?batchSize!=@default}}training_settings[:batch_size] = {{batchSize}};
+{{?augment=yes}}training_settings[:augment] = true;  # each line distorted at random before each step
+{{?freezeBackbone!=@default}}training_settings[:freeze_backbone] = {{freezeBackbone}};
+println(join(["$(k) = $(v)" for (k, v) in training_settings], ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "epochs"
+label = "Epochs"
+tooltip = "The number of times the training goes through all its lines. Left empty, the base model's own: 100 for PP-OCRv6; for the others, until the validation has not improved for the number of epochs of Patience."
+default = ""
+placeholder = "the base model's own"
+
+[[steps.substeps.inputs]]
+id = "lag"
+label = "Patience"
+tooltip = "With no number of epochs: the training stops once the character error rate of the validation lines has not improved for this many epochs."
+default = "10"
+when = "epochs=@default"
+
+[[steps.substeps.inputs]]
+id = "batchSize"
+label = "Lines per Batch"
+tooltip = "The number of lines of each step of the training. Left empty, the base model's own: 64 for PP-OCRv6; for the others, one per core of this computer."
+default = ""
+placeholder = "the base model's own"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "freezeBackbone"
+label = "Frozen Backbone Steps"
+tooltip = "The number of batches over which only the output layer is trained, the layers below it keeping their weights (Kraken's --freeze-backbone). Left empty, none."
+default = ""
+placeholder = "0"
+
+[[steps.substeps.inputs]]
+id = "augment"
+label = "Distort the Lines at Random"
+kind = "checkbox"
+default = "no"
+tooltip = "Each training line distorted at random before each step, as Kraken's --augment: half the lines are left as they are, the others warped, blurred, darkened or given noise, among other distortions. The validation lines are not distorted. Not for PP-OCRv6, whose lines are in colour: its training stops with an error."
+
+[[steps.substeps]]
+id = "label"
+title = "Label and Languages"
+intro = "The name of the training kept in the model's metadata, after the base model's own, as `catmus-medieval-1.6.2:leipzig`, and the languages of the training pages. PollisATR lists the model by them."
+code = '''
+training_label = raw"{{tuneLabel}}";
+training_languages = raw"{{tuneLanguages}}";
+'''
+
+[[steps.substeps.inputs]]
+id = "tuneLabel"
+label = "Label"
+tooltip = "A short name of the training, added to the base model's label after a colon."
+default = "fine-tuned"
+
+[[steps.substeps.inputs]]
+id = "tuneLanguages"
+label = "Languages"
+tooltip = "The languages of the training pages, as ISO 639 codes separated by commas, such as la for Latin. Left empty, none is recorded."
+default = ""
+placeholder = "la"
+
+[[steps]]
+id = "training"
+title = "Training"
+intro = "The training runs in a Julia process of its own, so that the Julia REPL stays free. After each epoch, it writes its progress and, when the epoch is the best so far, its model, so that stopping it keeps the best model."
+
+[[steps.substeps]]
+id = "start"
+title = "Start"
+runFirst = false
+intro = "Starts the training with the pages of Step 1, the model of Step 2 and the settings of Step 3, starting again from the base model."
+code = '''
+@isdefined(training_process) && process_running(training_process) && error("A training is running: stop it first (Step 4.3).")
+using Serialization
+foreach(rm, filter(isfile, joinpath.(run_folder, ["progress.json", "best.safetensors", "training.log"])))
+training_keywords = merge(training_settings, Dict{Symbol, Any}(:resize => training_resize, :label => training_label, :languages => training_languages));
+serialize(joinpath(run_folder, "training.jls"), (base = base_file, pages = training_files, validation = validation_files, keywords = training_keywords));
+training_script = joinpath(run_folder, "train.jl");
+write(training_script, """
+using Seshat, Serialization, Random
+Base.exit_on_sigint(false)  # Stop interrupts the training, which keeps the model of its best epoch so far
+job = deserialize(joinpath(@__DIR__, "training.jls"))
+progress = training_progress(@__DIR__)  # progress.json after each epoch, and best.safetensors, the best model so far
+try
+	fine_tune(load_model(job.base), job.pages; validation = job.validation, job.keywords..., rng = Xoshiro(1), on_epoch = progress)
+	progress(nothing, nothing; state = "finished")
+catch problem
+	progress(nothing, nothing; state = problem isa InterruptException ? "stopped" : "failed", message = sprint(showerror, problem))
+	problem isa InterruptException || rethrow()
+end
+""");
+training_log = joinpath(run_folder, "training.log");
+training_process = open(training_log, "w") do output
+	run(pipeline(`$(Base.julia_cmd()) --project=$(Base.active_project()) --threads=auto $training_script`; stdout = output, stderr = output); wait = false)
+end;
+println("Training in a Julia process of its own; what it prints goes to ", training_log)
+'''
+
+[[steps.substeps]]
+id = "progress"
+title = "Progress"
+optional = true
+runFirst = false
+optionalNote = "The table under this step follows the training by itself: this step's code only prints what the training process has printed."
+intro = "The epochs so far, each with its mean loss on the training lines, its character and word error rates (CER and WER) on the validation lines, the learning rate and its time. The best epoch is highlighted: its model is the one kept."
+code = '''
+foreach(println, last(readlines(training_log), 20))  # the last lines the training has printed
+println(process_running(training_process) ? "The training is running." : "The training has ended.")
+'''
+
+[[steps.substeps.views]]
+kind = "training"
+file = "{{pages:dir}}/fine-tuning/progress.json"
+empty = "The epochs show here once the first has ended."
+
+[[steps.substeps]]
+id = "stop"
+title = "Stop"
+optional = true
+runFirst = false
+optionalNote = "The training stops by itself after its last epoch."
+intro = "Stops the training at its next step. The model of the best epoch so far is kept, and Steps 5 and 6 can test and save it."
+code = '''
+if @isdefined(training_process) && process_running(training_process)
+	kill(training_process, Base.SIGINT)  # the training stops at its next step
+	timedwait(() -> !process_running(training_process), 60.0) === :ok || kill(training_process)
+	println("Stopped; the model of the best epoch so far is ", joinpath(run_folder, "best.safetensors"))
+else
+	println("No training is running.")
+end
+'''
+
+[[steps]]
+id = "test"
+part = "Results"
+title = "Test on the Held-Out Pages"
+optional = true
+runFirst = false
+optionalNote = "It needs held-out pages (Step 1.2)."
+intro = "Reads the held-out pages with the base model and with the model of the best epoch, and measures both against their transcription, on the lines it transcribes: the character and word error rates of each, then the lines one reads better than the other."
+code = '''
+isempty(held_out_files) && error("Step 1.2 holds out no page: name one or more under Held-Out Pages, and train again.")
+tuned_model = load_model(joinpath(run_folder, "best.safetensors"));  # the model of the best epoch, kept by Step 4
+# The lines transcribed of each page, by their numbers: an empty line of the transcription was not transcribed
+test_lines = Dict(page => findall(text -> !isempty(strip(text)), texts) for (page, texts) in page_readings(held_out_files));
+transcribed_only(reading) = Dict(page => texts[test_lines[page]] for (page, texts) in reading);
+test_truth = transcribed_only(page_readings(held_out_files));
+test_systems = Pair{String, Any}[];
+add_reading!(test_systems, base_name, transcribed_only(model_readings(base_model, held_out_files)));
+add_reading!(test_systems, string(base_name, ", fine-tuned"), transcribed_only(model_readings(tuned_model, held_out_files)));
+compare_systems(joinpath(run_folder, "test.systems.json"), test_systems, test_truth);  # shown under this code
+# The lines with fewer or more character errors after the fine-tuning, the most improved first
+base_read, tuned_read = last(test_systems[1]), last(test_systems[2]);
+changed_lines = [(page, n, error_rates(base_read[page][n], text).character_errors, error_rates(tuned_read[page][n], text).character_errors)
+	for (page, texts) in test_truth for (n, text) in enumerate(texts)];
+filter!(line -> line[3] != line[4], changed_lines);
+println("\n", count(line -> line[4] < line[3], changed_lines), " lines read better, ", count(line -> line[4] > line[3], changed_lines), " worse")
+for (page, n, before, after) in sort(changed_lines; by = line -> line[4] - line[3])
+	println("\n", page, ", line ", test_lines[page][n], ": ", before, " -> ", after, " character errors")
+	println("  Base:        ", base_read[page][n], "\n  Fine-tuned:  ", tuned_read[page][n], "\n  Transcribed: ", test_truth[page][n])
+end
+'''
+
+[[steps.views]]
+kind = "systems"
+file = "{{pages:dir}}/fine-tuning/test.systems.json"
+empty = "The error rates show here once this step has run."
+
+[[steps]]
+id = "save"
+title = "Save the Model"
+runFirst = false
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcription offers it in Step 3.1, and this page in Step 2.1."
+code = '''
+model_folder = mkpath(expanduser(raw"{{saveFolder}}"));
+tuned_file = joinpath(model_folder, raw"{{modelName}}" * ".safetensors");
+isfile(tuned_file) && error(basename(tuned_file), " is already in ", model_folder, ": give the model another name.")
+cp(joinpath(run_folder, "best.safetensors"), tuned_file);
+# Its row of the table of models, added to PollisATR, shown under this code
+write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned_file); name = raw"{{modelName}}", source = tuned_file);
+println("Saved ", tuned_file)
+'''
+
+[[steps.inputs]]
+id = "modelName"
+label = "Model Name"
+tooltip = "The name of the model's file, without its extension, and of its row in PollisATR."
+default = "fine-tuned-model"
+
+[[steps.inputs]]
+id = "saveFolder"
+label = "Folder"
+tooltip = "The folder of models, models/atr in the Pollis Cabinet, where Transcription and this page find the models fine-tuned."
+folder = "models/atr"
+default = "~/.pollis/models/atr"
+
+[[steps.views]]
+kind = "weights"
+title = "Model Metadata"
+file = "{{pages:dir}}/fine-tuning/tuned.weights.json"
+empty = "The model's row shows here once this step has run."

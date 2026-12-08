@@ -336,7 +336,7 @@ export interface IModelStepView {
 	 * in two tables and a table of the lines.
 	 * `text`: a text file as it is, such as the instructions a coding agent was given, in a box.
 	 */
-	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights' | 'rules' | 'tensors' | 'systems' | 'text';
+	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights' | 'rules' | 'tensors' | 'systems' | 'text' | 'training';
 	readonly file: string;
 	/** The title of its window, when not that of its kind. */
 	readonly title?: string;

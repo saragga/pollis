@@ -1,0 +1,50 @@
+# Settings
+
+## The Presets of Fine-Tune a Model
+
+Step 3.1 of Fine-Tune a Model offers three presets. Few Pages trains for 10 epochs in batches of 8 lines, with a warmup of one epoch, the learning rate rising over the batches of the first epoch, then a cosine schedule, and keeps the base model's optimiser and learning rate: settings for a few transcribed pages of one manuscript. Kraken's Defaults takes the settings Kraken trains the base model with, made for corpora of thousands of lines: for PP-OCRv6 [Medium], 100 epochs in batches of 64 lines, AdamW+Muon, 1,000 warmup steps and a cosine schedule; for CATMuS Medieval and the other models in Kraken's format, AdamW at a constant learning rate until the validation has not improved for 10 epochs. Settings of Your Own shows Steps 3.2 and 3.3, where each setting left empty is the base model's own.
+
+## Optimisers: AdamW, Adam, AdamW+Muon and SGD with Momentum
+
+The optimiser is the rule that changes the weights after each batch, from the gradient of the loss. Adam keeps, for each weight, running means of its gradient and of its square, and scales each step by them ([Kingma and Ba (2015)](#ref-KB2015a)). AdamW is Adam with its weight decay applied to the weights directly, apart from the gradient ([Loshchilov and Hutter (2019)](#ref-LH2019a)); Kraken's AdamW has no weight decay and a learning rate of 0.001. Adam with a learning rate of 0.0001 is the training of CATMuS Medieval. AdamW+Muon is the optimiser Kraken trains PP-OCRv6 with: Muon for the weight matrices of the network, AdamW for the rest. SGD with Momentum adds to each step a share of the step before. The Base Model's Own is AdamW+Muon for PP-OCRv6 and Kraken's AdamW for the others.
+
+## Learning Rate and Warmup in Fine-Tune a Model
+
+The learning rate is the size of the optimiser's steps. A rate too high can undo what the base model knows in a few batches; a rate too low changes it too little. Left empty, Learning Rate is the optimiser's own. Warmup Steps is the number of batches over which the rate rises from zero to its full value, as Kraken's option `--warmup` sets it, so that the first batches, whose gradients come from a model not yet adapted to the new pages, change the weights little. Few Pages sets the warmup to one epoch, the number of training lines divided by 8. Left empty in Settings of Your Own, the warmup is the base model's own: 1,000 batches for PP-OCRv6, none for the others.
+
+## Learning Rate Schedules in Fine-Tune a Model
+
+The schedule says how the learning rate changes over the training, once the warmup is over. Constant keeps it. Cosine lowers it along a cosine curve: with AdamW+Muon, batch by batch over the whole training, down to 0.000001; with the other optimisers, epoch by epoch over 10 epochs. Exponential multiplies it by 0.1 after each epoch, and Step by 0.1 every 10 epochs. Reduce on Plateau multiplies it by 0.1 once the character error rate of the validation lines has not improved for 5 epochs. One Cycle raises it from a 25th of its value to its value over the first 30% of the training, then lowers it far below, and needs a number of epochs. These are Kraken's schedules, with its defaults; AdamW+Muon takes Constant or Cosine only.
+
+## Epochs, Patience and Early Stopping
+
+An epoch is one pass over all the training lines, in a new random order. Epochs sets the number of passes. Left empty, the training of PP-OCRv6 lasts 100 epochs, and that of the other models stops by itself once the character error rate of the validation lines has not improved for the number of epochs of Patience, 10 by default: early stopping. In every case the model kept is the model of the epoch with the lowest character error rate on the validation lines, so a training that runs a few epochs too long keeps the earlier, better model. A training with few lines learns them in few epochs, and later epochs tend to fit the training lines more closely without reading the validation lines better.
+
+## Lines per Batch in Fine-Tune a Model
+
+Lines per Batch is the number of lines whose gradients are averaged before each step of the optimiser. The lines of a batch are read at the same time, one on each of Julia's threads. Larger batches give steadier steps but fewer of them in each epoch; with a few pages, a batch of 64 lines can be most of the training lines, and an epoch only a step or two. Left empty, the batch is the base model's own: 64 lines for PP-OCRv6, as Kraken trains it, and one line for each core of the computer for the others, where Kraken's default is one line. A batch given as a number is the same on every computer.
+
+## Distorting the Lines at Random
+
+Distort the Lines at Random distorts each training line before each step, as Kraken 7.2's option `--augment` does: half the lines are left as they are, and the others receive up to three of thirteen distortions, among them a slight rotation or warp, the ink made thicker or thinner, show-through of the other side of the leaf, ruled lines, a change of brightness or contrast, uneven light, noise, a slight blur and a small area erased. The model then sees each line a little differently in each epoch, which can help it read pages photographed or preserved differently from the training pages. The validation lines are never distorted. `Seshat.jl` distorts lines in grey only, as those of CATMuS Medieval: for PP-OCRv6, whose lines are in colour, the training stops with an error when the option is ticked.
+
+## Frozen Backbone Steps
+
+Frozen Backbone Steps is the number of batches over which only the output layer of the model is trained, while the layers below it, the backbone, keep their weights, as Kraken's option `--freeze-backbone` does. When Step 2.3 gives the model labels for new characters, their outputs start from random weights: freezing the backbone at first lets those outputs learn before the rest of the network is changed by gradients that pass through them. Left empty, no step is frozen.
+
+## How the Training of PP-OCRv6 in Seshat.jl Differs from Kraken's
+
+`Seshat.jl` trains as Kraken 7.2 does, with its optimisers, schedules and distortions, the CTC loss of each line ([Graves et al. (2006)](#ref-GFGS2006a)) and the model of the best validation epoch kept. For PP-OCRv6, a few things differ. Each line runs through the network at its own width, where Kraken pads the lines of a batch to the widest and masks the padding. A line wider than 2,560 pixels after scaling, or whose characters need more columns than the network writes for it, is left out of the training and the validation, where Kraken puts another line in its place. The batch normalisations keep their running means and variances. The CTC loss is the only loss, where Kraken adds that of an auxiliary head when the model has one. For the models in Kraken's own format, such as CATMuS Medieval, the training differs from Kraken's in the default number of lines per batch only.
+
+## References
+
+<a id="ref-GFGS2006a"></a>Graves, A., Fernández, S., Gomez, F. and Schmidhuber, J. (2006). Connectionist Temporal Classification: Labelling Unsegmented Sequence Data with Recurrent Neural Networks. In *Proceedings of the 23rd International Conference on Machine Learning*, 369–376. ACM Press. [doi:10.1145/1143844.1143891](https://doi.org/10.1145/1143844.1143891)
+
+<a id="ref-KB2015a"></a>Kingma, D. P. and Ba, J. L. (2015). Adam: A Method for Stochastic Optimization. *International Conference on Learning Representations*. [doi:10.48550/arXiv.1412.6980](https://doi.org/10.48550/arXiv.1412.6980)
+
+<a id="ref-LH2019a"></a>Loshchilov, I. and Hutter, F. (2019). Decoupled Weight Decay Regularization. *International Conference on Learning Representations*. [doi:10.48550/arXiv.1711.05101](https://doi.org/10.48550/arXiv.1711.05101)
+
+## See Also
+- [Overview](overview.md)
+- [Factsheet](factsheet.md)
+- [Reading the Results](results.md)

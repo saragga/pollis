@@ -215,6 +215,14 @@ function systemsViewHtml(): string {
 			</div>`;
 }
 
+/** The epochs of a training, in a table of their loss, error rates on the validation lines, learning rate and time, the best highlighted. */
+function trainingViewHtml(title: string): string {
+	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
+	const head = [localize('scaffoldViews.trainingEpoch', "Epoch"), localize('scaffoldViews.trainingLoss', "Mean Loss"), 'CER', 'WER',
+		localize('scaffoldViews.trainingRate', "Learning Rate"), localize('scaffoldViews.trainingSeconds', "Seconds")].map(plain).join('');
+	return `<div class="training-window">${detailWindowHtml(title, `<div class="model-table-box"><table class="model-table training-table stickyHead"><thead><tr>${head}</tr></thead><tbody></tbody></table></div><div class="small training-note"></div>`, [], true, false, true, 'table')}</div>`;
+}
+
 /** The tensors of a model's weights, in a table of their names, shapes, types and numbers. */
 function tensorsViewHtml(): string {
 	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
@@ -291,6 +299,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'tensors' ? localize('scaffoldViews.tensors', "Tensors")
 		: view.kind === 'systems' ? localize('scaffoldViews.systemsRates', "Error Rates by System")
 		: view.kind === 'text' ? localize('scaffoldViews.textFileTitle', "Text")
+		: view.kind === 'training' ? localize('scaffoldViews.trainingTitle', "Training Progress")
 		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Benchmark Transcription") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
 	const body = view.kind === 'model' ? modelViewHtml(title)
@@ -299,6 +308,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'rules' ? rulesViewHtml()
 		: view.kind === 'tensors' ? tensorsViewHtml()
 		: view.kind === 'systems' ? systemsViewHtml()
+		: view.kind === 'training' ? trainingViewHtml(title)
 		: view.kind === 'text' ? `<div class="text-file-window">${detailWindowHtml(title, '<pre class="text-file"></pre>', [], false, false, true, 'box')}</div>`
 		: view.kind === 'weights' ? `<div class="weights-window">${detailWindowHtml(title, '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>`
 		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], 'content', true)
@@ -471,6 +481,8 @@ export const stepViewCss = `
 		table.atr-models-table td:first-child { font-family: var(--vscode-editor-font-family); color: #e8a33d; }
 		body.vscode-light table.atr-models-table td:first-child { color: #a8650d; }
 		table.atr-models-table tr.current td { background-color: var(--vscode-list-inactiveSelectionBackground, rgba(128, 128, 128, 0.2)); font-weight: 600; }
+		table.training-table tr.current td { background-color: var(--vscode-list-inactiveSelectionBackground, rgba(128, 128, 128, 0.2)); font-weight: 600; }
+		table.training-table td { text-align: right; }
 		table.atr-models-table td.atr-empty { color: var(--vscode-descriptionForeground); }
 		table.atr-models-table td.atr-code { font-family: var(--vscode-editor-font-family); }
 		${stickyHeadCss}
@@ -758,6 +770,16 @@ export function stepViewJs(): string {
 			truth: localize('scaffoldViews.systemsTruth', "Benchmark"),
 			line: localize('scaffoldViews.systemsLine', "{0}: {1}, line {2}"),
 		},
+		trainingText: {
+			training: localize('scaffoldViews.trainingRunning', "Training: {0} epochs so far, the best {1}, on {2} training lines and {3} validation lines"),
+			finished: localize('scaffoldViews.trainingFinished', "Finished: {0} epochs, the best {1}, on {2} training lines and {3} validation lines"),
+			failed: localize('scaffoldViews.trainingFailed', "Stopped by an error after {0} epochs: {1}"),
+			stopped: localize('scaffoldViews.trainingStopped', "Stopped after {0} epochs, the best {1}, on {2} training lines and {3} validation lines"),
+			best: localize('scaffoldViews.trainingBest', "The highlighted epoch is the best so far, the lowest CER on the validation lines: its model is the one kept."),
+			skipped: localize('scaffoldViews.trainingSkipped', "{0} lines left out, without text or too wide for the model."),
+			added: localize('scaffoldViews.trainingAdded', "Characters added to the model: {0}"),
+			removed: localize('scaffoldViews.trainingRemoved', "Characters removed from the model: {0}"),
+		},
 		tensorsText: {
 			status: localize('scaffoldViews.tensorsStatus', "{0} tensors, {1} numbers, in {2}"),
 			lstm: localize('scaffoldViews.tensorsLstm', "Each direction of an LSTM keeps two biases, which are added together when it runs: so the numbers here are {0} more than the {1} weights of the layers."),
@@ -932,7 +954,7 @@ export function stepViewJs(): string {
 		function pagerInput(host) {
 			if (host.dataset.filePreview) { return host.dataset.filePreview; }
 			var found = '';
-			(host.dataset.file || '').replace(/[{][{]([\\w-]+)(:stem|:dir)?[}][}]/g, function(_, id) {
+			(host.dataset.file || '').replace(/[{][{]([\\w-]+)(:stem|:dir|:name)?[}][}]/g, function(_, id) {
 				if (!found && pagesOf(id)) { found = id; }
 				return '';
 			});
@@ -1109,12 +1131,13 @@ export function stepViewJs(): string {
 		var stepViewsSent = '';
 		var stepViewsTimer = null;
 		// A view's path: {{id}} the input's value, or the page shown of the pages it took, {{id:stem}} that value without
-		// its last extension, {{id:dir}} its folder
+		// its last extension, {{id:dir}} its folder, {{id:name}} its file name without its last extension
 		function viewPath(template) {
-			return template.replace(/[{][{]([\\w-]+)(:stem|:dir)?[}][}]/g, function(_, id, filter) {
+			return template.replace(/[{][{]([\\w-]+)(:stem|:dir|:name)?[}][}]/g, function(_, id, filter) {
 				var taken = pagesOf(id);
 				var value = taken ? taken.pages[taken.at].path : inputRaw(id);
-				return filter === ':stem' ? value.replace(/[.][^./\\\\]*$/, '') : filter === ':dir' ? value.replace(/[\\/\\\\][^/\\\\]*$/, '') : value;
+				return filter === ':stem' ? value.replace(/[.][^./\\\\]*$/, '') : filter === ':dir' ? value.replace(/[\\/\\\\][^/\\\\]*$/, '')
+					: filter === ':name' ? value.replace(/^.*[\\/\\\\]/, '').replace(/[.][^.]*$/, '') : value;
 			});
 		}
 		function sendStepViews() {
@@ -1835,6 +1858,48 @@ export function stepViewJs(): string {
 			view.querySelector('pre.text-file').textContent = msg.text || '';
 			body.hidden = false;
 		}
+		// The epochs of a training so far, the best highlighted, with the state of the training and its lines in the status
+		function renderTrainingView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			if (!msg.found) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var epochs = msg.epochs || [];
+			var text = VIEW_TEXT.trainingText;
+			var values = { '0': numberText(epochs.length), '1': msg.best ? numberText(msg.best) : '-', '2': numberText(msg.trainingLines || 0), '3': numberText(msg.validationLines || 0) };
+			if (msg.state === 'failed') {
+				fillStatus(status, text.failed, { '0': numberText(epochs.length), '1': msg.message || '' }, []);
+			} else {
+				fillStatus(status, msg.state === 'finished' ? text.finished : msg.state === 'stopped' ? text.stopped : text.training, values, []);
+			}
+			status.classList.toggle('missing', msg.state === 'failed');
+			var fixed = function(value, digits) { return typeof value === 'number' ? value.toFixed(digits) : '-'; };
+			var percent = function(rate) { return typeof rate === 'number' ? (100 * rate).toFixed(2) + '%' : '-'; };
+			var tbody = view.querySelector('table.training-table tbody');
+			tbody.textContent = '';
+			epochs.forEach(function(epoch) {
+				var tr = document.createElement('tr');
+				if (epoch.epoch === msg.best) { tr.className = 'current'; }
+				[numberText(epoch.epoch), fixed(epoch.loss, 4), percent(epoch.cer), percent(epoch.wer),
+					typeof epoch.rate === 'number' ? epoch.rate.toExponential(2) : '-', fixed(epoch.seconds, 0)].forEach(function(value) {
+					var td = document.createElement('td');
+					td.textContent = value;
+					tr.appendChild(td);
+				});
+				tbody.appendChild(tr);
+			});
+			var notes = [text.best];
+			if (msg.skippedLines) { notes.push(fillText(text.skipped, { '0': numberText(msg.skippedLines) })); }
+			if ((msg.added || []).length) { notes.push(fillText(text.added, { '0': msg.added.join(' ') })); }
+			if ((msg.removed || []).length) { notes.push(fillText(text.removed, { '0': msg.removed.join(' ') })); }
+			view.querySelector('.training-note').textContent = notes.join(' ');
+			body.hidden = !epochs.length;
+			view.querySelectorAll('.lens-window').forEach(contentLensFill);
+		}
 		function renderTensorsView(view, msg) {
 			var status = view.querySelector('.step-view-status');
 			var body = view.querySelector('.step-view-body');
@@ -2498,6 +2563,10 @@ export function stepViewJs(): string {
 			}
 			if (view.dataset.kind === 'systems') {
 				renderSystemsView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'training') {
+				renderTrainingView(view, msg);
 				return;
 			}
 			if (view.dataset.kind === 'text') {

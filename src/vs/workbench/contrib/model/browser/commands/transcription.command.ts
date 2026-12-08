@@ -34,17 +34,27 @@ const MODEL_INPUTS: Readonly<Record<string, IAtrModelRecord['model_type']>> = { 
  * `ported`, the published ones the panel's TOML has a choice for, then those Seshat.jl fine-tuned whose file is on this
  * computer, then Load. Without PollisATR, the choices of the TOML.
  */
-export async function openTranscription(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
+export function openTranscription(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
+	return openWithPortedModels(accessor, TRANSCRIPTION_PANEL, getTranscriptionHtml, MODEL_INPUTS, inputs);
+}
+
+/**
+ * Open `panel` with the choices of its radio inputs of `modelInputs` (an input's id, the task of its models) made from
+ * PollisATR, as Transcription's ([`openTranscription`]): its page made by `html` from its data so changed, with some
+ * inputs set, by their ids, when given.
+ */
+export async function openWithPortedModels(accessor: ServicesAccessor, panel: IScaffoldPanel, html: (data: IScaffoldPanelData) => string,
+	modelInputs: Readonly<Record<string, IAtrModelRecord['model_type']>>, inputs?: Readonly<Record<string, string>>): Promise<void> {
 	const commandService = accessor.get(ICommandService);
 	const fileService = accessor.get(IFileService);
 	const instantiationService = accessor.get(IInstantiationService);
 	const choices: Record<string, IModelInputOption[] | undefined> = {};
-	await Promise.all(Object.entries(MODEL_INPUTS).map(async ([input, task]) => {
+	await Promise.all(Object.entries(modelInputs).map(async ([input, task]) => {
 		choices[input] = await portedChoices(commandService, fileService, task);
 	}));
-	const data = withModelChoices(TRANSCRIPTION_METADATA.transcription, choices);
-	const panel: IScaffoldPanel = { ...TRANSCRIPTION_PANEL, data, html: () => getTranscriptionHtml(data) };
-	instantiationService.invokeFunction(opener => openScaffoldWebview(opener, panel, undefined, inputs));
+	const data = withModelChoices(panel.data, choices);
+	const opened: IScaffoldPanel = { ...panel, data, html: () => html(data) };
+	instantiationService.invokeFunction(opener => openScaffoldWebview(opener, opened, undefined, inputs));
 }
 
 /** The models Seshat.jl fine-tuned for `task` from a ported model, whose file is on this computer, as choices of a radio input; undefined when PollisATR cannot be read. */

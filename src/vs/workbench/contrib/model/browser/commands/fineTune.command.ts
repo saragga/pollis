@@ -1,0 +1,27 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Antonio Saragga Seabra
+ *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IScaffoldPanel } from './scaffold.command.js';
+import { openWithPortedModels } from './transcription.command.js';
+import { FINETUNE_METADATA } from '../webviews/fineTune.data.js';
+import { getFineTuneHtml } from '../webviews/fineTune.template.js';
+
+/** The command that opens Fine-Tune a Model, from Explore > Transcription > Fine-Tune a Model.... */
+export const FINE_TUNE_COMMAND_ID = 'pollis.fineTune';
+
+/** Fine-Tune a Model, from Explore > Transcription: a reading model trained further on transcribed pages, with Seshat.jl in a Julia process of its own. */
+const FINE_TUNE_PANEL: IScaffoldPanel = {
+	id: 'fineTune',
+	viewType: 'pollis.fineTune',
+	title: 'Fine-Tune a Model',
+	data: FINETUNE_METADATA.fineTune,
+	html: () => getFineTuneHtml(FINETUNE_METADATA.fineTune),
+};
+
+/** Open Fine-Tune a Model with the choices of Step 1.1 made from PollisATR, as Transcription's Step 3.1. */
+export function openFineTune(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
+	return openWithPortedModels(accessor, FINE_TUNE_PANEL, getFineTuneHtml, { recogniser: 'recognition' }, inputs);
+}
