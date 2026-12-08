@@ -862,7 +862,7 @@ function pageHtml(): string {
 		if (document.getElementById('pollisBadge').checked) {
 			g.beginPath();
 			g.roundRect(40, 40, 300, 300, 44);
-			g.fillStyle = '#173F63';
+			g.fillStyle = '#1B3552';
 			g.fill();
 			g.lineWidth = 18;
 			g.strokeStyle = '#FFF1CF';
