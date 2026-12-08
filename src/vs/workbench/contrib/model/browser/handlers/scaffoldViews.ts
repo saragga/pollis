@@ -383,18 +383,26 @@ export function createStepFilesWiring(
 			} else if (kind === 'text') {
 				post({ found: true, text });
 			} else if (kind === 'training') {
-				// The progress of a training, as Seshat's training_progress writes it after each epoch
+				// The progress of a training, as Seshat's training_progress writes it after each epoch: of a recognition model,
+				// with the error rates of the validation lines; of a layout model, with the validation metrics of its pages
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
 				const number = (value: unknown) => typeof value === 'number' ? value : null;
 				const strings = (value: unknown) => (Array.isArray(value) ? value : []).filter((item): item is string => typeof item === 'string');
+				const layout = Array.isArray(record.training_pages);
 				const epochs = (Array.isArray(record.epochs) ? record.epochs : [])
 					.filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null && typeof item.epoch === 'number')
-					.map(item => ({ epoch: item.epoch as number, loss: number(item.loss), cer: number(item.cer), wer: number(item.wer), rate: number(item.learning_rate), seconds: number(item.seconds) }));
+					.map(item => ({
+						epoch: item.epoch as number, loss: number(item.loss), cer: number(item.cer), wer: number(item.wer), meanIu: number(item.mean_iu),
+						accuracy: number(item.accuracy), f1: number(item.f1), rate: number(item.learning_rate), seconds: number(item.seconds),
+					}));
 				post({
 					found: true, state: typeof record.state === 'string' ? record.state : '', message: typeof record.message === 'string' ? record.message : '',
-					epochs, best: number(record.best), trainingLines: number(record.training_lines), validationLines: number(record.validation_lines),
-					skippedLines: number(record.skipped_lines), added: strings(record.added_characters), removed: strings(record.removed_characters),
+					epochs, best: number(record.best), layout,
+					trainingLines: layout ? strings(record.training_pages).length : number(record.training_lines),
+					validationLines: layout ? strings(record.validation_pages).length : number(record.validation_lines),
+					skippedLines: number(record.skipped_lines),
+					added: strings(layout ? record.added_classes : record.added_characters), removed: strings(layout ? record.removed_classes : record.removed_characters),
 				});
 			} else if (kind === 'alphabet') {
 				// The characters wanted of a transcription in one or more normalization forms, as write_alphabet writes them:

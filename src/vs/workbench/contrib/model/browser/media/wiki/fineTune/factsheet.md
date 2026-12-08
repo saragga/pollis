@@ -1,8 +1,8 @@
 # Factsheet
 
-Fine-Tune a Model trains recognition models with `Seshat.jl`, a Julia package for automatic text recognition that reads, runs and trains models in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a); [Kiessling (2025)](#ref-Kie2025a)).
+Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Julia package for automatic text recognition that reads, runs and trains models in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a); [Kiessling (2025)](#ref-Kie2025a)).
 
-## The Base Models of Fine-Tune a Model
+## The Base Models of Fine-Tune a Recognition Model
 
 | Base model | Network | Kraken's defaults for training it |
 |---|---|---|
@@ -11,14 +11,14 @@ Fine-Tune a Model trains recognition models with `Seshat.jl`, a Julia package fo
 | **CATMuS-Print [Large]** ([Gabay, Clérice and Reul (2023)](#ref-GCR2023a)) | Convolutions and bidirectional LSTM layers, a line image in grey 120 pixels high | AdamW, a learning rate of 0.001, constant, until the validation has not improved for 10 epochs |
 | **Load** | A `.safetensors` or `.mlmodel` recognition model in Kraken's format | Those of its kind of network |
 
-## The Files of a Training Run in Fine-Tune a Model
+## The Files of a Training Run in Fine-Tune a Recognition Model
 
 | File | Written by | Content |
 |---|---|---|
 | **Transcribed pages** (`.xml`), or a folder of them | Read by Step 1.1 | ALTO or PAGE files, each giving the lines of a page with their outlines and text; the page image beside the file or in the folder above |
 | **Folder** `fine-tuning` | Step 1.1 | Beside the transcribed pages: the files of the run below |
 | `base.weights.json` | Step 2.2 | The base model's tensors and its row of the table of models |
-| `lines.json` | Step 1.2 | The seed, and each transcribed line drawn: its page, its number on the page and its set (training, validation or held out) |
+| `lines.json` | Step 1.2 | The seed (none for lines chosen by hand), and each line of the sets: its page, its number on the page and its set (training, validation or held out) |
 | `training.jls` | Step 4.1 | The base model's file, the training and validation lines and the settings, for the training process |
 | `train.jl` | Step 4.1 | The script the training process runs |
 | `training.log` | The training process | What it prints: a line for each epoch, and any error |
@@ -28,11 +28,11 @@ Fine-Tune a Model trains recognition models with `Seshat.jl`, a Julia package fo
 | `tuned.weights.json` | Step 6 | The saved model's tensors and its row of the table of models |
 | **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name |
 
-## The Example Pages of Fine-Tune a Model
+## The Example Pages of Fine-Tune a Recognition Model
 
-Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. Step 1.2 draws the lines of the seven pages together.
+Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. Step 1.2 draws the lines of the seven pages together, or, with Chosen by Hand and the boxes left empty, sets folio 230r for validation and folios 230v and 231r apart for the test.
 
-## Key Functions of Seshat.jl in Fine-Tune a Model
+## Key Functions of Seshat.jl in Fine-Tune a Recognition Model
 
 | Function | Task |
 |---|---|

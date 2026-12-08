@@ -2,9 +2,9 @@
 
 ## The Table of Epochs in Training Progress
 
-Training Progress, under Step 4.2 of Fine-Tune a Model, shows a row for each epoch as soon as it ends, without running any code: the epoch's number, its Mean Loss on the training lines, its CER and WER on the validation lines, the Learning Rate of its last batch and its time in seconds. The line above the table says whether the training is running, has finished, was stopped or failed, with the number of epochs, the best epoch and the numbers of training and validation lines; a failed training gives its error. Under the table, the page says how many lines were left out, and which characters were added to the model or removed from it.
+Training Progress, under Step 4.2 of Fine-Tune a Recognition Model, shows a row for each epoch as soon as it ends, without running any code: the epoch's number, its Mean Loss on the training lines, its CER and WER on the validation lines, the Learning Rate of its last batch and its time in seconds. The line above the table says whether the training is running, has finished, was stopped or failed, with the number of epochs, the best epoch and the numbers of training and validation lines; a failed training gives its error. Under the table, the page says how many lines were left out, and which characters were added to the model or removed from it.
 
-## Mean Loss in Fine-Tune a Model
+## Mean Loss in Fine-Tune a Recognition Model
 
 Mean Loss is the loss of the epoch per training line: the losses of its batches added up and divided by the number of training lines. The loss of a line is its Connectionist Temporal Classification (CTC) loss ([Graves et al. (2006)](#ref-GFGS2006a)), the negative logarithm of the probability the model gives to the line's transcription, over all the ways of aligning its characters with the columns of the line. For a model in Kraken's format, the loss of a batch is the sum of its lines' losses, as Kraken's is; for PP-OCRv6, it is their mean, each line's loss divided by its number of characters, so its Mean Loss is on another scale. Mean Loss falls as the model learns the training lines, and keeps falling long after the model stops reading new lines better: the validation columns, not the loss, say when the training has done what it can.
 
@@ -22,7 +22,7 @@ A training line is left out when it has no text, when it is wider than the netwo
 
 ## Error Rates on the Held-Out Lines
 
-Step 5 reads the held-out lines with the base model and with the model of the best epoch, and Error Rates by System gives the CER and WER of each over those lines. These are the rates to report: the held-out lines took no part in the training nor in choosing the best epoch, where the validation rates of Training Progress chose the model and so tend to flatter it. A held-out line comes from a page whose other lines trained the model, in the same hand and ink, so the held-out rates measure how much the fine-tuning helps on further lines of those pages. The error rates of a few held-out lines vary with the lines drawn, as another Seed shows. On pages of another hand or another period, the fine-tuned model can read worse than its base model.
+Step 5 reads the held-out lines with the base model and with the model of the best epoch, and Error Rates by System gives the CER and WER of each over those lines. These are the rates to report: the held-out lines took no part in the training nor in choosing the best epoch, where the validation rates of Training Progress chose the model and so tend to flatter it. A held-out line drawn at random comes from a page whose other lines trained the model, in the same hand and ink, so the held-out rates measure how much the fine-tuning helps on further lines of those pages; whole pages held out with Chosen by Hand measure how much it helps on pages it was not trained on. The error rates of a few held-out lines vary with the lines drawn, as another Seed shows. On pages of another hand or another period, the fine-tuned model can read worse than its base model.
 
 ## Lines Read Better and Worse After Fine-Tuning
 

@@ -1,4 +1,4 @@
-# Fine-Tune a Model Webview Configuration
+# Fine-Tune a Recognition Model Webview Configuration
 # A Time Arrow panel of Explore > Transcription, in six steps: the transcribed pages and their lines drawn at random for
 # training, validation and testing, the base model and the characters it lacks, the settings, the training (in a Julia
 # process of its own, followed live), the test on the lines held out, and the model saved where Transcription finds it.
@@ -7,7 +7,7 @@
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Fine-Tune a Model"
+title = "Fine-Tune a Recognition Model"
 viewType = "pollis.fineTune"
 pageCommand = "pollis.fineTune"
 style = "timeArrow"
@@ -17,13 +17,13 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.30"
+minimum = "0.1.31"
 
 [[wikis]]
 name = "Overview"
 file = "fineTune/overview.md"
 bundled = true
-description = "What Fine-Tune a Model does, step by step, and the files it reads and writes"
+description = "What Fine-Tune a Recognition Model does, step by step, and the files it reads and writes"
 
 [[wikis]]
 name = "Factsheet"
@@ -118,35 +118,90 @@ chooseFolderLabel = "Choose a Folder..."
 [[steps.substeps]]
 id = "split"
 title = "Training, Validation and Held-Out Lines"
-intro = "The transcribed lines of all the pages, drawn at random. The validation lines measure the error rates after each epoch, and the epoch with the lowest is the model kept. The held-out lines take no part in the training: Step 5 tests the model on them. The other lines train it. The same seed draws the same lines."
+intro = "The transcribed lines of the pages, drawn at random or chosen by hand. The validation lines measure the error rates after each epoch, and the epoch with the lowest is the model kept. The held-out lines take no part in the training: Step 5 tests the model on them. The other lines train it."
 code = '''
 using Random
-# Each line a pair of its page file and its number on the page, drawn from the lines with a transcription
-drawn_lines = draw_lines(page_xml; validation = {{validationShare}} / 100, held_out = {{heldOutShare}} / 100, rng = Xoshiro({{seed}}));
-write(joinpath(run_folder, "lines.json"), Seshat.JSON.json(Dict("seed" => {{seed}}, "lines" =>
+# Each line a pair of its page file and its number on the page, among the lines with a transcription
+{{?splitBy=random}}drawn_lines = draw_lines(page_xml; validation = {{validationShare}} / 100, held_out = {{heldOutShare}} / 100, rng = Xoshiro({{seed}}));
+{{?splitBy=hand}}{{?validationLines=@default}}{{?pages=@default}}validation_entries = ["UBL_Ms758_230r"];
+{{?splitBy=hand}}{{?validationLines=@default}}{{?pages!=@default}}error("Chosen by Hand: name the validation pages or lines under Validation")
+{{?splitBy=hand}}{{?validationLines!=@default}}validation_entries = split(raw"{{validationLines}}", r"[,;\s]+"; keepempty = false);
+{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages=@default}}held_out_entries = ["UBL_Ms758_230v", "UBL_Ms758_231r"];
+{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages!=@default}}held_out_entries = String[];
+{{?splitBy=hand}}{{?heldOutLines!=@default}}held_out_entries = split(raw"{{heldOutLines}}", r"[,;\s]+"; keepempty = false);
+{{?splitBy=hand}}{{?trainingLines=@default}}training_entries = nothing;  # the lines in no other set
+{{?splitBy=hand}}{{?trainingLines!=@default}}training_entries = split(raw"{{trainingLines}}", r"[,;\s]+"; keepempty = false);
+{{?splitBy=hand}}drawn_lines = choose_lines(page_xml; validation = validation_entries, held_out = held_out_entries, training = training_entries);
+{{?splitBy=random}}line_seed = {{seed}};
+{{?splitBy=hand}}line_seed = nothing;
+write(joinpath(run_folder, "lines.json"), Seshat.JSON.json(Dict("seed" => line_seed, "lines" =>
 	[Dict("page" => basename(page), "line" => line, "set" => string(set)) for set in keys(drawn_lines) for (page, line) in drawn_lines[set]])));
-println(sum(length, drawn_lines), " transcribed lines: ", length(drawn_lines.training), " to train on, ", length(drawn_lines.validation),
-	" to validate on, ", length(drawn_lines.held_out), " held out")
+println(sum(length, drawn_lines), " transcribed lines", line_seed === nothing ? ", chosen by hand: " : ", drawn at random: ",
+	length(drawn_lines.training), " to train on, ", length(drawn_lines.validation), " to validate on, ", length(drawn_lines.held_out), " held out")
 println("Held out, by page: ", join(["$(page_stem(file)) $(count(line -> first(line) == file, drawn_lines.held_out))" for file in page_xml], ", "))
 '''
+
+[[steps.substeps.inputs]]
+id = "splitBy"
+label = "Lines"
+kind = "radio"
+tooltip = "Drawn at Random: shares of the transcribed lines of all the pages, drawn with a seed. Chosen by Hand: pages, each standing for all its transcribed lines, or lines, named under Validation, Held Out and Training; whole pages held out test the model on pages it was not trained on."
+default = "random"
+
+[[steps.substeps.inputs.options]]
+value = "random"
+label = "Drawn at Random"
+
+[[steps.substeps.inputs.options]]
+value = "hand"
+label = "Chosen by Hand"
 
 [[steps.substeps.inputs]]
 id = "validationShare"
 label = "Validation Lines (%)"
 tooltip = "The share of the transcribed lines, in percent, that check the model after each epoch, drawn at random; at least one line."
 default = "10"
+when = "splitBy=random"
+newRow = true
 
 [[steps.substeps.inputs]]
 id = "heldOutShare"
 label = "Held-Out Lines (%)"
 tooltip = "The share of the transcribed lines, in percent, kept out of the training for Step 5 to test the model on, drawn at random. 0 holds out none, and Step 5 has nothing to test on."
 default = "10"
+when = "splitBy=random"
 
 [[steps.substeps.inputs]]
 id = "seed"
 label = "Seed"
 tooltip = "The number that starts the random draw of the lines: the same seed draws the same lines, so that two base models or two settings can be compared on the same lines."
 default = "1"
+when = "splitBy=random"
+
+[[steps.substeps.inputs]]
+id = "validationLines"
+label = "Validation"
+tooltip = "The pages and lines that check the model after each epoch, separated by commas: a page by its name without the extension, standing for all its transcribed lines; a line as the page's name, a colon and the line's number; lines 5 to 9 as page:5-9. Left empty, the example's page 230r with the example."
+default = ""
+placeholder = "UBL_Ms758_230r"
+when = "splitBy=hand"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "heldOutLines"
+label = "Held Out"
+tooltip = "The pages and lines kept out of the training for Step 5 to test the model on, written as under Validation. Left empty, the example's pages 230v and 231r with the example; with your own pages, none."
+default = ""
+placeholder = "UBL_Ms758_230v, UBL_Ms758_231r"
+when = "splitBy=hand"
+
+[[steps.substeps.inputs]]
+id = "trainingLines"
+label = "Training"
+tooltip = "The pages and lines that train the model, written as under Validation. Left empty, every transcribed line in no other set."
+default = ""
+placeholder = "the lines in no other set"
+when = "splitBy=hand"
 
 [[steps]]
 id = "base"

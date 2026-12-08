@@ -930,8 +930,8 @@ line-finding model learns from page images with their baselines and blocks marke
 needs many thousands of lines. Training an existing model further on a new manuscript (\emph{fine-tuning}) needs only
 a few pages, because what its first layers learnt (how pen strokes look) carries over
 (\dcite{YCBL2014a}{Yosinski et al. (2014)}). Where there are few lines to learn from, distorting them slightly at
-random, or making artificial lines, adds variety. Seshat.jl can train a reading model further in Julia
-(\S\ref{sec:historicalatr}).
+random, or making artificial lines, adds variety. Seshat.jl can train a reading model (\S\ref{sec:finetune}) and a
+line-finding model (\S\ref{sec:finetune-layout}) further in Julia.
 
 \section{Automatic transcription in Pollis}\label{sec:pollis}
 The Transcription panel, in \ui{Explore}\gt\ui{Transcription}\gt\ui{Transcribe a Document...}, carries out steps 3 to 6 of
@@ -2088,6 +2088,102 @@ languages given with \texttt{languages}. The label is that of the model it start
 \texttt{label}, after a colon (\texttt{catmus-medieval-1.6.2:czech} for \texttt{label = "czech"}); step 3.5 shows them
 in \ui{Model Metadata Table}.
 
+\subsection{Fine-tuning a layout model}\label{sec:finetune-layout}
+The line-finding model (\S\ref{sec:segmenter}), a \emph{layout model}, can be trained further too, on pages whose
+lines and regions are marked in ALTO or PAGE files, as Kraken 7.2's \texttt{ketos segtrain -i} trains it:
+\texttt{fine\_tune(segmenter, pages; validation)} in Seshat, and the page \ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune
+a Layout Model...} in Pollis. It helps where the model misses lines or cuts them badly in a manuscript of its own kind:
+lines in the margin, headings, large initials, lines written close together. The model looks at a whole page, so it is
+trained on whole pages, not on lines:
+\begin{itemize}
+  \item \textbf{Pages}: \texttt{read\_layout} reads, from each page file, the baseline of each line and the outline of
+    each region, each with its kind, as Kraken reads them: in ALTO, the labels of the tags an element refers to; in
+    PAGE, a region's \texttt{type}, or the \texttt{structure} in its \texttt{custom} attribute.
+  \item \textbf{What the model learns to give}: one map for each of its outputs, drawn from the page: each baseline, 8
+    pixels wide; its first and last 5 pixels, 16 pixels wide, as the start and the end of the line; and each region,
+    filled. The pixels are filled as scikit-image fills a polygon, and the start and end of a line are cut off as
+    Shapely cuts a line, so that the maps are Kraken's.
+  \item \textbf{Kinds of lines and regions}: the kinds of the pages must be those of the model, or be put in its
+    classes. The default line-finding model has one kind of line, \texttt{default}, and one kind of region,
+    \texttt{text}; the pages of the example have the kinds of line \texttt{DefaultLine} and \texttt{HeadingLine}, and
+    the kinds of region \texttt{MainZone}, \texttt{MarginTextZone}, \texttt{DropCapitalZone} and
+    \texttt{NumberingZone}. \texttt{merge}, a list of \texttt{kind => class}, puts each kind in a class of the model
+    (\texttt{nothing} leaves it out); \texttt{model\_merge} proposes every kind of line in the model's kind of line, and
+    every kind of region in its kind of region. \texttt{resize}, as in Kraken, adds an output for each kind the model has
+    no class for (\texttt{:union}), keeps only the kinds of the pages (\texttt{:new}), or makes a kind the model lacks an
+    error (\texttt{:fail}, the default).
+  \item \textbf{Loss}: Kraken's, the mean binary cross-entropy between the network's maps, scaled up to the page, and
+    the maps drawn from it, plus half of the soft Dice loss, which measures how little each map overlaps the drawn one.
+  \item \textbf{Step}: one page at a time, the order of the pages drawn anew at each epoch; the gradient comes from
+    Seshat's backward pass of each layer and is cut down to a length of at most 1; the weights are changed by AdamW at a
+    learning rate of 0.0002 and a weight decay of 0.00001, Kraken's settings. The learning rate, a cosine schedule, a
+    warm-up and the width of the drawn baselines can be changed.
+  \item \textbf{Epochs}: after each epoch, the model is measured on the validation pages as Kraken measures it, and the
+    model of the epoch with the highest mean intersection over union (below) is kept. \texttt{epochs} is the most
+    epochs trained, Kraken's fixed 50 by default; with \texttt{lag}, the training also stops once the mean intersection
+    over union has not improved for that many epochs, or when it reaches 1.
+\end{itemize}
+
+\textbf{The measures of a layout model.} Kraken measures a layout model in two ways, and Seshat as it does:
+\begin{itemize}
+  \item on the maps of the starts and ends of the lines and of the regions, at the size of the network's output:
+    \emph{pixel accuracy}, the share of the pixels the model puts in the right map, which is close to 1 on any page,
+    since most pixels belong to none; \emph{mean intersection over union} (\emph{mean IU}), for each map the pixels both
+    the model and the page mark, divided by the pixels either marks, averaged over the maps; and the same weighted by
+    the pixels of each map;
+  \item on the baselines the model finds, each matched to at most one baseline of the page by the best assignment of
+    their scores: \emph{precision}, the share of the baselines found that match one of the page's; \emph{recall}, the
+    share of the page's baselines found; and \emph{F1}, which combines the two.
+\end{itemize}
+A layout model is judged at last by the text read on its lines: a line cut short, or merged with its neighbour, is read
+worse even when its baseline is found. The test of the held-out pages therefore also reads the lines each model finds
+with a reading model, CATMuS Medieval by default, and gives the character and word error rates of the text against the
+transcription (\S\ref{sec:evaluation}).
+
+\textbf{In one call, and on the page of Pollis.} \texttt{fine\_tune\_layout(source)} runs it all, as
+\texttt{fine\_tune(source)} does for a reading model: the base model read (the default line-finding model unless
+\texttt{model} names another); the pages split by \texttt{choose\_pages} into training, validation and held-out pages,
+drawn at random with a seed (1 validation page and 2 held-out pages by default) or chosen by name; the kinds put in the
+model's classes; the training, with its progress written to \file{progress.json} and the model of its best epoch saved
+as \file{model.safetensors}; and the test on the held-out pages, written to \file{test.json}. By default it trains for
+at most 12 epochs and stops once the mean IU has not improved for 5 (\texttt{epochs} and \texttt{lag} change both);
+\texttt{preset = :kraken} trains Kraken's fixed 50. The page Fine-Tune a Layout Model goes through the same in six
+steps: \ui{Training Data} (the pages and their split), \ui{Base Model} (the model, and the kinds of the pages in its
+classes), \ui{Settings} (\ui{Few Pages}, with its \ui{Most Epochs} of 12 and \ui{Patience} of 5, \ui{Kraken's Defaults}, or
+\ui{Settings of Your Own}), \ui{Training} (in a Julia process of its own, followed epoch by epoch in \ui{Training
+Progress}, with \ui{Stop}), \ui{Test on the Held-Out Pages} (read by the \ui{Default Recognition Model}, PP-OCRv6
+[Medium], CATMuS-Print [Large] or a model loaded), and \ui{Save the Model}, to \file{models/atr} of the Pollis Cabinet,
+so that step 2.1 of the Transcription page offers it.
+
+\textbf{Saving.} \texttt{save\_model} writes a layout model as a \file{.safetensors} file, which Kraken reads and runs
+with the same output. Its metadata carries where it comes from, as a fine-tuned reading model's does: its label is
+that of the model it started from and the name given with \texttt{label}, after a colon
+(\texttt{default-segmentation:leipzig} for \texttt{label = "leipzig"}).
+
+\textbf{A fine-tuning on the example.} The default line-finding model was fine-tuned on the seven pages of the example
+by \texttt{fine\_tune\_layout} with its defaults. Drawn with seed 1, folios 228r, 229r, 230r and 230v were the training
+pages, folio 228v the validation page, and folios 229v and 231r the held-out pages; the kinds of line went into
+\texttt{default} and the kinds of region into \texttt{text}. The mean IU on folio 228v was 0.603 after the first epoch
+and highest, 0.648, after the fourth; the training stopped after the ninth, five epochs later, having taken about 18
+minutes on an Apple M4. On the held-out pages:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L>{\raggedleft\arraybackslash}p{0.22\linewidth}>{\raggedleft\arraybackslash}p{0.22\linewidth}@{}}
+\toprule
+\textbf{Measure} & \textbf{Default model} & \textbf{Fine-tuned, epoch 4} \\
+\midrule
+Mean IU & 0.5975 & 0.6674 \\
+Pixel accuracy & 0.9947 & 0.9948 \\
+Baseline precision & 0.9957 & 0.9868 \\
+Baseline recall & 0.9465 & 0.9500 \\
+Baseline F1 & 0.9705 & 0.9680 \\
+Character error rate, folio 229v & 4.41\% (101 of 2,288) & 4.15\% (95) \\
+Word error rate, folio 229v & 27.07\% (95 of 351) & 23.65\% (83) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The error rates are those of the text CATMuS Medieval read on the lines each model found. Folio 231r is left out of
+them, since only 2 of its 40 lines are transcribed.
+
 \subsection{Checks against PyTorch}\label{sec:historicalatr-checks}
 Seshat.jl was checked against PyTorch and Kraken, on the same lines, to see that it calculates the same numbers.
 \begin{center}\small
@@ -2114,6 +2210,10 @@ PP-OCRv6 [Medium] & On the same two lines, its gradient within $5\times10^{-4}$ 
   against $-0.0312$ and $-0.0316$ in the Transformer blocks, $-0.0949$ against $-0.0948$ and $-0.0944$ in the rest of
   the neck, $0.00575$ against $0.00563$ and $0.00572$ in the head, and $-0.0232$ against $-0.0218$ and $-0.0202$ in the
   backbone, where a loss in single precision makes the differences least precise \\
+Layout model & On folio 228r of the example, with the default line-finding model: the maps drawn from the page the same
+  as Kraken's in every row; the loss 0.24523629 against PyTorch's 0.24523628; the gradient of each of its 58 tensors
+  within $5\times10^{-4}$ of PyTorch's, relative to its largest value; the measures of validation the same as Kraken's
+  to single precision; and the model saved by Seshat run by Kraken with the same output, to the last bit \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -2369,9 +2469,12 @@ reading order to keep them apart.
 \midrule
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Transcribe a Document...} & Opens the Transcription page, with its five steps
   (\S\ref{sec:pollis}) \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune a Model...} & Opens Fine-Tune a Model: a recognition model trained
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune a Recognition Model...} & Opens Fine-Tune a Recognition Model: a recognition model trained
   further on transcribed pages, in a Julia process of its own, followed epoch by epoch, tested on held-out lines and
   saved where Transcription's Step 3.1 offers it \\
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune a Layout Model...} & Opens Fine-Tune a Layout Model: a segmentation
+  model trained further on pages with their lines and regions, in a Julia process of its own, followed epoch by epoch,
+  tested on held-out pages and saved where Transcription's Step 2.1 offers it \\
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & Opens the Training Corpora page: the collections
   of transcribed pages of \S\ref{sec:training}, each opening at its source \\
 \ui{Help}\gt\ui{Documentation}\gt\ui{Drill-downs}\gt\ui{Automatic Transcription} & Opens this drill-down \\
@@ -2405,7 +2508,7 @@ reading order to keep them apart.
 \item[Diplomatic transcription] A transcription of the letters and signs exactly as they are written, short forms not written out; called \emph{graphematic} in the CATMuS rules. A \emph{semi-diplomatic} transcription keeps the spelling of the source but writes out short forms, or makes some letters and the punctuation regular.
 \item[Document character set] The set of characters a document uses, with how often each appears, known from a transcription of it made by hand; step 1.3 of the Transcription page, which is optional (\S\ref{sec:alphabets}).
 \item[Dropout] In training, a layer that switches off numbers, or whole channels, at random, so that the network does not lean on any one of them. It changes nothing when the model reads.
-\item[Epoch] One pass of training through all the training lines.
+\item[Epoch] One pass of training through all the training lines, or, for a layout model, all the training pages.
 \item[eScriptorium] A free web platform for transcribing documents, from the École Pratique des Hautes Études in Paris, which finds and reads the lines of pages and saves ALTO and PAGE files.
 \item[Fine-tuning] Training a model that is already trained a little further, on new lines, such as a few transcribed pages of one manuscript, starting from its weights rather than from random ones: \texttt{fine\_tune} in Seshat.jl.
 \item[GEOS] A library of plane geometry, written in C++, which Seshat.jl calls through LibGEOS.jl for the outlines of the lines.
@@ -2417,11 +2520,13 @@ reading order to keep them apart.
 \item[Label] One of the outputs of a reading network at each point, standing for a character of the character set, or for the blank.
 \item[Lanczos filtering] A way of resizing an image in which each new pixel is calculated from the old pixels around it. Seshat.jl scales the line images with it, calculated as the Python library Pillow does.
 \item[Layer] One stage of a neural network, such as a convolution or an LSTM, which calculates its result from the result of the stage before it.
+\item[Layout model] A model that finds the lines and regions of a page image, such as the default line-finding model; fine-tuned with \texttt{fine\_tune} on pages whose lines and regions are marked (\S\ref{sec:finetune-layout}).
 \item[Learning rate] How far the weights move at each step of training, in the direction the optimiser chooses.
 \item[Line image] The image of one line of text, cut out of the page along its outline, straightened along its baseline and scaled to the height the reading model takes, 120 pixels for CATMuS Medieval.
 \item[Loss] A number that measures how far a network's output is from the ground truth; training changes the weights to make it smaller. Reading models are trained with the CTC loss.
 \item[LSTM] Long short-term memory, a layer that reads a sequence one point at a time and keeps a memory; at each point, small switches (\emph{gates}) decide what to keep, what to forget and what to add (\dcite{HS1997a}{Hochreiter and Schmidhuber (1997)}). In a reading model, it lets the reading of one column of a line use what lies in the columns around it.
 \item[Max pooling] A layer that keeps the largest number in each small square of an image; over squares of 2 by 2, it halves the height and the width.
+\item[Mean intersection over union (mean IU)] A measure of a layout model: for each of its maps, the pixels both the model and the page mark, divided by the pixels either marks, averaged over the maps; 1 when the maps are the same.
 \item[Medieval Unicode Font Initiative (MUFI)] The initiative that lists the characters of medieval texts in the Latin alphabet, and gives those Unicode lacks a code in Unicode's Private Use Area, the same in every font that follows its recommendation, Junicode among them (\dcite{Hau2015a}{Haugen (2015)}). The abbreviation sign U+F1AC of CATMuS Medieval's transcriptions is one of them.
 \item[Metadata] Information stored with a model's weights about the model: for example, how it writes letters with accents, the kind of lines it reads and its best accuracy in training. Steps 2.5 and 3.5 show it as one row of \ui{Model Metadata Table}, a table of every model loaded so far, kept in PollisATR.
 \item[METS] Metadata Encoding and Transmission Standard, a file format (in XML), kept with the Library of Congress, that describes a digitised object, such as a manuscript or a book, as a whole: its files, such as the images of its pages and their ALTO files, their order, and what is known about it. Libraries often deliver METS and ALTO together.

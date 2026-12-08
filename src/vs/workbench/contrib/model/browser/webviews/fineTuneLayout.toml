@@ -1,0 +1,624 @@
+# Fine-Tune a Layout Model Webview Configuration
+# A Time Arrow panel of Explore > Transcription, in six steps: the pages with their lines and regions split into
+# training, validation and held-out pages, the base model and the kinds of lines and regions put in its classes, the
+# settings, the training (in a Julia process of its own, followed live), the test on the pages held out, and the model
+# saved where Transcription finds it. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/fineTuneLayout.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Fine-Tune a Layout Model"
+viewType = "pollis.fineTuneLayout"
+pageCommand = "pollis.fineTuneLayout"
+style = "timeArrow"
+flowchart = true
+intro = "Fine-tuning a layout model trains a segmentation model further on pages whose lines and regions were drawn by hand, so that it finds the lines of their hand better. The training runs in a Julia process of its own, with `Seshat.jl`, and the page follows it epoch by epoch. Steps 4.2, 4.3, 5 and 6 run only when you run them; no later step starts the training again."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+minimum = "0.1.31"
+
+[[wikis]]
+name = "Overview"
+file = "fineTuneLayout/overview.md"
+bundled = true
+description = "What Fine-Tune a Layout Model does, step by step, and the files it reads and writes"
+
+[[wikis]]
+name = "Factsheet"
+file = "fineTuneLayout/factsheet.md"
+bundled = true
+description = "The base models, the Julia functions the page runs, and the files of a training run"
+
+[[wikis]]
+name = "Settings"
+file = "fineTuneLayout/settings.md"
+bundled = true
+description = "The presets, epochs and patience, learning rate, schedule, warmup, line width, and the kinds of lines and regions"
+
+[[wikis]]
+name = "Reading the Results"
+file = "fineTuneLayout/results.md"
+bundled = true
+description = "The table of epochs, mean IU, pixel accuracy and baseline F1, and the test on the pages held out"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Kie2019a"
+
+[[references]]
+key = "Kie2025a"
+
+[[references]]
+separator = true
+label = "Datasets"
+
+[[references]]
+key = "CPVCC...2024a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "Kie2020a"
+
+[[references]]
+key = "LH2019a"
+
+[[references]]
+key = "Kuh1955a"
+
+[[steps]]
+id = "data"
+part = "Data and Model"
+title = "Training Data"
+intro = "The pages the model learns from: page images whose lines and regions were drawn by hand, in ALTO or PAGE files. Whole pages are set apart: some check the model after each epoch, some are kept out of the training altogether, to test it at the end, and the others train it."
+
+[[steps.substeps]]
+id = "pages"
+title = "Pages with Their Layout"
+intro = "A folder of ALTO or PAGE files, or one of them, each beside or one folder below its page image, giving the baseline and outline of each line, and the regions of the page, each of a kind. Left empty, the example: seven pages of Leipzig, Universitätsbibliothek, Ms 758, drawn and transcribed by the CREMMA project. The run keeps its files in the folder `layout-fine-tuning` beside the pages."
+code = '''
+pages_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
+{{?pages=@default}}example_document(:leipzig_ms758, dirname(pages_path));  # the example's pages and their layout, downloaded the first time
+page_xml = page_files(pages_path; extensions = (".xml",));
+pages_folder = isdir(pages_path) ? pages_path : dirname(pages_path);
+run_folder = mkpath(joinpath(pages_folder, "layout-fine-tuning"));  # where this run keeps its files
+page_layouts = read_layout.(page_xml);  # the lines and regions of each page, with their kinds
+println(length(page_xml), " pages: ", join(page_stem.(page_xml), ", "))
+println(sum(layout -> length(layout.lines), page_layouts), " lines and ", sum(layout -> length(layout.regions), page_layouts), " regions")
+'''
+
+[[steps.substeps.inputs]]
+id = "pages"
+label = "Pages with Their Layout"
+tooltip = "ALTO or PAGE files, each giving the lines of a page, with their baselines and outlines, and its regions, in a folder, or one file. The image of each page is found beside its file, or in the folder above. Left empty, the example: seven pages of Leipzig, Ms 758, drawn and transcribed by the CREMMA project."
+default = "leipzig_ms758/ground_truth"
+defaultFolder = "data/examples"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.xml", "UBL_Ms758_228v.xml", "UBL_Ms758_229r.xml", "UBL_Ms758_229v.xml", "UBL_Ms758_230r.xml", "UBL_Ms758_230v.xml", "UBL_Ms758_231r.xml"]
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+
+[[steps.substeps]]
+id = "split"
+title = "Training, Validation and Held-Out Pages"
+intro = "The pages, drawn at random or chosen by hand. The validation pages measure the model after each epoch, and the epoch with the highest mean IU is the model kept. The held-out pages take no part in the training: Step 5 tests the model on them. The other pages train it."
+code = '''
+using Random
+{{?splitBy=random}}drawn_pages = choose_pages(page_xml; validation = {{validationPages}}, held_out = {{heldOutPages}}, rng = Xoshiro({{seed}}));
+{{?splitBy=hand}}{{?validationNames=@default}}{{?pages=@default}}validation_names = ["UBL_Ms758_228v"];
+{{?splitBy=hand}}{{?validationNames=@default}}{{?pages!=@default}}error("Chosen by Hand: name the validation pages under Validation")
+{{?splitBy=hand}}{{?validationNames!=@default}}validation_names = split(raw"{{validationNames}}", r"[,;\s]+"; keepempty = false);
+{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages=@default}}held_out_names = ["UBL_Ms758_229v", "UBL_Ms758_231r"];
+{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages!=@default}}held_out_names = String[];
+{{?splitBy=hand}}{{?heldOutNames!=@default}}held_out_names = split(raw"{{heldOutNames}}", r"[,;\s]+"; keepempty = false);
+{{?splitBy=hand}}{{?trainingNames=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names));
+{{?splitBy=hand}}{{?trainingNames!=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names, training = split(raw"{{trainingNames}}", r"[,;\s]+"; keepempty = false)));
+{{?splitBy=random}}page_seed = {{seed}};
+{{?splitBy=hand}}page_seed = nothing;
+write(joinpath(run_folder, "pages.json"), Seshat.JSON.json(Dict("seed" => page_seed,
+	"pages" => [Dict("page" => basename(page), "set" => string(set)) for set in keys(drawn_pages) for page in drawn_pages[set]])));
+for set in keys(drawn_pages)
+	println(rpad(string(set, ":"), 12), isempty(drawn_pages[set]) ? "none" : join(page_stem.(drawn_pages[set]), ", "))
+end
+'''
+
+[[steps.substeps.inputs]]
+id = "splitBy"
+label = "Pages"
+kind = "radio"
+tooltip = "Drawn at Random: numbers of pages, drawn with a seed. Chosen by Hand: the pages named under Validation, Held Out and Training. A layout model learns from whole pages, so the pages, not their lines, are set apart."
+default = "random"
+
+[[steps.substeps.inputs.options]]
+value = "random"
+label = "Drawn at Random"
+
+[[steps.substeps.inputs.options]]
+value = "hand"
+label = "Chosen by Hand"
+
+[[steps.substeps.inputs]]
+id = "validationPages"
+label = "Validation Pages"
+tooltip = "The number of pages that check the model after each epoch, drawn at random; at least one."
+default = "1"
+when = "splitBy=random"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "heldOutPages"
+label = "Held-Out Pages"
+tooltip = "The number of pages kept out of the training for Step 5 to test the model on, drawn at random. 0 holds out none, and Step 5 has nothing to test on."
+default = "2"
+when = "splitBy=random"
+
+[[steps.substeps.inputs]]
+id = "seed"
+label = "Seed"
+tooltip = "The number that starts the random draw of the pages: the same seed draws the same pages, so that two base models or two settings can be compared on the same pages."
+default = "1"
+when = "splitBy=random"
+
+[[steps.substeps.inputs]]
+id = "validationNames"
+label = "Validation"
+tooltip = "The pages that check the model after each epoch, by their names without the extension, separated by commas. Left empty, the example's page 228v with the example."
+default = ""
+placeholder = "UBL_Ms758_228v"
+when = "splitBy=hand"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "heldOutNames"
+label = "Held Out"
+tooltip = "The pages kept out of the training for Step 5 to test the model on, written as under Validation. Left empty, the example's pages 229v and 231r with the example; with your own pages, none."
+default = ""
+placeholder = "UBL_Ms758_229v, UBL_Ms758_231r"
+when = "splitBy=hand"
+
+[[steps.substeps.inputs]]
+id = "trainingNames"
+label = "Training"
+tooltip = "The pages that train the model, written as under Validation. Left empty, every page in no other set."
+default = ""
+placeholder = "the pages in no other set"
+when = "splitBy=hand"
+
+[[steps]]
+id = "base"
+title = "Base Model"
+intro = "The segmentation model that the training starts from, what is known of it, and how the kinds of lines and regions of the pages are put in its classes."
+
+[[steps.substeps]]
+id = "baseModel"
+title = "Choose a Model"
+intro = "One of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model and those fine-tuned from it, as PollisATR lists them, or a model file loaded from this computer."
+code = '''
+{{?segmenter=default}}base_file, base_name = model_path(:default_segmentation), "Default Segmentation Model";  # downloaded the first time (5 MB), then kept
+{{?segmenter=own}}{{?segmenterFile=@default}}error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
+{{?segmenter=own}}base_file = expanduser(raw"{{segmenterFile}}");
+{{?segmenter=own}}base_name = basename(base_file);
+{{?segmenter!=default|own}}base_file = expanduser(raw"{{segmenter}}");  # a model fine-tuned by Seshat.jl
+{{?segmenter!=default|own}}base_name = basename(base_file);
+base_specification = model_specification(base_file);  # read from the file, without loading its weights
+base_specification.task == "segmentation" || error(base_name, " is a ", base_specification.task, " model: choose a segmentation model.")
+base_model = load_segmenter(base_file);
+base_label = model_record(base_model; source = base_file)["label"];  # kept in the fine-tuned model's metadata
+println(base_name, ": kinds of line ", join(sort(collect(keys(base_model.class_mapping["baselines"]))), ", "),
+	"; kinds of region ", join(sort(collect(keys(base_model.class_mapping["regions"]))), ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "segmenter"
+label = "Base Model"
+kind = "radio"
+tooltip = "The segmentation models Seshat.jl ports to Julia, as PollisATR lists them: the Default Segmentation Model, the standard model for finding lines (5 MB), downloaded the first time, and the models fine-tuned from it. Load: a model file on this computer, a .safetensors or .mlmodel file."
+default = "default"
+
+[[steps.substeps.inputs.options]]
+value = "default"
+label = "Default Segmentation Model"
+cite = "Kie2020a"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Load"
+input = "segmenterFile"
+
+[[steps.substeps.inputs]]
+id = "segmenterFile"
+label = "Segmentation Model File"
+tooltip = "A model that finds the lines and regions of a page, saved as a .safetensors or .mlmodel file. The grey name in the box is only an example."
+default = ""
+placeholder = "my_segmentation_model.safetensors"
+chooseLabel = "Choose a Model..."
+fileTypes = ["safetensors", "mlmodel"]
+when = "segmenter=own"
+
+[[steps.substeps]]
+id = "baseRecord"
+title = "Model Metadata"
+optional = true
+optionalNote = "The training does not need it: this step only describes the base model."
+intro = "What is known of the base model: where it comes from, the kinds of lines and regions it finds, and the settings of its training, as a row of the table of models kept in PollisATR."
+code = '''
+# The base model in one row of the table of models, kept in PollisATR, shown under this code
+write_model_summary(joinpath(run_folder, "base.weights.json"), base_model; name = base_name, source = base_file);
+'''
+
+[[steps.substeps.views]]
+kind = "weights"
+title = "Model Metadata"
+file = "{{pages:dir}}/layout-fine-tuning/base.weights.json"
+empty = "The base model's row shows here once this step has run."
+
+[[steps.substeps]]
+id = "kinds"
+title = "Kinds of Lines and Regions"
+intro = "The kinds of lines and regions of the pages, and the model's classes they are trained as. A model with one kind of line and one kind of region, as the Default Segmentation Model, can take every kind of the pages as its own; or each kind stays as it is, and a kind the model has no class for is given one, or ends the training."
+code = '''
+for (what, kinds) in (("Kinds of line", [l.kind for layout in page_layouts for l in layout.lines]), ("Kinds of region", [r.kind for layout in page_layouts for r in layout.regions]))
+	println(what, ": ", isempty(kinds) ? "none" : join(["$(kind) ($(count(==(kind), kinds)))" for kind in unique(kinds)], ", "))
+end
+{{?merge=model}}layout_merge = model_merge(base_model, page_layouts);  # every kind in the model's one class of each, when it has one only
+{{?merge=keep}}layout_merge = Dict{String, Any}();  # each kind as it is
+renamed = [kind => class for (kind, class) in sort(collect(layout_merge); by = first) if kind != class];
+println(isempty(renamed) ? "Each kind trained as it is." : string("Trained as the model's classes: ", join(["$(kind) as $(class)" for (kind, class) in renamed], ", ")))
+{{?resize=union}}layout_resize = :union;  # a class added for each kind the model lacks
+{{?resize=new}}layout_resize = :new;  # only the kinds of the pages
+{{?resize=fail}}layout_resize = :fail;  # the training stops on a kind the model lacks
+'''
+
+[[steps.substeps.inputs]]
+id = "merge"
+label = "Kinds of the Pages"
+kind = "radio"
+tooltip = "Into the Model's Classes: every kind of line trained as the model's kind of line when it has one only, and every kind of region likewise, as a class mapping of Kraken that puts several kinds in one class; a model of several kinds of each keeps the kinds of the pages. Kept as They Are: each kind of the pages trained as itself."
+default = "model"
+
+[[steps.substeps.inputs.options]]
+value = "model"
+label = "Into the Model's Classes"
+
+[[steps.substeps.inputs.options]]
+value = "keep"
+label = "Kept as They Are"
+
+[[steps.substeps.inputs]]
+id = "resize"
+label = "Kinds Without a Class"
+kind = "radio"
+tooltip = "Add a Class for Each: the model keeps its classes and learns the new ones (Kraken's --resize union). Only Those of the Pages: the model's other classes are removed, and a class is added for each new kind (--resize new). Stop: the training stops with an error when the pages have a kind the model has no class for."
+default = "union"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "union"
+label = "Add a Class for Each"
+
+[[steps.substeps.inputs.options]]
+value = "new"
+label = "Only Those of the Pages"
+
+[[steps.substeps.inputs.options]]
+value = "fail"
+label = "Stop"
+
+[[steps]]
+id = "settings"
+part = "Training"
+title = "Settings"
+intro = "How the model is trained: a preset, or settings of your own, and the name the trained model is known by."
+
+[[steps.substeps]]
+id = "preset"
+title = "Preset"
+intro = "Few Pages: at most 12 epochs, stopping once the mean IU of the validation pages has not improved for 5 epochs, both changed here. Kraken's Defaults: 50 epochs, with no early stop, as Kraken's segtrain. Settings of Your Own: Step 3.2. Each preset trains one page at a time with AdamW, at a learning rate of 0.0002."
+code = '''
+{{?preset=few}}layout_settings = Dict{Symbol, Any}(:epochs => {{maxEpochs}}, :lag => {{patience}});
+{{?preset=kraken}}layout_settings = Dict{Symbol, Any}(:epochs => 50, :lag => nothing);  # Kraken's segtrain: 50 epochs, no early stop
+{{?preset=own}}layout_settings = Dict{Symbol, Any}();  # filled by Step 3.2
+println(length(drawn_pages.training), " training pages; settings: ", isempty(layout_settings) ? "Step 3.2's" : join(["$(k) = $(something(v, "none"))" for (k, v) in layout_settings], ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "preset"
+label = "Preset"
+kind = "radio"
+tooltip = "Few Pages: at most the number of epochs of Most Epochs, stopping once the mean IU of the validation pages has not improved for the number of epochs of Patience. Kraken's Defaults: 50 epochs, with no early stop. Settings of Your Own: chosen in Step 3.2."
+default = "few"
+
+[[steps.substeps.inputs.options]]
+value = "few"
+label = "Few Pages"
+
+[[steps.substeps.inputs.options]]
+value = "kraken"
+label = "Kraken's Defaults"
+cite = "Kie2019a"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Settings of Your Own"
+
+[[steps.substeps.inputs]]
+id = "maxEpochs"
+label = "Most Epochs"
+tooltip = "The most times the training goes through all its pages."
+default = "12"
+when = "preset=few"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "patience"
+label = "Patience"
+tooltip = "The training stops once the mean IU of the validation pages has not improved for this many epochs."
+default = "5"
+when = "preset=few"
+
+[[steps.substeps]]
+id = "own"
+title = "Settings of Your Own"
+when = "preset=own"
+intro = "How long the training lasts, the size of the steps of AdamW (the learning rate), how that rate changes over the training (the schedule), over how many pages it first rises from zero (the warmup), and how thick the lines are drawn in the maps the model learns to give."
+code = '''
+{{?ownEpochs!=@default}}layout_settings[:epochs] = {{ownEpochs}};
+{{?ownEpochs=@default}}layout_settings[:epochs] = nothing;  # until the mean IU has not improved for the epochs of Patience
+{{?ownLag!=@default}}layout_settings[:lag] = {{ownLag}};
+{{?learningRate!=@default}}layout_settings[:learning_rate] = {{learningRate}};
+layout_settings[:schedule] = :{{schedule}};
+{{?warmup!=@default}}layout_settings[:warmup] = {{warmup}};
+{{?lineWidth!=@default}}layout_settings[:line_width] = {{lineWidth}};
+println(join(["$(k) = $(something(v, "none"))" for (k, v) in layout_settings], ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "ownEpochs"
+label = "Epochs"
+tooltip = "The most times the training goes through all its pages. Left empty, until the mean IU of the validation pages has not improved for the number of epochs of Patience, 10 when it is empty too."
+default = "50"
+placeholder = "until Patience stops it"
+
+[[steps.substeps.inputs]]
+id = "ownLag"
+label = "Patience"
+tooltip = "The training stops once the mean IU of the validation pages has not improved for this many epochs. Left empty, it does not stop early."
+default = ""
+placeholder = "no early stop"
+
+[[steps.substeps.inputs]]
+id = "learningRate"
+label = "Learning Rate"
+tooltip = "The size of the steps of AdamW, such as 1e-4. Left empty, Kraken's 0.0002."
+default = ""
+placeholder = "0.0002"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "schedule"
+label = "Schedule"
+kind = "select"
+tooltip = "How the learning rate changes: Constant, as Kraken's segtrain; or Cosine, falling along a cosine over 50 epochs to 0.00002."
+default = "constant"
+
+[[steps.substeps.inputs.options]]
+value = "constant"
+label = "Constant"
+
+[[steps.substeps.inputs.options]]
+value = "cosine"
+label = "Cosine"
+
+[[steps.substeps.inputs]]
+id = "warmup"
+label = "Warmup Pages"
+tooltip = "The number of training pages, each a step of the training, over which the learning rate rises from zero to its full value. Left empty, none."
+default = ""
+placeholder = "0"
+
+[[steps.substeps.inputs]]
+id = "lineWidth"
+label = "Line Width"
+tooltip = "The thickness, in pixels of the image the model reads, of each baseline drawn in the maps the model learns to give. Left empty, Kraken's 8."
+default = ""
+placeholder = "8"
+
+[[steps.substeps]]
+id = "label"
+title = "Label and Languages"
+intro = "The name of the training kept in the model's metadata, after the base model's own, as `default-segmentation:leipzig`, and the languages of the training pages. PollisATR lists the model by them."
+code = '''
+layout_label = raw"{{tuneLabel}}";
+layout_languages = raw"{{tuneLanguages}}";
+'''
+
+[[steps.substeps.inputs]]
+id = "tuneLabel"
+label = "Label"
+tooltip = "A short name of the training, added to the base model's label after a colon."
+default = "fine-tuned"
+
+[[steps.substeps.inputs]]
+id = "tuneLanguages"
+label = "Languages"
+tooltip = "The languages of the training pages, as ISO 639 codes separated by commas, such as la for Latin. Left empty, none is recorded."
+default = ""
+placeholder = "la"
+
+[[steps]]
+id = "training"
+title = "Training"
+intro = "The training runs in a Julia process of its own, so that the Julia REPL stays free. After each epoch, it writes its progress and, when the epoch is the best so far, its model, so that stopping it keeps the best model."
+
+[[steps.substeps]]
+id = "start"
+title = "Start"
+runFirst = false
+intro = "Starts the training with the pages of Step 1, the model and kinds of Step 2 and the settings of Step 3, starting again from the base model."
+code = '''
+@isdefined(layout_process) && process_running(layout_process) && error("A training is running: stop it first (Step 4.3).")
+using Serialization
+foreach(rm, filter(isfile, joinpath.(run_folder, ["progress.json", "best.safetensors", "training.log"])))
+layout_keywords = merge(layout_settings, Dict{Symbol, Any}(:merge => layout_merge, :resize => layout_resize, :label => layout_label,
+	:languages => layout_languages, :base_label => base_label));
+serialize(joinpath(run_folder, "training.jls"), (base = base_file, pages = drawn_pages.training, validation = drawn_pages.validation, keywords = layout_keywords));
+training_script = joinpath(run_folder, "train.jl");
+write(training_script, """
+using Seshat, Serialization, Random
+Base.exit_on_sigint(false)  # Stop interrupts the training, which keeps the model of its best epoch so far
+job = deserialize(joinpath(@__DIR__, "training.jls"))
+progress = training_progress(@__DIR__)  # progress.json after each epoch, and best.safetensors, the best model so far
+try
+	fine_tune(load_segmenter(job.base), job.pages; validation = job.validation, job.keywords..., rng = Xoshiro(1), on_epoch = progress)
+	progress(nothing, nothing; state = "finished")
+catch problem
+	progress(nothing, nothing; state = problem isa InterruptException ? "stopped" : "failed", message = sprint(showerror, problem))
+	problem isa InterruptException || rethrow()
+end
+""");
+training_log = joinpath(run_folder, "training.log");
+layout_process = open(training_log, "w") do output
+	run(pipeline(`$(Base.julia_cmd()) --project=$(Base.active_project()) --threads=auto $training_script`; stdout = output, stderr = output); wait = false)
+end;
+println("Training in a Julia process of its own; what it prints goes to ", training_log)
+'''
+
+[[steps.substeps]]
+id = "progress"
+title = "Progress"
+optional = true
+runFirst = false
+optionalNote = "The table under this step follows the training by itself: this step's code only prints what the training process has printed."
+intro = "The epochs so far, each with its mean loss on the training pages, its mean IU, pixel accuracy and baseline F1 on the validation pages, the learning rate and its time. The best epoch is highlighted: its model is the one kept."
+code = '''
+foreach(println, last(readlines(training_log), 20))  # the last lines the training has printed
+println(process_running(layout_process) ? "The training is running." : "The training has ended.")
+'''
+
+[[steps.substeps.views]]
+kind = "training"
+file = "{{pages:dir}}/layout-fine-tuning/progress.json"
+empty = "The epochs show here once the first has ended."
+
+[[steps.substeps]]
+id = "stop"
+title = "Stop"
+optional = true
+runFirst = false
+optionalNote = "The training stops by itself after its last epoch, or once Patience stops it."
+intro = "Stops the training at its next page. The model of the best epoch so far is kept, and Steps 5 and 6 can test and save it."
+code = '''
+if @isdefined(layout_process) && process_running(layout_process)
+	kill(layout_process, Base.SIGINT)  # the training stops at its next page
+	timedwait(() -> !process_running(layout_process), 60.0) === :ok || kill(layout_process)
+	println("Stopped; the model of the best epoch so far is ", joinpath(run_folder, "best.safetensors"))
+else
+	println("No training is running.")
+end
+'''
+
+[[steps]]
+id = "test"
+part = "Results"
+title = "Test on the Held-Out Pages"
+optional = true
+runFirst = false
+optionalNote = "It needs held-out pages (Step 1.2)."
+intro = "Measures the base model and the model of the best epoch on the held-out pages: Kraken's metrics of each, the mean IU, pixel accuracy and baseline precision, recall and F1; then the lines each finds, read by a recognition model, against the transcription of the pages, with the character and word error rates of each; and how many of the transcribed lines each finds."
+code = '''
+isempty(drawn_pages.held_out) && error("Step 1.2 holds out no page: give Held-Out Pages a number, and train again.")
+tuned_model = load_segmenter(joinpath(run_folder, "best.safetensors"));  # the model of the best epoch, kept by Step 4
+{{?recogniser=catmus}}reading_file = model_path(:catmus_medieval);  # downloaded from Zenodo the first time (16 MB), then kept
+{{?recogniser=ppocr}}reading_file = model_path(:ppocr_medium);  # downloaded from Zenodo the first time (64 MB), then kept
+{{?recogniser=catmusPrint}}reading_file = model_path(:catmus_print_large);  # downloaded from Zenodo the first time (23 MB), then kept
+{{?recogniser=own}}{{?recogniserFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
+{{?recogniser=own}}reading_file = expanduser(raw"{{recogniserFile}}");
+{{?recogniser!=catmus|ppocr|catmusPrint|own}}reading_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+# Both models on the held-out pages; the error rates shown under this code
+layout_test = compare_layout_models(base_model, tuned_model, drawn_pages.held_out; merge = layout_merge, recognition = reading_file,
+	output = run_folder, names = (base_name, string(base_name, ", fine-tuned")), line_width = get(layout_settings, :line_width, 8));
+'''
+
+[[steps.inputs]]
+id = "recogniser"
+label = "Recognition Model"
+kind = "radio"
+tooltip = "The model that reads the lines each segmentation model finds, the same for both: the recognition models Seshat.jl ports to Julia, as PollisATR lists them, and those fine-tuned from them; or Load, a model file on this computer. A model that reads the hand of the pages well measures the lines found best."
+default = "catmus"
+
+[[steps.inputs.options]]
+value = "catmus"
+label = "Default Recognition Model"
+cite = "CPVCC...2024a"
+
+[[steps.inputs.options]]
+value = "ppocr"
+label = "PP-OCRv6 [Medium]"
+
+[[steps.inputs.options]]
+value = "catmusPrint"
+label = "CATMuS-Print [Large]"
+
+[[steps.inputs.options]]
+value = "own"
+label = "Load"
+input = "recogniserFile"
+
+[[steps.inputs]]
+id = "recogniserFile"
+label = "Recognition Model File"
+tooltip = "A model that reads lines of text, saved as a .safetensors or .mlmodel file. The grey name in the box is only an example."
+default = ""
+placeholder = "my_recognition_model.safetensors"
+chooseLabel = "Choose a Model..."
+fileTypes = ["safetensors", "mlmodel"]
+when = "recogniser=own"
+
+[[steps.views]]
+kind = "systems"
+file = "{{pages:dir}}/layout-fine-tuning/test.systems.json"
+empty = "The error rates show here once this step has run."
+
+[[steps]]
+id = "save"
+title = "Save the Model"
+runFirst = false
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Step 2.1 of Transcription and Step 2.1 of this page offer it."
+code = '''
+model_folder = mkpath(expanduser(raw"{{saveFolder}}"));
+tuned_file = joinpath(model_folder, raw"{{modelName}}" * ".safetensors");
+isfile(tuned_file) && error(basename(tuned_file), " is already in ", model_folder, ": give the model another name.")
+cp(joinpath(run_folder, "best.safetensors"), tuned_file);
+# Its row of the table of models, added to PollisATR, shown under this code
+write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_segmenter(tuned_file); name = raw"{{modelName}}", source = tuned_file);
+println("Saved ", tuned_file)
+'''
+
+[[steps.inputs]]
+id = "modelName"
+label = "Model Name"
+tooltip = "The name of the model's file, without its extension, and of its row in PollisATR."
+default = "fine-tuned-layout-model"
+
+[[steps.inputs]]
+id = "saveFolder"
+label = "Folder"
+tooltip = "The folder of models, models/atr in the Pollis Cabinet, where Transcription and this page find the models fine-tuned."
+folder = "models/atr"
+default = "~/.pollis/models/atr"
+
+[[steps.views]]
+kind = "weights"
+title = "Model Metadata"
+file = "{{pages:dir}}/layout-fine-tuning/tuned.weights.json"
+empty = "The model's row shows here once this step has run."

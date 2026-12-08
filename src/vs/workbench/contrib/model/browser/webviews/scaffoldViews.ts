@@ -215,7 +215,10 @@ function systemsViewHtml(): string {
 			</div>`;
 }
 
-/** The epochs of a training, in a table of their loss, error rates on the validation lines, learning rate and time, the best highlighted. */
+/**
+ * The epochs of a training, in a table of their loss, error rates on the validation lines, learning rate and time, the
+ * best highlighted; of a layout model, its validation metrics in place of the error rates, set when it is drawn.
+ */
 function trainingViewHtml(title: string): string {
 	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
 	const head = [localize('scaffoldViews.trainingEpoch', "Epoch"), localize('scaffoldViews.trainingLoss', "Mean Loss"), 'CER', 'WER',
@@ -779,6 +782,15 @@ export function stepViewJs(): string {
 			skipped: localize('scaffoldViews.trainingSkipped', "{0} lines left out, without text or too wide for the model."),
 			added: localize('scaffoldViews.trainingAdded', "Characters added to the model: {0}"),
 			removed: localize('scaffoldViews.trainingRemoved', "Characters removed from the model: {0}"),
+			layoutHead: [localize('scaffoldViews.trainingLayoutEpoch', "Epoch"), localize('scaffoldViews.trainingLayoutLoss', "Mean Loss"), localize('scaffoldViews.trainingMeanIu', "Mean IU"),
+				localize('scaffoldViews.trainingPixelAccuracy', "Pixel Accuracy"), localize('scaffoldViews.trainingBaselineF1', "Baseline F1"),
+				localize('scaffoldViews.trainingLayoutRate', "Learning Rate"), localize('scaffoldViews.trainingLayoutSeconds', "Seconds")],
+			layoutTraining: localize('scaffoldViews.trainingLayoutRunning', "Training: {0} epochs so far, the best {1}, on {2} training pages and {3} validation pages"),
+			layoutFinished: localize('scaffoldViews.trainingLayoutFinished', "Finished: {0} epochs, the best {1}, on {2} training pages and {3} validation pages"),
+			layoutStopped: localize('scaffoldViews.trainingLayoutStopped', "Stopped after {0} epochs, the best {1}, on {2} training pages and {3} validation pages"),
+			layoutBest: localize('scaffoldViews.trainingLayoutBest', "The highlighted epoch is the best so far, the highest mean IU on the validation pages: its model is the one kept."),
+			addedClasses: localize('scaffoldViews.trainingAddedClasses', "Kinds added to the model: {0}"),
+			removedClasses: localize('scaffoldViews.trainingRemovedClasses', "Kinds removed from the model: {0}"),
 		},
 		tensorsText: {
 			status: localize('scaffoldViews.tensorsStatus', "{0} tensors, {1} numbers, in {2}"),
@@ -1870,11 +1882,24 @@ export function stepViewJs(): string {
 			}
 			var epochs = msg.epochs || [];
 			var text = VIEW_TEXT.trainingText;
+			var layout = !!msg.layout;
 			var values = { '0': numberText(epochs.length), '1': msg.best ? numberText(msg.best) : '-', '2': numberText(msg.trainingLines || 0), '3': numberText(msg.validationLines || 0) };
 			if (msg.state === 'failed') {
 				fillStatus(status, text.failed, { '0': numberText(epochs.length), '1': msg.message || '' }, []);
+			} else if (layout) {
+				fillStatus(status, msg.state === 'finished' ? text.layoutFinished : msg.state === 'stopped' ? text.layoutStopped : text.layoutTraining, values, []);
 			} else {
 				fillStatus(status, msg.state === 'finished' ? text.finished : msg.state === 'stopped' ? text.stopped : text.training, values, []);
+			}
+			// a layout model's epochs have its validation metrics in place of the error rates
+			if (layout) {
+				var head = view.querySelector('table.training-table thead tr');
+				head.textContent = '';
+				text.layoutHead.forEach(function(label) {
+					var th = document.createElement('th');
+					th.textContent = label;
+					head.appendChild(th);
+				});
 			}
 			status.classList.toggle('missing', msg.state === 'failed');
 			var fixed = function(value, digits) { return typeof value === 'number' ? value.toFixed(digits) : '-'; };
@@ -1884,18 +1909,19 @@ export function stepViewJs(): string {
 			epochs.forEach(function(epoch) {
 				var tr = document.createElement('tr');
 				if (epoch.epoch === msg.best) { tr.className = 'current'; }
-				[numberText(epoch.epoch), fixed(epoch.loss, 4), percent(epoch.cer), percent(epoch.wer),
-					typeof epoch.rate === 'number' ? epoch.rate.toExponential(2) : '-', fixed(epoch.seconds, 0)].forEach(function(value) {
+				var rate = typeof epoch.rate === 'number' ? epoch.rate.toExponential(2) : '-';
+				(layout ? [numberText(epoch.epoch), fixed(epoch.loss, 4), fixed(epoch.meanIu, 4), percent(epoch.accuracy), fixed(epoch.f1, 4), rate, fixed(epoch.seconds, 0)]
+					: [numberText(epoch.epoch), fixed(epoch.loss, 4), percent(epoch.cer), percent(epoch.wer), rate, fixed(epoch.seconds, 0)]).forEach(function(value) {
 					var td = document.createElement('td');
 					td.textContent = value;
 					tr.appendChild(td);
 				});
 				tbody.appendChild(tr);
 			});
-			var notes = [text.best];
+			var notes = [layout ? text.layoutBest : text.best];
 			if (msg.skippedLines) { notes.push(fillText(text.skipped, { '0': numberText(msg.skippedLines) })); }
-			if ((msg.added || []).length) { notes.push(fillText(text.added, { '0': msg.added.join(' ') })); }
-			if ((msg.removed || []).length) { notes.push(fillText(text.removed, { '0': msg.removed.join(' ') })); }
+			if ((msg.added || []).length) { notes.push(fillText(layout ? text.addedClasses : text.added, { '0': msg.added.join(layout ? ', ' : ' ') })); }
+			if ((msg.removed || []).length) { notes.push(fillText(layout ? text.removedClasses : text.removed, { '0': msg.removed.join(layout ? ', ' : ' ') })); }
 			view.querySelector('.training-note').textContent = notes.join(' ');
 			body.hidden = !epochs.length;
 			view.querySelectorAll('.lens-window').forEach(contentLensFill);
