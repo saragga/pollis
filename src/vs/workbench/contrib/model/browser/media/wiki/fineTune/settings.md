@@ -32,17 +32,25 @@ Distort the Lines at Random distorts each training line before each step, as Kra
 
 Frozen Backbone Steps is the number of batches over which only the output layer of the model is trained, while the layers below it, the backbone, keep their weights, as Kraken's option `--freeze-backbone` does. When Step 2.3 gives the model labels for new characters, their outputs start from random weights: freezing the backbone at first lets those outputs learn before the rest of the network is changed by gradients that pass through them. Left empty, no step is frozen.
 
+## Guided Training (GTC) of PP-OCRv6
+
+Guided Training (GTC) trains a PP-OCRv6 model with a second decoder beside its CTC head, as Kraken 7.2's `ketos train` always trains PP-OCRv6. Guided training of CTC ([Hu et al. (2020)](#ref-HCHYL2020a)) gives a CTC model the guidance of an attention decoder during training: in Kraken, an NRTR decoder ([Sheng, Chen and Xu (2019)](#ref-SCX2019a)) of four blocks, 512 wide for PP-OCRv6 [Medium], reads the output of the backbone and learns to write the text of each line, each character from those before it. Its loss, the cross-entropy of its characters with a label smoothing of 0.1, averaged over the characters of the batch, is added to the CTC loss, so its gradient also changes the backbone that both heads read. The decoder starts from random weights, since a published model does not include it, and its weight matrices are trained by Muon with those of the neck. It is not saved: the fine-tuned model reads with its CTC head alone, as before. While the backbone is frozen, the decoder still learns and leaves the backbone unchanged. Guided Training is off by default and applies to PP-OCRv6 models only.
+
 ## How the Training of PP-OCRv6 in Seshat.jl Differs from Kraken's
 
-`Seshat.jl` trains as Kraken 7.2 does, with its optimisers, schedules and distortions, the CTC loss of each line ([Graves et al. (2006)](#ref-GFGS2006a)) and the model of the best validation epoch kept. For PP-OCRv6, a few things differ. Each line runs through the network at its own width, where Kraken pads the lines of a batch to the widest and masks the padding. A line wider than 2,560 pixels after scaling, or whose characters need more columns than the network writes for it, is left out of the training and the validation, where Kraken puts another line in its place. The batch normalisations keep their running means and variances. The CTC loss is the only loss, where Kraken adds that of an auxiliary head when the model has one. For the models in Kraken's own format, such as CATMuS Medieval, the training differs from Kraken's in the default number of lines per batch only.
+`Seshat.jl` trains as Kraken 7.2 does, with its optimisers, schedules and distortions, the CTC loss of each line ([Graves et al. (2006)](#ref-GFGS2006a)) and the model of the best validation epoch kept. For PP-OCRv6, a few things differ. Each line runs through the network at its own width, where Kraken pads the lines of a batch to the widest and masks the padding. A line wider than 2,560 pixels after scaling, or whose characters need more columns than the network writes for it, is left out of the training and the validation, where Kraken puts another line in its place. The batch normalisations keep their running means and variances. Kraken adds the loss of guided training to the CTC loss of PP-OCRv6 every time, where `Seshat.jl` adds it only when Guided Training (GTC) is ticked. For the models in Kraken's own format, such as CATMuS Medieval, the training differs from Kraken's in the default number of lines per batch only.
 
 ## References
 
 <a id="ref-GFGS2006a"></a>Graves, A., Fernández, S., Gomez, F. and Schmidhuber, J. (2006). Connectionist Temporal Classification: Labelling Unsegmented Sequence Data with Recurrent Neural Networks. In *Proceedings of the 23rd International Conference on Machine Learning*, 369–376. ACM Press. [doi:10.1145/1143844.1143891](https://doi.org/10.1145/1143844.1143891)
 
+<a id="ref-HCHYL2020a"></a>Hu, W., Cai, X., Hou, J., Yi, S. and Lin, Z. (2020). GTC: Guided Training of CTC towards Efficient and Accurate Scene Text Recognition. *Proceedings of the AAAI Conference on Artificial Intelligence*, 34(7), 11005–11012. [doi:10.1609/aaai.v34i07.6735](https://doi.org/10.1609/aaai.v34i07.6735)
+
 <a id="ref-KB2015a"></a>Kingma, D. P. and Ba, J. L. (2015). Adam: A Method for Stochastic Optimization. *International Conference on Learning Representations*. [doi:10.48550/arXiv.1412.6980](https://doi.org/10.48550/arXiv.1412.6980)
 
 <a id="ref-LH2019a"></a>Loshchilov, I. and Hutter, F. (2019). Decoupled Weight Decay Regularization. *International Conference on Learning Representations*. [doi:10.48550/arXiv.1711.05101](https://doi.org/10.48550/arXiv.1711.05101)
+
+<a id="ref-SCX2019a"></a>Sheng, F., Chen, Z. and Xu, B. (2019). NRTR: A No-Recurrence Sequence-to-Sequence Model for Scene Text Recognition. In *2019 International Conference on Document Analysis and Recognition (ICDAR)*, 781–786. IEEE. [doi:10.1109/ICDAR.2019.00130](https://doi.org/10.1109/ICDAR.2019.00130)
 
 ## See Also
 - [Overview](overview.md)

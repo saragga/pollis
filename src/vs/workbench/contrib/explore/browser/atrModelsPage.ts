@@ -127,6 +127,11 @@ interface IKnownModel {
 	readonly architectureHint?: string;
 	/** For Tesseract's layout analysis, which finds the lines by rules and was never trained: why it has no training, file or accuracy. */
 	readonly untrained?: string;
+	/**
+	 * For Tesseract's layout analysis, which finds the lines of any language by rules: what the pointers on its size,
+	 * material, languages, scripts, period and characters say, in place of those of a model's training.
+	 */
+	readonly ruleHints?: { readonly size: string; readonly material: string; readonly languages: string; readonly scripts: string; readonly period: string; readonly characters: string };
 	/** For a model whose file is not read for them: the characters it writes and its weights. */
 	readonly characters?: number;
 	readonly weights?: number;
@@ -384,6 +389,14 @@ function tesseractModels(): IKnownModel[] {
 			architecture: localize('atrModels.rules', "Rules"),
 			architectureHint: localize('atrModels.rulesHint', "Tesseract's layout analysis: it finds the columns, blocks and lines of a page by rules with parameters, not by a neural network, from the tab-stops the page was set with (Smith, 2009)"),
 			untrained: localize('atrModels.untrained', "Rules written in C++, part of Tesseract itself: never trained, with no file of its own"),
+			ruleHints: {
+				size: localize('atrModels.rulesSize', "No file of its own: the rules are part of Tesseract"),
+				material: localize('atrModels.rulesMaterial', "Its rules find the tab-stops a printed page was formatted with, and from them its columns (Smith, 2009)"),
+				languages: localize('atrModels.rulesLanguages', "It loads no language data and reads no words: it finds the lines from the shapes of the ink"),
+				scripts: localize('atrModels.rulesScripts', "Its rules do not depend on the script, but as Seshat.jl runs it (page segmentation mode 3, without orientation detection) it finds horizontal lines only, not the vertical lines of Chinese, Japanese or Korean"),
+				period: localize('atrModels.rulesPeriod', "Never trained, so it has no period of documents"),
+				characters: localize('atrModels.rulesCharacters', "A segmentation model writes no characters"),
+			},
 			year: TESSERACT_NEWEST.date.getFullYear(),
 			yearHint: layoutYearHint,
 		},
@@ -849,6 +862,7 @@ function rowTexts() {
 	const colourModes: Readonly<Record<string, string>> = { L: localize('atrModels.greyscale', "Greyscale"), RGB: localize('atrModels.colourMode', "Colour"), '1': localize('atrModels.blackAndWhite', "Black and White") };
 	return {
 		none: '\u2013',
+		any: localize('atrModels.any', "Any"),
 		recognitionOnly: localize('atrModels.recognitionOnly', "A recognition model only: it reads the lines a segmentation model finds"),
 		segmentationOnly: localize('atrModels.segmentationOnly', "A segmentation model only: it finds the lines a recognition model reads"),
 		segmentationTask: localize('atrModels.segmentationTask', "Segmentation"),
@@ -980,6 +994,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	// The software that trained it: Tesseract's own, Seshat.jl for a fine-tune of its, else Kraken, which wrote its file;
 	// Tesseract's layout analysis, never trained, is written in C++ with no framework
 	const untrained = known?.untrained ? { text: text.none, hint: known.untrained } : undefined;
+	const rules = known?.ruleHints;
 	const made = untrained ? { language: text.cpp, framework: text.none, hint: untrained.hint }
 		: tesseract ? { language: text.cpp, framework: text.ownFramework, hint: text.tesseractMade }
 			: baseModel ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
@@ -1054,15 +1069,15 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			framework: { text: made.framework, hint: made.hint },
 			format: untrained ?? (format ? { text: format } : {}),
 			weights: untrained ?? (weights === undefined ? {} : { text: `${(weights / 1e6).toFixed(1)} M`, sort: weights, hint: weights.toLocaleString() }),
-			size: untrained ? untrained : known?.sizeRange ? { text: text.range(megabytes(known.sizeRange[0]), megabytes(known.sizeRange[1])), sort: known.sizeRange[1], hint: text.rangeHint } : bytes === undefined ? {} : { text: megabytes(bytes), sort: bytes },
+			size: rules ? { text: text.none, hint: rules.size } : known?.sizeRange ? { text: text.range(megabytes(known.sizeRange[0]), megabytes(known.sizeRange[1])), sort: known.sizeRange[1], hint: text.rangeHint } : bytes === undefined ? {} : { text: megabytes(bytes), sort: bytes },
 			trainedOn: untrained ?? (trainedOn ? { text: trainedOn } : notRecorded),
-			material: untrained ?? (material ? { text: material } : notRecorded),
+			material: rules ? { text: material, hint: rules.material } : untrained ?? (material ? { text: material } : notRecorded),
 			// A model of many scripts gives its languages and scripts as numbers, linked to the page that lists them: Tesseract's
 			// documentation, or the record of PP-OCRv6, whose list is on the pointer too
-			languages: untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(languages.join(', ')) } : languages.length ? { text: languages.join(', ') } : notRecorded),
-			scripts: untrained ?? (known?.scripts ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(known.scripts.join(', ')) } : script ? { text: script } : notRecorded),
-			period: untrained ?? (known?.period ? { text: known.period } : notRecorded),
-			characters: untrained ? untrained : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters },
+			languages: rules ? { text: text.any, hint: rules.languages } : untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(languages.join(', ')) } : languages.length ? { text: languages.join(', ') } : notRecorded),
+			scripts: rules ? { text: text.any, hint: rules.scripts } : untrained ?? (known?.scripts ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(known.scripts.join(', ')) } : script ? { text: script } : notRecorded),
+			period: rules ? { text: text.none, hint: rules.period } : untrained ?? (known?.period ? { text: known.period } : notRecorded),
+			characters: rules ? { text: text.none, hint: rules.characters } : untrained ? untrained : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters },
 			accuracy: untrained ?? (accuracy === undefined ? {} : { text: percent(accuracy), sort: accuracy, ...accuracyHint }),
 			wordAccuracy: untrained ?? (wordAccuracy === undefined ? {} : { text: percent(wordAccuracy), sort: wordAccuracy, ...accuracyHint }),
 			source: { text: source ?? text.yourOwnFile },
@@ -1202,8 +1217,8 @@ function pageHtml(rows: number): string {
 			{ id: 'size', label: localize('atrModels.size', "Size"), hint: localize('atrModels.sizeHint', "The size of its file"), kind: 'number', group: 'model' },
 			{ id: 'trainedOn', label: localize('atrModels.corpus', "Corpus"), hint: localize('atrModels.corpusHint', "The corpus of transcribed lines it was trained on"), filter: true, group: 'training' },
 			{ id: 'material', label: localize('atrModels.material', "Material"), hint: localize('atrModels.materialHint', "Whether it was trained on manuscripts or on printed books"), filter: true, group: 'training' },
+			{ id: 'scripts', label: localize('atrModels.scripts', "Scripts"), hint: localize('atrModels.scriptsHint', "The writing systems of the lines it was trained on, as ISO 15924 names them (Latin, Greek, Cyrillic...), not palaeographic hands such as Caroline minuscule; for Tesseract, a link to the page that lists them"), filter: true, group: 'training' },
 			{ id: 'languages', label: localize('atrModels.languages', "Languages"), hint: localize('atrModels.languagesHint', "The languages of the lines it was trained on; Search finds the models by them. For Tesseract, a link to the page that lists them"), group: 'training' },
-			{ id: 'scripts', label: localize('atrModels.scripts', "Scripts"), hint: localize('atrModels.scriptsHint', "The scripts of the lines it was trained on; for Tesseract, a link to the page that lists them"), filter: true, group: 'training' },
 			{ id: 'period', label: localize('atrModels.period', "Period"), hint: localize('atrModels.periodHint', "The centuries of the documents it was trained on"), group: 'training' },
 			{ id: 'characters', label: localize('atrModels.characterSet', "Character Set"), hint: localize('atrModels.characterSetHint', "The number of characters a recognition model can write: letters, signs and digits, or the characters of Chinese, Japanese or Korean"), kind: 'number', group: 'training' },
 			{ id: 'accuracy', label: localize('atrModels.characterAccuracy', "Character"), hint: localize('atrModels.characterAccuracyHint', "The share of characters read right on its validation lines, at the best point of its training, as its file or its published metadata records it"), kind: 'number', group: 'accuracy' },

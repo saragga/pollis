@@ -17,7 +17,7 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.31"
+minimum = "0.1.32"
 
 [[wikis]]
 name = "Overview"
@@ -77,10 +77,16 @@ label = "Original Papers"
 key = "GFGS2006a"
 
 [[references]]
+key = "HCHYL2020a"
+
+[[references]]
 key = "KB2015a"
 
 [[references]]
 key = "LH2019a"
+
+[[references]]
+key = "SCX2019a"
 
 [[steps]]
 id = "data"
@@ -448,13 +454,14 @@ placeholder = "the base model's own"
 id = "epochs"
 title = "Epochs, Batches and Stopping"
 when = "preset=own"
-intro = "How long the training lasts, how many lines each step of it takes, whether the lines are distorted at random, and whether the layers below the output first keep their weights."
+intro = "How long the training lasts, how many lines each step of it takes, whether the lines are distorted at random, whether the layers below the output first keep their weights, and, for PP-OCRv6, whether a second decoder guides the training."
 code = '''
 {{?epochs!=@default}}training_settings[:epochs] = {{epochs}};
 {{?epochs=@default}}training_settings[:lag] = {{lag}};  # with no number of epochs: the epochs without a better validation before it stops
 {{?batchSize!=@default}}training_settings[:batch_size] = {{batchSize}};
 {{?augment=yes}}training_settings[:augment] = true;  # each line distorted at random before each step
 {{?freezeBackbone!=@default}}training_settings[:freeze_backbone] = {{freezeBackbone}};
+{{?gtc=yes}}base_model isa PPOCRRecogniser ? (training_settings[:gtc] = true) : println("Guided training is for PP-OCRv6 models: ", base_name, " is trained without it.");
 println(join(["$(k) = $(v)" for (k, v) in training_settings], ", "))
 '''
 
@@ -493,6 +500,13 @@ label = "Distort the Lines at Random"
 kind = "checkbox"
 default = "no"
 tooltip = "Each training line distorted at random before each step, as Kraken's --augment: half the lines are left as they are, the others warped, blurred, darkened or given noise, among other distortions. A line in colour, as PP-OCRv6 reads it, is distorted in its three channels alike, and its colour changed in brightness, contrast, saturation and hue. The validation lines are not distorted."
+
+[[steps.substeps.inputs]]
+id = "gtc"
+label = "Guided Training (GTC)"
+kind = "checkbox"
+default = "no"
+tooltip = "For PP-OCRv6 only: a second decoder, an attention decoder (NRTR) starting from random weights, learns to write the text of each line from the backbone's output, and its loss is added to the CTC loss, as Kraken's ketos train always does for PP-OCRv6. The decoder is not saved with the model, which reads as before."
 
 [[steps.substeps]]
 id = "label"

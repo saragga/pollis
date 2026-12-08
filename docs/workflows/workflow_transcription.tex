@@ -2047,8 +2047,14 @@ takes about ten times longer than Enzyme.
   \item lines wider than 2,560 columns, or with more characters than an eighth of their columns, left out; each line
     through the network at its own width, where Kraken pads the lines of a batch to the widest;
   \item the batch normalisations keeping the means and variances they were trained with, their weights and biases
-    trained; the CTC loss alone, without that of the model's second head (NRTR), which reading does not use; and no
-    distortion of the lines yet.
+    trained;
+  \item with \texttt{gtc = true} (\ui{Guided Training (GTC)} on the page Fine-Tune a Recognition Model), guided training
+    of CTC (\dcite{HCHYL2020a}{Hu et al. (2020)}), as \texttt{ketos train} always trains PP-OCRv6: a second decoder, an
+    attention decoder (NRTR, \dcite{SCX2019a}{Sheng, Chen and Xu (2019)}) of 4 blocks, 512 wide for PP-OCRv6 [Medium],
+    reads the backbone's output and learns to write the text of each line, each character from those before it. Its
+    loss, the cross-entropy of its characters with a label smoothing of 0.1, averaged over the characters of the batch,
+    is added to the CTC loss, so that its gradient changes the backbone too. It starts from random weights, since a
+    published model does not hold them, and is not saved: the model reads with its CTC head alone. Off by default.
 \end{itemize}
 Its backward pass is written for the network as it is laid out for reading, each batch normalisation folded into the
 convolution before it, and carries the gradient of each folded convolution back to the weight of the convolution and
@@ -2141,8 +2147,8 @@ with a reading model, CATMuS Medieval by default, and gives the character and wo
 transcription (\S\ref{sec:evaluation}).
 
 \textbf{In one call, and on the page of Pollis.} \texttt{fine\_tune\_layout(source)} runs it all, as
-\texttt{fine\_tune(source)} does for a reading model: the base model read (the default line-finding model unless
-\texttt{model} names another); the pages split by \texttt{choose\_pages} into training, validation and held-out pages,
+\texttt{fine\_tune(source)} does for a reading model: the base model read, the default line-finding model unless
+\texttt{model} names another; the pages split by \texttt{choose\_pages} into training, validation and held-out pages,
 drawn at random with a seed (1 validation page and 2 held-out pages by default) or chosen by name; the kinds put in the
 model's classes; the training, with its progress written to \file{progress.json} and the model of its best epoch saved
 as \file{model.safetensors}; and the test on the held-out pages, written to \file{test.json}. By default it trains for
@@ -2152,7 +2158,7 @@ steps: \ui{Training Data} (the pages and their split), \ui{Base Model} (the mode
 classes), \ui{Settings} (\ui{Few Pages}, with its \ui{Most Epochs} of 12 and \ui{Patience} of 5, \ui{Kraken's Defaults}, or
 \ui{Settings of Your Own}), \ui{Training} (in a Julia process of its own, followed epoch by epoch in \ui{Training
 Progress}, with \ui{Stop}), \ui{Test on the Held-Out Pages} (read by the \ui{Default Recognition Model}, PP-OCRv6
-[Medium], CATMuS-Print [Large] or a model loaded), and \ui{Save the Model}, to \file{models/atr} of the Pollis Cabinet,
+[Medium], CATMuS-Print [Large] or a model loaded), and \ui{Save the Model}, to \mbox{\file{models/atr}} of the Pollis Cabinet,
 so that step 2.1 of the Transcription page offers it.
 
 \textbf{Saving.} \texttt{save\_model} writes a layout model as a \file{.safetensors} file, which Kraken reads and runs
@@ -2210,6 +2216,10 @@ PP-OCRv6 [Medium] & On the same two lines, its gradient within $5\times10^{-4}$ 
   against $-0.0312$ and $-0.0316$ in the Transformer blocks, $-0.0949$ against $-0.0948$ and $-0.0944$ in the rest of
   the neck, $0.00575$ against $0.00563$ and $0.00572$ in the head, and $-0.0232$ against $-0.0218$ and $-0.0202$ in the
   backbone, where a loss in single precision makes the differences least precise \\
+Guided training & On a small decoder of Kraken's \texttt{NRTRHead} (64 wide, 2 blocks), with weights both make from
+  the same formula: the loss 2.6639886, PyTorch's 2.6639886; the gradient of each of its tensors within
+  $5\times10^{-5}$ of PyTorch's, relative to the tensor's largest value; and that of the backbone's output within
+  $2.4\times10^{-6}$ \\
 Layout model & On folio 228r of the example, with the default line-finding model: the maps drawn from the page the same
   as Kraken's in every row; the loss 0.24523629 against PyTorch's 0.24523628; the gradient of each of its 58 tensors
   within $5\times10^{-4}$ of PyTorch's, relative to its largest value; the measures of validation the same as Kraken's
@@ -2520,7 +2530,7 @@ reading order to keep them apart.
 \item[Label] One of the outputs of a reading network at each point, standing for a character of the character set, or for the blank.
 \item[Lanczos filtering] A way of resizing an image in which each new pixel is calculated from the old pixels around it. Seshat.jl scales the line images with it, calculated as the Python library Pillow does.
 \item[Layer] One stage of a neural network, such as a convolution or an LSTM, which calculates its result from the result of the stage before it.
-\item[Layout model] A model that finds the lines and regions of a page image, such as the default line-finding model; fine-tuned with \texttt{fine\_tune} on pages whose lines and regions are marked (\S\ref{sec:finetune-layout}).
+\item[Layout model] A model that finds the lines and regions of a page image, such as the default line-finding model, which \texttt{fine\_tune} trains further on pages whose lines and regions are marked (\S\ref{sec:finetune-layout}).
 \item[Learning rate] How far the weights move at each step of training, in the direction the optimiser chooses.
 \item[Line image] The image of one line of text, cut out of the page along its outline, straightened along its baseline and scaled to the height the reading model takes, 120 pixels for CATMuS Medieval.
 \item[Loss] A number that measures how far a network's output is from the ground truth; training changes the weights to make it smaller. Reading models are trained with the CTC loss.
@@ -2573,6 +2583,7 @@ reading order to keep them apart.
 \dref{GLSML2019a}{Grüning, T., Leifert, G., Strauß, T., Michael, J. and Labahn, R. (2019). A two-stage method for text line detection in historical documents. \emph{International Journal on Document Analysis and Recognition (IJDAR)} 22(3), 285--302. \ddoi{10.1007/s10032-019-00332-1}}
 \dref{HS1997a}{Hochreiter, S. and Schmidhuber, J. (1997). Long Short-Term Memory. \emph{Neural Computation} 9(8), 1735--1780. \ddoi{10.1162/neco.1997.9.8.1735}}
 \dref{Hau2015a}{Haugen, O.\,E. (2015). MUFI character recommendation v. 4.0. Bergen: Medieval Unicode Font Initiative. \href{https://hdl.handle.net/1956/10699}{\color{pblue}hdl:1956/10699}}
+\dref{HCHYL2020a}{Hu, W., Cai, X., Hou, J., Yi, S. and Lin, Z. (2020). GTC: Guided Training of CTC towards Efficient and Accurate Scene Text Recognition. \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 34(7), 11005--11012. \ddoi{10.1609/aaai.v34i07.6735}}
 \dref{KB2015a}{Kingma, D.\,P. and Ba, J.\,L. (2015). Adam: A Method for Stochastic Optimization. In \emph{International Conference on Learning Representations}. \ddoi{10.48550/arXiv.1412.6980}}
 \dref{KCHM2017a}{Kahle, P., Colutto, S., Hackl, G. and Mühlberger, G. (2017). Transkribus - A Service Platform for Transcription, Recognition and Retrieval of Historical Documents. In \emph{2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR)}, 19--24. IEEE. \ddoi{10.1109/ICDAR.2017.307}}
 \dref{Kat1987a}{Katz, S.\,M. (1987). Estimation of Probabilities from Sparse Data for the Language Model Component of a Speech Recognizer. \emph{IEEE Transactions on Acoustics Speech and Signal Processing} 35(3), 400--401. \ddoi{10.1109/TASSP.1987.1165125}}
@@ -2592,6 +2603,7 @@ reading order to keep them apart.
 \dref{PA2010a}{Pletschacher, S. and Antonacopoulos, A. (2010). The PAGE (Page Analysis and Ground-Truth Elements) Format Framework. In \emph{2010 20th International Conference on Pattern Recognition}, 257--260. IEEE. \ddoi{10.1109/ICPR.2010.72}}
 \dref{Pui2017a}{Puigcerver, J. (2017). Are Multidimensional Recurrent Layers Really Necessary for Handwritten Text Recognition? In \emph{2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR)}, 67--72. IEEE. \ddoi{10.1109/ICDAR.2017.20}}
 \dref{RSWP2018a}{Reul, C., Springmann, U., Wick, C. and Puppe, F. (2018). Improving OCR Accuracy on Early Printed Books by Utilizing Cross Fold Training and Voting. In \emph{2018 13th IAPR International Workshop on Document Analysis Systems (DAS)}, 423--428. IEEE. \ddoi{10.1109/DAS.2018.30}}
+\dref{SCX2019a}{Sheng, F., Chen, Z. and Xu, B. (2019). NRTR: A No-Recurrence Sequence-to-Sequence Model for Scene Text Recognition. In \emph{2019 International Conference on Document Analysis and Recognition (ICDAR)}, 781--786. IEEE. \ddoi{10.1109/ICDAR.2019.00130}}
 \dref{Tor2025a}{Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. \ddoi{10.48550/arXiv.2503.22714}}
 \dref{VSPUJ...2017a}{Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.\,N., Kaiser, L. and Polosukhin, I. (2017). Attention Is All You Need. In \emph{NeurIPS}.}
 \dref{Whi2026a}{Whistler, K. (2026). Unicode Standard Annex \#15: Unicode Normalization Forms, revision 58, Unicode 18.0.0. The Unicode Consortium. \href{https://www.unicode.org/reports/tr15/tr15-58.html}{\color{pblue}unicode.org/reports/tr15/tr15-58.html}}
