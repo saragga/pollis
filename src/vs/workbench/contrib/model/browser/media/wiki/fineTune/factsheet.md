@@ -9,6 +9,7 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 | **Default Recognition Model**, CATMuS Medieval 1.6.2 ([Pinche et al. (2026)](#ref-PCVCC...2026a)) | Four convolutions, three bidirectional LSTM layers, a line image in grey 120 pixels high | AdamW, a learning rate of 0.001, constant, until the validation has not improved for 10 epochs |
 | **PP-OCRv6 [Medium]** ([Kiessling (2026)](#ref-Kie2026a)) | A convolutional backbone and a neck of Transformer blocks, a line image in colour 96 pixels high | AdamW+Muon, a learning rate of 0.0005, 1,000 warmup steps and a cosine schedule, 100 epochs in batches of 64 lines |
 | **CATMuS-Print [Large]** ([Gabay, Clérice and Reul (2023)](#ref-GCR2023a)) | Convolutions and bidirectional LSTM layers, a line image in grey 120 pixels high | AdamW, a learning rate of 0.001, constant, until the validation has not improved for 10 epochs |
+| **PP-OCRv6_medium_rec** ([Zhang et al. (2026)](#ref-ZWLZD...2026a)) | The network of PP-OCRv6 [Medium], a line image in colour 48 pixels high, 18,709 characters | Those of PP-OCRv6 [Medium] |
 | **Load** | A `.safetensors` or `.mlmodel` recognition model in Kraken's format | Those of its kind of network |
 
 ## The Files of a Training Run in Fine-Tune a Recognition Model
@@ -26,7 +27,7 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 | `best.safetensors` | The training process, after each best epoch | The model of the best epoch so far |
 | `test.systems.json` | Step 5 | The error rates of the base and fine-tuned models on the held-out lines |
 | `tuned.weights.json` | Step 6 | The saved model's tensors and its row of the table of models |
-| **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name |
+| **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name; for a model fine-tuned from PP-OCRv6_medium_rec, a folder of that name with `model.safetensors`, `config.json` and `preprocessor_config.json` |
 
 ## The Example Pages of Fine-Tune a Recognition Model
 
@@ -43,6 +44,7 @@ Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231
 | `missing_characters(model, pages)` | The characters of the training texts the model has no label for, for Step 2.3 |
 | `fine_tune(model, pages; validation, on_epoch, ...)` | The training: the model of the best epoch, and a report of the epochs |
 | `training_progress(folder)` | A function for `on_epoch` that writes `progress.json` after each epoch and `best.safetensors` after each best one |
+| `model_save_path(folder, name, model)`, `save_model(path, model)` | Where Step 6 saves the model, `name.safetensors` or, for PaddlePaddle's, `name/model.safetensors`, and its saving |
 | `model_readings(model, pages)`, `page_readings(pages)` | What a model reads on each line of the pages, and their transcription, for Step 5 |
 | `add_reading!(readings, name, reading)`, `compare_systems(path, readings, truth)` | The readings compared: their error rates, printed and written for Error Rates by System |
 | `error_rates(read, truth)` | The character and word error rates of a text, with the numbers of errors |
@@ -58,6 +60,8 @@ Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231
 <a id="ref-Kie2026a"></a>Kiessling, B. (2026). PP-OCRv6 (medium) multilingual handwritten and printed text recognition model. Recognition model trained with Kraken, Apache-2.0. Zenodo. [doi:10.5281/zenodo.21788410](https://doi.org/10.5281/zenodo.21788410)
 
 <a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
+
+<a id="ref-ZWLZD...2026a"></a>Zhang, Y., Wang, X., Lin, M., Zhang, Y., Deng, P., Sun, T., Gao, T., Zhang, Z., Liu, J., Zhou, C., Liu, H., Liang, S., Cui, C., Liu, Y., Yu, D. and Ma, Y. (2026). PP-OCRv6: From 1.5M to 34.5M Parameters, Surpassing Billion-Scale VLMs on OCR Tasks. arXiv. [doi:10.48550/arXiv.2606.13108](https://doi.org/10.48550/arXiv.2606.13108)
 
 ## See Also
 - [Overview](overview.md)

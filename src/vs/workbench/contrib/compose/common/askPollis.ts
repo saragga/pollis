@@ -1118,6 +1118,9 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	// NDLkotenOCR-Lite's layout model, an RTMDet network in one ONNX file, and its recognition model, a PARSeq network and its list of characters
 	{ sha256: 'f46267754d406431f6e035f9e20b8552af8ff1ab5ca13bcac8f4b1abbd02090c', model_type: 'segmentation', label: 'ndlkotenocr-lite-layout', name: 'NDLkotenOCR-Lite Layout', choice: 'ndlkoten' },
 	{ sha256: '04d57bf8acbee6131d8c25fff414e792b283011f49c9dfd7a9a23399b95c1144', model_type: 'recognition', label: 'ndlkotenocr-lite', name: 'NDLkotenOCR-Lite', choice: 'ndlkoten' },
+	// PaddlePaddle's PP-OCRv6, its detection and recognition models, each a folder known by the checksum of its model.safetensors (Seshat.jl's folder_sha256)
+	{ sha256: 'bd393266c02e1a680b1b34c301d5d0d81e6290440b7f8ab0f5d5032276b17eb1', model_type: 'segmentation', label: 'pp-ocrv6-medium-det', name: 'PP-OCRv6_medium_det', choice: 'paddle' },
+	{ sha256: '5f43c16f2a684b1d2284662178bdb604febd3d6bfdb5ca73828d08d0f7c0c3e9', model_type: 'recognition', label: 'pp-ocrv6-medium-rec', name: 'PP-OCRv6_medium_rec', choice: 'paddleocr' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */

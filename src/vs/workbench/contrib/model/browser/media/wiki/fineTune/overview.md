@@ -18,7 +18,7 @@ Chosen by Hand, in Step 1.2, names the sets with the function `choose_lines` of 
 
 ## The Base Model and Its Characters in Fine-Tune a Recognition Model
 
-Step 2.1 offers the recognition models that `Seshat.jl` ports to Julia, the Default Recognition Model (CATMuS Medieval 1.6.2), PP-OCRv6 [Medium] ([Kiessling (2026)](#ref-Kie2026a)) and CATMuS-Print [Large] ([Gabay, Clérice and Reul (2023)](#ref-GCR2023a)), then the models fine-tuned from them that PollisATR lists, then Load, for a model file on the computer. Step 2.2, optional, shows the base model's row of the table of models. Step 2.3 lists the characters of the training texts the base model has no label for: a model can only write the characters of its labels. Add a Label for Each gives the model a new output for each, Only Those of the Training Texts keeps only the characters the training texts use, and Stop ends the training with an error.
+Step 2.1 offers the recognition models that `Seshat.jl` ports to Julia, the Default Recognition Model (CATMuS Medieval 1.6.2), PP-OCRv6 [Medium] ([Kiessling (2026)](#ref-Kie2026a)), CATMuS-Print [Large] ([Gabay, Clérice and Reul (2023)](#ref-GCR2023a)) and PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6 for Chinese, Japanese and English ([Zhang et al. (2026)](#ref-ZWLZD...2026a)), then the models fine-tuned from them that PollisATR lists, then Load, for a model file on the computer. Step 2.2, optional, shows the base model's row of the table of models. Step 2.3 lists the characters of the training texts the base model has no label for: a model can only write the characters of its labels. Add a Label for Each gives the model a new output for each, Only Those of the Training Texts keeps only the characters the training texts use, and Stop ends the training with an error.
 
 ## Training in a Julia Process of Its Own
 
@@ -34,7 +34,7 @@ Step 5 reads the pages with held-out lines twice, with the base model and with t
 
 ## Saving the Fine-Tuned Model and Using It in Transcription
 
-Step 6 copies the model of the best epoch to the folder of models, `models/atr` of the Pollis Cabinet, under the Model Name given, as a `.safetensors` file, and adds its row to the table of recognition models of PollisATR. Its metadata records the base model, the training pages and their languages, and the label of the training after the base model's label, as `catmus-medieval-1.6.2:fine-tuned`. Because it is fine-tuned from a model `Seshat.jl` ports to Julia, PollisATR marks it ported, and the Transcription panel offers it in Step 3.1, as Fine-Tune a Recognition Model offers it in Step 2.1, to be fine-tuned again. A model of the same name is never overwritten.
+Step 6 saves the model of the best epoch to the folder of models, `models/atr` of the Pollis Cabinet, under the Model Name given: a model of Kraken's as a `.safetensors` file; a model fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the Model Name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers reads as well. It adds its row to the table of recognition models of PollisATR. Its metadata records the base model, the training pages and their languages, and the label of the training after the base model's label, as `catmus-medieval-1.6.2:fine-tuned`. Because it is fine-tuned from a model `Seshat.jl` ports to Julia, PollisATR marks it ported, and the Transcription panel offers it in Step 3.1, as Fine-Tune a Recognition Model offers it in Step 2.1, to be fine-tuned again. A model of the same name is never overwritten.
 
 ## References
 
@@ -47,6 +47,8 @@ Step 6 copies the model of the best epoch to the folder of models, `models/atr` 
 <a id="ref-Kie2026a"></a>Kiessling, B. (2026). PP-OCRv6 (medium) multilingual handwritten and printed text recognition model. Recognition model trained with Kraken, Apache-2.0. Zenodo. [doi:10.5281/zenodo.21788410](https://doi.org/10.5281/zenodo.21788410)
 
 <a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
+
+<a id="ref-ZWLZD...2026a"></a>Zhang, Y., Wang, X., Lin, M., Zhang, Y., Deng, P., Sun, T., Gao, T., Zhang, Z., Liu, J., Zhou, C., Liu, H., Liang, S., Cui, C., Liu, Y., Yu, D. and Ma, Y. (2026). PP-OCRv6: From 1.5M to 34.5M Parameters, Surpassing Billion-Scale VLMs on OCR Tasks. arXiv. [doi:10.48550/arXiv.2606.13108](https://doi.org/10.48550/arXiv.2606.13108)
 
 ## See Also
 - [Factsheet](factsheet.md)

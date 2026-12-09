@@ -17,7 +17,7 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.32"
+minimum = "0.1.35"
 
 [[wikis]]
 name = "Overview"
@@ -61,6 +61,9 @@ key = "Kie2026a"
 
 [[references]]
 key = "GCR2023a"
+
+[[references]]
+key = "ZWLZD...2026a"
 
 [[references]]
 separator = true
@@ -217,16 +220,17 @@ intro = "The recognition model that the training starts from, what is known of i
 [[steps.substeps]]
 id = "baseModel"
 title = "Choose a Model"
-intro = "One of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer."
+intro = "One of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], PP-OCRv6_medium_rec, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer."
 code = '''
 {{?recogniser=catmus}}base_file, base_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recogniser=ppocr}}base_file, base_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
 {{?recogniser=catmusPrint}}base_file, base_name = model_path(:catmus_print_large), "CATMuS-Print [Large]";  # downloaded from Zenodo the first time (23 MB), then kept
+{{?recogniser=paddleocr}}base_file, base_name = model_path(:pp_ocrv6_medium_rec), "PP-OCRv6_medium_rec";  # its folder, downloaded from Hugging Face the first time (77 MB), then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}base_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}base_name = basename(base_file);
-{{?recogniser!=catmus|ppocr|catmusPrint|own}}base_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
-{{?recogniser!=catmus|ppocr|catmusPrint|own}}base_name = basename(base_file);
+{{?recogniser!=catmus|ppocr|catmusPrint|paddleocr|own}}base_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|catmusPrint|paddleocr|own}}base_name = basename(base_file);
 base_specification = model_specification(base_file);  # read from the file, without loading its weights
 println(base_name, ": a ", base_specification.task, " model (", base_specification.architecture, "), in ", basename(base_file))
 base_model = load_model(base_file);
@@ -236,7 +240,7 @@ base_model = load_model(base_file);
 id = "recogniser"
 label = "Base Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century (23 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors or .mlmodel file."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century (23 MB); PP-OCRv6_medium_rec, PaddlePaddle's model of 18,709 characters, for Chinese, Japanese and English, a folder of its weights and its characters, as PaddlePaddle publishes it (77 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors or .mlmodel file."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -253,6 +257,11 @@ cite = "Kie2026a"
 value = "catmusPrint"
 label = "CATMuS-Print [Large]"
 cite = "GCR2023a"
+
+[[steps.substeps.inputs.options]]
+value = "paddleocr"
+label = "PP-OCRv6_medium_rec"
+cite = "ZWLZD...2026a"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -642,12 +651,14 @@ empty = "The error rates show here once this step has run."
 id = "save"
 title = "Save the Model"
 runFirst = false
-intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcription offers it in Step 3.1, and this page in Step 2.1."
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcription offers it in Step 3.1, and this page in Step 2.1. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads."
 code = '''
 model_folder = mkpath(expanduser(raw"{{saveFolder}}"));
-tuned_file = joinpath(model_folder, raw"{{modelName}}" * ".safetensors");
-isfile(tuned_file) && error(basename(tuned_file), " is already in ", model_folder, ": give the model another name.")
-cp(joinpath(run_folder, "best.safetensors"), tuned_file);
+saved_model = load_model(joinpath(run_folder, "best.safetensors"));  # the model of the best epoch, kept by Step 4
+# name.safetensors; a model of PaddlePaddle's in a folder of its own, name/model.safetensors with its two configuration files
+tuned_file = model_save_path(model_folder, raw"{{modelName}}", saved_model);
+ispath(tuned_file) && error(relpath(tuned_file, model_folder), " is already in ", model_folder, ": give the model another name.")
+save_model(tuned_file, saved_model);
 # Its row of the table of models, added to PollisATR, shown under this code
 write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned_file); name = raw"{{modelName}}", source = tuned_file);
 println("Saved ", tuned_file)
@@ -656,7 +667,7 @@ println("Saved ", tuned_file)
 [[steps.inputs]]
 id = "modelName"
 label = "Model Name"
-tooltip = "The name of the model's file, without its extension, and of its row in PollisATR."
+tooltip = "The name of the model's file, without its extension (for a model of PaddlePaddle's, of its folder), and of its row in PollisATR."
 default = "fine-tuned-model"
 
 [[steps.inputs]]

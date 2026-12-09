@@ -1075,12 +1075,15 @@ of \emph{layers}, each transforming the image a little, until the last one gives
 \begin{itemize}
   \item \textbf{Model} (2.1, 3.1): the \ui{Default Segmentation Model}, the file \file{blla.mlmodel} (\dcite{Kie2020a}{Kiessling (2020)}), downloaded from GitHub (5 MB) the first time and kept
     afterwards, or \ui{NDLkotenOCR-Lite Layout}, the National Diet Library's network of RTMDet
-    (\dcite{LZHZW...2022a}{Lyu et al. (2022)}) for the lines of classical books (40 MB), or the \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}),
+    (\dcite{LZHZW...2022a}{Lyu et al. (2022)}) for the lines of classical books (40 MB), or \ui{PP-OCRv6\_medium\_det},
+    PaddlePaddle's detection model of PP-OCRv6 (\dcite{ZWLZD...2026a}{Zhang et al. (2026)}), downloaded from Hugging Face
+    (88 MB), or the \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}),
     downloaded from Zenodo (16 MB), or PP-OCRv6 [Medium] (\dcite{Kie2026a}{Kiessling (2026)}), downloaded from Zenodo
     (64 MB), or CATMuS-Print [Large] (\dcite{GCR2023a}{Gabay, Clérice and Reul (2023)}), downloaded from Zenodo (23 MB), or
     NDLOCR-Lite, the National Diet Library's three networks of PARSeq (\dcite{BA2022a}{Bautista and Atienza (2022)}) for
     Japanese, downloaded from the National Diet Library (117 MB), or NDLkotenOCR-Lite, its one network of PARSeq for
-    classical books (42 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
+    classical books (42 MB), or PP-OCRv6\_medium\_rec, PaddlePaddle's recognition model of Chinese, Japanese and
+    English, downloaded from Hugging Face (77 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
     \file{.mlmodel} file, the format in which the models Kraken runs are published (\S\ref{sec:models-origin}), written in the box or chosen with
     \ui{OK} and \ui{Choose a Model...}. The choices are the models Seshat.jl ports to Julia, as PollisATR lists them, with the models Seshat.jl fine-tuned from them whose file is on this computer; \ui{Search Zenodo...} opens Zenodo Repository on the
     community \texttt{ocr\_models}, where models that Kraken runs are published, to download more. The grey name in the box is only an example;
@@ -1094,6 +1097,8 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     NDLOCR-Lite has none either, its networks being ONNX files, and was checked against ONNX Runtime rather than
     Kraken: its step 3.2 is \textbf{Computation Graph (Architecture): ONNX}, below. So are those of NDLkotenOCR-Lite,
     checked against ONNX Runtime and NDLkotenOCR-Lite itself: step 2.2 for its layout model, 3.2 for its reading model.
+    PP-OCRv6\_medium\_det and PP-OCRv6\_medium\_rec, checked against PaddleOCR, have no VGSL code either, and no ONNX
+    file: steps 2.2 and 3.2 are left out for them (\S\ref{sec:paddleocr}).
   \item \textbf{Computation Graph (Architecture): VGSL} (2.2, 3.2): the list of the model's layers, its
     \emph{architecture}, read from its file. The file describes the layers in VGSL, a short code in which, for example,
     Cr3,3,32 means a convolution and Lbx200 an LSTM. The code prints each layer in words beside its VGSL code, and
@@ -1125,10 +1130,13 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     colour for the default line-finding model, or each line, cut out of the page along its outline, straightened along
     its baseline and scaled to 120 pixels high in shades of grey for CATMuS Medieval and CATMuS-Print [Large], or 96 pixels high in colour for
     PP-OCRv6 [Medium]; or the page padded with black to a square and scaled to 1,024 by 1,024 pixels for NDLkotenOCR-Lite
-    Layout, and each line cut out as its box and scaled to 32 by 384 pixels for NDLkotenOCR-Lite. The output: for the line-finding
+    Layout, and each line cut out as its box and scaled to 32 by 384 pixels for NDLkotenOCR-Lite; or the page kept at
+    its size, its sides rounded to multiples of 32, for PP-OCRv6\_medium\_det, and each line straightened from the four
+    corners of its box and scaled to 48 pixels high in colour for PP-OCRv6\_medium\_rec. The output: for the line-finding
     model, the \ui{Kinds of Object} it finds, one map of the page for each (the start and end of a line, the line, the
     block of text), from which the lines are traced and put in reading order, or, for NDLkotenOCR-Lite Layout, a box and
-    a score at each point of the page, the lines being the boxes that score above 0.3; for a reading model, the \ui{Model
+    a score at each point of the page, the lines being the boxes that score above 0.3, or, for PP-OCRv6\_medium\_det,
+    one map of the probability that each point lies on text, from which the boxes of the lines are drawn; for a reading model, the \ui{Model
     Character Set}: every output of the model, the blank first, with its character, its Unicode code, its Unicode category
     and its kind, in a table you can sort and search, and a line saying how the model writes letters with accents (NFD
     or NFC). At each point along the line the likeliest output is kept, repeats and blanks dropped (\S\ref{sec:decoding}).
@@ -1984,7 +1992,9 @@ columns: the poems of Kou Zhun (寇準, 忠愍公詩集) in the Sibu Congkan (�
 Yingdian (武英殿) edition of the \emph{Shiji} (史記), whose commentary runs in pairs of small columns. The ground truth is Wikisource's text of each page. It
 punctuates the woodblock pages, which have none, so the rates below count letters and digits alone: 13,873 characters
 in Simplified, 4,502 in Traditional. Beside them, two systems of PaddleOCR, run in Python: PP-OCRv6, with its own
-medium models for the lines and their reading, and the vision-language model PaddleOCR-VL-1.6, given each page whole.
+medium models for the lines and their reading, and the vision-language model PaddleOCR-VL-1.6, given each page whole;
+and PP-OCRv6's two models as Seshat.jl runs them in Julia, PP-OCRv6\_medium\_det and PP-OCRv6\_medium\_rec, which
+steps 2.1 and 3.1 offer (section~\ref{sec:paddleocr}).
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}LL>{\raggedleft\arraybackslash}p{0.13\linewidth}>{\raggedleft\arraybackslash}p{0.13\linewidth}@{}}
@@ -1995,7 +2005,8 @@ NDLkotenOCR-Lite Layout & NDLkotenOCR-Lite & 128.0\% & 23.1\% \\
 NDLkotenOCR-Lite Layout & NDLOCR-Lite & 159.3\% & 41.9\% \\
 Default Segmentation Model & NDLkotenOCR-Lite & 26.5\% & \\
 Default Segmentation Model & NDLOCR-Lite & 40.2\% & \\
-PP-OCRv6 & PP-OCRv6 & 1.1\% & 21.3\% \\
+PP-OCRv6, in PaddleOCR & PP-OCRv6, in PaddleOCR & 1.1\% & 21.3\% \\
+PP-OCRv6\_medium\_det & PP-OCRv6\_medium\_rec & 1.1\% & 21.4\% \\
 \multicolumn{2}{@{}l}{PaddleOCR-VL-1.6, the page whole} & 1.1\% & 4.9\% \\
 \bottomrule
 \end{tabularx}
@@ -2012,6 +2023,37 @@ PaddleOCR-VL-1.6 at 3.8\% and 5.7\%. PP-OCRv6's errors on the \emph{Shiji} are m
 columns of the commentary in another order, and, counted without their order, its characters agree with Wikisource's at
 an F1 of 0.952, against 0.964 for PaddleOCR-VL-1.6 and 0.867 for NDLkotenOCR-Lite. PP-OCRv6 [Medium], the model of
 Kraken in ATR Models, has 1,622 characters and no Chinese one. Four books are a small sample of Chinese print.
+
+\subsection{PP-OCRv6 as PaddlePaddle publishes it}\label{sec:paddleocr}
+PP-OCRv6 (\dcite{ZWLZD...2026a}{Zhang et al. (2026)}) is PaddleOCR's system of optical character recognition. Its two
+medium models, published by PaddlePaddle on Hugging Face as safetensors files with the names of their port to
+Transformers, are in ATR Models with the engine PaddleOCR, the first of Task Line Detection, whose Lines As column
+says it gives Boxes where BLLA gives Baselines, the second of Task Recognition; steps 2.1 and 3.1 offer them. PP-OCRv6\_medium\_det finds the
+lines: a backbone of convolutions, PP-LCNetV4, at four scales, a neck that joins them, and the head of Differentiable
+Binarization (DB, \dcite{LWYCB2020a}{Liao et al. (2020)}), which marks every point of the page, kept at its size, its
+sides rounded to multiples of 32, with how likely it is to lie on text. The points above 0.3 are traced into outlines;
+around each, the rectangle of least area, kept when the map's mean inside it is above 0.6, is grown by 1.5 times its
+area over its perimeter, and each line is that box of four corners, in rows from the top, or in columns from the right
+with \ui{Top to Bottom}. PP-OCRv6\_medium\_rec reads the lines: the network of PP-OCRv6 [Medium] with 18,709
+characters, each line straightened from its four corners and scaled to 48 pixels high. Both have no VGSL code, so
+steps 2.2 and 3.2 are left out for them; test A of steps 2.6 and 3.6 sets the 350 tensors of the one and the 269 of
+the other against the network their configuration implies, tensor by tensor; all fit.
+
+Seshat.jl computes the networks in Julia, and ports the code of OpenCV 4.10 and Clipper that PaddleOCR calls to turn
+the map into boxes and to straighten a line, with the same arithmetic. On three pages of Chinese Wikisource it finds
+the same 51 lines as PaddleOCR 3.8.0, corner for corner, cuts the same 51 line images, value for value, and reads the
+same text on 24 lines of 24. On the 56 pages above, 1,185 of PaddleOCR's 1,226 lines come out the same: where they
+differ, the map of the head, its sums taken in another order than PaddlePaddle's, has moved an outline by a pixel near
+the threshold. Its error rates are those of the table: 1.1\% and 21.4\%, Kou Zhun 7.6\% and the \emph{Shiji} 32.1\%.
+It takes 32 s a page on 4 threads of an Apple M4; PaddleOCR, in Python on the same computer, 139 s.
+
+PP-OCRv6\_medium\_rec can be fine-tuned in \ui{Fine-Tune a Recognition Model} (section~\ref{sec:finetune}), with the
+settings of PP-OCRv6 [Medium], its batch normalisations held at their running statistics. Step 6 saves it in
+PaddlePaddle's format: a folder of its name holding \texttt{model.safetensors}, \texttt{config.json} and
+\texttt{preprocessor\_config.json}, its characters, those it was given in training added. Saved unchanged, its 269
+tensors are those of PaddlePaddle's file, bit for bit. Fine-tuned for one epoch on folios 228r and 228v of the
+example, 63 lines, 15 characters added, and read back by Transformers, it gives the probabilities Seshat.jl gives to
+within 0.0002, and the same character at every step of a line.
 
 \subsection{Ground truth from a transcription}\label{sec:historicalatr-align}
 To train a model further, you need the text of each line of a page. Often a page has already been transcribed, in a
@@ -2749,6 +2791,7 @@ reading order to keep them apart.
 \dref{KH2021a}{Kodym, O. and Hradiš, M. (2021). Page Layout Analysis System for Unconstrained Historic Documents. In \emph{Document Analysis and Recognition -- ICDAR 2021}, Lecture Notes in Computer Science, 492--506. Springer International Publishing. \href{https://doi.org/10.1007/978-3-030-86331-9_32}{\color{pblue}doi:10.1007/978-3-030-86331-9\_32}}
 \dref{KH2021b}{Kodym, O. and Hradiš, M. (2021). PERO layout dataset. Dataset, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.19184850}}
 \dref{LLCCL...2023a}{Li, M., Lv, T., Chen, J., Cui, L., Lu, Y., Florencio, D., Zhang, C., Li, Z. and Wei, F. (2023). TrOCR: Transformer-Based Optical Character Recognition with Pre-trained Models. \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 37(11), 13094--13102. \ddoi{10.1609/aaai.v37i11.26538}}
+\dref{LWYCB2020a}{Liao, M., Wan, Z., Yao, C., Chen, K. and Bai, X. (2020). Real-Time Scene Text Detection with Differentiable Binarization. \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 34(7), 11474--11481. \ddoi{10.1609/aaai.v34i07.6812}}
 \dref{LH2019a}{Loshchilov, I. and Hutter, F. (2019). Decoupled Weight Decay Regularization. In \emph{International Conference on Learning Representations}. \ddoi{10.48550/arXiv.1711.05101}}
 \dref{LZHZW...2022a}{Lyu, C., Zhang, W., Huang, H., Zhou, Y., Wang, Y., Liu, Y., Zhang, S. and Chen, K. (2022). RTMDet: An Empirical Study of Designing Real-Time Object Detectors. arXiv. \ddoi{10.48550/arXiv.2212.07784}}
 \dref{MC2020a}{Moses, W.\,S. and Churavy, V. (2020). Instead of Rewriting Foreign Code for Machine Learning, Automatically Synthesize Fast Gradients. arXiv:2010.01709. \url{https://arxiv.org/abs/2010.01709}}
@@ -2765,5 +2808,6 @@ reading order to keep them apart.
 \dref{VSPUJ...2017a}{Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.\,N., Kaiser, L. and Polosukhin, I. (2017). Attention Is All You Need. In \emph{NeurIPS}.}
 \dref{Whi2026a}{Whistler, K. (2026). Unicode Standard Annex \#15: Unicode Normalization Forms, revision 58, Unicode 18.0.0. The Unicode Consortium. \href{https://www.unicode.org/reports/tr15/tr15-58.html}{\color{pblue}unicode.org/reports/tr15/tr15-58.html}}
 \dref{YCBL2014a}{Yosinski, J., Clune, J., Bengio, Y. and Lipson, H. (2014). How Transferable Are Features in Deep Neural Networks? In \emph{Advances in Neural Information Processing Systems 27}, 3320--3328. \ddoi{10.48550/arXiv.1411.1792}}
+\dref{ZWLZD...2026a}{Zhang, Y., Wang, X., Lin, M., Zhang, Y., Deng, P., Sun, T., Gao, T., Zhang, Z., Liu, J., Zhou, C., Liu, H., Liang, S., Cui, C., Liu, Y., Yu, D. and Ma, Y. (2026). PP-OCRv6: From 1.5M to 34.5M Parameters, Surpassing Billion-Scale VLMs on OCR Tasks. arXiv. \ddoi{10.48550/arXiv.2606.13108}}
 
 \end{document}
