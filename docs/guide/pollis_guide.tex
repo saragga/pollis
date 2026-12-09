@@ -1971,20 +1971,23 @@ do unless asked.
 An entry asks to install the Julia packages it needs when it opens; the code of the JuliaC tabs installs
 JuliaC itself the first time it runs.
 
-\subhead{Julia Functions in DuckDB and in Excel}
+\subhead{Julia Functions in DuckDB, and Spreadsheets}
 \ui{Compose > Julia Functions in DuckDB...}, below Compilation Lab after a separator, calls the same function
 from SQL in two tabs: \ui{Julia Function} registers it in a database opened from the Julia session, and
 \ui{Rust Extension} compiles it, written in Rust, into an extension that DuckDB loads.
 
-\ui{Compose > Julia Functions in Excel}, below it, brings Julia functions into the formulas of Excel for
-Mac with PollisExcel.jl. \ui{Set Up Excel...} has five steps: \ui{Install PollisExcel}; \ui{Start the Server}, in
+\ui{Compose > Spreadsheets}, below it, brings Julia functions into the formulas of Excel for
+Mac with PollisExcel.jl. \ui{Create a Julia Excel Add-On} has five steps: \ui{Install PollisExcel}; \ui{Start the Server}, in
 the Julia REPL, after the startup file in the \texttt{excel} folder of the Pollis Cabinet, which \ui{Edit Startup
 File} opens; \ui{Install the
 Add-in}; \ui{Open It in Excel}, with \ui{Home > Add-ins > Pollis in Excel} once Excel is quit and reopened; and
 \ui{Try It}. A cell then calls Julia with \texttt{=JL.EVAL("sqrt(2)")} or \texttt{=JL.CALL("eigvals"; A1:B2)},
 and \texttt{@excel} makes a Julia function a worksheet function of its own. Every workbook open in Excel calls the
-same server, which must run whenever Excel calculates these cells. \ui{Excel
-Workbooks}, below it, reads, writes and formats workbooks from Julia, and queries their sheets with SQL.
+same server, which must run whenever Excel calculates these cells. \ui{Write and Import Excel
+Workbooks}, below it, reads, writes and formats workbooks from Julia, and queries their sheets with SQL; \ui{Write
+and Import LibreOffice Calc Spreadsheets} does the same for the OpenDocument spreadsheets of LibreOffice Calc
+(\texttt{.ods}, \texttt{.fods}, \texttt{.ots}) with OpenDocumentSpreadsheets.jl, with formulas, formats, charts and
+sparklines, and keeps everything it does not change in a file it edits.
 
 \seealso{Profiling and Correctness Tests, \pg{Profiling and Correctness Tests}.\quad Orchestration, \pg{Orchestration}.\quad \ui{Help > Documentation > Drill-downs > Compilation Lab}, for how each entry works.}
 

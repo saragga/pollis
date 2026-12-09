@@ -1,8 +1,8 @@
-# Set Up Excel: Factsheet
+# Create a Julia Excel Add-On: Factsheet
 
-The steps, worksheet functions, Julia functions, files and values of Set Up Excel at a glance.
+The steps, worksheet functions, Julia functions, files and values of Create a Julia Excel Add-On at a glance.
 
-## Steps of Set Up Excel
+## Steps of Create a Julia Excel Add-On
 
 | Step | What it does | Done |
 |---|---|---|
@@ -54,7 +54,7 @@ The steps, worksheet functions, Julia functions, files and values of Set Up Exce
 | `nothing`, `missing` | An empty cell |
 | Anything else | Its text, as Julia prints it |
 
-## Files of Set Up Excel
+## Files of Create a Julia Excel Add-On
 
 | File | Where |
 |---|---|

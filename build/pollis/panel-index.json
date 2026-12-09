@@ -3966,7 +3966,7 @@
 				{
 					"id": "pollis.excel.setUp",
 					"menuTitles": [
-						"Set Up Excel..."
+						"Create a Julia Excel Add-On"
 					]
 				}
 			],
@@ -8435,6 +8435,34 @@
 			]
 		},
 		{
+			"id": "ods",
+			"title": "Write and Import LibreOffice Calc Spreadsheets",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.spreadsheets.ods",
+					"menuTitles": [
+						"Write and Import LibreOffice Calc Spreadsheets"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "write",
+			"decisionFirstColumn": "Task",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/ods.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"ods/factsheet.md",
+				"ods/overview.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"OpenDocumentSpreadsheets.jl",
+				"Tables.jl"
+			]
+		},
+		{
 			"id": "oldmaps",
 			"title": "Historical Maps",
 			"source": "toolbox:pollis-toolbox-historical-geography",
@@ -12184,13 +12212,13 @@
 		},
 		{
 			"id": "xlsx",
-			"title": "Excel Workbook",
+			"title": "Write and Import Excel Workbooks",
 			"source": "pollis",
 			"commands": [
 				{
 					"id": "chiara.explore.conn.xlsx",
 					"menuTitles": [
-						"Excel Workbooks"
+						"Write and Import Excel Workbooks"
 					]
 				}
 			],

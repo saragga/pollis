@@ -7,11 +7,11 @@ import { IScaffoldPanel } from './scaffold.command.js';
 import { EXCELSETUP_METADATA } from '../webviews/excelSetup.data.js';
 import { getExcelSetupHtml } from '../webviews/excelSetup.template.js';
 
-/** Set Up Excel, from Compose > Julia Functions in Excel: install PollisExcel.jl, start its server, install the add-in, open it in Excel and try formulas. */
+/** Create a Julia Excel Add-On, from Compose > Spreadsheets: install PollisExcel.jl, start its server, install the add-in, open it in Excel and try formulas. */
 export const EXCELSETUP_PANEL: IScaffoldPanel = {
 	id: 'excelSetup',
 	viewType: 'pollis.excelSetup',
-	title: 'Set Up Excel',
+	title: 'Create a Julia Excel Add-On',
 	data: EXCELSETUP_METADATA.excelSetup,
 	html: getExcelSetupHtml,
 };

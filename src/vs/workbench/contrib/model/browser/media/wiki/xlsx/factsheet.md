@@ -1,4 +1,4 @@
-# Excel Workbook — Factsheet
+# Write and Import Excel Workbooks — Factsheet
 
 **XLSX.jl** reads and writes `.xlsx` files in pure Julia — no Excel installation required. Version 0.11 adds cell formatting, conditional formatting, merged cells, rich text, and formula embedding.
 

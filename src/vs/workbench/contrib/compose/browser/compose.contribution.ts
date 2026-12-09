@@ -83,6 +83,7 @@ import { SHAREDLIB_PANEL } from '../../model/browser/commands/sharedLib.command.
 import { COMPILEEXE_PANEL } from '../../model/browser/commands/compileExe.command.js';
 import { DUCKDBFUNCTIONS_PANEL } from '../../model/browser/commands/duckdbFunctions.command.js';
 import { EXCELSETUP_PANEL } from '../../model/browser/commands/excelSetup.command.js';
+import { ODS_PANEL } from '../../model/browser/commands/ods.command.js';
 
 // The Core Mathematics, Finance and Economics Toolboxes come from their extensions (toolboxes/pollis-toolbox-*, not built in:
 // installed from the Toolboxes section of the Extensions pane), see toolboxExtensions.ts
@@ -100,6 +101,7 @@ const EXTRACT_WORKFLOW_COMMAND_ID = 'pollis.workflows.extract';
 const COMBINE_WORKFLOWS_COMMAND_ID = 'pollis.workflows.combine';
 const CREATE_OPERATIONAL_WORKFLOW_COMMAND_ID = 'pollis.workflows.createOperational';
 const AUTOMATIONS_COMMAND_ID = 'pollis.workflows.automations';
+const ODS_COMMAND_ID = 'pollis.spreadsheets.ods';
 const CorrectnessMenu = new MenuId('menubarCorrectnessMenu');
 const ComparisonsMenu = new MenuId('menubarComparisonsMenu');
 const CompileGaloreMenu = new MenuId('menubarCompileGaloreMenu');
@@ -320,7 +322,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	group: '6_juliaFunctions',
 	submenu: ExcelLabMenu,
-	title: localize('pollisExcelLab.menu', "Julia Functions in Excel"),
+	title: localize('pollisSpreadsheets.menu', "Spreadsheets"),
 	order: 2,
 });
 
@@ -856,21 +858,31 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	order: 2,
 });
 
-// Julia Functions in Excel: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl
+// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl, and the files of Excel and
+// LibreOffice Calc written and imported from Julia
 CommandsRegistry.registerCommand('pollis.excel.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, EXCELSETUP_PANEL));
 
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '1_setup',
-	command: { id: 'pollis.excel.setUp', title: localize('excelLab.setUp', "Set Up Excel...") },
+	command: { id: 'pollis.excel.setUp', title: localize('excelLab.createAddOn', "Create a Julia Excel Add-On") },
 	order: 1,
 });
 
-// The Excel Workbooks panel, whose command is registered in explore.contribution.ts
+// The Write and Import Excel Workbooks panel, whose command is registered in explore.contribution.ts
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '2_workbooks',
-	command: { id: 'chiara.explore.conn.xlsx', title: localize('excelLab.workbooks', "Excel Workbooks") },
+	command: { id: 'chiara.explore.conn.xlsx', title: localize('excelLab.workbooks', "Write and Import Excel Workbooks") },
 	order: 1,
 });  // XLSX.jl
+
+// Write and Import LibreOffice Calc Spreadsheets: OpenDocument spreadsheets, with OpenDocumentSpreadsheets.jl
+CommandsRegistry.registerCommand(ODS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, ODS_PANEL));
+
+MenuRegistry.appendMenuItem(ExcelLabMenu, {
+	group: '2_workbooks',
+	command: { id: ODS_COMMAND_ID, title: localize('spreadsheets.ods', "Write and Import LibreOffice Calc Spreadsheets") },
+	order: 2,
+});  // OpenDocumentSpreadsheets.jl
 
 // Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or as slides, see reports.ts
 MenuRegistry.appendMenuItem(ReportsMenu, {

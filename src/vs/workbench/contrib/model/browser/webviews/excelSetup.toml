@@ -1,16 +1,16 @@
-# Set Up Excel Webview Configuration
-# A Time Arrow panel of Compose > Julia Functions in Excel, in five steps that bring Julia functions into the worksheet
+# Create a Julia Excel Add-On Webview Configuration
+# A Time Arrow panel of Compose > Spreadsheets, in five steps that bring Julia functions into the worksheet
 # formulas of Excel for Mac with PollisExcel.jl: install it, start its server in the Julia REPL, install the add-in,
 # open it in Excel, and try formulas. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/excelSetup.data.ts
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Set Up Excel"
+title = "Create a Julia Excel Add-On"
 viewType = "pollis.excelSetup"
 pageCommand = "pollis.excel.setUp"
 style = "timeArrow"
-intro = "Set Up Excel brings Julia into the formulas of Excel for Mac: `PollisExcel.jl` runs a small server in the Julia REPL, and the add-in Pollis in Excel sends it the formulas whose functions begin with JL. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+intro = "Create a Julia Excel Add-On brings Julia into the formulas of Excel for Mac: `PollisExcel.jl` runs a small server in the Julia REPL, and the add-in Pollis in Excel sends it the formulas whose functions begin with JL. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "PollisExcel.jl"
@@ -20,7 +20,7 @@ github = "https://github.com/Trumpingtons/PollisExcel.jl"
 name = "Overview"
 file = "excelSetup/overview.md"
 bundled = true
-description = "How a formula of Excel reaches Julia, the five steps of Set Up Excel, and what the add-in can and cannot do"
+description = "How a formula of Excel reaches Julia, the five steps of Create a Julia Excel Add-On, and what the add-in can and cannot do"
 
 [[wikis]]
 name = "Factsheet"

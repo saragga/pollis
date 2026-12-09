@@ -15,18 +15,18 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { findPollisCabinet } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 
-// Julia Functions in Excel (Compose), whose page Set Up Excel is the panel excelSetup.toml: here the command of its button
+// Spreadsheets (Compose), whose page Create a Julia Excel Add-On is the panel excelSetup.toml: here the command of its button
 // Edit Startup File, in Step 2.
 
 export const EDIT_EXCEL_STARTUP_COMMAND_ID = 'pollis.excel.editStartupFile';
 
 registerAction2(class extends Action2 {
 	constructor() {
-		super({ id: EDIT_EXCEL_STARTUP_COMMAND_ID, title: localize2('excelLab.editStartup', "Edit Startup File"), category: localize2('excelLab.category', "Julia Functions in Excel"), f1: true });
+		super({ id: EDIT_EXCEL_STARTUP_COMMAND_ID, title: localize2('excelLab.editStartup', "Edit Startup File"), category: localize2('excelLab.category', "Spreadsheets"), f1: true });
 	}
 	/**
 	 * Opens the startup file of Pollis in Excel in the editor: startup.jl in the folder excel of the Pollis Cabinet, else
-	 * of ~/.pollis, where Step 2 of Set Up Excel reads it (from POLLIS_CABINET in the Julia REPL). PollisExcel writes it
+	 * of ~/.pollis, where Step 2 of Create a Julia Excel Add-On reads it (from POLLIS_CABINET in the Julia REPL). PollisExcel writes it
 	 * the first time the server starts, so until then this says to start it.
 	 */
 	async run(accessor: ServicesAccessor): Promise<void> {
@@ -40,7 +40,7 @@ registerAction2(class extends Action2 {
 		const root = cabinet ?? joinPath(await pathService.userHome({ preferLocal: true }), '.pollis');
 		const file = joinPath(root, 'excel', 'startup.jl');
 		if (!await fileService.exists(file)) {
-			notificationService.info(localize('excelLab.noStartup', "The startup file is written the first time the server starts: run Step 2 of Set Up Excel, then Edit Startup File."));
+			notificationService.info(localize('excelLab.noStartup', "The startup file is written the first time the server starts: run Step 2 of Create a Julia Excel Add-On, then Edit Startup File."));
 			return;
 		}
 		await editorService.openEditor({ resource: file });

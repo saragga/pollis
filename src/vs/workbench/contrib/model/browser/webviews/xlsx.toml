@@ -1,9 +1,9 @@
-# Excel Workbook (XLSX.jl) Webview Configuration
+# Write and Import Excel Workbooks (XLSX.jl) Webview Configuration
 # This is the declarative source for the webview. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/xlsx.data.ts
 
 [meta]
-title = "Excel Workbook"
+title = "Write and Import Excel Workbooks"
 viewType = "pollis.xlsx"
 defaultModel = "write"
 models = ["write", "read", "formula", "duckdb"]

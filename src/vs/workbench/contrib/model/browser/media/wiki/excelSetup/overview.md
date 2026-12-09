@@ -1,6 +1,6 @@
-# Set Up Excel: Overview
+# Create a Julia Excel Add-On: Overview
 
-Set Up Excel brings Julia functions into the worksheet formulas of Excel for Mac, in five steps: **Install PollisExcel**, **Start the Server**, **Install the Add-in**, **Open It in Excel** and **Try It**. PollisExcel.jl runs a small web server in the Julia REPL, and the add-in Pollis in Excel sends it each formula whose function begins with `JL.`, such as `=JL.EVAL("sqrt(2)")`.
+Create a Julia Excel Add-On brings Julia functions into the worksheet formulas of Excel for Mac, in five steps: **Install PollisExcel**, **Start the Server**, **Install the Add-in**, **Open It in Excel** and **Try It**. PollisExcel.jl runs a small web server in the Julia REPL, and the add-in Pollis in Excel sends it each formula whose function begins with `JL.`, such as `=JL.EVAL("sqrt(2)")`.
 
 ## How Does a Formula of Excel Reach Julia?
 
@@ -12,7 +12,7 @@ Add-ins for Excel can be written in three ways: as an XLL, a compiled library th
 
 ## What Does the Startup File of Pollis in Excel Do?
 
-The startup file of Pollis in Excel, `startup.jl`, is Julia code that **Start the Server** runs before the server answers Excel. It loads the packages the worksheets use and registers the functions you make worksheet functions, so every cell finds them, whatever order Excel calculates the cells in. It belongs to the server, not to a workbook: every workbook open in Excel calls the same server, so the startup file serves them all. Set Up Excel keeps it in the folder `excel` of the Pollis Cabinet, or in `~/.pollis/excel` when no Pollis Cabinet is open. The first time the server starts, PollisExcel.jl writes a template there, which loads LinearAlgebra and registers the worksheet function `JL.ADD`; **Edit Startup File**, in **Start the Server**, opens it in the editor.
+The startup file of Pollis in Excel, `startup.jl`, is Julia code that **Start the Server** runs before the server answers Excel. It loads the packages the worksheets use and registers the functions you make worksheet functions, so every cell finds them, whatever order Excel calculates the cells in. It belongs to the server, not to a workbook: every workbook open in Excel calls the same server, so the startup file serves them all. Create a Julia Excel Add-On keeps it in the folder `excel` of the Pollis Cabinet, or in `~/.pollis/excel` when no Pollis Cabinet is open. The first time the server starts, PollisExcel.jl writes a template there, which loads LinearAlgebra and registers the worksheet function `JL.ADD`; **Edit Startup File**, in **Start the Server**, opens it in the editor.
 
 ## How Is a Julia Function Made a Worksheet Function?
 
@@ -20,7 +20,7 @@ The macro `@excel` of PollisExcel.jl defines a Julia function and registers it a
 
 ## Which Separator of Arguments Does Excel Use?
 
-Excel separates the arguments of a function with a comma, `=JL.CALL("eigvals", A1:B2)`, where numbers are written with a decimal point, and with a semicolon, `=JL.CALL("eigvals"; A1:B2)`, where numbers are written with a decimal comma, as in Portuguese, French or German. The separator follows the region in the settings of macOS, or the settings of Excel when they override it. A formula written with the other separator is not a formula to Excel: it is taken as text, or refused. **Try It** in Set Up Excel shows its formulas with the separator chosen.
+Excel separates the arguments of a function with a comma, `=JL.CALL("eigvals", A1:B2)`, where numbers are written with a decimal point, and with a semicolon, `=JL.CALL("eigvals"; A1:B2)`, where numbers are written with a decimal comma, as in Portuguese, French or German. The separator follows the region in the settings of macOS, or the settings of Excel when they override it. A formula written with the other separator is not a formula to Excel: it is taken as text, or refused. **Try It** in Create a Julia Excel Add-On shows its formulas with the separator chosen.
 
 ## What Can Pollis in Excel Not Do?
 

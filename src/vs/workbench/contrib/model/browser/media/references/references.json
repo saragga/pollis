@@ -25496,6 +25496,23 @@
 			"open_access": false
 		},
 		{
+			"key": "Geb2026a",
+			"type": "misc",
+			"title": "OpenDocumentSpreadsheets.jl: Read and write OpenDocument Spreadsheet files in pure Julia",
+			"authors": [
+				"Gebbels, Tim"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/TimG1964/OpenDocumentSpreadsheets.jl",
+			"abstract": "Read and write OpenDocument Spreadsheet files (.ods, .fods, .ots) in pure Julia.",
+			"abstract_source": "github",
+			"source": "manual",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Geh...2023a",
 			"type": "misc",
 			"title": "Bootstrap.jl: Statistical Bootstrapping",
@@ -48456,6 +48473,24 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "OASIS2025a",
+			"type": "article",
+			"title": "Open Document Format for Office Applications (OpenDocument) Version 1.4",
+			"authors": [
+				"Organization for the Advancement of Structured Information Standards"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2025,
+			"journal": "OASIS Standard",
+			"url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/OpenDocument-v1.4-part1-introduction.html",
+			"abstract": "The OpenDocument Format is an open, XML-based file format for office documents: text documents, spreadsheets, charts, presentations and drawings. Version 1.4, approved as an OASIS Standard on 6 October 2025, is published in four parts: an introduction, the packages in which a document's files are zipped together, the schema of its XML, and the OpenFormula language of its formulas. It remains compatible with the earlier versions.",
+			"abstract_source": "manual",
+			"source": "manual",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "OAWCW...2024a",
@@ -89339,6 +89374,19 @@
 			]
 		},
 		{
+			"id": "ods",
+			"title": "Write and Import LibreOffice Calc Spreadsheets",
+			"description": "Write · Import · Formulas and Formats · Charts",
+			"commands": [
+				"pollis.spreadsheets.ods"
+			],
+			"keys": [
+				"Geb2026a",
+				"Qui...2023a",
+				"OASIS2025a"
+			]
+		},
+		{
 			"id": "optim",
 			"title": "Local Optimisation",
 			"description": "Gradient Free · Gradient Required · Hessian Required",
@@ -90368,7 +90416,7 @@
 		},
 		{
 			"id": "xlsx",
-			"title": "Excel Workbook",
+			"title": "Write and Import Excel Workbooks",
 			"commands": [
 				"chiara.explore.conn.xlsx"
 			],

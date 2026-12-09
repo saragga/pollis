@@ -1,0 +1,347 @@
+# Write and Import LibreOffice Calc Spreadsheets (OpenDocumentSpreadsheets.jl) Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/ods.data.ts
+
+[meta]
+title = "Write and Import LibreOffice Calc Spreadsheets"
+viewType = "pollis.ods"
+defaultModel = "write"
+decisionFirstColumn = "Task"
+
+[[packages]]
+name = "OpenDocumentSpreadsheets.jl"
+github = "https://github.com/TimG1964/OpenDocumentSpreadsheets.jl"
+
+[[packages]]
+name = "Tables.jl"
+github = "https://github.com/JuliaData/Tables.jl"
+
+[requires]
+packages = ["PollisDatasets.jl"]
+
+[[models]]
+id = "write"
+label = "Write"
+
+[[models]]
+id = "read"
+label = "Import"
+
+[[models]]
+id = "formula"
+label = "Formulas and Formats"
+
+[[models]]
+id = "chart"
+label = "Charts"
+
+[[wikis]]
+name = "Overview"
+file = "ods/overview.md"
+bundled = true
+description = "Writing and importing LibreOffice Calc spreadsheets from Julia: files, formulas, formats, charts and sparklines"
+
+[[wikis]]
+name = "Factsheet"
+file = "ods/factsheet.md"
+bundled = true
+description = "Quick reference: the file formats, the functions of each tab and what LibreOffice Calc computes on opening"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Geb2026a"
+
+[[references]]
+key = "Qui...2023a"
+
+[[references]]
+separator = true
+label = "Standards"
+
+[[references]]
+key = "OASIS2025a"
+
+[[bullets]]
+text = "Write"
+detail = "tables from Julia, one sheet for each, saved as a spreadsheet (<code>.ods</code>), a flat XML file (<code>.fods</code>) or a template (<code>.ots</code>)"
+
+[[bullets]]
+text = "Import"
+detail = "a sheet read as a Tables.jl table, a range as a matrix, or rows one at a time without keeping the file in memory"
+
+[[bullets]]
+text = "Formulas and Formats"
+detail = "formulas and named ranges for LibreOffice Calc to compute; fonts, fills, number formats, borders and conditional formats"
+
+[[bullets]]
+text = "Charts"
+detail = "LibreOffice's charts, with series, titles and trend lines, and sparklines, small charts in one cell"
+
+[[bullets]]
+text = "Edit in place"
+detail = "a file opened for editing keeps everything not changed exactly as it was"
+
+[[decisionRows]]
+task = "Write"
+context = "Julia tables"
+purpose = "Save results as a spreadsheet that LibreOffice Calc, Excel or Google Sheets opens"
+
+[[decisionRows]]
+task = "Import"
+context = "Existing spreadsheet"
+purpose = "Bring a sheet into Julia as a table, a matrix or a single value"
+
+[[decisionRows]]
+task = "Formulas and Formats"
+context = "Calc users"
+purpose = "Leave formulas, named ranges and formatting that recalculate as the data change"
+
+[[decisionRows]]
+task = "Charts"
+context = "Charts in the file"
+purpose = "Draw charts and sparklines that LibreOffice Calc shows and lets readers edit"
+
+[[codeBranches]]
+model = "write"
+code = '''
+using OpenDocumentSpreadsheets
+using PollisDatasets  # curated example datasets
+
+# Example table: Chambers et al. (1983), daily air quality in New York, May to September 1973. Replace it with your own table.
+readings = dataset("airquality")
+months = sort(unique(readings.month))
+summary = (month = months, days = [count(==(m), readings.month) for m in months],
+	mean_temp = [round(sum(readings.temp[readings.month .== m]) / count(==(m), readings.month); digits = 1) for m in months])
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")
+	writetable(path, "readings" => readings, "months" => summary)  # one sheet for each table, each with a header row
+	println("Written: ", path)
+
+	ods = readods(path)
+	println("Sheets: ", sheetnames(ods))
+	flat = writeods(joinpath(dir, "airquality.fods"), ods)  # the same spreadsheet as one flat XML file, for version control
+	println("Written: ", flat)
+end
+'''
+
+[[codeBranches]]
+model = "read"
+code = '''
+using OpenDocumentSpreadsheets, Tables
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")
+	# Example spreadsheet: Chambers et al. (1983), daily air quality in New York, May to September 1973. Replace path with your own .ods, .fods or .ots file.
+	writetable(path, dataset("airquality"); sheetname = "readings")
+
+	table = Tables.columntable(readtable(path, "readings"))  # a header row and the rows under it, empty cells as missing
+	println("Columns: ", keys(table), "; ", length(first(table)), " rows")
+	println("Days without an ozone reading: ", count(ismissing, table.ozone))
+
+	ods = readods(path)
+	sheet = ods["readings"]
+	println("Sheets: ", sheetnames(ods))
+	println("A1:D3 = ", sheet["A1:D3"])                   # a range as a matrix
+	println("D2 = ", readdata(path, "readings.D2"))      # one cell, read without keeping the file in memory
+end
+'''
+
+[[codeBranches]]
+model = "formula"
+code = '''
+using OpenDocumentSpreadsheets
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")
+	# Example table: Chambers et al. (1983), daily air quality in New York, May to September 1973. Replace it with your own table.
+	writetable(path, dataset("airquality"); sheetname = "readings")
+
+	openods(path; mode = "rw") do ods  # edited in place, and saved when the block ends
+		addDefinedName(ods, "Temperature", "readings.D2:D154")
+		addDefinedName(ods, "Month", "readings.E2:E154")
+		addsheet!(ods, "months")
+		sheet = ods["months"]
+		sheet["A1:C1"] = ["month" "mean_temp" "hot_days"]
+		for (row, month) in enumerate(5:9)
+			sheet[row + 1, 1] = month
+			setFormula(sheet, "B$(row + 1)"; val = "=AVERAGEIF(Month,A$(row + 1),Temperature)")
+			setFormula(sheet, "C$(row + 1)"; val = "=COUNTIFS(Month,A$(row + 1),Temperature,\">85\")")
+		end
+
+		setFont(sheet, "A1:C1"; bold = true, color = "FFFFFF")
+		setFill(sheet, "A1:C1"; pattern = "solid", fgColor = "1F4E79")  # a fill colour shows only with a pattern
+		setFormat(sheet, "B2:B6"; format = "0.0")
+		setBorder(sheet, "A1:C6"; outside = ["style" => "medium", "color" => "1F4E79"])
+		setConditionalFormat(sheet, "C2:C6", :dataBar; databar = "orange")  # a bar in each cell, as long as its number of hot days
+	end
+	println("Written: ", path)
+	println("B2:C6 hold formulas with no values yet: LibreOffice Calc computes them when it opens the file.")
+end
+'''
+
+[[codeBranches]]
+model = "chart"
+code = '''
+using OpenDocumentSpreadsheets
+using OpenDocumentSpreadsheets.Charts
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")
+	# Example table: Chambers et al. (1983), daily air quality in New York, May to September 1973. Replace it with your own table.
+	writetable(path, dataset("airquality"); sheetname = "readings")
+
+	openods(path; mode = "rw") do ods  # edited in place, and saved when the block ends
+		sheet = ods["readings"]
+		chart = addChart(sheet, :scatter; anchor = "H2:P20", title = "Ozone and Temperature, New York, 1973",
+			xtitle = "Temperature (F)", ytitle = "Ozone (ppb)")
+		addSeries(chart, "A2:A154"; categories = "D2:D154", name = "Days", markers = :circle, line = false)
+		addSeriesTrendline(chart, 1, :linear; displayEquation = true, displayRSquared = true)
+
+		sheet["H22"] = "Temperature, day by day"
+		addSparklines(sheet, "I22", "D2:D154"; type = :line, high = true, low = true)  # a small chart in one cell
+	end
+	println("Written: ", path, ": a scatter chart with its trend line, and a sparkline in I22")
+end
+'''
+
+# Next Steps action groups
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "ods-histogram"
+label = "Histogram"
+desc = "A histogram of the daily temperatures, drawn by LibreOffice Calc from the cells"
+code = '''
+using OpenDocumentSpreadsheets
+using OpenDocumentSpreadsheets.Charts
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")
+	writetable(path, dataset("airquality"); sheetname = "readings")
+	openods(path; mode = "rw") do ods
+		histogram = addChart(ods["readings"], :histogram; anchor = "H2:P20", title = "Daily Temperatures, May to September 1973",
+			xtitle = "Temperature (F)", ytitle = "Days")
+		addSeries(histogram, "D2:D154"; name = "Temperature")  # LibreOffice draws the bins from the values
+	end
+	println("Written: ", path, ", with a histogram of the temperatures")
+end
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "ods-inspect"
+label = "Inspect File"
+desc = "The sheets of a spreadsheet, the range each uses, its named ranges and its document properties"
+code = '''
+using OpenDocumentSpreadsheets
+using OpenDocumentSpreadsheets: get_dimension, getDefinedNames, getDocumentProperties  # public names, not exported: imported by name
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")
+	writetable(path, "readings" => dataset("airquality"), "notes" => (source = ["Chambers et al. (1983)"],))
+	ods = readods(path)  # replace path with your own .ods, .fods or .ots file
+	for name in sheetnames(ods)
+		println(name, ": ", get_dimension(ods[name]))  # the range its cells use
+	end
+	println("Defined names: ", getDefinedNames(ods))
+	println("Document properties: ", getDocumentProperties(ods))
+end
+'''
+
+[[actionGroups.actions]]
+id = "ods-rows"
+label = "Read Row by Row"
+desc = "A large sheet read one row at a time, without keeping the file in memory"
+code = '''
+using OpenDocumentSpreadsheets
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")
+	writetable(path, dataset("airquality"); sheetname = "readings")
+
+	hot = 0
+	openods(path; enable_cache = false) do ods  # the sheet is scanned row by row, nothing kept in memory
+		for row in eachtablerow(ods["readings"])
+			hot += row[:temp] > 85
+		end
+	end
+	println("Days above 85 F, read row by row: ", hot)
+end
+'''
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "ods-template"
+label = "Save as Template"
+desc = "A header and formats saved as a template (.ots), which LibreOffice Calc opens as a new spreadsheet"
+code = '''
+using OpenDocumentSpreadsheets
+
+mktempdir() do dir
+	ods = newods("Readings")
+	sheet = ods["Readings"]
+	sheet["A1:D1"] = ["date" "station" "ozone" "temp"]  # the header a new spreadsheet made from the template starts with
+	setFont(sheet, "A1:D1"; bold = true)
+	setFormat(sheet, "A:A"; format = "d mmm yyyy")
+	path = writeods(joinpath(dir, "readings.ots"), ods)  # .ots: LibreOffice Calc opens it as a new, untitled spreadsheet
+	println("Written: ", path)
+end
+'''
+
+[[actionGroups.actions]]
+id = "ods-stream"
+label = "Stream Rows"
+desc = "Rows written as they are made, in bounded memory, for a sheet too large to hold"
+code = '''
+using OpenDocumentSpreadsheets
+
+mktempdir() do dir
+	path = joinpath(dir, "squares.ods")
+	streamods(path) do stream  # rows written as they are made, in bounded memory
+		sheet = addsheet!(stream, "squares"; columns = ["n", "square"])
+		for n in 1:100_000
+			writerow!(sheet, (n, n^2))
+		end
+	end
+	println("Written: ", path, ", ", round(filesize(path) / 2^20; digits = 1), " MiB")
+end
+'''
+
+[[actionGroups.actions]]
+id = "ods-edit"
+label = "Edit in Place"
+desc = "A cell changed in an existing spreadsheet, everything else kept as it was"
+code = '''
+using OpenDocumentSpreadsheets
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.ods")  # replace path with your own spreadsheet
+	writetable(path, dataset("airquality"); sheetname = "readings")
+
+	openods(path; mode = "rw") do ods  # saved when the block ends: everything not edited is kept exactly as it was
+		sheet = ods["readings"]
+		sheet["G1"] = "checked"
+		sheet["G2"] = true
+	end
+	println("G1:G2 = ", readdata(path, "readings.G1:G2"))
+end
+'''

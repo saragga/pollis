@@ -7,5 +7,5 @@ import { EXCELSETUP_METADATA } from './excelSetup.data.js';
 import { buildScaffoldHtml } from './scaffoldParts.js';
 
 export function getExcelSetupHtml(): string {
-	return buildScaffoldHtml('excelSetup', EXCELSETUP_METADATA.excelSetup, { title: 'Set Up Excel', defaultModel: '' });
+	return buildScaffoldHtml('excelSetup', EXCELSETUP_METADATA.excelSetup, { title: 'Create a Julia Excel Add-On', defaultModel: '' });
 }

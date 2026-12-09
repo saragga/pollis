@@ -545,7 +545,7 @@ export interface IModelStep {
 	readonly intro: string;
 	/**
 	 * Buttons under the introduction (`[[steps.buttons]]`), each running a command of Pollis, the first in blue: as Edit
-	 * Startup File of Set Up Excel, which opens a file the step's code reads.
+	 * Startup File of Create a Julia Excel Add-On, which opens a file the step's code reads.
 	 */
 	readonly buttons?: readonly IModelInputButton[];
 	/** The key of a work of the panel's `[[references]]` its introduction cites, at the end of its last sentence. */
