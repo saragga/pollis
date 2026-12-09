@@ -858,7 +858,7 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	order: 2,
 });
 
-// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac, with PollisExcel.jl, and the files of Excel and
+// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac, with PollisSpreadsheets.jl, and the files of Excel and
 // LibreOffice Calc written and imported from Julia
 CommandsRegistry.registerCommand('pollis.excel.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, EXCELSETUP_PANEL));
 

@@ -26,7 +26,7 @@ registerAction2(class extends Action2 {
 	}
 	/**
 	 * Opens the startup file of Pollis in Excel in the editor: startup.jl in the folder excel of the Pollis Cabinet, else
-	 * of ~/.pollis, where Step 2 of Create a Julia Excel Add-On reads it (from POLLIS_CABINET in the Julia REPL). PollisExcel writes it
+	 * of ~/.pollis, where Step 2 of Create a Julia Excel Add-On reads it (from POLLIS_CABINET in the Julia REPL). PollisSpreadsheets writes it
 	 * the first time the server starts, so until then this says to start it.
 	 */
 	async run(accessor: ServicesAccessor): Promise<void> {

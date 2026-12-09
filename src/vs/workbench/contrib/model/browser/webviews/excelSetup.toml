@@ -1,6 +1,6 @@
 # Create a Julia Excel Add-On Webview Configuration
 # A Time Arrow panel of Compose > Spreadsheets, in five steps that bring Julia functions into the worksheet
-# formulas of Excel for Mac with PollisExcel.jl: install it, start its server in the Julia REPL, install the add-in,
+# formulas of Excel for Mac with PollisSpreadsheets.jl: install it, start its server in the Julia REPL, install the add-in,
 # open it in Excel, and try formulas. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/excelSetup.data.ts
 # Run: npm run gulp compile-toml
@@ -10,11 +10,11 @@ title = "Create a Julia Excel Add-On"
 viewType = "pollis.excelSetup"
 pageCommand = "pollis.excel.setUp"
 style = "timeArrow"
-intro = "Create a Julia Excel Add-On brings Julia into the formulas of Excel for Mac: `PollisExcel.jl` runs a small server in the Julia REPL, and the add-in Pollis in Excel sends it the formulas whose functions begin with JL. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+intro = "Create a Julia Excel Add-On brings Julia into the formulas of Excel for Mac: `PollisSpreadsheets.jl` runs a small server in the Julia REPL, and the add-in Pollis in Excel sends it the formulas whose functions begin with JL. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
-name = "PollisExcel.jl"
-github = "https://github.com/Trumpingtons/PollisExcel.jl"
+name = "PollisSpreadsheets.jl"
+github = "https://github.com/Trumpingtons/PollisSpreadsheets.jl"
 
 [[wikis]]
 name = "Overview"
@@ -30,10 +30,10 @@ description = "Steps, worksheet functions, Julia functions, files and the values
 
 [[steps]]
 id = "install"
-title = "Install PollisExcel"
-intro = "Installs `PollisExcel.jl`, from the Pollis registry, and the packages it needs, `HTTP.jl`, `JSON3.jl` and `Tables.jl`, in the active Julia environment, if this Julia does not have them."
+title = "Install PollisSpreadsheets"
+intro = "Installs `PollisSpreadsheets.jl`, from the Pollis registry, and the packages it needs, `HTTP.jl`, `JSON3.jl` and `Tables.jl`, in the active Julia environment, if this Julia does not have them."
 code = '''
-Pollis.packages("PollisExcel")  # installs PollisExcel if this Julia does not have it
+Pollis.packages("PollisSpreadsheets")  # installs PollisSpreadsheets if this Julia does not have it
 '''
 
 [[steps]]
@@ -41,7 +41,7 @@ id = "serve"
 title = "Start the Server"
 intro = "The server runs in the background of the Julia REPL, which stays free. Every workbook open in Excel calls the same server, so they share the Julia session: a variable or function defined in the REPL is what the formulas find. The startup file runs first, with the packages the workbooks use and the functions you make worksheet functions; it is `startup.jl` in the folder `excel` of the Pollis Cabinet, and the first start writes a template there, which loads `LinearAlgebra` and registers the worksheet function JL.ADD."
 code = '''
-using PollisExcel
+using PollisSpreadsheets
 # The startup file: in the folder excel of the Pollis Cabinet, else of ~/.pollis; the first start writes a template there
 startup = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "excel", "startup.jl")
 serve(; startup)  # Julia answers Excel at http://localhost:2700, in the background of the Julia REPL
@@ -57,7 +57,7 @@ id = "stopServer"
 label = "Stop the Server"
 desc = "Formulas of Julia give #VALUE! until the server is started again."
 code = '''
-using PollisExcel
+using PollisSpreadsheets
 stop()
 '''
 
@@ -67,8 +67,8 @@ title = "Install the Add-in"
 intro = "Puts the add-in Pollis in Excel, an XML file, in the folder Excel for Mac loads add-ins in development from, `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef`. The add-in asks the server for the worksheet functions and its pane, so it works only while the server runs. Excel for Windows loads add-ins in development from a shared folder instead: this step is for Excel for Mac."
 needs = ["install"]
 code = '''
-using PollisExcel
-install_addin()  # puts the add-in Pollis in Excel into Excel for Mac, and returns its file
+using PollisSpreadsheets
+install_excel()  # puts the add-in Pollis in Excel into Excel for Mac, and returns its file
 '''
 
 [[steps.actions]]
@@ -76,14 +76,14 @@ id = "uninstallAddin"
 label = "Uninstall the Add-in"
 desc = "Excel drops Pollis in Excel once it is quit and reopened."
 code = '''
-using PollisExcel
-uninstall_addin()
+using PollisSpreadsheets
+uninstall_excel()
 '''
 
 [[steps]]
 id = "open"
 title = "Open It in Excel"
-intro = "Excel reads its add-ins and their worksheet functions when it starts: quit and reopen it after installing the add-in, after registering a new function, or after updating `PollisExcel.jl`."
+intro = "Excel reads its add-ins and their worksheet functions when it starts: quit and reopen it after installing the add-in, after registering a new function, or after updating `PollisSpreadsheets.jl`."
 
 [[steps.sections]]
 heading = "In Excel"
@@ -97,7 +97,7 @@ codeTitle = "Register a Function of Your Own"
 tableAfter = "separator"
 tableColumns = ["Formula", "What It Gives"]
 code = '''
-using PollisExcel
+using PollisSpreadsheets
 @excel "Three times x." triple(x) = 3x  # the worksheet function JL.TRIPLE, once Excel is quit and reopened
 '''
 
