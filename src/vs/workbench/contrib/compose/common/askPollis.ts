@@ -1113,6 +1113,11 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: '227d10f15a936c2492105b7796a6152647c742f248af117856f417008eadbc9c', model_type: 'recognition', label: 'catmus-medieval-1.6.2', name: 'CATMuS Medieval 1.6.2', choice: 'catmus' },
 	{ sha256: '15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9', model_type: 'recognition', label: 'pp-ocrv6-medium', name: 'PP-OCRv6 [Medium]', choice: 'ppocr' },
 	{ sha256: '1ed39e732b26ccdd0f14b9abd3edc66c4b04a02e3d827d7f9e96a7fe7b585b64', model_type: 'recognition', label: 'catmus-print-large', name: 'CATMuS-Print [Large]', choice: 'catmusPrint' },
+	// A model of several files, its three ONNX networks and its list of characters, known by the checksum of their checksums (Seshat.jl's folder_sha256)
+	{ sha256: 'e77f7ea5bd700e598ff67c4da8017491252b3961399b052d872d3302ccec5673', model_type: 'recognition', label: 'ndlocr-lite-2', name: 'NDLOCR-Lite', choice: 'ndlocr' },
+	// NDLkotenOCR-Lite's layout model, an RTMDet network in one ONNX file, and its recognition model, a PARSeq network and its list of characters
+	{ sha256: 'f46267754d406431f6e035f9e20b8552af8ff1ab5ca13bcac8f4b1abbd02090c', model_type: 'segmentation', label: 'ndlkotenocr-lite-layout', name: 'NDLkotenOCR-Lite Layout', choice: 'ndlkoten' },
+	{ sha256: '04d57bf8acbee6131d8c25fff414e792b283011f49c9dfd7a9a23399b95c1144', model_type: 'recognition', label: 'ndlkotenocr-lite', name: 'NDLkotenOCR-Lite', choice: 'ndlkoten' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */

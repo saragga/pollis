@@ -226,6 +226,14 @@ function trainingViewHtml(title: string): string {
 	return `<div class="training-window">${detailWindowHtml(title, `<div class="model-table-box"><table class="model-table training-table stickyHead"><thead><tr>${head}</tr></thead><tbody></tbody></table></div><div class="small training-note"></div>`, [], true, false, true, 'table')}</div>`;
 }
 
+/**
+ * The ONNX graphs of a model's networks: each network, then a table of the operators, each with its role, its nodes in
+ * each network (columns made when the graphs are read) and what Seshat.jl computes for it, and the verdict under it.
+ */
+function graphViewHtml(title: string): string {
+	return `<div class="graph-window">${detailWindowHtml(title, `<ul class="small graph-networks"></ul><div class="model-table-box"><table class="model-table graph-table stickyHead"><thead><tr></tr></thead><tbody></tbody></table></div><div class="small graph-verdict"></div>`, [], true, false, true, 'table')}</div>`;
+}
+
 /** The tensors of a model's weights, in a table of their names, shapes, types and numbers. */
 function tensorsViewHtml(): string {
 	const plain = (label: string) => `<th>${htmlEsc(label)}</th>`;
@@ -300,6 +308,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'weights' ? localize('scaffoldViews.checkAbout', "Model Metadata Table")
 		: view.kind === 'rules' ? localize('scaffoldViews.rulesTitle', "Input and Output Rules")
 		: view.kind === 'tensors' ? localize('scaffoldViews.tensors', "Tensors")
+		: view.kind === 'graph' ? localize('scaffoldViews.graphTitle', "Operators of the ONNX Graphs")
 		: view.kind === 'systems' ? localize('scaffoldViews.systemsRates', "Error Rates by System")
 		: view.kind === 'text' ? localize('scaffoldViews.textFileTitle', "Text")
 		: view.kind === 'training' ? localize('scaffoldViews.trainingTitle', "Training Progress")
@@ -310,6 +319,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'alphabet' ? alphabetViewHtml()
 		: view.kind === 'rules' ? rulesViewHtml()
 		: view.kind === 'tensors' ? tensorsViewHtml()
+		: view.kind === 'graph' ? graphViewHtml(title)
 		: view.kind === 'systems' ? systemsViewHtml()
 		: view.kind === 'training' ? trainingViewHtml(title)
 		: view.kind === 'text' ? `<div class="text-file-window">${detailWindowHtml(title, '<pre class="text-file"></pre>', [], false, false, true, 'box')}</div>`
@@ -411,6 +421,10 @@ export const stepViewCss = `
 		.kind-maxpool { --kind-colour: var(--vscode-charts-green); }
 		.kind-lstm { --kind-colour: var(--vscode-charts-purple); }
 		.kind-linear { --kind-colour: var(--vscode-charts-orange); }
+		.kind-csp { --kind-colour: var(--vscode-charts-blue); }
+		.kind-neck { --kind-colour: var(--vscode-charts-green); }
+		.kind-head { --kind-colour: var(--vscode-charts-orange); }
+		.kind-selection { --kind-colour: var(--vscode-charts-yellow); }
 		.layer-block { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 5px 8px; border: 1px solid var(--vscode-widget-border); border-left: 4px solid var(--kind-colour); border-radius: 3px; }
 		.layer-block .layer-name { font-weight: 600; }
 		.layer-block .layer-detail { grid-column: 1; color: var(--vscode-descriptionForeground); font-size: 12px; }
@@ -556,6 +570,14 @@ export const stepViewCss = `
 		table.tensors-table td:first-child { font-family: var(--vscode-editor-font-family); }
 		table.tensors-table :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(4)) { text-align: right; padding-inline: 8px; font-variant-numeric: tabular-nums; }
 		.tensors-window .model-table-box { max-height: 300px; }
+		.graph-window .model-table-box { max-height: 420px; }
+		.graph-networks { margin: 4px 0 8px; padding-inline-start: 18px; }
+		.graph-networks .graph-file { font-family: var(--vscode-editor-font-family); }
+		table.graph-table td:nth-child(2) { font-family: var(--vscode-editor-font-family); }
+		table.graph-table :is(th, td).graph-count { text-align: right; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+		table.graph-table td.graph-role { font-weight: 600; }
+		table.graph-table tr.graph-first td { border-top: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.35)); }
+		.graph-verdict { margin-top: 6px; }
 		.systems-rates table { margin-bottom: 10px; }
 		.systems-rates caption { text-align: left; font-weight: 600; padding: 4px 0; }
 		.systems-rates :is(th, td):not(:first-child) { text-align: right; padding-inline: 8px; font-variant-numeric: tabular-nums; }
@@ -658,6 +680,7 @@ export function stepViewJs(): string {
 			formNFC: localize('scaffoldViews.formNFC', "This model writes a letter with an accent as one character where Unicode has one (NFC): so é is one row below."),
 			formOther: localize('scaffoldViews.formOther', "This model's file says its characters are written in the Unicode form {0}."),
 			formAssumed: localize('scaffoldViews.formAssumed', "This model's file does not say how it writes a letter with an accent, so it is taken to write the letter and then the accent as two characters (NFD)."),
+			formAsWritten: localize('scaffoldViews.formAsWritten', "This model's characters are in no one Unicode form: each is compared as it is written, a kana with its voicing mark as one character and a compatibility ideograph as itself."),
 			zipSame: localize('scaffoldViews.zipSame', "\u2713 The layers of the VGSL code and the weights come from the same file, so they fit: {0} layers."),
 			zipMatch: localize('scaffoldViews.zipMatch', "\u2713 The weights fit the layers of the VGSL code: all {0} layers."),
 			zipDiffer: localize('scaffoldViews.zipDiffer', "\u2717 The weights do not fit the layers of the VGSL code: {0} of {1} layers differ, framed in red."),
@@ -674,7 +697,9 @@ export function stepViewJs(): string {
 			mismatchWeights: localize('scaffoldViews.checkMismatchWeights', "{0}: the VGSL code has {1}, the weights fit {2}; their weights are of sizes {3} and {4}"),
 			none: localize('scaffoldViews.checkNone', "none"),
 			alphabetMatches: localize('scaffoldViews.checkAlphabetMatches', "A different character for each of the {0} outputs of the model, the blank (no character) included."),
+			alphabetMatchesEnd: localize('scaffoldViews.checkAlphabetMatchesEnd', "A different character for each of the {0} outputs of the model, the end of the line included."),
 			alphabetDiffers: localize('scaffoldViews.checkAlphabetDiffers', "{0} characters for {1} outputs, the blank aside: the file is damaged or badly made."),
+			alphabetDiffersEnd: localize('scaffoldViews.checkAlphabetDiffersEnd', "{0} characters for {1} outputs, the end of the line aside: the list of characters is not that of the networks."),
 			blankTaken: localize('scaffoldViews.checkBlankTaken', "Output 0 is kept for the blank (no character), but a character is given to it."),
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
 			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
@@ -693,6 +718,10 @@ export function stepViewJs(): string {
 				best_accuracy: localize('scaffoldViews.metaBestAccuracy', "Best Accuracy in Training, on Lines Set Aside"),
 				checkpoints: localize('scaffoldViews.metaCheckpoints', "Times the Accuracy Was Measured in Training"),
 				topline: localize('scaffoldViews.metaTopline', "Lines Found"),
+				input_side: localize('scaffoldViews.metaInputSide', "Page Scaled to a Square of (Pixels)"),
+				strides: localize('scaffoldViews.metaStrides', "Scales, by Their Strides (Pixels)"),
+				threshold: localize('scaffoldViews.metaThreshold', "Score of a Line Kept, Above"),
+				grow: localize('scaffoldViews.metaGrow', "Height Added to a Line Above and Below"),
 			},
 			nfdValue: localize('scaffoldViews.metaNfd', "Letter and Accent Apart (NFD)"),
 			nfcValue: localize('scaffoldViews.metaNfc', "One Character Where Possible (NFC)"),
@@ -761,6 +790,8 @@ export function stepViewJs(): string {
 			pageScaled: localize('scaffoldViews.rulesPageScaled', "Each page is scaled; the lines are then traced from the maps of the output and put in reading order."),
 			labels: localize('scaffoldViews.rulesLabels', "At each point along the line, {0} outputs: the blank (no character) and {1} characters, the Model Character Set. The likeliest output at each point is kept, repeats and blanks dropped."),
 			classes: localize('scaffoldViews.rulesClasses', "{0} maps of the page, one for each kind of object below."),
+			pageBoxes: localize('scaffoldViews.rulesPageBoxes', "Each page is padded with black to a square and scaled; the lines are the boxes the network keeps that score above the threshold, put in reading order."),
+			boxClasses: localize('scaffoldViews.rulesBoxClasses', "At each point of the page, at three scales, a box and a score for each of the {0} kinds of object below."),
 		},
 		textFileStatus: localize('scaffoldViews.textFileStatus', "{0}, word for word"),
 		systemsText: {
@@ -792,6 +823,19 @@ export function stepViewJs(): string {
 			addedClasses: localize('scaffoldViews.trainingAddedClasses', "Kinds added to the model: {0}"),
 			removedClasses: localize('scaffoldViews.trainingRemovedClasses', "Kinds removed from the model: {0}"),
 		},
+		graphText: {
+			status: localize('scaffoldViews.graphStatus', "{0} ONNX graphs of {1}, {2} nodes, read without their weights"),
+			statusOne: localize('scaffoldViews.graphStatusOne', "The ONNX graph of {1}, {2} nodes, read without its weights"),
+			network: localize('scaffoldViews.graphNetwork', "input of 3 \u00d7 {0} \u00d7 {1}, opset {2}, {3} nodes"),
+			role: localize('scaffoldViews.graphRole', "Role"),
+			operator: localize('scaffoldViews.graphOperator', "Operator"),
+			nodes: localize('scaffoldViews.graphNodes', "Nodes, {0} px"),
+			computes: localize('scaffoldViews.graphComputes', "What Seshat.jl Computes"),
+			computed: localize('scaffoldViews.graphComputed', "\u2713 Seshat.jl computes every operator of these graphs, as the layers of {0}, which it computes in Julia: it does not run the graphs operator by operator."),
+			unknown: localize('scaffoldViews.graphUnknown', "\u2717 Operators Seshat.jl does not compute: {0}. These graphs are not those of {1} as Seshat.jl reads them."),
+			computedOne: localize('scaffoldViews.graphComputedOne', "\u2713 Seshat.jl computes every operator of this graph, as the layers of {0}, which it computes in Julia: it does not run the graph operator by operator."),
+			unknownOne: localize('scaffoldViews.graphUnknownOne', "\u2717 Operators Seshat.jl does not compute: {0}. This graph is not that of {1} as Seshat.jl reads it."),
+		},
 		tensorsText: {
 			status: localize('scaffoldViews.tensorsStatus', "{0} tensors, {1} numbers, in {2}"),
 			lstm: localize('scaffoldViews.tensorsLstm', "Each direction of an LSTM keeps two biases, which are added together when it runs: so the numbers here are {0} more than the {1} weights of the layers."),
@@ -803,11 +847,15 @@ export function stepViewJs(): string {
 			_end_separator: localize('scaffoldViews.groupEnd', "End of a Line"),
 			baselines: localize('scaffoldViews.groupBaselines', "Line"),
 			regions: localize('scaffoldViews.groupRegions', "Region"),
+			boxes: localize('scaffoldViews.groupBoxes', "Box"),
+			line_main: localize('scaffoldViews.groupLineMain', "Box of a Line of the Main Text"),
 		},
 		toplines: localize('scaffoldViews.toplines', "It traces each line along the top of its letters."),
 		centrelines: localize('scaffoldViews.centrelines', "It traces each line through the middle of its letters."),
 		baselines: localize('scaffoldViews.baselines', "It traces each line along the bottom of its letters (the baseline)."),
 		bounding: localize('scaffoldViews.bounding', "The outline of each line stops at the edges of: {0}."),
+		boxLines: localize('scaffoldViews.boxLines', "It finds each line as a box: the box is its outline, and its baseline is drawn along the foot of the box, or down its middle when the box is taller than wide, as a line of vertical writing."),
+		pageSquareDetail: localize('scaffoldViews.pageSquareDetail', "padded to a square and scaled to {0} by {0} pixels, {1}"),
 		pageInput: localize('scaffoldViews.pageInput', "Page Image"),
 		pageInputDetail: localize('scaffoldViews.pageInputDetail', "scaled to {0} pixels high, any width, {1}"),
 		output: localize('scaffoldViews.output', "Output"),
@@ -837,6 +885,16 @@ export function stepViewJs(): string {
 		linear: localize('scaffoldViews.linear', "Output"),
 		linearDetail: localize('scaffoldViews.linearDetail', "how likely each label is at each point along the line"),
 		dropout: localize('scaffoldViews.dropout', "dropout {0}, in training only"),
+		csp: localize('scaffoldViews.csp', "Stage of the Backbone"),
+		cspDetail: localize('scaffoldViews.cspDetail', "halves the size of the page and looks for {0} patterns, through a CSP layer of {1} blocks"),
+		cspSpp: localize('scaffoldViews.cspSpp', "with a spatial pyramid pooling, the largest values in windows of 5, 9 and 13"),
+		cspAttention: localize('scaffoldViews.cspAttention', "with channel attention"),
+		neck: localize('scaffoldViews.neck', "Neck"),
+		neckDetail: localize('scaffoldViews.neckDetail', "passes what each of the {0} scales finds to the others, down and back up, {1} channels at each"),
+		head: localize('scaffoldViews.head', "Head"),
+		headDetail: localize('scaffoldViews.headDetail', "at each point of each scale (strides {0}), a score for each of {1} kinds of object and the four distances of a box"),
+		selection: localize('scaffoldViews.selection', "Selection of the Boxes"),
+		selectionDetail: localize('scaffoldViews.selectionDetail', "the {0} best points, a box dropped that overlaps a better one by more than {1} of their union, {2} kept at most; the lines are those that score above {3}"),
 		short: {
 			input: localize('scaffoldViews.shortInput', "Input"),
 			convolution: localize('scaffoldViews.shortConvolution', "Conv"),
@@ -846,12 +904,17 @@ export function stepViewJs(): string {
 			lstm: localize('scaffoldViews.shortLstm', "BiLSTM \u2194"),
 			verticalLstm: localize('scaffoldViews.shortVerticalLstm', "BiLSTM \u2195"),
 			linear: localize('scaffoldViews.shortLinear', "Output"),
+			csp: localize('scaffoldViews.shortCsp', "Stage"),
+			neck: localize('scaffoldViews.shortNeck', "Neck"),
+			head: localize('scaffoldViews.shortHead', "Head"),
+			selection: localize('scaffoldViews.shortSelection', "Boxes"),
 		},
 		shape: localize('scaffoldViews.shape', "height {0}, {1} channels"),
 		features: localize('scaffoldViews.features', "{0} features"),
 		labels: localize('scaffoldViews.labels', "{0} labels"),
 		width: localize('scaffoldViews.width', "width ÷ {0}"),
 		blank: localize('scaffoldViews.blank', "blank: no character"),
+		endOfLine: localize('scaffoldViews.endOfLine', "end: the end of the line"),
 		space: localize('scaffoldViews.space', "a space"),
 		compared: localize('scaffoldViews.compared', "Issues: {0} of the letters, {1} of the words, over {2} pages, in {3}"),
 		comparedCounts: localize('scaffoldViews.comparedCounts', "Issues: {0} of the letters ({4} of {5}), {1} of the words ({6} of {7}), over {2} pages, in {3}"),
@@ -865,6 +928,7 @@ export function stepViewJs(): string {
 		noRate: localize('scaffoldViews.noRate', "none"),
 		kinds: {
 			blank: localize('scaffoldViews.kindBlank', "Blank"),
+			end: localize('scaffoldViews.kindEnd', "End of the Line"),
 			latin: localize('scaffoldViews.kindLatin', "Latin Letter"),
 			letter: localize('scaffoldViews.kindLetter', "Other Letter"),
 			mark: localize('scaffoldViews.kindMark', "Accent or Mark"),
@@ -1429,6 +1493,11 @@ export function stepViewJs(): string {
 					? { kind: 'lstm', name: VIEW_TEXT.verticalLstm, detail: fillText(VIEW_TEXT.verticalLstmDetail, { '0': layer.units }), short: VIEW_TEXT.short.verticalLstm }
 					: described(VIEW_TEXT.lstm, fillText(VIEW_TEXT.lstmDetail, { '0': layer.units }));
 				case 'linear': return described(VIEW_TEXT.linear, VIEW_TEXT.linearDetail);
+				// The parts of an RTMDet network, which finds lines as boxes
+				case 'csp': return described(VIEW_TEXT.csp, [fillText(VIEW_TEXT.cspDetail, { '0': layer.filters, '1': layer.blocks })].concat(layer.spp ? [VIEW_TEXT.cspSpp] : [], layer.attention ? [VIEW_TEXT.cspAttention] : []).join(', '));
+				case 'neck': return described(VIEW_TEXT.neck, fillText(VIEW_TEXT.neckDetail, { '0': layer.scales, '1': layer.filters }));
+				case 'head': return described(VIEW_TEXT.head, fillText(VIEW_TEXT.headDetail, { '0': (layer.strides || []).join(', '), '1': layer.classes }));
+				case 'selection': return described(VIEW_TEXT.selection, fillText(VIEW_TEXT.selectionDetail, { '0': numberText(layer.pre_top), '1': layer.iou, '2': layer.keep, '3': layer.threshold }));
 				default: return described(String(layer.kind || ''), '');
 			}
 		}
@@ -1437,7 +1506,7 @@ export function stepViewJs(): string {
 			var input = model.input || {};
 			var colour = input.channels === 3 ? VIEW_TEXT.colour : VIEW_TEXT.grey;
 			return isSegmenter(model)
-				? [VIEW_TEXT.pageInput, fillText(VIEW_TEXT.pageInputDetail, { '0': input.height, '1': colour })]
+				? [VIEW_TEXT.pageInput, fillText(input.side ? VIEW_TEXT.pageSquareDetail : VIEW_TEXT.pageInputDetail, { '0': input.side || input.height, '1': colour })]
 				: [VIEW_TEXT.input, fillText(VIEW_TEXT.inputDetail, { '0': input.height, '1': colour })];
 		}
 		function renderLayers(view, model) {
@@ -1633,7 +1702,7 @@ export function stepViewJs(): string {
 				return cell;
 			}
 			var text = String(row.text || '');
-			cell.className = row.kind === 'blank' || !text.trim() ? 'alpha-char alpha-blank' : 'alpha-char';
+			cell.className = row.kind === 'blank' || row.kind === 'end' || !text.trim() ? 'alpha-char alpha-blank' : 'alpha-char';
 			// A combining mark stands on a dotted circle, as in the charts of Unicode, the letter it would be written on: the
 			// circle is drawn, as the character U+25CC is in none of the page's fonts, and the mark is set on a no-break space.
 			// So does a character of no width, a combining mark of the Private Use Area
@@ -1648,7 +1717,7 @@ export function stepViewJs(): string {
 				holder.append(circle, glyph);
 				cell.appendChild(holder);
 			} else {
-				cell.textContent = row.kind === 'blank' ? VIEW_TEXT.blank : !text.trim() ? VIEW_TEXT.space : text;
+				cell.textContent = row.kind === 'blank' ? VIEW_TEXT.blank : row.kind === 'end' ? VIEW_TEXT.endOfLine : !text.trim() ? VIEW_TEXT.space : text;
 			}
 			return cell;
 		}
@@ -1680,12 +1749,12 @@ export function stepViewJs(): string {
 				channel.textContent = String(row.channel);
 				var group = document.createElement('td');
 				// The two auxiliary channels each have their own name: the start of a line, and its end
-				var named = row.group === 'aux' && Object.prototype.hasOwnProperty.call(VIEW_TEXT.groups, row.name) ? row.name : row.group;
+				var named = (row.group === 'aux' || row.group === 'boxes') && Object.prototype.hasOwnProperty.call(VIEW_TEXT.groups, row.name) ? row.name : row.group;
 				group.textContent = VIEW_TEXT.groups[named] || String(row.group || '');
 				tr.append(channel, group);
 				body.appendChild(tr);
 			});
-			var note = model.topline === true ? VIEW_TEXT.toplines : model.topline === null ? VIEW_TEXT.centrelines : VIEW_TEXT.baselines;
+			var note = model.lines === 'boxes' ? VIEW_TEXT.boxLines : model.topline === true ? VIEW_TEXT.toplines : model.topline === null ? VIEW_TEXT.centrelines : VIEW_TEXT.baselines;
 			var bounding = Array.isArray(model.boundingRegions) ? model.boundingRegions.filter(function(region) { return typeof region === 'string'; }) : [];
 			if (bounding.length) { note += ' ' + fillText(VIEW_TEXT.bounding, { '0': bounding.join(', ') }); }
 			view.querySelector('.model-classes-note').textContent = note;
@@ -1767,9 +1836,10 @@ export function stepViewJs(): string {
 				input.appendChild(p);
 			};
 			paragraph(described[0], described[1]);
-			paragraph('', segmenter ? VIEW_TEXT.rules.pageScaled : VIEW_TEXT.rules.lineCut);
+			var boxes = model.lines === 'boxes';
+			paragraph('', segmenter ? (boxes ? VIEW_TEXT.rules.pageBoxes : VIEW_TEXT.rules.pageScaled) : VIEW_TEXT.rules.lineCut);
 			if (segmenter) {
-				paragraph(VIEW_TEXT.output, fillText(VIEW_TEXT.rules.classes, { '0': numberText(model.classes.length) }));
+				paragraph(VIEW_TEXT.output, fillText(boxes ? VIEW_TEXT.rules.boxClasses : VIEW_TEXT.rules.classes, { '0': numberText(model.classes.length) }));
 			} else {
 				paragraph(VIEW_TEXT.output, fillText(VIEW_TEXT.rules.labels, { '0': numberText(model.labels.length), '1': numberText(Math.max(0, model.labels.length - 1)) }));
 				var form = model.normalization;
@@ -1924,6 +1994,67 @@ export function stepViewJs(): string {
 			if ((msg.removed || []).length) { notes.push(fillText(layout ? text.removedClasses : text.removed, { '0': msg.removed.join(layout ? ', ' : ' ') })); }
 			view.querySelector('.training-note').textContent = notes.join(' ');
 			body.hidden = !epochs.length;
+			view.querySelectorAll('.lens-window').forEach(contentLensFill);
+		}
+		// The ONNX graphs of a model's networks: the networks, the operators by role with their nodes in each network and what
+		// Seshat.jl computes for each, and whether it computes them all
+		function renderGraphView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			if (!msg.found) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			var text = VIEW_TEXT.graphText;
+			var networks = msg.networks || [];
+			var nodes = networks.reduce(function(sum, network) { return sum + (network.nodes || 0); }, 0);
+			var one = networks.length === 1;
+			fillStatus(status, one ? text.statusOne : text.status, { '0': numberText(networks.length), '1': msg.modelName || msg.architecture || '', '2': numberText(nodes) }, ['1']);
+			status.classList.remove('missing');
+			var list = view.querySelector('.graph-networks');
+			list.textContent = '';
+			networks.forEach(function(network) {
+				var li = document.createElement('li');
+				var file = document.createElement('span');
+				file.className = 'graph-file';
+				file.textContent = network.file;
+				li.appendChild(file);
+				li.appendChild(document.createTextNode(': ' + fillText(text.network, { '0': network.height, '1': network.width, '2': network.opset, '3': numberText(network.nodes) })));
+				list.appendChild(li);
+			});
+			var cell = function(row, tag, value, className) {
+				var el = document.createElement(tag);
+				el.textContent = String(value);
+				if (className) { el.className = className; }
+				row.appendChild(el);
+			};
+			var head = view.querySelector('table.graph-table thead tr');
+			head.textContent = '';
+			cell(head, 'th', text.role);
+			cell(head, 'th', text.operator);
+			networks.forEach(function(network) { cell(head, 'th', fillText(text.nodes, { '0': network.width }), 'graph-count'); });
+			cell(head, 'th', text.computes);
+			var tbody = view.querySelector('table.graph-table tbody');
+			tbody.textContent = '';
+			var lastRole = null;
+			(msg.operators || []).forEach(function(operator) {
+				var tr = document.createElement('tr');
+				var first = operator.role !== lastRole;
+				if (first) { tr.className = 'graph-first'; }
+				cell(tr, 'td', first ? operator.role : '', 'graph-role');
+				cell(tr, 'td', operator.op);
+				networks.forEach(function(_, index) { cell(tr, 'td', numberText((operator.counts || [])[index] || 0), 'graph-count'); });
+				cell(tr, 'td', operator.computes);
+				tbody.appendChild(tr);
+				lastRole = operator.role;
+			});
+			var unknown = msg.unknown || [];
+			view.querySelector('.graph-verdict').textContent = unknown.length
+				? fillText(one ? text.unknownOne : text.unknown, { '0': unknown.join(', '), '1': msg.architecture || '' })
+				: fillText(one ? text.computedOne : text.computed, { '0': msg.architecture || '' });
+			body.hidden = false;
 			view.querySelectorAll('.lens-window').forEach(contentLensFill);
 		}
 		function renderTensorsView(view, msg) {
@@ -2135,9 +2266,11 @@ export function stepViewJs(): string {
 			box.textContent = '';
 			// The normalization form the characters of the character set are written in, said above its table
 			var named = typeof checks.normalization === 'string' ? checks.normalization : '';
-			view.querySelector('.check-internal .alphabet-form').textContent = named === 'NFD' ? text.formNFD : named === 'NFC' ? text.formNFC : named ? fillText(text.formOther, { '0': named }) : text.formAssumed;
+			// A model whose first output is the end of the line, PARSeq, whose characters are compared as written
+			var endOfLine = checks.first_output === 'end';
+			view.querySelector('.check-internal .alphabet-form').textContent = named === 'NFD' ? text.formNFD : named === 'NFC' ? text.formNFC : named ? fillText(text.formOther, { '0': named }) : endOfLine ? text.formAsWritten : text.formAssumed;
 			var ok = !!checks.alphabet_matches;
-			var row = checkLine(box, ok ? 'ok' : 'bad', ok ? fillText(text.alphabetMatches, { '0': numberText(outputs) }) : fillText(text.alphabetDiffers, { '0': numberText(checks.labels), '1': numberText(outputs - 1) }));
+			var row = checkLine(box, ok ? 'ok' : 'bad', ok ? fillText(endOfLine ? text.alphabetMatchesEnd : text.alphabetMatches, { '0': numberText(outputs) }) : fillText(endOfLine ? text.alphabetDiffersEnd : text.alphabetDiffers, { '0': numberText(checks.labels), '1': numberText(outputs - 1) }));
 			// What is wrong with the character set, under the verdict
 			var faults = [];
 			if (checks.blank_free === false) { faults.push(text.blankTaken); }
@@ -2381,6 +2514,7 @@ export function stepViewJs(): string {
 			if (key === 'topline') { return value ? text.toplinesValue : text.baselinesValue; }
 			if (key === 'seg_type') { return value === 'baselines' ? text.baselinesValue : String(value); }
 			if (key === 'one_channel_mode') { return text.modes[value] || String(value); }
+			if (key === 'grow' && typeof value === 'number') { return (value * 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%'; }
 			if (typeof value === 'boolean') { return value ? text.yes : text.no; }
 			return typeof value === 'number' ? numberText(value) : String(value);
 		}
@@ -2585,6 +2719,10 @@ export function stepViewJs(): string {
 			}
 			if (view.dataset.kind === 'tensors') {
 				renderTensorsView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'graph') {
+				renderGraphView(view, msg);
 				return;
 			}
 			if (view.dataset.kind === 'systems') {

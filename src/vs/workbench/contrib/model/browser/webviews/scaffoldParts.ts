@@ -10,7 +10,7 @@ import { commandButtonHtml, fileInputHtml, filePreviewHtml, runInputHtml, stepVi
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
-import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs } from './stepsFlowchart.js';
+import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs, substepNumbers } from './stepsFlowchart.js';
 import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 
@@ -417,8 +417,9 @@ function substepKey(key: string, substep: IModelStep): string {
 
 /** The sub-steps of step `number`, numbered 2.1, 2.2... inside its pane, which open and close as the steps do. */
 function substepsHtml(substeps: readonly IModelStep[], number: number | string, key: string): string {
+	const numbers = substepNumbers(substeps);
 	return substeps.map((substep, index) => {
-		const label = `${number}.${index + 1}`;
+		const label = `${number}.${numbers[index]}`;
 		const id = substepKey(key, substep);
 		return `<div class="section step-pane substep-pane" id="${htmlEsc(id)}"${substep.when ? ` data-step-when="${htmlEsc(substep.when)}"` : ''}>
 			<div class="step-head">
@@ -444,7 +445,7 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 	const conditions = (...whens: (string | undefined)[]) => whens.filter(Boolean).join('&');
 	const flat = steps.flatMap((step, index) => [
 		{ step, label: String(index + 1), key: keyOf(step), shown: conditions(step.when), optional: !!step.optional },
-		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${subIndex + 1}`, key: substepKey(keyOf(step), substep), shown: conditions(step.when, substep.when), optional: !!(step.optional || substep.optional) })),
+		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${substepNumbers(step.substeps ?? [])[subIndex]}`, key: substepKey(keyOf(step), substep), shown: conditions(step.when, substep.when), optional: !!(step.optional || substep.optional) })),
 	]);
 	return flat.flatMap(({ step, label, key, shown, optional }, index) => {
 		const order = index + 1;

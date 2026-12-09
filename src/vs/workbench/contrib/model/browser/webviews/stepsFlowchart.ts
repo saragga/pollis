@@ -6,6 +6,12 @@
 import { localize } from '../../../../../nls.js';
 import { IModelStep } from '../common/model.types.js';
 
+/** The numbers of the sub-steps of a step, 1, 2...: a sub-step that is an `alternative` has the number of the one before it. */
+export function substepNumbers(substeps: readonly IModelStep[]): number[] {
+	let number = 0;
+	return substeps.map(substep => substep.alternative && number ? number : ++number);
+}
+
 /** Escape text for HTML and SVG. */
 function esc(text: string): string {
 	return text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
@@ -180,12 +186,13 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 	// The ways around steps that a sub-step makes unneeded, over them from the step before them to the sub-step's step,
 	// named over them by a link that opens the sub-step; drawn while the sub-step is on the page and the way is open
 	steps.forEach((step, index) => {
+		const numbers = substepNumbers(step.substeps ?? []);
 		(step.substeps ?? []).forEach((substep, subIndex) => {
 			const skipped = (substep.skips ?? []).map(id => steps.findIndex(other => other.id === id)).filter(found => found >= 0 && found < index);
 			if (!skipped.length) {
 				return;
 			}
-			const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, subIndex + 1, substep.title);
+			const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, numbers[subIndex], substep.title);
 			over(Math.min(...skipped), index - 1, whenAttribute(conditions(step.when, substep.when, substep.skipsWhen)),
 				` data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>${esc(substep.skipsLabel ?? substep.title)}`);
 		});
@@ -207,12 +214,13 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 					+ `<rect class="flow-switch-track" x="${left + 1}" y="${bottom + 5}" width="20" height="11" rx="5.5"/><circle class="flow-switch-knob" cx="${left + 6.5}" cy="${bottom + 10.5}" r="3.5"/>`
 					+ `<text class="flow-switch-text" x="${left + 26}" y="${bottom + 14}">${esc(name)}</text></g>`);
 			}
+			const numbers = substepNumbers(step.substeps ?? []);
 			(step.substeps ?? []).forEach((substep, subIndex) => {
-				const lines = titleLines(`${index + 1}.${subIndex + 1} ${substep.title}`, SUB_CHARS);
+				const lines = titleLines(`${index + 1}.${numbers[subIndex]} ${substep.title}`, SUB_CHARS);
 				const itemHeight = lines.length * SUB_LINE + 3;
-				const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, subIndex + 1, substep.title);
+				const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, numbers[subIndex], substep.title);
 				const [number, ...rest] = lines[0].split(' ');
-				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" data-label="${esc(`${index + 1}.${subIndex + 1} ${substep.title}`)}"${whenAttribute(conditions(step.when, substep.when))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
+				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" data-label="${esc(`${index + 1}.${numbers[subIndex]} ${substep.title}`)}"${whenAttribute(conditions(step.when, substep.when))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
 					+ `<g class="flow-mark" transform="translate(${left + 1} ${y + 1})"><path class="flow-tick" d="M 1.5 5.5 L 4 8 L 8.5 2.5"/><path class="flow-cross" d="M 2 2 L 8 8 M 8 2 L 2 8"/><path class="flow-turn" d="M 5 1 A 4 4 0 1 1 1 5"/></g>`
 					+ lines.map((line, lineIndex) => `<text class="flow-sub-text" x="${left + 14}" y="${y + 9 + lineIndex * SUB_LINE}">${lineIndex ? esc(line) : `<tspan class="flow-sub-number">${esc(number)}</tspan> ${esc(rest.join(' '))}`}</text>`).join('')
 					// The time it took, or has taken so far, on a line of its own once known

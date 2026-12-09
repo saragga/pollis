@@ -582,7 +582,7 @@ function stepInputs(value         )                {
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value         )                   {
-	const kinds                                    = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights', 'rules', 'tensors', 'systems', 'text'];
+	const kinds                                    = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights', 'rules', 'tensors', 'systems', 'text', 'training', 'graph'];
 	return asTables(value).filter(view => kinds.includes(view.kind                          ) && asText(view.file)).map(view => ({
 		kind: view.kind                          ,
 		file: asText(view.file),
@@ -657,6 +657,7 @@ function modelSteps(value         , nested = false)               {
 		...(step.runFirst === false && asTexts(step.runFirstFor).length ? { runFirstFor: asTexts(step.runFirstFor) } : {}),
 		...(asTexts(step.runWhen).length ? { runWhen: asTexts(step.runWhen) } : {}),
 		...(step.runAllAlways === true ? { runAllAlways: true } : {}),
+		...(step.alternative === true ? { alternative: true } : {}),
 		...(asText(step.runAllWith) ? { runAllWith: asText(step.runAllWith) } : {}),
 		...(asText(step.when) ? { when: asText(step.when) } : {}),
 		...(asTables(step.badges).some(badge => asText(badge.label) && asText(badge.when)) ? { badges: asTables(step.badges).filter(badge => asText(badge.label) && asText(badge.when)).map(badge => ({ label: asText(badge.label), when: asText(badge.when) })) } : {}),

@@ -342,7 +342,7 @@ export function createStepFilesWiring(
 				// The metadata of the weights: the model kept in PollisATR, with the models kept before, of its kind, in one table
 				const row = kind === 'weights' ? atrRecord(record.record, modelType) : undefined;
 				const models = row ? await commandService.executeCommand<readonly IAtrModelRecord[]>(ATR_MODELS_COMMAND_ID, row).catch(() => undefined) : undefined;
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, checks, architecture, metadata: tables(record.metadata) }, models: models ?? (row ? [row] : undefined), current: row?.sha256 ?? null, currentLabel: row?.label ?? null });
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, weights: record.weights, layers, labels, classes, topline: typeof record.topline === 'boolean' ? record.topline : null, lines: record.lines === 'boxes' ? 'boxes' : null, boundingRegions, checks, architecture, metadata: tables(record.metadata) }, models: models ?? (row ? [row] : undefined), current: row?.sha256 ?? null, currentLabel: row?.label ?? null });
 			} else if (kind === 'rules') {
 				// What a model takes and gives, as write_rules_summary writes it: its input, and its character set or the kinds of
 				// object it finds
@@ -351,7 +351,7 @@ export function createStepFilesWiring(
 				const tables = (value: unknown) => (Array.isArray(value) ? value : []).filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null);
 				const modelType = record.model_type === 'segmentation' ? 'segmentation' : 'recognition';
 				const boundingRegions = Array.isArray(record.bounding_regions) ? record.bounding_regions.filter((region): region is string => typeof region === 'string') : [];
-				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, labels: tables(record.labels), classes: tables(record.classes), topline: typeof record.topline === 'boolean' ? record.topline : null, boundingRegions, normalization: typeof record.normalization === 'string' ? record.normalization : '' } });
+				post({ found: true, model: { name: typeof record.name === 'string' ? record.name : '', modelType, input: record.input, labels: tables(record.labels), classes: tables(record.classes), topline: typeof record.topline === 'boolean' ? record.topline : null, lines: record.lines === 'boxes' ? 'boxes' : null, boundingRegions, normalization: typeof record.normalization === 'string' ? record.normalization : '' } });
 			} else if (kind === 'tensors') {
 				// The tensors of a model's weights, from the description write_model_summary writes
 				const json: unknown = JSON.parse(text);
@@ -364,6 +364,22 @@ export function createStepFilesWiring(
 					return;
 				}
 				post({ found: true, tensors, weights: typeof record.weights === 'number' ? record.weights : null, modelName: typeof record.name === 'string' ? record.name : '' });
+			} else if (kind === 'graph') {
+				// The ONNX graphs of a model's networks, as write_graph_summary writes them: the networks, and the operators with
+				// their nodes in each network
+				const json: unknown = JSON.parse(text);
+				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
+				const items = (value: unknown) => (Array.isArray(value) ? value : []).filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null);
+				const textOf = (value: unknown) => typeof value === 'string' ? value : '';
+				const numberOf = (value: unknown) => typeof value === 'number' ? value : 0;
+				const networks = items(record.networks).map(item => ({ file: textOf(item.file), height: numberOf(item.height), width: numberOf(item.width), opset: numberOf(item.opset), nodes: numberOf(item.nodes) }));
+				const operators = items(record.operators).map(item => ({ op: textOf(item.op), role: textOf(item.role), computes: textOf(item.computes), counts: (Array.isArray(item.counts) ? item.counts : []).map(numberOf) }));
+				if (!networks.length) {
+					post({ found: false, error: localize('scaffoldViews.noGraph', "{0} describes no ONNX graph.", basename(file)) });
+					return;
+				}
+				const unknown = (Array.isArray(record.unknown) ? record.unknown : []).filter((op): op is string => typeof op === 'string');
+				post({ found: true, networks, operators, unknown, modelName: textOf(record.name), architecture: textOf(record.architecture) });
 			} else if (kind === 'systems') {
 				// The error rates of the ATR systems compared, over the pages and over the sample of lines, with the lines read
 				const json: unknown = JSON.parse(text);
@@ -512,7 +528,7 @@ export function createStepFilesWiring(
 			}
 			// A network from its VGSL is written as a model is, without the weights' character set or kinds of object; the
 			// metadata of a model's weights is read from its description, and the model kept in PollisATR
-			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' || view.kind === 'rules' || view.kind === 'tensors' || view.kind === 'systems' || view.kind === 'text' || view.kind === 'training' ? view.kind : 'lineText', file);
+			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' || view.kind === 'rules' || view.kind === 'tensors' || view.kind === 'systems' || view.kind === 'text' || view.kind === 'training' || view.kind === 'graph' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {

@@ -15,6 +15,7 @@ A training corpus for automatic transcription, its ground truth, holds page imag
 | **ICDAR 2026 Competition Test Set** | Zenodo | Graphematic, under the CATMuS guidelines | CC BY 4.0 |
 | **TRIDIS** | Hugging Face | Semi-diplomatic: abbreviations expanded | MIT |
 | **PERO Layout Dataset** | Zenodo | Layout of the pages | CC BY 4.0 |
+| **NDL Public Domain OCR Dataset** | GitHub | Diplomatic: old character forms and variants as printed | Public Domain Mark |
 
 ## The Test Set of the ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition
 
@@ -32,6 +33,10 @@ TRIDIS (Tria Digita Scribunt) gathers about 4,000 pages of documentary manuscrip
 
 The PERO layout dataset holds pages of historical documents with their layout, for training and testing layout analysis: the finding of text lines and regions on a page, which comes before line recognition ([Kodym and Hradiš (2021)](#ref-KH2021b)). It was published with the PERO layout analysis system, which predicts with each baseline the height of its line and the boundaries of the text blocks.
 
+## The NDL Public Domain OCR Dataset of Japanese Books
+
+The NDL Public Domain OCR Dataset, published by the National Diet Library of Japan in the repository pdmocrdataset-part1, holds 2,713 page images of Japanese books of the 1870s to the 1940s whose copyright has expired, grouped by decade and by subject ([National Diet Library (2022)](#ref-NDL2022a)). It was made in the financial year 2021 to train the library's own OCR. Each line has its text, its direction, vertical or horizontal, and the four corners of its region; regions not to be read are marked apart. Characters are not unified: old character forms (kyūjitai, as 氣 for 気) and variants are typed as they appear on the page, which a model must learn to read books printed before the reform of Japanese characters. The dataset comes in two formats: JSON files with the images at full size (4.8 GB), and PascalVOC files with the images at half their size (1.8 GB). Its lines are regions of four corners rather than baselines and boundary polygons, and its files are neither ALTO nor PAGE XML, so they are converted before the Transcription and Fine-Tune panels can read them. It is published under the Public Domain Mark.
+
 ## Which Transcription Guidelines a Model Learns from Its Corpus
 
 A model writes text as its training corpus was transcribed. Trained on CATMuS Medieval, whose transcriptions are graphematic, it keeps abbreviations as written, each mark of abbreviation a character of its own ([Clérice et al. (2024)](#ref-CPVCC...2024a)). Trained on TRIDIS, whose transcriptions are semi-diplomatic, it expands abbreviations and normalises letter forms. Corpora under different guidelines are therefore not simply added together: their transcriptions are first brought to the same guidelines, or the model is trained on them in stages, the corpus under the guidelines wanted coming last, as MEDUSA is trained ([Moins et al. (2026)](#ref-MHCCC...2026a)). A model is compared with another only on a test set transcribed under the guidelines both follow.
@@ -45,6 +50,8 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-KH2021b"></a>Kodym, O. and Hradiš, M. (2021). PERO layout dataset. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.19184850](https://doi.org/10.5281/zenodo.19184850)
 
 <a id="ref-MHCCC...2026a"></a>Moins, T., Hensley, B., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Kapitan, K. A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA: A Curriculum-Based Vision-Language Framework for Multilingual Medieval Handwritten Text Recognition. In *8th International Workshop on Historical Document Imaging and Processing (HIP’26)*, Wien. [hal-05744493](https://enc.hal.science/hal-05744493)
+
+<a id="ref-NDL2022a"></a>National Diet Library (2022). Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials). Dataset, Public Domain Mark. [github.com/ndl-lab/pdmocrdataset-part1](https://github.com/ndl-lab/pdmocrdataset-part1)
 
 <a id="ref-Tor2025a"></a>Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. [doi:10.48550/arXiv.2503.22714](https://doi.org/10.48550/arXiv.2503.22714)
 

@@ -335,8 +335,11 @@ export interface IModelStepView {
 	 * benchmark's lines) and `sample` (each line of the sample with its `truth` and the `readings` of the rows of `lines`),
 	 * in two tables and a table of the lines.
 	 * `text`: a text file as it is, such as the instructions a coding agent was given, in a box.
+	 * `graph`: the ONNX graphs of a model's networks, as Seshat.jl's `write_graph_summary` writes them: each network with its
+	 * input, version of ONNX's operators and nodes, and a table of the operators, each with its role, its nodes in each
+	 * network and what Seshat.jl computes for it, under a verdict on whether it computes them all.
 	 */
-	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights' | 'rules' | 'tensors' | 'systems' | 'text' | 'training';
+	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights' | 'rules' | 'tensors' | 'systems' | 'text' | 'training' | 'graph';
 	readonly file: string;
 	/** The title of its window, when not that of its kind. */
 	readonly title?: string;
@@ -529,6 +532,11 @@ export interface IModelStep {
 	 * code is not run before the later steps, and its box in the flowchart is greyed. A sub-step is also hidden with its step.
 	 */
 	readonly when?: string;
+	/**
+	 * A sub-step in place of the one before it, under its number: the two are alternatives, one shown at a time by their
+	 * `when`, as the computation graph of a model read from its VGSL code or from its ONNX files.
+	 */
+	readonly alternative?: boolean;
 	/**
 	 * Words beside the step's title, and under it in its box of the flowchart, each while its condition on the inputs
 	 * holds (`id=a|b`, several joined by `&`): a state of the step that the inputs decide, as With a Benchmark.

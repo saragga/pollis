@@ -115,8 +115,13 @@ interface IKnownModel {
 	readonly seshat?: Readonly<Record<string, string>>;
 	/** The folder Seshat.jl downloads it into, in models/atr, when it is not named after the model. */
 	readonly folder?: string;
-	/** The engine that runs it, when Tesseract does; else Kraken, which Seshat.jl ports. */
-	readonly engine?: 'tesseract';
+	/** The engine that runs it, when Tesseract, NDLOCR-Lite or NDLkotenOCR-Lite does; else Kraken, which Seshat.jl ports. */
+	readonly engine?: 'tesseract' | 'ndlocr' | 'ndlkoten';
+	/**
+	 * For a model of several files, as NDLOCR-Lite, its networks and its list of characters: their names, all in the folder
+	 * Seshat.jl downloads them into, which stands for the model, `file` being the name of that folder.
+	 */
+	readonly files?: readonly string[];
 	/** The format of its file, when it is not on this computer to be read by its extension. */
 	readonly format?: string;
 	/**
@@ -436,6 +441,12 @@ function knownModels(): IKnownModel[] {
 	const manuscriptAndPrint = localize('atrModels.manuscriptAndPrint', "Manuscript and Print");
 	const printLanguages = [localize('atrModels.french', "French"), localize('atrModels.spanish', "Spanish"), localize('atrModels.german', "German"), localize('atrModels.english', "English"), localize('atrModels.corsican', "Corsican"), localize('atrModels.catalan', "Catalan"), localize('atrModels.latin', "Latin"), localize('atrModels.italian', "Italian")];
 	const printPeriod = localize('atrModels.printPeriod', "16th to 21st century");
+	// NDLkotenOCR-Lite's models: classical books of Japan, to the end of the Edo period, and of China, to the Qing, written by
+	// hand and printed from woodblocks, as the transcriptions of Minna de Honkoku and the National Diet Library's datasets hold
+	const kotenLanguages = [localize('atrModels.classicalJapanese', "Classical Japanese"), localize('atrModels.classicalChinese', "Classical Chinese")];
+	const kotenScript = localize('atrModels.kotenScript', "Japanese (Han, Hiragana, Katakana, cursive kuzushiji)");
+	const kotenPeriod = localize('atrModels.kotenPeriod', "To the 19th century");
+	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku and the National Diet Library's datasets of classical books");
 	const catmusPrint = (file: string, size: string, record: string, weights?: number, ported?: Partial<IKnownModel>): IKnownModel => ({
 		file, kind: 'recognition', name: `CATMuS-Print [${size}]`, material: print, languages: printLanguages, script: latin, period: printPeriod,
 		// Its record says only that it was trained on the data of several projects, published as no corpus
@@ -523,6 +534,95 @@ function knownModels(): IKnownModel[] {
 			// Version of 4 August 2026, the newest of its record
 			year: 2026,
 			yearHint: localize('atrModels.ppocrYear', "Published on Zenodo on 4 August 2026, its newest version; the recognition model Kraken runs by default since Kraken 7.3, of 4 December 2026. Pollis's default recognition model is CATMuS Medieval, which Seshat.jl runs"),
+		},
+		{
+			// NDLOCR-Lite, of the National Diet Library: three PARSeq networks, for lines of at most 30, 50 and 100 characters,
+			// as ONNX files, and its list of characters, NDLmoji.yaml, which Seshat.jl downloads into ndlocr-lite; its
+			// layout model, DEIMv2, is not ported
+			file: 'ndlocr-lite',
+			files: ['parseq-ndl-24x256-30-tiny-499epoch-261124.onnx', 'parseq-ndl-24x384-50-tiny-278epoch-261124.onnx', 'parseq-ndl-24x768-100-tiny-153epoch-261124.onnx', 'NDLmoji.yaml'],
+			folder: 'ndlocr-lite',
+			kind: 'recognition',
+			name: 'NDLOCR-Lite',
+			material: print,
+			languages: [localize('atrModels.japanese', "Japanese")],
+			script: localize('atrModels.japaneseScript', "Japanese (Han, Hiragana, Katakana)"),
+			source: localize('atrModels.ndl', "National Diet Library"),
+			url: 'https://github.com/ndl-lab/ndlocr-lite',
+			paper: 'BA2022a',
+			// Its four files, as Seshat.jl downloads them
+			bytes: 117177676,
+			format: 'ONNX',
+			architecture: 'ViT + Transformer',
+			architectureHint: localize('atrModels.parseqNetwork', "PARSeq (Bautista and Atienza, 2022): a vision transformer (ViT) of 12 blocks that reads the line in patches of 4 by 8 pixels, and a transformer decoder that writes it a character at a time, then reads it again with all the other characters in view. Three networks of the same kind, for lines of at most 30, 50 and 100 characters, 24 pixels high and 256, 384 and 768 wide"),
+			engine: 'ndlocr',
+			seshat: { recogniser: 'ndlocr' },
+			lexicon: false,
+			// The characters of NDLmoji.yaml, and the numbers of the tensors of its three networks, read from their files
+			characters: 7141,
+			weights: 26342898,
+			trained: localize('atrModels.ndlocrTrained', "By the National Diet Library, with the code of PARSeq, in Python with PyTorch, then exported to ONNX"),
+			year: 2026,
+			yearHint: localize('atrModels.ndlocrYear', "Version 2 of NDLOCR-Lite, its networks of 24 November 2026, the version Seshat.jl downloads and is checked against"),
+		},
+		{
+			// NDLkotenOCR-Lite, of the National Diet Library, for classical books: its layout model, an RTMDet network as an ONNX
+			// file, which Seshat.jl downloads into ndlkotenocr-lite-layout
+			file: 'rtmdet-s-1280x1280.onnx',
+			folder: 'ndlkotenocr-lite-layout',
+			kind: 'segmentation',
+			name: 'NDLkotenOCR-Lite Layout',
+			material: manuscriptAndPrint,
+			languages: kotenLanguages,
+			script: kotenScript,
+			period: kotenPeriod,
+			trainedOn: kotenTrainedOn,
+			source: localize('atrModels.ndl', "National Diet Library"),
+			url: 'https://github.com/ndl-lab/ndlkotenocr-lite',
+			paper: 'LZHZW...2022a',
+			bytes: 40188733,
+			format: 'ONNX',
+			architecture: 'RTMDet',
+			architectureHint: localize('atrModels.rtmdetNetwork', "RTMDet-S (Lyu et al., 2022): a convolutional backbone, CSPNeXt, that looks at the page at three scales, a neck that passes what each scale finds to the others, and a head that gives, at each point of each scale, a box and how likely it is to hold a line. Each page is padded to a square and scaled to 1,024 by 1,024 pixels; the lines are the boxes that score above 0.3, put in reading order"),
+			engine: 'ndlkoten',
+			seshat: { segmenter: 'ndlkoten' },
+			lexicon: false,
+			// The tensors of its 92 convolutions, read from its file
+			weights: 10023551,
+			trained: localize('atrModels.rtmdetTrained', "By the National Diet Library, with MMDetection, in Python with PyTorch, then exported to ONNX with MMDeploy"),
+			year: 2024,
+			yearHint: localize('atrModels.rtmdetYear', "The layout model of NDLkotenOCR-Lite, of 24 December 2024, the version Seshat.jl downloads and is checked against"),
+		},
+		{
+			// NDLkotenOCR-Lite's recognition model: one PARSeq network, for lines of at most 100 characters, as an ONNX file, and its
+			// list of characters, NDLmoji.yaml, which Seshat.jl downloads into ndlkotenocr-lite
+			file: 'ndlkotenocr-lite',
+			files: ['parseq-ndl-32x384-tiny-10.onnx', 'NDLmoji.yaml'],
+			folder: 'ndlkotenocr-lite',
+			kind: 'recognition',
+			name: 'NDLkotenOCR-Lite',
+			material: manuscriptAndPrint,
+			languages: kotenLanguages,
+			script: kotenScript,
+			period: kotenPeriod,
+			trainedOn: kotenTrainedOn,
+			source: localize('atrModels.ndl', "National Diet Library"),
+			url: 'https://github.com/ndl-lab/ndlkotenocr-lite',
+			paper: 'BA2022a',
+			// Its two files, as Seshat.jl downloads them
+			bytes: 42484673,
+			format: 'ONNX',
+			architecture: 'ViT + Transformer',
+			architectureHint: localize('atrModels.kotenParseqNetwork', "PARSeq (Bautista and Atienza, 2022): a vision transformer (ViT) of 12 blocks that reads the line in patches of 4 by 8 pixels, and a transformer decoder that writes it a character at a time, then reads it again with all the other characters in view. One network, for lines of at most 100 characters, 32 pixels high and 384 wide; a line taller than wide is turned a quarter to the left first"),
+			engine: 'ndlkoten',
+			seshat: { recogniser: 'ndlkoten' },
+			lexicon: false,
+			// The characters of its NDLmoji.yaml, and the numbers of the tensors of its network, read from their files
+			characters: 7141,
+			weights: 8794790,
+			trained: localize('atrModels.kotenTrained', "By the National Diet Library, with the code of PARSeq, in Python with PyTorch, then exported to ONNX"),
+			year: 2026,
+			yearHint: localize('atrModels.kotenYear', "The recognition model of NDLkotenOCR-Lite, of 16 February 2026, the version Seshat.jl downloads and is checked against"),
 		},
 		// Seshat.jl downloads it into catmus-print-large
 		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716', 5721725, { bytes: 22874456, seshat: { recogniser: 'catmusPrint' } }),
@@ -733,8 +833,13 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	const known = knownModels();
 	// Where Seshat.jl downloads a published model: its folder in the Pollis Cabinet, else, outside Pollis, its scratch space
 	const seshatFolder = (model: IKnownModel) => cabinetModels ? joinPath(cabinetModels, model.folder ?? modelFolderName(model.name)) : scratchFolder;
-	// A model Pollis knows by the name of its file; one of Seshat.jl's only in a folder Seshat.jl downloads it into
-	const knownAt = (file: URI | undefined) => file ? known.find(model => model.file === basename(file) && (!model.seshat || isEqual(dirname(file), seshatFolder(model)) || isEqual(dirname(file), scratchFolder))) : undefined;
+	// Where a published model of Seshat.jl is: its file in its folder, or, for a model of several files, the folder itself
+	const locationOf = (model: IKnownModel) => model.files ? seshatFolder(model) : joinPath(seshatFolder(model), model.file);
+	// A model Pollis knows by the name of its file; one of Seshat.jl's only in a folder Seshat.jl downloads it into; one of
+	// several files only as their folder
+	const knownAt = (file: URI | undefined) => file ? known.find(model => model.files ? isEqual(file, seshatFolder(model)) : model.file === basename(file) && (!model.seshat || isEqual(dirname(file), seshatFolder(model)) || isEqual(dirname(file), scratchFolder))) : undefined;
+	// Whether a model is on this computer: its file, or, for a model of several files, every one of them
+	const present = async (file: URI, model: IKnownModel | undefined) => model?.files ? (await Promise.all(model.files.map(name => fileService.exists(joinPath(file, name))))).every(exists => exists) : fileService.exists(file);
 	// The models in models/atr of the Pollis Cabinet, where Pollis has Seshat.jl download them; Seshat.jl's scratch space,
 	// where it downloads them run outside Pollis, only when there is no Cabinet
 	// A published model Seshat.jl ports, by the checksum of its file, which PollisATR holds before it is downloaded
@@ -765,9 +870,10 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 		const path = textField(record, 'file');
 		const ported = path ? undefined : portedAt(record.sha256);
 		// A ported model not downloaded yet: where Seshat.jl downloads it
-		const file = path ? URI.file(path) : ported ? joinPath(seshatFolder(ported), ported.file) : undefined;
+		const file = path ? URI.file(path) : ported ? locationOf(ported) : undefined;
 		const found = file ? files.find(candidate => isEqual(candidate.resource, file)) : undefined;
-		const onComputer = !!found || (!!file && await fileService.exists(file));
+		const model = knownAt(file) ?? ported;
+		const onComputer = !!found || (!!file && await present(file, model));
 		await add({
 			id: record.sha256 ?? path ?? textField(record, 'label') ?? String(models.length),
 			kind: record.model_type,
@@ -776,7 +882,7 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 			bytes: found?.bytes,
 			onComputer,
 			record,
-			known: knownAt(file) ?? ported,
+			known: model,
 		}, found);
 	}
 	for (const found of files) {
@@ -796,7 +902,10 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	}
 	for (const model of known.filter(candidate => candidate.seshat)) {
 		if (!models.some(other => other.known === model)) {
-			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, file: joinPath(seshatFolder(model), model.file), onComputer: false, known: model });
+			// A model of several files may be in its folder with no row of PollisATR yet, as when Seshat.jl downloaded it outside Pollis;
+			// so may an ONNX file, which the models of models/atr are not looked for among
+			const file = locationOf(model);
+			models.push({ id: `published:${model.file}`, kind: model.kind, kindGuessed: false, file, onComputer: (!!model.files || formatOf(file) === undefined) && await present(file, model), known: model });
 		}
 	}
 	// Tesseract: its layout analysis, part of Tesseract itself, with no file; and its recognition models, with those of
@@ -813,15 +922,19 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	return models;
 }
 
-/** The models of tessdata_best in `folder`, by their names: `lat` for lat.traineddata, `script/Latin` for script/Latin.traineddata. */
+/**
+ * The recognition models of tessdata_best in `folder`, by their names: `lat` for lat.traineddata, `script/Latin` for
+ * script/Latin.traineddata; not osd, which Seshat.jl downloads to detect the orientation and script of a page, nor equ.
+ */
 async function tesseractFiles(fileService: IFileService, folder: URI): Promise<string[]> {
 	const names: string[] = [];
+	const notReading = new Set(['osd.traineddata', 'equ.traineddata']);
 	const read = async (at: URI, prefix: string) => {
 		try {
 			for (const child of (await fileService.resolve(at)).children ?? []) {
 				if (child.isDirectory && !prefix && child.name === 'script') {
 					await read(child.resource, 'script/');
-				} else if (!child.isDirectory && child.name.endsWith('.traineddata')) {
+				} else if (!child.isDirectory && child.name.endsWith('.traineddata') && !(!prefix && notReading.has(child.name))) {
 					names.push(prefix + child.name.slice(0, -'.traineddata'.length));
 				}
 			}
@@ -871,6 +984,8 @@ function rowTexts() {
 		tesseract: localize('atrModels.tesseractVersion', "Tesseract {0}", TESSERACT_NEWEST.version),
 		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019): {0}, of {1}, its newest version. Seshat.jl ports Kraken 7.2, which Step 5.1 of the Transcription panel runs", KRAKEN_NEWEST.version, KRAKEN_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })),
 		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007): {0}, of {1}, its newest version. Pollis runs Tesseract {2}, through Tesseract_jll", TESSERACT_NEWEST.version, TESSERACT_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), TESSERACT_RUN.version),
+		ndlocrEngine: localize('atrModels.ndlocrEngine', "Run by NDLOCR-Lite, the National Diet Library's program of automatic text recognition in Python, which computes its ONNX files with ONNX Runtime. Seshat.jl reads the same ONNX files and computes their networks in Julia, its results checked against ONNX Runtime's"),
+		ndlkotenEngine: localize('atrModels.ndlkotenEngine', "Run by NDLkotenOCR-Lite, the National Diet Library's program of automatic text recognition of classical books in Python, which computes its ONNX files with ONNX Runtime and puts the lines in reading order. Seshat.jl reads the same ONNX files and computes their networks and the reading order in Julia, its lines and texts checked against NDLkotenOCR-Lite's"),
 		seshatEngine: localize('atrModels.seshatEngine', "A model fine-tuned by Seshat.jl, which runs it in Julia"),
 		noLexicon: localize('atrModels.noLexicon', "A segmentation model reads no text, so it has no lexicon"),
 		kindGuessed: localize('atrModels.kindGuessed', "Read from the name of the file: PollisATR records the kind once the Transcription panel loads the model"),
@@ -986,23 +1101,28 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const lexicon = known?.lexicon ?? false;
 	const script = known?.script ?? textField(record, 'script') ?? (metadata?.script?.length ? metadata.script.map(code => SCRIPTS[code] ?? code).join(', ') : undefined);
 	const tesseract = known?.engine === 'tesseract';
+	const ndlocr = known?.engine === 'ndlocr';
+	const ndlkoten = known?.engine === 'ndlkoten';
 	// A model fine-tuned by Seshat.jl: its label is that of the model it was fine-tuned from, `:` and the label given to
 	// fine_tune, as `catmus-medieval-1.6.2:my_fine_tune_01`
 	const baseModel = textField(record, 'base_model');
 	const label = textField(record, 'label');
 	const fineTune = baseModel ? (label?.startsWith(`${baseModel}:`) ? label.slice(baseModel.length) : label) : undefined;
-	// The software that trained it: Tesseract's own, Seshat.jl for a fine-tune of its, else Kraken, which wrote its file;
-	// Tesseract's layout analysis, never trained, is written in C++ with no framework
+	// The software that trained it: Tesseract's own, NDL's for NDLOCR-Lite and NDLkotenOCR-Lite, Seshat.jl for a fine-tune of its, else Kraken,
+	// which wrote its file; Tesseract's layout analysis, never trained, is written in C++ with no framework
 	const untrained = known?.untrained ? { text: text.none, hint: known.untrained } : undefined;
 	const rules = known?.ruleHints;
 	const made = untrained ? { language: text.cpp, framework: text.none, hint: untrained.hint }
 		: tesseract ? { language: text.cpp, framework: text.ownFramework, hint: text.tesseractMade }
+		: ndlocr || ndlkoten ? { language: text.python, framework: text.pytorch, hint: known?.trained ?? '' }
 			: baseModel ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
 				: { language: text.python, framework: text.pytorch, hint: text.krakenMade };
-	// The engine it belongs to: Tesseract, Seshat.jl for a fine-tune of its, else Kraken
+	// The engine it belongs to: Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite, Seshat.jl for a fine-tune of its, else Kraken
 	const engine = tesseract ? { text: text.tesseract, hint: text.tesseractEngine }
-		: baseModel ? { text: text.seshatFramework, hint: text.seshatEngine }
-			: { text: text.kraken, hint: text.krakenEngine };
+		: ndlocr ? { text: 'NDLOCR-Lite', hint: text.ndlocrEngine }
+			: ndlkoten ? { text: 'NDLkotenOCR-Lite', hint: text.ndlkotenEngine }
+			: baseModel ? { text: text.seshatFramework, hint: text.seshatEngine }
+				: { text: text.kraken, hint: text.krakenEngine };
 	// The work that documents the model: the one Pollis knows, else the first its record cites
 	const keys = [...new Set([...(known?.paper ? [known.paper] : []), ...(textField(record, 'references')?.split(/[\s,;]+/).filter(key => key) ?? [])])];
 	const paper = keys.map(key => papers.get(key)).find(reference => reference);
@@ -1173,7 +1293,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet; with Tesseract's layout analysis and the models of tessdata_best, which Tesseract runs, for 123 languages and 37 scripts, and PP-OCRv6 [Medium], the recognition model Kraken runs by default. A model's name opens the work that documents it."));
+	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: segmentation models, which find the lines of a page, and recognition models, which read them. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet; with Tesseract's layout analysis and the models of tessdata_best, which Tesseract runs, for 123 languages and 37 scripts, PP-OCRv6 [Medium], the recognition model Kraken runs by default, NDLOCR-Lite, the National Diet Library's recognition model of Japanese, and NDLkotenOCR-Lite, its layout and recognition models of classical books. A model's name opens the work that documents it."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcription panel reads");
 	return buildCatalogueHtml({
@@ -1204,7 +1324,7 @@ function pageHtml(rows: number): string {
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
 			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to, with its newest version: Kraken or Tesseract, or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
-			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them"), filter: true, group: 'model' },
+			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them; or against ONNX Runtime's: NDLOCR-Lite, and NDLkotenOCR-Lite's layout and recognition models"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskHint', "Segmentation for a model that finds the lines of a page, Recognition for one that reads each line"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "How it finds or reads the lines: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcription panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },

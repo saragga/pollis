@@ -2966,6 +2966,42 @@
 			"open_access": true
 		},
 		{
+			"key": "BA2022a",
+			"type": "inproceedings",
+			"title": "Scene Text Recognition with Permuted Autoregressive Sequence Models",
+			"authors": [
+				"Bautista, Darwin",
+				"Atienza, Rowel"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"booktitle": "Computer Vision – ECCV 2022",
+			"publisher": "Springer Nature Switzerland",
+			"pages": "178--196",
+			"doi": "10.1007/978-3-031-19815-1_11",
+			"openalex": "W4312879041",
+			"url": "https://doi.org/10.1007/978-3-031-19815-1_11",
+			"oa_url": "https://arxiv.org/pdf/2207.06966",
+			"abstract": "Context-aware STR methods typically use internal autoregressive (AR) language models (LM). Inherent limitations of AR models motivated two-stage methods which employ an external LM. The conditional independence of the external LM on the input image may cause it to erroneously rectify correct predictions, leading to significant inefficiencies. Our method, PARSeq, learns an ensemble of internal AR LMs with shared weights using Permutation Language Modeling. It unifies context-free non-AR and context-aware AR inference, and iterative refinement using bidirectional context. Using synthetic training data, PARSeq achieves state-of-the-art (SOTA) results in STR benchmarks (91.9% accuracy) and more challenging datasets. It establishes new SOTA results (96.0% accuracy) when trained on real data. PARSeq is optimal on accuracy vs parameter count, FLOPS, and latency because of its simple, unified structure and parallel token processing. Due to its extensive use of attention, it is robust on arbitrarily-oriented text which is common in real-world images. Code, pretrained weights, and data are available at: https://github.com/baudm/parseq.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"scene text recognition",
+				"autoregressive language models",
+				"context-aware inference",
+				"iterative refinement",
+				"bidirectional context",
+				"attention-based models",
+				"inference efficiency"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true,
+			"series": "Lecture Notes in Computer Science"
+		},
+		{
 			"key": "BA2026a",
 			"type": "misc",
 			"title": "Pendlerverflechtungen der sozialversicherungspflichtig Beschäftigten nach Kreisen",
@@ -40878,6 +40914,44 @@
 			"open_access": true
 		},
 		{
+			"key": "LZHZW...2022a",
+			"type": "misc",
+			"title": "RTMDet: An Empirical Study of Designing Real-Time Object Detectors",
+			"authors": [
+				"Lyu, Chengqi",
+				"Zhang, Wenwei",
+				"Huang, Haian",
+				"Zhou, Yue",
+				"Wang, Yudong",
+				"Liu, Yanyi",
+				"Zhang, Shilong",
+				"Chen, Kai"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2212.07784",
+			"openalex": "W4311726887",
+			"url": "https://arxiv.org/abs/2212.07784",
+			"oa_url": "https://arxiv.org/pdf/2212.07784",
+			"abstract": "In this paper, we aim to design an efficient real-time object detector that exceeds the YOLO series and is easily extensible for many object recognition tasks such as instance segmentation and rotated object detection. To obtain a more efficient model architecture, we explore an architecture that has compatible capacities in the backbone and neck, constructed by a basic building block that consists of large-kernel depth-wise convolutions. We further introduce soft labels when calculating matching costs in the dynamic label assignment to improve accuracy. Together with better training techniques, the resulting object detector, named RTMDet, achieves 52.8% AP on COCO with 300+ FPS on an NVIDIA 3090 GPU, outperforming the current mainstream industrial detectors. RTMDet achieves the best parameter-accuracy trade-off with tiny/small/medium/large/extra-large model sizes for various application scenarios, and obtains new state-of-the-art performance on real-time instance segmentation and rotated object detection. We hope the experimental results can provide new insights into designing versatile real-time object detectors for many object recognition tasks. Code and models are released at https://github.com/open-mmlab/mmdetection/tree/3.x/configs/rtmdet.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"real-time object detection",
+				"soft labels",
+				"matching cost",
+				"instance segmentation",
+				"rotated object detection",
+				"YOLO comparison"
+			],
+			"keywords_source": "openalex",
+			"source": "datacite",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "LaL1986a",
 			"type": "article",
 			"title": "Evaluating the Econometric Evaluations of Training Programs with Experimental Data",
@@ -46259,6 +46333,37 @@
 			"open_access": false
 		},
 		{
+			"key": "Mer2022a",
+			"type": "misc",
+			"title": "Ground Truth data for printed Devanagari",
+			"authors": [
+				"Merkel-Hilf, Nicole"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"publisher": "heiDATA",
+			"doi": "10.11588/data/EGOKEI",
+			"url": "https://doi.org/10.11588/data/EGOKEI",
+			"abstract": "Ground truth (GT) data (jpg and alto xml files) for an OCR model that recognizes printed text in Devanagari script. The GT data was trained on Transkribus with the HTR+ engine. The training was performed on appr. 220 pages with appr. 27,000 words. The validation set was 10% of the training set. The training material is comprised of letterpress printings from the Naval Kishore Press (Lakhnau, North India) from the late 19th and early 20th century in the Hindi, Sanskrit, Braj Bhasha and Awadhi languages. Transcription was performed by Nicole Merkel-Hilf (CATS Library / Heidelberg University Library) with support by Daria Peshcherova (CATS Library / Heidelberg University Library).",
+			"abstract_source": "publisher",
+			"keywords": [
+				"OCR",
+				"ground truth",
+				"Devanagari",
+				"Hindi",
+				"Sanskrit",
+				"Naval Kishore Press",
+				"Transkribus"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0"
+		},
+		{
 			"key": "Mic2018a",
 			"type": "misc",
 			"title": "Bing Maps Tile System",
@@ -47029,6 +47134,34 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "NDL2022a",
+			"type": "misc",
+			"title": "Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials)",
+			"authors": [
+				"National Diet Library"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2022,
+			"url": "https://github.com/ndl-lab/pdmocrdataset-part1",
+			"abstract": "A machine-learning dataset for training OCR, made by the National Diet Library from digitised materials of its collections whose copyright has expired, to improve the performance of text conversion; the results of the FY2021 project of OCR text conversion of digitised materials, carried out under contract by LINE Corporation. As of the end of April 2022, 2,713 images are published, from books of the 1870s to the 1940s, grouped by decade and by subject. Character codes are not unified: old character forms and variants are typed as they appear. It is published in two formats: JSON annotations, each line with its text, its direction (vertical or horizontal) and the four corners of its region, with the corresponding images (4.8 GB); and PascalVOC 1.1 annotations converted from them, with the images and coordinates at half their size (1.8 GB).",
+			"abstract_source": "manual",
+			"keywords": [
+				"OCR",
+				"training data",
+				"Japanese",
+				"public domain",
+				"National Diet Library",
+				"kyūjitai"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, Public Domain Mark; in Japanese: パブリックドメインOCR学習用データセット（令和3年度OCRテキスト化事業分）"
 		},
 		{
 			"key": "NGS2015a",
@@ -70438,6 +70571,18 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "BA2022a",
+			"count": 298,
+			"source": "crossref",
+			"date": "2026-12-09"
+		},
+		{
+			"key": "BA2022a",
+			"count": 472,
+			"source": "openalex",
+			"date": "2026-12-09"
+		},
+		{
 			"key": "BB1968a",
 			"count": 6387,
 			"source": "openalex",
@@ -79300,6 +79445,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "LZHZW...2022a",
+			"count": 1431,
+			"source": "openalex",
+			"date": "2026-12-09"
+		},
+		{
 			"key": "LaL1986a",
 			"count": 839,
 			"source": "openalex",
@@ -86022,6 +86173,8 @@
 				"CPVCC...2024a",
 				"Kie2020a",
 				"GCR2023a",
+				"BA2022a",
+				"LZHZW...2022a",
 				"Smi2007a",
 				"Smi2009a"
 			]
@@ -89657,10 +89810,13 @@
 				"PCVCC...2026a",
 				"Kie2026a",
 				"GCR2023a",
+				"BA2022a",
+				"LZHZW...2022a",
 				"CPVCC...2024a",
 				"CK2026a",
 				"Tor2025a",
 				"KH2021b",
+				"NDL2022a",
 				"GFGS2006a",
 				"HS1997a",
 				"Kie2020a",

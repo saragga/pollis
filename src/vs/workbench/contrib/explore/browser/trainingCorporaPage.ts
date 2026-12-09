@@ -112,6 +112,19 @@ function corpora(): ICorpus[] {
 			describedIn: localize('trainingCorpora.peroCite', "Kodym and Hradiš (2021)"),
 			describedInUrl: 'https://arxiv.org/pdf/2102.11838',
 		},
+		{
+			// pdmocrdataset-part1; its JSON version, with the images at full size, of the two it is published in
+			name: localize('trainingCorpora.ndlName', "NDL Public Domain OCR Dataset"),
+			url: 'https://github.com/ndl-lab/pdmocrdataset-part1',
+			where: 'GitHub',
+			holds: localize('trainingCorpora.ndlHolds', "2,713 page images of Japanese books of the 1870s to the 1940s whose copyright has expired, each line with its text, its direction, across or down the page, and the four corners of its region"),
+			languages: localize('trainingCorpora.ndlLanguages', "Japanese"),
+			transcription: localize('trainingCorpora.ndlTranscription', "Diplomatic: old character forms (kyūjitai) and variants typed as printed"),
+			size: localize('trainingCorpora.ndlSize', "4.8 GB (JSON)"),
+			licence: localize('trainingCorpora.ndlLicence', "Public Domain Mark"),
+			describedIn: localize('trainingCorpora.ndlCite', "National Diet Library (2022)"),
+			describedInUrl: 'https://github.com/ndl-lab/pdmocrdataset-part1',
+		},
 	];
 }
 

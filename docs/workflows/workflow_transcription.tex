@@ -33,6 +33,14 @@
 % manuscripts; Pollis Medieval Supplement, beside it, for those of CATMuS Medieval's character set Junicode lacks
 \newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]
 \newfontfamily\supplement{PollisMedievalSupplement-Regular.otf}[Path={../fonts/}]
+% Chinese and Japanese characters, sans serif as the text, from fonts of Tectonic's bundle: Fandol for Simplified
+% Chinese, and HaranoAji for the Traditional and Japanese forms Fandol lacks
+\usepackage{xeCJK}
+\setCJKmainfont{FandolHei-Regular.otf}
+\setCJKsansfont{FandolHei-Regular.otf}
+\setCJKfallbackfamilyfont{rm}{HaranoAjiGothic-Regular.otf}
+\setCJKfallbackfamilyfont{sf}{HaranoAjiGothic-Regular.otf}
+\xeCJKsetup{AutoFallBack = true}
 % A character by its code point, in Junicode, on a dotted circle when it has no width (a combining mark of the Private
 % Use Area); in Pollis Medieval Supplement when Junicode lacks it; its code point, framed, when neither has it. Used
 % inside {\junicode ...}
@@ -915,13 +923,16 @@ TRIDIS & About 4,000 pages of everyday documents (registers, charters, court rec
   \dcite{Tor2025a}{Torres Aguilar (2025)} \\
 PERO layout collection & Pages of historical documents with their lines and blocks of text marked, the data of
   \dcite{KH2021b}{Kodym and Hradiš (2021)} for finding lines \\
+NDL Public Domain OCR Dataset & 2,713 pages of Japanese books of the 1870s to the 1940s, each line with its text, its
+  direction (across or down the page) and the four corners of its region, old character forms and variants typed as
+  printed, by the \dcite{NDL2022a}{National Diet Library (2022)} \\
 MEDUSA's artificial lines & Images of lines made by computer from plain texts in medieval languages, the Silver data
   of MEDUSA 0.2 \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} lists the first four, with their languages, how
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} lists the first five, with McCATMuS, with their languages, how
 they are transcribed, their size and their licence, each opening at its source.
 
 \subsection{Training a model, and training it further}
@@ -1063,9 +1074,13 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
 of \emph{layers}, each transforming the image a little, until the last one gives the answer.
 \begin{itemize}
   \item \textbf{Model} (2.1, 3.1): the \ui{Default Segmentation Model}, the file \file{blla.mlmodel} (\dcite{Kie2020a}{Kiessling (2020)}), downloaded from GitHub (5 MB) the first time and kept
-    afterwards, or the \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}),
+    afterwards, or \ui{NDLkotenOCR-Lite Layout}, the National Diet Library's network of RTMDet
+    (\dcite{LZHZW...2022a}{Lyu et al. (2022)}) for the lines of classical books (40 MB), or the \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}),
     downloaded from Zenodo (16 MB), or PP-OCRv6 [Medium] (\dcite{Kie2026a}{Kiessling (2026)}), downloaded from Zenodo
-    (64 MB), or CATMuS-Print [Large] (\dcite{GCR2023a}{Gabay, Clérice and Reul (2023)}), downloaded from Zenodo (23 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
+    (64 MB), or CATMuS-Print [Large] (\dcite{GCR2023a}{Gabay, Clérice and Reul (2023)}), downloaded from Zenodo (23 MB), or
+    NDLOCR-Lite, the National Diet Library's three networks of PARSeq (\dcite{BA2022a}{Bautista and Atienza (2022)}) for
+    Japanese, downloaded from the National Diet Library (117 MB), or NDLkotenOCR-Lite, its one network of PARSeq for
+    classical books (42 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
     \file{.mlmodel} file, the format in which the models Kraken runs are published (\S\ref{sec:models-origin}), written in the box or chosen with
     \ui{OK} and \ui{Choose a Model...}. The choices are the models Seshat.jl ports to Julia, as PollisATR lists them, with the models Seshat.jl fine-tuned from them whose file is on this computer; \ui{Search Zenodo...} opens Zenodo Repository on the
     community \texttt{ocr\_models}, where models that Kraken runs are published, to download more. The grey name in the box is only an example;
@@ -1076,6 +1091,9 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     steps 2.2 and 2.3, or 3.2 and 3.3, only describe it: they are optional, and \ui{Run} leaves them out unless they are
     chosen. A model loaded with \ui{Load} has not been checked, so they run before its weights are loaded in step 2.4 or
     3.4. PP-OCRv6 [Medium] has no VGSL code, its network being of another kind, so step 3.2 is left out for it.
+    NDLOCR-Lite has none either, its networks being ONNX files, and was checked against ONNX Runtime rather than
+    Kraken: its step 3.2 is \textbf{Computation Graph (Architecture): ONNX}, below. So are those of NDLkotenOCR-Lite,
+    checked against ONNX Runtime and NDLkotenOCR-Lite itself: step 2.2 for its layout model, 3.2 for its reading model.
   \item \textbf{Computation Graph (Architecture): VGSL} (2.2, 3.2): the list of the model's layers, its
     \emph{architecture}, read from its file. The file describes the layers in VGSL, a short code in which, for example,
     Cr3,3,32 means a convolution and Lbx200 an LSTM. The code prints each layer in words beside its VGSL code, and
@@ -1094,13 +1112,23 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     The circles are all filled alike. An arrow around a BiLSTM layer, beside it, from its last circle back to its first,
     marks that it feeds back into itself, from one column of the line to the next. The shades of the links are for
     illustrative purposes only. A legend under each drawing says so.
+  \item \textbf{Computation Graph (Architecture): ONNX} (2.2 for NDLkotenOCR-Lite Layout, 3.2 for NDLOCR-Lite and
+    NDLkotenOCR-Lite): the networks of the model, read from their ONNX files without their weights by \texttt{show\_graph} and \texttt{write\_graph\_summary}. An ONNX
+    file holds a network as a \emph{graph} of thousands of nodes, each an \emph{operator} of ONNX applied to tensors,
+    as \texttt{MatMul}, a product of matrices. The window \ui{Operators of the ONNX Graphs} lists each network, with
+    the size of its input, the version of ONNX's operators it uses (its \emph{opset}) and its number of nodes; then a
+    table of the operators, by role, each with its number of nodes in each network and what Seshat.jl computes for it;
+    and, under it, whether Seshat.jl computes every operator of the graphs (\S\ref{sec:onnx}). The step only describes
+    the model: it is optional, and \ui{Run} leaves it out unless it is chosen.
   \item \textbf{Input and Output Rules} (2.3, 3.3): what the model takes and gives, read from its file by
     \texttt{write\_rules\_summary}, in two windows side by side. \ui{Input}: the page, scaled to 1,800 pixels high in
     colour for the default line-finding model, or each line, cut out of the page along its outline, straightened along
     its baseline and scaled to 120 pixels high in shades of grey for CATMuS Medieval and CATMuS-Print [Large], or 96 pixels high in colour for
-    PP-OCRv6 [Medium]. The output: for the line-finding
+    PP-OCRv6 [Medium]; or the page padded with black to a square and scaled to 1,024 by 1,024 pixels for NDLkotenOCR-Lite
+    Layout, and each line cut out as its box and scaled to 32 by 384 pixels for NDLkotenOCR-Lite. The output: for the line-finding
     model, the \ui{Kinds of Object} it finds, one map of the page for each (the start and end of a line, the line, the
-    block of text), from which the lines are traced and put in reading order; for a reading model, the \ui{Model
+    block of text), from which the lines are traced and put in reading order, or, for NDLkotenOCR-Lite Layout, a box and
+    a score at each point of the page, the lines being the boxes that score above 0.3; for a reading model, the \ui{Model
     Character Set}: every output of the model, the blank first, with its character, its Unicode code, its Unicode category
     and its kind, in a table you can sort and search, and a line saying how the model writes letters with accents (NFD
     or NFC). At each point along the line the likeliest output is kept, repeats and blanks dropped (\S\ref{sec:decoding}).
@@ -1509,6 +1537,9 @@ write_transcription("leipzig_ms758/transcription", "leipzig_ms758", pages, predi
   steps 2.5 and 3.5 keep it in PollisATR \\
 \texttt{write\_vgsl\_summary(path, vgsl)} & The description of the network a VGSL code describes, built with weights
   of zero, that the windows of steps 2.2 and 3.2 show \\
+\texttt{show\_graph(path)}, \texttt{write\_graph\_summary(path, model)} & The operators of the ONNX graphs of a
+  model's networks, each with its nodes in each network and what Seshat.jl computes for it, that the window of
+  step 2.2 shows for NDLkotenOCR-Lite Layout and of step 3.2 for NDLOCR-Lite and NDLkotenOCR-Lite \\
 \texttt{segment(segmenter, image)} & The lines and blocks of text of a page image, in reading order; step 2.7 \\
 \texttt{write\_alto(path, segmentation)} & The lines file of step 2.8, in ALTO \\
 \texttt{write\_page\_xml(path, segmentation)} & The lines file of step 2.8, in PAGE \\
@@ -1861,6 +1892,122 @@ needs to know, for every weight, which way to change it to make fewer mistakes: 
 measure of the mistakes. By default (\texttt{backend = NoAutoDiff()}) this is calculated by a backward pass written in
 the package for every layer. Two other choices calculate it automatically (\emph{automatic differentiation}): Enzyme
 (\texttt{AutoEnzyme()}) and Mooncake (\texttt{AutoMooncake()}), through DifferentiationInterface.jl (see below).
+
+\subsection{What Seshat.jl reads of ONNX}\label{sec:onnx}
+NDLOCR-Lite, the National Diet Library's OCR of Japanese, publishes its three reading networks, of PARSeq
+(\dcite{BA2022a}{Bautista and Atienza (2022)}), as ONNX files. ONNX Runtime, the program NDLOCR-Lite runs them with,
+goes through a graph node by node, and can run any graph whose operators it has. Seshat.jl has no part of ONNX Runtime.
+It reads the ONNX file with its own reader of protobuf, as it reads Core ML files: the graph, its inputs, its nodes,
+its constants and its weights. It then computes the layers of PARSeq in Julia, each weight found by the node that uses
+it, as \texttt{encoder.blocks.0.attn.qkv}. From the graph it also reads the size of the input, the mask that hides
+characters in the second reading (the \emph{refinement}), and how many refinements the network makes. So it runs
+PARSeq's graphs and no others, as with VGSL it runs the kinds of layer in the table above and no others. NDLOCR-Lite's
+three graphs, of 9,397, 11,986 and 22,936 nodes, use 32 operators:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}LL@{}}
+\toprule
+\textbf{Role} & \textbf{Operators} & \textbf{What Seshat.jl computes} \\
+\midrule
+Image to patches & \texttt{Conv} & The line cut into patches 4 pixels high and 8 wide, each projected onto the 192
+  numbers of the encoder \\
+Attention and feed-forward & \texttt{MatMul}, \texttt{Gemm}, \texttt{Add}, \texttt{Mul}, \texttt{Div},
+  \texttt{Sqrt}, \texttt{Softmax}, \texttt{Split} & Multi-head attention, the feed-forward layers and the head, with
+  their biases and residual connections \\
+Activation and normalisation & \texttt{Erf}, \texttt{LayerNormalization} & GELU, exact; layer normalisation \\
+Embeddings and decoding & \texttt{Gather}, \texttt{ArgMax}, \texttt{ScatterND} & The embeddings of the characters read
+  so far; the character of the highest score at each place \\
+Masks & \texttt{Trilu}, \texttt{CumSum}, \texttt{Greater}, \texttt{Equal}, \texttt{Where}, \texttt{Cast},
+  \texttt{Mod} & The mask of the order of the characters, and, in each refinement, the places after the first end of
+  the line hidden \\
+Shapes, no arithmetic & \texttt{Reshape}, \texttt{Transpose}, \texttt{Slice}, \texttt{Concat}, \texttt{Shape},
+  \texttt{Unsqueeze}, \texttt{Squeeze}, \texttt{Expand}, \texttt{ConstantOfShape}, \texttt{Identity},
+  \texttt{Constant} & Nothing: Julia's arrays are laid out as the layers need them \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A graph with another operator, or of another network, stops as it is read. On 1,055 lines of 40 pages of the National
+Diet Library's dataset of books of the 1870s to the 1910s, Seshat.jl reads the same text as ONNX Runtime on 1,050, at a
+character error rate of 5.87\% against 5.90\%. Running ONNX graphs in general would take an interpreter of all of
+ONNX's operators, and it would only run a model: it could not train one. A PARSeq model cannot be fine-tuned in Pollis.
+
+\subsection{NDLkotenOCR-Lite: classical books}\label{sec:ndlkoten}
+NDLkotenOCR-Lite is the National Diet Library's OCR of classical books (\emph{koten}), the books of Japan to the end of
+the Edo period and of China to the Qing, written by hand or printed from woodblocks, trained on the transcriptions of
+Minna de Honkoku and of the Library's own datasets. It has two networks, both ONNX files. The first finds the lines: an
+RTMDet network (\dcite{LZHZW...2022a}{Lyu et al. (2022)}), which looks at the page, padded with black to a square and
+scaled to 1,024 by 1,024 pixels, through a backbone of convolutions at three scales (CSPNeXt), a neck that passes what
+each scale finds to the others, and a head that gives, at each point of each scale, a score and a box. The graph keeps
+the best boxes and drops those that overlap a better one; the lines are those that score above 0.3, each made 2\% of
+its height taller above and below. The second reads them: a network of PARSeq, for lines of at most 100 characters, 32
+pixels high and 384 wide, each line cut out as its box, and turned a quarter to the left when it is taller than wide.
+
+Seshat.jl computes both in Julia, and the reading order too: NDL's cut of the page into blocks along the gaps between
+the boxes (an XY-cut), the blocks ordered, and in each the lines read from right to left when they are taller than
+wide, else from top to bottom. The graph of RTMDet, of 448 nodes, uses 25 operators:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}LL@{}}
+\toprule
+\textbf{Role} & \textbf{Operators} & \textbf{What Seshat.jl computes} \\
+\midrule
+Convolutions & \texttt{Conv}, \texttt{Sigmoid}, \texttt{Mul}, \texttt{Add}, \texttt{Concat} & 92 convolutions, their
+  batch normalisations folded in, with SiLU; the residual connections and the joins of the CSP layers \\
+Channel attention & \texttt{GlobalAveragePool}, \texttt{HardSigmoid} & The weight of each channel, from its mean \\
+Spatial pyramid and neck & \texttt{MaxPool}, \texttt{Resize} & The largest values in windows of 5, 9 and 13; a scale
+  doubled on its way down the neck \\
+Boxes & \texttt{Sub}, \texttt{Expand}, \texttt{Cast} & Each box, a point of the grid of its scale less and plus its
+  four distances \\
+Selection of the boxes & \texttt{ReduceMax}, \texttt{TopK}, \texttt{NonMaxSuppression}, \texttt{Gather},
+  \texttt{Less}, \texttt{Where} & The 3,000 best points; the boxes that overlap a better one by more than 0.65 of their
+  union dropped, as ONNX Runtime drops them; 200 kept at most \\
+Shapes, no arithmetic & \texttt{Reshape}, \texttt{Transpose}, \texttt{Flatten}, \texttt{Shape}, \texttt{Unsqueeze},
+  \texttt{Squeeze}, \texttt{Constant} & Nothing \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Test A of step 2.6 sets the 184 tensors of the file, a weight and a bias for each convolution, against the shapes
+MMDetection's RTMDet-S implies, tensor by tensor; all fit. On the four example pages of NDLkotenOCR-Lite, Seshat.jl
+finds the same 57 lines as NDLkotenOCR-Lite's own program, in the same order, and reads the same 1,049 characters on
+them; each box the graph keeps is within 0.05 pixels of ONNX Runtime's. Neither network can be fine-tuned in Pollis.
+
+\paragraph{On Chinese pages.} NDLOCR-Lite and NDLkotenOCR-Lite were tried on 56 pages of Chinese Wikisource, proofread or
+validated there, 14 of each of four books. In Simplified characters, printed in rows: the State Council Gazette (国务院公报) of
+1990 (issue 7) and the Ministry of Railways' rules for running locomotives. In Traditional characters, woodblocks written in
+columns: the poems of Kou Zhun (寇準, 忠愍公詩集) in the Sibu Congkan (四部叢刊), and the first volume of the Wu
+Yingdian (武英殿) edition of the \emph{Shiji} (史記), whose commentary runs in pairs of small columns. The ground truth is Wikisource's text of each page. It
+punctuates the woodblock pages, which have none, so the rates below count letters and digits alone: 13,873 characters
+in Simplified, 4,502 in Traditional. Beside them, two systems of PaddleOCR, run in Python: PP-OCRv6, with its own
+medium models for the lines and their reading, and the vision-language model PaddleOCR-VL-1.6, given each page whole.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LL>{\raggedleft\arraybackslash}p{0.13\linewidth}>{\raggedleft\arraybackslash}p{0.13\linewidth}@{}}
+\toprule
+\textbf{Lines found by} & \textbf{Read by} & \textbf{Simplified} & \textbf{Traditional} \\
+\midrule
+NDLkotenOCR-Lite Layout & NDLkotenOCR-Lite & 128.0\% & 23.1\% \\
+NDLkotenOCR-Lite Layout & NDLOCR-Lite & 159.3\% & 41.9\% \\
+Default Segmentation Model & NDLkotenOCR-Lite & 26.5\% & \\
+Default Segmentation Model & NDLOCR-Lite & 40.2\% & \\
+PP-OCRv6 & PP-OCRv6 & 1.1\% & 21.3\% \\
+\multicolumn{2}{@{}l}{PaddleOCR-VL-1.6, the page whole} & 1.1\% & 4.9\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+NDLkotenOCR-Lite Layout was trained on books written in columns: on pages printed in rows it finds tall, narrow boxes
+across the rows, 157 on one page of the Gazette, and both models then write more characters than the page holds. For a
+page printed in rows, Step 2.1's Default Segmentation Model finds the lines. The 7,141 characters of NDLOCR-Lite and
+NDLkotenOCR-Lite hold 78.0\% of those of the Simplified pages and 97.7\% of the Traditional, and they write a
+character's Japanese form where Japanese and Chinese differ, as 特別 for 特别; with both texts turned into Simplified characters by
+OpenCC, the rates on the Default Segmentation Model's lines are 17.0\% and 31.9\%. On the woodblock pages,
+NDLkotenOCR-Lite reads Kou Zhun at 10.8\% and the \emph{Shiji} at 32.8\%, PP-OCRv6 at 7.5\% and 32.0\%, and
+PaddleOCR-VL-1.6 at 3.8\% and 5.7\%. PP-OCRv6's errors on the \emph{Shiji} are mostly of order: it reads the small
+columns of the commentary in another order, and, counted without their order, its characters agree with Wikisource's at
+an F1 of 0.952, against 0.964 for PaddleOCR-VL-1.6 and 0.867 for NDLkotenOCR-Lite. PP-OCRv6 [Medium], the model of
+Kraken in ATR Models, has 1,622 characters and no Chinese one. Four books are a small sample of Chinese print.
 
 \subsection{Ground truth from a transcription}\label{sec:historicalatr-align}
 To train a model further, you need the text of each line of a page. Often a page has already been transcribed, in a
@@ -2569,6 +2716,7 @@ reading order to keep them apart.
 
 \references
 \dref{ASK2018a}{Ares Oliveira, S., Seguin, B. and Kaplan, F. (2018). dhSegment: A Generic Deep-Learning Approach for Document Segmentation. In \emph{2018 16th International Conference on Frontiers in Handwriting Recognition (ICFHR)}, 7--12. IEEE. \ddoi{10.1109/ICFHR-2018.2018.00011}}
+\dref{BA2022a}{Bautista, D. and Atienza, R. (2022). Scene Text Recognition with Permuted Autoregressive Sequence Models. In \emph{Computer Vision -- ECCV 2022}, Lecture Notes in Computer Science, 178--196. Springer Nature Switzerland. \href{https://doi.org/10.1007/978-3-031-19815-1_11}{\color{pblue}doi:10.1007/978-3-031-19815-1\_11}}
 \dref{Cha2024a}{Chagué, A. (2024). McCATMuS -- Transcription model for handwritten, printed and typewritten documents from the 16th century to the 21st century. Recognition model trained with Kraken, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.13788177}}
 \dref{CG1999a}{Chen, S.\,F. and Goodman, J. (1999). An empirical study of smoothing techniques for language modeling. \emph{Computer Speech \& Language} 13(4), 359--393. \ddoi{10.1006/csla.1999.0128}}
 \dref{CK2026a}{Clérice, T. and Kiessling, B. (2026). ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition. Test set with its transcriptions, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.19884972}}
@@ -2595,9 +2743,11 @@ reading order to keep them apart.
 \dref{KH2021b}{Kodym, O. and Hradiš, M. (2021). PERO layout dataset. Dataset, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.19184850}}
 \dref{LLCCL...2023a}{Li, M., Lv, T., Chen, J., Cui, L., Lu, Y., Florencio, D., Zhang, C., Li, Z. and Wei, F. (2023). TrOCR: Transformer-Based Optical Character Recognition with Pre-trained Models. \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 37(11), 13094--13102. \ddoi{10.1609/aaai.v37i11.26538}}
 \dref{LH2019a}{Loshchilov, I. and Hutter, F. (2019). Decoupled Weight Decay Regularization. In \emph{International Conference on Learning Representations}. \ddoi{10.48550/arXiv.1711.05101}}
+\dref{LZHZW...2022a}{Lyu, C., Zhang, W., Huang, H., Zhou, Y., Wang, Y., Liu, Y., Zhang, S. and Chen, K. (2022). RTMDet: An Empirical Study of Designing Real-Time Object Detectors. arXiv. \ddoi{10.48550/arXiv.2212.07784}}
 \dref{MC2020a}{Moses, W.\,S. and Churavy, V. (2020). Instead of Rewriting Foreign Code for Machine Learning, Automatically Synthesize Fast Gradients. arXiv:2010.01709. \url{https://arxiv.org/abs/2010.01709}}
 \dref{MCCCG...2026a}{Moins, T., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Hensley, B., Kapitan, K.\,A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA 0.1: Medieval European Documents Unified System for Automated text recognition. System Report for the ICDAR 2026 Competition on Multilingual Medieval Handwritten Text Recognition. École nationale des chartes -- PSL, Paris. \url{https://enc.hal.science/hal-05600991}}
 \dref{MHCCC...2026a}{Moins, T., Hensley, B., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Kapitan, K.\,A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA: A Curriculum-Based Vision-Language Framework for Multilingual Medieval Handwritten Text Recognition. In \emph{8th International Workshop on Historical Document Imaging and Processing (HIP'26)}, Wien. \url{https://enc.hal.science/hal-05744493}}
+\dref{NDL2022a}{National Diet Library (2022). Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials). Dataset, Public Domain Mark. \href{https://github.com/ndl-lab/pdmocrdataset-part1}{\color{pblue}github.com/ndl-lab/pdmocrdataset-part1}}
 \dref{New1687a}{Newton, I. (1687). \emph{Philosophiae naturalis principia mathematica}. Londini: Jussu Societatis Regiae ac typis Josephi Streater. The Boston Public Library's copy on the Internet Archive, \url{https://archive.org/details/philosophiaenatu00newt_0}; its keyboarded text, EEBO-TCP A52251, Text Creation Partnership (2003), CC0 1.0, \url{https://github.com/textcreationpartnership/A52251}}
 \dref{PCVCC...2026a}{Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.21488839}}
 \dref{PA2010a}{Pletschacher, S. and Antonacopoulos, A. (2010). The PAGE (Page Analysis and Ground-Truth Elements) Format Framework. In \emph{2010 20th International Conference on Pattern Recognition}, 257--260. IEEE. \ddoi{10.1109/ICPR.2010.72}}

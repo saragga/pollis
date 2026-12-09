@@ -6,7 +6,7 @@ The ATR Models page, from Explore > Transcription > Browse ATR Models..., lists 
 
 The ATR Models page lists two kinds of models of automatic text recognition. A segmentation model finds the lines of writing on a page, as the default segmentation model of Kraken, BLLA (baseline layout analysis), does ([Kiessling (2020)](#ref-Kie2020a)). A recognition model reads the text of each line, as CATMuS Medieval does ([Pinche et al. (2026)](#ref-PCVCC...2026a)). Both kinds are saved in the file format of Kraken ([Kiessling (2019)](#ref-Kie2019a)), a `.mlmodel` file, or as `.safetensors` weights, the two formats `Seshat.jl` reads.
 
-The Task column says which of the two a model is, Segmentation or Recognition, and the Engine column which engine of automatic text recognition it belongs to: Kraken, Tesseract, or `Seshat.jl` for a model fine-tuned by it. Each engine offers models of both kinds, one to a row. The Transcription panel uses one model of each kind: Step 2 the segmentation model, Step 3 the recognition model.
+The Task column says which of the two a model is, Segmentation or Recognition, and the Engine column which engine of automatic text recognition it belongs to: Kraken, Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite, or `Seshat.jl` for a model fine-tuned by it. Each engine offers models of both kinds, one to a row. The Transcription panel uses one model of each kind: Step 2 the segmentation model, Step 3 the recognition model.
 
 ## Where the Models of the ATR Models Page Come From
 
@@ -18,7 +18,7 @@ The rows of the ATR Models page are those of PollisATR, the database of the mode
 
 ## Using a Model in the Transcription Panel
 
-Steps 2.1 and 3.1 of the Transcription panel offer, as their choices, the models of their task marked Yes in the Ported column of the ATR Models page: BLLA in Step 2.1, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium] and CATMuS-Print [Large] in Step 3.1, and the models `Seshat.jl` fine-tuned from them whose file is on this computer. For these, the panel's Steps 2.2 and 2.3, or 3.2 and 3.3, only describe the model. A model marked No is loaded there with Load, from its file, and those steps then check that `Seshat.jl` can run its layers before its weights are loaded; Search Zenodo... opens Zenodo Repository.
+Steps 2.1 and 3.1 of the Transcription panel offer, as their choices, the models of their task marked Yes in the Ported column of the ATR Models page: BLLA and NDLkotenOCR-Lite Layout in Step 2.1, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite and NDLkotenOCR-Lite in Step 3.1, and the models `Seshat.jl` fine-tuned from them whose file is on this computer. For these, the panel's Steps 2.2 and 2.3, or 3.2 and 3.3, only describe the model. A model marked No is loaded there with Load, from its file, and those steps then check that `Seshat.jl` can run its layers before its weights are loaded; Search Zenodo... opens Zenodo Repository.
 
 A model marked File Not Found is one PollisATR keeps whose file has been moved or deleted since the Transcription panel loaded it.
 
@@ -48,6 +48,10 @@ Kraken, like Tesseract, offers a model of each kind: BLLA finds the lines, and P
 
 `Seshat.jl` ports its network to Julia, so its Ported column says Yes, and Step 3.1 of the Transcription panel offers it, downloaded into `models/atr` the first time the panel runs it, from its record, `10.5281/zenodo.21788409`. Having no VGSL code, it has no Step 3.2 there. The Transcription panel's Default Recognition Model stays CATMuS Medieval 1.6.2.
 
+## NDLkotenOCR-Lite's Two Models, for Classical Books
+
+NDLkotenOCR-Lite is the National Diet Library's program of automatic text recognition for classical books (koten), the books of Japan to the end of the Edo period and of China to the Qing, written by hand or printed from woodblocks. The ATR Models page lists its two models, both ONNX files, which `Seshat.jl` downloads into `models/atr` of the Pollis Cabinet the first time the Transcription panel runs them. NDLkotenOCR-Lite Layout, a segmentation model, is an RTMDet network ([Lyu et al. (2022)](#ref-LZHZW...2022a)) that finds each line as a box, Architecture RTMDet. NDLkotenOCR-Lite, a recognition model, is a PARSeq network ([Bautista and Atienza (2022)](#ref-BA2022a)) that reads a line of at most 100 characters, Architecture ViT + Transformer. Both were trained on the transcriptions of Minna de Honkoku, a project in which volunteers transcribe classical books, and on the National Diet Library's datasets. Both are marked Yes in the Ported column: `Seshat.jl` computes their networks in Julia, and its lines and texts were checked against those of NDLkotenOCR-Lite itself.
+
 ## The Lexicon of a Model
 
 The Lexicon column of the ATR Models page says whether a model holds a list of words that its reading prefers. Every model of tessdata_best holds one, the words of its language, and Tesseract takes words of one's own as well: a file of words, given with `--user-words`, adds to them, and a list of patterns, given with `--user-patterns`, describes words such as dates or shelf marks; a lexicon of one's own replaces the model's with the training tools `wordlist2dawg` and `combine_tessdata`. A lexicon of Tesseract is a list of whole words, so a dictionary with rules for the forms of words, such as those of Hunspell, must first be expanded into all its forms. A model that Kraken runs holds no lexicon: it reads each line character by character. A segmentation model shows a dash, as it reads no text.
@@ -66,6 +70,8 @@ Pollis runs an older version, Tesseract 5.1.0 of 1 March 2022, as `Tesseract_jll
 
 ## References
 
+<a id="ref-BA2022a"></a>Bautista, D. and Atienza, R. (2022). Scene Text Recognition with Permuted Autoregressive Sequence Models. In *Computer Vision – ECCV 2022*, Lecture Notes in Computer Science, 178–196. Springer Nature Switzerland. [doi:10.1007/978-3-031-19815-1_11](https://doi.org/10.1007/978-3-031-19815-1_11)
+
 <a id="ref-GCR2023a"></a>Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). *Journal of Data Mining and Digital Humanities*, 2023(Dataset). [doi:10.46298/jdmdh.6492](https://doi.org/10.46298/jdmdh.6492)
 
 <a id="ref-Kie2019a"></a>Kiessling, B. (2019). Kraken - a Universal Text Recognizer for the Humanities. In *Digital Humanities 2019 (DH2019)*, Utrecht. DataverseNL. [doi:10.34894/z9g2ex](https://doi.org/10.34894/z9g2ex)
@@ -73,6 +79,8 @@ Pollis runs an older version, Tesseract 5.1.0 of 1 March 2022, as `Tesseract_jll
 <a id="ref-Kie2020a"></a>Kiessling, B. (2020). A Modular Region and Text Line Layout Analysis System. In *2020 17th International Conference on Frontiers in Handwriting Recognition (ICFHR)*, 313–318. IEEE. [doi:10.1109/ICFHR2020.2020.00064](https://doi.org/10.1109/ICFHR2020.2020.00064)
 
 <a id="ref-Kie2026a"></a>Kiessling, B. (2026). PP-OCRv6 (medium) multilingual handwritten and printed text recognition model. Recognition model trained with Kraken, Apache-2.0. Zenodo. [doi:10.5281/zenodo.21788410](https://doi.org/10.5281/zenodo.21788410)
+
+<a id="ref-LZHZW...2022a"></a>Lyu, C., Zhang, W., Huang, H., Zhou, Y., Wang, Y., Liu, Y., Zhang, S. and Chen, K. (2022). RTMDet: An Empirical Study of Designing Real-Time Object Detectors. arXiv. [doi:10.48550/arXiv.2212.07784](https://doi.org/10.48550/arXiv.2212.07784)
 
 <a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
 
