@@ -1625,11 +1625,12 @@ A ground truth, \file{.xml} or \file{.txt} & ALTO or PAGE files with the transcr
 \end{center}
 
 \subsection{Learn More}
-The page's \ui{Learn More} has four pages, which the Training Corpora page shares: the \textbf{Overview}, what the
+The page's \ui{Learn More} has five pages, which the Training Corpora and Document Parsing Benchmarks pages share: the \textbf{Overview}, what the
 page does in each of its parts, the files it reads, how a line is read from its image, how the default line-finding
 model finds the lines of a page, and what the error rates measure; the \textbf{Factsheet}, the models, the files the
 page reads and writes, and the Seshat.jl functions it uses; \textbf{Training Corpora}, the collections of transcribed
-manuscripts that reading models are trained and tested on; and \textbf{Beyond CATMuS Medieval}, the words in red ink
+manuscripts that reading models are trained and tested on; \textbf{Document Parsing Benchmarks}, PureDocBench and
+OmniDocBench, on which models that read whole pages are scored, and the Overall score they share; and \textbf{Beyond CATMuS Medieval}, the words in red ink
 and those crossed out in red and how they are found, and how a model's character set is checked.
 
 \section{Transcription and the rest of Pollis}\label{sec:related}
@@ -1644,6 +1645,9 @@ ordinary pictures, the idea behind training a model further.
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & The collections of \S\ref{sec:training} (CATMuS
   Medieval, the test pages of the ICDAR 2026 competition, TRIDIS and the PERO layout collection), with their
   languages, how they are transcribed, their size and licence, each opening at its source \\
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Document Parsing Benchmarks...} & PureDocBench (1,475 pages, each in
+  Clean, Digital and Real images) and OmniDocBench (1,651 PDF pages of 10 document types), with their text, formulas,
+  tables and reading order annotated, their languages, size and licence, each opening at its source \\
 \ui{Explore}\gt\ui{Access Data Sources}\gt\ui{Hugging Face Datasets} & A search of the Hugging Face Hub, a large
   online library of data and models, where the lines of CATMuS Medieval are published as \texttt{CATMuS/medieval} \\
 \ui{Extend}\gt\ui{Historical Geography}\gt\ui{Ancient and Medieval Scripts}\gt\ui{Paleography} & Pages to read and
@@ -2634,6 +2638,9 @@ reading order to keep them apart.
   tested on held-out pages and saved where Transcription's Step 2.1 offers it \\
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & Opens the Training Corpora page: the collections
   of transcribed pages of \S\ref{sec:training}, each opening at its source \\
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Document Parsing Benchmarks...} & Opens the Document Parsing Benchmarks
+  page: PureDocBench and OmniDocBench, on which models that read whole pages (their text, formulas, tables and reading
+  order) are scored, each opening at its source \\
 \ui{Help}\gt\ui{Documentation}\gt\ui{Drill-downs}\gt\ui{Automatic Transcription} & Opens this drill-down \\
 \bottomrule
 \end{tabularx}
