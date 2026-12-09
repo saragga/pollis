@@ -21,7 +21,7 @@ const FINE_TUNE_PANEL: IScaffoldPanel = {
 	html: () => getFineTuneHtml(FINETUNE_METADATA.fineTune),
 };
 
-/** Open Fine-Tune a Recognition Model with the choices of Step 1.1 made from PollisATR, as Transcription's Step 3.1. */
+/** Open Fine-Tune a Recognition Model with the choices of Step 1.1 made from PollisATR, as Transcription's Step 4.1. */
 export function openFineTune(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
 	return openWithPortedModels(accessor, FINE_TUNE_PANEL, getFineTuneHtml, { recogniser: 'recognition' }, inputs);
 }

@@ -1099,7 +1099,7 @@ export interface IPortedModel {
 	/** Its label in Seshat.jl, which a model fine-tuned from it names as its `base_model`. */
 	readonly label: string;
 	readonly name: string;
-	/** The choice of Step 2.1 or 3.1 of the Transcription panel that loads it, when the panel offers it. */
+	/** The choice of Step 3.1 or 4.1 of the Transcription panel that loads it, when the panel offers it. */
 	readonly choice?: string;
 }
 
@@ -1121,6 +1121,8 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	// PaddlePaddle's PP-OCRv6, its detection and recognition models, each a folder known by the checksum of its model.safetensors (Seshat.jl's folder_sha256)
 	{ sha256: 'bd393266c02e1a680b1b34c301d5d0d81e6290440b7f8ab0f5d5032276b17eb1', model_type: 'segmentation', label: 'pp-ocrv6-medium-det', name: 'PP-OCRv6_medium_det', choice: 'paddle' },
 	{ sha256: '5f43c16f2a684b1d2284662178bdb604febd3d6bfdb5ca73828d08d0f7c0c3e9', model_type: 'recognition', label: 'pp-ocrv6-medium-rec', name: 'PP-OCRv6_medium_rec', choice: 'paddleocr' },
+	// PaddlePaddle's PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8, which finds regions, not lines: a folder known by the checksum of its model.safetensors
+	{ sha256: '93a2f6c7a0bdfe5c1d362d8494f042529fe62418967adeaa9126450a48cc38ee', model_type: 'segmentation', label: 'pp-doclayoutv4', name: 'PP-DocLayoutV4' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */

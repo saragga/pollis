@@ -1,7 +1,7 @@
 # Transcription Webview Configuration
-# A Time Arrow panel of Explore, in five steps in three parts: Datasets (the document, its benchmark and character set),
-# Transcription (the segmentation and recognition phases, each with its model, architecture, rules, weights, metadata,
-# checks and run) and Validation (against the benchmark, and among ATR systems).
+# A Time Arrow panel of Explore, in six steps in three parts: Datasets (the document, its benchmark and character set),
+# Transcription (the layout phase, optional, then the segmentation and recognition phases, each with its model,
+# architecture, rules, weights, metadata, checks and run) and Validation (against the benchmark, and among ATR systems).
 # The Training Corpora page (trainingCorporaPage.ts) and the Document Parsing Benchmarks page
 # (documentParsingBenchmarksPage.ts) share its Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
@@ -14,16 +14,16 @@ viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
 flowchart = true
-intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 4.3, 4.4, 5.1, 5.3 and 5.4, which run only when you run them or with Run, at the top, when their step is chosen, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line; a layout analysis model can first find the regions of each page, to put the lines in their order. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 5.3, 5.4, 6.1, 6.3 and 6.4, which run only when you run them or with Run, at the top, when their step is chosen, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.35"
+minimum = "0.1.37"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
-# of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Steps 4 and 5 when they have run
+# of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Steps 5 and 6 when they have run
 [timings]
 file = "transcription_timings.csv"
 code = '''
@@ -31,7 +31,7 @@ let
 	local rows = @isdefined(systems) && @isdefined(compared_truth) ? system_rates(systems, compared_truth) : []
 	percent(rate) = rate === nothing ? "" : string(round(100rate; digits = 1))
 	rate(name, field) = (at = findfirst(row -> row.name == name, rows); at === nothing ? nothing : percent(getfield(rows[at], field)))
-	local own = ["Segmentation and recognition (Steps 2 and 3)", "Recognition alone (on the benchmark's lines)"]
+	local own = ["Segmentation and recognition (Steps 3 and 4)", "Recognition alone (on the benchmark's lines)"]
 	local others = [string(row.name, ": CER ", percent(row.cer), "%, WER ", percent(row.wer), "%") for row in rows if !(row.name in own)]
 	local vision = @isdefined(vision_systems) && !isempty(vision_systems) ? [string(row.name, ": CER ", percent(row.cer), "%, WER ", percent(row.wer), "% on ", row.count, " lines") for row in system_rates(vision_systems, vision_lines, line_truth)] : String[]
 	[
@@ -40,11 +40,11 @@ let
 		"Seshat.jl" => @isdefined(Seshat) ? pkgversion(Seshat) : nothing,
 		"Segmentation Model" => @isdefined(segmenter_name) ? segmenter_name : nothing,
 		"Recognition Model" => @isdefined(recogniser_name) ? recogniser_name : nothing,
-		"CER, Steps 2 and 3 (%)" => rate(own[1], :cer),
-		"WER, Steps 2 and 3 (%)" => rate(own[1], :wer),
+		"CER, Steps 3 and 4 (%)" => rate(own[1], :cer),
+		"WER, Steps 3 and 4 (%)" => rate(own[1], :wer),
 		"CER, Recognition Alone (%)" => rate(own[2], :cer),
 		"WER, Recognition Alone (%)" => rate(own[2], :wer),
-		"Step 5 Systems" => join([others; vision], "; "),
+		"Step 6 Systems" => join([others; vision], "; "),
 	]
 end
 '''
@@ -111,6 +111,9 @@ key = "ZWLZD...2026a"
 key = "LWYCB2020a"
 
 [[references]]
+key = "CLZWZ...2026a"
+
+[[references]]
 separator = true
 label = "Datasets"
 
@@ -152,6 +155,12 @@ key = "Kie2020a"
 key = "MHCCC...2026a"
 
 [[references]]
+key = "ZLXWW...2024a"
+
+[[references]]
+key = "ZSLLW...2021a"
+
+[[references]]
 separator = true
 label = "Standards"
 
@@ -165,7 +174,7 @@ key = "Whi2026a"
 id = "document"
 part = "Datasets"
 title = "Document"
-intro = "The pages to read, what is known of them, and a transcription benchmark of them, when there is one. Whether there is one decides much of what follows: with a benchmark, the text read can be measured against it (Steps 4 and 5), and it is what fine-tuning a model on such pages needs."
+intro = "The pages to read, what is known of them, and a transcription benchmark of them, when there is one. Whether there is one decides much of what follows: with a benchmark, the text read can be measured against it (Steps 5 and 6), and it is what fine-tuning a model on such pages needs."
 
 [[steps.badges]]
 label = "With Benchmark"
@@ -179,16 +188,16 @@ when = "benchmark=no"
 id = "benchmark"
 label = "Transcription Benchmark"
 kind = "radio"
-tooltip = "A transcription of the pages taken as correct, a ground truth, however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives. With one, Step 1.2 takes it, Steps 4 and 5 measure the text read against it, and Step 3.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
+tooltip = "A transcription of the pages taken as correct, a ground truth, however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives. With one, Step 1.2 takes it, Steps 5 and 6 measure the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
 default = "yes"
 
 [[steps.inputs.options]]
 value = "yes"
-label = "The pages have a transcription benchmark: Step 1.2 takes it, and Steps 4 and 5 measure the text read against it"
+label = "The pages have a transcription benchmark: Step 1.2 takes it, and Steps 5 and 6 measure the text read against it"
 
 [[steps.inputs.options]]
 value = "no"
-label = "The pages have none: Steps 1.2, 4 and 5 are left out"
+label = "The pages have none: Steps 1.2, 5 and 6 are left out"
 
 [[steps.substeps]]
 id = "images"
@@ -201,7 +210,7 @@ source_path = expanduser(raw"{{page}}");  # a page image, or a folder of them
 image_files = page_files(source_path);  # the pages, in the order of their names
 document_folder = pages_folder(source_path);  # the folder of the pages, where the files of the document are written
 println(length(image_files), " pages: ", join(basename.(image_files), ", "))
-# Which way the writing runs: Step 2 puts the lines of a page in order by it, and Step 3 the letters of each line
+# Which way the writing runs: Step 3 puts the lines of a page in order by it, and Step 4 the letters of each line
 {{?direction=auto}}text_direction, base_direction = "horizontal-lr", nothing;  # each line in the direction of its first strong character
 {{?direction=ltr}}text_direction, base_direction = "horizontal-lr", :L;
 {{?direction=rtl}}text_direction, base_direction = "horizontal-rl", :R;
@@ -227,7 +236,7 @@ alphabet_text = nothing;  # the characters of Step 1.3, once it has run
 document_description = Dict{String, Any}("source" => raw"{{imageSource}}", "licence" => document_licence,
 	"link" => raw"{{sourceLink}}", "language" => "{{language}}",  # its ISO 639 code
 	"script" => "{{script}}", "period" => raw"{{period}}", "material" => "{{material}}", "direction" => text_direction, "pages" => basename.(image_files));
-{{?benchmark=no}}truth = nothing;  # no transcription benchmark: Steps 1.2, 4 and 5 are left out
+{{?benchmark=no}}truth = nothing;  # no transcription benchmark: Steps 1.2, 5 and 6 are left out
 write_description(joinpath(document_folder, "document.toml"), document_description);
 println("Source: ", document_description["source"], " (", document_licence, ")")
 '''
@@ -564,7 +573,7 @@ label = "Not Known"
 id = "benchmark"
 title = "Transcription Benchmark"
 when = "benchmark=yes"
-intro = "A transcription of the pages taken as correct (a ground truth), however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 3.7 can read its lines, and Steps 4 and 5 measure the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
+intro = "A transcription of the pages taken as correct (a ground truth), however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 4.7 can read its lines, and Steps 5 and 6 measure the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
 code = '''
 {{?benchmarkKind=graphematic}}benchmark_kind = "graphematic: the letters and signs as written, abbreviations not expanded";
 {{?benchmarkKind=semidiplomatic}}benchmark_kind = "semi-diplomatic: abbreviations expanded, spelling kept";
@@ -715,7 +724,7 @@ title = "Document Character Set"
 optional = true
 optionalNote = "Optional: it needs a transcription benchmark of the document, or characters you type. Without either, a later step does not run it first, nor does Run."
 runWhen = ["alphabet=benchmark&benchmark=yes", "alphabetText!=@default"]
-intro = "The document character set: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. A later step runs it first, and so does Run, when it has the benchmark or characters you typed, not the example's. It is not the model character set, the characters the reading model can write (Step 3.3); Step 3.6 checks that the model character set holds every character of the document character set. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
+intro = "The document character set: the characters the document uses, and how often each appears, counted in the benchmark of Step 1.2 or typed by you. A later step runs it first, and so does Run, when it has the benchmark or characters you typed, not the example's. It is not the model character set, the characters the reading model can write (Step 4.3); Step 4.6 checks that the model character set holds every character of the document character set. Two tables show it in two ways: with each accent as a character of its own (NFD), and with accented letters as one character where possible (NFC)."
 cite = "Whi2026a"
 code = '''
 {{?alphabet=benchmark}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark: type the characters instead.")
@@ -758,16 +767,189 @@ okRuns = true
 kind = "alphabet"
 file = "{{page:dir}}/alphabet.json"
 empty = "The characters, and how often each appears, show here once you run this step."
+
+[[steps]]
+id = "layout"
+part = "Transcription"
+title = "Layout Phase"
+optional = true
+optionalNote = "Optional, and left out unless you choose PP-DocLayoutV4: Step 3 then finds the lines on the whole page, in the order its model gives them."
+intro = "A layout analysis model finds the regions of each page, its paragraphs, titles, tables, figures and formulas, each with its kind, and the order to read them in. Step 3 then puts the lines it finds in the reading order of the regions, or finds them region by region. It helps most on printed pages in columns, with notes, tables or formulas; a page of a manuscript in one block of writing gains little. Left out by default."
+cite = "CLZWZ...2026a"
+
+[[steps.badges]]
+label = "PP-DocLayoutV4"
+when = "layoutModel=doclayout"
+
+[[steps.badges]]
+label = "No Layout Analysis"
+when = "layoutModel=none"
+
+[[steps.inputs]]
+id = "layoutModel"
+label = "Layout Analysis"
+kind = "radio"
+tooltip = "None: Step 3 finds the lines on the whole page, and this step's sub-steps are left out. PP-DocLayoutV4: PaddlePaddle's layout analysis model, the one PaddleOCR-VL-1.8 reads pages with, which finds the regions of each page, among 25 kinds, and their reading order (138 MB, downloaded from Hugging Face the first time); Step 3.7 then uses them."
+default = "none"
+
+[[steps.inputs.options]]
+value = "none"
+label = "None: Step 3 finds the lines on the whole page"
+
+[[steps.inputs.options]]
+value = "doclayout"
+label = "PP-DocLayoutV4"
+cite = "CLZWZ...2026a"
+
+[[steps.substeps]]
+id = "layoutChoice"
+title = "Model and Settings"
+when = "layoutModel=doclayout"
+runAllAlways = true
+intro = "PP-DocLayoutV4, read from its configuration without its weights, and the settings by which its regions are kept. Its network is an RT-DETR, a detector of objects whose queries look at the page through deformable attention, each query a region. `Seshat.jl` computes it in Julia, its regions checked against those of PaddleOCR and PaddleX, so Step 2.2 only describes it and may be skipped."
+cite = "ZLXWW...2024a"
+code = '''
+layout_file, layout_name = model_path(:pp_doclayoutv4), "PP-DocLayoutV4";  # its folder, downloaded from Hugging Face the first time (138 MB), then kept
+layout_specification = model_specification(layout_file);  # read from its configuration, without loading its weights
+println(layout_name, ": a layout analysis model (", layout_specification.architecture, "), finding ", length(layout_specification.class_mapping["regions"]), " kinds of region")
+'''
+
+[[steps.substeps.inputs]]
+id = "layoutSettings"
+label = "Settings"
+kind = "radio"
+tooltip = "PaddleX's Settings: the regions that score above 0.5, a region dropped that overlaps another too much, as PaddleX's layout detection keeps them. PaddleOCR-VL-1.8's Settings: those that score above 0.3, boxes that overlap a better one of the same kind suppressed, and a region within another merged with it or kept, by its kind, as PaddleOCR-VL-1.8 keeps them before it reads each region."
+default = "paddlex"
+
+[[steps.substeps.inputs.options]]
+value = "paddlex"
+label = "PaddleX's Settings"
+
+[[steps.substeps.inputs.options]]
+value = "vl"
+label = "PaddleOCR-VL-1.8's Settings"
+
+[[steps.substeps]]
+id = "layoutRules"
+title = "Input and Output Rules"
+when = "layoutModel=doclayout"
+optional = true
+optionalNote = "PP-DocLayoutV4 has been checked against the results of PaddleOCR and PaddleX: this step only describes it."
+runWhen = ["layoutModel=own"]
+intro = "What PP-DocLayoutV4 takes and gives, read from its configuration: each page scaled to 800 by 800 pixels, in colour; 300 queries, each a region of four corners with a score for each of 25 kinds; the reading order, which region comes directly after which and which before which; and the page's roll, shear and perspective. The regions kept are those that score above the threshold of the settings; some kinds, as headers, footers, tables and figure titles, are kept without a place in the reading order."
+code = '''
+write_rules_summary(joinpath(document_folder, "layout.rules.json"), layout_file; name = layout_name);  # shown under this code
+show_rules(layout_specification)  # the size of its input, the kinds of region and the reading order of its output
+'''
+
+[[steps.substeps.views]]
+kind = "rules"
+file = "{{page:dir}}/layout.rules.json"
+empty = "What the model takes and gives shows here once this step has run."
+
+[[steps.substeps]]
+id = "layoutWeights"
+title = "Weights"
+when = "layoutModel=doclayout"
+runAllAlways = true
+intro = "Loads the weights of PP-DocLayoutV4, with the settings of Step 2.1. Under the code, Tensors lists them as its file keeps them, each with its name, shape and type, with the names of its port to Transformers."
+code = '''
+{{?layoutSettings=paddlex}}layout_analyser = load_doclayout(layout_file);  # PaddleX's settings
+{{?layoutSettings=vl}}layout_analyser = load_doclayout(layout_file; PADDLEOCR_VL_LAYOUT...);  # PaddleOCR-VL-1.8's settings
+# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 2.4)
+write_model_summary(joinpath(document_folder, "layout.weights.json"), layout_analyser; name = layout_name, source = layout_file);
+layout_tensors = weight_tensors(layout_analyser);
+show_tensors(layout_tensors)
+'''
+
+[[steps.substeps.views]]
+kind = "tensors"
+file = "{{page:dir}}/layout.weights.json"
+empty = "The tensors show here once this step has run."
+
+[[steps.substeps]]
+id = "layoutRecord"
+title = "Model Metadata Table"
+when = "layoutModel=doclayout"
+runAllAlways = true
+intro = "What is known of PP-DocLayoutV4: where it comes from and the works that describe it. Under the code, it is one row, highlighted, of a table of every segmentation and layout analysis model loaded so far, kept in the database PollisATR."
+code = '''
+# The model in one row of the table of models, kept in PollisATR, shown under this code
+layout_record = model_record(layout_analyser; name = layout_name, source = layout_file);
+show_record(layout_record)
+'''
+
+[[steps.substeps.views]]
+kind = "weights"
+title = "Model Metadata Table"
+file = "{{page:dir}}/layout.weights.json"
+empty = "The model's row shows here once Step 2.3 has loaded its weights."
+
+[[steps.substeps]]
+id = "layoutChecks"
+title = "Check the Weights"
+when = "layoutModel=doclayout"
+runAllAlways = true
+intro = "A test, in a box under the code: do the weights fit the network? Each tensor of the file against the shape the configuration of PP-DocLayoutV4 implies, those that serve only in training among them, and its 25 kinds of region against the outputs of its head of kinds."
+code = '''
+# Do the weights fit the network? Each tensor against the shape its configuration implies
+layout_checks = check_model(layout_analyser; source = layout_file);
+show_checks(layout_checks)
+# The test, shown under this code
+write_model_summary(joinpath(document_folder, "layout.model.json"), layout_analyser; name = layout_name, checks = layout_checks);
+'''
+
+[[steps.substeps.views]]
+kind = "model"
+title = "Layout Analysis Model"
+file = "{{page:dir}}/layout.model.json"
+empty = "The test shows here once this step has run."
+
+[[steps.substeps]]
+id = "analyse"
+title = "Run the Model"
+when = "layoutModel=doclayout"
+runAllAlways = true
+intro = "PP-DocLayoutV4 finds the regions of each page, each a box of four corners with its kind, and puts them in reading order, as PaddleOCR's layout detection does. With Split Formulas into Rows, a formula set apart from the text that runs over several rows becomes one region a row, as PaddleX splits it. With a folder, each page is done in turn."
+code = '''
+# The regions of each page, in reading order, each with its kind, kept in memory for Step 3
+{{?layoutFormulas=no}}page_regions = analyse_pages(layout_analyser, image_files, page_images);
+{{?layoutFormulas=yes}}page_regions = analyse_pages(layout_analyser, image_files, page_images; layout_split_formula = true);  # a formula of several rows, one region a row
+'''
+
+[[steps.substeps.inputs]]
+id = "layoutFormulas"
+label = "Split Formulas into Rows"
+kind = "checkbox"
+default = "no"
+tooltip = "A formula set apart from the text (display_formula) that runs over several rows becomes one region a row, as PaddleX splits it, so that each row is found and read as a line of its own."
+
+[[steps.substeps]]
+id = "showRegions"
+title = "Display the Regions"
+when = "layoutModel=doclayout"
+runAllAlways = true
+intro = "Draws the regions on each page, numbered in reading order, each with its kind. They are written alone, in ALTO, in the hidden folder `.regions` of the pages; Step 3.8 saves them with the lines."
+code = '''
+# The regions alone, to draw them on the page, in the hidden folder .regions of the pages
+region_files = write_regions(image_files, page_regions, page_images);
+'''
+
+[[steps.substeps.views]]
+kind = "layout"
+title = "Regions on the Page"
+file = "{{page:dir}}/.regions/{{page:name}}.alto.xml"
+empty = "The regions show here, drawn on the page, once this step has run."
+
 [[steps]]
 id = "segmentation"
-part = "Transcription"
 title = "Segmentation Phase"
-intro = "The model that finds the lines of writing on each page, and the order to read them in: what it is, what it takes and gives, its weights, then its run. If you already have the lines (Step 3.7), you can skip this step."
+intro = "The model that finds the lines of writing on each page, and the order to read them in: what it is, what it takes and gives, its weights, then its run. With the regions of Step 2, the lines are put in their reading order, or found region by region. If you already have the lines (Step 4.7), you can skip this step."
 
 [[steps.substeps]]
 id = "segmentationModel"
 title = "Model"
-intro = "The model that finds the lines: one of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model, NDLkotenOCR-Lite Layout, PP-OCRv6_medium_det, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLkotenOCR-Lite Layout against those of NDLkotenOCR-Lite and PP-OCRv6_medium_det against those of PaddleOCR, so Steps 2.2 and 2.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 2.4, to check that `Seshat.jl` can run its layers. NDLkotenOCR-Lite Layout has no VGSL code, its network being an ONNX file, so its Step 2.2 shows the operators of its graph; PP-OCRv6_medium_det has none either, so Step 2.2 is left out for it."
+intro = "The model that finds the lines: one of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model, NDLkotenOCR-Lite Layout, PP-OCRv6_medium_det, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLkotenOCR-Lite Layout against those of NDLkotenOCR-Lite and PP-OCRv6_medium_det against those of PaddleOCR, so Steps 3.2 and 3.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 3.4, to check that `Seshat.jl` can run its layers. NDLkotenOCR-Lite Layout has no VGSL code, its network being an ONNX file, so its Step 3.2 shows the operators of its graph; PP-OCRv6_medium_det has none either, so Step 3.2 is left out for it."
 code = '''
 {{?segmenter=default}}segmenter_file, segmenter_name = model_path(:default_segmentation), "Default Segmentation Model";  # downloaded the first time (5 MB), then kept
 {{?segmenter=ndlkoten}}segmenter_file, segmenter_name = model_path(:ndlkotenocr_lite_layout), "NDLkotenOCR-Lite Layout";  # its RTMDet network, downloaded from the National Diet Library the first time (40 MB), then kept
@@ -828,10 +1010,10 @@ tooltip = "Zenodo Repository on the community ocr_models, where models Kraken ru
 id = "segmentationArchitecture"
 title = "Computation Graph (Architecture): VGSL"
 optional = true
-optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 2.4, it runs only for a model loaded with Load."
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 3.4, it runs only for a model loaded with Load."
 runWhen = ["segmenter=own"]
 when = "segmenter!=ndlkoten|paddle"
-intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 2.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
+intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 3.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
 code = '''
 show_layers(segmenter_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
@@ -890,9 +1072,9 @@ empty = "The operators of the graph show here once you run this step."
 id = "segmentationRules"
 title = "Input and Output Rules"
 optional = true
-optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 2.4, it runs only for a model loaded with Load."
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 3.4, it runs only for a model loaded with Load."
 runWhen = ["segmenter=own"]
-intro = "What the model takes and gives, read from its file: each page scaled to a fixed height, in colour or in shades of grey; and the maps of the page it gives, one for each kind of object it finds, from which the lines are traced and put in reading order. NDLkotenOCR-Lite Layout takes each page padded to a square and scaled to 1,024 by 1,024 pixels, and gives boxes, each with a score; the lines are the boxes that score above 0.3. PP-OCRv6_medium_det takes each page at its size, its sides rounded to multiples of 32, and gives one map, the probability that each point lies on text; the lines are drawn from it as boxes of four corners. For a model `Seshat.jl` ports to Julia, it only describes them; for a model loaded with Load, it runs before Step 2.4."
+intro = "What the model takes and gives, read from its file: each page scaled to a fixed height, in colour or in shades of grey; and the maps of the page it gives, one for each kind of object it finds, from which the lines are traced and put in reading order. NDLkotenOCR-Lite Layout takes each page padded to a square and scaled to 1,024 by 1,024 pixels, and gives boxes, each with a score; the lines are the boxes that score above 0.3. PP-OCRv6_medium_det takes each page at its size, its sides rounded to multiples of 32, and gives one map, the probability that each point lies on text; the lines are drawn from it as boxes of four corners. For a model `Seshat.jl` ports to Julia, it only describes them; for a model loaded with Load, it runs before Step 3.4."
 code = '''
 write_rules_summary(joinpath(document_folder, "segmentation.rules.json"), segmenter_file; name = segmenter_name);  # shown under this code
 show_rules(segmenter_specification)  # the height and colours of its input, and the maps of its output
@@ -906,14 +1088,14 @@ empty = "What the model takes and gives shows here once this step has run."
 [[steps.substeps]]
 id = "segmentationWeights"
 title = "Weights"
-intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 2.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
+intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 3.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
 code = '''
 {{?segmenterWeights=model}}segmenter_weights, segmenter_weights_name = segmenter_file, segmenter_name;
 {{?segmenterWeights=own}}{{?segmenterWeightsFile=@default}}error("Import: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenterWeights=own}}segmenter_weights = expanduser(raw"{{segmenterWeightsFile}}");  # such as a model fine-tuned from the default one
 {{?segmenterWeights=own}}segmenter_weights_name = basename(segmenter_weights);
 segmenter = load_segmenter(segmenter_weights);
-# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 2.5)
+# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 3.5)
 write_model_summary(joinpath(document_folder, "segmentation.weights.json"), segmenter; name = segmenter_weights_name, source = segmenter_weights);
 segmenter_tensors = weight_tensors(segmenter);
 show_tensors(segmenter_tensors)
@@ -923,12 +1105,12 @@ show_tensors(segmenter_tensors)
 id = "segmenterWeights"
 label = "Weights"
 kind = "radio"
-tooltip = "The Model of Step 2.1: the weights in its file. Import: the weights of another file, a .safetensors or .mlmodel file, for example a model you trained further. Step 2.6 tests that they fit the layers of Step 2.2."
+tooltip = "The Model of Step 3.1: the weights in its file. Import: the weights of another file, a .safetensors or .mlmodel file, for example a model you trained further. Step 3.6 tests that they fit the layers of Step 3.2."
 default = "model"
 
 [[steps.substeps.inputs.options]]
 value = "model"
-label = "The Model of Step 2.1"
+label = "The Model of Step 3.1"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -964,14 +1146,14 @@ show_record(segmenter_record)
 kind = "weights"
 title = "Model Metadata Table"
 file = "{{page:dir}}/segmentation.weights.json"
-empty = "The model's row shows here once Step 2.4 has loaded its weights."
+empty = "The model's row shows here once Step 3.4 has loaded its weights."
 
 [[steps.substeps]]
 id = "segmentationChecks"
 title = "Check the Weights"
-intro = "A test, in a box under the code. A: do the weights fit the network? For a model loaded with Load, the layers of Step 2.2; for a model `Seshat.jl` ports to Julia, the layers its file of Step 2.1 describes, for NDLkotenOCR-Lite Layout the shapes RTMDet's architecture implies, and for PP-OCRv6_medium_det those its configuration implies, tensor by tensor. The two are compared layer by layer and zipped together, even when they come from the same file and must fit."
+intro = "A test, in a box under the code. A: do the weights fit the network? For a model loaded with Load, the layers of Step 3.2; for a model `Seshat.jl` ports to Julia, the layers its file of Step 3.1 describes, for NDLkotenOCR-Lite Layout the shapes RTMDet's architecture implies, and for PP-OCRv6_medium_det those its configuration implies, tensor by tensor. The two are compared layer by layer and zipped together, even when they come from the same file and must fit."
 code = '''
-# A: do the weights fit the network? The layers of Step 2.2 for a model loaded with Load, those of the file of Step 2.1
+# A: do the weights fit the network? The layers of Step 3.2 for a model loaded with Load, those of the file of Step 3.1
 # for a model Seshat.jl ports to Julia, for NDLkotenOCR-Lite Layout the shapes RTMDet implies, for PP-OCRv6_medium_det those its configuration implies. (They always fit when both come from the same file.)
 {{?segmenter=own}}segmenter_checks = check_model(segmenter, segmenter_vgsl; source = segmenter_weights, architecture = segmenter_file);
 {{?segmenter!=own|ndlkoten|paddle}}segmenter_checks = check_model(segmenter, segmenter_specification.vgsl; source = segmenter_weights, architecture = segmenter_file);
@@ -992,19 +1174,37 @@ empty = "The test shows here once this step has run."
 id = "segment"
 title = "Run the Model"
 sets = "lines=find"
-intro = "The model marks every point of the page with how likely it is to lie on a line, at the start or end of a line, or in a block of text. The lines are traced from these marks and put in reading order. NDLkotenOCR-Lite Layout gives boxes instead, each a line, put in NDLkotenOCR-Lite's reading order, which finds for itself whether a block's lines run across or down the page. PP-OCRv6_medium_det marks every point with how likely it is to lie on text, and each patch of text becomes a line, a box of four corners, in the reading order of the Text Directionality of Step 1.1. With a folder, each page is done in turn."
+intro = "The model marks every point of the page with how likely it is to lie on a line, at the start or end of a line, or in a block of text. The lines are traced from these marks and put in reading order. NDLkotenOCR-Lite Layout gives boxes instead, each a line, put in NDLkotenOCR-Lite's reading order, which finds for itself whether a block's lines run across or down the page. PP-OCRv6_medium_det marks every point with how likely it is to lie on text, and each patch of text becomes a line, a box of four corners, in the reading order of the Text Directionality of Step 1.1. With the regions of Step 2, In the Order of the Regions gives each line to the region that holds most of its baseline, and puts the lines region by region, in the reading order of the regions, those of no region last; Region by Region shows the model each region of text, formulas or tables alone, the page whitened around it, so that no line runs from one region into another, as across two columns, at the cost of a run of the model for each region. With a folder, each page is done in turn."
 code = '''
 # The lines file of each page names the image the lines were found on
-segmentations = segment_pages(segmenter, image_files, page_images; text_direction);
-# The pages with the lines found, kept in memory for Step 3, whether or not Step 2.8 saves them
+{{?layoutModel=none}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction);
+{{?layoutModel=doclayout}}{{?layoutLines=order}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction, regions = page_regions);  # the lines in the reading order of the regions of Step 2
+{{?layoutModel=doclayout}}{{?layoutLines=regions}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction, regions = page_regions, by_region = true);  # the lines found region by region, the model run once for each
+# The pages with the lines found, kept in memory for Step 4, whether or not Step 3.8 saves them
 found_pages = [Page(abspath(joinpath(dirname(file), s.image)), s.width, s.height, s.lines) for (file, s) in zip(image_files, segmentations)];
 '''
+
+[[steps.substeps.inputs]]
+id = "layoutLines"
+label = "Lines and Regions"
+kind = "radio"
+tooltip = "Shown when Step 2 finds the regions. In the Order of the Regions: the model finds the lines on the whole page, and each goes to the region that holds most of its baseline, the lines put in the reading order of the regions. Region by Region: the model finds the lines of each region of text, formulas or tables alone, the page whitened around it, so that no line runs across two regions, running once for each region, several times as long."
+default = "order"
+when = "layoutModel=doclayout"
+
+[[steps.substeps.inputs.options]]
+value = "order"
+label = "In the Order of the Regions"
+
+[[steps.substeps.inputs.options]]
+value = "regions"
+label = "Region by Region"
 
 [[steps.substeps]]
 id = "saveLines"
 title = "Display and Save the Lines"
 sets = "lines=find"
-intro = "Saves the lines of each page in the formats ticked, a file to a page next to its image, in the folder of the document: ALTO (`.alto.xml`) and PAGE XML (`.page.xml`), two standard formats that other transcription tools also read. The lines are drawn on the page. With no format ticked, no lines file is written, only a copy of the lines to draw them, in the hidden folder `.lines` of the pages; Step 3 reads the lines Step 2.7 found all the same."
+intro = "Saves the lines of each page in the formats ticked, a file to a page next to its image, in the folder of the document: ALTO (`.alto.xml`) and PAGE XML (`.page.xml`), two standard formats that other transcription tools also read. With the regions of Step 2, the files hold them too, each with its kind, the lines inside the region that holds them. The lines are drawn on the page, with the regions. With no format ticked, no lines file is written, only a copy of the lines to draw them, in the hidden folder `.lines` of the pages; Step 4 reads the lines Step 3.7 found all the same."
 code = '''
 # The formats ticked, a file of lines to a page, next to its image in the folder of the document; none, no file
 lines_files = nothing;
@@ -1058,7 +1258,7 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, so Steps 3.2 and 3.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 3.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] and PP-OCRv6_medium_rec have no VGSL code, so Step 3.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 3.2 shows the operators of their graphs."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] and PP-OCRv6_medium_rec have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recogniser=ppocr}}recogniser_file, recogniser_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
@@ -1137,10 +1337,10 @@ tooltip = "Zenodo Repository on the community ocr_models, where models Kraken ru
 id = "recognitionArchitecture"
 title = "Computation Graph (Architecture): VGSL"
 optional = true
-optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 3.4, it runs only for a model loaded with Load."
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 4.4, it runs only for a model loaded with Load."
 runWhen = ["recogniser=own"]
 when = "recogniser!=ppocr|ndlocr|ndlkoten|paddleocr"
-intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 3.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
+intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 4.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
 code = '''
 show_layers(recogniser_specification)  # its VGSL specification, then each layer with what it computes
 # The layers described by the VGSL code in the field, or else by the model file, without weights: shown under this code
@@ -1198,9 +1398,9 @@ empty = "The operators of the graphs show here once you run this step."
 id = "recognitionRules"
 title = "Input and Output Rules"
 optional = true
-optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 3.4, it runs only for a model loaded with Load."
+optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 4.4, it runs only for a model loaded with Load."
 runWhen = ["recogniser=own"]
-intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Character Set. For a model `Seshat.jl` ports to Julia, it only describes them; for a model loaded with Load, it runs before Step 3.4. Step 3.6 tests the Model Character Set of every model."
+intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Character Set. For a model `Seshat.jl` ports to Julia, it only describes them; for a model loaded with Load, it runs before Step 4.4. Step 4.6 tests the Model Character Set of every model."
 code = '''
 write_rules_summary(joinpath(document_folder, "recognition.rules.json"), recogniser_file; name = recogniser_name);  # shown under this code
 show_rules(recogniser_specification)  # the height and colours of its input, and its labels
@@ -1214,14 +1414,14 @@ empty = "What the model takes and gives shows here once this step has run."
 [[steps.substeps]]
 id = "recognitionWeights"
 title = "Weights"
-intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 3.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
+intro = "Loads the weights of the model, the numbers it learnt in training, which fill its layers: those of the model of Step 4.1, or of another file, such as a model you trained further. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
 code = '''
 {{?recogniserWeights=model}}recogniser_weights, recogniser_weights_name = recogniser_file, recogniser_name;
 {{?recogniserWeights=own}}{{?recogniserWeightsFile=@default}}error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniserWeights=own}}recogniser_weights = expanduser(raw"{{recogniserWeightsFile}}");  # such as a model fine-tuned from CATMuS Medieval
 {{?recogniserWeights=own}}recogniser_weights_name = basename(recogniser_weights);
 model = load_model(recogniser_weights);
-# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 3.5)
+# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 4.5)
 write_model_summary(joinpath(document_folder, "recognition.weights.json"), model; name = recogniser_weights_name, source = recogniser_weights);
 model_tensors = weight_tensors(model);
 show_tensors(model_tensors)
@@ -1231,12 +1431,12 @@ show_tensors(model_tensors)
 id = "recogniserWeights"
 label = "Weights"
 kind = "radio"
-tooltip = "The Model of Step 3.1: the weights in its file. Import: the weights of another file, a .safetensors or .mlmodel file, for example a model you trained further. Step 3.6 tests them."
+tooltip = "The Model of Step 4.1: the weights in its file. Import: the weights of another file, a .safetensors or .mlmodel file, for example a model you trained further. Step 4.6 tests them."
 default = "model"
 
 [[steps.substeps.inputs.options]]
 value = "model"
-label = "The Model of Step 3.1"
+label = "The Model of Step 4.1"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -1272,14 +1472,14 @@ show_record(model_row)
 kind = "weights"
 title = "Model Metadata Table"
 file = "{{page:dir}}/recognition.weights.json"
-empty = "The model's row shows here once Step 3.4 has loaded its weights."
+empty = "The model's row shows here once Step 4.4 has loaded its weights."
 
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check the Weights"
-intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 3.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 3.1 describes, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, and for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq's architecture implies for each of their networks, tensor by tensor. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
+intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 4.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 4.1 describes, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, and for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq's architecture implies for each of their networks, tensor by tensor. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
-# A: do the weights fit the network? The layers of Step 3.2 for a model loaded with Load, those of the file of Step 3.1
+# A: do the weights fit the network? The layers of Step 4.2 for a model loaded with Load, those of the file of Step 4.1
 # for a model Seshat.jl ports to Julia, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, and for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq implies. (They fit when both come from the same file.)
 # B: is the file of the weights sound? Its list of characters must give one character to each output.
 # C: does the model character set hold every character of the document character set (Step 1.3)? One it lacks is never written.
@@ -1306,7 +1506,7 @@ runAllAlways = true
 skips = ["segmentation"]
 skipsLabel = "Loading the Lines of the Benchmark"
 skipsWhen = "benchmark=yes"
-intro = "The lines to read: those Step 2 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Step 2 is skipped."
+intro = "The lines to read: those Step 3 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Step 3 is skipped."
 code = '''
 {{?lines=truth}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark, so no lines.")
 {{?lines=truth}}lines_files = layout_files(truth_path);  # its ALTO or PAGE files, which give the lines
@@ -1314,19 +1514,19 @@ code = '''
 {{?lines=own}}{{?linesFile=@default}}example_document(:leipzig_ms758, dirname(source_lines));  # the example's pages and their ground truth, whose lines these are, downloaded the first time
 {{?lines=own}}lines_files = page_files(source_lines; extensions = (".xml",));
 {{?lines!=find}}pages = read_pages(lines_files);  # each page's image and lines; an error when there is no ALTO or PAGE file
-{{?lines=find}}pages = found_pages;  # the pages of Step 2.7, kept in memory, whether or not Step 2.8 saved them
+{{?lines=find}}pages = found_pages;  # the pages of Step 3.7, kept in memory, whether or not Step 3.8 saved them
 '''
 
 [[steps.substeps.inputs]]
 id = "lines"
 label = "Lines"
 kind = "radio"
-tooltip = "The Lines of Step 2: the lines the model found. The Lines of the Benchmark: those of the transcription benchmark of Step 1.2, when it is in ALTO or PAGE files. A Lines File of Your Own: an ALTO or PAGE file that gives the lines of a page, or a folder of them. With either of the last two, Step 2 is skipped."
+tooltip = "The Lines of Step 3: the lines the model found. The Lines of the Benchmark: those of the transcription benchmark of Step 1.2, when it is in ALTO or PAGE files. A Lines File of Your Own: an ALTO or PAGE file that gives the lines of a page, or a folder of them. With either of the last two, Step 3 is skipped."
 default = "find"
 
 [[steps.substeps.inputs.options]]
 value = "find"
-label = "The Lines of Step 2"
+label = "The Lines of Step 3"
 
 [[steps.substeps.inputs.options]]
 value = "truth"
@@ -1392,9 +1592,9 @@ default = "0.5"
 [[steps.substeps]]
 id = "save"
 title = "Display and Save the Transcription"
-intro = "Saves the text read line by line next to each lines file, or next to each page image when the lines are those of Step 2 (`.transcription.json`), always, and in the folder `transcription` of the pages, in the formats ticked: word by word in ALTO and PAGE XML, a file to a page (`.alto.xml`, `.page.xml`), all the pages in hOCR (`.hocr.html`), as plain text (`.txt`) and in LaTeX (`.tex`), to print in a medieval font with the red words in red, and the description of the document (`.description.json`), each file's path printed as it is written. Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
+intro = "Saves the text read line by line next to each lines file, or next to each page image when the lines are those of Step 3 (`.transcription.json`), always, and in the folder `transcription` of the pages, in the formats ticked: word by word in ALTO and PAGE XML, a file to a page (`.alto.xml`, `.page.xml`), all the pages in hOCR (`.hocr.html`), as plain text (`.txt`) and in LaTeX (`.tex`), to print in a medieval font with the red words in red, and the description of the document (`.description.json`), each file's path printed as it is written. Under the code, the text read beside the page image: point to a line of text to see where it is on the page, or to a place on the page to find its text."
 code = '''
-# Beside each lines file, or each page image for the lines of Step 2, the text read on its lines, which the view under
+# Beside each lines file, or each page image for the lines of Step 3, the text read on its lines, which the view under
 # this code shows
 {{?lines=find}}result_files = image_files;
 {{?lines!=find}}result_files = lines_files;
@@ -1488,7 +1688,7 @@ id = "printText"
 label = "The Text Read"
 desc = "Prints the text read in the Julia REPL, page after page, one line of writing to a line."
 code = '''
-# predictions holds what Step 3 read: for each page, one entry for each line, in reading order
+# predictions holds what Step 4 read: for each page, one entry for each line, in reading order
 show_transcription(pages, predictions)  # each page under its image's name, then the text read on each line
 '''
 
@@ -1521,18 +1721,18 @@ empty = "The text read and the benchmark show here once this step has run."
 [[steps.substeps]]
 id = "rates"
 title = "Character and Word Error Rates: Segmentation and Recognition"
-intro = "Counts the mistakes of Steps 2 and 3 together: how many letters (or words) must be added, removed or changed to turn the text read into the benchmark, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
+intro = "Counts the mistakes of Steps 3 and 4 together: how many letters (or words) must be added, removed or changed to turn the text read into the benchmark, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
 code = '''
 show_error_rates(compared)  # each page, and all of them
-# For Steps 4.3 and 5, each reading: its name, and what it read on each page; the benchmark of the pages compared in Step 4.1
+# For Steps 5.3 and 6, each reading: its name, and what it read on each page; the benchmark of the pages compared in Step 5.1
 compared_read, compared_truth = compared_readings(compared);
-readings = ["Segmentation and recognition (Steps 2 and 3)" => compared_read];
-systems = readings;  # with the systems of Step 5.1, once it has run
-# The pages of the benchmark with their lines (ALTO or PAGE files), which Steps 4.3, 4.4, 5.1 and 5.2 read
+readings = ["Segmentation and recognition (Steps 3 and 4)" => compared_read];
+systems = readings;  # with the systems of Step 6.1, once it has run
+# The pages of the benchmark with their lines (ALTO or PAGE files), which Steps 5.3, 5.4, 6.1 and 6.2 read
 truth_files = layout_files(truth_path);
 truth_pages = ground_truth_pages(truth_files; stems = keys(compared_truth));
-# The readings of the benchmark's lines line by line, under each line's page and number; the line images of Step 5.2,
-# with the benchmark's text of each, and the readings of the vision-language models of Steps 5.3 and 5.4
+# The readings of the benchmark's lines line by line, under each line's page and number; the line images of Step 6.2,
+# with the benchmark's text of each, and the readings of the vision-language models of Steps 6.3 and 6.4
 line_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];
 vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];
 vision_lines, line_truth = [], Dict{Tuple{String, Int}, String}();
@@ -1542,11 +1742,11 @@ vision_lines, line_truth = [], Dict{Tuple{String, Int}, String}();
 id = "alone"
 title = "Character and Word Error Rates: Recognition on the Benchmark's Lines"
 optional = true
-optionalNote = "Optional: it reads every line of the benchmark again, which takes about as long as Step 3.8. A later step never runs it first; Step 5.5 shows the reading model on the benchmark's lines only once it has run."
+optionalNote = "Optional: it reads every line of the benchmark again, which takes about as long as Step 4.8. A later step never runs it first; Step 6.5 shows the reading model on the benchmark's lines only once it has run."
 runFirst = false
-intro = "The reading model alone, given the lines of the benchmark rather than those of Step 2, beside the result of Steps 2 and 3. Since the lines are then right, the difference shows how many mistakes come from finding the lines rather than reading them. It needs a benchmark in ALTO or PAGE files, which give the lines."
+intro = "The reading model alone, given the lines of the benchmark rather than those of Step 3, beside the result of Steps 3 and 4. Since the lines are then right, the difference shows how many mistakes come from finding the lines rather than reading them. It needs a benchmark in ALTO or PAGE files, which give the lines."
 code = '''
-# The recognition model alone, on the lines of the benchmark of Step 4.2, in place of an earlier run's reading
+# The recognition model alone, on the lines of the benchmark of Step 5.2, in place of an earlier run's reading
 add_reading!(readings, line_systems, "Recognition alone (on the benchmark's lines)", model_readings(model, truth_pages; base_direction));
 show_rates(system_rates(readings, compared_truth))
 '''
@@ -1555,13 +1755,13 @@ show_rates(system_rates(readings, compared_truth))
 id = "lineScores"
 title = "Segmentation Alone: Lines Found against the Benchmark's Lines"
 optional = true
-optionalNote = "Optional: it needs the lines of Step 2 and a benchmark in ALTO or PAGE files, which give the lines. A later step never runs it first; Run runs it, with Step 4 chosen, when Step 2 finds the lines."
+optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the lines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
 runFirst = false
 runWhen = ["lines=find"]
-intro = "The lines Step 2 found against the lines of the benchmark, matched by their outlines: a line found and a line of the benchmark match when the area they share is at least the Threshold of the area of the two together (their intersection over union). Given for each page and for all: the lines matched, missed (split when two or more lines found each cover a fifth of it), extra (merged when it covers half of two or more lines of the benchmark), with the precision, recall and F1 score."
+intro = "The lines Step 3 found against the lines of the benchmark, matched by their outlines: a line found and a line of the benchmark match when the area they share is at least the Threshold of the area of the two together (their intersection over union). Given for each page and for all: the lines matched, missed (split when two or more lines found each cover a fifth of it), extra (merged when it covers half of two or more lines of the benchmark), with the precision, recall and F1 score."
 code = '''
-{{?lines!=find}}error("Segmentation Alone measures the lines Step 2 finds: choose The Lines of Step 2 in Load the Lines (Step 3.7).")
-# Without ALTO or PAGE files in the benchmark of Step 4.2, which give the lines, no page is compared
+{{?lines!=find}}error("Segmentation Alone measures the lines Step 3 finds: choose The Lines of Step 3 in Load the Lines (Step 4.7).")
+# Without ALTO or PAGE files in the benchmark of Step 5.2, which give the lines, no page is compared
 line_matches = line_scores(segmentations, read_page.(truth_files); threshold = {{iouThreshold}});
 show_line_scores(line_matches)
 '''
@@ -1576,7 +1776,7 @@ default = "0.5"
 id = "confusions"
 title = "Most Frequent Confusions"
 optional = true
-optionalNote = "Optional: it needs the comparison of Step 4.1."
+optionalNote = "Optional: it needs the comparison of Step 5.1."
 intro = "The mistakes of the reading, character by character: which character of the benchmark was read as which, or missed, or read where there is none, the most frequent first. They show what training the model further should fix."
 code = '''
 mistakes = confusions(compared);  # in NFD, as the error rates
@@ -1595,23 +1795,23 @@ title = "Comparison among ATR Systems"
 when = "benchmark=yes"
 optional = true
 optionalNote = "Optional: it needs the benchmark of Step 1.2 in ALTO or PAGE files. Kraken 7.2 runs by default; other systems are a transcription, a recognition model, a vision-language model on this computer, or a coding agent."
-intro = "Other automatic text recognition (ATR) systems on the same pages, all measured against the same benchmark, beside the readings of Steps 4.2 and 4.3: Kraken 7.2, the program `Seshat.jl` ports, other trained ATR models, and vision-language models, which read a line from its image and a written instruction, on this computer or a frontier model reached through your coding agent."
+intro = "Other automatic text recognition (ATR) systems on the same pages, all measured against the same benchmark, beside the readings of Steps 5.2 and 5.3: Kraken 7.2, the program `Seshat.jl` ports, other trained ATR models, and vision-language models, which read a line from its image and a written instruction, on this computer or a frontier model reached through your coding agent."
 
 [[steps.substeps]]
 id = "trained"
 title = "Trained ATR Models"
 optional = true
-optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run runs it, with Step 5 chosen."
+optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run runs it, with Step 6 chosen."
 runFirst = false
 runWhen = ["reference!=none", "otherFile!=@default", "otherModel!=@default"]
 tableAfter = "reference"
 tableWhen = "reference=kraken"
 tableColumns = ["Task", "Model", "File in models/atr", "SHA-256"]
 tableCiteColumn = 2
-intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2 or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, both of which `Seshat.jl` ports, or the two, one after the other. Kraken prints the time each took, to compare with those of Steps 2.7 and 3.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print or a model you trained further, read on the benchmark's lines. Give any of them, or more than one."
+intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2 or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, both of which `Seshat.jl` ports, or the two, one after the other. Kraken prints the time each took, to compare with those of Steps 3.7 and 4.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print or a model you trained further, read on the benchmark's lines. Give any of them, or more than one."
 code = '''
 {{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}error("Give the reference implementation, another system's transcription of the same pages or another recognition model, or more than one.")
-systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
+systems = copy(readings);  # the readings of Steps 5.2 and, when it has run, 5.3
 {{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
 {{?reference=kraken}}# the recognition model reads them, written in ALTO; once it ends, it prints the time it
 {{?reference=kraken}}# took. Seshat.jl ports CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] alike. Kraken runs in your own Python
@@ -1623,7 +1823,7 @@ systems = copy(readings);  # the readings of Steps 4.2 and, when it has run, 4.3
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_folder = joinpath(document_folder, "kraken-7.2-ppocr");  # downloaded into models/atr the first time
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_read = kraken_pages(page_images, ppocr_folder; format = :alto, text_direction, base_direction, model = :ppocr_medium);
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}add_reading!(systems, "BLLA and PP-OCRv6 [Medium], run by Kraken 7.2", page_readings(ppocr_read));
-{{?reference=kraken}}{{?lines=truth}}# Step 3.7 read the benchmark's lines: the recognition model, run by Kraken, reads them too, measured line by line
+{{?reference=kraken}}{{?lines=truth}}# Step 4.7 read the benchmark's lines: the recognition model, run by Kraken, reads them too, measured line by line
 {{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}kraken_lines = kraken_readings(truth_files, kraken_folder; format = :alto, base_direction, stems = keys(compared_truth));
 {{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)", kraken_lines);
 {{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}ppocr_lines = kraken_readings(truth_files, ppocr_folder; format = :alto, base_direction, stems = keys(compared_truth), model = :ppocr_medium);
@@ -1656,7 +1856,7 @@ when = "krakenModel=ppocr|both"
 id = "reference"
 label = "Reference Implementation"
 kind = "radio"
-tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Recognition Model Run by Kraken, which reads them; when Step 3.7 read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["SESHAT_KRAKEN"]. Not Used: Kraken 7.2 is not run."
+tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Recognition Model Run by Kraken, which reads them; when Step 4.7 read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["SESHAT_KRAKEN"]. Not Used: Kraken 7.2 is not run."
 default = "kraken"
 
 [[steps.substeps.inputs.options]]
@@ -1673,7 +1873,7 @@ label = "Not Used"
 id = "krakenModel"
 label = "Recognition Model Run by Kraken"
 kind = "select"
-tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] are both models Seshat.jl ports, so that the two engines compare on the same model when it is the one chosen in Step 3.1. PP-OCRv6 [Medium]: the recognition model Kraken runs by default from Kraken 7.3, a network of convolutions and attention, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
+tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] are both models Seshat.jl ports, so that the two engines compare on the same model when it is the one chosen in Step 4.1. PP-OCRv6 [Medium]: the recognition model Kraken runs by default from Kraken 7.3, a network of convolutions and attention, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
 default = "catmus"
 when = "reference=kraken"
 
@@ -1725,14 +1925,14 @@ newRow = true
 id = "visionLines"
 title = "Lines and Instructions for the Vision-Language Models"
 optional = true
-optionalNote = "Optional: it needs a benchmark in ALTO or PAGE files, which give the lines. It runs only before Steps 5.3 and 5.4, and with Run, with Step 5 chosen and its switch Vision-Language Models on."
+optionalNote = "Optional: it needs a benchmark in ALTO or PAGE files, which give the lines. It runs only before Steps 6.3 and 6.4, and with Run, with Step 6 chosen and its switch Vision-Language Models on."
 runFirst = false
 runFirstFor = ["localVision", "frontierVision"]
 runAllWith = "Vision-Language Models"
-intro = "A sample of the benchmark's lines, each cut out of its page into an image, in the folder `vision` beside the files of the document, with the Instructions to the Model: the one text, word for word, that every vision-language model receives with each image, on this computer (Step 5.3) or through your coding agent (Step 5.4). Nothing else is sent. Left empty, the instructions are written from Step 1: the language, script, period and material of the document, and the Kind of Transcription of the benchmark, which the readings are measured against. The Number of Lines is drawn at random once, so that a larger number keeps the lines of a smaller one; frontier models are paid for by the line."
+intro = "A sample of the benchmark's lines, each cut out of its page into an image, in the folder `vision` beside the files of the document, with the Instructions to the Model: the one text, word for word, that every vision-language model receives with each image, on this computer (Step 6.3) or through your coding agent (Step 6.4). Nothing else is sent. Left empty, the instructions are written from Step 1: the language, script, period and material of the document, and the Kind of Transcription of the benchmark, which the readings are measured against. The Number of Lines is drawn at random once, so that a larger number keeps the lines of a smaller one; frontier models are paid for by the line."
 code = '''
 vision_folder = joinpath(document_folder, "vision");
-vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];  # filled by Steps 5.3 and 5.4
+vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];  # filled by Steps 6.3 and 6.4
 {{?instructions=@default}}vision_instructions = line_instructions(document_description; transcription = :{{benchmarkKind}});  # from Step 1
 {{?instructions!=@default}}vision_instructions = raw"""{{instructions}}""";
 vision_lines = write_line_images(vision_folder, truth_pages; count = {{lineCount}}, instructions = vision_instructions);
@@ -1760,12 +1960,12 @@ newRow = true
 id = "localVision"
 title = "Local Vision-Language Models"
 optional = true
-optionalNote = "Optional: it needs the line images of Step 5.2, and may download a model of several GB. A later step never runs it first; Run runs it only with Step 5 chosen and its switch Vision-Language Models on."
+optionalNote = "Optional: it needs the line images of Step 6.2, and may download a model of several GB. A later step never runs it first; Run runs it only with Step 6 chosen and its switch Vision-Language Models on."
 runFirst = false
 runAllWith = "Vision-Language Models"
-intro = "A vision-language model run on this computer by llama.cpp, which Pollis ships, reads each line image of Step 5.2 with the Instructions to the Model. A model reads images with its projector (mmproj), a second file, which Pollis downloads from the model's repository on Hugging Face the first time. Run it again with another model to add that one too."
+intro = "A vision-language model run on this computer by llama.cpp, which Pollis ships, reads each line image of Step 6.2 with the Instructions to the Model. A model reads images with its projector (mmproj), a second file, which Pollis downloads from the model's repository on Hugging Face the first time. Run it again with another model to add that one too."
 code = '''
-line_image_count(vision_folder);  # an error when Step 5.2 wrote no line images
+line_image_count(vision_folder);  # an error when Step 6.2 wrote no line images
 vision_model = String(strip(raw"{{visionModel}}"));
 vision_url = Pollis.llama_server(vision_model; images = true);  # started for the model, with its projector
 vision_name = splitext(basename(vision_model))[1];
@@ -1785,14 +1985,14 @@ modelFile = "chat"
 id = "frontierVision"
 title = "Frontier Vision-Language Models"
 optional = true
-optionalNote = "Optional: it needs the line images of Step 5.2 and a coding agent (Compose > Coding Agents), paid for by the line. A later step never runs it first; Run runs it only with Step 5 chosen and its switch Vision-Language Models on."
+optionalNote = "Optional: it needs the line images of Step 6.2 and a coding agent (Compose > Coding Agents), paid for by the line. A later step never runs it first; Run runs it only with Step 6 chosen and its switch Vision-Language Models on."
 runFirst = false
 runAllWith = "Vision-Language Models"
-intro = "Your coding agent, on the model of the Strong tier of Compose > Orchestration > Model Routing, reads the line images of Step 5.2 by the skill Transcribe Lines, which tells it to read each image itself and to follow the Instructions to the Model, and nothing else. It starts in a terminal in the folder `vision`, which holds the images and the instructions but not the benchmark, and writes `readings.json` there. Once it has finished, The Agent's Transcription reads that file. The Agent's Instructions shows what it was given: its first message and the skill, word for word; the Instructions to the Model reach it in `TASK.md`."
+intro = "Your coding agent, on the model of the Strong tier of Compose > Orchestration > Model Routing, reads the line images of Step 6.2 by the skill Transcribe Lines, which tells it to read each image itself and to follow the Instructions to the Model, and nothing else. It starts in a terminal in the folder `vision`, which holds the images and the instructions but not the benchmark, and writes `readings.json` there. Once it has finished, The Agent's Transcription reads that file. The Agent's Instructions shows what it was given: its first message and the skill, word for word; the Instructions to the Model reach it in `TASK.md`."
 code = '''
 rm(joinpath(vision_folder, "readings.json"); force = true)  # an earlier agent's
 rm(joinpath(vision_folder, "agent-instructions.md"); force = true)  # written again when the agent starts
-vision_count = line_image_count(vision_folder);  # an error when Step 5.2 wrote no line images
+vision_count = line_image_count(vision_folder);  # an error when Step 6.2 wrote no line images
 Pollis.agent("transcribe-lines", vision_folder; title = string("Transcribe ", vision_count, " Lines"))
 println("The coding agent reads ", vision_count, " line images in its terminal and writes readings.json in ", vision_folder, ".")
 println("Once it has finished, run The Agent's Transcription.")
@@ -1817,10 +2017,10 @@ empty = "What the coding agent is given, its first message and the skill Transcr
 [[steps.substeps]]
 id = "table"
 title = "All Systems Side by Side"
-intro = "The character and word error rates of every reading, one row each, over the pages each shares with the benchmark: Steps 2 and 3, the reading model alone (Step 4.3, when it has run), and the systems of Step 5.1. Then, when Steps 5.3 or 5.4 have run, every system that read the benchmark's lines, on the lines of Step 5.2 only, so that all are measured on the same lines."
+intro = "The character and word error rates of every reading, one row each, over the pages each shares with the benchmark: Steps 3 and 4, the reading model alone (Step 5.3, when it has run), and the systems of Step 6.1. Then, when Steps 6.3 or 6.4 have run, every system that read the benchmark's lines, on the lines of Step 6.2 only, so that all are measured on the same lines."
 code = '''
 # The error rates of every reading over the pages it shares with the benchmark; then, once the vision-language models of
-# Steps 5.3 and 5.4 have read the lines of Step 5.2, of every system that read the benchmark's lines, on those lines only
+# Steps 6.3 and 6.4 have read the lines of Step 6.2, of every system that read the benchmark's lines, on those lines only
 compare_systems(joinpath(document_folder, "transcription.systems.json"), systems, compared_truth;
 	line_systems, vision_systems, lines = vision_lines, line_truth);
 '''

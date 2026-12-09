@@ -81,6 +81,46 @@ function lineShapes(text: string, alto: boolean): ILineShape[] {
 	return shapes;
 }
 
+/** A region of a page, as a layout analysis model finds it: its outline and its kind. */
+interface IRegionShape {
+	readonly outline: [number, number][];
+	readonly kind: string;
+}
+
+/**
+ * The regions of an ALTO or PAGE file, in the order the file gives them, each with its outline and kind: the TextBlocks
+ * of ALTO with a Shape of their own, their kinds the LABELs of the OtherTags their TAGREFS name, or the TextRegions of
+ * PAGE, their kinds in `custom` (`type {type:text;}`); not the blocks Seshat.jl writes for the lines of no region.
+ */
+function regionShapes(text: string, alto: boolean): IRegionShape[] {
+	const regions: IRegionShape[] = [];
+	if (alto) {
+		const labels = new Map<string, string>();
+		for (const match of text.matchAll(/<(?:\w+:)?OtherTag\b(?<attributes>[^>]*)>/g)) {
+			const attributes = match.groups?.attributes ?? '';
+			const id = /\bID="(?<id>[^"]*)"/.exec(attributes)?.groups?.id;
+			const label = /\bLABEL="(?<label>[^"]*)"/.exec(attributes)?.groups?.label;
+			if (id && label) {
+				labels.set(id, label);
+			}
+		}
+		// A block's own shape comes before its first line
+		for (const match of text.matchAll(/<(?:\w+:)?TextBlock\b(?<attributes>[^>]*)>\s*<(?:\w+:)?Shape>\s*<(?:\w+:)?Polygon\b[^>]*\bPOINTS="(?<points>[^"]*)"/g)) {
+			const tags = /\bTAGREFS="(?<tags>[^"]*)"/.exec(match.groups?.attributes ?? '')?.groups?.tags ?? '';
+			regions.push({ outline: attributePoints(match.groups?.points), kind: tags.split(/\s+/).map(tag => labels.get(tag)).find(label => !!label) ?? '' });
+		}
+	} else {
+		for (const match of text.matchAll(/<(?:\w+:)?TextRegion\b(?<attributes>[^>]*)>\s*<(?:\w+:)?Coords\b[^>]*\bpoints="(?<points>[^"]*)"/g)) {
+			const attributes = match.groups?.attributes ?? '';
+			if (/\bid="textblock_/.test(attributes)) {
+				continue;
+			}
+			regions.push({ outline: attributePoints(match.groups?.points), kind: /\bcustom="[^"]*\btype:(?<kind>[^;"]*)/.exec(attributes)?.groups?.kind ?? '' });
+		}
+	}
+	return regions;
+}
+
 /** A path as Julia's `expanduser` reads it, `~` being the home folder; a relative path is not one the page can find. */
 function pathUri(path: string, home: URI): URI | undefined {
 	const value = path.trim();
@@ -319,7 +359,7 @@ export function createStepFilesWiring(
 				}
 				const name = (alto ? /<(?:\w+:)?fileName>\s*(?<name>[^<]*?)\s*<\//.exec(text) : /<(?:\w+:)?Page\b[^>]*\bimageFilename="(?<name>[^"]*)"/.exec(text))?.groups?.name ?? '';
 				const image = await namedImage(name, file, fileService);
-				post({ found: true, shapes: lineShapes(text, alto), image: image ? pageUri(image) : undefined });
+				post({ found: true, shapes: lineShapes(text, alto), regions: regionShapes(text, alto), image: image ? pageUri(image) : undefined });
 			} else if (kind === 'model' || kind === 'weights') {
 				// A recognition or segmentation model, as write_model_summary writes it: its layers, and its character set or the kinds
 				// of object it finds, drawn by the page

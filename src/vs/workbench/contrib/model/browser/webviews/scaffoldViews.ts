@@ -256,7 +256,7 @@ function modelViewHtml(title: string): string {
 	const coverage = localize('scaffoldViews.coverageTitle', "Coverage");
 	// A model with checks: a box for each, the concordance of the two architectures, the consistency of the file of the
 	// weights with itself and, for a recognition model, the coverage of the characters wanted; then the metadata of its
-	// weights. Its layers, which are those of its VGSL code (Step 2.2 or 3.2), are not drawn again. Without checks, its metadata above its two windows.
+	// weights. Its layers, which are those of its VGSL code (Step 3.2 or 4.2), are not drawn again. Without checks, its metadata above its two windows.
 	// Each test lettered, A, B and C, in a yellow circle before its title
 	const lettered = (html: string, letter: string) => html.replace('<span class="detail-title">', `<span class="check-letter">${letter}</span><span class="detail-title">`);
 	return `<div class="model-check-boxes" hidden>
@@ -609,6 +609,10 @@ export const stepViewCss = `
 		.view-frame polygon.on { fill: var(--vscode-focusBorder); fill-opacity: 0.2; stroke-opacity: 1; stroke-width: 2.5; }
 		.view-frame polyline { fill: none; stroke: #e8a33d; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 		body.vscode-light .view-frame polyline { stroke: #a8650d; }
+		.view-frame polygon.view-region { stroke: #e8a33d; stroke-dasharray: 6 4; stroke-opacity: 0.9; }
+		.view-frame text.view-region-label { fill: #e8a33d; font-family: var(--vscode-font-family); }
+		body.vscode-light .view-frame polygon.view-region { stroke: #a8650d; }
+		body.vscode-light .view-frame text.view-region-label { fill: #a8650d; }
 		/* A file's name in a view's status line, in the yellow of names of files */
 		.view-filename { color: #e8a33d; }
 		body.vscode-light .view-filename { color: #a8650d; }
@@ -658,6 +662,7 @@ export function stepViewJs(): string {
 		typed: localize('scaffoldViews.typed', "{0} different characters, {1} in all"),
 		lines: localize('scaffoldViews.lines', "{0} lines in {1}"),
 		noLines: localize('scaffoldViews.noLines', "{0} has no text lines."),
+		regions: localize('scaffoldViews.regions', "{0} regions in {1}"),
 		read: localize('scaffoldViews.read', "{0} lines read, in {1}"),
 		unread: localize('scaffoldViews.unread', "(not read)"),
 		inFile: localize('scaffoldViews.inFile', "In the lines file:"),
@@ -1426,6 +1431,23 @@ export function stepViewJs(): string {
 			if (!img.naturalWidth) { lensSwitch(view, false); }
 			if (!img.naturalWidth || !data) { return; }
 			svg.setAttribute('viewBox', '0 0 ' + img.naturalWidth + ' ' + img.naturalHeight);
+			// The regions of a layout, under its lines: dashed, each numbered in the file's order with its kind
+			var labelSize = Math.max(12, Math.round(img.naturalHeight / 70));
+			(view.dataset.kind === 'layout' ? data.regions || [] : []).forEach(function(region, index) {
+				if (!region.outline || !region.outline.length) { return; }
+				var polygon = document.createElementNS(SVG_NS, 'polygon');
+				polygon.setAttribute('points', points(region.outline));
+				polygon.setAttribute('class', 'view-region');
+				svg.appendChild(polygon);
+				var left = region.outline.reduce(function(a, p) { return p[1] + p[0] < a[1] + a[0] ? p : a; });
+				var label = document.createElementNS(SVG_NS, 'text');
+				label.setAttribute('class', 'view-region-label');
+				label.setAttribute('x', String(left[0] + 4));
+				label.setAttribute('y', String(left[1] + labelSize + 2));
+				label.setAttribute('font-size', String(labelSize));
+				label.textContent = (index + 1) + (region.kind ? ' ' + region.kind : '');
+				svg.appendChild(label);
+			});
 			(data.shapes || []).forEach(function(shape, index) {
 				if (shape.outline && shape.outline.length) {
 					var polygon = document.createElementNS(SVG_NS, 'polygon');
@@ -2752,9 +2774,11 @@ export function stepViewJs(): string {
 			view.viewData = msg;
 			var status = view.querySelector('.step-view-status');
 			var body = view.querySelector('.step-view-body');
-			var count = (msg.shapes || []).length;
+			// A layout of regions alone, as those of a layout analysis model, is counted by its regions
+			var regionCount = view.dataset.kind === 'layout' ? (msg.regions || []).length : 0;
+			var count = (msg.shapes || []).length || regionCount;
 			var message = msg.error || (!msg.found ? view.dataset.empty
-				: view.dataset.kind === 'layout' ? (count ? VIEW_TEXT.lines : VIEW_TEXT.noLines) : VIEW_TEXT.read);
+				: view.dataset.kind === 'layout' ? ((msg.shapes || []).length ? VIEW_TEXT.lines : regionCount ? VIEW_TEXT.regions : VIEW_TEXT.noLines) : VIEW_TEXT.read);
 			var nameFirst = msg.found && view.dataset.kind === 'layout' && !count;
 			fillStatus(status, message, { '0': nameFirst ? msg.name : String(count), '1': msg.name || '' }, nameFirst ? ['0', '1'] : ['1']);
 			status.classList.toggle('missing', !!msg.error || (msg.found && !count));

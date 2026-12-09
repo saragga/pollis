@@ -26,7 +26,7 @@ Step 5 measures the base model and the model of the best epoch on the held-out p
 
 ## Saving the Fine-Tuned Layout Model and Using It in Transcription
 
-Step 6 copies the model of the best epoch to the folder of models, `models/atr` of the Pollis Cabinet, under the Model Name given, as a `.safetensors` file that Kraken also reads, and adds its row to the table of segmentation models of PollisATR. Its metadata records the base model, the training pages and their languages, the classes the model finds, the validation metrics of each epoch, and the label of the training after the base model's label, as `default-segmentation:fine-tuned`. Because it is fine-tuned from a model `Seshat.jl` ports to Julia, PollisATR marks it ported, and the Transcription panel offers it in Step 2.1, as Fine-Tune a Layout Model offers it in Step 2.1, to be fine-tuned again. A model of the same name is never overwritten.
+Step 6 copies the model of the best epoch to the folder of models, `models/atr` of the Pollis Cabinet, under the Model Name given, as a `.safetensors` file that Kraken also reads, and adds its row to the table of segmentation models of PollisATR. Its metadata records the base model, the training pages and their languages, the classes the model finds, the validation metrics of each epoch, and the label of the training after the base model's label, as `default-segmentation:fine-tuned`. Because it is fine-tuned from a model `Seshat.jl` ports to Julia, PollisATR marks it ported, and the Transcription panel offers it in Step 3.1, as Fine-Tune a Layout Model offers it in Step 2.1, to be fine-tuned again. A model of the same name is never overwritten.
 
 ## Fine-Tuning a Layout Model in One Call
 

@@ -26,11 +26,11 @@ export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
 	html: () => getTranscriptionHtml(TRANSCRIPTION_METADATA.transcription),
 };
 
-/** The radio input of each task whose choices are the ported models of that task: Step 2.1's and Step 3.1's. */
+/** The radio input of each task whose choices are the ported models of that task: Step 3.1's and Step 4.1's. */
 const MODEL_INPUTS: Readonly<Record<string, IAtrModelRecord['model_type']>> = { segmenter: 'segmentation', recogniser: 'recognition' };
 
 /**
- * Open Transcription with the choices of Steps 2.1 and 3.1 made from PollisATR: of the models of each task marked
+ * Open Transcription with the choices of Steps 3.1 and 4.1 made from PollisATR: of the models of each task marked
  * `ported`, the published ones the panel's TOML has a choice for, then those Seshat.jl fine-tuned whose file is on this
  * computer, then Load. Without PollisATR, the choices of the TOML.
  */

@@ -21,7 +21,7 @@ const FINE_TUNE_LAYOUT_PANEL: IScaffoldPanel = {
 	html: () => getFineTuneLayoutHtml(FINETUNELAYOUT_METADATA.fineTuneLayout),
 };
 
-/** Open Fine-Tune a Layout Model with the choices of Steps 2.1 and 5 made from PollisATR, as Transcription's Steps 2.1 and 3.1. */
+/** Open Fine-Tune a Layout Model with the choices of Steps 2.1 and 5 made from PollisATR, as Transcription's Steps 3.1 and 4.1. */
 export function openFineTuneLayout(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
 	return openWithPortedModels(accessor, FINE_TUNE_LAYOUT_PANEL, getFineTuneLayoutHtml, { segmenter: 'segmentation', recogniser: 'recognition' }, inputs);
 }

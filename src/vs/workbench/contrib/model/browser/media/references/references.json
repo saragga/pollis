@@ -12281,6 +12281,52 @@
 			"open_access": true
 		},
 		{
+			"key": "CLZWZ...2026a",
+			"type": "misc",
+			"title": "PaddleOCR-VL-1.8: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing",
+			"authors": [
+				"Cui, Cheng",
+				"Liu, Zhichao",
+				"Zhang, Yubo",
+				"Wang, Mengjie",
+				"Zhuang, Jiyu",
+				"Huang, Yizhan",
+				"Zhou, Changda",
+				"Fu, Yannian",
+				"Xie, Qunyi",
+				"Ma, Xiaolong",
+				"Zhang, Hongbin",
+				"Yang, Yi",
+				"Jia, Lei"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2612.04209",
+			"arxiv": "2612.04209",
+			"openalex": "W7242437651",
+			"url": "https://arxiv.org/abs/2612.04209",
+			"oa_url": "https://arxiv.org/pdf/2612.04209",
+			"abstract": "PaddleOCR-VL-1.8 keeps the two-stage design and the 0.9B recognition model of the PaddleOCR-VL series and targets the errors that remain: layout mistakes on photographed and deformed pages, and long-tail content the recognizer rarely sees. Its new layout model, PP-DocLayoutV4, predicts quadrilateral boxes, estimates page geometry for rectification and orders elements by jointly modeling successor and precedence relations. The recognition data are rebuilt around rare characters, ethnic-minority scripts, complex tables and formulas through decontaminated mining, consensus labeling, targeted synthesis and error-driven iteration. PaddleOCR-VL-1.8 scores 97.44 on OmniDocBench v1.6, 94.67 on Real5-OmniDocBench, 91.02 on the 17-language MDPBench and 91.18 on Wild-OmniDocBench, the highest among the specialized OCR models and general-purpose multimodal models we evaluate. It also ranks first on in-house tests of tables, ancient books, rare characters, text lines and text detection, reaches 0.868 (1-CER) on CMLOCRBench, eight Chinese ethnic-minority languages (strongest baseline 0.703), and parses 4.34 pages per second on a single A100 GPU, the fastest among the systems we time.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"document parsing",
+				"document image recognition",
+				"layout analysis",
+				"table recognition",
+				"ancient texts",
+				"text line detection",
+				"inference speed",
+				"language coverage"
+			],
+			"keywords_source": "openalex",
+			"source": "datacite",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "CM2008a",
 			"type": "article",
 			"title": "Panel Data Econometrics in R: The plm Package",
@@ -39388,6 +39434,51 @@
 			"open_access": false
 		},
 		{
+			"key": "LMCZS...2026a",
+			"type": "misc",
+			"title": "How Far Is Document Parsing from Solved? PureDocBench: A Source-Traceable Benchmark across Clean, Degraded, and Real-World Settings",
+			"authors": [
+				"Li, Zhiheng",
+				"Ma, Zongyang",
+				"Chen, Jiaxian",
+				"Zhang, Jianing",
+				"Su, Zhaolong",
+				"Zhang, Yutong",
+				"Yu, Zhiyin",
+				"Liu, Ruiqi",
+				"Lv, Xiaolei",
+				"Li, Bo",
+				"Gao, Jun",
+				"Zhang, Ziqi",
+				"Yuan, Chunfeng",
+				"Li, Bing",
+				"Hu, Weiming"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2605.07492",
+			"openalex": "W7160871715",
+			"url": "https://arxiv.org/abs/2605.07492",
+			"abstract": "Document parsing models are improving rapidly, but existing benchmarks are still insufficient for a comprehensive evaluation of their capabilities. We introduce PureDocBench, a benchmark with 10 domains, 66 subcategories, and 1,475 pages. Each page has matched Clean, Digital, and Real versions, covering clean renders, simulated degradation, and real capture or sharing conditions. The resulting 4,425 images have source-derived annotations for text, formulas, tables, and reading order, checked through automated validation and human review. Keeping page content and annotations fixed allows direct comparisons across image conditions. We evaluate 58 models, including pipeline-based parsers, end-to-end parsers, and general vision-language models. The best three-track average score is 79.69 out of 100, and the mean across models is 63.84. Scores drop by 3.34 points on Digital and 11.61 points on Real on average, relative to Clean. TeleOCR leads on Clean, GLM-5.3-Flash on Digital, and Gemini 3.6 Flash on Real. The benchmark dataset, source documents, generation tools, and evaluation code are publicly available at https://github.com/zhihengli-casia/PureDocBench.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"document parsing",
+				"benchmark dataset",
+				"reading order",
+				"vision-language models",
+				"document image recognition",
+				"model evaluation"
+			],
+			"keywords_source": "openalex",
+			"source": "arxiv",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true,
+			"note": "arXiv:2605.07492; the benchmark is zhihengli-casia/puredocbench on GitHub and Hugging Face, data CC BY 4.0"
+		},
+		{
 			"key": "LMGZB...2026a",
 			"type": "misc",
 			"title": "On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents",
@@ -40668,6 +40759,44 @@
 			"url": "https://proceedings.neurips.cc/paper/2017/hash/68a9750337a418a86fe06c1991a1d64c-Abstract.html",
 			"legacy_key": "lowe2017",
 			"source": "manual",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "LWYCB2020a",
+			"type": "article",
+			"title": "Real-Time Scene Text Detection with Differentiable Binarization",
+			"authors": [
+				"Liao, Minghui",
+				"Wan, Zhaoyi",
+				"Yao, Cong",
+				"Chen, Kai",
+				"Bai, Xiang"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"journal": "Proceedings of the AAAI Conference on Artificial Intelligence",
+			"volume": "34",
+			"number": "7",
+			"pages": "11474--11481",
+			"issn": "2374-3468",
+			"doi": "10.1609/aaai.v34i07.6812",
+			"openalex": "W2998621280",
+			"url": "https://doi.org/10.1609/aaai.v34i07.6812",
+			"oa_url": "https://doi.org/10.1609/aaai.v34i07.6812",
+			"abstract": "Recently, segmentation-based methods are quite popular in scene text detection, as the segmentation results can more accurately describe scene text of various shapes such as curve text. However, the post-processing of binarization is essential for segmentation-based detection, which converts probability maps produced by a segmentation method into bounding boxes/regions of text. In this paper, we propose a module named Differentiable Binarization (DB), which can perform the binarization process in a segmentation network. Optimized along with a DB module, a segmentation network can adaptively set the thresholds for binarization, which not only simplifies the post-processing but also enhances the performance of text detection. Based on a simple segmentation network, we validate the performance improvements of DB on five benchmark datasets, which consistently achieves state-of-the-art results, in terms of both detection accuracy and speed. In particular, with a light-weight backbone, the performance improvements by DB are significant so that we can look for an ideal tradeoff between detection accuracy and efficiency. Specifically, with a backbone of ResNet-18, our detector achieves an F-measure of 82.8, running at 62 FPS, on the MSRA-TD500 dataset. Code is available at: https://github.com/MhLiao/DB.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"scene text detection",
+				"adaptive thresholding",
+				"real-time detection",
+				"lightweight backbone",
+				"post-processing"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-09",
 			"checked": false,
 			"open_access": true
 		},
@@ -49261,6 +49390,60 @@
 			"retrieved": "2026-11-26",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "OQZZZ...2025a",
+			"type": "inproceedings",
+			"title": "OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations",
+			"authors": [
+				"Ouyang, Linke",
+				"Qu, Yuan",
+				"Zhou, Hongbin",
+				"Zhu, Jiawei",
+				"Zhang, Rui",
+				"Lin, Qunshu",
+				"Wang, Bin",
+				"Zhao, Zhiyuan",
+				"Jiang, Man",
+				"Zhao, Xiaomeng",
+				"Shi, Jin",
+				"Wu, Fan",
+				"Chu, Pei",
+				"Liu, Minghao",
+				"Li, Zhenxiang",
+				"Xu, Chao",
+				"Zhang, Bo",
+				"Shi, Botian",
+				"Tu, Zhongying",
+				"He, Conghui"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2025,
+			"booktitle": "2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+			"publisher": "IEEE",
+			"pages": "24838--24848",
+			"doi": "10.1109/cvpr52734.2025.02313",
+			"openalex": "W4413145313",
+			"url": "https://doi.org/10.1109/cvpr52734.2025.02313",
+			"oa_url": "https://arxiv.org/pdf/2412.07626",
+			"abstract": "Document content extraction is a critical task in computer vision, underpinning the data needs of large language models (LLMs) and retrieval-augmented generation (RAG) systems. Despite recent progress, current document parsing methods have not been fairly and comprehensively evaluated due to the narrow coverage of document types and the simplified, unrealistic evaluation procedures in existing benchmarks. To address these gaps, we introduce OmniDocBench, a novel benchmark featuring high-quality annotations across nine document sources, including academic papers, textbooks, and more challenging cases such as handwritten notes and densely typeset newspapers. OmniDocBench supports flexible, multi-level evaluations—ranging from an end-to-end assessment to the task-specific and attribute-based analysis—using 19 layout categories and 15 attribute labels. We conduct a thorough evaluation of both pipeline-based methods and end-to-end vision-language models, revealing their strengths and weaknesses across different document types. OmniDocBench sets a new standard for the fair, diverse, and fine-grained evaluation in document parsing. Dataset and code are available at https://github.com/opendatalab/OmniDocBench.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"benchmark dataset",
+				"vision-language models",
+				"handwritten notes",
+				"academic papers",
+				"newspapers",
+				"large language models",
+				"retrieval-augmented generation"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true,
+			"note": "arXiv:2412.07626; the benchmark is opendatalab/OmniDocBench on GitHub and Hugging Face"
 		},
 		{
 			"key": "OSC2015a",
@@ -69040,6 +69223,46 @@
 			"open_access": true
 		},
 		{
+			"key": "ZLXWW...2024a",
+			"type": "inproceedings",
+			"title": "DETRs Beat YOLOs on Real-time Object Detection",
+			"authors": [
+				"Zhao, Yian",
+				"Lv, Wenyu",
+				"Xu, Shangliang",
+				"Wei, Jinman",
+				"Wang, Guanzhong",
+				"Dang, Qingqing",
+				"Liu, Yi",
+				"Chen, Jie"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"booktitle": "2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+			"publisher": "IEEE",
+			"pages": "16965--16974",
+			"doi": "10.1109/CVPR52733.2024.01605",
+			"arxiv": "2304.08069",
+			"openalex": "W4402754006",
+			"url": "https://doi.org/10.1109/CVPR52733.2024.01605",
+			"oa_url": "https://arxiv.org/pdf/2304.08069",
+			"abstract": "The YOLO series has become the most popular framework for real-time object detection due to its reasonable trade-off between speed and accuracy. However, we observe that the speed and accuracy of YOLOs are negatively affected by the NMS. Recently, end-to-end Transformer-based detectors (DETRs) have provided an alternative to eliminating NMS. Nevertheless, the high computational cost limits their practicality and hinders them from fully exploiting the advantage of excluding NMS. In this paper, we propose the Real-Time DEtection TRansformer (RT-DETR), the first real-time end-to-end object detector to our best knowledge that addresses the above dilemma. We build RT-DETR in two steps, drawing on the advanced DETR: first we focus on maintaining accuracy while improving speed, followed by maintaining speed while improving accuracy. Specifically, we design an efficient hybrid encoder to expeditiously process multi-scale features by decoupling intra-scale interaction and cross-scale fusion to improve speed. Then, we propose the uncertainty-minimal query selection to provide high-quality initial queries to the decoder, thereby improving accuracy. In addition, RT-DETR supports flexible speed tuning by adjusting the number of decoder layers to adapt to various scenarios without retraining. Our RT-DETR-R50 / R101 achieves 53.1% / 54.3% AP on COCO and 108 / 74 FPS on T4 GPU, outperforming previously advanced YOLOs in both speed and accuracy. We also develop scaled RT-DETRs that outperform the lighter YOLO detectors (S and M models). Furthermore, RT-DETR-R50 outperforms DINO-R50 by 2.2% AP in accuracy and about 21 times in FPS. After pre-training with Objects365, RT-DETR-R50 / R101 achieves 55.3% / 56.2% AP. The project page: https://zhao-yian.github.io/RTDETR.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"real-time object detection",
+				"RT-DETR",
+				"multi-scale feature fusion",
+				"query selection",
+				"speed-accuracy trade-off"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "ZM1998a",
 			"type": "techreport",
 			"title": "A C++ Programme for Global Optimization",
@@ -69412,6 +69635,45 @@
 			"open_access": true
 		},
 		{
+			"key": "ZSLLW...2021a",
+			"type": "inproceedings",
+			"title": "Deformable DETR: Deformable Transformers for End-to-End Object Detection",
+			"authors": [
+				"Zhu, Xizhou",
+				"Su, Weijie",
+				"Lu, Lewei",
+				"Li, Bin",
+				"Wang, Xiaogang",
+				"Dai, Jifeng"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"booktitle": "International Conference on Learning Representations (ICLR)",
+			"doi": "10.48550/arXiv.2010.04159",
+			"arxiv": "2010.04159",
+			"openalex": "W3092462694",
+			"url": "https://openreview.net/forum?id=gZ9hCDWe6ke",
+			"oa_url": "https://arxiv.org/pdf/2010.04159",
+			"abstract": "DETR has been recently proposed to eliminate the need for many hand-designed components in object detection while demonstrating good performance. However, it suffers from slow convergence and limited feature spatial resolution, due to the limitation of Transformer attention modules in processing image feature maps. To mitigate these issues, we proposed Deformable DETR, whose attention modules only attend to a small set of key sampling points around a reference. Deformable DETR can achieve better performance than DETR (especially on small objects) with 10 times less training epochs. Extensive experiments on the COCO benchmark demonstrate the effectiveness of our approach. Code is released at https://github.com/fundamentalvision/Deformable-DETR.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"Deformable DETR",
+				"deformable transformer",
+				"object detection",
+				"end-to-end detection",
+				"deformable attention",
+				"small object detection",
+				"convergence rate",
+				"feature resolution"
+			],
+			"keywords_source": "openalex",
+			"source": "manual",
+			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "ZSTME...2025a",
 			"type": "article",
 			"title": "Efficient Symbolic Computation via Hash Consing",
@@ -69623,6 +69885,56 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "ZWLZD...2026a",
+			"type": "misc",
+			"title": "PP-OCRv6: From 1.5M to 34.5M Parameters, Surpassing Billion-Scale VLMs on OCR Tasks",
+			"authors": [
+				"Zhang, Yubo",
+				"Wang, Xueqing",
+				"Lin, Manhui",
+				"Zhang, Yue",
+				"Deng, Penglongyi",
+				"Sun, Ting",
+				"Gao, Tingquan",
+				"Zhang, Zelun",
+				"Liu, Jiaxuan",
+				"Zhou, Changda",
+				"Liu, Hongen",
+				"Liang, Suyin",
+				"Cui, Cheng",
+				"Liu, Yi",
+				"Yu, Dianhai",
+				"Ma, Yanjun"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2606.13108",
+			"openalex": "W7164492717",
+			"url": "https://arxiv.org/abs/2606.13108",
+			"oa_url": "https://arxiv.org/pdf/2606.13108",
+			"abstract": "Vision-Language Models (VLMs) have achieved impressive results on general vision-language tasks, yet they suffer from hallucination, imprecise localization, and prohibitive computational cost when applied to dedicated OCR scenarios. This paper presents PP-OCRv6, a lightweight OCR system that combines architectural innovation with data-centric optimization. PP-OCRv6 redesigns the backbone, detection neck, and recognition neck around a unified MetaFormer-style building block with structural reparameterization, decoupling spatial token mixing from channel mixing and supporting both tasks through task-specific stride configurations. Three model tiers (medium, small, tiny) share the same block primitives, covering deployment scenarios from server to edge. On our in-house benchmarks, PP-OCRv6_medium achieves 83.2% recognition accuracy and 86.2% detection Hmean, outperforming PP-OCRv5_server by +5.1% and +4.6% respectively while surpassing Qwen3-VL-235B, GPT-5.5, and Gemini-3.1-Pro with orders of magnitude fewer parameters. The tiny tier achieves 3.9× faster inference than PP-OCRv5_mobile on Intel Xeon CPU while maintaining comparable accuracy.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"optical character recognition",
+				"vision-language models",
+				"lightweight models",
+				"MetaFormer",
+				"structural re-parameterization",
+				"text detection",
+				"text recognition",
+				"model compression",
+				"edge deployment",
+				"hallucinations"
+			],
+			"keywords_source": "openalex",
+			"source": "datacite",
+			"retrieved": "2026-12-09",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -72741,6 +73053,12 @@
 			"count": 38,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "CLZWZ...2026a",
+			"count": 0,
+			"source": "openalex",
+			"date": "2026-12-09"
 		},
 		{
 			"key": "CM2018a",
@@ -79091,6 +79409,12 @@
 			"date": "2026-10-31"
 		},
 		{
+			"key": "LMCZS...2026a",
+			"count": 17,
+			"source": "openalex",
+			"date": "2026-12-09"
+		},
+		{
 			"key": "LMIGK...2023a",
 			"count": 51,
 			"source": "crossref",
@@ -79383,6 +79707,12 @@
 			"count": 189,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "LWYCB2020a",
+			"count": 1120,
+			"source": "openalex",
+			"date": "2026-12-09"
 		},
 		{
 			"key": "LY1975a",
@@ -81147,6 +81477,18 @@
 			"count": 64,
 			"source": "openalex",
 			"date": "2026-11-26"
+		},
+		{
+			"key": "OQZZZ...2025a",
+			"count": 53,
+			"source": "crossref",
+			"date": "2026-12-09"
+		},
+		{
+			"key": "OQZZZ...2025a",
+			"count": 347,
+			"source": "openalex",
+			"date": "2026-12-09"
 		},
 		{
 			"key": "OSC2015a",
@@ -85859,6 +86201,12 @@
 			"date": "2026-11-07"
 		},
 		{
+			"key": "ZLXWW...2024a",
+			"count": 8710,
+			"source": "openalex",
+			"date": "2026-12-09"
+		},
+		{
 			"key": "ZMA2005a",
 			"count": 1341,
 			"source": "crossref",
@@ -85899,6 +86247,12 @@
 			"count": 243,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "ZSLLW...2021a",
+			"count": 9973,
+			"source": "openalex",
+			"date": "2026-12-09"
 		},
 		{
 			"key": "ZT1987a",
@@ -85953,6 +86307,12 @@
 			"count": 23,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "ZWLZD...2026a",
+			"count": 26,
+			"source": "openalex",
+			"date": "2026-12-09"
 		},
 		{
 			"key": "ZWZZ2016a",
@@ -86175,6 +86535,11 @@
 				"GCR2023a",
 				"BA2022a",
 				"LZHZW...2022a",
+				"ZWLZD...2026a",
+				"CLZWZ...2026a",
+				"ZLXWW...2024a",
+				"ZSLLW...2021a",
+				"LWYCB2020a",
 				"Smi2007a",
 				"Smi2009a"
 			]
@@ -87377,6 +87742,7 @@
 				"PCVCC...2026a",
 				"Kie2026a",
 				"GCR2023a",
+				"ZWLZD...2026a",
 				"CPVCC...2024a",
 				"GFGS2006a",
 				"HCHYL2020a",
@@ -89812,15 +90178,22 @@
 				"GCR2023a",
 				"BA2022a",
 				"LZHZW...2022a",
+				"ZWLZD...2026a",
+				"LWYCB2020a",
+				"CLZWZ...2026a",
 				"CPVCC...2024a",
 				"CK2026a",
 				"Tor2025a",
 				"KH2021b",
 				"NDL2022a",
+				"LMCZS...2026a",
+				"OQZZZ...2025a",
 				"GFGS2006a",
 				"HS1997a",
 				"Kie2020a",
 				"MHCCC...2026a",
+				"ZLXWW...2024a",
+				"ZSLLW...2021a",
 				"Hau2015a",
 				"Whi2026a"
 			]
