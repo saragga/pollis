@@ -478,7 +478,10 @@ typeface of print that Tesseract and HTR-United count as a script of its own. Th
 family of each line, and \dcite{Tor2025a}{Torres Aguilar (2025)} those of the collections that make up TRIDIS; Tesseract and
 HTR-United record none. Hebrew comes twice, as Yiddish writes it, with its vowels, and as Hebrew writes it, with its
 consonants only; the models and datasets of the two are the same. Gothic is the alphabet of the Gothic language, not
-the Gothic families of Latin script.
+the Gothic families of Latin script. Under Arabic come the scripts of Arabic manuscripts, as \dcite{Gac2009a}{Gacek (2009)} names them;
+no model or Tesseract records them, and of the datasets of HTR-United, two say in their descriptions that they are in
+Maghribi scripts: RASAM 1 and TariMa. Egyptian Hieratic and Egyptian Demotic are the cursive forms of Egyptian
+writing, Hieratic of the hieroglyphs, Demotic, from the 7th century BCE, of Hieratic.
 
 {\small\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{34mm}*{5}{>{\raggedleft\arraybackslash}p{16mm}}@{}}
@@ -492,7 +495,7 @@ the Gothic families of Latin script.
   \textbf{langdata\_\allowbreak lstm Texts} & \textbf{HTR-United} \\
 \midrule
 \endhead
-\multicolumn{7}{@{}l}{\textbf{1. Left-to-Right True Alphabets}} \\
+\multicolumn{7}{@{}l}{\textbf{Left-to-Right True Alphabets}} \\
 Latin & Left to right & 9 & 7 & 65 & 65 & 119 \\
 \quad Caroline & & 1 & 1 & -- & -- & -- \\
 \quad Praegothica & & 1 & 1 & -- & -- & -- \\
@@ -512,19 +515,34 @@ Coptic & Left to right & -- & -- & -- & -- & -- \\
 Gothic & Left to right & -- & -- & -- & -- & -- \\
 Runic & Left to right & -- & -- & -- & -- & -- \\
 Mongolian & Top to bottom & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{2. Right-to-Left True Alphabets}} \\
+\multicolumn{7}{@{}l}{\textbf{Right-to-Left True Alphabets}} \\
 Hebrew (Yiddish) & Right to left & 2 & 2 & 2 & 2 & 1 \\
 Etruscan & Right to left & -- & -- & -- & -- & -- \\
 Thaana & Right to left & 1 & 1 & 1 & 1 & -- \\
-\multicolumn{7}{@{}l}{\textbf{3. Right-to-Left Consonantal Alphabets}} \\
+\multicolumn{7}{@{}l}{\textbf{Right-to-Left Consonantal Alphabets}} \\
 Arabic & Right to left & 2 & 2 & 6 & 7 & 5 \\
+\quad Hijazi & & -- & -- & -- & -- & -- \\
+\quad Early Abbasid & & -- & -- & -- & -- & -- \\
+\quad New Abbasid Style & & -- & -- & -- & -- & -- \\
+\quad Naskh & & -- & -- & -- & -- & -- \\
+\quad Thuluth & & -- & -- & -- & -- & -- \\
+\quad Muhaqqaq & & -- & -- & -- & -- & -- \\
+\quad Rayhan & & -- & -- & -- & -- & -- \\
+\quad Tawqi' & & -- & -- & -- & -- & -- \\
+\quad Riqa' & & -- & -- & -- & -- & -- \\
+\quad Nasta'liq & & -- & -- & -- & -- & -- \\
+\quad Ruq'ah & & -- & -- & -- & -- & -- \\
+\quad Maghribi & & -- & -- & -- & -- & 2 \\
+\quad Andalusi & & -- & -- & -- & -- & -- \\
+\quad Sudani & & -- & -- & -- & -- & -- \\
+\quad Bihari & & -- & -- & -- & -- & -- \\
 Hebrew & Right to left & 2 & 2 & 2 & 2 & 1 \\
 Syriac & Right to left & 2 & 2 & 1 & 1 & 2 \\
 Aramaic & Right to left & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{4. Featural Alphabets}} \\
+\multicolumn{7}{@{}l}{\textbf{Featural Alphabets}} \\
 Hangul & Left to right or top to bottom & 1 & 1 & 1 & 1 & -- \\
-\multicolumn{7}{@{}l}{\textbf{5. Alphasyllabaries}} \\
-\multicolumn{7}{@{}l}{\textit{5.1 Brahmic Scripts}} \\
+\multicolumn{7}{@{}l}{\textbf{Alphasyllabaries}} \\
+\multicolumn{7}{@{}l}{\textit{Brahmic Scripts}} \\
 Devanagari & Left to right & 1 & 1 & 4 & 5 & 2 \\
 Gujarati & Left to right & 1 & 1 & 1 & 1 & -- \\
 Gurmukhi & Left to right & 1 & 1 & 1 & 1 & -- \\
@@ -541,24 +559,26 @@ Burmese & Left to right & 1 & 1 & 1 & 1 & -- \\
 Khmer & Left to right & 1 & 1 & 1 & 1 & -- \\
 Tibetan & Left to right & 1 & 1 & 2 & 2 & -- \\
 Baybayin & Left to right & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textit{5.2 Ethiopic}} \\
+\multicolumn{7}{@{}l}{\textit{Ethiopic}} \\
 Ethiopic (Ge'ez) & Left to right & 2 & 2 & 2 & 2 & -- \\
-\multicolumn{7}{@{}l}{\textbf{6. Syllabaries}} \\
+\multicolumn{7}{@{}l}{\textbf{Syllabaries}} \\
 Hiragana & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
 Katakana & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
 Linear A & Left to right & -- & -- & -- & -- & -- \\
 Linear B & Left to right & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{7. Logographic (Morphosyllabic)}} \\
+\multicolumn{7}{@{}l}{\textbf{Logographic (Morphosyllabic)}} \\
 Traditional Chinese & Left to right or top to bottom & 2 & 2 & 1 & 1 & 1 \\
 Simplified Chinese & Left to right or top to bottom & 2 & 2 & 1 & 1 & -- \\
 Kanji & Left to right or top to bottom & 4 & 4 & 1 & 1 & -- \\
-\multicolumn{7}{@{}l}{\textbf{8. Logoconsonantal}} \\
+\multicolumn{7}{@{}l}{\textbf{Logoconsonantal}} \\
 Egyptian Hieroglyphs & Right to left, left to right or top to bottom & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{9. Logosyllabic}} \\
+Egyptian Hieratic & Right to left & -- & -- & -- & -- & -- \\
+Egyptian Demotic & Right to left & -- & -- & -- & -- & -- \\
+\multicolumn{7}{@{}l}{\textbf{Logosyllabic}} \\
 Mesopotamian Cuneiform & Left to right & -- & -- & -- & 1 & -- \\
 Zapotec & -- & -- & -- & -- & -- & -- \\
 Maya & In pairs of columns & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{10. Pictographic}} \\
+\multicolumn{7}{@{}l}{\textbf{Pictographic}} \\
 Proto-Cuneiform & -- & -- & -- & -- & -- & -- \\
 Aztec (Nahuatl) & -- & -- & -- & -- & -- & -- \\
 Olmec & -- & -- & -- & -- & -- & -- \\
@@ -2976,6 +2996,7 @@ reading order to keep them apart.
 \dref{DS1979a}{Dawid, A.\,P. and Skene, A.\,M. (1979). Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm. \emph{Applied Statistics} 28(1), 20--28. \ddoi{10.2307/2346806}}
 \dref{Der2003a}{Derolez, A. (2003). \emph{The Palaeography of Gothic Manuscript Books: From the Twelfth to the Early Sixteenth Century}. Cambridge Studies in Palaeography and Codicology, 9. Cambridge: Cambridge University Press.}
 \dref{Fis1997a}{Fiscus, J.\,G. (1997). A post-processing system to yield reduced word error rates: Recognizer Output Voting Error Reduction (ROVER). In \emph{1997 IEEE Workshop on Automatic Speech Recognition and Understanding Proceedings}, 347--354. IEEE. \ddoi{10.1109/ASRU.1997.659110}}
+\dref{Gac2009a}{Gacek, A. (2009). \emph{Arabic Manuscripts: A Vademecum for Readers}. Handbook of Oriental Studies, Section 1, 98. Leiden: Brill. \ddoi{10.1163/ej.9789004170360.i-350}}
 \dref{GC2024b}{Gabay, S. and Clérice, T. (2024). CATMuS-Print [Large]. Recognition model trained with Kraken, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.10592716}}
 \dref{GCR2023a}{Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). \emph{Journal of Data Mining and Digital Humanities}, 2023(Dataset). \ddoi{10.46298/jdmdh.6492}}
 \dref{GFGS2006a}{Graves, A., Fernández, S., Gomez, F. and Schmidhuber, J. (2006). Connectionist Temporal Classification: Labelling Unsegmented Sequence Data with Recurrent Neural Networks. In \emph{Proceedings of the 23rd International Conference on Machine Learning}, 369--376. ACM Press. \ddoi{10.1145/1143844.1143891}}

@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../nls.js';
+import { collapsiblePaneCss } from '../../../compose/browser/compareShared.js';
 import { htmlEsc } from './scaffoldParts.js';
 import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript } from './webviewPager.js';
 import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
@@ -102,16 +103,18 @@ export interface ICatalogueRow {
 }
 
 /**
- * A row of the overview: a heading over the rows after it, across the table (`level` 2 for a heading under another),
- * or a row of cells, by the ids of the overview's columns; with `parent`, shown under that row once it is opened.
+ * A row of the overview: a heading across the table, or a row of cells, by the ids of the overview's columns. With
+ * `parent`, a heading's or a row's id, it is shown under that row once it is opened, indented one step further; a
+ * heading or a row with rows under it opens and closes them.
  */
 export interface ICatalogueOverviewRow {
 	readonly id: string;
 	readonly heading?: string;
-	readonly level?: number;
 	readonly hint?: string;
 	readonly cells?: Readonly<Record<string, ICatalogueCell>>;
 	readonly parent?: string;
+	/** Opened when the overview is first drawn, for a row with rows under it; closed otherwise. */
+	readonly open?: boolean;
 }
 
 /** The overview of a catalogue, the table before its own: the heading of its pane, and its columns. */
@@ -203,7 +206,8 @@ export interface ICataloguePage {
 	};
 }
 
-const CATALOGUE_CSS = `
+/** The style of a catalogue, with that of its panes, the overview's and the table's, when it has an overview. */
+const CATALOGUE_CSS = `${collapsiblePaneCss}
 		.catalogue button.link, .pager button.link { color: var(--vscode-textLink-foreground); cursor: pointer; background: none; border: none; padding: 0; font: inherit; text-align: inherit; }
 		.catalogue button.link:hover, .pager button.link:hover { text-decoration: underline; }
 		.pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); }
@@ -254,9 +258,9 @@ const CATALOGUE_CSS = `
 		.catalogue table.overview { margin-top: 0; }
 		.catalogue .overviewLegend { font-size: 12px; color: var(--vscode-descriptionForeground); margin: 12px 0 0 0; }
 		.catalogue tr.overviewHeading td { font-weight: 600; font-size: 12px; padding-top: 14px; }
-		.catalogue tr.overviewHeading.sub td { padding-left: 20px; color: var(--vscode-descriptionForeground); }
-		.catalogue tr.overviewRow td.titleCell { padding-left: 28px; font-size: 12px; }
-		.catalogue tr.overviewRow.child td.titleCell { padding-left: 48px; font-weight: normal; }
+		.catalogue tr.overviewHeading.sub td { color: var(--vscode-descriptionForeground); }
+		.catalogue tr.overviewRow td.titleCell { font-size: 12px; }
+		.catalogue tr.overviewRow.child td.titleCell { font-weight: normal; }
 		.catalogue button.open { margin: 0 4px 0 -22px; padding: 0 2px; line-height: 0; vertical-align: middle; cursor: pointer; background: none; border: none; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
 		.catalogue button.open svg { width: 14px; height: 14px; transition: transform 0.15s; }
 		.catalogue button.open[aria-expanded="false"] svg { transform: rotate(-90deg); }
@@ -492,6 +496,8 @@ const CATALOGUE_JS = `
 	const CHEVRON = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg>';
 	let overview = [];
 	const openedRows = new Set();
+	// The rows seen already, so that a row opened at first is not opened again when the rows come again
+	const seenRows = new Set();
 	function overviewCell(column, cell) {
 		if (!cell || !cell.filter) {
 			return cellElement(column, cell);
@@ -502,6 +508,17 @@ const CATALOGUE_JS = `
 		button.dataset.showValue = cell.filter.value;
 		button.title = cell.hint || OVERVIEW.filterHint;
 		return td;
+	}
+	// The chevron that opens or closes the rows under a row, at the start of its first cell
+	function openButton(id) {
+		const opened = openedRows.has(id);
+		const open = element('button', 'open');
+		open.innerHTML = CHEVRON;
+		open.dataset.open = id;
+		open.title = opened ? OVERVIEW.closeHint : OVERVIEW.openHint;
+		open.setAttribute('aria-label', open.title);
+		open.setAttribute('aria-expanded', String(opened));
+		return open;
 	}
 	function drawOverview() {
 		const body = document.getElementById('overviewRows');
@@ -514,30 +531,43 @@ const CATALOGUE_JS = `
 		for (const column of OVERVIEW.columns) {
 			top.appendChild(element('th', column.kind === 'number' ? 'number' : '', column.label)).title = column.hint;
 		}
+		const byId = new Map(overview.map(row => [row.id, row]));
 		const parents = new Set(overview.filter(row => row.parent).map(row => row.parent));
+		for (const row of overview) {
+			if (!seenRows.has(row.id)) {
+				seenRows.add(row.id);
+				if (row.open) { openedRows.add(row.id); }
+			}
+		}
+		// A row is shown when every row above it is opened, indented a step for each
+		function ancestors(row) {
+			const above = [];
+			for (let parent = row.parent; parent && byId.has(parent); parent = byId.get(parent).parent) { above.push(parent); }
+			return above;
+		}
 		body.textContent = '';
 		for (const row of overview) {
-			if (row.parent && !openedRows.has(row.parent)) {
+			const above = ancestors(row);
+			if (!above.every(id => openedRows.has(id))) {
 				continue;
 			}
+			const indent = (parents.has(row.id) || row.heading === undefined ? 28 : 8) + 20 * above.length + 'px';
 			if (row.heading !== undefined) {
-				const heading = body.appendChild(element('tr', 'overviewHeading' + (row.level === 2 ? ' sub' : ''))).appendChild(element('td', '', row.heading));
+				const heading = body.appendChild(element('tr', 'overviewHeading' + (above.length ? ' sub' : ''))).appendChild(element('td', '', row.heading));
 				heading.colSpan = OVERVIEW.columns.length;
+				heading.style.paddingLeft = indent;
 				if (row.hint) { heading.title = row.hint; }
+				if (parents.has(row.id)) { heading.insertBefore(openButton(row.id), heading.firstChild); }
 				continue;
 			}
-			const tr = body.appendChild(element('tr', 'overviewRow' + (row.parent ? ' child' : '')));
+			// Bold unless it is under a row of cells, as a script family under its script
+			const underRow = !!row.parent && byId.has(row.parent) && byId.get(row.parent).heading === undefined;
+			const tr = body.appendChild(element('tr', 'overviewRow' + (underRow ? ' child' : '')));
 			OVERVIEW.columns.forEach((column, index) => {
 				const td = tr.appendChild(overviewCell(column, row.cells && row.cells[column.id]));
-				if (index === 0 && parents.has(row.id)) {
-					const opened = openedRows.has(row.id);
-					const open = element('button', 'open');
-					open.innerHTML = CHEVRON;
-					open.dataset.open = row.id;
-					open.title = opened ? OVERVIEW.closeHint : OVERVIEW.openHint;
-					open.setAttribute('aria-label', open.title);
-					open.setAttribute('aria-expanded', String(opened));
-					td.insertBefore(open, td.firstChild);
+				if (index === 0) {
+					td.style.paddingLeft = indent;
+					if (parents.has(row.id)) { td.insertBefore(openButton(row.id), td.firstChild); }
 				}
 			});
 		}

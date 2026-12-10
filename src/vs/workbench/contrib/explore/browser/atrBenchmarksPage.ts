@@ -18,7 +18,6 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { ATR_BENCHMARKS_COMMAND_ID, ATR_TASKS, IAtrBenchmark, IAtrBenchmarkTables, IAtrLeaderboard, IAtrMetric } from '../../compose/common/atrBenchmarks.js';
-import { compareCss } from '../../compose/browser/compareShared.js';
 import { citedAuthors, IReference, ReferenceLibrary } from '../../model/browser/common/referenceLibrary.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
@@ -314,7 +313,7 @@ function pageHtml(rows: number): string {
 		title: localize('atrBenchmarks.title', "ATR Benchmarks"),
 		omitPoweredBy: true,
 		introHtml: htmlEsc(intro),
-		extraCss: `${compareCss}
+		extraCss: `
 		.container { max-width: none; }
 		div.catalogue { margin-bottom: 32px; }
 		/* The benchmarks centred in their columns, as the models of ATR Models; headings and tags on one line */

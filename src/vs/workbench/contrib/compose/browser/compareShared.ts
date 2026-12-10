@@ -432,6 +432,19 @@ export function compareSharedText() {
 /** The strings a page gives the parts it shares: those of both pages, and a few of its own. */
 type CompareText = ReturnType<typeof compareSharedText> & { readonly noLocal: string; readonly noItems: string; readonly standardHint: string; readonly chartsHint: string };
 
+/**
+ * The collapsible panes of Pollis's pages, the same on all: a heading in the colour of links, underlined under the
+ * pointer, with a chevron that points down when the pane is open and right when it is closed.
+ */
+export const collapsiblePaneCss = `
+		.illus-section { margin: 0 0 20px 0; }
+		.illus-toggle { display: flex; align-items: center; gap: 6px; background: transparent; border: none; color: var(--vscode-textLink-foreground); font-size: 13px; font-family: var(--vscode-font-family); cursor: pointer; padding: 0 0 6px 0; user-select: none; }
+		.illus-toggle:hover { text-decoration: underline; }
+		.illus-chevron { display: inline-flex; align-items: center; transition: transform 0.15s; flex-shrink: 0; }
+		.illus-section.collapsed .illus-chevron { transform: rotate(-90deg); }
+		.illus-section.collapsed .illus-body { display: none; }
+		.illus-body { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 6px; padding: 16px 20px; overflow-x: auto; }`;
+
 /** The style of both pages. */
 export const compareCss = `
 		* { box-sizing: border-box; }
@@ -440,13 +453,7 @@ export const compareCss = `
 		.step-head .link { font-size: 12px; }
 		h3.part { font-size: 14px; font-weight: 600; margin: 24px 0 4px 0; }
 		.setHint { margin: 6px 0 0 0; }
-		.illus-section { margin: 0 0 20px 0; }
-		.illus-toggle { display: flex; align-items: center; gap: 6px; background: transparent; border: none; color: var(--vscode-textLink-foreground); font-size: 13px; font-family: var(--vscode-font-family); cursor: pointer; padding: 0 0 6px 0; user-select: none; }
-		.illus-toggle:hover { text-decoration: underline; }
-		.illus-chevron { display: inline-flex; align-items: center; transition: transform 0.15s; flex-shrink: 0; }
-		.illus-section.collapsed .illus-chevron { transform: rotate(-90deg); }
-		.illus-section.collapsed .illus-body { display: none; }
-		.illus-body { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 6px; padding: 16px 20px; overflow-x: auto; }
+${collapsiblePaneCss}
 		.illus-section.change { margin-top: 12px; }
 		.subtitle { font-size: 14px; color: var(--vscode-descriptionForeground); margin: 0 0 16px 0; line-height: 1.4; max-width: 900px; }
 		.hint { color: var(--vscode-descriptionForeground); margin: 0 0 8px 0; line-height: 1.4; max-width: 900px; }

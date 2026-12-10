@@ -25484,6 +25484,38 @@
 			"open_access": true
 		},
 		{
+			"key": "Gac2009a",
+			"type": "book",
+			"title": "Arabic Manuscripts: A Vademecum for Readers",
+			"authors": [
+				"Gacek, Adam"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2009,
+			"publisher": "Brill",
+			"address": "Leiden",
+			"volume": "98",
+			"isbn": "9789004170360",
+			"doi": "10.1163/ej.9789004170360.i-350",
+			"openalex": "W4233023153",
+			"abstract": "Arranged alphabetically by subject and/or concept, the present handbook has been conceived, for convenience sake and quick reference, as an aid to students and researchers who are often puzzled or even sometimes intimidated by the ‘mysterious’ world of Arabic manuscripts and the technical language that goes with it. A companion volume to the recently published The Arabic Manuscript Tradition (2001) and its Supplement (2008), the vademecum comprises some 200 entries of varying lengths dealing with almost all aspects of Arabic manuscript studies (codicology and palaeography). It is richly illustrated with specimens from manuscripts and expertly executed drawings. The main sequence is followed by a number of appendices covering abbreviations, letterforms, sūrah-headings, major reference works and a guide to the description of manuscripts, as well as charts of major historical periods and dynasties.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"Arabic manuscripts",
+				"codicology",
+				"palaeography",
+				"Arabic scripts"
+			],
+			"keywords_source": "manual",
+			"source": "openalex",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": false,
+			"series": "Handbook of Oriental Studies. Section 1, The Near and Middle East",
+			"note": "The names of the scripts of Arabic manuscripts in the Scripts overview of ATR Models: its entries on the Hijazi script, the Early Abbasid scripts, the New Abbasid style, the Naskh, Thuluth, Muhaqqaq, Rayhan, Tawqi', Riqa', Nasta'liq and Ruq'ah scripts, and the Maghribi, Andalusi, Sudani and Bihari scripts"
+		},
+		{
 			"key": "Gal1886a",
 			"type": "article",
 			"title": "Regression Towards Mediocrity in Hereditary Stature",
@@ -76383,6 +76415,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "Gac2009a",
+			"count": 274,
+			"source": "openalex",
+			"date": "2026-12-10"
+		},
+		{
 			"key": "Gal1886a",
 			"count": 657,
 			"source": "crossref",
@@ -87046,7 +87084,8 @@
 				"LWYCB2020a",
 				"Smi2007a",
 				"Smi2009a",
-				"Der2003a"
+				"Der2003a",
+				"Gac2009a"
 			]
 		},
 		{
