@@ -3,9 +3,9 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { escape } from '../../../../base/common/strings.js';
-import { URI } from '../../../../base/common/uri.js';
+import { hasKey } from '../../../../base/common/types.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
@@ -16,33 +16,48 @@ import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
+import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueCell, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
 import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcription.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
 // Training Corpora, from Explore > Transcription > Browse Training Corpora... (explore.contribution.ts). A page of the
-// scaffold in the Minimal style: a table of the corpora of manuscripts and printed books with their transcriptions on
-// which models of automatic transcription are trained and tested, each opening at its source. It shares the Learn More of the
-// Transcription page (transcription.toml), whose Training Corpora wiki describes them.
+// scaffold in the Catalogue style, as ATR Models (atrModelsPage.ts): a table of the corpora of manuscripts and printed
+// books with their transcriptions on which models of automatic transcription are trained and tested, to search, filter
+// and sort, each opening at its source and its details under Expand. It shares the Learn More of the Transcription page
+// (transcription.toml), whose Training Corpora wiki describes them.
 
 /** The command that opens the page, from Explore > Transcription > Browse Training Corpora... */
 export const TRAINING_CORPORA_PAGE_COMMAND_ID = 'pollis.transcription.trainingCorpora';
 
+/** The key under which the rows per page chosen are kept. */
+const ROWS_PAGE = 'trainingCorpora';
+
 /** A corpus of the table. */
 interface ICorpus {
+	readonly id: string;
 	readonly name: string;
 	/** Where it is published, opened in Pollis's browser. */
 	readonly url: string;
 	readonly where: string;
 	readonly holds: string;
-	readonly languages: string;
+	/** Its languages, each a value of Filter by. */
+	readonly languages: readonly string[];
+	/** Said of its languages, when the list alone does not say it all. */
+	readonly languagesHint?: string;
+	/** How it is transcribed, in a word, a value of Filter by. */
+	readonly transcriptionKind: string;
+	/** How it is transcribed, in full. */
 	readonly transcription: string;
 	readonly size: string;
+	/** Its size in gigabytes, which it sorts by. */
+	readonly gigabytes: number;
 	readonly licence: string;
 	/** The work that describes it, as cited in the Transcription page's references. */
 	readonly describedIn: string;
@@ -51,76 +66,123 @@ interface ICorpus {
 }
 
 function corpora(): ICorpus[] {
+	const language = {
+		castilian: localize('trainingCorpora.castilian', "Castilian"),
+		catalan: localize('trainingCorpora.catalan', "Catalan"),
+		czech: localize('trainingCorpora.czech', "Czech"),
+		dutch: localize('trainingCorpora.dutch', "Dutch"),
+		english: localize('trainingCorpora.english', "English"),
+		french: localize('trainingCorpora.french', "French"),
+		galician: localize('trainingCorpora.galician', "Galician"),
+		german: localize('trainingCorpora.german', "German"),
+		italian: localize('trainingCorpora.italian', "Italian"),
+		japanese: localize('trainingCorpora.japanese', "Japanese"),
+		latin: localize('trainingCorpora.latin', "Latin"),
+		middleDutch: localize('trainingCorpora.middleDutch', "Middle Dutch"),
+		middleFrench: localize('trainingCorpora.middleFrench', "Middle French"),
+		navarrese: localize('trainingCorpora.navarrese', "Navarrese"),
+		occitan: localize('trainingCorpora.occitan', "Occitan"),
+		oldEnglish: localize('trainingCorpora.oldEnglish', "Old English"),
+		oldFrench: localize('trainingCorpora.oldFrench', "Old French"),
+		spanish: localize('trainingCorpora.spanish', "Spanish"),
+		venetian: localize('trainingCorpora.venetian', "Venetian"),
+	};
+	const kind = {
+		graphematic: localize('trainingCorpora.graphematic', "Graphematic"),
+		semiDiplomatic: localize('trainingCorpora.semiDiplomatic', "Semi-Diplomatic"),
+		diplomatic: localize('trainingCorpora.diplomatic', "Diplomatic"),
+		layoutOnly: localize('trainingCorpora.layoutOnly', "Layout Only"),
+	};
 	return [
 		{
+			id: 'catmus',
 			name: 'CATMuS Medieval',
 			url: 'https://huggingface.co/datasets/CATMuS/medieval',
 			where: 'Hugging Face',
 			holds: localize('trainingCorpora.catmusHolds', "Lines of more than 200 manuscripts and incunabula from the 8th to the 16th century, with their page images and layout"),
-			languages: localize('trainingCorpora.catmusLanguages', "Old French, Middle French, Middle Dutch, Catalan, Spanish, Navarrese, Italian, Venetian, Old English and Latin"),
+			languages: [language.oldFrench, language.middleFrench, language.middleDutch, language.catalan, language.spanish, language.navarrese, language.italian, language.venetian, language.oldEnglish, language.latin],
+			transcriptionKind: kind.graphematic,
 			transcription: localize('trainingCorpora.catmusTranscription', "Graphematic, under the CATMuS guidelines"),
 			size: '26.5 GB',
+			gigabytes: 26.5,
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.catmusCite', "Clérice et al. (2024)"),
 			describedInUrl: 'https://inria.hal.science/hal-04453952v1/document',
 		},
 		{
+			id: 'mccatmus',
 			name: 'McCATMuS',
 			url: 'https://zenodo.org/records/18926781',
 			where: 'Zenodo',
 			holds: localize('trainingCorpora.mccatmusHolds', "CATMuS Modern and Contemporary: more than 118,000 lines of handwritten, printed and typewritten documents from the 16th to the 21st century, gathered from earlier corpora, with their page images"),
-			languages: localize('trainingCorpora.mccatmusLanguages', "French, Middle French, Spanish, German, English, Italian, Latin and Occitan"),
+			languages: [language.french, language.middleFrench, language.spanish, language.german, language.english, language.italian, language.latin, language.occitan],
+			transcriptionKind: kind.graphematic,
 			transcription: localize('trainingCorpora.mccatmusTranscription', "Graphematic, brought to the CATMuS guidelines after the fact"),
 			size: '16.4 GB',
+			gigabytes: 16.4,
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.mccatmusCite', "Chagué (2026)"),
 			describedInUrl: 'https://zenodo.org/records/18926781',
 		},
 		{
+			id: 'icdar',
 			name: localize('trainingCorpora.icdarName', "ICDAR 2026 Competition Test Set"),
 			url: 'https://zenodo.org/records/19884972',
 			where: 'Zenodo',
 			holds: localize('trainingCorpora.icdarHolds', "The test pages of the three tasks of the Competition on Multilingual Medieval Handwriting Recognition, with their transcriptions"),
-			languages: localize('trainingCorpora.icdarLanguages', "Castilian, Catalan, French, Galician, Italian, Latin, Navarrese and Venetian (Task 1), Occitan (Task 2) and Czech (Task 3)"),
+			languages: [language.castilian, language.catalan, language.french, language.galician, language.italian, language.latin, language.navarrese, language.venetian, language.occitan, language.czech],
+			languagesHint: localize('trainingCorpora.icdarLanguages', "Castilian, Catalan, French, Galician, Italian, Latin, Navarrese and Venetian (Task 1), Occitan (Task 2) and Czech (Task 3)"),
+			transcriptionKind: kind.graphematic,
 			transcription: localize('trainingCorpora.icdarTranscription', "Graphematic, under the CATMuS guidelines"),
 			size: '236 MB',
+			gigabytes: 0.236,
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.icdarCite', "Clérice and Kiessling (2026)"),
 			describedInUrl: 'https://zenodo.org/records/19884972',
 		},
 		{
+			id: 'tridis',
 			name: 'TRIDIS',
 			url: 'https://huggingface.co/datasets/magistermilitum/Tridis',
 			where: 'Hugging Face',
 			holds: localize('trainingCorpora.tridisHolds', "About 4,000 pages of documentary manuscripts, such as registers, charters, proceedings and accounts, from the 12th to the 17th century"),
-			languages: localize('trainingCorpora.tridisLanguages', "Latin, French, Spanish, German and Dutch"),
+			languages: [language.latin, language.french, language.spanish, language.german, language.dutch],
+			transcriptionKind: kind.semiDiplomatic,
 			transcription: localize('trainingCorpora.tridisTranscription', "Semi-diplomatic: abbreviations expanded, punctuation and letter forms normalised"),
 			size: '33.3 GB',
+			gigabytes: 33.3,
 			licence: 'MIT',
 			describedIn: localize('trainingCorpora.tridisCite', "Torres Aguilar (2025)"),
 			describedInUrl: 'https://arxiv.org/pdf/2503.22714',
 		},
 		{
+			id: 'pero',
 			name: localize('trainingCorpora.peroName', "PERO Layout Dataset"),
 			url: 'https://zenodo.org/records/19184850',
 			where: 'Zenodo',
 			holds: localize('trainingCorpora.peroHolds', "Pages of historical documents with their layout, for training and testing layout analysis"),
-			languages: localize('trainingCorpora.peroLanguages', "Various, among them Arabic and Russian; the dataset does not list them"),
-			transcription: '—',
+			languages: [],
+			languagesHint: localize('trainingCorpora.peroLanguages', "Various, among them Arabic and Russian; the dataset does not list them"),
+			transcriptionKind: kind.layoutOnly,
+			transcription: localize('trainingCorpora.peroTranscription', "No transcription: the lines and regions of the pages"),
 			size: '1.6 GB',
+			gigabytes: 1.6,
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.peroCite', "Kodym and Hradiš (2021)"),
 			describedInUrl: 'https://arxiv.org/pdf/2102.11838',
 		},
 		{
 			// pdmocrdataset-part1; its JSON version, with the images at full size, of the two it is published in
+			id: 'ndl',
 			name: localize('trainingCorpora.ndlName', "NDL Public Domain OCR Dataset"),
 			url: 'https://github.com/ndl-lab/pdmocrdataset-part1',
 			where: 'GitHub',
 			holds: localize('trainingCorpora.ndlHolds', "2,713 page images of Japanese books of the 1870s to the 1940s whose copyright has expired, each line with its text, its direction, across or down the page, and the four corners of its region"),
-			languages: localize('trainingCorpora.ndlLanguages', "Japanese"),
+			languages: [language.japanese],
+			transcriptionKind: kind.diplomatic,
 			transcription: localize('trainingCorpora.ndlTranscription', "Diplomatic: old character forms (kyūjitai) and variants typed as printed"),
 			size: localize('trainingCorpora.ndlSize', "4.8 GB (JSON)"),
+			gigabytes: 4.8,
 			licence: localize('trainingCorpora.ndlLicence', "Public Domain Mark"),
 			describedIn: localize('trainingCorpora.ndlCite', "National Diet Library (2022)"),
 			describedInUrl: 'https://github.com/ndl-lab/pdmocrdataset-part1',
@@ -128,13 +190,42 @@ function corpora(): ICorpus[] {
 	];
 }
 
-type TrainingCorporaMessage =
-	| { readonly command: 'open'; readonly index: number }
-	| { readonly command: 'cite'; readonly index: number };
+/** The corpora as rows of the catalogue: their cells, the words Search finds them by, and their details. */
+function corpusRows(): ICatalogueRow[] {
+	const transcription = localize('trainingCorpora.transcription', "Transcription");
+	const various = localize('trainingCorpora.various', "Various");
+	return corpora().map(corpus => {
+		const languages: ICatalogueCell = corpus.languages.length
+			? { tags: corpus.languages.map(value => ({ value })), ...(corpus.languagesHint ? { hint: corpus.languagesHint } : {}) }
+			: { text: various, muted: true, ...(corpus.languagesHint ? { hint: corpus.languagesHint } : {}) };
+		return {
+			id: corpus.id,
+			search: [corpus.name, corpus.holds, ...corpus.languages, corpus.transcription].join(' '),
+			cells: {
+				name: { text: corpus.name, url: corpus.url },
+				source: { tags: [{ value: corpus.where }] },
+				holds: { text: corpus.holds },
+				languages,
+				transcription: { tags: [{ value: corpus.transcriptionKind }], hint: corpus.transcription },
+				size: { text: corpus.size, sort: corpus.gigabytes },
+				licence: { tags: [{ value: corpus.licence }] },
+				describedIn: { text: corpus.describedIn, url: corpus.describedInUrl },
+			},
+			details: [{
+				heading: corpus.name,
+				lines: [
+					{ label: transcription, text: corpus.transcription },
+					...(corpus.languagesHint ? [{ label: localize('trainingCorpora.languages', "Languages"), text: corpus.languagesHint }] : []),
+				],
+			}],
+		};
+	});
+}
 
-/** The page, when it is open. */
+/** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
 
+/** Opens Training Corpora, or shows it again when it is open. */
 async function openTrainingCorporaPage(accessor: ServicesAccessor): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const commandService = accessor.get(ICommandService);
@@ -165,7 +256,7 @@ async function openTrainingCorporaPage(accessor: ServicesAccessor): Promise<void
 		{ group: undefined, preserveFocus: false }
 	);
 	openPage = webviewInput;
-	webviewInput.webview.setHtml(pageHtml());
+	webviewInput.webview.setHtml(pageHtml(storedRows(storageService, ROWS_PAGE, 40)));
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'transcription', title, TRANSCRIPTION_METADATA.transcription, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
 	disposables.add(webviewInput.webview.onDidDispose(() => {
@@ -173,82 +264,53 @@ async function openTrainingCorporaPage(accessor: ServicesAccessor): Promise<void
 		disposables.dispose();
 	}));
 
-	const list = corpora();
-	disposables.add(webviewInput.webview.onMessage(async (e: { message: TrainingCorporaMessage }) => {
+	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
+	disposables.add(webviewInput.webview.onMessage(async (e: { message: CatalogueMessage }) => {
 		const message = e.message;
-		const corpus = typeof message.index === 'number' ? list[message.index] : undefined;
-		if (!corpus) {
-			return;
-		}
-		if (message.command === 'open') {
-			await openerService.open(URI.parse(corpus.url));
-		} else if (message.command === 'cite') {
-			await commandService.executeCommand(OPEN_LINK_COMMAND_ID, corpus.describedInUrl);
+		try {
+			if (message.command === 'ready') {
+				await send({ command: 'state', rows: corpusRows() });
+			} else if (message.command === 'rows' && hasKey(message, { rows: true })) {
+				storeRows(storageService, ROWS_PAGE, message.rows);
+			} else if (message.command === 'link' && hasKey(message, { url: true }) && typeof message.url === 'string' && /^https?:\/\//.test(message.url)) {
+				await openInBrowser(message.url, commandService);
+			}
+		} catch (error) {
+			notificationService.error(toErrorMessage(error));
 		}
 	}));
 }
 
-function pageHtml(): string {
-	const text = {
+/** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
+function pageHtml(rows: number): string {
+	const intro = localize('trainingCorpora.intro', "Corpora of manuscripts and printed books with their transcriptions made by hand, on which models of automatic transcription are trained and tested. A corpus's name opens its source, from which it is downloaded.");
+	const hint = localize('trainingCorpora.hint', "A model reads best the text transcribed as its training corpus was: graphematic, with abbreviations as written, or semi-diplomatic, with abbreviations expanded. A model is tested on pages it was not trained on, such as those of the competition's test set.");
+	return buildCatalogueHtml({
 		title: localize('trainingCorpora.title', "Training Corpora"),
-		intro: localize('trainingCorpora.intro', "Corpora of manuscripts and printed books with their transcriptions made by hand, on which models of automatic transcription are trained and tested. Each opens at its source, from which it is downloaded."),
-		hint: localize('trainingCorpora.hint', "A model reads best the text transcribed as its training corpus was: graphematic, with abbreviations as written, or semi-diplomatic, with abbreviations expanded. A model is tested on pages it was not trained on, such as those of the competition's test set."),
-		corpus: localize('trainingCorpora.corpus', "Corpus"),
-		holds: localize('trainingCorpora.holds', "What It Holds"),
-		languages: localize('trainingCorpora.languages', "Languages"),
-		transcription: localize('trainingCorpora.transcription', "Transcription"),
-		size: localize('trainingCorpora.size', "Size"),
-		licence: localize('trainingCorpora.licence', "Licence"),
-		describedIn: localize('trainingCorpora.describedIn', "Described In"),
-	};
-	const rows = corpora().map((corpus, index) => `
-				<tr>
-					<td><a href="#" data-index="${index}">${escape(corpus.name)}</a><div class="tc-where">${escape(corpus.where)}</div></td>
-					<td>${escape(corpus.holds)}</td>
-					<td>${escape(corpus.languages)}</td>
-					<td>${escape(corpus.transcription)}</td>
-					<td class="tc-nowrap">${escape(corpus.size)}</td>
-					<td class="tc-nowrap">${escape(corpus.licence)}</td>
-					<td><a href="#" class="tc-cite" data-cite="${index}">${escape(corpus.describedIn)}</a></td>
-				</tr>`).join('');
-	return buildWebviewHtml({
-		title: text.title,
 		omitPoweredBy: true,
-		introHtml: text.intro,
+		introHtml: `${htmlEsc(intro)} ${htmlEsc(hint)}`,
 		extraCss: `
-		.container { max-width: 1200px; }
-		.trainingCorpora .hint { color: var(--vscode-descriptionForeground); margin: 8px 0 12px 0; line-height: 1.4; max-width: 900px; }
-		.trainingCorpora table { width: 100%; border-collapse: collapse; }
-		.trainingCorpora th, .trainingCorpora td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--vscode-panel-border); }
-		.trainingCorpora th { font-weight: 600; white-space: nowrap; }
-		.trainingCorpora a { color: var(--vscode-textLink-foreground); text-decoration: none; font-weight: 600; }
-		.trainingCorpora a:hover { text-decoration: underline; }
-		.trainingCorpora a.tc-cite { font-weight: normal; }
-		.trainingCorpora .tc-where { color: var(--vscode-descriptionForeground); font-size: 0.92em; }
-		.trainingCorpora .tc-nowrap { white-space: nowrap; }
-`,
-		bodyHtml: `
-		<div class="trainingCorpora">
-			<p class="hint">${escape(text.hint)}</p>
-			<table>
-				<thead><tr>
-					<th>${escape(text.corpus)}</th><th>${escape(text.holds)}</th><th>${escape(text.languages)}</th><th>${escape(text.transcription)}</th><th>${escape(text.size)}</th><th>${escape(text.licence)}</th><th>${escape(text.describedIn)}</th>
-				</tr></thead>
-				<tbody>${rows}
-				</tbody>
-			</table>
-		</div>
-`,
-		pageScriptJs: `
-	document.querySelectorAll('.trainingCorpora a[data-index]').forEach(link => link.addEventListener('click', event => {
-		event.preventDefault();
-		vscode.postMessage({ command: 'open', index: Number(link.dataset.index) });
-	}));
-	document.querySelectorAll('.trainingCorpora a[data-cite]').forEach(link => link.addEventListener('click', event => {
-		event.preventDefault();
-		vscode.postMessage({ command: 'cite', index: Number(link.dataset.cite) });
-	}));
-`,
+		.container { max-width: none; }
+		div.catalogue { margin-bottom: 32px; }`,
+		rows,
+		sortColumn: 'name',
+		columns: [
+			{ id: 'name', label: localize('trainingCorpora.corpus', "Corpus"), hint: localize('trainingCorpora.corpusHint', "The corpus's name, a link to its source"), kind: 'title' },
+			{ id: 'source', label: localize('trainingCorpora.source', "Source"), hint: localize('trainingCorpora.sourceHint', "Where it is published and downloaded from"), filter: true },
+			{ id: 'holds', label: localize('trainingCorpora.holds', "What It Holds"), hint: localize('trainingCorpora.holdsHint', "Its documents, their period, and what it gives with them") },
+			{ id: 'languages', label: localize('trainingCorpora.languages', "Languages"), hint: localize('trainingCorpora.languagesHint', "The languages of its documents; a language clicked filters by it"), filter: true },
+			{ id: 'transcription', label: localize('trainingCorpora.transcription', "Transcription"), hint: localize('trainingCorpora.transcriptionHint', "How its lines are transcribed: graphematic, abbreviations as written; semi-diplomatic, abbreviations expanded; diplomatic, letter forms as printed; or the layout alone, without text. Expand says it in full"), filter: true },
+			{ id: 'size', label: localize('trainingCorpora.size', "Size"), hint: localize('trainingCorpora.sizeHint', "The size of its download"), kind: 'number' },
+			{ id: 'licence', label: localize('trainingCorpora.licence', "Licence"), hint: localize('trainingCorpora.licenceHint', "The licence it is published under"), filter: true },
+			{ id: 'describedIn', label: localize('trainingCorpora.describedIn', "Described In"), hint: localize('trainingCorpora.describedInHint', "The work that describes it, a link to its PDF or to the page where it is published") },
+		],
+		text: {
+			count: localize('trainingCorpora.count', "{0} of {1} corpora"),
+			searchHint: localize('trainingCorpora.searchHint', "The corpora whose name, contents, languages or transcription hold these words"),
+			noMatch: localize('trainingCorpora.noMatch', "No corpus matches the search and the filters."),
+			loading: localize('trainingCorpora.loading', "Reading the corpora..."),
+			unreadable: localize('trainingCorpora.unreadable', "The corpora could not be read: {0}"),
+		},
 	});
 }
 
