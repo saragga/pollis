@@ -1331,6 +1331,11 @@
 	cursor: default;
 }
 
+/* The X of an item under the middle of Expand: 14px from the box's right edge, as Expand's 28px button puts its icon, not 20px */
+.monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-monitor-card .pollis-alert .pollis-alert-dismiss {
+	margin-right: -6px;
+}
+
 /* The items fill the box from its top and across it; the scrollbar is in a gutter beyond the box's right edge */
 .monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-monitor-card .pollis-scroll-frame {
 	margin: 0 -14px 0 0;
