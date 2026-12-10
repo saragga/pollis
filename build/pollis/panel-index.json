@@ -4757,6 +4757,20 @@
 			]
 		},
 		{
+			"id": "gsheets",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.spreadsheets.gsheets",
+					"menuTitles": [
+						"Write and Import Google Sheets"
+					]
+				}
+			],
+			"portable": false,
+			"reason": "the panel gsheets asks for an API key (apiKey in src/vs/workbench/contrib/model/browser/commands/gsheets.command.ts), which a data-only extension cannot ask for"
+		},
+		{
 			"id": "gt",
 			"title": "Game Theory",
 			"source": "toolbox:pollis-toolbox-economics",

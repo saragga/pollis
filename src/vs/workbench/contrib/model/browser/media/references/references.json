@@ -88013,6 +88013,19 @@
 			]
 		},
 		{
+			"id": "gsheets",
+			"title": "Write and Import Google Sheets",
+			"description": "Write · Import · Formulas and Formats · Charts",
+			"commands": [
+				"pollis.spreadsheets.gsheets"
+			],
+			"keys": [
+				"Qui...2023a",
+				"Har2012a",
+				"SBA2015a"
+			]
+		},
+		{
 			"id": "hare",
 			"title": "Linear Models with Heteroskedasticity",
 			"description": "Exponential · Power · Quadratic · Linear",

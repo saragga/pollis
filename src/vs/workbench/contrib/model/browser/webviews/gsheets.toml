@@ -1,0 +1,303 @@
+# Write and Import Google Sheets (PollisSpreadsheets.jl) Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/gsheets.data.ts
+
+[meta]
+title = "Write and Import Google Sheets"
+viewType = "pollis.gsheets"
+defaultModel = "write"
+decisionFirstColumn = "Task"
+
+[[packages]]
+name = "PollisSpreadsheets.jl"
+github = "https://github.com/Trumpingtons/PollisSpreadsheets.jl"
+
+[[packages]]
+name = "Tables.jl"
+github = "https://github.com/JuliaData/Tables.jl"
+
+[requires]
+packages = ["PollisDatasets.jl"]
+
+[[models]]
+id = "write"
+label = "Write"
+
+[[models]]
+id = "read"
+label = "Import"
+
+[[models]]
+id = "formula"
+label = "Formulas and Formats"
+
+[[models]]
+id = "chart"
+label = "Charts"
+
+[[wikis]]
+name = "Overview"
+file = "gsheets/overview.md"
+bundled = true
+description = "Writing and importing Google Sheets from Julia: the sign-in, tables, formulas Google computes at once, formats and charts"
+
+[[wikis]]
+name = "Factsheet"
+file = "gsheets/factsheet.md"
+bundled = true
+description = "Quick reference: the functions of each tab, ranges in A1 notation, the kinds of chart and the limits of the Sheets API"
+
+[[wikis]]
+name = "Authentication"
+file = "gsheets/authentication.md"
+bundled = true
+description = "The Google Cloud project, the OAuth client of type Desktop app, the Credentials line and the sign-in kept on your computer"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Qui...2023a"
+
+[[references]]
+separator = true
+label = "Standards"
+
+[[references]]
+key = "Har2012a"
+
+[[references]]
+key = "SBA2015a"
+
+[[bullets]]
+text = "Write"
+detail = "tables from Julia into a new spreadsheet in your Google Drive, or one of your own, one sheet for each table"
+
+[[bullets]]
+text = "Import"
+detail = "a sheet read as a Tables.jl table, a range as a matrix, or a single cell"
+
+[[bullets]]
+text = "Formulas and Formats"
+detail = "formulas and named ranges that Google Sheets computes at once; bold headers, colours, number formats, borders and colour scales"
+
+[[bullets]]
+text = "Charts"
+detail = "Google's charts drawn from the cells, and sparklines, small charts in one cell"
+
+[[bullets]]
+text = "Shared"
+detail = "a spreadsheet written from Julia is edited by several people at once, in a browser or the Google Sheets app"
+
+[[decisionRows]]
+task = "Write"
+context = "Julia tables"
+purpose = "Put results in a spreadsheet others open in a browser, on any system or phone"
+
+[[decisionRows]]
+task = "Import"
+context = "Shared spreadsheet"
+purpose = "Bring a sheet others keep up to date into Julia as a table, a matrix or a single value"
+
+[[decisionRows]]
+task = "Formulas and Formats"
+context = "Live values"
+purpose = "Leave formulas, named ranges and formats that recalculate as others change the data"
+
+[[decisionRows]]
+task = "Charts"
+context = "Charts in the sheet"
+purpose = "Draw charts and sparklines that Google Sheets keeps up to date and lets readers edit"
+
+[[codeBranches]]
+model = "write"
+code = '''
+using PollisSpreadsheets
+using PollisDatasets  # curated example datasets
+
+google_signin()  # the browser opens the first time; later runs use the sign-in kept on this computer
+
+# Example table: Chambers et al. (1983), daily air quality in New York, May to September 1973. Replace it with your own table.
+readings = dataset("airquality")
+months = sort(unique(readings.month))
+summary = (month = months, days = [count(==(m), readings.month) for m in months],
+	mean_temp = [round(sum(readings.temp[readings.month .== m]) / count(==(m), readings.month); digits = 1) for m in months])
+
+# A new spreadsheet in your Google Drive at each run: replace id with the ID or address of your own to write into it
+id = create_gsheet("Air Quality, New York, 1973"; sheets = ["readings"])
+written = write_gsheet(id, "readings" => readings, "months" => summary)  # one sheet for each table, each with a header row
+println("Written: ", join(written, ", "))
+println("Open it, or share it to edit it with others at the same time: ", gsheet_url(id))
+'''
+
+[[codeBranches]]
+model = "read"
+code = '''
+using PollisSpreadsheets
+using PollisDatasets  # curated example datasets
+
+google_signin()  # the browser opens the first time; later runs use the sign-in kept on this computer
+
+# Example spreadsheet: Chambers et al. (1983), daily air quality in New York, May to September 1973.
+# Replace id with the ID or address of your own spreadsheet, such as "https://docs.google.com/spreadsheets/d/.../edit".
+id = create_gsheet("Air Quality, New York, 1973"; sheets = ["readings"])
+write_gsheet(id, dataset("airquality"); sheet = "readings")
+
+table = read_gsheet(id; sheet = "readings")  # a header row and the rows under it, empty cells as missing
+println("Columns: ", keys(table), "; ", length(first(table)), " rows")
+println("Days without an ozone reading: ", count(ismissing, table.ozone))
+println("Sheets: ", [s.name for s in gsheet_info(id).sheets])
+println("A1:D3 = ", read_cells(id, "readings!A1:D3"))  # a range as a matrix
+println("D2 = ", only(read_cells(id, "readings!D2")))   # one cell
+'''
+
+[[codeBranches]]
+model = "formula"
+code = '''
+using PollisSpreadsheets
+using PollisDatasets  # curated example datasets
+
+google_signin()  # the browser opens the first time; later runs use the sign-in kept on this computer
+
+# Example table: Chambers et al. (1983), daily air quality in New York, May to September 1973. Replace it with your own table.
+id = create_gsheet("Air Quality, New York, 1973"; sheets = ["readings", "months"])
+write_gsheet(id, dataset("airquality"); sheet = "readings")
+
+add_named_range(id, "Temperature", "readings!D2:D154")
+add_named_range(id, "Month", "readings!E2:E154")
+rows = 2:6  # one row for each month, May to September
+cells = [Any["month" "mean_temp" "hot_days"];
+	hcat(5:9, ["=AVERAGEIF(Month,A$r,Temperature)" for r in rows], ["=COUNTIFS(Month,A$r,Temperature,\">85\")" for r in rows])]
+write_cells(id, "months!A1", cells)  # Google Sheets computes the formulas as soon as they are written
+println(read_gsheet(id; sheet = "months"))  # so their values can be read back at once
+
+format_cells(id, "months!A1:C1"; bold = true, color = "FFFFFF", background = "1F4E79")
+format_cells(id, "months!B2:B6"; number_format = "0.0")
+format_cells(id, "months!A1:C6"; border = "1F4E79")
+color_scale(id, "months!C2:C6"; low = "FFFFFF", high = "E8A33D")  # each cell coloured by its number of hot days
+freeze_rows(id, "readings")  # the header row stays in view as the rows scroll
+println("Open it: ", gsheet_url(id))
+'''
+
+[[codeBranches]]
+model = "chart"
+code = '''
+using PollisSpreadsheets
+using PollisDatasets  # curated example datasets
+
+google_signin()  # the browser opens the first time; later runs use the sign-in kept on this computer
+
+# Example table: Chambers et al. (1983), daily air quality in New York, May to September 1973. Replace it with your own table.
+id = create_gsheet("Air Quality, New York, 1973"; sheets = ["readings"])
+write_gsheet(id, dataset("airquality"); sheet = "readings")
+
+add_chart(id; type = :scatter, x = "readings!D1:D154", y = "readings!A1:A154", anchor = "readings!H2",
+	title = "Ozone and Temperature, New York, 1973", xtitle = "Temperature (F)", ytitle = "Ozone (ppb)")
+write_cells(id, "readings!H22", "Temperature, day by day")
+write_cells(id, "readings!I22", "=SPARKLINE(D2:D154)")  # a small chart in one cell, drawn by Google Sheets
+println("Open it: ", gsheet_url(id), ": a scatter chart, and a sparkline in I22")
+'''
+
+# Next Steps action groups
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "gsheets-histogram"
+label = "Histogram"
+desc = "A histogram of the daily temperatures, drawn by Google Sheets from the cells"
+code = '''
+using PollisSpreadsheets
+using PollisDatasets  # curated example datasets
+
+google_signin()
+id = create_gsheet("Air Quality, New York, 1973"; sheets = ["readings"])
+write_gsheet(id, dataset("airquality"); sheet = "readings")
+add_chart(id; type = :histogram, y = "readings!D2:D154", anchor = "readings!H2", bucket = 5,
+	title = "Daily Temperatures, May to September 1973")  # bins 5 F wide; Google Sheets chooses them without bucket
+println("Open it: ", gsheet_url(id))
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "gsheets-inspect"
+label = "Inspect Spreadsheet"
+desc = "The title of a spreadsheet, its sheets with their sizes and frozen rows, and its named ranges"
+code = '''
+using PollisSpreadsheets
+using PollisDatasets  # curated example datasets
+
+google_signin()
+id = create_gsheet("Air Quality, New York, 1973"; sheets = ["readings"])  # replace id with your own spreadsheet
+write_gsheet(id, dataset("airquality"); sheet = "readings")
+add_named_range(id, "Ozone", "readings!A2:A154")
+
+info = gsheet_info(id)
+println(info.title, ": ", info.url)
+for sheet in info.sheets
+	println(sheet.name, ": ", sheet.rows, " rows, ", sheet.columns, " columns, ", sheet.frozen_rows, " frozen")
+end
+println("Named ranges: ", info.named_ranges)
+'''
+
+[[actionGroups.actions]]
+id = "gsheets-formulas"
+label = "Read Formulas"
+desc = "The formulas of a range beside the values Google Sheets computed from them"
+code = '''
+using PollisSpreadsheets
+using PollisDatasets  # curated example datasets
+
+google_signin()
+id = create_gsheet("Air Quality, New York, 1973"; sheets = ["readings"])  # replace id with your own spreadsheet
+write_gsheet(id, dataset("airquality"); sheet = "readings")
+write_cells(id, "readings!H1", ["=AVERAGE(D2:D154)", "=MAX(D2:D154)", "=COUNTBLANK(A2:A154)"])
+
+println("Formulas: ", vec(read_cells(id, "readings!H1:H3"; formulas = true)))
+println("Values:   ", vec(read_cells(id, "readings!H1:H3")))
+'''
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "gsheets-append"
+label = "Append Rows"
+desc = "New rows added under the last row of a sheet, as a log others watch grow"
+code = '''
+using PollisSpreadsheets
+using Dates
+
+google_signin()
+id = create_gsheet("Readings Log"; sheets = ["log"])  # replace id with your own spreadsheet
+write_gsheet(id, (time = String[], station = String[], ozone = Float64[]); sheet = "log")  # the header row only
+
+for k in 1:3
+	reading = (time = [Dates.format(now(), "yyyy-mm-dd HH:MM:SS")], station = ["Roosevelt Island"], ozone = [round(30 + 10 * rand(); digits = 1)])
+	println("Appended: ", append_gsheet(id, reading; sheet = "log"))  # under the last row, whoever else is writing
+end
+println("Open it: ", gsheet_url(id))
+'''
+
+[[actionGroups.actions]]
+id = "gsheets-raw"
+label = "Write Text as Given"
+desc = "Codes with leading zeros and text that looks like a formula or a date, kept exactly as given"
+code = '''
+using PollisSpreadsheets
+
+google_signin()
+id = create_gsheet("Station Codes"; sheets = ["parsed", "as given"])  # replace id with your own spreadsheet
+codes = (code = ["00123", "1-5", "=A1"], station = ["Bronx", "Queens", "Harlem"])
+
+write_gsheet(id, codes; sheet = "parsed")                    # as if typed: 123, a date, a formula
+write_gsheet(id, codes; sheet = "as given", parse = false)   # kept as text
+println("Parsed:   ", read_gsheet(id; sheet = "parsed").code)
+println("As given: ", read_gsheet(id; sheet = "as given").code)
+'''

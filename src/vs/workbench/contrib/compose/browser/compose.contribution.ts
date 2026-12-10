@@ -84,6 +84,7 @@ import { COMPILEEXE_PANEL } from '../../model/browser/commands/compileExe.comman
 import { DUCKDBFUNCTIONS_PANEL } from '../../model/browser/commands/duckdbFunctions.command.js';
 import { EXCELSETUP_PANEL } from '../../model/browser/commands/excelSetup.command.js';
 import { ODS_PANEL } from '../../model/browser/commands/ods.command.js';
+import { GSHEETS_PANEL } from '../../model/browser/commands/gsheets.command.js';
 
 // The Core Mathematics, Finance and Economics Toolboxes come from their extensions (toolboxes/pollis-toolbox-*, not built in:
 // installed from the Toolboxes section of the Extensions pane), see toolboxExtensions.ts
@@ -102,6 +103,7 @@ const COMBINE_WORKFLOWS_COMMAND_ID = 'pollis.workflows.combine';
 const CREATE_OPERATIONAL_WORKFLOW_COMMAND_ID = 'pollis.workflows.createOperational';
 const AUTOMATIONS_COMMAND_ID = 'pollis.workflows.automations';
 const ODS_COMMAND_ID = 'pollis.spreadsheets.ods';
+const GSHEETS_COMMAND_ID = 'pollis.spreadsheets.gsheets';
 const CorrectnessMenu = new MenuId('menubarCorrectnessMenu');
 const ComparisonsMenu = new MenuId('menubarComparisonsMenu');
 const CompileGaloreMenu = new MenuId('menubarCompileGaloreMenu');
@@ -858,8 +860,8 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	order: 2,
 });
 
-// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac, with PollisSpreadsheets.jl, and the files of Excel and
-// LibreOffice Calc written and imported from Julia
+// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac, with PollisSpreadsheets.jl, the files of Excel and
+// LibreOffice Calc written and imported from Julia, and Google Sheets written and imported through its web API
 CommandsRegistry.registerCommand('pollis.excel.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, EXCELSETUP_PANEL));
 
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
@@ -883,6 +885,15 @@ MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	command: { id: ODS_COMMAND_ID, title: localize('spreadsheets.ods', "Write and Import LibreOffice Calc Spreadsheets") },
 	order: 2,
 });  // OpenDocumentSpreadsheets.jl
+
+// Write and Import Google Sheets: Google Sheets through its web API, with PollisSpreadsheets.jl
+CommandsRegistry.registerCommand(GSHEETS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, GSHEETS_PANEL));
+
+MenuRegistry.appendMenuItem(ExcelLabMenu, {
+	group: '2_workbooks',
+	command: { id: GSHEETS_COMMAND_ID, title: localize('spreadsheets.gsheets', "Write and Import Google Sheets") },
+	order: 3,
+});  // PollisSpreadsheets.jl
 
 // Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or as slides, see reports.ts
 MenuRegistry.appendMenuItem(ReportsMenu, {

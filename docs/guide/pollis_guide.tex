@@ -1987,7 +1987,12 @@ same server, which must run whenever Excel calculates these cells. \ui{Write and
 Workbooks}, below it, reads, writes and formats workbooks from Julia, and queries their sheets with SQL; \ui{Write
 and Import LibreOffice Calc Spreadsheets} does the same for the OpenDocument spreadsheets of LibreOffice Calc
 (\texttt{.ods}, \texttt{.fods}, \texttt{.ots}) with OpenDocumentSpreadsheets.jl, with formulas, formats, charts and
-sparklines, and keeps everything it does not change in a file it edits.
+sparklines, and keeps everything it does not change in a file it edits. \ui{Write and Import Google Sheets} writes Julia tables
+into spreadsheets of Google Sheets and reads them back through Google's Sheets API, with PollisSpreadsheets.jl; formulas
+written from Julia have their values at once, and a spreadsheet written from Julia can be shared and edited by several
+people at the same time. It needs an OAuth client of type Desktop app from the user's own Google Cloud project, whose
+client ID and secret go on the page's Credentials line, and a first sign-in in the browser, kept on the computer
+afterwards.
 
 \seealso{Profiling and Correctness Tests, \pg{Profiling and Correctness Tests}.\quad Orchestration, \pg{Orchestration}.\quad \ui{Help > Documentation > Drill-downs > Compilation Lab}, for how each entry works.}
 

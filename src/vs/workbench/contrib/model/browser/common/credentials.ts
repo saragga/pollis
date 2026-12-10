@@ -33,6 +33,8 @@ export const CREDENTIALS = {
 	guardian: { secretKey: 'pollis.apiKey.guardian', envVar: 'GUARDIAN_API_KEY' },
 	openAlex: { secretKey: 'pollis.apiKey.openalex', envVar: 'OPENALEX_API_KEY' },
 	semanticScholar: { secretKey: 'pollis.apiKey.semanticscholar', envVar: 'S2_API_KEY' },
+	googleClientId: { secretKey: 'pollis.apiKey.google.clientid', envVar: 'GOOGLE_CLIENT_ID' },
+	googleClientSecret: { secretKey: 'pollis.apiKey.google.clientsecret', envVar: 'GOOGLE_CLIENT_SECRET' },
 } satisfies Record<string, IPollisCredentialField>;
 
 /** Every credential field, for the startup environment injector. */
