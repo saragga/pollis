@@ -19,7 +19,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.41"
+minimum = "0.1.44"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -118,6 +118,9 @@ key = "LWYCB2020a"
 
 [[references]]
 key = "CLZWZ...2026a"
+
+[[references]]
+key = "Smi2007a"
 
 [[references]]
 separator = true
@@ -1268,7 +1271,7 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] and PP-OCRv6_medium_rec have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, Tesseract's models of tessdata_best, each named after its language or script, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, Tesseract's models against those of Tesseract, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] and PP-OCRv6_medium_rec have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recogniser=ppocr}}recogniser_file, recogniser_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
@@ -1276,11 +1279,12 @@ code = '''
 {{?recogniser=ndlocr}}recogniser_file, recogniser_name = model_path(:ndlocr_lite), "NDLOCR-Lite";  # its folder, its three networks downloaded from the National Diet Library the first time (117 MB), then kept
 {{?recogniser=ndlkoten}}recogniser_file, recogniser_name = model_path(:ndlkotenocr_lite), "NDLkotenOCR-Lite";  # its folder, its network downloaded from the National Diet Library the first time (42 MB), then kept
 {{?recogniser=paddleocr}}recogniser_file, recogniser_name = model_path(:pp_ocrv6_medium_rec), "PP-OCRv6_medium_rec";  # its folder, downloaded from Hugging Face the first time (77 MB), then kept
+{{?recogniser=tesseract}}recogniser_file, recogniser_name = tesseract_path("{{tesseractLanguage}}"), "Tesseract {{tesseractLanguage}}";  # its .traineddata file, downloaded from tessdata_best the first time, then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}recogniser_name = basename(recogniser_file);
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|own}}recogniser_name = basename(recogniser_file);
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tesseract|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tesseract|own}}recogniser_name = basename(recogniser_file);
 recogniser_specification = model_specification(recogniser_file);  # read from the file, without loading its weights
 println(recogniser_name, ": a ", recogniser_specification.task, " model (", recogniser_specification.architecture, "), in ", basename(recogniser_file))
 '''
@@ -1289,7 +1293,7 @@ println(recogniser_name, ": a ", recogniser_specification.task, " model (", reco
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB); Tesseract, the models of tessdata_best, Tesseract's own, run in Julia, one for each language or script, named as Tesseract names it in the Language box (grc, Ancient Greek; ell, Modern Greek; lat, Latin; script/Greek, every language written in Greek letters), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -1323,9 +1327,22 @@ label = "PP-OCRv6_medium_rec"
 cite = "ZWLZD...2026a"
 
 [[steps.substeps.inputs.options]]
+value = "tesseract"
+label = "Tesseract"
+cite = "Smi2007a"
+input = "tesseractLanguage"
+
+[[steps.substeps.inputs.options]]
 value = "own"
 label = "Load"
 input = "modelFile"
+
+[[steps.substeps.inputs]]
+id = "tesseractLanguage"
+label = "Language"
+tooltip = "The model of tessdata_best to read with, named as Tesseract names it: a language (grc, Ancient Greek; ell, Modern Greek; lat, Latin; ita, Italian; deu_latf, German in Fraktur), a script (script/Greek, script/Latin), or several joined by + (grc+ell), read together."
+default = "lat"
+when = "recogniser=tesseract"
 
 [[steps.substeps.inputs]]
 id = "modelFile"
@@ -1487,7 +1504,7 @@ empty = "The model's row shows here once Step 4.4 has loaded its weights."
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check the Weights"
-intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 4.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 4.1 describes, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, and for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq's architecture implies for each of their networks, tensor by tensor. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
+intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 4.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 4.1 describes, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq's architecture implies for each of their networks, tensor by tensor, and for Tesseract the shapes its VGSL specification implies, weight matrix by weight matrix. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
 # A: do the weights fit the network? The layers of Step 4.2 for a model loaded with Load, those of the file of Step 4.1
 # for a model Seshat.jl ports to Julia, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, and for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq implies. (They fit when both come from the same file.)
@@ -1495,8 +1512,8 @@ code = '''
 # C: does the model character set hold every character of the document character set (Step 1.3)? One it lacks is never written.
 # C is left out when Step 1.3, which is optional, has not been run.
 {{?recogniser=own}}model_checks = check_model(model, recogniser_vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
-{{?recogniser!=own|ppocr|ndlocr|ndlkoten|paddleocr}}model_checks = check_model(model, recogniser_specification.vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
-{{?recogniser=ppocr|ndlocr|ndlkoten|paddleocr}}model_checks = check_model(model; text = alphabet_text, source = recogniser_weights);
+{{?recogniser!=own|ppocr|ndlocr|ndlkoten|paddleocr|tesseract}}model_checks = check_model(model, recogniser_specification.vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
+{{?recogniser=ppocr|ndlocr|ndlkoten|paddleocr|tesseract}}model_checks = check_model(model; text = alphabet_text, source = recogniser_weights);
 show_checks(model_checks)
 # The tests, shown under this code
 write_model_summary(joinpath(document_folder, "recognition.model.json"), model;

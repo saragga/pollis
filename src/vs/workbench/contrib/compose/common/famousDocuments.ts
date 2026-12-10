@@ -130,6 +130,8 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 			page: 'rosetta_stone', imageSource: 'London, British Museum, EA 24, the Rosetta Stone: the middle of the first lines of its Greek text, photographed by Gary Todd',
 			sourceLink: 'https://commons.wikimedia.org/wiki/File:Greek_Script_from_Rosetta_Stone_(36536697465).jpg', licence: 'cc0', language: 'grc', script: 'greek',
 			direction: 'ltr', period: '196 BCE', material: 'stone', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by Tesseract's model of Ancient Greek, the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'tesseract', tesseractLanguage: 'grc',
 		},
 		notes: { images_url: 'A photograph of the first lines of the Greek, one of many of the stone on Wikimedia Commons' },
 	},
