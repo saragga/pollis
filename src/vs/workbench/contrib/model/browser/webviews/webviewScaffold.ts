@@ -1259,7 +1259,18 @@ ${parts.headScriptJs ?? ''}
 			if (id === 'model') { return currentModel; }
 			var el = document.getElementById('in-' + id);
 			if (!el) { return ''; }
-			return el.tagName === 'SELECT' ? el.value : (el.value.trim() || el.dataset.default || '');
+			if (el.tagName === 'SELECT') { return el.value; }
+			var value = el.value.trim();
+			return value ? (el.hasAttribute('data-file-input') ? filePath(el, value) : value) : (el.dataset.default || '');
+		}
+		// What a file input holds, as OK reads it: a name or relative path in the folder of its default (data/examples
+		// of the Pollis Cabinet), so that the code reads the same file whether OK was pressed or not; a path that is
+		// absolute or starts at the home folder (~) as it is written
+		function filePath(el, value) {
+			var byDefault = el.dataset.default || '';
+			if (value === '~' || /^(~[\\/]|[\\/]|[A-Za-z]:[\\/])/.test(value)) { return value; }
+			var cut = Math.max(byDefault.lastIndexOf('/'), byDefault.lastIndexOf('\\'));
+			return cut < 0 ? value : byDefault.slice(0, cut + 1) + value;
 		}
 		// One line of declarative code: an optional {{?id=a|b}} / {{?id!=a|b}} guard, then {{id}} placeholders.
 		// The folder of the Pollis Cabinet, once the panel's handler has sent it
