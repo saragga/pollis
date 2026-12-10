@@ -74,6 +74,7 @@ import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { startEntries } from '../common/gettingStartedContent.js';
 import { discoverPollisEntries } from '../common/discoverPollisContent.js';
 import { GroupsOrder, IEditorGroup, IEditorGroupsService, preferredSideBySideGroupDirection } from '../../../services/editor/common/editorGroupsService.js';
+import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IWorkbenchThemeService } from '../../../services/themes/common/workbenchThemeService.js';
@@ -213,6 +214,7 @@ export class GettingStartedPage extends EditorPane {
 		@IRssFeedsService private readonly rssFeedsService: IRssFeedsService,
 		@IJournalScoresService private readonly journalScoresService: IJournalScoresService,
 		@IAlertsService private readonly alertsService: IAlertsService,
+		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 	) {
 
 		super(GettingStartedPage.ID, group, telemetryService, themeService, storageService);
@@ -1070,8 +1072,8 @@ export class GettingStartedPage extends EditorPane {
 
 	/**
 	 * Pollis: three sections, updated when the context they depend on changes: Status (Julia and the built-in
-	 * database), Announcements (releases of Julia and of the packages Pollis relies on) and RSS (the newest
-	 * unread feed items). Each section is shown only while it has something in it.
+	 * database), Announcements (releases of Julia and of the packages Pollis relies on), each shown only while it has
+	 * something in it, and Alerts and RSS (the alerts fired or watched, and the newest unread feed items), always shown.
 	 */
 	private buildAnnouncementsSections(): HTMLElement[] {
 		const statusLine = $('.pollis-alerts', {});
@@ -1102,7 +1104,8 @@ export class GettingStartedPage extends EditorPane {
 		const manageHover = this.categoriesSlideDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), manageButton, ''));
 		const addButton = $('button.pollis-discover-arrow.pollis-monitor-action', {}, $('span.codicon.codicon-add'));
 		const addHover = this.categoriesSlideDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), addButton, ''));
-		// Expand: the box fills the welcome page, in place of the other sections, until Restore or Escape
+		// Expand: the box fills the editor, from its tabs to the status bar, as a maximised terminal fills it: the other
+		// sections and the header are hidden, and so is the panel, until Restore or Escape
 		const expandIcon = $('span.codicon.codicon-screen-full');
 		const expandButton = $<HTMLButtonElement>('button.pollis-discover-arrow', {}, expandIcon);
 		const expandHover = this.categoriesSlideDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), expandButton, ''));
@@ -1177,8 +1180,8 @@ export class GettingStartedPage extends EditorPane {
 				const box = monitorCard.getBoundingClientRect();
 				const discover = discoverCard?.getBoundingClientRect();
 				const beside = !!discover && discover.left >= box.right;
-				// Expanded, the box ends 32px above the bottom of the welcome page
-				const height = expanded ? this.container.getBoundingClientRect().bottom - box.top - 32 : !discover ? 0 : beside ? discover.bottom - box.top : discover.height;
+				// Expanded, the box ends 16px above the bottom of the welcome page
+				const height = expanded ? this.container.getBoundingClientRect().bottom - box.top - 16 : !discover ? 0 : beside ? discover.bottom - box.top : discover.height;
 				// Beside the card, the box ends with it unless that leaves less than a caption and an item
 				const cardHeight = Math.max(height, beside ? 100 : 200);
 				monitorCard.style.height = `${cardHeight}px`;
@@ -1189,9 +1192,20 @@ export class GettingStartedPage extends EditorPane {
 			});
 		};
 		let expanded = false;
+		// Whether Expand hid the panel, which Restore then shows again
+		let panelHidden = false;
 		const setExpanded = (expand: boolean) => {
 			expanded = expand;
 			this.container.classList.toggle('pollis-monitor-expanded', expand);
+			if (expand && this.layoutService.isVisible(Parts.PANEL_PART)) {
+				this.layoutService.setPartHidden(true, Parts.PANEL_PART);
+				panelHidden = true;
+			} else if (!expand && panelHidden) {
+				panelHidden = false;
+				if (!this.layoutService.isVisible(Parts.PANEL_PART)) {
+					this.layoutService.setPartHidden(false, Parts.PANEL_PART);
+				}
+			}
 			expandIcon.className = `codicon codicon-${expand ? 'screen-normal' : 'screen-full'}`;
 			const label = expand ? localize('pollis.restoreList', "Restore Size") : localize('pollis.expandList', "Expand");
 			expandButton.setAttribute('aria-label', label);
@@ -1218,7 +1232,9 @@ export class GettingStartedPage extends EditorPane {
 		containerObserver.observe(this.container);
 		this.categoriesSlideDisposables.add(toDisposable(() => {
 			containerObserver.disconnect();
-			this.container.classList.remove('pollis-monitor-expanded');
+			if (expanded) {
+				setExpanded(false);
+			}
 		}));
 		const renderAlerts = this.renderAnnouncements = () => {
 			const juliaVersion = this.contextService.getContextKeyValue<string>(JULIA_REPL_VERSION_KEY);
@@ -1239,19 +1255,15 @@ export class GettingStartedPage extends EditorPane {
 			announcementsSection.style.display = announcements.childElementCount ? '' : 'none';
 			const newest = this.getNewestFeedItems();
 			const hovers = feedHovers.value = new DisposableStore();
-			// The Alerts tab shows once there is an alert, or one has fired
-			const hasAlerts = this.alertsService.getAlerts().length > 0 || this.alertsService.getFired().length > 0;
+			// Both tabs always show, the Alerts tab with an empty box while no alert is set
 			const firedAlerts = this.alertsService.getFired().filter(fired => !this.alertsService.isRead(fired.id)).slice(0, 20);
-			const tab = hasAlerts ? monitorTab : 'rss';
+			const tab = monitorTab;
 			reset(alertsTab, localize('pollis.alerts', "Alerts"));
 			reset(rssTab, localize('pollis.rss', "RSS"));
-			alertsTab.style.display = hasAlerts ? '' : 'none';
-			tabSwitch.style.display = hasAlerts ? '' : 'none';
 			tabSwitch.classList.toggle('right', tab === 'rss');
 			tabSwitch.setAttribute('aria-label', tab === 'alerts' ? localize('pollis.switchToRss', "Show RSS") : localize('pollis.switchToAlerts', "Show Alerts"));
 			alertsTab.classList.toggle('active', tab === 'alerts');
 			rssTab.classList.toggle('active', tab === 'rss');
-			rssTab.classList.toggle('single', !hasAlerts);
 			const manageLabel = tab === 'alerts' ? localize('pollis.manageAlerts', "Manage Alerts") : localize('pollis.manageFeeds', "Manage Feeds");
 			manageButton.setAttribute('x-dispatch', tab === 'alerts' ? 'showAlerts' : 'showRssFeeds');
 			manageButton.setAttribute('aria-label', manageLabel);
@@ -1275,17 +1287,14 @@ export class GettingStartedPage extends EditorPane {
 							: localize('pollis.unreadAlerts', "{0} unread alerts", unreadAlerts.toLocaleString());
 			} else {
 				reset(feedItems, ...newest.map(({ feed, url, item }) => this.buildFeedItem(feed, url, item, hovers)));
+				// The newest of each feed, when there are more unread, go without a caption
 				captionText.textContent = unreadItems === 0
 					? localize('pollis.noUnreadItems', "No unread items")
 					: unreadItems > newest.length
-						? localize('pollis.unreadItemsNewest', "Newest per feed: {0} of {1} unread", newest.length, unreadItems.toLocaleString())
+						? ''
 						: unreadItems === 1
 							? localize('pollis.unreadItem', "1 unread item")
 							: localize('pollis.unreadItems', "{0} unread items", unreadItems.toLocaleString());
-			}
-			feedsSection.style.display = hasAlerts || newest.length ? '' : 'none';
-			if (expanded && !hasAlerts && !newest.length) {
-				setExpanded(false);
 			}
 			layoutFeeds();
 			this.registerDispatchListeners();

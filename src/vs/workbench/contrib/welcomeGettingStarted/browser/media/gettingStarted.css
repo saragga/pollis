@@ -1218,14 +1218,19 @@
 	color: inherit;
 }
 
-/* Pollis: Expand on the Alerts and RSS box: it takes the width of both columns, the other sections hidden */
+/* Pollis: Expand on the Alerts and RSS box: it takes the width of both columns and the height of the page, the header, the footer and the other sections hidden */
 .monaco-workbench .part.editor > .content .gettingStartedContainer.pollis-monitor-expanded:not(.width-constrained) .gettingStartedSlideCategories > .gettingStartedCategoriesContainer {
-	grid-template-areas:
-		".  header header header ."
-		". left-column left-column left-column ."
-		". footer footer footer .";
+	grid-template-rows: auto;
+	grid-template-areas: ". left-column left-column left-column .";
 }
 
+.monaco-workbench .part.editor > .content .gettingStartedContainer.pollis-monitor-expanded.width-constrained .gettingStartedSlideCategories > .gettingStartedCategoriesContainer {
+	grid-template-rows: auto;
+	grid-template-areas: "left-column";
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer.pollis-monitor-expanded .gettingStartedSlideCategories > .gettingStartedCategoriesContainer > .header,
+.monaco-workbench .part.editor > .content .gettingStartedContainer.pollis-monitor-expanded .gettingStartedSlideCategories > .gettingStartedCategoriesContainer > .footer,
 .monaco-workbench .part.editor > .content .gettingStartedContainer.pollis-monitor-expanded .gettingStartedSlideCategories > .gettingStartedCategoriesContainer > .categories-column-right,
 .monaco-workbench .part.editor > .content .gettingStartedContainer.pollis-monitor-expanded .categories-column-left > .announcements-section:not(.pollis-monitor-section) {
 	display: none;
@@ -1296,10 +1301,6 @@
 .monaco-workbench.monaco-reduce-motion .part.editor > .content .gettingStartedContainer .pollis-tab-switch,
 .monaco-workbench.monaco-reduce-motion .part.editor > .content .gettingStartedContainer .pollis-tab-switch::after {
 	transition: none;
-}
-
-.monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-tab.single {
-	cursor: default;
 }
 
 /* Pollis: the box of the Alerts and RSS tabs, like the Discover Pollis card: the list, and a caption under it */
