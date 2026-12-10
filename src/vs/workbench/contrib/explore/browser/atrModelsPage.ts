@@ -692,7 +692,7 @@ function knownModels(): IKnownModel[] {
 			// Its two files, as Seshat.jl downloads them
 			bytes: 88022546,
 			format: 'safetensors',
-			architecture: 'CNN + DB',
+			architecture: 'CNN',
 			architectureHint: localize('atrModels.paddleDetNetwork', "PP-OCRv6's detection network, of medium size: a convolutional backbone, PP-LCNetV4, that looks at the page at four scales, a neck that joins them, and the head of Differentiable Binarization (DB) (Liao et al., 2020), which gives a map of the probability that each point lies on text. The page is kept at its size, its sides rounded to multiples of 32; each patch of the map above 0.3 becomes a line, a box of four corners turned with it"),
 			engine: 'paddleocr',
 			seshat: { segmenter: 'paddle' },
@@ -1134,8 +1134,8 @@ function rowTexts() {
 		tesseract: localize('atrModels.tesseractVersion', "Tesseract {0}", TESSERACT_NEWEST.version),
 		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019): {0}, of {1}, its newest version. Seshat.jl ports Kraken 7.2, which Step 6.1 of the Transcription panel runs", KRAKEN_NEWEST.version, KRAKEN_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })),
 		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007): {0}, of {1}, its newest version. Pollis runs Tesseract {2}, through Tesseract_jll", TESSERACT_NEWEST.version, TESSERACT_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), TESSERACT_RUN.version),
-		ndlocrEngine: localize('atrModels.ndlocrEngine', "Run by NDLOCR-Lite, the National Diet Library's program of automatic text recognition in Python, which computes its ONNX files with ONNX Runtime. Seshat.jl reads the same ONNX files and computes their networks in Julia, its results checked against ONNX Runtime's"),
-		ndlkotenEngine: localize('atrModels.ndlkotenEngine', "Run by NDLkotenOCR-Lite, the National Diet Library's program of automatic text recognition of classical books in Python, which computes its ONNX files with ONNX Runtime and puts the lines in reading order. Seshat.jl reads the same ONNX files and computes their networks and the reading order in Julia, its lines and texts checked against NDLkotenOCR-Lite's"),
+		ndlocrEngine: localize('atrModels.ndlocrEngine', "No engine: NDLOCR-Lite, the National Diet Library's own application in Python, runs its ONNX files with ONNX Runtime. Seshat.jl reads the same ONNX files and computes their networks in Julia, its results checked against ONNX Runtime's"),
+		ndlkotenEngine: localize('atrModels.ndlkotenEngine', "No engine: NDLkotenOCR-Lite, the National Diet Library's own application in Python for classical books, runs its ONNX files with ONNX Runtime and puts the lines in reading order. Seshat.jl reads the same ONNX files and computes their networks and the reading order in Julia, its lines and texts checked against NDLkotenOCR-Lite's"),
 		paddleocrEngine: localize('atrModels.paddleocrEngine', "Run by PaddleOCR, PaddlePaddle's program of optical character recognition in Python, which computes the models with PaddlePaddle. Seshat.jl reads the safetensors files of the models and computes their networks, the boxes of the lines and the cutting of each line in Julia, its boxes and texts checked against PaddleOCR 3.8.0's, and the regions of PP-DocLayoutV4 against those of PaddleOCR 3.8.0 and PaddleX 3.8.0"),
 		seshatEngine: localize('atrModels.seshatEngine', "A model fine-tuned by Seshat.jl, which runs it in Julia"),
 		noLexicon: localize('atrModels.noLexicon', "A line detection model reads no text, so it has no lexicon"),
@@ -1273,10 +1273,10 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		: paddleocr ? { language: text.python, framework: text.paddlepaddle, hint: known?.trained ?? '' }
 			: baseModel ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
 				: { language: text.python, framework: text.pytorch, hint: text.krakenMade };
-	// The engine it belongs to: Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite, Seshat.jl for a fine-tune of its, else Kraken
+	// The engine it belongs to: Tesseract, PaddleOCR, Seshat.jl for a fine-tune of its, else Kraken; none for the models of the National Diet Library, which only its own applications run
 	const engine = tesseract ? { text: text.tesseract, hint: text.tesseractEngine }
-		: ndlocr ? { text: 'NDLOCR-Lite', hint: text.ndlocrEngine }
-			: ndlkoten ? { text: 'NDLkotenOCR-Lite', hint: text.ndlkotenEngine }
+		: ndlocr ? { text: text.none, hint: text.ndlocrEngine }
+			: ndlkoten ? { text: text.none, hint: text.ndlkotenEngine }
 			: paddleocr ? { text: 'PaddleOCR', hint: text.paddleocrEngine }
 			: baseModel ? { text: text.seshatFramework, hint: text.seshatEngine }
 				: { text: text.kraken, hint: text.krakenEngine };
@@ -1486,7 +1486,7 @@ function pageHtml(rows: number): string {
 		],
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
-			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to, with its newest version: Kraken or Tesseract; NDLOCR-Lite, NDLkotenOCR-Lite or PaddleOCR; or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
+			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to, with its newest version: Kraken, Tesseract or PaddleOCR, or Seshat.jl for a model fine-tuned by it; a dash for the National Diet Library's models, which only its own applications run"), filter: true, group: 'model' },
 			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 Multilingual, CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them; or against ONNX Runtime's: NDLOCR-Lite, and NDLkotenOCR-Lite's line detection and recognition models; or against PaddleOCR's: PaddlePaddle's PP-OCRv6 line detection and recognition models, and the models Seshat.jl fine-tuned from the latter; or against PaddleOCR's and PaddleX's: PP-DocLayoutV4; or against Tesseract's: Tesseract tessdata_best"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskLayoutHint', "Line Detection for a model that finds the lines of a page, Recognition for one that reads each line, Layout Analysis for one that finds the regions of a page, their kinds and reading order"), filter: true, group: 'model' },
 			{ id: 'linesAs', label: localize('atrModels.linesAs', "Lines As"), hint: localize('atrModels.linesAsHint', "What a line detection model gives for each line: its baseline, the line its letters stand on (Baselines), or a box around it (Boxes); a dash for a recognition model, or for a layout analysis model, which finds regions"), filter: true, group: 'model' },
