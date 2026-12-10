@@ -2,8 +2,8 @@
 # A Time Arrow panel of Explore, in six steps in three parts: Datasets (the document, its benchmark and character set),
 # Transcription (the layout phase, optional, then the segmentation and recognition phases, each with its model,
 # architecture, rules, weights, metadata, checks and run) and Validation (against the benchmark, and among ATR systems).
-# The Training Corpora page (trainingCorporaPage.ts) and the Document Parsing Benchmarks page
-# (documentParsingBenchmarksPage.ts) share its Learn More.
+# The Training Corpora page (trainingCorporaPage.ts) and the ATR Benchmarks page (atrBenchmarksPage.ts) share its
+# Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/transcription.data.ts
 # Run: npm run gulp compile-toml
@@ -68,10 +68,10 @@ bundled = true
 description = "Collections of manuscript pages with transcriptions made by hand, on which reading models are trained and tested"
 
 [[wikis]]
-name = "Document Parsing Benchmarks"
-file = "transcription/document-parsing-benchmarks.md"
+name = "ATR Benchmarks"
+file = "transcription/atr-benchmarks.md"
 bundled = true
-description = "PureDocBench and OmniDocBench, on which models that read whole pages, their text, formulas, tables and reading order, are scored"
+description = "cBAD 2019, READ 2016, CMMHWR26, METATR, MapText 2025, OmniDocBench and PureDocBench, on which models of automatic text recognition are scored, their measures and leaderboards"
 
 [[wikis]]
 name = "Beyond CATMuS Medieval"
@@ -143,6 +143,24 @@ key = "LMCZS...2026a"
 
 [[references]]
 key = "OQZZZ...2025a"
+
+[[references]]
+key = "DKSG2019a"
+
+[[references]]
+key = "SRTV2016a"
+
+[[references]]
+key = "BTK2026a"
+
+[[references]]
+key = "LTLJC...2025a"
+
+[[references]]
+key = "GLDKF2018a"
+
+[[references]]
+key = "RL2025a"
 
 [[references]]
 separator = true

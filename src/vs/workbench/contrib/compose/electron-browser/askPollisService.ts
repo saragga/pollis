@@ -15,6 +15,7 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 import { IUtilityProcessWorkerWorkbenchService } from '../../../services/utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
+import { ATR_BENCHMARKS_COMMAND_ID, IAtrBenchmarkTables } from '../common/atrBenchmarks.js';
 import { ATR_MODELS_COMMAND_ID, ASK_CHAT_MODEL, ASK_CLOUD_PROVIDERS, ASK_EMBEDDING_CONTEXT, ASK_EMBEDDING_MODEL, ASK_LOCAL_PREFIX, ASK_PASSAGES, ASK_QUERY_PREFIX, ASK_RERANK_CONTEXT, ASK_SIMILARITY_PREFIX, askCloudModel, askPollisMessages, askShares, embeddingPrefixes, IAskPassageMatch, IAskPollisAnswer, IAskPollisAttachment, IAskPollisChatRequest, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexStatus, IAskPollisMessage, IAskPollisNamedIndex, IAskPollisPassage, IAskPollisReranked, IAskPollisSearchRequest, IAskPollisSearchResult, IAskPollisSearchStamp, IAskPollisService, IAskPollisTurn, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, IBenchmarkRun, ICompareRun, ICompareRunSummary, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest } from '../common/askPollis.js';
 import { IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 
@@ -434,6 +435,11 @@ class AskPollisService extends Disposable implements IAskPollisService {
 		return proxy.atrModels(record);
 	}
 
+	async atrBenchmarks(): Promise<IAtrBenchmarkTables> {
+		const { proxy } = await this.get();
+		return proxy.atrBenchmarks();
+	}
+
 	async importBenchmarkRuns(ids?: readonly string[]): Promise<void> {
 		const { proxy } = await this.get();
 		return proxy.importBenchmarkRuns(ids);
@@ -469,3 +475,6 @@ CommandsRegistry.registerCommand(ATR_MODELS_COMMAND_ID, (accessor, record?: IAtr
 	}
 	return accessor.get(IAskPollisService).atrModels(record);
 });
+
+// The benchmarks of automatic text recognition, their leaderboards and metrics, as PollisATR holds them
+CommandsRegistry.registerCommand(ATR_BENCHMARKS_COMMAND_ID, accessor => accessor.get(IAskPollisService).atrBenchmarks());

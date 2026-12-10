@@ -1312,7 +1312,7 @@ function formatOf(file: URI | undefined): string | undefined {
 }
 
 /** A work as the details of a model list it: its authors as Pollis cites them, its year, title and venue, and its link. */
-function paperLine(reference: IReference): ICatalogueDetailLine {
+export function paperLine(reference: IReference): ICatalogueDetailLine {
 	const venue = referenceVenue(reference);
 	const url = reference.doi ? `https://doi.org/${reference.doi}` : reference.url;
 	return {

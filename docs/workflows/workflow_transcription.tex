@@ -829,8 +829,9 @@ ICDAR is the main international conference on reading documents by computer. Its
 Medieval Handwriting Recognition (CMMHWR26), organised by \dcite{CK2026a}{Clérice and Kiessling (2026)}, measured how
 well models read manuscripts in languages they had learnt and in languages they had not, in three tasks:
 \begin{enumerate}
-  \item \textbf{Several known languages}: manuscripts in the eight Romance languages of the training data: Castilian,
-    Catalan, French, Galician, Italian, Latin, Navarrese and Venetian;
+  \item \textbf{Several known languages}: manuscripts in French, Latin and Spanish, three of the eight languages of the
+    training data: Latin and seven Romance languages, Castilian, Catalan, French, Galician, Italian, Navarrese and
+    Venetian;
   \item \textbf{A related unknown language}: manuscripts in Occitan, a Romance language absent from the training data;
   \item \textbf{An unrelated unknown language}: manuscripts in Czech, in handwriting like that of the training data.
 \end{enumerate}
@@ -1798,12 +1799,12 @@ An authoritative transcription, \file{.xml} or \file{.txt} & ALTO or PAGE files 
 \end{center}
 
 \subsection{Learn More}
-The page's \ui{Learn More} has five pages, which the Training Corpora and Document Parsing Benchmarks pages share: the \textbf{Overview}, what the
+The page's \ui{Learn More} has five pages, which the Training Corpora and ATR Benchmarks pages share: the \textbf{Overview}, what the
 page does in each of its parts, the files it reads, how a line is read from its image, how the default line-finding
 model finds the lines of a page, and what the error rates measure; the \textbf{Factsheet}, the models, the files the
 page reads and writes, and the Seshat.jl functions it uses; \textbf{Training Corpora}, the collections of transcribed
-manuscripts that reading models are trained and tested on; \textbf{Document Parsing Benchmarks}, PureDocBench and
-OmniDocBench, on which models that read whole pages are scored, and the Overall score they share; and \textbf{Beyond CATMuS Medieval}, the words in red ink
+manuscripts that reading models are trained and tested on; \textbf{ATR Benchmarks}, the benchmarks on which models are scored
+for line detection, recognition, layout, document parsing and map text, their measures and leaderboards; and \textbf{Beyond CATMuS Medieval}, the words in red ink
 and those crossed out in red and how they are found, and how a model's character set is checked.
 
 \section{Transcription and the rest of Pollis}\label{sec:related}
@@ -1818,9 +1819,10 @@ ordinary pictures, the idea behind training a model further.
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & The collections of \S\ref{sec:training} (CATMuS
   Medieval, the test pages of the ICDAR 2026 competition, TRIDIS and the PERO layout collection), with their
   languages, how they are transcribed, their size and licence, each opening at its source \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Document Parsing Benchmarks...} & PureDocBench (1,475 pages, each in
-  Clean, Digital and Real images) and OmniDocBench (1,651 PDF pages of 10 document types), with their text, formulas,
-  tables and reading order annotated, their languages, size and licence, each opening at its source \\
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Benchmarks...} & The leaderboards, grouped by task, then the
+  benchmarks: cBAD 2019 for line detection; READ 2016, CMMHWR26 and METATR for recognition; OmniDocBench for layout and
+  document parsing; PureDocBench for document parsing; MapText 2025 for map text; with their languages, test pages,
+  annotations, scoring, size and licence, each opening at its source \\
 \ui{Explore}\gt\ui{Access Data Sources}\gt\ui{Hugging Face Datasets} & A search of the Hugging Face Hub, a large
   online library of data and models, where the lines of CATMuS Medieval are published as \texttt{CATMuS/medieval} \\
 \ui{Extend}\gt\ui{Historical Geography}\gt\ui{Ancient and Medieval Scripts}\gt\ui{Paleography} & Pages to read and
@@ -2877,9 +2879,9 @@ reading order to keep them apart.
   to search, filter and sort \\
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & Opens the Training Corpora page: the collections
   of transcribed pages of \S\ref{sec:training}, each opening at its source \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Document Parsing Benchmarks...} & Opens the Document Parsing Benchmarks
-  page: PureDocBench and OmniDocBench, on which models that read whole pages (their text, formulas, tables and reading
-  order) are scored, each opening at its source \\
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Benchmarks...} & Opens the ATR Benchmarks page: the
+  benchmarks on which models are scored, and their leaderboards and measures, read from the PollisATR database, each
+  opening at its source \\
 \ui{Help}\gt\ui{Documentation}\gt\ui{Drill-downs}\gt\ui{Automatic Transcription} & Opens this drill-down \\
 \bottomrule
 \end{tabularx}

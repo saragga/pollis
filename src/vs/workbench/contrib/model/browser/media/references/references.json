@@ -7847,6 +7847,42 @@
 			"open_access": true
 		},
 		{
+			"key": "BTK2026a",
+			"type": "incollection",
+			"title": "METATR: A Multilingual, Evolving Benchmark for Automatic Text Recognition",
+			"authors": [
+				"Boillet, Mélodie",
+				"Tarride, Solène",
+				"Kermorvant, Christopher"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"booktitle": "Document Analysis and Recognition - ICDAR 2026",
+			"publisher": "Springer Nature Switzerland",
+			"pages": "20-36",
+			"doi": "10.1007/978-3-032-36039-7_2",
+			"openalex": "W7162548032",
+			"oa_url": "https://arxiv.org/abs/2605.26712",
+			"abstract": "Benchmarks that reflect the diversity and complexity of real-world documents are essential for accurately evaluating Automatic Text Recognition (ATR) systems, especially Vision-Large Language Models (vLLMs). Although recent models demonstrate impressive performance, they are often evaluated on datasets containing modern, printed texts mostly written in English, which limits their relevance to many practical applications. Therefore, selecting a model for a specific use case requires evaluating it on data that matches the target documents. This highlights the importance of representative benchmarks for real-world applications. In this paper, we introduce METATR (v1.0), a multilingual, evolving benchmark designed to evaluate ATR models across a wide range of documents, facilitating meaningful model comparison and selection. The benchmark was designed to maximize diversity by including documents from various public collections. These documents cover 29 languages and include texts with multiple scripts and layouts. Beyond the dataset itself, METATR defines a standardized prompting and normalization methodology and establishes a dynamic evaluation framework. This approach is intended to produce reproducible results while remaining extensible over time. We evaluated a wide range of state-of-the-art systems, including open-source models and closed-source models. Results are reported across various dimensions, including performance at the dataset and language levels, robustness to handwritten documents, and computational efficiency. Our findings show that, although proprietary models achieve the most consistent performance, substantial variability persists across scripts and layouts. Overall, METATR provides a multidimensional, practitioner-oriented framework for assessing multilingual ATR in real-world conditions and tracking progress as the field evolves.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"automatic text recognition",
+				"multilingual text recognition",
+				"vision-language models",
+				"ocr evaluation",
+				"handwritten document recognition",
+				"model comparison"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"series": "Lecture Notes in Computer Science",
+			"note": "Also arXiv:2605.26712; its data and evaluation code are to be published"
+		},
+		{
 			"key": "BV2004a",
 			"type": "book",
 			"title": "Convex Optimization",
@@ -10155,6 +10191,36 @@
 			"retrieved": "2026-11-27",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "CCR2021a",
+			"type": "inproceedings",
+			"title": "HTR-United : Mutualisons la vérité de terrain !",
+			"authors": [
+				"Chagué, Alix",
+				"Clérice, Thibault",
+				"Romary, Laurent"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"booktitle": "DHNord2021 - Publier, partager, réutiliser les données de la recherche : les data papers et leurs enjeux",
+			"address": "Lille",
+			"openalex": "W3209022627",
+			"url": "https://hal.science/hal-03398740",
+			"oa_url": "https://hal.science/hal-03398740v1/document",
+			"keywords": [
+				"datasets",
+				"handwritten text recognition",
+				"ground truth data",
+				"quality evaluation"
+			],
+			"keywords_source": "hal",
+			"source": "hal",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"note": "Conference paper, hal-03398740, in French; presents HTR-United, the catalogue of ground truth for text recognition, htr-united.github.io; no abstract in OpenAlex or HAL"
 		},
 		{
 			"key": "CCSSB...2021a",
@@ -16280,6 +16346,40 @@
 			"open_access": false
 		},
 		{
+			"key": "DKSG2019a",
+			"type": "inproceedings",
+			"title": "cBAD: ICDAR2019 Competition on Baseline Detection",
+			"authors": [
+				"Diem, Markus",
+				"Kleber, Florian",
+				"Sablatnig, Robert",
+				"Gatos, Basilis"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"booktitle": "2019 International Conference on Document Analysis and Recognition (ICDAR)",
+			"publisher": "IEEE",
+			"pages": "1494-1498",
+			"doi": "10.1109/ICDAR.2019.00240",
+			"openalex": "W3003346494",
+			"abstract": "Baseline detection is a simplified text-line extraction that typically serves as pre-processing for Automated Text Recognition. The cBAD competition benchmarks state-of-the-art baseline detection algorithms. It is the successor of cBAD 2017 with a larger dataset that contains more diverse document pages. The images together with the manually annotated groundtruth are made publicly available which allows other teams to benchmark and compare their methods. We could also evaluate the winning method of cBAD 2017 on the newly introduced dataset which now serves as baseline. This competition shows that the performance of automated baseline detection increased substantially since 2017.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"baseline detection",
+				"text line extraction",
+				"document image analysis",
+				"benchmark competition",
+				"ground truth annotation"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": false,
+			"note": "The competition report of cBAD 2019; the dataset is on Zenodo, doi:10.5281/zenodo.3568023 (with the baselines of the test pages)"
+		},
+		{
 			"key": "DKSZ2023a",
 			"type": "misc",
 			"title": "A decoder-only foundation model for time-series forecasting",
@@ -17695,6 +17795,37 @@
 			"checked": false,
 			"open_access": true,
 			"series": "CASA Working Paper Series"
+		},
+		{
+			"key": "Der2003a",
+			"type": "book",
+			"title": "The Palaeography of Gothic Manuscript Books: From the Twelfth to the Early Sixteenth Century",
+			"authors": [
+				"Derolez, Albert"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2003,
+			"publisher": "Cambridge University Press",
+			"address": "Cambridge",
+			"volume": "9",
+			"isbn": "9780521803151",
+			"openalex": "W1520877188",
+			"abstract": "Introduction 1. The manuscript book in the late Middle Ages 2. The Carolingian heritage 3. Praegothica 4. Northern textualis 5. Southern textualis and semitextualis 6. Cursive scripts in general 7. Cursiva antiquior 8. Cursiva 9. Hybrida and semihybrida 10. Gothico-humanistica and other 'hors systeme' scripts Appendix Abbreviated sources Select bibliography Index of manuscripts reproduced in the plates General index Plates.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"Gothic manuscripts",
+				"medieval handwriting",
+				"Carolingian script",
+				"late Middle Ages"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": false,
+			"series": "Cambridge Studies in Palaeography and Codicology",
+			"note": "The typology of Gothic scripts that CATMuS Medieval follows (Clérice et al., 2024): Praegothica, Textualis, Semitextualis, Cursiva Antiquior, Cursiva, Hybrida and Semihybrida"
 		},
 		{
 			"key": "DfT2026a",
@@ -23836,6 +23967,48 @@
 			"retrieved": "2026-11-18",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "GLDKF2018a",
+			"type": "inproceedings",
+			"title": "READ-BAD: A New Dataset and Evaluation Scheme for Baseline Detection in Archival Documents",
+			"authors": [
+				"Grüning, Tobias",
+				"Labahn, Roger",
+				"Diem, Markus",
+				"Kleber, Florian",
+				"Fiel, Stefan"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"booktitle": "2018 13th IAPR International Workshop on Document Analysis Systems (DAS)",
+			"publisher": "IEEE",
+			"pages": "351-356",
+			"doi": "10.1109/DAS.2018.38",
+			"openalex": "W2614092708",
+			"url": "https://arxiv.org/abs/1705.03311",
+			"oa_url": "https://arxiv.org/pdf/1705.03311",
+			"abstract": "Text line detection is crucial for any application associated with Automatic Text Recognition or Keyword Spotting. Modern algorithms perform good on well-established datasets since they either comprise clean data or simple/homogeneous page layouts. We have collected and annotated 2036 archival document images from different locations and time periods. The dataset contains varying page layouts and degradations that challenge text line segmentation methods. Well established text line segmentation evaluation schemes such as the Detection Rate or Recognition Accuracy demand for binarized data that is annotated on a pixel level. Producing ground truth by these means is laborious and not needed to determine a method's quality. In this paper we propose a new evaluation scheme that is based on baselines. The proposed scheme has no need for binarization and it can handle skewed as well as rotated text lines. The ICDAR 2017 Competition on Baseline Detection and the ICDAR 2017 Competition on Layout Analysis for Challenging Medieval Manuscripts used this evaluation scheme. Finally, we present results achieved by a recently published text line detection algorithm.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"text line detection",
+				"baseline detection",
+				"archival sources",
+				"historical document images",
+				"text line segmentation",
+				"evaluation system",
+				"ground truth annotation",
+				"document layout analysis",
+				"degraded images",
+				"medieval manuscripts"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"note": "The evaluation scheme of baselines (precision, recall and F-value) that cBAD 2017 and 2019 use"
 		},
 		{
 			"key": "GLFBB...2009a",
@@ -40498,6 +40671,64 @@
 			"open_access": false
 		},
 		{
+			"key": "LTLJC...2025a",
+			"type": "incollection",
+			"title": "ICDAR 2025 Competition on Historical Map Text Detection, Recognition, and Linking",
+			"authors": [
+				"Lin, Yijun",
+				"Tual, Solenn",
+				"Li, Zekun",
+				"Jang, Leeje",
+				"Chiang, Yao-Yi",
+				"Weinman, Jerod",
+				"Chazalon, Joseph",
+				"Carlinet, Edwin",
+				"Perret, Julien",
+				"Abadie, Nathalie",
+				"Duménieu, Bertrand",
+				"Chan, Ta-Chien",
+				"Liao, Hsiung-Ming",
+				"Su, Wen-Rong",
+				"Zou, Mengjie",
+				"Dai, Tianhao",
+				"Petitpierre, Rémi",
+				"Vaienti, Beatrice",
+				"Kaplan, Frederic",
+				"di Lenardo, Isabella",
+				"Baek, Youngmin",
+				"Hentschel, Michael",
+				"Nakagome, Yu",
+				"Shuta, Ichimura",
+				"Lee, Jeongtae",
+				"Choi, Chankyu"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2025,
+			"booktitle": "Document Analysis and Recognition - ICDAR 2025",
+			"publisher": "Springer Nature Switzerland",
+			"pages": "568-585",
+			"doi": "10.1007/978-3-032-04630-7_33",
+			"openalex": "W4414192377",
+			"oa_url": "https://weinman.cs.grinnell.edu/~weinman/pubs/lin25icdar.pdf",
+			"abstract": "Historical maps are valuable for history, social sciences, and linguistics but pose challenges for automatic transcription. This competition edition continues to address detection, recognition, and linking of text in historical maps, with new features: expanded French Land Registers data, a new Taiwanese dataset with Chinese characters, synthetic training data, and improved linking evaluation metrics. Seven teams participated with over 25 submissions across four tasks and three datasets. While detection performance is strong, recognition and linking remain difficult, though improvements were seen with Bézier curve line fitting and enhanced linking pipelines. All resources are publicly available on Zenodo (https://zenodo.org/communities/icdar-maptext).",
+			"abstract_source": "author manuscript",
+			"keywords": [
+				"historical maps",
+				"text linking",
+				"automatic transcription",
+				"chinese characters",
+				"synthetic training data"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"series": "Lecture Notes in Computer Science",
+			"note": "The competition report of MapText 2025; its leaderboards are on the Robust Reading Competition site, rrc.cvc.uab.es/?ch=32, and its data on Zenodo, zenodo.org/communities/icdar-maptext"
+		},
+		{
 			"key": "LVBL1998a",
 			"type": "article",
 			"title": "Applications of Second-Order Cone Programming",
@@ -54052,6 +54283,44 @@
 			"open_access": true
 		},
 		{
+			"key": "RL2025a",
+			"type": "article",
+			"title": "Recent advances in text line segmentation and baseline detection in historical document images: a systematic review",
+			"authors": [
+				"Rabaev, Irina",
+				"Litvak, Marina"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2025,
+			"journal": "International Journal on Document Analysis and Recognition (IJDAR)",
+			"publisher": "Springer",
+			"volume": "29",
+			"number": "1",
+			"pages": "3-39",
+			"doi": "10.1007/s10032-025-00526-w",
+			"openalex": "W4410156359",
+			"oa_url": "https://link.springer.com/content/pdf/10.1007/s10032-025-00526-w.pdf",
+			"abstract": "The purpose of this survey is to provide a comprehensive overview of recent advancements in text line segmentation and baseline detection techniques within the analysis of historical document images. Text line extraction is an essential step in the historical documents image analysis pipeline, as its results significantly impact the accuracy of subsequent processes, such as handwritten text recognition (HTR). Through a multi-stage procedure, we carefully selected 49 peer-reviewed studies published since 2019. Based on careful analysis of these studies, we summarize the information of the existing datasets, describe and categorize different methods, and summarize evaluation protocols. In addition, we compare the results of various methods on benchmark datasets. Finally, we highlight the gaps and suggest directions for future research. We believe that this comprehensive survey will be of great assistance to researchers working in the field of historical document image analysis, as it offers critical insights into the latest advancements and developments, providing a foundation for future research.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"text line segmentation",
+				"baseline detection",
+				"historical document images",
+				"handwriting recognition",
+				"text line extraction",
+				"historical document image analysis",
+				"benchmark dataset",
+				"evaluation protocol"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"note": "Table 11 compares the baseline detection results on cBAD 2019, of the competition and of later studies"
+		},
+		{
 			"key": "RLP2016a",
 			"type": "misc",
 			"title": "Forward-Mode Automatic Differentiation in Julia",
@@ -59145,6 +59414,43 @@
 			"open_access": true
 		},
 		{
+			"key": "SRTV2016a",
+			"type": "inproceedings",
+			"title": "ICFHR2016 Competition on Handwritten Text Recognition on the READ Dataset",
+			"authors": [
+				"Sánchez, Joan Andreu",
+				"Romero, Verónica",
+				"Toselli, Alejandro H.",
+				"Vidal, Enrique"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2016,
+			"booktitle": "2016 15th International Conference on Frontiers in Handwriting Recognition (ICFHR)",
+			"publisher": "IEEE",
+			"pages": "630-635",
+			"doi": "10.1109/ICFHR.2016.0120",
+			"openalex": "W2577122925",
+			"oa_url": "http://hdl.handle.net/10251/87615",
+			"abstract": "This paper describes the Handwritten Text Recognition (HTR) competition on the READ dataset that has been held in the context of the International Conference on Frontiers in Handwriting Recognition 2016. This competition aims to bring together researchers working on off-line HTR and provide them a suitable benchmark to compare their techniques on the task of transcribing typical historical handwritten documents. Two tracks with different conditions on the use of training data were proposed. Ten research groups registered in the competition but finally five submitted results. The handwritten images for this competition were drawn from the German document Ratsprotokolle collection composed of minutes of the council meetings held from 1470 to 1805, used in the READ project. The selected dataset is written by several hands and entails significant variabilities and difficulties. The five participants achieved good results with transcriptions word error rates ranging from 21% to 47%.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"handwriting recognition",
+				"offline handwriting recognition",
+				"historical documents",
+				"council minutes",
+				"transcription",
+				"benchmark competition",
+				"word error rate"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"note": "The competition report of READ 2016; the dataset is on Zenodo, doi:10.5281/zenodo.1164045"
+		},
+		{
 			"key": "SS1973a",
 			"type": "article",
 			"title": "The Optimal Control of Partially Observable Markov Processes over a Finite Horizon",
@@ -62557,6 +62863,38 @@
 			"open_access": false
 		},
 		{
+			"key": "TJ2023a",
+			"type": "article",
+			"title": "Handwritten Text Recognition for Documentary Medieval Manuscripts",
+			"authors": [
+				"Torres Aguilar, Sergio",
+				"Jolivet, Vincent"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"journal": "Journal of Data Mining and Digital Humanities",
+			"issn": "2416-5999",
+			"doi": "10.46298/jdmdh.10484",
+			"openalex": "W4311363515",
+			"abstract": "Handwritten Text Recognition (HTR) techniques aim to accurately recognize sequences of characters in input manuscript images by training artificial intelligence models to capture historical writing features. Efficient HTR models can transform digitized manuscript collections into indexed and quotable corpora, providing valuable research insight for various historical inquiries. However, several challenges must be addressed, including the scarcity of relevant training corpora, the consequential variability introduced by different scribal hands and writing scripts, and the complexity of page layouts. This paper presents two models and one cross-model approach for automatic transcription of Latin and French medieval documentary manuscripts, particularly charters and registers, written between the 12th and 15th centuries and classified into two major writing scripts: Textualis (from the late-11th to 13th century) and Cursiva (from the 13th to the 15th century). The architecture of the models is based on a Convolutional Recurrent Neural Network (CRNN) coupled with a Connectionist Temporal Classification (CTC) loss. The training and evaluation of the models, involving 120k lines of text and almost 1M tokens, were conducted using three available ground-truth corpora : The e-NDP corpus, the Alcar-HOME database and the Himanis project. This paper describes the training architecture and corpora used, while discussing the main training challenges, results, and potential applications of HTR techniques on medieval documentary manuscripts.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"handwriting recognition",
+				"medieval manuscripts",
+				"convolutional recurrent neural network",
+				"connectionist temporal classification",
+				"automatic transcription",
+				"scribal variation"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"note": "Special issue Historical Documents and Automatic Text Recognition; the first version of TRIDIS, as the README of TRIDIS v2 says, a CRNN with CTC"
+		},
+		{
 			"key": "TL1980a",
 			"type": "article",
 			"title": "Threshold Autoregression, Limit Cycles and Cyclical Data",
@@ -62759,6 +63097,34 @@
 			"retrieved": "2026-11-20",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "TO2018a",
+			"type": "misc",
+			"title": "langdata_lstm: Data Used for LSTM Model Training",
+			"authors": [
+				"Tesseract OCR"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2018,
+			"publisher": "GitHub",
+			"url": "https://github.com/tesseract-ocr/langdata_lstm",
+			"abstract": "Data used for LSTM model training",
+			"abstract_source": "github",
+			"keywords": [
+				"Tesseract",
+				"OCR",
+				"training data",
+				"synthetic text lines",
+				"word lists"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, Apache License 2.0: the training texts, word lists, characters and fonts of the models of tessdata_best, trained in 2017; repository created on 10 August 2018"
 		},
 		{
 			"key": "TOB2015a",
@@ -63868,6 +64234,47 @@
 			"retrieved": "2026-11-22",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "Tor2024a",
+			"type": "misc",
+			"title": "Handwritten Text Recognition for Historical Documents using Visual Language Models and GANs",
+			"authors": [
+				"Torres Aguilar, Sergio"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "HAL",
+			"openalex": "W4403241514",
+			"url": "https://hal.science/hal-04716654",
+			"abstract": "In this study, we focus on Handwriting Text Recognition (HTR) on Medieval and Early Modern documentary manuscripts (10th-16th centuries) using Vision Language models (VLM). We leverage the TrOCR architecture and integrate domain-specific large language models (LLM). This HTR approach show promising results on contemporary documents but the application on historical manuscripts and low-resource languages need domain pre-trained Image models to encode sequential data and adapted LLM's to adequately decode the signals. Furthermore, as training pairs from medieval manuscripts are scarce a synthetic dataset generated using GAN (Generative Adversarial Networks) augmentation techniques will be used during training. For this work, the annotated training dataset comprises more of 2 million tokens and 210,000 graphical text-lines coming from 52 different manuscripts in mostly four ancient languages versions for Latin, French, Spanish and High German. The synthetic GAN dataset comprises 420k graphical lines emulating textual and graphical features from the ground-truth. The results shows relative improvements until 30% in CER, WER and BERT-score compared to CRNN only solutions. This study outlines the following: the training architecture and corpora employed; delves into the encountered challenges during training and validation concerning ancient writing practices, and conducts an analysis of the potential biases and strengths associated with the joint application of vision transformers, GAN's and LLMs for HTR tasks.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"handwriting recognition",
+				"historical manuscripts",
+				"medieval manuscripts",
+				"early modern manuscripts",
+				"vision-language models",
+				"TrOCR",
+				"large language models",
+				"generative adversarial networks",
+				"synthetic training data",
+				"low-resource languages",
+				"Latin language",
+				"French language",
+				"Spanish language",
+				"High German",
+				"character error rate",
+				"word error rate",
+				"BERTScore"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-10",
+			"checked": false,
+			"open_access": true,
+			"note": "Preprint, hal-04716654; presents TRIDIS v2, magistermilitum/tridis_v2_HTR_historical_manuscripts on Hugging Face, MIT licence"
 		},
 		{
 			"key": "Tor2025a",
@@ -72112,6 +72519,12 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "BTK2026a",
+			"count": 3,
+			"source": "openalex",
+			"date": "2026-12-10"
+		},
+		{
 			"key": "BV2022a",
 			"count": 1,
 			"source": "crossref",
@@ -72698,6 +73111,12 @@
 			"count": 200,
 			"source": "openalex",
 			"date": "2026-11-27"
+		},
+		{
+			"key": "CCR2021a",
+			"count": 11,
+			"source": "openalex",
+			"date": "2026-12-10"
 		},
 		{
 			"key": "CCSSB...2021a",
@@ -73990,6 +74409,12 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "DKSG2019a",
+			"count": 30,
+			"source": "openalex",
+			"date": "2026-12-10"
+		},
+		{
 			"key": "DL1986a",
 			"count": 40435,
 			"source": "openalex",
@@ -74402,6 +74827,12 @@
 			"count": 1302,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "Der2003a",
+			"count": 363,
+			"source": "openalex",
+			"date": "2026-12-10"
 		},
 		{
 			"key": "Die1975a",
@@ -75584,6 +76015,12 @@
 			"count": 714,
 			"source": "openalex",
 			"date": "2026-11-18"
+		},
+		{
+			"key": "GLDKF2018a",
+			"count": 110,
+			"source": "openalex",
+			"date": "2026-12-10"
 		},
 		{
 			"key": "GLFBB...2009a",
@@ -79672,6 +80109,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "LTLJC...2025a",
+			"count": 5,
+			"source": "openalex",
+			"date": "2026-12-10"
+		},
+		{
 			"key": "LVBL1998a",
 			"count": 1937,
 			"source": "crossref",
@@ -82540,6 +82983,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "RL2025a",
+			"count": 39,
+			"source": "openalex",
+			"date": "2026-12-10"
+		},
+		{
 			"key": "RM1951a",
 			"count": 7326,
 			"source": "crossref",
@@ -83782,6 +84231,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "SRTV2016a",
+			"count": 166,
+			"source": "openalex",
+			"date": "2026-12-10"
+		},
+		{
 			"key": "SS1973a",
 			"count": 898,
 			"source": "crossref",
@@ -84688,6 +85143,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "TJ2023a",
+			"count": 36,
+			"source": "openalex",
+			"date": "2026-12-10"
+		},
+		{
 			"key": "TL1980a",
 			"count": 1023,
 			"source": "crossref",
@@ -85022,6 +85483,12 @@
 			"count": 1206,
 			"source": "openalex",
 			"date": "2026-11-22"
+		},
+		{
+			"key": "Tor2024a",
+			"count": 7,
+			"source": "openalex",
+			"date": "2026-12-10"
 		},
 		{
 			"key": "Tor2025a",
@@ -86566,6 +87033,8 @@
 				"PCVCC...2026a",
 				"Kie2026a",
 				"CPVCC...2024a",
+				"Tor2025a",
+				"CCR2021a",
 				"Kie2020a",
 				"GCR2023a",
 				"BA2022a",
@@ -86576,7 +87045,8 @@
 				"ZSLLW...2021a",
 				"LWYCB2020a",
 				"Smi2007a",
-				"Smi2009a"
+				"Smi2009a",
+				"Der2003a"
 			]
 		},
 		{
@@ -90247,8 +90717,16 @@
 				"Tor2025a",
 				"KH2021b",
 				"NDL2022a",
+				"CCR2021a",
+				"TO2018a",
 				"LMCZS...2026a",
 				"OQZZZ...2025a",
+				"DKSG2019a",
+				"SRTV2016a",
+				"BTK2026a",
+				"LTLJC...2025a",
+				"GLDKF2018a",
+				"RL2025a",
 				"GFGS2006a",
 				"HS1997a",
 				"Kie2020a",

@@ -66,7 +66,7 @@ import { ATR_MODELS_PAGE_COMMAND_ID } from './atrModelsPage.js';
 import './zenodoPage.js';
 import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
-import { DOCUMENT_PARSING_BENCHMARKS_PAGE_COMMAND_ID } from './documentParsingBenchmarksPage.js';
+import { ATR_BENCHMARKS_PAGE_COMMAND_ID } from './atrBenchmarksPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { FINE_TUNE_LAYOUT_COMMAND_ID, openFineTuneLayout } from '../../model/browser/commands/fineTuneLayout.command.js';
@@ -1011,7 +1011,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 // detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), and a
 // reading model trained further on transcribed pages (the Time Arrow panel fineTune.toml); and the models on this computer
 // (atrModelsPage.ts), the corpora models of automatic transcription are trained and tested on (trainingCorporaPage.ts) and
-// the benchmarks models that read whole pages are scored on (documentParsingBenchmarksPage.ts)
+// the benchmarks they are scored on, with their leaderboards (atrBenchmarksPage.ts)
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
@@ -1056,7 +1056,7 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '3_browse',
-	command: { id: DOCUMENT_PARSING_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.documentParsingBenchmarks', "Browse Document Parsing Benchmarks...") },
+	command: { id: ATR_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.atrBenchmarks', "Browse ATR Benchmarks...") },
 	order: 3,
 });
 

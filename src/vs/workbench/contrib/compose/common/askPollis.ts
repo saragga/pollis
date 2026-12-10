@@ -3,6 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IAtrBenchmarkTables } from './atrBenchmarks.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Event } from '../../../../base/common/event.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
@@ -1064,6 +1065,8 @@ export interface IAskPollisIndex {
 	 * of its kind, the one loaded last first. A record without a checksum is not kept.
 	 */
 	atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]>;
+	/** The benchmarks of automatic text recognition, their leaderboards and metrics, as PollisATR.duckdb holds them (atrBenchmarks.ts). */
+	atrBenchmarks(): Promise<IAtrBenchmarkTables>;
 	loadBenchmarkRun(id: string): Promise<IBenchmarkRun | undefined>;
 	/** The answers of the run `id` of Benchmark Answering Models, in the order they were written. */
 	loadBenchmarkAnswers(id: string): Promise<readonly IBenchmarkAnswer[]>;
@@ -1220,6 +1223,8 @@ export interface IAskPollisService {
 	deleteRerankRun(id: string): Promise<void>;
 	/** The models of automatic text recognition, as IAskPollisService. */
 	atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]>;
+	/** The benchmarks of automatic text recognition, as IAskPollisService. */
+	atrBenchmarks(): Promise<IAtrBenchmarkTables>;
 	/** The runs of Benchmark Answering Models, as IAskPollisIndex. */
 	importBenchmarkRuns(ids?: readonly string[]): Promise<void>;
 	benchmarkRuns(): Promise<readonly IBenchmarkRun[]>;

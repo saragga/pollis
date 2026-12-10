@@ -31,6 +31,7 @@ import { Server as ChildProcessServer } from '../../../../base/parts/ipc/node/ip
 import { Server as UtilityProcessServer } from '../../../../base/parts/ipc/node/ipc.mp.js';
 import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTypes.js';
 import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, PORTED_MODELS, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
+import { ATR_BENCHMARK_COLUMNS, ATR_BENCHMARK_COMMENTS, ATR_BENCHMARKS, ATR_LEADERBOARDS, ATR_METRICS, IAtrBenchmark, IAtrBenchmarkTables, IAtrLeaderboard, IAtrMetric } from '../common/atrBenchmarks.js';
 import { DUCKDB_FUNCTION_FORMS_SQL, duckdbFunctionKinds, IDuckDBFunctionForm, IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 
 const DATABASE = join(os.homedir(), '.pollis', 'documents', 'PollisDocuments.duckdb');
@@ -510,12 +511,49 @@ async function markPortedFineTunes(connection: DuckDBConnection): Promise<void> 
 	}
 }
 
+/** A value of a row of the tables of benchmarks as SQL: a text, number, yes or no, list of texts, or JSON. */
+function sqlValue(value: string | number | boolean | readonly string[] | Readonly<Record<string, string>> | null): string {
+	if (value === null) {
+		return 'NULL';
+	}
+	if (typeof value === 'string') {
+		return sqlString(value);
+	}
+	if (typeof value === 'number' || typeof value === 'boolean') {
+		return String(value);
+	}
+	if (Array.isArray(value)) {
+		return `[${value.map(item => sqlString(item)).join(', ')}]::VARCHAR[]`;
+	}
+	return sqlString(JSON.stringify(value));
+}
+
+/**
+ * The tables of benchmarks, leaderboards and metrics of PollisATR (atrBenchmarks.ts), made again with their rows each time
+ * the database is opened, so that it always holds those of this version of Pollis: a statement for each table, its rows and
+ * its comment.
+ */
+const ATR_BENCHMARK_TABLES: readonly string[] = (Object.keys(ATR_BENCHMARK_COLUMNS) as (keyof typeof ATR_BENCHMARK_COLUMNS)[]).flatMap(table => {
+	const columns = Object.entries(ATR_BENCHMARK_COLUMNS[table]);
+	const rows: readonly (IAtrBenchmark | IAtrLeaderboard | IAtrMetric)[] = table === 'benchmarks' ? ATR_BENCHMARKS : table === 'leaderboards' ? ATR_LEADERBOARDS : ATR_METRICS;
+	const values = rows.map(row => {
+		const fields = new Map(Object.entries(row));
+		return `(${columns.map(([column]) => sqlValue(fields.get(column) ?? null)).join(', ')})`;
+	});
+	return [
+		`CREATE OR REPLACE TABLE PollisATR.${table}(${columns.map(([column, type]) => `"${column}" ${type}`).join(', ')})`,
+		`INSERT INTO PollisATR.${table} VALUES ${values.join(', ')}`,
+		`COMMENT ON TABLE PollisATR.${table} IS ${sqlString(ATR_BENCHMARK_COMMENTS[table])}`,
+	];
+});
+
 const POLLIS_ATR_DATABASE: IActivityDatabase = {
 	file: POLLIS_ATR, copy: POLLIS_ATR_COPY, name: 'PollisATR',
 	tables: [
 		...Object.entries(ATR_COLUMNS).map(([table, columns]) => `CREATE TABLE IF NOT EXISTS PollisATR.${table}(${columns.map(column => `"${column}" ${ATR_TYPES[column] ?? 'VARCHAR'}`).join(', ')})`),
 		...Object.keys(ATR_COLUMNS).flatMap(table => ATR_ADDED_COLUMNS.map(column => `ALTER TABLE PollisATR.${table} ADD COLUMN IF NOT EXISTS "${column}" ${ATR_TYPES[column] ?? 'VARCHAR'}`)),
 		...ATR_PORTED_ROWS,
+		...ATR_BENCHMARK_TABLES,
 	],
 	comments: {
 		recognition_models: 'The recognition models loaded in Explore > Transcription (Step 4.4), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), how it reads (normalization, kind of line, colour mode, labels, weights), its training (best character and word accuracies on the lines set aside, checkpoints, last training loss, the settings as JSON), when it was first and last loaded, in milliseconds since 1970, the VGSL specification of its network, its script, authors, licence and source, and when it was downloaded, for a model saved by Zenodo Repository; and whether Seshat.jl ports it to Julia (ported).',
@@ -1394,6 +1432,22 @@ class AskPollisIndex implements IAskPollisIndex {
 		} catch {
 			// The rows stay in the database; the copy is made again at the next change
 		}
+	}
+
+	async atrBenchmarks(): Promise<IAtrBenchmarkTables> {
+		return this.withActivityDatabase(POLLIS_ATR_DATABASE, async connection => {
+			const read = async (table: keyof typeof ATR_BENCHMARK_COLUMNS) => (await connection.runAndReadAll(`SELECT * FROM PollisATR.${table} ORDER BY id`)).getRowObjectsJson();
+			// One after another, on the one connection
+			const benchmarks = await read('benchmarks');
+			const leaderboards = await read('leaderboards');
+			const metrics = await read('metrics');
+			return {
+				// The rows as the tables were written from atrBenchmarks.ts, their lists as arrays; the notes, kept as JSON, read as a text
+				benchmarks: benchmarks.map(row => ({ ...row, notes: typeof row.notes === 'string' ? JSON.parse(row.notes) : {} })) as unknown as IAtrBenchmark[],
+				leaderboards: leaderboards as unknown as IAtrLeaderboard[],
+				metrics: metrics as unknown as IAtrMetric[],
+			};
+		});
 	}
 
 	async atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]> {
