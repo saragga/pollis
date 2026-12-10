@@ -114,6 +114,8 @@ interface IKnownModel {
 	readonly url: string;
 	/** The key, in PollisReferences, of the work that documents it, which its name links to. */
 	readonly paper?: string;
+	/** The page that documents it when no work does, as its repository on GitHub, which its name links to. */
+	readonly documentation?: string;
 	readonly bytes?: number;
 	/** For a published model of Seshat.jl, the choice of the Transcription panel that loads it, downloaded the first time. */
 	readonly seshat?: Readonly<Record<string, string>>;
@@ -588,7 +590,8 @@ function knownModels(): IKnownModel[] {
 			script: localize('atrModels.ndlocrScript', "Kanji, Hiragana, Katakana, Latin"),
 			source: localize('atrModels.ndl', "National Diet Library"),
 			url: 'https://github.com/ndl-lab/ndlocr-lite',
-			paper: 'BA2022a',
+			// No work documents it: PARSeq's, which the pointer on its architecture names, describes only its network
+			documentation: 'https://github.com/ndl-lab/ndlocr-lite',
 			// Its four files, as Seshat.jl downloads them
 			bytes: 117177676,
 			format: 'ONNX',
@@ -622,7 +625,8 @@ function knownModels(): IKnownModel[] {
 			trainedOn: kotenTrainedOn,
 			source: localize('atrModels.ndl', "National Diet Library"),
 			url: 'https://github.com/ndl-lab/ndlkotenocr-lite',
-			paper: 'LZHZW...2022a',
+			// No work documents it: RTMDet's, which the pointer on its architecture names, describes only its network
+			documentation: 'https://github.com/ndl-lab/ndlkotenocr-lite',
 			bytes: 40188733,
 			format: 'ONNX',
 			architecture: 'RTMDet',
@@ -652,7 +656,8 @@ function knownModels(): IKnownModel[] {
 			trainedOn: kotenTrainedOn,
 			source: localize('atrModels.ndl', "National Diet Library"),
 			url: 'https://github.com/ndl-lab/ndlkotenocr-lite',
-			paper: 'BA2022a',
+			// No work documents it: PARSeq's, which the pointer on its architecture names, describes only its network
+			documentation: 'https://github.com/ndl-lab/ndlkotenocr-lite',
 			// Its two files, as Seshat.jl downloads them
 			bytes: 42484673,
 			format: 'ONNX',
@@ -1169,6 +1174,7 @@ function rowTexts() {
 		notFound: localize('atrModels.notFound', "File Not Found"),
 		notFoundHint: localize('atrModels.notFoundHint', "PollisATR keeps the model, but its file is no longer where it was loaded from"),
 		paperHint: localize('atrModels.paperHint', "Open the work that documents the model"),
+		documentationHint: localize('atrModels.documentationHint', "Open its page on GitHub, which documents the model"),
 		model: localize('atrModels.modelSection', "Model"),
 		file: localize('atrModels.file', "File"),
 		onComputer: localize('atrModels.onComputer', "On this computer"),
@@ -1331,7 +1337,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		id: model.id,
 		search: [words, ...languages, ...known?.scripts ?? [script ?? '']].join(' ').toLowerCase(),
 		cells: {
-			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : {}) },
+			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: text.documentationHint } : {}) },
 			engine,
 			ported: { text: ported ? text.yes : text.no, hint: known?.portedHint ?? (ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint) },
 			task,
