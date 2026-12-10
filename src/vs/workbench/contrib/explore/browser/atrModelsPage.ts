@@ -380,17 +380,17 @@ function tesseractModels(): IKnownModel[] {
 	const print = localize('atrModels.print', "Print");
 	// Its languages without the script or direction of a model, as Serbian for srp and srp_latn
 	const languages = [...new Set(TESSDATA_BEST.filter(([, , script]) => !script).map(([, name]) => name.replace(/ \([^)]*\)$/, '')))];
-	// Its scripts as ISO 15924 names them: a vertical model is the script of the horizontal one; Japanese is three scripts,
-	// Vietnamese is Latin, and Fraktur a variant of Latin
-	const iso15924: Readonly<Record<string, readonly string[]>> = {
-		'Japanese': ['Han (Japanese kanji)', 'Hiragana', 'Katakana'],
+	// Its scripts by their common names: a vertical model is the script of the horizontal one; Japanese is three scripts,
+	// and Vietnamese is Latin
+	const scriptNames: Readonly<Record<string, readonly string[]>> = {
+		'Japanese': ['Kanji', 'Hiragana', 'Katakana'],
+		'Han (Simplified)': ['Simplified Chinese'],
+		'Han (Traditional)': ['Traditional Chinese'],
 		'Vietnamese': ['Latin'],
-		'Fraktur': ['Latin (Fraktur variant)'],
-		'Oriya': ['Oriya (Odia)'],
-		'Myanmar': ['Myanmar (Burmese)'],
-		'Canadian Aboriginal Syllabics': ['Unified Canadian Aboriginal Syllabics'],
+		'Oriya': ['Odia'],
+		'Myanmar': ['Burmese'],
 	};
-	const scripts = [...new Set(TESSDATA_BEST.filter(([file, , script]) => script && !file.endsWith('_vert.traineddata')).flatMap(([, name]) => iso15924[name] ?? [name]))];
+	const scripts = [...new Set(TESSDATA_BEST.filter(([file, , script]) => script && !file.endsWith('_vert.traineddata')).flatMap(([, name]) => scriptNames[name] ?? [name]))];
 	const characters = TESSDATA_BEST.map(([, , , , count]) => count);
 	// The models with the fewest and the most characters, and those of Chinese, by the name of their file
 	const fewest = TESSDATA_BEST.reduce((least, model) => model[4] < least[4] ? model : least);
@@ -472,14 +472,14 @@ function knownModels(): IKnownModel[] {
 	// NDLkotenOCR-Lite's models: classical books of Japan, to the end of the Edo period, and of China, to the Qing, written by
 	// hand and printed from woodblocks, as the transcriptions of Minna de Honkoku and the National Diet Library's datasets hold
 	const kotenLanguages = [localize('atrModels.classicalJapanese', "Classical Japanese"), localize('atrModels.classicalChinese', "Classical Chinese")];
-	const kotenScript = localize('atrModels.kotenScript', "Han (Japanese kanji), Hiragana, Katakana");
+	const kotenScript = localize('atrModels.kotenScript', "Kanji, Hiragana, Katakana");
 	const kotenMaterial = localize('atrModels.kotenMaterial', "Written in kuzushiji, the cursive forms of kanji and kana");
 	const kotenPeriod = localize('atrModels.kotenPeriod', "To the 19th century");
 	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku and the National Diet Library's datasets of classical books");
 	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for its recognition model, and the scripts of its 18,709
 	// characters, 15,908 of them Han, Simplified and Traditional
 	const paddleLanguages = [localize('atrModels.chinese', "Chinese"), localize('atrModels.english', "English"), localize('atrModels.japanese', "Japanese")];
-	const paddleScript = localize('atrModels.paddleScript', "Han (Simplified), Han (Traditional), Hiragana, Katakana, Latin");
+	const paddleScript = localize('atrModels.paddleScript', "Simplified Chinese, Traditional Chinese, Hiragana, Katakana, Latin");
 	const paddleTrained = localize('atrModels.paddleTrained', "By PaddlePaddle, with PaddleOCR, in Python with PaddlePaddle, then published as safetensors files with the names of its port to Transformers");
 	// The scripts of the table of training data of Kraken's PP-OCRv6
 	const ppocrScripts = [localize('atrModels.arabicScript', "Arabic"), localize('atrModels.armenianScript', "Armenian"), localize('atrModels.cyrillicScript', "Cyrillic"), localize('atrModels.ethiopicScript', "Ethiopic"), localize('atrModels.georgianScript', "Georgian"), localize('atrModels.greekScript', "Greek"), localize('atrModels.hebrewScript', "Hebrew"), latin, localize('atrModels.malayalamScript', "Malayalam"), localize('atrModels.syriacScript', "Syriac")];
@@ -548,7 +548,7 @@ function knownModels(): IKnownModel[] {
 			languagesUrl: 'https://zenodo.org/records/21788410',
 			scriptsUrl: 'https://zenodo.org/records/21788410',
 			scripts: ppocrScripts,
-			scriptsHint: localize('atrModels.ppocrScriptsHint', "{0}, and German shorthand, which ISO 15924 does not name. Open its record, whose table of training data gives each language with its script; Search finds the model by any of them", ppocrScripts.join(', ')),
+			scriptsHint: localize('atrModels.ppocrScriptsHint', "{0}, and German shorthand. Open its record, whose table of training data gives each language with its script; Search finds the model by any of them", ppocrScripts.join(', ')),
 			// 160 public datasets its record links to, 55 private ones its table counts, and lines made by pangoline
 			trainedOn: localize('atrModels.ppocrTrainedOn', "{0} published and {1} private datasets, and synthetic lines", 160, 55),
 			source: 'Zenodo',
@@ -585,7 +585,7 @@ function knownModels(): IKnownModel[] {
 			name: 'NDLOCR-Lite',
 			material: print,
 			languages: [localize('atrModels.japanese', "Japanese")],
-			script: localize('atrModels.ndlocrScript', "Han (Japanese kanji), Hiragana, Katakana, Latin"),
+			script: localize('atrModels.ndlocrScript', "Kanji, Hiragana, Katakana, Latin"),
 			source: localize('atrModels.ndl', "National Diet Library"),
 			url: 'https://github.com/ndl-lab/ndlocr-lite',
 			paper: 'BA2022a',
@@ -1493,7 +1493,7 @@ function pageHtml(rows: number): string {
 			{ id: 'size', label: localize('atrModels.size', "Size"), hint: localize('atrModels.sizeHint', "The size of its file"), kind: 'number', group: 'model' },
 			{ id: 'trainedOn', label: localize('atrModels.corpus', "Corpus"), hint: localize('atrModels.corpusHint', "The corpus of transcribed lines it was trained on"), filter: true, group: 'training' },
 			{ id: 'material', label: localize('atrModels.material', "Material"), hint: localize('atrModels.materialHint', "Whether it was trained on manuscripts or on printed books"), filter: true, group: 'training' },
-			{ id: 'scripts', label: localize('atrModels.scripts', "Scripts"), hint: localize('atrModels.scriptsHint', "The writing systems of the lines it was trained on, as ISO 15924 names them (Latin, Greek, Cyrillic...), not palaeographic hands such as Caroline minuscule; for Tesseract, a link to the page that lists them"), filter: true, group: 'training' },
+			{ id: 'scripts', label: localize('atrModels.scripts', "Scripts"), hint: localize('atrModels.scriptsHint', "The writing systems of the lines it was trained on (Latin, Greek, Cyrillic...), not palaeographic hands such as Caroline minuscule; for Tesseract, a link to the page that lists them"), filter: true, group: 'training' },
 			{ id: 'languages', label: localize('atrModels.languages', "Languages"), hint: localize('atrModels.languagesHint', "The languages of the lines it was trained on; Search finds the models by them. For Tesseract, a link to the page that lists them"), group: 'training' },
 			{ id: 'period', label: localize('atrModels.period', "Period"), hint: localize('atrModels.periodHint', "The centuries of the documents it was trained on"), group: 'training' },
 			{ id: 'characters', label: localize('atrModels.characterSet', "Character Set"), hint: localize('atrModels.characterSetHint', "The number of characters a recognition model can write: letters, signs and digits, or the characters of Chinese, Japanese or Korean"), kind: 'number', group: 'training' },
