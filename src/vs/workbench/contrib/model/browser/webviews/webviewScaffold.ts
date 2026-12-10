@@ -1268,8 +1268,8 @@ ${parts.headScriptJs ?? ''}
 		// absolute or starts at the home folder (~) as it is written
 		function filePath(el, value) {
 			var byDefault = el.dataset.default || '';
-			if (value === '~' || /^(~[\\/]|[\\/]|[A-Za-z]:[\\/])/.test(value)) { return value; }
-			var cut = Math.max(byDefault.lastIndexOf('/'), byDefault.lastIndexOf('\\'));
+			if (value === '~' || /^(~[\\\\/]|[\\\\/]|[A-Za-z]:[\\\\/])/.test(value)) { return value; }
+			var cut = Math.max(byDefault.lastIndexOf('/'), byDefault.lastIndexOf('\\\\'));
 			return cut < 0 ? value : byDefault.slice(0, cut + 1) + value;
 		}
 		// One line of declarative code: an optional {{?id=a|b}} / {{?id!=a|b}} guard, then {{id}} placeholders.
