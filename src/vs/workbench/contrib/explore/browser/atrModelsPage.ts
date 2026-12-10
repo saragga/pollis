@@ -189,6 +189,8 @@ interface IKnownModel {
 	readonly yearHint?: string;
 	/** When and on what it was trained, for its details. */
 	readonly trained?: string;
+	/** What the pointer on its corpus says, as why it is not recorded. */
+	readonly trainedOnHint?: string;
 }
 
 /**
@@ -602,6 +604,7 @@ function knownModels(): IKnownModel[] {
 			folder: 'ndlocr-lite',
 			kind: 'recognition',
 			name: 'NDLOCR-Lite',
+			trainedOnHint: localize('atrModels.ndlocrTrainedOn', "Not published; NDLOCR, which it lightens, was trained on the National Diet Library's datasets of its digitised books and magazines"),
 			material: localize('atrModels.printAndHandwriting', "Print and Handwriting"),
 			period: localize('atrModels.ndlocrPeriod', "From the end of the Edo period (1868) on"),
 			languages: [localize('atrModels.japanese', "Japanese")],
@@ -657,7 +660,7 @@ function knownModels(): IKnownModel[] {
 			lexicon: false,
 			// The tensors of its 92 convolutions, read from its file
 			weights: 10023551,
-			trained: localize('atrModels.rtmdetTrained', "By the National Diet Library, with MMDetection, in Python with PyTorch, then exported to ONNX with MMDeploy"),
+			trained: localize('atrModels.rtmdetTrained', "By the National Diet Library, with MMDetection, in Python with PyTorch, on the classical books of its NDL-DocL dataset, with one kind of region, a line of text: its backbone from CSPNeXt-S trained on ImageNet, the rest from the start, not from RTMDet's weights trained on COCO. Then exported to ONNX with MMDeploy"),
 			year: 2024,
 			yearHint: localize('atrModels.rtmdetYear', "The layout model of NDLkotenOCR-Lite, of 24 December 2024, the version Seshat.jl downloads and is checked against"),
 		},
@@ -779,7 +782,7 @@ function knownModels(): IKnownModel[] {
 			lexicon: false,
 			// Its tensors, read from its file
 			weights: 34397848,
-			trained: paddleTrained,
+			trained: localize('atrModels.docLayoutTrained', "By PaddlePaddle, in Python with PaddlePaddle, in two phases (Cui et al., 2026): from the weights of its earlier layout model, PP-DocLayout_plus-L, for 200 epochs; then only the head that measures the deformation of the page, on pages deformed on purpose, the rest kept as it was. Published as safetensors files with the names of its port to Transformers"),
 			year: 2026,
 			yearHint: localize('atrModels.docLayoutYear', "PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8 (Cui et al., 2026), as its safetensors repository holds it at commit 129c3f7, the version Seshat.jl downloads and is checked against"),
 		},
@@ -1392,7 +1395,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			format: untrained ?? (format ? { text: format } : {}),
 			weights: untrained ?? (weights === undefined ? {} : { text: `${(weights / 1e6).toFixed(1)} M`, sort: weights, hint: weights.toLocaleString() }),
 			size: rules ? { text: text.none, hint: rules.size } : known?.sizeRange ? { text: text.range(megabytes(known.sizeRange[0]), megabytes(known.sizeRange[1])), sort: known.sizeRange[1], hint: text.rangeHint } : bytes === undefined ? {} : { text: megabytes(bytes), sort: bytes },
-			trainedOn: untrained ?? (trainedOn ? { text: trainedOn } : notRecorded),
+			trainedOn: untrained ?? (trainedOn ? { text: trainedOn } : { ...notRecorded, ...(known?.trainedOnHint ? { hint: known.trainedOnHint } : {}) }),
 			material: rules ? { text: material, hint: rules.material } : untrained ?? (material ? { text: material, ...(known?.materialHint ? { hint: known.materialHint } : {}) } : notRecorded),
 			// A model of many scripts gives its languages and scripts as numbers, linked to the page that lists them: Tesseract's
 			// documentation, or the record of PP-OCRv6, whose list is on the pointer too
