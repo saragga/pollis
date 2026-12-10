@@ -95,6 +95,13 @@ const ZENODO_LINK = 'pollis:zenodo';
 
 type AtrKind = 'recognition' | 'segmentation';
 
+/**
+ * The method by which a model finds the lines or regions of a page, or reads a line: Connectionist Temporal Classification
+ * or PARSeq for a recognition model; Baseline Layout Analysis (BLLA), Tesseract's tab-stop detection, Differentiable Binarization, RTMDet or RT-DETR
+ * for a line detection or layout analysis model.
+ */
+type AtrMethod = 'ctc' | 'parseq' | 'blla' | 'tabStops' | 'db' | 'rtmdet' | 'rtdetr';
+
 /** A model Pollis knows, by the name of its file: what its file does not say, and, for Seshat.jl's own, how the Transcription panel chooses it. */
 interface IKnownModel {
 	readonly file: string;
@@ -143,6 +150,7 @@ interface IKnownModel {
 	 */
 	readonly architecture?: string;
 	readonly architectureHint?: string;
+	readonly method?: AtrMethod;
 	/** For Tesseract's layout analysis, which finds the lines by rules and was never trained: why it has no training, file or accuracy. */
 	readonly untrained?: string;
 	/**
@@ -420,6 +428,7 @@ function tesseractModels(): IKnownModel[] {
 			url: 'https://github.com/tesseract-ocr/tesseract',
 			paper: 'Smi2009a',
 			architecture: localize('atrModels.rules', "Rules"),
+			method: 'tabStops',
 			architectureHint: localize('atrModels.rulesHint', "Tesseract's layout analysis: it finds the columns, blocks and lines of a page by rules with parameters, not by a neural network, from the tab-stops the page was set with (Smith, 2009)"),
 			untrained: localize('atrModels.untrained', "Rules written in C++, part of Tesseract itself: never trained, with no file of its own"),
 			ruleHints: {
@@ -452,6 +461,7 @@ function tesseractModels(): IKnownModel[] {
 			paper: 'Smi2007a',
 			format: 'traineddata',
 			architecture: 'CNN + LSTM',
+			method: 'ctc',
 			architectureHint: localize('atrModels.tesseractNetwork', "Tesseract's LSTM engine: convolutions, then LSTM layers that read along the line"),
 			lexicon: true,
 			characterRange: [Math.min(...characters), Math.max(...characters)],
@@ -486,7 +496,7 @@ function knownModels(): IKnownModel[] {
 	// The scripts of the table of training data of Kraken's PP-OCRv6
 	const ppocrScripts = [localize('atrModels.arabicScript', "Arabic"), localize('atrModels.armenianScript', "Armenian"), localize('atrModels.cyrillicScript', "Cyrillic"), localize('atrModels.ethiopicScript', "Ethiopic"), localize('atrModels.georgianScript', "Georgian"), localize('atrModels.greekScript', "Greek"), localize('atrModels.hebrewScript', "Hebrew"), latin, localize('atrModels.malayalamScript', "Malayalam"), localize('atrModels.syriacScript', "Syriac")];
 	const catmusPrint = (file: string, size: string, record: string, weights?: number, ported?: Partial<IKnownModel>): IKnownModel => ({
-		file, kind: 'recognition', name: `CATMuS-Print [${size}]`, material: print, languages: printLanguages, script: latin, period: printPeriod,
+		file, kind: 'recognition', method: 'ctc', name: `CATMuS-Print [${size}]`, material: print, languages: printLanguages, script: latin, period: printPeriod,
 		// Its record says only that it was trained on the data of several projects, published as no corpus
 		source: 'Zenodo', url: `https://zenodo.org/records/${record}`, paper: 'GCR2023a',
 		// Each was published once, in January 2024
@@ -500,6 +510,7 @@ function knownModels(): IKnownModel[] {
 			file: 'catmus-medieval-1.6.0.mlmodel',
 			kind: 'recognition',
 			name: 'CATMuS Medieval 1.6.2',
+			method: 'ctc',
 			material: localize('atrModels.manuscript', "Manuscript"),
 			// The languages of its description, those of Spain by the manuscripts of its dataset HTRomance's middle-ages-in-spain
 			languages: [localize('atrModels.latin', "Latin"), localize('atrModels.oldFrench', "Old French"), localize('atrModels.middleFrench', "Middle French"), localize('atrModels.italian', "Italian"), localize('atrModels.castilian', "Castilian"), localize('atrModels.catalan', "Catalan"), localize('atrModels.navarrese', "Navarrese")],
@@ -522,6 +533,7 @@ function knownModels(): IKnownModel[] {
 			// Seshat.jl downloads it from; its name links to the work that describes its method, and the Engine column gives
 			// the version of Kraken. Seshat.jl downloads it into kiessling-2020, its name before
 			name: 'BLLA',
+			method: 'blla',
 			folder: 'kiessling-2020',
 			linesAs: 'baselines',
 			material: manuscriptAndPrint,
@@ -559,6 +571,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 63779644,
 			format: 'safetensors',
 			architecture: 'CNN + Transformer',
+			method: 'ctc',
 			architectureHint: localize('atrModels.ppocrNetwork', "PP-OCRv6 as Kraken has it, the medium of its three sizes, tiny, small and medium: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character"),
 			// Seshat.jl downloads it into pp-ocrv6-medium
 			folder: 'pp-ocrv6-medium',
@@ -597,6 +610,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 117177676,
 			format: 'ONNX',
 			architecture: 'Vision Transformer + Transformer',
+			method: 'parseq',
 			architectureHint: localize('atrModels.parseqNetwork', "PARSeq (Bautista and Atienza, 2022): a Vision Transformer of 12 blocks that reads the line in patches of 4 by 8 pixels, and a transformer decoder that writes it a character at a time, then reads it again with all the other characters in view. Three networks of the same kind, for lines of at most 30, 50 and 100 characters, 24 pixels high and 256, 384 and 768 wide"),
 			engine: 'ndlocr',
 			seshat: { recogniser: 'ndlocr' },
@@ -631,6 +645,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 40188733,
 			format: 'ONNX',
 			architecture: 'CNN',
+			method: 'rtmdet',
 			architectureHint: localize('atrModels.rtmdetNetwork', "RTMDet-S (Lyu et al., 2022): a convolutional backbone, CSPNeXt, that looks at the page at three scales, a neck that passes what each scale finds to the others, and a head that gives, at each point of each scale, a box and how likely it is to hold a line. Each page is padded to a square and scaled to 1,024 by 1,024 pixels; the lines are the boxes that score above 0.3, put in reading order"),
 			engine: 'ndlkoten',
 			seshat: { segmenter: 'ndlkoten' },
@@ -664,6 +679,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 42484673,
 			format: 'ONNX',
 			architecture: 'Vision Transformer + Transformer',
+			method: 'parseq',
 			architectureHint: localize('atrModels.kotenParseqNetwork', "PARSeq (Bautista and Atienza, 2022): a Vision Transformer of 12 blocks that reads the line in patches of 4 by 8 pixels, and a transformer decoder that writes it a character at a time, then reads it again with all the other characters in view. One network, for lines of at most 100 characters, 32 pixels high and 384 wide; a line taller than wide is turned a quarter to the left first"),
 			engine: 'ndlkoten',
 			seshat: { recogniser: 'ndlkoten' },
@@ -693,6 +709,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 88022546,
 			format: 'safetensors',
 			architecture: 'CNN',
+			method: 'db',
 			architectureHint: localize('atrModels.paddleDetNetwork', "PP-OCRv6's detection network, of medium size: a convolutional backbone, PP-LCNetV4, that looks at the page at four scales, a neck that joins them, and the head of Differentiable Binarization (DB) (Liao et al., 2020), which gives a map of the probability that each point lies on text. The page is kept at its size, its sides rounded to multiples of 32; each patch of the map above 0.3 becomes a line, a box of four corners turned with it"),
 			engine: 'paddleocr',
 			seshat: { segmenter: 'paddle' },
@@ -720,6 +737,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 76947897,
 			format: 'safetensors',
 			architecture: 'CNN + Transformer',
+			method: 'ctc',
 			architectureHint: localize('atrModels.paddleRecNetwork', "PP-OCRv6 as PaddlePaddle publishes it, of medium size, the network of Kraken's PP-OCRv6 Multilingual: a convolutional backbone, PP-LCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character, here of 18,710 outputs. Each line is straightened from its four corners and scaled to 48 pixels high"),
 			engine: 'paddleocr',
 			seshat: { recogniser: 'paddleocr' },
@@ -749,6 +767,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 137718758,
 			format: 'safetensors',
 			architecture: 'CNN + Transformer',
+			method: 'rtdetr',
 			architectureHint: localize('atrModels.docLayoutNetwork', "PP-DocLayoutV4, an RT-DETR (Zhao et al., 2024): a convolutional backbone, HGNetV2, a hybrid encoder that joins what it finds at three scales, and a decoder of six layers in which 300 queries look at the page through deformable attention (Zhu et al., 2021), each query a region of four corners with a score for each of 25 kinds; two heads give the reading order, which region comes directly after which and which before which, and a third the page's roll, shear and perspective. Each page is scaled to 800 by 800 pixels; the regions are those that score above 0.5"),
 			engine: 'paddleocr',
 			seshat: { layout: 'doclayout' },
@@ -1163,6 +1182,15 @@ function rowTexts() {
 		krakenMade: localize('atrModels.krakenMade', "Trained by Kraken, in Python, with PyTorch"),
 		tesseractMade: localize('atrModels.tesseractMade', "Trained by Tesseract's own training, lstmtraining, in C++, with no outside framework"),
 		seshatMade: localize('atrModels.seshatMade', "Fine-tuned by fine_tune of Seshat.jl, in Julia: Seshat's own layers, computed with NNlib.jl"),
+		methods: {
+			ctc: { text: localize('atrModels.ctc', "Connectionist Temporal Classification"), hint: localize('atrModels.ctcHint', "Connectionist Temporal Classification (CTC) (Graves et al., 2006): the network gives, for each slice of the line, how likely each character is, or none, and the text is read from all the slices at once, repeats and gaps removed") },
+			parseq: { text: 'PARSeq', hint: localize('atrModels.parseqHint', "Permuted autoregressive sequence model (Bautista and Atienza, 2022): it writes the line a character at a time, each after those before it, then reads it again with all the other characters in view and corrects it") },
+			blla: { text: localize('atrModels.blla', "Baseline Layout Analysis"), hint: localize('atrModels.bllaHint', "Baseline Layout Analysis (BLLA) (Kiessling, 2020): the network labels each point of the page as on a baseline or not, and the baselines are traced from those points, then grouped into regions") },
+			tabStops: { text: localize('atrModels.tabStops', "Tab-Stop Detection"), hint: localize('atrModels.tabStopsHint', "Tesseract's layout analysis (Smith, 2009): rules find the tab-stops a printed page was set with, and from them its columns, blocks and lines") },
+			db: { text: localize('atrModels.db', "Differentiable Binarization"), hint: localize('atrModels.dbHint', "Differentiable Binarization (Liao et al., 2020): the network gives a map of how likely each point of the page is to be text, and learns in training the threshold that cuts it into text and not text; each patch of text becomes a line") },
+			rtmdet: { text: 'RTMDet', hint: localize('atrModels.rtmdetHint', "RTMDet (Lyu et al., 2022), a detector of objects in images, here of lines: at each point of the page, at three scales, it gives a box and how likely the box is to hold a line, and the overlapping boxes are reduced to one") },
+			rtdetr: { text: 'RT-DETR', hint: localize('atrModels.rtdetrHint', "RT-DETR (Zhao et al., 2024), a detection transformer: a fixed number of queries each look at the page and give a region and its kind, with no overlapping boxes to remove afterwards") },
+		} satisfies Record<AtrMethod, { text: string; hint: string }>,
 		fineTuneHint: (base: string) => localize('atrModels.fineTuneHint', "Fine-tuned from {0} by fine_tune of Seshat.jl, with this label", base),
 		notFineTuned: localize('atrModels.notFineTuned', "Not a model fine-tuned by Seshat.jl"),
 		tesseractFirstUsed: localize('atrModels.tesseractFirstUsed', "Seshat.jl downloads a model of tessdata_best the first time the Transcription panel reads with it"),
@@ -1225,7 +1253,7 @@ function paperLine(reference: IReference): ICatalogueDetailLine {
 
 /**
  * A model as a row of the catalogue: its name, linked to the work that documents it, its engine, whether Seshat.jl ports
- * it, its task and architecture, its fine-tune, lexicon, year, programming language, framework, format, weights and size;
+ * it, its task, architecture and method, its fine-tune, lexicon, year, programming language, framework, format, weights and size;
  * its training corpus, material, languages, period and character set; its accuracies on characters and words; and its
  * source. Its file, whether it is on this computer, VGSL, how it reads, its training and papers in its details.
  */
@@ -1326,6 +1354,11 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	// specification or as Pollis knows it, or Tesseract's rules
 	const task = known?.layout ? { text: text.layoutTask, hint: text.layoutOnly } : model.kind === 'segmentation' ? { text: text.segmentationTask, hint: model.kindGuessed ? text.kindGuessed : text.segmentationOnly } : { text: text.recognitionTask, hint: model.kindGuessed ? text.kindGuessed : text.recognitionOnly };
 	const architecture = family ? { text: family, hint: known?.architectureHint ?? model.vgsl?.replace(/\{[^}]*\}/g, '') } : notRecorded;
+	// Its method: as Pollis knows it; for a model fine-tuned by Seshat.jl, that of the model it was fine-tuned from, by its
+	// label; else Kraken's, which reads by Connectionist Temporal Classification and finds lines with BLLA
+	const method: AtrMethod = known?.method ?? (model.kind === 'recognition'
+		? (/ndl/i.test(baseModel ?? '') ? 'parseq' : 'ctc')
+		: /ndlkoten/i.test(baseModel ?? '') ? 'rtmdet' : /pp-ocrv6.*det/i.test(baseModel ?? '') ? 'db' : 'blla');
 	// What it gives for each line it finds: the models Pollis knows say; any other model of Kraken's gives baselines
 	const linesAs = known?.layout ? { text: text.none, hint: text.regionsHint } : model.kind !== 'segmentation' ? { text: text.none, hint: text.readsLines }
 		: known?.linesAs === 'boxes' ? { text: text.boxes, hint: paddleocr ? text.turnedBoxesHint : text.boxesHint }
@@ -1345,6 +1378,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			task,
 			linesAs,
 			architecture,
+			method: text.methods[method],
 			fineTune: fineTune && baseModel ? { text: fineTune, hint: text.fineTuneHint(baseModel) } : { text: text.none, hint: text.notFineTuned },
 			lexicon: model.kind === 'segmentation' ? { text: text.none, hint: known?.layout ? text.layoutNoLexicon : text.noLexicon } : { text: lexicon ? text.yes : text.no, hint: lexicon ? text.tesseractLexicon : text.krakenLexicon },
 			year: year === undefined ? {} : { text: String(year), sort: year, ...(known?.yearHint ? { hint: known.yearHint } : {}) },
@@ -1480,7 +1514,7 @@ function pageHtml(rows: number): string {
 		rows,
 		sortColumn: 'name',
 		groups: [
-			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task and architecture, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
+			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task, architecture and method, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
 			{ id: 'training', label: localize('atrModels.trainingGroup', "Training"), hint: localize('atrModels.trainingGroupHint', "The lines it was trained on") },
 			{ id: 'accuracy', label: localize('atrModels.accuracyGroup', "Accuracy"), hint: localize('atrModels.accuracyGroupHint', "The share read right on its validation lines, at the best point of its training") },
 		],
@@ -1490,7 +1524,8 @@ function pageHtml(rows: number): string {
 			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 Multilingual, CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them; or against ONNX Runtime's: NDLOCR-Lite, and NDLkotenOCR-Lite's line detection and recognition models; or against PaddleOCR's: PaddlePaddle's PP-OCRv6 line detection and recognition models, and the models Seshat.jl fine-tuned from the latter; or against PaddleOCR's and PaddleX's: PP-DocLayoutV4; or against Tesseract's: Tesseract tessdata_best"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskLayoutHint', "Line Detection for a model that finds the lines of a page, Recognition for one that reads each line, Layout Analysis for one that finds the regions of a page, their kinds and reading order"), filter: true, group: 'model' },
 			{ id: 'linesAs', label: localize('atrModels.linesAs', "Lines As"), hint: localize('atrModels.linesAsHint', "What a line detection model gives for each line: its baseline, the line its letters stand on (Baselines), or a box around it (Boxes); a dash for a recognition model, or for a layout analysis model, which finds regions"), filter: true, group: 'model' },
-			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "How it finds or reads the lines: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention, Vision Transformer for self-attention over patches of the image, DB for the head of Differentiable Binarization; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
+			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "The kinds of layer of its network: CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention, Vision Transformer for self-attention over patches of the image; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
+			{ id: 'method', label: localize('atrModels.method', "Method"), hint: localize('atrModels.methodHint', "How it reads a line, for a recognition model: Connectionist Temporal Classification or PARSeq; or how it finds the lines or regions of a page: Baseline Layout Analysis, Tab-Stop Detection, Differentiable Binarization, RTMDet or RT-DETR"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcription panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },
 			{ id: 'lexicon', label: localize('atrModels.lexicon', "Lexicon"), hint: localize('atrModels.lexiconHint', "Whether it holds a list of words that its reading prefers"), filter: true, group: 'model' },
 			{ id: 'year', label: localize('atrModels.year', "Year"), hint: localize('atrModels.yearHint', "The year of its newest version, or, for Tesseract, of the newest version of Tesseract"), filter: true, group: 'model' },
