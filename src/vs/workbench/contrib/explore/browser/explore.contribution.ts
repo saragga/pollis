@@ -1007,11 +1007,11 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 });
 
 // Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
-// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml), a reading
-// model trained further on transcribed pages (the Time Arrow panel fineTune.toml), a line detection model trained further on pages
-// with their lines and regions (the Time Arrow panel fineTuneLayout.toml), the corpora models of automatic
-// transcription are trained and tested on (trainingCorporaPage.ts), the benchmarks models that read whole pages are scored
-// on (documentParsingBenchmarksPage.ts), and the models on this computer (atrModelsPage.ts)
+// line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml); a line
+// detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), and a
+// reading model trained further on transcribed pages (the Time Arrow panel fineTune.toml); and the models on this computer
+// (atrModelsPage.ts), the corpora models of automatic transcription are trained and tested on (trainingCorporaPage.ts) and
+// the benchmarks models that read whole pages are scored on (documentParsingBenchmarksPage.ts)
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
@@ -1021,40 +1021,43 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	order: 7,
 });
 
+// Three groups: transcribing a document; training its two models further, the line detection model first, as the
+// Transcription panel runs it first; and the catalogues, the models first, then the corpora and benchmarks they are
+// trained and scored on
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '1_transcription',
+	group: '1_transcribe',
 	command: { id: TRANSCRIPTION_COMMAND_ID, title: localize('showExplore.transcribeDocument', "Transcribe a Document...") },
 	order: 1,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '1_transcription',
+	group: '2_fineTune',
+	command: { id: FINE_TUNE_LAYOUT_COMMAND_ID, title: localize('showExplore.fineTuneLayoutModel', "Fine-Tune a Line Detection Model...") },
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '2_fineTune',
 	command: { id: FINE_TUNE_COMMAND_ID, title: localize('showExplore.fineTuneModel', "Fine-Tune a Recognition Model...") },
 	order: 2,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '1_transcription',
-	command: { id: FINE_TUNE_LAYOUT_COMMAND_ID, title: localize('showExplore.fineTuneLayoutModel', "Fine-Tune a Line Detection Model...") },
-	order: 3,
-});
-
-MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '1_transcription',
-	command: { id: TRAINING_CORPORA_PAGE_COMMAND_ID, title: localize('showExplore.trainingCorpora', "Browse Training Corpora...") },
-	order: 4,
-});
-
-MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '1_transcription',
-	command: { id: DOCUMENT_PARSING_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.documentParsingBenchmarks', "Browse Document Parsing Benchmarks...") },
-	order: 5,
-});
-
-MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '1_transcription',
+	group: '3_browse',
 	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse ATR Models...") },
-	order: 6,
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '3_browse',
+	command: { id: TRAINING_CORPORA_PAGE_COMMAND_ID, title: localize('showExplore.trainingCorpora', "Browse Training Corpora...") },
+	order: 2,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '3_browse',
+	command: { id: DOCUMENT_PARSING_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.documentParsingBenchmarks', "Browse Document Parsing Benchmarks...") },
+	order: 3,
 });
 
 // Explore > Access Databases, below Access Data Files, in a place of its own, as Pollis keeps its own databases (the
