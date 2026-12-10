@@ -67,6 +67,7 @@ import './zenodoPage.js';
 import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
 import { ATR_BENCHMARKS_PAGE_COMMAND_ID } from './atrBenchmarksPage.js';
+import { FAMOUS_DOCUMENTS_PAGE_COMMAND_ID } from './famousDocumentsPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { FINE_TUNE_LAYOUT_COMMAND_ID, openFineTuneLayout } from '../../model/browser/commands/fineTuneLayout.command.js';
@@ -1011,7 +1012,8 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 // detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), and a
 // reading model trained further on transcribed pages (the Time Arrow panel fineTune.toml); and the models on this computer
 // (atrModelsPage.ts), the corpora models of automatic transcription are trained and tested on (trainingCorporaPage.ts) and
-// the benchmarks they are scored on, with their leaderboards (atrBenchmarksPage.ts)
+// the benchmarks they are scored on, with their leaderboards (atrBenchmarksPage.ts), and famous documents to transcribe,
+// with what those models read on them (famousDocumentsPage.ts)
 const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
@@ -1058,6 +1060,12 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '3_browse',
 	command: { id: ATR_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.atrBenchmarks', "Browse ATR Benchmarks...") },
 	order: 3,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '3_browse',
+	command: { id: FAMOUS_DOCUMENTS_PAGE_COMMAND_ID, title: localize('showExplore.famousDocuments', "Browse Famous Documents...") },
+	order: 4,
 });
 
 // Explore > Access Databases, below Access Data Files, in a place of its own, as Pollis keeps its own databases (the

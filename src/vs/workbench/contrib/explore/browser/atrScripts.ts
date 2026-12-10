@@ -112,7 +112,7 @@ export function scriptsOverview(): ICatalogueOverview {
 	return {
 		heading: localize('atrScripts.heading', "Scripts"),
 		columns: [
-			{ id: 'script', label: localize('atrScripts.script', "Script"), hint: localize('atrScripts.scriptHint', "The scripts of the world, grouped by the kind of their writing system, each group opening and closing; the Alphasyllabaries in Brahmic Scripts and Ethiopic; under Latin, its script families; under Arabic, the scripts of Arabic manuscripts"), kind: 'title' },
+			{ id: 'script', label: localize('atrScripts.script', "Script"), hint: localize('atrScripts.scriptHint', "The scripts of the world, grouped by the kind of their writing system, each group opening and closing; the Brahmic scripts of the Alphasyllabaries in a group of their own; under Latin, its script families; under Arabic, the scripts of Arabic manuscripts"), kind: 'title' },
 			{ id: 'direction', label: localize('atrScripts.direction', "Direction"), hint: localize('atrScripts.directionHint', "The direction its lines are read in") },
 			{ id: 'models', label: localize('atrScripts.models', "Models"), hint: localize('atrScripts.modelsHint', "The models of the table below trained on lines in this script; a number clicked shows them there"), kind: 'number' },
 			{ id: 'ported', label: localize('atrScripts.ported', "Ported"), hint: localize('atrScripts.portedHint', "Of those, the models Seshat.jl runs in Julia"), kind: 'number' },
@@ -283,7 +283,8 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	script({ name: localize('atrScripts.khmer', "Khmer"), direction: leftToRight });
 	script({ name: localize('atrScripts.tibetan', "Tibetan"), direction: leftToRight, hint: localize('atrScripts.tibetanHint', "Tibetan, Dzongkha") });
 	script({ name: localize('atrScripts.baybayin', "Baybayin"), direction: leftToRight, hint: localize('atrScripts.baybayinHint', "The script the Tagalog language of the Philippines was written in before the Spanish colonised the islands") });
-	heading(localize('atrScripts.group5Ethiopic', "Ethiopic"), undefined, alphasyllabaries);
+	// Ethiopic, the one alphasyllabary outside the Brahmic scripts, under the group itself
+	group = alphasyllabaries;
 	script({ name: localize('atrScripts.ethiopic', "Ethiopic"), title: localize('atrScripts.geez', "Ethiopic (Ge'ez)"), direction: leftToRight, hint: localize('atrScripts.ethiopicHint', "Amharic, Tigrinya") });
 
 	heading(localize('atrScripts.group6', "Syllabaries"));

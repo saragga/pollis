@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IAtrBenchmarkTables } from './atrBenchmarks.js';
+import { IFamousDocumentTables } from './famousDocuments.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Event } from '../../../../base/common/event.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
@@ -1067,6 +1068,8 @@ export interface IAskPollisIndex {
 	atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]>;
 	/** The benchmarks of automatic text recognition, their leaderboards and metrics, as PollisATR.duckdb holds them (atrBenchmarks.ts). */
 	atrBenchmarks(): Promise<IAtrBenchmarkTables>;
+	/** Famous documents to transcribe and what the models Seshat.jl ports read on them, as PollisATR.duckdb holds them (famousDocuments.ts). */
+	famousDocuments(): Promise<IFamousDocumentTables>;
 	loadBenchmarkRun(id: string): Promise<IBenchmarkRun | undefined>;
 	/** The answers of the run `id` of Benchmark Answering Models, in the order they were written. */
 	loadBenchmarkAnswers(id: string): Promise<readonly IBenchmarkAnswer[]>;
@@ -1225,6 +1228,8 @@ export interface IAskPollisService {
 	atrModels(record: IAtrModelRecord): Promise<readonly IAtrModelRecord[]>;
 	/** The benchmarks of automatic text recognition, as IAskPollisService. */
 	atrBenchmarks(): Promise<IAtrBenchmarkTables>;
+	/** Famous documents to transcribe and their readings, as IAskPollisService. */
+	famousDocuments(): Promise<IFamousDocumentTables>;
 	/** The runs of Benchmark Answering Models, as IAskPollisIndex. */
 	importBenchmarkRuns(ids?: readonly string[]): Promise<void>;
 	benchmarkRuns(): Promise<readonly IBenchmarkRun[]>;

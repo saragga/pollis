@@ -32,6 +32,7 @@ import { Server as UtilityProcessServer } from '../../../../base/parts/ipc/node/
 import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTypes.js';
 import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, PORTED_MODELS, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
 import { ATR_BENCHMARK_COLUMNS, ATR_BENCHMARK_COMMENTS, ATR_BENCHMARKS, ATR_LEADERBOARDS, ATR_METRICS, IAtrBenchmark, IAtrBenchmarkTables, IAtrLeaderboard, IAtrMetric } from '../common/atrBenchmarks.js';
+import { DOCUMENT_READINGS, FAMOUS_DOCUMENT_COLUMNS, FAMOUS_DOCUMENT_COMMENTS, FAMOUS_DOCUMENTS, IDocumentReading, IFamousDocument, IFamousDocumentTables } from '../common/famousDocuments.js';
 import { DUCKDB_FUNCTION_FORMS_SQL, duckdbFunctionKinds, IDuckDBFunctionForm, IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 
 const DATABASE = join(os.homedir(), '.pollis', 'documents', 'PollisDocuments.duckdb');
@@ -511,7 +512,7 @@ async function markPortedFineTunes(connection: DuckDBConnection): Promise<void> 
 	}
 }
 
-/** A value of a row of the tables of benchmarks as SQL: a text, number, yes or no, list of texts, or JSON. */
+/** A value of a row of the tables of benchmarks and famous documents as SQL: a text, number, yes or no, list of texts, or JSON. */
 function sqlValue(value: string | number | boolean | readonly string[] | Readonly<Record<string, string>> | null): string {
 	if (value === null) {
 		return 'NULL';
@@ -529,23 +530,30 @@ function sqlValue(value: string | number | boolean | readonly string[] | Readonl
 }
 
 /**
- * The tables of benchmarks, leaderboards and metrics of PollisATR (atrBenchmarks.ts), made again with their rows each time
- * the database is opened, so that it always holds those of this version of Pollis: a statement for each table, its rows and
- * its comment.
+ * A table of PollisATR made again with its rows each time the database is opened, so that it always holds those of this
+ * version of Pollis: its statements, making it, writing its rows and its comment.
  */
-const ATR_BENCHMARK_TABLES: readonly string[] = (Object.keys(ATR_BENCHMARK_COLUMNS) as (keyof typeof ATR_BENCHMARK_COLUMNS)[]).flatMap(table => {
-	const columns = Object.entries(ATR_BENCHMARK_COLUMNS[table]);
-	const rows: readonly (IAtrBenchmark | IAtrLeaderboard | IAtrMetric)[] = table === 'benchmarks' ? ATR_BENCHMARKS : table === 'leaderboards' ? ATR_LEADERBOARDS : ATR_METRICS;
+function atrTableStatements(table: string, columns: Readonly<Record<string, string>>, rows: readonly object[], comment: string): string[] {
+	const entries = Object.entries(columns);
 	const values = rows.map(row => {
 		const fields = new Map(Object.entries(row));
-		return `(${columns.map(([column]) => sqlValue(fields.get(column) ?? null)).join(', ')})`;
+		return `(${entries.map(([column]) => sqlValue(fields.get(column) ?? null)).join(', ')})`;
 	});
 	return [
-		`CREATE OR REPLACE TABLE PollisATR.${table}(${columns.map(([column, type]) => `"${column}" ${type}`).join(', ')})`,
+		`CREATE OR REPLACE TABLE PollisATR.${table}(${entries.map(([column, type]) => `"${column}" ${type}`).join(', ')})`,
 		`INSERT INTO PollisATR.${table} VALUES ${values.join(', ')}`,
-		`COMMENT ON TABLE PollisATR.${table} IS ${sqlString(ATR_BENCHMARK_COMMENTS[table])}`,
+		`COMMENT ON TABLE PollisATR.${table} IS ${sqlString(comment)}`,
 	];
-});
+}
+
+/** The tables of benchmarks, leaderboards and metrics (atrBenchmarks.ts), and of famous documents and their readings (famousDocuments.ts). */
+const ATR_CATALOGUE_TABLES: readonly string[] = [
+	...atrTableStatements('benchmarks', ATR_BENCHMARK_COLUMNS.benchmarks, ATR_BENCHMARKS, ATR_BENCHMARK_COMMENTS.benchmarks),
+	...atrTableStatements('leaderboards', ATR_BENCHMARK_COLUMNS.leaderboards, ATR_LEADERBOARDS, ATR_BENCHMARK_COMMENTS.leaderboards),
+	...atrTableStatements('metrics', ATR_BENCHMARK_COLUMNS.metrics, ATR_METRICS, ATR_BENCHMARK_COMMENTS.metrics),
+	...atrTableStatements('famous_documents', FAMOUS_DOCUMENT_COLUMNS.famous_documents, FAMOUS_DOCUMENTS, FAMOUS_DOCUMENT_COMMENTS.famous_documents),
+	...atrTableStatements('document_readings', FAMOUS_DOCUMENT_COLUMNS.document_readings, DOCUMENT_READINGS, FAMOUS_DOCUMENT_COMMENTS.document_readings),
+];
 
 const POLLIS_ATR_DATABASE: IActivityDatabase = {
 	file: POLLIS_ATR, copy: POLLIS_ATR_COPY, name: 'PollisATR',
@@ -553,7 +561,7 @@ const POLLIS_ATR_DATABASE: IActivityDatabase = {
 		...Object.entries(ATR_COLUMNS).map(([table, columns]) => `CREATE TABLE IF NOT EXISTS PollisATR.${table}(${columns.map(column => `"${column}" ${ATR_TYPES[column] ?? 'VARCHAR'}`).join(', ')})`),
 		...Object.keys(ATR_COLUMNS).flatMap(table => ATR_ADDED_COLUMNS.map(column => `ALTER TABLE PollisATR.${table} ADD COLUMN IF NOT EXISTS "${column}" ${ATR_TYPES[column] ?? 'VARCHAR'}`)),
 		...ATR_PORTED_ROWS,
-		...ATR_BENCHMARK_TABLES,
+		...ATR_CATALOGUE_TABLES,
 	],
 	comments: {
 		recognition_models: 'The recognition models loaded in Explore > Transcription (Step 4.4), one row per file of weights, known by its SHA-256 checksum: its label, the file, the model it was fine-tuned from, its languages, training data and references (keys of PollisReferences), how it reads (normalization, kind of line, colour mode, labels, weights), its training (best character and word accuracies on the lines set aside, checkpoints, last training loss, the settings as JSON), when it was first and last loaded, in milliseconds since 1970, the VGSL specification of its network, its script, authors, licence and source, and when it was downloaded, for a model saved by Zenodo Repository; and whether Seshat.jl ports it to Julia (ported).',
@@ -1446,6 +1454,19 @@ class AskPollisIndex implements IAskPollisIndex {
 				benchmarks: benchmarks.map(row => ({ ...row, notes: typeof row.notes === 'string' ? JSON.parse(row.notes) : {} })) as unknown as IAtrBenchmark[],
 				leaderboards: leaderboards as unknown as IAtrLeaderboard[],
 				metrics: metrics as unknown as IAtrMetric[],
+			};
+		});
+	}
+
+	async famousDocuments(): Promise<IFamousDocumentTables> {
+		return this.withActivityDatabase(POLLIS_ATR_DATABASE, async connection => {
+			// One after another, on the one connection
+			const documents = (await connection.runAndReadAll('SELECT * FROM PollisATR.famous_documents ORDER BY year')).getRowObjectsJson();
+			const readings = (await connection.runAndReadAll('SELECT * FROM PollisATR.document_readings ORDER BY id')).getRowObjectsJson();
+			return {
+				// The rows as the tables were written from famousDocuments.ts, their lists as arrays; the notes and the inputs, kept as JSON, read as a text
+				documents: documents.map(row => ({ ...row, notes: typeof row.notes === 'string' ? JSON.parse(row.notes) : {}, example_inputs: typeof row.example_inputs === 'string' ? JSON.parse(row.example_inputs) : null })) as unknown as IFamousDocument[],
+				readings: readings as unknown as IDocumentReading[],
 			};
 		});
 	}

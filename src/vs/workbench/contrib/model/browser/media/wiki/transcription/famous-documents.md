@@ -1,0 +1,51 @@
+# Famous Documents
+
+The Famous Documents page, in Explore > Transcription > Browse Famous Documents..., lists famous documents to transcribe, carved, handwritten or printed, from the Guodian Laozi of about 300 BCE to Newton's own copy of the Principia of 1687. For each it gives its date, holder, material, scripts and languages, where its images and an authoritative transcription are, and what the models Seshat.jl ports read on it. Pollis keeps them in two tables of the PollisATR database: famous_documents and document_readings.
+
+## What the Famous Documents Page Shows
+
+Each row of the Famous Documents page is one document. Document opens its page at its holder, or a page about it. Date is when it was written or printed; the pointer on a date says how it is known where it is disputed, as for the radiocarbon dates of the Bakhshali Manuscript. Held By names the library, museum or archive, and Expand gives its shelfmark. Material, Writing, Scripts and Languages filter the table. Images opens its images where they are open to all; a dash says that they are not, and the pointer on it says where they are. The Seshat.jl column says whether the models Seshat.jl ports have been tried on it, and Expand gives each reading: the image read, the model that found its lines, the models that read them, and their character error rates.
+
+## Opening a Famous Document in the Transcription Page
+
+Some famous documents are example documents of Seshat.jl: Seshat.jl downloads their images by name, with the Julia function `example_document`, and checks each by its checksum, so that the images never change. Example in the Seshat.jl column of the Famous Documents page marks them. Ticking such a document and clicking Open in Transcription opens the Transcription page with Step 1 filled in: its pages, in a folder of data/examples in the Pollis Cabinet named after the example, and its source, the link to it, the licence of its images, its language, script, period, material and the direction of its writing. Its images are downloaded the first time Step 1 runs. An example document without an authoritative transcription of the same images opens with No Benchmark, so Steps 5 and 6, which measure the text read, are left out. The Rosetta Stone is one: its photograph shows only the middle of its first lines of Greek.
+
+## How a Reading of a Famous Document Is Scored
+
+A reading on the Famous Documents page is one image of a document, its lines found by one model of line detection, such as BLLA or PP-OCRv6 Line Detection, and read by one or more recognition models. Each line read is matched to the passage of the document's authoritative transcription closest to it, both written in capitals and letters only, and its character error rate is the share of characters to change to turn the line read into that passage. Lines of fewer than 8 letters are left out, since a short line matches some passage by chance. The page gives the lines found, the most readings and letters one recognition model gave, and the lowest and highest character error rates of the recognition models.
+
+## Documents in Scripts No Model Reads
+
+Several famous documents are written in scripts for which no model of automatic text recognition is published. The Rosetta Stone carries the same decree in Egyptian Hieroglyphs, Egyptian Demotic and Greek: the Scripts overview of ATR Models lists no model for the first two. The Guodian Laozi is written in the script of the state of Chu, before the Chinese script was unified; the Gandharan Buddhist Scrolls in Kharosthi; the Bakhshali Manuscript in Sharada. A model for such a script must first be trained, on lines of images paired with their transcriptions, before such a document can be read.
+
+## Carved Letters, Palimpsests and Mirror Writing
+
+Some famous documents are hard to read for reasons other than their script. Letters carved in stone, as those of the Rosetta Stone, show only through light and shadow, not as ink on a lighter ground; models of line detection and recognition trained on manuscripts find few of their lines and read few of their letters. A palimpsest, such as the Sanaa Palimpsest, has a lower text washed off and written over, which shows only under ultraviolet light. Leonardo da Vinci wrote most of the Codex Arundel from right to left, in mirror writing, which the Transcription page can turn before reading.
+
+## The Documents on the Famous Documents Page
+
+| Document | Date | Material | Scripts |
+|---|---|---|---|
+| **Guodian Laozi** | c. 300 BCE | Bamboo | Chu Script |
+| **Rosetta Stone** | 196 BCE | Stone | Egyptian Hieroglyphs, Egyptian Demotic, Greek |
+| **Great Isaiah Scroll** | 2nd century BCE | Parchment | Hebrew |
+| **Gandharan Buddhist Scrolls** | 1st century CE | Birch Bark | Kharosthi |
+| **Bakhshali Manuscript** | 3rd–10th century | Birch Bark | Sharada |
+| **Codex Sinaiticus** | 4th century | Parchment | Greek |
+| **Birmingham Qur'an** | 568–645 CE | Parchment | Hijazi |
+| **Sanaa Palimpsest** | 7th century | Parchment | Hijazi |
+| **Diamond Sutra** | 868 CE | Paper, printed | Traditional Chinese |
+| **Domesday Book** | 1086 | Parchment | Latin |
+| **Magna Carta** | 1215 | Parchment | Latin |
+| **Decameron, Boccaccio's Autograph** | c. 1370 | Parchment | Latin |
+| **Gutenberg Bible** | c. 1454–1455 | Parchment, printed | Latin |
+| **Codex Arundel** | c. 1478–1518 | Paper | Latin |
+| **Sir Thomas More, Hand D** | c. 1600–1604 | Paper | Latin |
+| **Shakespeare's First Folio** | 1623 | Paper, printed | Latin |
+| **Principia Mathematica** | 1687 | Paper, printed, annotated by hand | Latin |
+
+## See Also
+
+- [ATR Benchmarks](atr-benchmarks.md): the benchmarks on which models of automatic text recognition are scored
+- [Training Corpora](training-corpora.md): collections of pages with transcriptions made by hand, on which models are trained
+- [Beyond CATMuS Medieval](beyond-catmus.md): reading mirror writing, and words in red ink

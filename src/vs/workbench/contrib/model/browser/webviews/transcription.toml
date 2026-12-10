@@ -2,8 +2,8 @@
 # A Time Arrow panel of Explore, in six steps in three parts: Datasets (the document, its benchmark and character set),
 # Transcription (the layout phase, optional, then the segmentation and recognition phases, each with its model,
 # architecture, rules, weights, metadata, checks and run) and Validation (against the benchmark, and among ATR systems).
-# The Training Corpora page (trainingCorporaPage.ts) and the ATR Benchmarks page (atrBenchmarksPage.ts) share its
-# Learn More.
+# The Training Corpora page (trainingCorporaPage.ts), the ATR Benchmarks page (atrBenchmarksPage.ts) and the Famous
+# Documents page (famousDocumentsPage.ts) share its Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/transcription.data.ts
 # Run: npm run gulp compile-toml
@@ -19,7 +19,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.40"
+minimum = "0.1.42"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -72,6 +72,12 @@ name = "ATR Benchmarks"
 file = "transcription/atr-benchmarks.md"
 bundled = true
 description = "cBAD 2019, READ 2016, CMMHWR26, METATR, MapText 2025, OmniDocBench and PureDocBench, on which models of automatic text recognition are scored, their measures and leaderboards"
+
+[[wikis]]
+name = "Famous Documents"
+file = "transcription/famous-documents.md"
+bundled = true
+description = "Famous documents to transcribe, from the Guodian Laozi and the Rosetta Stone to Newton's Principia, and what the models Seshat.jl ports read on them"
 
 [[wikis]]
 name = "Beyond CATMuS Medieval"
@@ -230,7 +236,7 @@ intro = "The photograph of a page (a JPEG or PNG file), or a folder of them for 
 code = '''
 using Seshat
 source_path = expanduser(raw"{{page}}");  # a page image, or a folder of them
-{{?page=@default}}example_document(:leipzig_ms758, source_path);  # the example's pages and their authoritative transcription, downloaded the first time
+example_document(source_path);  # an example document (leipzig_ms758, rosetta_stone), when the folder is named after one: its pages, and its authoritative transcription when it has one, downloaded the first time
 image_files = page_files(source_path);  # the pages, in the order of their names
 document_folder = pages_folder(source_path);  # the folder of the pages, where the files of the document are written
 println(length(image_files), " pages: ", join(basename.(image_files), ", "))
@@ -465,6 +471,10 @@ value = "cursiva"
 label = "Cursiva"
 
 [[steps.substeps.inputs.options]]
+value = "greek"
+label = "Greek"
+
+[[steps.substeps.inputs.options]]
 value = "hebrew"
 label = "Hebrew Square"
 
@@ -551,7 +561,7 @@ separator = true
 id = "material"
 label = "Material"
 kind = "select"
-tooltip = "What the document is written or printed on, as the library's catalogue gives it, usually beside the date. The models do not read it, but it shows in the image: thin paper lets the writing of the other side show through, parchment may be stained or cockled, and papyrus and palm leaf have fibres across the writing, which can mislead the finding of the lines. Saved with the transcription."
+tooltip = "What the document is written or printed on, as the library's catalogue gives it, usually beside the date. The models do not read it, but it shows in the image: thin paper lets the writing of the other side show through, parchment may be stained or cockled, papyrus and palm leaf have fibres across the writing, which can mislead the finding of the lines, and letters carved in stone show only by their shadows. Saved with the transcription."
 default = "unknown"
 
 [[steps.substeps.inputs.options]]
@@ -569,6 +579,10 @@ label = "Papyrus"
 [[steps.substeps.inputs.options]]
 value = "palmleaf"
 label = "Palm Leaf"
+
+[[steps.substeps.inputs.options]]
+value = "stone"
+label = "Stone"
 
 [[steps.substeps.inputs.options]]
 value = "other"
