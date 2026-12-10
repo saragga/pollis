@@ -100,8 +100,11 @@ interface IKnownModel {
 	readonly file: string;
 	readonly kind: AtrKind;
 	readonly name: string;
+	/** The name the page shows, when it is not `name`, by which PORTED_MODELS and PollisATR know the model. */
+	readonly title?: string;
 	/** Manuscript, Print or both; left out when its publication does not say. */
 	readonly material?: string;
+	readonly materialHint?: string;
 	readonly languages: readonly string[];
 	readonly script?: string;
 	readonly period?: string;
@@ -116,6 +119,9 @@ interface IKnownModel {
 	readonly seshat?: Readonly<Record<string, string>>;
 	/** The folder Seshat.jl downloads it into, in models/atr, when it is not named after the model. */
 	readonly folder?: string;
+	/** Whether Seshat.jl ports it when PORTED_MODELS does not list it, as tessdata_best, and what the pointer on Ported says. */
+	readonly ported?: boolean;
+	readonly portedHint?: string;
 	/** The engine that runs it, when Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite or PaddleOCR does; else Kraken, which Seshat.jl ports. */
 	readonly engine?: 'tesseract' | 'ndlocr' | 'ndlkoten' | 'paddleocr';
 	/** For a model that finds lines, what it gives for each: its baseline, or a box around it. */
@@ -163,6 +169,7 @@ interface IKnownModel {
 	readonly characterHint?: string;
 	readonly sizeRange?: readonly [number, number];
 	readonly scripts?: readonly string[];
+	readonly scriptsHint?: string;
 	readonly languagesUrl?: string;
 	readonly scriptsUrl?: string;
 	/** The year of its newest version, or of the newest version of the engine that runs it, and what that version is. */
@@ -343,14 +350,15 @@ const TESSDATA_BEST: readonly (readonly [file: string, name: string, script: boo
 ];
 
 /**
- * The 44 languages of PP-OCRv6 [Medium], as the table of its training data names them, without its mixed lines; those
- * of Classical Armenian and Geʽez are synthetic only.
+ * The 43 languages of Kraken's PP-OCRv6 Multilingual, as the table of its training data names them, without its mixed
+ * lines, German shorthand counted as German and Serbian in Cyrillic as Serbian; those of Classical Armenian and Geʽez
+ * are synthetic only.
  */
 const PPOCR_LANGUAGES: readonly string[] = [
 	'Ancient Greek', 'Arabic', 'Catalan', 'Church Slavonic', 'Classical Armenian', 'Corsican', 'Czech', 'Danish', 'Dutch', 'English', 'Finnish',
-	'French', 'Georgian', 'German', 'German (shorthand)', 'Geʽez', 'Hebrew', 'Hungarian', 'Irish', 'Italian', 'Latin', 'Latvian', 'Lithuanian',
+	'French', 'Georgian', 'German', 'Geʽez', 'Hebrew', 'Hungarian', 'Irish', 'Italian', 'Latin', 'Latvian', 'Lithuanian',
 	'Malayalam', 'Middle Dutch', 'Middle French', 'Norwegian', 'Occitan', 'Ottoman Turkish', 'Persian', 'Picard', 'Polish', 'Portuguese',
-	'Romanian', 'Russian', 'Serbian (Cyrillic)', 'Slovak', 'Slovenian', 'Spanish', 'Swedish', 'Syriac', 'Ukrainian', 'Urdu', 'Yiddish',
+	'Romanian', 'Russian', 'Serbian', 'Slovak', 'Slovenian', 'Spanish', 'Swedish', 'Syriac', 'Ukrainian', 'Urdu', 'Yiddish',
 ];
 
 /** The newest version of Kraken, the engine the Engine column names for the models it runs. */
@@ -370,8 +378,19 @@ function tesseractModels(): IKnownModel[] {
 	const layoutYearHint = localize('atrModels.tesseractLayoutYear', "Tesseract {0}, published on {1}, the newest version of the engine. Pollis runs Tesseract {2}, of {3}, the newest version of Tesseract_jll, whose layout analysis lacks the fix of a regression since 5.0.0 (in 5.3.3) and the layout analysis of 5.5.5, which finds more text, inside scan borders, between leaders and at the edges of the image.", TESSERACT_NEWEST.version, date(TESSERACT_NEWEST.date), TESSERACT_RUN.version, date(TESSERACT_RUN.date));
 	const trained = localize('atrModels.tesseractTrained', "29 June 2017, for Tesseract 4, on lines rendered in many fonts from the texts of langdata_lstm");
 	const print = localize('atrModels.print', "Print");
-	const languages = TESSDATA_BEST.filter(([, , script]) => !script).map(([, name]) => name);
-	const scripts = TESSDATA_BEST.filter(([, , script]) => script).map(([, name]) => name);
+	// Its languages without the script or direction of a model, as Serbian for srp and srp_latn
+	const languages = [...new Set(TESSDATA_BEST.filter(([, , script]) => !script).map(([, name]) => name.replace(/ \([^)]*\)$/, '')))];
+	// Its scripts as ISO 15924 names them: a vertical model is the script of the horizontal one; Japanese is three scripts,
+	// Vietnamese is Latin, and Fraktur a variant of Latin
+	const iso15924: Readonly<Record<string, readonly string[]>> = {
+		'Japanese': ['Han (Japanese kanji)', 'Hiragana', 'Katakana'],
+		'Vietnamese': ['Latin'],
+		'Fraktur': ['Latin (Fraktur variant)'],
+		'Oriya': ['Oriya (Odia)'],
+		'Myanmar': ['Myanmar (Burmese)'],
+		'Canadian Aboriginal Syllabics': ['Unified Canadian Aboriginal Syllabics'],
+	};
+	const scripts = [...new Set(TESSDATA_BEST.filter(([file, , script]) => script && !file.endsWith('_vert.traineddata')).flatMap(([, name]) => iso15924[name] ?? [name]))];
 	const characters = TESSDATA_BEST.map(([, , , , count]) => count);
 	// The models with the fewest and the most characters, and those of Chinese, by the name of their file
 	const fewest = TESSDATA_BEST.reduce((least, model) => model[4] < least[4] ? model : least);
@@ -391,6 +410,7 @@ function tesseractModels(): IKnownModel[] {
 			kind: 'segmentation',
 			engine: 'tesseract',
 			name: localize('atrModels.tesseractLayoutName', "Tesseract Layout Analysis"),
+			portedHint: localize('atrModels.tesseractLayoutPorted', "Run by Tesseract itself, through Tesseract_jll, not ported"),
 			linesAs: 'baselines',
 			material: print,
 			languages: [],
@@ -416,6 +436,8 @@ function tesseractModels(): IKnownModel[] {
 			kind: 'recognition',
 			engine: 'tesseract',
 			name: 'Tesseract tessdata_best',
+			ported: true,
+			portedHint: localize('atrModels.tessdataPorted', "Seshat.jl reads its models in Julia, ported from Tesseract 5.1.0 and checked against it"),
 			material: print,
 			languages,
 			scripts,
@@ -450,13 +472,17 @@ function knownModels(): IKnownModel[] {
 	// NDLkotenOCR-Lite's models: classical books of Japan, to the end of the Edo period, and of China, to the Qing, written by
 	// hand and printed from woodblocks, as the transcriptions of Minna de Honkoku and the National Diet Library's datasets hold
 	const kotenLanguages = [localize('atrModels.classicalJapanese', "Classical Japanese"), localize('atrModels.classicalChinese', "Classical Chinese")];
-	const kotenScript = localize('atrModels.kotenScript', "Japanese (Han, Hiragana, Katakana, cursive kuzushiji)");
+	const kotenScript = localize('atrModels.kotenScript', "Han (Japanese kanji), Hiragana, Katakana");
+	const kotenMaterial = localize('atrModels.kotenMaterial', "Written in kuzushiji, the cursive forms of kanji and kana");
 	const kotenPeriod = localize('atrModels.kotenPeriod', "To the 19th century");
 	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku and the National Diet Library's datasets of classical books");
-	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for it, and the scripts of its 18,709 characters, 15,908 of them Han
+	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for its recognition model, and the scripts of its 18,709
+	// characters, 15,908 of them Han, Simplified and Traditional
 	const paddleLanguages = [localize('atrModels.chinese', "Chinese"), localize('atrModels.english', "English"), localize('atrModels.japanese', "Japanese")];
-	const paddleScript = localize('atrModels.paddleScript', "Han, Hiragana, Katakana, Latin, Greek");
+	const paddleScript = localize('atrModels.paddleScript', "Han (Simplified), Han (Traditional), Hiragana, Katakana, Latin");
 	const paddleTrained = localize('atrModels.paddleTrained', "By PaddlePaddle, with PaddleOCR, in Python with PaddlePaddle, then published as safetensors files with the names of its port to Transformers");
+	// The scripts of the table of training data of Kraken's PP-OCRv6
+	const ppocrScripts = [localize('atrModels.arabicScript', "Arabic"), localize('atrModels.armenianScript', "Armenian"), localize('atrModels.cyrillicScript', "Cyrillic"), localize('atrModels.ethiopicScript', "Ethiopic"), localize('atrModels.georgianScript', "Georgian"), localize('atrModels.greekScript', "Greek"), localize('atrModels.hebrewScript', "Hebrew"), latin, localize('atrModels.malayalamScript', "Malayalam"), localize('atrModels.syriacScript', "Syriac")];
 	const catmusPrint = (file: string, size: string, record: string, weights?: number, ported?: Partial<IKnownModel>): IKnownModel => ({
 		file, kind: 'recognition', name: `CATMuS-Print [${size}]`, material: print, languages: printLanguages, script: latin, period: printPeriod,
 		// Its record says only that it was trained on the data of several projects, published as no corpus
@@ -514,13 +540,15 @@ function knownModels(): IKnownModel[] {
 			file: 'medium.safetensors',
 			kind: 'recognition',
 			name: 'PP-OCRv6 [Medium]',
+			title: 'PP-OCRv6 Multilingual',
 			material: manuscriptAndPrint,
 			// The languages of the table of its training data, as its record names them
 			languages: PPOCR_LANGUAGES,
 			// Both listed in the table of its training data, in its record
 			languagesUrl: 'https://zenodo.org/records/21788410',
 			scriptsUrl: 'https://zenodo.org/records/21788410',
-			scripts: [localize('atrModels.arabicScript', "Arabic"), localize('atrModels.armenianScript', "Armenian"), localize('atrModels.cyrillicScript', "Cyrillic"), localize('atrModels.ethiopicScript', "Ethiopic"), localize('atrModels.georgianScript', "Georgian"), localize('atrModels.greekScript', "Greek"), localize('atrModels.hebrewScript', "Hebrew"), latin, localize('atrModels.malayalamScript', "Malayalam"), localize('atrModels.syriacScript', "Syriac")],
+			scripts: ppocrScripts,
+			scriptsHint: localize('atrModels.ppocrScriptsHint', "{0}, and German shorthand, which ISO 15924 does not name. Open its record, whose table of training data gives each language with its script; Search finds the model by any of them", ppocrScripts.join(', ')),
 			// 160 public datasets its record links to, 55 private ones its table counts, and lines made by pangoline
 			trainedOn: localize('atrModels.ppocrTrainedOn', "{0} published and {1} private datasets, and synthetic lines", 160, 55),
 			source: 'Zenodo',
@@ -529,7 +557,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 63779644,
 			format: 'safetensors',
 			architecture: 'CNN + Transformer',
-			architectureHint: localize('atrModels.ppocrNetwork', "PP-OCRv6 as Kraken has it: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character"),
+			architectureHint: localize('atrModels.ppocrNetwork', "PP-OCRv6 as Kraken has it, the medium of its three sizes, tiny, small and medium: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character"),
 			// Seshat.jl downloads it into pp-ocrv6-medium
 			folder: 'pp-ocrv6-medium',
 			seshat: { recogniser: 'ppocr' },
@@ -557,7 +585,7 @@ function knownModels(): IKnownModel[] {
 			name: 'NDLOCR-Lite',
 			material: print,
 			languages: [localize('atrModels.japanese', "Japanese")],
-			script: localize('atrModels.japaneseScript', "Japanese (Han, Hiragana, Katakana)"),
+			script: localize('atrModels.ndlocrScript', "Han (Japanese kanji), Hiragana, Katakana, Latin"),
 			source: localize('atrModels.ndl', "National Diet Library"),
 			url: 'https://github.com/ndl-lab/ndlocr-lite',
 			paper: 'BA2022a',
@@ -571,6 +599,7 @@ function knownModels(): IKnownModel[] {
 			lexicon: false,
 			// The characters of NDLmoji.yaml, and the numbers of the tensors of its three networks, read from their files
 			characters: 7141,
+			characterHint: localize('atrModels.ndlocrCharacters', "Among them 54 Greek letters, without accents"),
 			weights: 26342898,
 			trained: localize('atrModels.ndlocrTrained', "By the National Diet Library, with the code of PARSeq, in Python with PyTorch, then exported to ONNX"),
 			year: 2026,
@@ -583,8 +612,10 @@ function knownModels(): IKnownModel[] {
 			folder: 'ndlkotenocr-lite-layout',
 			kind: 'segmentation',
 			name: 'NDLkotenOCR-Lite Layout',
+			title: 'NDLkotenOCR-Lite',
 			linesAs: 'boxes',
 			material: manuscriptAndPrint,
+			materialHint: kotenMaterial,
 			languages: kotenLanguages,
 			script: kotenScript,
 			period: kotenPeriod,
@@ -614,6 +645,7 @@ function knownModels(): IKnownModel[] {
 			kind: 'recognition',
 			name: 'NDLkotenOCR-Lite',
 			material: manuscriptAndPrint,
+			materialHint: kotenMaterial,
 			languages: kotenLanguages,
 			script: kotenScript,
 			period: kotenPeriod,
@@ -644,9 +676,9 @@ function knownModels(): IKnownModel[] {
 			folder: 'pp-ocrv6-medium-det',
 			kind: 'segmentation',
 			name: 'PP-OCRv6_medium_det',
+			title: 'PP-OCRv6',
 			linesAs: 'boxes',
-			languages: paddleLanguages,
-			script: paddleScript,
+			languages: [],
 			source: 'Hugging Face',
 			url: 'https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det_safetensors',
 			paper: 'ZWLZD...2026a',
@@ -654,7 +686,7 @@ function knownModels(): IKnownModel[] {
 			bytes: 88022546,
 			format: 'safetensors',
 			architecture: 'CNN + DB',
-			architectureHint: localize('atrModels.paddleDetNetwork', "PP-OCRv6's detection network: a convolutional backbone, PP-LCNetV4, that looks at the page at four scales, a neck that joins them, and the head of Differentiable Binarization (DB) (Liao et al., 2020), which gives a map of the probability that each point lies on text. The page is kept at its size, its sides rounded to multiples of 32; each patch of the map above 0.3 becomes a line, a box of four corners turned with it"),
+			architectureHint: localize('atrModels.paddleDetNetwork', "PP-OCRv6's detection network, of medium size: a convolutional backbone, PP-LCNetV4, that looks at the page at four scales, a neck that joins them, and the head of Differentiable Binarization (DB) (Liao et al., 2020), which gives a map of the probability that each point lies on text. The page is kept at its size, its sides rounded to multiples of 32; each patch of the map above 0.3 becomes a line, a box of four corners turned with it"),
 			engine: 'paddleocr',
 			seshat: { segmenter: 'paddle' },
 			lexicon: false,
@@ -671,6 +703,7 @@ function knownModels(): IKnownModel[] {
 			folder: 'pp-ocrv6-medium-rec',
 			kind: 'recognition',
 			name: 'PP-OCRv6_medium_rec',
+			title: 'PP-OCRv6',
 			languages: paddleLanguages,
 			script: paddleScript,
 			source: 'Hugging Face',
@@ -680,12 +713,13 @@ function knownModels(): IKnownModel[] {
 			bytes: 76947897,
 			format: 'safetensors',
 			architecture: 'CNN + Transformer',
-			architectureHint: localize('atrModels.paddleRecNetwork', "PP-OCRv6 as PaddlePaddle publishes it, the network of Kraken's PP-OCRv6 [Medium]: a convolutional backbone, PP-LCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character, here of 18,710 outputs. Each line is straightened from its four corners and scaled to 48 pixels high"),
+			architectureHint: localize('atrModels.paddleRecNetwork', "PP-OCRv6 as PaddlePaddle publishes it, of medium size, the network of Kraken's PP-OCRv6 Multilingual: a convolutional backbone, PP-LCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character, here of 18,710 outputs. Each line is straightened from its four corners and scaled to 48 pixels high"),
 			engine: 'paddleocr',
 			seshat: { recogniser: 'paddleocr' },
 			lexicon: false,
 			// The characters of its preprocessor_config.json, the blank left out, and its tensors, read from its file
 			characters: 18709,
+			characterHint: localize('atrModels.paddleCharacters', "Greek letters as mathematical symbols, without accents or final sigma"),
 			weights: 19176118,
 			trained: paddleTrained,
 			year: 2026,
@@ -1189,7 +1223,7 @@ function paperLine(reference: IReference): ICatalogueDetailLine {
  */
 function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text: ReturnType<typeof rowTexts>): ICatalogueRow {
 	const { record, known, metadata } = model;
-	const name = known?.name ?? textField(record, 'name') ?? metadata?.summary ?? textField(record, 'label') ?? (model.file ? basename(model.file) : model.id);
+	const name = known?.title ?? known?.name ?? textField(record, 'name') ?? metadata?.summary ?? textField(record, 'label') ?? (model.file ? basename(model.file) : model.id);
 	const recorded = textField(record, 'languages')?.split(/\s*,\s*/).filter(language => language);
 	const languages = known?.languages.length ? known.languages : recorded ?? (metadata?.language ?? []).map(code => LANGUAGES[code] ?? code);
 	const words = [name, textField(record, 'label'), model.file ? basename(model.file) : undefined, textField(record, 'training_data')].filter(word => word).join(' ');
@@ -1291,7 +1325,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 				: { text: text.baselines, hint: text.linesUnknown };
 	const year = known?.year;
 	// Ported: a published model Seshat.jl ports, or one fine-tuned from it, as PollisATR marks it
-	const ported = record?.ported === true || (!!known && PORTED_MODELS.some(model => model.name === known.name));
+	const ported = record?.ported === true || known?.ported === true || (!!known && PORTED_MODELS.some(model => model.name === known.name));
 
 	return {
 		id: model.id,
@@ -1299,7 +1333,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		cells: {
 			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : {}) },
 			engine,
-			ported: { text: ported ? text.yes : text.no, hint: ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint },
+			ported: { text: ported ? text.yes : text.no, hint: known?.portedHint ?? (ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint) },
 			task,
 			linesAs,
 			architecture,
@@ -1312,13 +1346,13 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			weights: untrained ?? (weights === undefined ? {} : { text: `${(weights / 1e6).toFixed(1)} M`, sort: weights, hint: weights.toLocaleString() }),
 			size: rules ? { text: text.none, hint: rules.size } : known?.sizeRange ? { text: text.range(megabytes(known.sizeRange[0]), megabytes(known.sizeRange[1])), sort: known.sizeRange[1], hint: text.rangeHint } : bytes === undefined ? {} : { text: megabytes(bytes), sort: bytes },
 			trainedOn: untrained ?? (trainedOn ? { text: trainedOn } : notRecorded),
-			material: rules ? { text: material, hint: rules.material } : untrained ?? (material ? { text: material } : notRecorded),
+			material: rules ? { text: material, hint: rules.material } : untrained ?? (material ? { text: material, ...(known?.materialHint ? { hint: known.materialHint } : {}) } : notRecorded),
 			// A model of many scripts gives its languages and scripts as numbers, linked to the page that lists them: Tesseract's
 			// documentation, or the record of PP-OCRv6, whose list is on the pointer too
 			languages: rules ? { text: text.any, hint: rules.languages } : untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(languages.join(', ')) } : languages.length ? { text: languages.join(', ') } : notRecorded),
-			scripts: rules ? { text: text.any, hint: rules.scripts } : untrained ?? (known?.scripts ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(known.scripts.join(', ')) } : script ? { text: script } : notRecorded),
+			scripts: rules ? { text: text.any, hint: rules.scripts } : untrained ?? (known?.scripts ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: known.scriptsHint ?? (tesseract ? text.listHint : text.listedHint(known.scripts.join(', '))) } : script ? { text: script } : notRecorded),
 			period: rules ? { text: text.none, hint: rules.period } : untrained ?? (known?.period ? { text: known.period } : notRecorded),
-			characters: rules ? { text: text.none, hint: rules.characters } : untrained ? untrained : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters },
+			characters: rules ? { text: text.none, hint: rules.characters } : untrained ? untrained : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters, ...(known?.characterHint ? { hint: known.characterHint } : {}) },
 			accuracy: untrained ?? (accuracy === undefined ? {} : { text: percent(accuracy), sort: accuracy, ...accuracyHint }),
 			wordAccuracy: untrained ?? (wordAccuracy === undefined ? {} : { text: percent(wordAccuracy), sort: wordAccuracy, ...accuracyHint }),
 			source: { text: source ?? text.yourOwnFile },
@@ -1414,7 +1448,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = namesLabelHtml(localize('atrModels.intro', "ATR Models lists the models of automatic text recognition (ATR) on this computer: line detection models, which find the lines of a page, recognition models, which read them, and layout analysis models, which find its regions. They are the models in `models/atr` of the Pollis Cabinet, where Zenodo Repository and `Seshat.jl` download them, and those the Transcription panel has loaded, all kept in the database PollisATR, and the published models of `Seshat.jl` not downloaded yet; with Tesseract's layout analysis and the models of tessdata_best, which Tesseract runs, for 123 languages and 37 scripts, PP-OCRv6 [Medium], the recognition model Kraken runs by default, NDLOCR-Lite, the National Diet Library's recognition model of Japanese, NDLkotenOCR-Lite, its layout and recognition models of classical books, PP-OCRv6_medium_det and PP-OCRv6_medium_rec, PaddlePaddle's detection and recognition models of PP-OCRv6, for Chinese, Japanese and English, and PP-DocLayoutV4, PaddlePaddle's layout analysis model, which finds the regions of a page, their kinds and reading order. A model's name opens the work that documents it."));
+	const intro = namesLabelHtml(localize('atrModels.intro', "The line detection, recognition and layout analysis models Pollis can run. A model's name opens the work that documents it."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcription panel reads");
 	return buildCatalogueHtml({
@@ -1445,7 +1479,7 @@ function pageHtml(rows: number): string {
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
 			{ id: 'engine', label: localize('atrModels.engine', "Engine"), hint: localize('atrModels.engineHint', "The engine of automatic text recognition the model belongs to, with its newest version: Kraken or Tesseract; NDLOCR-Lite, NDLkotenOCR-Lite or PaddleOCR; or Seshat.jl for a model fine-tuned by it"), filter: true, group: 'model' },
-			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them; or against ONNX Runtime's: NDLOCR-Lite, and NDLkotenOCR-Lite's layout and recognition models; or against PaddleOCR's: PP-OCRv6_medium_det and PP-OCRv6_medium_rec, and the models Seshat.jl fine-tuned from the latter; or against PaddleOCR's and PaddleX's: PP-DocLayoutV4"), filter: true, group: 'model' },
+			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 Multilingual, CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them; or against ONNX Runtime's: NDLOCR-Lite, and NDLkotenOCR-Lite's line detection and recognition models; or against PaddleOCR's: PaddlePaddle's PP-OCRv6 line detection and recognition models, and the models Seshat.jl fine-tuned from the latter; or against PaddleOCR's and PaddleX's: PP-DocLayoutV4; or against Tesseract's: Tesseract tessdata_best"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskLayoutHint', "Line Detection for a model that finds the lines of a page, Recognition for one that reads each line, Layout Analysis for one that finds the regions of a page, their kinds and reading order"), filter: true, group: 'model' },
 			{ id: 'linesAs', label: localize('atrModels.linesAs', "Lines As"), hint: localize('atrModels.linesAsHint', "What a line detection model gives for each line: its baseline, the line its letters stand on (Baselines), or a box around it (Boxes); a dash for a recognition model, or for a layout analysis model, which finds regions"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "How it finds or reads the lines: the kinds of layer of its network, CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention, DB for the head of Differentiable Binarization, RT-DETR for a detection transformer; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
