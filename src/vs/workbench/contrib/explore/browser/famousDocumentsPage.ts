@@ -251,7 +251,8 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 		await progressService.withProgress(
 			{ location: ProgressLocation.Notification, title: localize('famousDocuments.downloading', "Downloading the pages of {0}...", document.name) },
 			() => downloadPages(document, folder));
-		await commandService.executeCommand(TRANSCRIPTION_COMMAND_ID, document.example_inputs);
+		// The folder by its full path, as OK writes it in Page Image, so that Step 1's code reads it wherever Julia runs
+		await commandService.executeCommand(TRANSCRIPTION_COMMAND_ID, { ...document.example_inputs, page: folder.fsPath });
 	};
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: CatalogueMessage }) => {
 		const message = e.message;
