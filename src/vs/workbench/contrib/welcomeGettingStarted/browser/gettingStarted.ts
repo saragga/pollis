@@ -1087,11 +1087,10 @@ export class GettingStartedPage extends EditorPane {
 			announcements,
 		);
 		// Alerts and RSS share a section: a tab each, and one box, as tall as the Discover Pollis card beside it, with a
-		// list that scrolls and a caption under it saying how many items there are
+		// list that scrolls and a line of buttons under it
 		const feedItems = $('.pollis-alerts.pollis-scrolling', {});
 		const feedsScrollbar = this.categoriesSlideDisposables.add(new DomScrollableElement(feedItems, { vertical: ScrollbarVisibility.Auto, horizontal: ScrollbarVisibility.Hidden, verticalScrollbarSize: 6, useShadows: false, className: 'pollis-scroll-frame' }));
-		// The caption: what the list shows and arrows that scroll it an item at a time
-		const captionText = $('span.pollis-monitor-caption-text', { 'aria-live': 'polite' });
+		// Arrows that scroll the list an item at a time, shown while it scrolls
 		const scrollUp = $<HTMLButtonElement>('button.pollis-discover-arrow', { 'aria-label': localize('pollis.scrollUp', "Scroll Up") }, $('span.codicon.codicon-chevron-up'));
 		const scrollDown = $<HTMLButtonElement>('button.pollis-discover-arrow', { 'aria-label': localize('pollis.scrollDown', "Scroll Down") }, $('span.codicon.codicon-chevron-down'));
 		const scrollArrows = $('.pollis-discover-nav', {}, scrollUp, scrollDown);
@@ -1109,8 +1108,8 @@ export class GettingStartedPage extends EditorPane {
 		const expandIcon = $('span.codicon.codicon-screen-full');
 		const expandButton = $<HTMLButtonElement>('button.pollis-discover-arrow', {}, expandIcon);
 		const expandHover = this.categoriesSlideDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), expandButton, ''));
-		// One line, like the Discover Pollis footer: the gear and the plus on the left; what is shown, the arrows and Expand on the right
-		const monitorCaption = $('.pollis-monitor-caption', {}, $('.pollis-section-links', {}, manageButton, addButton), $('.pollis-monitor-status', {}, captionText, scrollArrows, expandButton));
+		// One line, like the Discover Pollis footer: the gear and the plus on the left; the arrows and Expand on the right
+		const monitorCaption = $('.pollis-monitor-caption', {}, $('.pollis-section-links', {}, manageButton, addButton), $('.pollis-monitor-status', {}, scrollArrows, expandButton));
 		const monitorCard = $('.pollis-monitor-card', {}, feedsScrollbar.getDomNode(), monitorCaption);
 		const feedsSection = $('.announcements-section.pollis-monitor-section', {},
 			$('.pollis-section-heading', {},
@@ -1274,27 +1273,10 @@ export class GettingStartedPage extends EditorPane {
 			addHover.update(addLabel);
 			// With no new alerts, the alerts Pollis is watching, each with its latest value
 			const watched = this.alertsService.getAlerts().filter(alert => !alert.paused);
-			const unreadAlerts = this.alertsService.getFired().filter(fired => !this.alertsService.isRead(fired.id)).length;
-			const unreadItems = this.getUnreadFeedItemCount();
 			if (tab === 'alerts') {
 				reset(feedItems, ...(firedAlerts.length ? firedAlerts.map(fired => this.buildFiredAlert(fired)) : watched.map(alert => this.buildWatchedAlert(alert))));
-				captionText.textContent = unreadAlerts === 0
-					? localize('pollis.noNewAlerts', "No new alerts; watching {0}", watched.length)
-					: unreadAlerts > firedAlerts.length
-						? localize('pollis.unreadAlertsNewest', "Showing newest {0}/{1} unread alerts", firedAlerts.length, unreadAlerts.toLocaleString())
-						: unreadAlerts === 1
-							? localize('pollis.unreadAlert', "1 unread alert")
-							: localize('pollis.unreadAlerts', "{0} unread alerts", unreadAlerts.toLocaleString());
 			} else {
 				reset(feedItems, ...newest.map(({ feed, url, item }) => this.buildFeedItem(feed, url, item, hovers)));
-				// The newest of each feed, when there are more unread, go without a caption
-				captionText.textContent = unreadItems === 0
-					? localize('pollis.noUnreadItems', "No unread items")
-					: unreadItems > newest.length
-						? ''
-						: unreadItems === 1
-							? localize('pollis.unreadItem', "1 unread item")
-							: localize('pollis.unreadItems', "{0} unread items", unreadItems.toLocaleString());
 			}
 			layoutFeeds();
 			this.registerDispatchListeners();
@@ -1436,17 +1418,6 @@ export class GettingStartedPage extends EditorPane {
 			}
 		}
 		return newest.sort((a, b) => b.item.date - a.item.date).slice(0, 20);
-	}
-
-	/**
-	 * Pollis: the number of unread items of the RSS feeds shown here.
-	 */
-	private getUnreadFeedItemCount(): number {
-		let count = 0;
-		for (const feed of this.rssFeedsService.getFeeds().filter(feed => this.rssFeedsService.isFeedOnWelcomePage(feed.url))) {
-			count += this.rssFeedsService.getShownItems(feed).filter(item => !this.rssFeedsService.isRead(item.id)).length;
-		}
-		return count;
 	}
 
 	/**
