@@ -48,6 +48,12 @@ label = "Datasets"
 key = "CPVCC...2024a"
 
 [[references]]
+key = "Tor2025a"
+
+[[references]]
+key = "CCR2021a"
+
+[[references]]
 separator = true
 label = "Original Papers"
 
@@ -83,3 +89,10 @@ key = "Smi2007a"
 
 [[references]]
 key = "Smi2009a"
+
+[[references]]
+separator = true
+label = "Textbooks"
+
+[[references]]
+key = "Der2003a"

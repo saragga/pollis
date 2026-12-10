@@ -16,6 +16,8 @@ A training corpus for automatic transcription, its ground truth, holds page imag
 | **TRIDIS** | Hugging Face | Semi-diplomatic: abbreviations expanded | MIT |
 | **PERO Layout Dataset** | Zenodo | Layout of the pages | CC BY 4.0 |
 | **NDL Public Domain OCR Dataset** | GitHub | Diplomatic: old character forms and variants as printed | Public Domain Mark |
+| **HTR-United** | GitHub | Those of its datasets, each under its own guidelines | CC0 1.0 |
+| **langdata_lstm** | GitHub | Synthetic: texts rendered as lines, whose text is exact | Apache 2.0 |
 
 ## The Test Set of the ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition
 
@@ -37,11 +39,21 @@ The PERO layout dataset holds pages of historical documents with their layout, f
 
 The NDL Public Domain OCR Dataset, published by the National Diet Library of Japan in the repository pdmocrdataset-part1, holds 2,713 page images of Japanese books of the 1870s to the 1940s whose copyright has expired, grouped by decade and by subject ([National Diet Library (2022)](#ref-NDL2022a)). It was made in the financial year 2021 to train the library's own OCR. Each line has its text, its direction, vertical or horizontal, and the four corners of its region; regions not to be read are marked apart. Characters are not unified: old character forms (kyūjitai, as 氣 for 気) and variants are typed as they appear on the page, which a model must learn to read books printed before the reform of Japanese characters. The dataset comes in two formats: JSON files with the images at full size (4.8 GB), and PascalVOC files with the images at half their size (1.8 GB). Its lines are regions of four corners rather than baselines and boundary polygons, and its files are neither ALTO nor PAGE XML, so they are converted before the Transcription and Fine-Tune panels can read them. It is published under the Public Domain Mark.
 
+## HTR-United, a Catalogue of Ground Truth for Text Recognition
+
+HTR-United is a shared catalogue of ground truth for text recognition: line images paired with their transcriptions, the data used to train and test ATR models ([Chagué, Clérice and Romary (2021)](#ref-CCR2021a)). It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo, and each is downloaded from there. Each description gives the dataset's languages, its scripts by their ISO 15924 codes, whether it is handwritten, printed or both, its dates, its size in lines or pages, its format, such as ALTO or PAGE XML, its transcription guidelines and its licence. Projects add their datasets by sending a description to the catalogue's repository on GitHub, under CC0 1.0. On 10 December 2026 it listed 138 datasets, by script: Latin 119, Greek 12, Arabic 5, Fraktur 4, Devanagari 2, Syriac 2, Malayalam 1, Traditional Chinese 1 and Hebrew 1. A script it does not list may still have datasets published elsewhere: it lists none in the scripts of Japanese, of which the NDL Public Domain OCR Dataset is one.
+
+## langdata_lstm, the Texts of Tesseract's Models
+
+langdata_lstm holds the texts on which the models of Tesseract's tessdata_best were trained in 2017 ([Tesseract OCR (2018)](#ref-TO2018a)). It holds no page images: each training line was made by rendering a text in a font with Tesseract's text2image, so the text of every line is exact. Each language has a folder with its training text, the word list from which the lexicon of its model was built, its characters, its numbers and punctuation, and the list of fonts it was rendered in; a folder of scripts names the languages of each of the 37 script models. Its folders cover the 123 language models of tessdata_best, their vertical ones included, and four languages with no model: Akkadian, in cuneiform, Bihari, Kurdish and Tagalog. The line images were not published, and some of the fonts are commercial, so the training lines cannot be made again exactly; new lines can be rendered from the same texts in other fonts with Tesseract's tesstrain. Rendered lines are how Tesseract trains a model from random weights, before any fine-tuning on lines of real documents.
+
 ## Which Transcription Guidelines a Model Learns from Its Corpus
 
 A model writes text as its training corpus was transcribed. Trained on CATMuS Medieval, whose transcriptions are graphematic, it keeps abbreviations as written, each mark of abbreviation a character of its own ([Clérice et al. (2024)](#ref-CPVCC...2024a)). Trained on TRIDIS, whose transcriptions are semi-diplomatic, it expands abbreviations and normalises letter forms. Corpora under different guidelines are therefore not simply added together: their transcriptions are first brought to the same guidelines, or the model is trained on them in stages, the corpus under the guidelines wanted coming last, as MEDUSA is trained ([Moins et al. (2026)](#ref-MHCCC...2026a)). A model is compared with another only on a test set transcribed under the guidelines both follow.
 
 ## References
+
+<a id="ref-CCR2021a"></a>Chagué, A., Clérice, T. and Romary, L. (2021). HTR-United : Mutualisons la vérité de terrain ! In *DHNord2021 - Publier, partager, réutiliser les données de la recherche : les data papers et leurs enjeux*, Lille. [hal-03398740](https://hal.science/hal-03398740)
 
 <a id="ref-CPVCC...2024a"></a>Clérice, T., Pinche, A., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S., O'Connor, P., Haverals, W., Kestemont, M., Vandyck, C. and Kiessling, B. (2024). CATMuS Medieval: A Multilingual Large-Scale Cross-Century Dataset in Latin Script for Handwritten Text Recognition and Beyond. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 174–194. Springer Nature Switzerland. [doi:10.1007/978-3-031-70543-4_11](https://doi.org/10.1007/978-3-031-70543-4_11)
 
@@ -52,6 +64,8 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-MHCCC...2026a"></a>Moins, T., Hensley, B., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Kapitan, K. A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA: A Curriculum-Based Vision-Language Framework for Multilingual Medieval Handwritten Text Recognition. In *8th International Workshop on Historical Document Imaging and Processing (HIP’26)*, Wien. [hal-05744493](https://enc.hal.science/hal-05744493)
 
 <a id="ref-NDL2022a"></a>National Diet Library (2022). Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials). Dataset, Public Domain Mark. [github.com/ndl-lab/pdmocrdataset-part1](https://github.com/ndl-lab/pdmocrdataset-part1)
+
+<a id="ref-TO2018a"></a>Tesseract OCR (2018). langdata_lstm: Data Used for LSTM Model Training. Dataset, Apache License 2.0. GitHub. [github.com/tesseract-ocr/langdata_lstm](https://github.com/tesseract-ocr/langdata_lstm)
 
 <a id="ref-Tor2025a"></a>Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. [doi:10.48550/arXiv.2503.22714](https://doi.org/10.48550/arXiv.2503.22714)
 

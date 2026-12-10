@@ -16,7 +16,10 @@ import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
  * those of the columns names each group of them. With `actions`, a tick box picks each row, under the heading Select,
  * and a row of buttons acts on those picked; with `ticks`, the tick boxes are there without buttons. Expand is in the first column, under the tick when there is one, so that
  * a table wider than the page keeps it in sight, as Manage Competition Datasets does. The page's handler reads its data and sends it as rows of cells
- * (`ICatalogueState`); the page draws them, the same on every catalogue.
+ * (`ICatalogueState`); the page draws them, the same on every catalogue. With `overview`, a second table comes first,
+ * as ATR Models has its scripts over its models: each in a pane that closes, rows of the overview under headings and
+ * under other rows, which they are shown under once those are opened, and a cell that shows the rows of the table with
+ * a value when clicked.
  */
 
 /** A column of a catalogue, in the order of the table. */
@@ -65,6 +68,8 @@ export interface ICatalogueCell {
 	readonly sort?: string | number;
 	/** A page its text links to, as the paper that documents a model, opened in Pollis's browser. */
 	readonly url?: string;
+	/** In the overview: the rows of the table with this value of the filter `field`, shown there when the cell is clicked. */
+	readonly filter?: { readonly field: string; readonly value: string };
 }
 
 /** A line of a row's details: what it is (greyed), its text, and a link after it. */
@@ -89,6 +94,35 @@ export interface ICatalogueRow {
 	readonly search?: string;
 	/** Shown under the row by Expand; a catalogue without them has no Expand. */
 	readonly details?: readonly ICatalogueDetailSection[];
+	/**
+	 * Its values for Filter by, by the id of a filter, in place of those of its cells: the scripts of a model whose cell
+	 * gives only their number, say.
+	 */
+	readonly values?: Readonly<Record<string, readonly string[]>>;
+}
+
+/**
+ * A row of the overview: a heading over the rows after it, across the table (`level` 2 for a heading under another),
+ * or a row of cells, by the ids of the overview's columns; with `parent`, shown under that row once it is opened.
+ */
+export interface ICatalogueOverviewRow {
+	readonly id: string;
+	readonly heading?: string;
+	readonly level?: number;
+	readonly hint?: string;
+	readonly cells?: Readonly<Record<string, ICatalogueCell>>;
+	readonly parent?: string;
+}
+
+/** The overview of a catalogue, the table before its own: the heading of its pane, and its columns. */
+export interface ICatalogueOverview {
+	readonly heading: string;
+	readonly columns: readonly ICatalogueColumn[];
+	/** Said on a cell that shows rows of the table, when it has no hint of its own. */
+	readonly filterHint: string;
+	/** Said on the button that opens a row to show the rows under it, and that closes it. */
+	readonly openHint: string;
+	readonly closeHint: string;
 }
 
 /** A button of the row that acts on the rows picked. */
@@ -107,6 +141,8 @@ export interface ICatalogueState {
 	/** Said when the pointer is on the count: the version of the data, say. */
 	readonly countHint?: string;
 	readonly error?: string;
+	/** The rows of the overview, for a catalogue that has one. */
+	readonly overview?: readonly ICatalogueOverviewRow[];
 }
 
 /**
@@ -148,6 +184,12 @@ export interface ICataloguePage {
 	readonly extraJs?: string;
 	/** Leave out Search, for a catalogue whose `headHtml` searches its server in its place. */
 	readonly omitSearch?: boolean;
+	/**
+	 * A table before the catalogue's own, each in a pane that closes, this one under `tableHeading`; the panes take the
+	 * style of `.illus-section` from `compareCss`, which `extraCss` starts with.
+	 */
+	readonly overview?: ICatalogueOverview;
+	readonly tableHeading?: string;
 	readonly text: {
 		/** "{0} of {1} models". */
 		readonly count: string;
@@ -206,6 +248,17 @@ const CATALOGUE_CSS = `
 		.catalogue tr.detailsRow > td { padding: 4px 16px 16px 16px; background: var(--vscode-editor-background); }
 		.catalogue .details h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground); margin: 14px 0 4px 0; }
 		.catalogue .details .detailLine { margin-bottom: 4px; }
+		/* The overview: headings of its groups of rows, the rows under a row once it is opened, and the button that opens it */
+		.catalogue table.overview { margin-top: 0; }
+		.catalogue tr.overviewHeading td { font-weight: 600; font-size: 12px; padding-top: 14px; }
+		.catalogue tr.overviewHeading.sub td { padding-left: 20px; color: var(--vscode-descriptionForeground); }
+		.catalogue tr.overviewRow td.titleCell { padding-left: 28px; font-size: 12px; }
+		.catalogue tr.overviewRow.child td.titleCell { padding-left: 48px; font-weight: normal; }
+		.catalogue button.open { margin: 0 4px 0 -22px; padding: 0 2px; line-height: 0; vertical-align: middle; cursor: pointer; background: none; border: none; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
+		.catalogue button.open svg { width: 14px; height: 14px; transition: transform 0.15s; }
+		.catalogue button.open[aria-expanded="false"] svg { transform: rotate(-90deg); }
+		/* The table's pane: its body is not .illus-body, whose overflow would keep its headings from staying at the top */
+		.illus-section.collapsed .catalogueBody { display: none; }
 `;
 
 /** The script of a catalogue, after `TABLE` and `TEXT`, which hold its columns and texts. */
@@ -252,7 +305,8 @@ const CATALOGUE_JS = `
 	// The values of a row that Filter by and the tags of its cells know it by; those of greyed cells come last
 	const mutedValues = new Set();
 	function valuesOf(row, field) {
-		const values = [];
+		const own = row.values && row.values[field];
+		const values = own ? [...own] : [];
 		for (const column of COLUMNS) {
 			const cell = row.cells[column.id];
 			if (!cell) { continue; }
@@ -260,7 +314,7 @@ const CATALOGUE_JS = `
 			for (const tag of tags) {
 				if ((tag.field || column.id) === field) { values.push(tag.value); }
 			}
-			if (column.id === field && column.filter && cell.text && !tags.length) {
+			if (column.id === field && column.filter && cell.text && !tags.length && !own) {
 				values.push(cell.text);
 				if (cell.muted) { mutedValues.add(cell.text); }
 			}
@@ -429,6 +483,63 @@ const CATALOGUE_JS = `
 		return tr;
 	}
 
+	// The overview: its headings of groups across the table, its rows, and the rows under a row once it is opened; a
+	// row with rows under it has a chevron before its name
+	const OVERVIEW = TABLE.overview;
+	const CHEVRON = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg>';
+	let overview = [];
+	const openedRows = new Set();
+	function overviewCell(column, cell) {
+		if (!cell || !cell.filter) {
+			return cellElement(column, cell);
+		}
+		const td = element('td', column.kind === 'number' ? 'number' : '');
+		const button = td.appendChild(element('button', 'link', cell.text !== undefined ? cell.text : cell.number));
+		button.dataset.showField = cell.filter.field;
+		button.dataset.showValue = cell.filter.value;
+		button.title = cell.hint || OVERVIEW.filterHint;
+		return td;
+	}
+	function drawOverview() {
+		const body = document.getElementById('overviewRows');
+		if (!OVERVIEW || !body) {
+			return;
+		}
+		const head = document.getElementById('overviewHead');
+		head.textContent = '';
+		const top = head.appendChild(element('tr'));
+		for (const column of OVERVIEW.columns) {
+			top.appendChild(element('th', column.kind === 'number' ? 'number' : '', column.label)).title = column.hint;
+		}
+		const parents = new Set(overview.filter(row => row.parent).map(row => row.parent));
+		body.textContent = '';
+		for (const row of overview) {
+			if (row.parent && !openedRows.has(row.parent)) {
+				continue;
+			}
+			if (row.heading !== undefined) {
+				const heading = body.appendChild(element('tr', 'overviewHeading' + (row.level === 2 ? ' sub' : ''))).appendChild(element('td', '', row.heading));
+				heading.colSpan = OVERVIEW.columns.length;
+				if (row.hint) { heading.title = row.hint; }
+				continue;
+			}
+			const tr = body.appendChild(element('tr', 'overviewRow' + (row.parent ? ' child' : '')));
+			OVERVIEW.columns.forEach((column, index) => {
+				const td = tr.appendChild(overviewCell(column, row.cells && row.cells[column.id]));
+				if (index === 0 && parents.has(row.id)) {
+					const opened = openedRows.has(row.id);
+					const open = element('button', 'open');
+					open.innerHTML = CHEVRON;
+					open.dataset.open = row.id;
+					open.title = opened ? OVERVIEW.closeHint : OVERVIEW.openHint;
+					open.setAttribute('aria-label', open.title);
+					open.setAttribute('aria-expanded', String(opened));
+					td.insertBefore(open, td.firstChild);
+				}
+			});
+		}
+	}
+
 	// Filter by: None, a separator, then each filter, made when the rows come
 	function buildFilters() {
 		filterSelect.textContent = '';
@@ -585,6 +696,32 @@ const CATALOGUE_JS = `
 	});
 	document.addEventListener('click', event => {
 		const target = event.target;
+		// A pane's heading closes it, or opens it again
+		const pane = target.closest('button[data-pane]');
+		if (pane) {
+			document.getElementById(pane.dataset.pane).classList.toggle('collapsed');
+			return;
+		}
+		// A row of the overview opened, to show the rows under it, or closed
+		const open = target.closest('button[data-open]');
+		if (open) {
+			if (openedRows.has(open.dataset.open)) { openedRows.delete(open.dataset.open); } else { openedRows.add(open.dataset.open); }
+			drawOverview();
+			return;
+		}
+		// A cell of the overview: the rows of the table with its value, that filter alone, the table's pane opened
+		const show = target.closest('button[data-show-field]');
+		if (show) {
+			filters = { [show.dataset.showField]: [show.dataset.showValue] };
+			filterField = show.dataset.showField;
+			filterSelect.value = filterField;
+			page = 0;
+			render();
+			const section = document.getElementById('tableSection');
+			section.classList.remove('collapsed');
+			section.scrollIntoView({ block: 'start' });
+			return;
+		}
 		const expand = target.closest('button[data-expand]');
 		if (expand) {
 			opened = opened === expand.dataset.expand ? '' : expand.dataset.expand;
@@ -629,6 +766,8 @@ const CATALOGUE_JS = `
 			return;
 		}
 		catalogue = message.rows || [];
+		overview = message.overview || [];
+		drawOverview();
 		TABLE.summary = message.summary || '';
 		document.getElementById('count').title = message.countHint || '';
 		// Rows no longer there are no longer picked
@@ -644,6 +783,9 @@ const CATALOGUE_JS = `
 	});
 	vscode.postMessage({ command: 'ready' });
 `;
+
+/** The chevron of a pane's heading, pointing down while the pane is open. */
+const CHEVRON_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg>';
 
 /** The HTML of a catalogue page, drawn by the scaffold from `page`; its rows come from the handler's `state` message. */
 export function buildCatalogueHtml(page: ICataloguePage): string {
@@ -679,6 +821,7 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		noMatch: page.text.noMatch,
 		unreadable: page.text.unreadable,
 		summary: '',
+		overview: page.overview ?? null,
 	};
 	const actionsHtml = page.actions?.length
 		? `\n\t\t<div class="row bar actionsBar">${page.actions.map((action, index) => `<button class="action${index === 0 ? ' current' : ''}" data-action="${htmlEsc(action.id)}" title="${htmlEsc(action.hint)}">${htmlEsc(action.label)}</button>`).join('')}<span class="picked" id="picked"></span></div>`
@@ -696,7 +839,19 @@ ${stickyHeadCss}
 ${sortHeadingsCss}
 ${CATALOGUE_CSS}`,
 		bodyHtml: `
-<div class="catalogue">
+<div class="catalogue">${page.overview ? `
+	<div class="illus-section" id="overviewSection">
+		<button class="illus-toggle" data-pane="overviewSection"><span class="illus-chevron">${CHEVRON_SVG}</span>${htmlEsc(page.overview.heading)}</button>
+		<div class="illus-body">
+			<table class="overview">
+				<thead id="overviewHead"></thead>
+				<tbody id="overviewRows"></tbody>
+			</table>
+		</div>
+	</div>
+	<div class="illus-section" id="tableSection">
+		<button class="illus-toggle" data-pane="tableSection"><span class="illus-chevron">${CHEVRON_SVG}</span>${htmlEsc(page.tableHeading ?? '')}</button>
+		<div class="catalogueBody">` : ''}
 	<div class="problems" id="problems" hidden></div>
 	<div class="stickyBand" id="band">
 ${page.headHtml ?? ''}
@@ -714,7 +869,9 @@ ${page.headHtml ?? ''}
 		<tbody id="rows"></tbody>
 	</table>
 	<p class="hint" id="note" hidden></p>
-	<div class="pager" id="pager" hidden></div>
+	<div class="pager" id="pager" hidden></div>${page.overview ? `
+		</div>
+	</div>` : ''}
 </div>
 `,
 		pageScriptJs: `
