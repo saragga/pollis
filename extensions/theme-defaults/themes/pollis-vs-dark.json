@@ -17,6 +17,8 @@
 		"activityBar.inactiveForeground": "#9AAEC5",
 		"tab.activeBorderTop": "#F2B446",
 		"panelTitle.activeBorder": "#F2B446",
+		"notificationCenterHeader.background": "#F2B446",
+		"notificationCenterHeader.foreground": "#1C3A5E",
 		"statusBar.background": "#3C3C3C",
 		"statusBar.noFolderBackground": "#3C3C3C",
 		"statusBar.foreground": "#CCCCCC",

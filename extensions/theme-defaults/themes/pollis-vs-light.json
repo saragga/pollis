@@ -12,6 +12,8 @@
 		"activityBar.activeFocusBorder": "#D9902A",
 		"activityBarTop.activeBorder": "#D9902A",
 		"tab.activeBorderTop": "#D9902A",
-		"panelTitle.activeBorder": "#D9902A"
+		"panelTitle.activeBorder": "#D9902A",
+		"notificationCenterHeader.background": "#F2B446",
+		"notificationCenterHeader.foreground": "#1C3A5E"
 	}
 }
