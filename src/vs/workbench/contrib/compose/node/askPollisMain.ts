@@ -512,10 +512,16 @@ async function markPortedFineTunes(connection: DuckDBConnection): Promise<void> 
 	}
 }
 
-/** A value of a row of the tables of benchmarks and famous documents as SQL: a text, number, yes or no, list of texts, or JSON. */
-function sqlValue(value: string | number | boolean | readonly string[] | Readonly<Record<string, string>> | null): string {
+/**
+ * A value of a row of the tables of benchmarks and famous documents as SQL, by the SQL type of its column: a text,
+ * number, yes or no, list of texts, or, for a JSON column, its JSON, whatever its shape (a list of objects too).
+ */
+function sqlValue(value: string | number | boolean | object | null, type: string): string {
 	if (value === null) {
 		return 'NULL';
+	}
+	if (type === 'JSON') {
+		return sqlString(JSON.stringify(value));
 	}
 	if (typeof value === 'string') {
 		return sqlString(value);
@@ -524,7 +530,7 @@ function sqlValue(value: string | number | boolean | readonly string[] | Readonl
 		return String(value);
 	}
 	if (Array.isArray(value)) {
-		return `[${value.map(item => sqlString(item)).join(', ')}]::VARCHAR[]`;
+		return `[${value.map(item => sqlString(String(item))).join(', ')}]::VARCHAR[]`;
 	}
 	return sqlString(JSON.stringify(value));
 }
@@ -537,7 +543,7 @@ function atrTableStatements(table: string, columns: Readonly<Record<string, stri
 	const entries = Object.entries(columns);
 	const values = rows.map(row => {
 		const fields = new Map(Object.entries(row));
-		return `(${entries.map(([column]) => sqlValue(fields.get(column) ?? null)).join(', ')})`;
+		return `(${entries.map(([column, type]) => sqlValue(fields.get(column) ?? null, type)).join(', ')})`;
 	});
 	return [
 		`CREATE OR REPLACE TABLE PollisATR.${table}(${entries.map(([column, type]) => `"${column}" ${type}`).join(', ')})`,
