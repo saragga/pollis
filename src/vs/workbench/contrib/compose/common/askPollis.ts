@@ -1123,6 +1123,8 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: '5f43c16f2a684b1d2284662178bdb604febd3d6bfdb5ca73828d08d0f7c0c3e9', model_type: 'recognition', label: 'pp-ocrv6-medium-rec', name: 'PP-OCRv6_medium_rec', choice: 'paddleocr' },
 	// PaddlePaddle's PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8, which finds regions, not lines: a folder known by the checksum of its model.safetensors
 	{ sha256: '93a2f6c7a0bdfe5c1d362d8494f042529fe62418967adeaa9126450a48cc38ee', model_type: 'segmentation', label: 'pp-doclayoutv4', name: 'PP-DocLayoutV4' },
+	// TRIDIS v2, a TrOCR model of medieval manuscripts: a folder known by the checksum of its model.safetensors
+	{ sha256: '196c0a4bc191f97255ae6e167aff40d9597d20588fa41f6dbc2ef224687013f1', model_type: 'recognition', label: 'tridis-v2', name: 'TRIDIS v2' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */
