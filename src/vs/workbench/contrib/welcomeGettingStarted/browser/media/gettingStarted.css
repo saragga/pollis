@@ -1194,6 +1194,12 @@
 	align-items: baseline;
 }
 
+/* Pollis: Expand and Restore Size, at the right end of the heading of the Alerts and RSS box, above its right edge */
+.monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-section-heading > .pollis-monitor-expand {
+	margin-left: auto;
+	align-self: center;
+}
+
 /* Pollis: in the caption, a blue gear (Manage Feeds / Manage Alerts) and a blue plus (Add Feed / Add Alert) */
 .monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-section-links {
 	display: flex;

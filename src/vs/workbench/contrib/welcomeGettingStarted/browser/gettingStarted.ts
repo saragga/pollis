@@ -1106,14 +1106,16 @@ export class GettingStartedPage extends EditorPane {
 		// Expand: the box fills the editor, from its tabs to the status bar, as a maximised terminal fills it: the other
 		// sections and the header are hidden, and so is the panel, until Restore or Escape
 		const expandIcon = $('span.codicon.codicon-screen-full');
-		const expandButton = $<HTMLButtonElement>('button.pollis-discover-arrow', {}, expandIcon);
+		const expandButton = $<HTMLButtonElement>('button.pollis-discover-arrow.pollis-monitor-expand', {}, expandIcon);
 		const expandHover = this.categoriesSlideDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), expandButton, ''));
-		// One line, like the Discover Pollis footer: the gear and the plus on the left; the arrows and Expand on the right
-		const monitorCaption = $('.pollis-monitor-caption', {}, $('.pollis-section-links', {}, manageButton, addButton), $('.pollis-monitor-status', {}, scrollArrows, expandButton));
+		// One line, like the Discover Pollis footer: the gear and the plus on the left, the arrows on the right
+		const monitorCaption = $('.pollis-monitor-caption', {}, $('.pollis-section-links', {}, manageButton, addButton), $('.pollis-monitor-status', {}, scrollArrows));
 		const monitorCard = $('.pollis-monitor-card', {}, feedsScrollbar.getDomNode(), monitorCaption);
 		const feedsSection = $('.announcements-section.pollis-monitor-section', {},
 			$('.pollis-section-heading', {},
 				$('h2.section-header.pollis-tabs', {}, alertsTab, tabSwitch, rssTab),
+				// Expand and Restore Size, at the top right of the box, as a maximised terminal has them
+				expandButton,
 			),
 			monitorCard,
 		);
