@@ -475,7 +475,7 @@ function knownModels(): IKnownModel[] {
 	const kotenScript = localize('atrModels.kotenScript', "Kanji, Hiragana, Katakana");
 	const kotenMaterial = localize('atrModels.kotenMaterial', "Written in kuzushiji, the cursive forms of kanji and kana");
 	const kotenPeriod = localize('atrModels.kotenPeriod', "To the 19th century");
-	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku and the National Diet Library's datasets of classical books");
+	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku, Japan's National Library classical texts");
 	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for its recognition model, and the scripts of its 18,709
 	// characters, 15,908 of them Han, Simplified and Traditional
 	const paddleLanguages = [localize('atrModels.chinese', "Chinese"), localize('atrModels.english', "English"), localize('atrModels.japanese', "Japanese")];
