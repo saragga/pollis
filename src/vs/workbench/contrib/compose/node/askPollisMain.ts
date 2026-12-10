@@ -1465,7 +1465,7 @@ class AskPollisIndex implements IAskPollisIndex {
 			const readings = (await connection.runAndReadAll('SELECT * FROM PollisATR.document_readings ORDER BY id')).getRowObjectsJson();
 			return {
 				// The rows as the tables were written from famousDocuments.ts, their lists as arrays; the notes and the inputs, kept as JSON, read as a text
-				documents: documents.map(row => ({ ...row, notes: typeof row.notes === 'string' ? JSON.parse(row.notes) : {}, example_inputs: typeof row.example_inputs === 'string' ? JSON.parse(row.example_inputs) : null })) as unknown as IFamousDocument[],
+				documents: documents.map(row => ({ ...row, notes: typeof row.notes === 'string' ? JSON.parse(row.notes) : {}, example_pages: typeof row.example_pages === 'string' ? JSON.parse(row.example_pages) : null, example_inputs: typeof row.example_inputs === 'string' ? JSON.parse(row.example_inputs) : null })) as unknown as IFamousDocument[],
 				readings: readings as unknown as IDocumentReading[],
 			};
 		});

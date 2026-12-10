@@ -36,8 +36,11 @@ export interface IFamousDocument {
 	readonly transcription: string | null;
 	readonly transcription_url: string | null;
 	readonly about: string;
-	/** The example document of Seshat.jl that downloads its images, by its name, or null when it has none. */
-	readonly example: string | null;
+	/**
+	 * The pages Open in Transcription downloads into the folder its Step 1 names (`example_inputs.page`, in data/examples
+	 * of the Pollis Cabinet), each checked by its SHA-1 checksum, or null when it opens no document.
+	 */
+	readonly example_pages: readonly IExamplePage[] | null;
 	/** The values the Transcription page opens with for it, by the ids of its inputs: its pages, source, licence, language... */
 	readonly example_inputs: Readonly<Record<string, string>> | null;
 	/** A word on a value, by the name of its column. */
@@ -74,12 +77,19 @@ export interface IFamousDocumentTables {
 	readonly readings: readonly IDocumentReading[];
 }
 
+/** A page image of a famous document: the name it is saved under, where it is downloaded from, and its SHA-1 checksum. */
+export interface IExamplePage {
+	readonly file: string;
+	readonly url: string;
+	readonly sha1: string;
+}
+
 /** The columns of each table, in their order, with their SQL types. */
 export const FAMOUS_DOCUMENT_COLUMNS = {
 	famous_documents: {
 		id: 'VARCHAR PRIMARY KEY', name: 'VARCHAR', url: 'VARCHAR', date: 'VARCHAR', year: 'INTEGER', held_by: 'VARCHAR', shelfmark: 'VARCHAR', material: 'VARCHAR', writing: 'VARCHAR[]',
 		scripts: 'VARCHAR[]', languages: 'VARCHAR[]', images_url: 'VARCHAR', images_licence: 'VARCHAR', transcription: 'VARCHAR', transcription_url: 'VARCHAR', about: 'VARCHAR',
-		example: 'VARCHAR', example_inputs: 'JSON', notes: 'JSON',
+		example_pages: 'JSON', example_inputs: 'JSON', notes: 'JSON',
 	},
 	document_readings: {
 		id: 'VARCHAR PRIMARY KEY', document: 'VARCHAR', part: 'VARCHAR', image: 'VARCHAR', segmentation: 'VARCHAR', recognition: 'VARCHAR', lines_found: 'INTEGER',
@@ -89,7 +99,7 @@ export const FAMOUS_DOCUMENT_COLUMNS = {
 
 /** What each table holds, as its comment in the database says. */
 export const FAMOUS_DOCUMENT_COMMENTS = {
-	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the example document of Seshat.jl that downloads its images and the values the Transcription page opens with for it (JSON, by the ids of its inputs), and notes on these values (JSON, by column).',
+	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Open in Transcription downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), and the values the Transcription page opens with for it (JSON, by the ids of its inputs), and notes on these values (JSON, by column).',
 	document_readings: 'What the models Seshat.jl ports read on the famous documents, one row for each image and model of line detection: its document (famous_documents.id), the part read, the image, the models that found and read the lines, the lines found, the most readings of 8 letters or more and the most letters in them that one recognition model gave, the lowest and highest character error rates of the recognition models (percent), and a note.',
 } as const;
 
@@ -101,7 +111,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Bamboo', writing: ['Handwritten'], scripts: ['Chu Script'], languages: ['Chinese'],
 		images_url: null, images_licence: null, transcription: 'Jingmen City Museum (1998), with photographs of the slips', transcription_url: null,
 		about: 'The oldest known text of the Laozi, in three bundles of bamboo slips from tomb 1 at Guodian, excavated in 1993; its order and wording differ from the received text',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: {
 			date: 'The tomb was closed before 278 BCE, when Qin took the region from Chu',
 			held_by: 'Wikipedia gives the Hubei Provincial Museum',
@@ -115,7 +125,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		images_url: 'https://commons.wikimedia.org/wiki/File:Greek_Script_from_Rosetta_Stone_(36536697465).jpg', images_licence: 'CC0',
 		transcription: 'The Greek text, on Greek Wikisource', transcription_url: 'https://el.wikisource.org/wiki/%CE%A3%CF%84%CE%AE%CE%BB%CE%B7_%CF%84%CE%B7%CF%82_%CE%A1%CE%BF%CE%B6%CE%AD%CF%84%CF%84%CE%B1%CF%82',
 		about: 'A decree of the priests of Egypt in honour of Ptolemy V, carved three times: in hieroglyphs (14 lines remain), in Demotic (32 lines) and in Greek (54 lines)',
-		example: 'rosetta_stone',
+		example_pages: [{ file: 'Rosetta_Stone_Greek_1.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Greek_Script_from_Rosetta_Stone_%2836536697465%29.jpg', sha1: '47758846b603be24a397bf4f5d257b708c02a669' }],
 		example_inputs: {
 			page: 'rosetta_stone', imageSource: 'London, British Museum, EA 24, the Rosetta Stone: the middle of the first lines of its Greek text, photographed by Gary Todd',
 			sourceLink: 'https://commons.wikimedia.org/wiki/File:Greek_Script_from_Rosetta_Stone_(36536697465).jpg', licence: 'cc0', language: 'grc', script: 'greek',
@@ -129,7 +139,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Hebrew'], languages: ['Hebrew'],
 		images_url: 'http://dss.collections.imj.org.il/isaiah', images_licence: null, transcription: null, transcription_url: null,
 		about: 'The book of Isaiah, whole, in 54 columns, the best preserved of the scrolls found at Qumran in 1947',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { held_by: 'In the Shrine of the Book' },
 	},
 	{
@@ -138,7 +148,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Birch Bark', writing: ['Handwritten'], scripts: ['Kharosthi'], languages: ['Gandhari'],
 		images_url: null, images_licence: null, transcription: 'Salomon (1999), and the series Gandharan Buddhist Texts', transcription_url: 'https://gandhari.org',
 		about: 'Twenty-nine fragments of birch-bark scrolls, acquired by the British Library in 1994, probably the oldest Buddhist manuscripts known',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: {
 			images_url: 'Photographed by the Early Buddhist Manuscripts Project of the British Library and the University of Washington, copyright reserved',
 			scripts: 'Not in the Scripts overview of ATR Models',
@@ -151,7 +161,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Birch Bark', writing: ['Handwritten'], scripts: ['Sharada'], languages: ['Sanskrit'],
 		images_url: null, images_licence: null, transcription: null, transcription_url: null,
 		about: 'Seventy birch-bark leaves of a work of arithmetic, in which a dot stands for zero',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: {
 			date: 'The radiocarbon dates of its leaves fall in at least three periods, from the 3rd to the 10th century; Plofker et al. (2017) take the latest to date the writing',
 			scripts: 'Not in the Scripts overview of ATR Models',
@@ -163,7 +173,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Greek'], languages: ['Ancient Greek'],
 		images_url: 'https://codexsinaiticus.org/en/', images_licence: null, transcription: 'The Codex Sinaiticus Project, beside each page', transcription_url: 'https://codexsinaiticus.org/en/',
 		about: 'One of the two oldest complete Bibles in Greek, written in majuscule in four columns to a page; its leaves, held in four places, are brought together online',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { shelfmark: 'The British Library\'s part' },
 	},
 	{
@@ -173,7 +183,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Hijazi'], languages: ['Arabic'],
 		images_url: null, images_licence: null, transcription: null, transcription_url: null,
 		about: 'Two leaves, four pages, with parts of Suras 18 to 20, among the oldest manuscripts of the Qur\'an',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: {
 			date: 'The parchment, by radiocarbon at 95.4% probability (Oxford Radiocarbon Accelerator Unit, 2014); the ink cannot be dated so',
 			images_url: 'On the Cadbury Research Library\'s Flickr pages and in the Virtual Manuscript Room, as the University says',
@@ -185,7 +195,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Hijazi'], languages: ['Arabic'],
 		images_url: null, images_licence: null, transcription: 'Sadeghi and Goudarzi (2012); Hilali (2017)', transcription_url: null,
 		about: 'A palimpsest: its lower text, washed off and written over, differs from the standard text in the order of the suras and in its wording; the upper text follows the standard text. The lower text shows under ultraviolet light',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: {
 			date: 'The lower text; the upper text is of the late 7th or early 8th century',
 			images_url: 'Images under natural and ultraviolet light, made by an Italian and French team, underlie both editions; microfilms at the House of Manuscripts',
@@ -197,7 +207,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Paper', writing: ['Printed'], scripts: ['Traditional Chinese'], languages: ['Chinese'],
 		images_url: null, images_licence: null, transcription: null, transcription_url: null,
 		about: 'A scroll printed from woodblocks, found in the Library Cave at Dunhuang: the earliest complete printed book that carries a date',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { date: '11 May 868, by its colophon' },
 	},
 	{
@@ -206,7 +216,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Latin'],
 		images_url: 'https://opendomesday.org', images_licence: null, transcription: null, transcription_url: null,
 		about: 'The survey of England ordered by William I, in two volumes, Great and Little Domesday, in abbreviated Latin',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { images_url: 'Images of Great Domesday, page by page, on Open Domesday' },
 	},
 	{
@@ -215,7 +225,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Latin'],
 		images_url: null, images_licence: null, transcription: null, transcription_url: null,
 		about: 'The charter King John sealed at Runnymede in 1215, of which four exemplars survive, each a single sheet of dense, abbreviated Latin',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { held_by: 'The four exemplars of 1215: two in the British Library, one in each cathedral', shelfmark: 'One of the British Library\'s two; the other is Cotton Charter XIII 31A' },
 	},
 	{
@@ -226,7 +236,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		images_url: 'https://www.deutsche-digitale-bibliothek.de/searchresults?query=Ham.%2090%20Decameron', images_licence: 'Public Domain Mark 1.0',
 		transcription: 'Singleton (1974), a diplomatic and interpretive edition of Hamilton 90', transcription_url: null,
 		about: 'The Decameron in Boccaccio\'s own hand, from his last years, in two columns',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { images_url: 'Digitised by the Staatsbibliothek zu Berlin', images_licence: 'As the Deutsche Digitale Bibliothek gives it for the Staatsbibliothek\'s images; other photographs of the manuscript are in copyright' },
 	},
 	{
@@ -235,7 +245,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Parchment', writing: ['Printed'], scripts: ['Latin'], languages: ['Latin'],
 		images_url: 'http://www.gutenbergdigital.de/', images_licence: null, transcription: null, transcription_url: null,
 		about: 'The first major book printed in Europe with movable type, in two volumes, 42 lines to a column',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { held_by: 'One of the copies that survive, the one GutenbergDigital shows' },
 	},
 	{
@@ -244,7 +254,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Paper', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Italian'],
 		images_url: null, images_licence: null, transcription: null, transcription_url: null,
 		about: 'Leonardo da Vinci\'s notes and drawings, 283 paper leaves, mostly written from right to left in mirror writing',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { images_url: 'Fully digitised, as its catalogue record says, on the British Library\'s Digitised Manuscripts' },
 	},
 	{
@@ -253,7 +263,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Paper', writing: ['Handwritten'], scripts: ['Latin'], languages: ['English'],
 		images_url: null, images_licence: null, transcription: null, transcription_url: null,
 		about: 'Three pages of the manuscript of the play in a hand most scholars take to be Shakespeare\'s, the only literary manuscript thought to be in his hand',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { date: 'The years most scholars give for the revisions' },
 	},
 	{
@@ -262,7 +272,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Paper', writing: ['Printed'], scripts: ['Latin'], languages: ['English'],
 		images_url: 'https://firstfolio.bodleian.ox.ac.uk/', images_licence: null, transcription: null, transcription_url: null,
 		about: 'The first collected edition of Shakespeare\'s plays, 36 of them, 18 printed for the first time',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: { held_by: 'The Bodleian\'s copy, one of those that survive' },
 	},
 	{
@@ -271,7 +281,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		material: 'Paper', writing: ['Printed', 'Handwritten'], scripts: ['Latin'], languages: ['Latin'],
 		images_url: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', images_licence: null, transcription: null, transcription_url: null,
 		about: 'Newton\'s own copy of the first edition of the Philosophiae Naturalis Principia Mathematica, with his handwritten corrections in the margins',
-		example: null, example_inputs: null,
+		example_pages: null, example_inputs: null,
 		notes: {},
 	},
 ];

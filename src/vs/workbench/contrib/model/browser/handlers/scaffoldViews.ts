@@ -200,6 +200,18 @@ function atrRecord(value: unknown, modelType: 'recognition' | 'segmentation'): I
 	return { ...fields, model_type: modelType, sha256: typeof fields.sha256 === 'string' ? fields.sha256 : null, hyper_params: hyperParams };
 }
 
+/**
+ * A folder named as `folder` inputs name one (`data/examples`): in the open Pollis Cabinet, otherwise in ~/.pollis, as
+ * the default file of a file input is found.
+ */
+export async function pollisNamedFolder(name: string, fileService: IFileService, pathService: IPathService, workspaceContextService: IWorkspaceContextService, configurationService: IConfigurationService): Promise<URI> {
+	const workspace = await findPollisCabinet(workspaceContextService, fileService, configurationService);
+	const [kind, ...rest] = name.split('/');
+	return workspace
+		? joinPath(await pollisCabinetFolderPath(fileService, workspace, kind as PollisCabinetFolder), ...rest)
+		: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', name);
+}
+
 export function createStepFilesWiring(
 	webview: IWebview,
 	disposables: DisposableStore,
@@ -226,14 +238,7 @@ export function createStepFilesWiring(
 		return asWebviewUri(file).toString(true);
 	};
 
-	/** A folder named as `folder` inputs name one: in the open Pollis Cabinet, otherwise in ~/.pollis. */
-	const namedFolder = async (name: string): Promise<URI> => {
-		const workspace = await findPollisCabinet(workspaceContextService, fileService, configurationService);
-		const [kind, ...rest] = name.split('/');
-		return workspace
-			? joinPath(await pollisCabinetFolderPath(fileService, workspace, kind as PollisCabinetFolder), ...rest)
-			: joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', name);
-	};
+	const namedFolder = (name: string) => pollisNamedFolder(name, fileService, pathService, workspaceContextService, configurationService);
 	/** The default file of a file input: its name in its folder, or as written when it is a path. */
 	const defaultFile = async (input: IModelInput): Promise<URI | undefined> => {
 		const name = input.default ?? '';

@@ -19,7 +19,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.42"
+minimum = "0.1.41"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -236,7 +236,7 @@ intro = "The photograph of a page (a JPEG or PNG file), or a folder of them for 
 code = '''
 using Seshat
 source_path = expanduser(raw"{{page}}");  # a page image, or a folder of them
-example_document(source_path);  # an example document (leipzig_ms758, rosetta_stone), when the folder is named after one: its pages, and its authoritative transcription when it has one, downloaded the first time
+{{?page=@default}}example_document(:leipzig_ms758, source_path);  # the example's pages and their authoritative transcription, downloaded the first time
 image_files = page_files(source_path);  # the pages, in the order of their names
 document_folder = pages_folder(source_path);  # the folder of the pages, where the files of the document are written
 println(length(image_files), " pages: ", join(basename.(image_files), ", "))
