@@ -7,6 +7,7 @@
 \usepackage{titlesec}
 \usepackage{tabularx}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{listings}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
 
@@ -98,8 +99,8 @@ manuscripts to Leonardo da Vinci's codices (\S\ref{sec:fields}).
 \section{The steps at a glance}\label{sec:glance}
 The diagram below shows the steps from top to bottom. Beside each step are the methods and models that carry it out.
 The steps in dark blue are the ones the Transcription page of Pollis carries out (\S\ref{sec:pollis}). At the bottom
-is the \emph{ground truth}: lines transcribed by hand and taken as correct. Models learn to find and read lines from
-the ground truth, and at the end the text a model read is compared with it to count the mistakes.
+is the \emph{authoritative transcription}: lines transcribed by hand and taken as correct. Models learn to find and read lines from
+the authoritative transcription, and at the end the text a model read is compared with it to count the mistakes.
 
 \begin{center}
 \makebox[\linewidth][c]{%
@@ -127,7 +128,7 @@ the ground truth, and at the end the text a model read is compared with it to co
   \node[phase, below=5mm of p6] (p7) {\textbf{Combining models}\\one text from several};
   \node[phase, below=5mm of p7] (p8) {\textbf{Tidying up}\\spelling rules, corrections};
   \node[phase, below=5mm of p8] (p9) {\textbf{Evaluation}\\counting mistakes};
-  \node[store, below=9mm of p9, text width=34mm, fill=amber!25] (gt) {\textbf{Ground truth}\\lines transcribed by hand};
+  \node[store, below=9mm of p9, text width=34mm, fill=amber!25] (gt) {\textbf{Authoritative transcription}\\lines transcribed by hand};
 
   \foreach \i/\n in {p1/1, p2/2, p3/3, p4/4, p5/5, p6/6, p7/7, p8/8, p9/9} {\node[num] at ($(\i.west)+(-1mm,0)$) {\n};}
 
@@ -171,7 +172,7 @@ the ground truth, and at the end the text a model read is compared with it to co
     the transcription rules, for example writing abbreviations out in full or splitting words as we do today;
     corrections by hand or by a language model.};
   \node[method] (m9) at ($(p9.east)+(6mm,0)$) {The character error rate (CER) and word error rate (WER): how many letters,
-    or words, must be changed to turn the text read into the ground truth, as a share of its length.};
+    or words, must be changed to turn the text read into the authoritative transcription, as a share of its length.};
   \node[method, fill=amber!15] (mg) at ($(gt.east)+(6mm,0)$) {Transcriptions made by one set of rules (CATMuS);
     collections such as CATMuS Medieval (Clérice et al. 2024), the PERO collection of page layouts and the data of the
     ICDAR 2026 competition; artificial lines made by computer; training a model from nothing, or training an existing
@@ -428,7 +429,7 @@ can get a text with fewer mistakes than any one of them.
     of several systems word by word, and at each place takes the word that most of them give, or the one they are most
     confident about.
   \item \dcite{RSWP2018a}{Reul et al. (2018)} trained several models for early printed books, each on a different part
-    of the ground truth, and let them vote letter by letter, taking into account how confident each was about each
+    of the authoritative transcription, and let them vote letter by letter, taking into account how confident each was about each
     letter and what else it thought the letter might be.
   \item The method of \dcite{DS1979a}{Dawid and Skene (1979)} was made for doctors who each assess the same patients.
     Without knowing the true answers, it estimates how often each doctor is wrong, and in which way, and gives each
@@ -452,6 +453,117 @@ transcriptions it was trained on.
 Tidying up brings the text read to the rules wanted. This can mean writing accents in one agreed way (Unicode NFD or
 NFC), checking that every character is one the rules allow, writing abbreviations out, and correcting mistakes, by
 hand or with a language model. Corrections are best kept apart from the text read, so that they can be checked.
+
+\section{The scripts of the world}\label{sec:scripts}
+The table groups the scripts of the world by the kind of their writing system, from alphabets to pictographic
+scripts, and gives for each the direction its lines are read in and what there is to read it with, on 10 December 2026:
+\begin{itemize}
+\item \textbf{Models}: the published models that \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Models...} lists
+  trained on lines in the script, the models you train or download from Zenodo aside; \textbf{Ported}, those of them
+  that Seshat.jl runs in Julia (\S\ref{sec:historicalatr}).
+\item \textbf{Tesseract Lexicons}: the languages of Tesseract's models of tessdata\_best in the script, each model
+  with a lexicon, a list of the words of its language that its reading prefers; Tagalog, of tessdata, is counted under
+  Latin. Tesseract's Mongolian model reads Cyrillic, not the Mongolian script.
+\item \textbf{langdata\_lstm Texts}: the languages of langdata\_lstm, the texts Tesseract's models were trained on,
+  rendered as lines in many fonts (\dcite{TO2018a}{Tesseract OCR, 2018}): those of the models, and Akkadian, Bihari, Kurdish and
+  Tagalog, which have no model there.
+\item \textbf{HTR-United}: the datasets in the script that HTR-United lists, a shared catalogue of transcribed
+  pages, which ATR models are trained on or measured against as transcription benchmarks (\dcite{CCR2021a}{Chagué, Clérice and Romary, 2021}). It holds
+  descriptions only: the datasets stay where their projects published them, mostly on GitHub or Zenodo. A dash means it
+  lists none, though datasets may be published elsewhere.
+\end{itemize}
+Under Latin come its script families: the Gothic ones as \dcite{Der2003a}{Derolez (2003)} names them, Caroline and
+Humanistica as the CATMuS Medieval dataset names them (\dcite{CPVCC...2024a}{Clérice et al., 2024}), and Fraktur, a Gothic
+typeface of print that Tesseract and HTR-United count as a script of its own. The CATMuS Medieval dataset records the
+family of each line, and \dcite{Tor2025a}{Torres Aguilar (2025)} those of the collections that make up TRIDIS; Tesseract and
+HTR-United record none. Hebrew comes twice, as Yiddish writes it, with its vowels, and as Hebrew writes it, with its
+consonants only; the models and datasets of the two are the same. Gothic is the alphabet of the Gothic language, not
+the Gothic families of Latin script.
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{34mm}*{5}{>{\raggedleft\arraybackslash}p{16mm}}@{}}
+\toprule
+\textbf{Script} & \textbf{Direction} & \textbf{Models} & \textbf{Ported} & \textbf{Tesseract Lexicons} &
+  \textbf{langdata\_\allowbreak lstm Texts} & \textbf{HTR-United} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Script} & \textbf{Direction} & \textbf{Models} & \textbf{Ported} & \textbf{Tesseract Lexicons} &
+  \textbf{langdata\_\allowbreak lstm Texts} & \textbf{HTR-United} \\
+\midrule
+\endhead
+\multicolumn{7}{@{}l}{\textbf{1. Left-to-Right True Alphabets}} \\
+Latin & Left to right & 9 & 7 & 65 & 65 & 119 \\
+\quad Caroline & & 1 & 1 & -- & -- & -- \\
+\quad Praegothica & & 1 & 1 & -- & -- & -- \\
+\quad Textualis & & 2 & 2 & -- & -- & -- \\
+\quad Semitextualis & & 1 & 1 & -- & -- & -- \\
+\quad Cursiva Antiquior & & 1 & 1 & -- & -- & -- \\
+\quad Cursiva & & 2 & 2 & -- & -- & -- \\
+\quad Hybrida & & 2 & 2 & -- & -- & -- \\
+\quad Semihybrida & & 1 & 1 & -- & -- & -- \\
+\quad Humanistica & & 2 & 2 & -- & -- & -- \\
+\quad Fraktur &  & 1 & 1 & 1 & 1 & 4 \\
+Cyrillic & Left to right & 2 & 2 & 12 & 12 & -- \\
+Greek & Left to right & 2 & 2 & 2 & 2 & 12 \\
+Armenian & Left to right & 2 & 2 & 1 & 1 & -- \\
+Georgian & Left to right & 2 & 2 & 2 & 2 & -- \\
+Coptic & Left to right & -- & -- & -- & -- & -- \\
+Gothic & Left to right & -- & -- & -- & -- & -- \\
+Runic & Left to right & -- & -- & -- & -- & -- \\
+Mongolian & Top to bottom & -- & -- & -- & -- & -- \\
+\multicolumn{7}{@{}l}{\textbf{2. Right-to-Left True Alphabets}} \\
+Hebrew (Yiddish) & Right to left & 2 & 2 & 2 & 2 & 1 \\
+Etruscan & Right to left & -- & -- & -- & -- & -- \\
+Thaana & Right to left & 1 & 1 & 1 & 1 & -- \\
+\multicolumn{7}{@{}l}{\textbf{3. Right-to-Left Consonantal Alphabets}} \\
+Arabic & Right to left & 2 & 2 & 6 & 7 & 5 \\
+Hebrew & Right to left & 2 & 2 & 2 & 2 & 1 \\
+Syriac & Right to left & 2 & 2 & 1 & 1 & 2 \\
+Aramaic & Right to left & -- & -- & -- & -- & -- \\
+\multicolumn{7}{@{}l}{\textbf{4. Featural Alphabets}} \\
+Hangul & Left to right or top to bottom & 1 & 1 & 1 & 1 & -- \\
+\multicolumn{7}{@{}l}{\textbf{5. Alphasyllabaries}} \\
+\multicolumn{7}{@{}l}{\textit{5.1 Brahmic Scripts}} \\
+Devanagari & Left to right & 1 & 1 & 4 & 5 & 2 \\
+Gujarati & Left to right & 1 & 1 & 1 & 1 & -- \\
+Gurmukhi & Left to right & 1 & 1 & 1 & 1 & -- \\
+Bengali & Left to right & 1 & 1 & 2 & 2 & -- \\
+Odia & Left to right & 1 & 1 & 1 & 1 & -- \\
+Sinhala & Left to right & 1 & 1 & 1 & 1 & -- \\
+Tamil & Left to right & 1 & 1 & 1 & 1 & -- \\
+Telugu & Left to right & 1 & 1 & 1 & 1 & -- \\
+Kannada & Left to right & 1 & 1 & 1 & 1 & -- \\
+Malayalam & Left to right & 2 & 2 & 1 & 1 & 1 \\
+Thai & Left to right & 1 & 1 & 1 & 1 & -- \\
+Lao & Left to right & 1 & 1 & 1 & 1 & -- \\
+Burmese & Left to right & 1 & 1 & 1 & 1 & -- \\
+Khmer & Left to right & 1 & 1 & 1 & 1 & -- \\
+Tibetan & Left to right & 1 & 1 & 2 & 2 & -- \\
+Baybayin & Left to right & -- & -- & -- & -- & -- \\
+\multicolumn{7}{@{}l}{\textit{5.2 Ethiopic}} \\
+Ethiopic (Ge'ez) & Left to right & 2 & 2 & 2 & 2 & -- \\
+\multicolumn{7}{@{}l}{\textbf{6. Syllabaries}} \\
+Hiragana & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
+Katakana & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
+Linear A & Left to right & -- & -- & -- & -- & -- \\
+Linear B & Left to right & -- & -- & -- & -- & -- \\
+\multicolumn{7}{@{}l}{\textbf{7. Logographic (Morphosyllabic)}} \\
+Traditional Chinese & Left to right or top to bottom & 2 & 2 & 1 & 1 & 1 \\
+Simplified Chinese & Left to right or top to bottom & 2 & 2 & 1 & 1 & -- \\
+Kanji & Left to right or top to bottom & 4 & 4 & 1 & 1 & -- \\
+\multicolumn{7}{@{}l}{\textbf{8. Logoconsonantal}} \\
+Egyptian Hieroglyphs & Right to left, left to right or top to bottom & -- & -- & -- & -- & -- \\
+\multicolumn{7}{@{}l}{\textbf{9. Logosyllabic}} \\
+Mesopotamian Cuneiform & Left to right & -- & -- & -- & 1 & -- \\
+Zapotec & -- & -- & -- & -- & -- & -- \\
+Maya & In pairs of columns & -- & -- & -- & -- & -- \\
+\multicolumn{7}{@{}l}{\textbf{10. Pictographic}} \\
+Proto-Cuneiform & -- & -- & -- & -- & -- & -- \\
+Aztec (Nahuatl) & -- & -- & -- & -- & -- & -- \\
+Olmec & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{longtable}}
 
 \section{The direction of writing}\label{sec:directions}
 Scripts run in different directions. The Latin, Greek and Cyrillic alphabets are written in lines from left to right,
@@ -701,11 +813,11 @@ outlines (the files \texttt{read\_page} reads); and \textbf{Muharaf}, 1,216 page
 (letters, poems, histories, church and legal records), transcribed line by line.
 
 \section{Counting the mistakes}\label{sec:evaluation}
-A model is tested on lines it did not learn from, by comparing what it read with their ground truth.
+A model is tested on lines it did not learn from, by comparing what it read with their authoritative transcription.
 \begin{itemize}
   \item The \textbf{character error rate} (CER) is the smallest number of characters that must be added, removed or
-    changed to turn the text read into the ground truth (a count known as the Levenshtein distance), divided by the
-    number of characters in the ground truth. A CER of 5\% means about one character wrong in twenty.
+    changed to turn the text read into the authoritative transcription (a count known as the Levenshtein distance), divided by the
+    number of characters in the authoritative transcription. A CER of 5\% means about one character wrong in twenty.
   \item The \textbf{word error rate} (WER) is the same, counted in words.
 \end{itemize}
 Both can be computed over all the test lines together, or for each language and then averaged. The two texts must
@@ -905,8 +1017,8 @@ Write it as valid JSON in UTF-8, with the characters as they should appear (no `
 4. Stop, with one sentence: the number of lines transcribed, and how many could not be read.
 \end{lstlisting}
 
-\section{Ground truth and training}\label{sec:training}
-Ground truth is a set of page photographs together with the position of their lines and the text of each line
+\section{Authoritative transcriptions and training}\label{sec:training}
+An authoritative transcription is a set of page photographs together with the position of their lines and the text of each line
 transcribed by hand, all by one set of transcription rules. Models learn from it, and are tested against it.
 
 \subsection{Collections of transcribed pages}
@@ -948,7 +1060,7 @@ line-finding model (\S\ref{sec:finetune-layout}) further in Julia.
 
 \section{Automatic transcription in Pollis}\label{sec:pollis}
 The Transcription panel, in \ui{Explore}\gt\ui{Transcription}\gt\ui{Transcribe a Document...}, carries out steps 3 to 6 of
-the diagram, and then compares the text read with a ground truth (\S\ref{sec:evaluation}). It finds the lines of a
+the diagram, and then compares the text read with an authoritative transcription (\S\ref{sec:evaluation}). It finds the lines of a
 page with a line-finding model (a \emph{segmentation model}), or takes them from an ALTO or PAGE file you already
 have. It then reads each line with a reading model (a \emph{recognition model}). All of this is done by Seshat.jl, a
 Julia package, in the Julia REPL, the window where Julia code runs.
@@ -1021,10 +1133,10 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
         The code lists the pages (\texttt{page\_files}) and writes the description to \file{document.toml} beside them;
         step 4.10 saves it with the transcription.
       \item[1.2] \textbf{Transcription Benchmark}, shown when the pages have one: a transcription of
-        the pages taken as correct, the \emph{ground truth}, made by hand or read by an ATR system and corrected (\S\ref{sec:evaluation}). \ui{Benchmark Transcription}
+        the pages taken as correct, the \emph{authoritative transcription}, made by hand or read by an ATR system and corrected (\S\ref{sec:evaluation}). \ui{Benchmark Transcription}
         takes ALTO or PAGE files with the transcription of each line, which also give the lines, or text files named
         after the page images, one file or a folder of them. \texttt{transcribed\_pages} reads the lines of each page,
-        matched to the pages read by the names of their images. Left empty, the example's ground truth, made by the
+        matched to the pages read by the names of their images. Left empty, the example's authoritative transcription, made by the
         CREMMA project, used only with the example's pages: with pages of your own, the code stops and says so.
         Under it, what is known of the benchmark, added to \file{document.toml}: \ui{Made By}, \ui{Published In},
         \ui{Described In}, the article or book that describes it when there is one, the
@@ -1427,7 +1539,7 @@ of the editor, and \ui{Restore Viewer Size} puts it back; \ui{Hide Viewer} hides
 When the editor is too narrow for both, for example with the side bars open, a window beside a step's settings moves
 below them, and a page that is still too wide can be scrolled sideways.
 
-The text read, the ground truth and the characters of the character set are shown in the Junicode~2 font (by Peter S.
+The text read, the authoritative transcription and the characters of the character set are shown in the Junicode~2 font (by Peter S.
 Baker, free under the SIL Open Font License) and, for the few characters it lacks, Pollis Medieval Supplement
 (\S\ref{sec:junicode}). Pollis ships both fonts, so the letters, abbreviation signs and accents of medieval
 manuscripts show correctly on macOS, Windows and Linux alike, whatever fonts the computer has.
@@ -1437,7 +1549,7 @@ Two character sets meet when a reading model reads a document, and they are easi
 \begin{itemize}
   \item The \textbf{document character set} is the set of characters the document itself uses, with how often each
     appears. It belongs to the document. It can be known only from a transcription of the document made by hand (its
-    ground truth), or of documents like it, or from a list you type. Most documents have no such transcription, which
+    authoritative transcription), or of documents like it, or from a list you type. Most documents have no such transcription, which
     is why Document Character Set (step 1.3) is optional.
   \item The \textbf{model character set} is the set of characters the reading model can write, one for each output of its
     last layer (Kraken calls it the \emph{codec}). It belongs to the model. It is fixed when the model is trained, by
@@ -1548,16 +1660,16 @@ write_predictions("page.transcription.json", page, predictions)
 # page.alto.xml, page.page.xml, page.hocr.html, page.txt and page.tex in the folder transcription
 write_transcription("transcription", "page", [page], [predictions]; files = ["page.alto.xml"])
 \end{lstlisting}
-The code of step 5, for the page's ground truth \file{truth.xml}, which names the same image:
+The code of step 5, for the page's authoritative transcription \file{truth.xml}, which names the same image:
 \begin{lstlisting}
 text_read = [p.text for p in predictions]
 truth = [line.text for line in read_page("truth.xml").lines]
 rates = error_rates(text_read, truth)     # rates.cer, rates.wer
 write_comparison("transcription.comparison.json", [("page.jpg", text_read, truth)])
-show_line_scores(line_scores([segmentation], [read_page("truth.xml")]))   # the lines found against the ground truth's
+show_line_scores(line_scores([segmentation], [read_page("truth.xml")]))   # the lines found against the authoritative transcription's
 show_confusions(confusions(text_read, truth))   # the characters read wrongly, the most frequent first
 \end{lstlisting}
-Reading (step 4) every page of the folder of the example's ground truth, whose images are in the folder above it:
+Reading (step 4) every page of the folder of the example's authoritative transcription, whose images are in the folder above it:
 \begin{lstlisting}
 files = page_files("leipzig_ms758/ground_truth"; extensions = (".xml",))
 pages = read_pages(files)
@@ -1612,18 +1724,18 @@ write_transcription("leipzig_ms758/transcription", "leipzig_ms758", pages, predi
 \texttt{write\_texts(source, destination, predictions)} & The lines file with the text read added word by word, red
   and crossed-out words marked as such; step 4.10 \\
 \texttt{write\_tex(path, pages, predictions)} & The LaTeX file of step 4.10 \\
-\texttt{transcribed\_pages(path)} & The lines of each page of a ground truth, or of another program's
+\texttt{transcribed\_pages(path)} & The lines of each page of an authoritative transcription, or of another program's
   transcription, by the name of its image; steps 1.2 and 6.1 \\
-\texttt{compare\_pages(pages, predictions, truth)} & The pages read beside their ground truth, and the pages left out,
-  their ground truth only partly transcribed; step 5.1 \\
+\texttt{compare\_pages(pages, predictions, truth)} & The pages read beside their authoritative transcription, and the pages left out,
+  their authoritative transcription incomplete; step 5.1 \\
 \texttt{write\_comparison(path, pages; left\_out)} & The comparison file of step 5.1 \\
-\texttt{error\_rates(read, truth)} & The character and word error rates of a text read against its ground truth,
+\texttt{error\_rates(read, truth)} & The character and word error rates of a text read against its authoritative transcription,
   with accents counted as characters of their own (NFD), and the counts they come from; steps 5.2, 5.3 and 6.5 \\
-\texttt{line\_scores(found, truth)} & The lines found against the lines of a ground truth, matched by the intersection
+\texttt{line\_scores(found, truth)} & The lines found against the lines of an authoritative transcription, matched by the intersection
   over union of their outlines: matched, missed, extra, split and merged, precision, recall and F1; step 5.4 \\
-\texttt{confusions(read, truth)} & Each character of a ground truth read as another, missed, or read where there is
+\texttt{confusions(read, truth)} & Each character of an authoritative transcription read as another, missed, or read where there is
   none, with how many times, the most frequent first; step 5.5 \\
-\texttt{write\_line\_images(folder, pages; instructions)} & A sample of the lines of a ground truth as images, with
+\texttt{write\_line\_images(folder, pages; instructions)} & A sample of the lines of an authoritative transcription as images, with
   the instructions every vision-language model receives, for a model or a coding agent to read; step 6.2 \\
 \texttt{vision\_read(url, folder)} & The line images of a folder read by a vision-language model behind an
   OpenAI-compatible API, such as a llama-server of Pollis; step 6.3 \\
@@ -1670,10 +1782,10 @@ A lines file, \file{.xml} & ALTO or PAGE: the name of the image and its lines; r
 \file{transcription/<image or folder>.description.json} & Saved by step 4.10: the source and
   licence of the pages, their language, script and period, the reference of the benchmark, the lines read and the
   reading model \\
-A ground truth, \file{.xml} or \file{.txt} & ALTO or PAGE files with the transcription of each line, or text files
+An authoritative transcription, \file{.xml} or \file{.txt} & ALTO or PAGE files with the transcription of each line, or text files
   named after the page images; read by step 1.2 \\
 \file{transcription.comparison.json} & Saved in the folder of the pages by step 5.1: each page's text read and
-  ground truth, split into stretches that match the other text or not, with the error rates \\
+  authoritative transcription, split into stretches that match the other text or not, with the error rates \\
 \file{transcription.systems.json} & Saved in the folder of the pages by step 6.5: the error rates of the systems
   compared, over the pages and over the lines of step 6.2, with each of those lines and what every system read \\
 \file{vision/} & Saved in the folder of the pages by step 6.2: the line images (\file{line-01.png}, ...),
@@ -2042,7 +2154,7 @@ them; each box the graph keeps is within 0.05 pixels of ONNX Runtime's. Neither 
 validated there, 14 of each of four books. In Simplified characters, printed in rows: the State Council Gazette (国务院公报) of
 1990 (issue 7) and the Ministry of Railways' rules for running locomotives. In Traditional characters, woodblocks written in
 columns: the poems of Kou Zhun (寇準, 忠愍公詩集) in the Sibu Congkan (四部叢刊), and the first volume of the Wu
-Yingdian (武英殿) edition of the \emph{Shiji} (史記), whose commentary runs in pairs of small columns. The ground truth is Wikisource's text of each page. It
+Yingdian (武英殿) edition of the \emph{Shiji} (史記), whose commentary runs in pairs of small columns. The authoritative transcription is Wikisource's text of each page. It
 punctuates the woodblock pages, which have none, so the rates below count letters and digits alone: 13,873 characters
 in Simplified, 4,502 in Traditional. Beside them, two systems of PaddleOCR, run in Python: PP-OCRv6, with its own
 medium models for the lines and their reading, and the vision-language model PaddleOCR-VL-1.6, given each page whole;
@@ -2137,7 +2249,7 @@ region, at the page's size, since a model such as BLLA scales what it is given t
 each region, about five times as long on a printed page of six regions. On a page of two columns, the lines found on
 the whole page may run across both; found region by region, they cannot.
 
-\subsection{Ground truth from a transcription}\label{sec:historicalatr-align}
+\subsection{Authoritative transcription from a text without line breaks}\label{sec:historicalatr-align}
 To train a model further, you need the text of each line of a page. Often a page has already been transcribed, in a
 printed edition or a typed text, but without its line breaks. \texttt{align\_text} cuts such a transcription into the
 lines of the page, ready for \texttt{fine\_tune}:
@@ -2151,16 +2263,16 @@ lines of the page, ready for \texttt{fine\_tune}:
     lining up only, the characters the model reads are therefore written as the transcription would write them. By
     default this follows most transcriptions of early printed books: long s as s, æ as ae, œ as oe, the q; of
     \emph{-que} as q;, the Tironian et as \& and the abbreviation of et as ;. The characters given in \texttt{restore}
-    (for example \texttt{"æÆ"}) are put back into a line's ground truth where the model reads them and the
+    (for example \texttt{"æÆ"}) are put back into a line's authoritative transcription where the model reads them and the
     transcription writes the modern form.
-  \item \textbf{Lines left out.} A line gets no ground truth, and \texttt{fine\_tune} skips it, when the model reads
+  \item \textbf{Lines left out.} A line gets no authoritative transcription, and \texttt{fine\_tune} skips it, when the model reads
     nothing in it; when the transcription leaves it out (a running head, a catchword at the foot of the page, a
     printer's mark, a letter in a diagram); when its text matches the pattern \texttt{exclude} (a mark the
     transcription adds that the page does not print); when it would start or end in the middle of a word; or when its
     text differs from the model's reading in more than \texttt{max\_cer} of its characters, 15\% by default.
 \end{itemize}
-Each line comes back with the model's reading, the transcription's text, its ground truth, whether it was kept (and if
-not, why) and its character error rate. \texttt{write\_texts} writes the ground truths into the page's ALTO or PAGE
+Each line comes back with the model's reading, the transcription's text, its authoritative transcription, whether it was kept (and if
+not, why) and its character error rate. \texttt{write\_texts} writes the authoritative transcriptions into the page's ALTO or PAGE
 file, keeping the rest of it:
 \begin{lstlisting}[language={}]
 page = read_page("p024.alto.xml")
@@ -2545,7 +2657,7 @@ Early printed books are read the same way as manuscripts, line by line, by a rea
 Newton's \emph{Principia} (\dcite{New1687a}{Newton (1687)}) is in Latin, in roman and italic type. It uses the long s
 (ſ), the letters æ and œ, and q; as a short form of \emph{-que}; it has woodcut diagrams set into the text, with
 points labelled by letters, and mathematics within the lines. Seshat.jl reads it with CATMuS-Print, a reading model for
-printed books, and trains that model further on pages of the book, using the text of a typed edition as ground truth.
+printed books, and trains that model further on pages of the book, using the text of a typed edition as its authoritative transcription.
 
 \subsection{The scan and the transcription}
 The page images are the Internet Archive's scan of the Boston Public Library's copy, 526 images. The 1687 edition has
@@ -2597,8 +2709,8 @@ heads. On the page of mathematics, the line-finding model cuts fractions and pow
 another, into pieces out of order, and every model is near 30\%. Seshat reads all 229 lines of the six pages with each
 of the three models exactly as Kraken does (\S\ref{sec:models-origin}), with the same text on every line.
 
-\subsection{Ground truth from the transcription}
-TCP's text has no line breaks. To serve as ground truth, the text of each page was cut into the lines the line-finding
+\subsection{Authoritative transcription from TCP's text}
+TCP's text has no line breaks. To serve as an authoritative transcription, the text of each page was cut into the lines the line-finding
 model finds, by \texttt{align\_text} (\S\ref{sec:historicalatr-align}). It used CATMuS-Print's readings, the default
 list of characters written differently, and \texttt{restore = "æÆ"}, so that a line has æ, as printed, where the model
 reads it and TCP writes ae. \texttt{write\_texts} then wrote the result into the page's ALTO file. With
@@ -2698,7 +2810,7 @@ Blount and Isaac Jaggard, of which libraries such as the Folger Shakespeare Libr
 photographed copies. Their English is Early Modern English, in roman type with the long s, u and v written by their place
 in the word (\emph{vnto}, \emph{haue}), and i for j. The Folio prints two columns to a page, with the speakers' names
 shortened at the start of their speeches and stage directions in italic, so the line-finding model has to keep the
-columns apart and read them one after the other. A typed edition, such as EEBO-TCP's, gives the ground truth, with
+columns apart and read them one after the other. A typed edition, such as EEBO-TCP's, gives the authoritative transcription, with
 the conventions to check as for the \emph{Principia}.
 
 Galileo wrote in Latin and in Italian. The \emph{Sidereus Nuncius} (Venice, 1610), in Latin, describes what his
@@ -2780,6 +2892,7 @@ reading order to keep them apart.
 \item[AdamW] The default rule for changing the weights in fine-tuning. It is Adam (\dcite{KB2015a}{Kingma and Ba (2015)}), which sizes the step of each weight by the running averages of its recent gradients and of their squares, with a slight pull of every weight towards zero (\emph{weight decay}) applied separately (\dcite{LH2019a}{Loshchilov and Hutter (2019)}).
 \item[ALTO] Analyzed Layout and Text Object, a standard file format (in XML) for the text of a digitised page and where it lies: the page, its blocks, lines and words, each with its place on the image. It was made in the European project METAe and is kept by a board with the Library of Congress; libraries use it for the text of the pages they digitise. Seshat.jl reads and writes ALTO with its positions in pixels.
 \item[Architecture] The design of a neural network: its layers, their kinds, sizes and order, before any training. A model's file writes it in VGSL. Two models with the same architecture differ only in their weights.
+\item[Authoritative transcription] The transcription of a page's lines, checked by people, on which a model is trained or against which it is measured; usually in ALTO or PAGE files, with the baseline and outline of each line.
 \item[Automatic differentiation] Working out a gradient by computer, directly from the code that calculates the function. Enzyme and Mooncake do it in Julia (\dcite{MC2020a}{Moses and Churavy (2020)}); by default, Seshat.jl uses a backward pass written by hand for each of its layers instead.
 \item[Automatic text recognition (ATR)] Reading the text in images by computer. Optical character recognition (OCR) is the older name, first used for printed text, and handwritten text recognition (HTR) the name for handwriting; ATR covers both.
 \item[Baseline] The line the letters of a line of text sit on; only the tails of letters such as p and q go below it. It is given as a few points on the page image.
@@ -2789,7 +2902,7 @@ reading order to keep them apart.
 \item[Blank] The output of a reading model that means ``no character here''; output 0 of CATMuS Medieval.
 \item[BLAS] Basic Linear Algebra Subprograms, the standard fast library for multiplying vectors and matrices, which Julia uses for its multiplications of matrices.
 \item[CATMuS] Consistent Approaches to Transcribing ManuScripts: shared rules for transcribing manuscripts in the Latin alphabet, collections of pages transcribed by them (\dcite{CPVCC...2024a}{Clérice et al. (2024)}), and reading models trained on these, such as CATMuS Medieval (\dcite{PCVCC...2026a}{Pinche et al. (2026)}).
-\item[Character error rate (CER)] The number of characters to add, remove or change to turn the text read into the ground truth (their \emph{edit} or \emph{Levenshtein distance}), divided by the number of characters of the ground truth.
+\item[Character error rate (CER)] The number of characters to add, remove or change to turn the text read into the authoritative transcription (their \emph{edit} or \emph{Levenshtein distance}), divided by the number of characters of the authoritative transcription.
 \item[Codec] Kraken's word for a reading model's character set: the character each of the network's outputs stands for.
 \item[Confidence] How likely the reading model thinks the character it reads is, at the point where it reads it.
 \item[Convolution] A layer that slides small filters over an image, each saying, at every position, how closely the pixels under it match its pattern, such as a stroke or a curve. A network of such layers is a convolutional neural network (CNN); the first layers of both models the Transcription panel uses are convolutions.
@@ -2805,7 +2918,6 @@ reading order to keep them apart.
 \item[GEOS] A library of plane geometry, written in C++, which Seshat.jl calls through LibGEOS.jl for the outlines of the lines.
 \item[Gradient] How much the measure of mistakes (the loss) changes with each weight, which says in which direction to change the weights to make fewer mistakes. Fine-tuning works it out with a backward pass through the layers, from the last to the first.
 \item[Greedy decoding] Turning the network's output into text by taking, at each point, the most likely output, merging repeats and leaving out blanks.
-\item[Ground truth] The transcription of a page's lines, checked by people, on which a model is trained or against which it is measured; usually in ALTO or PAGE files, with the baseline and outline of each line.
 \item[Group normalisation] A layer that rescales the channels of an image, in groups, to an average of 0 and a spread (variance) of 1, and then by factors learnt in training. The default line-finding model has six.
 \item[IIIF] International Image Interoperability Framework, the standard by which many libraries serve the images of their manuscripts on the web, at any size and of any part of a page.
 \item[Label] One of the outputs of a reading network at each point, standing for a character of the character set, or for the blank.
@@ -2815,7 +2927,7 @@ reading order to keep them apart.
 \item[Learning rate] How far the weights move at each step of training, in the direction the optimiser chooses.
 \item[Line detection model] A model that finds the lines and regions of a page image, such as the default line-finding model, which \texttt{fine\_tune} trains further on pages whose lines and regions are marked (\S\ref{sec:finetune-layout}).
 \item[Line image] The image of one line of text, cut out of the page along its outline, straightened along its baseline and scaled to the height the reading model takes, 120 pixels for CATMuS Medieval.
-\item[Loss] A number that measures how far a network's output is from the ground truth; training changes the weights to make it smaller. Reading models are trained with the CTC loss.
+\item[Loss] A number that measures how far a network's output is from the authoritative transcription; training changes the weights to make it smaller. Reading models are trained with the CTC loss.
 \item[LSTM] Long short-term memory, a layer that reads a sequence one point at a time and keeps a memory; at each point, small switches (\emph{gates}) decide what to keep, what to forget and what to add (\dcite{HS1997a}{Hochreiter and Schmidhuber (1997)}). In a reading model, it lets the reading of one column of a line use what lies in the columns around it.
 \item[Max pooling] A layer that keeps the largest number in each small square of an image; over squares of 2 by 2, it halves the height and the width.
 \item[Mean intersection over union (mean IU)] A measure of a line detection model: for each of its maps, the pixels both the model and the page mark, divided by the pixels either marks, averaged over the maps; 1 when the maps are the same.
@@ -2845,7 +2957,7 @@ reading order to keep them apart.
 \item[Unicode] The standard that numbers the characters of the world's scripts, each by a code such as U+A751, the p with a stroke through its tail that stands for \emph{per}.
 \item[VGSL] Variable-size Graph Specification Language, a short code for the layers of a network, first made for the Tesseract OCR program, in which a model's file describes its network: \texttt{Cr3,13,32}, for instance, is a convolution of 32 filters of 3 by 13 pixels followed by ReLU.
 \item[Weights] The numbers of a neural network that training sets: the values of its filters, of its gates and of its output layer. CATMuS Medieval has about four million.
-\item[Word error rate (WER)] The character error rate counted in words: the words to add, remove or change to turn the text read into the ground truth, divided by the number of words of the ground truth.
+\item[Word error rate (WER)] The character error rate counted in words: the words to add, remove or change to turn the text read into the authoritative transcription, divided by the number of words of the authoritative transcription.
 \end{description}
 }
 
@@ -2853,12 +2965,14 @@ reading order to keep them apart.
 \dref{ASK2018a}{Ares Oliveira, S., Seguin, B. and Kaplan, F. (2018). dhSegment: A Generic Deep-Learning Approach for Document Segmentation. In \emph{2018 16th International Conference on Frontiers in Handwriting Recognition (ICFHR)}, 7--12. IEEE. \ddoi{10.1109/ICFHR-2018.2018.00011}}
 \dref{BA2022a}{Bautista, D. and Atienza, R. (2022). Scene Text Recognition with Permuted Autoregressive Sequence Models. In \emph{Computer Vision -- ECCV 2022}, Lecture Notes in Computer Science, 178--196. Springer Nature Switzerland. \href{https://doi.org/10.1007/978-3-031-19815-1_11}{\color{pblue}doi:10.1007/978-3-031-19815-1\_11}}
 \dref{Cha2024a}{Chagué, A. (2024). McCATMuS -- Transcription model for handwritten, printed and typewritten documents from the 16th century to the 21st century. Recognition model trained with Kraken, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.13788177}}
+\dref{CCR2021a}{Chagué, A., Clérice, T. and Romary, L. (2021). HTR-United: Mutualisons la vérité de terrain ! In \emph{DHNord2021 -- Publier, partager, réutiliser les données de la recherche : les data papers et leurs enjeux}, Lille. \href{https://hal.science/hal-03398740}{\color{pblue}hal.science/hal-03398740}}
 \dref{CG1999a}{Chen, S.\,F. and Goodman, J. (1999). An empirical study of smoothing techniques for language modeling. \emph{Computer Speech \& Language} 13(4), 359--393. \ddoi{10.1006/csla.1999.0128}}
 \dref{CK2026a}{Clérice, T. and Kiessling, B. (2026). ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition. Test set with its transcriptions, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.19884972}}
 \dref{CPVCC...2024a}{Clérice, T., Pinche, A., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S., O'Connor, P., Haverals, W., Kestemont, M., Vandyck, C. and Kiessling, B. (2024). CATMuS Medieval: A Multilingual Large-Scale Cross-Century Dataset in Latin Script for Handwritten Text Recognition and Beyond. In \emph{Document Analysis and Recognition -- ICDAR 2024}, Lecture Notes in Computer Science, 174--194. Springer Nature Switzerland. \href{https://doi.org/10.1007/978-3-031-70543-4_11}{\color{pblue}doi:10.1007/978-3-031-70543-4\_11}}
 \dref{CCP2023a}{Coquenet, D., Chatelain, C. and Paquet, T. (2023). DAN: A Segmentation-Free Document Attention Network for Handwritten Document Recognition. \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 45(7), 8227--8243. \ddoi{10.1109/TPAMI.2023.3235826}}
 \dref{CLZWZ...2026a}{Cui, C., Liu, Z., Zhang, Y., Wang, M., Zhuang, J., Huang, Y., Zhou, C., Fu, Y., Xie, Q., Ma, X., Zhang, H., Yang, Y. and Jia, L. (2026). PaddleOCR-VL-1.8: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing. arXiv. \ddoi{10.48550/arXiv.2612.04209}}
 \dref{DS1979a}{Dawid, A.\,P. and Skene, A.\,M. (1979). Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm. \emph{Applied Statistics} 28(1), 20--28. \ddoi{10.2307/2346806}}
+\dref{Der2003a}{Derolez, A. (2003). \emph{The Palaeography of Gothic Manuscript Books: From the Twelfth to the Early Sixteenth Century}. Cambridge Studies in Palaeography and Codicology, 9. Cambridge: Cambridge University Press.}
 \dref{Fis1997a}{Fiscus, J.\,G. (1997). A post-processing system to yield reduced word error rates: Recognizer Output Voting Error Reduction (ROVER). In \emph{1997 IEEE Workshop on Automatic Speech Recognition and Understanding Proceedings}, 347--354. IEEE. \ddoi{10.1109/ASRU.1997.659110}}
 \dref{GC2024b}{Gabay, S. and Clérice, T. (2024). CATMuS-Print [Large]. Recognition model trained with Kraken, CC BY 4.0. Zenodo. \ddoi{10.5281/zenodo.10592716}}
 \dref{GCR2023a}{Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). \emph{Journal of Data Mining and Digital Humanities}, 2023(Dataset). \ddoi{10.46298/jdmdh.6492}}
@@ -2891,6 +3005,7 @@ reading order to keep them apart.
 \dref{Pui2017a}{Puigcerver, J. (2017). Are Multidimensional Recurrent Layers Really Necessary for Handwritten Text Recognition? In \emph{2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR)}, 67--72. IEEE. \ddoi{10.1109/ICDAR.2017.20}}
 \dref{RSWP2018a}{Reul, C., Springmann, U., Wick, C. and Puppe, F. (2018). Improving OCR Accuracy on Early Printed Books by Utilizing Cross Fold Training and Voting. In \emph{2018 13th IAPR International Workshop on Document Analysis Systems (DAS)}, 423--428. IEEE. \ddoi{10.1109/DAS.2018.30}}
 \dref{SCX2019a}{Sheng, F., Chen, Z. and Xu, B. (2019). NRTR: A No-Recurrence Sequence-to-Sequence Model for Scene Text Recognition. In \emph{2019 International Conference on Document Analysis and Recognition (ICDAR)}, 781--786. IEEE. \ddoi{10.1109/ICDAR.2019.00130}}
+\dref{TO2018a}{Tesseract OCR (2018). langdata\_lstm: Data Used for LSTM Model Training. Apache License 2.0. GitHub. \href{https://github.com/tesseract-ocr/langdata_lstm}{\color{pblue}github.com/tesseract-ocr/langdata\_lstm}}
 \dref{Tor2025a}{Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. \ddoi{10.48550/arXiv.2503.22714}}
 \dref{VSPUJ...2017a}{Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.\,N., Kaiser, L. and Polosukhin, I. (2017). Attention Is All You Need. In \emph{NeurIPS}.}
 \dref{Whi2026a}{Whistler, K. (2026). Unicode Standard Annex \#15: Unicode Normalization Forms, revision 58, Unicode 18.0.0. The Unicode Consortium. \href{https://www.unicode.org/reports/tr15/tr15-58.html}{\color{pblue}unicode.org/reports/tr15/tr15-58.html}}

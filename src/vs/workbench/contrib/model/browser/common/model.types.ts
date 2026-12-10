@@ -315,7 +315,7 @@ export interface IModelStepView {
 	 * the text read on each line, as Seshat.jl's `write_predictions` writes it, beside the image, a line and its
 	 * outline lit together. `model`: a recognition or segmentation model, as Seshat.jl's `write_model_summary`
 	 * writes it, in two windows side by side: its layers, one after the other and as a diagram, and its character set or the
-	 * kinds of object it finds, in a table. `textCompare`: the text read on each page beside its ground truth, as
+	 * kinds of object it finds, in a table. `textCompare`: the text read on each page beside its authoritative transcription, as
 	 * Seshat.jl's `write_comparison` writes it, what differs marked, with the character and word error rates.
 	 * `architecture`: a network's layers from its VGSL alone, as Seshat.jl's `write_vgsl_summary` writes it, in two
 	 * windows of the same size side by side, the Layers List and the Layers Diagram drawn from top to bottom, which scroll

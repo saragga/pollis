@@ -633,7 +633,7 @@ export const stepViewCss = `
 		body.vscode-light .view-lines .view-struck { text-decoration-color: #b3261e; }
 		.step-view:has(.view-grid) { max-width: none; }
 		@media (max-width: 800px) { .view-grid { grid-template-columns: 1fr; } }
-		/* The text read beside its ground truth, page by page, what differs in either marked */
+		/* The text read beside its authoritative transcription, page by page, what differs in either marked */
 		.step-view:has(.compare-pages) { max-width: none; }
 		.compare-pages { max-height: 560px; overflow: auto; padding: 4px 2px; }
 		.detail-window.maximised .compare-pages { max-height: none; }
@@ -709,7 +709,7 @@ export function stepViewJs(): string {
 			unlabelled: localize('scaffoldViews.checkUnlabelled', "Outputs with no character: {0}."),
 			beyond: localize('scaffoldViews.checkBeyond', "Characters given to outputs that do not exist: {0}."),
 			coverage: localize('scaffoldViews.checkCoverage', "Coverage"),
-			covered: localize('scaffoldViews.checkCovered', "The model character set holds all {0} characters of the document character set (Step 1.3): the model can write every character of the ground truth."),
+			covered: localize('scaffoldViews.checkCovered', "The model character set holds all {0} characters of the document character set (Step 1.3): the model can write every character of the authoritative transcription."),
 			lackingOne: localize('scaffoldViews.checkLackingOne', "The model character set holds {0} of the {1} characters of the document character set (Step 1.3), but not the one below. Wherever it stands in the text, {2} of its {3} characters, the transcription will be wrong:"),
 			lackingMany: localize('scaffoldViews.checkLackingMany', "The model character set holds {0} of the {1} characters of the document character set (Step 1.3), but not the {4} below. Wherever they stand in the text, {2} of its {3} characters, the transcription will be wrong:"),
 			coverageLeftOut: localize('scaffoldViews.checkCoverageLeftOut', "Left out: the document character set (Step 1.3) has not been run. Step 1.3 is optional; run it, with a transcription of the document made by hand, to check that the model character set holds every character of the document."),
@@ -1349,7 +1349,7 @@ export function stepViewJs(): string {
 		// the pointer; copied again when the box is drawn again
 		var lensWindows = Array.prototype.slice.call(document.querySelectorAll('.lens-window'));
 		// The box the lens is over: a table's, a list's or a diagram's, the pane of a model's layers shown, its list or
-		// diagram, or the text read beside the ground truth
+		// diagram, or the text read beside the authoritative transcription
 		function lensBox(win) {
 			return win.querySelector('.model-table-box, .architecture-scroll, .zip-scroll, .compare-pages, .model-pane:not([hidden]) > .model-layers, .model-pane:not([hidden]) > .model-diagram');
 		}

@@ -194,7 +194,7 @@ when = "benchmark=no"
 id = "benchmark"
 label = "Transcription Benchmark"
 kind = "radio"
-tooltip = "A transcription of the pages taken as correct, a ground truth, however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives. With one, Step 1.2 takes it, Steps 5 and 6 measure the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
+tooltip = "The transcription the text read is measured against: an authoritative transcription, checked and taken as correct however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives, or another system's reading. With one, Step 1.2 takes it, Steps 5 and 6 measure the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
 default = "yes"
 
 [[steps.inputs.options]]
@@ -212,7 +212,7 @@ intro = "The photograph of a page (a JPEG or PNG file), or a folder of them for 
 code = '''
 using Seshat
 source_path = expanduser(raw"{{page}}");  # a page image, or a folder of them
-{{?page=@default}}example_document(:leipzig_ms758, source_path);  # the example's pages and their ground truth, downloaded the first time
+{{?page=@default}}example_document(:leipzig_ms758, source_path);  # the example's pages and their authoritative transcription, downloaded the first time
 image_files = page_files(source_path);  # the pages, in the order of their names
 document_folder = pages_folder(source_path);  # the folder of the pages, where the files of the document are written
 println(length(image_files), " pages: ", join(basename.(image_files), ", "))
@@ -564,7 +564,7 @@ label = "Not Known"
 id = "benchmark"
 title = "Transcription Benchmark"
 when = "benchmark=yes"
-intro = "A transcription of the pages taken as correct (a ground truth), however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 4.7 can read its lines, and Steps 5 and 6 measure the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
+intro = "The transcription the text read is measured against, an authoritative transcription or another system's reading, however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 4.7 can read its lines, and Steps 5 and 6 measure the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
 code = '''
 benchmark_kind = transcription_kind("{{benchmarkKind}}");  # what the benchmark keeps of the text
 benchmark_licence = licence_name("{{benchmarkLicence}}"; other = raw"{{benchmarkLicenceOther}}");
@@ -1489,7 +1489,7 @@ code = '''
 {{?lines=truth}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark, so no lines.")
 {{?lines=truth}}lines_files = layout_files(truth_path);  # its ALTO or PAGE files, which give the lines
 {{?lines=own}}source_lines = expanduser(raw"{{linesFile}}");  # a lines file, or a folder of them
-{{?lines=own}}{{?linesFile=@default}}example_document(:leipzig_ms758, dirname(source_lines));  # the example's pages and their ground truth, whose lines these are, downloaded the first time
+{{?lines=own}}{{?linesFile=@default}}example_document(:leipzig_ms758, dirname(source_lines));  # the example's pages and their authoritative transcription, whose lines these are, downloaded the first time
 {{?lines=own}}lines_files = page_files(source_lines; extensions = (".xml",));
 {{?lines!=find}}pages = read_pages(lines_files);  # each page's image and lines; an error when there is no ALTO or PAGE file
 {{?lines=find}}pages = found_pages;  # the pages of Step 3.7, kept in memory, whether or not Step 3.8 saved them
