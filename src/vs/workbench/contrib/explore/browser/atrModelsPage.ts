@@ -489,7 +489,7 @@ function knownModels(): IKnownModel[] {
 	const kotenLanguagesHint = localize('atrModels.kotenLanguages', "Classical Japanese. Japanese editions of Classical Chinese texts make up about 1.5% of its training images; the National Diet Library describes it as for Chinese books too, but its own example of one has misreadings");
 	const kotenScript = localize('atrModels.kotenScript', "Kanji, Hiragana, Katakana");
 	const kotenMaterial = localize('atrModels.kotenMaterial', "Manuscript, Kuzushiji and Print (woodblock)");
-	const kotenMaterialHint = localize('atrModels.kotenMaterialHint', "Kuzushiji, the cursive forms of kanji and kana, in which Japanese was written by hand and printed from woodblocks for over a thousand years. Schools stopped teaching it after the reform of 1900, which kept one form for each kana, so most Japanese readers today cannot read pre-modern books, letters and records without training in palaeography");
+	const kotenMaterialHint = localize('atrModels.kotenMaterialHint', "Kuzushiji, a cursive Japanese orthographic style employed in manuscripts and woodblock printing for over a millennium, was discontinued from school curricula following the 1900 standardization of modern kana. Consequently, millions of extant pre-modern texts, letters, and archival documents remain inaccessible to contemporary Japanese readers lacking specialized paleographic training or digital recognition software.");
 	const kotenPeriod = localize('atrModels.kotenPeriod', "To the end of the Edo period (1868)");
 	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku, Japan's National Library classical texts");
 	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for its recognition model, and the scripts of its 18,709
