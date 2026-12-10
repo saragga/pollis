@@ -15,7 +15,8 @@ import { URI } from '../../../../../base/common/uri.js';
 import { joinPath } from '../../../../../base/common/resources.js';
 import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
+import { disposableTimeout, IntervalTimer } from '../../../../../base/common/async.js';
+import { mainWindow } from '../../../../../base/browser/window.js';
 import { Event } from '../../../../../base/common/event.js';
 import { CellEditType, CellKind } from '../../../notebook/common/notebookCommon.js';
 import { VSBuffer } from '../../../../../base/common/buffer.js';
@@ -579,7 +580,7 @@ export function createReplRunsWiring(webview: { postMessage(message: unknown): v
 			post();
 		}
 	}));
-	const timer = setInterval(async () => {
+	disposables.add(new IntervalTimer()).cancelAndSet(async () => {
 		if (replExamples.ran.size) {
 			await followReplSession(commandService);
 		}
@@ -589,8 +590,7 @@ export function createReplRunsWiring(webview: { postMessage(message: unknown): v
 		if (pendingBatches.length) {
 			settleBatches();
 		}
-	}, 3000);
-	disposables.add(toDisposable(() => clearInterval(timer)));
+	}, 3000, mainWindow);
 }
 
 /**
