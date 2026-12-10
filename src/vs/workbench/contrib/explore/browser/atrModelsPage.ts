@@ -180,6 +180,8 @@ interface IKnownModel {
 	readonly sizeRange?: readonly [number, number];
 	readonly scripts?: readonly string[];
 	readonly scriptsHint?: string;
+	/** What the pointer on its languages says, for a model of few languages. */
+	readonly languagesHint?: string;
 	readonly languagesUrl?: string;
 	readonly scriptsUrl?: string;
 	/** The year of its newest version, or of the newest version of the engine that runs it, and what that version is. */
@@ -481,12 +483,13 @@ function knownModels(): IKnownModel[] {
 	const manuscriptAndPrint = localize('atrModels.manuscriptAndPrint', "Manuscript and Print");
 	const printLanguages = [localize('atrModels.french', "French"), localize('atrModels.spanish', "Spanish"), localize('atrModels.german', "German"), localize('atrModels.english', "English"), localize('atrModels.corsican', "Corsican"), localize('atrModels.catalan', "Catalan"), localize('atrModels.latin', "Latin"), localize('atrModels.italian', "Italian")];
 	const printPeriod = localize('atrModels.printPeriod', "16th to 21st century");
-	// NDLkotenOCR-Lite's models: classical books of Japan, to the end of the Edo period, and of China, to the Qing, written by
-	// hand and printed from woodblocks, as the transcriptions of Minna de Honkoku and the National Diet Library's datasets hold
-	const kotenLanguages = [localize('atrModels.classicalJapanese', "Classical Japanese"), localize('atrModels.classicalChinese', "Classical Chinese")];
+	// NDLkotenOCR-Lite's models: classical books of Japan, to the end of the Edo period, written by hand and printed from
+	// woodblocks, as the transcriptions of Minna de Honkoku hold; the Japanese editions of Chinese texts among them are few
+	const kotenLanguages = [localize('atrModels.classicalJapanese', "Classical Japanese")];
+	const kotenLanguagesHint = localize('atrModels.kotenLanguages', "Classical Japanese. Japanese editions of Classical Chinese texts make up about 1.5% of its training images; the National Diet Library describes it as for Chinese books too, but its own example of one has misreadings");
 	const kotenScript = localize('atrModels.kotenScript', "Kanji, Hiragana, Katakana");
 	const kotenMaterial = localize('atrModels.kotenMaterial', "Written in kuzushiji, the cursive forms of kanji and kana");
-	const kotenPeriod = localize('atrModels.kotenPeriod', "To the 19th century");
+	const kotenPeriod = localize('atrModels.kotenPeriod', "To the end of the Edo period (1868)");
 	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku, Japan's National Library classical texts");
 	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for its recognition model, and the scripts of its 18,709
 	// characters, 15,908 of them Han, Simplified and Traditional
@@ -634,6 +637,7 @@ function knownModels(): IKnownModel[] {
 			material: manuscriptAndPrint,
 			materialHint: kotenMaterial,
 			languages: kotenLanguages,
+			languagesHint: kotenLanguagesHint,
 			script: kotenScript,
 			period: kotenPeriod,
 			trainedOn: kotenTrainedOn,
@@ -666,6 +670,7 @@ function knownModels(): IKnownModel[] {
 			material: manuscriptAndPrint,
 			materialHint: kotenMaterial,
 			languages: kotenLanguages,
+			languagesHint: kotenLanguagesHint,
 			script: kotenScript,
 			period: kotenPeriod,
 			trainedOn: kotenTrainedOn,
@@ -1389,7 +1394,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			material: rules ? { text: material, hint: rules.material } : untrained ?? (material ? { text: material, ...(known?.materialHint ? { hint: known.materialHint } : {}) } : notRecorded),
 			// A model of many scripts gives its languages and scripts as numbers, linked to the page that lists them: Tesseract's
 			// documentation, or the record of PP-OCRv6, whose list is on the pointer too
-			languages: rules ? { text: text.any, hint: rules.languages } : untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(languages.join(', ')) } : languages.length ? { text: languages.join(', ') } : notRecorded),
+			languages: rules ? { text: text.any, hint: rules.languages } : untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : text.listedHint(languages.join(', ')) } : languages.length ? { text: languages.join(', '), ...(known?.languagesHint ? { hint: known.languagesHint } : {}) } : notRecorded),
 			scripts: rules ? { text: text.any, hint: rules.scripts } : untrained ?? (known?.scripts ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: known.scriptsHint ?? (tesseract ? text.listHint : text.listedHint(known.scripts.join(', '))) } : script ? { text: script } : notRecorded),
 			period: rules ? { text: text.none, hint: rules.period } : untrained ?? (known?.period ? { text: known.period } : notRecorded),
 			characters: rules ? { text: text.none, hint: rules.characters } : untrained ? untrained : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters, ...(known?.characterHint ? { hint: known.characterHint } : {}) },
