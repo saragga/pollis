@@ -1154,6 +1154,20 @@
 			]
 		},
 		{
+			"id": "calcSetup",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.calc.setUp",
+					"menuTitles": [
+						"Create a Julia LibreOffice Calc Add-On"
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/calcSetup.template.ts does not call buildScaffoldHtml"
+		},
+		{
 			"id": "cam",
 			"title": "Curvature-Aware Methods",
 			"source": "pollis",

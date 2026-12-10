@@ -1,0 +1,155 @@
+# Create a Julia LibreOffice Calc Add-On Webview Configuration
+# A Time Arrow panel of Compose > Spreadsheets, in five steps that bring Julia functions into the formulas of
+# LibreOffice Calc with PollisSpreadsheets.jl: install it, start its server in the Julia REPL, install the add-on,
+# open LibreOffice Calc, and try formulas. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/calcSetup.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Create a Julia LibreOffice Calc Add-On"
+viewType = "pollis.calcSetup"
+pageCommand = "pollis.calc.setUp"
+style = "timeArrow"
+intro = "Create a Julia LibreOffice Calc Add-On brings Julia into the formulas of LibreOffice Calc: `PollisSpreadsheets.jl` runs a small server in the Julia REPL, the same as for Excel, and the add-on Pollis in Calc, Basic functions in LibreOffice, sends it the formulas whose functions begin with JL_. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+
+[[packages]]
+name = "PollisSpreadsheets.jl"
+github = "https://github.com/Trumpingtons/PollisSpreadsheets.jl"
+
+[[wikis]]
+name = "Overview"
+file = "calcSetup/overview.md"
+bundled = true
+description = "How a formula of LibreOffice Calc reaches Julia, the five steps, the trusted folder, and what the add-on can and cannot do"
+
+[[wikis]]
+name = "Factsheet"
+file = "calcSetup/factsheet.md"
+bundled = true
+description = "Steps, worksheet functions, Julia functions, files and settings, and the values each way at a glance"
+
+[[steps]]
+id = "install"
+title = "Install PollisSpreadsheets"
+intro = "Installs `PollisSpreadsheets.jl`, from the Pollis registry, and the packages it needs, `HTTP.jl`, `JSON3.jl` and `Tables.jl`, in the active Julia environment, if this Julia does not have them, or has a version older than 0.1.2, the first with the add-on for LibreOffice Calc."
+code = '''
+Pollis.packages("PollisSpreadsheets"; minimum = ("PollisSpreadsheets" => "0.1.2",))  # installs or updates PollisSpreadsheets
+'''
+
+[[steps]]
+id = "serve"
+title = "Start the Server"
+intro = "The server runs in the background of the Julia REPL, which stays free; Excel and LibreOffice Calc call the same server, on the same port, so a server started for one serves both. The startup file runs first, with the packages the spreadsheets use and the functions you make worksheet functions; it is `startup.jl` in the folder `excel` of the Pollis Cabinet, shared with Excel, and the first start writes a template there, which loads `LinearAlgebra` and registers the function add, JL_ADD in LibreOffice Calc."
+code = '''
+using PollisSpreadsheets
+# The startup file: in the folder excel of the Pollis Cabinet, else of ~/.pollis; the first start writes a template there
+startup = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "excel", "startup.jl")
+serve(; startup)  # Julia answers at http://localhost:2700, in the background of the Julia REPL
+'''
+
+[[steps.buttons]]
+label = "Edit Startup File"
+command = "pollis.excel.editStartupFile"
+tooltip = "Open startup.jl, in the folder excel of the Pollis Cabinet, in the editor. Start the server again after changing it, and install the add-on again, with LibreOffice quit, for a new worksheet function."
+
+[[steps.actions]]
+id = "stopServer"
+label = "Stop the Server"
+desc = "Formulas of Julia show a message that the server does not answer until it is started again."
+code = '''
+using PollisSpreadsheets
+stop()
+'''
+
+[[steps]]
+id = "addon"
+title = "Install the Add-On"
+intro = "Quit LibreOffice first, as it rewrites its libraries and settings when it quits. The add-on is two modules of Basic, written into the Standard library of your LibreOffice profile beside your own modules: `PollisInCalc`, with JL_EVAL and JL_CALL, and `PollisInCalcRegistered`, with a function for each one registered with `@excel` when this step runs, so run it after Step 2, and again after registering more. LibreOffice's default macro security lets a saved spreadsheet call these functions only from a trusted location: this step makes the folder `calc` of the Pollis Cabinet one."
+needs = ["serve"]
+code = '''
+using PollisSpreadsheets
+# Spreadsheets saved in the folder calc of the Pollis Cabinet compute under LibreOffice's default macro security
+trust = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "calc")
+install_calc(; trust)  # with LibreOffice quit: the add-on, and the folder calc as a trusted location
+'''
+
+[[steps.actions]]
+id = "uninstallAddon"
+label = "Uninstall the Add-On"
+desc = "Takes the two modules out of LibreOffice's Standard library, and the folder calc out of its trusted locations; quit LibreOffice first."
+code = '''
+using PollisSpreadsheets
+uninstall_calc()
+'''
+
+[[steps]]
+id = "open"
+title = "Open It in Calc"
+intro = "LibreOffice reads its Basic libraries when it starts, so the add-on is there once LibreOffice is opened after Step 3; it has no pane or menu of its own, and a function of Julia is typed in a cell as any other."
+
+[[steps.sections]]
+heading = "In LibreOffice Calc"
+items = ["Open LibreOffice Calc, and a new spreadsheet: its formulas call Julia at once.", "Save the spreadsheets that call Julia in the folder calc of the Pollis Cabinet, or a folder inside it. A saved spreadsheet elsewhere shows #MACRO? in its Julia formulas, as LibreOffice's macro security allows macros only from trusted locations, listed in LibreOffice's options (Tools > Options, or the LibreOffice menu on macOS) under LibreOffice > Security > Macro Security > Trusted Sources.", "An error of Julia shows in the cell as text that starts with Julia:, and so does a server that does not answer."]
+
+[[steps]]
+id = "try"
+title = "Try It"
+intro = "LibreOffice Calc separates the arguments of a function with the separator chosen in LibreOffice's options under LibreOffice Calc > Formula, a semicolon or a comma: choose the one yours uses. Type numbers in A1:B2 and A3:A4 first, for the formulas to read. A result of several cells, such as a matrix, fills a range entered as an array formula: select the range, type the formula, and press Ctrl+Shift+Enter (Cmd+Shift+Return on macOS). `@excel` makes a Julia function a worksheet function, named JL_ and its name in capitals; it reaches LibreOffice Calc when Step 3 runs again, with LibreOffice quit."
+codeTitle = "Register a Function of Your Own"
+tableAfter = "separator"
+tableColumns = ["Formula", "What It Gives"]
+code = '''
+using PollisSpreadsheets
+@excel "Three times x." triple(x) = 3x  # JL_TRIPLE in LibreOffice Calc, once Step 3 runs again with LibreOffice quit
+'''
+
+[[steps.inputs]]
+id = "separator"
+label = "Separator of Arguments"
+kind = "radio"
+tooltip = "The separator of the arguments of a function in your LibreOffice Calc, chosen in LibreOffice's options under LibreOffice Calc > Formula."
+default = "semicolon"
+
+[[steps.inputs.options]]
+value = "semicolon"
+label = "Semicolon ;"
+
+[[steps.inputs.options]]
+value = "comma"
+label = "Comma ,"
+
+[[steps.tableRows]]
+cells = ['=JL_EVAL("sqrt(2)")', "The square root of 2: any Julia expression, as text, gives its value."]
+
+[[steps.tableRows]]
+cells = ['=JL_ADD(A1; B1)', "A1 and B1 added, by the function add of the startup file."]
+when = "separator=semicolon"
+
+[[steps.tableRows]]
+cells = ['=JL_ADD(A1, B1)', "A1 and B1 added, by the function add of the startup file."]
+when = "separator=comma"
+
+[[steps.tableRows]]
+cells = ['=JL_CALL("eigvals"; A1:B2)', "Entered as an array formula in two cells of a column: the eigenvalues of the 2 by 2 matrix in A1:B2, by eigvals of LinearAlgebra, which the startup file loads."]
+when = "separator=semicolon"
+
+[[steps.tableRows]]
+cells = ['=JL_CALL("eigvals", A1:B2)', "Entered as an array formula in two cells of a column: the eigenvalues of the 2 by 2 matrix in A1:B2, by eigvals of LinearAlgebra, which the startup file loads."]
+when = "separator=comma"
+
+[[steps.tableRows]]
+cells = ['=JL_CALL("Statistics.mean"; A1:A4)', "The mean of A1:A4: a name with its module loads the module the first time, when it is installed in Julia."]
+when = "separator=semicolon"
+
+[[steps.tableRows]]
+cells = ['=JL_CALL("Statistics.mean", A1:A4)', "The mean of A1:A4: a name with its module loads the module the first time, when it is installed in Julia."]
+when = "separator=comma"
+
+[[steps.tableRows]]
+cells = ['=JL_EVAL("(city = [""Oxford"", ""Bruges""], population = [162100, 118000])")', "Entered as an array formula in three rows of two cells: a table, with its column names as a header row. In the text of a formula, a quote is written as two quotes."]
+
+[[steps.tableRows]]
+cells = ['=JL_EVAL("no_such_name")', "Julia's error as text in the cell, starting with Julia:."]
+
+[[steps.tableRows]]
+cells = ['=JL_TRIPLE(7)', "21, once triple is registered with the code below and Step 3 runs again with LibreOffice quit."]

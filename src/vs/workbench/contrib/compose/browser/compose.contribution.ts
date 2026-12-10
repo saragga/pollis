@@ -83,6 +83,7 @@ import { SHAREDLIB_PANEL } from '../../model/browser/commands/sharedLib.command.
 import { COMPILEEXE_PANEL } from '../../model/browser/commands/compileExe.command.js';
 import { DUCKDBFUNCTIONS_PANEL } from '../../model/browser/commands/duckdbFunctions.command.js';
 import { EXCELSETUP_PANEL } from '../../model/browser/commands/excelSetup.command.js';
+import { CALCSETUP_PANEL } from '../../model/browser/commands/calcSetup.command.js';
 import { ODS_PANEL } from '../../model/browser/commands/ods.command.js';
 import { GSHEETS_PANEL } from '../../model/browser/commands/gsheets.command.js';
 
@@ -860,7 +861,7 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	order: 2,
 });
 
-// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac, with PollisSpreadsheets.jl, the files of Excel and
+// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac and LibreOffice Calc, with PollisSpreadsheets.jl, the files of Excel and
 // LibreOffice Calc written and imported from Julia, and Google Sheets written and imported through its web API
 CommandsRegistry.registerCommand('pollis.excel.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, EXCELSETUP_PANEL));
 
@@ -868,6 +869,15 @@ MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '1_setup',
 	command: { id: 'pollis.excel.setUp', title: localize('excelLab.createAddOn', "Create a Julia Excel Add-On") },
 	order: 1,
+});
+
+// Create a Julia LibreOffice Calc Add-On: the same server, answering Basic functions in LibreOffice's Standard library
+CommandsRegistry.registerCommand('pollis.calc.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, CALCSETUP_PANEL));
+
+MenuRegistry.appendMenuItem(ExcelLabMenu, {
+	group: '1_setup',
+	command: { id: 'pollis.calc.setUp', title: localize('excelLab.createCalcAddOn', "Create a Julia LibreOffice Calc Add-On") },
+	order: 2,
 });
 
 // The Write and Import Excel Workbooks panel, whose command is registered in explore.contribution.ts
