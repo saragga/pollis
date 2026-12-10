@@ -87788,7 +87788,7 @@
 		},
 		{
 			"id": "fineTuneLayout",
-			"title": "Fine-Tune a Layout Model",
+			"title": "Fine-Tune a Line Detection Model",
 			"commands": [
 				"pollis.fineTuneLayout"
 			],

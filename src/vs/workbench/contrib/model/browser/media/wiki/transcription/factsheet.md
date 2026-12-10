@@ -83,6 +83,8 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `page_files(path)` | The pages of a document: the file, or the images of a folder in the order of their names, digits taken as numbers |
 | `pages_folder(path)`, `document_path(path)` | The folder of the pages, where the files of the document are written, and the name the files of the whole document start with, for Steps 1.1 and 4.10 |
 | `mirror_pages(images, folder)` | Each page turned over, left and right swapped, for mirror writing, for Step 1.1 |
+| `writing_direction(choice)` | The order of the lines on a page and the direction of the characters of a line, from the Text Directionality chosen, for Step 1.1 |
+| `licence_name(choice; other)`, `transcription_kind(choice)` | The name of the licence chosen, for the pages (Step 1.1) and the benchmark (Step 1.2), and the benchmark's kind of transcription, with what it keeps of the text |
 | `write_description(path, description)` | The description of the document, as TOML (`document.toml`, Steps 1.1 and 1.2) or JSON (`.description.json`, Step 4.10) |
 | `transcription_format(path)` | The format of the files of the benchmark, ALTO XML, PAGE XML or plain text, read from them, for Step 1.2 |
 | `model_path(:default_segmentation)`, `model_path(:catmus_medieval)` | The file of a published model, downloaded the first time and checked by its SHA-256 checksum |

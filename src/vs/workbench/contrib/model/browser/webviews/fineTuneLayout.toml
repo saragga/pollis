@@ -1,4 +1,4 @@
-# Fine-Tune a Layout Model Webview Configuration
+# Fine-Tune a Line Detection Model Webview Configuration
 # A Time Arrow panel of Explore > Transcription, in six steps: the pages with their lines and regions split into
 # training, validation and held-out pages, the base model and the kinds of lines and regions put in its classes, the
 # settings, the training (in a Julia process of its own, followed live), the test on the pages held out, and the model
@@ -7,23 +7,23 @@
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Fine-Tune a Layout Model"
+title = "Fine-Tune a Line Detection Model"
 viewType = "pollis.fineTuneLayout"
 pageCommand = "pollis.fineTuneLayout"
 style = "timeArrow"
 flowchart = true
-intro = "Fine-tuning a layout model trains a segmentation model further on pages whose lines and regions were drawn by hand, so that it finds the lines of their hand better. The training runs in a Julia process of its own, with `Seshat.jl`, and the page follows it epoch by epoch. Steps 4.2, 4.3, 5 and 6 run only when you run them; no later step starts the training again."
+intro = "Fine-tuning a line detection model trains a segmentation model further on pages whose lines and regions were drawn by hand, so that it finds the lines of their hand better. The training runs in a Julia process of its own, with `Seshat.jl`, and the page follows it epoch by epoch. Steps 4.2, 4.3, 5 and 6 run only when you run them; no later step starts the training again."
 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.31"
+minimum = "0.1.40"
 
 [[wikis]]
 name = "Overview"
 file = "fineTuneLayout/overview.md"
 bundled = true
-description = "What Fine-Tune a Layout Model does, step by step, and the files it reads and writes"
+description = "What Fine-Tune a Line Detection Model does, step by step, and the files it reads and writes"
 
 [[wikis]]
 name = "Factsheet"
@@ -86,12 +86,8 @@ intro = "A folder of ALTO or PAGE files, or one of them, each beside or one fold
 code = '''
 pages_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
 {{?pages=@default}}example_document(:leipzig_ms758, dirname(pages_path));  # the example's pages and their layout, downloaded the first time
-page_xml = page_files(pages_path; extensions = (".xml",));
-pages_folder = isdir(pages_path) ? pages_path : dirname(pages_path);
-run_folder = mkpath(joinpath(pages_folder, "layout-fine-tuning"));  # where this run keeps its files
-page_layouts = read_layout.(page_xml);  # the lines and regions of each page, with their kinds
-println(length(page_xml), " pages: ", join(page_stem.(page_xml), ", "))
-println(sum(layout -> length(layout.lines), page_layouts), " lines and ", sum(layout -> length(layout.regions), page_layouts), " regions")
+# The page files, the lines and regions of each with their kinds, and the folder layout-fine-tuning beside them, where this run keeps its files
+page_xml, page_layouts, run_folder = layout_pages(pages_path);
 '''
 
 [[steps.substeps.inputs]]
@@ -113,30 +109,23 @@ id = "split"
 title = "Training, Validation and Held-Out Pages"
 intro = "The pages, drawn at random or chosen by hand. The validation pages measure the model after each epoch, and the epoch with the highest mean IU is the model kept. The held-out pages take no part in the training: Step 5 tests the model on them. The other pages train it."
 code = '''
-using Random
-{{?splitBy=random}}drawn_pages = choose_pages(page_xml; validation = {{validationPages}}, held_out = {{heldOutPages}}, rng = Xoshiro({{seed}}));
-{{?splitBy=hand}}{{?validationNames=@default}}{{?pages=@default}}validation_names = ["UBL_Ms758_228v"];
+# Each set's pages, written to pages.json in run_folder and printed
+{{?splitBy=random}}drawn_pages = choose_pages(page_xml; validation = {{validationPages}}, held_out = {{heldOutPages}}, seed = {{seed}}, output = run_folder);
+{{?splitBy=hand}}{{?validationNames=@default}}{{?pages=@default}}validation_names = "UBL_Ms758_228v";
 {{?splitBy=hand}}{{?validationNames=@default}}{{?pages!=@default}}error("Chosen by Hand: name the validation pages under Validation")
-{{?splitBy=hand}}{{?validationNames!=@default}}validation_names = split(raw"{{validationNames}}", r"[,;\s]+"; keepempty = false);
-{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages=@default}}held_out_names = ["UBL_Ms758_229v", "UBL_Ms758_231r"];
-{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages!=@default}}held_out_names = String[];
-{{?splitBy=hand}}{{?heldOutNames!=@default}}held_out_names = split(raw"{{heldOutNames}}", r"[,;\s]+"; keepempty = false);
-{{?splitBy=hand}}{{?trainingNames=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names));
-{{?splitBy=hand}}{{?trainingNames!=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names, training = split(raw"{{trainingNames}}", r"[,;\s]+"; keepempty = false)));
-{{?splitBy=random}}page_seed = {{seed}};
-{{?splitBy=hand}}page_seed = nothing;
-write(joinpath(run_folder, "pages.json"), Seshat.JSON.json(Dict("seed" => page_seed,
-	"pages" => [Dict("page" => basename(page), "set" => string(set)) for set in keys(drawn_pages) for page in drawn_pages[set]])));
-for set in keys(drawn_pages)
-	println(rpad(string(set, ":"), 12), isempty(drawn_pages[set]) ? "none" : join(page_stem.(drawn_pages[set]), ", "))
-end
+{{?splitBy=hand}}{{?validationNames!=@default}}validation_names = raw"{{validationNames}}";
+{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages=@default}}held_out_names = "UBL_Ms758_229v, UBL_Ms758_231r";
+{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages!=@default}}held_out_names = "";
+{{?splitBy=hand}}{{?heldOutNames!=@default}}held_out_names = raw"{{heldOutNames}}";
+{{?splitBy=hand}}{{?trainingNames=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names), output = run_folder);
+{{?splitBy=hand}}{{?trainingNames!=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names, training = raw"{{trainingNames}}"), output = run_folder);
 '''
 
 [[steps.substeps.inputs]]
 id = "splitBy"
 label = "Pages"
 kind = "radio"
-tooltip = "Drawn at Random: numbers of pages, drawn with a seed. Chosen by Hand: the pages named under Validation, Held Out and Training. A layout model learns from whole pages, so the pages, not their lines, are set apart."
+tooltip = "Drawn at Random: numbers of pages, drawn with a seed. Chosen by Hand: the pages named under Validation, Held Out and Training. A line detection model learns from whole pages, so the pages, not their lines, are set apart."
 default = "random"
 
 [[steps.substeps.inputs.options]]
@@ -210,12 +199,8 @@ code = '''
 {{?segmenter=own}}base_name = basename(base_file);
 {{?segmenter!=default|own}}base_file = expanduser(raw"{{segmenter}}");  # a model fine-tuned by Seshat.jl
 {{?segmenter!=default|own}}base_name = basename(base_file);
-base_specification = model_specification(base_file);  # read from the file, without loading its weights
-base_specification.task == "segmentation" || error(base_name, " is a ", base_specification.task, " model: choose a segmentation model.")
-base_model = load_segmenter(base_file);
-base_label = model_record(base_model; source = base_file)["label"];  # kept in the fine-tuned model's metadata
-println(base_name, ": kinds of line ", join(sort(collect(keys(base_model.class_mapping["baselines"]))), ", "),
-	"; kinds of region ", join(sort(collect(keys(base_model.class_mapping["regions"]))), ", "))
+# The model, checked to be a segmentation model, and its label, kept in the fine-tuned model's metadata
+base_model, base_label = load_base_segmenter(base_file; name = base_name);
 '''
 
 [[steps.substeps.inputs]]
@@ -267,13 +252,9 @@ id = "kinds"
 title = "Kinds of Lines and Regions"
 intro = "The kinds of lines and regions of the pages, and the model's classes they are trained as. A model with one kind of line and one kind of region, as the Default Segmentation Model, can take every kind of the pages as its own; or each kind stays as it is, and a kind the model has no class for is given one, or ends the training."
 code = '''
-for (what, kinds) in (("Kinds of line", [l.kind for layout in page_layouts for l in layout.lines]), ("Kinds of region", [r.kind for layout in page_layouts for r in layout.regions]))
-	println(what, ": ", isempty(kinds) ? "none" : join(["$(kind) ($(count(==(kind), kinds)))" for kind in unique(kinds)], ", "))
-end
 {{?merge=model}}layout_merge = model_merge(base_model, page_layouts);  # every kind in the model's one class of each, when it has one only
 {{?merge=keep}}layout_merge = Dict{String, Any}();  # each kind as it is
-renamed = [kind => class for (kind, class) in sort(collect(layout_merge); by = first) if kind != class];
-println(isempty(renamed) ? "Each kind trained as it is." : string("Trained as the model's classes: ", join(["$(kind) as $(class)" for (kind, class) in renamed], ", ")))
+show_kinds(page_layouts; merge = layout_merge)  # the kinds of the pages, how many of each, and the classes they are trained as
 {{?resize=union}}layout_resize = :union;  # a class added for each kind the model lacks
 {{?resize=new}}layout_resize = :new;  # only the kinds of the pages
 {{?resize=fail}}layout_resize = :fail;  # the training stops on a kind the model lacks
@@ -466,31 +447,9 @@ title = "Start"
 runFirst = false
 intro = "Starts the training with the pages of Step 1, the model and kinds of Step 2 and the settings of Step 3, starting again from the base model."
 code = '''
-@isdefined(layout_process) && process_running(layout_process) && error("A training is running: stop it first (Step 4.3).")
-using Serialization
-foreach(rm, filter(isfile, joinpath.(run_folder, ["progress.json", "best.safetensors", "training.log"])))
-layout_keywords = merge(layout_settings, Dict{Symbol, Any}(:merge => layout_merge, :resize => layout_resize, :label => layout_label,
-	:languages => layout_languages, :base_label => base_label));
-serialize(joinpath(run_folder, "training.jls"), (base = base_file, pages = drawn_pages.training, validation = drawn_pages.validation, keywords = layout_keywords));
-training_script = joinpath(run_folder, "train.jl");
-write(training_script, """
-using Seshat, Serialization, Random
-Base.exit_on_sigint(false)  # Stop interrupts the training, which keeps the model of its best epoch so far
-job = deserialize(joinpath(@__DIR__, "training.jls"))
-progress = training_progress(@__DIR__)  # progress.json after each epoch, and best.safetensors, the best model so far
-try
-	fine_tune(load_segmenter(job.base), job.pages; validation = job.validation, job.keywords..., rng = Xoshiro(1), on_epoch = progress)
-	progress(nothing, nothing; state = "finished")
-catch problem
-	progress(nothing, nothing; state = problem isa InterruptException ? "stopped" : "failed", message = sprint(showerror, problem))
-	problem isa InterruptException || rethrow()
-end
-""");
-training_log = joinpath(run_folder, "training.log");
-layout_process = open(training_log, "w") do output
-	run(pipeline(`$(Base.julia_cmd()) --project=$(Base.active_project()) --threads=auto $training_script`; stdout = output, stderr = output); wait = false)
-end;
-println("Training in a Julia process of its own; what it prints goes to ", training_log)
+# In a Julia process of its own, which keeps progress.json after each epoch and best.safetensors, the model of the best epoch so far, in run_folder
+start_training(run_folder, base_file, drawn_pages.training; validation = drawn_pages.validation, layout_settings...,
+	merge = layout_merge, resize = layout_resize, label = layout_label, languages = layout_languages, base_label = base_label);
 '''
 
 [[steps.substeps]]
@@ -501,8 +460,7 @@ runFirst = false
 optionalNote = "The table under this step follows the training by itself: this step's code only prints what the training process has printed."
 intro = "The epochs so far, each with its mean loss on the training pages, its mean IU, pixel accuracy and baseline F1 on the validation pages, the learning rate and its time. The best epoch is highlighted: its model is the one kept."
 code = '''
-foreach(println, last(readlines(training_log), 20))  # the last lines the training has printed
-println(process_running(layout_process) ? "The training is running." : "The training has ended.")
+show_training(run_folder)  # the last lines the training has printed, and whether it is running
 '''
 
 [[steps.substeps.views]]
@@ -518,13 +476,7 @@ runFirst = false
 optionalNote = "The training stops by itself after its last epoch, or once Patience stops it."
 intro = "Stops the training at its next page. The model of the best epoch so far is kept, and Steps 5 and 6 can test and save it."
 code = '''
-if @isdefined(layout_process) && process_running(layout_process)
-	kill(layout_process, Base.SIGINT)  # the training stops at its next page
-	timedwait(() -> !process_running(layout_process), 60.0) === :ok || kill(layout_process)
-	println("Stopped; the model of the best epoch so far is ", joinpath(run_folder, "best.safetensors"))
-else
-	println("No training is running.")
-end
+stop_training(run_folder)  # at its next page, keeping the model of the best epoch so far
 '''
 
 [[steps]]
@@ -595,10 +547,8 @@ title = "Save the Model"
 runFirst = false
 intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Step 3.1 of Transcription and Step 2.1 of this page offer it."
 code = '''
-model_folder = mkpath(expanduser(raw"{{saveFolder}}"));
-tuned_file = joinpath(model_folder, raw"{{modelName}}" * ".safetensors");
-isfile(tuned_file) && error(basename(tuned_file), " is already in ", model_folder, ": give the model another name.")
-cp(joinpath(run_folder, "best.safetensors"), tuned_file);
+# The model of the best epoch, kept by Step 4, saved as name.safetensors
+tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", raw"{{modelName}}");
 # Its row of the table of models, added to PollisATR, shown under this code
 write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_segmenter(tuned_file); name = raw"{{modelName}}", source = tuned_file);
 println("Saved ", tuned_file)

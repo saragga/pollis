@@ -6,7 +6,7 @@
 import { IScaffoldPanelData } from '../common/model.types.js';
 import { buildScaffoldHtml } from './scaffoldParts.js';
 
-/** The page of Fine-Tune a Layout Model, from `data`: its TOML's, with the choices of models PollisATR gives (fineTuneLayout.command.ts). */
+/** The page of Fine-Tune a Line Detection Model, from `data`: its TOML's, with the choices of models PollisATR gives (fineTuneLayout.command.ts). */
 export function getFineTuneLayoutHtml(data: IScaffoldPanelData): string {
-	return buildScaffoldHtml('fineTuneLayout', data, { title: 'Fine-Tune a Layout Model', defaultModel: '' });
+	return buildScaffoldHtml('fineTuneLayout', data, { title: 'Fine-Tune a Line Detection Model', defaultModel: '' });
 }

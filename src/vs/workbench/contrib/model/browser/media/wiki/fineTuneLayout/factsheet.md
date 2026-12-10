@@ -1,8 +1,8 @@
 # Factsheet
 
-Fine-Tune a Layout Model trains segmentation models with `Seshat.jl`, a Julia package for automatic text recognition that reads, runs and trains models in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a); [Kiessling (2025)](#ref-Kie2025a)).
+Fine-Tune a Line Detection Model trains segmentation models with `Seshat.jl`, a Julia package for automatic text recognition that reads, runs and trains models in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a); [Kiessling (2025)](#ref-Kie2025a)).
 
-## The Base Models of Fine-Tune a Layout Model
+## The Base Models of Fine-Tune a Line Detection Model
 
 | Base model | Network | Classes |
 |---|---|---|
@@ -10,7 +10,7 @@ Fine-Tune a Layout Model trains segmentation models with `Seshat.jl`, a Julia pa
 | **Fine-tuned models** | The network of the model they were fine-tuned from, with a class added for each kind added | Those of the model they were fine-tuned from, and those added |
 | **Load** | A `.safetensors` or `.mlmodel` segmentation model in Kraken's format | Its own |
 
-## The Training of a Layout Model in Seshat.jl
+## The Training of a Line Detection Model in Seshat.jl
 
 | Part | As Kraken's `ketos segtrain` |
 |---|---|
@@ -21,7 +21,7 @@ Fine-Tune a Layout Model trains segmentation models with `Seshat.jl`, a Julia pa
 | **Best epoch** | The highest mean IU on the validation pages |
 | **Model saved** | A `.safetensors` file, with Kraken's metadata, that Kraken reads |
 
-## The Files of a Training Run in Fine-Tune a Layout Model
+## The Files of a Training Run in Fine-Tune a Line Detection Model
 
 | File | Written by | Content |
 |---|---|---|
@@ -39,23 +39,25 @@ Fine-Tune a Layout Model trains segmentation models with `Seshat.jl`, a Julia pa
 | `tuned.weights.json` | Step 6 | The saved model's tensors and its row of the table of models |
 | **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name |
 
-## The Example Pages of Fine-Tune a Layout Model
+## The Example Pages of Fine-Tune a Line Detection Model
 
 Left empty, Pages with Their Layout takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their lines, regions and transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the files are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. With Chosen by Hand and the boxes left empty, Step 1.2 sets folio 228v for validation and folios 229v and 231r apart for the test.
 
-## Key Functions of Seshat.jl in Fine-Tune a Layout Model
+## Key Functions of Seshat.jl in Fine-Tune a Line Detection Model
 
 | Function | Task |
 |---|---|
 | `example_document(:leipzig_ms758, folder)` | The example's pages and their files, downloaded the first time |
-| `page_files(path; extensions = (".xml",))`, `read_layout(file)` | The ALTO or PAGE files of a folder, in page order, and the lines and regions of a page, with their kinds |
-| `choose_pages(pages; validation, held_out, rng, sets)` | The pages set apart for training, validation and the test |
-| `model_path(name)`, `load_segmenter(path)` | The file of a published model, downloaded the first time, and a segmentation model read from a file |
+| `layout_pages(path)` | The ALTO or PAGE files of a folder, in page order, the lines and regions of each with their kinds (`read_layout`), and the folder of the run, for Step 1.1 |
+| `choose_pages(pages; validation, held_out, seed, sets, output)` | The pages set apart for training, validation and the test, page names as typed, written to `pages.json`, for Step 1.2 |
+| `model_path(name)`, `load_base_segmenter(path; name)` | The file of a published model, downloaded the first time, and the base model read from a file, refused unless it is a segmentation model, with its label |
 | `model_record(model; source)`, `write_model_summary(path, model; name, source)` | A model's row of the table of models, and its tensors with that row, for Steps 2.1, 2.2 and 6 |
-| `model_merge(model, layouts)` | Every kind of the pages put in the model's one class of each, for Step 2.3 |
+| `model_merge(model, layouts)`, `show_kinds(layouts; merge)` | Every kind of the pages put in the model's one class of each, and the kinds printed with their counts and classes, for Step 2.3 |
 | `fine_tune(model, pages; validation, merge, resize, on_epoch, ...)` | The training: the model of the best epoch, and a report of the epochs |
+| `start_training(folder, base, pages; validation, ...)`, `show_training(folder)`, `stop_training(folder)` | The training in a Julia process of its own, its log, and its stop, for Steps 4.1 to 4.3 |
 | `training_progress(folder)` | A function for `on_epoch` that writes `progress.json` after each epoch and `best.safetensors` after each best one |
 | `compare_layout_models(base, tuned, pages; merge, recognition, output, names)` | The two models measured on the held-out pages, for Step 5 |
+| `save_best_model(folder, models, name)` | The model of the best epoch saved under a name, for Step 6 |
 | `fine_tune_layout(source; ...)` | All the steps in one call |
 
 ## References

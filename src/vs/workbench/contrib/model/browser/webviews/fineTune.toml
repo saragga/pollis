@@ -17,7 +17,7 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.35"
+minimum = "0.1.40"
 
 [[wikis]]
 name = "Overview"
@@ -104,10 +104,8 @@ intro = "A folder of ALTO or PAGE files, or one of them, each beside or one fold
 code = '''
 pages_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
 {{?pages=@default}}example_document(:leipzig_ms758, dirname(pages_path));  # the example's pages and their transcription, downloaded the first time
-page_xml = page_files(pages_path; extensions = (".xml",));
-pages_folder = isdir(pages_path) ? pages_path : dirname(pages_path);
-run_folder = mkpath(joinpath(pages_folder, "fine-tuning"));  # where this run keeps its files
-println(length(page_xml), " transcribed pages: ", join(page_stem.(page_xml), ", "))
+# The page files, and the folder fine-tuning beside them, where this run keeps its files
+page_xml, run_folder = line_pages(pages_path);
 '''
 
 [[steps.substeps.inputs]]
@@ -129,25 +127,17 @@ id = "split"
 title = "Training, Validation and Held-Out Lines"
 intro = "The transcribed lines of the pages, drawn at random or chosen by hand. The validation lines measure the error rates after each epoch, and the epoch with the lowest is the model kept. The held-out lines take no part in the training: Step 5 tests the model on them. The other lines train it."
 code = '''
-using Random
-# Each line a pair of its page file and its number on the page, among the lines with a transcription
-{{?splitBy=random}}drawn_lines = draw_lines(page_xml; validation = {{validationShare}} / 100, held_out = {{heldOutShare}} / 100, rng = Xoshiro({{seed}}));
-{{?splitBy=hand}}{{?validationLines=@default}}{{?pages=@default}}validation_entries = ["UBL_Ms758_230r"];
+# Each line a pair of its page file and its number on the page, among the lines with a transcription; the sets written to lines.json in run_folder and printed
+{{?splitBy=random}}drawn_lines = draw_lines(page_xml; validation = {{validationShare}} / 100, held_out = {{heldOutShare}} / 100, seed = {{seed}}, output = run_folder);
+{{?splitBy=hand}}{{?validationLines=@default}}{{?pages=@default}}validation_entries = "UBL_Ms758_230r";
 {{?splitBy=hand}}{{?validationLines=@default}}{{?pages!=@default}}error("Chosen by Hand: name the validation pages or lines under Validation")
-{{?splitBy=hand}}{{?validationLines!=@default}}validation_entries = split(raw"{{validationLines}}", r"[,;\s]+"; keepempty = false);
-{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages=@default}}held_out_entries = ["UBL_Ms758_230v", "UBL_Ms758_231r"];
-{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages!=@default}}held_out_entries = String[];
-{{?splitBy=hand}}{{?heldOutLines!=@default}}held_out_entries = split(raw"{{heldOutLines}}", r"[,;\s]+"; keepempty = false);
+{{?splitBy=hand}}{{?validationLines!=@default}}validation_entries = raw"{{validationLines}}";
+{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages=@default}}held_out_entries = "UBL_Ms758_230v, UBL_Ms758_231r";
+{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages!=@default}}held_out_entries = "";
+{{?splitBy=hand}}{{?heldOutLines!=@default}}held_out_entries = raw"{{heldOutLines}}";
 {{?splitBy=hand}}{{?trainingLines=@default}}training_entries = nothing;  # the lines in no other set
-{{?splitBy=hand}}{{?trainingLines!=@default}}training_entries = split(raw"{{trainingLines}}", r"[,;\s]+"; keepempty = false);
-{{?splitBy=hand}}drawn_lines = choose_lines(page_xml; validation = validation_entries, held_out = held_out_entries, training = training_entries);
-{{?splitBy=random}}line_seed = {{seed}};
-{{?splitBy=hand}}line_seed = nothing;
-write(joinpath(run_folder, "lines.json"), Seshat.JSON.json(Dict("seed" => line_seed, "lines" =>
-	[Dict("page" => basename(page), "line" => line, "set" => string(set)) for set in keys(drawn_lines) for (page, line) in drawn_lines[set]])));
-println(sum(length, drawn_lines), " transcribed lines", line_seed === nothing ? ", chosen by hand: " : ", drawn at random: ",
-	length(drawn_lines.training), " to train on, ", length(drawn_lines.validation), " to validate on, ", length(drawn_lines.held_out), " held out")
-println("Held out, by page: ", join(["$(page_stem(file)) $(count(line -> first(line) == file, drawn_lines.held_out))" for file in page_xml], ", "))
+{{?splitBy=hand}}{{?trainingLines!=@default}}training_entries = raw"{{trainingLines}}";
+{{?splitBy=hand}}drawn_lines = choose_lines(page_xml; validation = validation_entries, held_out = held_out_entries, training = training_entries, output = run_folder);
 '''
 
 [[steps.substeps.inputs]]
@@ -231,9 +221,7 @@ code = '''
 {{?recogniser=own}}base_name = basename(base_file);
 {{?recogniser!=catmus|ppocr|catmusPrint|paddleocr|own}}base_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
 {{?recogniser!=catmus|ppocr|catmusPrint|paddleocr|own}}base_name = basename(base_file);
-base_specification = model_specification(base_file);  # read from the file, without loading its weights
-println(base_name, ": a ", base_specification.task, " model (", base_specification.architecture, "), in ", basename(base_file))
-base_model = load_model(base_file);
+base_model = load_base_recogniser(base_file; name = base_name);  # an error for a model that finds lines, not text
 '''
 
 [[steps.substeps.inputs]]
@@ -550,30 +538,9 @@ title = "Start"
 runFirst = false
 intro = "Starts the training with the lines of Step 1, the model of Step 2 and the settings of Step 3, starting again from the base model."
 code = '''
-@isdefined(training_process) && process_running(training_process) && error("A training is running: stop it first (Step 4.3).")
-using Serialization
-foreach(rm, filter(isfile, joinpath.(run_folder, ["progress.json", "best.safetensors", "training.log"])))
-training_keywords = merge(training_settings, Dict{Symbol, Any}(:resize => training_resize, :label => training_label, :languages => training_languages));
-serialize(joinpath(run_folder, "training.jls"), (base = base_file, lines = drawn_lines.training, validation = drawn_lines.validation, keywords = training_keywords));
-training_script = joinpath(run_folder, "train.jl");
-write(training_script, """
-using Seshat, Serialization, Random
-Base.exit_on_sigint(false)  # Stop interrupts the training, which keeps the model of its best epoch so far
-job = deserialize(joinpath(@__DIR__, "training.jls"))
-progress = training_progress(@__DIR__)  # progress.json after each epoch, and best.safetensors, the best model so far
-try
-	fine_tune(load_model(job.base), job.lines; validation = job.validation, job.keywords..., rng = Xoshiro(1), on_epoch = progress)
-	progress(nothing, nothing; state = "finished")
-catch problem
-	progress(nothing, nothing; state = problem isa InterruptException ? "stopped" : "failed", message = sprint(showerror, problem))
-	problem isa InterruptException || rethrow()
-end
-""");
-training_log = joinpath(run_folder, "training.log");
-training_process = open(training_log, "w") do output
-	run(pipeline(`$(Base.julia_cmd()) --project=$(Base.active_project()) --threads=auto $training_script`; stdout = output, stderr = output); wait = false)
-end;
-println("Training in a Julia process of its own; what it prints goes to ", training_log)
+# In a Julia process of its own, which keeps progress.json after each epoch and best.safetensors, the model of the best epoch so far, in run_folder
+start_training(run_folder, base_file, drawn_lines.training; validation = drawn_lines.validation, training_settings...,
+	resize = training_resize, label = training_label, languages = training_languages);
 '''
 
 [[steps.substeps]]
@@ -584,8 +551,7 @@ runFirst = false
 optionalNote = "The table under this step follows the training by itself: this step's code only prints what the training process has printed."
 intro = "The epochs so far, each with its mean loss on the training lines, its character and word error rates (CER and WER) on the validation lines, the learning rate and its time. The best epoch is highlighted: its model is the one kept."
 code = '''
-foreach(println, last(readlines(training_log), 20))  # the last lines the training has printed
-println(process_running(training_process) ? "The training is running." : "The training has ended.")
+show_training(run_folder)  # the last lines the training has printed, and whether it is running
 '''
 
 [[steps.substeps.views]]
@@ -601,13 +567,7 @@ runFirst = false
 optionalNote = "The training stops by itself after its last epoch."
 intro = "Stops the training at its next step. The model of the best epoch so far is kept, and Steps 5 and 6 can test and save it."
 code = '''
-if @isdefined(training_process) && process_running(training_process)
-	kill(training_process, Base.SIGINT)  # the training stops at its next step
-	timedwait(() -> !process_running(training_process), 60.0) === :ok || kill(training_process)
-	println("Stopped; the model of the best epoch so far is ", joinpath(run_folder, "best.safetensors"))
-else
-	println("No training is running.")
-end
+stop_training(run_folder)  # at its next step, keeping the model of the best epoch so far
 '''
 
 [[steps]]
@@ -621,25 +581,9 @@ intro = "Reads the held-out lines with the base model and with the model of the 
 code = '''
 isempty(drawn_lines.held_out) && error("Step 1.2 holds out no line: give Held-Out Lines a share, and train again.")
 tuned_model = load_model(joinpath(run_folder, "best.safetensors"));  # the model of the best epoch, kept by Step 4
-held_out_files = unique(first.(drawn_lines.held_out));  # the pages with held-out lines
-# The held-out lines of each page, by their numbers on the page
-test_lines = Dict(page_stem(read_page(file).image) => [line for (page, line) in drawn_lines.held_out if page == file] for file in held_out_files);
-held_out_only(reading) = Dict(page => texts[test_lines[page]] for (page, texts) in reading);
-test_truth = held_out_only(page_readings(held_out_files));
-test_systems = Pair{String, Any}[];
-add_reading!(test_systems, base_name, held_out_only(model_readings(base_model, held_out_files)));
-add_reading!(test_systems, string(base_name, ", fine-tuned"), held_out_only(model_readings(tuned_model, held_out_files)));
-compare_systems(joinpath(run_folder, "test.systems.json"), test_systems, test_truth);  # shown under this code
-# The lines with fewer or more character errors after the fine-tuning, the most improved first
-base_read, tuned_read = last(test_systems[1]), last(test_systems[2]);
-changed_lines = [(page, n, error_rates(base_read[page][n], text).character_errors, error_rates(tuned_read[page][n], text).character_errors)
-	for (page, texts) in test_truth for (n, text) in enumerate(texts)];
-filter!(line -> line[3] != line[4], changed_lines);
-println("\n", count(line -> line[4] < line[3], changed_lines), " lines read better, ", count(line -> line[4] > line[3], changed_lines), " worse")
-for (page, n, before, after) in sort(changed_lines; by = line -> line[4] - line[3])
-	println("\n", page, ", line ", test_lines[page][n], ": ", before, " -> ", after, " character errors")
-	println("  Base:        ", base_read[page][n], "\n  Fine-tuned:  ", tuned_read[page][n], "\n  Transcribed: ", test_truth[page][n])
-end
+# Both models read the held-out lines: their error rates, written to test.systems.json and shown under this code,
+# then the 10 lines read better and the 10 read worse after the fine-tuning
+compare_recognition_models(base_model, tuned_model, drawn_lines.held_out; names = (base_name, string(base_name, ", fine-tuned")), output = run_folder);
 '''
 
 [[steps.views]]
@@ -653,12 +597,9 @@ title = "Save the Model"
 runFirst = false
 intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcription offers it in Step 4.1, and this page in Step 2.1. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads."
 code = '''
-model_folder = mkpath(expanduser(raw"{{saveFolder}}"));
-saved_model = load_model(joinpath(run_folder, "best.safetensors"));  # the model of the best epoch, kept by Step 4
-# name.safetensors; a model of PaddlePaddle's in a folder of its own, name/model.safetensors with its two configuration files
-tuned_file = model_save_path(model_folder, raw"{{modelName}}", saved_model);
-ispath(tuned_file) && error(relpath(tuned_file, model_folder), " is already in ", model_folder, ": give the model another name.")
-save_model(tuned_file, saved_model);
+# The model of the best epoch, kept by Step 4, saved as name.safetensors; a model of PaddlePaddle's in a folder of its own,
+# name/model.safetensors with its two configuration files
+tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", raw"{{modelName}}");
 # Its row of the table of models, added to PollisATR, shown under this code
 write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned_file); name = raw"{{modelName}}", source = tuned_file);
 println("Saved ", tuned_file)

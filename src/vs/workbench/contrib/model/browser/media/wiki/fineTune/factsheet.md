@@ -38,16 +38,15 @@ Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231
 | Function | Task |
 |---|---|
 | `example_document(:leipzig_ms758, folder)` | The example's pages and transcription, downloaded the first time |
-| `page_files(path; extensions = (".xml",))` | The ALTO or PAGE files of a folder, in page order |
-| `model_path(name)`, `load_model(path)` | The file of a published model, downloaded the first time, and a recognition model read from a file |
+| `line_pages(path)` | The ALTO or PAGE files of a folder, in page order, and the folder `fine-tuning` beside them, for Step 1.1 |
+| `draw_lines(pages; validation, held_out, seed, output)`, `choose_lines(pages; validation, held_out, training, output)` | The transcribed lines drawn at random or chosen by hand, the names as typed, each set written to `lines.json`, for Step 1.2 |
+| `model_path(name)`, `load_base_recogniser(path; name)` | The file of a published model, downloaded the first time, and the recognition model read from a file, any other kind of model refused, for Step 2.1 |
 | `write_model_summary(path, model; name, source)` | A model's tensors and its row of the table of models, for Steps 2.2 and 6 |
 | `missing_characters(model, pages)` | The characters of the training texts the model has no label for, for Step 2.3 |
-| `fine_tune(model, pages; validation, on_epoch, ...)` | The training: the model of the best epoch, and a report of the epochs |
-| `training_progress(folder)` | A function for `on_epoch` that writes `progress.json` after each epoch and `best.safetensors` after each best one |
-| `model_save_path(folder, name, model)`, `save_model(path, model)` | Where Step 6 saves the model, `name.safetensors` or, for PaddlePaddle's, `name/model.safetensors`, and its saving |
-| `model_readings(model, pages)`, `page_readings(pages)` | What a model reads on each line of the pages, and their transcription, for Step 5 |
-| `add_reading!(readings, name, reading)`, `compare_systems(path, readings, truth)` | The readings compared: their error rates, printed and written for Error Rates by System |
-| `error_rates(read, truth)` | The character and word error rates of a text, with the numbers of errors |
+| `start_training(folder, base, lines; validation, ...)` | The training of Step 4.1, in a Julia process of its own: `fine_tune` with `training_progress(folder)`, which writes `progress.json` after each epoch and `best.safetensors` after each best one |
+| `show_training(folder)`, `stop_training(folder)` | The last lines the training has printed, and the training stopped at its next step, for Steps 4.2 and 4.3 |
+| `compare_recognition_models(base, tuned, held_out; names, output)` | The two models on the held-out lines, for Step 5: their error rates, printed and written for Error Rates by System, and the lines read better and worse |
+| `save_best_model(run_folder, folder, name)` | The model of the best epoch saved for Step 6, as `name.safetensors` or, for PaddlePaddle's, `name/model.safetensors`; a name taken is refused |
 
 ## References
 
