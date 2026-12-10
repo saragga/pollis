@@ -1332,8 +1332,8 @@ MenuRegistry.appendMenuItem(ADRSubmenuId, {
 
 // ===================================================
 // SUBMENU: ACCESS FILES
-// The formats by kind, one group each: tables, sound and voice, music, and Life Sciences, a submenu
-// of its own for the many formats of medicine and biology.
+// The formats by kind: tables, read now, and two submenus of formats to come, Audio, Music and Speech, and Life
+// Sciences, for the many formats of medicine and biology.
 // ===================================================
 
 /** The precondition of a format not built yet: never met, so the menu shows it greyed out. */
@@ -1358,33 +1358,47 @@ MenuRegistry.appendMenuItem(CONNSubmenuId, {
 	order: 4,
 });  // DuckDB.jl + JSON.jl
 
+// Access Data Files > Audio, Music and Speech: recordings, scores, and the annotations of speech recordings
+const AudioMusicSpeechSubmenuId = new MenuId('menubarAudioMusicSpeechSubmenu');
+MenuRegistry.appendMenuItem(CONNSubmenuId, {
+	group: '6_fields',
+	submenu: AudioMusicSpeechSubmenuId,
+	title: localize('conn.audioMusicSpeech', 'Audio, Music and Speech'),
+	order: 1,
+});
+
 // Access Data Files > Life Sciences: a few of the most common formats of each family, the rest to come with the toolboxes
 // of their fields, which can add theirs to this submenu
 const LifeSciencesSubmenuId = new MenuId('menubarLifeSciencesSubmenu');
 MenuRegistry.appendMenuItem(CONNSubmenuId, {
-	group: '6_life',
+	group: '6_fields',
 	submenu: LifeSciencesSubmenuId,
 	title: localize('conn.lifeSciences', 'Life Sciences'),
-	order: 1,
+	order: 2,
 });
 
 // The formats not built yet, greyed out in their groups, after those Pollis reads
 const FORMATS_TO_COME: readonly { readonly menu: MenuId; readonly group: string; readonly first: number; readonly items: readonly { readonly id: string; readonly title: string }[] }[] = [
 	{
-		// Recordings: sound in general, and the formats of voice
-		menu: CONNSubmenuId, group: '4_sound', first: 1, items: [
+		// Audio: recorded sound, voice included
+		menu: AudioMusicSpeechSubmenuId, group: '1_audio', first: 1, items: [
 			{ id: 'chiara.explore.conn.wav', title: localize('conn.wav', 'WAV Files') },
 			{ id: 'chiara.explore.conn.mp3', title: localize('conn.mp3', 'MP3 Files') },
 			{ id: 'chiara.explore.conn.m4a', title: localize('conn.m4a', 'M4A Files') },
 			{ id: 'chiara.explore.conn.opus', title: localize('conn.opus', 'Opus Files') },
-			{ id: 'chiara.explore.conn.textgrid', title: localize('conn.textgrid', 'Praat TextGrids') },
 		]
 	},
 	{
-		// Scores: written notes rather than recorded sound
-		menu: CONNSubmenuId, group: '5_music', first: 1, items: [
+		// Music: scores, written notes rather than recorded sound
+		menu: AudioMusicSpeechSubmenuId, group: '2_music', first: 1, items: [
 			{ id: 'chiara.explore.conn.midi', title: localize('conn.midi', 'MIDI Files') },
 			{ id: 'chiara.explore.conn.musicxml', title: localize('conn.musicxml', 'MusicXML Files') },
+		]
+	},
+	{
+		// Speech: the annotations of speech recordings
+		menu: AudioMusicSpeechSubmenuId, group: '3_speech', first: 1, items: [
+			{ id: 'chiara.explore.conn.textgrid', title: localize('conn.textgrid', 'Praat TextGrids') },
 		]
 	},
 	{
