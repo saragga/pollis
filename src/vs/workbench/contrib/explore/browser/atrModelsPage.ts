@@ -488,7 +488,8 @@ function knownModels(): IKnownModel[] {
 	const kotenLanguages = [localize('atrModels.classicalJapanese', "Classical Japanese")];
 	const kotenLanguagesHint = localize('atrModels.kotenLanguages', "Classical Japanese. Japanese editions of Classical Chinese texts make up about 1.5% of its training images; the National Diet Library describes it as for Chinese books too, but its own example of one has misreadings");
 	const kotenScript = localize('atrModels.kotenScript', "Kanji, Hiragana, Katakana");
-	const kotenMaterial = localize('atrModels.kotenMaterial', "Written in kuzushiji, the cursive forms of kanji and kana");
+	const kotenMaterial = localize('atrModels.kotenMaterial', "Manuscript, Kuzushiji and Print (woodblock)");
+	const kotenMaterialHint = localize('atrModels.kotenMaterialHint', "Kuzushiji, the cursive forms of kanji and kana, in which Japanese was written by hand and printed from woodblocks for over a thousand years. Schools stopped teaching it after the reform of 1900, which kept one form for each kana, so most Japanese readers today cannot read pre-modern books, letters and records without training in palaeography");
 	const kotenPeriod = localize('atrModels.kotenPeriod', "To the end of the Edo period (1868)");
 	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku, Japan's National Library classical texts");
 	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for its recognition model, and the scripts of its 18,709
@@ -601,7 +602,8 @@ function knownModels(): IKnownModel[] {
 			folder: 'ndlocr-lite',
 			kind: 'recognition',
 			name: 'NDLOCR-Lite',
-			material: print,
+			material: localize('atrModels.printAndHandwriting', "Print and Handwriting"),
+			period: localize('atrModels.ndlocrPeriod', "From the end of the Edo period (1868) on"),
 			languages: [localize('atrModels.japanese', "Japanese")],
 			script: localize('atrModels.ndlocrScript', "Kanji, Hiragana, Katakana, Latin"),
 			source: localize('atrModels.ndl', "National Diet Library"),
@@ -634,8 +636,8 @@ function knownModels(): IKnownModel[] {
 			name: 'NDLkotenOCR-Lite Layout',
 			title: 'NDLkotenOCR-Lite',
 			linesAs: 'boxes',
-			material: manuscriptAndPrint,
-			materialHint: kotenMaterial,
+			material: kotenMaterial,
+			materialHint: kotenMaterialHint,
 			languages: kotenLanguages,
 			languagesHint: kotenLanguagesHint,
 			script: kotenScript,
@@ -667,8 +669,8 @@ function knownModels(): IKnownModel[] {
 			folder: 'ndlkotenocr-lite',
 			kind: 'recognition',
 			name: 'NDLkotenOCR-Lite',
-			material: manuscriptAndPrint,
-			materialHint: kotenMaterial,
+			material: kotenMaterial,
+			materialHint: kotenMaterialHint,
 			languages: kotenLanguages,
 			languagesHint: kotenLanguagesHint,
 			script: kotenScript,
