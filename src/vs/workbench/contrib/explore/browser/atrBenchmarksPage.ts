@@ -18,6 +18,7 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { ATR_BENCHMARKS_COMMAND_ID, ATR_TASKS, IAtrBenchmark, IAtrBenchmarkTables, IAtrLeaderboard, IAtrMetric } from '../../compose/common/atrBenchmarks.js';
+import { compareCss } from '../../compose/browser/compareShared.js';
 import { citedAuthors, IReference, ReferenceLibrary } from '../../model/browser/common/referenceLibrary.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
@@ -71,6 +72,8 @@ function rowTexts() {
 		lowerBetter: localize('atrBenchmarks.lowerBetter', "{0}: {1}; lower is better"),
 		higherBetter: localize('atrBenchmarks.higherBetter', "{0}: {1}; higher is better"),
 		count: localize('atrBenchmarks.languageCount', "{0} languages"),
+		abbreviation: localize('atrBenchmarks.abbreviation', "{0} = {1}"),
+		legend: localize('atrBenchmarks.legend', "Abbreviations: {0}."),
 	};
 }
 type RowTexts = ReturnType<typeof rowTexts>;
@@ -96,7 +99,32 @@ function tagsCell(values: readonly string[] | null, note: string | undefined, co
 	return { tags: values.map(value => ({ value })), ...(note ? { hint: note } : {}) };
 }
 
-/** A metric by its abbreviation, the pointer on it saying what it is and which way is better. */
+/** A metric as the page writes it: by its abbreviation when it is well known, as CER, otherwise by its name. */
+function metricLabel(metric: IAtrMetric): string {
+	return metric.well_known ? metric.abbreviation : metric.name;
+}
+
+/** The metrics of `ids` as the page writes them, one after another. */
+function metricLabels(ids: readonly string[], metrics: ReadonlyMap<string, IAtrMetric>): string {
+	return ids.map(id => {
+		const metric = metrics.get(id);
+		return metric ? metricLabel(metric) : id;
+	}).join(', ');
+}
+
+/** What the metrics shown by their abbreviations stand for, said under the leaderboards. */
+function metricLegend(tables: IAtrBenchmarkTables, metrics: ReadonlyMap<string, IAtrMetric>, text: RowTexts): string | undefined {
+	const used = new Set(tables.leaderboards.flatMap(leaderboard => [...leaderboard.metrics, leaderboard.ranked_by]));
+	const known = [...metrics.values()].filter(metric => metric.well_known && used.has(metric.id));
+	return known.length ? text.legend.replace('{0}', known.map(metric => text.abbreviation.replace('{0}', metric.abbreviation).replace('{1}', metric.name)).join('; ')) : undefined;
+}
+
+/** A value kept on one line: its spaces made non-breaking, and no break at a dash, as in 1623\u20132012. */
+function oneLine(value: string): string {
+	return value.replace(/ /g, '\u00a0').replace(/\u2013/g, '\u2060\u2013\u2060');
+}
+
+/** A metric by its label, the pointer on it saying what it is and which way is better. */
 function metricHint(metric: IAtrMetric, text: RowTexts): string {
 	return (metric.better === 'Lower' ? text.lowerBetter : text.higherBetter).replace('{0}', metric.name).replace('{1}', metric.description);
 }
@@ -115,10 +143,9 @@ function referenceUrl(reference: IReference | undefined): string | undefined {
 function benchmarkRow(benchmark: IAtrBenchmark, leaderboards: readonly IAtrLeaderboard[], metrics: ReadonlyMap<string, IAtrMetric>, papers: ReadonlyMap<string, IReference>, text: RowTexts): ICatalogueRow {
 	const note = (column: string) => benchmark.notes[column];
 	const paper = papers.get(benchmark.reference);
-	const abbreviations = (ids: readonly string[]) => ids.map(id => metrics.get(id)?.abbreviation ?? id).join(', ');
 	const leaderboardLines = leaderboards.map((leaderboard): ICatalogueDetailLine => ({
 		label: leaderboard.track,
-		text: [text.rankedBy.replace('{0}', abbreviations(leaderboard.metrics)).replace('{1}', abbreviations([leaderboard.ranked_by])), leaderboard.status, leaderboard.note].filter(part => part).join('. '),
+		text: [text.rankedBy.replace('{0}', metricLabels(leaderboard.metrics, metrics)).replace('{1}', metricLabels([leaderboard.ranked_by], metrics)), leaderboard.status, leaderboard.note].filter(part => part).join('. '),
 		url: leaderboard.url,
 		urlText: leaderboard.host,
 	}));
@@ -136,7 +163,7 @@ function benchmarkRow(benchmark: IAtrBenchmark, leaderboards: readonly IAtrLeade
 			material: tagsCell(benchmark.material, note('material')),
 			languages: tagsCell(benchmark.languages, note('languages'), text.count),
 			scripts: tagsCell(benchmark.scripts, note('scripts')),
-			period: textCell(benchmark.period, note('period')),
+			period: textCell(benchmark.period === null ? null : oneLine(benchmark.period), note('period')),
 			pages: numberCell(benchmark.pages, note('pages')),
 			testPages: numberCell(benchmark.test_pages, note('test_pages')),
 			lines: numberCell(benchmark.lines, note('lines')),
@@ -173,7 +200,7 @@ function benchmarkRow(benchmark: IAtrBenchmark, leaderboards: readonly IAtrLeade
 function leaderboardRows(tables: IAtrBenchmarkTables, metrics: ReadonlyMap<string, IAtrMetric>, text: RowTexts): ICatalogueOverviewRow[] {
 	const benchmarks = new Map(tables.benchmarks.map(benchmark => [benchmark.id, benchmark] as const));
 	const metricCell = (ids: readonly string[]): ICatalogueCell => ({
-		text: ids.map(id => metrics.get(id)?.abbreviation ?? id).join(', '),
+		text: metricLabels(ids, metrics),
 		hint: ids.map(id => metrics.get(id)).filter((metric): metric is IAtrMetric => !!metric).map(metric => metricHint(metric, text)).join('\n'),
 	});
 	return ATR_TASKS.flatMap(task => {
@@ -193,7 +220,7 @@ function leaderboardRows(tables: IAtrBenchmarkTables, metrics: ReadonlyMap<strin
 						host: { text: leaderboard.host },
 						metrics: metricCell(leaderboard.metrics),
 						rankedBy: metricCell([leaderboard.ranked_by]),
-						status: { text: leaderboard.status },
+						status: { text: oneLine(leaderboard.status) },
 					},
 				};
 			}),
@@ -259,6 +286,7 @@ async function openAtrBenchmarksPage(accessor: ServicesAccessor): Promise<void> 
 			command: 'state',
 			rows: tables.benchmarks.map(benchmark => benchmarkRow(benchmark, tables.leaderboards.filter(leaderboard => leaderboard.benchmark === benchmark.id), metrics, papers, text)),
 			overview: leaderboardRows(tables, metrics, text),
+			overviewLegend: metricLegend(tables, metrics, text),
 			summary: localize('atrBenchmarks.summary', "{0} leaderboards, {1} metrics", tables.leaderboards.length, tables.metrics.length),
 			countHint: joinPath(userHome, '.pollis', 'atr', 'PollisATR.duckdb').fsPath,
 		});
@@ -281,14 +309,17 @@ async function openAtrBenchmarksPage(accessor: ServicesAccessor): Promise<void> 
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = localize('atrBenchmarks.intro', "Benchmarks on which models of automatic text recognition are scored, for line detection, recognition, layout, document parsing and map text, and their leaderboards. A name opens its source; Expand shows its data, leaderboards and papers.");
+	const intro = localize('atrBenchmarks.intro', "Benchmarks on which models of automatic text recognition are scored, for line detection, recognition, document parsing and map text, and their leaderboards. A name opens its source; Expand shows its data, leaderboards and papers.");
 	return buildCatalogueHtml({
 		title: localize('atrBenchmarks.title', "ATR Benchmarks"),
 		omitPoweredBy: true,
 		introHtml: htmlEsc(intro),
-		extraCss: `
+		extraCss: `${compareCss}
 		.container { max-width: none; }
-		div.catalogue { margin-bottom: 32px; }`,
+		div.catalogue { margin-bottom: 32px; }
+		/* The benchmarks centred in their columns, as the models of ATR Models; headings and tags on one line */
+		.catalogue table:not(.overview) thead th, .catalogue table:not(.overview) thead th.number, .catalogue tr.catalogueRow td, .catalogue tr.catalogueRow td.number { text-align: center; }
+		.catalogue th, .catalogue button.tag { white-space: nowrap; }`,
 		rows,
 		sortColumn: 'name',
 		overview: {
@@ -297,7 +328,7 @@ function pageHtml(rows: number): string {
 				{ id: 'track', label: localize('atrBenchmarks.track', "Leaderboard"), hint: localize('atrBenchmarks.trackHint', "The leaderboard, or its track, a link to where it is"), kind: 'title' },
 				{ id: 'benchmark', label: localize('atrBenchmarks.benchmark', "Benchmark"), hint: localize('atrBenchmarks.benchmarkHint', "The benchmark it ranks models on; a click shows it in the table below") },
 				{ id: 'host', label: localize('atrBenchmarks.host', "Host"), hint: localize('atrBenchmarks.hostHint', "Where it is: an article, a competition's site, the Robust Reading Competition site, GitHub or a project's site") },
-				{ id: 'metrics', label: localize('atrBenchmarks.metrics', "Metrics"), hint: localize('atrBenchmarks.metricsHint', "The measures it gives; the pointer on them says what each is and which way is better") },
+				{ id: 'metrics', label: localize('atrBenchmarks.metrics', "Metrics"), hint: localize('atrBenchmarks.metricsHint', "The measures it gives, by their names, or by their abbreviations when they are well known, explained under the table; the pointer on them says what each is and which way is better") },
 				{ id: 'rankedBy', label: localize('atrBenchmarks.rankedBy', "Ranked By"), hint: localize('atrBenchmarks.rankedByHint', "The measure it ranks models by") },
 				{ id: 'status', label: localize('atrBenchmarks.status', "Status"), hint: localize('atrBenchmarks.statusHint', "Live: kept up to date, or open to new entries; Closed: the final results of a competition; Published Table: a table of an article") },
 			],
@@ -309,7 +340,7 @@ function pageHtml(rows: number): string {
 		filters: [{ id: 'benchmark', label: localize('atrBenchmarks.benchmarkFilter', "Benchmark"), hint: localize('atrBenchmarks.benchmarkFilterHint', "The benchmark's name") }],
 		columns: [
 			{ id: 'name', label: localize('atrBenchmarks.name', "Name"), hint: localize('atrBenchmarks.nameHint', "The benchmark's name, a link to its source"), kind: 'title' },
-			{ id: 'tasks', label: localize('atrBenchmarks.tasks', "Task"), hint: localize('atrBenchmarks.tasksHint', "What it scores: Line Detection, finding the lines of a page; Recognition, reading them; Layout, finding the regions of a page; Document Parsing, reading a whole page with its formulas, tables and reading order; Map Text, finding and reading the words of maps"), filter: true },
+			{ id: 'tasks', label: localize('atrBenchmarks.tasks', "Task"), hint: localize('atrBenchmarks.tasksHint', "What it scores: Line Detection, finding the lines of a page; Recognition, reading them; Document Parsing, reading a whole page, from the regions found on it, their kinds and reading order, to its text, formulas and tables; Map Text, finding and reading the words of maps"), filter: true },
 			{ id: 'material', label: localize('atrBenchmarks.material', "Material"), hint: localize('atrBenchmarks.materialHint', "Handwritten, Printed, Born-Digital (pages made by computer) or Maps"), filter: true },
 			{ id: 'languages', label: localize('atrBenchmarks.languages', "Languages"), hint: localize('atrBenchmarks.languagesHint', "The languages of its pages; a dash where its sources do not name them"), filter: true },
 			{ id: 'scripts', label: localize('atrBenchmarks.scripts', "Scripts"), hint: localize('atrBenchmarks.scriptsHint', "The scripts of its pages, by the names of the Scripts overview of ATR Models; a dash where its sources do not name them"), filter: true },

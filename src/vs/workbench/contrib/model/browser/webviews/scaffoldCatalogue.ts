@@ -143,6 +143,8 @@ export interface ICatalogueState {
 	readonly error?: string;
 	/** The rows of the overview, for a catalogue that has one. */
 	readonly overview?: readonly ICatalogueOverviewRow[];
+	/** Said under the overview's table: what the abbreviations in it stand for, say. */
+	readonly overviewLegend?: string;
 }
 
 /**
@@ -202,7 +204,7 @@ export interface ICataloguePage {
 }
 
 const CATALOGUE_CSS = `
-		.catalogue button.link, .pager button.link { color: var(--vscode-textLink-foreground); cursor: pointer; background: none; border: none; padding: 0; font: inherit; }
+		.catalogue button.link, .pager button.link { color: var(--vscode-textLink-foreground); cursor: pointer; background: none; border: none; padding: 0; font: inherit; text-align: inherit; }
 		.catalogue button.link:hover, .pager button.link:hover { text-decoration: underline; }
 		.pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); }
 		.pager button.link:disabled { color: var(--vscode-disabledForeground); cursor: default; text-decoration: none; }
@@ -250,6 +252,7 @@ const CATALOGUE_CSS = `
 		.catalogue .details .detailLine { margin-bottom: 4px; }
 		/* The overview: headings of its groups of rows, the rows under a row once it is opened, and the button that opens it */
 		.catalogue table.overview { margin-top: 0; }
+		.catalogue .overviewLegend { font-size: 12px; color: var(--vscode-descriptionForeground); margin: 12px 0 0 0; }
 		.catalogue tr.overviewHeading td { font-weight: 600; font-size: 12px; padding-top: 14px; }
 		.catalogue tr.overviewHeading.sub td { padding-left: 20px; color: var(--vscode-descriptionForeground); }
 		.catalogue tr.overviewRow td.titleCell { padding-left: 28px; font-size: 12px; }
@@ -768,6 +771,11 @@ const CATALOGUE_JS = `
 		catalogue = message.rows || [];
 		overview = message.overview || [];
 		drawOverview();
+		const legend = document.getElementById('overviewLegend');
+		if (legend) {
+			legend.textContent = message.overviewLegend || '';
+			legend.hidden = !message.overviewLegend;
+		}
 		TABLE.summary = message.summary || '';
 		document.getElementById('count').title = message.countHint || '';
 		// Rows no longer there are no longer picked
@@ -847,6 +855,7 @@ ${CATALOGUE_CSS}`,
 				<thead id="overviewHead"></thead>
 				<tbody id="overviewRows"></tbody>
 			</table>
+			<p class="overviewLegend" id="overviewLegend" hidden></p>
 		</div>
 	</div>
 	<div class="illus-section" id="tableSection">

@@ -12,7 +12,7 @@
 export const ATR_BENCHMARKS_COMMAND_ID = '_pollis.atr.benchmarks';
 
 /** The tasks of the benchmarks and leaderboards, in the order the page groups them. */
-export const ATR_TASKS = ['Line Detection', 'Recognition', 'Layout', 'Document Parsing', 'Map Text'] as const;
+export const ATR_TASKS = ['Line Detection', 'Recognition', 'Document Parsing', 'Map Text'] as const;
 
 /** A row of PollisATR.benchmarks: a benchmark, what it holds and how a model is scored on it. */
 export interface IAtrBenchmark {
@@ -84,6 +84,8 @@ export interface IAtrMetric {
 	readonly description: string;
 	/** Lower or Higher. */
 	readonly better: string;
+	/** Whether it is known well enough to be shown by its abbreviation, as CER; otherwise it is shown by its name. */
+	readonly well_known: boolean;
 	/** The key in PollisReferences of the work that defines it, or of the benchmark that uses it. */
 	readonly reference: string | null;
 }
@@ -107,15 +109,15 @@ export const ATR_BENCHMARK_COLUMNS = {
 		reference: 'VARCHAR', note: 'VARCHAR',
 	},
 	metrics: {
-		id: 'VARCHAR PRIMARY KEY', name: 'VARCHAR', abbreviation: 'VARCHAR', description: 'VARCHAR', better: 'VARCHAR', reference: 'VARCHAR',
+		id: 'VARCHAR PRIMARY KEY', name: 'VARCHAR', abbreviation: 'VARCHAR', description: 'VARCHAR', better: 'VARCHAR', well_known: 'BOOLEAN', reference: 'VARCHAR',
 	},
 } as const;
 
 /** What each table holds, as its comment in the database says. */
 export const ATR_BENCHMARK_COMMENTS = {
-	benchmarks: 'The benchmarks of automatic text recognition on which models are scored, one row each, written by Pollis from its sources each time it opens PollisATR: its name and site, its tasks (Line Detection, Recognition, Layout, Document Parsing, Map Text), material, languages, scripts and period, its pages, test pages, lines, images and document types, what is annotated on its pages, the size of its data in gigabytes, its licence, the year and the key in PollisReferences of the work that describes it, where its data is, whether the annotations of its test pages are published, whether a model is scored locally or by submission, what it holds, and notes on these values (JSON, by column).',
+	benchmarks: 'The benchmarks of automatic text recognition on which models are scored, one row each, written by Pollis from its sources each time it opens PollisATR: its name and site, its tasks (Line Detection, Recognition, Document Parsing, Map Text), material, languages, scripts and period, its pages, test pages, lines, images and document types, what is annotated on its pages, the size of its data in gigabytes, its licence, the year and the key in PollisReferences of the work that describes it, where its data is, whether the annotations of its test pages are published, whether a model is scored locally or by submission, what it holds, and notes on these values (JSON, by column).',
 	leaderboards: 'The leaderboards of the benchmarks, one row each: its benchmark (benchmarks.id), task, track, link and host, the metrics it gives and the one it ranks by (metrics.id), its status (Live, Closed or Published Table), the key in PollisReferences of the work that describes it, and a note.',
-	metrics: 'The metrics the leaderboards give, one row each: its name, abbreviation and description, whether a Lower or a Higher value is better, and the key in PollisReferences of the work that defines it or of the benchmark that uses it.',
+	metrics: 'The metrics the leaderboards give, one row each: its name, abbreviation and description, whether a Lower or a Higher value is better, whether it is known well enough to be shown by its abbreviation, and the key in PollisReferences of the work that defines it or of the benchmark that uses it.',
 } as const;
 
 /** The benchmarks, by name. */
@@ -184,7 +186,7 @@ export const ATR_BENCHMARKS: readonly IAtrBenchmark[] = [
 	},
 	{
 		// Ouyang et al. (2025); its README on GitHub; its data on Hugging Face
-		id: 'omnidocbench', name: 'OmniDocBench', url: 'https://github.com/opendatalab/OmniDocBench', tasks: ['Layout', 'Document Parsing'], material: ['Printed', 'Handwritten'],
+		id: 'omnidocbench', name: 'OmniDocBench', url: 'https://github.com/opendatalab/OmniDocBench', tasks: ['Document Parsing'], material: ['Printed', 'Handwritten'],
 		languages: ['English', 'Simplified Chinese'], scripts: ['Latin', 'Simplified Chinese'], period: null, pages: 1651, test_pages: 1651, lines: null, images: 1651, document_types: 10,
 		annotations: ['Layout', 'Text', 'Formulas', 'Tables', 'Reading Order', 'Attributes'], size_gb: 1.55, licence: 'Research Use Only', year: 2025, reference: 'OQZZZ...2025a', data_url: 'https://huggingface.co/datasets/opendatalab/OmniDocBench',
 		test_labels_public: true, scoring: 'Local',
@@ -286,7 +288,7 @@ export const ATR_LEADERBOARDS: readonly IAtrLeaderboard[] = [
 		note: 'Its README adds the results of new models',
 	},
 	{
-		id: 'omnidocbench-text', benchmark: 'omnidocbench', task: 'Document Parsing', track: 'Text OCR', url: 'https://github.com/opendatalab/OmniDocBench#text-ocr-evaluation', host: 'GitHub',
+		id: 'omnidocbench-text', benchmark: 'omnidocbench', task: 'Document Parsing', track: 'Text Recognition', url: 'https://github.com/opendatalab/OmniDocBench#text-ocr-evaluation', host: 'GitHub',
 		metrics: ['text_edit'], ranked_by: 'text_edit', status: 'Live', reference: 'OQZZZ...2025a', note: 'By language, text background and rotation',
 	},
 	{
@@ -298,7 +300,7 @@ export const ATR_LEADERBOARDS: readonly IAtrLeaderboard[] = [
 		metrics: ['formula_cdm'], ranked_by: 'formula_cdm', status: 'Live', reference: 'OQZZZ...2025a', note: null,
 	},
 	{
-		id: 'omnidocbench-layout', benchmark: 'omnidocbench', task: 'Layout', track: 'Layout Detection', url: 'https://github.com/opendatalab/OmniDocBench#layout-detection', host: 'GitHub',
+		id: 'omnidocbench-layout', benchmark: 'omnidocbench', task: 'Document Parsing', track: 'Layout Detection', url: 'https://github.com/opendatalab/OmniDocBench#layout-detection', host: 'GitHub',
 		metrics: ['map'], ranked_by: 'map', status: 'Live', reference: 'OQZZZ...2025a', note: 'By document type, and their average',
 	},
 	{
@@ -315,24 +317,24 @@ export const ATR_LEADERBOARDS: readonly IAtrLeaderboard[] = [
 
 /** The metrics, by task. */
 export const ATR_METRICS: readonly IAtrMetric[] = [
-	{ id: 'baseline_p', name: 'Baseline Precision', abbreviation: 'P', description: 'The share of the baselines found that lie on baselines of the authoritative transcription, within a tolerance that depends on the spacing of its lines; like the precision of a search', better: 'Higher', reference: 'GLDKF2018a' },
-	{ id: 'baseline_r', name: 'Baseline Recall', abbreviation: 'R', description: 'The share of the baselines of the authoritative transcription that baselines found cover, within the same tolerance; like the recall of a search', better: 'Higher', reference: 'GLDKF2018a' },
-	{ id: 'baseline_f', name: 'Baseline F-Value', abbreviation: 'F', description: 'The harmonic mean of the baseline precision and recall', better: 'Higher', reference: 'GLDKF2018a' },
-	{ id: 'cer', name: 'Character Error Rate', abbreviation: 'CER', description: 'The characters to insert, delete or replace to turn the text read into the authoritative transcription, divided by the number of its characters', better: 'Lower', reference: null },
-	{ id: 'wer', name: 'Word Error Rate', abbreviation: 'WER', description: 'The character error rate counted in words', better: 'Lower', reference: null },
-	{ id: 'wer_cer', name: 'Mean of WER and CER', abbreviation: 'WER+CER', description: 'The word and character error rates weighed equally, half each', better: 'Lower', reference: 'SRTV2016a' },
-	{ id: 'word_p', name: 'Word Detection Precision', abbreviation: 'P', description: 'The share of the words found that match a word of the authoritative transcription, their polygons overlapping by more than half of their union', better: 'Higher', reference: 'LTLJC...2025a' },
-	{ id: 'word_r', name: 'Word Detection Recall', abbreviation: 'R', description: 'The share of the words of the authoritative transcription matched by a word found', better: 'Higher', reference: 'LTLJC...2025a' },
-	{ id: 'tightness', name: 'Tightness', abbreviation: 'T', description: 'The mean overlap (intersection over union) of the polygons of the words matched', better: 'Higher', reference: 'LTLJC...2025a' },
-	{ id: 'character_accuracy', name: 'Character Accuracy', abbreviation: 'C', description: 'The mean of one minus the normalised edit distance between the text of each word matched and that of the authoritative transcription', better: 'Higher', reference: 'LTLJC...2025a' },
-	{ id: 'link_p', name: 'Link Precision', abbreviation: 'PL', description: 'The share of the links between words found, words next to each other in a phrase, that the authoritative transcription has too', better: 'Higher', reference: 'LTLJC...2025a' },
-	{ id: 'link_r', name: 'Link Recall', abbreviation: 'RL', description: 'The share of the links between words of the authoritative transcription that are found', better: 'Higher', reference: 'LTLJC...2025a' },
-	{ id: 'harmonic_mean', name: 'Harmonic Mean', abbreviation: 'H', description: 'The harmonic mean of the measures of a task of MapText: precision, recall and tightness, with character accuracy for recognition and link precision and recall for phrases', better: 'Higher', reference: 'LTLJC...2025a' },
-	{ id: 'overall', name: 'Overall', abbreviation: 'Overall', description: 'The mean of the text score (100 times one minus the normalised edit distance of the text), the formula score (CDM) and the table score (TEDS)', better: 'Higher', reference: 'OQZZZ...2025a' },
-	{ id: 'avg3', name: 'Mean Overall', abbreviation: 'Avg3', description: 'The mean of the Overall scores on the Clean, Digital and Real images of PureDocBench', better: 'Higher', reference: 'LMCZS...2026a' },
-	{ id: 'text_edit', name: 'Text Edit Distance', abbreviation: 'Text Edit', description: 'The normalised edit distance between the text read and that of the authoritative transcription, from 0 (the same) to 1', better: 'Lower', reference: 'OQZZZ...2025a' },
-	{ id: 'formula_cdm', name: 'Character Detection Matching', abbreviation: 'CDM', description: 'The score of formulas: the formula read and the authoritative one each rendered as an image, and their characters matched on the images', better: 'Higher', reference: 'OQZZZ...2025a' },
-	{ id: 'table_teds', name: 'Tree-Edit-Distance-Based Similarity', abbreviation: 'TEDS', description: 'The score of tables: the similarity of the table read and the authoritative one, both as trees of HTML, by the edits that turn one into the other', better: 'Higher', reference: 'OQZZZ...2025a' },
-	{ id: 'reading_order_edit', name: 'Reading Order Edit Distance', abbreviation: 'Read Order Edit', description: 'The normalised edit distance between the order of the blocks read and that of the authoritative transcription', better: 'Lower', reference: 'OQZZZ...2025a' },
-	{ id: 'map', name: 'Mean Average Precision', abbreviation: 'mAP', description: 'The precision of the boxes found, averaged over recall levels and kinds of block, as COCO computes it', better: 'Higher', reference: 'OQZZZ...2025a' },
+	{ id: 'baseline_p', name: 'Baseline Precision', abbreviation: 'P', description: 'The share of the baselines found that lie on baselines of the authoritative transcription, within a tolerance that depends on the spacing of its lines; like the precision of a search', better: 'Higher', well_known: false, reference: 'GLDKF2018a' },
+	{ id: 'baseline_r', name: 'Baseline Recall', abbreviation: 'R', description: 'The share of the baselines of the authoritative transcription that baselines found cover, within the same tolerance; like the recall of a search', better: 'Higher', well_known: false, reference: 'GLDKF2018a' },
+	{ id: 'baseline_f', name: 'Baseline F-Value', abbreviation: 'F', description: 'The harmonic mean of the baseline precision and recall', better: 'Higher', well_known: false, reference: 'GLDKF2018a' },
+	{ id: 'cer', name: 'Character Error Rate', abbreviation: 'CER', description: 'The characters to insert, delete or replace to turn the text read into the authoritative transcription, divided by the number of its characters', better: 'Lower', well_known: true, reference: null },
+	{ id: 'wer', name: 'Word Error Rate', abbreviation: 'WER', description: 'The character error rate counted in words', better: 'Lower', well_known: true, reference: null },
+	{ id: 'wer_cer', name: 'Mean of WER and CER', abbreviation: 'WER+CER', description: 'The word and character error rates weighed equally, half each', better: 'Lower', well_known: false, reference: 'SRTV2016a' },
+	{ id: 'word_p', name: 'Word Detection Precision', abbreviation: 'P', description: 'The share of the words found that match a word of the authoritative transcription, their polygons overlapping by more than half of their union', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
+	{ id: 'word_r', name: 'Word Detection Recall', abbreviation: 'R', description: 'The share of the words of the authoritative transcription matched by a word found', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
+	{ id: 'tightness', name: 'Tightness', abbreviation: 'T', description: 'The mean overlap (intersection over union) of the polygons of the words matched', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
+	{ id: 'character_accuracy', name: 'Character Accuracy', abbreviation: 'C', description: 'The mean of one minus the normalised edit distance between the text of each word matched and that of the authoritative transcription', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
+	{ id: 'link_p', name: 'Link Precision', abbreviation: 'PL', description: 'The share of the links between words found, words next to each other in a phrase, that the authoritative transcription has too', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
+	{ id: 'link_r', name: 'Link Recall', abbreviation: 'RL', description: 'The share of the links between words of the authoritative transcription that are found', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
+	{ id: 'harmonic_mean', name: 'Harmonic Mean', abbreviation: 'H', description: 'The harmonic mean of the measures of a task of MapText: precision, recall and tightness, with character accuracy for recognition and link precision and recall for phrases', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
+	{ id: 'overall', name: 'Overall', abbreviation: 'Overall', description: 'The mean of the text score (100 times one minus the normalised edit distance of the text), the formula score (CDM) and the table score (TEDS)', better: 'Higher', well_known: false, reference: 'OQZZZ...2025a' },
+	{ id: 'avg3', name: 'Mean Overall', abbreviation: 'Avg3', description: 'The mean of the Overall scores on the Clean, Digital and Real images of PureDocBench', better: 'Higher', well_known: false, reference: 'LMCZS...2026a' },
+	{ id: 'text_edit', name: 'Text Edit Distance', abbreviation: 'Text Edit', description: 'The normalised edit distance between the text read and that of the authoritative transcription, from 0 (the same) to 1', better: 'Lower', well_known: false, reference: 'OQZZZ...2025a' },
+	{ id: 'formula_cdm', name: 'Character Detection Matching', abbreviation: 'CDM', description: 'The score of formulas: the formula read and the authoritative one each rendered as an image, and their characters matched on the images', better: 'Higher', well_known: false, reference: 'OQZZZ...2025a' },
+	{ id: 'table_teds', name: 'Tree-Edit-Distance-Based Similarity', abbreviation: 'TEDS', description: 'The score of tables: the similarity of the table read and the authoritative one, both as trees of HTML, by the edits that turn one into the other', better: 'Higher', well_known: false, reference: 'OQZZZ...2025a' },
+	{ id: 'reading_order_edit', name: 'Reading Order Edit Distance', abbreviation: 'Read Order Edit', description: 'The normalised edit distance between the order of the blocks read and that of the authoritative transcription', better: 'Lower', well_known: false, reference: 'OQZZZ...2025a' },
+	{ id: 'map', name: 'Mean Average Precision', abbreviation: 'mAP', description: 'The precision of the boxes found, averaged over recall levels and kinds of block, as COCO computes it', better: 'Higher', well_known: true, reference: 'OQZZZ...2025a' },
 ];

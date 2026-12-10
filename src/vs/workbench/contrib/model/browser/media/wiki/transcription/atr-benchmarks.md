@@ -1,10 +1,10 @@
 # ATR Benchmarks
 
-The ATR Benchmarks page, in Explore > Transcription > Browse ATR Benchmarks..., lists the benchmarks on which models of automatic text recognition (ATR) are scored, for line detection, recognition, layout, document parsing and map text, and the leaderboards that rank models on them. Pollis keeps them in three tables of the PollisATR database: benchmarks, leaderboards and metrics.
+The ATR Benchmarks page, in Explore > Transcription > Browse ATR Benchmarks..., lists the benchmarks on which models of automatic text recognition (ATR) are scored, for line detection, recognition, document parsing and map text, and the leaderboards that rank models on them. Pollis keeps them in three tables of the PollisATR database: benchmarks, leaderboards and metrics.
 
 ## What an ATR Benchmark Measures
 
-An ATR benchmark is a test set of page images, each with an authoritative transcription or marks made by hand, and a way of scoring a model's output against them. A line detection benchmark marks the baseline of each line, the line its letters stand on, and scores the baselines a model finds. A recognition benchmark gives the text of each line or page and scores the text a model reads, by its character and word error rates. A layout benchmark marks the regions of a page and their kinds. A document parsing benchmark scores how a model reads a whole page: its text, formulas, tables and reading order. A map text benchmark marks each word of a map by a polygon, with its text, and the words that form a phrase. A benchmark's test pages are kept apart from the pages a model is trained on.
+An ATR benchmark is a test set of page images, each with an authoritative transcription or marks made by hand, and a way of scoring a model's output against them. A line detection benchmark marks the baseline of each line, the line its letters stand on, and scores the baselines a model finds. A recognition benchmark gives the text of each line or page and scores the text a model reads, by its character and word error rates. A document parsing benchmark scores how a model reads a whole page: the regions it finds and their kinds, and its text, formulas, tables and reading order. A map text benchmark marks each word of a map by a polygon, with its text, and the words that form a phrase. A benchmark's test pages are kept apart from the pages a model is trained on.
 
 ## The Benchmarks on the ATR Benchmarks Page
 
@@ -14,7 +14,7 @@ An ATR benchmark is a test set of page images, each with an authoritative transc
 | **READ 2016** | Recognition | Handwritten council minutes, 1470–1805 | 50 | Locally |
 | **CMMHWR26** | Recognition | Medieval manuscripts | 92 | Locally |
 | **METATR** | Recognition | Printed and handwritten, 29 languages | 453 images | Data not yet published |
-| **OmniDocBench** | Layout, Document Parsing | PDF pages of 10 document types | 1,651 | Locally |
+| **OmniDocBench** | Document Parsing | PDF pages of 10 document types | 1,651 | Locally |
 | **PureDocBench** | Document Parsing | Pages made from HTML and CSS | 1,475 | Locally |
 | **MapText 2025** | Map Text | Historical maps | 889 map sheets | By submission |
 
@@ -64,7 +64,7 @@ READ 2016, CMMHWR26 and METATR score the text a model reads by its character err
 
 ## The Leaderboards on the ATR Benchmarks Page
 
-The Leaderboards pane of the ATR Benchmarks page groups the leaderboards by task, each with the benchmark it ranks models on, where it is, the measures it gives and the one it ranks by. A leaderboard is Live when it is kept up to date or open to new entries, as those of OmniDocBench and PureDocBench and the Robust Reading Competition's for MapText 2025. It is Closed when it gives the final results of a competition, as that of CMMHWR26. It is a Published Table when it is a table of an article, as those of cBAD 2019, READ 2016 and METATR; [Rabaev and Litvak (2025)](#ref-RL2025a) gather in one table the results of cBAD 2019's entries and of later studies scored in the same way. A benchmark whose test marks are published is scored locally, with its evaluation code; one whose test marks are withheld is scored only by submission.
+The Leaderboards pane of the ATR Benchmarks page groups the leaderboards by task, each with the benchmark it ranks models on, where it is, the measures it gives and the one it ranks by. Measures are written by their names, except those as well known as the character error rate (CER), the word error rate (WER) and the mean average precision (mAP), whose abbreviations are explained under the table. A leaderboard is Live when it is kept up to date or open to new entries, as those of OmniDocBench and PureDocBench and the Robust Reading Competition's for MapText 2025. It is Closed when it gives the final results of a competition, as that of CMMHWR26. It is a Published Table when it is a table of an article, as those of cBAD 2019, READ 2016 and METATR; [Rabaev and Litvak (2025)](#ref-RL2025a) gather in one table the results of cBAD 2019's entries and of later studies scored in the same way. A benchmark whose test marks are published is scored locally, with its evaluation code; one whose test marks are withheld is scored only by submission.
 
 ## ATR Benchmarks and Training Corpora for Transcription
 
