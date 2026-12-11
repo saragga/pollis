@@ -438,6 +438,28 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
+		// Wikipedia's page on the Galland Manuscript; the photograph of two of its pages on Wikimedia Commons the readings used; the
+		// Nights on Arabic Wikisource
+		id: 'nights', name: 'One Thousand and One Nights', url: 'https://en.wikipedia.org/wiki/Galland_Manuscript', date: '14th\u201315th century', year: 1400, held_by: 'Biblioth\u00e8que nationale de France, Paris', shelfmark: 'Arabe 3609\u20133611',
+		material: 'Paper', writing: ['Handwritten'], scripts: ['Arabic'], languages: ['Arabic'],
+		images_url: 'https://commons.wikimedia.org/wiki/File:Arabian_nights_manuscript.jpg', images_licence: 'Public domain',
+		transcription: 'Mahdi (1984), an edition of the Galland Manuscript', transcription_url: null,
+		about: 'Alf Layla wa-Layla: the oldest substantial manuscript of the Nights, a Syrian codex in three volumes, which tells the stories to the 282nd night. Antoine Galland translated from it into French from 1704, and Muhsin Mahdi edited it in 1984',
+		example_pages: [{ file: 'Galland_manuscript_two_pages.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/4/41/Arabian_nights_manuscript.jpg', sha1: '9935efd05024635fac19549ed26517d95293b16e' }],
+		example_inputs: {
+			page: 'thousand_and_one_nights_galland', imageSource: 'Paris, Biblioth\u00e8que nationale de France, Arabe 3609\u20133611, the Galland Manuscript of the Thousand and One Nights: two facing pages', sourceLink: 'https://commons.wikimedia.org/wiki/File:Arabian_nights_manuscript.jpg', licence: 'pdm', language: 'ar', script: 'arabic', direction: 'rtl', period: '14th\u201315th century', material: 'paper', benchmark: 'no',
+			// The lines found by BLLA and read by Tesseract's Arabic model, the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'tesseract', tesseractLanguage: 'ara',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Arabian_nights_manuscript.jpg/250px-Arabian_nights_manuscript.jpg',
+		notes: {
+			date: 'Muhsin Mahdi dated it to the 14th century, in Mamluk Syria; later studies date it to the 15th',
+			held_by: 'The three volumes that survive of the manuscript',
+			images_url: 'A photograph of two pages, 600 by 427 pixels, on Wikimedia Commons; the Biblioth\u00e8que nationale de France shows the volumes on Gallica',
+			transcription: 'In print; the readings were measured against the first part of the Nights on Arabic Wikisource, whose wording differs from the manuscript\'s',
+		},
+	},
+	{
 		// Wikipedia's page on the Tres Riches Heures; the photograph of folio 21 recto on Wikimedia Commons the readings used
 		id: 'berry', name: 'Tr\u00e8s Riches Heures du Duc de Berry', url: 'https://en.wikipedia.org/wiki/Tr%C3%A8s_Riches_Heures_du_Duc_de_Berry', date: 'c. 1411\u20131416', year: 1414,
 		held_by: 'Mus\u00e9e Cond\u00e9, Chantilly', shelfmark: 'Ms. 65',
@@ -484,6 +506,27 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
+		// Wikipedia's page on the Rubaiyat; Heron-Allen's facsimile of the Bodleian's MS. Ouseley 140 (1898) on the Internet Archive,
+		// whose plate of pages 51 and 52 the readings used; the quatrains read, on Persian Wikisource
+		id: 'rubaiyat', name: 'Omar Khayyam Rubaiyat', url: 'https://en.wikipedia.org/wiki/Rub%C3%A1iy%C3%A1t_of_Omar_Khayy%C3%A1m', date: '1460', year: 1460, held_by: 'Bodleian Library, Oxford', shelfmark: 'MS. Ouseley 140',
+		material: 'Paper', writing: ['Handwritten'], scripts: ['Arabic'], languages: ['Persian'],
+		images_url: 'https://archive.org/details/rubaiyatbodleian00omar', images_licence: 'Public domain',
+		transcription: 'Heron-Allen (1898), the facsimile of MS. Ouseley 140 with a transcript into modern Persian characters', transcription_url: 'https://archive.org/details/rubaiyatbodleian00omar',
+		about: 'The quatrains of Omar Khayyam (1048\u20131131), astronomer and mathematician of Nishapur, in which wine stands for the passing pleasures of a world without certainty. MS. Ouseley 140, copied at Shiraz in 1460, holds 158 of them; Edward FitzGerald translated from it',
+		example_pages: [{ file: 'Ouseley_140_pp51-52.jpg', url: 'https://archive.org/download/rubaiyatbodleian00omar/page/n120.jpg', sha1: '5137a945e15f3cfbba3307c6739e5947259b1158' }],
+		example_inputs: {
+			page: 'rubaiyat_ouseley_140', imageSource: 'Oxford, Bodleian Library, MS. Ouseley 140, the Rubaiyat of Omar Khayyam: pages 51 and 52, quatrains 101 to 104, in the facsimile of Heron-Allen (1898)', sourceLink: 'https://archive.org/details/rubaiyatbodleian00omar', licence: 'pdm', language: 'und', script: 'arabic', direction: 'rtl', period: '1460', material: 'paper', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by PP-OCRv6 [Medium], the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'ppocr',
+		},
+		thumbnail: 'https://archive.org/download/rubaiyatbodleian00omar/page/n120_w250.jpg',
+		notes: {
+			date: 'Copied at Shiraz in 1460, as its colophon says; Khayyam lived from 1048 to 1131',
+			images_url: 'The whole manuscript in Heron-Allen\'s facsimile of 1898, two pages to a plate',
+			transcription: 'The readings were measured against the four quatrains of the page as Persian Wikisource gives them, from the editions of Yekani and of Foroughi and Ghani',
+		},
+	},
+	{
 		// Codex Arundel in the British Library's catalogue; the British Library's image of folio 175 recto on Wikimedia Commons
 		// the readings used
 		id: 'arundel', name: 'Leonardo Codex Arundel', url: 'https://searcharchives.bl.uk/catalog/040-002039546', date: 'c. 1478\u20131518', year: 1500, held_by: 'British Library, London', shelfmark: 'Arundel MS 263',
@@ -503,6 +546,47 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		notes: {
 			images_url: 'Folio 175 recto, from the British Library\'s Digitised Manuscripts, which shows it whole, on Wikimedia Commons',
 			transcription: 'In print; no open transcription is online',
+		},
+	},
+	{
+		// Wikipedia's page on the Gulistan; the Walters Art Museum's W.617, a copy of Saadi's Collected Works, whose incipit of the Gulistan on
+		// Wikimedia Commons the readings used; the Gulistan's preface on Persian Wikisource
+		id: 'gulistan', name: 'Saadi Gulistan', url: 'https://en.wikipedia.org/wiki/Gulistan_(book)', date: '1527', year: 1527, held_by: 'Walters Art Museum, Baltimore', shelfmark: 'W.617',
+		material: 'Paper', writing: ['Handwritten'], scripts: ['Arabic'], languages: ['Persian'],
+		images_url: 'https://commons.wikimedia.org/wiki/File:Sa\'di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg', images_licence: 'Public domain',
+		transcription: 'The Gulistan in Saadi\'s Collected Works, on Persian Wikisource', transcription_url: 'https://fa.wikisource.org/wiki/%DA%A9%D9%84%DB%8C%D8%A7%D8%AA_%D8%B3%D8%B9%D8%AF%DB%8C/%DA%AF%D9%84%D8%B3%D8%AA%D8%A7%D9%86/%D8%AF%DB%8C%D8%A8%D8%A7%DA%86%D9%87',
+		about: 'The Rose Garden of Saadi Shirazi (1210\u20131291/92), of 1258: stories and maxims in prose and verse. This copy of his Collected Works was made in 1527; its Gulistan opens under an illuminated headpiece, with more text written diagonally in the margin',
+		example_pages: [{ file: 'Walters_W617_Gulistan_incipit.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/c/cb/Sa%27di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg', sha1: '10e5e255face5d344618632619bf59f08505db17' }],
+		example_inputs: {
+			page: 'gulistan_walters_w617', imageSource: 'Baltimore, Walters Art Museum, W.617, Saadi\'s Collected Works: the incipit of the Gulistan, digitised by the Walters Art Museum', sourceLink: 'https://commons.wikimedia.org/wiki/File:Sa\'di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg', licence: 'pdm', language: 'und', script: 'arabic', direction: 'rtl', period: '1527', material: 'paper', benchmark: 'no',
+			// The lines found by BLLA and read by PP-OCRv6 [Medium], the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'ppocr',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Sa%27di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg/250px-Sa%27di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg',
+		notes: {
+			date: '934 AH, 1527 CE, as the Walters Art Museum dates it',
+			images_url: 'The Walters Art Museum gives its images to the public domain; the whole manuscript is on Wikimedia Commons',
+			transcription: 'The preface of the Gulistan, not line by line of this copy',
+		},
+	},
+	{
+		// Wikipedia's page on Ibn al-Farid; the Bibliotheque nationale de France's Arabe 3150, whose view of the Khamriyya on Wikimedia
+		// Commons the readings used; the Khamriyya on Arabic Wikisource
+		id: 'khamriyya', name: 'Ibn al-F\u0101ri\u1e0d Khamriyya', url: 'https://en.wikipedia.org/wiki/Ibn_al-Farid', date: '16th century', year: 1550, held_by: 'Biblioth\u00e8que nationale de France, Paris', shelfmark: 'Arabe 3150',
+		material: 'Paper', writing: ['Handwritten'], scripts: ['Arabic'], languages: ['Arabic'],
+		images_url: 'https://gallica.bnf.fr/ark:/12148/btv1b11002701p', images_licence: 'Public domain',
+		transcription: 'The Khamriyya on Arabic Wikisource', transcription_url: 'https://ar.wikisource.org/wiki/%D8%B4%D8%B1%D8%A8%D9%86%D8%A7_%D8%B9%D9%84%D9%89_%D8%B0%D9%83%D8%B1_%D8%A7%D9%84%D8%AD%D8%A8%D9%8A%D8%A8_%D9%85%D8%AF%D8%A7%D9%85%D8%A9',
+		about: 'The Wine Ode of Ibn al-F\u0101ri\u1e0d (1181\u20131234), the Sufi poet of Cairo and Damascus, in which wine stands for the love of God, drunk before the vine was created. This copy of his Divan, of the 16th century, gives it whole on two facing pages',
+		example_pages: [{ file: 'Arabe_3150_Khamriyya.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Divan_d%27Ibn_al-F%C3%A2ridh._-_btv1b11002701p_%2856_of_78%29.jpg', sha1: 'f74da667975e37321b838fc41c8b034c85e1c4d4' }],
+		example_inputs: {
+			page: 'khamriyya_arabe_3150', imageSource: 'Paris, Biblioth\u00e8que nationale de France, Arabe 3150, the Divan of Ibn al-F\u0101ri\u1e0d: the Khamriyya, on two facing pages, digitised from a microfilm', sourceLink: 'https://commons.wikimedia.org/wiki/File:Divan_d\'Ibn_al-F\u00e2ridh._-_btv1b11002701p_(56_of_78).jpg', licence: 'pdm', language: 'ar', script: 'arabic', direction: 'rtl', period: '16th century', material: 'paper', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by PP-OCRv6 [Medium], the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'ppocr',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Divan_d%27Ibn_al-F%C3%A2ridh._-_btv1b11002701p_%2856_of_78%29.jpg/250px-Divan_d%27Ibn_al-F%C3%A2ridh._-_btv1b11002701p_%2856_of_78%29.jpg',
+		notes: {
+			images_url: 'The whole Divan on Gallica, digitised from a microfilm; its views are also on Wikimedia Commons',
+			transcription: 'The ode in a printed text, not line by line of this copy',
 		},
 	},
 	{
@@ -889,5 +973,57 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		image: 'As taken',
 		recognition: 'CATMuS-Print [Large]; CATMuS Medieval; Tesseract: Latin',
 		note: 'Each reading of 8 letters or more matched to the passage of the page\'s printed text closest to it, both in capitals, letters only, u and v, i and j, and \u00e6, \u0153 and e counted alike. Newton\'s notes in the margins are not in the text. CATMuS-Print [Large] reads the page nearly without error',
+	})),
+	// Omar Khayyam's Rubaiyat: Heron-Allen's plate of pages 51 and 52 of MS. Ouseley 140, read by Tesseract's Arabic (ara), Persian (fas) and
+	// Arabic script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the page's four quatrains closest to it
+	...[
+		{ id: 'rubaiyatBlla', segmentation: 'BLLA', lines_found: 17, readings: 7, letters: 127, cer_min: 35.4, cer_max: 100 },
+		{ id: 'rubaiyatPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 15, letters: 293, cer_min: 25.9, cer_max: 100 },
+	].map(reading => ({
+		...reading,
+		document: 'rubaiyat',
+		part: 'Pages 51 and 52, quatrains 101 to 104',
+		image: 'As taken',
+		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
+		note: 'Each reading of 8 letters or more matched to the passage of the four quatrains closest to it, both written as the skeletons of their letters, without dots or vowels. The nasta\'liq of the page slants its words, and its lines are short: few readings reach 8 letters. PP-OCRv6 [Medium] reads best',
+	})),
+	// Ibn al-Farid's Khamriyya: the view of Arabe 3150 with the ode, read by Tesseract's Arabic (ara), Persian (fas) and Arabic script
+	// (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the ode on Arabic Wikisource closest to it
+	...[
+		{ id: 'khamriyyaBlla', segmentation: 'BLLA', lines_found: 38, readings: 38, letters: 1664, cer_min: 6.7, cer_max: 49.6 },
+		{ id: 'khamriyyaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 40, readings: 38, letters: 1673, cer_min: 6.6, cer_max: 49.7 },
+	].map(reading => ({
+		...reading,
+		document: 'khamriyya',
+		part: 'The Khamriyya, on two facing pages',
+		image: 'As taken',
+		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
+		note: 'Each reading of 8 letters or more matched to the passage of the ode closest to it, both written as the skeletons of their letters, without dots or vowels. PP-OCRv6 [Medium] reads the clear naskh of the copy nearly without error; Tesseract\'s models misread about half its letters',
+	})),
+	// Saadi's Gulistan: the Walters Art Museum's incipit of the Gulistan in W.617, read by Tesseract's Arabic (ara), Persian (fas) and Arabic
+	// script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the Gulistan's preface on Persian Wikisource closest to it
+	...[
+		{ id: 'gulistanBlla', segmentation: 'BLLA', lines_found: 24, readings: 19, letters: 493, cer_min: 10.8, cer_max: 100 },
+		{ id: 'gulistanPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 22, readings: 21, letters: 534, cer_min: 12.5, cer_max: 45.3 },
+	].map(reading => ({
+		...reading,
+		document: 'gulistan',
+		part: 'The incipit of the Gulistan, the beginning of its preface',
+		image: 'As taken',
+		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
+		note: 'Each reading of 8 letters or more matched to the passage of the preface closest to it, both written as the skeletons of their letters, without dots or vowels. The diagonal lines of the margin hold another text, which the preface does not: their readings count as errors. PP-OCRv6 [Medium] reads best',
+	})),
+	// The Thousand and One Nights: the photograph of two pages of the Galland Manuscript, read by Tesseract's Arabic (ara), Persian (fas)
+	// and Arabic script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the first part of the Nights on Arabic Wikisource closest to it
+	...[
+		{ id: 'nightsBlla', segmentation: 'BLLA', lines_found: 49, readings: 41, letters: 1649, cer_min: 42.3, cer_max: 53 },
+		{ id: 'nightsPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 48, readings: 46, letters: 1830, cer_min: 47.2, cer_max: 52.2 },
+	].map(reading => ({
+		...reading,
+		document: 'nights',
+		part: 'Two facing pages',
+		image: 'As taken',
+		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
+		note: 'Each reading of 8 letters or more matched to the passage of the text closest to it, both written as the skeletons of their letters, without dots or vowels. The photograph is small, its lines about 6 pixels high, and the text measured against is not the manuscript\'s: both raise the rates',
 	})),
 ];

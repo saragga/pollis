@@ -41,9 +41,13 @@ Some famous documents are hard to read for reasons other than their script. Lett
 | **Dante Comedìa** | 1347 | Parchment | Latin |
 | **Petrarch Canzoniere** | 1366–1374 | Parchment | Latin |
 | **Decameron, Boccaccio's Autograph** | c. 1370 | Parchment | Latin |
+| **One Thousand and One Nights** | 14th–15th century | Paper | Arabic |
 | **Très Riches Heures du Duc de Berry** | c. 1411–1416 | Parchment | Latin |
 | **Gutenberg Bible** | c. 1454–1455 | Parchment, printed | Latin |
+| **Omar Khayyam Rubaiyat** | 1460 | Paper | Arabic |
 | **Leonardo Codex Arundel** | c. 1478–1518 | Paper | Latin |
+| **Saadi Gulistan** | 1527 | Paper | Arabic |
+| **Ibn al-Fāriḍ Khamriyya** | 16th century | Paper | Arabic |
 | **Palladio I quattro libri dell'architettura** | 1570 | Paper, printed | Latin |
 | **Sir Thomas More, Hand D** | c. 1600–1604 | Paper | Latin |
 | **Shakespeare's First Folio** | 1623 | Paper, printed | Latin |
