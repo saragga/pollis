@@ -21,16 +21,16 @@ import { fetchUrls } from '../lib/fetch.ts';
 import { untar } from '../lib/util.ts';
 
 /** The llama.cpp release Pollis ships. */
-const LLAMA_CPP_VERSION = 'b11913';
+const LLAMA_CPP_VERSION = 'b13146';
 
 /** The CPU build of that release for each platform Pollis can be built for, with the checksum of its archive. */
 const BUILDS: Record<string, { readonly archive: string; readonly sha256: string }> = {
-	'darwin-arm64': { archive: 'macos-arm64.tar.gz', sha256: 'd5b7b56c275624be373d2ab064b68dee2a3571e852657482cce75cbb5cb143b2' },
-	'darwin-x64': { archive: 'macos-x64.tar.gz', sha256: 'b19a9c08544114b02e8e3dd688ed83f6983339e56d85aa455dd8a06df51c7c30' },
-	'linux-x64': { archive: 'ubuntu-x64.tar.gz', sha256: 'c670ad826f59478db859c9d4a0d931ab9eb653f22b7e0adebd70816c4092aab5' },
-	'linux-arm64': { archive: 'ubuntu-arm64.tar.gz', sha256: 'bb4f3daf4633fcac5eff5ea055c3ca9df3f4cc074d1d848f1c5abcdf4e435d89' },
-	'win32-x64': { archive: 'win-cpu-x64.zip', sha256: '55b31ccaf398e90457cfe28087297f5f3fdf1e3bfa7a28e1108f13d0af8e4621' },
-	'win32-arm64': { archive: 'win-cpu-arm64.zip', sha256: '8316a4de47ff9b2685bb73e0f4b1377fd54b63b0b1b1527fe31237f6ea4eae32' },
+	'darwin-arm64': { archive: 'macos-arm64.tar.gz', sha256: 'e00958feecabd205a904fe6a3bab7083ec39bd47ee2915cb926d810cda1f8c32' },
+	'darwin-x64': { archive: 'macos-x64.tar.gz', sha256: 'd55d0dcdec3bc1ae737c3f37cfd5c715173a4d2b69cc09ae111c39359f376fe1' },
+	'linux-x64': { archive: 'ubuntu-x64.tar.gz', sha256: '804a500dba2cd0096970128fa826a8ba9b60c614ec190407d6ca520183aa9dda' },
+	'linux-arm64': { archive: 'ubuntu-arm64.tar.gz', sha256: 'e3548c865b0e9f6d74b62b5c171909a1cfeeb06d9d304c771c6ec10d82122b9b' },
+	'win32-x64': { archive: 'win-cpu-x64.zip', sha256: '8664888616ebdfbccf2c0bc0f41506631c36eaff766e220deaf40a5d8a28cdc8' },
+	'win32-arm64': { archive: 'win-cpu-arm64.zip', sha256: 'e774605595371db996cc4bdb6980af4329ca16556e7949417b54e432486277cb' },
 };
 
 /** llama.cpp's MIT licence at that release, which the Windows archives lack. */

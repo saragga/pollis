@@ -1273,7 +1273,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ---------------------------------------------------------
 
-llama.cpp b11913 - MIT
+llama.cpp b13146 - MIT
 https://github.com/ggml-org/llama.cpp
 
 Pollis ships llama-server and the libraries it loads, from the official CPU
