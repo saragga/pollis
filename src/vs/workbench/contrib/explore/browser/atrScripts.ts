@@ -26,8 +26,13 @@ export function scriptFamilies() {
 	};
 }
 
-/** A script of the overview: its name, as the models' rows name it, its direction, a word on it, and its datasets in HTR-United. */
+/**
+ * A script of the overview: its code of ISO 15924, when it has one, its name, as the models' rows name it, its
+ * direction, a word on it, and its datasets in HTR-United.
+ */
 interface IScript {
+	/** Its code of ISO 15924 (its registry kept by the Unicode Consortium, unicode.org/iso15924, read on 11 December 2026). */
+	readonly code?: string;
 	readonly name: string;
 	/** Its name in the overview, when not the one the rows know it by. */
 	readonly title?: string;
@@ -113,6 +118,7 @@ export function scriptsOverview(): ICatalogueOverview {
 		heading: localize('atrScripts.heading', "Scripts"),
 		columns: [
 			{ id: 'script', label: localize('atrScripts.script', "Script"), hint: localize('atrScripts.scriptHint', "The scripts of the world, grouped by the kind of their writing system, each group opening and closing; the Brahmic scripts of the Alphasyllabaries in a group of their own; under Latin, its script families; under Arabic, the scripts of Arabic manuscripts"), kind: 'title' },
+			{ id: 'iso', label: localize('atrScripts.iso', "ISO 15924"), hint: localize('atrScripts.isoHint', "The script's four-letter code in ISO 15924, the international standard of the codes of scripts, its registry kept by the Unicode Consortium; a dash where it has none") },
 			{ id: 'direction', label: localize('atrScripts.direction', "Direction"), hint: localize('atrScripts.directionHint', "The direction its lines are read in") },
 			{ id: 'models', label: localize('atrScripts.models', "Models"), hint: localize('atrScripts.modelsHint', "The models of the table below trained on lines in this script; a number clicked shows them there"), kind: 'number' },
 			{ id: 'ported', label: localize('atrScripts.ported', "Ported"), hint: localize('atrScripts.portedHint', "Of those, the models Seshat.jl runs in Julia"), kind: 'number' },
@@ -142,6 +148,8 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	const fromTessdata = (language: string) => localize('atrScripts.fromTessdata', "{0} (tessdata)", language);
 	const noFamilyLexicon = localize('atrScripts.noFamilyLexicon', "Tesseract has no models or texts of script families");
 	const noTexts = localize('atrScripts.noTexts', "langdata_lstm has no text in this script");
+	const noCode = localize('atrScripts.noCode', "ISO 15924 has no code for it");
+	const code = (value: string | undefined): ICatalogueCell => value ? { text: value } : { text: dash, muted: true, hint: noCode };
 	// The number of the languages of langdata_lstm in a script, named on the pointer
 	const texts = (name: string): ICatalogueCell => {
 		const languages = [...TESSERACT_LANGUAGES[name] ?? [], ...LANGDATA_ONLY[name] ?? []];
@@ -178,6 +186,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 			parent: group,
 			cells: {
 				script: { text: entry.title ?? entry.name, ...(entry.hint ? { hint: entry.hint } : {}) },
+				iso: code(entry.code),
 				direction: entry.direction === dash ? { text: dash, muted: true } : { text: entry.direction },
 				models,
 				ported,
@@ -187,21 +196,22 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 			},
 		});
 	};
-	// A script family of Latin or Arabic, under it; with the datasets of HTR-United whose descriptions name it
-	const family = (name: string, hint: string, parent = 'latin', datasets?: { readonly count: number; readonly names: string }) => {
+	// A script family of Latin or Arabic, under it; with the datasets of HTR-United whose descriptions name it, and its
+	// code of ISO 15924 when it has one of its own
+	const family = (name: string, hint: string, parent = 'latin', datasets?: { readonly count: number; readonly names: string }, iso?: string) => {
 		const { models, ported } = counted('families', name);
 		result.push({
 			id: `family${result.length}`,
 			parent,
 			cells: {
-				script: { text: name, hint }, direction: {}, models, ported, tesseract: { text: dash, muted: true, hint: noFamilyLexicon }, langdata: { text: dash, muted: true, hint: noFamilyLexicon },
+				script: { text: name, hint }, iso: code(iso), direction: {}, models, ported, tesseract: { text: dash, muted: true, hint: noFamilyLexicon }, langdata: { text: dash, muted: true, hint: noFamilyLexicon },
 				htrUnited: datasets ? { text: String(datasets.count), sort: datasets.count, hint: datasets.names } : { text: dash, muted: true, hint: noFamilies },
 			},
 		});
 	};
 
 	heading(localize('atrScripts.group1', "Left-to-Right True Alphabets"));
-	script({ name: localize('atrScripts.latin', "Latin"), direction: leftToRight }, 'latin');
+	script({ code: 'Latn', name: localize('atrScripts.latin', "Latin"), direction: leftToRight }, 'latin');
 	family(families.caroline, localize('atrScripts.carolineHint', "Caroline minuscule, as the CATMuS Medieval dataset names it; before the Gothic scripts of Derolez (2003)"));
 	family(families.praegothica, localize('atrScripts.praegothicaHint', "As Derolez (2003) names it; Praegotica and Pr.Gothic in Torres Aguilar (2025)"));
 	family(families.textualis, localize('atrScripts.textualisHint', "As Derolez (2003) names it, Northern and Southern"));
@@ -219,26 +229,26 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 			parent: 'latin',
 			cells: {
 				script: { text: 'Fraktur', hint: localize('atrScripts.frakturHint', "A Gothic typeface of print, which Tesseract and HTR-United count as a script of its own") },
-				direction: {}, models, ported, tesseract: lexicons('Fraktur'), langdata: texts('Fraktur'), htrUnited: { text: String(HTR_UNITED.Fraktur), sort: HTR_UNITED.Fraktur },
+				iso: code('Latf'), direction: {}, models, ported, tesseract: lexicons('Fraktur'), langdata: texts('Fraktur'), htrUnited: { text: String(HTR_UNITED.Fraktur), sort: HTR_UNITED.Fraktur },
 			},
 		});
 	}
-	script({ name: localize('atrScripts.cyrillic', "Cyrillic"), direction: leftToRight });
-	script({ name: localize('atrScripts.greek', "Greek"), direction: leftToRight });
-	script({ name: localize('atrScripts.armenian', "Armenian"), direction: leftToRight });
-	script({ name: localize('atrScripts.georgian', "Georgian"), direction: leftToRight });
-	script({ name: localize('atrScripts.coptic', "Coptic"), direction: leftToRight });
-	script({ name: localize('atrScripts.gothic', "Gothic"), direction: leftToRight, hint: localize('atrScripts.gothicHint', "The alphabet of the Gothic language, not the Gothic script families of Latin") });
-	script({ name: localize('atrScripts.runic', "Runic"), direction: leftToRight });
-	script({ name: localize('atrScripts.mongolian', "Mongolian"), direction: localize('atrScripts.topToBottom', "Top to bottom"), hint: localize('atrScripts.mongolianHint', "Written down the page, its columns from left to right; Tesseract's Mongolian model is written in Cyrillic") });
+	script({ code: 'Cyrl', name: localize('atrScripts.cyrillic', "Cyrillic"), direction: leftToRight });
+	script({ code: 'Grek', name: localize('atrScripts.greek', "Greek"), direction: leftToRight });
+	script({ code: 'Armn', name: localize('atrScripts.armenian', "Armenian"), direction: leftToRight });
+	script({ code: 'Geor', name: localize('atrScripts.georgian', "Georgian"), direction: leftToRight });
+	script({ code: 'Copt', name: localize('atrScripts.coptic', "Coptic"), direction: leftToRight });
+	script({ code: 'Goth', name: localize('atrScripts.gothic', "Gothic"), direction: leftToRight, hint: localize('atrScripts.gothicHint', "The alphabet of the Gothic language, not the Gothic script families of Latin") });
+	script({ code: 'Runr', name: localize('atrScripts.runic', "Runic"), direction: leftToRight });
+	script({ code: 'Mong', name: localize('atrScripts.mongolian', "Mongolian"), direction: localize('atrScripts.topToBottom', "Top to bottom"), hint: localize('atrScripts.mongolianHint', "Written down the page, its columns from left to right; Tesseract's Mongolian model is written in Cyrillic") });
 
 	heading(localize('atrScripts.group2', "Right-to-Left True Alphabets"));
-	script({ name: localize('atrScripts.hebrew', "Hebrew"), title: localize('atrScripts.yiddish', "Hebrew (Yiddish)"), direction: rightToLeft, hint: localize('atrScripts.yiddishHint', "Hebrew script as Yiddish writes it, with its vowels: the same script as Hebrew among the consonantal alphabets, so the same models and datasets") });
-	script({ name: localize('atrScripts.etruscan', "Etruscan"), direction: rightToLeft });
-	script({ name: localize('atrScripts.thaana', "Thaana"), direction: rightToLeft, hint: localize('atrScripts.thaanaHint', "Dhivehi, the language of the Maldives, its vowels marks over or under the consonants") });
+	script({ code: 'Hebr', name: localize('atrScripts.hebrew', "Hebrew"), title: localize('atrScripts.yiddish', "Hebrew (Yiddish)"), direction: rightToLeft, hint: localize('atrScripts.yiddishHint', "Hebrew script as Yiddish writes it, with its vowels: the same script as Hebrew among the consonantal alphabets, so the same models and datasets") });
+	script({ code: 'Ital', name: localize('atrScripts.etruscan', "Etruscan"), direction: rightToLeft, hint: localize('atrScripts.etruscanHint', "ISO 15924 codes it as Old Italic (Ital), with Oscan and the other alphabets of ancient Italy") });
+	script({ code: 'Thaa', name: localize('atrScripts.thaana', "Thaana"), direction: rightToLeft, hint: localize('atrScripts.thaanaHint', "Dhivehi, the language of the Maldives, its vowels marks over or under the consonants") });
 
 	heading(localize('atrScripts.group3', "Right-to-Left Consonantal Alphabets"));
-	script({ name: localize('atrScripts.arabic', "Arabic"), direction: rightToLeft }, 'arabic');
+	script({ code: 'Arab', name: localize('atrScripts.arabic', "Arabic"), direction: rightToLeft }, 'arabic');
 	// The scripts of Arabic manuscripts, as Gacek (2009) names them, from the earliest to the regional ones
 	const gacek = localize('atrScripts.gacekHint', "As Gacek (2009) names it");
 	const sixPens = localize('atrScripts.sixPensHint', "As Gacek (2009) names it; one of the six pens, the six classical scripts");
@@ -251,66 +261,66 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	family(localize('atrScripts.rayhan', "Rayhan"), sixPens, 'arabic');
 	family(localize('atrScripts.tawqi', "Tawqi'"), sixPens, 'arabic');
 	family(localize('atrScripts.riqa', "Riqa'"), sixPens, 'arabic');
-	family(localize('atrScripts.nastaliq', "Nasta'liq"), gacek, 'arabic');
+	family(localize('atrScripts.nastaliq', "Nasta'liq"), gacek, 'arabic', undefined, 'Aran');
 	family(localize('atrScripts.ruqah', "Ruq'ah"), gacek, 'arabic');
 	// RASAM 1 and TariMa, whose descriptions in HTR-United say they are in Maghribi scripts
 	family(localize('atrScripts.maghribi', "Maghribi"), gacek, 'arabic', { count: 2, names: localize('atrScripts.maghribiDatasets', "RASAM 1 and TariMa, whose descriptions say they are in Maghribi scripts") });
 	family(localize('atrScripts.andalusi', "Andalusi"), gacek, 'arabic');
 	family(localize('atrScripts.sudani', "Sudani"), gacek, 'arabic');
 	family(localize('atrScripts.bihari', "Bihari"), gacek, 'arabic');
-	script({ name: localize('atrScripts.hebrew', "Hebrew"), direction: rightToLeft });
-	script({ name: localize('atrScripts.syriac', "Syriac"), direction: rightToLeft });
-	script({ name: localize('atrScripts.aramaic', "Aramaic"), direction: rightToLeft });
+	script({ code: 'Hebr', name: localize('atrScripts.hebrew', "Hebrew"), direction: rightToLeft });
+	script({ code: 'Syrc', name: localize('atrScripts.syriac', "Syriac"), direction: rightToLeft });
+	script({ code: 'Armi', name: localize('atrScripts.aramaic', "Aramaic"), direction: rightToLeft, hint: localize('atrScripts.aramaicHint', "ISO 15924 codes Imperial Aramaic (Armi); the later Aramaic scripts, as Nabataean and Palmyrene, have codes of their own") });
 
 	heading(localize('atrScripts.group4', "Featural Alphabets"), localize('atrScripts.group4Hint', "Syllable blocks made of letters for consonants and vowels"));
-	script({ name: localize('atrScripts.hangul', "Hangul"), direction: eastAsian, hint: localize('atrScripts.hangulHint', "Korean") });
+	script({ code: 'Hang', name: localize('atrScripts.hangul', "Hangul"), direction: eastAsian, hint: localize('atrScripts.hangulHint', "Korean") });
 
 	const alphasyllabaries = heading(localize('atrScripts.group5', "Alphasyllabaries"), localize('atrScripts.group5Hint', "Consonant letters carry a vowel of their own, usually a, which marks change or remove"));
 	heading(localize('atrScripts.group5Brahmic', "Brahmic Scripts"), undefined, alphasyllabaries);
-	script({ name: localize('atrScripts.devanagari', "Devanagari"), direction: leftToRight, hint: localize('atrScripts.devanagariHint', "Hindi, Marathi, Sanskrit, Nepali") });
-	script({ name: localize('atrScripts.gujarati', "Gujarati"), direction: leftToRight });
-	script({ name: localize('atrScripts.gurmukhi', "Gurmukhi"), direction: leftToRight, hint: localize('atrScripts.gurmukhiHint', "Punjabi") });
-	script({ name: localize('atrScripts.bengali', "Bengali"), direction: leftToRight, hint: localize('atrScripts.bengaliHint', "Bengali, Assamese") });
-	script({ name: localize('atrScripts.odia', "Odia"), direction: leftToRight });
-	script({ name: localize('atrScripts.sinhala', "Sinhala"), direction: leftToRight });
-	script({ name: localize('atrScripts.tamil', "Tamil"), direction: leftToRight });
-	script({ name: localize('atrScripts.telugu', "Telugu"), direction: leftToRight });
-	script({ name: localize('atrScripts.kannada', "Kannada"), direction: leftToRight });
-	script({ name: localize('atrScripts.malayalam', "Malayalam"), direction: leftToRight });
-	script({ name: localize('atrScripts.thai', "Thai"), direction: leftToRight });
-	script({ name: localize('atrScripts.lao', "Lao"), direction: leftToRight });
-	script({ name: localize('atrScripts.burmese', "Burmese"), direction: leftToRight });
-	script({ name: localize('atrScripts.khmer', "Khmer"), direction: leftToRight });
-	script({ name: localize('atrScripts.tibetan', "Tibetan"), direction: leftToRight, hint: localize('atrScripts.tibetanHint', "Tibetan, Dzongkha") });
-	script({ name: localize('atrScripts.baybayin', "Baybayin"), direction: leftToRight, hint: localize('atrScripts.baybayinHint', "The script the Tagalog language of the Philippines was written in before the Spanish colonised the islands") });
+	script({ code: 'Deva', name: localize('atrScripts.devanagari', "Devanagari"), direction: leftToRight, hint: localize('atrScripts.devanagariHint', "Hindi, Marathi, Sanskrit, Nepali") });
+	script({ code: 'Gujr', name: localize('atrScripts.gujarati', "Gujarati"), direction: leftToRight });
+	script({ code: 'Guru', name: localize('atrScripts.gurmukhi', "Gurmukhi"), direction: leftToRight, hint: localize('atrScripts.gurmukhiHint', "Punjabi") });
+	script({ code: 'Beng', name: localize('atrScripts.bengali', "Bengali"), direction: leftToRight, hint: localize('atrScripts.bengaliHint', "Bengali, Assamese") });
+	script({ code: 'Orya', name: localize('atrScripts.odia', "Odia"), direction: leftToRight });
+	script({ code: 'Sinh', name: localize('atrScripts.sinhala', "Sinhala"), direction: leftToRight });
+	script({ code: 'Taml', name: localize('atrScripts.tamil', "Tamil"), direction: leftToRight });
+	script({ code: 'Telu', name: localize('atrScripts.telugu', "Telugu"), direction: leftToRight });
+	script({ code: 'Knda', name: localize('atrScripts.kannada', "Kannada"), direction: leftToRight });
+	script({ code: 'Mlym', name: localize('atrScripts.malayalam', "Malayalam"), direction: leftToRight });
+	script({ code: 'Thai', name: localize('atrScripts.thai', "Thai"), direction: leftToRight });
+	script({ code: 'Laoo', name: localize('atrScripts.lao', "Lao"), direction: leftToRight });
+	script({ code: 'Mymr', name: localize('atrScripts.burmese', "Burmese"), direction: leftToRight });
+	script({ code: 'Khmr', name: localize('atrScripts.khmer', "Khmer"), direction: leftToRight });
+	script({ code: 'Tibt', name: localize('atrScripts.tibetan', "Tibetan"), direction: leftToRight, hint: localize('atrScripts.tibetanHint', "Tibetan, Dzongkha") });
+	script({ code: 'Tglg', name: localize('atrScripts.baybayin', "Baybayin"), direction: leftToRight, hint: localize('atrScripts.baybayinHint', "The script the Tagalog language of the Philippines was written in before the Spanish colonised the islands") });
 	// Ethiopic, the one alphasyllabary outside the Brahmic scripts, under the group itself
 	group = alphasyllabaries;
-	script({ name: localize('atrScripts.ethiopic', "Ethiopic"), title: localize('atrScripts.geez', "Ethiopic (Ge'ez)"), direction: leftToRight, hint: localize('atrScripts.ethiopicHint', "Amharic, Tigrinya") });
+	script({ code: 'Ethi', name: localize('atrScripts.ethiopic', "Ethiopic"), title: localize('atrScripts.geez', "Ethiopic (Ge'ez)"), direction: leftToRight, hint: localize('atrScripts.ethiopicHint', "Amharic, Tigrinya") });
 
 	heading(localize('atrScripts.group6', "Syllabaries"));
-	script({ name: localize('atrScripts.hiragana', "Hiragana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
-	script({ name: localize('atrScripts.katakana', "Katakana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
-	script({ name: localize('atrScripts.linearA', "Linear A"), direction: leftToRight, hint: localize('atrScripts.linearAHint', "In part logosyllabic") });
-	script({ name: localize('atrScripts.linearB', "Linear B"), direction: leftToRight });
+	script({ code: 'Hira', name: localize('atrScripts.hiragana', "Hiragana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
+	script({ code: 'Kana', name: localize('atrScripts.katakana', "Katakana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
+	script({ code: 'Lina', name: localize('atrScripts.linearA', "Linear A"), direction: leftToRight, hint: localize('atrScripts.linearAHint', "In part logosyllabic") });
+	script({ code: 'Linb', name: localize('atrScripts.linearB', "Linear B"), direction: leftToRight });
 
 	heading(localize('atrScripts.group7', "Logographic (Morphosyllabic)"));
-	script({ name: localize('atrScripts.traditionalChinese', "Traditional Chinese"), direction: eastAsian });
-	script({ name: localize('atrScripts.simplifiedChinese', "Simplified Chinese"), direction: eastAsian });
-	script({ name: localize('atrScripts.kanji', "Kanji"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
+	script({ code: 'Hant', name: localize('atrScripts.traditionalChinese', "Traditional Chinese"), direction: eastAsian });
+	script({ code: 'Hans', name: localize('atrScripts.simplifiedChinese', "Simplified Chinese"), direction: eastAsian });
+	script({ code: 'Hani', name: localize('atrScripts.kanji', "Kanji"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
 
 	heading(localize('atrScripts.group8', "Logoconsonantal"));
-	script({ name: localize('atrScripts.hieroglyphs', "Egyptian Hieroglyphs"), direction: localize('atrScripts.hieroglyphsDirection', "Right to left, left to right or top to bottom") });
+	script({ code: 'Egyp', name: localize('atrScripts.hieroglyphs', "Egyptian Hieroglyphs"), direction: localize('atrScripts.hieroglyphsDirection', "Right to left, left to right or top to bottom") });
 	// The cursive forms of Egyptian writing, in the order they arose, by the names of ISO 15924 (Egyh, Egyd)
-	script({ name: localize('atrScripts.hieratic', "Egyptian Hieratic"), direction: rightToLeft, hint: localize('atrScripts.hieraticHint', "The cursive form of the hieroglyphs, written with a reed brush on papyrus and ostraca; in its earliest texts also in columns, top to bottom") });
-	script({ name: localize('atrScripts.demotic', "Egyptian Demotic"), direction: rightToLeft, hint: localize('atrScripts.demoticHint', "A later and more cursive script, which grew out of Hieratic from the 7th century BCE, the script of the middle text of the Rosetta Stone") });
+	script({ code: 'Egyh', name: localize('atrScripts.hieratic', "Egyptian Hieratic"), direction: rightToLeft, hint: localize('atrScripts.hieraticHint', "The cursive form of the hieroglyphs, written with a reed brush on papyrus and ostraca; in its earliest texts also in columns, top to bottom") });
+	script({ code: 'Egyd', name: localize('atrScripts.demotic', "Egyptian Demotic"), direction: rightToLeft, hint: localize('atrScripts.demoticHint', "A later and more cursive script, which grew out of Hieratic from the 7th century BCE, the script of the middle text of the Rosetta Stone") });
 
 	heading(localize('atrScripts.group9', "Logosyllabic"));
-	script({ name: localize('atrScripts.cuneiform', "Mesopotamian Cuneiform"), direction: leftToRight, hint: localize('atrScripts.cuneiformHint', "Sumerian, Akkadian, Hittite, Elamite and others") });
+	script({ code: 'Xsux', name: localize('atrScripts.cuneiform', "Mesopotamian Cuneiform"), direction: leftToRight, hint: localize('atrScripts.cuneiformHint', "Sumerian, Akkadian, Hittite, Elamite and others") });
 	script({ name: localize('atrScripts.zapotec', "Zapotec"), direction: dash });
-	script({ name: localize('atrScripts.maya', "Maya"), direction: localize('atrScripts.mayaDirection', "In pairs of columns") });
+	script({ code: 'Maya', name: localize('atrScripts.maya', "Maya"), direction: localize('atrScripts.mayaDirection', "In pairs of columns") });
 
 	heading(localize('atrScripts.group10', "Pictographic"));
-	script({ name: localize('atrScripts.protoCuneiform', "Proto-Cuneiform"), direction: dash });
+	script({ code: 'Pcun', name: localize('atrScripts.protoCuneiform', "Proto-Cuneiform"), direction: dash });
 	script({ name: localize('atrScripts.aztec', "Aztec"), title: localize('atrScripts.aztecTitle', "Aztec (Nahuatl)"), direction: dash });
 	script({ name: localize('atrScripts.olmec', "Olmec"), direction: dash });
 	return result;

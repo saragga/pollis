@@ -458,6 +458,11 @@ hand or with a language model. Corrections are best kept apart from the text rea
 The table groups the scripts of the world by the kind of their writing system, from alphabets to pictographic
 scripts, and gives for each the direction its lines are read in and what there is to read it with, on 10 December 2026:
 \begin{itemize}
+\item \textbf{ISO 15924}: the script's four-letter code in ISO 15924, the international standard of the codes of
+  scripts, whose registry the Unicode Consortium keeps (\texttt{unicode.org/iso15924}). Etruscan has the code of Old
+  Italic, the alphabets of ancient Italy; Aramaic that of Imperial Aramaic, the later Aramaic scripts having codes of
+  their own. Of the script families, Fraktur (\texttt{Latf}) and Nasta'liq (\texttt{Aran}) have codes of their own,
+  as variants of Latin and Arabic. A dash means the registry has no code: Zapotec, Aztec and Olmec.
 \item \textbf{Models}: the published models that \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Models...} lists
   trained on lines in the script, the models you train or download from Zenodo aside; \textbf{Ported}, those of them
   that Seshat.jl runs in Julia (\S\ref{sec:historicalatr}).
@@ -484,103 +489,103 @@ Maghribi scripts: RASAM 1 and TariMa. Egyptian Hieratic and Egyptian Demotic are
 writing, Hieratic of the hieroglyphs, Demotic, from the 7th century BCE, of Hieratic.
 
 {\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{34mm}*{5}{>{\raggedleft\arraybackslash}p{16mm}}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{11mm}>{\raggedright\arraybackslash}p{31mm}*{5}{>{\raggedleft\arraybackslash}p{14mm}}@{}}
 \toprule
-\textbf{Script} & \textbf{Direction} & \textbf{Models} & \textbf{Ported} & \textbf{Tesseract Lexicons} &
+\textbf{Script} & \textbf{ISO 15924} & \textbf{Direction} & \textbf{Models} & \textbf{Ported} & \textbf{Tesseract Lexicons} &
   \textbf{langdata\_\allowbreak lstm Texts} & \textbf{HTR-United} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Script} & \textbf{Direction} & \textbf{Models} & \textbf{Ported} & \textbf{Tesseract Lexicons} &
+\textbf{Script} & \textbf{ISO 15924} & \textbf{Direction} & \textbf{Models} & \textbf{Ported} & \textbf{Tesseract Lexicons} &
   \textbf{langdata\_\allowbreak lstm Texts} & \textbf{HTR-United} \\
 \midrule
 \endhead
-\multicolumn{7}{@{}l}{\textbf{Left-to-Right True Alphabets}} \\
-Latin & Left to right & 9 & 7 & 65 & 65 & 119 \\
-\quad Caroline & & 1 & 1 & -- & -- & -- \\
-\quad Praegothica & & 1 & 1 & -- & -- & -- \\
-\quad Textualis & & 2 & 2 & -- & -- & -- \\
-\quad Semitextualis & & 1 & 1 & -- & -- & -- \\
-\quad Cursiva Antiquior & & 1 & 1 & -- & -- & -- \\
-\quad Cursiva & & 2 & 2 & -- & -- & -- \\
-\quad Hybrida & & 2 & 2 & -- & -- & -- \\
-\quad Semihybrida & & 1 & 1 & -- & -- & -- \\
-\quad Humanistica & & 2 & 2 & -- & -- & -- \\
-\quad Fraktur &  & 1 & 1 & 1 & 1 & 4 \\
-Cyrillic & Left to right & 2 & 2 & 12 & 12 & -- \\
-Greek & Left to right & 2 & 2 & 2 & 2 & 12 \\
-Armenian & Left to right & 2 & 2 & 1 & 1 & -- \\
-Georgian & Left to right & 2 & 2 & 2 & 2 & -- \\
-Coptic & Left to right & -- & -- & -- & -- & -- \\
-Gothic & Left to right & -- & -- & -- & -- & -- \\
-Runic & Left to right & -- & -- & -- & -- & -- \\
-Mongolian & Top to bottom & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{Right-to-Left True Alphabets}} \\
-Hebrew (Yiddish) & Right to left & 2 & 2 & 2 & 2 & 1 \\
-Etruscan & Right to left & -- & -- & -- & -- & -- \\
-Thaana & Right to left & 1 & 1 & 1 & 1 & -- \\
-\multicolumn{7}{@{}l}{\textbf{Right-to-Left Consonantal Alphabets}} \\
-Arabic & Right to left & 2 & 2 & 6 & 7 & 5 \\
-\quad Hijazi & & -- & -- & -- & -- & -- \\
-\quad Early Abbasid & & -- & -- & -- & -- & -- \\
-\quad New Abbasid Style & & -- & -- & -- & -- & -- \\
-\quad Naskh & & -- & -- & -- & -- & -- \\
-\quad Thuluth & & -- & -- & -- & -- & -- \\
-\quad Muhaqqaq & & -- & -- & -- & -- & -- \\
-\quad Rayhan & & -- & -- & -- & -- & -- \\
-\quad Tawqi' & & -- & -- & -- & -- & -- \\
-\quad Riqa' & & -- & -- & -- & -- & -- \\
-\quad Nasta'liq & & -- & -- & -- & -- & -- \\
-\quad Ruq'ah & & -- & -- & -- & -- & -- \\
-\quad Maghribi & & -- & -- & -- & -- & 2 \\
-\quad Andalusi & & -- & -- & -- & -- & -- \\
-\quad Sudani & & -- & -- & -- & -- & -- \\
-\quad Bihari & & -- & -- & -- & -- & -- \\
-Hebrew & Right to left & 2 & 2 & 2 & 2 & 1 \\
-Syriac & Right to left & 2 & 2 & 1 & 1 & 2 \\
-Aramaic & Right to left & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{Featural Alphabets}} \\
-Hangul & Left to right or top to bottom & 1 & 1 & 1 & 1 & -- \\
-\multicolumn{7}{@{}l}{\textbf{Alphasyllabaries}} \\
-\multicolumn{7}{@{}l}{\textit{Brahmic Scripts}} \\
-\quad Devanagari & Left to right & 1 & 1 & 4 & 5 & 2 \\
-\quad Gujarati & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Gurmukhi & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Bengali & Left to right & 1 & 1 & 2 & 2 & -- \\
-\quad Odia & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Sinhala & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Tamil & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Telugu & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Kannada & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Malayalam & Left to right & 2 & 2 & 1 & 1 & 1 \\
-\quad Thai & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Lao & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Burmese & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Khmer & Left to right & 1 & 1 & 1 & 1 & -- \\
-\quad Tibetan & Left to right & 1 & 1 & 2 & 2 & -- \\
-\quad Baybayin & Left to right & -- & -- & -- & -- & -- \\
-Ethiopic (Ge'ez) & Left to right & 2 & 2 & 2 & 2 & -- \\
-\multicolumn{7}{@{}l}{\textbf{Syllabaries}} \\
-Hiragana & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
-Katakana & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
-Linear A & Left to right & -- & -- & -- & -- & -- \\
-Linear B & Left to right & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{Logographic (Morphosyllabic)}} \\
-Traditional Chinese & Left to right or top to bottom & 2 & 2 & 1 & 1 & 1 \\
-Simplified Chinese & Left to right or top to bottom & 2 & 2 & 1 & 1 & -- \\
-Kanji & Left to right or top to bottom & 4 & 4 & 1 & 1 & -- \\
-\multicolumn{7}{@{}l}{\textbf{Logoconsonantal}} \\
-Egyptian Hieroglyphs & Right to left, left to right or top to bottom & -- & -- & -- & -- & -- \\
-Egyptian Hieratic & Right to left & -- & -- & -- & -- & -- \\
-Egyptian Demotic & Right to left & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{Logosyllabic}} \\
-Mesopotamian Cuneiform & Left to right & -- & -- & -- & 1 & -- \\
-Zapotec & -- & -- & -- & -- & -- & -- \\
-Maya & In pairs of columns & -- & -- & -- & -- & -- \\
-\multicolumn{7}{@{}l}{\textbf{Pictographic}} \\
-Proto-Cuneiform & -- & -- & -- & -- & -- & -- \\
-Aztec (Nahuatl) & -- & -- & -- & -- & -- & -- \\
-Olmec & -- & -- & -- & -- & -- & -- \\
+\multicolumn{8}{@{}l}{\textbf{Left-to-Right True Alphabets}} \\
+Latin & \texttt{Latn} & Left to right & 9 & 7 & 65 & 65 & 119 \\
+\quad Caroline & -- & & 1 & 1 & -- & -- & -- \\
+\quad Praegothica & -- & & 1 & 1 & -- & -- & -- \\
+\quad Textualis & -- & & 2 & 2 & -- & -- & -- \\
+\quad Semitextualis & -- & & 1 & 1 & -- & -- & -- \\
+\quad Cursiva Antiquior & -- & & 1 & 1 & -- & -- & -- \\
+\quad Cursiva & -- & & 2 & 2 & -- & -- & -- \\
+\quad Hybrida & -- & & 2 & 2 & -- & -- & -- \\
+\quad Semihybrida & -- & & 1 & 1 & -- & -- & -- \\
+\quad Humanistica & -- & & 2 & 2 & -- & -- & -- \\
+\quad Fraktur & \texttt{Latf} &  & 1 & 1 & 1 & 1 & 4 \\
+Cyrillic & \texttt{Cyrl} & Left to right & 2 & 2 & 12 & 12 & -- \\
+Greek & \texttt{Grek} & Left to right & 2 & 2 & 2 & 2 & 12 \\
+Armenian & \texttt{Armn} & Left to right & 2 & 2 & 1 & 1 & -- \\
+Georgian & \texttt{Geor} & Left to right & 2 & 2 & 2 & 2 & -- \\
+Coptic & \texttt{Copt} & Left to right & -- & -- & -- & -- & -- \\
+Gothic & \texttt{Goth} & Left to right & -- & -- & -- & -- & -- \\
+Runic & \texttt{Runr} & Left to right & -- & -- & -- & -- & -- \\
+Mongolian & \texttt{Mong} & Top to bottom & -- & -- & -- & -- & -- \\
+\multicolumn{8}{@{}l}{\textbf{Right-to-Left True Alphabets}} \\
+Hebrew (Yiddish) & \texttt{Hebr} & Right to left & 2 & 2 & 2 & 2 & 1 \\
+Etruscan & \texttt{Ital} & Right to left & -- & -- & -- & -- & -- \\
+Thaana & \texttt{Thaa} & Right to left & 1 & 1 & 1 & 1 & -- \\
+\multicolumn{8}{@{}l}{\textbf{Right-to-Left Consonantal Alphabets}} \\
+Arabic & \texttt{Arab} & Right to left & 2 & 2 & 6 & 7 & 5 \\
+\quad Hijazi & -- & & -- & -- & -- & -- & -- \\
+\quad Early Abbasid & -- & & -- & -- & -- & -- & -- \\
+\quad New Abbasid Style & -- & & -- & -- & -- & -- & -- \\
+\quad Naskh & -- & & -- & -- & -- & -- & -- \\
+\quad Thuluth & -- & & -- & -- & -- & -- & -- \\
+\quad Muhaqqaq & -- & & -- & -- & -- & -- & -- \\
+\quad Rayhan & -- & & -- & -- & -- & -- & -- \\
+\quad Tawqi' & -- & & -- & -- & -- & -- & -- \\
+\quad Riqa' & -- & & -- & -- & -- & -- & -- \\
+\quad Nasta'liq & \texttt{Aran} & & -- & -- & -- & -- & -- \\
+\quad Ruq'ah & -- & & -- & -- & -- & -- & -- \\
+\quad Maghribi & -- & & -- & -- & -- & -- & 2 \\
+\quad Andalusi & -- & & -- & -- & -- & -- & -- \\
+\quad Sudani & -- & & -- & -- & -- & -- & -- \\
+\quad Bihari & -- & & -- & -- & -- & -- & -- \\
+Hebrew & \texttt{Hebr} & Right to left & 2 & 2 & 2 & 2 & 1 \\
+Syriac & \texttt{Syrc} & Right to left & 2 & 2 & 1 & 1 & 2 \\
+Aramaic & \texttt{Armi} & Right to left & -- & -- & -- & -- & -- \\
+\multicolumn{8}{@{}l}{\textbf{Featural Alphabets}} \\
+Hangul & \texttt{Hang} & Left to right or top to bottom & 1 & 1 & 1 & 1 & -- \\
+\multicolumn{8}{@{}l}{\textbf{Alphasyllabaries}} \\
+\multicolumn{8}{@{}l}{\textit{Brahmic Scripts}} \\
+\quad Devanagari & \texttt{Deva} & Left to right & 1 & 1 & 4 & 5 & 2 \\
+\quad Gujarati & \texttt{Gujr} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Gurmukhi & \texttt{Guru} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Bengali & \texttt{Beng} & Left to right & 1 & 1 & 2 & 2 & -- \\
+\quad Odia & \texttt{Orya} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Sinhala & \texttt{Sinh} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Tamil & \texttt{Taml} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Telugu & \texttt{Telu} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Kannada & \texttt{Knda} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Malayalam & \texttt{Mlym} & Left to right & 2 & 2 & 1 & 1 & 1 \\
+\quad Thai & \texttt{Thai} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Lao & \texttt{Laoo} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Burmese & \texttt{Mymr} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Khmer & \texttt{Khmr} & Left to right & 1 & 1 & 1 & 1 & -- \\
+\quad Tibetan & \texttt{Tibt} & Left to right & 1 & 1 & 2 & 2 & -- \\
+\quad Baybayin & \texttt{Tglg} & Left to right & -- & -- & -- & -- & -- \\
+Ethiopic (Ge'ez) & \texttt{Ethi} & Left to right & 2 & 2 & 2 & 2 & -- \\
+\multicolumn{8}{@{}l}{\textbf{Syllabaries}} \\
+Hiragana & \texttt{Hira} & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
+Katakana & \texttt{Kana} & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
+Linear A & \texttt{Lina} & Left to right & -- & -- & -- & -- & -- \\
+Linear B & \texttt{Linb} & Left to right & -- & -- & -- & -- & -- \\
+\multicolumn{8}{@{}l}{\textbf{Logographic (Morphosyllabic)}} \\
+Traditional Chinese & \texttt{Hant} & Left to right or top to bottom & 2 & 2 & 1 & 1 & 1 \\
+Simplified Chinese & \texttt{Hans} & Left to right or top to bottom & 2 & 2 & 1 & 1 & -- \\
+Kanji & \texttt{Hani} & Left to right or top to bottom & 4 & 4 & 1 & 1 & -- \\
+\multicolumn{8}{@{}l}{\textbf{Logoconsonantal}} \\
+Egyptian Hieroglyphs & \texttt{Egyp} & Right to left, left to right or top to bottom & -- & -- & -- & -- & -- \\
+Egyptian Hieratic & \texttt{Egyh} & Right to left & -- & -- & -- & -- & -- \\
+Egyptian Demotic & \texttt{Egyd} & Right to left & -- & -- & -- & -- & -- \\
+\multicolumn{8}{@{}l}{\textbf{Logosyllabic}} \\
+Mesopotamian Cuneiform & \texttt{Xsux} & Left to right & -- & -- & -- & 1 & -- \\
+Zapotec & -- & -- & -- & -- & -- & -- & -- \\
+Maya & \texttt{Maya} & In pairs of columns & -- & -- & -- & -- & -- \\
+\multicolumn{8}{@{}l}{\textbf{Pictographic}} \\
+Proto-Cuneiform & \texttt{Pcun} & -- & -- & -- & -- & -- & -- \\
+Aztec (Nahuatl) & -- & -- & -- & -- & -- & -- & -- \\
+Olmec & -- & -- & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{longtable}}
 
