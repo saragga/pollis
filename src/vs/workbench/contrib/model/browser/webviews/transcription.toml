@@ -1,7 +1,8 @@
 # Transcription Webview Configuration
-# A Time Arrow panel of Explore, in six steps in three parts: Datasets (the document, its benchmark and character set),
-# Transcription (the layout phase, optional, then the segmentation and recognition phases, each with its model,
-# architecture, rules, weights, metadata, checks and run) and Validation (against the benchmark, and among ATR systems).
+# A Time Arrow panel of Explore, in five steps in three parts: Datasets (the document, its benchmark and character set),
+# Transcription (the layout phase, chosen with a layout model, then the segmentation and recognition phases, each with its
+# model, architecture, rules, weights, metadata, checks and run) and Validation (against the benchmark). Its Next Steps
+# open Compare ATR Systems and the two Fine-Tune panels.
 # The Training Corpora page (trainingCorporaPage.ts), the ATR Benchmarks page (atrBenchmarksPage.ts) and the Famous
 # Documents page (famousDocumentsPage.ts) share its Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
@@ -9,31 +10,29 @@
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Transcription"
+title = "Transcribe a Document"
 viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
 flowchart = true
-intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line; a layout analysis model can first find the regions of each page, to put the lines in their order. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 5.3, 5.4, 6.1, 6.3 and 6.4, which run only when you run them or with Run, at the top, when their step is chosen, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line; a layout analysis model can first find the regions of each page, to put the lines in their order. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 5.3, 5.4, 5.6 and 5.8, which run only when you run them or with Run, at the top, when their step is chosen, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.44"
+minimum = "0.1.47"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
-# of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Steps 5 and 6 when they have run
+# of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Step 5 when it has run
 [timings]
 file = "transcription_timings.csv"
 code = '''
 let
-	local rows = @isdefined(systems) && @isdefined(compared_truth) ? system_rates(systems, compared_truth) : []
+	local rows = @isdefined(readings) && @isdefined(compared_truth) ? system_rates(readings, compared_truth) : []
 	percent(rate) = rate === nothing ? "" : string(round(100rate; digits = 1))
 	rate(name, field) = (at = findfirst(row -> row.name == name, rows); at === nothing ? nothing : percent(getfield(rows[at], field)))
 	local own = ["Segmentation and recognition (Steps 3 and 4)", "Recognition alone (on the benchmark's lines)"]
-	local others = [string(row.name, ": CER ", percent(row.cer), "%, WER ", percent(row.wer), "%") for row in rows if !(row.name in own)]
-	local vision = @isdefined(vision_systems) && !isempty(vision_systems) ? [string(row.name, ": CER ", percent(row.cer), "%, WER ", percent(row.wer), "% on ", row.count, " lines") for row in system_rates(vision_systems, vision_lines, line_truth)] : String[]
 	[
 		"Document" => @isdefined(document_folder) ? last(splitpath(document_folder)) : nothing,
 		"Pages" => @isdefined(image_files) ? length(image_files) : nothing,
@@ -44,7 +43,6 @@ let
 		"WER, Steps 3 and 4 (%)" => rate(own[1], :wer),
 		"CER, Recognition Alone (%)" => rate(own[2], :cer),
 		"WER, Recognition Alone (%)" => rate(own[2], :wer),
-		"Step 6 Systems" => join([others; vision], "; "),
 	]
 end
 '''
@@ -53,7 +51,7 @@ end
 name = "Overview"
 file = "transcription/overview.md"
 bundled = true
-description = "What the Transcription page does, step by step, and the files it reads and writes"
+description = "What the Transcribe a Document page does, step by step, and the files it reads and writes"
 
 [[wikis]]
 name = "Factsheet"
@@ -207,7 +205,7 @@ key = "Whi2026a"
 id = "document"
 part = "Datasets"
 title = "Document"
-intro = "The pages to read, what is known of them, and a transcription benchmark of them, when there is one. Whether there is one decides much of what follows: with a benchmark, the text read can be measured against it (Steps 5 and 6), and it is what fine-tuning a model on such pages needs."
+intro = "The pages to read, what is known of them, and a transcription benchmark of them, when there is one. Whether there is one decides much of what follows: with a benchmark, the text read can be measured against it (Step 5), and it is what fine-tuning a model on such pages needs."
 
 [[steps.badges]]
 label = "With Benchmark"
@@ -221,16 +219,16 @@ when = "benchmark=no"
 id = "benchmark"
 label = "Transcription Benchmark"
 kind = "radio"
-tooltip = "The transcription the text read is measured against: an authoritative transcription, checked and taken as correct however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives, or another system's reading. With one, Step 1.2 takes it, Steps 5 and 6 measure the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
+tooltip = "The transcription the text read is measured against: an authoritative transcription, checked and taken as correct however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives, or another system's reading. With one, Step 1.2 takes it, Step 5 measures the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
 default = "yes"
 
 [[steps.inputs.options]]
 value = "yes"
-label = "The pages have a transcription benchmark: Step 1.2 takes it, and Steps 5 and 6 measure the text read against it"
+label = "The pages have a transcription benchmark: Step 1.2 takes it, and Step 5 measures the text read against it"
 
 [[steps.inputs.options]]
 value = "no"
-label = "The pages have none: Steps 1.2, 5 and 6 are left out"
+label = "The pages have none: Steps 1.2 and 5 are left out"
 
 [[steps.substeps]]
 id = "images"
@@ -254,7 +252,7 @@ document_licence = licence_name("{{licence}}"; other = raw"{{licenceOther}}");
 document_description = Dict{String, Any}("source" => raw"{{imageSource}}", "licence" => document_licence,
 	"link" => raw"{{sourceLink}}", "language" => "{{language}}",  # its ISO 639 code
 	"script" => "{{script}}", "period" => raw"{{period}}", "material" => "{{material}}", "direction" => text_direction, "pages" => basename.(image_files));
-{{?benchmark=no}}truth = nothing;  # no transcription benchmark: Steps 1.2, 5 and 6 are left out
+{{?benchmark=no}}truth = nothing;  # no transcription benchmark: Steps 1.2 and 5 are left out
 write_description(joinpath(document_folder, "document.toml"), document_description);
 println("Source: ", document_description["source"], " (", document_licence, ")")
 '''
@@ -599,7 +597,7 @@ label = "Not Known"
 id = "benchmark"
 title = "Transcription Benchmark"
 when = "benchmark=yes"
-intro = "The transcription the text read is measured against, an authoritative transcription or another system's reading, however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 4.7 can read its lines, and Steps 5 and 6 measure the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
+intro = "The transcription the text read is measured against, an authoritative transcription or another system's reading, however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 4.7 can read its lines, and Step 5 measures the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
 code = '''
 benchmark_kind = transcription_kind("{{benchmarkKind}}");  # what the benchmark keeps of the text
 benchmark_licence = licence_name("{{benchmarkLicence}}"; other = raw"{{benchmarkLicenceOther}}");
@@ -785,9 +783,8 @@ empty = "The characters, and how often each appears, show here once you run this
 id = "layout"
 part = "Transcription"
 title = "Layout Phase"
-optional = true
-optionalNote = "Optional, and left out unless you choose PP-DocLayoutV4: Step 3 then finds the lines on the whole page, in the order its model gives them."
-intro = "A layout analysis model finds the regions of each page, its paragraphs, titles, tables, figures and formulas, each with its kind, and the order to read them in. Step 3 then puts the lines it finds in the reading order of the regions, or finds them region by region. It helps most on printed pages in columns, with notes, tables or formulas; a page of a manuscript in one block of writing gains little. Left out by default."
+chosenWhen = "layoutModel=doclayout"
+intro = "A layout analysis model finds the regions of each page, its paragraphs, titles, tables, figures and formulas, each with its kind, and the order to read them in. Step 3 then puts the lines it finds in the reading order of the regions, or finds them region by region. It helps most on printed pages in columns, with notes, tables or formulas; a page of a manuscript in one block of writing gains little. Without a layout model, the step is greyed and Step 3 finds the lines on the whole page."
 cite = "CLZWZ...2026a"
 
 [[steps.badges]]
@@ -1714,12 +1711,71 @@ code = '''
 show_transcription(pages, predictions)  # each page under its image's name, then the text read on each line
 '''
 
+[[steps.substeps]]
+id = "wordFrequencies"
+title = "Word Frequencies"
+intro = "The words of the text read, the most frequent first, each with how often it occurs. A word is a run of letters, digits and combining marks, in Unicode's NFC form; capitals count as small letters unless Case Sensitive is ticked."
+code = '''
+{{?wordsCase!=yes}}frequencies = word_frequencies(predictions);  # the most frequent first, capitals as small letters
+{{?wordsCase=yes}}frequencies = word_frequencies(predictions; fold_case = false);  # the most frequent first
+show_word_frequencies(frequencies; top = {{wordsTop}})
+'''
+
+[[steps.substeps.inputs]]
+id = "wordsTop"
+label = "Words Shown"
+tooltip = "How many of the most frequent words to print."
+default = "30"
+
+[[steps.substeps.inputs]]
+id = "wordsCase"
+label = "Case Sensitive"
+kind = "checkbox"
+default = "no"
+tooltip = "Count a word with a capital apart from the same word in small letters."
+
+[[steps.substeps]]
+id = "concordance"
+title = "Concordance"
+intro = "Every place the word given occurs in the text read, with the words before and after it, its page and its line: a keyword in context. The lines of a page are joined by spaces, so the context runs across them."
+code = '''
+found = concordance(pages, predictions, raw"{{concordanceWord}}"; width = {{concordanceWidth}});  # each place, with its page and line
+show_concordance(found)
+'''
+
+[[steps.substeps.inputs]]
+id = "concordanceWord"
+label = "Word"
+tooltip = "The word to find, one word, matched whole, capitals counting as small letters."
+default = "est"
+
+[[steps.substeps.inputs]]
+id = "concordanceWidth"
+label = "Context"
+tooltip = "How many characters of the text read to show before and after the word."
+default = "40"
+
+[[steps.substeps]]
+id = "uncertainLines"
+title = "Least Confident Lines"
+intro = "The lines the model was least sure of, the least first: the mean of its confidence in each character of a line, spaces left out. They are the lines to check first, and those worth transcribing by hand to train the model further."
+code = '''
+uncertain = uncertain_lines(pages, predictions; top = {{uncertainTop}});  # each with its page, line, confidence and text
+show_uncertain_lines(uncertain)
+'''
+
+[[steps.substeps.inputs]]
+id = "uncertainTop"
+label = "Lines Shown"
+tooltip = "How many of the least confident lines to print."
+default = "20"
+
 [[steps]]
 id = "comparison"
 part = "Validation"
 title = "Validation Against Transcription Benchmark"
 when = "benchmark=yes"
-intro = "Measures the text read against the transcription benchmark of Step 1.2: side by side, as error rates, for the reading model alone, for the finding of the lines alone, and character by character."
+intro = "Measures the text read against the transcription benchmark of Step 1.2: side by side, as error rates, for the reading model alone, for the finding of the lines alone, character by character, and by the measures of three ATR benchmarks."
 
 [[steps.substeps]]
 id = "truth"
@@ -1746,25 +1802,21 @@ title = "Character and Word Error Rates: Segmentation and Recognition"
 intro = "Counts the mistakes of Steps 3 and 4 together: how many letters (or words) must be added, removed or changed to turn the text read into the benchmark, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
 code = '''
 show_error_rates(compared)  # each page, and all of them
-# For Steps 5.3 and 6, each reading: its name, and what it read on each page; the benchmark of the pages compared in Step 5.1
+# For Step 5.3, each reading: its name, and what it read on each page; the benchmark of the pages compared in Step 5.1
 compared_read, compared_truth = compared_readings(compared);
 readings = ["Segmentation and recognition (Steps 3 and 4)" => compared_read];
-systems = readings;  # with the systems of Step 6.1, once it has run
-# The pages of the benchmark with their lines (ALTO or PAGE files), which Steps 5.3, 5.4, 6.1 and 6.2 read
+# The pages of the benchmark with their lines (ALTO or PAGE files), which Steps 5.3, 5.4, 5.6 and 5.8 read
 truth_files = layout_files(truth_path);
 truth_pages = ground_truth_pages(truth_files; stems = keys(compared_truth));
-# The readings of the benchmark's lines line by line, under each line's page and number; the line images of Step 6.2,
-# with the benchmark's text of each, and the readings of the vision-language models of Steps 6.3 and 6.4
+# The readings of the benchmark's lines line by line, under each line's page and number
 line_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];
-vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];
-vision_lines, line_truth = [], Dict{Tuple{String, Int}, String}();
 '''
 
 [[steps.substeps]]
 id = "alone"
 title = "Character and Word Error Rates: Recognition on the Benchmark's Lines"
 optional = true
-optionalNote = "Optional: it reads every line of the benchmark again, which takes about as long as Step 4.8. A later step never runs it first; Step 6.5 shows the reading model on the benchmark's lines only once it has run."
+optionalNote = "Optional: it reads every line of the benchmark again, which takes about as long as Step 4.8. A later step never runs it first."
 runFirst = false
 intro = "The reading model alone, given the lines of the benchmark rather than those of Step 3, beside the result of Steps 3 and 4. Since the lines are then right, the difference shows how many mistakes come from finding the lines rather than reading them. It needs a benchmark in ALTO or PAGE files, which give the lines."
 code = '''
@@ -1811,243 +1863,98 @@ label = "Mistakes Shown"
 tooltip = "How many of the most frequent mistakes to print."
 default = "30"
 
-[[steps]]
-id = "systems"
-title = "Comparison among ATR Systems"
-when = "benchmark=yes"
-optional = true
-optionalNote = "Optional: it needs the benchmark of Step 1.2 in ALTO or PAGE files. Kraken 7.2 runs by default; other systems are a transcription, a recognition model, a vision-language model on this computer, or a coding agent."
-intro = "Other automatic text recognition (ATR) systems on the same pages, all measured against the same benchmark, beside the readings of Steps 5.2 and 5.3: Kraken 7.2, the program `Seshat.jl` ports, other trained ATR models, and vision-language models, which read a line from its image and a written instruction, on this computer or a frontier model reached through your coding agent."
-
 [[steps.substeps]]
-id = "trained"
-title = "Trained ATR Models"
+id = "baselineScores"
+title = "Baseline Precision, Recall and F-Value (cBAD)"
 optional = true
-optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run runs it, with Step 6 chosen."
+optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the baselines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
 runFirst = false
-runWhen = ["reference!=none", "otherFile!=@default", "otherModel!=@default"]
-tableAfter = "reference"
-tableWhen = "reference=kraken"
-tableColumns = ["Task", "Model", "File in models/atr", "SHA-256"]
-tableCiteColumn = 2
-intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2 or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, both of which `Seshat.jl` ports, or the two, one after the other. Kraken prints the time each took, to compare with those of Steps 3.7 and 4.8. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print or a model you trained further, read on the benchmark's lines. Give any of them, or more than one."
+runWhen = ["lines=find"]
+intro = "The baselines Step 3 found against those of the benchmark, as cBAD 2019 scores them: a point of a baseline counts when it lies within a tolerance of the other baseline, a quarter of the spacing of the lines there. Precision is the share of the baselines found that lie on the benchmark's, recall the share of the benchmark's that are found, and the F-value their harmonic mean. Higher is better."
+cite = "GLDKF2018a"
 code = '''
-{{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}error("Give the reference implementation, another system's transcription of the same pages or another recognition model, or more than one.")
-systems = copy(readings);  # the readings of Steps 5.2 and, when it has run, 5.3
-{{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
-{{?reference=kraken}}# the recognition model reads them, written in ALTO; once it ends, it prints the time it
-{{?reference=kraken}}# took. Seshat.jl ports CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] alike. Kraken runs in your own Python
-{{?reference=kraken}}# environment (pip install kraken==7.2): its kraken on the PATH, or ENV["SESHAT_KRAKEN"] = its path
-{{?reference=kraken}}{{?krakenProgram!=@default}}ENV["SESHAT_KRAKEN"] = expanduser(String(strip(raw"{{krakenProgram}}")));  # the kraken of your Python environment
-{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_folder = joinpath(document_folder, "kraken-7.2");  # the files Kraken writes
-{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_read = kraken_pages(page_images, kraken_folder; format = :alto, text_direction, base_direction);
-{{?reference=kraken}}{{?krakenModel=catmus|both}}add_reading!(systems, "BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2", page_readings(kraken_read));
-{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_folder = joinpath(document_folder, "kraken-7.2-ppocr");  # downloaded into models/atr the first time
-{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_read = kraken_pages(page_images, ppocr_folder; format = :alto, text_direction, base_direction, model = :ppocr_medium);
-{{?reference=kraken}}{{?krakenModel=ppocr|both}}add_reading!(systems, "BLLA and PP-OCRv6 [Medium], run by Kraken 7.2", page_readings(ppocr_read));
-{{?reference=kraken}}{{?lines=truth}}# Step 4.7 read the benchmark's lines: the recognition model, run by Kraken, reads them too, measured line by line
-{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}kraken_lines = kraken_readings(truth_files, kraken_folder; format = :alto, base_direction, stems = keys(compared_truth));
-{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=catmus|both}}add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)", kraken_lines);
-{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}ppocr_lines = kraken_readings(truth_files, ppocr_folder; format = :alto, base_direction, stems = keys(compared_truth), model = :ppocr_medium);
-{{?reference=kraken}}{{?lines=truth}}{{?krakenModel=ppocr|both}}add_reading!(systems, line_systems, "PP-OCRv6 [Medium], run by Kraken 7.2 (on the benchmark's lines)", ppocr_lines);
-{{?otherFile!=@default}}other_transcription = expanduser(String(strip(raw"{{otherFile}}")));
-{{?otherFile!=@default}}add_reading!(systems, basename(rstrip(other_transcription, '/')), transcribed_pages(other_transcription));
-{{?otherModel!=@default}}other_model = expanduser(String(strip(raw"{{otherModel}}")));  # read on the benchmark's lines
-{{?otherModel!=@default}}other_readings = model_readings(load_model(other_model), truth_pages; base_direction);
-{{?otherModel!=@default}}add_reading!(systems, line_systems, basename(other_model) * " (on the benchmark's lines)", other_readings);
+{{?lines!=find}}error("The baseline scores measure the lines Step 3 finds: choose The Lines of Step 3 in Load the Lines (Step 4.7).")
+# Without ALTO or PAGE files in the benchmark of Step 1.2, which give the baselines, no page is scored
+baselines = baseline_scores(segmentations, read_page.(truth_files));
+show_baseline_scores(baselines)
 '''
 
-[[steps.substeps.tableRows]]
-cells = ["Segmentation", "BLLA", "`kiessling-2020/blla.mlmodel`", "a3ccc730…4073"]
-tooltip = "BLLA: the file blla.mlmodel shipped in the repository of Kraken 7.2, downloaded by Seshat.jl the first time into models/atr/kiessling-2020 of the Pollis Cabinet. SHA-256: a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073"
-cite = "Kie2020a"
-
-[[steps.substeps.tableRows]]
-cells = ["Recognition", "CATMuS Medieval 1.6.2", "`catmus-medieval-1.6.2/catmus-medieval-1.6.0.mlmodel`", "227d10f1…bc9c"]
-tooltip = "CATMuS Medieval 1.6.2: the file of its record on Zenodo (doi:10.5281/zenodo.21488839), which keeps the name of the weights of 1.6.0, downloaded by Seshat.jl the first time into models/atr/catmus-medieval-1.6.2 of the Pollis Cabinet. SHA-256: 227d10f15a936c2492105b7796a6152647c742f248af117856f417008eadbc9c"
-cite = "PCVCC...2026a"
-when = "krakenModel=catmus|both"
-
-[[steps.substeps.tableRows]]
-cells = ["Recognition", "PP-OCRv6 [Medium]", "`pp-ocrv6-medium/medium.safetensors`", "15313b51…1ac9"]
-tooltip = "PP-OCRv6 [Medium]: the file of its record on Zenodo (doi:10.5281/zenodo.21788410), the recognition model Kraken runs by default from Kraken 7.3, downloaded by Seshat.jl the first time into models/atr/pp-ocrv6-medium of the Pollis Cabinet. Seshat.jl ports it to Julia, its results checked against Kraken's. SHA-256: 15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9"
-cite = "Kie2026a"
-when = "krakenModel=ppocr|both"
-
-[[steps.substeps.inputs]]
-id = "reference"
-label = "Reference Implementation"
-kind = "radio"
-tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Recognition Model Run by Kraken, which reads them; when Step 4.7 read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["SESHAT_KRAKEN"]. Not Used: Kraken 7.2 is not run."
-default = "kraken"
-
-[[steps.substeps.inputs.options]]
-value = "kraken"
-label = "Kraken 7.2 (Kiessling, 2019)"
-cite = "Kie2019a"
-citeAsLabel = true
-
-[[steps.substeps.inputs.options]]
-value = "none"
-label = "Not Used"
-
-[[steps.substeps.inputs]]
-id = "krakenModel"
-label = "Recognition Model Run by Kraken"
-kind = "select"
-tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] are both models Seshat.jl ports, so that the two engines compare on the same model when it is the one chosen in Step 4.1. PP-OCRv6 [Medium]: the recognition model Kraken runs by default from Kraken 7.3, a network of convolutions and attention, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
-default = "catmus"
-when = "reference=kraken"
-
-[[steps.substeps.inputs.options]]
-value = "catmus"
-label = "CATMuS Medieval 1.6.2"
-
-[[steps.substeps.inputs.options]]
-value = "ppocr"
-label = "PP-OCRv6 [Medium]"
-
-[[steps.substeps.inputs.options]]
-value = "both"
-label = "Both, One after the Other"
-
-[[steps.substeps.inputs]]
-id = "krakenProgram"
-label = "Kraken Program"
-tooltip = "The kraken program of the Python environment you made for Kraken 7.2 (pip install kraken==7.2, which brings PyTorch), as ~/kraken/.venv/bin/kraken. Left empty, the kraken on the PATH, or the one ENV[\"SESHAT_KRAKEN\"] names already. Seshat.jl installs no Python. Pollis remembers what you type here."
-default = ""
-placeholder = "the kraken on the PATH"
-when = "reference=kraken"
-newRow = true
-remember = true
-
-[[steps.substeps.inputs]]
-id = "otherFile"
-label = "Another System's Transcription"
-newRow = true
-tooltip = "Another program's transcription of the same pages (for example from eScriptorium or Transkribus), as ALTO, PAGE or .txt files named after the page images, a file or a folder."
-default = ""
-chooseFrom = "data/manuscripts"
-chooseLabel = "Choose a File..."
-fileTypes = ["xml", "txt"]
-folders = true
-chooseFolderLabel = "Choose a Folder..."
-
-[[steps.substeps.inputs]]
-id = "otherModel"
-label = "Another Recognition Model"
-tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, read on the lines of the benchmark. The grey name in the box is only an example."
-default = ""
-placeholder = "another_recognition_model.safetensors"
-chooseLabel = "Choose a Model..."
-fileTypes = ["safetensors", "mlmodel"]
-newRow = true
+[[steps.substeps]]
+id = "textEdit"
+title = "Text Edit Distance (OmniDocBench)"
+intro = "The characters to insert, delete or replace to turn the text read into the benchmark, divided by the length of the longer, as OmniDocBench scores text: letters and digits alone, so that spaces, punctuation and line breaks do not count. From 0, the same text, to 1; lower is better. Each page is scored as one block, and all the pages by the mean of the pages."
+cite = "OQZZZ...2025a"
+code = '''
+text_edit = text_edit_distance(compared);  # in NFC, letters and digits alone
+for page in text_edit.pages
+	println(page.name, ": ", round(page.distance; digits = 4), " (", page.edits, " of ", page.length, " characters edited)")
+end
+text_edit.distance === nothing || println("All pages: ", round(text_edit.distance; digits = 4))
+'''
 
 [[steps.substeps]]
-id = "visionLines"
-title = "Lines and Instructions for the Vision-Language Models"
+id = "readingOrder"
+title = "Reading Order Edit Distance (OmniDocBench)"
 optional = true
-optionalNote = "Optional: it needs a benchmark in ALTO or PAGE files, which give the lines. It runs only before Steps 6.3 and 6.4, and with Run, with Step 6 chosen and its switch Vision-Language Models on."
+optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the outlines of its lines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
 runFirst = false
-runFirstFor = ["localVision", "frontierVision"]
-runAllWith = "Vision-Language Models"
-intro = "A sample of the benchmark's lines, each cut out of its page into an image, in the folder `vision` beside the files of the document, with the Instructions to the Model: the one text, word for word, that every vision-language model receives with each image, on this computer (Step 6.3) or through your coding agent (Step 6.4). Nothing else is sent. Left empty, the instructions are written from Step 1: the language, script, period and material of the document, and the Kind of Transcription of the benchmark, which the readings are measured against. The Number of Lines is drawn at random once, so that a larger number keeps the lines of a smaller one; frontier models are paid for by the line."
+runWhen = ["lines=find"]
+intro = "Whether Step 3 put the lines in the benchmark's order: each line found matched with a line of the benchmark by their outlines, then the edit distance between the benchmark's order and the order of the lines matched, divided by the longer, as OmniDocBench scores reading order on blocks. A line of the benchmark not matched counts as an edit. From 0, the same order, to 1; lower is better."
+cite = "OQZZZ...2025a"
 code = '''
-vision_folder = joinpath(document_folder, "vision");
-vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];  # filled by Steps 6.3 and 6.4
-{{?instructions=@default}}vision_instructions = line_instructions(document_description; transcription = :{{benchmarkKind}});  # from Step 1
-{{?instructions!=@default}}vision_instructions = raw"""{{instructions}}""";
-vision_lines = write_line_images(vision_folder, truth_pages; count = {{lineCount}}, instructions = vision_instructions);
-line_truth = by_line(page_readings(truth_pages));  # the benchmark's text of each line, under its page and number
-show_line_images(vision_lines, vision_folder)  # how many, and the instructions
+{{?lines!=find}}error("The reading order measures the lines Step 3 finds: choose The Lines of Step 3 in Load the Lines (Step 4.7).")
+reading_order = reading_order_distance(segmentations, read_page.(truth_files); threshold = {{orderThreshold}});
+for page in reading_order.pages
+	println(page.name, ": ", round(page.distance; digits = 4))
+end
+isempty(reading_order.left_out) || println("Left out, without outlines or lines found: ", join(reading_order.left_out, ", "))
+reading_order.distance === nothing || println("All pages: ", round(reading_order.distance; digits = 4))
 '''
 
 [[steps.substeps.inputs]]
-id = "lineCount"
-label = "Number of Lines"
-tooltip = "How many of the benchmark's lines the vision-language models read. Each line is one request to the model: a frontier model is paid for by the line, and a model on this computer takes a few seconds for each."
-default = "20"
-
-[[steps.substeps.inputs]]
-id = "instructions"
-label = "Instructions to the Model"
-kind = "textarea"
-tooltip = "The only text each vision-language model receives with each line image, the same for every model. Left empty, it is written from Step 1: the language, script, period and material of the document, and the Kind of Transcription of the benchmark (abbreviations as written, expanded or modernised), with the answer the text of the line alone. Write your own to say it otherwise."
-default = ""
-placeholder = "Left empty, written from Step 1: the document's language, script, period and material, and the benchmark's Kind of Transcription."
-wrap = true
-newRow = true
+id = "orderThreshold"
+label = "Threshold"
+tooltip = "The share of the area of two lines together that they must share to match, their intersection over union: a number above 0 and up to 1 (0.5 means half)."
+default = "0.5"
 
 [[steps.substeps]]
-id = "localVision"
-title = "Local Vision-Language Models"
-optional = true
-optionalNote = "Optional: it needs the line images of Step 6.2, and may download a model of several GB. A later step never runs it first; Run runs it only with Step 6 chosen and its switch Vision-Language Models on."
-runFirst = false
-runAllWith = "Vision-Language Models"
-intro = "A vision-language model run on this computer by llama.cpp, which Pollis ships, reads each line image of Step 6.2 with the Instructions to the Model. A model reads images with its projector (mmproj), a second file, which Pollis downloads from the model's repository on Hugging Face the first time. Run it again with another model to add that one too."
+id = "errorRateMean"
+title = "Mean of WER and CER (READ 2016)"
+intro = "The word and character error rates of Step 5.2 weighed half each, by which READ 2016 ranks the systems it compares: for each page, and for all the pages together. Lower is better."
+cite = "SRTV2016a"
 code = '''
-line_image_count(vision_folder);  # an error when Step 6.2 wrote no line images
-vision_model = String(strip(raw"{{visionModel}}"));
-vision_url = Pollis.llama_server(vision_model; images = true);  # started for the model, with its projector
-vision_name = splitext(basename(vision_model))[1];
-local_readings = vision_read(vision_url, vision_folder; file = "readings." * vision_name * ".json");
-add_reading!(vision_systems, vision_name, local_readings);
-show_line_readings(local_readings, vision_lines, line_truth)  # the first lines, each beside the benchmark
+percent(rate) = rate === nothing ? "no benchmark text" : string(round(100rate; digits = 2), "%")
+for (name, read, truth) in compared
+	println(name, ": ", percent(error_rate_mean(read, truth)))
+end
+println("All pages: ", percent(error_rate_mean(reduce(vcat, getindex.(compared, 2)), reduce(vcat, getindex.(compared, 3)))))
 '''
 
-[[steps.substeps.inputs]]
-id = "visionModel"
-label = "Vision-Language Model"
-tooltip = "A GGUF model that reads images, which Pollis runs on this computer with llama.cpp: its path, or hf:owner/repo/file.gguf for a file on Hugging Face, downloaded into ~/.pollis/models the first time with its projector. Choose... lists the models on this computer and on Hugging Face; larger ones come from Compose > Local Models."
-default = "hf:unsloth/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q4_K_M.gguf"
-modelFile = "chat"
+[[actionGroups]]
+id = "compare"
+label = "Compare"
 
-[[steps.substeps]]
-id = "frontierVision"
-title = "Frontier Vision-Language Models"
-optional = true
-optionalNote = "Optional: it needs the line images of Step 6.2 and a coding agent (Compose > Coding Agents), paid for by the line. A later step never runs it first; Run runs it only with Step 6 chosen and its switch Vision-Language Models on."
-runFirst = false
-runAllWith = "Vision-Language Models"
-intro = "Your coding agent, on the model of the Strong tier of Compose > Orchestration > Model Routing, reads the line images of Step 6.2 by the skill Transcribe Lines, which tells it to read each image itself and to follow the Instructions to the Model, and nothing else. It starts in a terminal in the folder `vision`, which holds the images and the instructions but not the benchmark, and writes `readings.json` there. Once it has finished, The Agent's Transcription reads that file. The Agent's Instructions shows what it was given: its first message and the skill, word for word; the Instructions to the Model reach it in `TASK.md`."
-code = '''
-rm(joinpath(vision_folder, "readings.json"); force = true)  # an earlier agent's
-rm(joinpath(vision_folder, "agent-instructions.md"); force = true)  # written again when the agent starts
-vision_count = line_image_count(vision_folder);  # an error when Step 6.2 wrote no line images
-Pollis.agent("transcribe-lines", vision_folder; title = string("Transcribe ", vision_count, " Lines"))
-println("The coding agent reads ", vision_count, " line images in its terminal and writes readings.json in ", vision_folder, ".")
-println("Once it has finished, run The Agent's Transcription.")
-'''
+[[actionGroups.actions]]
+id = "compareSystems"
+label = "Compare ATR Systems"
+desc = "Opens Compare ATR Systems: Kraken, other programs' transcriptions, other recognition models and vision-language models on the pages of this document, measured against its benchmark."
+command = "pollis.compareAtrSystems"
+code = ""
 
-[[steps.substeps.actions]]
-id = "agentReadings"
-label = "The Agent's Transcription"
-desc = "Reads readings.json, which the coding agent wrote, and adds it to the systems compared."
-code = '''
-agent_readings = line_readings(vision_folder);  # an image the agent left out counts as a line not read
-add_reading!(vision_systems, "Frontier model (coding agent)", agent_readings);
-show_line_readings(agent_readings, vision_lines, line_truth)  # the first lines, each beside the benchmark
-'''
+[[actionGroups]]
+id = "improve"
+label = "Improve"
 
-[[steps.substeps.views]]
-kind = "text"
-title = "The Agent's Instructions"
-file = "{{page:dir}}/vision/agent-instructions.md"
-empty = "What the coding agent is given, its first message and the skill Transcribe Lines, shows here once it has started."
+[[actionGroups.actions]]
+id = "fineTuneRecognition"
+label = "Fine-Tune a Recognition Model"
+desc = "Opens Fine-Tune a Recognition Model: trains the recognition model further on pages transcribed by hand."
+command = "pollis.fineTune"
+code = ""
 
-[[steps.substeps]]
-id = "table"
-title = "All Systems Side by Side"
-intro = "The character and word error rates of every reading, one row each, over the pages each shares with the benchmark: Steps 3 and 4, the reading model alone (Step 5.3, when it has run), and the systems of Step 6.1. Then, when Steps 6.3 or 6.4 have run, every system that read the benchmark's lines, on the lines of Step 6.2 only, so that all are measured on the same lines."
-code = '''
-# The error rates of every reading over the pages it shares with the benchmark; then, once the vision-language models of
-# Steps 6.3 and 6.4 have read the lines of Step 6.2, of every system that read the benchmark's lines, on those lines only
-compare_systems(joinpath(document_folder, "transcription.systems.json"), systems, compared_truth;
-	line_systems, vision_systems, lines = vision_lines, line_truth);
-'''
-
-[[steps.substeps.views]]
-kind = "systems"
-file = "{{page:dir}}/transcription.systems.json"
-empty = "The error rates of the systems show here once this step has run."
+[[actionGroups.actions]]
+id = "fineTuneLayout"
+label = "Fine-Tune a Line Detection Model"
+desc = "Opens Fine-Tune a Line Detection Model: trains the line detection model further on pages whose lines were drawn by hand."
+command = "pollis.fineTuneLayout"
+code = ""

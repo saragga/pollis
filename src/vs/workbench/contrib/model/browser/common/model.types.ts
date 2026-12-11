@@ -147,6 +147,11 @@ export interface IModelAction {
 	readonly label: string;
 	readonly desc: string;
 	readonly code: string;
+	/**
+	 * A command of Pollis the card runs in place of code, as one that opens another panel: Compare ATR Systems from
+	 * Transcribe a Document. Only a command an action of the panel names is run.
+	 */
+	readonly command?: string;
 	/** List the action only for these model toggles. Default: all. */
 	readonly models?: string[];
 	/** List the action only while an input matches, as `id=a|b` or `id!=a|b`. */
@@ -532,6 +537,12 @@ export interface IModelStep {
 	 * code is not run before the later steps, and its box in the flowchart is greyed. A sub-step is also hidden with its step.
 	 */
 	readonly when?: string;
+	/**
+	 * Of a step always on the page: the condition on the inputs (`id=a|b`, several joined by `&`) under which the
+	 * flowchart chooses it for Run, outlined in blue, and greys it with its sub-steps while it does not hold, a line
+	 * going around it: as the Layout Phase, chosen with a layout model and greyed without one.
+	 */
+	readonly chosenWhen?: string;
 	/**
 	 * A sub-step in place of the one before it, under its number: the two are alternatives, one shown at a time by their
 	 * `when`, as the computation graph of a model read from its VGSL code or from its ONNX files.

@@ -1,7 +1,6 @@
 // POLLIS: Pollis.agent in Pollis.jl, from the REPL or a notebook, starts the coding agent chosen in Compose > Coding Agents
 // with the notification `pollis/agent`: the agent follows a skill of the Pollis Agents plugin in a folder that holds
-// what it works on, as the Comparison among ATR Systems of the Transcription panel asks a frontier model to transcribe
-// lines. The workbench command `pollis.agents.startSkill` finds the skill, routes it by Model Routing and opens the terminal.
+// what it works on, as Compare ATR Systems asks a frontier model to transcribe lines. The workbench command `pollis.agents.startSkill` finds the skill, routes it by Model Routing and opens the terminal.
 
 import * as vscode from 'vscode'
 import { MessageConnection, NotificationType } from 'vscode-jsonrpc/node'

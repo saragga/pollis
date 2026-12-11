@@ -41,7 +41,7 @@ Fine-Tune a Line Detection Model trains segmentation models with `Seshat.jl`, a 
 
 ## The Example Pages of Fine-Tune a Line Detection Model
 
-Left empty, Pages with Their Layout takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their lines, regions and transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the files are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. With Chosen by Hand and the boxes left empty, Step 1.2 sets folio 228v for validation and folios 229v and 231r apart for the test.
+Left empty, Pages with Their Layout takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their lines, regions and transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the files are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcribe a Document panel. With Chosen by Hand and the boxes left empty, Step 1.2 sets folio 228v for validation and folios 229v and 231r apart for the test.
 
 ## Key Functions of Seshat.jl in Fine-Tune a Line Detection Model
 

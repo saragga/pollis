@@ -1,0 +1,336 @@
+# Compare ATR Systems Webview Configuration
+# A Time Arrow panel of Explore > Transcription, in four steps: the readings of Transcribe a Document, which it continues
+# in the same Julia REPL; trained ATR models, Kraken 7.2 among them, other programs' transcriptions and other recognition
+# models; vision-language models, on this computer or through a coding agent; and all the systems side by side, measured
+# against the same transcription benchmark. Its Julia functions are Pollis's (Pollis.atr_systems), the rest Seshat.jl's.
+# `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/compareAtrSystems.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Compare ATR Systems"
+viewType = "pollis.compareAtrSystems"
+pageCommand = "pollis.compareAtrSystems"
+style = "timeArrow"
+flowchart = true
+intro = "Other automatic text recognition (ATR) systems on the pages Transcribe a Document has read, all measured against the same transcription benchmark: Kraken 7.2, the engine `Seshat.jl` ports, other programs' transcriptions, other recognition models, and vision-language models, which read a line from its image and a written instruction. It continues Transcribe a Document in the same Julia REPL. Steps 2.1, 3.2 and 3.3 run only when you run them, or with Run when their step is chosen."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+minimum = "0.1.47"
+
+[[wikis]]
+name = "Overview"
+file = "compareAtrSystems/overview.md"
+bundled = true
+description = "What Compare ATR Systems does, step by step: Kraken 7.2, other systems, vision-language models and the table of all systems"
+
+[[wikis]]
+name = "Factsheet"
+file = "compareAtrSystems/factsheet.md"
+bundled = true
+description = "The files the page reads and writes, and the Julia functions it runs, Pollis's and Seshat.jl's"
+
+[[wikis]]
+name = "Vision-Language Models"
+file = "compareAtrSystems/vision-language-models.md"
+bundled = true
+description = "How vision-language models read line images, what they are given, the skill Transcribe Lines, and three frontier models measured on the Leipzig example"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Kie2019a"
+
+[[references]]
+key = "PCVCC...2026a"
+
+[[references]]
+key = "Kie2026a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "CK2026a"
+
+[[references]]
+key = "Kie2020a"
+
+[[steps]]
+id = "readings"
+part = "Datasets"
+title = "Readings of Transcribe a Document"
+intro = "The pages, the transcription benchmark and the readings of Transcribe a Document, in the same Julia REPL: its Steps 1 to 5.2 must have run, and Step 5.3 too for the systems to be measured on the benchmark's lines."
+
+[[steps.substeps]]
+id = "load"
+title = "Pages, Benchmark and Readings"
+intro = "Checks that Transcribe a Document has read the pages and measured them against the benchmark, then loads the functions of Pollis that run Kraken 7.2 and the vision-language models, and lists the readings to compare."
+code = '''
+using Seshat
+@isdefined(compared_truth) && @isdefined(readings) && @isdefined(truth_files) || error("Run Transcribe a Document through Step 5.2, Character and Word Error Rates, first: this panel compares other systems with its readings, on its pages and benchmark.")
+Pollis.atr_systems();  # Kraken 7.2 and the vision-language models, in the module ATRSystems
+using .ATRSystems
+systems = copy(readings);  # filled by Step 2.1
+vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];  # filled by Steps 3.2 and 3.3
+vision_lines, line_truth = [], Dict{Tuple{String, Int}, String}();
+println(length(compared_truth), " pages with a benchmark, in ", document_folder)
+println("Readings: ", join(first.(systems), "; "))
+'''
+
+[[steps]]
+id = "trainedSystems"
+part = "Systems"
+title = "Trained ATR Models"
+intro = "Kraken 7.2, the engine `Seshat.jl` ports, with the models of its table, another program's transcription of the same pages, and another recognition model, each measured against the benchmark beside the readings of Transcribe a Document."
+
+[[steps.substeps]]
+id = "trained"
+title = "Trained ATR Models"
+optional = true
+optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run runs it, with Step 2 chosen."
+runFirst = false
+runWhen = ["reference!=none", "otherFile!=@default", "otherModel!=@default"]
+tableAfter = "reference"
+tableWhen = "reference=kraken"
+tableColumns = ["Task", "Model", "File in models/atr", "SHA-256"]
+tableCiteColumn = 2
+intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2 or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, both of which `Seshat.jl` ports, or the two, one after the other. Kraken prints the time each took, to compare with those of Steps 3.7 and 4.8 of Transcribe a Document. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print or a model you trained further, read on the benchmark's lines. Give any of them, or more than one."
+code = '''
+{{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}error("Give the reference implementation, another system's transcription of the same pages or another recognition model, or more than one.")
+systems = copy(readings);  # the readings of Transcribe a Document: Steps 5.2 and, when it has run, 5.3
+# Whether Step 5.3 of Transcribe a Document read the benchmark's lines: Kraken's recognition model then reads them too
+on_benchmark_lines = any(reading -> first(reading) == "Recognition alone (on the benchmark's lines)", line_systems);
+{{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
+{{?reference=kraken}}# the recognition model reads them, written in ALTO; once it ends, it prints the time it
+{{?reference=kraken}}# took. Seshat.jl ports CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] alike. Kraken runs in your own Python
+{{?reference=kraken}}# environment (pip install kraken==7.2): its kraken on the PATH, or ENV["POLLIS_KRAKEN"] = its path
+{{?reference=kraken}}{{?krakenProgram!=@default}}ENV["POLLIS_KRAKEN"] = expanduser(String(strip(raw"{{krakenProgram}}")));  # the kraken of your Python environment
+{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_folder = joinpath(document_folder, "kraken-7.2");  # the files Kraken writes
+{{?reference=kraken}}{{?krakenModel=catmus|both}}kraken_read = kraken_pages(page_images, kraken_folder; format = :alto, text_direction, base_direction);
+{{?reference=kraken}}{{?krakenModel=catmus|both}}add_reading!(systems, "BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2", page_readings(kraken_read));
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_folder = joinpath(document_folder, "kraken-7.2-ppocr");  # downloaded into models/atr the first time
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_read = kraken_pages(page_images, ppocr_folder; format = :alto, text_direction, base_direction, model = :ppocr_medium);
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}add_reading!(systems, "BLLA and PP-OCRv6 [Medium], run by Kraken 7.2", page_readings(ppocr_read));
+{{?reference=kraken}}# When Step 5.3 of Transcribe a Document read the benchmark's lines, the recognition model, run by Kraken, reads them too
+{{?reference=kraken}}{{?krakenModel=catmus|both}}on_benchmark_lines && add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)",
+{{?reference=kraken}}{{?krakenModel=catmus|both}}	kraken_readings(truth_files, kraken_folder; format = :alto, base_direction, stems = keys(compared_truth)));
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}on_benchmark_lines && add_reading!(systems, line_systems, "PP-OCRv6 [Medium], run by Kraken 7.2 (on the benchmark's lines)",
+{{?reference=kraken}}{{?krakenModel=ppocr|both}}	kraken_readings(truth_files, ppocr_folder; format = :alto, base_direction, stems = keys(compared_truth), model = :ppocr_medium));
+{{?otherFile!=@default}}other_transcription = expanduser(String(strip(raw"{{otherFile}}")));
+{{?otherFile!=@default}}add_reading!(systems, basename(rstrip(other_transcription, '/')), transcribed_pages(other_transcription));
+{{?otherModel!=@default}}other_model = expanduser(String(strip(raw"{{otherModel}}")));  # read on the benchmark's lines
+{{?otherModel!=@default}}other_readings = model_readings(load_model(other_model), truth_pages; base_direction);
+{{?otherModel!=@default}}add_reading!(systems, line_systems, basename(other_model) * " (on the benchmark's lines)", other_readings);
+'''
+
+[[steps.substeps.tableRows]]
+cells = ["Segmentation", "BLLA", "`kiessling-2020/blla.mlmodel`", "a3ccc730…4073"]
+tooltip = "BLLA: the file blla.mlmodel shipped in the repository of Kraken 7.2, downloaded by Seshat.jl the first time into models/atr/kiessling-2020 of the Pollis Cabinet. SHA-256: a3ccc7309fe8df62d1cbd372706edc73db6a2a32806e3758522ed8528a734073"
+cite = "Kie2020a"
+
+[[steps.substeps.tableRows]]
+cells = ["Recognition", "CATMuS Medieval 1.6.2", "`catmus-medieval-1.6.2/catmus-medieval-1.6.0.mlmodel`", "227d10f1…bc9c"]
+tooltip = "CATMuS Medieval 1.6.2: the file of its record on Zenodo (doi:10.5281/zenodo.21488839), which keeps the name of the weights of 1.6.0, downloaded by Seshat.jl the first time into models/atr/catmus-medieval-1.6.2 of the Pollis Cabinet. SHA-256: 227d10f15a936c2492105b7796a6152647c742f248af117856f417008eadbc9c"
+cite = "PCVCC...2026a"
+when = "krakenModel=catmus|both"
+
+[[steps.substeps.tableRows]]
+cells = ["Recognition", "PP-OCRv6 [Medium]", "`pp-ocrv6-medium/medium.safetensors`", "15313b51…1ac9"]
+tooltip = "PP-OCRv6 [Medium]: the file of its record on Zenodo (doi:10.5281/zenodo.21788410), the recognition model Kraken runs by default from Kraken 7.3, downloaded by Seshat.jl the first time into models/atr/pp-ocrv6-medium of the Pollis Cabinet. Seshat.jl ports it to Julia, its results checked against Kraken's. SHA-256: 15313b51ace64cbfa81f8f6ef25ad64f04e5a6fb7f7823e67b107527bc081ac9"
+cite = "Kie2026a"
+when = "krakenModel=ppocr|both"
+
+[[steps.substeps.inputs]]
+id = "reference"
+label = "Reference Implementation"
+kind = "radio"
+tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Recognition Model Run by Kraken, which reads them; when Step 5.3 of Transcribe a Document read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["POLLIS_KRAKEN"]. Not Used: Kraken 7.2 is not run."
+default = "kraken"
+
+[[steps.substeps.inputs.options]]
+value = "kraken"
+label = "Kraken 7.2 (Kiessling, 2019)"
+cite = "Kie2019a"
+citeAsLabel = true
+
+[[steps.substeps.inputs.options]]
+value = "none"
+label = "Not Used"
+
+[[steps.substeps.inputs]]
+id = "krakenModel"
+label = "Recognition Model Run by Kraken"
+kind = "select"
+tooltip = "The model Kraken reads the lines with, which BLLA finds. CATMuS Medieval 1.6.2 and PP-OCRv6 [Medium] are both models Seshat.jl ports, so that the two engines compare on the same model when it is the one chosen in Step 4.1 of Transcribe a Document. PP-OCRv6 [Medium]: the recognition model Kraken runs by default from Kraken 7.3, a network of convolutions and attention, trained on 44 languages, manuscripts and print. Both: one after the other, each with its own time and error rates."
+default = "catmus"
+when = "reference=kraken"
+
+[[steps.substeps.inputs.options]]
+value = "catmus"
+label = "CATMuS Medieval 1.6.2"
+
+[[steps.substeps.inputs.options]]
+value = "ppocr"
+label = "PP-OCRv6 [Medium]"
+
+[[steps.substeps.inputs.options]]
+value = "both"
+label = "Both, One after the Other"
+
+[[steps.substeps.inputs]]
+id = "krakenProgram"
+label = "Kraken Program"
+tooltip = "The kraken program of the Python environment you made for Kraken 7.2 (pip install kraken==7.2, which brings PyTorch), as ~/kraken/.venv/bin/kraken. Left empty, the kraken on the PATH, or the one ENV[\"POLLIS_KRAKEN\"] names already. Seshat.jl installs no Python. Pollis remembers what you type here."
+default = ""
+placeholder = "the kraken on the PATH"
+when = "reference=kraken"
+newRow = true
+remember = true
+
+[[steps.substeps.inputs]]
+id = "otherFile"
+label = "Another System's Transcription"
+newRow = true
+tooltip = "Another program's transcription of the same pages (for example from eScriptorium or Transkribus), as ALTO, PAGE or .txt files named after the page images, a file or a folder."
+default = ""
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml", "txt"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+
+[[steps.substeps.inputs]]
+id = "otherModel"
+label = "Another Recognition Model"
+tooltip = "Another model that reads lines, a .safetensors or .mlmodel file, read on the lines of the benchmark. The grey name in the box is only an example."
+default = ""
+placeholder = "another_recognition_model.safetensors"
+chooseLabel = "Choose a Model..."
+fileTypes = ["safetensors", "mlmodel"]
+newRow = true
+
+[[steps]]
+id = "visionSystems"
+title = "Vision-Language Models"
+intro = "Vision-language models, which read a line from its image and a written instruction, without being trained on the document's script: on this computer, run by llama.cpp, or a frontier model reached through your coding agent, each on the same sample of the benchmark's lines."
+
+[[steps.substeps]]
+id = "visionLines"
+title = "Lines and Instructions for the Vision-Language Models"
+optional = true
+optionalNote = "Optional: it needs a benchmark in ALTO or PAGE files, which give the lines. It runs only before Steps 3.2 and 3.3, and with Run, with Step 3 chosen and its switch Vision-Language Models on."
+runFirst = false
+runFirstFor = ["localVision", "frontierVision"]
+runAllWith = "Vision-Language Models"
+intro = "A sample of the benchmark's lines, each cut out of its page into an image, in the folder `vision` beside the files of the document, with the Instructions to the Model: the one text, word for word, that every vision-language model receives with each image, on this computer (Step 3.2) or through your coding agent (Step 3.3). Nothing else is sent. Left empty, the instructions are written from Step 1 of Transcribe a Document: the language, script, period and material of the document, and the Kind of Transcription of the benchmark, which the readings are measured against. The Number of Lines is drawn at random once, so that a larger number keeps the lines of a smaller one; frontier models are paid for by the line."
+code = '''
+vision_folder = joinpath(document_folder, "vision");
+vision_systems = Pair{String, Dict{Tuple{String, Int}, String}}[];  # filled by Steps 3.2 and 3.3
+{{?instructions=@default}}vision_instructions = line_instructions(document_description);  # from Step 1 of Transcribe a Document, and its benchmark's kind
+{{?instructions!=@default}}vision_instructions = raw"""{{instructions}}""";
+vision_lines = write_line_images(vision_folder, truth_pages; count = {{lineCount}}, instructions = vision_instructions);
+line_truth = by_line(page_readings(truth_pages));  # the benchmark's text of each line, under its page and number
+show_line_images(vision_lines, vision_folder)  # how many, and the instructions
+'''
+
+[[steps.substeps.inputs]]
+id = "lineCount"
+label = "Number of Lines"
+tooltip = "How many of the benchmark's lines the vision-language models read. Each line is one request to the model: a frontier model is paid for by the line, and a model on this computer takes a few seconds for each."
+default = "20"
+
+[[steps.substeps.inputs]]
+id = "instructions"
+label = "Instructions to the Model"
+kind = "textarea"
+tooltip = "The only text each vision-language model receives with each line image, the same for every model. Left empty, it is written from Step 1 of Transcribe a Document: the language, script, period and material of the document, and the Kind of Transcription of the benchmark (abbreviations as written, expanded or modernised), with the answer the text of the line alone. Write your own to say it otherwise."
+default = ""
+placeholder = "Left empty, written from Step 1 of Transcribe a Document: the document's language, script, period and material, and the benchmark's Kind of Transcription."
+wrap = true
+newRow = true
+
+[[steps.substeps]]
+id = "localVision"
+title = "Local Vision-Language Models"
+optional = true
+optionalNote = "Optional: it needs the line images of Step 3.1, and may download a model of several GB. A later step never runs it first; Run runs it only with Step 3 chosen and its switch Vision-Language Models on."
+runFirst = false
+runAllWith = "Vision-Language Models"
+intro = "A vision-language model run on this computer by llama.cpp, which Pollis ships, reads each line image of Step 3.1 with the Instructions to the Model. A model reads images with its projector (mmproj), a second file, which Pollis downloads from the model's repository on Hugging Face the first time. Run it again with another model to add that one too."
+code = '''
+line_image_count(vision_folder);  # an error when Step 3.1 wrote no line images
+vision_model = String(strip(raw"{{visionModel}}"));
+vision_url = Pollis.llama_server(vision_model; images = true);  # started for the model, with its projector
+vision_name = splitext(basename(vision_model))[1];
+local_readings = vision_read(vision_url, vision_folder; file = "readings." * vision_name * ".json");
+add_reading!(vision_systems, vision_name, local_readings);
+show_line_readings(local_readings, vision_lines, line_truth)  # the first lines, each beside the benchmark
+'''
+
+[[steps.substeps.inputs]]
+id = "visionModel"
+label = "Vision-Language Model"
+tooltip = "A GGUF model that reads images, which Pollis runs on this computer with llama.cpp: its path, or hf:owner/repo/file.gguf for a file on Hugging Face, downloaded into ~/.pollis/models the first time with its projector. Choose... lists the models on this computer and on Hugging Face; larger ones come from Compose > Local Models."
+default = "hf:unsloth/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q4_K_M.gguf"
+modelFile = "chat"
+
+[[steps.substeps]]
+id = "frontierVision"
+title = "Frontier Vision-Language Models"
+optional = true
+optionalNote = "Optional: it needs the line images of Step 3.1 and a coding agent (Compose > Coding Agents), paid for by the line. A later step never runs it first; Run runs it only with Step 3 chosen and its switch Vision-Language Models on."
+runFirst = false
+runAllWith = "Vision-Language Models"
+intro = "Your coding agent, on the model of the Strong tier of Compose > Orchestration > Model Routing, reads the line images of Step 3.1 by the skill Transcribe Lines, which tells it to read each image itself and to follow the Instructions to the Model, and nothing else. It starts in a terminal in the folder `vision`, which holds the images and the instructions but not the benchmark, and writes `readings.json` there. Once it has finished, The Agent's Transcription reads that file. The Agent's Instructions shows what it was given: its first message and the skill, word for word; the Instructions to the Model reach it in `TASK.md`."
+code = '''
+rm(joinpath(vision_folder, "readings.json"); force = true)  # an earlier agent's
+rm(joinpath(vision_folder, "agent-instructions.md"); force = true)  # written again when the agent starts
+vision_count = line_image_count(vision_folder);  # an error when Step 3.1 wrote no line images
+Pollis.agent("transcribe-lines", vision_folder; title = string("Transcribe ", vision_count, " Lines"))
+println("The coding agent reads ", vision_count, " line images in its terminal and writes readings.json in ", vision_folder, ".")
+println("Once it has finished, run The Agent's Transcription.")
+'''
+
+[[steps.substeps.actions]]
+id = "agentReadings"
+label = "The Agent's Transcription"
+desc = "Reads readings.json, which the coding agent wrote, and adds it to the systems compared."
+code = '''
+agent_readings = line_readings(vision_folder);  # an image the agent left out counts as a line not read
+add_reading!(vision_systems, "Frontier model (coding agent)", agent_readings);
+show_line_readings(agent_readings, vision_lines, line_truth)  # the first lines, each beside the benchmark
+'''
+
+[[steps.substeps.views]]
+kind = "text"
+title = "The Agent's Instructions"
+file = "{{page:dir}}/vision/agent-instructions.md"
+empty = "What the coding agent is given, its first message and the skill Transcribe Lines, shows here once it has started."
+
+[[steps]]
+id = "comparison"
+part = "Comparison"
+title = "All Systems Side by Side"
+intro = "The error rates of every system, one row each, and of the systems that read the benchmark's lines on the lines of Step 3.1."
+
+[[steps.substeps]]
+id = "table"
+title = "All Systems Side by Side"
+intro = "The character and word error rates of every reading, one row each, over the pages each shares with the benchmark: Steps 3 and 4 of Transcribe a Document, its reading model alone (its Step 5.3, when it has run), and the systems of Step 2.1. Then, when Steps 3.2 or 3.3 have run, every system that read the benchmark's lines, on the lines of Step 3.1 only, so that all are measured on the same lines."
+code = '''
+# The error rates of every reading over the pages it shares with the benchmark; then, once the vision-language models of
+# Steps 3.2 and 3.3 have read the lines of Step 3.1, of every system that read the benchmark's lines, on those lines only
+compare_systems(joinpath(document_folder, "transcription.systems.json"), systems, compared_truth;
+	line_systems, vision_systems, lines = vision_lines, line_truth);
+'''
+
+[[steps.substeps.views]]
+kind = "systems"
+file = "{{page:dir}}/transcription.systems.json"
+empty = "The error rates of the systems show here once this step has run."

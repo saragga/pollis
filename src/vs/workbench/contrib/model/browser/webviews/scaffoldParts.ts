@@ -91,6 +91,10 @@ function buildActionsJs(data: IScaffoldPanelData): string {
 			const perModel = /\{\{\??!?model\b/.test(a.code) ? ', perModel: true' : '';
 			// The group sql holds queries of Pollis's databases, which the panel shows with DuckDB REPL in place of Julia REPL
 			const language = g.id === SQL_GROUP ? `, language: 'sql'` : '';
+			// A card that runs a command of Pollis, as one opening another panel, has no code
+			if (a.command) {
+				return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}, command: '${jsEscape(a.command)}', code: function() { return ''; } }`;
+			}
 			return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}${perModel}${language}, code: function() { return ${codeLinesJs(a.code)}; } }`;
 		}).join(',\n');
 		return `\t\tvar ${actionsVar(g.id)} = [\n${actions}\n\t\t];`;

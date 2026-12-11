@@ -56,6 +56,8 @@ const NEXT_STEP_GROUP_CODICONS: Readonly<Record<string, string>> = {
 	export: 'export',
 	/** Advanced Methods: specialised methods of a tab, beyond its standard Next Steps (e.g. Krylov.jl's saddle-point, adjoint and block methods). */
 	advanced: 'rocket',
+	/** Improve: the panels that train further the models a panel uses, as Fine-Tune a Recognition Model. */
+	improve: 'rocket',
 	prices: 'graph-line',
 	returns: 'pulse',
 	fundamentals: 'briefcase',
@@ -1875,7 +1877,8 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			document.getElementById('btn-panel-close').addEventListener('click', hideRightPanel);
 			actions.forEach(function(a) {
 				var btn = rightPanel.querySelector('[data-id="' + a.id + '"]');
-				if (btn) { btn.addEventListener('click', function() { renderRightCode(a, actions, title); }); }
+				// A card with a command of Pollis, as one opening another panel, runs it in place of showing code
+				if (btn) { btn.addEventListener('click', function() { if (a.command) { vscode.postMessage({ command: 'openActionCommand', target: a.command }); } else { renderRightCode(a, actions, title); } }); }
 			});
 		}
 

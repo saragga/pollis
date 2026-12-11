@@ -661,6 +661,7 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		...(step.alternative === true ? { alternative: true } : {}),
 		...(asText(step.runAllWith) ? { runAllWith: asText(step.runAllWith) } : {}),
 		...(asText(step.when) ? { when: asText(step.when) } : {}),
+		...(!nested && asText(step.chosenWhen) ? { chosenWhen: asText(step.chosenWhen) } : {}),
 		...(asTables(step.badges).some(badge => asText(badge.label) && asText(badge.when)) ? { badges: asTables(step.badges).filter(badge => asText(badge.label) && asText(badge.when)).map(badge => ({ label: asText(badge.label), when: asText(badge.when) })) } : {}),
 		intro: asText(step.intro),
 		...(commandButtons(step.buttons).length ? { buttons: commandButtons(step.buttons) } : {}),

@@ -342,6 +342,25 @@ function stop_llama_server(model::AbstractString; embeddings::Bool = false, thin
 end
 
 """
+    Pollis.atr_systems()
+
+The functions of Compare ATR Systems (`atr_systems.jl`), which run other systems of automatic text recognition on the
+pages a document's transcription reads, Kraken 7.2 and vision-language models, loaded into `Main` as the module
+`ATRSystems` the first time, after Seshat.jl, which must be loaded first; gives the module. Followed by `using .ATRSystems`,
+its functions are called by their names.
+
+```julia
+using Seshat
+Pollis.atr_systems(); using .ATRSystems
+```
+"""
+function atr_systems()
+	isdefined(Main, :Seshat) || error("Pollis.atr_systems needs Seshat.jl: run `using Seshat` first.")
+	isdefined(Main, :ATRSystems) || Base.include(Main, joinpath(@__DIR__, "atr_systems.jl"))
+	return Base.invokelatest(getfield, Main, :ATRSystems)
+end
+
+"""
     Pollis.agent(skill, folder; title = skill)
 
 Starts the coding agent chosen in Compose > Coding Agents, in a terminal of Pollis, to follow the skill `skill` of the

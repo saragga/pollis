@@ -14,7 +14,7 @@ Mean IU and Pixel Accuracy measure the maps the model gives on the validation pa
 
 ## Baseline Precision, Recall and F1
 
-The baselines are found on the maps of the validation pages as the Transcription panel finds them, then compared with those drawn: points are taken along each baseline, each scoring 1 within 10 pixels of the other baseline and less further off, to 0 at 30 pixels, and the two baselines score the mean of their points both ways. Each baseline found is matched to at most one drawn, by the assignment with the highest total score, the Hungarian method ([Kuhn (1955)](#ref-Kuh1955a)). Precision is the total score divided by the number of baselines found, recall by the number drawn, and F1 their harmonic mean. A model that joins two lines loses recall; one that splits a line loses precision.
+The baselines are found on the maps of the validation pages as the Transcribe a Document panel finds them, then compared with those drawn: points are taken along each baseline, each scoring 1 within 10 pixels of the other baseline and less further off, to 0 at 30 pixels, and the two baselines score the mean of their points both ways. Each baseline found is matched to at most one drawn, by the assignment with the highest total score, the Hungarian method ([Kuhn (1955)](#ref-Kuh1955a)). Precision is the total score divided by the number of baselines found, recall by the number drawn, and F1 their harmonic mean. A model that joins two lines loses recall; one that splits a line loses precision.
 
 ## The Test of a Fine-Tuned Line Detection Model on the Held-Out Pages
 

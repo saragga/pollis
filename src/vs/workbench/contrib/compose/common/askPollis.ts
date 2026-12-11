@@ -1105,13 +1105,13 @@ export interface IPortedModel {
 	/** Its label in Seshat.jl, which a model fine-tuned from it names as its `base_model`. */
 	readonly label: string;
 	readonly name: string;
-	/** The choice of Step 3.1 or 4.1 of the Transcription panel that loads it, when the panel offers it. */
+	/** The choice of Step 3.1 or 4.1 of the Transcribe a Document panel that loads it, when the panel offers it. */
 	readonly choice?: string;
 }
 
 /**
  * The published models that Seshat.jl ports to Julia, which PollisATR holds from the first, marked `ported`, so that the
- * Transcription panel offers them before they are downloaded; a model fine-tuned by Seshat.jl from one of them is
+ * Transcribe a Document panel offers them before they are downloaded; a model fine-tuned by Seshat.jl from one of them is
  * ported too.
  */
 export const PORTED_MODELS: readonly IPortedModel[] = [

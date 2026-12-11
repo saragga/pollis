@@ -58,6 +58,13 @@ interface Action {
 	readonly label: string;
 	readonly desc: string;
 	readonly code: string;
+	/** A command of Pollis the card runs in place of code: it has no code to extract. */
+	readonly command?: string;
+}
+
+/** The actions of a group that hold code, leaving out those that run a command of Pollis. */
+function codeActions(group: ActionGroup): Action[] {
+	return (group.actions ?? []).filter(action => !action.command);
 }
 
 interface ActionGroup {
@@ -382,7 +389,7 @@ function checkInputs(panel: string, data: PanelToml, models: ModelToggle[], anom
 		checkCode(`codeBranch \`${b.model}\``, b.code);
 	}
 	for (const g of data.actionGroups ?? []) {
-		for (const a of g.actions ?? []) {
+		for (const a of codeActions(g)) {
 			checkCode(`action ${g.id}/${a.id}`, a.code);
 		}
 	}
@@ -393,7 +400,7 @@ function checkCodeText(panel: string, data: PanelToml, anomalies: Anomaly[]): vo
 	const sources: { where: string; code: string }[] = [
 		...(data.codeBranches ?? []).map(b => ({ where: `codeBranch \`${b.model}\``, code: b.code })),
 		// The queries of the group sql are SQL, whose quotes are not transposes
-		...(data.actionGroups ?? []).filter(g => g.id !== SQL_GROUP).flatMap(g => (g.actions ?? []).map(a => ({ where: `action ${g.id}/${a.id}`, code: a.code }))),
+		...(data.actionGroups ?? []).filter(g => g.id !== SQL_GROUP).flatMap(g => codeActions(g).map(a => ({ where: `action ${g.id}/${a.id}`, code: a.code }))),
 		...(data.inputs ?? []).flatMap(i => [
 			{ where: `input \`${i.id}\` default`, code: i.default ?? '' },
 			...(i.options ?? []).map(o => ({ where: `input \`${i.id}\` option`, code: o.value })),
@@ -499,7 +506,7 @@ function extractPanel(panel: string, content: string, snippets: Snippet[], anoma
 			defaultSnippets++;
 		}
 		for (const g of groups) {
-			for (const a of g.actions ?? []) {
+			for (const a of codeActions(g)) {
 				const where = `action ${g.id}/${a.id}`;
 				const code = render(where, a.code);
 				if (!code.trim()) {

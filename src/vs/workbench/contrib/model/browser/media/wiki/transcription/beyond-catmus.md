@@ -1,6 +1,6 @@
 # Beyond CATMuS Medieval
 
-What the Transcription panel reads on a page beyond the text that the CATMuS Medieval model returns: measurements that Seshat.jl makes on the page image itself, kept beside the text read; and what it checks of a recognition model's file before reading.
+What the Transcribe a Document panel reads on a page beyond the text that the CATMuS Medieval model returns: measurements that Seshat.jl makes on the page image itself, kept beside the text read; and what it checks of a recognition model's file before reading.
 
 ## What CATMuS Medieval Leaves Out of a Transcription
 
@@ -32,7 +32,7 @@ The colour is measured on the image, not read by the model, so it is as good as 
 
 ## Abbreviation Signs Outside Unicode: the Medieval Unicode Font Initiative (MUFI)
 
-The transcriptions of CATMuS Medieval keep abbreviations as the scribe wrote them, so the characters a model reads include abbreviation signs that the Unicode Standard does not encode. The Medieval Unicode Font Initiative (MUFI) gives each such character a code point in the Private Use Area, the same in every font that follows its recommendation ([Haugen (2015)](#ref-Hau2015a)). The abbreviation sign U+F1AC, written like “;” or “3”, as in b3 for -bus, q3 for -que and s3 for sed, is one of them. A font that does not follow MUFI shows such a character as an empty box: the Transcription panel draws them in Junicode, which follows the recommendation, and in Pollis Medieval Supplement, and the Kind column of the Document Character Set step names them.
+The transcriptions of CATMuS Medieval keep abbreviations as the scribe wrote them, so the characters a model reads include abbreviation signs that the Unicode Standard does not encode. The Medieval Unicode Font Initiative (MUFI) gives each such character a code point in the Private Use Area, the same in every font that follows its recommendation ([Haugen (2015)](#ref-Hau2015a)). The abbreviation sign U+F1AC, written like “;” or “3”, as in b3 for -bus, q3 for -que and s3 for sed, is one of them. A font that does not follow MUFI shows such a character as an empty box: the Transcribe a Document panel draws them in Junicode, which follows the recommendation, and in Pollis Medieval Supplement, and the Kind column of the Document Character Set step names them.
 
 ## Checking That a Recognition Model Has One Character for Each Output
 

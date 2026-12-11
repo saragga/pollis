@@ -31,7 +31,7 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 
 ## The Example Pages of Fine-Tune a Recognition Model
 
-Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcription panel. Step 1.2 draws the lines of the seven pages together, or, with Chosen by Hand and the boxes left empty, sets folio 230r for validation and folios 230v and 231r apart for the test.
+Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcribe a Document panel. Step 1.2 draws the lines of the seven pages together, or, with Chosen by Hand and the boxes left empty, sets folio 230r for validation and folios 230v and 231r apart for the test.
 
 ## Key Functions of Seshat.jl in Fine-Tune a Recognition Model
 

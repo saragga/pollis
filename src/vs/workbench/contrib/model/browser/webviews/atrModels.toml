@@ -19,7 +19,7 @@ github = "https://github.com/Trumpingtons/Seshat.jl"
 name = "Overview"
 file = "atrModels/overview.md"
 bundled = true
-description = "What the ATR Models page lists, where its models come from, and how to use one in the Transcription panel or find more on Zenodo"
+description = "What the ATR Models page lists, where its models come from, and how to use one in the Transcribe a Document panel or find more on Zenodo"
 
 [[wikis]]
 name = "Factsheet"

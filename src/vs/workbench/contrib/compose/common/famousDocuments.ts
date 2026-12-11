@@ -37,11 +37,11 @@ export interface IFamousDocument {
 	readonly transcription_url: string | null;
 	readonly about: string;
 	/**
-	 * The pages Open in Transcription downloads into the folder its Step 1 names (`example_inputs.page`, in data/examples
+	 * The pages Transcribe a Document downloads into the folder its Step 1 names (`example_inputs.page`, in data/examples
 	 * of the Pollis Cabinet), each checked by its SHA-1 checksum, or null when it opens no document.
 	 */
 	readonly example_pages: readonly IExamplePage[] | null;
-	/** The values the Transcription page opens with for it, by the ids of its inputs: its pages, source, licence, language... */
+	/** The values the Transcribe a Document page opens with for it, by the ids of its inputs: its pages, source, licence, language... */
 	readonly example_inputs: Readonly<Record<string, string>> | null;
 	/** A word on a value, by the name of its column. */
 	readonly notes: Readonly<Record<string, string>>;
@@ -99,7 +99,7 @@ export const FAMOUS_DOCUMENT_COLUMNS = {
 
 /** What each table holds, as its comment in the database says. */
 export const FAMOUS_DOCUMENT_COMMENTS = {
-	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Open in Transcription downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), and the values the Transcription page opens with for it (JSON, by the ids of its inputs), and notes on these values (JSON, by column).',
+	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Transcribe a Document downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), and the values the Transcribe a Document page opens with for it (JSON, by the ids of its inputs), and notes on these values (JSON, by column).',
 	document_readings: 'What the models Seshat.jl ports read on the famous documents, one row for each image and model of line detection: its document (famous_documents.id), the part read, the image, the models that found and read the lines, the lines found, the most readings of 8 letters or more and the most letters in them that one recognition model gave, the lowest and highest character error rates of the recognition models (percent), and a note.',
 } as const;
 

@@ -1,6 +1,6 @@
 # Factsheet
 
-The Transcription panel reads manuscript pages with Seshat.jl, a Julia package for automatic text recognition. Its models are saved in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a)), whose models Seshat.jl reads and runs in Julia, without Python.
+The Transcribe a Document panel reads manuscript pages with Seshat.jl, a Julia package for automatic text recognition. Its models are saved in the file format of Kraken, a text recognition engine written in Python ([Kiessling (2019)](#ref-Kie2019a)), whose models Seshat.jl reads and runs in Julia, without Python.
 
 ## The Recognition Model CATMuS Medieval 1.6.2
 
@@ -47,12 +47,12 @@ The Transcription panel reads manuscript pages with Seshat.jl, a Julia package f
 
 The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described by Clérice et al. ([2024](#ref-CPVCC...2024a)). The dataset brings together the transcriptions of more than 200 manuscripts and incunabula in 10 languages, from the 8th to the 16th century, more than 160,000 lines of text and 5 million characters. Every transcription follows the same guidelines, so that the dataset can serve as a benchmark of automatic text recognition across centuries, languages, genres and scripts, and for other tasks such as the classification of scripts and the dating of manuscripts.
 
-## The Files the Transcription Panel Reads and Writes
+## The Files Transcribe a Document Reads and Writes
 
 | File | Read or Written | Content |
 |---|---|---|
 | **Page image** (`.jpg`, `.jpeg` or `.png`), or a folder of them | Read | The page, or the pages of a manuscript in the order of their names, taken in Step 1.1; left empty, the example, folios 228r to 231r of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, from the CREMMA Medieval LAT corpus (CC BY 4.0), downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time |
-| **Transcription Benchmark** (`.xml` or `.txt`), or a folder of them | Read | By Step 1.2, shown when the choice at the top of Step 1 says the pages have one: ALTO or PAGE files with the transcription of each line, or text files named after the page images; left empty, the example's authoritative transcription, made in eScriptorium by the CREMMA project, used only with the example's pages. Step 1.3 counts its characters, Step 4.7 can read its lines, Steps 5 and 6 measure the text read against it |
+| **Transcription Benchmark** (`.xml` or `.txt`), or a folder of them | Read | By Step 1.2, shown when the choice at the top of Step 1 says the pages have one: ALTO or PAGE files with the transcription of each line, or text files named after the page images; left empty, the example's authoritative transcription, made in eScriptorium by the CREMMA project, used only with the example's pages. Step 1.3 counts its characters, Step 4.7 can read its lines, Step 5 measures the text read against it |
 | **Description** (`document.toml`) | Written | Beside the pages, by Step 1.1: the source of the images, with the shelfmark and folios, the link to the source, the licence of the images, the language, script, period, material and direction of writing, and the page files; with a benchmark, Step 1.2 adds who made it, where it was published, the article that describes it, its kind of transcription, its licence, its files and their format (ALTO XML, PAGE XML or plain text)
 | **Model files** (`.safetensors` or `.mlmodel`) | Read | By Steps 3.1, 3.4, 4.1 and 4.4: a segmentation or recognition model of the user's own; left empty, the step stops with an error asking for one |
 | **Rules files** (`.rules.json`) | Written | By Steps 2.2, 3.3 and 4.3, `layout.rules.json`, `segmentation.rules.json` and `recognition.rules.json` in the folder of the pages: the height and colours of the model's input, and its character set or the kinds of object or region it finds |
@@ -69,12 +69,6 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | **LaTeX file** (`.tex`) | Written | By Step 4.10 when LaTeX is ticked, in the folder `transcription` of the pages, for XeLaTeX or Tectonic: a section for each page, a line of the page to a line, the words in red ink in red and those struck through in red struck through in red, in Junicode and Pollis Medieval Supplement from the fonts of Pollis's documents when they are there |
 | **Document description** (`.description.json`) | Written | By Step 4.10 when Description of the Document is ticked, in the folder `transcription` of the pages: the source and licence of the pages, their language, script and period, the reference of the benchmark, the lines read and the recognition model |
 | **Comparison file** (`transcription.comparison.json`) | Written | By Step 5.1, in the folder of the pages: for each page, the text read and its authoritative transcription in runs that match the other text or not, with its character and word error rates, and the rates of all the pages |
-| **Another system's transcription** (`.xml` or `.txt`), or a folder of them | Read | By Step 6.1, which is optional: the same pages transcribed by another system, in ALTO or PAGE files or text files named after the page images |
-| **Kraken's files** (folder `kraken-7.2`) | Written | By Step 6.1, in the folder of the pages, when Reference Implementation is Kraken 7.2: for each page, the lines BLLA found and CATMuS Medieval 1.6.2 read, both run by Kraken 7.2 (`.kraken.alto.xml`); when Step 4.7 read the benchmark's lines, a copy of each file of the benchmark and what CATMuS Medieval 1.6.2, run by Kraken 7.2, read on its lines (`.kraken-benchmark.alto.xml`), all in ALTO |
-| **Systems compared** (`transcription.systems.json`) | Written | By Step 6.5, in the folder of the pages: the character and word error rates of the systems compared, over the pages and over the lines of Step 6.2, with each of those lines and what every system read, shown in Error Rates by System and Line by Line |
-| **Line images for the vision-language models** (folder `vision`) | Written | By Step 6.2, in the folder of the pages: the line images (`line-01.png`, ...), `lines.json` (the page and line of each, without its text), `instructions.txt` and `TASK.md` |
-| **Readings of the vision-language models** (`readings.<model>.json`, `readings.json`) | Written | In the folder `vision`: by Step 6.3 for each local model, and by the coding agent of Step 6.4 |
-| **The agent's instructions** (`agent-instructions.md`) | Written | In the folder `vision`, by Pollis when the coding agent of Step 6.4 starts: its first message and the skill Transcribe Lines, word for word, shown in The Agent's Instructions |
 
 ## Key Functions of Seshat.jl
 
@@ -116,29 +110,26 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `write_predictions(path, page, predictions)` | The results file of a page |
 | `write_texts(source, destination, predictions)`, `write_hocr(path, pages, predictions)` | A lines file `source` with the text read, word by word; the hOCR file of Step 4.10 |
 | `write_tex(path, pages, predictions)` | The LaTeX file of Step 4.10 |
-| `transcribed_pages(path)` | The lines of each page of an authoritative transcription, or of another program's transcription, by the name of its image, for Steps 1.2 and 6.1 |
+| `transcribed_pages(path)` | The lines of each page of an authoritative transcription, or of another program's transcription, by the name of its image, for Step 1.2 |
 | `compare_pages(pages, predictions, truth)` | The pages read beside their authoritative transcription, and the pages left out because their authoritative transcription leaves lines empty, for Step 5.1 |
 | `write_comparison(path, pages; left_out)`, `show_left_out(left_out)` | The comparison file of Step 5.1, and the pages left out, printed |
 | `show_error_rates(compared)` | The character and word error rates of each page compared and of all of them, printed, for Step 5.2 |
 | `compared_readings(compared)`, `ground_truth_pages(files; stems)` | The pages compared as two readings, the text read and the benchmark, and the pages of the benchmark whose lines can be read again, for Step 5.2 |
-| `error_rates(read, truth)` | The character and word error rates of a text read against its authoritative transcription, with the counts they come from, for Steps 5.2, 5.3 and 6.5 |
-| `page_stem(name)` | The name of a page image without its folder and extension, under which a page, its benchmark and every reading of it are matched, for Steps 5.2 to 6.5 |
-| `page_readings(pages)`, `model_readings(model, pages; base_direction)` | A reading, the text of each line under its page's name: from pages or their ALTO or PAGE files, or read by a recognition model on the lines of the pages given, for Steps 5.3 and 6.1 |
-| `add_reading!(readings, line_readings, name, reading)` | A reading added to those compared, in place of one of the same name, and line by line when it read the benchmark's lines, for Steps 5.3 and 6.1 to 6.4 |
-| `by_line(readings)` | A reading line by line, each line's text under its page's name and number, for Steps 5.3, 6.1 and 6.5 |
-| `system_rates(readings, truth)`, `show_rates(rows)` | The character and word error rates of each reading against the benchmark, over the pages, or the lines of Step 6.2, it shares with it, and the table they make, for Steps 5.3 and 6.5 |
-| `compare_systems(path, systems, truth; line_systems, vision_systems, lines, line_truth)` | The error rates of every system, printed and written to the file of Step 6.5, with, for the lines of Step 6.2, each system's reading |
-| `kraken_pages(images, folder; format, threads)` | BLLA and CATMuS Medieval 1.6.2, run by Kraken 7.2 in Python, on the page images, writing ALTO files in the panel; Kraken 7.2 runs in a Python environment of the user's own, found by `kraken_command`, for Step 6.1, on as many threads as Julia has unless `threads` says otherwise (Kraken's own default is 1) |
-| `kraken_command()` | The `kraken` program of the user's own Python environment with Kraken 7.2 (`pip install kraken==7.2`): `ENV["SESHAT_KRAKEN"]`, else the one on the PATH; an error when there is none |
-| `kraken_readings(files, folder; format)` | CATMuS Medieval 1.6.2, run by Kraken 7.2, on the lines of the benchmark's ALTO or PAGE files, for Step 6.1 |
+| `error_rates(read, truth)` | The character and word error rates of a text read against its authoritative transcription, with the counts they come from, for Steps 5.2, 5.3 and 5.9 |
+| `page_stem(name)` | The name of a page image without its folder and extension, under which a page, its benchmark and every reading of it are matched, for Step 5 |
+| `page_readings(pages)`, `model_readings(model, pages; base_direction)` | A reading, the text of each line under its page's name: from pages or their ALTO or PAGE files, or read by a recognition model on the lines of the pages given, for Step 5.3 |
+| `add_reading!(readings, line_readings, name, reading)` | A reading added to those compared, in place of one of the same name, and line by line when it read the benchmark's lines, for Step 5.3 |
+| `by_line(readings)` | A reading line by line, each line's text under its page's name and number, for Step 5.3 |
+| `system_rates(readings, truth)`, `show_rates(rows)` | The character and word error rates of each reading against the benchmark, over the pages it shares with it, and the table they make, for Step 5.3 |
 | `line_scores(found, truth; threshold)` | The lines found against the lines of an authoritative transcription, matched by the intersection over union of their outlines: matched, missed, extra, split and merged, precision, recall and F1, for Step 5.4 |
 | `confusions(compared)` | Each character of an authoritative transcription read as another, missed, or read where there is none, with how many times, the most frequent first, for Step 5.5 |
-| `line_instructions(description; transcription)` | The Instructions to the Model of Step 6.2 when the field is left empty, written from the document's description (language, script, period, material) and the benchmark's Kind of Transcription |
-| `write_line_images(folder, pages; instructions, count)` | A sample of the lines of an authoritative transcription cut out as images, with the instructions every vision-language model receives, for Step 6.2 |
-| `line_image_count(folder)`, `show_line_images(lines, folder)` | How many line images Step 6.2 wrote, an error when none; and how many, from how many pages, with the instructions, printed, for Steps 6.2 to 6.4 |
-| `vision_read(url, folder)` | The line images of a folder read by a vision-language model behind an OpenAI-compatible API, such as a llama-server of Pollis, for Step 6.3 |
-| `line_readings(folder, file)` | The readings of the line images of a folder by page and line, written by a coding agent or by `vision_read`, for Steps 6.3 and 6.4 |
-| `show_line_readings(readings, lines, truth)` | The first line images, each with its reading and the benchmark's text, printed, for Steps 6.3 and 6.4 |
+| `word_frequencies(predictions; fold_case)`, `show_word_frequencies(frequencies; top)` | The words of the text read with how often each occurs, the most frequent first, capitals as small letters unless `fold_case` is false, for Step 4.11 |
+| `concordance(pages, predictions, word; width)`, `show_concordance(found)` | Every place a word occurs in the text read, with `width` characters before and after it, its page and its line, for Step 4.12 |
+| `uncertain_lines(pages, predictions; top)`, `show_uncertain_lines(lines)` | The lines read with the least mean confidence of their characters, spaces left out, the least first, with their page, outline and text, for Step 4.13 |
+| `baseline_scores(found, truth; spacing)`, `show_baseline_scores(scores)` | The baseline precision, recall and F-value of the lines found against those of an authoritative transcription, page by page and over the pages, by the evaluation scheme of cBAD 2019, for Step 5.6 |
+| `text_edit_distance(compared)` | The normalised edit distance of the text read on each page against its authoritative transcription, on letters and digits alone, and the mean over the pages, as OmniDocBench's Text Edit, for Step 5.7 |
+| `reading_order_distance(found, truth; threshold)` | The normalised edit distance between the order of the lines found and that of the lines of an authoritative transcription, matched by their outlines, as OmniDocBench's Reading Order Edit, for Step 5.8 |
+| `error_rate_mean(read, truth)` | The mean of the word and character error rates, by which READ 2016 ranks, for Step 5.9 |
 
 ## References
 

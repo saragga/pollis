@@ -71,6 +71,7 @@ import { ATR_BENCHMARKS_PAGE_COMMAND_ID } from './atrBenchmarksPage.js';
 import { FAMOUS_DOCUMENTS_PAGE_COMMAND_ID } from './famousDocumentsPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
+import { COMPARE_ATR_SYSTEMS_COMMAND_ID, COMPARE_ATR_SYSTEMS_PANEL } from '../../model/browser/commands/compareAtrSystems.command.js';
 import { FINE_TUNE_LAYOUT_COMMAND_ID, openFineTuneLayout } from '../../model/browser/commands/fineTuneLayout.command.js';
 import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
 
@@ -143,6 +144,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
 CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openTranscription(accessor, inputs));
+CommandsRegistry.registerCommand(COMPARE_ATR_SYSTEMS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPARE_ATR_SYSTEMS_PANEL));
 CommandsRegistry.registerCommand(FINE_TUNE_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTune(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneLayout(accessor, inputs));
 CommandsRegistry.registerCommand(WRDS_PAGE_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WRDS_PANEL));
@@ -1063,13 +1065,19 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	order: 7,
 });
 
-// Three groups: transcribing a document; training its two models further, the line detection model first, as the
-// Transcription panel runs it first; and the catalogues, the models first, then the corpora and benchmarks they are
+// Three groups: transcribing a document and comparing other systems on it; training its two models further, the line detection model first, as the
+// Transcribe a Document panel runs it first; and the catalogues, the models first, then the corpora and benchmarks they are
 // trained and scored on
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcribe',
 	command: { id: TRANSCRIPTION_COMMAND_ID, title: localize('showExplore.transcribeDocument', "Transcribe a Document...") },
 	order: 1,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '1_transcribe',
+	command: { id: COMPARE_ATR_SYSTEMS_COMMAND_ID, title: localize('showExplore.compareAtrSystems', "Compare ATR Systems...") },
+	order: 2,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {

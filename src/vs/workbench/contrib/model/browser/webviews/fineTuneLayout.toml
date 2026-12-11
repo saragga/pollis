@@ -545,7 +545,7 @@ empty = "The error rates show here once this step has run."
 id = "save"
 title = "Save the Model"
 runFirst = false
-intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Step 3.1 of Transcription and Step 2.1 of this page offer it."
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Step 3.1 of Transcribe a Document and Step 2.1 of this page offer it."
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors
 tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", raw"{{modelName}}");
@@ -563,7 +563,7 @@ default = "fine-tuned-layout-model"
 [[steps.inputs]]
 id = "saveFolder"
 label = "Folder"
-tooltip = "The folder of models, models/atr in the Pollis Cabinet, where Transcription and this page find the models fine-tuned."
+tooltip = "The folder of models, models/atr in the Pollis Cabinet, where Transcribe a Document and this page find the models fine-tuned."
 folder = "models/atr"
 default = "~/.pollis/models/atr"
 

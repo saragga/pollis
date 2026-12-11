@@ -10,7 +10,7 @@ The headings of the columns stand under those of their groups: Model, Training a
 |---|---|---|
 | Model | Name | The model's name, a link to the work that documents it when there is one; BLLA for the segmentation model Kraken runs by default; Tesseract Layout Analysis and Tesseract tessdata_best for Tesseract's two rows; the names carry no version of the engine, which the Engine column gives; PP-OCRv6 [Medium] for the recognition model Kraken runs by default |
 | Model | Engine | The engine of automatic text recognition the model belongs to, with its newest version: Kraken 7.3 or Tesseract 5.5.5, NDLOCR-Lite, NDLkotenOCR-Lite or PaddleOCR, or Seshat.jl for a model fine-tuned by it |
-| Model | Ported | Yes for a model `Seshat.jl` runs in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], CATMuS-Print [Large], and the models `Seshat.jl` fine-tuned from them; against ONNX Runtime's: NDLOCR-Lite and NDLkotenOCR-Lite's two models; against PaddleOCR's: PP-OCRv6_medium_det and PP-OCRv6_medium_rec; against PaddleOCR's and PaddleX's: PP-DocLayoutV4; No for the others, which Steps 3.1 and 4.1 of the Transcription panel load only with Load |
+| Model | Ported | Yes for a model `Seshat.jl` runs in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 [Medium], CATMuS-Print [Large], and the models `Seshat.jl` fine-tuned from them; against ONNX Runtime's: NDLOCR-Lite and NDLkotenOCR-Lite's two models; against PaddleOCR's: PP-OCRv6_medium_det and PP-OCRv6_medium_rec; against PaddleOCR's and PaddleX's: PP-DocLayoutV4; No for the others, which Steps 3.1 and 4.1 of the Transcribe a Document panel load only with Load |
 | Model | Task | Line Detection for a model that finds the lines of a page, Recognition for one that reads each line, Layout Analysis for one that finds the regions of a page, their kinds and reading order, as PP-DocLayoutV4 does |
 | Model | Lines As | What a line detection model gives for each line: Baselines or Boxes; a dash for a recognition or a layout analysis model |
 | Model | Architecture | The kinds of layer of its network, as CNN + BiLSTM, CNN + LSTM for the models of tessdata_best or CNN + Transformer for PP-OCRv6; RT-DETR for PP-DocLayoutV4, a detector of objects whose queries are regions; Rules for Tesseract Layout Analysis |
@@ -54,11 +54,11 @@ Expand, in the first column of a row of the ATR Models page, shows the details o
 | Checkpoints of its training, Last training loss | How often its training was measured, and its loss at the last measure |
 | Authors, Licence | The authors and licence of its record on Zenodo, for a model Zenodo Repository downloaded |
 | Downloaded | When Zenodo Repository saved it, or when its file was found |
-| First loaded, Last loaded | When the Transcription panel first and last loaded it |
+| First loaded, Last loaded | When the Transcribe a Document panel first and last loaded it |
 | Published at | The page where it is published |
 | Papers | The works that document it, from PollisReferences, their authors cited as in the wikis |
 
-What PollisATR does not keep, for a model the Transcription panel has not loaded, comes from the models Pollis knows, from the `metadata.json` a model is published with on Zenodo, and from the start of the model's file.
+What PollisATR does not keep, for a model the Transcribe a Document panel has not loaded, comes from the models Pollis knows, from the `metadata.json` a model is published with on Zenodo, and from the start of the model's file.
 
 ## The Folders and Database the ATR Models Page Reads
 

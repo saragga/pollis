@@ -44,11 +44,11 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // Famous Documents, from Explore > Transcription > Browse Famous Documents... (explore.contribution.ts). A page of the
 // scaffold in the Catalogue style, as ATR Benchmarks (atrBenchmarksPage.ts): famous documents to transcribe, from the
 // Guodian Laozi to Newton's Principia, with where they are, what they are written on, their scripts and languages, where
-// their images and an authoritative transcription are, and what the models Seshat.jl ports read on them; Open in
-// Transcription downloads the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
-// data/examples of the Pollis Cabinet, each checked by its SHA-1 checksum, and opens the Transcription page on them, its
+// their images and an authoritative transcription are, and what the models Seshat.jl ports read on them; Transcribe a
+// Document downloads the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
+// data/examples of the Pollis Cabinet, each checked by its SHA-1 checksum, and opens the Transcribe a Document page on them, its
 // Step 1 filled in: which documents open, and from which images, is Pollis's, not Seshat.jl's. Everything it shows comes from the tables famous_documents and document_readings of PollisATR (the command
-// FAMOUS_DOCUMENTS_COMMAND_ID), which famousDocuments.ts writes. It shares the Learn More of the Transcription page
+// FAMOUS_DOCUMENTS_COMMAND_ID), which famousDocuments.ts writes. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Famous Documents wiki describes it.
 
 /** The command that opens the page, from Explore > Transcription > Browse Famous Documents... */
@@ -75,7 +75,7 @@ function rowTexts() {
 		triedHint: localize('famousDocuments.triedHint', "Character error rates of {0}; Expand shows each reading"),
 		notTriedHint: localize('famousDocuments.notTriedHint', "No model Seshat.jl ports has been tried on it"),
 		example: localize('famousDocuments.example', "Example"),
-		exampleHint: localize('famousDocuments.exampleHint', "Open in Transcription downloads its pages into {0}, in data/examples of the Pollis Cabinet, and opens them on the Transcription page"),
+		exampleHint: localize('famousDocuments.exampleHint', "Transcribe a Document downloads its pages into {0}, in data/examples of the Pollis Cabinet, and opens them on the Transcribe a Document page"),
 		reading: localize('famousDocuments.readingLine', "{0}, read by {1}: {2} lines found; at most {3} readings of 8 letters or more, with {4} letters; character error rate {5}"),
 		readingLabel: localize('famousDocuments.readingLabel', "{0}, lines found by {1}"),
 	};
@@ -201,7 +201,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 	const userHome = pathService.userHome({ preferLocal: true });
 
 	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
-	/** The documents as last read, by their ids, for Open in Transcription. */
+	/** The documents as last read, by their ids, for Transcribe a Document. */
 	let documents = new Map<string, IFamousDocument>();
 	const sendState = async () => {
 		const tables = await commandService.executeCommand<IFamousDocumentTables>(FAMOUS_DOCUMENTS_COMMAND_ID);
@@ -217,7 +217,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 			countHint: joinPath(userHome, '.pollis', 'atr', 'PollisATR.duckdb').fsPath,
 		});
 	};
-	/** The folder in which the Transcription page's Page Image finds a name alone: data/examples of the Pollis Cabinet. */
+	/** The folder in which the Transcribe a Document page's Page Image finds a name alone: data/examples of the Pollis Cabinet. */
 	const pageFolder = panelSteps(TRANSCRIPTION_METADATA.transcription).flatMap(step => step.inputs).find(input => input.id === 'page')?.defaultFolder ?? 'data/examples';
 	/** The pages of `document` missing from `folder`, downloaded and checked by their SHA-1 checksums before they are saved. */
 	const downloadPages = async (document: IFamousDocument, folder: URI) => {
@@ -238,13 +238,13 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 			await fileService.writeFile(file, content);
 		}
 	};
-	/** The Transcription page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */
+	/** The Transcribe a Document page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */
 	const openInTranscription = async (ids: readonly string[]) => {
 		const opens = (candidate: IFamousDocument) => !!candidate.example_pages?.length && !!candidate.example_inputs?.page;
 		const document = ids.map(id => documents.get(id)).find((candidate): candidate is IFamousDocument => !!candidate && opens(candidate));
 		if (!document?.example_inputs) {
 			const examples = [...documents.values()].filter(opens).map(candidate => candidate.name);
-			notificationService.info(localize('famousDocuments.noExample', "Tick a document that opens in Transcription, Example in the Seshat.jl column: {0}.", examples.join(', ')));
+			notificationService.info(localize('famousDocuments.noExample', "Tick a document that opens in Transcribe a Document, Example in the Seshat.jl column: {0}.", examples.join(', ')));
 			return;
 		}
 		const folder = joinPath(await pollisNamedFolder(pageFolder, fileService, pathService, workspaceContextService, configurationService), document.example_inputs.page);
@@ -274,7 +274,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = localize('famousDocuments.intro', "Famous documents to transcribe, carved, handwritten or printed, from the Guodian Laozi to Newton's Principia, with where their images and an authoritative transcription are, and what the models Seshat.jl ports read on them. A name opens its page; Expand shows its details and readings; Open in Transcription opens a document ticked on the Transcription page.");
+	const intro = localize('famousDocuments.intro', "Famous documents to transcribe, carved, handwritten or printed, from the Guodian Laozi to Newton's Principia, with where their images and an authoritative transcription are, and what the models Seshat.jl ports read on them. A name opens its page; Expand shows its details and readings; Transcribe a Document opens a document ticked on the Transcribe a Document page.");
 	return buildCatalogueHtml({
 		title: localize('famousDocuments.title', "Famous Documents"),
 		omitPoweredBy: true,
@@ -296,10 +296,10 @@ function pageHtml(rows: number): string {
 			{ id: 'scripts', label: localize('famousDocuments.scripts', "Scripts"), hint: localize('famousDocuments.scriptsHint', "Its scripts, by the names of the Scripts overview of ATR Models where it has them"), filter: true },
 			{ id: 'languages', label: localize('famousDocuments.languages', "Languages"), hint: localize('famousDocuments.languagesHint', "The languages of its text"), filter: true },
 			{ id: 'images', label: localize('famousDocuments.images', "Images"), hint: localize('famousDocuments.imagesHint', "Where its images can be seen or downloaded; a dash where none are open to all, the pointer on it saying where they are") },
-			{ id: 'seshat', label: localize('famousDocuments.seshat', "Seshat.jl"), hint: localize('famousDocuments.seshatHint', "Whether the models Seshat.jl ports have been tried on it, Expand giving what they read; Example when Open in Transcription downloads its pages and opens them"), filter: true },
+			{ id: 'seshat', label: localize('famousDocuments.seshat', "Seshat.jl"), hint: localize('famousDocuments.seshatHint', "Whether the models Seshat.jl ports have been tried on it, Expand giving what they read; Example when Transcribe a Document downloads its pages and opens them"), filter: true },
 		],
 		actions: [
-			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Open in Transcription"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcription page on the document ticked, its pages and what is known of them filled in Step 1: a document with Example in the Seshat.jl column, whose pages it downloads into data/examples of the Pollis Cabinet the first time") },
+			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Transcribe a Document"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcribe a Document page on the document ticked, its pages and what is known of them filled in Step 1: a document with Example in the Seshat.jl column, whose pages it downloads into data/examples of the Pollis Cabinet the first time") },
 		],
 		text: {
 			count: localize('famousDocuments.count', "{0} of {1} documents"),

@@ -30,7 +30,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // Training Corpora, from Explore > Transcription > Browse Training Corpora... (explore.contribution.ts). A page of the
 // scaffold in the Catalogue style, as ATR Models (atrModelsPage.ts): a table of the corpora of manuscripts and printed
 // books with their transcriptions on which models of automatic transcription are trained and tested, to search, filter
-// and sort, each opening at its source and its details under Expand. It shares the Learn More of the Transcription page
+// and sort, each opening at its source and its details under Expand. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Training Corpora wiki describes them.
 
 /** The command that opens the page, from Explore > Transcription > Browse Training Corpora... */
@@ -65,7 +65,7 @@ interface ICorpus {
 	/** Said of its size, when it has none. */
 	readonly sizeHint?: string;
 	readonly licence: string;
-	/** The work that describes it, as cited in the Transcription page's references. */
+	/** The work that describes it, as cited in the Transcribe a Document page's references. */
 	readonly describedIn: string;
 	/** That work's open-access PDF, or, when there is none, the page where it is published. */
 	readonly describedInUrl: string;

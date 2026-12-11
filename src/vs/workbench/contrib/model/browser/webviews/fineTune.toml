@@ -595,7 +595,7 @@ empty = "The error rates show here once this step has run."
 id = "save"
 title = "Save the Model"
 runFirst = false
-intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcription offers it in Step 4.1, and this page in Step 2.1. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads."
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcribe a Document offers it in Step 4.1, and this page in Step 2.1. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads."
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors; a model of PaddlePaddle's in a folder of its own,
 # name/model.safetensors with its two configuration files
@@ -614,7 +614,7 @@ default = "fine-tuned-model"
 [[steps.inputs]]
 id = "saveFolder"
 label = "Folder"
-tooltip = "The folder of models, models/atr in the Pollis Cabinet, where Transcription and this page find the models fine-tuned."
+tooltip = "The folder of models, models/atr in the Pollis Cabinet, where Transcribe a Document and this page find the models fine-tuned."
 folder = "models/atr"
 default = "~/.pollis/models/atr"
 

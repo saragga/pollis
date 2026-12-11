@@ -128,13 +128,14 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		const tip = step.optional ? `${step.title}. ${step.optionalNote ?? localize('stepsFlowchart.optional', "Optional.")}` : step.title;
 		const codeKeys = [keys.step(step), ...(step.substeps ?? []).map(substep => keys.substep(step, substep))];
 		// With Run, a click chooses the step for it, or leaves it out, as a card picked from others: chosen at first, the
-		// steps neither optional nor on the page only under a condition of the inputs; else it opens the step
-		const chosen = runAll && !step.optional && !step.when;
+		// steps neither optional nor on the page only under a condition of the inputs, nor chosen by the page's script
+		// while a condition holds (`chosenWhen`); else it opens the step
+		const chosen = runAll && !step.optional && !step.when && !step.chosenWhen;
 		const action = runAll
 			? `role="checkbox" aria-checked="${chosen}" aria-label="${esc(localize('stepsFlowchart.choose', "Choose Step {0}, {1}, for Run", number, step.title))}"`
 			: `role="button" aria-label="${esc(localize('stepsFlowchart.open', "Open Step {0}, {1}", number, step.title))}"`;
 		const boxTip = runAll ? `${tip}\n${localize('stepsFlowchart.chooseTip', "Click to choose it for Run, or to leave it out; click a sub-step under it to open it.")}` : tip;
-		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}${runAll ? ` flow-choosable${chosen ? ' flow-chosen' : ''}` : ''}" data-step="step-${number}" data-number="${number}" data-keys="${esc(codeKeys.join(' '))}"${step.when ? ` data-step-when="${esc(step.when)}"` : ''} tabindex="0" ${action}>`
+		boxes.push(`<g class="flow-box${step.optional ? ' flow-optional' : ''}${runAll ? ` flow-choosable${chosen ? ' flow-chosen' : ''}` : ''}" data-step="step-${number}" data-number="${number}" data-keys="${esc(codeKeys.join(' '))}"${step.when ? ` data-step-when="${esc(step.when)}"` : ''}${runAll && step.chosenWhen ? ` data-chosen-when="${esc(step.chosenWhen)}"` : ''} tabindex="0" ${action}>`
 			+ `<title>${esc(boxTip)}</title>`
 			+ `<rect x="${left}" y="${BOX_TOP}" width="${BOX_WIDTH}" height="${BOX_HEIGHT}" rx="6"/>`
 			+ `<circle class="flow-number" cx="${left + 20}" cy="${middle}" r="11"/>`
@@ -182,6 +183,12 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		}
 		over(index, last, ` data-step-unless="${esc(step.when)}"`);
 	});
+	// Around each step chosen only while a condition holds, while it does not
+	steps.forEach((step, index) => {
+		if (step.chosenWhen) {
+			over(index, index, ` data-step-unless="${esc(step.chosenWhen)}"`);
+		}
+	});
 
 	// The ways around steps that a sub-step makes unneeded, over them from the step before them to the sub-step's step,
 	// named over them by a link that opens the sub-step; drawn while the sub-step is on the page and the way is open
@@ -220,7 +227,10 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 				const itemHeight = lines.length * SUB_LINE + 3;
 				const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, numbers[subIndex], substep.title);
 				const [number, ...rest] = lines[0].split(' ');
-				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" data-label="${esc(`${index + 1}.${numbers[subIndex]} ${substep.title}`)}"${whenAttribute(conditions(step.when, substep.when))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
+				// Under a step chosen only while a condition holds, its sub-steps on the page under that condition stay
+				// listed, greyed with the step while it does not hold
+				const substepWhen = step.chosenWhen && substep.when === step.chosenWhen ? undefined : substep.when;
+				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" data-label="${esc(`${index + 1}.${numbers[subIndex]} ${substep.title}`)}"${whenAttribute(conditions(step.when, substepWhen))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
 					+ `<g class="flow-mark" transform="translate(${left + 1} ${y + 1})"><path class="flow-tick" d="M 1.5 5.5 L 4 8 L 8.5 2.5"/><path class="flow-cross" d="M 2 2 L 8 8 M 8 2 L 2 8"/><path class="flow-turn" d="M 5 1 A 4 4 0 1 1 1 5"/></g>`
 					+ lines.map((line, lineIndex) => `<text class="flow-sub-text" x="${left + 14}" y="${y + 9 + lineIndex * SUB_LINE}">${lineIndex ? esc(line) : `<tspan class="flow-sub-number">${esc(number)}</tspan> ${esc(rest.join(' '))}`}</text>`).join('')
 					// The time it took, or has taken so far, on a line of its own once known

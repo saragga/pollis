@@ -1915,6 +1915,20 @@
 			]
 		},
 		{
+			"id": "compareAtrSystems",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.compareAtrSystems",
+					"menuTitles": [
+						"Compare ATR Systems..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/compareAtrSystems.template.ts does not call buildScaffoldHtml"
+		},
+		{
 			"id": "compileExe",
 			"title": "Compile Julia to an Executable",
 			"source": "pollis",

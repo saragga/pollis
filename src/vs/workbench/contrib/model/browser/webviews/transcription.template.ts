@@ -8,5 +8,5 @@ import { buildScaffoldHtml } from './scaffoldParts.js';
 
 /** The page of Transcription, from `data`: its TOML's, with the choices of models PollisATR gives (transcription.command.ts). */
 export function getTranscriptionHtml(data: IScaffoldPanelData): string {
-	return buildScaffoldHtml('transcription', data, { title: 'Transcription', defaultModel: '' });
+	return buildScaffoldHtml('transcription', data, { title: 'Transcribe a Document', defaultModel: '' });
 }

@@ -18,11 +18,11 @@ import { getTranscriptionHtml } from '../webviews/transcription.template.js';
 /** The command that opens Transcription, from Explore > Transcription > Transcribe a Document..., with some of its inputs set, by their ids, when given. */
 export const TRANSCRIPTION_COMMAND_ID = 'pollis.transcription';
 
-/** Transcription, from Explore > Transcription: a page read line by line, with Seshat.jl in the Julia REPL. */
+/** Transcribe a Document, from Explore > Transcription: a page read line by line, with Seshat.jl in the Julia REPL. */
 export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
 	id: 'transcription',
 	viewType: 'pollis.transcription',
-	title: 'Transcription',
+	title: 'Transcribe a Document',
 	data: TRANSCRIPTION_METADATA.transcription,
 	html: () => getTranscriptionHtml(TRANSCRIPTION_METADATA.transcription),
 };

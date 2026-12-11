@@ -40,7 +40,7 @@ import { scriptFamilies, scriptsOverview, scriptsOverviewRows } from './atrScrip
 
 // ATR Models, from Explore > Transcription > Browse ATR Models... (explore.contribution.ts), in the Catalogue style of
 // the scaffold (scaffoldCatalogue.ts): the models of automatic text recognition on this computer, segmentation models,
-// which find the lines of a page, and recognition models, which read them. A row for each model the Transcription panel
+// which find the lines of a page, and recognition models, which read them. A row for each model the Transcribe a Document panel
 // loaded or Zenodo Repository downloaded, which PollisATR keeps (the command ATR_MODELS_COMMAND_ID); and for each of
 // Seshat.jl's published models not downloaded yet. A model file in models/atr of the Pollis Cabinet, where Zenodo
 // Repository and Seshat.jl (told by SESHAT_MODELS, which Pollis gives Julia) save each model in a folder named after it
@@ -103,7 +103,7 @@ type AtrKind = 'recognition' | 'segmentation';
  */
 type AtrMethod = 'ctc' | 'parseq' | 'trocr' | 'blla' | 'tabStops' | 'db' | 'rtmdet' | 'rtdetr';
 
-/** A model Pollis knows, by the name of its file: what its file does not say, and, for Seshat.jl's own, how the Transcription panel chooses it. */
+/** A model Pollis knows, by the name of its file: what its file does not say, and, for Seshat.jl's own, how the Transcribe a Document panel chooses it. */
 interface IKnownModel {
 	readonly file: string;
 	readonly kind: AtrKind;
@@ -125,7 +125,7 @@ interface IKnownModel {
 	/** The page that documents it when no work does, as its repository on GitHub, which its name links to. */
 	readonly documentation?: string;
 	readonly bytes?: number;
-	/** For a published model of Seshat.jl, the choice of the Transcription panel that loads it, downloaded the first time. */
+	/** For a published model of Seshat.jl, the choice of the Transcribe a Document panel that loads it, downloaded the first time. */
 	readonly seshat?: Readonly<Record<string, string>>;
 	/** The folder Seshat.jl downloads it into, in models/atr, when it is not named after the model. */
 	readonly folder?: string;
@@ -1214,7 +1214,7 @@ function rowTexts() {
 		recognitionTask: localize('atrModels.recognitionTask', "Recognition"),
 		kraken: localize('atrModels.krakenVersion', "Kraken {0}", KRAKEN_NEWEST.version),
 		tesseract: localize('atrModels.tesseractVersion', "Tesseract {0}", TESSERACT_NEWEST.version),
-		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019): {0}, of {1}, its newest version. Seshat.jl ports Kraken 7.2, which Step 6.1 of the Transcription panel runs", KRAKEN_NEWEST.version, KRAKEN_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })),
+		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019): {0}, of {1}, its newest version. Seshat.jl ports Kraken 7.2, which Step 2.1 of the Compare ATR Systems panel runs", KRAKEN_NEWEST.version, KRAKEN_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })),
 		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007): {0}, of {1}, its newest version. Pollis runs Tesseract {2}, through Tesseract_jll", TESSERACT_NEWEST.version, TESSERACT_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), TESSERACT_RUN.version),
 		ndlocrEngine: localize('atrModels.ndlocrEngine', "No engine: NDLOCR-Lite, the National Diet Library's own application in Python, runs its ONNX files with ONNX Runtime. Seshat.jl reads the same ONNX files and computes their networks in Julia, its results checked against ONNX Runtime's"),
 		ndlkotenEngine: localize('atrModels.ndlkotenEngine', "No engine: NDLkotenOCR-Lite, the National Diet Library's own application in Python for classical books, runs its ONNX files with ONNX Runtime and puts the lines in reading order. Seshat.jl reads the same ONNX files and computes their networks and the reading order in Julia, its lines and texts checked against NDLkotenOCR-Lite's"),
@@ -1225,11 +1225,11 @@ function rowTexts() {
 		paddleocrEngine: localize('atrModels.paddleocrEngine', "Run by PaddleOCR, PaddlePaddle's program of optical character recognition in Python, which computes the models with PaddlePaddle. Seshat.jl reads the safetensors files of the models and computes their networks, the boxes of the lines and the cutting of each line in Julia, its boxes and texts checked against PaddleOCR 3.8.0's, and the regions of PP-DocLayoutV4 against those of PaddleOCR 3.8.0 and PaddleX 3.8.0"),
 		seshatEngine: localize('atrModels.seshatEngine', "A model fine-tuned by Seshat.jl, which runs it in Julia"),
 		noLexicon: localize('atrModels.noLexicon', "A line detection model reads no text, so it has no lexicon"),
-		kindGuessed: localize('atrModels.kindGuessed', "Read from the name of the file: PollisATR records the kind once the Transcription panel loads the model"),
+		kindGuessed: localize('atrModels.kindGuessed', "Read from the name of the file: PollisATR records the kind once the Transcribe a Document panel loads the model"),
 		yes: localize('atrModels.yes', "Yes"),
-		portedHint: localize('atrModels.portedYes', "Seshat.jl runs it in Julia, its results checked against Kraken's; Steps 3.1 and 4.1 of the Transcription panel offer it"),
-		layoutPortedHint: localize('atrModels.layoutPorted', "Seshat.jl runs it in Julia, its regions checked against those of PaddleOCR and PaddleX; Step 2, the Layout Phase of the Transcription panel, offers it"),
-		notPortedHint: localize('atrModels.portedNo', "Seshat.jl does not run it as a checked port; a model Kraken runs can still be read in Julia through Load, in Steps 3.1 and 4.1 of the Transcription panel"),
+		portedHint: localize('atrModels.portedYes', "Seshat.jl runs it in Julia, its results checked against Kraken's; Steps 3.1 and 4.1 of the Transcribe a Document panel offer it"),
+		layoutPortedHint: localize('atrModels.layoutPorted', "Seshat.jl runs it in Julia, its regions checked against those of PaddleOCR and PaddleX; Step 2, the Layout Phase of the Transcribe a Document panel, offers it"),
+		notPortedHint: localize('atrModels.portedNo', "Seshat.jl does not run it as a checked port; a model Kraken runs can still be read in Julia through Load, in Steps 3.1 and 4.1 of the Transcribe a Document panel"),
 		no: localize('atrModels.no', "No"),
 		tesseractLexicon: localize('atrModels.tesseractLexicon', "Each model holds a list of the words of its language, which its reading prefers; Tesseract takes words of your own as well"),
 		range: (low: string, high: string) => localize('atrModels.range', "{0} to {1}", low, high),
@@ -1262,7 +1262,7 @@ function rowTexts() {
 		} satisfies Record<AtrMethod, { text: string; hint: string }>,
 		fineTuneHint: (base: string) => localize('atrModels.fineTuneHint', "Fine-tuned from {0} by fine_tune of Seshat.jl, with this label", base),
 		notFineTuned: localize('atrModels.notFineTuned', "Not a model fine-tuned by Seshat.jl"),
-		tesseractFirstUsed: localize('atrModels.tesseractFirstUsed', "Seshat.jl downloads a model of tessdata_best the first time the Transcription panel reads with it"),
+		tesseractFirstUsed: localize('atrModels.tesseractFirstUsed', "Seshat.jl downloads a model of tessdata_best the first time the Transcribe a Document panel reads with it"),
 		tesseractModels: localize('atrModels.tesseractModels', "Models on this computer"),
 		trained: localize('atrModels.trained', "Trained"),
 		families: localize('atrModels.familiesLabel', "Script Families"),
@@ -1270,7 +1270,7 @@ function rowTexts() {
 		notRecorded: localize('atrModels.notRecorded', "Not Recorded"),
 		yourOwnFile: localize('atrModels.yourOwnFile', "Your Own File"),
 		whenFirstUsed: localize('atrModels.whenFirstUsed', "Downloaded When First Used"),
-		whenFirstUsedHint: localize('atrModels.whenFirstUsedHint', "Seshat.jl downloads the model the first time the Transcription panel runs it"),
+		whenFirstUsedHint: localize('atrModels.whenFirstUsedHint', "Seshat.jl downloads the model the first time the Transcribe a Document panel runs it"),
 		notFound: localize('atrModels.notFound', "File Not Found"),
 		notFoundHint: localize('atrModels.notFoundHint', "PollisATR keeps the model, but its file is no longer where it was loaded from"),
 		paperHint: localize('atrModels.paperHint', "Open the work that documents the model"),
@@ -1547,7 +1547,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 			countHint: joinPath(userHome, '.pollis', 'atr', 'PollisATR.duckdb').fsPath,
 		});
 	};
-	// Read again when the page has the focus again, as the Transcription panel may have loaded a model meanwhile
+	// Read again when the page has the focus again, as the Transcribe a Document panel may have loaded a model meanwhile
 	disposables.add(webviewInput.webview.onDidFocus(() => sendState().catch(error => send({ command: 'state', error: toErrorMessage(error) }))));
 
 	disposables.add(webviewInput.webview.onDidDispose(() => {
@@ -1577,7 +1577,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 function pageHtml(rows: number): string {
 	const intro = namesLabelHtml(localize('atrModels.intro', "The line detection, recognition and layout analysis models Pollis can run. A model's name opens the work that documents it."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
-	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcription panel reads");
+	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcribe a Document panel reads");
 	return buildCatalogueHtml({
 		title: localize('atrModels.title', "ATR Models"),
 		omitPoweredBy: !ATRMODELS_METADATA.atrModels.packages.length,
@@ -1614,7 +1614,7 @@ function pageHtml(rows: number): string {
 			{ id: 'linesAs', label: localize('atrModels.linesAs', "Lines As"), hint: localize('atrModels.linesAsHint', "What a line detection model gives for each line: its baseline, the line its letters stand on (Baselines), or a box around it (Boxes); a dash for a recognition model, or for a layout analysis model, which finds regions"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "The kinds of layer of its network: CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention, Vision Transformer for self-attention over patches of the image; Rules for Tesseract's layout analysis, which has no network"), filter: true, group: 'model' },
 			{ id: 'method', label: localize('atrModels.method', "Method"), hint: localize('atrModels.methodHint', "How it reads a line, for a recognition model: Connectionist Temporal Classification, PARSeq or TrOCR; or how it finds the lines or regions of a page: Baseline Layout Analysis, Tab-Stop Detection, Differentiable Binarization, RTMDet or RT-DETR"), filter: true, group: 'model' },
-			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcription panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },
+			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcribe a Document panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },
 			{ id: 'lexicon', label: localize('atrModels.lexicon', "Lexicon"), hint: localize('atrModels.lexiconHint', "Whether it holds a list of words that its reading prefers; for Tesseract, the number of its lexicons, one in each model, a link to the page that lists the models"), filter: true, group: 'model' },
 			{ id: 'year', label: localize('atrModels.year', "Year"), hint: localize('atrModels.yearHint', "The year of its newest version, or, for Tesseract, of the newest version of Tesseract"), filter: true, group: 'model' },
 			{ id: 'language', label: localize('atrModels.programmingLanguage', "Programming Language"), hint: localize('atrModels.programmingLanguageHint', "The programming language of the software that trained it: Python for Kraken, PaddleOCR and the National Diet Library's programs, C++ for Tesseract, Julia for Seshat.jl"), filter: true, group: 'model' },

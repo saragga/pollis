@@ -85,6 +85,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'openWiki'; target: string }
 	| { command: 'openUrl'; url: string }
 	| { command: 'openSeeAlso'; target: string }
+	| { command: 'openActionCommand'; target: string }
 	| { command: 'openDataset'; id: string }
 	| { command: 'runCode'; target: 'newFile' | 'juliaRepl' | 'notebook' | 'pluto' | 'duckdbRepl'; code: string; setup?: string; language?: 'sql'; before?: IStepsRunMessage['before']; stepCode?: boolean; name?: string; box?: string }
 	| { command: 'colorize'; code: string; target?: string; language?: 'sql' }
@@ -356,6 +357,13 @@ export function registerScaffoldWebviewHandlers(
 				const sister = data.seeAlso?.find(item => item.command === msg.target);
 				if (sister) {
 					await commandService.executeCommand(sister.command);
+				}
+				break;
+			}
+			case 'openActionCommand': {
+				// A card of Next Steps that opens another panel: only a command an action of the panel names is run
+				if (data.actionGroups?.some(group => group.actions.some(action => action.command === msg.target))) {
+					await commandService.executeCommand(msg.target);
 				}
 				break;
 			}
