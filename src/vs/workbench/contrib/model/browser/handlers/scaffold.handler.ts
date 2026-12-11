@@ -214,7 +214,7 @@ export function registerScaffoldWebviewHandlers(
 		for (const t of Object.keys(lastCode)) { void postColorized(lastCode[t], t); }
 	}));
 	// The Julia environment the panel's code runs in, chosen on the Julia Environment line, whose packages Powered by checks
-	const juliaEnvironment = createJuliaEnvironmentWiring(webviewInput.webview, panelId, panelTitle, environments, storageService, commandService, () => void pkgStatus.postStatus());
+	const juliaEnvironment = createJuliaEnvironmentWiring(webviewInput.webview, disposables, panelId, panelTitle, environments, storageService, commandService, () => void pkgStatus.postStatus());
 	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages, data.requires ?? [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, panelId, fileService, pathService, notificationService);
 	createReplRunsWiring(webviewInput.webview, disposables, commandService);

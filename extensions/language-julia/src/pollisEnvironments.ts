@@ -4,8 +4,9 @@
 // Pollis: the Julia environment a panel's code runs in, chosen on the panel (the Julia Environment line below Powered by):
 // one of the panel's own, one the panels of its submenu share, one the panels of its toolbox share, or the shared
 // environment, as before. Each is a folder of ~/.pollis/julia, one for each minor version of Julia, which Pollis.packages
-// fills with the packages of the panels that run in it, and nothing else. The REPL runs in one environment at a time: a
-// panel whose environment is not the REPL's asks to restart it in its own.
+// fills with the packages of the panels that run in it, and nothing else. The REPL runs in one environment at a time: the
+// panel in focus sets it while the REPL is not running; a REPL running in another is restarted, when the user agrees, only
+// when the panel runs its code or its choice changes.
 import { promises as fs } from 'fs'
 import * as os from 'os'
 import * as path from 'path'
@@ -33,6 +34,22 @@ interface EnvironmentRequest {
 interface Repl {
     isConnected(): boolean
     stop(): Promise<void>
+    /** Fired when the REPL starts or stops. */
+    onDidStartOrStop: vscode.Event<unknown>
+}
+
+/** Where the REPL runs, for a panel to show whether it runs in the panel's environment. */
+interface EnvironmentState {
+    running: boolean
+    /** The short name of the REPL's environment, undefined for the shared one. */
+    current?: string
+    /** Whether the REPL runs in the environment of the request, or, when it is not running, starts in it. */
+    matches: boolean
+}
+
+/** Tell the panels that the REPL has started, stopped or changed environment, for them to show whether it runs in theirs. */
+function notifyPanels(): void {
+    vscode.commands.executeCommand('pollis.juliaEnvironmentChanged').then(undefined, () => undefined)
 }
 
 let g_executableFeature: ExecutableFeature
@@ -57,9 +74,10 @@ async function environmentPath(request: EnvironmentRequest): Promise<string | un
 
 /**
  * Make the REPL run in the environment of `request` before the panel sends it code: when it runs in another, asked
- * first, it is stopped, and the caller starts it again in this one. Resolves whether the code may be sent.
+ * first, it is stopped, and the caller starts it again in this one. With `ask` false, as when a panel comes into focus, a
+ * REPL running in another environment is left as it is. Resolves whether the REPL runs, or will start, in it.
  */
-async function useEnvironment(repl: Repl, request: EnvironmentRequest): Promise<boolean> {
+async function useEnvironment(repl: Repl, request: EnvironmentRequest, ask = true): Promise<boolean> {
     const folder = await environmentPath(request)
     if (request.level && !folder) {
         return false
@@ -70,6 +88,9 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest): Promise<
         return true
     }
     if (repl.isConnected()) {
+        if (!ask) {
+            return false
+        }
         const name = (environment?: jlpkgenv.PollisEnvironment) => (environment ? `the environment ${environment.label}` : 'the shared environment')
         const restart = 'Restart the Julia REPL'
         const answer = await vscode.window.showWarningMessage(
@@ -94,7 +115,14 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest): Promise<
         }
     }
     await jlpkgenv.setPollisEnvironment(target)
+    notifyPanels()
     return true
+}
+
+/** Where the REPL runs, against the environment of `request`. */
+async function environmentState(repl: Repl, request: EnvironmentRequest): Promise<EnvironmentState> {
+    const current = jlpkgenv.pollisEnvironment()
+    return { running: repl.isConnected(), current: current?.label, matches: current?.path === (await environmentPath(request)) }
 }
 
 /** Register the commands by which a panel runs in its environment and reads which packages it holds. */
@@ -102,6 +130,9 @@ export function activatePollisEnvironments(context: vscode.ExtensionContext, exe
     g_executableFeature = executableFeature
     context.subscriptions.push(
         registerCommand('language-julia.pollisUseEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request)),
+        registerCommand('language-julia.pollisFocusEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request, false)),
+        registerCommand('language-julia.pollisEnvironmentState', (request: EnvironmentRequest) => environmentState(repl, request)),
+        repl.onDidStartOrStop(() => notifyPanels()),
         registerCommand('language-julia.pollisEnvironmentPath', (request: EnvironmentRequest) => environmentPath(request))
     )
 }

@@ -919,6 +919,15 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.apikey-link { color: var(--vscode-textLink-foreground); cursor: pointer; }
 		.apikey-link:hover { text-decoration: underline; }
 		.apikey-sep { color: var(--vscode-descriptionForeground); opacity: 0.5; margin: 0 6px; }
+		.julia-env-switch { position: relative; display: inline-flex; margin-left: 4px; padding: 1px; border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.4)); border-radius: 999px; font-size: 12px; line-height: 1.5; }
+		.julia-env-switch button { position: relative; z-index: 1; margin: 0; padding: 0 10px; border: 0; border-radius: 999px; background: none; font: inherit; color: var(--vscode-descriptionForeground); cursor: pointer; }
+		.julia-env-switch button:hover { color: var(--vscode-foreground); }
+		.julia-env-switch button.on { color: var(--vscode-button-secondaryForeground); cursor: default; }
+		.julia-env-switch:not(.measured) button.on { background: var(--vscode-button-secondaryBackground); }
+		.julia-env-switch button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.julia-env-thumb { position: absolute; top: 1px; bottom: 1px; left: 0; border-radius: 999px; background: var(--vscode-button-secondaryBackground); transition: transform 0.18s ease, width 0.18s ease; }
+		.julia-env-switch:not(.measured) .julia-env-thumb { display: none; }
+		.julia-env-elsewhere { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--vscode-charts-orange); vertical-align: middle; }
 		.apikey-icon { width: 12px; height: 12px; vertical-align: -2px; margin-right: 3px; }
 		.subtitle { font-size: 14px; color: var(--vscode-descriptionForeground); margin: 0 0 16px 0; }
 		.methods-list { list-style: none; padding-left: 22px; margin: 5px 0; }
@@ -2396,22 +2405,22 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			}
 			var names = missing.map(function(s) { return s.name; }).join(', ');
 			var target = env || 'your active Julia environment';
-			// Add when every missing package is on this computer already, in another environment: Julia then downloads none of them
+			// The mapping arrow when every missing package is on this computer already, in another environment, so that Julia downloads none of them; the download arrow otherwise
 			var add = missing.every(function(s) { return s.downloaded; });
 			el.innerHTML = '<span class="pkg-install" id="pkg-install-btn">'
 				+ (add
-					? '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M14 7v1H8v6H7V8H1V7h6V1h1v6h6z"/></svg>Add'
-					: '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 1v7.585L5.207 6.293l-.707.707L8 10.5l3.5-3.5-.707-.707L8.5 8.585V1h-1z"/><path d="M2 13h12v1H2z"/></svg>Install')
+					? '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M2 4h1v8H2z"/><path d="M3 7.5h9.29L9.65 4.85l.7-.7L14.21 8l-3.86 3.85-.7-.7 2.64-2.65H3z"/></svg>Add to Environment'
+					: '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 1v7.585L5.207 6.293l-.707.707L8 10.5l3.5-3.5-.707-.707L8.5 8.585V1h-1z"/><path d="M2 13h12v1H2z"/></svg>Add to Environment')
 				+ '</span>';
 			var btn = document.getElementById('pkg-install-btn');
 			if (btn) {
 				btn.title = add
 					? 'Add ' + names + ' to ' + target + ': already on this computer'
-					: 'Install ' + names + ' into ' + target;
+					: 'Download ' + names + ' and add them to ' + target;
 				btn.addEventListener('click', function() {
 					el.innerHTML = add
 						? '<span class="pkg-installing" title="Adding in the Julia REPL&#8230;">adding&#8230;</span>'
-						: '<span class="pkg-installing" title="Installing in the Julia REPL&#8230;">installing&#8230;</span>';
+						: '<span class="pkg-installing" title="Downloading and adding in the Julia REPL&#8230;">downloading&#8230;</span>';
 					vscode.postMessage({ command: 'installPackages' });
 				});
 			}
@@ -2455,32 +2464,79 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			line.hidden = false;
 		}
 
+		function placeJuliaEnvironmentThumb(box) {
+			// The chosen position filled by a thumb that slides to it; filled in place when the switch has no size yet (the page hidden)
+			var on = box.querySelector('button.on');
+			var thumb = box.querySelector('.julia-env-thumb');
+			if (!on || !thumb || !on.offsetWidth) { box.classList.remove('measured'); return; }
+			thumb.style.width = on.offsetWidth + 'px';
+			thumb.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+			box.classList.add('measured');
+		}
+
+		function renderJuliaEnvironmentState(msg) {
+			// An orange dot after the switch while the Julia REPL runs in another environment than the panel's
+			var el = document.getElementById('julia-environment-choices');
+			if (!el) { return; }
+			var dot = el.querySelector('.julia-env-elsewhere');
+			if (!msg.elsewhere) { if (dot) { dot.remove(); } return; }
+			if (!dot) {
+				dot = document.createElement('span');
+				dot.className = 'julia-env-elsewhere';
+				dot.setAttribute('role', 'img');
+				el.appendChild(dot);
+			}
+			dot.title = msg.tooltip || '';
+			dot.setAttribute('aria-label', msg.tooltip || '');
+		}
+
 		function renderJuliaEnvironments(msg) {
-			// The Julia Environment line below Powered by: the environment chosen in green, the others as links
+			// The Julia Environment line below Powered by: a switch of the environments, from the panel's own to the shared one
 			var line = document.getElementById('julia-environment-line');
 			var label = document.getElementById('julia-environment-label');
 			var el = document.getElementById('julia-environment-choices');
 			if (!line || !label || !el || !msg.choices || !msg.choices.length) { return; }
 			label.textContent = msg.label || '';
 			label.title = msg.tooltip || '';
-			el.textContent = '';
-			msg.choices.forEach(function(choice, i) {
-				if (i > 0) {
-					var separator = document.createElement('span');
-					separator.className = 'apikey-sep';
-					separator.innerHTML = '&middot;';
-					el.appendChild(separator);
-				}
-				var item = document.createElement(choice.value === msg.chosen ? 'span' : 'a');
-				item.className = choice.value === msg.chosen ? 'apikey-ok' : 'apikey-link';
-				item.textContent = choice.label;
-				item.title = choice.tooltip;
-				if (choice.value !== msg.chosen) {
-					item.addEventListener('click', function() { vscode.postMessage({ command: 'chooseJuliaEnvironment', value: choice.value }); });
-				}
-				el.appendChild(item);
-			});
 			line.hidden = false;
+			var values = msg.choices.map(function(choice) { return choice.value; }).join(' ');
+			var box = el.querySelector('.julia-env-switch');
+			if (!box || box.getAttribute('data-values') !== values) {
+				var kept = el.querySelector('.julia-env-elsewhere');
+				el.textContent = '';
+				box = document.createElement('span');
+				box.className = 'julia-env-switch';
+				box.setAttribute('role', 'radiogroup');
+				box.setAttribute('aria-label', msg.label || '');
+				box.setAttribute('data-values', values);
+				var thumb = document.createElement('span');
+				thumb.className = 'julia-env-thumb';
+				box.appendChild(thumb);
+				msg.choices.forEach(function(choice) {
+					var item = document.createElement('button');
+					item.type = 'button';
+					item.setAttribute('role', 'radio');
+					item.setAttribute('data-value', choice.value);
+					item.textContent = choice.label;
+					item.title = choice.tooltip;
+					item.addEventListener('click', function() {
+						if (item.classList.contains('on')) { return; }
+						box.querySelectorAll('button').forEach(function(b) { b.classList.toggle('on', b === item); b.setAttribute('aria-checked', String(b === item)); });
+						placeJuliaEnvironmentThumb(box);
+						vscode.postMessage({ command: 'chooseJuliaEnvironment', value: choice.value });
+					});
+					box.appendChild(item);
+				});
+				el.appendChild(box);
+				if (kept) { el.appendChild(kept); }
+				window.addEventListener('resize', function() { placeJuliaEnvironmentThumb(box); });
+			}
+			box.querySelectorAll('button').forEach(function(b) {
+				var on = b.getAttribute('data-value') === msg.chosen;
+				b.classList.toggle('on', on);
+				b.setAttribute('aria-checked', String(on));
+			});
+			placeJuliaEnvironmentThumb(box);
 		}
 
 		window.addEventListener('message', function(event) {
@@ -2488,6 +2544,7 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			if (!msg) { return; }
 			if (msg.command === 'apiKeyStatus') { renderApiKeyStatus(msg); }
 			if (msg.command === 'juliaEnvironments') { renderJuliaEnvironments(msg); }
+			if (msg.command === 'juliaEnvironmentState') { renderJuliaEnvironmentState(msg); }
 			if (msg.command === 'exampleFirst') { showPanelRunNote(msg.target); }
 			${packageLinksMessageJs}
 			if (msg.command === 'packageStatus') { renderPackageStatus(msg.statuses || [], msg.env || ''); }

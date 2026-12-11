@@ -5,11 +5,11 @@
 
 import { localize } from '../../../../../nls.js';
 import { disposableTimeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
+import { Emitter, Event } from '../../../../../base/common/event.js';
 import { combinedDisposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
 import { ICommandActionTitle } from '../../../../../platform/action/common/action.js';
 import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IJuliaEnvironmentRequest, JuliaEnvironmentLevel } from './model.handler.js';
 
@@ -111,6 +111,19 @@ export function runningPanelEnvironments(title: string): IPanelEnvironments {
 	return menuEnvironments(runningCommands[runningCommands.length - 1], title);
 }
 
+/** Fired when the Julia REPL starts, stops or changes environment, as the Julia extension says by the command below. */
+const onDidChangeReplEnvironment = new Emitter<void>();
+CommandsRegistry.registerCommand('pollis.juliaEnvironmentChanged', () => onDidChangeReplEnvironment.fire());
+
+/** Where the Julia REPL runs, as the Julia extension gives it against the environment of a panel. */
+interface IReplEnvironmentState {
+	readonly running: boolean;
+	/** The short name of the REPL's environment, undefined for the shared one. */
+	readonly current?: string;
+	/** Whether the REPL runs in the panel's environment, or, when it is not running, starts in it. */
+	readonly matches: boolean;
+}
+
 /** A choice of the Julia Environment line. */
 type EnvironmentChoice = JuliaEnvironmentLevel | 'shared';
 
@@ -131,11 +144,14 @@ function choiceKey(panelId: string): string {
 
 /**
  * The Julia Environment line of a panel, by which its code runs in an environment of its own, of its submenu or of its
- * toolbox, as `environments` gives them, or in the shared one.
+ * toolbox, as `environments` gives them, or in the shared one. The panel in focus sets the REPL's environment while the
+ * REPL is not running; a REPL running in another is marked on the line, and restarts, when the user agrees, only when the
+ * panel runs its code or its choice changes.
  * `onChange` is called when the choice changes, for the packages of the new environment to be checked.
  */
 export function createJuliaEnvironmentWiring(
-	webview: { postMessage(message: unknown): void },
+	webview: { postMessage(message: unknown): void; readonly onDidFocus: Event<void> },
+	disposables: DisposableStore,
 	panelId: string,
 	panelTitle: string,
 	environments: IPanelEnvironments,
@@ -180,7 +196,37 @@ export function createJuliaEnvironmentWiring(
 		return choices.some(choice => choice.value === stored) ? stored as EnvironmentChoice : 'shared';
 	};
 	const request = (): IJuliaEnvironmentRequest => choices.find(choice => choice.value === chosen())?.request ?? { panel: panelTitle };
+	// Whether the REPL runs in another environment than the panel's: a mark on the line, which says where it runs
+	const postState = async (): Promise<void> => {
+		let state: IReplEnvironmentState | undefined;
+		try {
+			state = await commandService.executeCommand<IReplEnvironmentState>('language-julia.pollisEnvironmentState', request());
+		} catch {
+			// The Julia extension not started yet: no REPL to mark
+			return;
+		}
+		const elsewhere = !!state && state.running && !state.matches;
+		const current = state?.current ?? localize('juliaEnvironment.sharedName', "Shared");
+		const target = choices.find(choice => choice.value === chosen())?.label ?? '';
+		webview.postMessage({
+			command: 'juliaEnvironmentState',
+			elsewhere,
+			tooltip: elsewhere ? localize('juliaEnvironment.elsewhere', "The Julia REPL runs in {0}. It restarts in {1}, when you agree, as this panel runs its code.", current, target) : '',
+		});
+	};
+	// The panel in focus moves the REPL to its environment when the REPL is not running, and leaves a running one as it is
+	const focus = async (): Promise<void> => {
+		try {
+			await commandService.executeCommand<boolean>('language-julia.pollisFocusEnvironment', request());
+		} catch {
+			// The Julia extension not started yet: the REPL starts in the environment of the panel that runs it
+		}
+		await postState();
+	};
+	disposables.add(webview.onDidFocus(() => void focus()));
+	disposables.add(onDidChangeReplEnvironment.event(() => void postState()));
 	const post = (): void => {
+		void postState();
 		webview.postMessage({
 			command: 'juliaEnvironments',
 			label: localize('juliaEnvironment.label', "Julia Environment:"),
@@ -199,7 +245,10 @@ export function createJuliaEnvironmentWiring(
 		onChange();
 		// Moved at once when the REPL is not running, or when the user agrees to restart it; otherwise at the next run
 		await commandService.executeCommand<boolean>('language-julia.pollisUseEnvironment', choice.request);
+		await postState();
 	};
+	// The panel opens in focus
+	void focus();
 	return { request, post, choose };
 }
 
@@ -209,7 +258,7 @@ export function createJuliaEnvironmentWiring(
  * line handled here. Its code is sent with `sendToJuliaRepl(code, commandService, wiring.request())`.
  */
 export function createOwnJuliaEnvironment(
-	webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: unknown }> },
+	webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: unknown }>; readonly onDidFocus: Event<void> },
 	disposables: DisposableStore,
 	panelId: string,
 	panelTitle: string,
@@ -217,7 +266,7 @@ export function createOwnJuliaEnvironment(
 	commandService: ICommandService,
 	onChange: () => void = () => { },
 ): IJuliaEnvironmentWiring {
-	const wiring = createJuliaEnvironmentWiring(webview, panelId, panelTitle, runningPanelEnvironments(panelTitle), storageService, commandService, onChange);
+	const wiring = createJuliaEnvironmentWiring(webview, disposables, panelId, panelTitle, runningPanelEnvironments(panelTitle), storageService, commandService, onChange);
 	disposables.add(disposableTimeout(() => wiring.post(), 0));
 	disposables.add(webview.onMessage(({ message }) => {
 		if (typeof message === 'object' && message !== null && 'command' in message && message.command === 'chooseJuliaEnvironment' && 'value' in message) {

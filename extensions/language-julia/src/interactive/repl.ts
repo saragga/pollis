@@ -1394,7 +1394,7 @@ export function activate(
     g_compiledProvider = compiledProvider
 
     // POLLIS: the environment of a panel, of its submenu or of its toolbox, which its code runs in
-    activatePollisEnvironments(context, ExecutableFeature, { isConnected, stop: () => stopREPL() })
+    activatePollisEnvironments(context, ExecutableFeature, { isConnected, stop: () => stopREPL(), onDidStartOrStop: listener => vscode.Disposable.from(onInit(listener), onExit(listener)) })
 
     context.subscriptions.push(
         // listeners
