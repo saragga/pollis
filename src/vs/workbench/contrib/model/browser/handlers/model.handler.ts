@@ -12,7 +12,7 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IQuickInputService, IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IModelPackage, IModelPaper, IModelNotebook, IModelWiki, IModelVideo, IModelReference } from '../common/model.types.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { joinPath } from '../../../../../base/common/resources.js';
+import { basename, joinPath } from '../../../../../base/common/resources.js';
 import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { disposableTimeout, IntervalTimer } from '../../../../../base/common/async.js';
@@ -121,6 +121,37 @@ export interface IJuliaPackageStatus {
 	readonly installed: boolean;
 }
 
+/** The levels of the Julia environments a panel can run its code in besides the shared one: its own, its submenu's and its toolbox's. */
+export type JuliaEnvironmentLevel = 'panel' | 'submenu' | 'toolbox';
+
+/**
+ * What a panel asks the Julia extension for before it sends its code to the Julia REPL (pollisEnvironments.ts): its
+ * title, and its environment's level, the key of its folder, and the name and hover text the status bar gives it, all
+ * absent for the shared environment.
+ */
+export interface IJuliaEnvironmentRequest {
+	readonly panel: string;
+	readonly level?: JuliaEnvironmentLevel;
+	readonly key?: string;
+	/** The short name the status bar gives the environment, as `Transcribe a Document`. */
+	readonly label?: string;
+	/** What the status bar shows on hover: the environment's path in the menus, and what it is. */
+	readonly tooltip?: string;
+}
+
+/** The folder of the Julia environment of `request` and its name; undefined for the shared environment, or when the Julia extension cannot say. */
+async function environmentFolder(request: IJuliaEnvironmentRequest | undefined, commandService: ICommandService): Promise<{ folder: URI; label: string } | undefined> {
+	if (!request?.level) {
+		return undefined;
+	}
+	try {
+		const path = await commandService.executeCommand<string>('language-julia.pollisEnvironmentPath', request);
+		return path ? { folder: URI.file(path), label: request.label ?? request.key ?? '' } : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 /** Result of an environment package check: per-package status plus a label of the inspected environment. */
 export interface IJuliaEnvStatus {
 	readonly statuses: IJuliaPackageStatus[];
@@ -183,6 +214,7 @@ export async function checkJuliaPackagesInstalled(
 	fileService: IFileService,
 	pathService: IPathService,
 	workspaceContextService: IWorkspaceContextService,
+	environment?: { readonly folder: URI; readonly label: string },
 ): Promise<IJuliaEnvStatus> {
 	const deps = new Set<string>();
 	let env = '';
@@ -190,8 +222,9 @@ export async function checkJuliaPackagesInstalled(
 		const home = pathService.userHome({ preferLocal: true });
 		const sharedRoot = URI.joinPath(home, '.julia', 'environments');
 		const builtInRoot = URI.joinPath(home, '.pollis', 'julia', 'environments');
-		const newest = await newestJuliaEnvironment(sharedRoot, fileService);
-		const project = await readWorkspaceProject(workspaceContextService, fileService);
+		// The environment of a panel, a submenu or a toolbox is one for each Julia version, as Pollis's own
+		const newest = environment ? basename(environment.folder) : await newestJuliaEnvironment(sharedRoot, fileService);
+		const project = environment ? { deps: await readEnvironmentDeps(environment.folder, fileService), label: environment.label } : await readWorkspaceProject(workspaceContextService, fileService);
 		if (project) {
 			for (const n of project.deps) { deps.add(n); }
 			env = project.label;
@@ -258,7 +291,9 @@ async function readWorkspaceProject(
  * install it instead, and nothing is sent, so the code never runs in another terminal. Resolves whether
  * the code was sent.
  */
-export async function sendToJuliaRepl(code: string, commandService: ICommandService): Promise<boolean> {
+export async function sendToJuliaRepl(code: string, commandService: ICommandService, environment?: IJuliaEnvironmentRequest): Promise<boolean> {
+	// A panel's code runs in the Julia environment chosen on the panel: a REPL running in another restarts, when the user agrees
+	if (environment && !await commandService.executeCommand<boolean>('language-julia.pollisUseEnvironment', environment)) { return false; }
 	const started = await commandService.executeCommand<boolean>('language-julia.startREPL');
 	if (!started) { return false; }
 	// Followed in the terminal it goes to, the active one: as the code of the boxes it runs, or, of no box, so that what
@@ -756,9 +791,9 @@ function juliaPackageCheck(packages: ReadonlyArray<{ readonly name: string; read
  * Install the given packages (display names accepted) in the Julia REPL with `Pollis.packages`: a
  * registered package by name, an unregistered one or a fork from its Powered-by link.
  */
-export async function installJuliaPackages(packages: ReadonlyArray<{ readonly name: string; readonly github?: string; readonly fork?: boolean; readonly minimum?: string }>, commandService: ICommandService): Promise<void> {
+export async function installJuliaPackages(packages: ReadonlyArray<{ readonly name: string; readonly github?: string; readonly fork?: boolean; readonly minimum?: string }>, commandService: ICommandService, environment?: IJuliaEnvironmentRequest): Promise<void> {
 	if (!packages.length) { return; }
-	await sendToJuliaRepl(juliaPackageCheck(packages), commandService);
+	await sendToJuliaRepl(juliaPackageCheck(packages), commandService, environment);
 }
 
 /** Reusable wiring for the Powered-by package install-status indicator. */
@@ -792,10 +827,13 @@ export function createPackageStatusWiring(
 	pathService: IPathService,
 	commandService: ICommandService,
 	workspaceContextService: IWorkspaceContextService,
+	environment?: () => IJuliaEnvironmentRequest,
 ): IPackageStatusWiring {
 	const packageDisplayNames = [...new Set([...packages.map(p => p.name), ...requires])];
+	// The packages of the Julia environment chosen on the panel, when it chose one; otherwise those of the shared environment
+	const check = async () => checkJuliaPackagesInstalled(packageDisplayNames, fileService, pathService, workspaceContextService, await environmentFolder(environment?.(), commandService));
 	const postStatus = async (): Promise<boolean> => {
-		const { statuses, env } = await checkJuliaPackagesInstalled(packageDisplayNames, fileService, pathService, workspaceContextService);
+		const { statuses, env } = await check();
 		webview.postMessage({ command: 'packageStatus', statuses, env });
 		return statuses.every(s => s.installed);
 	};
@@ -811,7 +849,7 @@ export function createPackageStatusWiring(
 		}, 5000));
 	};
 	const missingPackages = async (): Promise<Array<{ name: string; github?: string; fork?: boolean; minimum?: string }>> => {
-		const { statuses } = await checkJuliaPackagesInstalled(packageDisplayNames, fileService, pathService, workspaceContextService);
+		const { statuses } = await check();
 		// A fork may already be present from the registry, so it is always (re)added from its link when anything is installed
 		const anyMissing = statuses.some(s => !s.installed);
 		return statuses.filter(s => !s.installed || (anyMissing && packages.some(p => p.name === s.name && p.fork))).map(s => {
@@ -820,7 +858,7 @@ export function createPackageStatusWiring(
 		});
 	};
 	const handleInstall = async (): Promise<void> => {
-		await installJuliaPackages(await missingPackages(), commandService);
+		await installJuliaPackages(await missingPackages(), commandService, environment?.());
 		scheduleRecheck(0);
 	};
 	const withPackageCheck = (code: string, target: string | undefined): string => {

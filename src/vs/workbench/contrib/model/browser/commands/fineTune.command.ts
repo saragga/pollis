@@ -5,7 +5,8 @@
 
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IScaffoldPanel } from './scaffold.command.js';
-import { openWithPortedModels } from './transcription.command.js';
+import { openWithPortedModels, TRANSCRIPTION_SUBMENU } from './transcription.command.js';
+import { localize } from '../../../../../nls.js';
 import { FINETUNE_METADATA } from '../webviews/fineTune.data.js';
 import { getFineTuneHtml } from '../webviews/fineTune.template.js';
 
@@ -19,6 +20,7 @@ const FINE_TUNE_PANEL: IScaffoldPanel = {
 	title: 'Fine-Tune a Recognition Model',
 	data: FINETUNE_METADATA.fineTune,
 	html: () => getFineTuneHtml(FINETUNE_METADATA.fineTune),
+	environments: { menuItem: localize('fineTune.menuItem', "Fine-Tune a Recognition Model"), submenu: TRANSCRIPTION_SUBMENU },
 };
 
 /** Open Fine-Tune a Recognition Model with the choices of Step 1.1 made from PollisATR, as Transcription's Step 4.1. */

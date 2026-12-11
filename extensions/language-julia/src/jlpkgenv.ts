@@ -20,6 +20,40 @@ let g_resolved_path_of_environment: string = null
 
 let g_ExecutableFeature: ExecutableFeature = null
 
+// POLLIS: the environment of a panel, of the panels of a submenu or of a toolbox, chosen on the panel
+// (pollisEnvironments.ts): while it is set, the REPL starts in it, and the status bar gives its name
+let g_pollis_environment: PollisEnvironment | undefined = undefined
+
+/**
+ * A Julia environment of Pollis: its folder, the short name the status bar gives it, such as `Transcribe a Document`, and
+ * what it shows on hover, its path in the menus, such as `Explore > Transcription > Transcribe a Document`.
+ */
+export interface PollisEnvironment {
+    path: string
+    label: string
+    tooltip?: string
+}
+
+/** The environment of Pollis the REPL starts in, or undefined when it starts in the environment of the settings or the default one. */
+export function pollisEnvironment(): PollisEnvironment | undefined {
+    return g_pollis_environment
+}
+
+/** Start the REPL in `environment`, or, when undefined, in the environment of the settings or the default one, as before; the status bar says which. */
+export async function setPollisEnvironment(environment: PollisEnvironment | undefined) {
+    g_pollis_environment = environment
+    g_current_environment.text = 'Julia Env: ' + (await getEnvName())
+    g_current_environment.tooltip = environment?.tooltip || 'Choose Julia environment'
+}
+
+/**
+ * The variables of a Julia process that make it load only the packages of an environment of Pollis and of the standard
+ * library, and not those of the default environment as well: Pollis.jl adds the environment of Pollis's own packages.
+ */
+export function pollisLoadPath(): { [key: string]: string } {
+    return g_pollis_environment ? { JULIA_LOAD_PATH: ['@', '@stdlib'].join(path.delimiter) } : {}
+}
+
 function getEnvironmentPathConfig() {
     const section = vscode.workspace.getConfiguration('julia')
     return parseVSCodeVariables(section.get('environmentPath') ?? '')
@@ -41,6 +75,8 @@ export async function getProjectFilePaths(envpath: string) {
 }
 
 export async function switchEnvToPath(envpath: string, notifyLS: boolean) {
+    // POLLIS: an environment chosen here takes the place of one chosen on a panel
+    g_pollis_environment = undefined
     g_path_of_current_environment = envpath
     g_resolved_path_of_environment = resolvePath(envpath)
 
@@ -56,6 +92,7 @@ export async function switchEnvToPath(envpath: string, notifyLS: boolean) {
     }
 
     g_current_environment.text = 'Julia Env: ' + (await getEnvName())
+    g_current_environment.tooltip = 'Choose Julia environment'
 
     if (
         vscode.workspace.workspaceFolders !== undefined &&
@@ -267,6 +304,9 @@ async function getDefaultEnvPath() {
 }
 
 async function getEnvPath() {
+    if (g_pollis_environment) {
+        return g_pollis_environment.path
+    }
     if (g_path_of_current_environment === null) {
         const envPathConfig = getEnvironmentPathConfig()
         const absEnvPathConfig = absEnvPath(resolvePath(envPathConfig))
@@ -316,6 +356,9 @@ export async function getAbsEnvPath() {
 }
 
 export async function getEnvName() {
+    if (g_pollis_environment) {
+        return g_pollis_environment.label
+    }
     const envpath = resolvePath(await getEnvPath())
     return path.basename(envpath)
 }

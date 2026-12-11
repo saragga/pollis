@@ -10,10 +10,11 @@ using TOML
 
 const LOAD_PATH_OF_REPL = copy(LOAD_PATH)
 
-# The environments of the REPL: its project, the default environment, and the one of Pollis (PollisDB.ENVIRONMENT).
+# The environments of the REPL: its project, the default environment, and the one of Pollis (PollisDB.ENVIRONMENT). In the
+# environment of a panel, a submenu or a toolbox, the REPL leaves the default environment out of its LOAD_PATH, and so does this.
 projects = unique(filter(p -> p !== nothing && isfile(p), [
     Base.active_project(),
-    Base.load_path_expand("@v#.#"),
+    "@v#.#" in LOAD_PATH ? Base.load_path_expand("@v#.#") : nothing,
     joinpath(homedir(), ".pollis", "julia", "environments", "v$(VERSION.major).$(VERSION.minor)", "Project.toml"),
 ]))
 

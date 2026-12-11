@@ -11,11 +11,20 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ATR_MODELS_COMMAND_ID, IAtrModelRecord, PORTED_MODELS } from '../../../compose/common/askPollis.js';
 import { IModelInputOption, IModelStep, IScaffoldPanelData } from '../common/model.types.js';
 import { IScaffoldPanel, openScaffoldWebview } from './scaffold.command.js';
+import { IEnvironmentGroup } from '../handlers/juliaEnvironments.js';
+import { localize } from '../../../../../nls.js';
 import { TRANSCRIPTION_METADATA } from '../webviews/transcription.data.js';
 import { getTranscriptionHtml } from '../webviews/transcription.template.js';
 
 /** The command that opens Transcription, from Explore > Transcription > Transcribe a Document..., with some of its inputs set, by their ids, when given. */
 export const TRANSCRIPTION_COMMAND_ID = 'pollis.transcription';
+
+/** Explore > Transcription, whose panels share a Julia environment when they choose Submenu on their Julia Environment line. */
+export const TRANSCRIPTION_SUBMENU: IEnvironmentGroup = {
+	key: 'explore-transcription',
+	name: localize('transcription.submenuName', "Transcription"),
+	path: localize('transcription.submenuPath', "Explore \u203a Transcription"),
+};
 
 /** Transcription, from Explore > Transcription: a page read line by line, with Seshat.jl in the Julia REPL. */
 export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
@@ -24,6 +33,7 @@ export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
 	title: 'Transcription',
 	data: TRANSCRIPTION_METADATA.transcription,
 	html: () => getTranscriptionHtml(TRANSCRIPTION_METADATA.transcription),
+	environments: { menuItem: localize('transcription.menuItem', "Transcribe a Document"), submenu: TRANSCRIPTION_SUBMENU },
 };
 
 /** The radio input of each task whose choices are the ported models of that task: Step 3.1's and Step 4.1's. */

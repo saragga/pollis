@@ -32,6 +32,7 @@ import { TaskRunnerTerminal } from '../taskRunnerTerminal'
 import { whenDuckDBReady } from '../pollisDuckDB'
 import { compileDocumentsInBackground, pollisDBInstalled } from '../pollisDocuments'
 import { precompileInBackground } from '../pollisPrecompile'
+import { activatePollisEnvironments } from '../pollisEnvironments'
 import { answerBrowseRequests } from '../pollisBrowse'
 import { answerAgentRequests } from '../pollisAgent'
 import { answerRunPartNotifications } from '../pollisRunParts'
@@ -248,7 +249,7 @@ export function getPackageEnvironment(): { [key: string]: string } {
 // and the documents of Help > Documentation (pollisDocuments.ts): after the built-in database's install, if it runs,
 // so that two installs never run at once.
 async function precompileREPLPackages(juliaExecutable: JuliaExecutable) {
-    precompileInBackground(g_context, juliaExecutable, await jlpkgenv.getAbsEnvPath(), getAdditionalArgs(), getPackageEnvironment())
+    precompileInBackground(g_context, juliaExecutable, await jlpkgenv.getAbsEnvPath(), getAdditionalArgs(), { ...getPackageEnvironment(), ...jlpkgenv.pollisLoadPath() })
     compileDocumentsInBackground(g_context, juliaExecutable, getPackageEnvironment())
 }
 
@@ -303,6 +304,8 @@ export async function startREPL(
         JULIA_VSCODE_REPL: isPersistentSession ? null : '1',
         POLLIS_WINDOW: POLLIS_WINDOW,
         ...pollisCabinetEnv(),
+        // POLLIS: in the environment of a panel, a submenu or a toolbox, only its packages and the standard library's
+        ...jlpkgenv.pollisLoadPath(),
     }
 
     if (nthreads !== undefined && nthreads !== 'auto') {
@@ -1390,6 +1393,9 @@ export function activate(
 
     g_compiledProvider = compiledProvider
 
+    // POLLIS: the environment of a panel, of its submenu or of its toolbox, which its code runs in
+    activatePollisEnvironments(context, ExecutableFeature, { isConnected, stop: () => stopREPL() })
+
     context.subscriptions.push(
         // listeners
         onInit(
@@ -1601,7 +1607,8 @@ function checkRevise(hasRevise: boolean, juliaExecutable: JuliaExecutable) {
     const config = vscode.workspace.getConfiguration('julia')
     const useRevise = config.get('useRevise')
 
-    if (useRevise && !hasRevise) {
+    // POLLIS: an environment of a panel, a submenu or a toolbox holds only the packages of its panels, without Revise
+    if (useRevise && !hasRevise && !jlpkgenv.pollisEnvironment()) {
         const install = 'Install & Setup Revise'
         const turnOff = 'Disable (workspace)'
         const turnOffGlobally = 'Disable'

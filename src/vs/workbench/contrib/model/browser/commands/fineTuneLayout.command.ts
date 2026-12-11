@@ -5,7 +5,8 @@
 
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IScaffoldPanel } from './scaffold.command.js';
-import { openWithPortedModels } from './transcription.command.js';
+import { openWithPortedModels, TRANSCRIPTION_SUBMENU } from './transcription.command.js';
+import { localize } from '../../../../../nls.js';
 import { FINETUNELAYOUT_METADATA } from '../webviews/fineTuneLayout.data.js';
 import { getFineTuneLayoutHtml } from '../webviews/fineTuneLayout.template.js';
 
@@ -19,6 +20,7 @@ const FINE_TUNE_LAYOUT_PANEL: IScaffoldPanel = {
 	title: 'Fine-Tune a Line Detection Model',
 	data: FINETUNELAYOUT_METADATA.fineTuneLayout,
 	html: () => getFineTuneLayoutHtml(FINETUNELAYOUT_METADATA.fineTuneLayout),
+	environments: { menuItem: localize('fineTuneLayout.menuItem', "Fine-Tune a Line Detection Model"), submenu: TRANSCRIPTION_SUBMENU },
 };
 
 /** Open Fine-Tune a Line Detection Model with the choices of Steps 2.1 and 5 made from PollisATR, as Transcription's Steps 3.1 and 4.1. */

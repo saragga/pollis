@@ -914,6 +914,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.powered-by:has(+ .credentials:not([hidden])) { margin-bottom: 4px; }
 		.credentials { margin: 0 0 16px 0; line-height: 1.4; display: flex; align-items: baseline; flex-wrap: wrap; }
 		.credentials[hidden] { display: none; }
+		.powered-by:has(+ .credentials[hidden] + .julia-environment:not([hidden])), .credentials:has(+ .julia-environment:not([hidden])) { margin-bottom: 4px; }
 		.apikey-ok { color: var(--vscode-charts-green); }
 		.apikey-link { color: var(--vscode-textLink-foreground); cursor: pointer; }
 		.apikey-link:hover { text-decoration: underline; }
@@ -1140,6 +1141,7 @@ ${parts.extraCss ?? ''}${noExampleCode ? `		${stepsCss}
 				<h1>${parts.title}</h1>
 				<div class="powered-by"${parts.omitPoweredBy ? ' style="display: none;"' : ''}>Powered by:&nbsp;<span id="package-links"></span><span class="package-status" id="package-status"></span></div>
 				<div class="credentials" id="credentials-line" hidden>Credentials:&nbsp;<span id="api-key-status"></span></div>
+				<div class="credentials julia-environment" id="julia-environment-line" hidden><span id="julia-environment-label"></span>&nbsp;<span id="julia-environment-choices"></span></div>
 			</div>
 			${panelAskHtml()}
 		</div>
@@ -2444,10 +2446,39 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			line.hidden = false;
 		}
 
+		function renderJuliaEnvironments(msg) {
+			// The Julia Environment line below Powered by: the environment chosen in green, the others as links
+			var line = document.getElementById('julia-environment-line');
+			var label = document.getElementById('julia-environment-label');
+			var el = document.getElementById('julia-environment-choices');
+			if (!line || !label || !el || !msg.choices || !msg.choices.length) { return; }
+			label.textContent = msg.label || '';
+			label.title = msg.tooltip || '';
+			el.textContent = '';
+			msg.choices.forEach(function(choice, i) {
+				if (i > 0) {
+					var separator = document.createElement('span');
+					separator.className = 'apikey-sep';
+					separator.innerHTML = '&middot;';
+					el.appendChild(separator);
+				}
+				var item = document.createElement(choice.value === msg.chosen ? 'span' : 'a');
+				item.className = choice.value === msg.chosen ? 'apikey-ok' : 'apikey-link';
+				item.textContent = choice.label;
+				item.title = choice.tooltip;
+				if (choice.value !== msg.chosen) {
+					item.addEventListener('click', function() { vscode.postMessage({ command: 'chooseJuliaEnvironment', value: choice.value }); });
+				}
+				el.appendChild(item);
+			});
+			line.hidden = false;
+		}
+
 		window.addEventListener('message', function(event) {
 			var msg = event.data;
 			if (!msg) { return; }
 			if (msg.command === 'apiKeyStatus') { renderApiKeyStatus(msg); }
+			if (msg.command === 'juliaEnvironments') { renderJuliaEnvironments(msg); }
 			if (msg.command === 'exampleFirst') { showPanelRunNote(msg.target); }
 			${packageLinksMessageJs}
 			if (msg.command === 'packageStatus') { renderPackageStatus(msg.statuses || [], msg.env || ''); }

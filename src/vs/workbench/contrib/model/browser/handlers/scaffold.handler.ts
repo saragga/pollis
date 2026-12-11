@@ -31,6 +31,7 @@ import { generateTokensCSSForColorMap } from '../../../../../editor/common/langu
 import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
 import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
+import { createJuliaEnvironmentWiring, IPanelEnvironments } from './juliaEnvironments.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { ADD_ALERT_COMMAND_ID } from '../../../monitor/browser/alertsPage.js';
 import { FORECASTING_CATALOGUE_COMMAND_ID } from '../../../compose/browser/forecastingActive.js';
@@ -101,6 +102,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'connectionInputs'; values?: unknown }
 	| { command: 'clearTimings'; time: number }
 	| { command: 'saveTimings'; times: unknown; run: string }
+	| { command: 'chooseJuliaEnvironment'; value: string }
 	| StepFilesMessage;
 
 /** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
@@ -197,6 +199,7 @@ export function registerScaffoldWebviewHandlers(
 	databaseConnectionsService: IDatabaseConnectionsService,
 	apiKeyProvider: IApiKeyProvider | undefined,
 	initialInputs?: Readonly<Record<string, string>>,
+	environments?: IPanelEnvironments,
 ): DisposableStore {
 	const disposables = new DisposableStore();
 	const lastCode: { [target: string]: string } = {};
@@ -210,7 +213,9 @@ export function registerScaffoldWebviewHandlers(
 	disposables.add(themeService.onDidColorThemeChange(() => {
 		for (const t of Object.keys(lastCode)) { void postColorized(lastCode[t], t); }
 	}));
-	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages, data.requires ?? [], fileService, pathService, commandService, workspaceContextService);
+	// The Julia environment the panel's code runs in, chosen on the Julia Environment line, whose packages Powered by checks
+	const juliaEnvironment = createJuliaEnvironmentWiring(webviewInput.webview, panelId, panelTitle, environments, storageService, commandService, () => void pkgStatus.postStatus());
+	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages, data.requires ?? [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, panelId, fileService, pathService, notificationService);
 	createReplRunsWiring(webviewInput.webview, disposables, commandService);
 	createCustomCopyWiring(webviewInput.webview, disposables, data.wikis, data.notebooks, fileService, pathService, editorService, commandService, notificationService);
@@ -264,6 +269,7 @@ export function registerScaffoldWebviewHandlers(
 		webviewInput.webview.postMessage({ command: 'voiceLanguage', value: getVoiceLanguage(storageService) });
 		webviewInput.webview.postMessage({ command: 'voiceWriteIn', value: getVoiceWriteIn(storageService) });
 		webviewInput.webview.postMessage({ command: 'codeWrap', value: storageService.getBoolean(CODE_WRAP_KEY, StorageScope.PROFILE, false) });
+		juliaEnvironment.post();
 		void pkgStatus.postStatus();
 		void apiKey?.postStatus();
 		void postPollisCabinet();
@@ -325,7 +331,7 @@ export function registerScaffoldWebviewHandlers(
 				} else if (msg.target === 'juliaRepl') {
 					// Inject the credentials as session env vars so they never land in a saved file.
 					const prefix = apiKey ? await apiKey.replPrefix(msg.target) : '';
-					if (!await sendToJuliaRepl(prefix + code, commandService)) { break; }
+					if (!await sendToJuliaRepl(prefix + code, commandService, juliaEnvironment.request())) { break; }
 				} else if (msg.target === 'notebook') {
 					await openInJuliaNotebook(code, notebookEditorModelResolverService, editorService, notebookKernelService);
 				} else if (msg.target === 'pluto') {
@@ -431,6 +437,9 @@ export function registerScaffoldWebviewHandlers(
 			case 'connectionInputs':
 				connectionInputs.handle(msg);
 				break;
+			case 'chooseJuliaEnvironment':
+				await juliaEnvironment.choose(msg.value);
+				break;
 			case 'clearTimings':
 				if (typeof msg.time === 'number') {
 					timingsCleared.set(panelId, msg.time);
@@ -452,7 +461,7 @@ export function registerScaffoldWebviewHandlers(
 				const table = joinPath(await pollisCabinetFolder(fileService, workspace, 'reports'), data.timings.file);
 				const code = saveTimingsCode(table.fsPath, data.timings.code, msg.times, typeof msg.run === 'string' ? msg.run : '');
 				if (code) {
-					await sendToJuliaRepl(code, commandService);
+					await sendToJuliaRepl(code, commandService, juliaEnvironment.request());
 				}
 				break;
 			}
