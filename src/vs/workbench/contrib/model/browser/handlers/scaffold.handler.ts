@@ -322,7 +322,9 @@ export function registerScaffoldWebviewHandlers(
 				const ordered = msg.before
 					? await withStepsFirst({ code: msg.code, target: msg.target, before: msg.before, stepCode: msg.stepCode, name: msg.name ?? '', box: msg.box ?? '' }, panelId, webviewInput.webview, commandService, { fileService, pathService })
 					: await withExampleFirst(msg, webviewInput.webview, commandService);
-				const code = pkgStatus.withPackageCheck(ordered, msg.target);
+				// Steps sent together are read by the REPL from a file (Pollis.run_first): whether they load packages is in their code
+				const runs = msg.before && ordered.startsWith('Pollis.run_first(') ? [...msg.before.map(before => before.code), msg.code].join('\n') : ordered;
+				const code = pkgStatus.withPackageCheck(ordered, msg.target, runs);
 				if (msg.target === 'newFile') {
 					const input: IUntitledTextResourceEditorInput = {
 						resource: undefined,

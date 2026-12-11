@@ -61,6 +61,15 @@ export let g_replDebugPipename: string | undefined = undefined
 
 let g_terminal_is_persistent: boolean = false
 
+// POLLIS: while a REPL started here has not connected yet, resolved once it has; for an environment chosen on a panel
+// to wait for it rather than take it for a REPL not running (pollisEnvironments.ts)
+let g_connecting: Promise<unknown> | undefined = undefined
+
+/** Resolved once a REPL that is starting has connected, or has not after a minute; at once when none is starting. */
+function whenConnected(): Promise<unknown> {
+    return g_connecting ? Promise.race([g_connecting, new Promise(resolve => setTimeout(resolve, 60000))]) : Promise.resolve()
+}
+
 let g_ExecutableFeature: ExecutableFeature
 
 // POLLIS: returns whether a REPL is running, so that callers (the Pollis panels' "Send to Julia
@@ -440,7 +449,15 @@ export async function startREPL(
     }
 
     g_terminal.show(preserveFocus)
-    await juliaIsConnectedPromise.wait()
+    const connecting = juliaIsConnectedPromise.wait()
+    g_connecting = connecting
+    try {
+        await connecting
+    } finally {
+        if (g_connecting === connecting) {
+            g_connecting = undefined
+        }
+    }
     return true
 }
 
@@ -1394,7 +1411,7 @@ export function activate(
     g_compiledProvider = compiledProvider
 
     // POLLIS: the environment of a panel, of its submenu or of its toolbox, which its code runs in
-    activatePollisEnvironments(context, ExecutableFeature, { isConnected, stop: () => stopREPL(), start: () => startREPL(true, true), onDidStart: onInit, onDidStop: onExit, onDidStartEval: onStartEval })
+    activatePollisEnvironments(context, ExecutableFeature, { isConnected, whenConnected, stop: () => stopREPL(), start: () => startREPL(true, true), onDidStart: onInit, onDidStop: onExit, onDidStartEval: onStartEval })
 
     context.subscriptions.push(
         // listeners

@@ -836,9 +836,9 @@ export interface IPackageStatusWiring {
 	/**
 	 * The code to send to a runCode target: for an executing one (juliaRepl / notebook), code with a `using` or
 	 * an `import` gets a first line that installs the missing packages (see `juliaPackageCheck`); otherwise
-	 * the code is unchanged.
+	 * the code is unchanged. `runs` is the code that runs, when `code` only reads it from a file (`Pollis.run_first`).
 	 */
-	withPackageCheck(code: string, target: string | undefined): string;
+	withPackageCheck(code: string, target: string | undefined, runs?: string): string;
 }
 
 /**
@@ -890,10 +890,10 @@ export function createPackageStatusWiring(
 		await installJuliaPackages(await missingPackages(), commandService, environment?.());
 		scheduleRecheck(0);
 	};
-	const withPackageCheck = (code: string, target: string | undefined): string => {
+	const withPackageCheck = (code: string, target: string | undefined, runs = code): string => {
 		// Only the targets that actually execute code need the packages present, and only for code that loads
 		// packages: before every step of a panel, the line would look like installing them again.
-		if ((target !== 'juliaRepl' && target !== 'notebook') || !packageDisplayNames.length || !/\b(?:using|import)\b/.test(code)) { return code; }
+		if ((target !== 'juliaRepl' && target !== 'notebook') || !packageDisplayNames.length || !/\b(?:using|import)\b/.test(runs)) { return code; }
 		// Pkg.add rewrites Project.toml when it finishes, so poll to flip the indicator green.
 		scheduleRecheck(0);
 		return juliaPackageCheck(packageDisplayNames.map(name => {

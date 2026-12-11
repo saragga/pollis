@@ -40,6 +40,8 @@ interface EnvironmentRequest {
 /** The REPL, as this file needs it. */
 interface Repl {
     isConnected(): boolean
+    /** Resolved once a REPL that is starting has connected; at once when none is starting. */
+    whenConnected(): Promise<unknown>
     stop(): Promise<void>
     /** Start the REPL, the focus kept where it is. */
     start(): Promise<unknown>
@@ -127,6 +129,8 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest, ask = tru
         return false
     }
     const target = folder ? { path: folder, label: request.label || request.key, tooltip: request.tooltip } : undefined
+    // A REPL still starting runs in the environment it was started in: waited for, so as not to be taken for one not running
+    await repl.whenConnected()
     const current = jlpkgenv.pollisEnvironment()
     if (current?.path === target?.path) {
         // A REPL about to start in it, as a panel runs its code: started with the packages of the panels as they are now
