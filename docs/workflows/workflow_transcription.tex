@@ -1208,17 +1208,24 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
 \paragraph{Transcription.} Steps 3 and 4 take each model apart in the same order. A model is a neural network, a series
 of \emph{layers}, each transforming the image a little, until the last one gives the answer.
 \begin{itemize}
-  \item \textbf{Model} (3.1, 4.1): the \ui{Default Segmentation Model}, the file \file{blla.mlmodel} (\dcite{Kie2020a}{Kiessling (2020)}), downloaded from GitHub (5 MB) the first time and kept
-    afterwards, or \ui{NDLkotenOCR-Lite Layout}, the National Diet Library's network of RTMDet
+  \item \textbf{Model} (3.1, 4.1): the \ui{Default Segmentation Model}, the file \file{blla.mlmodel} (\dcite{Kie2020a}{Kiessling (2020)}; 5 MB),
+    or \ui{NDLkotenOCR-Lite Layout}, the National Diet Library's network of RTMDet
     (\dcite{LZHZW...2022a}{Lyu et al. (2022)}) for the lines of classical books (40 MB), or \ui{PP-OCRv6\_medium\_det},
-    PaddlePaddle's detection model of PP-OCRv6 (\dcite{ZWLZD...2026a}{Zhang et al. (2026)}), downloaded from Hugging Face
-    (88 MB), or the \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}),
-    downloaded from Zenodo (16 MB), or PP-OCRv6 [Medium] (\dcite{Kie2026a}{Kiessling (2026)}), downloaded from Zenodo
-    (64 MB), or CATMuS-Print [Large] (\dcite{GCR2023a}{Gabay, Clérice and Reul (2023)}), downloaded from Zenodo (23 MB), or
+    PaddlePaddle's detection model of PP-OCRv6 (\dcite{ZWLZD...2026a}{Zhang et al. (2026)}; 88 MB), or the
+    \ui{Default Recognition Model}, CATMuS Medieval 1.6.2 (\dcite{CPVCC...2024a}{Clérice et al. (2024)}; 16 MB), or
+    PP-OCRv6 [Medium] (\dcite{Kie2026a}{Kiessling (2026)}; 64 MB), or CATMuS-Print [Large]
+    (\dcite{GCR2023a}{Gabay, Clérice and Reul (2023)}; 23 MB), or
     NDLOCR-Lite, the National Diet Library's three networks of PARSeq (\dcite{BA2022a}{Bautista and Atienza (2022)}) for
-    Japanese, downloaded from the National Diet Library (117 MB), or NDLkotenOCR-Lite, its one network of PARSeq for
+    Japanese (117 MB), or NDLkotenOCR-Lite, its one network of PARSeq for
     classical books (42 MB), or PP-OCRv6\_medium\_rec, PaddlePaddle's recognition model of Chinese, Japanese and
-    English, downloaded from Hugging Face (77 MB); or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
+    English (77 MB), all installed with Seshat.jl (\S\ref{sec:models-kept}); or TRIDIS v2, Sergio Torres Aguilar's
+    TrOCR model (\dcite{LLCCL...2023a}{Li et al. (2023)}) of medieval manuscripts in Latin, Old French, Middle High
+    German and Spanish (\dcite{Tor2025a}{Torres Aguilar (2025)}), downloaded the first time (2.3 GB), which writes
+    pieces of words, at no known place on the line, so that steps 4.2, 4.3, 4.6 and 4.9 are left out for it; or
+    \ui{Tesseract}, the models of tessdata\_best, Tesseract's own, run in Julia, one for each language or script,
+    named in the box \ui{Language} as Tesseract names it (\texttt{grc}, Ancient Greek; \texttt{lat}, Latin;
+    \texttt{script/Greek}, every language written in Greek letters), those of Latin and English installed with
+    Seshat.jl and the others downloaded the first time; or \ui{Load}, a model file on this computer, a \file{.safetensors} file, or a
     \file{.mlmodel} file, the format in which the models Kraken runs are published (\S\ref{sec:models-origin}), written in the box or chosen with
     \ui{OK} and \ui{Choose a Model...}. The choices are the models Seshat.jl ports to Julia, as PollisATR lists them, with the models Seshat.jl fine-tuned from them whose file is on this computer; \ui{Search Zenodo...} opens Zenodo Repository on the
     community \texttt{ocr\_models}, where models that Kraken runs are published, to download more. The grey name in the box is only an example;
@@ -1366,7 +1373,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     regions of each page and the order to read them in, before the lines are found. It opens with the choice
     \ui{Layout Analysis}: \ui{None}, the default, with which its smaller steps are left off the page and step 3 finds
     the lines on the whole page, or \ui{PP-DocLayoutV4}, the layout model of PaddleOCR-VL-1.8
-    (\dcite{CLZWZ...2026a}{Cui et al. (2026)}), downloaded from Hugging Face (138 MB) the first time; a badge beside the
+    (\dcite{CLZWZ...2026a}{Cui et al. (2026)}; 138 MB), installed with Seshat.jl; a badge beside the
     step's title says which. PP-DocLayoutV4 is an RT-DETR (\dcite{ZLXWW...2024a}{Zhao et al. (2024)}), whose 300 queries
     look at the page, scaled to 800 by 800 pixels, through deformable attention (\dcite{ZSLLW...2021a}{Zhu et al. (2021)}):
     each query is a region of four corners with a score for each of 25 kinds (text, paragraph titles, tables, images,
@@ -1505,7 +1512,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         Seshat.jl ports, on the processor, in a Python environment of your own with PyTorch
         (\texttt{pip install kraken==7.2}), whose \texttt{kraken} is given in \ui{Kraken Program}, or else is on the
         PATH or named by \texttt{ENV["SESHAT\_KRAKEN"]}, with the two models of the table under it: BLLA, which finds the lines, and CATMuS Medieval 1.6.2, which
-        reads them, each with its file in \file{models/atr} and its SHA-256 checksum. What they read is measured against
+        reads them, each with the file Seshat.jl installed (\S\ref{sec:models-kept}) and its SHA-256 checksum. What they read is measured against
         the benchmark beside the other systems; when step 4.7 read the benchmark's lines, CATMuS Medieval 1.6.2, run by
         Kraken 7.2, reads them too.
         Its files are kept in the folder \file{kraken-7.2}, in ALTO. Besides: \ui{Another System's Transcription}
@@ -1705,7 +1712,10 @@ write_transcription("leipzig_ms758/transcription", "leipzig_ms758", pages, predi
 \texttt{page\_files(path)} & The pages of a document: the file itself, or the images of a folder in the order of their
   names, with numbers in names taken as numbers (f9 before f10) \\
 \texttt{model\_path(name)} & The file of a published model, \texttt{:default\_segmentation} or \texttt{:catmus\_medieval},
-  downloaded the first time and checked against a fingerprint of its content (its SHA-256 checksum) \\
+  in the artifact Seshat.jl installed (\S\ref{sec:models-kept}) \\
+\texttt{download\_models()}, \texttt{install\_model(name, archive)} & The published models not installed with Seshat.jl,
+  installed at once, before working without the internet; and a model installed from its archive, copied from another
+  computer \\
 \texttt{model\_specification(path)} & What a model is made of, read from its file without its weights: what it does,
   its VGSL code, each layer with what it does and whether Seshat.jl can run it, and its character set or the kinds of
   object it finds; steps 3.1 to 3.3 and 4.1 to 4.3 \\
@@ -1812,7 +1822,8 @@ An authoritative transcription, \file{.xml} or \file{.txt} & ALTO or PAGE files 
   \file{lines.json} (the page and line of each, without its text), \file{instructions.txt} and \file{TASK.md};
   the readings of each local model (\file{readings.<model>.json}, step 6.3) and of the coding agent
   (\file{readings.json}, step 6.4) \\
-\file{models/atr/} & In the Pollis Cabinet: the default line-finding model (\file{kiessling-2020/}) and CATMuS Medieval (\file{catmus-medieval-1.6.2/}), once downloaded, and the models Zenodo Repository downloads, each in a folder named after it \\
+\file{models/atr/} & In the Pollis Cabinet: the models fine-tuned in Pollis, and those Zenodo Repository downloads, each in a folder named after it \\
+\file{\textasciitilde/.julia/artifacts/} & The Julia depot's artifacts: the published models Seshat.jl runs, each in a folder named by a fingerprint of its content, with \file{NOTICE.md} and \file{LICENSE.txt} (\S\ref{sec:models-kept}) \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1891,6 +1902,35 @@ way, pixel for pixel, and read by the same network, which picks the most likely 
 decoding}), so the text read is the text Kraken reads with the same model. A line without an outline, or whose image is
 empty, is read as empty. Kraken 7.2 can also open the models Seshat.jl saves (\S\ref{sec:historicalatr-checks}).
 
+\subsection{Where the models are kept}\label{sec:models-kept}
+Each published model Seshat.jl runs is a Julia \emph{artifact}: a folder of files that Julia's package manager installs
+once, in the Julia depot (\file{\textasciitilde/.julia/artifacts} on macOS, Linux and Windows alike), under a
+fingerprint of its content, and that every version of Seshat.jl naming it shares. The folder holds the model's files as
+their authors published them, unchanged, a \file{NOTICE.md} that says where each comes from, and a \file{LICENSE.txt}
+with its licence. The archives are on Seshat.jl's repository on GitHub, each checked against its SHA-256 checksum once
+downloaded. Once installed, a model is read without the internet.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.3\linewidth}L@{}}
+\toprule
+\textbf{When} & \textbf{Models} \\
+\midrule
+With Seshat.jl, about 710 MB & The Default Segmentation Model (BLLA), CATMuS Medieval 1.6.2, PP-OCRv6 [Medium],
+  CATMuS-Print [Large], PP-OCRv6\_medium\_det and \_rec, PP-DocLayoutV4, NDLOCR-Lite, NDLkotenOCR-Lite and its layout
+  network, and Tesseract's models of Latin and English \\
+The first time they are used & TRIDIS v2 (2.3 GB, published in two parts that Seshat.jl joins), NDLkotenOCR (397 MB),
+  and Tesseract's other models, one for each language or script \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\texttt{Seshat.download\_models()} installs the models of the second row at once, before working without the internet;
+\texttt{Seshat.install\_model} installs one from its archive, copied from another computer, on a computer that cannot
+reach GitHub. A model that an earlier version of Seshat.jl downloaded into \file{models/atr} of the Pollis Cabinet is
+not downloaded again: Seshat.jl checks it and installs it as the artifact, after which the copy in \file{models/atr} is
+no longer needed, and ATR Models offers to move it to the Trash. The models fine-tuned in Pollis, and those downloaded from Zenodo, are not artifacts: they stay in
+\file{models/atr}, or in any folder they are saved to, and are loaded from there.
+
 \subsection{The default line-finding model}\label{sec:segmenter}
 The default line-finding model (\dcite{Kie2020a}{Kiessling (2020)}), whose file is \file{blla.mlmodel} (``baseline
 layout analysis''), finds the lines of text and the blocks of text of a page. Its network looks at the page in colour,
@@ -1928,9 +1968,8 @@ the general libraries that read images and files.
 \begin{itemize}
   \item \textbf{The model}: a trained neural network. Its file, \file{blla.mlmodel} (5 MB), holds the network's weights
     and the description of its layers in VGSL, in Apple's Core ML format. It is data, not a program, and is written in
-    no programming language (\S\ref{sec:models-origin}). \texttt{load\_segmenter(:default\_segmentation)} downloads the
-    file the first time, checks that it arrived intact (against its SHA-256 checksum, a fingerprint of its content), and
-    keeps it in Seshat.jl's own storage folder in the Julia depot. Seshat.jl reads the Core ML file with its own reader
+    no programming language (\S\ref{sec:models-origin}). Seshat.jl installs it with itself, as Kraken 7.2 ships it
+    (\S\ref{sec:models-kept}), and \texttt{load\_segmenter(:default\_segmentation)} reads it. Seshat.jl reads the Core ML file with its own reader
     of the underlying format (protobuf); it can also read a line-finding model saved as safetensors.
   \item \textbf{Running the network}: every step from the page image to the four maps is calculated in Julia. The page
     is scaled to 1,800 pixels high with the same resizing filter as the Python library Pillow (its Lanczos filter),
@@ -2894,8 +2933,10 @@ reading order to keep them apart.
   further on transcribed pages, in a Julia process of its own, followed epoch by epoch, tested on held-out lines and
   saved where Transcription's Step 4.1 offers it \\
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Models...} & Opens the ATR Models page: the line detection and
-  recognition models on this computer, and the published models Seshat.jl runs that are not downloaded yet, in a table
-  to search, filter and sort \\
+  recognition models on this computer, the published models Seshat.jl runs read from their artifacts, and those not
+  installed yet, in a table to search, filter and sort; it offers to move to the Trash the copies of the published
+  models that earlier versions of Seshat.jl downloaded into \file{models/atr} or its scratch space, once their artifacts
+  are installed (\S\ref{sec:models-kept}) \\
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & Opens the Training Corpora page: the collections
   of transcribed pages of \S\ref{sec:training}, each opening at its source \\
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Benchmarks...} & Opens the ATR Benchmarks page: the

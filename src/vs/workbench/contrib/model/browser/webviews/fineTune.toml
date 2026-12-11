@@ -212,10 +212,10 @@ id = "baseModel"
 title = "Choose a Model"
 intro = "One of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], PP-OCRv6_medium_rec, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer."
 code = '''
-{{?recogniser=catmus}}base_file, base_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
-{{?recogniser=ppocr}}base_file, base_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
-{{?recogniser=catmusPrint}}base_file, base_name = model_path(:catmus_print_large), "CATMuS-Print [Large]";  # downloaded from Zenodo the first time (23 MB), then kept
-{{?recogniser=paddleocr}}base_file, base_name = model_path(:pp_ocrv6_medium_rec), "PP-OCRv6_medium_rec";  # its folder, downloaded from Hugging Face the first time (77 MB), then kept
+{{?recogniser=catmus}}base_file, base_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # installed with Seshat.jl (16 MB)
+{{?recogniser=ppocr}}base_file, base_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # installed with Seshat.jl (64 MB)
+{{?recogniser=catmusPrint}}base_file, base_name = model_path(:catmus_print_large), "CATMuS-Print [Large]";  # installed with Seshat.jl (23 MB)
+{{?recogniser=paddleocr}}base_file, base_name = model_path(:pp_ocrv6_medium_rec), "PP-OCRv6_medium_rec";  # its folder, installed with Seshat.jl (77 MB)
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}base_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}base_name = basename(base_file);
@@ -228,7 +228,7 @@ base_model = load_base_recogniser(base_file; name = base_name);  # an error for 
 id = "recogniser"
 label = "Base Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century (23 MB); PP-OCRv6_medium_rec, PaddlePaddle's model of 18,709 characters, for Chinese, Japanese and English, a folder of its weights and its characters, as PaddlePaddle publishes it (77 MB), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors or .mlmodel file."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century (23 MB); PP-OCRv6_medium_rec, PaddlePaddle's model of 18,709 characters, for Chinese, Japanese and English, a folder of its weights and its characters, as PaddlePaddle publishes it (77 MB), each installed with Seshat.jl; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors or .mlmodel file."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]

@@ -15,9 +15,9 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
@@ -42,10 +42,12 @@ import { scriptFamilies, scriptsOverview, scriptsOverviewRows } from './atrScrip
 // the scaffold (scaffoldCatalogue.ts): the models of automatic text recognition on this computer, segmentation models,
 // which find the lines of a page, and recognition models, which read them. A row for each model the Transcribe a Document panel
 // loaded or Zenodo Repository downloaded, which PollisATR keeps (the command ATR_MODELS_COMMAND_ID); and for each of
-// Seshat.jl's published models not downloaded yet. A model file in models/atr of the Pollis Cabinet, where Zenodo
-// Repository and Seshat.jl (told by SESHAT_MODELS, which Pollis gives Julia) save each model in a folder named after it
-// (modelFolderName), or, without a Cabinet, in Seshat.jl's scratch space, its folder outside Pollis, that PollisATR does not keep yet, as one copied
-// there by hand, is kept in it when the page reads it (keepModelFile). What PollisATR does not hold comes from the models
+// Seshat.jl's published models not installed yet. Seshat.jl installs its published models as Julia artifacts, in the
+// depot's artifacts, read from the Artifacts.toml of its versions installed (seshatArtifacts). A model file in models/atr
+// of the Pollis Cabinet, where Zenodo Repository and the Fine-Tune panels save each model in a folder named after it
+// (modelFolderName), or, without a Cabinet, in Seshat.jl's scratch space, that PollisATR does not keep yet, as one copied
+// there by hand, is kept in it when the page reads it (keepModelFile). Copies of the published models that versions of
+// Seshat.jl before its artifacts downloaded there are offered for removal once their artifacts are installed. What PollisATR does not hold comes from the models
 // Pollis knows (knownModels), from the metadata.json a model is published with on Zenodo, and from the file itself: its
 // VGSL specification and kind, near its start. The link of
 // the introduction opens Zenodo Repository on Kraken's community of models.
@@ -73,7 +75,10 @@ export async function atrModelsFolder(contextService: IWorkspaceContextService, 
 /** The name of the page for the rows the user chose (webviewPager.ts). */
 const ROWS_PAGE = 'atrModels';
 
-/** The UUID of Seshat.jl, whose scratch space holds the published models it downloads outside Pollis. */
+/** Whether the user chose to keep the earlier copies of Seshat.jl's published models, so the page no longer offers to remove them. */
+const KEEP_EARLIER_COPIES_KEY = 'pollis.atrModels.keepEarlierCopies';
+
+/** The UUID of Seshat.jl, whose scratch space holds the published models earlier versions of it downloaded outside Pollis. */
 const SESHAT_UUID = 'c4158f39-fa67-4ebc-83e4-d9175d156aae';
 
 /**
@@ -1043,32 +1048,122 @@ export async function keepModelFile(fileService: IFileService, commandService: I
 }
 
 /**
+ * The artifacts of Seshat.jl, from the Artifacts.toml of each of its versions installed in the Julia depot `depot`: each
+ * name with the folder of the depot's artifacts its content goes in, that of a version whose folder is installed first;
+ * and the folders installed. None when no version of Seshat.jl with artifacts is installed.
+ */
+async function seshatArtifacts(fileService: IFileService, depot: URI): Promise<{ folders: Map<string, URI>; installed: Set<string> }> {
+	const children = async (folder: URI) => {
+		try {
+			return (await fileService.resolve(folder)).children ?? [];
+		} catch {
+			return [];
+		}
+	};
+	const installed = new Set((await children(joinPath(depot, 'artifacts'))).filter(child => child.isDirectory).map(child => child.name));
+	const folders = new Map<string, URI>();
+	for (const version of (await children(joinPath(depot, 'packages', 'Seshat'))).filter(child => child.isDirectory)) {
+		let text: string;
+		try {
+			text = (await fileService.readFile(joinPath(version.resource, 'Artifacts.toml'))).value.toString();
+		} catch {
+			continue;
+		}
+		let name: string | undefined;
+		for (const line of text.split(/\r?\n/)) {
+			const section = /^\[(?:"(?<quoted>[^"]+)"|(?<bare>[^\[\]".]+))\]\s*$/.exec(line);
+			if (section?.groups) {
+				name = section.groups.quoted ?? section.groups.bare;
+				continue;
+			}
+			const tree = /^git-tree-sha1\s*=\s*"(?<hash>[0-9a-f]{40})"/.exec(line);
+			if (name && tree?.groups && (!folders.has(name) || (installed.has(tree.groups.hash) && !installed.has(basename(folders.get(name)!))))) {
+				folders.set(name, joinPath(depot, 'artifacts', tree.groups.hash));
+			}
+		}
+	}
+	return { folders, installed };
+}
+
+/** The name of the artifact of a published model of Seshat.jl, which is also the folder earlier versions downloaded it into. */
+function artifactName(model: IKnownModel): string {
+	return model.folder ?? modelFolderName(model.name);
+}
+
+/** The models of the page, and the earlier copies of Seshat.jl's published models that their artifacts make unneeded. */
+interface IReadModels {
+	readonly models: IAtrModel[];
+	readonly earlierCopies: URI[];
+}
+
+/**
  * The models of the page: PollisATR's, after keeping in it the model files of models/atr of the Pollis Cabinet, or,
  * without a Cabinet, of Seshat.jl's scratch space, that it lacks; then the files it could not keep; then Seshat.jl's
- * published models not downloaded; then the models Kraken runs and Pollis does not, not downloaded; then Tesseract.
+ * published models not installed; then the models Kraken runs and Pollis does not, not downloaded; then Tesseract.
+ * Seshat.jl keeps its published models as Julia artifacts; a copy that a version before them downloaded, into models/atr
+ * of the Cabinet or its scratch space, is an earlier copy once the model's artifact is installed.
  */
-async function readModels(fileService: IFileService, commandService: ICommandService, userHome: URI, cabinetModels: URI | undefined): Promise<IAtrModel[]> {
-	const scratchFolder = joinPath(userHome, '.julia', 'scratchspaces', SESHAT_UUID, 'models');
+async function readModels(fileService: IFileService, commandService: ICommandService, userHome: URI, cabinetModels: URI | undefined): Promise<IReadModels> {
+	const depot = joinPath(userHome, '.julia');
+	const scratchFolder = joinPath(depot, 'scratchspaces', SESHAT_UUID, 'models');
 	const known = knownModels();
-	// Where Seshat.jl downloads a published model: its folder in the Pollis Cabinet, else, outside Pollis, its scratch space
-	const seshatFolder = (model: IKnownModel) => cabinetModels ? joinPath(cabinetModels, model.folder ?? modelFolderName(model.name)) : scratchFolder;
-	// Where a published model of Seshat.jl is: its file in its folder, or, for a model of several files, the folder itself
-	const locationOf = (model: IKnownModel) => model.files ? seshatFolder(model) : joinPath(seshatFolder(model), model.file);
-	// A model Pollis knows by the name of its file; one of Seshat.jl's only in a folder Seshat.jl downloads it into; one of
-	// several files only as their folder
-	const knownAt = (file: URI | undefined) => file ? known.find(model => model.files ? isEqual(file, seshatFolder(model)) : model.file === basename(file) && (!model.seshat || isEqual(dirname(file), seshatFolder(model)) || isEqual(dirname(file), scratchFolder))) : undefined;
+	const artifacts = await seshatArtifacts(fileService, depot);
+	const artifactOf = (model: IKnownModel) => artifacts.folders.get(artifactName(model));
+	const artifactInstalled = (model: IKnownModel) => {
+		const folder = artifactOf(model);
+		return !!folder && artifacts.installed.has(basename(folder));
+	};
+	// Where a version of Seshat.jl before its artifacts downloaded a published model: its folder in the Pollis Cabinet;
+	// in its scratch space, run outside Pollis, a model of one file in the scratch space itself
+	const earlierFolders = (model: IKnownModel) => [
+		...(cabinetModels ? [joinPath(cabinetModels, artifactName(model))] : []),
+		model.files ? joinPath(scratchFolder, artifactName(model)) : scratchFolder,
+	];
+	// Where a published model is in a folder: its file in it, or, for a model of several files, the folder itself
+	const locationIn = (model: IKnownModel, folder: URI) => model.files ? folder : joinPath(folder, model.file);
 	// Whether a model is on this computer: its file, or, for a model of several files, every one of them
 	const present = async (file: URI, model: IKnownModel | undefined) => model?.files ? (await Promise.all(model.files.map(name => fileService.exists(joinPath(file, name))))).every(exists => exists) : fileService.exists(file);
-	// The models in models/atr of the Pollis Cabinet, where Pollis has Seshat.jl download them; Seshat.jl's scratch space,
-	// where it downloads them run outside Pollis, only when there is no Cabinet
-	// A published model Seshat.jl ports, by the checksum of its file, which PollisATR holds before it is downloaded
+	// The folder of each published model: its artifact when installed; else an earlier copy, which Seshat.jl installs as the
+	// artifact the first time it runs the model; else its artifact, or, with no version of Seshat.jl with artifacts, where
+	// an earlier version downloads it
+	const folderOf = new Map<IKnownModel, URI>();
+	const earlierCopies: URI[] = [];
+	for (const model of known.filter(candidate => candidate.seshat)) {
+		const artifact = artifactOf(model);
+		const earlier: URI[] = [];
+		for (const folder of earlierFolders(model)) {
+			if (await present(locationIn(model, folder), model)) {
+				earlier.push(folder);
+			}
+		}
+		if (artifact && artifactInstalled(model)) {
+			folderOf.set(model, artifact);
+			// The copy itself: the folder named after the model, or the file in the scratch space
+			earlierCopies.push(...earlier.map(folder => isEqual(folder, scratchFolder) ? locationIn(model, folder) : folder));
+		} else {
+			folderOf.set(model, earlier[0] ?? artifact ?? earlierFolders(model)[0]);
+		}
+	}
+	const seshatFolder = (model: IKnownModel) => folderOf.get(model) ?? earlierFolders(model)[0];
+	const locationOf = (model: IKnownModel) => locationIn(model, seshatFolder(model));
+	// A published model whose artifact is installed, when `file` is an earlier copy of it
+	const earlierCopyOf = (file: URI) => known.find(model => model.seshat && artifactInstalled(model) && !isEqual(file, locationOf(model)) && earlierFolders(model).some(folder => isEqual(file, locationIn(model, folder))));
+	// A model Pollis knows by the name of its file; one of Seshat.jl's only in its folder, or one of its earlier folders;
+	// one of several files only as their folder
+	const knownAt = (file: URI | undefined) => file ? known.find(model => {
+		const folders = model.seshat ? [seshatFolder(model), ...earlierFolders(model)] : [];
+		return model.files ? folders.some(folder => isEqual(file, folder)) : model.file === basename(file) && (!model.seshat || folders.some(folder => isEqual(dirname(file), folder)));
+	}) : undefined;
+	// A published model Seshat.jl ports, by the checksum of its file, which PollisATR holds before it is installed
 	const portedAt = (sha256: string | null) => {
 		const ported = PORTED_MODELS.find(model => model.sha256 === sha256);
 		return ported ? known.find(model => model.name === ported.name) : undefined;
 	};
-	// A model of several files in its folder, as PaddlePaddle's, is listed as its folder, not as the weights file in it
+	// The models in models/atr of the Pollis Cabinet, or, only when there is no Cabinet, Seshat.jl's scratch space; a model
+	// of several files in its folder, as PaddlePaddle's, is listed as its folder, not as the weights file in it; an earlier
+	// copy of a published model, as its artifact
 	const files = (await modelFiles(fileService, cabinetModels ?? scratchFolder))
-		.filter(found => !known.some(model => model.files && isEqual(dirname(found.resource), seshatFolder(model))));
+		.filter(found => !earlierCopyOf(found.resource) && !known.some(model => model.files && model.seshat && earlierFolders(model).some(folder => isEqual(dirname(found.resource), folder))));
 	const records = async () => [...await atrRecords(commandService, 'recognition'), ...await atrRecords(commandService, 'segmentation')];
 	let kept = await records();
 	const keptFiles = new Set(kept.map(record => textField(record, 'file')).filter(path => path));
@@ -1090,10 +1185,16 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	for (const record of kept) {
 		const path = textField(record, 'file');
 		const ported = path ? undefined : portedAt(record.sha256);
-		// A ported model not downloaded yet: where Seshat.jl downloads it
-		const file = path ? URI.file(path) : ported ? locationOf(ported) : undefined;
+		// A ported model not installed yet: where Seshat.jl installs it; one kept at an earlier copy: its artifact
+		const recorded = path ? URI.file(path) : ported ? locationOf(ported) : undefined;
+		const earlier = recorded ? earlierCopyOf(recorded) : undefined;
+		const file = earlier ? locationOf(earlier) : recorded;
 		const found = file ? files.find(candidate => isEqual(candidate.resource, file)) : undefined;
-		const model = knownAt(file) ?? ported;
+		const model = earlier ?? knownAt(file) ?? ported;
+		// A published model PollisATR holds at its earlier copy and at its artifact is one row
+		if (file && model && models.some(other => other.known === model && other.file && isEqual(other.file, file))) {
+			continue;
+		}
 		const onComputer = !!found || (!!file && await present(file, model));
 		await add({
 			id: record.sha256 ?? path ?? textField(record, 'label') ?? String(models.length),
@@ -1130,33 +1231,55 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 		}
 	}
 	// Tesseract: its layout analysis, part of Tesseract itself, with no file; and its recognition models, with those of
-	// tessdata_best Seshat.jl has downloaded, in its folder tesseract of models/atr, or, without a Cabinet, of its scratch space
+	// tessdata_best installed, each an artifact of Seshat.jl (tesseract-lat, tesseract-script-Latin); with no version of
+	// Seshat.jl with artifacts, those an earlier version downloaded into its folder tesseract of models/atr, or, without a
+	// Cabinet, of its scratch space
+	const tesseractArtifacts = [...artifacts.folders].filter(([name]) => name.startsWith('tesseract-'));
+	const tesseractName = (artifact: string) => artifact.slice('tesseract-'.length).replace(/-/g, '/');
+	const earlierTesseract = [...(cabinetModels ? [joinPath(cabinetModels, 'tesseract')] : []), joinPath(scratchFolder, 'tesseract')];
 	for (const model of known.filter(candidate => candidate.engine === 'tesseract')) {
 		if (model.kind === 'segmentation') {
 			models.push({ id: 'tesseract-layout-analysis', kind: model.kind, kindGuessed: false, onComputer: true, known: model });
 			continue;
 		}
-		const folder = joinPath(cabinetModels ?? scratchFolder, 'tesseract');
-		const downloaded = (await tesseractFiles(fileService, folder)).sort();
-		models.push({ id: 'tesseract', kind: model.kind, kindGuessed: false, file: folder, onComputer: downloaded.length > 0, known: model, downloaded });
+		if (tesseractArtifacts.length) {
+			const installed = tesseractArtifacts.filter(([, folder]) => artifacts.installed.has(basename(folder))).map(([name]) => tesseractName(name));
+			const downloaded = installed.filter(name => !NOT_READING_TESSERACT.has(name)).sort();
+			models.push({ id: 'tesseract', kind: model.kind, kindGuessed: false, file: joinPath(depot, 'artifacts'), onComputer: downloaded.length > 0, known: model, downloaded });
+			// The files of tessdata_best an earlier version downloaded, whose artifacts are installed
+			for (const folder of earlierTesseract) {
+				for (const name of await tesseractFiles(fileService, folder, true)) {
+					if (installed.includes(name)) {
+						earlierCopies.push(joinPath(folder, `${name}.traineddata`));
+					}
+				}
+			}
+		} else {
+			const folder = earlierTesseract[0];
+			const downloaded = (await tesseractFiles(fileService, folder)).sort();
+			models.push({ id: 'tesseract', kind: model.kind, kindGuessed: false, file: folder, onComputer: downloaded.length > 0, known: model, downloaded });
+		}
 	}
-	return models;
+	return { models, earlierCopies };
 }
+
+/** The files of tessdata_best that are not recognition models: osd, to detect the orientation and script of a page, and equ. */
+const NOT_READING_TESSERACT = new Set(['osd', 'equ']);
 
 /**
  * The recognition models of tessdata_best in `folder`, by their names: `lat` for lat.traineddata, `script/Latin` for
- * script/Latin.traineddata; not osd, which Seshat.jl downloads to detect the orientation and script of a page, nor equ.
+ * script/Latin.traineddata; not osd nor equ (NOT_READING_TESSERACT), unless `all`.
  */
-async function tesseractFiles(fileService: IFileService, folder: URI): Promise<string[]> {
+async function tesseractFiles(fileService: IFileService, folder: URI, all = false): Promise<string[]> {
 	const names: string[] = [];
-	const notReading = new Set(['osd.traineddata', 'equ.traineddata']);
 	const read = async (at: URI, prefix: string) => {
 		try {
 			for (const child of (await fileService.resolve(at)).children ?? []) {
+				const name = prefix + child.name.slice(0, -'.traineddata'.length);
 				if (child.isDirectory && !prefix && child.name === 'script') {
 					await read(child.resource, 'script/');
-				} else if (!child.isDirectory && child.name.endsWith('.traineddata') && !(!prefix && notReading.has(child.name))) {
-					names.push(prefix + child.name.slice(0, -'.traineddata'.length));
+				} else if (!child.isDirectory && child.name.endsWith('.traineddata') && (all || !NOT_READING_TESSERACT.has(name))) {
+					names.push(name);
 				}
 			}
 		} catch {
@@ -1300,6 +1423,19 @@ function rowTexts() {
 
 function percent(value: number): string {
 	return `${(value * 100).toFixed(2)}%`;
+}
+
+/** The size of a file, or of every file in a folder, in bytes; 0 for one that is not there. */
+async function sizeOf(fileService: IFileService, resource: URI): Promise<number> {
+	try {
+		const stat = await fileService.resolve(resource, { resolveMetadata: true });
+		if (!stat.isDirectory) {
+			return stat.size;
+		}
+		return (await Promise.all((stat.children ?? []).map(child => sizeOf(fileService, child.resource)))).reduce((sum, size) => sum + size, 0);
+	} catch {
+		return 0;
+	}
 }
 
 function megabytes(bytes: number): string {
@@ -1532,10 +1668,40 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 
 	let models: IAtrModel[] = [];
 	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
+	/**
+	 * Asks, once while the page is open, and never again once the user keeps them, whether to move to the Trash the earlier
+	 * copies of Seshat.jl's published models, which their artifacts make unneeded; nothing is removed without the answer.
+	 */
+	let offered = false;
+	const offerRemoval = (copies: readonly URI[]) => {
+		if (offered || !copies.length || storageService.getBoolean(KEEP_EARLIER_COPIES_KEY, StorageScope.APPLICATION, false)) {
+			return;
+		}
+		offered = true;
+		(async () => {
+			const bytes = (await Promise.all(copies.map(copy => sizeOf(fileService, copy)))).reduce((sum, size) => sum + size, 0);
+			const places = [...new Set(copies.map(copy => dirname(copy).path.includes('/scratchspaces/') ? localize('atrModels.scratchSpace', "Seshat.jl's scratch space") : localize('atrModels.cabinetModels', "models/atr of the Pollis Cabinet")))];
+			notificationService.prompt(Severity.Info,
+				localize('atrModels.earlierCopies', "Seshat.jl installs its published models as Julia artifacts, in {0}. {1} earlier copies of them, {2} in all, are in {3}, where Seshat.jl no longer reads them. Move the earlier copies to the Trash?", joinPath(userHome, '.julia', 'artifacts').fsPath, copies.length, megabytes(bytes), places.join(localize('atrModels.and', " and "))),
+				[{
+					label: localize('atrModels.moveToTrash', "Move to Trash"),
+					run: async () => {
+						for (const copy of copies) {
+							await fileService.del(copy, { recursive: true, useTrash: true }).catch(error => notificationService.error(toErrorMessage(error)));
+						}
+						await sendState();
+					},
+				}, {
+					label: localize('atrModels.keepCopies', "Keep Them"),
+					run: () => storageService.store(KEEP_EARLIER_COPIES_KEY, true, StorageScope.APPLICATION, StorageTarget.MACHINE),
+				}]);
+		})().catch(error => notificationService.error(toErrorMessage(error)));
+	};
 	const sendState = async () => {
 		const cabinetModels = await atrModelsFolder(contextService, fileService, configurationService, false);
 		const [read, { references }] = await Promise.all([readModels(fileService, commandService, userHome, cabinetModels), library.pollis()]);
-		models = read;
+		models = read.models;
+		offerRemoval(read.earlierCopies);
 		const keys = new Set(models.flatMap(model => [...(model.known?.paper ? [model.known.paper] : []), ...(textField(model.record, 'references')?.split(/[\s,;]+/) ?? [])]));
 		const papers = new Map(references.filter(reference => keys.has(reference.key)).map(reference => [reference.key, reference] as const));
 		const text = rowTexts();

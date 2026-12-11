@@ -193,7 +193,7 @@ id = "baseModel"
 title = "Choose a Model"
 intro = "One of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model and those fine-tuned from it, as PollisATR lists them, or a model file loaded from this computer."
 code = '''
-{{?segmenter=default}}base_file, base_name = model_path(:default_segmentation), "Default Segmentation Model";  # downloaded the first time (5 MB), then kept
+{{?segmenter=default}}base_file, base_name = model_path(:default_segmentation), "Default Segmentation Model";  # installed with Seshat.jl (5 MB)
 {{?segmenter=own}}{{?segmenterFile=@default}}error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenter=own}}base_file = expanduser(raw"{{segmenterFile}}");
 {{?segmenter=own}}base_name = basename(base_file);
@@ -207,7 +207,7 @@ base_model, base_label = load_base_segmenter(base_file; name = base_name);
 id = "segmenter"
 label = "Base Model"
 kind = "radio"
-tooltip = "The segmentation models Seshat.jl ports to Julia, as PollisATR lists them: the Default Segmentation Model, the standard model for finding lines (5 MB), downloaded the first time, and the models fine-tuned from it. Load: a model file on this computer, a .safetensors or .mlmodel file."
+tooltip = "The segmentation models Seshat.jl ports to Julia, as PollisATR lists them: the Default Segmentation Model, the standard model for finding lines (5 MB), installed with Seshat.jl, and the models fine-tuned from it. Load: a model file on this computer, a .safetensors or .mlmodel file."
 default = "default"
 
 [[steps.substeps.inputs.options]]
@@ -490,9 +490,9 @@ intro = "Measures the base model and the model of the best epoch on the held-out
 code = '''
 isempty(drawn_pages.held_out) && error("Step 1.2 holds out no page: give Held-Out Pages a number, and train again.")
 tuned_model = load_segmenter(joinpath(run_folder, "best.safetensors"));  # the model of the best epoch, kept by Step 4
-{{?recogniser=catmus}}reading_file = model_path(:catmus_medieval);  # downloaded from Zenodo the first time (16 MB), then kept
-{{?recogniser=ppocr}}reading_file = model_path(:ppocr_medium);  # downloaded from Zenodo the first time (64 MB), then kept
-{{?recogniser=catmusPrint}}reading_file = model_path(:catmus_print_large);  # downloaded from Zenodo the first time (23 MB), then kept
+{{?recogniser=catmus}}reading_file = model_path(:catmus_medieval);  # installed with Seshat.jl (16 MB)
+{{?recogniser=ppocr}}reading_file = model_path(:ppocr_medium);  # installed with Seshat.jl (64 MB)
+{{?recogniser=catmusPrint}}reading_file = model_path(:catmus_print_large);  # installed with Seshat.jl (23 MB)
 {{?recogniser=own}}{{?recogniserFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}reading_file = expanduser(raw"{{recogniserFile}}");
 {{?recogniser!=catmus|ppocr|catmusPrint|own}}reading_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl

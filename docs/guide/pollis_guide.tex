@@ -178,6 +178,7 @@ Pollis itself and its toolboxes.
 \begin{tabular}{@{}r@{\enspace}l@{}}
 \contentsentry{Getting Started}\\
 \contentsentry{Inside a Panel}\\
+\contentsentry{Julia Packages and Environments}\\
 \contentsentry{Data and Databases}\\
 \contentsentry{Customisation}\\
 \contentsentry{Toolboxes}\\
@@ -261,7 +262,7 @@ give the path of the Julia program in the setting \setting{julia.executablePath}
 When Pollis opens, the Julia REPL starts in the panel at the bottom. The first time, it installs
 DuckDB, PollisDatasets and PollisKnowledge, whose texts are downloaded only when switched on in the Knowledge Base, makes the databases of Pollis, the built-in PollisDatasets, PollisJournals, PollisReferences
 and PollisBenchmarks, and PollisRSS, of its activity, empty until feeds are read (Pollis Databases, \pg{Pollis Databases}), and says \emph{This happens only once}. They go into an environment of Pollis's own,
-\texttt{\textasciitilde/.pollis/julia}, which comes after yours: your own versions of these packages are used
+\texttt{\textasciitilde/.pollis/julia/environments}, which comes after yours: your own versions of these packages are used
 first. At later starts, PollisDatasets, PollisJournals, PollisReferences, PollisRSS, PollisBenchmarks and PollisKnowledge are updated from
 GitHub when there is a newer version; offline, the installed copies are kept. \ui{Check for Data Package
 Updates...}, in the Pollis menu on macOS and the Help menu on Windows and Linux, looks for a newer version at once
@@ -270,8 +271,9 @@ and offers to install it, without a restart. The Welcome page announces a newer 
 
 \subhead{The packages a panel needs}
 The \ui{Powered by:} line at the top of a panel names its Julia packages. Beside it, a tick means they
-are all installed; \ui{Install} means some are missing, and installs them in the Julia REPL, in your active
-Julia environment. You do not have to: the code a panel sends to the Julia REPL or to a notebook starts
+are all installed; \ui{Add to Environment} means some are missing, and adds them in the Julia REPL, to the
+environment the \ui{Julia Environment:} line below chooses (Julia Packages and Environments,
+\pg{Julia Packages and Environments}). You do not have to: the code a panel sends to the Julia REPL or to a notebook starts
 with a line such as
 \begin{center}\texttt{Pollis.packages("GLM", "Plots", "PollisDatasets")}\end{center}
 which installs whichever of them Julia cannot load, and does nothing when all are there. Replications,
@@ -331,7 +333,9 @@ PollisDatasets, and then make your own.
 \subhead{From top to bottom}
 \begin{itemize}
   \item \textbf{The title}, and the \ui{Powered by:} line: the Julia packages the panel uses, each a link to
-    its documentation, with the tick or \ui{Install} (see Getting Started, \pg{Getting Started}).
+    its documentation, with the tick or \ui{Add to Environment} (see Getting Started, \pg{Getting Started}).
+\item \textbf{The \ui{Julia Environment:} line}: where the panel's code runs, in an environment of its own, of its
+  submenu or toolbox, or the shared one (Julia Packages and Environments, \pg{Julia Packages and Environments}).
   \item \textbf{Key Points}: what the method does and when to use it, in a few lines.
   \item \textbf{Decision Table}, in some panels: which variant to use for which data.
   \item \textbf{Explore}, in the Kaggle and Hugging Face panels: filters and the models or datasets
@@ -402,7 +406,7 @@ and check that the variables and options still suit your question.
 \end{caution}
 
 \begin{trouble}
-\textbf{An error that a package is not found} & Run the code with its triangle, or use \ui{Jupyter}, which install it, or \ui{Install} on the \ui{Powered by:} line. \\
+\textbf{An error that a package is not found} & Run the code with its triangle, or use \ui{Jupyter}, which install it, or \ui{Add to Environment} beside the \ui{Powered by:} line. \\
 \textbf{The triangle and the send buttons are greyed out} & Finish editing (\ui{Save} or \ui{Cancel}); an added tab needs some code first. \\
 \end{trouble}
 
@@ -411,6 +415,136 @@ The microphone and speaker buttons beside the title: voice comes in a later vers
 \end{note}
 
 \seealso{Getting Started, \pg{Getting Started}.\quad Data and Databases, \pg{Data and Databases}.\quad Customisation, \pg{Customisation}.}
+
+% =====================================================================
+% JULIA PACKAGES AND ENVIRONMENTS
+% =====================================================================
+\topic{Julia Packages and Environments}{Powered by · Julia Environment · status bar}{How Julia installs and compiles packages, and why each panel can run in an environment of its own.}
+
+Every panel runs Julia code, and almost all of that code loads packages. How Julia keeps packages, and when it
+compiles them, explains why a panel sometimes takes minutes to start, and why Pollis lets a panel keep its
+packages apart from the others.
+
+\subhead{Packages and registries}
+A Julia package is a folder of code with a name, a version and a list of the packages it needs. A
+\emph{registry} lists packages, their versions and, for each version, the versions of the other packages it works
+with. Julia's General registry holds most public packages; Pollis adds its own, the Pollis registry
+(Pollis Packages, \pg{Pollis Packages}). When you add a package, Julia's package manager, Pkg, looks it up in the
+registries, chooses a version of it and of every package under it that work together (\emph{resolving}), downloads
+them and compiles them.
+
+\subhead{Environments}
+An \emph{environment} is a folder with two files:
+\begin{itemize}
+  \item \file{Project.toml}: the packages you asked for, by name.
+  \item \file{Manifest.toml}: the exact version of every package the environment loads, those you asked for and every
+    package under them.
+\end{itemize}
+The Manifest makes the environment reproducible: copied to another computer, it gives the same versions. An
+environment holds no code itself. The code of each version of each package is kept once, in the Julia
+\emph{depot}, the folder \file{\textasciitilde/.julia} in your home folder, and every environment that uses that
+version reads it from there:
+
+\smallskip
+{\small\renewcommand{\arraystretch}{1.2}%
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth}X@{}}
+\file{packages/} & The code of each version of each package installed \\
+\file{compiled/v1.13/} & The compiled packages, for each Julia version \\
+\file{artifacts/} & Data and programs that packages install, such as the models of Seshat.jl \\
+\file{registries/} & The registries \\
+\file{environments/v1.13/} & The shared environment of Julia 1.13 \\
+\file{logs/manifest\_usage.toml} & Every environment used, and when \\
+\end{tabularx}}
+
+\smallskip
+Julia uses the \emph{shared environment}, \file{environments/v1.13}, when no other is active, and also loads from it
+packages that the active environment does not have. A single shared environment is simple: every package you ever
+added is there. But it has a cost, which comes from compiling.
+
+\subhead{Precompilation}
+Julia compiles code into machine code before it runs it. To save that work at each start, Pkg compiles each
+package once, ahead of time, and keeps the result in \file{compiled/v1.13}: this is \emph{precompilation}, the
+\code{Precompiling...} that the Julia REPL shows. A package's compiled file is good only for the exact versions of
+the packages under it, the same version of Julia, and the same options of Julia. When any of these changes, the
+package is compiled again, and so is every package that needs it. Julia keeps up to 10 compiled files of each
+package, for different sets of versions, and deletes the oldest when it makes an eleventh.
+
+Precompilation comes back often because of how packages depend on each other:
+\begin{itemize}
+  \item Packages are updated often, and some sit under hundreds of others. When a new version of one of them is
+    installed, every package above it is compiled again.
+  \item Adding a package to an environment can change the versions of packages already there, when the new one needs
+    newer or older versions of the packages under it. The next time another panel's packages load, they are compiled
+    again, although nothing of theirs was asked for.
+  \item A new version of Julia compiles everything again, once.
+  \item Two environments with different versions of the same packages each need compiled files of their own; Julia
+    keeps both, up to its limit of 10.
+\end{itemize}
+
+\subhead{Why environments matter}
+In one shared environment, the packages of every panel you have run live together. Pkg must find one version of
+each that suits all of them: adding a package for one panel can change the versions under another, which then
+compiles again at its next run, and two packages that need different versions of a third can make adding one of them
+impossible. An environment of a panel's own holds only that panel's packages. Nothing added for another panel changes
+it, so its compiled files stay good, it loads only what it needs, and it cannot conflict with packages it never uses.
+Environments cost little room: each is two text files, and the package code is shared in the depot.
+
+\newpage
+\subhead{The Julia Environment line}
+Below \ui{Powered by:}, each panel that runs Julia code has a \ui{Julia Environment:} switch:
+\begin{itemize}
+  \item \ui{Panel}, at the left: an environment of this panel alone.
+  \item \ui{Submenu}, above the middle: one shared by the panels of the panel's submenu, such as
+    \ui{Explore > Transcription}.
+  \item \ui{Toolbox}, below the middle, for a panel that comes with a toolbox: one shared by the toolbox's panels.
+  \item \ui{Shared}, at the right: your shared Julia environment, where every panel starts.
+\end{itemize}
+Each is a folder of \file{\textasciitilde/.pollis/julia}: \file{panels}, \file{submenus} or \file{toolboxes}, then
+the name of the panel, submenu or toolbox, then \file{v1.13}, one for each version of Julia. It holds only the
+packages of the panels that run in it, put there by the line \code{Pollis.packages(...)} at the start of their code.
+The environment of a submenu or a toolbox also takes the packages of the environments of its panels that you have
+opened, at the versions they have there.
+
+\subhead{Nothing compiled twice}
+A new environment, still empty, takes the versions of the environment used most recently that has all the packages it
+needs: they are compiled already, so the new environment is ready in seconds, with nothing downloaded or compiled.
+When no environment has them all, \code{Pollis.packages} adds them in the versions already installed wherever they fit,
+and newer ones only where it must.
+
+\subhead{One environment at a time}
+The Julia REPL runs in one environment. The status bar names it (\ui{Julia Env:}), its place in the menus on hover.
+\begin{itemize}
+  \item While the REPL is not running, or has run nothing yet, the panel you are on chooses its environment: it starts,
+    or restarts, there.
+  \item Once it has run code, it is never restarted without asking. On a panel of another environment, the switch shows
+    \ui{Julia REPL in Shared}, in orange, with \ui{Restart in Panel} (or the environment of that panel). When the panel
+    runs its code, Pollis asks first; a restart loses what the REPL holds.
+\end{itemize}
+In the environment of a panel, a submenu or a toolbox, the REPL loads from that environment, from Pollis's own
+environment (\file{\textasciitilde/.pollis/julia/environments}, with DuckDB and PollisDatasets), and from Julia's
+standard library, but not from your shared environment.
+
+\subhead{Add to Environment}
+Beside \ui{Powered by:}, a tick says the panel's packages are all in its environment. Otherwise \ui{Add to Environment}
+adds them: with an arrow pointing right when they are already on this computer, and only need adding, or an arrow
+pointing down when Julia must download them first. You do not have to: the code's first line adds whatever is missing
+when it runs.
+
+\begin{note}{Your own work}
+The environments of panels are for panels. For a project of your own, make an environment in its folder
+(\code{pkg> activate .}), and keep its \file{Project.toml} and \file{Manifest.toml} with your code.
+\end{note}
+
+\begin{trouble}
+\textbf{\code{Precompiling...} at every start} & Choose \ui{Panel} or \ui{Submenu} for the panels you use most, so
+  that packages added for other panels no longer change their versions. \\
+\textbf{A package cannot be added: a version conflict} & Run the panel in its own environment (\ui{Panel}), where the
+  conflicting package is not. \\
+\textbf{A package you installed yourself is not found} & The panel runs in an environment of its own, which does not
+  see your shared one: choose \ui{Shared}, or \ui{Add to Environment}. \\
+\end{trouble}
+
+\seealso{Getting Started, \pg{Getting Started}.\quad Inside a Panel, \pg{Inside a Panel}.\quad Pollis Packages, \pg{Pollis Packages}.}
 
 % =====================================================================
 % PAGES 6–7 — DATA AND DATABASES
