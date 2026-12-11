@@ -73,10 +73,13 @@ function rowTexts() {
 		tried: localize('famousDocuments.tried', "Tried"),
 		notTried: localize('famousDocuments.notTried', "Not Tried"),
 		triedHint: localize('famousDocuments.triedHint', "Character error rates of {0}; Expand shows each reading"),
+		triedNoRatesHint: localize('famousDocuments.triedNoRatesHint', "Tried, with no character error rate: no open transcription to measure the readings against, or no model to read its script; Expand shows each reading"),
 		notTriedHint: localize('famousDocuments.notTriedHint', "No model Seshat.jl ports has been tried on it"),
+		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open its images"),
 		example: localize('famousDocuments.example', "Example"),
 		exampleHint: localize('famousDocuments.exampleHint', "Transcribe a Document downloads its pages into {0}, in data/examples of the Pollis Cabinet, and opens them on the Transcribe a Document page"),
 		reading: localize('famousDocuments.readingLine', "{0}, read by {1}: {2} lines found; at most {3} readings of 8 letters or more, with {4} letters; character error rate {5}"),
+		linesOnly: localize('famousDocuments.linesOnly', "{0}: {1} lines found, which no model Seshat.jl ports can read"),
 		readingLabel: localize('famousDocuments.readingLabel', "{0}, lines found by {1}"),
 	};
 }
@@ -112,7 +115,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 	const readingLines = readings.map((reading): ICatalogueDetailLine => ({
 		label: text.readingLabel.replace('{0}', reading.image).replace('{1}', reading.segmentation),
 		text: [
-			text.reading.replace('{0}', reading.part).replace('{1}', reading.recognition).replace('{2}', count(reading.lines_found)).replace('{3}', count(reading.readings)).replace('{4}', count(reading.letters)).replace('{5}', rateRange(reading.cer_min, reading.cer_max)),
+			reading.recognition === null ? text.linesOnly.replace('{0}', reading.part).replace('{1}', count(reading.lines_found)) : text.reading.replace('{0}', reading.part).replace('{1}', reading.recognition).replace('{2}', count(reading.lines_found)).replace('{3}', count(reading.readings)).replace('{4}', count(reading.letters)).replace('{5}', rateRange(reading.cer_min, reading.cer_max)),
 			reading.note,
 		].filter(part => part).join('. '),
 	}));
@@ -120,6 +123,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 		id: document.id,
 		search: [document.name, document.held_by ?? '', document.shelfmark ?? '', document.material ?? '', ...document.writing, ...document.scripts, ...document.languages, document.about].join(' '),
 		cells: {
+			page: document.thumbnail ? { image: document.thumbnail, text: document.name, hint: text.page, ...(document.images_url ? { url: document.images_url } : {}) } : { text: DASH },
 			name: { text: document.name, url: document.url },
 			date: { ...textCell(document.date, note('date')), sort: document.year },
 			heldBy: textCell(document.held_by, note('held_by')),
@@ -131,7 +135,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 			seshat: {
 				tags: [{ value: readings.length ? text.tried : text.notTried }, ...(document.example_pages?.length ? [{ value: text.example }] : [])],
 				hint: [
-					readings.length ? text.triedHint.replace('{0}', rateRange(Math.min(...rates), Math.max(...rates))) : text.notTriedHint,
+					!readings.length ? text.notTriedHint : rates.length ? text.triedHint.replace('{0}', rateRange(Math.min(...rates), Math.max(...rates))) : text.triedNoRatesHint,
 					document.example_pages?.length && document.example_inputs?.page ? text.exampleHint.replace('{0}', document.example_inputs.page) : undefined,
 				].filter(part => part).join('. '),
 			},
@@ -278,6 +282,8 @@ function pageHtml(rows: number): string {
 	return buildCatalogueHtml({
 		title: localize('famousDocuments.title', "Famous Documents"),
 		omitPoweredBy: true,
+		// The small images of the pages read, from Wikimedia Commons and the libraries' image servers
+		imgSrc: 'https:',
 		introHtml: htmlEsc(intro),
 		extraCss: `${compareCss}
 		.container { max-width: none; }
@@ -288,6 +294,7 @@ function pageHtml(rows: number): string {
 		rows,
 		sortColumn: 'date',
 		columns: [
+			{ id: 'page', label: localize('famousDocuments.page', "Page"), hint: localize('famousDocuments.pageHint', "A page Seshat.jl read, small; a click opens where its images are") },
 			{ id: 'name', label: localize('famousDocuments.name', "Document"), hint: localize('famousDocuments.nameHint', "The document's name, a link to its page at its holder, or to a page about it"), kind: 'title' },
 			{ id: 'date', label: localize('famousDocuments.date', "Date"), hint: localize('famousDocuments.dateHint', "When it was written or printed; the pointer on it says how the date is known, where it is disputed") },
 			{ id: 'heldBy', label: localize('famousDocuments.heldBy', "Held By"), hint: localize('famousDocuments.heldByHint', "The library, museum or archive that holds it; Expand gives its shelfmark") },

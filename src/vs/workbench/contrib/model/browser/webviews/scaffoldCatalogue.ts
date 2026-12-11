@@ -71,6 +71,11 @@ export interface ICatalogueCell {
 	readonly url?: string;
 	/** In the overview: the rows of the table with this value of the filter `field`, shown there when the cell is clicked. */
 	readonly filter?: { readonly field: string; readonly value: string };
+	/**
+	 * A small image, by its address, as a page of a document, shown before its text; with `url`, it opens that page when
+	 * clicked. The page's `imgSrc` must allow its address.
+	 */
+	readonly image?: string;
 }
 
 /** A line of a row's details: what it is (greyed), its text, and a link after it. */
@@ -189,6 +194,8 @@ export interface ICataloguePage {
 	readonly extraJs?: string;
 	/** Leave out Search, for a catalogue whose `headHtml` searches its server in its place. */
 	readonly omitSearch?: boolean;
+	/** Where the images of the cells (`image`) may come from, as the page's Content-Security-Policy names them: `https:`, say. */
+	readonly imgSrc?: string;
 	/**
 	 * A table before the catalogue's own, each in a pane that closes, this one under `tableHeading`; the panes take the
 	 * style of `.illus-section` from `compareCss`, which `extraCss` starts with.
@@ -250,6 +257,10 @@ const CATALOGUE_CSS = `${collapsiblePaneCss}
 		.catalogue button.tag { font: inherit; font-size: 11px; cursor: pointer; margin: 0 4px 2px 0; padding: 0 6px; border-radius: 3px; background: none; color: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-widget-border); }
 		.catalogue button.tag:hover { border-color: var(--vscode-focusBorder); color: var(--vscode-foreground); }
 		.catalogue .cellText + button.tag { margin-left: 6px; }
+		/* A small image of a cell, as a page of a document, which may open its page */
+		.catalogue img.cellImage { display: block; margin: 0 auto; max-width: 72px; max-height: 96px; border: 1px solid var(--vscode-widget-border); background: var(--vscode-editor-background); }
+		.catalogue button.imageLink { padding: 0; border: none; background: none; cursor: pointer; line-height: 0; }
+		.catalogue button.imageLink:hover img.cellImage { border-color: var(--vscode-focusBorder); }
 		/* The details of the row expanded, under it */
 		.catalogue tr.detailsRow > td { padding: 4px 16px 16px 16px; background: var(--vscode-editor-background); }
 		.catalogue .details h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground); margin: 14px 0 4px 0; }
@@ -439,6 +450,20 @@ const CATALOGUE_JS = `
 		if (cell.hint) { td.title = cell.hint; }
 		if (typeof cell.number === 'number') {
 			td.textContent = String(cell.number);
+			return td;
+		}
+		if (cell.image) {
+			const image = element('img', 'cellImage');
+			image.loading = 'lazy';
+			image.alt = cell.text || '';
+			image.src = cell.image;
+			if (cell.url) {
+				const linked = td.appendChild(link(cell.url, ''));
+				linked.classList.add('imageLink');
+				linked.appendChild(image);
+			} else {
+				td.appendChild(image);
+			}
 			return td;
 		}
 		if (cell.text && cell.url) {
@@ -870,6 +895,7 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		title: page.title,
 		omitPoweredBy: page.omitPoweredBy,
 		omitNextSteps: true,
+		imgSrc: page.imgSrc,
 		introHtml: page.introHtml,
 		extraCss: `${page.extraCss}
 ${rowsChoiceCss}

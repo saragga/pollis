@@ -6,7 +6,7 @@
 // Famous documents to transcribe, and what the models Seshat.jl ports read on them: the rows of the tables
 // famous_documents and document_readings of PollisATR.duckdb, which Pollis writes again each time it opens the database
 // (askPollisMain.ts) and the Famous Documents page (famousDocumentsPage.ts) reads. Every value comes from the holder's
-// page, the work or the page its comment names, read on 10 December 2026; a value no source gives is null, shown as a dash.
+// page, the work or the page its comment names, read on 10 and 11 December 2026; a value no source gives is null, shown as a dash.
 
 /** The command that gives the tables of famous documents and their readings of PollisATR (`IAskPollisService.famousDocuments`). */
 export const FAMOUS_DOCUMENTS_COMMAND_ID = '_pollis.atr.famousDocuments';
@@ -43,6 +43,8 @@ export interface IFamousDocument {
 	readonly example_pages: readonly IExamplePage[] | null;
 	/** The values the Transcribe a Document page opens with for it, by the ids of its inputs: its pages, source, licence, language... */
 	readonly example_inputs: Readonly<Record<string, string>> | null;
+	/** A small image of a page Seshat.jl read, by its address, shown beside the document; null when none was read. */
+	readonly thumbnail: string | null;
 	/** A word on a value, by the name of its column. */
 	readonly notes: Readonly<Record<string, string>>;
 }
@@ -58,8 +60,8 @@ export interface IDocumentReading {
 	readonly image: string;
 	/** The model that found the lines. */
 	readonly segmentation: string;
-	/** The models that read them. */
-	readonly recognition: string;
+	/** The models that read them, or null when no model Seshat.jl ports reads the script. */
+	readonly recognition: string | null;
 	readonly lines_found: number | null;
 	/** The most readings of 8 letters or more that one of the recognition models gave. */
 	readonly readings: number | null;
@@ -89,7 +91,7 @@ export const FAMOUS_DOCUMENT_COLUMNS = {
 	famous_documents: {
 		id: 'VARCHAR PRIMARY KEY', name: 'VARCHAR', url: 'VARCHAR', date: 'VARCHAR', year: 'INTEGER', held_by: 'VARCHAR', shelfmark: 'VARCHAR', material: 'VARCHAR', writing: 'VARCHAR[]',
 		scripts: 'VARCHAR[]', languages: 'VARCHAR[]', images_url: 'VARCHAR', images_licence: 'VARCHAR', transcription: 'VARCHAR', transcription_url: 'VARCHAR', about: 'VARCHAR',
-		example_pages: 'JSON', example_inputs: 'JSON', notes: 'JSON',
+		example_pages: 'JSON', example_inputs: 'JSON', thumbnail: 'VARCHAR', notes: 'JSON',
 	},
 	document_readings: {
 		id: 'VARCHAR PRIMARY KEY', document: 'VARCHAR', part: 'VARCHAR', image: 'VARCHAR', segmentation: 'VARCHAR', recognition: 'VARCHAR', lines_found: 'INTEGER',
@@ -99,23 +101,36 @@ export const FAMOUS_DOCUMENT_COLUMNS = {
 
 /** What each table holds, as its comment in the database says. */
 export const FAMOUS_DOCUMENT_COMMENTS = {
-	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Transcribe a Document downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), and the values the Transcribe a Document page opens with for it (JSON, by the ids of its inputs), and notes on these values (JSON, by column).',
+	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Transcribe a Document downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), the values the Transcribe a Document page opens with for it (JSON, by the ids of its inputs), the address of a small image of a page Seshat.jl read, and notes on these values (JSON, by column).',
 	document_readings: 'What the models Seshat.jl ports read on the famous documents, one row for each image and model of line detection: its document (famous_documents.id), the part read, the image, the models that found and read the lines, the lines found, the most readings of 8 letters or more and the most letters in them that one recognition model gave, the lowest and highest character error rates of the recognition models (percent), and a note.',
 } as const;
 
 /** The documents, by their age. */
 export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 	{
-		// Wikipedia's page on the Guodian Chu Slips, which cites their edition by the Jingmen City Museum (1998)
+		// Wikipedia's page on the Guodian Chu Slips, which cites their edition by the Jingmen City Museum (1998); the photograph of
+		// Wikimedia Commons the readings used; the text of the slips on Chinese Wikisource
 		id: 'guodian', name: 'Guodian Laozi', url: 'https://en.wikipedia.org/wiki/Guodian_Chu_Slips', date: 'c. 300 BCE', year: -300, held_by: null, shelfmark: null,
 		material: 'Bamboo', writing: ['Handwritten'], scripts: ['Chu Script'], languages: ['Chinese'],
-		images_url: null, images_licence: null, transcription: 'Jingmen City Museum (1998), with photographs of the slips', transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Guodian-laozi.kopi.png', images_licence: 'Public domain',
+		transcription: 'Jingmen City Museum (1998), with photographs of the slips; the text of the slips, in modern characters, on Chinese Wikisource',
+		transcription_url: 'https://zh.wikisource.org/wiki/%E9%83%AD%E5%BA%97%E6%A5%9A%E5%A2%93%E7%AB%B9%E7%B0%A1',
 		about: 'The oldest known text of the Laozi, in three bundles of bamboo slips from tomb 1 at Guodian, excavated in 1993; its order and wording differ from the received text',
-		example_pages: null, example_inputs: null,
+		example_pages: [{ file: 'Guodian_Laozi.png', url: 'https://upload.wikimedia.org/wikipedia/commons/c/ca/Guodian-laozi.kopi.png', sha1: '2539a040dfb89dcaddc4c339e6e853cf1fae37f9' }],
+		example_inputs: {
+			page: 'guodian_laozi', imageSource: 'The Guodian Laozi: bamboo slips from tomb 1 at Guodian, photograph published by the Harvard Gazette (2001)',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Guodian-laozi.kopi.png', licence: 'pdm', language: 'und', script: 'other',
+			direction: 'ttb', period: 'c. 300 BCE', material: 'other', benchmark: 'no',
+			// The columns found by PP-OCRv6_medium_det and read by NDLkotenOCR-Lite, the readings of the lowest error rate as the slips stand
+			segmenter: 'paddle', recogniser: 'ndlkoten',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Guodian-laozi.kopi.png/250px-Guodian-laozi.kopi.png',
 		notes: {
 			date: 'The tomb was closed before 278 BCE, when Qin took the region from Chu',
 			held_by: 'Wikipedia gives the Hubei Provincial Museum',
 			scripts: 'The script of the state of Chu in the Warring States period, before the Chinese script was unified; not in the Scripts overview of ATR Models',
+			images_url: 'A photograph of a few slips, 500 by 826 pixels, first published by the Harvard Gazette in 2001',
+			transcription: 'The text of the slips of the three bundles, written in the characters of today; the Chinese Text Project (ctext.org) shows it beside the received text',
 		},
 	},
 	{
@@ -133,93 +148,200 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 			// The lines found by PP-OCRv6_medium_det and read by Tesseract's model of Ancient Greek, the readings of the lowest error rate
 			segmenter: 'paddle', recogniser: 'tesseract', tesseractLanguage: 'grc',
 		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Greek_Script_from_Rosetta_Stone_%2836536697465%29.jpg/250px-Greek_Script_from_Rosetta_Stone_%2836536697465%29.jpg',
 		notes: { images_url: 'A photograph of the first lines of the Greek, one of many of the stone on Wikimedia Commons' },
 	},
 	{
-		// The Israel Museum's Digital Dead Sea Scrolls
+		// The Israel Museum's Digital Dead Sea Scrolls; the photograph of column 44 on Wikimedia Commons the readings used; the
+		// transcription of the scrolls by Abegg, Bowley and Cook in the dss module of the ETCBC
 		id: 'isaiah', name: 'Great Isaiah Scroll', url: 'http://dss.collections.imj.org.il/isaiah', date: '2nd century BCE', year: -150, held_by: 'Israel Museum, Jerusalem', shelfmark: '1QIsa\u1d43',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Hebrew'], languages: ['Hebrew'],
-		images_url: 'http://dss.collections.imj.org.il/isaiah', images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'http://dss.collections.imj.org.il/isaiah', images_licence: null,
+		transcription: 'Abegg, Bowley and Cook, the Dead Sea Scrolls in the dss module of the ETCBC, column by column (CC BY-NC 4.0)', transcription_url: 'https://github.com/ETCBC/dss',
 		about: 'The book of Isaiah, whole, in 54 columns, the best preserved of the scrolls found at Qumran in 1947',
-		example_pages: null, example_inputs: null,
-		notes: { held_by: 'In the Shrine of the Book' },
+		example_pages: [{ file: 'Great_Isaiah_Scroll_column_44.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Great_Isaiah_Scroll_Ch53.jpg', sha1: '3d0a9819060e2dfc2831e6a3b3d1ec7cd467380a' }],
+		example_inputs: {
+			page: 'great_isaiah_scroll', imageSource: 'Jerusalem, Israel Museum, 1QIsa\u1d43, the Great Isaiah Scroll: column 44, with Isaiah 53, photographed by Ardon Bar-Hama',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Great_Isaiah_Scroll_Ch53.jpg', licence: 'pdm', language: 'he', script: 'hebrew',
+			direction: 'rtl', period: '2nd century BCE', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by Tesseract's Hebrew model, the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'tesseract', tesseractLanguage: 'heb',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Great_Isaiah_Scroll_Ch53.jpg/250px-Great_Isaiah_Scroll_Ch53.jpg',
+		notes: {
+			held_by: 'In the Shrine of the Book',
+			images_url: 'The whole scroll, photographed by Ardon Bar-Hama; the column read, from these photographs, is on Wikimedia Commons, in the public domain',
+		},
 	},
 	{
-		// The British Library's Kharosthi fragments, as the University of Washington describes them
-		id: 'gandhara', name: 'Gandharan Buddhist Scrolls', url: 'https://asian.washington.edu/british-library-kharosthi-fragments', date: '1st century CE', year: 50, held_by: 'British Library, London', shelfmark: null,
+		// The British Library's Kharosthi fragments, as the University of Washington describes them; the British Library's
+		// photograph of a fragment on Wikimedia Commons the readings used
+		id: 'gandhara', name: 'Gandharan Buddhist Scrolls', url: 'https://asian.washington.edu/british-library-kharosthi-fragments', date: '1st century CE', year: 50, held_by: 'British Library, London', shelfmark: 'Or. 14915',
 		material: 'Birch Bark', writing: ['Handwritten'], scripts: ['Kharosthi'], languages: ['Gandhari'],
-		images_url: null, images_licence: null, transcription: 'Salomon (1999), and the series Gandharan Buddhist Texts', transcription_url: 'https://gandhari.org',
+		images_url: 'https://commons.wikimedia.org/wiki/File:Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_(1st_C),_part_31_-_BL_Or._14915.jpg', images_licence: 'CC0',
+		transcription: 'Salomon (1999), and the series Gandharan Buddhist Texts', transcription_url: 'https://gandhari.org',
 		about: 'Twenty-nine fragments of birch-bark scrolls, acquired by the British Library in 1994, probably the oldest Buddhist manuscripts known',
 		example_pages: null, example_inputs: null,
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_%281st_C%29%2C_part_31_-_BL_Or._14915.jpg/250px-Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_%281st_C%29%2C_part_31_-_BL_Or._14915.jpg',
 		notes: {
-			images_url: 'Photographed by the Early Buddhist Manuscripts Project of the British Library and the University of Washington, copyright reserved',
+			images_url: 'A fragment photographed by the British Library, on Wikimedia Commons; the Early Buddhist Manuscripts Project of the British Library and the University of Washington photographed them all, copyright reserved',
 			scripts: 'Not in the Scripts overview of ATR Models',
 			transcription_url: 'The dictionary and catalogue of Gandhari texts of Baums and Glass',
 		},
 	},
 	{
-		// The Bodleian's announcement of 2017; Plofker et al. (2017)
+		// The Bodleian's announcement of 2017; Plofker et al. (2017); the photograph of a leaf on Wikimedia Commons the readings used
 		id: 'bakhshali', name: 'Bakhshali Manuscript', url: 'https://www.glam.ox.ac.uk/node/218481', date: '3rd\u201310th century', year: 300, held_by: 'Bodleian Library, Oxford', shelfmark: 'MS. Sansk. d. 14',
 		material: 'Birch Bark', writing: ['Handwritten'], scripts: ['Sharada'], languages: ['Sanskrit'],
-		images_url: null, images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Bakhshali_manuscript.jpg', images_licence: 'Public domain',
+		transcription: 'Kaye (1927\u20131933), with photographs of all its leaves; Hayashi (1995)', transcription_url: null,
 		about: 'Seventy birch-bark leaves of a work of arithmetic, in which a dot stands for zero',
 		example_pages: null, example_inputs: null,
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Bakhshali_manuscript.jpg/250px-Bakhshali_manuscript.jpg',
 		notes: {
 			date: 'The radiocarbon dates of its leaves fall in at least three periods, from the 3rd to the 10th century; Plofker et al. (2017) take the latest to date the writing',
 			scripts: 'Not in the Scripts overview of ATR Models',
+			images_url: 'A photograph of a leaf, published by National Geographic, on Wikimedia Commons',
+			transcription: 'Printed editions, with no text of them online',
 		},
 	},
 	{
-		// The Codex Sinaiticus Project
-		id: 'sinaiticus', name: 'Codex Sinaiticus', url: 'https://codexsinaiticus.org/en/', date: '4th century', year: 350, held_by: 'British Library; Leipzig University Library; St Catherine\'s Monastery; National Library of Russia', shelfmark: 'Add MS 43725',
+		// The British Library's page on the codex; the photograph of the end of John on Wikimedia Commons the readings used;
+		// John 21 in Scrivener's Greek text (1894) on Greek Wikisource, which the readings were measured against
+		id: 'sinaiticus', name: 'Codex Sinaiticus', url: 'https://www.bl.uk/collection-items/codex-sinaiticus', date: '4th century', year: 350, held_by: 'British Library; Leipzig University Library; St Catherine\'s Monastery; National Library of Russia', shelfmark: 'Add MS 43725',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Greek'], languages: ['Ancient Greek'],
-		images_url: 'https://codexsinaiticus.org/en/', images_licence: null, transcription: 'The Codex Sinaiticus Project, beside each page', transcription_url: 'https://codexsinaiticus.org/en/',
-		about: 'One of the two oldest complete Bibles in Greek, written in majuscule in four columns to a page; its leaves, held in four places, are brought together online',
-		example_pages: null, example_inputs: null,
-		notes: { shelfmark: 'The British Library\'s part' },
+		images_url: 'https://commons.wikimedia.org/wiki/File:Ende_Johannesevangelium.jpg', images_licence: 'CC0',
+		transcription: 'The Codex Sinaiticus Project (2009), line by line beside each page', transcription_url: null,
+		about: 'One of the two oldest complete Bibles in Greek, written in majuscule in four columns to a page; its leaves, held in four places, were brought together online by the Codex Sinaiticus Project',
+		example_pages: [{ file: 'Codex_Sinaiticus_John_21.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/Ende_Johannesevangelium.jpg', sha1: 'a0b16b8b768a9fe3904d559678234dd41e590f26' }],
+		example_inputs: {
+			page: 'codex_sinaiticus', imageSource: 'London, British Library, Add MS 43725, Codex Sinaiticus: the end of the Gospel of John, John 21, in the hand of scribe A',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Ende_Johannesevangelium.jpg', licence: 'cc0', language: 'grc', script: 'greek',
+			direction: 'ltr', period: '4th century', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by PP-OCRv6 [Medium], the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'ppocr',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Ende_Johannesevangelium.jpg/250px-Ende_Johannesevangelium.jpg',
+		notes: {
+			shelfmark: 'The British Library\'s part',
+			images_url: 'A photograph of the page with the end of John, on Wikimedia Commons; the Codex Sinaiticus Project\'s site, codexsinaiticus.org, with every page, did not answer in December 2026',
+			transcription: 'On the project\'s site, codexsinaiticus.org, which did not answer in December 2026',
+		},
 	},
 	{
-		// The University of Birmingham's pages on the manuscript
+		// The University of Birmingham's pages on the manuscript; the Cadbury Research Library's photograph of folio 1 recto on
+		// Wikimedia Commons the readings used; Fedeli (2015), whose thesis transcribes its leaves
 		id: 'birmingham', name: 'Birmingham Qur\'an', url: 'https://www.birmingham.ac.uk/facilities/cadbury/birmingham-quran-mingana-collection/birmingham-quran/what-is', date: '568\u2013645 CE', year: 606,
 		held_by: 'Cadbury Research Library, University of Birmingham', shelfmark: 'Islamic Arabic 1572a',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Hijazi'], languages: ['Arabic'],
-		images_url: null, images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Birmingham_Quran_manuscript_folio_1_recto.jpg', images_licence: 'Public domain',
+		transcription: 'Fedeli (2015), a thesis of the University of Birmingham that transcribes its leaves', transcription_url: 'https://etheses.bham.ac.uk/id/eprint/5864/',
 		about: 'Two leaves, four pages, with parts of Suras 18 to 20, among the oldest manuscripts of the Qur\'an',
-		example_pages: null, example_inputs: null,
+		example_pages: [{ file: 'Birmingham_Quran_folio_1r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/d/d2/Birmingham_Quran_manuscript_folio_1_recto.jpg', sha1: 'cbac982e8d925478bc039dfea91bf2d9e65f0964' }],
+		example_inputs: {
+			page: 'birmingham_quran', imageSource: 'Birmingham, Cadbury Research Library, Islamic Arabic 1572a, the Birmingham Qur\'an: folio 1 recto, with part of Sura 18',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Birmingham_Quran_manuscript_folio_1_recto.jpg', licence: 'pdm', language: 'ar', script: 'arabic',
+			direction: 'rtl', period: '568\u2013645 CE', material: 'parchment', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by Tesseract's model of the Arabic script, the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'tesseract', tesseractLanguage: 'script/Arabic',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Birmingham_Quran_manuscript_folio_1_recto.jpg/250px-Birmingham_Quran_manuscript_folio_1_recto.jpg',
 		notes: {
 			date: 'The parchment, by radiocarbon at 95.4% probability (Oxford Radiocarbon Accelerator Unit, 2014); the ink cannot be dated so',
-			images_url: 'On the Cadbury Research Library\'s Flickr pages and in the Virtual Manuscript Room, as the University says',
+			images_url: 'Folio 1 recto, from the Cadbury Research Library\'s Flickr pages, on Wikimedia Commons; all four pages are there and in the Virtual Manuscript Room',
 		},
 	},
 	{
-		// Wikipedia's page on the Sanaa manuscript; Sadeghi and Goudarzi (2012), Der Islam 87; Hilali (2017)
+		// Wikipedia's page on the Sanaa manuscript; Sadeghi and Goudarzi (2012), Der Islam 87; Hilali (2017); the photograph of
+		// folio 2 recto on Wikimedia Commons the readings used
 		id: 'sanaa', name: 'Sanaa Palimpsest', url: 'https://en.wikipedia.org/wiki/Sanaa_manuscript', date: '7th century', year: 650, held_by: 'House of Manuscripts, Sanaa', shelfmark: 'DAM 01-27.1',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Hijazi'], languages: ['Arabic'],
-		images_url: null, images_licence: null, transcription: 'Sadeghi and Goudarzi (2012); Hilali (2017)', transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Codex_%E1%B9%A2an%CA%BF%C4%81%CA%BE_I,_Folio_2r.jpg', images_licence: 'Public domain',
+		transcription: 'Sadeghi and Goudarzi (2012); Hilali (2017)', transcription_url: null,
 		about: 'A palimpsest: its lower text, washed off and written over, differs from the standard text in the order of the suras and in its wording; the upper text follows the standard text. The lower text shows under ultraviolet light',
-		example_pages: null, example_inputs: null,
+		example_pages: [{ file: 'Sanaa_folio_2r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/1/14/Codex_%E1%B9%A2an%CA%BF%C4%81%CA%BE_I%2C_Folio_2r.jpg', sha1: 'ca8a1ccc6c5323421d07c5e89c1e5c6a3290123b' }],
+		example_inputs: {
+			page: 'sanaa_palimpsest', imageSource: 'Sanaa, House of Manuscripts, DAM 01-27.1, the Sanaa Palimpsest: folio 2 recto, its upper text, from the thesis of R. G. Hamdoun',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Codex_%E1%B9%A2an%CA%BF%C4%81%CA%BE_I,_Folio_2r.jpg', licence: 'pdm', language: 'ar', script: 'arabic',
+			direction: 'rtl', period: '7th century', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by Tesseract's Arabic model: the most readings, at nearly the lowest error rate
+			segmenter: 'default', recogniser: 'tesseract', tesseractLanguage: 'ara',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Codex_%E1%B9%A2an%CA%BF%C4%81%CA%BE_I%2C_Folio_2r.jpg/250px-Codex_%E1%B9%A2an%CA%BF%C4%81%CA%BE_I%2C_Folio_2r.jpg',
 		notes: {
 			date: 'The lower text; the upper text is of the late 7th or early 8th century',
-			images_url: 'Images under natural and ultraviolet light, made by an Italian and French team, underlie both editions; microfilms at the House of Manuscripts',
+			images_url: 'Folio 2 recto under natural light, 532 by 672 pixels, from the thesis of R. G. Hamdoun, on Wikimedia Commons; images under natural and ultraviolet light, made by an Italian and French team, underlie both editions',
 		},
 	},
 	{
-		// Wikipedia's page on the Diamond Sutra; the British Library
+		// Wikipedia's page on the Diamond Sutra; the British Library's photograph of its frontispiece and first columns on
+		// Wikimedia Commons the readings used; Kumarajiva's translation on Chinese Wikisource
 		id: 'diamondSutra', name: 'Diamond Sutra', url: 'https://en.wikipedia.org/wiki/Diamond_Sutra', date: '868 CE', year: 868, held_by: 'British Library, London', shelfmark: 'Or.8210/P.2',
 		material: 'Paper', writing: ['Printed'], scripts: ['Traditional Chinese'], languages: ['Chinese'],
-		images_url: null, images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2.jpg', images_licence: 'CC0',
+		transcription: 'Kumarajiva\'s translation, the text the scroll prints, on Chinese Wikisource',
+		transcription_url: 'https://zh.wikisource.org/wiki/%E9%87%91%E5%89%9B%E8%88%AC%E8%8B%A5%E6%B3%A2%E7%BE%85%E8%9C%9C%E7%B6%93_(%E9%B3%A9%E6%91%A9%E7%BE%85%E4%BB%80)',
 		about: 'A scroll printed from woodblocks, found in the Library Cave at Dunhuang: the earliest complete printed book that carries a date',
-		example_pages: null, example_inputs: null,
-		notes: { date: '11 May 868, by its colophon' },
+		example_pages: [{ file: 'Diamond_Sutra_frontispiece_and_text.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/a/a2/Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_%28868%29%2C_frontispiece_and_text_-_BL_Or._8210-P.2.jpg', sha1: 'd86782d6efe464f49b0e2fe6307fd3d7a13c472a' }],
+		example_inputs: {
+			page: 'diamond_sutra', imageSource: 'London, British Library, Or.8210/P.2, the Diamond Sutra: its frontispiece and first columns, digitised by the British Library',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2.jpg', licence: 'cc0', language: 'und', script: 'other',
+			direction: 'ttb', period: '868 CE', material: 'paper', benchmark: 'no',
+			// The columns found by PP-OCRv6_medium_det and read by NDLkotenOCR-Lite, the readings of the lowest error rate as the scroll stands
+			segmenter: 'paddle', recogniser: 'ndlkoten',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_%28868%29%2C_frontispiece_and_text_-_BL_Or._8210-P.2.jpg/250px-Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_%28868%29%2C_frontispiece_and_text_-_BL_Or._8210-P.2.jpg',
+		notes: {
+			date: '11 May 868, by its colophon',
+			images_url: 'The frontispiece and the first columns, digitised by the British Library, on Wikimedia Commons; the whole scroll is in the International Dunhuang Programme',
+			transcription: 'Without the invocations the scroll prints before the sutra',
+		},
 	},
 	{
-		// Wikipedia's page on Domesday Book; Open Domesday
+		// Wikipedia's page on Domesday Book; Open Domesday, whose image of the first page of Bedfordshire the readings used
 		id: 'domesday', name: 'Domesday Book', url: 'https://en.wikipedia.org/wiki/Domesday_Book', date: '1086', year: 1086, held_by: 'The National Archives, Kew', shelfmark: 'E 31',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Latin'],
-		images_url: 'https://opendomesday.org', images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://opendomesday.org/book/bedfordshire/01/', images_licence: 'CC BY-SA',
+		transcription: 'Farley (1783), printed in a type made to keep its abbreviations', transcription_url: null,
 		about: 'The survey of England ordered by William I, in two volumes, Great and Little Domesday, in abbreviated Latin',
-		example_pages: null, example_inputs: null,
-		notes: { images_url: 'Images of Great Domesday, page by page, on Open Domesday' },
+		example_pages: [{ file: 'Domesday_Bedfordshire_01.png', url: 'https://opendomesday.org/media/images/bdf/01.png', sha1: 'f93a90b4c6fb3007f117ed183c27fb46c723f38d' }],
+		example_inputs: {
+			page: 'domesday_book', imageSource: 'Kew, The National Archives, E 31, Great Domesday: the first page of Bedfordshire, by Professor John Palmer, George Slater and opendomesday.org',
+			sourceLink: 'https://opendomesday.org/book/bedfordshire/01/', licence: 'ccbysa', language: 'la', script: 'carolingian',
+			direction: 'ltr', period: '1086', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by CATMuS Medieval, which writes the abbreviations as they stand
+			segmenter: 'default', recogniser: 'catmus',
+		},
+		thumbnail: 'https://opendomesday.org/media/images/bdf/01_half.png',
+		notes: {
+			images_url: 'Great Domesday page by page on Open Domesday, to be credited to Professor John Palmer, George Slater and opendomesday.org',
+			transcription: 'In print; no open text of the Latin is online',
+		},
+	},
+	{
+		// Wikipedia's page on the Genji Monogatari Emaki; the Tokugawa Art Museum's publication of 1937, whose plate of a text sheet
+		// of the Hashihime chapter on Wikimedia Commons the readings used; the chapter on Japanese Wikisource, edited by Shibuya Eiichi
+		id: 'genji', name: 'Genji Monogatari Emaki', url: 'https://en.wikipedia.org/wiki/Genji_Monogatari_Emaki', date: 'c. 1120\u20131140', year: 1130,
+		held_by: 'Tokugawa Art Museum, Nagoya; Gotoh Museum, Tokyo', shelfmark: null,
+		material: 'Paper', writing: ['Handwritten'], scripts: ['Hiragana', 'Kanji'], languages: ['Classical Japanese'],
+		images_url: 'https://commons.wikimedia.org/wiki/File:Genji_emaki_HASHIHIME_Ms.JPG', images_licence: 'Public domain',
+		transcription: 'The Tale of Genji, edited by Shibuya Eiichi, chapter by chapter, on Japanese Wikisource', transcription_url: 'https://ja.wikisource.org/wiki/%E6%BA%90%E6%B0%8F%E7%89%A9%E8%AA%9E/%E6%A9%8B%E5%A7%AB',
+		about: 'The Illustrated Handscrolls of the Tale of Genji, of the late Heian period: passages of Murasaki Shikibu\'s novel of the early 11th century, in flowing cursive kana with a few kanji, written in scattered columns on decorated paper, each followed by a painting of its scene',
+		example_pages: [{ file: 'Genji_Emaki_Hashihime_text.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Genji_emaki_HASHIHIME_Ms.JPG', sha1: 'f81730711329e72ba8c292b272d9e246e7067e0a' }],
+		example_inputs: {
+			page: 'genji_monogatari_emaki', imageSource: 'Nagoya, Tokugawa Art Museum, Genji Monogatari Emaki: a text sheet of the Hashihime chapter, from the museum\'s publication of 1937',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Genji_emaki_HASHIHIME_Ms.JPG', licence: 'pdm', language: 'und', script: 'other',
+			direction: 'ttb', period: 'c. 1120\u20131140', material: 'paper', benchmark: 'no',
+			// The columns found by NDLkotenOCR-Lite's layout model and read by NDLkotenOCR-Lite, the readings of the lowest error rate
+			segmenter: 'ndlkoten', recogniser: 'ndlkoten',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Genji_emaki_HASHIHIME_Ms.JPG/250px-Genji_emaki_HASHIHIME_Ms.JPG',
+		notes: {
+			held_by: 'The fragments that survive: most in the Tokugawa Art Museum, the rest in the Gotoh Museum',
+			scripts: 'Kana written in their cursive variants (hentaigana), joined from one to the next',
+			images_url: 'A text sheet of the Hashihime chapter, from the Tokugawa Art Museum\'s publication of 1937, on Wikimedia Commons',
+			transcription: 'The novel\'s text, not that of the scrolls, which write in kana much the edition writes in kanji. NINJAL transcribes the Library of Congress\'s manuscript copy of the novel, in 54 volumes (CC BY 4.0, mmsrv.ninjal.ac.jp/LCgenji); the Japan Foundation, Sydney, lists guides to kuzushiji among its Kobun Resources',
+		},
 	},
 	{
 		// Wikipedia's page on Magna Carta; the British Library's image of Cotton MS Augustus II 106 on Wikimedia Commons;
@@ -237,6 +359,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 			// The lines found by BLLA and read by CATMuS Medieval, the readings of the lowest error rate
 			segmenter: 'default', recogniser: 'catmus',
 		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Magna_Carta_%28British_Library_Cotton_MS_Augustus_II.106%29.jpg/250px-Magna_Carta_%28British_Library_Cotton_MS_Augustus_II.106%29.jpg',
 		notes: {
 			held_by: 'The four exemplars of 1215: two in the British Library, one in each cathedral', shelfmark: 'One of the British Library\'s two; the other is Cotton Charter XIII 31A',
 			images_url: 'The whole sheet, 7,200 by 4,800 pixels, digitised by the British Library',
@@ -244,60 +367,227 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
-		// The Staatsbibliothek zu Berlin, through the Deutsche Digitale Bibliothek; Singleton (1974)
-		id: 'decameron', name: 'Decameron, Boccaccio\'s Autograph', url: 'https://www.deutsche-digitale-bibliothek.de/searchresults?query=Ham.%2090%20Decameron', date: 'c. 1370', year: 1370,
+		// Wikipedia's page on the Divine Comedy; the photograph of the Biblioteca Medicea Laurenziana's Plut. 90 sup. 125 on
+		// Wikimedia Commons the readings used; the Commedia on Italian Wikisource
+		id: 'dante', name: 'Dante Comed\u00eca', url: 'https://en.wikipedia.org/wiki/Divine_Comedy', date: '1347', year: 1347, held_by: 'Biblioteca Medicea Laurenziana, Florence', shelfmark: 'Plut. 90 sup. 125',
+		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Italian'],
+		images_url: 'https://commons.wikimedia.org/wiki/File:Francesco_di_ser_nardo_da_barberino,_commedia_di_dante_e_consolazione_di_boezio,_1347-1348_(bml,_pl._90_sup._125).jpg', images_licence: 'CC BY-SA 4.0',
+		transcription: 'The Commedia on Italian Wikisource, canto by canto', transcription_url: 'https://it.wikisource.org/wiki/Divina_Commedia/Paradiso/Canto_XXXIII',
+		about: 'Dante\'s poem of the journey through Hell, Purgatory and Paradise, finished about 1321, of which no manuscript in his hand survives. This copy was written in Florence by Francesco di ser Nardo da Barberino, who signed and dated it in 1347',
+		example_pages: [{ file: 'Commedia_Plut_90_sup_125.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/3/39/Francesco_di_ser_nardo_da_barberino%2C_commedia_di_dante_e_consolazione_di_boezio%2C_1347-1348_%28bml%2C_pl._90_sup._125%29.jpg', sha1: 'fb83e04369cec75405fb67c4860e11bfb7f0f064' }],
+		example_inputs: {
+			page: 'dante_commedia', imageSource: 'Florence, Biblioteca Medicea Laurenziana, Plut. 90 sup. 125: the end of Paradiso XXXIII and the colophon of Francesco di ser Nardo, 1347, photographed by Francesco Bini',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Francesco_di_ser_nardo_da_barberino,_commedia_di_dante_e_consolazione_di_boezio,_1347-1348_(bml,_pl._90_sup._125).jpg', licence: 'ccbysa', language: 'it', script: 'textualis',
+			direction: 'ltr', period: '1347', material: 'parchment', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by CATMuS Medieval, the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'catmus',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Francesco_di_ser_nardo_da_barberino%2C_commedia_di_dante_e_consolazione_di_boezio%2C_1347-1348_%28bml%2C_pl._90_sup._125%29.jpg/250px-Francesco_di_ser_nardo_da_barberino%2C_commedia_di_dante_e_consolazione_di_boezio%2C_1347-1348_%28bml%2C_pl._90_sup._125%29.jpg',
+		notes: {
+			date: 'The date of its colophon, Florence, 1347; the copy of the Consolation of Philosophy bound with it is of 1348',
+			held_by: 'One of the oldest dated copies; the Biblioteca Trivulziana in Milan holds another by the same scribe, Trivulziano 1080, of 1337',
+			images_url: 'A photograph of the open book in the library\'s exhibition, by Francesco Bini, on Wikimedia Commons',
+			transcription: 'The canto read, Paradiso XXXIII, in a critical text, not line by line of this copy',
+		},
+	},
+	{
+		// The Staatsbibliothek zu Berlin, through the Deutsche Digitale Bibliothek; the Staatsbibliothek's image of folio 1 recto
+		// on Wikimedia Commons the readings used; Singleton (1974); the Decameron on Italian Wikisource
+		id: 'decameron', name: 'Decameron, Boccaccio\'s Autograph', url: 'https://www.deutsche-digitale-bibliothek.de/searchresults?query=Ham.+90+Decameron&rows=20&offset=0&viewType=list&lang=en', date: 'c. 1370', year: 1370,
 		held_by: 'Staatsbibliothek zu Berlin', shelfmark: 'Hamilton 90',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Italian'],
-		images_url: 'https://www.deutsche-digitale-bibliothek.de/searchresults?query=Ham.%2090%20Decameron', images_licence: 'Public Domain Mark 1.0',
-		transcription: 'Singleton (1974), a diplomatic and interpretive edition of Hamilton 90', transcription_url: null,
+		images_url: 'http://resolver.staatsbibliothek-berlin.de/SBB0000A07E00000000', images_licence: 'Public Domain Mark 1.0',
+		transcription: 'Singleton (1974), a diplomatic and interpretive edition of Hamilton 90; the Decameron on Italian Wikisource', transcription_url: 'https://it.wikisource.org/wiki/Decameron',
 		about: 'The Decameron in Boccaccio\'s own hand, from his last years, in two columns',
-		example_pages: null, example_inputs: null,
-		notes: { images_url: 'Digitised by the Staatsbibliothek zu Berlin', images_licence: 'As the Deutsche Digitale Bibliothek gives it for the Staatsbibliothek\'s images; other photographs of the manuscript are in copyright' },
+		example_pages: [{ file: 'Decameron_Hamilton_90_f1r.png', url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Boccaccio%2C_Giovanni_Decameron_Ms._Ham._90_1370_1_r.png', sha1: '199e751a50e7bbf3af43b5796cd552cb073262fd' }],
+		example_inputs: {
+			page: 'decameron_hamilton_90', imageSource: 'Berlin, Staatsbibliothek, Hamilton 90, Boccaccio\'s autograph of the Decameron: folio 1 recto, the beginning of the Proem, digitised by the Staatsbibliothek',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Boccaccio,_Giovanni_Decameron_Ms._Ham._90_1370_1_r.png', licence: 'pdm', language: 'it', script: 'semitextualis',
+			direction: 'ltr', period: 'c. 1370', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by CATMuS Medieval, the readings of the lowest error rate, as TRIDIS v2's but far faster
+			segmenter: 'default', recogniser: 'catmus',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Boccaccio%2C_Giovanni_Decameron_Ms._Ham._90_1370_1_r.png/250px-Boccaccio%2C_Giovanni_Decameron_Ms._Ham._90_1370_1_r.png',
+		notes: {
+			images_url: 'Digitised by the Staatsbibliothek zu Berlin; folio 1 recto is also on Wikimedia Commons',
+			images_licence: 'As the Deutsche Digitale Bibliothek gives it for the Staatsbibliothek\'s images; other photographs of the manuscript are in copyright',
+			transcription: 'Singleton\'s edition is in print; Italian Wikisource gives a critical text, not line by line of the manuscript',
+		},
 	},
 	{
-		// Wikipedia's page on the Gutenberg Bible; GutenbergDigital of the Goettingen State and University Library
-		id: 'gutenberg', name: 'Gutenberg Bible', url: 'https://en.wikipedia.org/wiki/Gutenberg_Bible', date: 'c. 1454\u20131455', year: 1455, held_by: 'G\u00f6ttingen State and University Library', shelfmark: null,
+		// The Vatican Library's digitised manuscript, whose image of folio 1 recto the readings used; the Petrarchive of Storey,
+		// Walsh and Magni, a diplomatic edition of Vat. lat. 3195
+		id: 'petrarch', name: 'Petrarch Canzoniere', url: 'https://digi.vatlib.it/view/MSS_Vat.lat.3195', date: '1366\u20131374', year: 1370, held_by: 'Biblioteca Apostolica Vaticana', shelfmark: 'Vat. lat. 3195',
+		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Italian'],
+		images_url: 'https://digi.vatlib.it/view/MSS_Vat.lat.3195', images_licence: 'Copyright Biblioteca Apostolica Vaticana',
+		transcription: 'The Petrarchive of Storey, Walsh and Magni, a diplomatic edition of Vat. lat. 3195, folio by folio', transcription_url: 'https://dcl.luddy.indiana.edu/petrarchive/',
+		about: 'The Rerum vulgarium fragmenta, Petrarch\'s 366 poems in Italian, written partly by his copyist Giovanni Malpaghini and partly in his own hand, which corrected and added to it until his death in 1374',
+		example_pages: [{ file: 'Vat_lat_3195_f1r.jpg', url: 'https://digi.vatlib.it/iiifimage/MSS_Vat.lat.3195/Vat.lat.3195_0014_fa_0001r.jp2/full/full/0/native.jpg', sha1: '5a4d4abc81d5a77ce24b6a73eeadeb996491639e' }],
+		example_inputs: {
+			page: 'petrarch_canzoniere', imageSource: 'Vatican City, Biblioteca Apostolica Vaticana, Vat. lat. 3195, Petrarch\'s Canzoniere: folio 1 recto, digitised by the Vatican Library',
+			sourceLink: 'https://digi.vatlib.it/view/MSS_Vat.lat.3195', licence: 'copyright', language: 'it', script: 'semitextualis',
+			direction: 'ltr', period: '1366\u20131374', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by CATMuS Medieval, the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'catmus',
+		},
+		thumbnail: 'https://digi.vatlib.it/iiifimage/MSS_Vat.lat.3195/Vat.lat.3195_0014_fa_0001r.jp2/full/250,/0/default.jpg',
+		notes: {
+			date: 'The years in which Malpaghini and Petrarch wrote it, as the Vatican Library and the Petrarchive give them',
+			images_licence: 'The Vatican Library\'s images carry its copyright; its terms of use say how they may be used',
+			transcription: 'Its abbreviations kept as the manuscript writes them, and its lines as they stand on each folio',
+		},
+	},
+	{
+		// Wikipedia's page on the Tres Riches Heures; the photograph of folio 21 recto on Wikimedia Commons the readings used
+		id: 'berry', name: 'Tr\u00e8s Riches Heures du Duc de Berry', url: 'https://en.wikipedia.org/wiki/Tr%C3%A8s_Riches_Heures_du_Duc_de_Berry', date: 'c. 1411\u20131416', year: 1414,
+		held_by: 'Mus\u00e9e Cond\u00e9, Chantilly', shelfmark: 'Ms. 65',
+		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Latin'],
+		images_url: 'https://commons.wikimedia.org/wiki/File:045_MS_65_F21.jpg', images_licence: 'Public domain',
+		transcription: null, transcription_url: null,
+		about: 'A book of hours made for John, Duke of Berry, illuminated by the Limbourg brothers, who left it unfinished at their deaths in 1416; it was finished later in the century',
+		example_pages: [{ file: 'Tres_Riches_Heures_f21r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/c/c8/045_MS_65_F21.jpg', sha1: 'dedc3d18f8b7f8557965ca58840bcf4aeaece909' }],
+		example_inputs: {
+			page: 'tres_riches_heures', imageSource: 'Chantilly, Mus\u00e9e Cond\u00e9, Ms. 65, the Tr\u00e8s Riches Heures du Duc de Berry: folio 21 recto, photographed by R.-G. Oj\u00e9da (RMN)',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:045_MS_65_F21.jpg', licence: 'pdm', language: 'la', script: 'textualis',
+			direction: 'ltr', period: 'c. 1411\u20131416', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by CATMuS Medieval, which writes the abbreviations as they stand
+			segmenter: 'default', recogniser: 'catmus',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/045_MS_65_F21.jpg/250px-045_MS_65_F21.jpg',
+		notes: {
+			date: 'The years the Limbourg brothers worked on it; Barth\u00e9lemy d\'Eyck and Jean Colombe finished it later',
+			images_url: 'Its pages photographed for the R\u00e9union des mus\u00e9es nationaux, on Wikimedia Commons',
+			transcription: 'No open transcription of its text is online',
+		},
+	},
+	{
+		// Wikipedia's page on the Gutenberg Bible; the Staatsbibliothek zu Berlin's image of the beginning of Genesis in its copy,
+		// on Wikimedia Commons, which the readings used; the Clementine Vulgate on Latin Wikisource
+		id: 'gutenberg', name: 'Gutenberg Bible', url: 'https://en.wikipedia.org/wiki/Gutenberg_Bible', date: 'c. 1454\u20131455', year: 1455, held_by: 'Staatsbibliothek zu Berlin', shelfmark: null,
 		material: 'Parchment', writing: ['Printed'], scripts: ['Latin'], languages: ['Latin'],
-		images_url: 'http://www.gutenbergdigital.de/', images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Gutenberg-Bibel_Bd1_005_r_Genesis.jpg', images_licence: 'Public domain',
+		transcription: 'The Vulgate, in the Clementine edition (1592), on Latin Wikisource', transcription_url: 'https://la.wikisource.org/wiki/Vulgata_Clementina/Liber_Genesis',
 		about: 'The first major book printed in Europe with movable type, in two volumes, 42 lines to a column',
-		example_pages: null, example_inputs: null,
-		notes: { held_by: 'One of the copies that survive, the one GutenbergDigital shows' },
+		example_pages: [{ file: 'Gutenberg_Bible_Genesis.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/2/25/Gutenberg-Bibel_Bd1_005_r_Genesis.jpg', sha1: '486b5a5c3bed191c152be9ea920f881bcaf6891e' }],
+		example_inputs: {
+			page: 'gutenberg_bible', imageSource: 'Berlin, Staatsbibliothek, the Gutenberg Bible, volume 1, folio 5 recto: the beginning of Genesis, digitised by the Staatsbibliothek',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Gutenberg-Bibel_Bd1_005_r_Genesis.jpg', licence: 'pdm', language: 'la', script: 'blackletter',
+			direction: 'ltr', period: 'c. 1454\u20131455', material: 'parchment', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by CATMuS Medieval, the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'catmus',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Gutenberg-Bibel_Bd1_005_r_Genesis.jpg/250px-Gutenberg-Bibel_Bd1_005_r_Genesis.jpg',
+		notes: {
+			held_by: 'One of the copies that survive, printed on parchment; G\u00f6ttingen State and University Library shows its copy on GutenbergDigital (gutenbergdigital.de)',
+			images_url: 'The beginning of Genesis in the Berlin copy, digitised by the Staatsbibliothek, on Wikimedia Commons',
+			transcription: 'The text of the Vulgate as it was revised in 1592, whose spelling and wording differ a little from Gutenberg\'s',
+		},
 	},
 	{
-		// Codex Arundel in the British Library's catalogue
-		id: 'arundel', name: 'Codex Arundel', url: 'https://searcharchives.bl.uk/catalog/040-002039546', date: 'c. 1478\u20131518', year: 1500, held_by: 'British Library, London', shelfmark: 'Arundel MS 263',
+		// Codex Arundel in the British Library's catalogue; the British Library's image of folio 175 recto on Wikimedia Commons
+		// the readings used
+		id: 'arundel', name: 'Leonardo Codex Arundel', url: 'https://searcharchives.bl.uk/catalog/040-002039546', date: 'c. 1478\u20131518', year: 1500, held_by: 'British Library, London', shelfmark: 'Arundel MS 263',
 		material: 'Paper', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Italian'],
-		images_url: null, images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Codex_Arundel_263_f._175r.jpg', images_licence: 'Public domain',
+		transcription: 'The Reale Commissione Vinciana\'s facsimile, with diplomatic and critical transcriptions (1923\u20131930); Pedretti (1998)', transcription_url: null,
 		about: 'Leonardo da Vinci\'s notes and drawings, 283 paper leaves, mostly written from right to left in mirror writing',
-		example_pages: null, example_inputs: null,
-		notes: { images_url: 'Fully digitised, as its catalogue record says, on the British Library\'s Digitised Manuscripts' },
+		example_pages: [{ file: 'Codex_Arundel_f175r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Codex_Arundel_263_f._175r.jpg', sha1: '84ca7c1d78db186be3ffad684adec21dea021fbe' }],
+		example_inputs: {
+			page: 'codex_arundel', imageSource: 'London, British Library, Arundel MS 263, Leonardo da Vinci\'s Codex Arundel: folio 175 recto, digitised by the British Library',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Codex_Arundel_263_f._175r.jpg', licence: 'pdm', language: 'it', script: 'cursiva',
+			direction: 'mirror', period: 'c. 1478\u20131518', material: 'paper', benchmark: 'no',
+			// The lines found by BLLA, on the page turned over, and read by CATMuS Medieval, the most letters read
+			segmenter: 'default', recogniser: 'catmus',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Codex_Arundel_263_f._175r.jpg/250px-Codex_Arundel_263_f._175r.jpg',
+		notes: {
+			images_url: 'Folio 175 recto, from the British Library\'s Digitised Manuscripts, which shows it whole, on Wikimedia Commons',
+			transcription: 'In print; no open transcription is online',
+		},
 	},
 	{
-		// Wikipedia's page on the play Sir Thomas More
+		// Wikipedia's page on the treatise; a copy of the edition of 1570 on the Internet Archive, whose page 13 the readings used;
+		// the edition of 1790 on Italian Wikisource
+		id: 'palladio', name: 'Palladio I quattro libri dell\'architettura', url: 'https://en.wikipedia.org/wiki/I_quattro_libri_dell%27architettura', date: '1570', year: 1570, held_by: null, shelfmark: null,
+		material: 'Paper', writing: ['Printed'], scripts: ['Latin'], languages: ['Italian'],
+		images_url: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura', images_licence: null,
+		transcription: 'The edition of 1790, on Italian Wikisource', transcription_url: 'https://it.wikisource.org/wiki/I_quattro_libri_dell%27architettura_(1790)',
+		about: 'Andrea Palladio\'s treatise on architecture in four books, printed in Venice by Domenico de\' Franceschi in 1570, with woodcuts of his buildings and of those of antiquity',
+		example_pages: [{ file: 'Palladio_1570_p13.jpg', url: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n10.jpg', sha1: '4fa625e06ab9881f67d9743c14830fb14edf5bbc' }],
+		example_inputs: {
+			page: 'palladio_quattro_libri', imageSource: 'Andrea Palladio, I quattro libri dell\'architettura, Venice, Domenico de\' Franceschi, 1570: book 1, page 13, from the Biblioteca digital SEdHC on the Internet Archive',
+			sourceLink: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura', licence: 'unknown', language: 'it', script: 'roman',
+			direction: 'ltr', period: '1570', material: 'paper', benchmark: 'no',
+			// The lines found by BLLA and read by CATMuS-Print [Large], the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'catmusPrint',
+		},
+		thumbnail: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n10_w250.jpg',
+		notes: {
+			held_by: 'A printed book, of which many copies survive',
+			images_url: 'A copy of the edition of 1570, from the Biblioteca digital of the Sociedad Espa\u00f1ola de Historia de la Construcci\u00f3n, on the Internet Archive',
+			images_licence: 'The Internet Archive gives none',
+			transcription: 'A later edition, whose spelling differs from that of 1570',
+		},
+	},
+	{
+		// Wikipedia's page on the play Sir Thomas More; the facsimile of folio 9 recto on Wikimedia Commons the readings used;
+		// Pollard et al. (1923), whose transcription of the three pages is on the Internet Archive
 		id: 'handD', name: 'Sir Thomas More, Hand D', url: 'https://en.wikipedia.org/wiki/Sir_Thomas_More_(play)', date: 'c. 1600\u20131604', year: 1602, held_by: 'British Library, London', shelfmark: 'Harley MS 7368',
 		material: 'Paper', writing: ['Handwritten'], scripts: ['Latin'], languages: ['English'],
-		images_url: null, images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Sir_Thomas_More_Hand_D.jpg', images_licence: 'Public domain',
+		transcription: 'Pollard et al. (1923), Shakespeare\'s Hand in the Play of Sir Thomas More, with a transcription of the three pages', transcription_url: 'https://archive.org/details/shakespeareshand00polluoft',
 		about: 'Three pages of the manuscript of the play in a hand most scholars take to be Shakespeare\'s, the only literary manuscript thought to be in his hand',
-		example_pages: null, example_inputs: null,
-		notes: { date: 'The years most scholars give for the revisions' },
+		example_pages: [{ file: 'Sir_Thomas_More_Hand_D.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/2/21/Sir_Thomas_More_Hand_D.jpg', sha1: '3148386797743c73c4e0a7bd07ed629d47e1efbb' }],
+		example_inputs: {
+			page: 'sir_thomas_more_hand_d', imageSource: 'London, British Library, Harley MS 7368, the play of Sir Thomas More: a page in Hand D, from a facsimile',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Sir_Thomas_More_Hand_D.jpg', licence: 'pdm', language: 'en', script: 'cursiva',
+			direction: 'ltr', period: 'c. 1600\u20131604', material: 'paper', benchmark: 'no',
+			// The lines found by BLLA and read by TRIDIS v2, the lowest error rate of the models that read most of the page
+			segmenter: 'default', recogniser: 'tridis',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Sir_Thomas_More_Hand_D.jpg/250px-Sir_Thomas_More_Hand_D.jpg',
+		notes: {
+			date: 'The years most scholars give for the revisions',
+			scripts: 'An English secretary hand',
+			images_url: 'A facsimile of a page in Hand D, on Wikimedia Commons; the British Library shows the manuscript on its page on Shakespeare\'s handwriting',
+		},
 	},
 	{
-		// The Bodleian First Folio
+		// The Bodleian First Folio, whose image of the first page of The Tempest and whose transcription the readings used
 		id: 'firstFolio', name: 'Shakespeare\'s First Folio', url: 'https://firstfolio.bodleian.ox.ac.uk/', date: '1623', year: 1623, held_by: 'Bodleian Library, Oxford', shelfmark: 'Arch. G c.7',
 		material: 'Paper', writing: ['Printed'], scripts: ['Latin'], languages: ['English'],
-		images_url: 'https://firstfolio.bodleian.ox.ac.uk/', images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://firstfolio.bodleian.ox.ac.uk/', images_licence: 'CC BY 3.0',
+		transcription: 'The Bodleian First Folio\'s transcription, page by page, in TEI XML (CC BY 3.0)', transcription_url: 'https://firstfolio.bodleian.ox.ac.uk/',
 		about: 'The first collected edition of Shakespeare\'s plays, 36 of them, 18 printed for the first time',
-		example_pages: null, example_inputs: null,
+		example_pages: [{ file: 'First_Folio_Tempest_p1.jpg', url: 'https://iiif.bodleian.ox.ac.uk/iiif/image/4e984e4e-d968-4b2a-8fc8-99524986eaab/full/2400,/0/default.jpg', sha1: '027eff4e091fc955fd3dc6694915d1b04d0d6798' }],
+		example_inputs: {
+			page: 'first_folio', imageSource: 'Oxford, Bodleian Library, Arch. G c.7, Shakespeare\'s First Folio: the first page of The Tempest, digitised by the Bodleian Libraries',
+			sourceLink: 'https://firstfolio.bodleian.ox.ac.uk/', licence: 'ccby', language: 'en', script: 'roman',
+			direction: 'ltr', period: '1623', material: 'paper', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by CATMuS-Print [Large], the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'catmusPrint',
+		},
+		thumbnail: 'https://iiif.bodleian.ox.ac.uk/iiif/image/4e984e4e-d968-4b2a-8fc8-99524986eaab/full/250,/0/default.jpg',
 		notes: { held_by: 'The Bodleian\'s copy, one of those that survive' },
 	},
 	{
-		// Newton's annotated copy, in the Cambridge Digital Library
+		// Newton's annotated copy, in the Cambridge Digital Library, whose image of page 6 the readings used; the text of the first
+		// edition transcribed by the Text Creation Partnership (EEBO-TCP A52251)
 		id: 'principia', name: 'Principia Mathematica', url: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', date: '1687', year: 1687, held_by: 'Cambridge University Library', shelfmark: 'Adv.b.39.1',
 		material: 'Paper', writing: ['Printed', 'Handwritten'], scripts: ['Latin'], languages: ['Latin'],
-		images_url: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', images_licence: 'CC BY-NC 4.0',
+		transcription: 'The text of the first edition, transcribed by the Text Creation Partnership, EEBO-TCP A52251 (CC0)', transcription_url: 'https://github.com/textcreationpartnership/A52251',
 		about: 'Newton\'s own copy of the first edition of the Philosophiae Naturalis Principia Mathematica, with his handwritten corrections in the margins',
-		example_pages: null, example_inputs: null,
-		notes: {},
+		example_pages: [{ file: 'Principia_Adv_b_39_1_p6.jpg', url: 'https://images.lib.cam.ac.uk/iiif/PR-ADV-B-00039-00001-000-00034.jp2/full/2400,/0/default.jpg', sha1: '0fcc41a63682b92991903f9cfcc9a0f399d4c904' }],
+		example_inputs: {
+			page: 'principia_newton_copy', imageSource: 'Cambridge University Library, Adv.b.39.1, Newton\'s copy of the Principia (1687): page 6, digitised by Cambridge University Library',
+			sourceLink: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', licence: 'ccbync', language: 'la', script: 'roman',
+			direction: 'ltr', period: '1687', material: 'paper', benchmark: 'no',
+			// The lines found by BLLA and read by CATMuS-Print [Large], the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'catmusPrint',
+		},
+		thumbnail: 'https://images.lib.cam.ac.uk/iiif/PR-ADV-B-00039-00001-000-00034.jp2/full/250,/0/default.jpg',
+		notes: { transcription: 'The printed text, without Newton\'s notes' },
 	},
 ];
 
@@ -319,7 +609,6 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		recognition: 'Tesseract: Ancient Greek, Modern Greek, Greek Script',
 		note: 'Each reading of 8 letters or more matched to the passage of the Greek text closest to it, both in capitals, letters only. Too few letters were read for a reading of the stone: models of line detection and recognition fine-tuned on carved letters are needed',
 	})),
-];
 	// Magna Carta: the British Library's image of Cotton MS Augustus II 106, the lines found by BLLA or by PP-OCRv6's line
 	// detection, read by CATMuS Medieval, Tesseract's Latin (lat) and TRIDIS v2; each reading of 8 letters or more matched to
 	// the passage of Petrushevsky's Latin text closest to it, both in capitals, letters only, marks taken off
@@ -334,3 +623,271 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		recognition: 'CATMuS Medieval, Tesseract: Latin, TRIDIS v2',
 		note: 'Each reading of 8 letters or more matched to the passage of the Latin text closest to it, both in capitals, letters only. CATMuS Medieval reads best; it keeps the abbreviations of the charter, which the edited text expands. PP-OCRv6 Line Detection joins neighbouring lines',
 	})),
+	// The Guodian Laozi: the photograph of Wikimedia Commons, read as it was taken, in columns, and turned a quarter to the left,
+	// so that its columns are lines; each reading of 8 characters or more matched to the passage of the text of the slips on
+	// Chinese Wikisource closest to it
+	...[
+		{ id: 'guodianBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 4, readings: 0, letters: 0, cer_min: null, cer_max: null },
+		{ id: 'guodianPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 13, readings: 13, letters: 264, cer_min: 89, cer_max: 89.3 },
+		{ id: 'guodianKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 12, readings: 12, letters: 246, cer_min: 88.2, cer_max: 89 },
+		{ id: 'guodianBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 52, readings: 0, letters: 0, cer_min: null, cer_max: null },
+		{ id: 'guodianPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 12, readings: 12, letters: 255, cer_min: 84.8, cer_max: 90.3 },
+	].map(reading => ({
+		...reading,
+		document: 'guodian',
+		part: 'A few slips',
+		note: 'Each reading of 8 characters or more matched to the passage of the text of the slips closest to it. The models read the characters of today, and the slips are written in the script of Chu: nearly all they read is wrong. A model fine-tuned on the script of the Warring States is needed. Turned a quarter left, the columns become lines, which Transcribe a Document does not do',
+	})),
+	// The Great Isaiah Scroll: the photograph of column 44 on Wikimedia Commons, read by Tesseract's Hebrew (heb) and Hebrew
+	// script (script/Hebrew) models; each reading matched to the passage of columns 43 to 45 of the ETCBC transcription closest to it
+	...[
+		{ id: 'isaiahBlla', segmentation: 'BLLA', lines_found: 21, readings: 18, letters: 645, cer_min: 56.9, cer_max: 81.7 },
+		{ id: 'isaiahPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 568, cer_min: 59.2, cer_max: 66.9 },
+	].map(reading => ({
+		...reading,
+		document: 'isaiah',
+		part: 'Column 44, with Isaiah 53',
+		image: 'As taken',
+		recognition: 'Tesseract: Hebrew, Hebrew Script',
+		note: 'Each reading of 8 letters or more matched to the passage of columns 43 to 45 of the transcription closest to it, letters only. Both models find the lines; Tesseract\'s models are of printed Hebrew, not of the scroll\'s hand',
+	})),
+	// The Gandharan Buddhist Scrolls: the British Library's photograph of a fragment, turned a quarter to the right
+	...[
+		{ id: 'gandharaBlla', segmentation: 'BLLA', lines_found: 199 },
+		{ id: 'gandharaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 26 },
+	].map(reading => ({
+		...reading,
+		document: 'gandhara',
+		part: 'A fragment',
+		image: 'Turned a quarter right',
+		recognition: null, readings: null, letters: null, cer_min: null, cer_max: null,
+		note: 'No model Seshat.jl ports reads Kharosthi: lines were found, not read. BLLA breaks the bark\'s cracks and fibres into many short lines; PP-OCRv6 Line Detection finds about the lines of writing',
+	})),
+	// The Bakhshali Manuscript: the photograph of a leaf on Wikimedia Commons
+	...[
+		{ id: 'bakhshaliBlla', segmentation: 'BLLA', lines_found: 0 },
+		{ id: 'bakhshaliPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 8 },
+	].map(reading => ({
+		...reading,
+		document: 'bakhshali',
+		part: 'A leaf',
+		image: 'As taken',
+		recognition: null, readings: null, letters: null, cer_min: null, cer_max: null,
+		note: 'No model Seshat.jl ports reads the Sharada script: lines were found, not read. BLLA finds none on the dark bark',
+	})),
+	// Codex Sinaiticus: the photograph of the end of John on Wikimedia Commons, read by Tesseract's Ancient Greek (grc), Modern
+	// Greek (ell) and Greek script (script/Greek) models and by PP-OCRv6 [Medium]; each reading matched to the passage of John 21
+	// in Scrivener's text (1894) on Greek Wikisource closest to it
+	...[
+		{ id: 'sinaiticusBlla', segmentation: 'BLLA', lines_found: 196, readings: 179, letters: 2274, cer_min: 19.9, cer_max: 51.1 },
+		{ id: 'sinaiticusPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 209, readings: 181, letters: 2381, cer_min: 25.3, cer_max: 47.2 },
+	].map(reading => ({
+		...reading,
+		document: 'sinaiticus',
+		part: 'John 21, the end of the Gospel of John',
+		image: 'As taken',
+		recognition: 'Tesseract: Ancient Greek, Modern Greek, Greek Script; PP-OCRv6 [Medium]',
+		note: 'Each reading of 8 letters or more matched to the passage of John 21 in Scrivener\'s text (1894) closest to it, both in capitals, letters only; the Latin and Cyrillic letters PP-OCRv6 [Medium] writes for Greek ones of the same shape counted as these, and the lunate sigma as \u03a3. Scrivener\'s text is not the codex\'s: where their spelling and wording differ, a right reading counts as an error. PP-OCRv6 [Medium] reads best',
+	})),
+	// The Birmingham Qur'an: the photograph of folio 1 recto on Wikimedia Commons, read by Tesseract's Arabic (ara) and Arabic
+	// script (script/Arabic) models; each reading matched to the passage of Suras 18 to 20 closest to it, by the skeletons of the letters
+	...[
+		{ id: 'birminghamBlla', segmentation: 'BLLA', lines_found: 36, readings: 24, letters: 448, cer_min: 51.3, cer_max: 75.5 },
+		{ id: 'birminghamPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 28, readings: 22, letters: 444, cer_min: 47.3, cer_max: 47.7 },
+	].map(reading => ({
+		...reading,
+		document: 'birmingham',
+		part: 'Folio 1 recto',
+		image: 'As taken',
+		recognition: 'Tesseract: Arabic, Arabic Script',
+		note: 'Each reading of 8 letters or more matched to the passage of Suras 18 to 20 closest to it, in the text quran.com gives, both written as the skeletons of their letters, without dots or vowels, as the manuscript writes few of them. Tesseract\'s models are of printed Arabic, not of the Hijazi hand',
+	})),
+	// The Sanaa Palimpsest: the photograph of folio 2 recto on Wikimedia Commons, its upper text, read by Tesseract's Arabic (ara)
+	// and Arabic script (script/Arabic) models; each reading matched to the passage of Sura 2 closest to it, by the skeletons of the letters
+	...[
+		{ id: 'sanaaBlla', segmentation: 'BLLA', lines_found: 61, readings: 12, letters: 139, cer_min: 38.8, cer_max: 100 },
+		{ id: 'sanaaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 5, readings: 2, letters: 28, cer_min: 35.7, cer_max: 36.4 },
+	].map(reading => ({
+		...reading,
+		document: 'sanaa',
+		part: 'Folio 2 recto, its upper text',
+		image: 'As taken',
+		recognition: 'Tesseract: Arabic, Arabic Script',
+		note: 'Each reading of 8 letters or more matched to the passage of Sura 2 closest to it, both written as the skeletons of their letters, without dots or vowels. Few readings are that long, and a short one finds a close passage in a long sura easily: the rates flatter them. The lower text, under ultraviolet light, was not read',
+	})),
+	// The Diamond Sutra: the British Library's photograph of its frontispiece and first columns, read as it was taken, in columns,
+	// and turned a quarter to the left, so that its columns are lines; each reading matched to the passage of Kumarajiva's
+	// translation on Chinese Wikisource closest to it
+	...[
+		{ id: 'diamondSutraBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 200, readings: 0, letters: 0, cer_min: null, cer_max: null },
+		{ id: 'diamondSutraPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 28, readings: 7, letters: 114, cer_min: 32.5, cer_max: 79.8 },
+		{ id: 'diamondSutraKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 16, readings: 11, letters: 180, cer_min: 51.1, cer_max: 79.9 },
+		{ id: 'diamondSutraBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 164, readings: 7, letters: 118, cer_min: 25.8, cer_max: 85.5 },
+		{ id: 'diamondSutraPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 27, readings: 6, letters: 108, cer_min: 18.9, cer_max: 89.6 },
+	].map(reading => ({
+		...reading,
+		document: 'diamondSutra',
+		part: 'The frontispiece and the first columns',
+		note: 'Each reading of 8 characters or more matched to the passage of the sutra closest to it. As the scroll stands, NDLkotenOCR-Lite reads best, on the columns PP-OCRv6 Line Detection finds; turned a quarter left, so that its columns are lines, which Transcribe a Document does not do, PP-OCRv6_medium_rec reads best. The invocations before the sutra are not in the text it is measured against',
+	})),
+	// Domesday Book: Open Domesday's image of the first page of Bedfordshire, read by CATMuS Medieval, Tesseract's Latin (lat)
+	// and TRIDIS v2
+	...[
+		{ id: 'domesdayBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Latin; TRIDIS v2', lines_found: 105, readings: 104, letters: 3219 },
+		{ id: 'domesdayPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Latin', lines_found: 101, readings: 100, letters: 2774 },
+	].map(reading => ({
+		...reading,
+		document: 'domesday',
+		part: 'The first page of Bedfordshire',
+		image: 'As taken',
+		cer_min: null, cer_max: null,
+		note: 'No open text of the Latin to measure the readings against: no error rate. CATMuS Medieval writes the abbreviations as they stand; TRIDIS v2 expands them',
+	})),
+	// The Genji Monogatari Emaki: the plate of a text sheet of the Hashihime chapter on Wikimedia Commons, read as it stands, in
+	// columns from the right, by NDLkotenOCR-Lite and Tesseract's vertical Japanese (jpn_vert); each reading matched to the
+	// passage of the Hashihime chapter on Japanese Wikisource closest to it
+	...[
+		{ id: 'genjiBlla', segmentation: 'BLLA', lines_found: 119, readings: 0, letters: 0, cer_min: null, cer_max: null },
+		{ id: 'genjiPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 8, readings: 7, letters: 101, cer_min: 50, cer_max: 57.4 },
+		{ id: 'genjiKoten', segmentation: 'NDLkotenOCR-Lite Layout', lines_found: 20, readings: 20, letters: 283, cer_min: 53.4, cer_max: 75.8 },
+	].map(reading => ({
+		...reading,
+		document: 'genji',
+		part: 'A text sheet of the Hashihime chapter',
+		image: 'As taken',
+		recognition: 'NDLkotenOCR-Lite; Tesseract: Japanese, Vertical',
+		note: 'Each reading of 8 characters or more matched to the passage of the chapter closest to it. The edition writes in kanji much that the scroll writes in kana, and in kana of today what the scroll writes in hentaigana: a right reading of the scroll often counts as an error. NDLkotenOCR-Lite, a model of classical Japanese books, reads the kana of the scroll; BLLA breaks its scattered columns into short pieces, and PP-OCRv6 Line Detection finds few of them, where NDLkotenOCR-Lite\'s layout model finds nearly all',
+	})),
+	// The Gutenberg Bible: the Staatsbibliothek zu Berlin's image of the beginning of Genesis, read by CATMuS-Print [Large],
+	// CATMuS Medieval and Tesseract's Latin (lat); each reading matched to the passage of Genesis in the Clementine Vulgate closest to it
+	...[
+		{ id: 'gutenbergBlla', segmentation: 'BLLA', lines_found: 82, readings: 80, letters: 2378, cer_min: 20.6, cer_max: 55.4 },
+		{ id: 'gutenbergPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 81, readings: 80, letters: 2384, cer_min: 20.4, cer_max: 52.9 },
+	].map(reading => ({
+		...reading,
+		document: 'gutenberg',
+		part: 'Volume 1, folio 5 recto: Genesis 1',
+		image: 'As taken',
+		recognition: 'CATMuS-Print [Large]; CATMuS Medieval; Tesseract: Latin',
+		note: 'Each reading of 8 letters or more matched to the passage of Genesis in the Clementine Vulgate closest to it, both in capitals, letters only, u and v, i and j, and \u00e6, \u0153 and e counted alike. Gutenberg\'s type imitates the textualis of manuscripts, with its abbreviations, which the Vulgate\'s text expands: CATMuS Medieval, a model of manuscripts, reads it best',
+	})),
+	// Dante's Commedia: the photograph of Plut. 90 sup. 125 on Wikimedia Commons, read by CATMuS Medieval, Tesseract's Italian
+	// (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of Paradiso XXXIII on Italian Wikisource closest to it
+	...[
+		{ id: 'danteBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 62, readings: 60, letters: 1732, cer_min: 18.1, cer_max: 48 },
+		{ id: 'dantePaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 62, readings: 60, letters: 1670, cer_min: 17.5, cer_max: 44.2 },
+	].map(reading => ({
+		...reading,
+		document: 'dante',
+		part: 'The end of Paradiso XXXIII and the colophon',
+		image: 'As taken',
+		note: 'Each reading of 8 letters or more matched to the passage of the canto closest to it, both in capitals, letters only, u and v, i and j counted alike; the scribe\'s abbreviations and spellings, and the colophon, which the canto does not hold, count as errors. CATMuS Medieval reads best',
+	})),
+	// Petrarch's Canzoniere: the Vatican Library's image of folio 1 recto of Vat. lat. 3195, read by CATMuS Medieval, Tesseract's
+	// Italian (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of the Petrarchive's diplomatic
+	// transcription of folios 1 recto and verso closest to it
+	...[
+		{ id: 'petrarchBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 48, readings: 44, letters: 1662, cer_min: 17.7, cer_max: 55.1 },
+		{ id: 'petrarchPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 37, readings: 31, letters: 1621, cer_min: 19.5, cer_max: 53 },
+	].map(reading => ({
+		...reading,
+		document: 'petrarch',
+		part: 'Folio 1 recto',
+		image: 'As taken',
+		note: 'Each reading of 8 letters or more matched to the passage of the diplomatic transcription closest to it, its abbreviations kept, both in capitals, letters only, u and v, i and j counted alike. CATMuS Medieval reads best; PP-OCRv6 Line Detection finds fewer lines than BLLA',
+	})),
+	// The Decameron: the Staatsbibliothek zu Berlin's image of folio 1 recto of Hamilton 90, read by CATMuS Medieval, Tesseract's
+	// Italian (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of the Proem on Italian Wikisource closest to it
+	...[
+		{ id: 'decameronBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 111, readings: 90, letters: 2285, cer_min: 36.2, cer_max: 47.1 },
+		{ id: 'decameronPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 112, readings: 86, letters: 2362, cer_min: 40.7, cer_max: 55.1 },
+	].map(reading => ({
+		...reading,
+		document: 'decameron',
+		part: 'Folio 1 recto, the beginning of the Proem',
+		image: 'As taken',
+		note: 'Each reading of 8 letters or more matched to the passage of the Proem closest to it, both in capitals, letters only, u and v, i and j counted alike. The notes of later hands in the margins, which the Proem does not hold, and Boccaccio\'s abbreviations count as errors. CATMuS Medieval and TRIDIS v2 read best',
+	})),
+	// The Tres Riches Heures: the photograph of folio 21 recto on Wikimedia Commons, read by CATMuS Medieval, Tesseract's Latin
+	// (lat) and TRIDIS v2
+	...[
+		{ id: 'berryBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Latin; TRIDIS v2', lines_found: 45, readings: 44, letters: 845 },
+		{ id: 'berryPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Latin', lines_found: 44, readings: 44, letters: 808 },
+	].map(reading => ({
+		...reading,
+		document: 'berry',
+		part: 'Folio 21 recto, the prayer Obsecro te',
+		image: 'As taken',
+		cer_min: null, cer_max: null,
+		note: 'No open transcription of its text to measure the readings against: no error rate. CATMuS Medieval and TRIDIS v2 read the prayer nearly whole, the first with its abbreviations, the second expanding them',
+	})),
+	// Leonardo's Codex Arundel: the British Library's image of folio 175 recto, turned over so that its mirror writing reads from
+	// left to right, read by CATMuS Medieval and Tesseract's Italian (ita) and old Italian (ita_old)
+	...[
+		{ id: 'arundelBlla', segmentation: 'BLLA', lines_found: 54, readings: 37, letters: 850 },
+		{ id: 'arundelPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 47, readings: 36, letters: 818 },
+	].map(reading => ({
+		...reading,
+		document: 'arundel',
+		part: 'Folio 175 recto',
+		image: 'Turned over',
+		recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian',
+		cer_min: null, cer_max: null,
+		note: 'No open transcription to measure the readings against: no error rate. Turned over, Leonardo\'s mirror writing reads from left to right, as Transcribe a Document turns it with Mirror Writing; CATMuS Medieval reads words and phrases of it, among many errors',
+	})),
+	// Palladio's I quattro libri: page 13 of the edition of 1570 on the Internet Archive, read by CATMuS-Print [Large] and
+	// Tesseract's Italian (ita) and old Italian (ita_old); each reading matched to the passage of book 1, chapter 9, of the
+	// edition of 1790 on Italian Wikisource closest to it
+	...[
+		{ id: 'palladioBlla', segmentation: 'BLLA', lines_found: 25, readings: 21, letters: 1114, cer_min: 5.7, cer_max: 12.5 },
+		{ id: 'palladioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 30, readings: 21, letters: 1114, cer_min: 5.7, cer_max: 12.7 },
+	].map(reading => ({
+		...reading,
+		document: 'palladio',
+		part: 'Book 1, chapter 9, on walls',
+		image: 'As taken',
+		recognition: 'CATMuS-Print [Large]; Tesseract: Italian, Old Italian',
+		note: 'Each reading of 8 letters or more matched to the passage of the chapter in the edition of 1790 closest to it, both in capitals, letters only, u and v, i and j counted alike; where the two editions spell differently, a right reading counts as an error. CATMuS-Print [Large] reads best',
+	})),
+	// Shakespeare's First Folio: the Bodleian's image of the first page of The Tempest, read by CATMuS-Print [Large] and
+	// Tesseract's English (eng) and Middle English (enm); each reading matched to the passage of the Bodleian's transcription
+	// of the page closest to it
+	...[
+		{ id: 'firstFolioBlla', segmentation: 'BLLA', lines_found: 101, readings: 79, letters: 2465, cer_min: 3.3, cer_max: 26.8 },
+		{ id: 'firstFolioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 119, readings: 83, letters: 2507, cer_min: 1.3, cer_max: 10.1 },
+	].map(reading => ({
+		...reading,
+		document: 'firstFolio',
+		part: 'The Tempest, page 1',
+		image: 'As taken',
+		recognition: 'CATMuS-Print [Large]; Tesseract: English, Middle English',
+		note: 'Each reading of 8 letters or more matched to the passage of the Bodleian\'s transcription of the page closest to it, both in capitals, letters only, u and v, i and j counted alike. CATMuS-Print [Large] reads the page nearly without error, best on the lines PP-OCRv6 Line Detection finds',
+	})),
+	// Sir Thomas More, Hand D: the facsimile of folio 9 recto on Wikimedia Commons, read by CATMuS Medieval, Tesseract's English
+	// (eng) and Middle English (enm) and TRIDIS v2; each reading matched to the passage of Pollard et al.'s transcription of
+	// the three pages closest to it
+	...[
+		{ id: 'handDBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: English, Middle English; TRIDIS v2', lines_found: 71, readings: 57, letters: 1771, cer_min: 43.8, cer_max: 59.6 },
+		{ id: 'handDPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: English, Middle English', lines_found: 56, readings: 49, letters: 1618, cer_min: 53.5, cer_max: 58.6 },
+	].map(reading => ({
+		...reading,
+		document: 'handD',
+		part: 'Folio 9 recto',
+		image: 'As taken',
+		note: 'Each reading of 8 letters or more matched to the passage of the transcription closest to it, both in capitals, letters only, u and v, i and j counted alike; the transcription was taken from the Internet Archive\'s text of the book, which has errors of its own. No model Seshat.jl ports was trained on the English secretary hand: the lowest rates are of Tesseract\'s models, which read few lines, and of TRIDIS v2',
+	})),
+	// The Principia: Cambridge University Library's image of page 6 of Newton's copy, read by CATMuS-Print [Large], CATMuS
+	// Medieval and Tesseract's Latin (lat); each reading matched to the passage of the Text Creation Partnership's text of the
+	// page closest to it
+	...[
+		{ id: 'principiaBlla', segmentation: 'BLLA', lines_found: 34, readings: 33, letters: 1692, cer_min: 1.1, cer_max: 5.5 },
+		{ id: 'principiaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 35, readings: 33, letters: 1688, cer_min: 1.1, cer_max: 5.6 },
+	].map(reading => ({
+		...reading,
+		document: 'principia',
+		part: 'Page 6, the Scholium to the Definitions',
+		image: 'As taken',
+		recognition: 'CATMuS-Print [Large]; CATMuS Medieval; Tesseract: Latin',
+		note: 'Each reading of 8 letters or more matched to the passage of the page\'s printed text closest to it, both in capitals, letters only, u and v, i and j, and \u00e6, \u0153 and e counted alike. Newton\'s notes in the margins are not in the text. CATMuS-Print [Large] reads the page nearly without error',
+	})),
+];
