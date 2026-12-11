@@ -222,13 +222,26 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		notes: { images_url: 'Images of Great Domesday, page by page, on Open Domesday' },
 	},
 	{
-		// Wikipedia's page on Magna Carta
+		// Wikipedia's page on Magna Carta; the British Library's image of Cotton MS Augustus II 106 on Wikimedia Commons;
+		// the Latin text edited by Petrushevsky (1936) on Latin Wikisource
 		id: 'magnaCarta', name: 'Magna Carta', url: 'https://en.wikipedia.org/wiki/Magna_Carta', date: '1215', year: 1215, held_by: 'British Library; Lincoln Cathedral; Salisbury Cathedral', shelfmark: 'Cotton MS Augustus II 106',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Latin'],
-		images_url: null, images_licence: null, transcription: null, transcription_url: null,
+		images_url: 'https://commons.wikimedia.org/wiki/File:Magna_Carta_(British_Library_Cotton_MS_Augustus_II.106).jpg', images_licence: 'Public domain',
+		transcription: 'The Latin text edited by Petrushevsky (1936), on Latin Wikisource', transcription_url: 'https://la.wikisource.org/wiki/Magna_Carta_(Petrushevskiy)',
 		about: 'The charter King John sealed at Runnymede in 1215, of which four exemplars survive, each a single sheet of dense, abbreviated Latin',
-		example_pages: null, example_inputs: null,
-		notes: { held_by: 'The four exemplars of 1215: two in the British Library, one in each cathedral', shelfmark: 'One of the British Library\'s two; the other is Cotton Charter XIII 31A' },
+		example_pages: [{ file: 'Magna_Carta_Cotton_Augustus_II_106.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Magna_Carta_%28British_Library_Cotton_MS_Augustus_II.106%29.jpg', sha1: '84511e11f8be8bfb46e17370421e036d58fb026c' }],
+		example_inputs: {
+			page: 'magna_carta', imageSource: 'London, British Library, Cotton MS Augustus II 106: Magna Carta, 1215, digitised by the British Library',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:Magna_Carta_(British_Library_Cotton_MS_Augustus_II.106).jpg', licence: 'pdm', language: 'la', script: 'other',
+			direction: 'ltr', period: '1215', material: 'parchment', benchmark: 'no',
+			// The lines found by BLLA and read by CATMuS Medieval, the readings of the lowest error rate
+			segmenter: 'default', recogniser: 'catmus',
+		},
+		notes: {
+			held_by: 'The four exemplars of 1215: two in the British Library, one in each cathedral', shelfmark: 'One of the British Library\'s two; the other is Cotton Charter XIII 31A',
+			images_url: 'The whole sheet, 7,200 by 4,800 pixels, digitised by the British Library',
+			transcription: 'The text of the charter, its abbreviations expanded, not line by line of this exemplar',
+		},
 	},
 	{
 		// The Staatsbibliothek zu Berlin, through the Deutsche Digitale Bibliothek; Singleton (1974)
@@ -307,3 +320,17 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		note: 'Each reading of 8 letters or more matched to the passage of the Greek text closest to it, both in capitals, letters only. Too few letters were read for a reading of the stone: models of line detection and recognition fine-tuned on carved letters are needed',
 	})),
 ];
+	// Magna Carta: the British Library's image of Cotton MS Augustus II 106, the lines found by BLLA or by PP-OCRv6's line
+	// detection, read by CATMuS Medieval, Tesseract's Latin (lat) and TRIDIS v2; each reading of 8 letters or more matched to
+	// the passage of Petrushevsky's Latin text closest to it, both in capitals, letters only, marks taken off
+	...[
+		{ id: 'magnaCartaBlla', segmentation: 'BLLA', lines_found: 64, readings: 56, letters: 15588, cer_min: 46, cer_max: 65.4 },
+		{ id: 'magnaCartaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 29, readings: 24, letters: 6897, cer_min: 45, cer_max: 66 },
+	].map(reading => ({
+		...reading,
+		document: 'magnaCarta',
+		part: 'The whole sheet',
+		image: 'As taken',
+		recognition: 'CATMuS Medieval, Tesseract: Latin, TRIDIS v2',
+		note: 'Each reading of 8 letters or more matched to the passage of the Latin text closest to it, both in capitals, letters only. CATMuS Medieval reads best; it keeps the abbreviations of the charter, which the edited text expands. PP-OCRv6 Line Detection joins neighbouring lines',
+	})),
