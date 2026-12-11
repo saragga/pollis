@@ -31,6 +31,7 @@ import { readReferences } from '../../model/browser/common/referenceImport.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { SYSTEMATICREVIEW_METADATA } from '../../model/browser/webviews/systematicReview.data.js';
 import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
@@ -634,6 +635,8 @@ async function openSystematicReviewPage(accessor: ServicesAccessor): Promise<voi
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'systematicReview', title, SYSTEMATICREVIEW_METADATA.systematicReview, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'systematicReview', title, storageService, commandService);
 
 	/** The review shown in steps 2 to 8, once saved or opened; its folders are watched. */
 	let current: IStudy | undefined;
@@ -1149,7 +1152,7 @@ async function openSystematicReviewPage(accessor: ServicesAccessor): Promise<voi
 		}
 		await fileService.writeFile(joinPath(study.folder, EFFECTS_CSV), VSBuffer.fromString(writeCsv([['id', 'effect', 'se'], ...kept.map(entry => [entry.id, String(entry.kept!.effect), String(entry.kept!.se)])])));
 		await fileService.writeFile(joinPath(study.folder, META_FILE), VSBuffer.fromString(metaCode()));
-		await sendToJuliaRepl(runMetaCode(study), commandService);
+		await sendToJuliaRepl(runMetaCode(study), commandService, juliaEnvironment.request());
 		post({ command: 'sent' });
 	};
 

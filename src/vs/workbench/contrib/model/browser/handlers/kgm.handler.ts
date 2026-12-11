@@ -3,6 +3,8 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { createOwnJuliaEnvironment } from './juliaEnvironments.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -61,13 +63,16 @@ export function registerKgmWebviewHandlers(
 	fileService: IFileService,
 	pathService: IPathService,
 	workspaceContextService: IWorkspaceContextService,
+	storageService: IStorageService,
 	secretStorageService: ISecretStorageService,
 	webviewService: IWebviewService,
 	initialModel?: string,
 ): DisposableStore {
 	const disposables = new DisposableStore();
 	const kgmData = metadata.kgm;
-	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, kgmData.packages, kgmData.requires ?? [], fileService, pathService, commandService, workspaceContextService);
+	// The Julia environment its code runs in, chosen on its Julia Environment line, whose packages Powered by checks
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'kgm', webviewInput.getName(), storageService, commandService, () => void pkgStatus.postStatus());
+	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, kgmData.packages, kgmData.requires ?? [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, 'kgm', fileService, pathService, notificationService);
 	createCustomCopyWiring(webviewInput.webview, disposables, kgmData.wikis, kgmData.notebooks, fileService, pathService, editorService, commandService, notificationService);
 	createReferenceWiring(webviewInput.webview, disposables, 'kgm', kgmData.references, fileService, pathService, commandService, notificationService);
@@ -138,7 +143,7 @@ export function registerKgmWebviewHandlers(
 					await editorService.openEditor(input);
 				} else if (msg.target === 'juliaRepl') {
 					const prefix = await apiKey.replPrefix(msg.target);
-					if (!await sendToJuliaRepl(prefix + code, commandService)) { break; }
+					if (!await sendToJuliaRepl(prefix + code, commandService, juliaEnvironment.request())) { break; }
 				} else if (msg.target === 'notebook') {
 					const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
 					const notebook = ref.object.notebook;

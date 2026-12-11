@@ -2395,14 +2395,23 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 				return;
 			}
 			var names = missing.map(function(s) { return s.name; }).join(', ');
+			var target = env || 'your active Julia environment';
+			// Add when every missing package is on this computer already, in another environment: Julia then downloads none of them
+			var add = missing.every(function(s) { return s.downloaded; });
 			el.innerHTML = '<span class="pkg-install" id="pkg-install-btn">'
-				+ '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 1v7.585L5.207 6.293l-.707.707L8 10.5l3.5-3.5-.707-.707L8.5 8.585V1h-1z"/><path d="M2 13h12v1H2z"/></svg>'
-				+ 'Install</span>';
+				+ (add
+					? '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M14 7v1H8v6H7V8H1V7h6V1h1v6h6z"/></svg>Add'
+					: '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 1v7.585L5.207 6.293l-.707.707L8 10.5l3.5-3.5-.707-.707L8.5 8.585V1h-1z"/><path d="M2 13h12v1H2z"/></svg>Install')
+				+ '</span>';
 			var btn = document.getElementById('pkg-install-btn');
 			if (btn) {
-				btn.title = 'Install missing: ' + names + ' — into your active Julia environment';
+				btn.title = add
+					? 'Add ' + names + ' to ' + target + ': already on this computer'
+					: 'Install ' + names + ' into ' + target;
 				btn.addEventListener('click', function() {
-					el.innerHTML = '<span class="pkg-installing" title="Installing in the Julia REPL…">installing&#8230;</span>';
+					el.innerHTML = add
+						? '<span class="pkg-installing" title="Adding in the Julia REPL&#8230;">adding&#8230;</span>'
+						: '<span class="pkg-installing" title="Installing in the Julia REPL&#8230;">installing&#8230;</span>';
 					vscode.postMessage({ command: 'installPackages' });
 				});
 			}

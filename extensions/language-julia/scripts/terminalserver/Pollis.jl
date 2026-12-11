@@ -91,6 +91,20 @@ function add(Pkg::Module, to_add, forks, least = Dict{String, VersionNumber}())
 end
 
 """
+Adds `specs` with every package of the environment kept at its version, and the new ones in versions already on this
+computer, in `~/.julia/packages`, when they can all be: then nothing is downloaded, and what another environment has
+precompiled in the same versions is not precompiled again. In other versions, downloaded, otherwise.
+"""
+function add_installed_first(Pkg::Module, specs)
+	if isdefined(Pkg, :PRESERVE_ALL_INSTALLED)
+		resolver_conflict(Pkg) do
+			Pkg.add(deepcopy(specs); preserve = Pkg.PRESERVE_ALL_INSTALLED)
+		end === nothing && return
+	end
+	Pkg.add(specs; preserve = Pkg.PRESERVE_ALL)
+end
+
+"""
 Adds each `(name, link)`, by name when the link is empty, with every installed package kept at its version: left to
 itself, `Pkg.add` upgrades packages across the environment when it cannot keep them. When they cannot all be kept,
 the installed packages of the Pollis registry alone are upgraded and the adding is tried again; when that fails too,
@@ -98,7 +112,7 @@ the environment's files are put back as they were, and the error gives the confl
 """
 function add_keeping_versions(Pkg::Module, sources, least = Dict{String, VersionNumber}())
 	conflict = resolver_conflict(Pkg) do
-		Pkg.add(kept_specs(Pkg, sources, least); preserve = Pkg.PRESERVE_ALL)
+		add_installed_first(Pkg, kept_specs(Pkg, sources, least))
 	end
 	conflict === nothing && return
 	environment = Pkg.Types.EnvCache()
@@ -112,7 +126,7 @@ function add_keeping_versions(Pkg::Module, sources, least = Dict{String, Version
 				# Nothing is precompiled before the adding is known to work
 				withenv("JULIA_PKG_PRECOMPILE_AUTO" => "0") do
 					Pkg.update(upgradable; preserve = Pkg.PRESERVE_ALL, update_registry = false)
-					Pkg.add(kept_specs(Pkg, sources, least); preserve = Pkg.PRESERVE_ALL)
+					add_installed_first(Pkg, kept_specs(Pkg, sources, least))
 				end
 			end
 			installed = conflict === nothing

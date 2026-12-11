@@ -3,6 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
@@ -142,6 +143,7 @@ export function openGsvizWebview(
 	fileService: IFileService,
 	pathService: IPathService,
 	workspaceContextService: IWorkspaceContextService,
+	storageService: IStorageService,
 	initialModel?: string,
 ): void {
 	const webviewInput = webviewWorkbenchService.openWebview(
@@ -175,6 +177,7 @@ export function openGsvizWebview(
 		fileService,
 		pathService,
 		workspaceContextService,
+		storageService,
 		initialModel,
 	);
 }

@@ -24,6 +24,7 @@ import { IThemeService } from '../../../../platform/theme/common/themeService.js
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { SPEEDUP_METADATA } from '../../model/browser/webviews/speedUp.data.js';
 import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs } from '../../model/browser/webviews/webviewScaffold.js';
@@ -252,6 +253,8 @@ async function openSpeedUpPage(accessor: ServicesAccessor): Promise<void> {
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'speedUp', title, SPEEDUP_METADATA.speedUp, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'speedUp', title, storageService, commandService);
 
 	/** The code of each box, and how many times each has been set. */
 	const codes = new Map<CodeBox, string>();
@@ -299,7 +302,7 @@ async function openSpeedUpPage(accessor: ServicesAccessor): Promise<void> {
 			if (!inputs.valid || !code || (message.box === 'compareCode' && !inputs.fasterValid)) {
 				return;
 			}
-			await sendToJuliaRepl(code, commandService);
+			await sendToJuliaRepl(code, commandService, juliaEnvironment.request());
 			post({ command: 'sent', box: message.box });
 		} else if (message.command === 'agent' && hasKey(message, { inputs: true })) {
 			await commandService.executeCommand(SPEED_UP_WITH_AGENT_COMMAND_ID, message.inputs);

@@ -38,6 +38,7 @@ import { registerPlutoCommands } from './commands/pluto.command.js';
 import { registerNewJuliaFileCommand } from './commands/juliaFile.command.js';
 import './juliaNotebookKernel.contribution.js';
 import './credentialEnvironment.contribution.js';
+import './juliaEnvironments.contribution.js';
 import './customCopyFileSystem.contribution.js';
 import './userReferences.contribution.js';
 import './replRuns.contribution.js';

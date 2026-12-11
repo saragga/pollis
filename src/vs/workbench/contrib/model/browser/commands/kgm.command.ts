@@ -3,6 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
@@ -43,6 +44,7 @@ export function openKgmWebview(
 	fileService: IFileService,
 	pathService: IPathService,
 	workspaceContextService: IWorkspaceContextService,
+	storageService: IStorageService,
 	secretStorageService: ISecretStorageService,
 	webviewService: IWebviewService,
 	initialModel?: string,
@@ -82,6 +84,7 @@ export function openKgmWebview(
 		fileService,
 		pathService,
 		workspaceContextService,
+		storageService,
 		secretStorageService,
 		webviewService,
 		initialModel,

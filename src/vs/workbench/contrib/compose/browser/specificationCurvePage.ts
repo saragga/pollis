@@ -25,6 +25,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
@@ -692,6 +693,8 @@ async function openSpecificationCurvePage(accessor: ServicesAccessor): Promise<v
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'specificationCurve', title, SPECIFICATIONCURVE_METADATA.specificationCurve, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'specificationCurve', title, storageService, commandService);
 
 	/** The study shown in steps 2 to 5, once started or opened; its folders are watched. */
 	let current: IStudy | undefined;
@@ -1094,10 +1097,10 @@ async function openSpecificationCurvePage(accessor: ServicesAccessor): Promise<v
 					await writeCode(kept, coder);
 				}
 			} else if (message.command === 'runCurve' && current) {
-				await sendToJuliaRepl(runCode(current, ['curve', joinPath(current.folder, CURVE_FILE).fsPath], localize('specificationCurve.runCurveHeading', "every specification, with specification.jl, in a new Julia process")), commandService);
+				await sendToJuliaRepl(runCode(current, ['curve', joinPath(current.folder, CURVE_FILE).fsPath], localize('specificationCurve.runCurveHeading', "every specification, with specification.jl, in a new Julia process")), commandService, juliaEnvironment.request());
 				post({ command: 'sent', step: 'curve' });
 			} else if (message.command === 'runNull' && current && hasKey(message, { draws: true, seed: true }) && DRAWS.includes(message.draws) && Number.isInteger(message.seed) && message.seed >= 0) {
-				await sendToJuliaRepl(runCode(current, ['null', joinPath(current.folder, NULL_FILE).fsPath, String(message.draws), String(message.seed)], localize('specificationCurve.runNullHeading', "the test under the null, in a new Julia process")), commandService);
+				await sendToJuliaRepl(runCode(current, ['null', joinPath(current.folder, NULL_FILE).fsPath, String(message.draws), String(message.seed)], localize('specificationCurve.runNullHeading', "the test under the null, in a new Julia process")), commandService, juliaEnvironment.request());
 				post({ command: 'sent', step: 'null' });
 			} else if (message.command === 'load' && hasKey(message, { name: true }) && validStudyName(message.name)) {
 				const root = await studiesFolder(contextService, fileService, configurationService, pathService, KIND);

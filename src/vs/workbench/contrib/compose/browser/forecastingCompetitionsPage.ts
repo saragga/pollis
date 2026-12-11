@@ -28,6 +28,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { FORECASTINGCOMPETITIONS_METADATA } from '../../model/browser/webviews/forecastingCompetitions.data.js';
@@ -926,6 +927,8 @@ async function openForecastingCompetitionsPage(accessor: ServicesAccessor): Prom
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'forecastingCompetitions', title, FORECASTINGCOMPETITIONS_METADATA.forecastingCompetitions, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'forecastingCompetitions', title, storageService, commandService);
 
 	/** The method's code as the page last sent it, and how many times it has been coloured. */
 	let lastCode: string | undefined;
@@ -1123,7 +1126,7 @@ async function openForecastingCompetitionsPage(accessor: ServicesAccessor): Prom
 		const folder = await writeGroup(inputs.datasets, inputs.datasets.length === 1 ? inputs.frequency : '');
 		await show(folder);
 		await sendState();
-		await sendToJuliaRepl(`include(raw"${joinPath(folder, SCRIPT_FILE).fsPath}")`, commandService);
+		await sendToJuliaRepl(`include(raw"${joinPath(folder, SCRIPT_FILE).fsPath}")`, commandService, juliaEnvironment.request());
 		post({ command: 'running' });
 	};
 
@@ -1169,7 +1172,7 @@ async function openForecastingCompetitionsPage(accessor: ServicesAccessor): Prom
 				if (step && await fileService.exists(joinPath(current, FORECASTS_FILE))) {
 					const script = joinPath(current, `${step}.jl`);
 					await fileService.writeFile(script, VSBuffer.fromString(nextStepScript(step, current, checkedRequest(message))));
-					await sendToJuliaRepl(`include(raw"${script.fsPath}")`, commandService);
+					await sendToJuliaRepl(`include(raw"${script.fsPath}")`, commandService, juliaEnvironment.request());
 				}
 			}
 		} catch (error) {

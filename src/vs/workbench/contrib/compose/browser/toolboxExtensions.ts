@@ -25,6 +25,7 @@ import { ExtensionsRegistry, IExtensionPointUser } from '../../../services/exten
 import { IModelNotebook, IModelPaper, IModelSeeAlso, IModelWiki, IScaffoldPanelData } from '../../model/browser/common/model.types.js';
 import { POLLIS_CREDENTIAL_FIELDS } from '../../model/browser/common/credentials.js';
 import { IScaffoldPanel, openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
+import { menuPath } from '../../model/browser/handlers/juliaEnvironments.js';
 import { registerExternalFolder } from '../../model/browser/common/customCopyFileSystem.js';
 import { panelFaqItems, panelKeyPoints, parseToml, TomlValue, tomlToPanelData } from '../../model/browser/common/tomlPanelData.js';
 import { IApiKeyField, IApiKeyProvider } from '../../model/browser/handlers/model.handler.js';
@@ -582,12 +583,19 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 				}
 				const panels = read.map(({ contribution, data: tomlData, apiKey, faq, tabs }) => {
 					const data: IScaffoldPanelData = tomlData.style === 'minimal' ? { ...tomlData, seeAlso: sisterPanels(read, contribution) } : tomlData;
+					// Its Julia environments: its own, named by its menu item, and those of its toolbox and of the toolbox's submenu it is in
+					const inSubmenu = submenuOf(toolbox, contribution);
 					const panel: IScaffoldPanel = {
 						id: contribution.id,
 						viewType: `pollis.${contribution.id}`,
 						title: contribution.title,
 						data,
 						apiKey,
+						environments: {
+							menuItem: contribution.menuTitle ?? contribution.title,
+							toolbox: { key: toolbox.id, name: toolbox.title, path: toolbox.title },
+							submenu: inSubmenu ? { key: `${toolbox.id}-${inSubmenu.id}`, name: inSubmenu.title, path: menuPath(toolbox.title, inSubmenu.title) } : undefined,
+						},
 						html: () => buildScaffoldHtml(contribution.id, data, { title: contribution.title, defaultModel: contribution.defaultModel ?? '', decisionFirstColumn: contribution.decisionFirstColumn }),
 					};
 					return { contribution, tabs, faq, panel };

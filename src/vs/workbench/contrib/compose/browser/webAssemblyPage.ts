@@ -27,6 +27,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { WEBASSEMBLY_METADATA } from '../../model/browser/webviews/webAssembly.data.js';
@@ -497,6 +498,8 @@ async function openWebAssemblyPage(accessor: ServicesAccessor): Promise<void> {
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'webAssembly', title, WEBASSEMBLY_METADATA.webAssembly, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'webAssembly', title, storageService, commandService);
 
 	/** The folder of a way in the folder of Compile. */
 	const wayFolder = async (folder: string, way: Way): Promise<URI> => joinPath(folderUri(folder, await pathService.userHome({ preferLocal: true })), way);
@@ -560,7 +563,7 @@ async function openWebAssemblyPage(accessor: ServicesAccessor): Promise<void> {
 					await fileService.writeFile(joinPath(folder, 'compile.jl'), VSBuffer.fromString(COMPILE_JL));
 				}
 			}
-			await sendToJuliaRepl(boxCode(message.box, message.inputs), commandService);
+			await sendToJuliaRepl(boxCode(message.box, message.inputs), commandService, juliaEnvironment.request());
 			post({ command: 'sent', box: message.box });
 		} else if (message.command === 'load' && hasKey(message, { way: true, folder: true, purpose: true }) && WAYS.includes(message.way)) {
 			// The module as the way last built it, read again each time, so that a new build is the one that runs
@@ -577,7 +580,7 @@ async function openWebAssemblyPage(accessor: ServicesAccessor): Promise<void> {
 				return;
 			}
 			await fileService.writeFile(joinPath(await wayFolder(inputs.folder, inputs.way), COUNTS_FILE), VSBuffer.wrap(message.bytes));
-			await sendToJuliaRepl(checkCode(inputs.way, inputs.folder), commandService);
+			await sendToJuliaRepl(checkCode(inputs.way, inputs.folder), commandService, juliaEnvironment.request());
 			post({ command: 'sent', box: 'checkCode' });
 		} else if (message.command === 'chooseFolder' && hasKey(message, { value: true })) {
 			// Opened at the folder of the field when it exists, otherwise at the home folder

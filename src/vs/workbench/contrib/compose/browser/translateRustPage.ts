@@ -27,6 +27,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { TRANSLATERUST_METADATA } from '../../model/browser/webviews/translateRust.data.js';
@@ -263,6 +264,8 @@ async function openTranslateRustPage(accessor: ServicesAccessor): Promise<void> 
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'translateRust', title, TRANSLATERUST_METADATA.translateRust, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'translateRust', title, storageService, commandService);
 
 	/** The code of each box, and how many times each has been set. */
 	const codes = new Map<CodeBox, string>();
@@ -317,7 +320,7 @@ async function openTranslateRustPage(accessor: ServicesAccessor): Promise<void> 
 				await fileService.writeFile(joinPath(crate, 'Cargo.toml'), VSBuffer.fromString(CARGO_TOML));
 				await fileService.writeFile(joinPath(crate, 'src', 'lib.rs'), VSBuffer.fromString(LIB_RS));
 			}
-			await sendToJuliaRepl(code, commandService);
+			await sendToJuliaRepl(code, commandService, juliaEnvironment.request());
 			post({ command: 'sent', box: message.box });
 		} else if (message.command === 'agent' && hasKey(message, { inputs: true })) {
 			await commandService.executeCommand(TRANSLATE_WITH_AGENT_COMMAND_ID, message.inputs);

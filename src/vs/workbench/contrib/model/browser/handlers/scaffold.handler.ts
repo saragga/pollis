@@ -198,8 +198,8 @@ export function registerScaffoldWebviewHandlers(
 	requestService: IRequestService,
 	databaseConnectionsService: IDatabaseConnectionsService,
 	apiKeyProvider: IApiKeyProvider | undefined,
-	initialInputs?: Readonly<Record<string, string>>,
-	environments?: IPanelEnvironments,
+	initialInputs: Readonly<Record<string, string>> | undefined,
+	environments: IPanelEnvironments,
 ): DisposableStore {
 	const disposables = new DisposableStore();
 	const lastCode: { [target: string]: string } = {};

@@ -1893,7 +1893,7 @@ const SCORES_SQL = """
     WITH latest AS (SELECT id, arg_max(level, year) AS level, max(year) AS level_year FROM norwegian_levels GROUP BY id),
     register AS (SELECT r.journal_id, r.issn, r.eissn, latest.level, latest.level_year FROM norwegian_register r JOIN latest USING (id)),
     openalex AS (SELECT id, issn, round(mean_citedness_2yr, 2) AS cited, h_index, is_oa::INTEGER AS oa, is_in_doaj::INTEGER AS doaj FROM journals WHERE len(issn) > 0)
-    SELECT array_to_string(list_distinct(list_filter(coalesce(o.issn, []) || [r.issn, r.eissn], x -> x IS NOT NULL)), ' ') AS issns,
+    SELECT array_to_string(list_distinct(list_filter(coalesce(o.issn, []) || [r.issn, r.eissn], lambda x: x IS NOT NULL)), ' ') AS issns,
         r.level, r.level_year, o.cited, o.h_index, o.oa, o.doaj
     FROM openalex o FULL JOIN register r ON r.journal_id = o.id"""
 """`SCORES_SQL` for an artifact without the Norwegian register."""

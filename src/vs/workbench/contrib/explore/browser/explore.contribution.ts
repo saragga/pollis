@@ -3,6 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { localize } from '../../../../../vs/nls.js';
 import { MenuRegistry, MenuId } from '../../../../platform/actions/common/actions.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
@@ -169,6 +170,7 @@ CommandsRegistry.registerCommand(HFM_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		accessor.get(ISecretStorageService),
 		accessor.get(IWebviewService),
 	);
@@ -191,6 +193,7 @@ CommandsRegistry.registerCommand(KGM_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		accessor.get(ISecretStorageService),
 		accessor.get(IWebviewService),
 	);
@@ -227,6 +230,7 @@ CommandsRegistry.registerCommand(HFDS_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		accessor.get(ISecretStorageService),
 		accessor.get(IWebviewService),
 	);
@@ -249,6 +253,7 @@ CommandsRegistry.registerCommand(KGDS_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		accessor.get(ISecretStorageService),
 		accessor.get(IWebviewService),
 	);
@@ -287,6 +292,7 @@ CommandsRegistry.registerCommand(CVIZ_SCATTER_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'scatter',
 	);
 });
@@ -307,6 +313,7 @@ CommandsRegistry.registerCommand(CVIZ_BAR_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'bar',
 	);
 });
@@ -327,6 +334,7 @@ CommandsRegistry.registerCommand(CVIZ_HISTOGRAM_ID, (accessor: ServicesAccessor)
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'histogram',
 	);
 });
@@ -347,6 +355,7 @@ CommandsRegistry.registerCommand(CVIZ_BOX_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'box',
 	);
 });
@@ -367,6 +376,7 @@ CommandsRegistry.registerCommand(CVIZ_VIOLIN_ID, (accessor: ServicesAccessor) =>
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'violin',
 	);
 });
@@ -387,6 +397,7 @@ CommandsRegistry.registerCommand(CVIZ_PIE_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'pie',
 	);
 });
@@ -407,6 +418,7 @@ CommandsRegistry.registerCommand(CVIZ_LINE_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'line',
 	);
 });
@@ -427,6 +439,7 @@ CommandsRegistry.registerCommand(DCMP_ECDF_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'ecdf',
 	);
 });
@@ -447,6 +460,7 @@ CommandsRegistry.registerCommand(DCMP_QQ_ID, (accessor: ServicesAccessor) => {
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'qq',
 	);
 });
@@ -467,6 +481,7 @@ CommandsRegistry.registerCommand(DCMP_MARGINAL_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'marginal',
 	);
 });
@@ -487,6 +502,7 @@ CommandsRegistry.registerCommand(DCMP_CORRELOGRAM_ID, (accessor: ServicesAccesso
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'correlogram',
 	);
 });
@@ -507,6 +523,7 @@ CommandsRegistry.registerCommand(MVIZ_CORNER_ID, (accessor: ServicesAccessor) =>
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'corner',
 	);
 });
@@ -527,6 +544,7 @@ CommandsRegistry.registerCommand(MVIZ_PARALLEL_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'parallel',
 	);
 });
@@ -547,6 +565,7 @@ CommandsRegistry.registerCommand(MVIZ_BUBBLE_ID, (accessor: ServicesAccessor) =>
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'bubble',
 	);
 });
@@ -567,6 +586,7 @@ CommandsRegistry.registerCommand(MVIZ_HEATMAP_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'heatmap',
 	);
 });
@@ -587,6 +607,7 @@ CommandsRegistry.registerCommand(CPVIZ_MOSAIC_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'mosaic',
 	);
 });
@@ -607,6 +628,7 @@ CommandsRegistry.registerCommand(CPVIZ_NIGHTINGALE_ID, (accessor: ServicesAccess
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'nightingale',
 	);
 });
@@ -627,6 +649,7 @@ CommandsRegistry.registerCommand(CPVIZ_WATERFALL_ID, (accessor: ServicesAccessor
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'waterfall',
 	);
 });
@@ -647,6 +670,7 @@ CommandsRegistry.registerCommand(CPVIZ_TREEMAP_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'treemap',
 	);
 });
@@ -667,6 +691,7 @@ CommandsRegistry.registerCommand(CPVIZ_SANKEY_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'sankey',
 	);
 });
@@ -687,6 +712,7 @@ CommandsRegistry.registerCommand(GSVIZ_NETWORK_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'network',
 	);
 });
@@ -707,6 +733,7 @@ CommandsRegistry.registerCommand(GSVIZ_TREE_ID, (accessor: ServicesAccessor) => 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'tree',
 	);
 });
@@ -727,6 +754,7 @@ CommandsRegistry.registerCommand(GSVIZ_CHOROPLETH_ID, (accessor: ServicesAccesso
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'choropleth',
 	);
 });
@@ -747,6 +775,7 @@ CommandsRegistry.registerCommand(GSVIZ_VORONOI_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'voronoi',
 	);
 });
@@ -767,6 +796,7 @@ CommandsRegistry.registerCommand(SFVIZ_CONTOUR_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'contour',
 	);
 });
@@ -787,6 +817,7 @@ CommandsRegistry.registerCommand(SFVIZ_CONTOUR3D_ID, (accessor: ServicesAccessor
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'contour3d',
 	);
 });
@@ -807,6 +838,7 @@ CommandsRegistry.registerCommand(SFVIZ_SURFACE_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'surface',
 	);
 });
@@ -827,6 +859,7 @@ CommandsRegistry.registerCommand(SFVIZ_VOLUME_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'volume',
 	);
 });
@@ -847,6 +880,7 @@ CommandsRegistry.registerCommand(SFVIZ_PHASE_ID, (accessor: ServicesAccessor) =>
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'phase',
 	);
 });
@@ -867,6 +901,7 @@ CommandsRegistry.registerCommand(SFVIZ_MESH_ID, (accessor: ServicesAccessor) => 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'mesh',
 	);
 });
@@ -887,6 +922,7 @@ CommandsRegistry.registerCommand(SFVIZ_VOXELS_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'voxels',
 	);
 });
@@ -907,6 +943,7 @@ CommandsRegistry.registerCommand(TSVIZ_TSPLOT_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'tsplot',
 	);
 });
@@ -928,6 +965,7 @@ CommandsRegistry.registerCommand(TSVIZ_RIBBON_ID, (accessor: ServicesAccessor) =
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'ribbon',
 	);
 });
@@ -948,6 +986,7 @@ CommandsRegistry.registerCommand(TSVIZ_STACKED_ID, (accessor: ServicesAccessor) 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'stacked',
 	);
 });
@@ -968,6 +1007,7 @@ CommandsRegistry.registerCommand(TSVIZ_OHLC_ID, (accessor: ServicesAccessor) => 
 		accessor.get(IFileService),
 		accessor.get(IPathService),
 		accessor.get(IWorkspaceContextService),
+		accessor.get(IStorageService),
 		'ohlc',
 	);
 });

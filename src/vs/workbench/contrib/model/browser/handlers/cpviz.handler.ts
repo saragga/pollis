@@ -3,6 +3,8 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { createOwnJuliaEnvironment } from './juliaEnvironments.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -45,6 +47,7 @@ export function registerCpvizWebviewHandlers(
 	fileService: IFileService,
 	pathService: IPathService,
 	workspaceContextService: IWorkspaceContextService,
+	storageService: IStorageService,
 	initialModel?: string,
 ): DisposableStore {
 	const disposables = new DisposableStore();
@@ -60,7 +63,9 @@ export function registerCpvizWebviewHandlers(
 		for (const t of Object.keys(lastCode)) { void postColorized(lastCode[t], t); }
 	}));
 	const cpvizData = metadata.cpviz;
-	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, cpvizData.packages, [], fileService, pathService, commandService, workspaceContextService);
+	// The Julia environment its code runs in, chosen on its Julia Environment line, whose packages Powered by checks
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'cpviz', webviewInput.getName(), storageService, commandService, () => void pkgStatus.postStatus());
+	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, cpvizData.packages, [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, 'cpviz', fileService, pathService, notificationService);
 	createReplRunsWiring(webviewInput.webview, disposables, commandService);
 	createCustomCopyWiring(webviewInput.webview, disposables, cpvizData.wikis, cpvizData.notebooks, fileService, pathService, editorService, commandService, notificationService);
@@ -117,7 +122,7 @@ export function registerCpvizWebviewHandlers(
 					};
 					await editorService.openEditor(input);
 				} else if (msg.target === 'juliaRepl') {
-					if (!await sendToJuliaRepl(code, commandService)) { break; }
+					if (!await sendToJuliaRepl(code, commandService, juliaEnvironment.request())) { break; }
 				} else if (msg.target === 'notebook') {
 					const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
 					const notebook = ref.object.notebook;

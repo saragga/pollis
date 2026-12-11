@@ -119,6 +119,8 @@ export async function openInBrowser(url: string, commandService: ICommandService
 export interface IJuliaPackageStatus {
 	readonly name: string;
 	readonly installed: boolean;
+	/** For a package not in the environment: whether a version of it is already on this computer (`~/.julia/packages`), so that adding it need not download it. */
+	readonly downloaded?: boolean;
 }
 
 /** The levels of the Julia environments a panel can run its code in besides the shared one: its own, its submenu's and its toolbox's. */
@@ -137,6 +139,8 @@ export interface IJuliaEnvironmentRequest {
 	readonly label?: string;
 	/** What the status bar shows on hover: the environment's path in the menus, and what it is. */
 	readonly tooltip?: string;
+	/** The path in the menus of what the environment belongs to, as `Transcription > Transcribe a Document`: the panel, the submenu or the toolbox. */
+	readonly path?: string;
 }
 
 /** The folder of the Julia environment of `request` and its name; undefined for the shared environment, or when the Julia extension cannot say. */
@@ -146,9 +150,18 @@ async function environmentFolder(request: IJuliaEnvironmentRequest | undefined, 
 	}
 	try {
 		const path = await commandService.executeCommand<string>('language-julia.pollisEnvironmentPath', request);
-		return path ? { folder: URI.file(path), label: request.label ?? request.key ?? '' } : undefined;
+		return path ? { folder: URI.file(path), label: environmentDescription(request.level, request.path ?? request.label ?? request.key ?? '') } : undefined;
 	} catch {
 		return undefined;
+	}
+}
+
+/** The Julia environment of a panel, a submenu or a toolbox, by its path in the menus, as the package indicator names it. */
+function environmentDescription(level: JuliaEnvironmentLevel, path: string): string {
+	switch (level) {
+		case 'panel': return localize('model.packages.panelEnvironment', "the Julia environment of {0}", path);
+		case 'submenu': return localize('model.packages.submenuEnvironment', "the Julia environment of the panels of {0}", path);
+		case 'toolbox': return localize('model.packages.toolboxEnvironment', "the Julia environment of the {0} toolbox", path);
 	}
 }
 
@@ -243,8 +256,22 @@ export async function checkJuliaPackagesInstalled(
 		}
 	} catch { /* unreadable — treat what was not found as not installed */ }
 
-	const statuses = packageNames.map(displayName => ({ name: displayName, installed: JULIA_STDLIBS.has(juliaPackageName(displayName)) || deps.has(juliaPackageName(displayName)) }));
+	// A package not in the environment may be on this computer already, in another environment's version: adding it then downloads nothing
+	const packagesRoot = URI.joinPath(pathService.userHome({ preferLocal: true }), '.julia', 'packages');
+	const statuses = await Promise.all(packageNames.map(async displayName => {
+		const installed = JULIA_STDLIBS.has(juliaPackageName(displayName)) || deps.has(juliaPackageName(displayName));
+		return installed ? { name: displayName, installed } : { name: displayName, installed, downloaded: await isDownloaded(URI.joinPath(packagesRoot, juliaPackageName(displayName)), fileService) };
+	}));
 	return { statuses, env };
+}
+
+/** Whether the folder of a package in `~/.julia/packages` holds at least one of its versions. */
+async function isDownloaded(folder: URI, fileService: IFileService): Promise<boolean> {
+	try {
+		return !!(await fileService.resolve(folder)).children?.some(child => child.isDirectory);
+	} catch {
+		return false;
+	}
 }
 
 /** The name (`vX.Y`) of the newest Julia environment in `root`, or `undefined` when there is none. */

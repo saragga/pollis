@@ -3,6 +3,8 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { createOwnJuliaEnvironment } from './juliaEnvironments.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
@@ -63,6 +65,7 @@ export function registerKgdsWebviewHandlers(
 	fileService: IFileService,
 	pathService: IPathService,
 	workspaceContextService: IWorkspaceContextService,
+	storageService: IStorageService,
 	secretStorageService: ISecretStorageService,
 	webviewService: IWebviewService,
 ): DisposableStore {
@@ -79,7 +82,9 @@ export function registerKgdsWebviewHandlers(
 		for (const t of Object.keys(lastCode)) { void postColorized(lastCode[t], t); }
 	}));
 	const kgdsData = metadata.kgds;
-	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, kgdsData.packages, [], fileService, pathService, commandService, workspaceContextService);
+	// The Julia environment its code runs in, chosen on its Julia Environment line, whose packages Powered by checks
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'kgds', webviewInput.getName(), storageService, commandService, () => void pkgStatus.postStatus());
+	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, kgdsData.packages, [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, 'kgds', fileService, pathService, notificationService);
 	createCustomCopyWiring(webviewInput.webview, disposables, kgdsData.wikis, kgdsData.notebooks, fileService, pathService, editorService, commandService, notificationService);
 	createReferenceWiring(webviewInput.webview, disposables, 'kgds', kgdsData.references, fileService, pathService, commandService, notificationService);
@@ -135,7 +140,7 @@ export function registerKgdsWebviewHandlers(
 				} else if (msg.target === 'juliaRepl') {
 					// Inject the Kaggle credentials as session env vars so they never land in a saved file.
 					const prefix = await apiKey.replPrefix(msg.target);
-					if (!await sendToJuliaRepl(prefix + code, commandService)) { break; }
+					if (!await sendToJuliaRepl(prefix + code, commandService, juliaEnvironment.request())) { break; }
 				} else if (msg.target === 'notebook') {
 					const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
 					const notebook = ref.object.notebook;

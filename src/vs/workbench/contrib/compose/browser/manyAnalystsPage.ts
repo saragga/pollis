@@ -25,6 +25,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
@@ -316,6 +317,8 @@ async function openManyAnalystsPage(accessor: ServicesAccessor): Promise<void> {
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'manyAnalysts', title, MANYANALYSTS_METADATA.manyAnalysts, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'manyAnalysts', title, storageService, commandService);
 
 	/** The study shown in steps 3 and 4, once started or opened; its folder is watched. */
 	let current: IStudy | undefined;
@@ -621,7 +624,7 @@ async function openManyAnalystsPage(accessor: ServicesAccessor): Promise<void> {
 				watch(undefined);
 				await sendState();
 			} else if (message.command === 'collect' && current) {
-				await sendToJuliaRepl(collectCode(current, current.analysts.length), commandService);
+				await sendToJuliaRepl(collectCode(current, current.analysts.length), commandService, juliaEnvironment.request());
 				post({ command: 'collecting' });
 			} else if (message.command === 'open' && hasKey(message, { analyst: true, what: true }) && Number.isInteger(message.analyst) && ['report', 'code', 'terminal', 'log', 'stop'].includes(message.what)) {
 				await openFile(message.analyst, message.what);

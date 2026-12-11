@@ -24,6 +24,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { AGENTFORECASTING_METADATA } from '../../model/browser/webviews/agentForecasting.data.js';
@@ -457,6 +458,8 @@ async function openAgentForecastingPage(accessor: ServicesAccessor): Promise<voi
 	const post = (message: object) => webviewInput.webview.postMessage(message);
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'agentForecasting', title, AGENTFORECASTING_METADATA.agentForecasting, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	// The Julia environment its code runs in, chosen on its Julia Environment line
+	const juliaEnvironment = createOwnJuliaEnvironment(webviewInput.webview, disposables, 'agentForecasting', title, storageService, commandService);
 
 	/** The study shown in steps 2 to 4, once prepared or opened; its folders are watched. */
 	let current: IStudy | undefined;
@@ -556,7 +559,7 @@ async function openAgentForecastingPage(accessor: ServicesAccessor): Promise<voi
 		const study: IStudy = { ...inputs, folder: joinPath(root, inputs.name), created: new Date().toISOString().slice(0, 16).replace('T', ' '), agents: [] };
 		await fileService.writeFile(joinPath(study.folder, STUDY_FILE), VSBuffer.fromString(studyToml(study)));
 		watch(study);
-		await sendToJuliaRepl(prepareCode(study), commandService);
+		await sendToJuliaRepl(prepareCode(study), commandService, juliaEnvironment.request());
 		post({ command: 'sent', step: 'prepare' });
 		await sendState();
 	};
@@ -646,7 +649,7 @@ async function openAgentForecastingPage(accessor: ServicesAccessor): Promise<voi
 			return;
 		}
 		await fileService.writeFile(joinPath(study.folder, SCORE_FILE), VSBuffer.fromString(scoreCode()));
-		await sendToJuliaRepl(runScoreCode(study), commandService);
+		await sendToJuliaRepl(runScoreCode(study), commandService, juliaEnvironment.request());
 		post({ command: 'sent', step: 'score' });
 	};
 

@@ -28,7 +28,7 @@ import { IRequestService } from '../../../../../platform/request/common/request.
 import { IDatabaseConnectionsService } from '../../../databases/common/databaseConnections.js';
 import { registerScaffoldWebviewHandlers } from '../handlers/scaffold.handler.js';
 import { IApiKeyProvider } from '../handlers/model.handler.js';
-import { IPanelEnvironments } from '../handlers/juliaEnvironments.js';
+import { IPanelEnvironments, runningPanelEnvironments } from '../handlers/juliaEnvironments.js';
 
 /** A panel built on the shared scaffold. */
 export interface IScaffoldPanel {
@@ -40,7 +40,10 @@ export interface IScaffoldPanel {
 	readonly html: () => string;
 	/** Credentials the panel's code needs (an API key, a contact): kept in Secret Storage and set as environment variables in the Julia REPL. */
 	readonly apiKey?: IApiKeyProvider;
-	/** The Julia environments its code can run in besides the shared one, chosen on its Julia Environment line: its own, and those of its submenu and its toolbox, when given. Without them, it runs in the shared one. */
+	/**
+	 * The Julia environments its code can run in besides the shared one, chosen on its Julia Environment line: its own, and
+	 * those of its submenu and its toolbox. Without them, those of the menu item that opens it, as the menus place it.
+	 */
 	readonly environments?: IPanelEnvironments;
 }
 
@@ -52,6 +55,8 @@ const lastOpened = new Map<string, WebviewInput>();
  * the panel of the same id opened last, when it is still open, is shown with them set.
  */
 export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffoldPanel, initialModel?: string, initialInputs?: Readonly<Record<string, string>>): void {
+	// Read while the command that opens the panel runs, from the place of its menu item
+	const environments = panel.environments ?? runningPanelEnvironments(panel.title);
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const open = lastOpened.get(panel.id);
 	if (initialInputs && open && !open.isDisposed()) {
@@ -109,6 +114,6 @@ export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffold
 		accessor.get(IDatabaseConnectionsService),
 		panel.apiKey,
 		initialInputs,
-		panel.environments,
+		environments,
 	);
 }
