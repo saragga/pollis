@@ -296,6 +296,11 @@ export function createJuliaEnvironmentWiring(
 	return { request, post, choose, restart: moveRepl };
 }
 
+/** A message of a page, as the Julia Environment line reads it: its command, and the value of a choice. */
+function isEnvironmentMessage(message: unknown): message is { readonly command?: unknown; readonly value?: unknown } {
+	return typeof message === 'object' && message !== null;
+}
+
 /**
  * The Julia Environment line of a page or a panel with a handler of its own whose code runs in the Julia REPL: its
  * environments those of the menu item that opens it, so made while the command that opens it runs; the choices of the
@@ -313,10 +318,10 @@ export function createOwnJuliaEnvironment(
 	const wiring = createJuliaEnvironmentWiring(webview, disposables, panelId, panelTitle, runningPanelEnvironments(panelTitle), storageService, commandService, onChange);
 	disposables.add(disposableTimeout(() => wiring.post(), 0));
 	disposables.add(webview.onMessage(({ message }) => {
-		if (typeof message === 'object' && message !== null && 'command' in message && message.command === 'chooseJuliaEnvironment' && 'value' in message) {
+		if (isEnvironmentMessage(message) && message.command === 'chooseJuliaEnvironment') {
 			void wiring.choose(message.value);
 		}
-		if (typeof message === 'object' && message !== null && 'command' in message && message.command === 'restartJuliaEnvironment') {
+		if (isEnvironmentMessage(message) && message.command === 'restartJuliaEnvironment') {
 			void wiring.restart();
 		}
 	}));
