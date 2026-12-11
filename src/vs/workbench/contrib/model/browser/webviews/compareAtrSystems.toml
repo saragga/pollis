@@ -18,7 +18,7 @@ intro = "Other automatic text recognition (ATR) systems on the pages Transcribe 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.47"
+minimum = "0.1.49"
 
 [[wikis]]
 name = "Overview"

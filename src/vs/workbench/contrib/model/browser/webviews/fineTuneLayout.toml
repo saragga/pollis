@@ -17,7 +17,7 @@ intro = "Fine-tuning a line detection model trains a segmentation model further 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.40"
+minimum = "0.1.49"
 
 [[wikis]]
 name = "Overview"

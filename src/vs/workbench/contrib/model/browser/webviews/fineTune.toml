@@ -17,7 +17,7 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.40"
+minimum = "0.1.49"
 
 [[wikis]]
 name = "Overview"
