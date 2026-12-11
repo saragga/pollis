@@ -82,8 +82,10 @@ let
     # Otherwise, the packages of the REPL's environments that are stale are compiled in the background (after the
     # install, when there is one).
     @async try
-        if isdefined(Main, :PollisDB) && Base.invokelatest(Main.PollisDB.needs_install)
-            VSCodeServer.JSONRPC.send_notification(VSCodeServer.conn_endpoint[], "pollis/installdb", nothing)
+        reasons = isdefined(Main, :PollisDB) ? Base.invokelatest(Main.PollisDB.install_reasons) : String[]
+        if !isempty(reasons)
+            # The reasons, for the terminal of the install to say why it runs
+            VSCodeServer.JSONRPC.send_notification(VSCodeServer.conn_endpoint[], "pollis/installdb", Dict("reasons" => reasons))
         else
             VSCodeServer.JSONRPC.send_notification(VSCodeServer.conn_endpoint[], "pollis/precompile", nothing)
         end

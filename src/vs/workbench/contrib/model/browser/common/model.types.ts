@@ -539,8 +539,8 @@ export interface IModelStep {
 	readonly when?: string;
 	/**
 	 * Of a step always on the page: the condition on the inputs (`id=a|b`, several joined by `&`) under which the
-	 * flowchart chooses it for Run, outlined in blue, and greys it with its sub-steps while it does not hold, a line
-	 * going around it: as the Layout Phase, chosen with a layout model and greyed without one.
+	 * flowchart chooses it for Run, outlined in blue, and leaves it out, as any step not chosen, while it does not
+	 * hold: as the Layout Phase, chosen with a layout model and left out without one.
 	 */
 	readonly chosenWhen?: string;
 	/**

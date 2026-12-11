@@ -4,9 +4,11 @@
 // Pollis: the Julia environment a panel's code runs in, chosen on the panel (the Julia Environment line below Powered by):
 // one of the panel's own, one the panels of its submenu share, one the panels of its toolbox share, or the shared
 // environment, as before. Each is a folder of ~/.pollis/julia, one for each minor version of Julia, which Pollis.packages
-// fills with the packages of the panels that run in it, and nothing else. The REPL runs in one environment at a time: the
+// fills with the packages of the panels that run in it, and nothing else; that of a submenu or a toolbox also takes, as the
+// REPL moves to it, those of the environments of its panels. The REPL runs in one environment at a time: the
 // panel in focus sets it while the REPL is not running or has run nothing yet; a REPL that has run code in another is
 // restarted, when the user agrees, only when the panel runs its code, its choice changes or the user asks on the panel.
+import child_process from 'node:child_process'
 import { promises as fs } from 'fs'
 import * as os from 'os'
 import * as path from 'path'
@@ -14,6 +16,9 @@ import * as vscode from 'vscode'
 import { ExecutableFeature, JuliaNotFoundError } from './executables'
 import * as jlpkgenv from './jlpkgenv'
 import { registerCommand } from './utils'
+import { promisify } from 'node:util'
+
+const execFile = promisify(child_process.execFile)
 
 /** The folder of ~/.pollis/julia of the environments of each level. */
 const LEVEL_FOLDERS = { panel: 'panels', submenu: 'submenus', toolbox: 'toolboxes' } as const
@@ -28,6 +33,8 @@ interface EnvironmentRequest {
     key?: string
     label?: string
     tooltip?: string
+    /** Of a submenu or a toolbox: the keys of its panels, whose environments it takes the packages of. */
+    members?: string[]
 }
 
 /** The REPL, as this file needs it. */
@@ -61,6 +68,36 @@ function notifyPanels(): void {
 
 let g_executableFeature: ExecutableFeature
 
+/** merge_environments.jl, of the scripts of the extension. */
+let g_mergeScript: string
+
+/**
+ * Fill the environment of a submenu or a toolbox, the folder `folder`, with the packages of the environments of its
+ * panels (`request.members`), at the versions they have there (merge_environments.jl): a REPL that starts in it then
+ * loads what its panels have in their own. A failure leaves the environment as it was, for Add to Environment to fill.
+ */
+async function mergeMembers(folder: string, request: EnvironmentRequest): Promise<void> {
+    if (request.level === 'panel' || !request.members?.length) {
+        return
+    }
+    const members: string[] = []
+    for (const key of request.members) {
+        const member = await environmentPath({ panel: request.panel, level: 'panel', key })
+        if (member) {
+            members.push(member)
+        }
+    }
+    if (!members.length) {
+        return
+    }
+    try {
+        const julia = await g_executableFeature.getExecutable()
+        await execFile(julia.command, [...julia.args, '--startup-file=no', '--history-file=no', g_mergeScript, folder, ...members])
+    } catch (err) {
+        console.warn('Pollis: the environments of the panels could not be merged', err)
+    }
+}
+
 /** The folder of the environment of `request`, for the Julia the REPL starts; undefined for the shared environment, or when Julia is not installed. */
 async function environmentPath(request: EnvironmentRequest): Promise<string | undefined> {
     if (!request.level || !(request.level in LEVEL_FOLDERS) || !request.key || !/^[A-Za-z0-9_-]+$/.test(request.key)) {
@@ -92,6 +129,10 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest, ask = tru
     const target = folder ? { path: folder, label: request.label || request.key, tooltip: request.tooltip } : undefined
     const current = jlpkgenv.pollisEnvironment()
     if (current?.path === target?.path) {
+        // A REPL about to start in it, as a panel runs its code: started with the packages of the panels as they are now
+        if (target && ask && !repl.isConnected()) {
+            await mergeMembers(target.path, request)
+        }
         return true
     }
     // A REPL that has run nothing yet restarts in the panel's environment without asking: it holds nothing to lose
@@ -124,6 +165,7 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest, ask = tru
                 throw err
             }
         }
+        await mergeMembers(target.path, request)
     }
     await jlpkgenv.setPollisEnvironment(target)
     notifyPanels()
@@ -143,6 +185,7 @@ async function environmentState(repl: Repl, request: EnvironmentRequest): Promis
 /** Register the commands by which a panel runs in its environment and reads which packages it holds. */
 export function activatePollisEnvironments(context: vscode.ExtensionContext, executableFeature: ExecutableFeature, repl: Repl) {
     g_executableFeature = executableFeature
+    g_mergeScript = path.join(context.extensionPath, 'scripts', 'terminalserver', 'merge_environments.jl')
     context.subscriptions.push(
         registerCommand('language-julia.pollisUseEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request)),
         registerCommand('language-julia.pollisFocusEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request, false)),

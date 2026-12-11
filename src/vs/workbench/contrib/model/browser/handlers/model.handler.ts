@@ -141,6 +141,8 @@ export interface IJuliaEnvironmentRequest {
 	readonly tooltip?: string;
 	/** The path in the menus of what the environment belongs to, as `Transcription > Transcribe a Document`: the panel, the submenu or the toolbox. */
 	readonly path?: string;
+	/** Of a submenu or a toolbox: the ids of its panels opened on this computer, whose environments it takes the packages of. */
+	readonly members?: readonly string[];
 }
 
 /** The folder of the Julia environment of `request` and its name; undefined for the shared environment, or when the Julia extension cannot say. */

@@ -144,6 +144,21 @@ function choiceKey(panelId: string): string {
 	return `pollis.juliaEnvironment.${panelId}`;
 }
 
+/** The storage key of the ids of the panels of a submenu or a toolbox opened on this computer. */
+function membersKey(level: JuliaEnvironmentLevel, key: string): string {
+	return `pollis.juliaEnvironment.members.${level}.${key}`;
+}
+
+/** The ids of the panels of a submenu or a toolbox opened on this computer, as `storageService` keeps them. */
+function storedMembers(storageService: IStorageService, level: JuliaEnvironmentLevel, key: string): string[] {
+	try {
+		const stored: unknown = JSON.parse(storageService.get(membersKey(level, key), StorageScope.PROFILE, '[]'));
+		return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [];
+	} catch {
+		return [];
+	}
+}
+
 /**
  * The Julia Environment line of a panel, by which its code runs in an environment of its own, of its submenu or of its
  * toolbox, as `environments` gives them, or in the shared one. The panel in focus sets the REPL's environment while the
@@ -175,7 +190,7 @@ export function createJuliaEnvironmentWiring(
 		choices.push({
 			value: 'submenu',
 			label: localize('juliaEnvironment.submenu', "Submenu"),
-			tooltip: localize('juliaEnvironment.submenuTooltip', "The packages of the panels of {0} that run in it, in a Julia environment they share.", submenu.path),
+			tooltip: localize('juliaEnvironment.submenuTooltip', "The packages of the panels of {0}, those of their own environments included, in a Julia environment they share.", submenu.path),
 			request: { panel: panelTitle, level: 'submenu', key: submenu.key, label: submenu.name, path: submenu.path, tooltip: localize('juliaEnvironment.submenuHover', "{0}: the Julia environment its panels share. Click to choose another environment.", submenu.path) },
 		});
 	}
@@ -183,7 +198,7 @@ export function createJuliaEnvironmentWiring(
 		choices.push({
 			value: 'toolbox',
 			label: localize('juliaEnvironment.toolbox', "Toolbox"),
-			tooltip: localize('juliaEnvironment.toolboxTooltip', "The packages of the panels of {0} that run in it, in a Julia environment they share.", toolbox.name),
+			tooltip: localize('juliaEnvironment.toolboxTooltip', "The packages of the panels of {0}, those of their own environments included, in a Julia environment they share.", toolbox.name),
 			request: { panel: panelTitle, level: 'toolbox', key: toolbox.key, label: toolbox.name, path: toolbox.name, tooltip: localize('juliaEnvironment.toolboxHover', "The {0} toolbox: the Julia environment its panels share. Click to choose another environment.", toolbox.name) },
 		});
 	}
@@ -193,11 +208,21 @@ export function createJuliaEnvironmentWiring(
 		tooltip: localize('juliaEnvironment.sharedTooltip', "Your shared Julia environment, which every panel runs in unless it chooses another."),
 		request: { panel: panelTitle },
 	});
+	// The panel among those of its submenu and its toolbox, whose environments take the packages of its own as the REPL moves to them
+	for (const [level, group] of [['submenu', submenu], ['toolbox', toolbox]] as const) {
+		const members = group ? storedMembers(storageService, level, group.key) : [];
+		if (group && !members.includes(panelId)) {
+			storageService.store(membersKey(level, group.key), JSON.stringify([...members, panelId]), StorageScope.PROFILE, StorageTarget.MACHINE);
+		}
+	}
 	const chosen = (): EnvironmentChoice => {
 		const stored = storageService.get(choiceKey(panelId), StorageScope.PROFILE);
 		return choices.some(choice => choice.value === stored) ? stored as EnvironmentChoice : 'shared';
 	};
-	const request = (): IJuliaEnvironmentRequest => choices.find(choice => choice.value === chosen())?.request ?? { panel: panelTitle };
+	const request = (): IJuliaEnvironmentRequest => {
+		const found = choices.find(choice => choice.value === chosen())?.request ?? { panel: panelTitle };
+		return (found.level === 'submenu' || found.level === 'toolbox') && found.key ? { ...found, members: storedMembers(storageService, found.level, found.key) } : found;
+	};
 	// Whether the REPL runs in another environment than the panel's: a mark on the line, which says where it runs
 	const postState = async (): Promise<void> => {
 		let state: IReplEnvironmentState | undefined;
@@ -229,8 +254,9 @@ export function createJuliaEnvironmentWiring(
 	};
 	disposables.add(webview.onDidFocus(() => void focus()));
 	disposables.add(onDidChangeReplEnvironment.event(() => void postState()));
-	const post = (): void => {
-		void postState();
+	// The switch; with the REPL's state, except as the choice changes, when the state comes once the REPL has moved or
+	// been left as it is, not before, while it still runs in the environment chosen before
+	const postChoices = (): void => {
 		webview.postMessage({
 			command: 'juliaEnvironments',
 			label: localize('juliaEnvironment.label', "Julia Environment:"),
@@ -239,16 +265,21 @@ export function createJuliaEnvironmentWiring(
 			chosen: chosen(),
 		});
 	};
+	const post = (): void => {
+		void postState();
+		postChoices();
+	};
 	const choose = async (value: unknown): Promise<void> => {
 		const choice = choices.find(c => c.value === value);
 		if (!choice || choice.value === chosen()) {
 			return;
 		}
 		storageService.store(choiceKey(panelId), choice.value, StorageScope.PROFILE, StorageTarget.USER);
-		post();
-		onChange();
-		// Moved at once when the REPL is not running or has run nothing yet, or when the user agrees to restart it; otherwise at the next run
+		postChoices();
+		// Moved at once when the REPL is not running or has run nothing yet, or when the user agrees to restart it; otherwise at
+		// the next run. The packages checked after, the environment of a submenu or a toolbox having taken those of its panels
 		await moveRepl();
+		onChange();
 	};
 	const moveRepl = async (): Promise<void> => {
 		try {

@@ -653,7 +653,7 @@ const notifyTypeOpenFile = new rpc.NotificationType<{ path: string; line: number
 )
 const notifyTypeCheckRevise = new rpc.NotificationType<boolean>('norevise')
 // POLLIS: the REPL reports that the packages of the built-in database are missing, or that the PollisDatasets have new data.
-const notifyTypeInstallPollisDB = new rpc.NotificationType<void>('pollis/installdb')
+const notifyTypeInstallPollisDB = new rpc.NotificationType<{ reasons?: string[] } | null>('pollis/installdb')
 // POLLIS: the REPL reports that nothing needs installing, so that its packages can be compiled in the background.
 const notifyTypePrecompile = new rpc.NotificationType<void>('pollis/precompile')
 
@@ -1407,7 +1407,7 @@ export function activate(
                 connection.onNotification(notifyTypeCheckRevise, (hasRevise: boolean) =>
                     checkRevise(hasRevise, juliaExecutable)
                 )
-                connection.onNotification(notifyTypeInstallPollisDB, () => installPollisDB(juliaExecutable))
+                connection.onNotification(notifyTypeInstallPollisDB, params => installPollisDB(juliaExecutable, params?.reasons ?? []))
                 connection.onNotification(notifyTypePrecompile, () => precompileREPLPackages(juliaExecutable))
                 connection.onNotification(notifyTypeOpenFile, ({ path, line, preserveFocus }) =>
                     openFile(path, line, undefined, preserveFocus)
@@ -1673,7 +1673,8 @@ function checkRevise(hasRevise: boolean, juliaExecutable: JuliaExecutable) {
 // installed: in a terminal of its own, so that the REPL never waits for Pkg. Without asking, since Pollis needs
 // them; the terminal is shown without taking the focus, and closes when the install succeeds.
 let g_installingPollisDB = false
-async function installPollisDB(juliaExecutable: JuliaExecutable) {
+/** Run install_pollisdb.jl in a terminal of its own, which prints first the `reasons` the REPL found for it at its start. */
+async function installPollisDB(juliaExecutable: JuliaExecutable, reasons: readonly string[]) {
     if (g_installingPollisDB) {
         return
     }
@@ -1688,7 +1689,7 @@ async function installPollisDB(juliaExecutable: JuliaExecutable) {
         script,
     ], {
         echoMessage: false,
-        env: getCustomEnvironmentVariables(),
+        env: { ...getCustomEnvironmentVariables(), POLLIS_INSTALL_REASONS: reasons.join('\n') },
         onExitMessage(exitCode) {
             if (exitCode === 0) {
                 return

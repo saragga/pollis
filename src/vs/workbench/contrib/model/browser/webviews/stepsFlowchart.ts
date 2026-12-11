@@ -183,12 +183,6 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		}
 		over(index, last, ` data-step-unless="${esc(step.when)}"`);
 	});
-	// Around each step chosen only while a condition holds, while it does not
-	steps.forEach((step, index) => {
-		if (step.chosenWhen) {
-			over(index, index, ` data-step-unless="${esc(step.chosenWhen)}"`);
-		}
-	});
 
 	// The ways around steps that a sub-step makes unneeded, over them from the step before them to the sub-step's step,
 	// named over them by a link that opens the sub-step; drawn while the sub-step is on the page and the way is open
@@ -228,7 +222,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 				const open = localize('stepsFlowchart.openSubstep', "Open Step {0}.{1}, {2}", index + 1, numbers[subIndex], substep.title);
 				const [number, ...rest] = lines[0].split(' ');
 				// Under a step chosen only while a condition holds, its sub-steps on the page under that condition stay
-				// listed, greyed with the step while it does not hold
+				// listed, greyed as Run leaves them out while it does not hold
 				const substepWhen = step.chosenWhen && substep.when === step.chosenWhen ? undefined : substep.when;
 				substeps.push(`<g class="flow-sub" data-column="${index}" data-y="${y}" data-height="${itemHeight}" data-step="step-${index + 1}" data-substep="${esc(keys.substep(step, substep))}" data-label="${esc(`${index + 1}.${numbers[subIndex]} ${substep.title}`)}"${whenAttribute(conditions(step.when, substepWhen))} role="link" tabindex="0" aria-label="${esc(open)}"><title>${esc(open)}</title>`
 					+ `<g class="flow-mark" transform="translate(${left + 1} ${y + 1})"><path class="flow-tick" d="M 1.5 5.5 L 4 8 L 8.5 2.5"/><path class="flow-cross" d="M 2 2 L 8 8 M 8 2 L 2 8"/><path class="flow-turn" d="M 5 1 A 4 4 0 1 1 1 5"/></g>`

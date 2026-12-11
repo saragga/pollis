@@ -2637,11 +2637,34 @@ PollisReferences or PollisBenchmarks, is not made yet, or PollisReferences is ol
 PollisBenchmarks than PollisBenchmarks.jl. The REPL asks at start, and when it does, Pollis runs `install_pollisdb.jl` in a terminal of
 its own, as it installs Revise, so the REPL never waits for Pkg.
 """
-function needs_install()
+needs_install() = !isempty(install_reasons())
+
+"""
+    install_reasons()
+
+Why `install_pollisdb.jl` has to run, one sentence for each reason, which its terminal prints first; empty when it
+has nothing to do.
+"""
+function install_reasons()
     todo = pending()
-    return !isempty(todo.missing_packages) || any(d -> d.missing || d.outdated, todo.data) || todo.registry_duckdb ||
-        !isfile(DATASETS_DB) || !isfile(RSS_DB) || !isfile(JOURNALS_DB) || journals_outdated() || britannica_outdated() || larousse_outdated() || package_data_uncopied() || references_outdated() ||
-        benchmarks_outdated() || competitions_outdated()
+    reasons = String[]
+    isempty(todo.missing_packages) || push!(reasons, "$(join(todo.missing_packages, ", ")) not installed")
+    for d in todo.data
+        d.missing && push!(reasons, "$(d.pkg.name) not installed")
+        d.outdated && push!(reasons, "$(d.pkg.name) has a newer commit on GitHub ($(first(d.latest, 7))) than the one installed")
+    end
+    todo.registry_duckdb && push!(reasons, "DuckDB installed from the registry, in place of the fork that uses the DuckDB engine of Pollis")
+    for (database, name) in ((DATASETS_DB, "PollisDatasets"), (RSS_DB, "PollisRSS"), (JOURNALS_DB, "PollisJournals"))
+        isfile(database) || push!(reasons, "the database $name not made yet")
+    end
+    isfile(JOURNALS_DB) && journals_outdated() && push!(reasons, "PollisJournals.jl, or the SQL of its database, changed since the database PollisJournals was made")
+    britannica_outdated() && push!(reasons, "the database PollisBritannica missing, or older than PollisBritannica.jl")
+    larousse_outdated() && push!(reasons, "the database PollisLarousse missing, or older than PollisLarousse.jl")
+    package_data_uncopied() && push!(reasons, "the data of PollisReferences.jl or PollisRSS.jl not yet copied where Pollis reads it")
+    references_outdated() && push!(reasons, "the database PollisReferences missing, or older than the references of this Pollis ($(joinpath(REFERENCES_HOME, "pollis.json"))), those of PollisReferences.jl, or its SQL")
+    benchmarks_outdated() && push!(reasons, "the database PollisBenchmarks missing, or older than PollisBenchmarks.jl")
+    competitions_outdated() && push!(reasons, "the database PollisCompetitions missing, or older than PollisCompetitions.jl or the competitions downloaded")
+    return reasons
 end
 
 """

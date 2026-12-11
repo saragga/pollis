@@ -171,12 +171,10 @@ export function stepCodeJs(): string {
 				// a step's box and its arrows are greyed instead
 				if (el.classList.contains('flow-box') || el.classList.contains('flow-fade')) { el.classList.toggle('flow-off', !shown); } else { el.toggleAttribute('hidden', !shown); }
 			});
-			// A step chosen for Run while a condition holds (chosenWhen): chosen, or left out and greyed, as the condition
-			// turns, a click choosing it or leaving it out in between
+			// A step chosen for Run while a condition holds (chosenWhen): chosen, or left out as any step not chosen, as the
+			// condition turns, a click choosing it or leaving it out in between
 			document.querySelectorAll('.steps-flow .flow-box[data-chosen-when]').forEach(function(el) {
 				var held = whenHolds({ dataset: { when: el.dataset.chosenWhen } });
-				el.classList.toggle('flow-off', !held);
-				document.querySelectorAll('.steps-flow .flow-sub[data-column="' + (Number(el.dataset.number) - 1) + '"]').forEach(function(item) { item.classList.toggle('flow-off', !held); });
 				if (el.dataset.chosenHeld === String(held)) { return; }
 				el.dataset.chosenHeld = String(held);
 				el.classList.toggle('flow-chosen', held);

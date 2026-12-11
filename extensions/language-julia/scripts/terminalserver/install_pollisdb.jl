@@ -8,6 +8,10 @@
 # PollisBenchmarks and PollisCompetitions (the catalogue of PollisCompetitions.jl and views over the competitions downloaded). Run by the Julia extension in a terminal of its own when the REPL reports that something is missing
 # (PollisDB.needs_install), as install_revise.jl is for Revise.
 include(joinpath(@__DIR__, "PollisDB.jl"))
+# Why it runs, as the REPL found at its start
+for reason in filter(!isempty, split(get(ENV, "POLLIS_INSTALL_REASONS", ""), '\n'))
+    println("Pollis: ", reason, ".")
+end
 PollisDB.install()
 PollisDB.catalogue()
 PollisDB.copy_package_data()

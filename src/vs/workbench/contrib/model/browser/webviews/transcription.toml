@@ -784,7 +784,7 @@ id = "layout"
 part = "Transcription"
 title = "Layout Phase"
 chosenWhen = "layoutModel=doclayout"
-intro = "A layout analysis model finds the regions of each page, its paragraphs, titles, tables, figures and formulas, each with its kind, and the order to read them in. Step 3 then puts the lines it finds in the reading order of the regions, or finds them region by region. It helps most on printed pages in columns, with notes, tables or formulas; a page of a manuscript in one block of writing gains little. Without a layout model, the step is greyed and Step 3 finds the lines on the whole page."
+intro = "A layout analysis model finds the regions of each page, its paragraphs, titles, tables, figures and formulas, each with its kind, and the order to read them in. Step 3 then puts the lines it finds in the reading order of the regions, or finds them region by region. It helps most on printed pages in columns, with notes, tables or formulas; a page of a manuscript in one block of writing gains little. Without a layout model, Run leaves the step out and Step 3 finds the lines on the whole page."
 cite = "CLZWZ...2026a"
 
 [[steps.badges]]
@@ -1527,10 +1527,10 @@ id = "lines"
 title = "Load the Lines"
 optional = true
 runAllAlways = true
-skips = ["segmentation"]
+skips = ["layout", "segmentation"]
 skipsLabel = "Loading the Lines of the Benchmark"
 skipsWhen = "benchmark=yes"
-intro = "The lines to read: those Step 3 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Step 3 is skipped."
+intro = "The lines to read: those Step 3 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Steps 2 and 3 are skipped."
 code = '''
 {{?lines=truth}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark, so no lines.")
 {{?lines=truth}}lines_files = layout_files(truth_path);  # its ALTO or PAGE files, which give the lines
@@ -1712,13 +1712,20 @@ show_transcription(pages, predictions)  # each page under its image's name, then
 '''
 
 [[steps.substeps]]
-id = "wordFrequencies"
-title = "Word Frequencies"
-intro = "The words of the text read, the most frequent first, each with how often it occurs. A word is a run of letters, digits and combining marks, in Unicode's NFC form; capitals count as small letters unless Case Sensitive is ticked."
+id = "textAnalysis"
+title = "Word Frequencies, Concordance and Least Confident Lines Analysis"
+intro = "Three looks into the text read: its words, the most frequent first, each with how often it occurs; every place the Word occurs, with the characters before and after it, its page and its line; and the lines the model was least sure of, the least first, those to check first."
 code = '''
-{{?wordsCase!=yes}}frequencies = word_frequencies(predictions);  # the most frequent first, capitals as small letters
-{{?wordsCase=yes}}frequencies = word_frequencies(predictions; fold_case = false);  # the most frequent first
+# The words of the text read, the most frequent first, each with how often it occurs
+{{?wordsCase!=yes}}frequencies = word_frequencies(predictions);  # capitals as small letters
+{{?wordsCase=yes}}frequencies = word_frequencies(predictions; fold_case = false);
 show_word_frequencies(frequencies; top = {{wordsTop}})
+# Every place the word occurs, with its context, its page and its line: a keyword in context
+found = concordance(pages, predictions, raw"{{concordanceWord}}"; width = {{concordanceWidth}});
+show_concordance(found)
+# The lines read with the least mean confidence of their characters, the least first
+uncertain = uncertain_lines(pages, predictions; top = {{uncertainTop}});
+show_uncertain_lines(uncertain)
 '''
 
 [[steps.substeps.inputs]]
@@ -1734,15 +1741,6 @@ kind = "checkbox"
 default = "no"
 tooltip = "Count a word with a capital apart from the same word in small letters."
 
-[[steps.substeps]]
-id = "concordance"
-title = "Concordance"
-intro = "Every place the word given occurs in the text read, with the words before and after it, its page and its line: a keyword in context. The lines of a page are joined by spaces, so the context runs across them."
-code = '''
-found = concordance(pages, predictions, raw"{{concordanceWord}}"; width = {{concordanceWidth}});  # each place, with its page and line
-show_concordance(found)
-'''
-
 [[steps.substeps.inputs]]
 id = "concordanceWord"
 label = "Word"
@@ -1754,15 +1752,6 @@ id = "concordanceWidth"
 label = "Context"
 tooltip = "How many characters of the text read to show before and after the word."
 default = "40"
-
-[[steps.substeps]]
-id = "uncertainLines"
-title = "Least Confident Lines"
-intro = "The lines the model was least sure of, the least first: the mean of its confidence in each character of a line, spaces left out. They are the lines to check first, and those worth transcribing by hand to train the model further."
-code = '''
-uncertain = uncertain_lines(pages, predictions; top = {{uncertainTop}});  # each with its page, line, confidence and text
-show_uncertain_lines(uncertain)
-'''
 
 [[steps.substeps.inputs]]
 id = "uncertainTop"
