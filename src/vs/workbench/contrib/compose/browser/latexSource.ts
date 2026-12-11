@@ -18,7 +18,7 @@ function isGzip(bytes: Uint8Array): boolean {
 }
 
 /** The bytes gzipped, unzipped, with the browser's DecompressionStream. */
-async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+export async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
 	const stream = new Blob([bytes as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new DecompressionStream('gzip'));
 	return new Uint8Array(await new Response(stream).arrayBuffer());
 }
@@ -35,7 +35,7 @@ function isTar(bytes: Uint8Array): boolean {
 }
 
 /** The files of a tar archive, by their paths: those of ustar, of GNU long names and of pax headers. */
-function untar(bytes: Uint8Array): Map<string, Uint8Array> {
+export function untar(bytes: Uint8Array): Map<string, Uint8Array> {
 	const files = new Map<string, Uint8Array>();
 	let longName: string | undefined;
 	for (let offset = 0; offset + 512 <= bytes.length;) {

@@ -11,6 +11,30 @@
 /** The command that gives the tables of famous documents and their readings of PollisATR (`IAskPollisService.famousDocuments`). */
 export const FAMOUS_DOCUMENTS_COMMAND_ID = '_pollis.atr.famousDocuments';
 
+/**
+ * The pages of the famous documents as a Julia artifact, archived on the release documents-1 of Seshat.jl's repository: a
+ * folder for each document, by the name of its folder in data/examples (`example_inputs.page`), and NOTICE.md, where each
+ * page was published and its licence. Transcribe a Document unpacks it once among the artifacts of the Julia depot and copies
+ * a document's pages from there; the pages of a document it does not hold, whose images may not be published again, are
+ * downloaded from where they were published.
+ */
+export const FAMOUS_DOCUMENT_PAGES: {
+	/** Its git-tree-sha1: the name of its folder among the depot's artifacts. */
+	readonly treeSha1: string;
+	readonly url: string;
+	/** The SHA-256 checksum of its archive. */
+	readonly sha256: string;
+	/** The documents whose pages it holds, by their ids. */
+	readonly documents: readonly string[];
+} = {
+	treeSha1: 'e75a9b7d029ea6be545576e726cea3d0fd7f063c',
+	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-1/famous-documents.tar.gz',
+	sha256: 'ba7b82af02b1de8fe1be123d89a2cdba36151ee93366a006420a26d1e4a9c7c5',
+	documents: [
+		'guodian', 'rosetta', 'isaiah', 'sinaiticus', 'birmingham', 'sanaa', 'diamondSutra', 'domesday', 'genji', 'magnaCarta', 'dante', 'decameron', 'berry', 'gutenberg', 'rubaiyat', 'arundel', 'gulistan', 'khamriyya', 'palladio', 'handD', 'firstFolio', 'principia',
+	],
+};
+
 /** A row of PollisATR.famous_documents: a famous document, where it is and how it is written. */
 export interface IFamousDocument {
 	readonly id: string;
@@ -37,8 +61,9 @@ export interface IFamousDocument {
 	readonly transcription_url: string | null;
 	readonly about: string;
 	/**
-	 * The pages Transcribe a Document downloads into the folder its Step 1 names (`example_inputs.page`, in data/examples
-	 * of the Pollis Cabinet), each checked by its SHA-1 checksum, or null when it opens no document.
+	 * The pages Transcribe a Document copies into the folder its Step 1 names (`example_inputs.page`, in data/examples
+	 * of the Pollis Cabinet), from FAMOUS_DOCUMENT_PAGES or, for a document it does not hold, from where each was
+	 * published (url), each checked by its SHA-1 checksum; null when it opens no document.
 	 */
 	readonly example_pages: readonly IExamplePage[] | null;
 	/** The values the Transcribe a Document page opens with for it, by the ids of its inputs: its pages, source, licence, language... */

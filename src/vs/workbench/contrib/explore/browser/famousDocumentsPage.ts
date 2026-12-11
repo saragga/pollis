@@ -3,12 +3,12 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { streamToBuffer } from '../../../../base/common/buffer.js';
+import { encodeHex, streamToBuffer, VSBuffer } from '../../../../base/common/buffer.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { hashAsync } from '../../../../base/common/hash.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
-import { joinPath } from '../../../../base/common/resources.js';
+import { basename, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { hasKey } from '../../../../base/common/types.js';
 import { localize, localize2 } from '../../../../nls.js';
@@ -26,7 +26,8 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { compareCss } from '../../compose/browser/compareShared.js';
-import { FAMOUS_DOCUMENTS_COMMAND_ID, IDocumentReading, IFamousDocument, IFamousDocumentTables } from '../../compose/common/famousDocuments.js';
+import { gunzip, untar } from '../../compose/browser/latexSource.js';
+import { FAMOUS_DOCUMENT_PAGES, FAMOUS_DOCUMENTS_COMMAND_ID, IDocumentReading, IFamousDocument, IFamousDocumentTables } from '../../compose/common/famousDocuments.js';
 import { TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { panelSteps } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
@@ -45,8 +46,9 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // scaffold in the Catalogue style, as ATR Benchmarks (atrBenchmarksPage.ts): famous documents to transcribe, from the
 // Guodian Laozi to Newton's Principia, with where they are, what they are written on, their scripts and languages, where
 // their images and an authoritative transcription are, and what the models Seshat.jl ports read on them; Transcribe a
-// Document downloads the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
-// data/examples of the Pollis Cabinet, each checked by its SHA-1 checksum, and opens the Transcribe a Document page on them, its
+// Document copies the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
+// data/examples of the Pollis Cabinet, from the artifact of the famous documents' pages (FAMOUS_DOCUMENT_PAGES), installed
+// in the Julia depot the first time, each checked by its SHA-1 checksum, and opens the Transcribe a Document page on them, its
 // Step 1 filled in: which documents open, and from which images, is Pollis's, not Seshat.jl's. Everything it shows comes from the tables famous_documents and document_readings of PollisATR (the command
 // FAMOUS_DOCUMENTS_COMMAND_ID), which famousDocuments.ts writes. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Famous Documents wiki describes it.
@@ -223,18 +225,55 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 	};
 	/** The folder in which the Transcribe a Document page's Page Image finds a name alone: data/examples of the Pollis Cabinet. */
 	const pageFolder = panelSteps(TRANSCRIPTION_METADATA.transcription).flatMap(step => step.inputs).find(input => input.id === 'page')?.defaultFolder ?? 'data/examples';
-	/** The pages of `document` missing from `folder`, downloaded and checked by their SHA-1 checksums before they are saved. */
+	/** The artifacts folder of the Julia depot, where Seshat.jl's models are installed too. */
+	const depotArtifacts = joinPath(userHome, '.julia', 'artifacts');
+	/** The folder of the artifact of the famous documents' pages: downloaded, checked by its SHA-256 checksum and unpacked the first time. */
+	const pagesArtifact = async (): Promise<URI> => {
+		const folder = joinPath(depotArtifacts, FAMOUS_DOCUMENT_PAGES.treeSha1);
+		if (await fileService.exists(folder)) {
+			return folder;
+		}
+		const context = await requestService.request({ type: 'GET', url: FAMOUS_DOCUMENT_PAGES.url, callSite: 'famousDocuments.artifact' }, CancellationToken.None);
+		if (!isSuccess(context)) {
+			throw new Error(localize('famousDocuments.artifactStatus', "The pages of the famous documents could not be downloaded from {0}: the server returned {1}.", FAMOUS_DOCUMENT_PAGES.url, context.res.statusCode ?? '?'));
+		}
+		const archive = (await streamToBuffer(context.stream)).buffer;
+		const checksum = encodeHex(VSBuffer.wrap(new Uint8Array(await crypto.subtle.digest('SHA-256', archive as Uint8Array<ArrayBuffer>))));
+		if (checksum !== FAMOUS_DOCUMENT_PAGES.sha256) {
+			throw new Error(localize('famousDocuments.artifactChecksum', "The archive of the famous documents' pages is not the one Pollis expects (SHA-256 {0}, not {1}): it has changed at {2}.", checksum, FAMOUS_DOCUMENT_PAGES.sha256, FAMOUS_DOCUMENT_PAGES.url));
+		}
+		// Unpacked beside its folder, then moved there, so that an unpacking stopped halfway leaves no folder that seems installed
+		const partial = joinPath(depotArtifacts, `${FAMOUS_DOCUMENT_PAGES.treeSha1}.partial`);
+		if (await fileService.exists(partial)) {
+			await fileService.del(partial, { recursive: true });
+		}
+		for (const [path, data] of untar(await gunzip(archive))) {
+			await fileService.writeFile(joinPath(partial, path), VSBuffer.wrap(data));
+		}
+		await fileService.move(partial, folder, true);
+		return folder;
+	};
+	/**
+	 * The pages of `document` missing from `folder`, checked by their SHA-1 checksums before they are saved: copied from the
+	 * artifact of the famous documents' pages, or, for a document it does not hold, downloaded from where each was published.
+	 */
 	const downloadPages = async (document: IFamousDocument, folder: URI) => {
+		const inArtifact = FAMOUS_DOCUMENT_PAGES.documents.includes(document.id);
 		for (const page of document.example_pages ?? []) {
 			const file = joinPath(folder, page.file);
 			if (await fileService.exists(file)) {
 				continue;
 			}
-			const context = await requestService.request({ type: 'GET', url: page.url, callSite: 'famousDocuments.pages' }, CancellationToken.None);
-			if (!isSuccess(context)) {
-				throw new Error(localize('famousDocuments.downloadStatus', "{0} could not be downloaded: the server returned {1}.", page.file, context.res.statusCode ?? '?'));
+			let content: VSBuffer;
+			if (inArtifact) {
+				content = (await fileService.readFile(joinPath(await pagesArtifact(), basename(folder), page.file))).value;
+			} else {
+				const context = await requestService.request({ type: 'GET', url: page.url, callSite: 'famousDocuments.pages' }, CancellationToken.None);
+				if (!isSuccess(context)) {
+					throw new Error(localize('famousDocuments.downloadStatus', "{0} could not be downloaded: the server returned {1}.", page.file, context.res.statusCode ?? '?'));
+				}
+				content = await streamToBuffer(context.stream);
 			}
-			const content = await streamToBuffer(context.stream);
 			const checksum = await hashAsync(content);
 			if (checksum !== page.sha1) {
 				throw new Error(localize('famousDocuments.checksum', "{0} is not the image Pollis expects (SHA-1 {1}, not {2}): it has changed at {3}.", page.file, checksum, page.sha1, page.url));
@@ -253,7 +292,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 		}
 		const folder = joinPath(await pollisNamedFolder(pageFolder, fileService, pathService, workspaceContextService, configurationService), document.example_inputs.page);
 		await progressService.withProgress(
-			{ location: ProgressLocation.Notification, title: localize('famousDocuments.downloading', "Downloading the pages of {0}...", document.name) },
+			{ location: ProgressLocation.Notification, title: localize('famousDocuments.downloading', "Getting the pages of {0}...", document.name) },
 			() => downloadPages(document, folder));
 		// The folder by its full path, as OK writes it in Page Image, so that Step 1's code reads it wherever Julia runs
 		await commandService.executeCommand(TRANSCRIPTION_COMMAND_ID, { ...document.example_inputs, page: folder.fsPath });
