@@ -1,5 +1,5 @@
 // POLLIS: llama.cpp's llama-server, which Pollis ships (build/pollis/llamacpp.ts), for local chat and embedding models
-// in GGUF files. The command `language-julia.pollisLlamaServer`, with {model, embeddings?, reranking?, thinking?, images?, context?}, where
+// in GGUF files. The command `language-julia.pollisLlamaServer`, with {model, embeddings?, reranking?, decisions?, thinking?, images?, context?}, where
 // model is a path or an `hf:` file downloaded first if needed (pollisModels.ts), starts a server for that model file on
 // a free port of this computer, or answers with the one already running, once it is
 // ready: {url, model, media}, the address of its OpenAI-compatible API, the model's name there and what it reads besides
@@ -18,7 +18,7 @@
 // answers {state, onComputer}: whether its server is ready, loading or stopped, and whether its model file is on this
 // computer, so that Ask Pollis says whether it asks, starts or downloads the model. Thinking is off unless asked for, whatever the model:
 // on the short tasks of the panels it only costs time, and can use up the reply before any answer; a model that does
-// not think ignores it.
+// not think ignores it. A decision model (decisions = true) answers questions with fixed options at /v1/systemone.
 
 import * as child_process from 'child_process'
 import * as fs from 'fs'
@@ -28,15 +28,15 @@ import * as vscode from 'vscode'
 import { MessageConnection, RequestType } from 'vscode-jsonrpc/node'
 import { availableMemory, downloadProjector, isModelOnComputer, ModelMedia, projectorOf, resolveModel } from './pollisModels'
 
-type ServerRequest = { model: string; embeddings?: boolean; reranking?: boolean; thinking?: boolean; images?: boolean; context?: number }
+type ServerRequest = { model: string; embeddings?: boolean; reranking?: boolean; decisions?: boolean; thinking?: boolean; images?: boolean; context?: number }
 type ServerAnswer = { url?: string; model?: string; media?: ModelMedia[]; error?: string }
 type Server = { process?: child_process.ChildProcess; ended?: Promise<void>; readonly ready: Promise<ServerAnswer>; isReady?: boolean }
 /** A moment of a server: `bytes` is the size of its model file, `free` the memory free just after, or just before it loads, in bytes. */
 type ServerEvent = { id: number; time: number; model: string; event: 'loading' | 'ready' | 'stopped' | 'failed'; bytes?: number; free?: number }
 
 /**
- * The context of a chat model, in tokens, when the request gives none: its own can be so long that its cache fills the
- * memory. An embedding model or a reranker has its own, which is short (0 asks llama-server for it).
+ * The context of a chat or decision model, in tokens, when the request gives none: its own can be so long that its cache
+ * fills the memory. An embedding model or a reranker has its own, which is short (0 asks llama-server for it).
  */
 const DEFAULT_CONTEXT = 8192
 
@@ -120,7 +120,7 @@ async function whenHealthy(url: string, running: () => boolean): Promise<boolean
 
 /** The server of a model file and way of running it, in g_servers. */
 function serverKey(request: ServerRequest): string {
-    return JSON.stringify([request.model.trim(), !!request.embeddings, !!request.reranking, !!request.thinking, !!request.images, request.context])
+    return JSON.stringify([request.model.trim(), !!request.embeddings, !!request.reranking, !!request.decisions, !!request.thinking, !!request.images, request.context])
 }
 
 export function startServer(request: ServerRequest): Promise<ServerAnswer> {
@@ -164,8 +164,10 @@ export function startServer(request: ServerRequest): Promise<ServerAnswer> {
             '--ctx-size', String(request.context ?? (request.embeddings || request.reranking ? 0 : DEFAULT_CONTEXT)),
             // An embedding model reads each text in one batch, and a reranker a question with a passage: with a context, as long as it fits
             ...((request.embeddings || request.reranking) && request.context ? ['--batch-size', String(request.context), '--ubatch-size', String(request.context)] : []),
-            // A reranker scores each passage for a question, at /v1/rerank
-            ...(request.reranking ? ['--reranking'] : request.embeddings ? ['--embeddings'] : ['--reasoning', request.thinking ? 'on' : 'off']),
+            // A decision model, as Laya or d1, reads the whole prompt of a question in one batch
+            ...(request.decisions ? ['--batch-size', String(request.context ?? DEFAULT_CONTEXT), '--ubatch-size', String(request.context ?? DEFAULT_CONTEXT)] : []),
+            // A reranker scores each passage for a question, at /v1/rerank; a decision model answers at /v1/systemone
+            ...(request.reranking ? ['--reranking'] : request.embeddings ? ['--embeddings'] : request.decisions ? [] : ['--reasoning', request.thinking ? 'on' : 'off']),
         ]
         output.appendLine(`[${name}] ${executable} ${args.join(' ')}`)
         // The memory free before the model takes any, and its file's size

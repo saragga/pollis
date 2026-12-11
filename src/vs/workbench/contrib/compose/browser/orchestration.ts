@@ -20,6 +20,7 @@ import { ITerminalInstance, ITerminalInstanceService } from '../../terminal/brow
 import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { cellAvailable, CLOUD_PREFIX, cloudModels, IAgentCommand, ICellRun, cellRun, LOCAL_PREFIX, modelName } from './modelRouting.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
+import { isChatModel } from './localModelKinds.js';
 import { CODING_AGENTS, commandWords, findProgram, IAgentLaunchServices, knownAgent, launchAgent, terminalEnvironment } from './pollisAgents.js';
 
 // What the pages of Compose > Orchestration share, where several coding agents work on the same research at once
@@ -48,7 +49,7 @@ function unattendedAgents(): IAgentCommand[] {
 export async function unattendedCells(configurationService: IConfigurationService, commandService: ICommandService, terminalInstanceService: ITerminalInstanceService, fileService: IFileService): Promise<IOrchestrationCell[]> {
 	const environment = await terminalEnvironment(terminalInstanceService);
 	const clouds = cloudModels(configurationService);
-	const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels') ?? []).filter(model => model.kind !== 'embedding' && model.kind !== 'reranker' && model.tools !== false);
+	const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels') ?? []).filter(model => isChatModel(model) && model.tools !== false);
 	const cells: IOrchestrationCell[] = [];
 	for (const agent of unattendedAgents()) {
 		if (!await findProgram(commandWords(agent.command)[0], environment, fileService)) {

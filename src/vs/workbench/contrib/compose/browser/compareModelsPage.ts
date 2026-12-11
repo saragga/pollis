@@ -36,6 +36,7 @@ import { askAnswerCss, askAnswerScript, askMenuCss, askMenuScript, askOpenPassag
 import { CompareModelsRunner, compareFigures, ComparePassages, ICompareEnd, ICompareProgress, isClosed, QUESTION_COUNTS, retrievalLine } from './compareModelsRun.js';
 import { compareChartsHtml, compareChartsScript, compareCommonScript, compareCss, compareLocalCard, compareSharedText, compareTestSetHeadHtml, compareTestSetHtml, compareTestSetScript, CompareTestSetChoice, evalItemsText, mergeEvalItems, parseEvalItems, STANDARD_TEST_SET, isShippedTestSet, topicLabel } from './compareShared.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
+import { isChatModel } from './localModelKinds.js';
 
 // Evaluate Answering Models, from Ask Pollis and Compose > Local AI Models > Evaluate Answering Models... (compose.contribution.ts): the chat
 // models of this computer and the cloud models of Ask Pollis, compared on the questions of a test set, the same
@@ -323,7 +324,7 @@ async function openCompareModelsPage(accessor: ServicesAccessor, add?: ICompareM
 	// with `changed`, they are sent only if they are not the ones listed, so that a click on a model is not lost to the list drawn again;
 	// the memory free is looked again each time, for the warning above Run
 	const postModels = async (changed?: boolean) => {
-		const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels').catch(() => undefined) ?? []).filter(installedModel => installedModel.kind !== 'embedding' && installedModel.kind !== 'reranker');
+		const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels').catch(() => undefined) ?? []).filter(isChatModel);
 		if (changed && installed.map(installedModel => ASK_LOCAL_PREFIX + installedModel.file).join('\n') === listed.filter(model => model.local).map(model => model.value).join('\n')) {
 			await postMemory();
 			return;

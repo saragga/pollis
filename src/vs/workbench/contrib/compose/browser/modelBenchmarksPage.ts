@@ -36,6 +36,7 @@ import { ICompareProgress } from './compareModelsRun.js';
 import { compareChartsHtml, compareChartsScript, compareCommonScript, compareCss, compareLocalCard, compareSharedText } from './compareShared.js';
 import { IBenchmarkEnd, IBenchmarkInfo, IBenchmarkQuestion, IBenchmarkSampleRequest, ModelBenchmarksRunner } from './modelBenchmarksRun.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
+import { isChatModel } from './localModelKinds.js';
 
 // Benchmark Answering Models, from Compose > Local AI Models > Benchmark Answering Models... (compose.contribution.ts): the chat models
 // of this computer run on published benchmarks, on a stratified random sample of their questions. One page, in five
@@ -408,7 +409,7 @@ async function openModelBenchmarksPage(accessor: ServicesAccessor): Promise<void
 	// The chat models on this computer are looked up when the page is ready, shown again or Pollis gets the focus back, so that one downloaded since is listed;
 	// with `changed`, they are sent only if they are not the ones listed, so that a click on a model is not lost to the list drawn again
 	const postModels = async (changed?: boolean) => {
-		const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels').catch(() => undefined) ?? []).filter(installedModel => installedModel.kind !== 'embedding' && installedModel.kind !== 'reranker');
+		const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels').catch(() => undefined) ?? []).filter(isChatModel);
 		if (changed && installed.map(installedModel => installedModel.value ?? installedModel.file).join('\n') === listed.map(model => model.value).join('\n')) {
 			return;
 		}

@@ -57,6 +57,7 @@ import { isDuckDbFile, MAX_DATASET_BYTES, MAX_IMAGE_BYTES } from './collaboratio
 import { COMPARE_MODELS_ADD_COMMAND_ID, ICompareModelsAdd } from './compareModelsPage.js';
 import { composerVoiceCss, composerVoiceHtml, composerVoiceScript, getVoiceLanguage, getVoiceWriteIn, setVoiceLanguage, setVoiceWriteIn } from './composerVoice.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
+import { isChatModel } from './localModelKinds.js';
 import { duckdbFunctionName, IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 import './media/pollisAiStatus.css';
 
@@ -283,7 +284,7 @@ interface IAskModels {
  */
 export async function askModels(commandService: ICommandService, configurationService: IConfigurationService): Promise<IAskModels> {
 	const setting = configurationService.getValue<string>('pollis.ask.chatModel')?.trim() || ASK_CHAT_MODEL;
-	const chat = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels').catch(() => undefined) ?? []).filter(model => model.kind !== 'embedding' && model.kind !== 'reranker');
+	const chat = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels').catch(() => undefined) ?? []).filter(isChatModel);
 	const current = chat.find(model => askModelName(model.file) === askModelName(setting));
 	// A specialist model (medicine, finance, law, translation, SQL, OCR) is not offered to answer, unless it was set to before
 	const installed = chat.filter(model => !model.domain || model === current);

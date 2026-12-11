@@ -20,6 +20,7 @@ import { AGENT_TASK_TIERS_SETTING, AGENT_TASKS, AGENT_TIERS, agentTiers, cellAva
 import { CHOOSE_AGENT_COMMAND_ID, codingAgents, commandWords, findProgram, ICodingAgent, OTHER_AGENTS_SETTING, otherAgentEntries, terminalEnvironment } from './pollisAgents.js';
 import { MODELS_INSTALLED_COMMAND_ID } from '../common/askPollis.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
+import { isChatModel } from './localModelKinds.js';
 import { REPORTS_AGENT_COMMAND_SETTING } from './reports.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
@@ -117,7 +118,7 @@ async function openModelRoutingPage(accessor: ServicesAccessor): Promise<void> {
 		const environment = await terminalEnvironment(terminalInstanceService);
 		const agents = codingAgents(configurationService);
 		const clouds = cloudModels(configurationService);
-		const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels') ?? []).filter(model => model.kind !== 'embedding' && model.kind !== 'reranker');
+		const installed = (await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels') ?? []).filter(isChatModel);
 		const available = (model: string, tools = true) => agents.map(agent => tools && cellAvailable(agent, model, clouds));
 
 		// A tier on a local model is in the row of its file, or of the model the Julia extension found it on

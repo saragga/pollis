@@ -7,8 +7,8 @@
 // GGUF files from the publishers of the setting pollis.localModels.publishers, updated in the last year (two for
 // embedding models, which change more slowly), small enough for a laptop without a GPU, and the most downloaded in the
 // last month. Larger models come from Compose > Local AI Models. The command `language-julia.pollisInstalledModels`
-// answers the models on this computer, each with its value in the settings, for Compose > Local AI Models > Set Active Models and the
-// two Evaluate pages; `language-julia.pollisModelVersions`,
+// answers the models on this computer, each with its value in the settings and its kind (chat, embedding, reranker or
+// decision), for Compose > Local AI Models > Set Active Models and the two Evaluate pages; `language-julia.pollisModelVersions`,
 // with a model's file, the other files of its repository, and `language-julia.pollisDownloadModel`, with an `hf:` value,
 // downloads one, for its Other Versions; `language-julia.pollisPublishedDates`, with repositories, the day each was
 // published on Hugging Face; `language-julia.pollisAvailableMemory`, the memory a model can have now, for
@@ -24,6 +24,9 @@ import { pipeline } from 'stream/promises'
 import * as vscode from 'vscode'
 
 export type ModelKind = 'chat' | 'embedding' | 'reranker'
+
+/** What a model file on this computer is for: the kinds the picker offers, or a decision model, which llama-server serves at /v1/systemone. */
+type LocalKind = ModelKind | 'decision'
 
 /** What a model reads besides text, through its projector. */
 export type ModelMedia = 'image' | 'audio'
@@ -89,7 +92,7 @@ const SEARCHES: Record<ModelKind, string[]> = {
 }
 
 type HubModel = { id: string; downloads: number; parameters: number }
-type LocalModel = { file: string; name: string; sizeLabel?: string; kind?: ModelKind }
+type LocalModel = { file: string; name: string; sizeLabel?: string; kind?: LocalKind }
 
 const g_downloads = new Map<string, Promise<string>>()
 const g_hubModels = new Map<ModelKind, { time: number; models: Promise<HubModel[]> }>()
@@ -271,9 +274,10 @@ async function callsTools(file: string): Promise<boolean> {
 }
 
 /**
- * The name, size label and kind of a GGUF file, from the keys of its header: an embedding model has a pooling type, and a
- * reranker the pooling type rank (4, LLAMA_POOLING_TYPE_RANK of llama.cpp), or, converted without it (llama-server
- * --reranking sets it), rerank in its file's name.
+ * The name, size label and kind of a GGUF file, from the keys of its header: a decision model has a decision type (as
+ * laya or lfm3-d1, which llama-server reads too), an embedding model a pooling type, and a reranker the pooling type rank
+ * (4, LLAMA_POOLING_TYPE_RANK of llama.cpp), or, converted without it (llama-server --reranking sets it), rerank in its
+ * file's name.
  */
 async function readModelInfo(file: string): Promise<LocalModel | undefined> {
     const keys = await readHeaderKeys(file)
@@ -286,7 +290,7 @@ async function readModelInfo(file: string): Promise<LocalModel | undefined> {
         // The file's name, unless it is as plain as model.gguf
         name: path.basename(file, path.extname(file)).toLowerCase() === 'model' ? keys.get('general.name') || path.basename(path.dirname(file)) : path.basename(file, path.extname(file)),
         sizeLabel: keys.get('general.size_label') || undefined,
-        kind: architecture === undefined ? undefined : keys.get(`${architecture}.pooling_type`) === '4' || /rerank/i.test(path.basename(file)) ? 'reranker' : keys.has(`${architecture}.pooling_type`) ? 'embedding' : 'chat',
+        kind: architecture === undefined ? undefined : keys.has(`${architecture}.decision.type`) ? 'decision' : keys.get(`${architecture}.pooling_type`) === '4' || /rerank/i.test(path.basename(file)) ? 'reranker' : keys.has(`${architecture}.pooling_type`) ? 'embedding' : 'chat',
     }
 }
 
@@ -398,7 +402,7 @@ async function installedModels(): Promise<(LocalModel & { value: string; bytes: 
         value: localValue(model.file),
         bytes: (await fs.promises.stat(model.file).catch(() => undefined))?.size ?? 0,
         repository: repositoryOf(model.file),
-        domain: model.kind === 'reranker' ? undefined : domainOf(model.file),
+        domain: model.kind === 'reranker' || model.kind === 'decision' ? undefined : domainOf(model.file),
         media: (await projectorOf(model.file))?.media ?? [],
         tools: model.kind === 'chat' ? await callsTools(model.file).catch(() => false) : undefined,
         tiers: tierFiles.filter((tier) => tier.file === path.resolve(model.file)).map((tier) => tier.tier),

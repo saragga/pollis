@@ -8,7 +8,7 @@
 | **Input** | The GGUF files in `~/.pollis/models` and in the Hugging Face cache |
 | **Local models** | Run by [llama.cpp](https://github.com/ggml-org/llama.cpp), which comes with Pollis |
 | **Columns** | Model, Reads, Tools, Size, Published |
-| **Actions** | Open Folder and Other Versions, with Download |
+| **Actions** | Open Folder and Other Versions, with Download; Download for the decision models Laya and d1-2B |
 | **Key choice** | Which version of a model suits the memory of this computer |
 
 ## When to Use Set Active Models
@@ -17,7 +17,7 @@
 - Downloading another quantisation of a model, or its projector, from its repository on Hugging Face.
 
 ## What Set Active Models Does Not Do
-Set Active Models does not set the tiers, which Model Tasks and Routing does, and it does not compare models, which Evaluate Answering Models, Evaluate Embedding Models and Evaluate Reranking Models do. New models are not searched for here either, since **Other Versions** only offers other files of a repository already on the computer. How well a model works is measured by those three pages, on questions with known answers.
+Set Active Models does not set the tiers, which Model Tasks and Routing does, and it does not compare models, which Evaluate Answering Models, Evaluate Embedding Models and Evaluate Reranking Models do. New models are not searched for here either: **Other Versions** only offers other files of a repository already on the computer, and **Download** under Local Decision Models only Laya and d1-2B. How well a model works is measured by those three pages, on questions with known answers.
 
 ## See Also
 - [Overview](overview.md) · [GGUF Files and Quantisation](gguf-and-quantisation.md) · [Choosing a Local Model](choosing.md)

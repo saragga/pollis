@@ -50,6 +50,7 @@ import { IAskPollisMessage, IAskPollisService } from '../common/askPollis.js';
 import { contentsParts, IOcrCopy, IOcrCorrection, IOcrExtract, IOcrFilesService, IOcrFlagged, IOcrGlossaryTerm, IOcrSnippet, IOcrSourceInfo, IOcrTranslation, IOcrWork, OCR_FILES_COMMANDS, OCR_WORKS_FOLDER, OcrStep, scanPages, snippetFromToml, snippetToml, wordChanges, workFromToml, workToml } from '../common/ocrFiles.js';
 import { compareCss } from './compareShared.js';
 import { IInstalledModel } from './modelsInstalledPage.js';
+import { isChatModel } from './localModelKinds.js';
 
 /** The fields of the record the user edits in Open a Work. */
 interface IRecordFields {
@@ -379,7 +380,7 @@ async function openOcrFilesPage(services: IOcrPageServices, step: OcrStep, then?
 			snippet: snippet ? { ...snippet } : undefined,
 			units,
 			snippets: snippets.map(item => ({ ...item.snippet, workTitle: item.entry.work.title ?? item.entry.work.id })),
-			models: models.filter(model => model.kind !== 'embedding' && model.kind !== 'reranker').map(model => ({ value: model.value ?? model.file, name: model.name, label: modelLabel(model) })),
+			models: models.filter(isChatModel).map(model => ({ value: model.value ?? model.file, name: model.name, label: modelLabel(model) })),
 			model: storageService.get(MODEL_KEY, StorageScope.APPLICATION),
 			language: storageService.get(LANGUAGE_KEY, StorageScope.APPLICATION, 'en'),
 		});

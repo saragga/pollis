@@ -37,9 +37,11 @@ import { COMPARE_RERANKERS_COMMAND_ID } from './compareRerankersPage.js';
 // Compose > Local AI Models > Set Active Models, in the Time Arrow style of the scaffold. Step 1, Browse Models, is a table
 // with a section each for the local embedding, reranker, answering and specialist models (medicine, finance, law,
 // translation, SQL, OCR: chat models for one domain, not offered to answer; an embedding model for one domain stays
-// among the embedding models, its domain under its name), the GGUF models on this computer, those Pollis downloaded and
-// those in the Hugging Face cache, which the llama.cpp that comes with Pollis runs, and one for the cloud models, which
-// answer. Each shows what it reads (images and audio through the projector beside it), whether it
+// among the embedding models, its domain under its name) and decision models (which answer questions with fixed options,
+// with a probability for each; Laya and d1-2B are listed with Download while their repository has no file here), the
+// GGUF models on this computer, those Pollis downloaded and those in the Hugging Face cache, which the llama.cpp that
+// comes with Pollis runs, and one for the cloud models, which answer. Each shows what it reads (images and audio
+// through the projector beside it), whether it
 // calls tools (from its chat template), its size and the day its repository was published on Hugging Face. A local one also has an icon that opens its folder and
 // Other Versions: the other files of its repository on Hugging Face (other quantisations, its projector), each with its
 // size and a link to download it. A click on a column's header sorts the models of each section by it, by name at first.
@@ -54,7 +56,7 @@ export interface IInstalledModel {
 	readonly value?: string;
 	readonly name: string;
 	readonly sizeLabel?: string;
-	readonly kind?: 'chat' | 'embedding' | 'reranker';
+	readonly kind?: 'chat' | 'embedding' | 'reranker' | 'decision';
 	readonly bytes: number;
 	readonly repository?: string;
 	/** The domain of a specialist chat or embedding model, from the name of its file or repository; none for a general model. */
@@ -63,6 +65,22 @@ export interface IInstalledModel {
 	readonly tools?: boolean;
 	readonly tiers: readonly string[];
 }
+
+/** A decision model offered under Local Decision Models while its repository has no file on this computer. */
+interface IOfferedModel {
+	/** Its file on Hugging Face, which language-julia.pollisDownloadModel downloads into ~/.pollis/models. */
+	readonly value: string;
+	readonly name: string;
+	readonly sizeLabel: string;
+	readonly bytes: number;
+	readonly repository: string;
+}
+
+/** The decision models offered: Laya, small and quick, and d1-2B, which also reads images through its projector. */
+const OFFERED_DECISION_MODELS: readonly IOfferedModel[] = [
+	{ value: 'hf:ggml-org/Laya-GGUF/Laya-Q8_0.gguf', name: 'Laya-Q8_0', sizeLabel: '421M', bytes: 449397728, repository: 'ggml-org/Laya-GGUF' },
+	{ value: 'hf:LiquidAI/d1-2B-GGUF/d1-2B-Q8_0.gguf', name: 'd1-2B-Q8_0', sizeLabel: '2B', bytes: 1846240576, repository: 'LiquidAI/d1-2B-GGUF' },
+];
 
 /** A file of a model's repository, as language-julia.pollisModelVersions answers it. */
 interface IModelVersion {
@@ -84,7 +102,8 @@ type ModelsMessage =
 	| { readonly command: 'setReranker'; readonly value: string }
 	| { readonly command: 'reveal'; readonly file: string }
 	| { readonly command: 'versions'; readonly file: string }
-	| { readonly command: 'download'; readonly file: string; readonly value: string };
+	| { readonly command: 'download'; readonly file: string; readonly value: string }
+	| { readonly command: 'downloadOffered'; readonly value: string };
 
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
@@ -147,6 +166,8 @@ async function openModelsInstalledPage(accessor: ServicesAccessor): Promise<void
 		models = await commandService.executeCommand<IInstalledModel[]>('language-julia.pollisInstalledModels') ?? [];
 		const answering = await askModels(commandService, configurationService);
 		const reranker = configurationService.getValue<string>('pollis.ask.reranker')?.trim() ?? '';
+		// A decision model offered is listed until a file of its repository is on this computer
+		const offered = OFFERED_DECISION_MODELS.filter(offer => !models.some(model => model.repository === offer.repository));
 		webviewInput.webview.postMessage({
 			command: 'state',
 			inUse: {
@@ -159,9 +180,10 @@ async function openModelsInstalledPage(accessor: ServicesAccessor): Promise<void
 						: answering.chosen === ASK_LOCAL_PREFIX + model.file).map(model => model.file),
 			},
 			models,
+			offered,
 		});
 		// From Hugging Face the first time, so the table does not wait for them
-		const repositories = models.flatMap(model => model.repository ? [model.repository] : []);
+		const repositories = [...models.flatMap(model => model.repository ? [model.repository] : []), ...offered.map(offer => offer.repository)];
 		const dates = await commandService.executeCommand<Record<string, string>>('language-julia.pollisPublishedDates', repositories);
 		webviewInput.webview.postMessage({ command: 'published', dates: dates ?? {} });
 	};
@@ -228,6 +250,10 @@ async function openModelsInstalledPage(accessor: ServicesAccessor): Promise<void
 			webviewInput.webview.postMessage({ command: 'downloaded', value: message.value });
 			await sendState();
 			sendVersions(message.file);
+		} else if (message.command === 'downloadOffered' && OFFERED_DECISION_MODELS.some(offer => offer.value === message.value)) {
+			await commandService.executeCommand<boolean>('language-julia.pollisDownloadModel', message.value);
+			webviewInput.webview.postMessage({ command: 'downloaded', value: message.value });
+			await sendState();
 		}
 	}));
 }
@@ -245,6 +271,8 @@ function pageHtml(): string {
 		localRerankerModels: localize('modelsInstalled.localRerankerModels', "Local Reranker Models"),
 		localAnsweringModels: localize('modelsInstalled.localAnsweringModels', "Local Answering Models"),
 		localSpecialistModels: localize('modelsInstalled.localSpecialistModels', "Local Specialist Models"),
+		localDecisionModels: localize('modelsInstalled.localDecisionModels', "Local Decision Models"),
+		notOnComputer: localize('modelsInstalled.notOnComputer', "Not on this computer yet"),
 		noSpecialists: localize('modelsInstalled.noSpecialists', "None on this computer yet: a chat model made for medicine, finance, law, translation, SQL or optical character recognition (OCR), such as MedGemma or TranslateGemma, is listed here, not under Local Answering Models."),
 		domains: {
 			medical: localize('modelsInstalled.domainMedical', "Medical"),
@@ -408,8 +436,9 @@ function pageHtml(): string {
 	const SECTIONS = [
 		{ label: TEXT.localEmbeddingModels, has: model => model.kind === 'embedding' },
 		{ label: TEXT.localRerankerModels, has: model => model.kind === 'reranker' },
-		{ label: TEXT.localAnsweringModels, has: model => !model.provider && !model.domain && model.kind !== 'embedding' && model.kind !== 'reranker' },
+		{ label: TEXT.localAnsweringModels, has: model => !model.provider && !model.domain && !model.offered && model.kind !== 'embedding' && model.kind !== 'reranker' && model.kind !== 'decision' },
 		{ label: TEXT.localSpecialistModels, has: model => !!model.domain && model.kind !== 'embedding', none: TEXT.noSpecialists },
+		{ label: TEXT.localDecisionModels, has: model => model.kind === 'decision' || !!model.offered },
 		{ label: TEXT.cloudModels, has: model => !!model.provider },
 	];
 
@@ -442,6 +471,11 @@ function pageHtml(): string {
 	/** A cloud model as a row of the table: every cloud model reads images and calls tools, and takes no room here. */
 	function cloudRow(model) {
 		return { id: model.value, name: model.label, provider: model.detail, media: ['image'], tools: true, bytes: 0 };
+	}
+
+	/** A decision model offered as a row of the table: its file is not here, so it has no folder or other versions yet. */
+	function offeredRow(offer) {
+		return { offered: offer.value, name: offer.name, sizeLabel: offer.sizeLabel, repository: offer.repository, media: [], bytes: offer.bytes };
 	}
 
 	function versionsRow(model) {
@@ -540,7 +574,7 @@ function pageHtml(): string {
 		const key = COLUMNS[sort.column].key;
 		const name = COLUMNS[0].key;
 		const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-		const sorted = [...state.models, ...state.inUse.answering.cloud.map(cloudRow)].sort((a, b) => (sort.ascending ? 1 : -1) * compare(key(a), key(b)) || compare(name(a), name(b)));
+		const sorted = [...state.models, ...state.inUse.answering.cloud.map(cloudRow), ...state.offered.map(offeredRow)].sort((a, b) => (sort.ascending ? 1 : -1) * compare(key(a), key(b)) || compare(name(a), name(b)));
 		for (const section of SECTIONS) {
 			models.appendChild(wideRow('group', section.label));
 			const inSection = sorted.filter(section.has);
@@ -558,11 +592,14 @@ function pageHtml(): string {
 					name.appendChild(mark);
 				}
 				name.appendChild(element('div', 'name', model.name));
-				// A specialist's domain under its name
+				// A specialist's domain under its name, and an offered model's absence
 				if (model.domain) {
 					name.appendChild(element('div', 'small', TEXT.domains[model.domain]));
 				}
-				name.title = model.file || model.id;
+				if (model.offered) {
+					name.appendChild(element('div', 'small', TEXT.notOnComputer));
+				}
+				name.title = model.file || model.id || model.repository;
 				row.appendChild(name);
 				row.appendChild(element('td', '', [TEXT.text, ...model.media.map(medium => medium === 'image' ? TEXT.image : TEXT.audio)].join(', ')));
 				row.appendChild(element('td', model.tools ? 'installed' : '', model.tools === undefined ? '-' : model.tools ? TEXT.yes : TEXT.no));
@@ -582,7 +619,19 @@ function pageHtml(): string {
 					reveal.addEventListener('click', () => vscode.postMessage({ command: 'reveal', file: model.file }));
 					action.appendChild(reveal);
 				}
-				if (model.repository) {
+				if (model.offered) {
+					if (downloading.has(model.offered)) {
+						action.appendChild(element('span', 'small', TEXT.downloading));
+					} else {
+						const download = element('button', 'link', TEXT.download);
+						download.addEventListener('click', () => {
+							downloading.add(model.offered);
+							render(lastState);
+							vscode.postMessage({ command: 'downloadOffered', value: model.offered });
+						});
+						action.appendChild(download);
+					}
+				} else if (model.repository) {
 					const other = element('button', 'link', TEXT.otherVersions);
 					other.addEventListener('click', () => {
 						if (open.has(model.file)) {
