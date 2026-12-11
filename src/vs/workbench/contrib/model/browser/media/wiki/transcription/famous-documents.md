@@ -41,7 +41,6 @@ Some famous documents are hard to read for reasons other than their script. Lett
 | **Dante Comedìa** | 1347 | Parchment | Latin |
 | **Petrarch Canzoniere** | 1366–1374 | Parchment | Latin |
 | **Decameron, Boccaccio's Autograph** | c. 1370 | Parchment | Latin |
-| **One Thousand and One Nights** | 14th–15th century | Paper | Arabic |
 | **Très Riches Heures du Duc de Berry** | c. 1411–1416 | Parchment | Latin |
 | **Gutenberg Bible** | c. 1454–1455 | Parchment, printed | Latin |
 | **Omar Khayyam Rubaiyat** | 1460 | Paper | Arabic |

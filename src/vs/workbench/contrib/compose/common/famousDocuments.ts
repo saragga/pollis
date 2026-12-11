@@ -438,28 +438,6 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
-		// Wikipedia's page on the Galland Manuscript; the photograph of two of its pages on Wikimedia Commons the readings used; the
-		// Nights on Arabic Wikisource
-		id: 'nights', name: 'One Thousand and One Nights', url: 'https://en.wikipedia.org/wiki/Galland_Manuscript', date: '14th\u201315th century', year: 1400, held_by: 'Biblioth\u00e8que nationale de France, Paris', shelfmark: 'Arabe 3609\u20133611',
-		material: 'Paper', writing: ['Handwritten'], scripts: ['Arabic'], languages: ['Arabic'],
-		images_url: 'https://commons.wikimedia.org/wiki/File:Arabian_nights_manuscript.jpg', images_licence: 'Public domain',
-		transcription: 'Mahdi (1984), an edition of the Galland Manuscript', transcription_url: null,
-		about: 'Alf Layla wa-Layla: the oldest substantial manuscript of the Nights, a Syrian codex in three volumes, which tells the stories to the 282nd night. Antoine Galland translated from it into French from 1704, and Muhsin Mahdi edited it in 1984',
-		example_pages: [{ file: 'Galland_manuscript_two_pages.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/4/41/Arabian_nights_manuscript.jpg', sha1: '9935efd05024635fac19549ed26517d95293b16e' }],
-		example_inputs: {
-			page: 'thousand_and_one_nights_galland', imageSource: 'Paris, Biblioth\u00e8que nationale de France, Arabe 3609\u20133611, the Galland Manuscript of the Thousand and One Nights: two facing pages', sourceLink: 'https://commons.wikimedia.org/wiki/File:Arabian_nights_manuscript.jpg', licence: 'pdm', language: 'ar', script: 'arabic', direction: 'rtl', period: '14th\u201315th century', material: 'paper', benchmark: 'no',
-			// The lines found by BLLA and read by Tesseract's Arabic model, the readings of the lowest error rate
-			segmenter: 'default', recogniser: 'tesseract', tesseractLanguage: 'ara',
-		},
-		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Arabian_nights_manuscript.jpg/250px-Arabian_nights_manuscript.jpg',
-		notes: {
-			date: 'Muhsin Mahdi dated it to the 14th century, in Mamluk Syria; later studies date it to the 15th',
-			held_by: 'The three volumes that survive of the manuscript',
-			images_url: 'A photograph of two pages, 600 by 427 pixels, on Wikimedia Commons; the Biblioth\u00e8que nationale de France shows the volumes on Gallica',
-			transcription: 'In print; the readings were measured against the first part of the Nights on Arabic Wikisource, whose wording differs from the manuscript\'s',
-		},
-	},
-	{
 		// Wikipedia's page on the Tres Riches Heures; the photograph of folio 21 recto on Wikimedia Commons the readings used
 		id: 'berry', name: 'Tr\u00e8s Riches Heures du Duc de Berry', url: 'https://en.wikipedia.org/wiki/Tr%C3%A8s_Riches_Heures_du_Duc_de_Berry', date: 'c. 1411\u20131416', year: 1414,
 		held_by: 'Mus\u00e9e Cond\u00e9, Chantilly', shelfmark: 'Ms. 65',
@@ -1012,18 +990,5 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		image: 'As taken',
 		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
 		note: 'Each reading of 8 letters or more matched to the passage of the preface closest to it, both written as the skeletons of their letters, without dots or vowels. The diagonal lines of the margin hold another text, which the preface does not: their readings count as errors. PP-OCRv6 [Medium] reads best',
-	})),
-	// The Thousand and One Nights: the photograph of two pages of the Galland Manuscript, read by Tesseract's Arabic (ara), Persian (fas)
-	// and Arabic script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the first part of the Nights on Arabic Wikisource closest to it
-	...[
-		{ id: 'nightsBlla', segmentation: 'BLLA', lines_found: 49, readings: 41, letters: 1649, cer_min: 42.3, cer_max: 53 },
-		{ id: 'nightsPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 48, readings: 46, letters: 1830, cer_min: 47.2, cer_max: 52.2 },
-	].map(reading => ({
-		...reading,
-		document: 'nights',
-		part: 'Two facing pages',
-		image: 'As taken',
-		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
-		note: 'Each reading of 8 letters or more matched to the passage of the text closest to it, both written as the skeletons of their letters, without dots or vowels. The photograph is small, its lines about 6 pixels high, and the text measured against is not the manuscript\'s: both raise the rates',
 	})),
 ];
