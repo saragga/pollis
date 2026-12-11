@@ -436,9 +436,9 @@ function pageHtml(): string {
 	const SECTIONS = [
 		{ label: TEXT.localEmbeddingModels, has: model => model.kind === 'embedding' },
 		{ label: TEXT.localRerankerModels, has: model => model.kind === 'reranker' },
+		{ label: TEXT.localDecisionModels, has: model => model.kind === 'decision' || !!model.offered },
 		{ label: TEXT.localAnsweringModels, has: model => !model.provider && !model.domain && !model.offered && model.kind !== 'embedding' && model.kind !== 'reranker' && model.kind !== 'decision' },
 		{ label: TEXT.localSpecialistModels, has: model => !!model.domain && model.kind !== 'embedding', none: TEXT.noSpecialists },
-		{ label: TEXT.localDecisionModels, has: model => model.kind === 'decision' || !!model.offered },
 		{ label: TEXT.cloudModels, has: model => !!model.provider },
 	];
 
