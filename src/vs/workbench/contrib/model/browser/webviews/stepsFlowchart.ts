@@ -32,8 +32,8 @@ const RUN_BASE = 58;
 const RUN_NUMBER = 13;
 /** The switch under a chosen step that has steps run only with a choice of their own, and the room it takes. */
 const SWITCH_HEIGHT = 16;
-/** The row of Clear Timings and Save Timings, at the bottom right. */
-const TIMINGS_ROW = 20;
+/** The height of a line of Save Timings, Clear Timings and their note, under Run. */
+const TIMINGS_LINE = 14;
 /** The sub-steps listed under a step's box: their characters to a line, the height of a line, and their first line. */
 const SUB_CHARS = 22;
 const SUB_LINE = 12;
@@ -83,9 +83,9 @@ export interface IFlowchartKeys {
  * runs the steps chosen; a step run turns green, with a check in its corner. The steps neither optional nor shown only under a condition are chosen at
  * first. A step with sub-steps that run only with a choice of their own (`runAllWith`) has, while it is chosen, a
  * switch under it for that choice. Under each step its sub-steps are listed, each marked as its code runs and opening it when clicked, the
- * page's script colouring the outlines of the steps and of the end. At the bottom right, Clear Timings, after which the
- * times of the sub-steps are those of runs started later, and, with `saveTimings`, Save Timings, which adds them to the
- * panel's table of timings.
+ * page's script colouring the outlines of the steps and of the end. Under Run, with `saveTimings`, Save Timings, which
+ * adds the times of the sub-steps to the panel's table of timings, and Clear Timings, after which they are those of
+ * runs started later.
  */
 export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchartKeys, runAll: boolean, saveTimings = false): string {
 	// Run, as wide as its label and the numbers of all the steps
@@ -236,22 +236,23 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		});
 	}
 
-	// At the bottom right, Clear Timings and, with a table of timings, Save Timings beside it, links greyed while no
-	// sub-step shows a time; the page's script keeps them under the sub-steps as their times show
+	// Under Run, one under the other, Save Timings, with a table of timings, and Clear Timings, links; under them, for a
+	// few seconds after a click with nothing to do, a note that says why (the page's script)
 	const timingLinks = runAll ? [
-		{ action: 'clear', label: localize('stepsFlowchart.clearTimings', "Clear Timings"), tip: localize('stepsFlowchart.clearTimingsTip', "Clear Timings: the sub-steps show only the times of runs started from now on. The steps already run stay run.") },
 		...(saveTimings ? [{ action: 'save', label: localize('stepsFlowchart.saveTimings', "Save Timings"), tip: localize('stepsFlowchart.saveTimingsTip', "Save Timings: adds the times shown to the table of timings in the reports folder of the Pollis Cabinet, one row, with the versions and models of the run, written by the Julia REPL that ran the steps.") }] : []),
+		{ action: 'clear', label: localize('stepsFlowchart.clearTimings', "Clear Timings"), tip: localize('stepsFlowchart.clearTimingsTip', "Clear Timings: the sub-steps show only the times of runs started from now on. The steps already run stay run.") },
 	] : [];
-	const timingsY = height + TIMINGS_ROW - 6;
-	// From the right: Save Timings at the edge, Clear Timings before it, placed again by the page's script once drawn
-	let timingsRight = width - LEFT;
-	const timings = timingLinks.reverse().map(link => {
-		const text = `<text class="flow-timing" x="${timingsRight}" y="${timingsY}" text-anchor="end" data-timing="${link.action}" role="button" tabindex="0" aria-label="${esc(link.tip)}"><title>${esc(link.tip)}</title>${esc(link.label)}</text>`;
-		timingsRight -= link.label.length * 5.6 + 16;
-		return text;
-	}).reverse().join('');
+	const timingsTop = middle + 12 + TIMINGS_LINE;
+	const notes = {
+		save: localize('stepsFlowchart.noTimingsToSave', "No timings to save yet:\nrun a step first."),
+		clear: localize('stepsFlowchart.noTimingsToClear', "No timings to clear yet:\nrun a step first."),
+		running: localize('stepsFlowchart.saveWhileRunning', "A step is still running:\nsave once it ends."),
+	};
+	const timings = timingLinks.map((link, index) => `<text class="flow-timing" x="${LEFT + 4}" y="${timingsTop + index * TIMINGS_LINE}" data-timing="${link.action}" role="button" tabindex="0" aria-label="${esc(link.tip)}"><title>${esc(link.tip)}</title>${esc(link.label)}</text>`).join('')
+		+ (timingLinks.length ? `<text class="flow-timing-note" x="${LEFT + 4}" y="${timingsTop + timingLinks.length * TIMINGS_LINE + 2}" aria-live="polite" data-save="${esc(notes.save)}" data-clear="${esc(notes.clear)}" data-running="${esc(notes.running)}"></text>` : '');
 	if (timingLinks.length) {
-		height += TIMINGS_ROW;
+		// Room for the links and the two lines of the note
+		height = Math.max(height, timingsTop + (timingLinks.length + 1) * TIMINGS_LINE + 12);
 	}
 
 	// Run: the pill of the end's shape, the codicon of Jupyter's Run All in the green of the code boxes' triangles, then
@@ -272,7 +273,7 @@ export function stepsFlowchartHtml(steps: readonly IModelStep[], keys: IFlowchar
 		? localize('stepsFlowchart.legendChoose', "Click a step to choose it for Run, or to leave it out: a step chosen is outlined in blue, its number in Run, which runs the steps chosen in order, with the steps before them that have not run. Under each step, its sub-steps, ticked as they run, with the time each took; click one to open it. A step turns green, with a check, once run, and a step and the end red when one stopped. Dashed: an optional step. A line over steps goes around them. Greyed: a step left out.")
 		: localize('stepsFlowchart.legend', "Dashed: an optional step. A line over steps goes around them. Greyed: a step left out. Click a step to open it.");
 	return `<figure class="steps-flow">
-			<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-base-height="${height - (timingLinks.length ? TIMINGS_ROW : 0)}" data-timings-row="${timingLinks.length ? TIMINGS_ROW : 0}" data-switch-height="${SWITCH_HEIGHT}" data-line="${SUB_LINE}" data-so-far="${esc(localize('stepsFlowchart.soFar', "{0} so far"))}" role="group" aria-label="${esc(localize('stepsFlowchart.label', "The steps, from left to right"))}">
+			<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-base-height="${height}" data-switch-height="${SWITCH_HEIGHT}" data-line="${SUB_LINE}" data-so-far="${esc(localize('stepsFlowchart.soFar', "{0} so far"))}" role="group" aria-label="${esc(localize('stepsFlowchart.label', "The steps, from left to right"))}">
 				<defs><marker id="flow-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs>
 				${parts.join('')}
 				${arrows.join('')}
@@ -369,10 +370,10 @@ export const stepsFlowchartCss = `
 		.steps-flow .flow-switch.on .flow-switch-knob { fill: var(--vscode-button-foreground, #ffffff); transform: translateX(9px); }
 		.steps-flow .flow-switch:focus-visible .flow-switch-track { stroke: var(--vscode-focusBorder); }
 		.steps-flow .flow-switch-text { font-size: 10px; fill: var(--vscode-foreground); }
-		/* Clear Timings and Save Timings: links, greyed while no sub-step shows a time */
+		/* Save Timings and Clear Timings: links, under Run; the note under them, when a click had nothing to do */
 		.steps-flow .flow-timing { font-size: 10.5px; fill: var(--vscode-textLink-foreground); cursor: pointer; outline: none; }
 		.steps-flow .flow-timing:hover, .steps-flow .flow-timing:focus-visible { text-decoration: underline; }
-		.steps-flow .flow-timing.disabled { fill: var(--vscode-disabledForeground, var(--vscode-descriptionForeground)); cursor: default; text-decoration: none; }
+		.steps-flow .flow-timing-note { font-size: 10px; fill: var(--vscode-descriptionForeground); }
 		.steps-flow .flow-end { fill: none; stroke: var(--vscode-descriptionForeground); stroke-width: 1; }
 		.steps-flow .flow-end-text { font-size: 11px; fill: var(--vscode-descriptionForeground); }
 `;

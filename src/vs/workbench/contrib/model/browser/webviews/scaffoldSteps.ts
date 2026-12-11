@@ -412,6 +412,11 @@ export function stepCodeJs(): string {
 		var flowTimer = 0;
 		// Clear Timings: the times of runs started before it are not shown; the host keeps it while Pollis runs
 		var timingsFrom = 0;
+		// Whether a sub-step shows a time, and whether one runs, as the flowchart was last drawn, for Save Timings and Clear
+		// Timings to say when they have nothing to do; and the timer that takes their note away
+		var timingsShown = false;
+		var timingsRunning = false;
+		var timingNoteTimer = 0;
 		// The time a sub-step's code took, or has taken so far, in milliseconds, when its run started after Clear Timings
 		function shownTook(state) {
 			return state.took === null || (timingsFrom && (state.started === null || state.started < timingsFrom)) ? null : state.took;
@@ -450,19 +455,9 @@ export function stepCodeJs(): string {
 				item.setAttribute('transform', 'translate(0 ' + (top - Number(item.dataset.y)) + ')');
 				if (!item.hasAttribute('hidden')) { columns[column] = top + Number(item.dataset.height) + (took ? lineHeight : 0); }
 			});
-			// The flowchart as tall as its longest list, with the row of Clear Timings and Save Timings under it, at the
-			// right, Clear Timings before Save Timings
+			// The flowchart as tall as its longest list, or as Save Timings, Clear Timings and their note under Run
 			if (svg) {
 				var height = Math.max.apply(null, [Number(svg.dataset.baseHeight)].concat(Object.keys(columns).map(function(column) { return columns[column] + 6; })));
-				var row = Number(svg.dataset.timingsRow);
-				var right = Number(svg.getAttribute('width')) - 8;
-				Array.prototype.slice.call(document.querySelectorAll('.steps-flow .flow-timing')).reverse().forEach(function(link) {
-					link.setAttribute('y', String(height + row - 6));
-					link.setAttribute('x', String(right));
-					// Its words, after its tooltip
-					right -= (link.getComputedTextLength() || (link.lastChild ? link.lastChild.textContent.length : 0) * 5.6) + 16;
-				});
-				height += row;
 				var box = svg.getAttribute('viewBox').split(' ');
 				svg.setAttribute('viewBox', box[0] + ' ' + box[1] + ' ' + box[2] + ' ' + height);
 				svg.setAttribute('height', String(height));
@@ -470,12 +465,8 @@ export function stepCodeJs(): string {
 			// The time so far, again each second while a sub-step runs
 			clearTimeout(flowTimer);
 			if (running) { flowTimer = setTimeout(refreshRunAll, 1000); }
-			// Clear Timings and Save Timings greyed while no sub-step shows a time; Save Timings also while one runs
-			document.querySelectorAll('.steps-flow .flow-timing').forEach(function(link) {
-				var off = !timed || (link.dataset.timing === 'save' && running);
-				link.classList.toggle('disabled', off);
-				link.setAttribute('aria-disabled', String(off));
-			});
+			timingsShown = timed;
+			timingsRunning = running;
 			// A step chosen by what Run runs of it; one not chosen by what Run would run of it if it were
 			var onPage = stepBoxesOnPage();
 			var last = lastChosen();
@@ -496,8 +487,35 @@ export function stepCodeJs(): string {
 		runStateViews.push(refreshRunAll);
 		// Save Timings: each sub-step under its number and title, with the seconds it took as shown, or none; and which
 		// run of their code in the Julia session the times are of, 1 for the first, which holds the compilation
+		// A click with nothing to do: no sub-step shows a time yet, or, for Save Timings, one still runs; its note, under the
+		// links, says why, for a few seconds
+		function showTimingNote(kind) {
+			var note = document.querySelector('.steps-flow .flow-timing-note');
+			if (!note) { return; }
+			var x = note.getAttribute('x');
+			note.textContent = '';
+			(note.dataset[kind] || '').split('\\n').forEach(function(line, index) {
+				var tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+				tspan.setAttribute('x', x);
+				tspan.setAttribute('dy', index ? '12' : '0');
+				tspan.textContent = line;
+				note.appendChild(tspan);
+			});
+			clearTimeout(timingNoteTimer);
+			timingNoteTimer = setTimeout(function() { note.textContent = ''; }, 5000);
+		}
 		function timingAction(link) {
-			if (link.classList.contains('disabled')) { return; }
+			if (!timingsShown) {
+				showTimingNote(link.dataset.timing === 'clear' ? 'clear' : 'save');
+				return;
+			}
+			if (link.dataset.timing === 'save' && timingsRunning) {
+				showTimingNote('running');
+				return;
+			}
+			clearTimeout(timingNoteTimer);
+			var shownNote = document.querySelector('.steps-flow .flow-timing-note');
+			if (shownNote) { shownNote.textContent = ''; }
 			if (link.dataset.timing === 'clear') {
 				timingsFrom = Date.now();
 				vscode.postMessage({ command: 'clearTimings', time: timingsFrom });
