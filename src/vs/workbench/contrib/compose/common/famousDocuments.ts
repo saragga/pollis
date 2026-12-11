@@ -12,7 +12,7 @@
 export const FAMOUS_DOCUMENTS_COMMAND_ID = '_pollis.atr.famousDocuments';
 
 /**
- * The pages of the famous documents as a Julia artifact, archived on the release documents-1 of Seshat.jl's repository: a
+ * The pages of the famous documents as a Julia artifact, archived on the release documents-2 of Seshat.jl's repository: a
  * folder for each document, by the name of its folder in data/examples (`example_inputs.page`), and NOTICE.md, where each
  * page was published and its licence. Transcribe a Document unpacks it once among the artifacts of the Julia depot and copies
  * a document's pages from there; the pages of a document it does not hold, whose images may not be published again, are
@@ -27,9 +27,9 @@ export const FAMOUS_DOCUMENT_PAGES: {
 	/** The documents whose pages it holds, by their ids. */
 	readonly documents: readonly string[];
 } = {
-	treeSha1: 'e75a9b7d029ea6be545576e726cea3d0fd7f063c',
-	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-1/famous-documents.tar.gz',
-	sha256: 'ba7b82af02b1de8fe1be123d89a2cdba36151ee93366a006420a26d1e4a9c7c5',
+	treeSha1: 'b39cb2a7ada1a9b0d48416ea930448443805535a',
+	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-2/famous-documents.tar.gz',
+	sha256: 'c5322bb7d5c2170ba7d83dd0d371b36315361dcd48238de89b2ce4f580fc094e',
 	documents: [
 		'guodian', 'rosetta', 'isaiah', 'sinaiticus', 'birmingham', 'sanaa', 'diamondSutra', 'domesday', 'genji', 'magnaCarta', 'dante', 'decameron', 'berry', 'gutenberg', 'rubaiyat', 'arundel', 'gulistan', 'khamriyya', 'palladio', 'handD', 'firstFolio', 'principia',
 	],
@@ -559,24 +559,24 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
-		// Codex Arundel in the British Library's catalogue; the British Library's image of folio 175 recto on Wikimedia Commons
-		// the readings used
+		// Codex Arundel in the British Library's catalogue; the British Library's image of the opening ff. 24v-21r, folio 24 verso
+		// with folio 21 recto, blank, beside it, in its Digitised Manuscripts, which the readings used
 		id: 'arundel', name: 'Leonardo Codex Arundel', url: 'https://searcharchives.bl.uk/catalog/040-002039546', date: 'c. 1478\u20131518', year: 1500, held_by: 'British Library, London', shelfmark: 'Arundel MS 263',
 		material: 'Paper', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Italian'],
-		images_url: 'https://commons.wikimedia.org/wiki/File:Codex_Arundel_263_f._175r.jpg', images_licence: 'Public domain',
+		images_url: 'https://iiif.bl.uk/uv/#?manifest=https://bl.digirati.io/iiif/ark:/81055/vdc_100180783503.0x000001', images_licence: 'Public domain',
 		transcription: 'The Reale Commissione Vinciana\'s facsimile, with diplomatic and critical transcriptions (1923\u20131930); Pedretti (1998)', transcription_url: null,
 		about: 'Leonardo da Vinci\'s notes and drawings, 283 paper leaves, mostly written from right to left in mirror writing',
-		example_pages: [{ file: 'Codex_Arundel_f175r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Codex_Arundel_263_f._175r.jpg', sha1: '84ca7c1d78db186be3ffad684adec21dea021fbe' }],
+		example_pages: [{ file: 'Codex_Arundel_ff24v-21r.jpg', url: 'https://bl.digirati.io/images/ark:/81055/vdc_100180886848.0x000025/full/2000,/0/default.jpg', sha1: '2372cd67c673d2d7a785bbdb2bfc84022fad221f' }],
 		example_inputs: {
-			page: 'codex_arundel', imageSource: 'London, British Library, Arundel MS 263, Leonardo da Vinci\'s Codex Arundel: folio 175 recto, digitised by the British Library',
-			sourceLink: 'https://commons.wikimedia.org/wiki/File:Codex_Arundel_263_f._175r.jpg', licence: 'pdm', language: 'it', script: 'cursiva',
+			page: 'codex_arundel', imageSource: 'London, British Library, Arundel MS 263, Leonardo da Vinci\'s Codex Arundel: folio 24 verso, with folio 21 recto, blank, beside it, digitised by the British Library',
+			sourceLink: 'https://iiif.bl.uk/uv/#?manifest=https://bl.digirati.io/iiif/ark:/81055/vdc_100180783503.0x000001', licence: 'pdm', language: 'it', script: 'cursiva',
 			direction: 'mirror', period: 'c. 1478\u20131518', material: 'paper', benchmark: 'no',
 			// The lines found by BLLA, on the page turned over, and read by CATMuS Medieval, the most letters read
 			segmenter: 'default', recogniser: 'catmus',
 		},
-		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Codex_Arundel_263_f._175r.jpg/250px-Codex_Arundel_263_f._175r.jpg',
+		thumbnail: 'https://bl.digirati.io/thumbs/ark:/81055/vdc_100180886848.0x000025/full/400,/0/default.jpg',
 		notes: {
-			images_url: 'Folio 175 recto, from the British Library\'s Digitised Manuscripts, which shows it whole, on Wikimedia Commons',
+			images_url: 'The British Library\'s Digitised Manuscripts, image 25 of 495: the opening ff. 24v-21r, at 2,000 pixels wide',
 			transcription: 'In print; no open transcription is online',
 		},
 	},
@@ -938,19 +938,19 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		cer_min: null, cer_max: null,
 		note: 'No open transcription of its text to measure the readings against: no error rate. The months carry only a few words in their arches, from 12 to 36 letters read on a page; the pages of prayers, folios 17 verso to 23 verso, about 800 each. CATMuS Medieval reads the most letters',
 	})),
-	// Leonardo's Codex Arundel: the British Library's image of folio 175 recto, turned over so that its mirror writing reads from
-	// left to right, read by CATMuS Medieval and Tesseract's Italian (ita) and old Italian (ita_old)
+	// Leonardo's Codex Arundel: the British Library's image of the opening ff. 24v-21r, turned over so that its mirror writing
+	// reads from left to right, read by CATMuS Medieval and Tesseract's Italian (ita) and old Italian (ita_old)
 	...[
-		{ id: 'arundelBlla', segmentation: 'BLLA', lines_found: 54, readings: 37, letters: 850 },
-		{ id: 'arundelPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 47, readings: 36, letters: 818 },
+		{ id: 'arundelBlla', segmentation: 'BLLA', lines_found: 35, readings: 31, letters: 1267 },
+		{ id: 'arundelPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 33, readings: 31, letters: 1260 },
 	].map(reading => ({
 		...reading,
 		document: 'arundel',
-		part: 'Folio 175 recto',
+		part: 'Folio 24 verso, with folio 21 recto, blank, beside it',
 		image: 'Turned over',
 		recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian',
 		cer_min: null, cer_max: null,
-		note: 'No open transcription to measure the readings against: no error rate. Turned over, Leonardo\'s mirror writing reads from left to right, as Transcribe a Document turns it with Mirror Writing; CATMuS Medieval reads words and phrases of it, among many errors',
+		note: 'No open transcription to measure the readings against: no error rate. Turned over, Leonardo\'s mirror writing reads from left to right, as Transcribe a Document turns it with Mirror Writing; CATMuS Medieval reads the most letters, many words whole, as il quale serue and dachalafatare in qualunche parte deluiaggo',
 	})),
 	// Palladio's I quattro libri: page 13 of the edition of 1570 on the Internet Archive, read by CATMuS-Print [Large] and
 	// Tesseract's Italian (ita) and old Italian (ita_old); each reading matched to the passage of book 1, chapter 9, of the
