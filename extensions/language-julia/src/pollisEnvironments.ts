@@ -5,8 +5,8 @@
 // one of the panel's own, one the panels of its submenu share, one the panels of its toolbox share, or the shared
 // environment, as before. Each is a folder of ~/.pollis/julia, one for each minor version of Julia, which Pollis.packages
 // fills with the packages of the panels that run in it, and nothing else. The REPL runs in one environment at a time: the
-// panel in focus sets it while the REPL is not running; a REPL running in another is restarted, when the user agrees, only
-// when the panel runs its code or its choice changes.
+// panel in focus sets it while the REPL is not running or has run nothing yet; a REPL that has run code in another is
+// restarted, when the user agrees, only when the panel runs its code, its choice changes or the user asks on the panel.
 import { promises as fs } from 'fs'
 import * as os from 'os'
 import * as path from 'path'
@@ -34,9 +34,16 @@ interface EnvironmentRequest {
 interface Repl {
     isConnected(): boolean
     stop(): Promise<void>
-    /** Fired when the REPL starts or stops. */
-    onDidStartOrStop: vscode.Event<unknown>
+    /** Start the REPL, the focus kept where it is. */
+    start(): Promise<unknown>
+    onDidStart: vscode.Event<unknown>
+    onDidStop: vscode.Event<unknown>
+    /** Fired when the REPL starts to run code: sent to it, or typed at julia>. */
+    onDidStartEval: vscode.Event<unknown>
 }
+
+/** Whether the REPL has run any code since it started: until then it holds nothing that a restart would lose. */
+let g_replHoldsWork = false
 
 /** Where the REPL runs, for a panel to show whether it runs in the panel's environment. */
 interface EnvironmentState {
@@ -87,7 +94,9 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest, ask = tru
     if (current?.path === target?.path) {
         return true
     }
-    if (repl.isConnected()) {
+    // A REPL that has run nothing yet restarts in the panel's environment without asking: it holds nothing to lose
+    const restartAlone = repl.isConnected() && !g_replHoldsWork
+    if (repl.isConnected() && !restartAlone) {
         if (!ask) {
             return false
         }
@@ -101,6 +110,8 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest, ask = tru
         if (answer !== restart) {
             return false
         }
+        await repl.stop()
+    } else if (restartAlone) {
         await repl.stop()
     }
     if (target) {
@@ -116,6 +127,10 @@ async function useEnvironment(repl: Repl, request: EnvironmentRequest, ask = tru
     }
     await jlpkgenv.setPollisEnvironment(target)
     notifyPanels()
+    if (restartAlone && !ask) {
+        // As it was, running; a panel that runs code starts it itself
+        void repl.start()
+    }
     return true
 }
 
@@ -132,7 +147,14 @@ export function activatePollisEnvironments(context: vscode.ExtensionContext, exe
         registerCommand('language-julia.pollisUseEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request)),
         registerCommand('language-julia.pollisFocusEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request, false)),
         registerCommand('language-julia.pollisEnvironmentState', (request: EnvironmentRequest) => environmentState(repl, request)),
-        repl.onDidStartOrStop(() => notifyPanels()),
+        repl.onDidStart(() => {
+            g_replHoldsWork = false
+            notifyPanels()
+        }),
+        repl.onDidStop(() => notifyPanels()),
+        repl.onDidStartEval(() => {
+            g_replHoldsWork = true
+        }),
         registerCommand('language-julia.pollisEnvironmentPath', (request: EnvironmentRequest) => environmentPath(request))
     )
 }

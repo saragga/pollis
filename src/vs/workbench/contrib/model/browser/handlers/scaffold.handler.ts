@@ -103,6 +103,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'clearTimings'; time: number }
 	| { command: 'saveTimings'; times: unknown; run: string }
 	| { command: 'chooseJuliaEnvironment'; value: string }
+	| { command: 'restartJuliaEnvironment' }
 	| StepFilesMessage;
 
 /** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
@@ -439,6 +440,9 @@ export function registerScaffoldWebviewHandlers(
 				break;
 			case 'chooseJuliaEnvironment':
 				await juliaEnvironment.choose(msg.value);
+				break;
+			case 'restartJuliaEnvironment':
+				await juliaEnvironment.restart();
 				break;
 			case 'clearTimings':
 				if (typeof msg.time === 'number') {

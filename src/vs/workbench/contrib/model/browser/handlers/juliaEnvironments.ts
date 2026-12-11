@@ -135,6 +135,8 @@ export interface IJuliaEnvironmentWiring {
 	post(): void;
 	/** Handle a click on a choice of the line: kept, and the Julia REPL moved to it, when the user agrees to restart it. */
 	choose(value: unknown): Promise<void>;
+	/** Handle a click on Restart, beside the line while the REPL runs in another environment: the REPL moved, when the user agrees. */
+	restart(): Promise<void>;
 }
 
 /** The storage key of the choice of the panel `panelId`. */
@@ -145,8 +147,8 @@ function choiceKey(panelId: string): string {
 /**
  * The Julia Environment line of a panel, by which its code runs in an environment of its own, of its submenu or of its
  * toolbox, as `environments` gives them, or in the shared one. The panel in focus sets the REPL's environment while the
- * REPL is not running; a REPL running in another is marked on the line, and restarts, when the user agrees, only when the
- * panel runs its code or its choice changes.
+ * REPL is not running or has run nothing yet; a REPL that has run code in another is named beside the line, and restarts,
+ * when the user agrees, only when the panel runs its code, its choice changes or Restart is clicked.
  * `onChange` is called when the choice changes, for the packages of the new environment to be checked.
  */
 export function createJuliaEnvironmentWiring(
@@ -211,7 +213,9 @@ export function createJuliaEnvironmentWiring(
 		webview.postMessage({
 			command: 'juliaEnvironmentState',
 			elsewhere,
-			tooltip: elsewhere ? localize('juliaEnvironment.elsewhere', "The Julia REPL runs in {0}. It restarts in {1}, when you agree, as this panel runs its code.", current, target) : '',
+			text: elsewhere ? localize('juliaEnvironment.elsewhereText', "Julia REPL in {0}", current) : '',
+			restart: elsewhere ? localize('juliaEnvironment.restartIn', "Restart in {0}", target) : '',
+			tooltip: elsewhere ? localize('juliaEnvironment.elsewhere', "The Julia REPL has run code in {0}. It restarts in {1}, when you agree, as this panel runs its code, or now with Restart.", current, target) : '',
 		});
 	};
 	// The panel in focus moves the REPL to its environment when the REPL is not running, and leaves a running one as it is
@@ -243,13 +247,22 @@ export function createJuliaEnvironmentWiring(
 		storageService.store(choiceKey(panelId), choice.value, StorageScope.PROFILE, StorageTarget.USER);
 		post();
 		onChange();
-		// Moved at once when the REPL is not running, or when the user agrees to restart it; otherwise at the next run
-		await commandService.executeCommand<boolean>('language-julia.pollisUseEnvironment', choice.request);
+		// Moved at once when the REPL is not running or has run nothing yet, or when the user agrees to restart it; otherwise at the next run
+		await moveRepl();
+	};
+	const moveRepl = async (): Promise<void> => {
+		try {
+			if (!await commandService.executeCommand<boolean>('language-julia.pollisFocusEnvironment', request())) {
+				await commandService.executeCommand<boolean>('language-julia.pollisUseEnvironment', request());
+			}
+		} catch {
+			// The Julia extension not started yet: the REPL starts in the environment of the panel that runs it
+		}
 		await postState();
 	};
 	// The panel opens in focus
 	void focus();
-	return { request, post, choose };
+	return { request, post, choose, restart: moveRepl };
 }
 
 /**
@@ -271,6 +284,9 @@ export function createOwnJuliaEnvironment(
 	disposables.add(webview.onMessage(({ message }) => {
 		if (typeof message === 'object' && message !== null && 'command' in message && message.command === 'chooseJuliaEnvironment' && 'value' in message) {
 			void wiring.choose(message.value);
+		}
+		if (typeof message === 'object' && message !== null && 'command' in message && message.command === 'restartJuliaEnvironment') {
+			void wiring.restart();
 		}
 	}));
 	return wiring;
