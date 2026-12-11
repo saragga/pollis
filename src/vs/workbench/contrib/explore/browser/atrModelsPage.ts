@@ -831,6 +831,7 @@ function knownModels(): IKnownModel[] {
 			architectureHint: localize('atrModels.tridisNetwork', "TrOCR-large (Li et al., 2023): a Vision Transformer of 24 blocks encodes the line, scaled to 384 by 384 pixels, and a Transformer decoder of 12 layers writes its text"),
 			// No engine of text recognition runs it
 			engine: 'transformers',
+			seshat: { recogniser: 'tridis' },
 			portedHint: localize('atrModels.tridisPorted', "Seshat.jl runs it in Julia, its texts checked against those of Transformers 5.8.1"),
 			lexicon: false,
 			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),

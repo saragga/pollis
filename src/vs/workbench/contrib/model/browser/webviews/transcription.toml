@@ -121,6 +121,12 @@ key = "CLZWZ...2026a"
 key = "Smi2007a"
 
 [[references]]
+key = "LLCCL...2023a"
+
+[[references]]
+key = "Tor2024a"
+
+[[references]]
 separator = true
 label = "Datasets"
 
@@ -1268,7 +1274,7 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, Tesseract's models of tessdata_best, each named after its language or script, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, Tesseract's models against those of Tesseract, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] and PP-OCRv6_medium_rec have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, TRIDIS v2, Tesseract's models of tessdata_best, each named after its language or script, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, TRIDIS v2 against those of Transformers, Tesseract's models against those of Tesseract, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] and PP-OCRv6_medium_rec have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs. TRIDIS v2, a TrOCR model, writes pieces of words rather than characters, at no known place on the line: Steps 4.2, 4.3, 4.6 and 4.9 are left out for it."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # downloaded from Zenodo the first time (16 MB), then kept
 {{?recogniser=ppocr}}recogniser_file, recogniser_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # downloaded from Zenodo the first time (64 MB), then kept
@@ -1276,12 +1282,13 @@ code = '''
 {{?recogniser=ndlocr}}recogniser_file, recogniser_name = model_path(:ndlocr_lite), "NDLOCR-Lite";  # its folder, its three networks downloaded from the National Diet Library the first time (117 MB), then kept
 {{?recogniser=ndlkoten}}recogniser_file, recogniser_name = model_path(:ndlkotenocr_lite), "NDLkotenOCR-Lite";  # its folder, its network downloaded from the National Diet Library the first time (42 MB), then kept
 {{?recogniser=paddleocr}}recogniser_file, recogniser_name = model_path(:pp_ocrv6_medium_rec), "PP-OCRv6_medium_rec";  # its folder, downloaded from Hugging Face the first time (77 MB), then kept
+{{?recogniser=tridis}}recogniser_file, recogniser_name = model_path(:tridis_v2), "TRIDIS v2";  # its folder, downloaded from Hugging Face the first time (2.3 GB), then kept
 {{?recogniser=tesseract}}recogniser_file, recogniser_name = tesseract_path("{{tesseractLanguage}}"), "Tesseract {{tesseractLanguage}}";  # its .traineddata file, downloaded from tessdata_best the first time, then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}recogniser_name = basename(recogniser_file);
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tesseract|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tesseract|own}}recogniser_name = basename(recogniser_file);
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|tesseract|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|tesseract|own}}recogniser_name = basename(recogniser_file);
 recogniser_specification = model_specification(recogniser_file);  # read from the file, without loading its weights
 println(recogniser_name, ": a ", recogniser_specification.task, " model (", recogniser_specification.architecture, "), in ", basename(recogniser_file))
 '''
@@ -1290,7 +1297,7 @@ println(recogniser_name, ": a ", recogniser_specification.task, " model (", reco
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB); Tesseract, the models of tessdata_best, Tesseract's own, run in Julia, one for each language or script, named as Tesseract names it in the Language box (grc, Ancient Greek; ell, Modern Greek; lat, Latin; script/Greek, every language written in Greek letters), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB); TRIDIS v2, a TrOCR model of medieval manuscripts in Latin, Old French, Middle High German and Spanish, which writes pieces of words and takes several seconds a line (2.3 GB); Tesseract, the models of tessdata_best, Tesseract's own, run in Julia, one for each language or script, named as Tesseract names it in the Language box (grc, Ancient Greek; ell, Modern Greek; lat, Latin; script/Greek, every language written in Greek letters), each downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -1322,6 +1329,11 @@ cite = "BA2022a"
 value = "paddleocr"
 label = "PP-OCRv6_medium_rec"
 cite = "ZWLZD...2026a"
+
+[[steps.substeps.inputs.options]]
+value = "tridis"
+label = "TRIDIS v2"
+cite = "Tor2024a"
 
 [[steps.substeps.inputs.options]]
 value = "tesseract"
@@ -1363,7 +1375,7 @@ title = "Computation Graph (Architecture): VGSL"
 optional = true
 optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 4.4, it runs only for a model loaded with Load."
 runWhen = ["recogniser=own"]
-when = "recogniser!=ppocr|ndlocr|ndlkoten|paddleocr"
+when = "recogniser!=ppocr|ndlocr|ndlkoten|paddleocr|tridis"
 intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 4.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
 code = '''
 show_layers(recogniser_specification)  # its VGSL specification, then each layer with what it computes
@@ -1391,7 +1403,7 @@ okRuns = true
 tooltip = "A short code describing the network, as above. Left empty, the code stored in the model file you imported. OK runs this step and draws the layers."
 default = ""
 placeholder = "Left empty, the VGSL of the model file"
-when = "recogniser!=catmus|ppocr|ndlocr|ndlkoten|paddleocr"
+when = "recogniser!=catmus|ppocr|ndlocr|ndlkoten|paddleocr|tridis"
 
 [[steps.substeps.views]]
 kind = "architecture"
@@ -1424,6 +1436,7 @@ title = "Input and Output Rules"
 optional = true
 optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 4.4, it runs only for a model loaded with Load."
 runWhen = ["recogniser=own"]
+when = "recogniser!=tridis"
 intro = "What the model takes and gives, read from its file: each line cut out of the page and scaled to a fixed height, in colour or in shades of grey; and at each point along the line, one output for each character it can write, and one for the blank (no character), the Model Character Set. For a model `Seshat.jl` ports to Julia, it only describes them; for a model loaded with Load, it runs before Step 4.4. Step 4.6 tests the Model Character Set of every model."
 code = '''
 write_rules_summary(joinpath(document_folder, "recognition.rules.json"), recogniser_file; name = recogniser_name);  # shown under this code
@@ -1501,6 +1514,7 @@ empty = "The model's row shows here once Step 4.4 has loaded its weights."
 [[steps.substeps]]
 id = "recognitionChecks"
 title = "Check the Weights"
+when = "recogniser!=tridis"
 intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 4.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 4.1 describes, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq's architecture implies for each of their networks, tensor by tensor, and for Tesseract the shapes its VGSL specification implies, weight matrix by weight matrix. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
 # A: do the weights fit the network? The layers of Step 4.2 for a model loaded with Load, those of the file of Step 4.1
@@ -1602,6 +1616,7 @@ id = "rubrication"
 title = "Rubrication"
 optional = true
 optionalNote = "Optional: it needs colour images of pages with red ink."
+when = "recogniser!=tridis"
 intro = "Finds which words are written in red ink (rubrics) and which are crossed out with a red line (corrections), by looking at the colours of the page image."
 code = '''
 predictions = ink_colours(model, pages, predictions; red_share = {{redShare}});  # the colour of the ink of each word read
@@ -1854,7 +1869,7 @@ default = "30"
 
 [[steps.substeps]]
 id = "baselineScores"
-title = "Baseline Precision, Recall and F-Value (cBAD)"
+title = "Baseline Precision, Recall and F-Value"
 optional = true
 optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the baselines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
 runFirst = false
@@ -1870,7 +1885,7 @@ show_baseline_scores(baselines)
 
 [[steps.substeps]]
 id = "textEdit"
-title = "Text Edit Distance (OmniDocBench)"
+title = "Text Edit Distance"
 intro = "The characters to insert, delete or replace to turn the text read into the benchmark, divided by the length of the longer, as OmniDocBench scores text: letters and digits alone, so that spaces, punctuation and line breaks do not count. From 0, the same text, to 1; lower is better. Each page is scored as one block, and all the pages by the mean of the pages."
 cite = "OQZZZ...2025a"
 code = '''
@@ -1883,7 +1898,7 @@ text_edit.distance === nothing || println("All pages: ", round(text_edit.distanc
 
 [[steps.substeps]]
 id = "readingOrder"
-title = "Reading Order Edit Distance (OmniDocBench)"
+title = "Reading Order Edit Distance"
 optional = true
 optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the outlines of its lines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
 runFirst = false
@@ -1908,7 +1923,7 @@ default = "0.5"
 
 [[steps.substeps]]
 id = "errorRateMean"
-title = "Mean of WER and CER (READ 2016)"
+title = "Mean of WER and CER"
 intro = "The word and character error rates of Step 5.2 weighed half each, by which READ 2016 ranks the systems it compares: for each page, and for all the pages together. Lower is better."
 cite = "SRTV2016a"
 code = '''
