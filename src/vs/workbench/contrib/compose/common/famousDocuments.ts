@@ -438,25 +438,54 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
-		// Wikipedia's page on the Tres Riches Heures; the photograph of folio 21 recto on Wikimedia Commons the readings used
+		// Wikipedia's page on the Tres Riches Heures; the photographs of the calendar and of folios 14 verso to 23 verso on Wikimedia
+		// Commons, which the readings used
 		id: 'berry', name: 'Tr\u00e8s Riches Heures du Duc de Berry', url: 'https://en.wikipedia.org/wiki/Tr%C3%A8s_Riches_Heures_du_Duc_de_Berry', date: 'c. 1411\u20131416', year: 1414,
 		held_by: 'Mus\u00e9e Cond\u00e9, Chantilly', shelfmark: 'Ms. 65',
 		material: 'Parchment', writing: ['Handwritten'], scripts: ['Latin'], languages: ['Latin'],
-		images_url: 'https://commons.wikimedia.org/wiki/File:045_MS_65_F21.jpg', images_licence: 'Public domain',
+		images_url: 'https://commons.wikimedia.org/wiki/Category:Tr%C3%A8s_Riches_Heures_du_Duc_de_Berry_scan_2004', images_licence: 'Public domain',
 		transcription: null, transcription_url: null,
 		about: 'A book of hours made for John, Duke of Berry, illuminated by the Limbourg brothers, who left it unfinished at their deaths in 1416; it was finished later in the century',
-		example_pages: [{ file: 'Tres_Riches_Heures_f21r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/c/c8/045_MS_65_F21.jpg', sha1: 'dedc3d18f8b7f8557965ca58840bcf4aeaece909' }],
+		example_pages: [
+			{ file: 'Tres_Riches_Heures_f001v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/006_MS_65_F1_V.jpg', sha1: '275f8f1e1028bfc40bed952628551bc3497b3b59' },
+			{ file: 'Tres_Riches_Heures_f002v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/0/01/008_MS_65_F2_V.jpg', sha1: '4122ba13b6e28304914e4112a60e4c15f43f9d5b' },
+			{ file: 'Tres_Riches_Heures_f003v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/b/b6/010_MS_65_F3_V.jpg', sha1: '51ae1b955cf0a4df60a13c3c34b1150ac8e3a5bd' },
+			{ file: 'Tres_Riches_Heures_f004v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/6/68/012_MS_65_F4_V.jpg', sha1: '93ef6f6cf83c3fc1d6342ec79cc5314e6b578fb1' },
+			{ file: 'Tres_Riches_Heures_f005v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/e/e1/014_MS_65_F5_V.jpg', sha1: 'e7f2ec220ccf081fd87fcaa32c31ab507a5791d4' },
+			{ file: 'Tres_Riches_Heures_f006v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/d/d0/016_MS_65_F6_V.jpg', sha1: '53f1c7dc1b4a316572ca6defe4e48c5bf2ef8d24' },
+			{ file: 'Tres_Riches_Heures_f007v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/3/31/018_MS_65_F7_V.jpg', sha1: 'c5fb0b20867fb1aa9af9055d12775685fdcc0eeb' },
+			{ file: 'Tres_Riches_Heures_f008v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/1/18/020_MS_65_F8_V.jpg', sha1: '4753b20474dfdc5b0bcfc0507523a1ffd796aabe' },
+			{ file: 'Tres_Riches_Heures_f009v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/4/4d/022_MS_65_F9_V.jpg', sha1: '3aca9d04a738dea3c1a5c167bab6316f6b355a19' },
+			{ file: 'Tres_Riches_Heures_f010v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/b/be/024_MS_65_F10_V.jpg', sha1: 'cc0aa5365d547c526983553233d0d8ded4319e82' },
+			{ file: 'Tres_Riches_Heures_f011v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/a/aa/026_MS_65_F11_V.jpg', sha1: 'b14db0b97bf317ab866aea315f6c3b33fc3cdf73' },
+			{ file: 'Tres_Riches_Heures_f012v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/7/76/028_MS_65_F12_V.jpg', sha1: '186a5d76c7a384b9b32028b9eb1900b854da64d0' },
+			{ file: 'Tres_Riches_Heures_f014v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/2/25/032_MS_65_F14_V.jpg', sha1: 'ac84c5088f58781ac228cf775e854cb39d5534f8' },
+			{ file: 'Tres_Riches_Heures_f017r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/c/c8/037_MS_65_F17.jpg', sha1: '034c36c045188807d273008b8ba98bf500eab86c' },
+			{ file: 'Tres_Riches_Heures_f017v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/3/30/038_MS_65_F17_V.jpg', sha1: '5c4c714c2b3f3521fff03ef6a74afd5fdf5d47bb' },
+			{ file: 'Tres_Riches_Heures_f018r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/039_MS_65_F18.jpg', sha1: '8f96419b590e260c8199c488c7477cee5a6f81ba' },
+			{ file: 'Tres_Riches_Heures_f018v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/4/45/040_MS_65_F18_V.jpg', sha1: 'be1ba0ca5bafa972edfa87967fd429f2dcd1a085' },
+			{ file: 'Tres_Riches_Heures_f019r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/041_MS_65_F19.jpg', sha1: '8cb6ed0bf4b47978f177d34f92cd900c09d0fa21' },
+			{ file: 'Tres_Riches_Heures_f019v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/8/87/042_MS_65_F19_V.jpg', sha1: '37759c63546719ff61979e92f05166a95132b866' },
+			{ file: 'Tres_Riches_Heures_f020r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/9/9f/043_MS_65_F20.jpg', sha1: '4a3a3a2decafc9688ecedd9b54089a034f4b4e06' },
+			{ file: 'Tres_Riches_Heures_f020v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/c/cf/044_MS_65_F20_V.jpg', sha1: '48051b2d9570047d70601b7048076c43478f09b0' },
+			{ file: 'Tres_Riches_Heures_f021r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/c/c8/045_MS_65_F21.jpg', sha1: 'dedc3d18f8b7f8557965ca58840bcf4aeaece909' },
+			{ file: 'Tres_Riches_Heures_f021v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/0/09/046_MS_65_F21_V.jpg', sha1: '88c6b6b61ad307011f40a2d88acdc99204524a0b' },
+			{ file: 'Tres_Riches_Heures_f022r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/6/6f/047_MS_65_F22.jpg', sha1: 'b63d3b122e6a88410d22dc56ab390f089120a8a9' },
+			{ file: 'Tres_Riches_Heures_f022v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/7/73/048_MS_65_F22_V.jpg', sha1: 'ac8921adfdd6ff22d9f982bb4f2f27ef3f029f19' },
+			{ file: 'Tres_Riches_Heures_f023r.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/049_MS_65_F23.jpg', sha1: '9acddbb5af29780affeed8ecdbb70bd676a070c1' },
+			{ file: 'Tres_Riches_Heures_f023v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/7/77/050_MS_65_F23_V.jpg', sha1: 'c490a28d27469cc2cd2c02c69a4c5bdf5333214b' },
+		],
 		example_inputs: {
-			page: 'tres_riches_heures', imageSource: 'Chantilly, Mus\u00e9e Cond\u00e9, Ms. 65, the Tr\u00e8s Riches Heures du Duc de Berry: folio 21 recto, photographed by R.-G. Oj\u00e9da (RMN)',
-			sourceLink: 'https://commons.wikimedia.org/wiki/File:045_MS_65_F21.jpg', licence: 'pdm', language: 'la', script: 'textualis',
+			page: 'tres_riches_heures', imageSource: 'Chantilly, Mus\u00e9e Cond\u00e9, Ms. 65, the Tr\u00e8s Riches Heures du Duc de Berry: the calendar, January to December, and folios 14 verso to 23 verso, photographed by R.-G. Oj\u00e9da (RMN)',
+			sourceLink: 'https://commons.wikimedia.org/wiki/Category:Tr%C3%A8s_Riches_Heures_du_Duc_de_Berry_scan_2004', licence: 'pdm', language: 'la', script: 'textualis',
 			direction: 'ltr', period: 'c. 1411\u20131416', material: 'parchment', benchmark: 'no',
 			// The lines found by BLLA and read by CATMuS Medieval, which writes the abbreviations as they stand
 			segmenter: 'default', recogniser: 'catmus',
 		},
-		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/045_MS_65_F21.jpg/250px-045_MS_65_F21.jpg',
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/006_MS_65_F1_V.jpg/250px-006_MS_65_F1_V.jpg',
 		notes: {
 			date: 'The years the Limbourg brothers worked on it; Barth\u00e9lemy d\'Eyck and Jean Colombe finished it later',
-			images_url: 'Its pages photographed for the R\u00e9union des mus\u00e9es nationaux, on Wikimedia Commons',
+			images_url: 'Its pages photographed in 2004 for the R\u00e9union des mus\u00e9es nationaux, on Wikimedia Commons; the readings used 27 of them: the calendar, January to December, and folios 14 verso to 23 verso',
 			transcription: 'No open transcription of its text is online',
 		},
 	},
@@ -870,18 +899,19 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		image: 'As taken',
 		note: 'Each reading of 8 letters or more matched to the passage of the Proem closest to it, both in capitals, letters only, u and v, i and j counted alike. The notes of later hands in the margins, which the Proem does not hold, and Boccaccio\'s abbreviations count as errors. CATMuS Medieval and TRIDIS v2 read best',
 	})),
-	// The Tres Riches Heures: the photograph of folio 21 recto on Wikimedia Commons, read by CATMuS Medieval, Tesseract's Latin
-	// (lat) and TRIDIS v2
+	// The Tres Riches Heures: the photographs of the calendar, January to December, and of folios 14 verso to 23 verso on Wikimedia
+	// Commons, 27 pages, read by CATMuS Medieval and Tesseract's Latin (lat); lines, readings and letters summed over the pages
 	...[
-		{ id: 'berryBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Latin; TRIDIS v2', lines_found: 45, readings: 44, letters: 845 },
-		{ id: 'berryPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Latin', lines_found: 44, readings: 44, letters: 808 },
+		{ id: 'berryBlla', segmentation: 'BLLA', lines_found: 816, readings: 513, letters: 9089 },
+		{ id: 'berryPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 889, readings: 530, letters: 9276 },
 	].map(reading => ({
 		...reading,
 		document: 'berry',
-		part: 'Folio 21 recto, the prayer Obsecro te',
+		part: 'The calendar, January to December, and folios 14 verso to 23 verso: 27 pages',
 		image: 'As taken',
+		recognition: 'CATMuS Medieval; Tesseract: Latin',
 		cer_min: null, cer_max: null,
-		note: 'No open transcription of its text to measure the readings against: no error rate. CATMuS Medieval and TRIDIS v2 read the prayer nearly whole, the first with its abbreviations, the second expanding them',
+		note: 'No open transcription of its text to measure the readings against: no error rate. The months carry only a few words in their arches, from 12 to 36 letters read on a page; the pages of prayers, folios 17 verso to 23 verso, about 800 each. CATMuS Medieval reads the most letters',
 	})),
 	// Leonardo's Codex Arundel: the British Library's image of folio 175 recto, turned over so that its mirror writing reads from
 	// left to right, read by CATMuS Medieval and Tesseract's Italian (ita) and old Italian (ita_old)
