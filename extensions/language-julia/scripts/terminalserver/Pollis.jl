@@ -79,6 +79,7 @@ yet: `Pkg.add` updates a registry at most once a day, so by itself it would miss
 `least` is given its range of versions from its minimum.
 """
 function add(Pkg::Module, to_add, forks, least = Dict{String, VersionNumber}())
+	copy_compiled_versions(Pkg, to_add, forks, least) && return
 	has(registry, name) = !isempty(Pkg.Registry.uuids_from_name(registry, name))
 	registered(name) = any(registry -> has(registry, name), Pkg.Registry.reachable_registries())
 	in_pollis_registry(name) = any(registry -> registry.name == "PollisRegistry" && has(registry, name), Pkg.Registry.reachable_registries())
@@ -88,6 +89,118 @@ function add(Pkg::Module, to_add, forks, least = Dict{String, VersionNumber}())
 	end
 	sources = [(name, name in forks || !(isempty(link) || registered(name)) ? link : "") for (name, link) in to_add]
 	add_keeping_versions(Pkg, sources, least)
+end
+
+"""The folders of the Julia environments of panels, submenus and toolboxes (pollisEnvironments.ts of the Julia extension)."""
+const LEVEL_ENVIRONMENTS = [joinpath(homedir(), ".pollis", "julia", level, "") for level in ("panels", "submenus", "toolboxes")]
+
+"""
+When the active environment is a new one of a panel, a submenu or a toolbox, with nothing in it yet: writes into it
+the versions of `to_add`, and of every package under them, of the environment used most recently that has them all
+(at their `least` versions, and forks from their links), and resolves. Every package then has versions it was
+compiled with, so nothing is compiled or downloaded again; adding the newest versions instead would compile again
+every package under one whose version changed. Returns whether it did: when no environment has them all, or the
+resolving fails, the environment is left as it was.
+"""
+function copy_compiled_versions(Pkg::Module, to_add, forks, least)
+	project_file = Base.active_project()
+	project_file === nothing && return false
+	folder = dirname(project_file)
+	any(root -> startswith(folder, root), LEVEL_ENVIRONMENTS) || return false
+	manifest_file = joinpath(folder, "Manifest.toml")
+	project = isfile(project_file) ? Pkg.TOML.parsefile(project_file) : Dict{String, Any}()
+	isempty(get(project, "deps", Dict())) || return false
+	isfile(manifest_file) && !isempty(get(Pkg.TOML.parsefile(manifest_file), "deps", Dict())) && return false
+	for source in recent_manifests(Pkg, folder)
+		copied = manifest_part(Pkg, source, to_add, forks, least)
+		copied === nothing && continue
+		manifest, deps = copied
+		saved = [file => read(file) for file in (project_file, manifest_file) if isfile(file)]
+		try
+			open(io -> Pkg.TOML.print(io, merge(project, Dict("deps" => deps)); sorted = true), project_file, "w")
+			open(io -> Pkg.TOML.print(io, manifest; sorted = true), manifest_file, "w")
+			println(stderr, "Pollis: the versions of ", dirname(source), ", where these packages were compiled.")
+			Pkg.resolve()
+			return true
+		catch err
+			err isa InterruptException && rethrow()
+			rm(manifest_file; force = true)
+			foreach(((file, content),) -> write(file, content), saved)
+			println(stderr, "Pollis: the versions of ", dirname(source), " could not be used (", sprint(showerror, err), "); adding the packages without them.")
+			return false
+		end
+	end
+	return false
+end
+
+"""The manifests of the environments Julia has used (`logs/manifest_usage.toml` of the depot), most recently used first, but for that of `folder`."""
+function recent_manifests(Pkg::Module, folder)
+	usage_file = joinpath(first(DEPOT_PATH), "logs", "manifest_usage.toml")
+	isfile(usage_file) || return String[]
+	used = Pair{String, Any}[]
+	for (file, entries) in Pkg.TOML.parsefile(usage_file)
+		(entries isa AbstractVector && isfile(file) && dirname(file) != folder) || continue
+		times = [entry["time"] for entry in entries if entry isa AbstractDict && haskey(entry, "time")]
+		isempty(times) || push!(used, file => maximum(times))
+	end
+	return first.(sort!(used; by = last, rev = true))
+end
+
+"""
+The part of the manifest `file` that `to_add` need, as a manifest of its own, with the `deps` of a project that has
+them; `nothing` when the manifest is of another Julia, lacks one of them, has one older than its `least`, one
+developed from a folder, or a fork not from its link.
+"""
+function manifest_part(Pkg::Module, file, to_add, forks, least)
+	manifest = try
+		Pkg.TOML.parsefile(file)
+	catch
+		return nothing
+	end
+	julia = tryparse(VersionNumber, string(get(manifest, "julia_version", "")))
+	(julia !== nothing && (julia.major, julia.minor) == (VERSION.major, VERSION.minor)) || return nothing
+	entries = get(manifest, "deps", nothing)
+	entries isa AbstractDict || return nothing
+	by_uuid = Dict{String, Tuple{String, Dict{String, Any}}}()
+	for (name, list) in entries, entry in list
+		by_uuid[entry["uuid"]] = (name, entry)
+	end
+	only_uuid(name) = (list = get(entries, name, nothing); list isa AbstractVector && length(list) == 1 ? only(list)["uuid"] : nothing)
+	same_link(a, b) = replace(rstrip(a, '/'), r"\.git$" => "") == replace(rstrip(b, '/'), r"\.git$" => "")
+	deps = Dict{String, String}()
+	for (name, link) in to_add
+		uuid = only_uuid(name)
+		uuid === nothing && return nothing
+		entry = by_uuid[uuid][2]
+		haskey(entry, "path") && return nothing
+		version = tryparse(VersionNumber, string(get(entry, "version", "")))
+		haskey(least, name) && (version === nothing || version < least[name]) && return nothing
+		name in forks && !same_link(string(get(entry, "repo-url", "")), link) && return nothing
+		deps[name] = uuid
+	end
+	kept = Dict{String, Tuple{String, Dict{String, Any}}}()
+	queue = collect(values(deps))
+	while !isempty(queue)
+		uuid = pop!(queue)
+		haskey(kept, uuid) && continue
+		haskey(by_uuid, uuid) || return nothing
+		name, entry = by_uuid[uuid]
+		# A package developed from a folder is kept where it is
+		haskey(entry, "path") && (entry = merge(entry, Dict("path" => abspath(dirname(file), entry["path"]))))
+		kept[uuid] = (name, entry)
+		under = get(entry, "deps", String[])
+		for dep in (under isa AbstractDict ? values(under) : under)
+			dep_uuid = under isa AbstractDict ? dep : only_uuid(dep)
+			dep_uuid === nothing && return nothing
+			push!(queue, dep_uuid)
+		end
+	end
+	part = Dict{String, Any}("julia_version" => manifest["julia_version"], "manifest_format" => get(manifest, "manifest_format", "2.0"), "deps" => Dict{String, Any}())
+	haskey(manifest, "registries") && (part["registries"] = manifest["registries"])
+	for (name, entry) in values(kept)
+		push!(get!(part["deps"], name, Any[]), entry)
+	end
+	return part, deps
 end
 
 """
