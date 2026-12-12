@@ -8,7 +8,7 @@ import { ICatalogueCell, ICatalogueOverview, ICatalogueOverviewRow, ICatalogueRo
 
 // The overview of ATR Models (atrModelsPage.ts): the scripts of the world, grouped by the kind of their writing system,
 // each with the number of models of the table trained on lines in it, of those that Seshat.jl ports, of the languages
-// of Tesseract's models and of langdata_lstm's texts in it, and of the datasets of HTR-United in it; under Latin, its script families, as Derolez (2003) names the Gothic ones, and Fraktur;
+// of Tesseract's models and of langdata_lstm's texts in it, and of the datasets of HTR-United in it; under Latin, its script families, as Derolez (2003) names the Gothic ones, Fraktur and Gaelic;
 // under Arabic, the scripts of Arabic manuscripts, as Gacek (2009) names them.
 
 /** The script families of Latin script, as the overview and the models that record them name them. */
@@ -205,7 +205,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 			parent,
 			cells: {
 				script: { text: name, hint }, iso: code(iso), direction: {}, models, ported, tesseract: { text: dash, muted: true, hint: noFamilyLexicon }, langdata: { text: dash, muted: true, hint: noFamilyLexicon },
-				htrUnited: datasets ? { text: String(datasets.count), sort: datasets.count, hint: datasets.names } : { text: dash, muted: true, hint: noFamilies },
+				htrUnited: datasets ? { text: String(datasets.count), sort: datasets.count, hint: datasets.names } : { text: dash, muted: true, hint: iso ? noDatasets : noFamilies },
 			},
 		});
 	};
@@ -233,7 +233,11 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 			},
 		});
 	}
-	script({ code: 'Cyrl', name: localize('atrScripts.cyrillic', "Cyrillic"), direction: leftToRight });
+	// Gaelic, which ISO 15924 codes as a variant of Latin, as it does Fraktur
+	family(localize('atrScripts.gaelic', "Gaelic"), localize('atrScripts.gaelicHint', "The Gaelic letters Irish was written and printed in, which ISO 15924 codes as a variant of Latin (Latg)"), 'latin', undefined, 'Latg');
+	script({ code: 'Cyrl', name: localize('atrScripts.cyrillic', "Cyrillic"), direction: leftToRight }, 'cyrillic');
+	// The variant of Cyrillic that ISO 15924 codes
+	family(localize('atrScripts.oldChurchSlavonic', "Old Church Slavonic"), localize('atrScripts.oldChurchSlavonicHint', "The Cyrillic of Old Church Slavonic, which ISO 15924 codes as a variant of Cyrillic (Cyrs)"), 'cyrillic', undefined, 'Cyrs');
 	script({ code: 'Grek', name: localize('atrScripts.greek', "Greek"), direction: leftToRight });
 	script({ code: 'Armn', name: localize('atrScripts.armenian', "Armenian"), direction: leftToRight });
 	script({ code: 'Geor', name: localize('atrScripts.georgian', "Georgian"), direction: leftToRight });
@@ -269,7 +273,11 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	family(localize('atrScripts.sudani', "Sudani"), gacek, 'arabic');
 	family(localize('atrScripts.bihari', "Bihari"), gacek, 'arabic');
 	script({ code: 'Hebr', name: localize('atrScripts.hebrew', "Hebrew"), direction: rightToLeft });
-	script({ code: 'Syrc', name: localize('atrScripts.syriac', "Syriac"), direction: rightToLeft });
+	script({ code: 'Syrc', name: localize('atrScripts.syriac', "Syriac"), direction: rightToLeft }, 'syriac');
+	// The variants of Syriac that ISO 15924 codes, by its names, with the datasets of HTR-United coded in each
+	family(localize('atrScripts.estrangelo', "Estrangelo"), localize('atrScripts.estrangeloHint', "Estrangela, which ISO 15924 codes as a variant of Syriac (Syre)"), 'syriac', { count: 1, names: localize('atrScripts.estrangeloDatasets', "MS Jerusalem, Saint Mark's Monastery 36") }, 'Syre');
+	family(localize('atrScripts.westernSyriac', "Western"), localize('atrScripts.westernSyriacHint', "Serto, the West Syriac script, which ISO 15924 codes as a variant of Syriac (Syrj)"), 'syriac', { count: 1, names: localize('atrScripts.westernSyriacDatasets', "ÖNB Cod. Syr. 1") }, 'Syrj');
+	family(localize('atrScripts.easternSyriac', "Eastern"), localize('atrScripts.easternSyriacHint', "Madnhaya, the East Syriac script, which ISO 15924 codes as a variant of Syriac (Syrn)"), 'syriac', undefined, 'Syrn');
 	script({ code: 'Armi', name: localize('atrScripts.aramaic', "Aramaic"), direction: rightToLeft, hint: localize('atrScripts.aramaicHint', "ISO 15924 codes Imperial Aramaic (Armi); the later Aramaic scripts, as Nabataean and Palmyrene, have codes of their own") });
 
 	heading(localize('atrScripts.group4', "Featural Alphabets"), localize('atrScripts.group4Hint', "Syllable blocks made of letters for consonants and vowels"));

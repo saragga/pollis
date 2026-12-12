@@ -461,8 +461,10 @@ scripts, and gives for each the direction its lines are read in and what there i
 \item \textbf{ISO 15924}: the script's four-letter code in ISO 15924, the international standard of the codes of
   scripts, whose registry the Unicode Consortium keeps (\texttt{unicode.org/iso15924}). Etruscan has the code of Old
   Italic, the alphabets of ancient Italy; Aramaic that of Imperial Aramaic, the later Aramaic scripts having codes of
-  their own. Of the script families, Fraktur (\texttt{Latf}) and Nasta'liq (\texttt{Aran}) have codes of their own,
-  as variants of Latin and Arabic. A dash means the registry has no code: Zapotec, Aztec and Olmec.
+  their own. Of the script families, Fraktur (\texttt{Latf}), Gaelic (\texttt{Latg}), Nasta'liq (\texttt{Aran}), Old Church
+  Slavonic (\texttt{Cyrs}) and the Estrangelo, Western and Eastern forms of Syriac (\texttt{Syre}, \texttt{Syrj},
+  \texttt{Syrn}) have codes of their own, as variants of Latin, Arabic, Cyrillic and Syriac. A dash means the registry
+  has no code: Zapotec, Aztec and Olmec.
 \item \textbf{Models}: the published models that \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Models...} lists
   trained on lines in the script, the models you train or download from Zenodo aside; \textbf{Ported}, those of them
   that Seshat.jl runs in Julia (\S\ref{sec:historicalatr}).
@@ -479,7 +481,10 @@ scripts, and gives for each the direction its lines are read in and what there i
 \end{itemize}
 Under Latin come its script families: the Gothic ones as \dcite{Der2003a}{Derolez (2003)} names them, Caroline and
 Humanistica as the CATMuS Medieval dataset names them (\dcite{CPVCC...2024a}{Clérice et al., 2024}), and Fraktur, a Gothic
-typeface of print that Tesseract and HTR-United count as a script of its own. The CATMuS Medieval dataset records the
+typeface of print that Tesseract and HTR-United count as a script of its own, and Gaelic, the letters Irish was written
+and printed in, which ISO 15924 codes as a variant of Latin, as it does Fraktur. Under Cyrillic comes Old Church Slavonic, and
+under Syriac its Estrangelo, Western (Serto) and Eastern (Madnhaya) forms, as ISO 15924 codes them; of the two Syriac
+datasets of HTR-United, one is coded Estrangelo and one Western. The CATMuS Medieval dataset records the
 family of each line, and \dcite{Tor2025a}{Torres Aguilar (2025)} those of the collections that make up TRIDIS; Tesseract and
 HTR-United record none. Hebrew comes twice, as Yiddish writes it, with its vowels, and as Hebrew writes it, with its
 consonants only; the models and datasets of the two are the same. Gothic is the alphabet of the Gothic language, not
@@ -512,7 +517,9 @@ Latin & \texttt{Latn} & Left to right & 9 & 7 & 65 & 65 & 119 \\
 \quad Semihybrida & -- & & 1 & 1 & -- & -- & -- \\
 \quad Humanistica & -- & & 2 & 2 & -- & -- & -- \\
 \quad Fraktur & \texttt{Latf} &  & 1 & 1 & 1 & 1 & 4 \\
+\quad Gaelic & \texttt{Latg} & & -- & -- & -- & -- & -- \\
 Cyrillic & \texttt{Cyrl} & Left to right & 2 & 2 & 12 & 12 & -- \\
+\quad Old Church Slavonic & \texttt{Cyrs} & & -- & -- & -- & -- & -- \\
 Greek & \texttt{Grek} & Left to right & 2 & 2 & 2 & 2 & 12 \\
 Armenian & \texttt{Armn} & Left to right & 2 & 2 & 1 & 1 & -- \\
 Georgian & \texttt{Geor} & Left to right & 2 & 2 & 2 & 2 & -- \\
@@ -543,6 +550,9 @@ Arabic & \texttt{Arab} & Right to left & 2 & 2 & 6 & 7 & 5 \\
 \quad Bihari & -- & & -- & -- & -- & -- & -- \\
 Hebrew & \texttt{Hebr} & Right to left & 2 & 2 & 2 & 2 & 1 \\
 Syriac & \texttt{Syrc} & Right to left & 2 & 2 & 1 & 1 & 2 \\
+\quad Estrangelo & \texttt{Syre} & & -- & -- & -- & -- & 1 \\
+\quad Western & \texttt{Syrj} & & -- & -- & -- & -- & 1 \\
+\quad Eastern & \texttt{Syrn} & & -- & -- & -- & -- & -- \\
 Aramaic & \texttt{Armi} & Right to left & -- & -- & -- & -- & -- \\
 \multicolumn{8}{@{}l}{\textbf{Featural Alphabets}} \\
 Hangul & \texttt{Hang} & Left to right or top to bottom & 1 & 1 & 1 & 1 & -- \\
