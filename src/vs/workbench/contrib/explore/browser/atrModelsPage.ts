@@ -127,7 +127,7 @@ interface IKnownModel {
 	readonly url: string;
 	/** The key, in PollisReferences, of the work that documents it, which its name links to. */
 	readonly paper?: string;
-	/** The page that documents it when no work does, as its repository on GitHub, which its name links to. */
+	/** The page that documents it when no work does, as its repository on GitHub or its model card on Hugging Face, which its name links to. */
 	readonly documentation?: string;
 	readonly bytes?: number;
 	/** For a published model of Seshat.jl, the choice of the Transcribe a Document panel that loads it, downloaded the first time; an empty record when the panel does not offer it. */
@@ -918,6 +918,8 @@ function knownModels(): IKnownModel[] {
 			familiesSource: localize('atrModels.trocrMedievalFamilies', "Those the CATMuS Medieval dataset, which its model card names as its training data, records for its lines on Hugging Face"),
 			source: 'Hugging Face',
 			url: 'https://huggingface.co/medieval-data/trocr-medieval-base',
+			// No work documents it: its name links to its model card
+			documentation: 'https://huggingface.co/medieval-data/trocr-medieval-base',
 			// Its three files, as Seshat.jl downloads them
 			bytes: 1337860667,
 			format: 'safetensors',
@@ -1490,6 +1492,7 @@ function rowTexts() {
 		notFoundHint: localize('atrModels.notFoundHint', "PollisATR keeps the model, but its file is no longer where it was loaded from"),
 		paperHint: localize('atrModels.paperHint', "Open the work that documents the model"),
 		documentationHint: localize('atrModels.documentationHint', "Open its page on GitHub, which documents the model"),
+		modelCardHint: localize('atrModels.modelCardHint', "Open its model card on Hugging Face, which documents the model"),
 		model: localize('atrModels.modelSection', "Model"),
 		file: localize('atrModels.file', "File"),
 		onComputer: localize('atrModels.onComputer', "On this computer"),
@@ -1683,7 +1686,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		...(scriptList.length || known?.families || known?.lexiconCount ? { values: { ...(scriptList.length ? { scripts: scriptList } : {}), ...(known?.families ? { families: known.families } : {}),...(known?.lexiconCount ? { lexicon: [text.yes] } : {}) } } : {}),
 		search: [words, ...languages, ...known?.scripts ?? [script ?? '']].join(' ').toLowerCase(),
 		cells: {
-			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: text.documentationHint } : {}) },
+			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: known.documentation.startsWith('https://huggingface.co/') ? text.modelCardHint : text.documentationHint } : {}) },
 			engine,
 			ported: { text: ported ? text.yes : text.no, hint: known?.portedHint ?? (ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint) },
 			task,
