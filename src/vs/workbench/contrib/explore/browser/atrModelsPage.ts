@@ -529,6 +529,9 @@ function knownModels(): IKnownModel[] {
 	const paddleTrained = localize('atrModels.paddleTrained', "By PaddlePaddle, with PaddleOCR, in Python with PaddlePaddle, then published as safetensors files with the names of its port to Transformers");
 	// The scripts of the table of training data of Kraken's PP-OCRv6
 	const ppocrScripts = [localize('atrModels.arabicScript', "Arabic"), localize('atrModels.armenianScript', "Armenian"), localize('atrModels.cyrillicScript', "Cyrillic"), localize('atrModels.ethiopicScript', "Ethiopic"), localize('atrModels.georgianScript', "Georgian"), localize('atrModels.greekScript', "Greek"), localize('atrModels.hebrewScript', "Hebrew"), latin, localize('atrModels.malayalamScript', "Malayalam"), localize('atrModels.syriacScript', "Syriac")];
+	// Teklia's PyLaia models: PyLaia's LaiaCRNN, which each reads a line with
+	const laiaNetwork = localize('atrModels.himanisNetwork', "PyLaia's LaiaCRNN (Puigcerver, 2017): four convolutions of 12, 24, 48 and 48 channels, a max pooling of 2 by 2 after the first, second and fourth, and three bidirectional LSTM layers of 256 units; it reads a line scaled to 128 rows");
+	const laiaPorted = localize('atrModels.laiaPorted', "Seshat.jl reads its folder and computes its network in Julia, as it does Himanis's");
 	const catmusPrint = (file: string, size: string, record: string, weights?: number, ported?: Partial<IKnownModel>): IKnownModel => ({
 		file, kind: 'recognition', method: 'ctc', name: `CATMuS-Print [${size}]`, material: [print], languages: printLanguages, script: latin, period: printPeriod,
 		// Its record says only that it was trained on the data of several projects, published as no corpus
@@ -959,14 +962,14 @@ function knownModels(): IKnownModel[] {
 			trainedOn: 'Himanis, HOME-Alcar',
 			source: 'Hugging Face',
 			url: 'https://huggingface.co/Teklia/pylaia-himanis',
-			// No work in PollisReferences documents the model: its name links to its model card
-			documentation: 'https://huggingface.co/Teklia/pylaia-himanis',
+			// The work its model card asks to be cited by, as the cards of Teklia's other PyLaia models do
+			paper: 'TSGBA...2024a',
 			// The files of its folder, as Seshat.jl downloads them, the two language models and the tokens and lexicon included
 			bytes: 75621098,
 			format: 'ckpt',
 			architecture: 'CNN + BiLSTM',
 			method: 'ctc',
-			architectureHint: localize('atrModels.himanisNetwork', "PyLaia's LaiaCRNN (Puigcerver, 2017): four convolutions of 12, 24, 48 and 48 channels, a max pooling of 2 by 2 after the first, second and fourth, and three bidirectional LSTM layers of 256 units; it reads a line scaled to 128 rows"),
+			architectureHint: laiaNetwork,
 			engine: 'pylaia',
 			seshat: {},
 			ported: true,
@@ -986,6 +989,91 @@ function knownModels(): IKnownModel[] {
 			// Its weights, uploaded on 23 January 2024
 			year: 2024,
 			yearHint: localize('atrModels.himanisYear', "Its weights as uploaded to Hugging Face on 23 January 2024, which Seshat.jl downloads"),
+		},
+		{
+			// NewsEye Austrian, Teklia's PyLaia model of Austrian newspapers printed in Fraktur. Its folder, as Seshat.jl
+			// downloads it; its card gives results with a language model of characters it does not publish
+			file: 'pylaia-newseye-austrian',
+			files: ['model', 'weights.ckpt', 'syms.txt'],
+			folder: 'pylaia-newseye-austrian',
+			kind: 'recognition',
+			name: 'NewsEye Austrian',
+			material: [print],
+			// The language of its model card, and the century of its dataset's title on Zenodo
+			languages: [localize('atrModels.german', "German")],
+			script: localize('atrModels.frakturScript', "Fraktur"),
+			period: localize('atrModels.newseyePeriod', "19th century"),
+			trainedOn: 'NewsEye / READ Austrian Newspapers',
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/Teklia/pylaia-newseye-austrian',
+			paper: 'TSGBA...2024a',
+			// The files of its folder, as Seshat.jl downloads them
+			bytes: 42998791,
+			format: 'ckpt',
+			architecture: 'CNN + BiLSTM',
+			method: 'ctc',
+			architectureHint: laiaNetwork,
+			engine: 'pylaia',
+			seshat: {},
+			ported: true,
+			portedHint: laiaPorted,
+			lexicon: false,
+			lexiconHint: localize('atrModels.newseyeLexicon', "It is published with no list of words"),
+			characterLanguageModel: false,
+			characterLanguageModelHint: localize('atrModels.newseyeCharacterModel', "Its model card gives its error with a language model of six-grams of characters from the text of its training set, which its repository does not hold"),
+			// Its labels after the blank, from syms.txt, and its weights, counted from its checkpoint without the running statistics of batch normalisation
+			characters: 159,
+			weights: 5371316,
+			// Its model card's, on its validation lines, without a language model
+			accuracy: 0.9818,
+			wordAccuracy: 0.9223,
+			accuracyHint: localize('atrModels.newseyeAccuracy', "As its model card gives them, on its 4,667 validation lines, without a language model: 1.82% of characters and 7.77% of words wrong (1.77% and 7.01% with one); it gives no test lines"),
+			trained: localize('atrModels.newseyeTrained', "By Teklia with PyLaia, on 52,834 lines of the NewsEye / READ OCR training dataset from Austrian Newspapers, scaled to 128 rows, as its model card says"),
+			// Its weights, uploaded on 11 September 2023
+			year: 2023,
+			yearHint: localize('atrModels.newseyeYear', "Its weights as uploaded to Hugging Face on 11 September 2023, which Seshat.jl downloads"),
+		},
+		{
+			// CASIA-HWDB2, Teklia's PyLaia model of modern Chinese handwriting. Its folder, as Seshat.jl downloads it, with its
+			// language model of characters
+			file: 'pylaia-casia-hwdb2',
+			files: ['model', 'weights.ckpt', 'syms.txt'],
+			folder: 'pylaia-casia-hwdb2',
+			kind: 'recognition',
+			name: 'CASIA-HWDB2',
+			material: [manuscript],
+			// The language of its model card, written in Simplified characters, as the lines of its dataset are
+			languages: [localize('atrModels.chinese', "Chinese")],
+			script: localize('atrModels.simplifiedChinese', "Simplified Chinese"),
+			period: localize('atrModels.casiaPeriod', "Modern"),
+			trainedOn: 'CASIA-HWDB2',
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/Teklia/pylaia-casia-hwdb2',
+			paper: 'TSGBA...2024a',
+			// The files of its folder, as Seshat.jl downloads them, the language model and the tokens and lexicon included
+			bytes: 65238806,
+			format: 'ckpt',
+			architecture: 'CNN + BiLSTM',
+			method: 'ctc',
+			architectureHint: localize('atrModels.casiaNetwork', "PyLaia's LaiaCRNN (Puigcerver, 2017): four convolutions of 12, 24, 48 and 48 channels, a max pooling of 2 by 2 after the first, second and fourth, and three bidirectional LSTM layers of 256 units; it averages each column over the rows of a line, so that it reads lines of any height, and was trained on lines scaled to 128 rows, at which Seshat.jl reads them"),
+			engine: 'pylaia',
+			seshat: {},
+			ported: true,
+			portedHint: laiaPorted,
+			lexicon: false,
+			lexiconHint: localize('atrModels.casiaLexicon', "Its files tokens.txt and lexicon.txt list its characters, each spelt as itself, for the decoder PyLaia gives its language model to: no list of words"),
+			characterLanguageModel: true,
+			characterLanguageModelHint: localize('atrModels.casiaCharacterModel', "Six-grams of characters in the ARPA format, from the text of CASIA-HWDB2's training lines, as its model card says; Seshat.jl downloads it with the model and reads with it, given to recognise as language_model"),
+			// Its labels after the blank, from syms.txt, and its weights, counted from its checkpoint without the running statistics of batch normalisation
+			characters: 2679,
+			weights: 6664076,
+			// Its model card's, on the test lines of CASIA-HWDB2, without the language model; it gives none for words
+			accuracy: 0.9539,
+			accuracyHint: localize('atrModels.casiaAccuracy', "As its model card gives it, on the 10,449 test lines of CASIA-HWDB2: 4.61% of characters wrong without the language model, 1.53% with it; it gives no error on words"),
+			trained: localize('atrModels.casiaTrained', "By Teklia with PyLaia, on 33,425 lines of CASIA-HWDB2, scaled to 128 rows, as its model card says"),
+			// Its weights, uploaded on 21 December 2023
+			year: 2023,
+			yearHint: localize('atrModels.casiaYear', "Its weights as uploaded to Hugging Face on 21 December 2023, which Seshat.jl downloads"),
 		},
 		// Seshat.jl downloads it into catmus-print-large
 		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716', 5721725, { bytes: 22874456, seshat: { recogniser: 'catmusPrint' } }),
