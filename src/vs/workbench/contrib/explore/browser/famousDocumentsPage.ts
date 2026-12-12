@@ -129,7 +129,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 		cells: {
 			// The page at full size, from the document's pages; without pages of its own, where its images are
 			page: !document.thumbnail ? { text: DASH }
-				: document.example_pages?.length && document.example_inputs?.page ? { image: document.thumbnail, text: document.name, hint: text.page, imageAction: 'showPage' }
+				: document.example_pages?.length ? { image: document.thumbnail, text: document.name, hint: text.page, imageAction: 'showPage' }
 					: { image: document.thumbnail, text: document.name, hint: text.pageElsewhere, ...(document.images_url ? { url: document.images_url } : {}) },
 			name: { text: document.name, url: document.url },
 			date: { ...textCell(document.date, note('date')), sort: document.year },
@@ -141,7 +141,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 			images: document.images_url ? { text: text.open, url: document.images_url, ...(note('images_url') ? { hint: note('images_url') } : {}) } : textCell(null, note('images_url')),
 			complete: document.complete_url ? { text: text.open, url: document.complete_url } : { text: DASH, muted: true, hint: text.noComplete },
 			seshat: {
-				tags: [{ value: readings.length ? text.tried : text.notTried }, ...(document.example_pages?.length ? [{ value: text.example }] : [])],
+				tags: [{ value: readings.length ? text.tried : text.notTried }, ...(document.example_pages?.length && document.example_inputs?.page ? [{ value: text.example }] : [])],
 				hint: [
 					!readings.length ? text.notTriedHint : rates.length ? text.triedHint.replace('{0}', rateRange(Math.min(...rates), Math.max(...rates))) : text.triedNoRatesHint,
 					document.example_pages?.length && document.example_inputs?.page ? text.exampleHint.replace('{0}', document.example_inputs.page) : undefined,
@@ -299,10 +299,11 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 	const showPage = async (id: string | undefined) => {
 		const document = id ? documents.get(id) : undefined;
 		const page = document?.example_pages?.[0];
-		if (!document?.example_inputs || !page) {
+		if (!document || !page) {
 			return;
 		}
-		const folder = await documentPages(document, document.example_inputs.page);
+		// The folder Transcribe a Document opens, or, for a document that does not open there, one named by its id
+		const folder = await documentPages(document, document.example_inputs?.page ?? document.id);
 		await editorService.openEditor({ resource: joinPath(folder, page.file), options: { pinned: true } });
 	};
 	/** The Transcribe a Document page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */

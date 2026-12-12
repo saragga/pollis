@@ -12,7 +12,7 @@
 export const FAMOUS_DOCUMENTS_COMMAND_ID = '_pollis.atr.famousDocuments';
 
 /**
- * The pages of the famous documents as a Julia artifact, archived on the release documents-2 of Seshat.jl's repository: a
+ * The pages of the famous documents as a Julia artifact, archived on the release documents-3 of Seshat.jl's repository: a
  * folder for each document, by the name of its folder in data/examples (`example_inputs.page`), and NOTICE.md, where each
  * page was published and its licence. Transcribe a Document unpacks it once among the artifacts of the Julia depot and copies
  * a document's pages from there; the pages of a document it does not hold, whose images may not be published again, are
@@ -27,11 +27,11 @@ export const FAMOUS_DOCUMENT_PAGES: {
 	/** The documents whose pages it holds, by their ids. */
 	readonly documents: readonly string[];
 } = {
-	treeSha1: 'b39cb2a7ada1a9b0d48416ea930448443805535a',
-	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-2/famous-documents.tar.gz',
-	sha256: 'c5322bb7d5c2170ba7d83dd0d371b36315361dcd48238de89b2ce4f580fc094e',
+	treeSha1: 'a644e58ebb13061175b9760ddbc266e1709087f0',
+	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-3/famous-documents.tar.gz',
+	sha256: '0df69f8d733a0138e8a6bed77db90a3b385ee2768af85a242d3ef2aada19c170',
 	documents: [
-		'guodian', 'rosetta', 'isaiah', 'sinaiticus', 'birmingham', 'sanaa', 'diamondSutra', 'domesday', 'genji', 'magnaCarta', 'dante', 'decameron', 'berry', 'gutenberg', 'rubaiyat', 'arundel', 'gulistan', 'khamriyya', 'palladio', 'handD', 'firstFolio', 'principia',
+		'guodian', 'rosetta', 'isaiah', 'gandhara', 'bakhshali', 'sinaiticus', 'birmingham', 'sanaa', 'diamondSutra', 'domesday', 'genji', 'magnaCarta', 'dante', 'decameron', 'berry', 'gutenberg', 'rubaiyat', 'arundel', 'gulistan', 'khamriyya', 'palladio', 'handD', 'firstFolio', 'principia',
 	],
 };
 
@@ -63,9 +63,10 @@ export interface IFamousDocument {
 	readonly transcription_url: string | null;
 	readonly about: string;
 	/**
-	 * The pages Transcribe a Document copies into the folder its Step 1 names (`example_inputs.page`, in data/examples
-	 * of the Pollis Cabinet), from FAMOUS_DOCUMENT_PAGES or, for a document it does not hold, from where each was
-	 * published (url), each checked by its SHA-1 checksum; null when it opens no document.
+	 * The pages Pollis copies into a folder of data/examples in the Pollis Cabinet, the one Transcribe a Document's Step 1
+	 * names (`example_inputs.page`) or, for a document that does not open there, one named by its id, from
+	 * FAMOUS_DOCUMENT_PAGES or, for a document it does not hold, from where each was published (url), each checked by its
+	 * SHA-1 checksum; the first is the page its small image shows, opened at full size when the image is clicked. Null when it has none.
 	 */
 	readonly example_pages: readonly IExamplePage[] | null;
 	/** The values the Transcribe a Document page opens with for it, by the ids of its inputs: its pages, source, licence, language... */
@@ -208,7 +209,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		images_url: 'https://commons.wikimedia.org/wiki/File:Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_(1st_C),_part_31_-_BL_Or._14915.jpg', images_licence: 'CC0', complete_url: null,
 		transcription: 'Salomon (1999), and the series Gandharan Buddhist Texts', transcription_url: 'https://gandhari.org',
 		about: 'Twenty-nine fragments of birch-bark scrolls, acquired by the British Library in 1994, probably the oldest Buddhist manuscripts known',
-		example_pages: null, example_inputs: null,
+		example_pages: [{ file: 'Gandhara_Or_14915_part_31.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/5/50/Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_%281st_C%29%2C_part_31_-_BL_Or._14915.jpg', sha1: '6703ce3bdb6fecc9a85724f84fefda8e61bc4f5a' }], example_inputs: null,
 		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_%281st_C%29%2C_part_31_-_BL_Or._14915.jpg/250px-Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_%281st_C%29%2C_part_31_-_BL_Or._14915.jpg',
 		notes: {
 			images_url: 'A fragment photographed by the British Library, on Wikimedia Commons; the Early Buddhist Manuscripts Project of the British Library and the University of Washington photographed them all, copyright reserved',
@@ -223,7 +224,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		images_url: 'https://commons.wikimedia.org/wiki/File:Bakhshali_manuscript.jpg', images_licence: 'Public domain', complete_url: null,
 		transcription: 'Kaye (1927\u20131933), with photographs of all its leaves; Hayashi (1995)', transcription_url: null,
 		about: 'Seventy birch-bark leaves of a work of arithmetic, in which a dot stands for zero',
-		example_pages: null, example_inputs: null,
+		example_pages: [{ file: 'Bakhshali_Manuscript.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/6/63/Bakhshali_manuscript.jpg', sha1: 'a51e3a3becf7373b62262adc88e37642a16283a4' }], example_inputs: null,
 		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Bakhshali_manuscript.jpg/250px-Bakhshali_manuscript.jpg',
 		notes: {
 			date: 'The radiocarbon dates of its leaves fall in at least three periods, from the 3rd to the 10th century; Plofker et al. (2017) take the latest to date the writing',
