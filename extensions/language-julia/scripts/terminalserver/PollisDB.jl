@@ -2534,10 +2534,16 @@ function competitions_stamp()
     return join(parts, "\n")
 end
 
-"""Whether `COMPETITIONS_DB` is missing, or was made from another package, catalogue or datasets on this computer, or another layout."""
+"""
+Whether `COMPETITIONS_DB` is missing, or was made from another package, catalogue or datasets on this computer, or another
+layout. Not when it is there and PollisCompetitions.jl is not in the environments of this Julia, as in that of a panel:
+which package it was made from cannot be told there, and the install, run in the shared environment, would find it current.
+"""
 function competitions_outdated(database::AbstractString = COMPETITIONS_DB)
+    isfile(database) || return true
+    competitions_package() === nothing && return false
     stamp = database * ".stamp"
-    return !isfile(database) || !isfile(stamp) || read(stamp, String) != competitions_stamp()
+    return !isfile(stamp) || read(stamp, String) != competitions_stamp()
 end
 
 """
