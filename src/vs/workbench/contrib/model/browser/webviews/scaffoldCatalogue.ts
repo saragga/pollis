@@ -76,6 +76,8 @@ export interface ICatalogueCell {
 	 * clicked. The page's `imgSrc` must allow its address.
 	 */
 	readonly image?: string;
+	/** With `image`, in place of `url`: the action the page does when the image is clicked, an `action` message with the row's id. */
+	readonly imageAction?: string;
 }
 
 /** A line of a row's details: what it is (greyed), its text, and a link after it. */
@@ -444,7 +446,7 @@ const CATALOGUE_JS = `
 		expand.setAttribute('aria-expanded', String(row.id === opened));
 		return expand;
 	}
-	function cellElement(column, cell) {
+	function cellElement(column, cell, rowId) {
 		const td = element('td', column.kind === 'title' ? 'titleCell' : column.kind === 'number' ? 'number' : '');
 		if (!cell) { return td; }
 		if (cell.hint) { td.title = cell.hint; }
@@ -457,7 +459,12 @@ const CATALOGUE_JS = `
 			image.loading = 'lazy';
 			image.alt = cell.text || '';
 			image.src = cell.image;
-			if (cell.url) {
+			if (cell.imageAction && rowId) {
+				const button = td.appendChild(element('button', 'link imageLink'));
+				button.dataset.imageAction = cell.imageAction;
+				button.dataset.row = rowId;
+				button.appendChild(image);
+			} else if (cell.url) {
 				const linked = td.appendChild(link(cell.url, ''));
 				linked.classList.add('imageLink');
 				linked.appendChild(image);
@@ -490,7 +497,7 @@ const CATALOGUE_JS = `
 			}
 		}
 		for (const column of COLUMNS) {
-			tr.appendChild(cellElement(column, row.cells[column.id]));
+			tr.appendChild(cellElement(column, row.cells[column.id], row.id));
 		}
 		return tr;
 	}
@@ -784,6 +791,12 @@ const CATALOGUE_JS = `
 		if (expand) {
 			opened = opened === expand.dataset.expand ? '' : expand.dataset.expand;
 			render();
+			return;
+		}
+		// An image whose click the page acts on, for its row alone
+		const imageAction = target.closest('button[data-image-action]');
+		if (imageAction) {
+			vscode.postMessage({ command: 'action', action: imageAction.dataset.imageAction, ids: [imageAction.dataset.row] });
 			return;
 		}
 		const action = target.closest('button[data-action]');

@@ -77,7 +77,9 @@ function rowTexts() {
 		triedHint: localize('famousDocuments.triedHint', "Character error rates of {0}; Expand shows each reading"),
 		triedNoRatesHint: localize('famousDocuments.triedNoRatesHint', "Tried, with no character error rate: no open transcription to measure the readings against, or no model to read its script; Expand shows each reading"),
 		notTriedHint: localize('famousDocuments.notTriedHint', "No model Seshat.jl ports has been tried on it"),
-		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open its images"),
+		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open it at full size"),
+		noComplete: localize('famousDocuments.noComplete', "No copy of the whole document was found online"),
+		pageElsewhere: localize('famousDocuments.pageImageElsewhere', "A page Seshat.jl read; click to open where its images are"),
 		example: localize('famousDocuments.example', "Example"),
 		exampleHint: localize('famousDocuments.exampleHint', "Transcribe a Document downloads its pages into {0}, in data/examples of the Pollis Cabinet, and opens them on the Transcribe a Document page"),
 		reading: localize('famousDocuments.readingLine', "{0}, read by {1}: {2} lines found; at most {3} readings of 8 letters or more, with {4} letters; character error rate {5}"),
@@ -125,7 +127,10 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 		id: document.id,
 		search: [document.name, document.held_by ?? '', document.shelfmark ?? '', document.material ?? '', ...document.writing, ...document.scripts, ...document.languages, document.about].join(' '),
 		cells: {
-			page: document.thumbnail ? { image: document.thumbnail, text: document.name, hint: text.page, ...(document.images_url ? { url: document.images_url } : {}) } : { text: DASH },
+			// The page at full size, from the document's pages; without pages of its own, where its images are
+			page: !document.thumbnail ? { text: DASH }
+				: document.example_pages?.length && document.example_inputs?.page ? { image: document.thumbnail, text: document.name, hint: text.page, imageAction: 'showPage' }
+					: { image: document.thumbnail, text: document.name, hint: text.pageElsewhere, ...(document.images_url ? { url: document.images_url } : {}) },
 			name: { text: document.name, url: document.url },
 			date: { ...textCell(document.date, note('date')), sort: document.year },
 			heldBy: textCell(document.held_by, note('held_by')),
@@ -134,6 +139,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 			scripts: tagsCell(document.scripts, note('scripts')),
 			languages: tagsCell(document.languages, note('languages')),
 			images: document.images_url ? { text: text.open, url: document.images_url, ...(note('images_url') ? { hint: note('images_url') } : {}) } : textCell(null, note('images_url')),
+			complete: document.complete_url ? { text: text.open, url: document.complete_url } : { text: DASH, muted: true, hint: text.noComplete },
 			seshat: {
 				tags: [{ value: readings.length ? text.tried : text.notTried }, ...(document.example_pages?.length ? [{ value: text.example }] : [])],
 				hint: [
@@ -281,6 +287,24 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 			await fileService.writeFile(file, content);
 		}
 	};
+	/** The folder `name` of data/examples in the Pollis Cabinet, with the pages of `document`, copied there the first time. */
+	const documentPages = async (document: IFamousDocument, name: string): Promise<URI> => {
+		const folder = joinPath(await pollisNamedFolder(pageFolder, fileService, pathService, workspaceContextService, configurationService), name);
+		await progressService.withProgress(
+			{ location: ProgressLocation.Notification, title: localize('famousDocuments.downloading', "Getting the pages of {0}...", document.name) },
+			() => downloadPages(document, folder));
+		return folder;
+	};
+	/** The page of `id` its small image shows, the first of its pages, opened at full size in an editor. */
+	const showPage = async (id: string | undefined) => {
+		const document = id ? documents.get(id) : undefined;
+		const page = document?.example_pages?.[0];
+		if (!document?.example_inputs || !page) {
+			return;
+		}
+		const folder = await documentPages(document, document.example_inputs.page);
+		await editorService.openEditor({ resource: joinPath(folder, page.file), options: { pinned: true } });
+	};
 	/** The Transcribe a Document page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */
 	const openInTranscription = async (ids: readonly string[]) => {
 		const opens = (candidate: IFamousDocument) => !!candidate.example_pages?.length && !!candidate.example_inputs?.page;
@@ -290,10 +314,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 			notificationService.info(localize('famousDocuments.noExample', "Tick a document that opens in Transcribe a Document, Example in the Seshat.jl column: {0}.", examples.join(', ')));
 			return;
 		}
-		const folder = joinPath(await pollisNamedFolder(pageFolder, fileService, pathService, workspaceContextService, configurationService), document.example_inputs.page);
-		await progressService.withProgress(
-			{ location: ProgressLocation.Notification, title: localize('famousDocuments.downloading', "Getting the pages of {0}...", document.name) },
-			() => downloadPages(document, folder));
+		const folder = await documentPages(document, document.example_inputs.page);
 		// The folder by its full path, as OK writes it in Page Image, so that Step 1's code reads it wherever Julia runs
 		await commandService.executeCommand(TRANSCRIPTION_COMMAND_ID, { ...document.example_inputs, page: folder.fsPath });
 	};
@@ -308,6 +329,8 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 				await openInBrowser(message.url, commandService);
 			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true }) && message.action === 'transcribe') {
 				await openInTranscription(message.ids);
+			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true }) && message.action === 'showPage') {
+				await showPage(message.ids[0]);
 			}
 		} catch (error) {
 			notificationService.error(toErrorMessage(error));
@@ -333,7 +356,7 @@ function pageHtml(rows: number): string {
 		rows,
 		sortColumn: 'date',
 		columns: [
-			{ id: 'page', label: localize('famousDocuments.page', "Page"), hint: localize('famousDocuments.pageHint', "A page Seshat.jl read, small; a click opens where its images are") },
+			{ id: 'page', label: localize('famousDocuments.page', "Page"), hint: localize('famousDocuments.pageHint', "A page Seshat.jl read, small; a click opens it at full size") },
 			{ id: 'name', label: localize('famousDocuments.name', "Document"), hint: localize('famousDocuments.nameHint', "The document's name, a link to its page at its holder, or to a page about it"), kind: 'title' },
 			{ id: 'date', label: localize('famousDocuments.date', "Date"), hint: localize('famousDocuments.dateHint', "When it was written or printed; the pointer on it says how the date is known, where it is disputed") },
 			{ id: 'heldBy', label: localize('famousDocuments.heldBy', "Held By"), hint: localize('famousDocuments.heldByHint', "The library, museum or archive that holds it; Expand gives its shelfmark") },
@@ -342,6 +365,7 @@ function pageHtml(rows: number): string {
 			{ id: 'scripts', label: localize('famousDocuments.scripts', "Scripts"), hint: localize('famousDocuments.scriptsHint', "Its scripts, by the names of the Scripts overview of ATR Models where it has them"), filter: true },
 			{ id: 'languages', label: localize('famousDocuments.languages', "Languages"), hint: localize('famousDocuments.languagesHint', "The languages of its text"), filter: true },
 			{ id: 'images', label: localize('famousDocuments.images', "Images"), hint: localize('famousDocuments.imagesHint', "Where its images can be seen or downloaded; a dash where none are open to all, the pointer on it saying where they are") },
+			{ id: 'complete', label: localize('famousDocuments.complete', "Complete Document"), hint: localize('famousDocuments.completeHint', "Where the whole document can be perused, page after page, at its holder or in a complete facsimile; a dash where none was found") },
 			{ id: 'seshat', label: localize('famousDocuments.seshat', "Seshat.jl"), hint: localize('famousDocuments.seshatHint', "Whether the models Seshat.jl ports have been tried on it, Expand giving what they read; Example when Transcribe a Document downloads its pages and opens them"), filter: true },
 		],
 		actions: [
