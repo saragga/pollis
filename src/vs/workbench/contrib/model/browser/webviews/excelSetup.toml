@@ -1,5 +1,5 @@
 # Create a Julia Excel Add-On Webview Configuration
-# A Time Arrow panel of Compose > Spreadsheets, in five steps that bring Julia functions into the worksheet
+# A Time Arrow panel of Compose > Spreadsheets Lab, in five steps that bring Julia functions into the worksheet
 # formulas of Excel for Mac with PollisSpreadsheets.jl: install it, start its server in the Julia REPL, install the add-in,
 # open it in Excel, and try formulas. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/excelSetup.data.ts

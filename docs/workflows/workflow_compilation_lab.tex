@@ -1,5 +1,5 @@
 % Pollis drill-down: Compose > Compilation Lab, Julia beside compiled code: the shared example of every page, the
-% pages one by one (Mix, Shared Library, Executable, WebAssembly, Translate to Rust, Julia Functions in DuckDB), where the programs
+% pages one by one (Mix, Shared Library, Executable, WebAssembly, Translate to Rust, Add Julia and Rust Functions to DuckDB), where the programs
 % go, what each page needs, and how the pages are made (14 November 2026). For users who want the detail, and for
 % whoever maintains Pollis.
 % Compile with: tectonic workflow_compilation_lab.tex
@@ -73,7 +73,7 @@ taken out of the session as a library, a program, a function of a database or a 
   (\S\ref{sec:mix})\\
 \cellpath{Translate Julia to Rust} & Steps & A Julia function translated into Rust, built and compared
   (\S\ref{sec:rust})\\
-\cellpath{Julia Functions in DuckDB} & Panel & A Julia function called from SQL, from the session or as an extension
+\cellpath{Databases Lab\gt Add Julia and Rust Functions to DuckDB} & Panel & A Julia function called from SQL, from the session or as an extension
   (\S\ref{sec:duckdb})\\
 \bottomrule
 \end{tabularx}
@@ -233,7 +233,7 @@ is never changed. Its example is \file{fractal_counts}, which returns the count 
     verdict of \file{judge}.
 \end{enumerate}
 
-\section{Julia Functions in DuckDB}\label{sec:duckdb}
+\section{Add Julia and Rust Functions to DuckDB}\label{sec:duckdb}
 The function of one pixel, \file{escape_time(zr, zi, cr, ci, maxiter)}, called from SQL. Each tab opens a DuckDB
 database in memory with a table \file{pixels}, one row for each pixel and its coordinates, and one query computes
 every count:
@@ -318,7 +318,7 @@ Compile Julia to a Shared Library & \file{programs/shared_libraries} & \file{jul
 Compile Julia to an Executable & \file{programs/executables} & \file{juliac}, \file{packagecompiler},
   \file{staticcompiler}\\
 Translate Julia to Rust & \file{programs/rust} & \file{fractal}, the crate\\
-Julia Functions in DuckDB & \file{programs/duckdb_extensions} & \file{fractal}, the crate, and
+Add Julia and Rust Functions to DuckDB & \file{programs/duckdb_extensions} & \file{fractal}, the crate, and
   \file{fractal.duckdb_extension}\\
 Compile Julia to WebAssembly & \file{programs/webassembly} & \file{rust}, with the crate \file{fractal} and
   \file{fractal.wasm}; \file{c}, with \file{fractal.c}, \file{build.jl}, its project and \file{fractal.wasm};
@@ -327,7 +327,7 @@ Mix Julia with Compiled Code & \file{~/.pollis/mix} & One folder for each tab; n
 \bottomrule
 \end{tabularx}
 \end{center}
-The build folders of Shared Library, Executable, Julia Functions in DuckDB and WebAssemblyCompiler.jl hold
+The build folders of Shared Library, Executable, Add Julia and Rust Functions to DuckDB and WebAssemblyCompiler.jl hold
 \file{built_from.txt}: the Julia version, or the version and platform of DuckDB, and the sources the build was made
 from. They build again only when it differs, so a second run takes seconds even where the first build took minutes;
 cargo, for the other Rust crates, builds again only what changed. Each page ends by printing where its program,
@@ -346,14 +346,14 @@ A C compiler: the Command Line Tools on macOS (\code{xcode-select -{}-install}),
 \file{gfortran} & Mix, Call Fortran\\
 Julia 1.12 or later & JuliaC, which the code installs with \file{Pkg.Apps.add("JuliaC")}\\
 PackageCompiler.jl, StaticCompiler.jl, StaticTools.jl & The tabs of those tools\\
-Rust 1.85 or later, with cargo, from rustup & Translate Julia to Rust; Julia Functions in DuckDB, Rust Extension,
+Rust 1.85 or later, with cargo, from rustup & Translate Julia to Rust; Add Julia and Rust Functions to DuckDB, Rust Extension,
   whose first build also downloads duckdb-neo; Compile Julia to WebAssembly, Through Rust, whose code adds the target
   \file{wasm32-unknown-unknown}\\
 Clang\_jll and LLD\_jll & Compile Julia to WebAssembly, Through C, which the code installs once in a project of
   its own\\
 Julia 1.10, through juliaup (\code{juliaup add 1.10}) & Compile Julia to WebAssembly, With WebAssemblyCompiler.jl,
   which the code installs once in a project of its own\\
-DuckDB.jl and Tables.jl & Julia Functions in DuckDB\\
+DuckDB.jl and Tables.jl & Add Julia and Rust Functions to DuckDB\\
 Python 3; R, with \file{Rscript} & Shared Library, Call the Library from Python and Call the Library from R\\
 A coding agent & Translate with Agent\\
 \bottomrule
@@ -363,7 +363,7 @@ A missing compiler stops the tab with a message that says how to install it.
 
 \section{Under the surface}\label{sec:machinery}
 \begin{itemize}
-  \item \textbf{Panels from TOML.} Mix, Shared Library, Executable and Julia Functions in DuckDB are panels of the
+  \item \textbf{Panels from TOML.} Mix, Shared Library, Executable and Add Julia and Rust Functions to DuckDB are panels of the
     scaffold: each is a TOML file (\file{mixCompiled}, \file{sharedLib}, \file{compileExe}, \file{duckdbFunctions})
     that \code{npm run gulp compile-toml} turns into the data the shared panel code draws. Their wikis are in
     \file{media/wiki/<id>}.
@@ -397,7 +397,7 @@ A missing compiler stops the tab with a message that says how to install it.
 \file{.../model/browser/webviews/mixCompiled.toml} & Mix Julia with Compiled Code\\
 \file{.../model/browser/webviews/sharedLib.toml} & Compile Julia to a Shared Library\\
 \file{.../model/browser/webviews/compileExe.toml} & Compile Julia to an Executable\\
-\file{.../model/browser/webviews/duckdbFunctions.toml} & Julia Functions in DuckDB\\
+\file{.../model/browser/webviews/duckdbFunctions.toml} & Add Julia and Rust Functions to DuckDB\\
 \file{.../compose/browser/translateRustPage.ts} & Translate Julia to Rust\\
 \file{.../compose/browser/webAssemblyPage.ts} & Compile Julia to WebAssembly\\
 \file{.../compose/browser/fractalExample.ts} & The example's Julia code, for both pages of steps\\

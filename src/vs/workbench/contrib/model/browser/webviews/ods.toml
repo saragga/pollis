@@ -1,9 +1,9 @@
-# Write and Import LibreOffice Calc Spreadsheets (OpenDocumentSpreadsheets.jl) Webview Configuration
+# Read, Edit and Write Calc Spreadsheets (OpenDocumentSpreadsheets.jl) Webview Configuration
 # This is the declarative source for the webview. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/ods.data.ts
 
 [meta]
-title = "Write and Import LibreOffice Calc Spreadsheets"
+title = "Read, Edit and Write Calc Spreadsheets"
 viewType = "pollis.ods"
 defaultModel = "write"
 decisionFirstColumn = "Task"
@@ -25,7 +25,7 @@ label = "Write"
 
 [[models]]
 id = "read"
-label = "Import"
+label = "Read"
 
 [[models]]
 id = "formula"
@@ -69,7 +69,7 @@ text = "Write"
 detail = "tables from Julia, one sheet for each, saved as a spreadsheet (<code>.ods</code>), a flat XML file (<code>.fods</code>) or a template (<code>.ots</code>)"
 
 [[bullets]]
-text = "Import"
+text = "Read"
 detail = "a sheet read as a Tables.jl table, a range as a matrix, or rows one at a time without keeping the file in memory"
 
 [[bullets]]
@@ -90,7 +90,7 @@ context = "Julia tables"
 purpose = "Save results as a spreadsheet that LibreOffice Calc, Excel or Google Sheets opens"
 
 [[decisionRows]]
-task = "Import"
+task = "Read"
 context = "Existing spreadsheet"
 purpose = "Bring a sheet into Julia as a table, a matrix or a single value"
 

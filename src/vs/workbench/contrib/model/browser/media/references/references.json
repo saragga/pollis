@@ -88105,7 +88105,7 @@
 		},
 		{
 			"id": "duckdbFunctions",
-			"title": "Julia Functions in DuckDB",
+			"title": "Add Julia and Rust Functions to DuckDB",
 			"description": "Julia Function · Rust Extension",
 			"commands": [
 				"pollis.compilation.duckdbFunctions"
@@ -88523,7 +88523,7 @@
 		},
 		{
 			"id": "gsheets",
-			"title": "Write and Import Google Sheets",
+			"title": "Read, Edit and Write Google Sheets",
 			"description": "Write · Import · Formulas and Formats · Charts",
 			"commands": [
 				"pollis.spreadsheets.gsheets"
@@ -89897,7 +89897,7 @@
 		},
 		{
 			"id": "ods",
-			"title": "Write and Import LibreOffice Calc Spreadsheets",
+			"title": "Read, Edit and Write Calc Spreadsheets",
 			"description": "Write · Import · Formulas and Formats · Charts",
 			"commands": [
 				"pollis.spreadsheets.ods"
@@ -90946,7 +90946,7 @@
 		},
 		{
 			"id": "xlsx",
-			"title": "Write and Import Excel Workbooks",
+			"title": "Read, Edit and Write Excel Workbooks",
 			"commands": [
 				"chiara.explore.conn.xlsx"
 			],

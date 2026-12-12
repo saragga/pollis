@@ -2082,7 +2082,7 @@ time, its calls into WebAssembly and the pixels where its counts differ, expecte
   \item \ui{Call the Library from Python} and \ui{Call the Library from R} (Shared Library).
   \item \ui{Fused and Not Fused} (Mix): the compiled code built again so that it fuses a multiplication and
     an addition, and the pixels whose count then differs from Julia's.
-  \item \ui{Query Plan} and \ui{Query Times} (Julia Functions in DuckDB).
+  \item \ui{Query Plan} and \ui{Query Times} (Add Julia and Rust Functions to DuckDB).
 \end{itemize}
 
 \begin{note}{The same answer, pixel by pixel}
@@ -2097,7 +2097,7 @@ do unless asked.
   \item A C compiler, for Mix, the calling program of Shared Library and the JuliaC and PackageCompiler tabs of
     Executable: the Command Line Tools on macOS (\texttt{xcode-select -{}-install}), \texttt{gcc} on Linux,
     MinGW-w64 on Windows; and \texttt{gfortran} for Call Fortran.
-  \item Rust, with cargo, from rustup.rs, for Translate Julia to Rust, the Rust Extension of Julia Functions in
+  \item Rust, with cargo, from rustup.rs, for Translate Julia to Rust, the Rust Extension of Add Julia and Rust Functions to
     DuckDB and WebAssembly Through Rust.
   \item Julia 1.10 through juliaup (\texttt{juliaup add 1.10}) for WebAssembly With WebAssemblyCompiler.jl.
   \item Python 3 and R, only for the Next Steps that call the library from them.
@@ -2105,32 +2105,32 @@ do unless asked.
 An entry asks to install the Julia packages it needs when it opens; the code of the JuliaC tabs installs
 JuliaC itself the first time it runs.
 
-\subhead{Julia Functions in DuckDB, and Spreadsheets}
-\ui{Compose > Julia Functions in DuckDB...}, below Compilation Lab after a separator, calls the same function
-from SQL in two tabs: \ui{Julia Function} registers it in a database opened from the Julia session, and
-\ui{Rust Extension} compiles it, written in Rust, into an extension that DuckDB loads.
-
-\ui{Compose > Spreadsheets}, below it, brings Julia functions into the formulas of Excel for
+\subhead{Spreadsheets Lab and Databases Lab}
+\ui{Compose > Spreadsheets Lab}, below Compilation Lab after a separator, brings Julia functions into the formulas of Excel for
 Mac with PollisSpreadsheets.jl. \ui{Create a Julia Excel Add-On} has five steps: \ui{Install PollisSpreadsheets}; \ui{Start the Server}, in
 the Julia REPL, after the startup file in the \texttt{excel} folder of the Pollis Cabinet, which \ui{Edit Startup
 File} opens; \ui{Install the
 Add-in}; \ui{Open It in Excel}, with \ui{Home > Add-ins > Pollis in Excel} once Excel is quit and reopened; and
 \ui{Try It}. A cell then calls Julia with \texttt{=JL.EVAL("sqrt(2)")} or \texttt{=JL.CALL("eigvals"; A1:B2)},
 and \texttt{@excel} makes a Julia function a worksheet function of its own. Every workbook open in Excel calls the
-same server, which must run whenever Excel calculates these cells. \ui{Create a Julia LibreOffice Calc Add-On}, below it,
+same server, which must run whenever Excel calculates these cells. \ui{Create a Julia Calc Add-On}, below it,
 does the same for LibreOffice Calc, with the same server and startup file: \ui{Install the Add-On}, with LibreOffice
 quit, puts Basic functions into LibreOffice's Standard library and makes the \texttt{calc} folder of the Pollis Cabinet
 a trusted location, where saved spreadsheets may call them, and a cell calls Julia with
-\texttt{=JL\_EVAL("sqrt(2)")} or \texttt{=JL\_CALL("eigvals"; A1:B2)}. \ui{Write and Import Excel
-Workbooks}, below it, reads, writes and formats workbooks from Julia, and queries their sheets with SQL; \ui{Write
-and Import LibreOffice Calc Spreadsheets} does the same for the OpenDocument spreadsheets of LibreOffice Calc
+\texttt{=JL\_EVAL("sqrt(2)")} or \texttt{=JL\_CALL("eigvals"; A1:B2)}. \ui{Read, Edit and Write Excel
+Workbooks}, below it, reads, writes, edits and formats workbooks from Julia, and queries their sheets with SQL; \ui{Read,
+Edit and Write Calc Spreadsheets} does the same for the OpenDocument spreadsheets of LibreOffice Calc
 (\texttt{.ods}, \texttt{.fods}, \texttt{.ots}) with OpenDocumentSpreadsheets.jl, with formulas, formats, charts and
-sparklines, and keeps everything it does not change in a file it edits. \ui{Write and Import Google Sheets} writes Julia tables
+sparklines, and keeps everything it does not change in a file it edits. \ui{Read, Edit and Write Google Sheets} writes Julia tables
 into spreadsheets of Google Sheets and reads them back through Google's Sheets API, with PollisSpreadsheets.jl; formulas
 written from Julia have their values at once, and a spreadsheet written from Julia can be shared and edited by several
 people at the same time. It needs an OAuth client of type Desktop app from the user's own Google Cloud project, whose
 client ID and secret go on the page's Credentials line, and a first sign-in in the browser, kept on the computer
 afterwards.
+
+\ui{Compose > Databases Lab > Add Julia and Rust Functions to DuckDB}, below Spreadsheets Lab, calls the same function
+from SQL in two tabs: \ui{Julia Function} registers it in a database opened from the Julia session, and
+\ui{Rust Extension} compiles it, written in Rust, into an extension that DuckDB loads.
 
 \seealso{Profiling and Correctness Tests, \pg{Profiling and Correctness Tests}.\quad Orchestration, \pg{Orchestration}.\quad \ui{Help > Documentation > Drill-downs > Compilation Lab}, for how each entry works.}
 

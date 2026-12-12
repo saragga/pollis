@@ -1,16 +1,16 @@
-# Create a Julia LibreOffice Calc Add-On Webview Configuration
-# A Time Arrow panel of Compose > Spreadsheets, in five steps that bring Julia functions into the formulas of
+# Create a Julia Calc Add-On Webview Configuration
+# A Time Arrow panel of Compose > Spreadsheets Lab, in five steps that bring Julia functions into the formulas of
 # LibreOffice Calc with PollisSpreadsheets.jl: install it, start its server in the Julia REPL, install the add-on,
 # open LibreOffice Calc, and try formulas. `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/calcSetup.data.ts
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Create a Julia LibreOffice Calc Add-On"
+title = "Create a Julia Calc Add-On"
 viewType = "pollis.calcSetup"
 pageCommand = "pollis.calc.setUp"
 style = "timeArrow"
-intro = "Create a Julia LibreOffice Calc Add-On brings Julia into the formulas of LibreOffice Calc: `PollisSpreadsheets.jl` runs a small server in the Julia REPL, the same as for Excel, and the add-on Pollis in Calc, Basic functions in LibreOffice, sends it the formulas whose functions begin with JL_. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
+intro = "Create a Julia Calc Add-On brings Julia into the formulas of LibreOffice Calc: `PollisSpreadsheets.jl` runs a small server in the Julia REPL, the same as for Excel, and the add-on Pollis in Calc, Basic functions in LibreOffice, sends it the formulas whose functions begin with JL_. Steps 1 and 3 are done once; after that, each session of Julia needs only Step 2, the server. A step first runs the steps before it that have not run in the Julia REPL as they are now."
 
 [[packages]]
 name = "PollisSpreadsheets.jl"

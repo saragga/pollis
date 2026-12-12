@@ -1,9 +1,9 @@
-# Write and Import Google Sheets (PollisSpreadsheets.jl) Webview Configuration
+# Read, Edit and Write Google Sheets (PollisSpreadsheets.jl) Webview Configuration
 # This is the declarative source for the webview. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/gsheets.data.ts
 
 [meta]
-title = "Write and Import Google Sheets"
+title = "Read, Edit and Write Google Sheets"
 viewType = "pollis.gsheets"
 defaultModel = "write"
 decisionFirstColumn = "Task"
@@ -25,7 +25,7 @@ label = "Write"
 
 [[models]]
 id = "read"
-label = "Import"
+label = "Read"
 
 [[models]]
 id = "formula"
@@ -75,7 +75,7 @@ text = "Write"
 detail = "tables from Julia into a new spreadsheet in your Google Drive, or one of your own, one sheet for each table"
 
 [[bullets]]
-text = "Import"
+text = "Read"
 detail = "a sheet read as a Tables.jl table, a range as a matrix, or a single cell"
 
 [[bullets]]
@@ -96,7 +96,7 @@ context = "Julia tables"
 purpose = "Put results in a spreadsheet others open in a browser, on any system or phone"
 
 [[decisionRows]]
-task = "Import"
+task = "Read"
 context = "Shared spreadsheet"
 purpose = "Bring a sheet others keep up to date into Julia as a table, a matrix or a single value"
 

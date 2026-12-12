@@ -1,6 +1,6 @@
-# Julia Functions in DuckDB: Writing a DuckDB Extension in Rust
+# Add Julia and Rust Functions to DuckDB: Writing a DuckDB Extension in Rust
 
-How the Rust Extension tab of Julia Functions in DuckDB builds a DuckDB extension: the crate [duckdb-neo](#ref-DDBL2026a), the entry point, the signature, the metadata at the end of the file, and how DuckDB 2.0.0 and other programs load an extension that DuckDB has not signed. [Klabnik and Nichols (2023)](#ref-KN2023a) is the reference for the Rust.
+How the Rust Extension tab of Add Julia and Rust Functions to DuckDB builds a DuckDB extension: the crate [duckdb-neo](#ref-DDBL2026a), the entry point, the signature, the metadata at the end of the file, and how DuckDB 2.0.0 and other programs load an extension that DuckDB has not signed. [Klabnik and Nichols (2023)](#ref-KN2023a) is the reference for the Rust.
 
 ## What Is a DuckDB Extension?
 

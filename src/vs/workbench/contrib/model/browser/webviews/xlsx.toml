@@ -1,9 +1,9 @@
-# Write and Import Excel Workbooks (XLSX.jl) Webview Configuration
+# Read, Edit and Write Excel Workbooks (XLSX.jl) Webview Configuration
 # This is the declarative source for the webview. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/xlsx.data.ts
 
 [meta]
-title = "Write and Import Excel Workbooks"
+title = "Read, Edit and Write Excel Workbooks"
 viewType = "pollis.xlsx"
 defaultModel = "write"
 models = ["write", "read", "formula", "duckdb"]
@@ -401,5 +401,26 @@ mktempdir() do dir
 		end
 		XLSX.setConditionalFormat(ws, "B2:B3", :cellIs; operator="lessThan", value="1000", dxStyle="redfilltext")  # light red where revenue < 1000
 	end
+end
+"""
+
+[[actionGroups.actions]]
+id = "xlsx-edit"
+label = "Edit in Place"
+desc = "A cell changed in an existing workbook, opened for editing"
+code = """
+using XLSX
+using PollisDatasets  # curated example datasets
+
+mktempdir() do dir
+	path = joinpath(dir, "airquality.xlsx")  # replace path with your own workbook
+	XLSX.writetable(path, dataset("airquality"); sheetname = "readings")
+
+	XLSX.openxlsx(path; mode="rw") do xf  # opened for editing, and saved when the block ends
+		sheet = xf["readings"]
+		sheet["G1"] = "checked"
+		sheet["G2"] = true
+	end
+	println("G1:G2 = ", XLSX.readdata(path, "readings!G1:G2"))
 end
 """

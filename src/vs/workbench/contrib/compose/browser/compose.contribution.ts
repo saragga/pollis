@@ -109,6 +109,7 @@ const CorrectnessMenu = new MenuId('menubarCorrectnessMenu');
 const ComparisonsMenu = new MenuId('menubarComparisonsMenu');
 const CompileGaloreMenu = new MenuId('menubarCompileGaloreMenu');
 const ExcelLabMenu = new MenuId('menubarExcelLabMenu');
+const DatabasesLabMenu = new MenuId('menubarDatabasesLabMenu');
 const CollaborationMenu = new MenuId('menubarCollaborationMenu');
 const LiteratureMenu = new MenuId('menubarLiteratureMenu');
 const ForecastingCompetitionsMenu = new MenuId('menubarForecastingCompetitionsMenu');
@@ -315,18 +316,26 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	order: 3,
 });
 
-// Julia functions called from other programs, below a separator: in DuckDB's SQL and in Excel's formulas
+// Julia in other programs, below a separator: in the formulas of spreadsheets, and in the SQL of databases
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	group: '6_juliaFunctions',
-	command: { id: 'pollis.compilation.duckdbFunctions', title: localize('compilation.duckdbFunctions', "Julia Functions in DuckDB...") },
+	submenu: ExcelLabMenu,
+	title: localize('pollisSpreadsheets.menu', "Spreadsheets Lab"),
 	order: 1,
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	group: '6_juliaFunctions',
-	submenu: ExcelLabMenu,
-	title: localize('pollisSpreadsheets.menu', "Spreadsheets"),
+	submenu: DatabasesLabMenu,
+	title: localize('pollisDatabasesLab.menu', "Databases Lab"),
 	order: 2,
+});
+
+// Databases Lab: functions of Julia and Rust called from DuckDB's SQL
+MenuRegistry.appendMenuItem(DatabasesLabMenu, {
+	group: '1_duckdb',
+	command: { id: 'pollis.compilation.duckdbFunctions', title: localize('compilation.duckdbFunctions', "Add Julia and Rust Functions to DuckDB") },
+	order: 1,
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
@@ -861,7 +870,7 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	order: 2,
 });
 
-// Spreadsheets: Julia functions in the worksheet formulas of Excel for Mac and LibreOffice Calc, with PollisSpreadsheets.jl, the files of Excel and
+// Spreadsheets Lab: Julia functions in the worksheet formulas of Excel for Mac and LibreOffice Calc, with PollisSpreadsheets.jl, the files of Excel and
 // LibreOffice Calc written and imported from Julia, and Google Sheets written and imported through its web API
 CommandsRegistry.registerCommand('pollis.excel.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, EXCELSETUP_PANEL));
 
@@ -871,37 +880,37 @@ MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	order: 1,
 });
 
-// Create a Julia LibreOffice Calc Add-On: the same server, answering Basic functions in LibreOffice's Standard library
+// Create a Julia Calc Add-On: the same server, answering Basic functions in LibreOffice's Standard library
 CommandsRegistry.registerCommand('pollis.calc.setUp', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, CALCSETUP_PANEL));
 
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '1_setup',
-	command: { id: 'pollis.calc.setUp', title: localize('excelLab.createCalcAddOn', "Create a Julia LibreOffice Calc Add-On") },
+	command: { id: 'pollis.calc.setUp', title: localize('excelLab.createCalcAddOn', "Create a Julia Calc Add-On") },
 	order: 2,
 });
 
-// The Write and Import Excel Workbooks panel, whose command is registered in explore.contribution.ts
+// The Read, Edit and Write Excel Workbooks panel, whose command is registered in explore.contribution.ts
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '2_workbooks',
-	command: { id: 'chiara.explore.conn.xlsx', title: localize('excelLab.workbooks', "Write and Import Excel Workbooks") },
+	command: { id: 'chiara.explore.conn.xlsx', title: localize('excelLab.workbooks', "Read, Edit and Write Excel Workbooks") },
 	order: 1,
 });  // XLSX.jl
 
-// Write and Import LibreOffice Calc Spreadsheets: OpenDocument spreadsheets, with OpenDocumentSpreadsheets.jl
+// Read, Edit and Write Calc Spreadsheets: OpenDocument spreadsheets, with OpenDocumentSpreadsheets.jl
 CommandsRegistry.registerCommand(ODS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, ODS_PANEL));
 
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '2_workbooks',
-	command: { id: ODS_COMMAND_ID, title: localize('spreadsheets.ods', "Write and Import LibreOffice Calc Spreadsheets") },
+	command: { id: ODS_COMMAND_ID, title: localize('spreadsheets.ods', "Read, Edit and Write Calc Spreadsheets") },
 	order: 2,
 });  // OpenDocumentSpreadsheets.jl
 
-// Write and Import Google Sheets: Google Sheets through its web API, with PollisSpreadsheets.jl
+// Read, Edit and Write Google Sheets: Google Sheets through its web API, with PollisSpreadsheets.jl
 CommandsRegistry.registerCommand(GSHEETS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, GSHEETS_PANEL));
 
 MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	group: '2_workbooks',
-	command: { id: GSHEETS_COMMAND_ID, title: localize('spreadsheets.gsheets', "Write and Import Google Sheets") },
+	command: { id: GSHEETS_COMMAND_ID, title: localize('spreadsheets.gsheets', "Read, Edit and Write Google Sheets") },
 	order: 3,
 });  // PollisSpreadsheets.jl
 

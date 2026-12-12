@@ -45,6 +45,7 @@
 			"menubarCorrectnessMenu",
 			"menubarDOSSubmenu",
 			"menubarDVSubmenu",
+			"menubarDatabasesLabMenu",
 			"menubarDistSubmenu",
 			"menubarDocRepSubmenu",
 			"menubarECSubmenu",
@@ -1161,7 +1162,7 @@
 				{
 					"id": "pollis.calc.setUp",
 					"menuTitles": [
-						"Create a Julia LibreOffice Calc Add-On"
+						"Create a Julia Calc Add-On"
 					]
 				}
 			],
@@ -3284,13 +3285,13 @@
 		},
 		{
 			"id": "duckdbFunctions",
-			"title": "Julia Functions in DuckDB",
+			"title": "Add Julia and Rust Functions to DuckDB",
 			"source": "pollis",
 			"commands": [
 				{
 					"id": "pollis.compilation.duckdbFunctions",
 					"menuTitles": [
-						"Julia Functions in DuckDB..."
+						"Add Julia and Rust Functions to DuckDB"
 					]
 				}
 			],
@@ -4792,7 +4793,7 @@
 				{
 					"id": "pollis.spreadsheets.gsheets",
 					"menuTitles": [
-						"Write and Import Google Sheets"
+						"Read, Edit and Write Google Sheets"
 					]
 				}
 			],
@@ -8479,13 +8480,13 @@
 		},
 		{
 			"id": "ods",
-			"title": "Write and Import LibreOffice Calc Spreadsheets",
+			"title": "Read, Edit and Write Calc Spreadsheets",
 			"source": "pollis",
 			"commands": [
 				{
 					"id": "pollis.spreadsheets.ods",
 					"menuTitles": [
-						"Write and Import LibreOffice Calc Spreadsheets"
+						"Read, Edit and Write Calc Spreadsheets"
 					]
 				}
 			],
@@ -11608,16 +11609,9 @@
 		{
 			"id": "transcription",
 			"source": "pollis",
-			"commands": [
-				{
-					"id": "pollis.transcription",
-					"menuTitles": [
-						"Transcribe a Document..."
-					]
-				}
-			],
+			"commands": [],
 			"portable": false,
-			"reason": "src/vs/workbench/contrib/model/browser/webviews/transcription.template.ts does not call buildScaffoldHtml"
+			"reason": "no command opens it"
 		},
 		{
 			"id": "transfer",
@@ -12255,13 +12249,13 @@
 		},
 		{
 			"id": "xlsx",
-			"title": "Write and Import Excel Workbooks",
+			"title": "Read, Edit and Write Excel Workbooks",
 			"source": "pollis",
 			"commands": [
 				{
 					"id": "chiara.explore.conn.xlsx",
 					"menuTitles": [
-						"Write and Import Excel Workbooks"
+						"Read, Edit and Write Excel Workbooks"
 					]
 				}
 			],

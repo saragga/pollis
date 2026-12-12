@@ -8,7 +8,7 @@ import { IOdsMetadata } from '../common/ods.types.js';
 
 export function getOdsHtml(metadata: IOdsMetadata): string {
 	return buildScaffoldHtml('ods', metadata.ods, {
-		title: 'Write and Import LibreOffice Calc Spreadsheets',
+		title: 'Read, Edit and Write Calc Spreadsheets',
 		defaultModel: 'write',
 		decisionFirstColumn: 'Task',
 	});

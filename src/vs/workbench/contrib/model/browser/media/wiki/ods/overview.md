@@ -1,8 +1,8 @@
-# Write and Import LibreOffice Calc Spreadsheets: Overview
+# Read, Edit and Write Calc Spreadsheets: Overview
 
-Write and Import LibreOffice Calc Spreadsheets writes Julia tables to the spreadsheet files of LibreOffice Calc and imports their sheets back into Julia, with OpenDocumentSpreadsheets.jl ([Gebbels (2026)](#ref-Geb2026a)), a package written in Julia alone: LibreOffice need not be installed. Its four tabs are **Write**, **Import**, **Formulas and Formats** and **Charts**. The files follow the OpenDocument Format, the open standard of office documents ([Organization for the Advancement of Structured Information Standards (2025)](#ref-OASIS2025a)), which Excel and Google Sheets also open.
+Read, Edit and Write Calc Spreadsheets writes Julia tables to the spreadsheet files of LibreOffice Calc and reads their sheets back into Julia, with OpenDocumentSpreadsheets.jl ([Gebbels (2026)](#ref-Geb2026a)), a package written in Julia alone: LibreOffice need not be installed. Its four tabs are **Write**, **Read**, **Formulas and Formats** and **Charts**. The files follow the OpenDocument Format, the open standard of office documents ([Organization for the Advancement of Structured Information Standards (2025)](#ref-OASIS2025a)), which Excel and Google Sheets also open.
 
-## Which Files Does OpenDocumentSpreadsheets.jl Write and Import?
+## Which Files Does OpenDocumentSpreadsheets.jl Write and Read?
 
 OpenDocumentSpreadsheets.jl reads and writes three kinds of OpenDocument spreadsheet, and takes the kind from the file's extension:
 
@@ -18,13 +18,13 @@ OpenDocumentSpreadsheets.jl reads and writes three kinds of OpenDocument spreads
 
 The **Write** tab calls `writetable` with one pair for each sheet, a name and a table: `writetable(path, "readings" => readings, "months" => summary)`. Any table of the Tables.jl interface ([Quinn (2023)](#ref-Qui...2023a)) will do, and each sheet starts with a header row of the column names. An existing file is replaced only with `overwrite = true`. For a table too large to hold in memory, `streamods` writes rows as they are made, with `writerow!` and `writerows!`, and `writetable(...; streaming = true)` streams a table. `newods` starts an empty spreadsheet whose cells are written one by one, as `sheet["A1"] = "month"`, then saved with `writeods`.
 
-## How Does the Import Tab Read a Sheet into Julia?
+## How Does the Read Tab Bring a Sheet into Julia?
 
-The **Import** tab reads a sheet in three ways. `readtable(path, "readings")` reads the block of rows under a header row as a table, each column given the narrowest type of its values and empty cells read as `missing`; `Tables.columntable` or any other Tables.jl sink takes it from there. `readods(path)` opens the whole spreadsheet: `sheetnames` lists its sheets, and `sheet["A1:D3"]` gives a range as a matrix. `readdata(path, "readings.D2")` reads one cell or range without keeping the file in memory. A sheet too large to hold is read row by row with `openods(path; enable_cache = false)` and `eachtablerow`. A formula cell gives the value LibreOffice Calc last computed and saved with the file.
+The **Read** tab reads a sheet in three ways. `readtable(path, "readings")` reads the block of rows under a header row as a table, each column given the narrowest type of its values and empty cells read as `missing`; `Tables.columntable` or any other Tables.jl sink takes it from there. `readods(path)` opens the whole spreadsheet: `sheetnames` lists its sheets, and `sheet["A1:D3"]` gives a range as a matrix. `readdata(path, "readings.D2")` reads one cell or range without keeping the file in memory. A sheet too large to hold is read row by row with `openods(path; enable_cache = false)` and `eachtablerow`. A formula cell gives the value LibreOffice Calc last computed and saved with the file.
 
 ## Why Do Formulas Have No Values until LibreOffice Calc Opens the File?
 
-The **Formulas and Formats** tab writes formulas with `setFormula`, in LibreOffice Calc's notation, `"=AVERAGEIF(Month,A2,Temperature)"`, and names ranges with `addDefinedName`, so that the formulas read `Month` rather than `readings.E2:E154`. OpenDocumentSpreadsheets.jl stores each formula as text in the OpenFormula language of the standard and leaves the cell's value empty: it does not compute formulas. LibreOffice Calc computes them when it opens the file, and saves their values with it. Imported into Julia before that, a formula cell has no value. With `array = true`, one formula fills a whole range with its results, as Ctrl+Shift+Enter enters it in LibreOffice Calc.
+The **Formulas and Formats** tab writes formulas with `setFormula`, in LibreOffice Calc's notation, `"=AVERAGEIF(Month,A2,Temperature)"`, and names ranges with `addDefinedName`, so that the formulas read `Month` rather than `readings.E2:E154`. OpenDocumentSpreadsheets.jl stores each formula as text in the OpenFormula language of the standard and leaves the cell's value empty: it does not compute formulas. LibreOffice Calc computes them when it opens the file, and saves their values with it. Read into Julia before that, a formula cell has no value. With `array = true`, one formula fills a whole range with its results, as Ctrl+Shift+Enter enters it in LibreOffice Calc.
 
 ## How Are Cells Formatted from Julia?
 

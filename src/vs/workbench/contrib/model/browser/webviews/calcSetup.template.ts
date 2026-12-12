@@ -7,5 +7,5 @@ import { CALCSETUP_METADATA } from './calcSetup.data.js';
 import { buildScaffoldHtml } from './scaffoldParts.js';
 
 export function getCalcSetupHtml(): string {
-	return buildScaffoldHtml('calcSetup', CALCSETUP_METADATA.calcSetup, { title: 'Create a Julia LibreOffice Calc Add-On', defaultModel: '' });
+	return buildScaffoldHtml('calcSetup', CALCSETUP_METADATA.calcSetup, { title: 'Create a Julia Calc Add-On', defaultModel: '' });
 }

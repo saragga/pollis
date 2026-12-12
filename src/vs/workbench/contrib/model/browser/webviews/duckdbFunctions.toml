@@ -1,10 +1,10 @@
-# Julia Functions in DuckDB Webview Configuration
+# Add Julia and Rust Functions to DuckDB Webview Configuration
 # This is the declarative source for the webview. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/duckdbFunctions.data.ts
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Julia Functions in DuckDB"
+title = "Add Julia and Rust Functions to DuckDB"
 viewType = "pollis.duckdbFunctions"
 defaultModel = "julia"
 decisionFirstColumn = "Way"

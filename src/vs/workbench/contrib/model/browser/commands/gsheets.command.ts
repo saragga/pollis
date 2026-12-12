@@ -8,11 +8,11 @@ import { CREDENTIALS } from '../common/credentials.js';
 import { GSHEETS_METADATA } from '../webviews/gsheets.data.js';
 import { getGsheetsHtml } from '../webviews/gsheets.template.js';
 
-/** Write and Import Google Sheets, from Compose > Spreadsheets: Google Sheets through its web API, with PollisSpreadsheets.jl; the OAuth client of the user's Google Cloud project on the Credentials line */
+/** Read, Edit and Write Google Sheets, from Compose > Spreadsheets Lab: Google Sheets through its web API, with PollisSpreadsheets.jl; the OAuth client of the user's Google Cloud project on the Credentials line */
 export const GSHEETS_PANEL: IScaffoldPanel = {
 	id: 'gsheets',
 	viewType: 'pollis.gsheets',
-	title: 'Write and Import Google Sheets',
+	title: 'Read, Edit and Write Google Sheets',
 	data: GSHEETS_METADATA.gsheets,
 	html: () => getGsheetsHtml(GSHEETS_METADATA),
 	apiKey: {

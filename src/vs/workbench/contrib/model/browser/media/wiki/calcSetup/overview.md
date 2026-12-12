@@ -1,6 +1,6 @@
-# Create a Julia LibreOffice Calc Add-On: Overview
+# Create a Julia Calc Add-On: Overview
 
-Create a Julia LibreOffice Calc Add-On brings Julia functions into the formulas of LibreOffice Calc, on macOS, Windows and Linux, with PollisSpreadsheets.jl and the add-on Pollis in Calc, in five steps: **Install PollisSpreadsheets**, **Start the Server**, **Install the Add-On**, **Open It in Calc** and **Try It**.
+Create a Julia Calc Add-On brings Julia functions into the formulas of LibreOffice Calc, on macOS, Windows and Linux, with PollisSpreadsheets.jl and the add-on Pollis in Calc, in five steps: **Install PollisSpreadsheets**, **Start the Server**, **Install the Add-On**, **Open It in Calc** and **Try It**.
 
 ## How Does a Formula of LibreOffice Calc Reach Julia?
 

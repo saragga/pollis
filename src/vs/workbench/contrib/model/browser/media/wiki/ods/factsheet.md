@@ -1,8 +1,8 @@
-# Write and Import LibreOffice Calc Spreadsheets: Factsheet
+# Read, Edit and Write Calc Spreadsheets: Factsheet
 
-The files, functions and keywords of Write and Import LibreOffice Calc Spreadsheets at a glance, with OpenDocumentSpreadsheets.jl ([Gebbels (2026)](#ref-Geb2026a)).
+The files, functions and keywords of Read, Edit and Write Calc Spreadsheets at a glance, with OpenDocumentSpreadsheets.jl ([Gebbels (2026)](#ref-Geb2026a)).
 
-## Functions of the Write and Import Tabs
+## Functions of the Write and Read Tabs
 
 | Function | What it does |
 |---|---|

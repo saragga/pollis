@@ -8,7 +8,7 @@ import { IXlsxMetadata } from '../common/xlsx.types.js';
 
 export function getXlsxHtml(metadata: IXlsxMetadata): string {
 	return buildScaffoldHtml('xlsx', metadata.xlsx, {
-		title: 'Write and Import Excel Workbooks',
+		title: 'Read, Edit and Write Excel Workbooks',
 		defaultModel: 'write',
 		decisionFirstColumn: 'Task',
 	});

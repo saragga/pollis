@@ -1,8 +1,8 @@
-# Write and Import Google Sheets: Factsheet
+# Read, Edit and Write Google Sheets: Factsheet
 
-The functions and keywords of Write and Import Google Sheets at a glance, with PollisSpreadsheets.jl, and the limits Google sets on the Sheets API.
+The functions and keywords of Read, Edit and Write Google Sheets at a glance, with PollisSpreadsheets.jl, and the limits Google sets on the Sheets API.
 
-## Functions of the Write and Import Tabs
+## Functions of the Write and Read Tabs
 
 | Function | Keywords | What it does |
 |---|---|---|

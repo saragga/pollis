@@ -7,11 +7,11 @@ import { IScaffoldPanel } from './scaffold.command.js';
 import { ODS_METADATA } from '../webviews/ods.data.js';
 import { getOdsHtml } from '../webviews/ods.template.js';
 
-/** Write and Import LibreOffice Calc Spreadsheets, from Compose > Spreadsheets: OpenDocument spreadsheets with OpenDocumentSpreadsheets.jl */
+/** Read, Edit and Write Calc Spreadsheets, from Compose > Spreadsheets Lab: OpenDocument spreadsheets with OpenDocumentSpreadsheets.jl */
 export const ODS_PANEL: IScaffoldPanel = {
 	id: 'ods',
 	viewType: 'pollis.ods',
-	title: 'Write and Import LibreOffice Calc Spreadsheets',
+	title: 'Read, Edit and Write Calc Spreadsheets',
 	data: ODS_METADATA.ods,
 	html: () => getOdsHtml(ODS_METADATA),
 };

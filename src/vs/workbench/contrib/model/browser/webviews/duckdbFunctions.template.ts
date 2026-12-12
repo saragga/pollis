@@ -8,7 +8,7 @@ import { buildScaffoldHtml } from './scaffoldParts.js';
 
 export function getDuckdbFunctionsHtml(): string {
 	return buildScaffoldHtml('duckdbFunctions', DUCKDBFUNCTIONS_METADATA.duckdbFunctions, {
-		title: 'Julia Functions in DuckDB',
+		title: 'Add Julia and Rust Functions to DuckDB',
 		defaultModel: 'julia',
 		decisionFirstColumn: 'Way',
 	});

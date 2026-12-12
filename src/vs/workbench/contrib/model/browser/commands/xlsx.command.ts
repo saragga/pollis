@@ -10,7 +10,7 @@ import { getXlsxHtml } from '../webviews/xlsx.template.js';
 export const XLSX_PANEL: IScaffoldPanel = {
 	id: 'xlsx',
 	viewType: 'pollis.xlsx',
-	title: 'Write and Import Excel Workbooks',
+	title: 'Read, Edit and Write Excel Workbooks',
 	data: XLSX_METADATA.xlsx,
 	html: () => getXlsxHtml(XLSX_METADATA),
 };

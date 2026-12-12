@@ -1,10 +1,10 @@
-# Write and Import Google Sheets: Overview
+# Read, Edit and Write Google Sheets: Overview
 
-Write and Import Google Sheets moves tables between Julia and Google Sheets with PollisSpreadsheets.jl, which calls Google's Sheets API, version 4, with HTTP.jl: no other program and no Python. Its four tabs, **Write**, **Import**, **Formulas and Formats** and **Charts**, each run in a spreadsheet the code creates in your Google Drive, or in one of your own.
+Read, Edit and Write Google Sheets moves tables between Julia and Google Sheets with PollisSpreadsheets.jl, which calls Google's Sheets API, version 4, with HTTP.jl: no other program and no Python. Its four tabs, **Write**, **Read**, **Formulas and Formats** and **Charts**, each run in a spreadsheet the code creates in your Google Drive, or in one of your own.
 
-## What Does Write and Import Google Sheets Do?
+## What Does Read, Edit and Write Google Sheets Do?
 
-Write and Import Google Sheets writes Julia tables into Google Sheets, reads sheets back into Julia as Tables.jl tables ([Quinn (2023)](#ref-Qui...2023a)), and leaves formulas, named ranges, formats, colour scales and charts in a spreadsheet. A spreadsheet in Google Sheets is not a file on your computer: it lives in Google Drive, opens in any browser and in the Google Sheets apps for phones and tablets, and several people can edit it at the same time. Julia reaches it over the internet, as the person who signed in, so it sees and changes exactly the spreadsheets that person can open. Each request goes to Google and back, so a call takes a fraction of a second rather than the instant of a file on disk.
+Read, Edit and Write Google Sheets writes Julia tables into Google Sheets, reads sheets back into Julia as Tables.jl tables ([Quinn (2023)](#ref-Qui...2023a)), and leaves formulas, named ranges, formats, colour scales and charts in a spreadsheet. A spreadsheet in Google Sheets is not a file on your computer: it lives in Google Drive, opens in any browser and in the Google Sheets apps for phones and tablets, and several people can edit it at the same time. Julia reaches it over the internet, as the person who signed in, so it sees and changes exactly the spreadsheets that person can open. Each request goes to Google and back, so a call takes a fraction of a second rather than the instant of a file on disk.
 
 ## How Does Julia Sign In to Google Sheets?
 
@@ -14,9 +14,9 @@ Julia signs in with OAuth 2.0, the framework by which an application obtains lim
 
 The Write tab creates a spreadsheet with `create_gsheet` and writes tables with `write_gsheet`: one table into a sheet, or several pairs such as `"readings" => readings`, each into a sheet of its name, with a header row of the column names. A sheet that does not exist is added, and one too small for the table is made larger first, as Google refuses values beyond a sheet's grid. With `parse = true`, the default, values are read as if typed into Google Sheets, so text such as `=SUM(B2:B9)` becomes a formula and `1973-05-01` a date; `parse = false` keeps every value exactly as Julia gave it. Large tables go in parts of 5,000 rows.
 
-## How Does the Import Tab Read a Sheet into Julia?
+## How Does the Read Tab Bring a Sheet into Julia?
 
-The Import tab reads a whole sheet, or a range of it, with `read_gsheet`, which returns a NamedTuple of vectors, a Tables.jl table: the first row gives the column names, empty cells become `missing`, and each column takes the narrowest type of its values, `Int` for whole numbers, `Float64` for other numbers, `String` for text. Dates come as the text Google Sheets shows for them. `read_cells` reads a range as a matrix, and a single cell as a matrix of one, whose value `only` takes out. A spreadsheet is named by its ID or by its whole address in the browser, so one copied from the address bar works as it is.
+The Read tab reads a whole sheet, or a range of it, with `read_gsheet`, which returns a NamedTuple of vectors, a Tables.jl table: the first row gives the column names, empty cells become `missing`, and each column takes the narrowest type of its values, `Int` for whole numbers, `Float64` for other numbers, `String` for text. Dates come as the text Google Sheets shows for them. `read_cells` reads a range as a matrix, and a single cell as a matrix of one, whose value `only` takes out. A spreadsheet is named by its ID or by its whole address in the browser, so one copied from the address bar works as it is.
 
 ## Why Can Formulas Be Read Back at Once?
 

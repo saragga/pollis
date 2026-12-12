@@ -1,6 +1,6 @@
-# Write and Import Google Sheets: Authentication
+# Read, Edit and Write Google Sheets: Authentication
 
-Write and Import Google Sheets reaches your spreadsheets as you, after you sign in to Google. Google lets an application ask for that only through an OAuth client, made in a Google Cloud project of your own: free, made once, and used by every run afterwards.
+Read, Edit and Write Google Sheets reaches your spreadsheets as you, after you sign in to Google. Google lets an application ask for that only through an OAuth client, made in a Google Cloud project of your own: free, made once, and used by every run afterwards.
 
 ## What Does Google Sheets Need before Julia Can Sign In?
 

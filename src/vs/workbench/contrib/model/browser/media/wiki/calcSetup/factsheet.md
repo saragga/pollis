@@ -1,8 +1,8 @@
-# Create a Julia LibreOffice Calc Add-On: Factsheet
+# Create a Julia Calc Add-On: Factsheet
 
-The steps, functions, values and files of Create a Julia LibreOffice Calc Add-On at a glance, with PollisSpreadsheets.jl 0.1.2 or later.
+The steps, functions, values and files of Create a Julia Calc Add-On at a glance, with PollisSpreadsheets.jl 0.1.2 or later.
 
-## Steps of Create a Julia LibreOffice Calc Add-On
+## Steps of Create a Julia Calc Add-On
 
 | Step | What it does | How often |
 |---|---|---|
@@ -50,7 +50,7 @@ The steps, functions, values and files of Create a Julia LibreOffice Calc Add-On
 | `nothing`, `missing` | An empty text |
 | An error | Its message as text, starting with `Julia:` |
 
-## Files and Settings of Create a Julia LibreOffice Calc Add-On
+## Files and Settings of Create a Julia Calc Add-On
 
 | What | Where |
 |---|---|

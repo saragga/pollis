@@ -10,7 +10,7 @@ import { getDuckdbFunctionsHtml } from '../webviews/duckdbFunctions.template.js'
 export const DUCKDBFUNCTIONS_PANEL: IScaffoldPanel = {
 	id: 'duckdbFunctions',
 	viewType: 'pollis.duckdbFunctions',
-	title: 'Julia Functions in DuckDB',
+	title: 'Add Julia and Rust Functions to DuckDB',
 	data: DUCKDBFUNCTIONS_METADATA.duckdbFunctions,
 	html: getDuckdbFunctionsHtml,
 };

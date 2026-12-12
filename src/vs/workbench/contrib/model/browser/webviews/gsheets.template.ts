@@ -8,7 +8,7 @@ import { IGsheetsMetadata } from '../common/gsheets.types.js';
 
 export function getGsheetsHtml(metadata: IGsheetsMetadata): string {
 	return buildScaffoldHtml('gsheets', metadata.gsheets, {
-		title: 'Write and Import Google Sheets',
+		title: 'Read, Edit and Write Google Sheets',
 		defaultModel: 'write',
 		decisionFirstColumn: 'Task',
 	});

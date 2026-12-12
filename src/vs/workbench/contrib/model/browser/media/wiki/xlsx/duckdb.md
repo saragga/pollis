@@ -1,6 +1,6 @@
 # Query (DuckDB)
 
-The **Query (DuckDB)** tab of the Write and Import Excel Workbooks panel runs SQL on a sheet of a workbook with DuckDB's `excel` extension, through DuckDB.jl ([Raasveldt and Mühleisen (2026)](#ref-RM2026a)), and saves the result as a new workbook with XLSX.jl.
+The **Query (DuckDB)** tab of the Read, Edit and Write Excel Workbooks panel runs SQL on a sheet of a workbook with DuckDB's `excel` extension, through DuckDB.jl ([Raasveldt and Mühleisen (2026)](#ref-RM2026a)), and saves the result as a new workbook with XLSX.jl.
 
 ## How Do I Query an Excel Sheet with SQL from Julia?
 

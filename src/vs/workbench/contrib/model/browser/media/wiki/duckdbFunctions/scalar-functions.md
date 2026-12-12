@@ -1,4 +1,4 @@
-# Julia Functions in DuckDB: How DuckDB Calls a Scalar Function
+# Add Julia and Rust Functions to DuckDB: How DuckDB Calls a Scalar Function
 
 How DuckDB runs a query that calls a scalar function of its own or of a program: chunks of rows and vectors, NULL, threads, and what the calls cost.
 
@@ -12,7 +12,7 @@ Each argument arrives as a vector of the type the function declared: a `DOUBLE` 
 
 ## What Happens to NULL in a Scalar Function Called from SQL?
 
-SQL marks a missing value as NULL, kept apart from the values in a validity mask beside each vector. A scalar function decides what NULL gives, and the convention of SQL is that a NULL argument gives a NULL result, as `1 + NULL` does. The functions of Julia Functions in DuckDB follow it. DuckDB.jl does it for a registered Julia function: a row with a NULL in any argument gets NULL without calling the function. The Rust extension does it itself: when the reader of any argument gives `None`, the function calls `set_null` for that row.
+SQL marks a missing value as NULL, kept apart from the values in a validity mask beside each vector. A scalar function decides what NULL gives, and the convention of SQL is that a NULL argument gives a NULL result, as `1 + NULL` does. The functions of Add Julia and Rust Functions to DuckDB follow it. DuckDB.jl does it for a registered Julia function: a row with a NULL in any argument gets NULL without calling the function. The Rust extension does it itself: when the reader of any argument gives `None`, the function calls `set_null` for that row.
 
 ## On Which Threads Does DuckDB Call a Scalar Function?
 

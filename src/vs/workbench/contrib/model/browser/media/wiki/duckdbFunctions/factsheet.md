@@ -1,15 +1,15 @@
-# Julia Functions in DuckDB: Factsheet
+# Add Julia and Rust Functions to DuckDB: Factsheet
 
-The ways, requirements, inputs, files, types, names and actions of Julia Functions in DuckDB at a glance.
+The ways, requirements, inputs, files, types, names and actions of Add Julia and Rust Functions to DuckDB at a glance.
 
-## Ways of Julia Functions in DuckDB
+## Ways of Add Julia and Rust Functions to DuckDB
 
 | Tab | How DuckDB gets the function | Who can call it | Build |
 |---|---|---|---|
 | **Julia Function** | `DuckDB.@create_scalar_function escape_time(zr::Float64, zi::Float64, cr::Float64, ci::Float64, maxiter::Int32)::Int32`, then `DuckDB.register_scalar_function(db, f)` | The database `db` of the Julia session, while the session lasts | None |
 | **Rust Extension** | `LOAD 'fractal.duckdb_extension'` in a database opened with `allow_unsigned_extensions` | Any DuckDB 2.0.0 on the same platform that allows unsigned extensions | `cargo build --release`, then the metadata appended in Julia |
 
-## Requirements of Julia Functions in DuckDB
+## Requirements of Add Julia and Rust Functions to DuckDB
 
 | Tab | Needed beforehand | Fetched by the code |
 |---|---|---|
@@ -18,7 +18,7 @@ The ways, requirements, inputs, files, types, names and actions of Julia Functio
 
 In Pollis, `using DuckDB` loads DuckDB.jl on the engine Pollis ships, DuckDB 2.0.0.
 
-## Inputs of Julia Functions in DuckDB
+## Inputs of Add Julia and Rust Functions to DuckDB
 
 | Input | Default | Meaning |
 |---|---|---|
@@ -29,7 +29,7 @@ In Pollis, `using DuckDB` loads DuckDB.jl on the engine Pollis ships, DuckDB 2.0
 | **Imaginary Part of c** | 0.156 | The imaginary part of c, for the Julia set only |
 | **Folder** | `programs/duckdb_extensions` of the open Pollis Cabinet, else `~/.pollis/programs/duckdb_extensions` | Where the extension is built; **Choose...** picks another; shown for Rust Extension only |
 
-## Files Written by Julia Functions in DuckDB
+## Files Written by Add Julia and Rust Functions to DuckDB
 
 | File in **Folder** | What it holds |
 |---|---|
@@ -41,7 +41,7 @@ In Pollis, `using DuckDB` loads DuckDB.jl on the engine Pollis ships, DuckDB 2.0
 
 **Julia Function** writes no file: the database is in memory.
 
-## Types Across the Boundary in Julia Functions in DuckDB
+## Types Across the Boundary in Add Julia and Rust Functions to DuckDB
 
 | SQL | Julia | Rust (duckdb-neo) |
 |---|---|---|
@@ -52,7 +52,7 @@ In Pollis, `using DuckDB` loads DuckDB.jl on the engine Pollis ships, DuckDB 2.0
 | `VARCHAR` | `String` | `String` |
 | `NULL` | `missing` | `None` |
 
-## Names Set by the Code of Julia Functions in DuckDB
+## Names Set by the Code of Add Julia and Rust Functions to DuckDB
 
 | Name | What it is |
 |---|---|
@@ -63,7 +63,7 @@ In Pollis, `using DuckDB` loads DuckDB.jl on the engine Pollis ships, DuckDB 2.0
 | `way`, `ways` | The tab run last, and each tab run in the session with its database and query |
 | `crate`, `extension`, `built_with` | The extension's crate, its file and the build command (Rust Extension) |
 
-## Actions of Julia Functions in DuckDB
+## Actions of Add Julia and Rust Functions to DuckDB
 
 | Group | Action | Output |
 |---|---|---|

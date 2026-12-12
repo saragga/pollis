@@ -1,6 +1,6 @@
-# Julia Functions in DuckDB: Julia Functions Registered in a Database
+# Add Julia and Rust Functions to DuckDB: Julia Functions Registered in a Database
 
-How the Julia Function tab of Julia Functions in DuckDB hands a Julia function to DuckDB with [DuckDB.jl](#ref-RM2026a): the macro and its types, what DuckDB does with a call that does not fit, errors in the function, and how long a registered function lives.
+How the Julia Function tab of Add Julia and Rust Functions to DuckDB hands a Julia function to DuckDB with [DuckDB.jl](#ref-RM2026a): the macro and its types, what DuckDB does with a call that does not fit, errors in the function, and how long a registered function lives.
 
 ## How Do I Register a Julia Function in DuckDB?
 
