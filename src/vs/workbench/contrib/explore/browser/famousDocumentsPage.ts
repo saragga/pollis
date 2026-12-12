@@ -41,6 +41,7 @@ import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { asWebviewUri } from '../../webview/common/webview.js';
+import { openPageViewer } from './famousDocumentViewer.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
@@ -52,7 +53,8 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // data/examples of the Pollis Cabinet, from the artifact of the famous documents' pages (FAMOUS_DOCUMENT_PAGES), installed
 // in the Julia depot the first time (the small image of each of those documents is shipped with Pollis, in
 // media/famousDocuments), each checked by its SHA-1 checksum, and opens the Transcribe a Document page on them, its
-// Step 1 filled in: which documents open, and from which images, is Pollis's, not Seshat.jl's. Everything it shows comes from the tables famous_documents and document_readings of PollisATR (the command
+// Step 1 filled in: which documents open, and from which images, is Pollis's, not Seshat.jl's. A click on a document's
+// name or small image copies its pages there too and shows them in the page viewer (famousDocumentViewer.ts). Everything it shows comes from the tables famous_documents and document_readings of PollisATR (the command
 // FAMOUS_DOCUMENTS_COMMAND_ID), which famousDocuments.ts writes. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Famous Documents wiki describes it.
 
@@ -67,11 +69,11 @@ const DASH = '\u2013';
 
 /**
  * The folder of the small images shipped with Pollis: for each document whose pages are in the artifact
- * (FAMOUS_DOCUMENT_PAGES), its first page made 200 pixels high or wide, as `<id>.jpg`.
+ * (FAMOUS_DOCUMENT_PAGES), its page of `shown_page` made 200 pixels high or wide, as `<id>.jpg`.
  */
 const SMALL_IMAGES = 'vs/workbench/contrib/explore/browser/media/famousDocuments';
 
-/** The small image of a document: Pollis's own, made from its first page, when its pages are in the artifact; else its thumbnail. */
+/** The small image of a document: Pollis's own, made from its page of `shown_page`, when its pages are in the artifact; else its thumbnail. */
 function smallImage(document: IFamousDocument): string | null {
 	return FAMOUS_DOCUMENT_PAGES.documents.includes(document.id)
 		? asWebviewUri(FileAccess.asFileUri(`${SMALL_IMAGES}/${document.id}.jpg`)).toString(true)
@@ -88,15 +90,12 @@ function rowTexts() {
 		images: localize('famousDocuments.imagesDetails', "Images"),
 		transcription: localize('famousDocuments.transcriptionDetails', "Authoritative Transcription"),
 		open: localize('famousDocuments.open', "Open"),
-		tried: localize('famousDocuments.tried', "Tried"),
-		notTried: localize('famousDocuments.notTried', "Not Tried"),
-		triedHint: localize('famousDocuments.triedHint', "Character error rates of {0}; Expand shows each reading"),
-		triedNoRatesHint: localize('famousDocuments.triedNoRatesHint', "Tried, with no character error rate: no open transcription to measure the readings against, or no model to read its script; Expand shows each reading"),
-		notTriedHint: localize('famousDocuments.notTriedHint', "No model Seshat.jl ports has been tried on it"),
-		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open it at full size"),
+		rateHint: localize('famousDocuments.rateHint', "Character error rates of {0} across the models and the lines found; Expand shows each reading"),
+		noRate: localize('famousDocuments.noRate', "No character error rate: no open transcription to measure the readings against, or no model Seshat.jl ports reads its script; Expand shows each reading"),
+		modelUnknown: localize('famousDocuments.modelUnknown', "Which model read with this rate was not recorded"),
+		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open its pages at full size"),
 		noComplete: localize('famousDocuments.noComplete', "No copy of the whole document was found online"),
 		pageElsewhere: localize('famousDocuments.pageImageElsewhere', "A page Seshat.jl read; click to open where its images are"),
-		example: localize('famousDocuments.example', "Example"),
 		exampleHint: localize('famousDocuments.exampleHint', "Transcribe a Document downloads its pages into {0}, in data/examples of the Pollis Cabinet, and opens them on the Transcribe a Document page"),
 		reading: localize('famousDocuments.readingLine', "{0}, read by {1}: {2} lines found; at most {3} readings of 8 letters or more, with {4} letters; character error rate {5}"),
 		linesOnly: localize('famousDocuments.linesOnly', "{0}: {1} lines found, which no model Seshat.jl ports can read"),
@@ -133,6 +132,11 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 	const note = (column: string) => document.notes[column];
 	const image = smallImage(document);
 	const rates = readings.flatMap(reading => [reading.cer_min, reading.cer_max]).filter((rate): rate is number => rate !== null);
+	const lowest = rates.length ? Math.min(...rates) : null;
+	// The readings of the lowest rate, and their models: more than one when the lines of BLLA and of PP-OCRv6 give the same rate
+	const best = readings.filter(reading => lowest !== null && reading.cer_min === lowest);
+	const models = [...new Set(best.flatMap(reading => reading.best ? reading.best.split('; ') : []))];
+	const opens = !!document.example_pages?.length && !!document.example_inputs?.page;
 	const readingLines = readings.map((reading): ICatalogueDetailLine => ({
 		label: text.readingLabel.replace('{0}', reading.image).replace('{1}', reading.segmentation),
 		text: [
@@ -149,7 +153,9 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 				: document.example_pages?.length ? { image, text: document.name, hint: text.page, action: 'showPage' }
 					: { image, text: document.name, hint: text.pageElsewhere, ...(document.images_url ? { url: document.images_url } : {}) },
 			// Its page at full size, as Page; without pages of its own, its page at its holder or about it
-			name: document.example_pages?.length ? { text: document.name, action: 'showPage', hint: text.page } : { text: document.name, url: document.url },
+			name: document.example_pages?.length
+				? { text: document.name, action: 'showPage', hint: opens ? `${text.page}. ${text.exampleHint.replace('{0}', document.example_inputs?.page ?? '')}` : text.page }
+				: { text: document.name, url: document.url },
 			date: { ...textCell(document.date, note('date')), sort: document.year },
 			heldBy: textCell(document.held_by, note('held_by')),
 			material: document.material === null ? textCell(null, note('material')) : { tags: [{ value: document.material }], ...(note('material') ? { hint: note('material') } : {}) },
@@ -158,13 +164,13 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 			languages: tagsCell(document.languages, note('languages')),
 			images: document.images_url ? { text: text.open, url: document.images_url, ...(note('images_url') ? { hint: note('images_url') } : {}) } : textCell(null, note('images_url')),
 			complete: document.complete_url ? { text: text.open, url: document.complete_url } : { text: DASH, muted: true, hint: text.noComplete },
-			seshat: {
-				tags: [{ value: readings.length ? text.tried : text.notTried }, ...(document.example_pages?.length && document.example_inputs?.page ? [{ value: text.example }] : [])],
-				hint: [
-					!readings.length ? text.notTriedHint : rates.length ? text.triedHint.replace('{0}', rateRange(Math.min(...rates), Math.max(...rates))) : text.triedNoRatesHint,
-					document.example_pages?.length && document.example_inputs?.page ? text.exampleHint.replace('{0}', document.example_inputs.page) : undefined,
-				].filter(part => part).join('. '),
-			},
+			lowestRate: lowest === null
+				? { text: DASH, muted: true, hint: text.noRate }
+				: { text: `${lowest}%`, sort: lowest, hint: text.rateHint.replace('{0}', rateRange(lowest, Math.max(...rates))) },
+			// The model, or models, of the lowest rate; the pointer says on which lines and image
+			model: lowest === null ? { text: DASH, muted: true, hint: text.noRate }
+				: models.length ? { tags: models.map(value => ({ value })), hint: best.map(reading => text.readingLabel.replace('{0}', reading.image).replace('{1}', reading.segmentation)).join('; ') }
+					: { text: DASH, hint: text.modelUnknown },
 		},
 		details: [
 			{
@@ -313,16 +319,15 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 			() => downloadPages(document, folder));
 		return folder;
 	};
-	/** The page of `id` its small image shows, the first of its pages, opened at full size in an editor. */
+	/** The pages of `id` at full size in the page viewer, on the one its small image shows. */
 	const showPage = async (id: string | undefined) => {
 		const document = id ? documents.get(id) : undefined;
-		const page = document?.example_pages?.[0];
-		if (!document || !page) {
+		if (!document?.example_pages?.length) {
 			return;
 		}
 		// The folder Transcribe a Document opens, or, for a document that does not open there, one named by its id
 		const folder = await documentPages(document, document.example_inputs?.page ?? document.id);
-		await editorService.openEditor({ resource: joinPath(folder, page.file), options: { pinned: true } });
+		openPageViewer(webviewWorkbenchService, document.name, folder, document.example_pages.map(page => page.file), document.shown_page ?? 0);
 	};
 	/** The Transcribe a Document page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */
 	const openInTranscription = async (ids: readonly string[]) => {
@@ -330,7 +335,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 		const document = ids.map(id => documents.get(id)).find((candidate): candidate is IFamousDocument => !!candidate && opens(candidate));
 		if (!document?.example_inputs) {
 			const examples = [...documents.values()].filter(opens).map(candidate => candidate.name);
-			notificationService.info(localize('famousDocuments.noExample', "Tick a document that opens in Transcribe a Document, Example in the Seshat.jl column: {0}.", examples.join(', ')));
+			notificationService.info(localize('famousDocuments.noExample', "Tick a document that opens in Transcribe a Document: {0}.", examples.join(', ')));
 			return;
 		}
 		const folder = await documentPages(document, document.example_inputs.page);
@@ -385,10 +390,11 @@ function pageHtml(rows: number): string {
 			{ id: 'languages', label: localize('famousDocuments.languages', "Languages"), hint: localize('famousDocuments.languagesHint', "The languages of its text"), filter: true },
 			{ id: 'images', label: localize('famousDocuments.images', "Images"), hint: localize('famousDocuments.imagesHint', "Where its images can be seen or downloaded; a dash where none are open to all, the pointer on it saying where they are") },
 			{ id: 'complete', label: localize('famousDocuments.complete', "Complete Document"), hint: localize('famousDocuments.completeHint', "Where the whole document can be perused, page after page, at its holder or in a complete facsimile; a dash where none was found") },
-			{ id: 'seshat', label: localize('famousDocuments.seshat', "Seshat.jl"), hint: localize('famousDocuments.seshatHint', "Whether the models Seshat.jl ports have been tried on it, Expand giving what they read; Example when Transcribe a Document downloads its pages and opens them"), filter: true },
+			{ id: 'lowestRate', label: localize('famousDocuments.lowestRate', "Lowest Error Rate"), hint: localize('famousDocuments.lowestRateHint', "The lowest character error rate of the models Seshat.jl ports on the page read, measured against its authoritative transcription; a dash where there is none to measure against or no model reads its script"), kind: 'number' },
+			{ id: 'model', label: localize('famousDocuments.model', "Model"), hint: localize('famousDocuments.modelHint', "The recognition model of the lowest error rate; the pointer on it says which model found the lines, and Expand shows every reading"), filter: true },
 		],
 		actions: [
-			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Transcribe a Document"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcribe a Document page on the document ticked, its pages and what is known of them filled in Step 1: a document with Example in the Seshat.jl column, whose pages it downloads into data/examples of the Pollis Cabinet the first time") },
+			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Transcribe a Document"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcribe a Document page on the document ticked, its pages and what is known of them filled in Step 1, downloaded into data/examples of the Pollis Cabinet the first time: the pointer on a document's name says whether it opens there") },
 		],
 		text: {
 			count: localize('famousDocuments.count', "{0} of {1} documents"),

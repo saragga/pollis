@@ -12,7 +12,7 @@
 export const FAMOUS_DOCUMENTS_COMMAND_ID = '_pollis.atr.famousDocuments';
 
 /**
- * The pages of the famous documents as a Julia artifact, archived on the release documents-4 of Seshat.jl's repository: a
+ * The pages of the famous documents as a Julia artifact, archived on the release documents-5 of Seshat.jl's repository: a
  * folder for each document, by the name of its folder in data/examples (`example_inputs.page`), and NOTICE.md, where each
  * page was published and its licence. Transcribe a Document unpacks it once among the artifacts of the Julia depot and copies
  * a document's pages from there; the pages of a document it does not hold, whose images may not be published again, are
@@ -27,9 +27,9 @@ export const FAMOUS_DOCUMENT_PAGES: {
 	/** The documents whose pages it holds, by their ids. */
 	readonly documents: readonly string[];
 } = {
-	treeSha1: 'e7fa5465bf973380731465cead61eb8d9b0561b7',
-	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-4/famous-documents.tar.gz',
-	sha256: 'a978bd0bc6ed7adee297b3dc7f49caa446487f7c2c5a1f6580c1c6f0d61c94f3',
+	treeSha1: '10fc7ec76f8f738061f63ee81fb8426ec44bb833',
+	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-5/famous-documents.tar.gz',
+	sha256: '7262411153e3d26bf79969b13053b067e50f666479cee7e01ccd55f5b432e939',
 	documents: [
 		'guodian', 'rosetta', 'isaiah', 'gandhara', 'bakhshali', 'sinaiticus', 'birmingham', 'sanaa', 'diamondSutra', 'domesday', 'genji', 'magnaCarta', 'dante', 'decameron', 'berry', 'gulistan', 'gutenberg', 'rubaiyat', 'arundel', 'khamriyya', 'palladio', 'handD', 'firstFolio', 'principia',
 	],
@@ -66,14 +66,20 @@ export interface IFamousDocument {
 	 * The pages Pollis copies into a folder of data/examples in the Pollis Cabinet, the one Transcribe a Document's Step 1
 	 * names (`example_inputs.page`) or, for a document that does not open there, one named by its id, from
 	 * FAMOUS_DOCUMENT_PAGES or, for a document it does not hold, from where each was published (url), each checked by its
-	 * SHA-1 checksum; the first is the page its small image shows, opened at full size when the image is clicked. Null when it has none.
+	 * SHA-1 checksum, in the order of the document; the page viewer shows them one after another, from the one of `shown_page`.
+	 * Null when it has none.
 	 */
 	readonly example_pages: readonly IExamplePage[] | null;
+	/**
+	 * The page of `example_pages` its small image shows and the page viewer opens on, counted from 0: the first, when absent, or
+	 * a page better known than the one before it, as Palladio's woodcut of the Rotonda after the page that describes it.
+	 */
+	readonly shown_page?: number | null;
 	/** The values the Transcribe a Document page opens with for it, by the ids of its inputs: its pages, source, licence, language... */
 	readonly example_inputs: Readonly<Record<string, string>> | null;
 	/**
 	 * A small image of a page Seshat.jl read, at its source, by its address; null when none was read. The page shows Pollis's own,
-	 * made from the document's first page, for the documents whose pages are in FAMOUS_DOCUMENT_PAGES, and this one for the others.
+	 * made from the document's page of `shown_page`, for the documents whose pages are in FAMOUS_DOCUMENT_PAGES, and this one for the others.
 	 */
 	readonly thumbnail: string | null;
 	/** A word on a value, by the name of its column. */
@@ -101,6 +107,11 @@ export interface IDocumentReading {
 	/** The lowest and highest character error rates of the recognition models, in percent. */
 	readonly cer_min: number | null;
 	readonly cer_max: number | null;
+	/**
+	 * The recognition model, or the models, separated by semicolons, of the rate `cer_min`, as `recognition` names them; absent
+	 * when there is no rate or it was not recorded.
+	 */
+	readonly best?: string | null;
 	readonly note: string | null;
 }
 
@@ -122,18 +133,18 @@ export const FAMOUS_DOCUMENT_COLUMNS = {
 	famous_documents: {
 		id: 'VARCHAR PRIMARY KEY', name: 'VARCHAR', url: 'VARCHAR', date: 'VARCHAR', year: 'INTEGER', held_by: 'VARCHAR', shelfmark: 'VARCHAR', material: 'VARCHAR', writing: 'VARCHAR[]',
 		scripts: 'VARCHAR[]', languages: 'VARCHAR[]', images_url: 'VARCHAR', images_licence: 'VARCHAR', complete_url: 'VARCHAR', transcription: 'VARCHAR', transcription_url: 'VARCHAR', about: 'VARCHAR',
-		example_pages: 'JSON', example_inputs: 'JSON', thumbnail: 'VARCHAR', notes: 'JSON',
+		example_pages: 'JSON', shown_page: 'INTEGER', example_inputs: 'JSON', thumbnail: 'VARCHAR', notes: 'JSON',
 	},
 	document_readings: {
 		id: 'VARCHAR PRIMARY KEY', document: 'VARCHAR', part: 'VARCHAR', image: 'VARCHAR', segmentation: 'VARCHAR', recognition: 'VARCHAR', lines_found: 'INTEGER',
-		readings: 'INTEGER', letters: 'INTEGER', cer_min: 'DOUBLE', cer_max: 'DOUBLE', note: 'VARCHAR',
+		readings: 'INTEGER', letters: 'INTEGER', cer_min: 'DOUBLE', cer_max: 'DOUBLE', best: 'VARCHAR', note: 'VARCHAR',
 	},
 } as const;
 
 /** What each table holds, as its comment in the database says. */
 export const FAMOUS_DOCUMENT_COMMENTS = {
-	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Transcribe a Document downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), the values the Transcribe a Document page opens with for it (JSON, by the ids of its inputs), the address of a small image of a page Seshat.jl read, and notes on these values (JSON, by column).',
-	document_readings: 'What the models Seshat.jl ports read on the famous documents, one row for each image and model of line detection: its document (famous_documents.id), the part read, the image, the models that found and read the lines, the lines found, the most readings of 8 letters or more and the most letters in them that one recognition model gave, the lowest and highest character error rates of the recognition models (percent), and a note.',
+	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Transcribe a Document downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), which of them its small image shows and the page viewer opens on (counted from 0; null for the first), the values the Transcribe a Document page opens with for it (JSON, by the ids of its inputs), the address of a small image of a page Seshat.jl read, and notes on these values (JSON, by column).',
+	document_readings: 'What the models Seshat.jl ports read on the famous documents, one row for each image and model of line detection: its document (famous_documents.id), the part read, the image, the models that found and read the lines, the lines found, the most readings of 8 letters or more and the most letters in them that one recognition model gave, the lowest and highest character error rates of the recognition models (percent), the model or models of the lowest (separated by semicolons; null where there is no rate or it was not recorded), and a note.',
 } as const;
 
 /** The documents, by their age. */
@@ -387,7 +398,8 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 			page: 'magna_carta', imageSource: 'London, British Library, Cotton MS Augustus II 106: Magna Carta, 1215, digitised by the British Library',
 			sourceLink: 'https://commons.wikimedia.org/wiki/File:Magna_Carta_(British_Library_Cotton_MS_Augustus_II.106).jpg', licence: 'pdm', language: 'la', script: 'other',
 			direction: 'ltr', period: '1215', material: 'parchment', benchmark: 'no',
-			// The lines found by BLLA and read by CATMuS Medieval, the readings of the lowest error rate
+			// The lines found by BLLA and read by CATMuS Medieval: on the lines of PP-OCRv6's line detection, which joins neighbouring
+			// lines, CATMuS Medieval reads with an error rate lower by about one point
 			segmenter: 'default', recogniser: 'catmus',
 		},
 		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Magna_Carta_%28British_Library_Cotton_MS_Augustus_II.106%29.jpg/250px-Magna_Carta_%28British_Library_Cotton_MS_Augustus_II.106%29.jpg',
@@ -635,15 +647,20 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		images_url: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura', images_licence: null, complete_url: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura',
 		transcription: 'The edition of 1790, on Italian Wikisource', transcription_url: 'https://it.wikisource.org/wiki/I_quattro_libri_dell%27architettura_(1790)',
 		about: 'Andrea Palladio\'s treatise on architecture in four books, printed in Venice by Domenico de\' Franceschi in 1570, with woodcuts of his buildings and of those of antiquity',
-		example_pages: [{ file: 'Palladio_1570_book2_p18.jpg', url: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n81.jpg', sha1: '028e5991654db4e62c4c47f1bd17258d6505ebf1' }],
+		example_pages: [
+			{ file: 'Palladio_1570_book2_p18.jpg', url: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n81.jpg', sha1: '028e5991654db4e62c4c47f1bd17258d6505ebf1' },
+			{ file: 'Palladio_1570_book2_p19.jpg', url: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n82.jpg', sha1: 'f7caeadfb05a61820e32ba39b5ac5cfeba64efa1' },
+		],
+		// The woodcut of the Rotonda, its plan and elevation, which has no text to read but the sizes of its rooms
+		shown_page: 1,
 		example_inputs: {
-			page: 'palladio_quattro_libri', imageSource: 'Andrea Palladio, I quattro libri dell\'architettura, Venice, Domenico de\' Franceschi, 1570: book 2, page 18, on the Rotonda, the villa of Paolo Almerico near Vicenza, from the Biblioteca digital SEdHC on the Internet Archive',
+			page: 'palladio_quattro_libri', imageSource: 'Andrea Palladio, I quattro libri dell\'architettura, Venice, Domenico de\' Franceschi, 1570: book 2, pages 18 and 19, on the Rotonda, the villa of Paolo Almerico near Vicenza, and its woodcut, from the Biblioteca digital SEdHC on the Internet Archive',
 			sourceLink: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura', licence: 'unknown', language: 'it', script: 'roman',
 			direction: 'ltr', period: '1570', material: 'paper', benchmark: 'no',
 			// The lines found by BLLA and read by CATMuS-Print [Large], the readings of the lowest error rate
 			segmenter: 'default', recogniser: 'catmusPrint',
 		},
-		thumbnail: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n81_w250.jpg',
+		thumbnail: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n82_w250.jpg',
 		notes: {
 			held_by: 'A printed book, of which many copies survive',
 			images_url: 'A copy of the edition of 1570, from the Biblioteca digital of the Sociedad Espa\u00f1ola de Historia de la Construcci\u00f3n, on the Internet Archive',
@@ -726,7 +743,7 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// closest to it, both in capitals, letters only
 	...[
 		{ id: 'rosettaBlla', image: 'As taken', segmentation: 'BLLA', lines_found: 102, readings: 7, letters: 71, cer_min: 46, cer_max: 50 },
-		{ id: 'rosettaPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', lines_found: 7, readings: 2, letters: 18, cer_min: 37.5, cer_max: 44 },
+		{ id: 'rosettaPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', lines_found: 7, readings: 2, letters: 18, cer_min: 37.5, cer_max: 44, best: 'Tesseract: Ancient Greek' },
 		{ id: 'rosettaBllaInverted', image: 'Shades inverted', segmentation: 'BLLA', lines_found: 199, readings: 22, letters: 229, cer_min: 42, cer_max: 50 },
 		{ id: 'rosettaPaddleInverted', image: 'Shades inverted', segmentation: 'PP-OCRv6 Line Detection', lines_found: 2, readings: 1, letters: 18, cer_min: 53, cer_max: 56 },
 	].map(reading => ({
@@ -740,8 +757,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// detection, read by CATMuS Medieval, Tesseract's Latin (lat) and TRIDIS v2; each reading of 8 letters or more matched to
 	// the passage of Petrushevsky's Latin text closest to it, both in capitals, letters only, marks taken off
 	...[
-		{ id: 'magnaCartaBlla', segmentation: 'BLLA', lines_found: 64, readings: 56, letters: 15588, cer_min: 46, cer_max: 65.4 },
-		{ id: 'magnaCartaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 29, readings: 24, letters: 6897, cer_min: 45, cer_max: 66 },
+		{ id: 'magnaCartaBlla', segmentation: 'BLLA', lines_found: 64, readings: 56, letters: 15871, cer_min: 45.5, cer_max: 65.3, best: 'CATMuS Medieval' },
+		{ id: 'magnaCartaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 29, readings: 24, letters: 7031, cer_min: 44.6, cer_max: 65.9, best: 'CATMuS Medieval' },
 	].map(reading => ({
 		...reading,
 		document: 'magnaCarta',
@@ -755,10 +772,10 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Chinese Wikisource closest to it
 	...[
 		{ id: 'guodianBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 4, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'guodianPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 13, readings: 13, letters: 264, cer_min: 89, cer_max: 89.3 },
-		{ id: 'guodianKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 12, readings: 12, letters: 246, cer_min: 88.2, cer_max: 89 },
+		{ id: 'guodianPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 13, readings: 13, letters: 264, cer_min: 89, cer_max: 89.3, best: 'NDLkotenOCR-Lite' },
+		{ id: 'guodianKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 12, readings: 12, letters: 246, cer_min: 88.2, cer_max: 89, best: 'Tesseract: Traditional Chinese, Vertical' },
 		{ id: 'guodianBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 52, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'guodianPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 12, readings: 12, letters: 255, cer_min: 84.8, cer_max: 90.3 },
+		{ id: 'guodianPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 12, readings: 12, letters: 255, cer_min: 84.8, cer_max: 90.3, best: 'PP-OCRv6_medium_rec' },
 	].map(reading => ({
 		...reading,
 		document: 'guodian',
@@ -768,8 +785,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Great Isaiah Scroll: the photograph of column 44 on Wikimedia Commons, read by Tesseract's Hebrew (heb) and Hebrew
 	// script (script/Hebrew) models; each reading matched to the passage of columns 43 to 45 of the ETCBC transcription closest to it
 	...[
-		{ id: 'isaiahBlla', segmentation: 'BLLA', lines_found: 21, readings: 18, letters: 645, cer_min: 56.9, cer_max: 81.7 },
-		{ id: 'isaiahPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 568, cer_min: 59.2, cer_max: 66.9 },
+		{ id: 'isaiahBlla', segmentation: 'BLLA', lines_found: 21, readings: 18, letters: 645, cer_min: 56.9, cer_max: 81.7, best: 'Tesseract: Hebrew' },
+		{ id: 'isaiahPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 568, cer_min: 59.2, cer_max: 66.9, best: 'Tesseract: Hebrew' },
 	].map(reading => ({
 		...reading,
 		document: 'isaiah',
@@ -806,8 +823,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Greek (ell) and Greek script (script/Greek) models and by PP-OCRv6 [Medium]; each reading matched to the passage of John 21
 	// in Scrivener's text (1894) on Greek Wikisource closest to it
 	...[
-		{ id: 'sinaiticusBlla', segmentation: 'BLLA', lines_found: 196, readings: 179, letters: 2274, cer_min: 19.9, cer_max: 51.1 },
-		{ id: 'sinaiticusPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 209, readings: 181, letters: 2381, cer_min: 25.3, cer_max: 47.2 },
+		{ id: 'sinaiticusBlla', segmentation: 'BLLA', lines_found: 196, readings: 179, letters: 2274, cer_min: 19.9, cer_max: 51.1, best: 'PP-OCRv6 [Medium]' },
+		{ id: 'sinaiticusPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 209, readings: 181, letters: 2381, cer_min: 25.3, cer_max: 47.2, best: 'PP-OCRv6 [Medium]' },
 	].map(reading => ({
 		...reading,
 		document: 'sinaiticus',
@@ -819,8 +836,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Birmingham Qur'an: the photograph of folio 1 recto on Wikimedia Commons, read by Tesseract's Arabic (ara) and Arabic
 	// script (script/Arabic) models; each reading matched to the passage of Suras 18 to 20 closest to it, by the skeletons of the letters
 	...[
-		{ id: 'birminghamBlla', segmentation: 'BLLA', lines_found: 36, readings: 24, letters: 448, cer_min: 51.3, cer_max: 75.5 },
-		{ id: 'birminghamPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 28, readings: 22, letters: 444, cer_min: 47.3, cer_max: 47.7 },
+		{ id: 'birminghamBlla', segmentation: 'BLLA', lines_found: 36, readings: 24, letters: 448, cer_min: 51.3, cer_max: 75.5, best: 'Tesseract: Arabic' },
+		{ id: 'birminghamPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 28, readings: 22, letters: 444, cer_min: 47.3, cer_max: 47.7, best: 'Tesseract: Arabic Script' },
 	].map(reading => ({
 		...reading,
 		document: 'birmingham',
@@ -832,8 +849,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Sanaa Palimpsest: the photograph of folio 2 recto on Wikimedia Commons, its upper text, read by Tesseract's Arabic (ara)
 	// and Arabic script (script/Arabic) models; each reading matched to the passage of Sura 2 closest to it, by the skeletons of the letters
 	...[
-		{ id: 'sanaaBlla', segmentation: 'BLLA', lines_found: 61, readings: 12, letters: 139, cer_min: 38.8, cer_max: 100 },
-		{ id: 'sanaaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 5, readings: 2, letters: 28, cer_min: 35.7, cer_max: 36.4 },
+		{ id: 'sanaaBlla', segmentation: 'BLLA', lines_found: 61, readings: 12, letters: 139, cer_min: 38.8, cer_max: 100, best: 'Tesseract: Arabic' },
+		{ id: 'sanaaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 5, readings: 2, letters: 28, cer_min: 35.7, cer_max: 36.4, best: 'Tesseract: Arabic' },
 	].map(reading => ({
 		...reading,
 		document: 'sanaa',
@@ -847,10 +864,10 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// translation on Chinese Wikisource closest to it
 	...[
 		{ id: 'diamondSutraBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 200, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'diamondSutraPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 28, readings: 7, letters: 114, cer_min: 32.5, cer_max: 79.8 },
-		{ id: 'diamondSutraKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 16, readings: 11, letters: 180, cer_min: 51.1, cer_max: 79.9 },
-		{ id: 'diamondSutraBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 164, readings: 7, letters: 118, cer_min: 25.8, cer_max: 85.5 },
-		{ id: 'diamondSutraPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 27, readings: 6, letters: 108, cer_min: 18.9, cer_max: 89.6 },
+		{ id: 'diamondSutraPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 28, readings: 7, letters: 114, cer_min: 32.5, cer_max: 79.8, best: 'NDLkotenOCR-Lite' },
+		{ id: 'diamondSutraKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 16, readings: 11, letters: 180, cer_min: 51.1, cer_max: 79.9, best: 'NDLkotenOCR-Lite' },
+		{ id: 'diamondSutraBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 164, readings: 7, letters: 118, cer_min: 25.8, cer_max: 85.5, best: 'PP-OCRv6_medium_rec' },
+		{ id: 'diamondSutraPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 27, readings: 6, letters: 108, cer_min: 18.9, cer_max: 89.6, best: 'PP-OCRv6_medium_rec' },
 	].map(reading => ({
 		...reading,
 		document: 'diamondSutra',
@@ -875,8 +892,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// passage of the Hashihime chapter on Japanese Wikisource closest to it
 	...[
 		{ id: 'genjiBlla', segmentation: 'BLLA', lines_found: 119, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'genjiPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 8, readings: 7, letters: 101, cer_min: 50, cer_max: 57.4 },
-		{ id: 'genjiKoten', segmentation: 'NDLkotenOCR-Lite Layout', lines_found: 20, readings: 20, letters: 283, cer_min: 53.4, cer_max: 75.8 },
+		{ id: 'genjiPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 8, readings: 7, letters: 101, cer_min: 50, cer_max: 57.4, best: 'Tesseract: Japanese, Vertical' },
+		{ id: 'genjiKoten', segmentation: 'NDLkotenOCR-Lite Layout', lines_found: 20, readings: 20, letters: 283, cer_min: 53.4, cer_max: 75.8, best: 'NDLkotenOCR-Lite' },
 	].map(reading => ({
 		...reading,
 		document: 'genji',
@@ -888,8 +905,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Gutenberg Bible: the Staatsbibliothek zu Berlin's image of the beginning of Genesis, read by CATMuS-Print [Large],
 	// CATMuS Medieval and Tesseract's Latin (lat); each reading matched to the passage of Genesis in the Clementine Vulgate closest to it
 	...[
-		{ id: 'gutenbergBlla', segmentation: 'BLLA', lines_found: 82, readings: 80, letters: 2378, cer_min: 20.6, cer_max: 55.4 },
-		{ id: 'gutenbergPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 81, readings: 80, letters: 2384, cer_min: 20.4, cer_max: 52.9 },
+		{ id: 'gutenbergBlla', segmentation: 'BLLA', lines_found: 82, readings: 80, letters: 2378, cer_min: 20.6, cer_max: 55.4, best: 'CATMuS Medieval' },
+		{ id: 'gutenbergPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 81, readings: 80, letters: 2384, cer_min: 20.4, cer_max: 52.9, best: 'CATMuS Medieval' },
 	].map(reading => ({
 		...reading,
 		document: 'gutenberg',
@@ -901,8 +918,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Dante's Commedia: the photograph of Plut. 90 sup. 125 on Wikimedia Commons, read by CATMuS Medieval, Tesseract's Italian
 	// (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of Paradiso XXXIII on Italian Wikisource closest to it
 	...[
-		{ id: 'danteBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 62, readings: 60, letters: 1732, cer_min: 18.1, cer_max: 48 },
-		{ id: 'dantePaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 62, readings: 60, letters: 1670, cer_min: 17.5, cer_max: 44.2 },
+		{ id: 'danteBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 62, readings: 60, letters: 1732, cer_min: 18.1, cer_max: 48, best: 'CATMuS Medieval' },
+		{ id: 'dantePaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 62, readings: 60, letters: 1670, cer_min: 17.5, cer_max: 44.2, best: 'CATMuS Medieval' },
 	].map(reading => ({
 		...reading,
 		document: 'dante',
@@ -914,8 +931,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Italian (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of the Petrarchive's diplomatic
 	// transcription of folios 1 recto and verso closest to it
 	...[
-		{ id: 'petrarchBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 48, readings: 44, letters: 1662, cer_min: 17.7, cer_max: 55.1 },
-		{ id: 'petrarchPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 37, readings: 31, letters: 1621, cer_min: 19.5, cer_max: 53 },
+		{ id: 'petrarchBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 48, readings: 44, letters: 1662, cer_min: 17.7, cer_max: 55.1, best: 'CATMuS Medieval' },
+		{ id: 'petrarchPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 37, readings: 31, letters: 1621, cer_min: 19.5, cer_max: 53, best: 'CATMuS Medieval' },
 	].map(reading => ({
 		...reading,
 		document: 'petrarch',
@@ -926,8 +943,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Decameron: the Staatsbibliothek zu Berlin's image of folio 1 recto of Hamilton 90, read by CATMuS Medieval, Tesseract's
 	// Italian (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of the Proem on Italian Wikisource closest to it
 	...[
-		{ id: 'decameronBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 111, readings: 90, letters: 2285, cer_min: 36.2, cer_max: 47.1 },
-		{ id: 'decameronPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 112, readings: 86, letters: 2362, cer_min: 40.7, cer_max: 55.1 },
+		{ id: 'decameronBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 111, readings: 90, letters: 2285, cer_min: 36.2, cer_max: 47.1, best: 'CATMuS Medieval; TRIDIS v2' },
+		{ id: 'decameronPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 112, readings: 86, letters: 2362, cer_min: 40.7, cer_max: 55.1, best: 'CATMuS Medieval' },
 	].map(reading => ({
 		...reading,
 		document: 'decameron',
@@ -967,22 +984,22 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Tesseract's Italian (ita) and old Italian (ita_old); each reading matched to the passage of book 2, chapter 3, of the
 	// edition of 1790 on Italian Wikisource closest to it
 	...[
-		{ id: 'palladioBlla', segmentation: 'BLLA', lines_found: 21, readings: 19, letters: 1378, cer_min: 3, cer_max: 7.8 },
-		{ id: 'palladioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 1379, cer_min: 3, cer_max: 8.1 },
+		{ id: 'palladioBlla', segmentation: 'BLLA', lines_found: 21, readings: 19, letters: 1378, cer_min: 3, cer_max: 7.8, best: 'CATMuS-Print [Large]' },
+		{ id: 'palladioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 1379, cer_min: 3, cer_max: 8.1, best: 'CATMuS-Print [Large]' },
 	].map(reading => ({
 		...reading,
 		document: 'palladio',
 		part: 'Book 2, page 18, on the Rotonda',
 		image: 'As taken',
 		recognition: 'CATMuS-Print [Large]; Tesseract: Italian, Old Italian',
-		note: 'Each reading of 8 letters or more matched to the passage on the Rotonda in the edition of 1790 closest to it, both in capitals, letters only, u and v, i and j counted alike; where the two editions spell differently, a right reading counts as an error. CATMuS-Print [Large] reads best',
+		note: 'Each reading of 8 letters or more matched to the passage on the Rotonda in the edition of 1790 closest to it, both in capitals, letters only, u and v, i and j counted alike; where the two editions spell differently, a right reading counts as an error. CATMuS-Print [Large] reads best. Page 19, the woodcut of the Rotonda, was not read: its only words are the sizes of its rooms',
 	})),
 	// Shakespeare's First Folio: Miami University Libraries' image of the first page of The Tempest, read by CATMuS-Print [Large] and
 	// Tesseract's English (eng) and Middle English (enm); each reading matched to the passage of the Internet Shakespeare Editions'
 	// transcription of the page closest to it
 	...[
-		{ id: 'firstFolioBlla', segmentation: 'BLLA', lines_found: 102, readings: 83, letters: 2683, cer_min: 2.1, cer_max: 32 },
-		{ id: 'firstFolioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 102, readings: 84, letters: 2679, cer_min: 0.9, cer_max: 7.3 },
+		{ id: 'firstFolioBlla', segmentation: 'BLLA', lines_found: 102, readings: 83, letters: 2683, cer_min: 2.1, cer_max: 32, best: 'CATMuS-Print [Large]' },
+		{ id: 'firstFolioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 102, readings: 84, letters: 2679, cer_min: 0.9, cer_max: 7.3, best: 'CATMuS-Print [Large]' },
 	].map(reading => ({
 		...reading,
 		document: 'firstFolio',
@@ -995,8 +1012,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// (eng) and Middle English (enm) and TRIDIS v2; each reading matched to the passage of Pollard et al.'s transcription of
 	// the three pages closest to it
 	...[
-		{ id: 'handDBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: English, Middle English; TRIDIS v2', lines_found: 71, readings: 57, letters: 1771, cer_min: 43.8, cer_max: 59.6 },
-		{ id: 'handDPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: English, Middle English', lines_found: 56, readings: 49, letters: 1618, cer_min: 53.5, cer_max: 58.6 },
+		{ id: 'handDBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: English, Middle English; TRIDIS v2', lines_found: 71, readings: 57, letters: 1771, cer_min: 43.8, cer_max: 59.6, best: 'Tesseract: Middle English' },
+		{ id: 'handDPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: English, Middle English', lines_found: 56, readings: 49, letters: 1618, cer_min: 53.5, cer_max: 58.6, best: 'Tesseract: Middle English' },
 	].map(reading => ({
 		...reading,
 		document: 'handD',
@@ -1008,8 +1025,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Medieval and Tesseract's Latin (lat); each reading matched to the passage of the Text Creation Partnership's text of the
 	// page closest to it
 	...[
-		{ id: 'principiaBlla', segmentation: 'BLLA', lines_found: 34, readings: 31, letters: 1042, cer_min: 5.6, cer_max: 21.5 },
-		{ id: 'principiaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 50, readings: 31, letters: 1031, cer_min: 4.6, cer_max: 15.3 },
+		{ id: 'principiaBlla', segmentation: 'BLLA', lines_found: 34, readings: 31, letters: 1042, cer_min: 5.6, cer_max: 21.5, best: 'CATMuS-Print [Large]' },
+		{ id: 'principiaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 50, readings: 31, letters: 1031, cer_min: 4.6, cer_max: 15.3, best: 'CATMuS-Print [Large]' },
 	].map(reading => ({
 		...reading,
 		document: 'principia',
@@ -1021,8 +1038,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Omar Khayyam's Rubaiyat: Heron-Allen's plate of pages 51 and 52 of MS. Ouseley 140, read by Tesseract's Arabic (ara), Persian (fas) and
 	// Arabic script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the page's four quatrains closest to it
 	...[
-		{ id: 'rubaiyatBlla', segmentation: 'BLLA', lines_found: 17, readings: 7, letters: 127, cer_min: 35.4, cer_max: 100 },
-		{ id: 'rubaiyatPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 15, letters: 293, cer_min: 25.9, cer_max: 100 },
+		{ id: 'rubaiyatBlla', segmentation: 'BLLA', lines_found: 17, readings: 7, letters: 127, cer_min: 35.4, cer_max: 100, best: 'PP-OCRv6 [Medium]' },
+		{ id: 'rubaiyatPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 15, letters: 293, cer_min: 25.9, cer_max: 100, best: 'PP-OCRv6 [Medium]' },
 	].map(reading => ({
 		...reading,
 		document: 'rubaiyat',
@@ -1034,8 +1051,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Ibn al-Farid's Khamriyya: the view of Arabe 3150 with the ode, read by Tesseract's Arabic (ara), Persian (fas) and Arabic script
 	// (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the ode on Arabic Wikisource closest to it
 	...[
-		{ id: 'khamriyyaBlla', segmentation: 'BLLA', lines_found: 38, readings: 38, letters: 1664, cer_min: 6.7, cer_max: 49.6 },
-		{ id: 'khamriyyaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 40, readings: 38, letters: 1673, cer_min: 6.6, cer_max: 49.7 },
+		{ id: 'khamriyyaBlla', segmentation: 'BLLA', lines_found: 38, readings: 38, letters: 1664, cer_min: 6.7, cer_max: 49.6, best: 'PP-OCRv6 [Medium]' },
+		{ id: 'khamriyyaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 40, readings: 38, letters: 1673, cer_min: 6.6, cer_max: 49.7, best: 'PP-OCRv6 [Medium]' },
 	].map(reading => ({
 		...reading,
 		document: 'khamriyya',
@@ -1047,8 +1064,8 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Saadi's Gulistan: the first page of Prince Baysunghur's Gulistan, Per 119, read by Tesseract's Arabic (ara), Persian (fas) and Arabic
 	// script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the Gulistan's preface on Persian Wikisource closest to it
 	...[
-		{ id: 'gulistanBlla', segmentation: 'BLLA', lines_found: 35, readings: 25, letters: 762, cer_min: 14.2, cer_max: 100 },
-		{ id: 'gulistanPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 24, letters: 801, cer_min: 12.5, cer_max: 48.1 },
+		{ id: 'gulistanBlla', segmentation: 'BLLA', lines_found: 35, readings: 25, letters: 762, cer_min: 14.2, cer_max: 100, best: 'PP-OCRv6 [Medium]' },
+		{ id: 'gulistanPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 24, letters: 801, cer_min: 12.5, cer_max: 48.1, best: 'PP-OCRv6 [Medium]' },
 	].map(reading => ({
 		...reading,
 		document: 'gulistan',
