@@ -115,7 +115,7 @@ const LANGDATA_ONLY: Readonly<Record<string, readonly string[]>> = {
 /** The pane of the overview: its heading and its columns. */
 export function scriptsOverview(): ICatalogueOverview {
 	return {
-		heading: localize('atrScripts.heading', "Scripts"),
+		heading: localize('atrScripts.heading', "Scripts and ATR Models"),
 		columns: [
 			{ id: 'script', label: localize('atrScripts.script', "Script"), hint: localize('atrScripts.scriptHint', "The scripts of the world, grouped by the kind of their writing system, each group opening and closing; the Brahmic scripts of the Alphasyllabaries in a group of their own; under Latin, its script families; under Arabic, the scripts of Arabic manuscripts"), kind: 'title' },
 			{ id: 'iso', label: localize('atrScripts.iso', "ISO 15924"), hint: localize('atrScripts.isoHint', "The script's four-letter code in ISO 15924, the international standard of the codes of scripts, its registry kept by the Unicode Consortium; a dash where it has none") },

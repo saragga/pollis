@@ -137,8 +137,8 @@ interface IKnownModel {
 	/** Whether Seshat.jl ports it when PORTED_MODELS does not list it, as tessdata_best, and what the pointer on Ported says. */
 	readonly ported?: boolean;
 	readonly portedHint?: string;
-	/** The engine that runs it, when Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite or PaddleOCR does, or `transformers` for a model no engine runs, which Hugging Face's Transformers library computes; else Kraken, which Seshat.jl ports. */
-	readonly engine?: 'tesseract' | 'ndlocr' | 'ndlkoten' | 'paddleocr' | 'transformers';
+	/** The engine that runs it, when Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite, NDLkotenOCR or PaddleOCR does, or `transformers` for a model no engine runs, which Hugging Face's Transformers library computes; else Kraken, which Seshat.jl ports. */
+	readonly engine?: 'tesseract' | 'ndlocr' | 'ndlkoten' | 'ndlkotenocr' | 'paddleocr' | 'transformers';
 	/** For a model that finds lines, what it gives for each: its baseline, or a box around it. */
 	readonly linesAs?: 'baselines' | 'boxes';
 	/** For a model of layout analysis, which finds the regions of a page, their kinds and reading order, not its lines. */
@@ -720,6 +720,43 @@ function knownModels(): IKnownModel[] {
 			trained: localize('atrModels.kotenTrained', "By the National Diet Library, with the code of PARSeq, in Python with PyTorch, then exported to ONNX"),
 			year: 2026,
 			yearHint: localize('atrModels.kotenYear', "The recognition model of NDLkotenOCR-Lite, of 16 February 2026, the version Seshat.jl downloads and is checked against"),
+		},
+		{
+			// NDLkotenOCR's recognition model, of the National Diet Library, for classical books: a TrOCR network of a Vision
+			// Transformer and a RoBERTa, the four files of its archive model-ver2.zip that Seshat.jl reads, in its artifact ndlkotenocr
+			file: 'ndlkotenocr',
+			files: ['model-ver2/kotenseki-trocr-honkoku-ver2/config.json', 'model-ver2/kotenseki-trocr-honkoku-ver2/generation_config.json', 'model-ver2/kotenseki-trocr-honkoku-ver2/pytorch_model.bin', 'model-ver2/decoder-roberta-v3/tokenizer.json'],
+			folder: 'ndlkotenocr',
+			kind: 'recognition',
+			name: 'NDLkotenOCR',
+			material: kotenMaterial,
+			materialHint: kotenMaterialHint,
+			languages: kotenLanguages,
+			languagesHint: localize('atrModels.kotenocrLanguages', "Classical Japanese. The README of NDLkotenOCR describes it as reading Japanese books to the end of the Edo period and Chinese books (kanseki) to the end of the Qing dynasty"),
+			script: kotenScript,
+			period: kotenPeriod,
+			trainedOn: kotenTrainedOn,
+			source: localize('atrModels.ndl', "National Diet Library"),
+			url: 'https://github.com/ndl-lab/ndlkotenocr_cli',
+			// No work documents it: TrOCR's, which the pointer on its architecture names, describes only its network
+			documentation: 'https://github.com/ndl-lab/ndlkotenocr_cli',
+			// Its four files, as its artifact holds them
+			bytes: 397476954,
+			format: 'PyTorch',
+			architecture: 'Vision Transformer + Transformer',
+			method: 'trocr',
+			architectureHint: localize('atrModels.kotenocrNetwork', "TrOCR (Li et al., 2023): a Vision Transformer of 12 blocks encodes the line, scaled to 384 by 384 pixels in patches of 16 by 16, and a RoBERTa decoder of 12 layers writes its text a token at a time, a character or a piece of a word of its 5,000, keeping the four likeliest texts as it goes"),
+			engine: 'ndlkotenocr',
+			ported: true,
+			portedHint: localize('atrModels.kotenocrPorted', "Seshat.jl runs it in Julia, load_model(:ndlkotenocr), its texts checked against those of Transformers 5.8.1"),
+			lexicon: false,
+			lexiconHint: localize('atrModels.kotenocrLexicon', "It writes characters and pieces of words of its own vocabulary, with no list of words"),
+			// The weights its network computes with, counted by Seshat.jl, its token embeddings once, as its decoder writes its
+			// tokens with the same matrix (tie_word_embeddings)
+			weights: 98710664,
+			trained: localize('atrModels.kotenocrTrained', "By the National Diet Library, in Python with Hugging Face's Transformers 4.30.2, as its configuration records, and PyTorch; its training script, train.py, is published with NDLkotenOCR"),
+			year: 2023,
+			yearHint: localize('atrModels.kotenocrYear', "The archive model-ver2.zip, of 18 December 2023, which the Dockerfile of NDLkotenOCR downloads, the version Seshat.jl downloads and is checked against"),
 		},
 		{
 			// PaddlePaddle's detection model of PP-OCRv6, its weights and configuration in the folder Seshat.jl downloads them into,
@@ -1342,6 +1379,7 @@ function rowTexts() {
 		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007): {0}, of {1}, its newest version. Pollis runs Tesseract {2}, through Tesseract_jll", TESSERACT_NEWEST.version, TESSERACT_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), TESSERACT_RUN.version),
 		ndlocrEngine: localize('atrModels.ndlocrEngine', "No engine: NDLOCR-Lite, the National Diet Library's own application in Python, runs its ONNX files with ONNX Runtime. Seshat.jl reads the same ONNX files and computes their networks in Julia, its results checked against ONNX Runtime's"),
 		ndlkotenEngine: localize('atrModels.ndlkotenEngine', "No engine: NDLkotenOCR-Lite, the National Diet Library's own application in Python for classical books, runs its ONNX files with ONNX Runtime and puts the lines in reading order. Seshat.jl reads the same ONNX files and computes their networks and the reading order in Julia, its lines and texts checked against NDLkotenOCR-Lite's"),
+		ndlkotenocrEngine: localize('atrModels.ndlkotenocrEngine', "No engine: NDLkotenOCR, the National Diet Library's own application in Python for classical books, runs it with Hugging Face's Transformers library. Seshat.jl reads its PyTorch file and computes its network and its beam search in Julia, its texts checked against those of Transformers 5.8.1"),
 		spanish: localize('atrModels.spanish', "Spanish"),
 		spanishHint: localize('atrModels.spanishHint', "Spanish, as its sources say: they do not say which languages of Spain it includes, as Castilian, Catalan, Galician or Basque"),
 		tokensHint: localize('atrModels.tokensHint', "It writes pieces of words, not characters"),
@@ -1492,6 +1530,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const tesseract = known?.engine === 'tesseract';
 	const ndlocr = known?.engine === 'ndlocr';
 	const ndlkoten = known?.engine === 'ndlkoten';
+	const ndlkotenocr = known?.engine === 'ndlkotenocr';
 	const paddleocr = known?.engine === 'paddleocr';
 	const transformers = known?.engine === 'transformers';
 	// Spanish, for a model of documents of before modern times, as every model but Tesseract's is: its sources do not say which
@@ -1509,7 +1548,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const rules = known?.ruleHints;
 	const made = untrained ? { language: text.cpp, framework: text.none, hint: untrained.hint }
 		: tesseract ? { language: text.cpp, framework: text.ownFramework, hint: text.tesseractMade }
-		: ndlocr || ndlkoten || transformers ? { language: text.python, framework: text.pytorch, hint: known?.trained ?? '' }
+		: ndlocr || ndlkoten || ndlkotenocr || transformers ? { language: text.python, framework: text.pytorch, hint: known?.trained ?? '' }
 		: paddleocr ? { language: text.python, framework: text.paddlepaddle, hint: known?.trained ?? '' }
 			: baseModel ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
 				: { language: text.python, framework: text.pytorch, hint: text.krakenMade };
@@ -1517,6 +1556,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const engine = tesseract ? { text: text.tesseract, hint: text.tesseractEngine }
 		: ndlocr ? { text: text.none, hint: text.ndlocrEngine }
 			: ndlkoten ? { text: text.none, hint: text.ndlkotenEngine }
+			: ndlkotenocr ? { text: text.none, hint: text.ndlkotenocrEngine }
 			: paddleocr ? { text: 'PaddleOCR', hint: text.paddleocrEngine }
 			: transformers ? { text: text.none, hint: text.transformersEngine }
 			: baseModel ? { text: text.seshatFramework, hint: text.seshatEngine }
@@ -1766,7 +1806,7 @@ function pageHtml(rows: number): string {
 		rows,
 		sortColumn: 'name',
 		overview: scriptsOverview(),
-		tableHeading: localize('atrModels.tableHeading', "Models"),
+		tableHeading: localize('atrModels.tableHeading', "List of Models"),
 		filters: [{ id: 'families', label: localize('atrModels.familiesFilter', "Script Families"), hint: localize('atrModels.familiesFilterHint', "The script families of Latin of the lines it was trained on, as its sources name them") }],
 		groups: [
 			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task, architecture and method, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },

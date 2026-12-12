@@ -16,7 +16,7 @@ A reading on the Famous Documents page is one image of a document, its lines fou
 
 ## Documents in Scripts No Model Reads
 
-Several famous documents are written in scripts for which no model of automatic text recognition is published. The Rosetta Stone carries the same decree in Egyptian Hieroglyphs, Egyptian Demotic and Greek: the Scripts overview of ATR Models lists no model for the first two. The Guodian Laozi is written in the script of the state of Chu, before the Chinese script was unified; the Gandharan Buddhist Scrolls in Kharosthi; the Bakhshali Manuscript in Sharada. A model for such a script must first be trained, on lines of images paired with their transcriptions, before such a document can be read.
+Several famous documents are written in scripts for which no model of automatic text recognition is published. The Rosetta Stone carries the same decree in Egyptian Hieroglyphs, Egyptian Demotic and Greek: the section Scripts and ATR Models of ATR Models lists no model for the first two. The Guodian Laozi is written in the script of the state of Chu, before the Chinese script was unified; the Gandharan Buddhist Scrolls in Kharosthi; the Bakhshali Manuscript in Sharada. A model for such a script must first be trained, on lines of images paired with their transcriptions, before such a document can be read.
 
 ## Carved Letters, Palimpsests and Mirror Writing
 
