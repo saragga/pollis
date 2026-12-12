@@ -71,7 +71,7 @@ const DASH = '\u2013';
 const MINIMUM_LETTERS = 50;
 
 /** The least share of the letters of the model that read most on a document that another must have read for its rate to count. */
-const MINIMUM_SHARE = 0.25;
+const MINIMUM_SHARE = 0.5;
 
 /**
  * The folder of the small images shipped with Pollis: for each document whose pages are in the artifact
@@ -168,7 +168,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 	const image = smallImage(document);
 	// Each model's reading of the lines of each reading, with the reading it belongs to
 	const read = readings.flatMap(reading => (reading.models ?? []).map(model => ({ reading, model })));
-	// The rates that say something of the page: of models that read at least 50 letters, and a quarter of the letters of the model that read most
+	// The rates that say something of the page: of models that read at least 50 letters, and half the letters of the model that read most
 	const measured = read.filter(entry => entry.model.cer !== null);
 	const mostLetters = Math.max(0, ...measured.map(entry => entry.model.letters));
 	const rated = measured.filter(entry => entry.model.letters >= MINIMUM_LETTERS && entry.model.letters >= MINIMUM_SHARE * mostLetters);
@@ -428,9 +428,9 @@ function pageHtml(rows: number): string {
 			{ id: 'languages', label: localize('famousDocuments.languages', "Languages"), hint: localize('famousDocuments.languagesHint', "The languages of its text"), filter: true },
 			{ id: 'images', label: localize('famousDocuments.images', "Images"), hint: localize('famousDocuments.imagesHint', "Where its images can be seen or downloaded; a dash where none are open to all, the pointer on it saying where they are") },
 			{ id: 'complete', label: localize('famousDocuments.complete', "Complete Document"), hint: localize('famousDocuments.completeHint', "Where the whole document can be perused, page after page, at its holder or in a complete facsimile; a dash where none was found") },
-			{ id: 'lowestRate', label: localize('famousDocuments.lowestRate', "Lowest"), hint: localize('famousDocuments.lowestRateHint', "The lowest character error rate of the models Seshat.jl ports on the page read, measured against its authoritative transcription, counting only the models that read 50 letters or more of it and at least a quarter of the letters of the model that read most; the pointer says on which image and lines; a dash where there is none to measure against or no model reads its script"), kind: 'number', group: 'rate' },
+			{ id: 'lowestRate', label: localize('famousDocuments.lowestRate', "Lowest"), hint: localize('famousDocuments.lowestRateHint', "The lowest character error rate of the models Seshat.jl ports on the page read, measured against its authoritative transcription, counting only the models that read 50 letters or more of it and at least half the letters of the model that read most; the pointer says on which image and lines; a dash where there is none to measure against or no model reads its script"), kind: 'number', group: 'rate' },
 			{ id: 'lowestModel', label: localize('famousDocuments.lowestModel', "Model"), hint: localize('famousDocuments.lowestModelHint', "The recognition model of the lowest character error rate"), filter: true, group: 'rate' },
-			{ id: 'highestRate', label: localize('famousDocuments.highestRate', "Highest"), hint: localize('famousDocuments.highestRateHint', "The highest character error rate of the models Seshat.jl ports on the page read, counting only the models that read 50 letters or more of it and at least a quarter of the letters of the model that read most; the pointer says on which image and lines"), kind: 'number', group: 'rate' },
+			{ id: 'highestRate', label: localize('famousDocuments.highestRate', "Highest"), hint: localize('famousDocuments.highestRateHint', "The highest character error rate of the models Seshat.jl ports on the page read, counting only the models that read 50 letters or more of it and at least half the letters of the model that read most; the pointer says on which image and lines"), kind: 'number', group: 'rate' },
 			{ id: 'highestModel', label: localize('famousDocuments.highestModel', "Model"), hint: localize('famousDocuments.highestModelHint', "The recognition model of the highest character error rate"), group: 'rate' },
 			{ id: 'fastest', label: localize('famousDocuments.fastest', "Fastest"), hint: localize('famousDocuments.fastestHint', "The fewest seconds a recognition model took to read the lines found on the page read, all of them on one Mac, after a first reading that the models' compiling is not counted in; finding the lines not counted; the pointer says on which image and lines"), kind: 'number', group: 'time' },
 			{ id: 'fastestModel', label: localize('famousDocuments.fastestModel', "Model"), hint: localize('famousDocuments.fastestModelHint', "The recognition model that read the lines fastest"), group: 'time' },
