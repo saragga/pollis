@@ -1543,7 +1543,7 @@ optional = true
 runAllAlways = true
 skips = ["layout", "segmentation"]
 skipsLabel = "Loading the Lines of the Benchmark"
-skipsWhen = "benchmark=yes"
+skipsWhen = "benchmark=yes&lines=truth"
 intro = "The lines to read: those Step 3 found, those of the benchmark of Step 1.2, or a lines file of your own. With either of the last two, Steps 2 and 3 are skipped."
 code = '''
 {{?lines=truth}}{{?benchmark=no}}error("Step 1.2 gives no transcription benchmark, so no lines.")
