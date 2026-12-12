@@ -32,6 +32,7 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 			menu: [{
 				id: MenuId.AccountsContext,
 				order: 100,
+				when: ChatContextKeys.enabled,
 			}],
 			f1: true
 		});

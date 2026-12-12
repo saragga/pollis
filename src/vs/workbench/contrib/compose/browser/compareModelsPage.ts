@@ -30,6 +30,8 @@ import { FEWEST_ROWS, rowsChoiceScript, sortHeadingsScript, storedRows, storeRow
 import { COMPAREMODELS_METADATA } from '../../model/browser/webviews/compareModels.data.js';
 import { buildWebviewHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
 import { ASK_CLOUD_MODELS, ASK_CLOUD_PROVIDERS, ASK_LOCAL_PREFIX, askCloudModel, askPassageLabel, AskTopic, IAskPollisEvalItem, IAskPollisNamedIndex, IAskPollisPassage, IAskPollisService, IAskTopicCounts, ICompareRun, ICompareRunModel } from '../common/askPollis.js';
+import { endpointModels, modelEndpoints } from '../common/modelProviders.js';
+import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ASK_DEFAULT_STRATEGY, askPollisStrategy, askStrategyLabel, IAskPollisStrategiesService } from '../common/askPollisStrategies.js';
 import { IToolboxPanelsService } from '../common/toolboxPanels.js';
 import { askAnswerCss, askAnswerScript, askMenuCss, askMenuScript, askOpenPassage, askPassageView, askSearchInLabel, ASK_CHEVRON } from './askPollisWebview.js';
@@ -171,6 +173,7 @@ async function openCompareModelsPage(accessor: ServicesAccessor, add?: ICompareM
 	const notebookEditorModelResolverService = accessor.get(INotebookEditorModelResolverService);
 	const notebookKernelService = accessor.get(INotebookKernelService);
 	const pathService = accessor.get(IPathService);
+	const configurationService = accessor.get(IConfigurationService);
 	const run = runner ??= accessor.get(IInstantiationService).createInstance(CompareModelsRunner);
 
 	if (openPage && !openPage.input.isDisposed()) {
@@ -202,7 +205,8 @@ async function openCompareModelsPage(accessor: ServicesAccessor, add?: ICompareM
 	const disposables = new DisposableStore();
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'compareModels', title, COMPAREMODELS_METADATA.compareModels, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
 	// The models listed, those on this computer first
-	let listed: readonly (ICompareRunModel & { readonly bytes?: number; readonly provider?: string })[] = [];
+	// A model of an endpoint answers, but is no judge nor writer of questions: those run in Julia, with the keys of the cloud providers only
+	let listed: readonly (ICompareRunModel & { readonly bytes?: number; readonly provider?: string; readonly endpoint?: boolean })[] = [];
 	let chosen = storedList(storageService, CHOSEN_KEY, []);
 	let judges = storedList(storageService, JUDGES_KEY, []);
 	let questionsBy = storageService.get(QUESTIONS_BY_KEY, StorageScope.APPLICATION, DEFAULT_QUESTIONS_BY);
@@ -225,7 +229,7 @@ async function openCompareModelsPage(accessor: ServicesAccessor, add?: ICompareM
 	const postRun = (latest?: string) => {
 		const where = (candidate: ICompareRunModel) => candidate.local
 			? [localize('compareModels.thisComputer', "This Computer"), candidate.size].filter(part => part).join(' · ')
-			: ASK_CLOUD_PROVIDERS[askCloudModel(candidate.value)?.provider ?? 'anthropic'].label;
+			: model(candidate.value)?.provider ?? ASK_CLOUD_PROVIDERS[askCloudModel(candidate.value)?.provider ?? 'anthropic'].label;
 		post({
 			command: 'run',
 			run: shown && {
@@ -332,11 +336,12 @@ async function openCompareModelsPage(accessor: ServicesAccessor, add?: ICompareM
 		listed = [
 			...installed.map(installedModel => ({ value: ASK_LOCAL_PREFIX + installedModel.file, label: installedModel.name, local: true, size: installedModel.sizeLabel, bytes: installedModel.bytes })),
 			...ASK_CLOUD_MODELS.map(cloud => ({ value: cloud.id, label: cloud.label, local: false, provider: ASK_CLOUD_PROVIDERS[cloud.provider].label })),
+			...endpointModels(modelEndpoints(configurationService)).map(endpoint => ({ value: endpoint.value, label: endpoint.model, local: false, provider: endpoint.endpoint.name, endpoint: true })),
 		];
 		// What Search In offers: the collections of PollisDocuments, then the indexes of the Knowledge Base and of Retrieval-Augmented Generation
 		const [collections, indexes] = await Promise.all([askPollisService.collections(), askPollisService.collectionIndexes()]).catch((): [string[], IAskPollisNamedIndex[]] => [[], []]);
 		const searchable = [...collections, ...indexes.map(index => index.name).filter(name => !collections.includes(name))];
-		post({ command: 'models', models: listed.map(({ value, label, local, size, bytes, provider }) => ({ value, label, local, size, bytes, provider })), chosen, judges, questionsBy, repeats, strategy, passages, searchable, searchIn, counts });
+		post({ command: 'models', models: listed.map(({ value, label, local, size, bytes, provider, endpoint }) => ({ value, label, local, size, bytes, provider, endpoint })), chosen, judges, questionsBy, repeats, strategy, passages, searchable, searchIn, counts });
 		await postMemory();
 	};
 
@@ -399,7 +404,7 @@ async function openCompareModelsPage(accessor: ServicesAccessor, add?: ICompareM
 			return;
 		}
 		const by = model(questionsBy);
-		if (!by) {
+		if (!by || by.endpoint) {
 			status(localize('compareModels.noQuestionsBy', "Choose the model that makes the questions, beside Make Questions..."), true);
 			return;
 		}
@@ -424,7 +429,7 @@ async function openCompareModelsPage(accessor: ServicesAccessor, add?: ICompareM
 
 	/** Runs the questions ticked, by their text, or all of them when none is. */
 	const startRun = (questions: readonly string[]) => {
-		const runJudges = judges.map(model).filter(candidate => !!candidate).map(({ value, label, local, size }) => ({ value, label, local, size }));
+		const runJudges = judges.map(model).filter((candidate): candidate is NonNullable<typeof candidate> => !!candidate && !candidate.endpoint).map(({ value, label, local, size }) => ({ value, label, local, size }));
 		const ticked = new Set(questions);
 		post({ command: 'running', running: true });
 		run.run(chosenModels(), runJudges, repeats, ticked.size ? testSet.items.filter(item => ticked.has(item.question)) : testSet.items, strategy, passages, searchIn).then(end => {
@@ -861,7 +866,7 @@ function pageHtml(rows: number): string {
 		select.textContent = '';
 		if (none) { select.appendChild(new Option(TEXT.none, '')); }
 		for (const [label, local] of [[TEXT.thisComputer, true], [TEXT.cloudShort, false]]) {
-			const group = models.filter(model => model.local === local);
+			const group = models.filter(model => model.local === local && !model.endpoint);
 			if (!group.length) { continue; }
 			const optgroup = document.createElement('optgroup');
 			optgroup.label = label;
@@ -871,7 +876,7 @@ function pageHtml(rows: number): string {
 			}
 			select.appendChild(optgroup);
 		}
-		select.value = models.some(model => model.value === chosen) ? chosen : none ? '' : (models.find(model => !model.local) || models[0] || {}).value || '';
+		select.value = models.some(model => model.value === chosen && !model.endpoint) ? chosen : none ? '' : (models.find(model => !model.local && !model.endpoint) || models[0] || {}).value || '';
 	}
 
 	// The answering strategies to run with, and the one chosen

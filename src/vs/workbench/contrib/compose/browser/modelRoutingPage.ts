@@ -32,6 +32,7 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { MODELROUTING_METADATA } from '../../model/browser/webviews/modelRouting.data.js';
 import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { endpointModels, MODEL_ENDPOINTS_SETTING, modelEndpoints } from '../common/modelProviders.js';
 
 // Compose > Orchestration > Model Tasks and Routing, in the Minimal style of the scaffold: a table whose columns are the coding agents, those Pollis
 // knows and those of Compose > Coding Agents named by the user, and whose rows are the models: the cloud models
@@ -55,7 +56,7 @@ type RoutingMessage =
 interface IModelRow {
 	readonly model: string;
 	readonly name: string;
-	readonly kind: 'cloud' | 'local';
+	readonly kind: 'cloud' | 'endpoint' | 'local';
 	/** For a local model: it is not on this computer. */
 	readonly note?: 'missing';
 	/** For each agent, in the order of the columns, whether it can run the model. */
@@ -137,6 +138,7 @@ async function openModelRoutingPage(accessor: ServicesAccessor): Promise<void> {
 		});
 		rows = [
 			...clouds.map((cloud): IModelRow => ({ model: CLOUD_PREFIX + cloud.name, name: cloud.name, kind: 'cloud', available: available(CLOUD_PREFIX + cloud.name) })),
+			...endpointModels(modelEndpoints(configurationService)).map((endpoint): IModelRow => ({ model: endpoint.value, name: localize('modelRouting.endpointModel', "{0} ({1})", endpoint.model, endpoint.endpoint.name), kind: 'endpoint', available: available(endpoint.value) })),
 			...installed.map((model): IModelRow => ({ model: LOCAL_PREFIX + model.file, name: model.name, kind: 'local', available: available(LOCAL_PREFIX + model.file, model.tools !== false) })),
 			...missing,
 		];
@@ -159,7 +161,7 @@ async function openModelRoutingPage(accessor: ServicesAccessor): Promise<void> {
 		}
 	}));
 	disposables.add(configurationService.onDidChangeConfiguration(e => {
-		if (e.affectsConfiguration(TIER_CELLS_SETTING) || e.affectsConfiguration(CLOUD_MODELS_SETTING) || e.affectsConfiguration(AGENT_TASK_TIERS_SETTING) || e.affectsConfiguration(OTHER_AGENTS_SETTING)) {
+		if (e.affectsConfiguration(TIER_CELLS_SETTING) || e.affectsConfiguration(CLOUD_MODELS_SETTING) || e.affectsConfiguration(MODEL_ENDPOINTS_SETTING) || e.affectsConfiguration(AGENT_TASK_TIERS_SETTING) || e.affectsConfiguration(OTHER_AGENTS_SETTING)) {
 			sendState();
 		}
 	}));
@@ -217,6 +219,7 @@ function pageHtml(): string {
 		models: localize('modelRouting.models', "Models"),
 		codeAgents: localize('modelRouting.codeAgents', "Code Agents"),
 		cloudModels: localize('modelRouting.cloud', "Cloud"),
+		endpointModels: localize('modelRouting.endpoints', "OpenAI-Compatible Endpoints"),
 		localModels: localize('modelRouting.local', "Local"),
 		missing: localize('modelRouting.missing', "Not on this computer"),
 		noLocalModels: localize('modelRouting.noLocalModels', "No chat model on this computer yet"),
@@ -372,7 +375,7 @@ function pageHtml(): string {
 			let kind = '';
 			for (const row of state.rows) {
 				if (row.kind !== kind) {
-					section(row.kind === 'cloud' ? TEXT.cloudModels : TEXT.localModels);
+					section(row.kind === 'cloud' ? TEXT.cloudModels : row.kind === 'endpoint' ? TEXT.endpointModels : TEXT.localModels);
 					kind = row.kind;
 				}
 				const tr = element('tr');

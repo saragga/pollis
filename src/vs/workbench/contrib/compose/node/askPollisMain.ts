@@ -30,7 +30,7 @@ import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { Server as ChildProcessServer } from '../../../../base/parts/ipc/node/ipc.cp.js';
 import { Server as UtilityProcessServer } from '../../../../base/parts/ipc/node/ipc.mp.js';
 import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTypes.js';
-import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, PORTED_MODELS, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
+import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskEndpointModels, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, PORTED_MODELS, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
 import { ATR_BENCHMARK_COLUMNS, ATR_BENCHMARK_COMMENTS, ATR_BENCHMARKS, ATR_LEADERBOARDS, ATR_METRICS, IAtrBenchmark, IAtrBenchmarkTables, IAtrLeaderboard, IAtrMetric } from '../common/atrBenchmarks.js';
 import { DOCUMENT_READINGS, FAMOUS_DOCUMENT_COLUMNS, FAMOUS_DOCUMENT_COMMENTS, FAMOUS_DOCUMENTS, IDocumentReading, IFamousDocument, IFamousDocumentTables } from '../common/famousDocuments.js';
 import { DUCKDB_FUNCTION_FORMS_SQL, duckdbFunctionKinds, IDuckDBFunctionForm, IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
@@ -77,6 +77,8 @@ const ROUTE_MARGIN = 0.075;
 const TEMPERATURE = 0.3;
 /** The longest answer of a cloud model, in tokens; it streams, so a long one cannot time out. */
 const MAX_TOKENS = 16000;
+/** How long the /models of an endpoint is waited for, in milliseconds. */
+const ENDPOINT_TIMEOUT = 15000;
 /** The version of Anthropic's API that the requests are written for. */
 const ANTHROPIC_VERSION = '2026-10-21';
 
@@ -148,6 +150,15 @@ function chatFetch(request: IAskPollisChatRequest, signal: AbortSignal): [string
 			headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${request.key ?? ''}` },
 			// OpenAI gives the tokens at the end only when asked; Gemini gives them as it pleases
 			body: JSON.stringify({ model: request.model, messages: request.messages, stream: true, reasoning_effort: 'low', ...(request.provider === 'openai' ? { stream_options: { include_usage: true } } : {}) }),
+			signal,
+		}];
+	}
+	// An OpenAI-compatible endpoint: its key, when it has one, and the usage asked for, as most of them give it
+	if (request.provider === 'endpoint') {
+		return [`${request.url}/chat/completions`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', ...(request.key ? { 'Authorization': `Bearer ${request.key}` } : {}) },
+			body: JSON.stringify({ model: request.model, messages: request.messages, stream: true, stream_options: { include_usage: true }, temperature: TEMPERATURE }),
 			signal,
 		}];
 	}
@@ -824,6 +835,25 @@ class AskPollisIndex implements IAskPollisIndex {
 			}
 		}
 		return similarities;
+	}
+
+	async endpointModels(url: string, key?: string): Promise<IAskEndpointModels> {
+		try {
+			const response = await fetch(`${url}/models`, { headers: key ? { 'Authorization': `Bearer ${key}` } : {}, signal: AbortSignal.timeout(ENDPOINT_TIMEOUT) });
+			const body = await response.text();
+			if (!response.ok) {
+				return { error: errorMessage(response.status, body) };
+			}
+			// The OpenAI API lists them in `data`; Ollama's own API, in `models`
+			const answer = JSON.parse(body) as { data?: { id?: string }[]; models?: { name?: string; model?: string }[] };
+			const models = [
+				...(answer.data ?? []).map(model => model.id),
+				...(answer.models ?? []).map(model => model.model ?? model.name),
+			].filter((model): model is string => typeof model === 'string' && !!model);
+			return { models: [...new Set(models)].sort((a, b) => a.localeCompare(b)) };
+		} catch (err) {
+			return { error: err instanceof Error ? err.message : String(err) };
+		}
 	}
 
 	async wikiPassages(wikiFile: string): Promise<readonly IAskPollisPassage[]> {

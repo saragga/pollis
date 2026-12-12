@@ -39,6 +39,12 @@ export const ASK_RERANK_WIDER = 3;
 export const ASK_RERANK_CONTEXT = 4096;
 
 /** The scores a reranker gives passages for a question, the higher the better, in the passages' order; or why it gave none. */
+/** The models an OpenAI-compatible endpoint lists at its /models, by their ids; or what went wrong asking. */
+export interface IAskEndpointModels {
+	readonly models?: readonly string[];
+	readonly error?: string;
+}
+
 export interface IAskPollisReranked {
 	readonly scores?: readonly number[];
 	readonly error?: string;
@@ -421,8 +427,14 @@ export function askPollisMessages(turns: readonly IAskPollisTurn[], question: st
 	];
 }
 
-/** Who answers: the chat model on this computer, or a cloud model of Anthropic, Google or OpenAI with the user's own key. */
-export type AskPollisProvider = 'local' | 'anthropic' | 'google' | 'openai';
+/** A cloud provider whose models Pollis offers: Anthropic, Google or OpenAI, with the user's own key. */
+export type AskCloudProvider = 'anthropic' | 'google' | 'openai';
+
+/**
+ * Who answers: the chat model on this computer, a cloud model of Anthropic, Google or OpenAI with the user's own key,
+ * or a model of an OpenAI-compatible endpoint of Configure Model Providers.
+ */
+export type AskPollisProvider = 'local' | 'endpoint' | AskCloudProvider;
 
 /** A cloud provider: its API, and where its key is kept in Secret Storage, never in the terminals' environment. */
 export interface IAskPollisCloudProvider {
@@ -432,7 +444,7 @@ export interface IAskPollisCloudProvider {
 	readonly envVar: string;
 }
 
-export const ASK_CLOUD_PROVIDERS: { readonly [provider in Exclude<AskPollisProvider, 'local'>]: IAskPollisCloudProvider } = {
+export const ASK_CLOUD_PROVIDERS: { readonly [provider in AskCloudProvider]: IAskPollisCloudProvider } = {
 	anthropic: { label: 'Anthropic', url: 'https://api.anthropic.com/v1', secretKey: 'pollis.apiKey.anthropic', envVar: 'ANTHROPIC_API_KEY' },
 	// Gemini through its OpenAI-compatible API
 	google: { label: 'Google', url: 'https://generativelanguage.googleapis.com/v1beta/openai', secretKey: 'pollis.apiKey.google', envVar: 'GOOGLE_API_KEY' },
@@ -443,7 +455,7 @@ export const ASK_CLOUD_PROVIDERS: { readonly [provider in Exclude<AskPollisProvi
 export interface IAskPollisCloudModel {
 	readonly id: string;
 	readonly label: string;
-	readonly provider: Exclude<AskPollisProvider, 'local'>;
+	readonly provider: AskCloudProvider;
 }
 
 export const ASK_CLOUD_MODELS: readonly IAskPollisCloudModel[] = [
@@ -998,6 +1010,8 @@ export interface IAskPollisIndex {
 	rerank(url: string, question: string, passages: readonly string[]): Promise<IAskPollisReranked>;
 	/** The cosine similarity of the two texts of each of `pairs`, by the embedding model of llama-server at `url`, its /embeddings. */
 	similarities(url: string, pairs: readonly (readonly [string, string])[]): Promise<readonly number[]>;
+	/** The models an OpenAI-compatible endpoint at `url` lists at its /models, asked with `key` when it has one. */
+	endpointModels(url: string, key?: string): Promise<IAskEndpointModels>;
 	/** The first `count` passages of the document `file` in the index `database`, in their order. */
 	documentPassages(database: string, file: string, count: number): Promise<readonly IAskPollisPassage[]>;
 	search(request: IAskPollisIndexRequest): Promise<IAskPollisSearchResult>;
@@ -1164,6 +1178,8 @@ export interface IAskPollisService {
 	 * through the Julia extension; nothing when that model cannot start, or has not embedded the index.
 	 */
 	similarities(pairs: readonly (readonly [string, string])[]): Promise<readonly number[] | undefined>;
+	/** As IAskPollisIndex: the models of the OpenAI-compatible endpoint at `url`, asked with `key` when it has one. */
+	endpointModels(url: string, key?: string): Promise<IAskEndpointModels>;
 	/**
 	 * What a search by meaning and words depends on now: the index, its build time, the embedding model, its query
 	 * prefix, the number of passages and Pollis' version; nothing when a question would be searched by its words only.

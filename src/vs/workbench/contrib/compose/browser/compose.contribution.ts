@@ -46,6 +46,7 @@ import './collateDocumentsPage.js';
 import './panelWikisPage.js';
 import { MODELS_INSTALLED_COMMAND_ID } from '../common/askPollis.js';
 import './modelsInstalledPage.js';
+import './modelProvidersPage.js';
 import './mcpServersPage.js';
 import { MCP_SERVERS_COMMAND_ID } from '../common/mcpServers.js';
 import { MODEL_ROUTING_COMMAND_ID } from './modelRouting.js';

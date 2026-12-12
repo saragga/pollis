@@ -23,6 +23,7 @@ import { cellRun, IAgentCommand } from '../modelRouting.js';
 import { IOrchestrationCell, unattendedCells } from '../orchestration.js';
 import { launchAgent } from '../pollisAgents.js';
 import { MAX_AGENT_ANSWER, MAX_AGENT_FILES, MAX_SHARE_BYTES } from './collaborationProtocol.js';
+import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 
 // Compose > Collaboration > Invite an Agent: a coding agent that a participant invites into the session. It runs on
 // their computer, on a cell of Model Tasks and Routing, and answers whoever starts a message with @ and its name.
@@ -121,6 +122,7 @@ export class SessionAgent extends Disposable {
 		@IProgressService private readonly progressService: IProgressService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@IPathService private readonly pathService: IPathService,
+		@ISecretStorageService private readonly secretStorageService: ISecretStorageService,
 	) {
 		super();
 		this._register({
@@ -191,6 +193,7 @@ export class SessionAgent extends Disposable {
 			progressService: this.progressService,
 			workspaceContextService: this.workspaceContextService,
 			pathService: this.pathService,
+			secretStorageService: this.secretStorageService,
 		}, {
 			name: localize('collaborationAgent.terminal', "Collaboration: {0}", this.name),
 			run,

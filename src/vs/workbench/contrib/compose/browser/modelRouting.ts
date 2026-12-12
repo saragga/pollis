@@ -10,6 +10,7 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
+import { ENDPOINT_PREFIX, endpointModel, IEndpointModel, modelEndpoints } from '../common/modelProviders.js';
 
 // Compose > Orchestration > Model Tasks and Routing: each agent task of the Compose menu runs on a tier, Light,
 // Standard, Strong or one the user named, such as Max, so small tasks go to a cheap, fast or local model and hard
@@ -150,7 +151,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: {},
 			additionalProperties: cellSchema,
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: localize('modelRouting.tierCellsSetting', "The cell of each tier in the table of agents and models: `light`, `standard`, `strong` or the name of a tier of your own, each with its `agent`, by name, and its `model`: `cloud:` and the name of a model of `#pollis.agents.cloudModels#`, or `local:` and a GGUF file, served on this computer by the llama.cpp that comes with Pollis. Unset: Light, Standard and Strong on Claude Code with Claude Haiku 5.5, Claude Sonnet 5.5 and Claude Opus 5.5. Use **Compose > Orchestration > Model Tasks and Routing** to change them."),
+			markdownDescription: localize('modelRouting.tierCellsSetting', "The cell of each tier in the table of agents and models: `light`, `standard`, `strong` or the name of a tier of your own, each with its `agent`, by name, and its `model`: `cloud:` and the name of a model of `#pollis.agents.cloudModels#`, `local:` and a GGUF file, served on this computer by the llama.cpp that comes with Pollis, or `endpoint:`, the id of an OpenAI-compatible endpoint of **Accounts > Configure Model Providers**, `/` and one of its models, run by OpenCode or Codex. Unset: Light, Standard and Strong on Claude Code with Claude Haiku 5.5, Claude Sonnet 5.5 and Claude Opus 5.5. Use **Compose > Orchestration > Model Tasks and Routing** to change them."),
 		},
 		[CLOUD_MODELS_SETTING]: {
 			type: 'array',
@@ -270,10 +271,26 @@ export function runsLocalModels(command: string): boolean {
 	return !!localAgent(program?.quoted ?? program?.plain ?? '');
 }
 
-/** Whether an agent can run the model of a row: a cloud model it has arguments for, a local model if it runs them. */
+/**
+ * Whether an agent's command line can run a model of an OpenAI-compatible endpoint: OpenCode and Codex can
+ * (endpointModelLaunch); Claude Code reads only Anthropic's API.
+ */
+export function runsEndpointModels(command: string): boolean {
+	const program = /^\s*(?:"(?<quoted>[^"]*)"|(?<plain>\S+))/.exec(command)?.groups;
+	const agent = localAgent(program?.quoted ?? program?.plain ?? '');
+	return agent === 'opencode' || agent === 'codex';
+}
+
+/**
+ * Whether an agent can run the model of a row: a cloud model it has arguments for, a local model if it runs them,
+ * a model of an endpoint if it runs those.
+ */
 export function cellAvailable(agent: IAgentCommand, model: string, clouds: readonly ICloudModel[]): boolean {
 	if (model.startsWith(CLOUD_PREFIX)) {
 		return !!clouds.find(cloud => cloud.name === model.slice(CLOUD_PREFIX.length))?.agents[agent.label];
+	}
+	if (model.startsWith(ENDPOINT_PREFIX)) {
+		return runsEndpointModels(agent.command);
 	}
 	return model.startsWith(LOCAL_PREFIX) && runsLocalModels(agent.command);
 }
@@ -290,11 +307,12 @@ export function tierRun(configurationService: IConfigurationService, tier: Agent
 /** Where the arguments of a cloud model go in a command line that has a subcommand, such as `codex exec {model} {prompt}`. */
 export const MODEL_PLACEHOLDER = '{model}';
 
-/** What a cell runs: its agent, its command line and, for a local model, the model's file, else ''. */
+/** What a cell runs: its agent, its command line and, for a local model, the model's file, else ''; for a model of an endpoint, that model. */
 export interface ICellRun {
 	readonly agent: string;
 	readonly command: string;
 	readonly model: string;
+	readonly endpoint?: IEndpointModel;
 }
 
 /**
@@ -308,11 +326,16 @@ export function cellRun(configurationService: IConfigurationService, cell: ITier
 	if (!agent || !cellAvailable(agent, cell.model, clouds)) {
 		return undefined;
 	}
+	// A model of an endpoint runs while its endpoint lists it
+	const endpoint = endpointModel(cell.model, modelEndpoints(configurationService));
+	if (cell.model.startsWith(ENDPOINT_PREFIX) && (!endpoint || !endpoint.endpoint.models.includes(endpoint.model))) {
+		return undefined;
+	}
 	const args = cell.model.startsWith(CLOUD_PREFIX) ? clouds.find(cloud => cloud.name === cell.model.slice(CLOUD_PREFIX.length))!.agents[agent.label].trim() : '';
 	const command = agent.command.includes(MODEL_PLACEHOLDER)
 		? agent.command.replace(/\s*\{model\}/, args ? ` ${args}` : '')
 		: args ? agent.command.replace(/^\s*("[^"]*"|\S+)/, `$1 ${args}`) : agent.command;
-	return { agent: agent.label, command, model: cell.model.startsWith(LOCAL_PREFIX) ? cell.model.slice(LOCAL_PREFIX.length) : '' };
+	return { agent: agent.label, command, model: cell.model.startsWith(LOCAL_PREFIX) ? cell.model.slice(LOCAL_PREFIX.length) : '', endpoint };
 }
 
 /** The context Pollis gives a local model for an agent, in tokens: an agent's instructions and tools alone take about 20k. */
@@ -405,4 +428,45 @@ export async function localModelLaunch(commandService: ICommandService, program:
 		],
 		env: {},
 	};
+}
+
+/** The provider id under which OpenCode and Codex reach an OpenAI-compatible endpoint. */
+const ENDPOINT_PROVIDER = 'pollis-endpoint';
+
+/** The variable that gives Codex the endpoint's key, in the agent's environment only; OpenCode has it in its configuration, also in the environment. */
+const ENDPOINT_KEY_VARIABLE = 'POLLIS_ENDPOINT_API_KEY';
+
+/**
+ * The arguments and environment that point the agent `program` at `endpoint`, with its `key` when it has one:
+ * OpenCode through its OpenAI-compatible provider, Codex through a provider of its own, which reads the Responses API
+ * of the endpoint. The key goes in the environment, never in the arguments. Returns the reason, as a message, when
+ * the agent cannot use it.
+ */
+export function endpointModelLaunch(program: string, args: readonly string[], endpoint: IEndpointModel, key: string | undefined): ILocalModelLaunch | string {
+	const agent = localAgent(program);
+	const rest = withoutModel(args);
+	if (agent === 'opencode') {
+		const config = {
+			provider: { [ENDPOINT_PROVIDER]: { npm: '@ai-sdk/openai-compatible', name: endpoint.endpoint.name, options: { baseURL: endpoint.endpoint.url, ...(key ? { apiKey: key } : {}) }, models: { [endpoint.model]: { name: endpoint.model } } } },
+			model: `${ENDPOINT_PROVIDER}/${endpoint.model}`,
+		};
+		return { args: rest, env: { OPENCODE_CONFIG_CONTENT: JSON.stringify(config) } };
+	}
+	if (agent === 'codex') {
+		const subcommand = rest[0] === 'exec' ? rest.slice(0, 1) : [];
+		return {
+			args: [
+				...subcommand,
+				'-c', `model_provider=${ENDPOINT_PROVIDER}`,
+				'-c', `model_providers.${ENDPOINT_PROVIDER}.name=${endpoint.endpoint.name}`,
+				'-c', `model_providers.${ENDPOINT_PROVIDER}.base_url=${endpoint.endpoint.url}`,
+				'-c', `model_providers.${ENDPOINT_PROVIDER}.wire_api=responses`,
+				...(key ? ['-c', `model_providers.${ENDPOINT_PROVIDER}.env_key=${ENDPOINT_KEY_VARIABLE}`] : []),
+				'--model', endpoint.model,
+				...rest.slice(subcommand.length),
+			],
+			env: key ? { [ENDPOINT_KEY_VARIABLE]: key } : {},
+		};
+	}
+	return localize('modelRouting.endpointAgent', "A model of an OpenAI-compatible endpoint works with OpenCode or Codex, and this tier runs '{0}'.", program);
 }

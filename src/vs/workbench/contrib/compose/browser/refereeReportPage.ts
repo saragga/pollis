@@ -37,6 +37,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { compareCss } from './compareShared.js';
 import { freeStudyName, IOrchestrationCell, orchestrationCss, orchestrationPageJs, startStudyAgent, stopAgentRun, studiesFolder, studyStepText, StudyRuns, tomlString, unattendedCells, validStudyName } from './orchestration.js';
 import { pollisJlPath, skillFile } from './pollisAgents.js';
+import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 
 // Referee Report, from Compose > Orchestration (compose.contribution.ts): several coding agents referee the same draft of
 // a research paper, each on its own and in a role (Methods, Contribution and Literature, Data and Reproducibility,
@@ -333,7 +334,7 @@ async function openRefereeReportPage(accessor: ServicesAccessor): Promise<void> 
 	const progressService = accessor.get(IProgressService);
 	const instantiationService = accessor.get(IInstantiationService);
 	const fileDialogService = accessor.get(IFileDialogService);
-	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService };
+	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService, secretStorageService: accessor.get(ISecretStorageService) };
 
 	if (openPage && !openPage.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);

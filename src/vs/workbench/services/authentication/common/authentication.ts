@@ -5,7 +5,7 @@
 import { Event } from '../../../../base/common/event.js';
 import { IDisposable } from '../../../../base/common/lifecycle.js';
 import { IAuthenticationChallenge, IAuthorizationProtectedResourceMetadata, IAuthorizationServerMetadata } from '../../../../base/common/oauth.js';
-import { URI } from '../../../../base/common/uri.js';
+import { URI, UriComponents } from '../../../../base/common/uri.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 
 /**
@@ -16,6 +16,11 @@ export const INTERNAL_AUTH_PROVIDER_PREFIX = '__';
 export interface AuthenticationSessionAccount {
 	label: string;
 	id: string;
+	/**
+	 * The picture of the account, such as its avatar at the provider. It comes from the extension host as it was
+	 * sent, so revive it with `URI.revive` before use.
+	 */
+	icon?: UriComponents;
 }
 
 export interface AuthenticationSession {

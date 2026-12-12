@@ -9,7 +9,7 @@ import { Emitter, Event } from '../../../base/common/event.js';
 import { MainContext, MainThreadAuthenticationShape, ExtHostAuthenticationShape } from './extHost.protocol.js';
 import { Disposable, ProgressLocation } from './extHostTypes.js';
 import { IExtensionDescription, ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
-import { INTERNAL_AUTH_PROVIDER_PREFIX, isAuthenticationWwwAuthenticateRequest } from '../../services/authentication/common/authentication.js';
+import { AuthenticationSessionAccount, INTERNAL_AUTH_PROVIDER_PREFIX, isAuthenticationWwwAuthenticateRequest } from '../../services/authentication/common/authentication.js';
 import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
@@ -29,6 +29,13 @@ import { CancellationError, isCancellationError } from '../../../base/common/err
 import { raceCancellationError, SequencerByKey } from '../../../base/common/async.js';
 
 export interface IExtHostAuthentication extends ExtHostAuthentication { }
+/**
+ * An account as the main thread sends it, with its picture made a `Uri` again: it crosses as plain data.
+ */
+function reviveAccount(account: AuthenticationSessionAccount): vscode.AuthenticationSessionAccountInformation {
+	return account.icon ? { ...account, icon: URI.revive(account.icon) } : { label: account.label, id: account.id };
+}
+
 export const IExtHostAuthentication = createDecorator<IExtHostAuthentication>('IExtHostAuthentication');
 
 interface ProviderWithMetadata {
@@ -122,13 +129,15 @@ export class ExtHostAuthentication implements ExtHostAuthenticationShape {
 		return await this._getSessionTaskSingler.getOrCreate(singlerKey, async () => {
 			await this._proxy.$ensureProvider(providerId);
 			const extensionName = requestingExtension.displayName || requestingExtension.name;
-			return this._proxy.$getSession(providerId, scopesOrRequest, extensionId, extensionName, options);
+			const session = await this._proxy.$getSession(providerId, scopesOrRequest, extensionId, extensionName, options);
+			return session && { ...session, account: reviveAccount(session.account) };
 		});
 	}
 
-	async getAccounts(providerId: string) {
+	async getAccounts(providerId: string): Promise<vscode.AuthenticationSessionAccountInformation[]> {
 		await this._proxy.$ensureProvider(providerId);
-		return await this._proxy.$getAccounts(providerId);
+		const accounts = await this._proxy.$getAccounts(providerId);
+		return accounts.map(reviveAccount);
 	}
 
 	registerAuthenticationProvider(id: string, label: string, provider: vscode.AuthenticationProvider, options?: vscode.AuthenticationProviderOptions): vscode.Disposable {

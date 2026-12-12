@@ -39,6 +39,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { compareCss } from './compareShared.js';
 import { DataKind, EXAMPLE_DATASETS, freeStudyName, IOrchestrationCell, JULIA_TO_JSON, orchestrationCss, orchestrationPageJs, quantile, studiesFolder, studyDataText, studyStepHtml, studyStepText, startStudyAgent, stopAgentRun, StudyRuns, tomlString, unattendedCells, validStudyName } from './orchestration.js';
 import { pollisJlPath, skillFile } from './pollisAgents.js';
+import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 
 // Specification Curve, from Compose > Orchestration (compose.contribution.ts), after Simonsohn, Simmons and Nelson
 // (2020): every defensible way of answering a question on the data, each one option of each decision, is run, and
@@ -669,7 +670,7 @@ async function openSpecificationCurvePage(accessor: ServicesAccessor): Promise<v
 	const terminalInstanceService = accessor.get(ITerminalInstanceService);
 	const progressService = accessor.get(IProgressService);
 	const instantiationService = accessor.get(IInstantiationService);
-	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService };
+	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService, secretStorageService: accessor.get(ISecretStorageService) };
 
 	if (openPage && !openPage.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);

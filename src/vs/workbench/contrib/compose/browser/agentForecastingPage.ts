@@ -39,6 +39,7 @@ import { compareCss } from './compareShared.js';
 import { allPackageScoredDatasets, IScoredDataset } from './forecastingCompetitionsPage.js';
 import { freeStudyName, IOrchestrationCell, JULIA_TO_JSON, orchestrationCss, orchestrationPageJs, startStudyAgent, stopAgentRun, studiesFolder, studyStepText, StudyRuns, tomlString, unattendedCells, validStudyName } from './orchestration.js';
 import { pollisJlPath, skillFile } from './pollisAgents.js';
+import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 
 // Agents' Forecasting Competition, from Compose > Prediction Challenges (compose.contribution.ts): several coding agents each write a
 // forecasting method for the same series of a forecasting dataset, on their own, from the part of the series the
@@ -434,7 +435,7 @@ async function openAgentForecastingPage(accessor: ServicesAccessor): Promise<voi
 	const terminalInstanceService = accessor.get(ITerminalInstanceService);
 	const progressService = accessor.get(IProgressService);
 	const instantiationService = accessor.get(IInstantiationService);
-	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService };
+	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService, secretStorageService: accessor.get(ISecretStorageService) };
 
 	if (openPage && !openPage.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);

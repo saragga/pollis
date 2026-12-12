@@ -210,9 +210,9 @@ async function openRagPage(accessor: ServicesAccessor): Promise<void> {
 	/** The models that answer, and that of a collection: its own when still there, else that of Ask Pollis. */
 	const answeringModels = async (current: IRagCollection | undefined) => {
 		const models = await askModels(commandService, configurationService);
-		const all = [...models.local, ...models.cloud];
+		const all = [...models.local, ...models.cloud, ...models.endpoints];
 		const value = current?.answeringModel && all.some(model => model.value === current.answeringModel) ? current.answeringModel : models.chosen;
-		return { local: models.local, cloud: models.cloud, value, label: all.find(model => model.value === value)?.label ?? models.model };
+		return { local: models.local, cloud: models.cloud, endpoints: models.endpoints, value, label: all.find(model => model.value === value)?.label ?? models.model };
 	};
 
 	/**
@@ -244,7 +244,7 @@ async function openRagPage(accessor: ServicesAccessor): Promise<void> {
 		post({
 			command: 'state', collections: collections.map(c => ({ id: c.id, name: c.name })), chosen, documents, words: current?.words ?? 250, indexedWords: status?.words, indexed: !!indexed,
 			models, model: current ? modelOf(current, models) : '', status, building: !!progress, progress,
-			answeringModels: { local: answerers.local, cloud: answerers.cloud }, answeringModel: answerers.value,
+			answeringModels: { local: answerers.local, cloud: answerers.cloud, endpoints: answerers.endpoints }, answeringModel: answerers.value,
 			rerankers: rerankModels, rerank: !!current?.rerank, reranker: current ? rerankerOf(current, rerankModels) : '', keep: current?.keep ?? KEPT_PASSAGES,
 		});
 	};
@@ -438,7 +438,7 @@ async function openRagPage(accessor: ServicesAccessor): Promise<void> {
 			post({ command: 'reranked', error: 'searchFirst' });
 		} else if (message.command === 'answerModel' && current && hasKey(message, { model: true })) {
 			const models = await answeringModels(current);
-			if ([...models.local, ...models.cloud].some(model => model.value === message.model)) {
+			if ([...models.local, ...models.cloud, ...models.endpoints].some(model => model.value === message.model)) {
 				current.answeringModel = message.model;
 				save();
 			}
@@ -556,6 +556,7 @@ function pageHtml(): string {
 		answeringModel: localize('rag.answeringModel', "Answering Model"),
 		onThisComputer: localize('rag.onThisComputer', "On This Computer"),
 		cloud: localize('rag.cloud', "Cloud"),
+		endpoints: localize('rag.endpoints', "OpenAI-Compatible Endpoints"),
 		answer: localize('rag.answer', "Answer"),
 		stop: localize('rag.stop', "Stop"),
 		searchFirst: localize('rag.searchFirst', "Search a question first, in step 4: the model answers from the passages found."),
@@ -922,7 +923,7 @@ function pageHtml(): string {
 	let answerDone = false;
 
 	function renderAnswerModels(message) {
-		const groups = [[TEXT.onThisComputer, message.answeringModels.local], [TEXT.cloud, message.answeringModels.cloud]];
+		const groups = [[TEXT.onThisComputer, message.answeringModels.local], [TEXT.cloud, message.answeringModels.cloud], [TEXT.endpoints, message.answeringModels.endpoints]].filter(([, models]) => models.length);
 		if (answerSelect.options.length !== groups.reduce((sum, [, models]) => sum + models.length, 0)) {
 			answerSelect.textContent = '';
 			for (const [label, models] of groups) {

@@ -17,7 +17,8 @@ import { ISecretStorageService } from '../../../../platform/secrets/common/secre
 import { IUtilityProcessWorkerWorkbenchService } from '../../../services/utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
 import { ATR_BENCHMARKS_COMMAND_ID, IAtrBenchmarkTables } from '../common/atrBenchmarks.js';
 import { FAMOUS_DOCUMENTS_COMMAND_ID, IFamousDocumentTables } from '../common/famousDocuments.js';
-import { ATR_MODELS_COMMAND_ID, ASK_CHAT_MODEL, ASK_CLOUD_PROVIDERS, ASK_EMBEDDING_CONTEXT, ASK_EMBEDDING_MODEL, ASK_LOCAL_PREFIX, ASK_PASSAGES, ASK_QUERY_PREFIX, ASK_RERANK_CONTEXT, ASK_SIMILARITY_PREFIX, askCloudModel, askPollisMessages, askShares, embeddingPrefixes, IAskPassageMatch, IAskPollisAnswer, IAskPollisAttachment, IAskPollisChatRequest, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexStatus, IAskPollisMessage, IAskPollisNamedIndex, IAskPollisPassage, IAskPollisReranked, IAskPollisSearchRequest, IAskPollisSearchResult, IAskPollisSearchStamp, IAskPollisService, IAskPollisTurn, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, IBenchmarkRun, ICompareRun, ICompareRunSummary, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest } from '../common/askPollis.js';
+import { ATR_MODELS_COMMAND_ID, ASK_CHAT_MODEL, ASK_CLOUD_PROVIDERS, ASK_EMBEDDING_CONTEXT, ASK_EMBEDDING_MODEL, ASK_LOCAL_PREFIX, ASK_PASSAGES, ASK_QUERY_PREFIX, ASK_RERANK_CONTEXT, ASK_SIMILARITY_PREFIX, askCloudModel, askPollisMessages, askShares, embeddingPrefixes, IAskPassageMatch, IAskEndpointModels, IAskPollisAnswer, IAskPollisAttachment, IAskPollisChatRequest, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexStatus, IAskPollisMessage, IAskPollisNamedIndex, IAskPollisPassage, IAskPollisReranked, IAskPollisSearchRequest, IAskPollisSearchResult, IAskPollisSearchStamp, IAskPollisService, IAskPollisTurn, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, IBenchmarkRun, ICompareRun, ICompareRunSummary, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest } from '../common/askPollis.js';
+import { endpointBaseUrl, endpointModel, endpointSecretKey, modelEndpoints } from '../common/modelProviders.js';
 import { IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 
 /** What the command of the Julia extension that starts a llama.cpp server answers (pollisLlamaServer.ts). */
@@ -247,10 +248,21 @@ class AskPollisService extends Disposable implements IAskPollisService {
 		}
 	}
 
+	async endpointModels(url: string, key?: string): Promise<IAskEndpointModels> {
+		const { proxy } = await this.get();
+		return proxy.endpointModels(endpointBaseUrl(url), key);
+	}
+
 	async answer(turns: readonly IAskPollisTurn[], question: string, passages: readonly IAskPollisPassage[], onText: (text: string) => void, token: CancellationToken, answerWith?: string, attachments?: readonly IAskPollisAttachment[], collection?: string): Promise<IAskPollisAnswer> {
-		const cloud = askCloudModel(answerWith ?? this.configurationService.getValue<string>('pollis.ask.answerWith'));
+		const value = answerWith ?? this.configurationService.getValue<string>('pollis.ask.answerWith');
+		const cloud = askCloudModel(value);
+		const endpoint = endpointModel(value, modelEndpoints(this.configurationService));
 		let chat: Omit<IAskPollisChatRequest, 'id' | 'messages'>;
-		if (cloud) {
+		if (endpoint) {
+			// Its key, when it has one, only from Secret Storage, and only to its address
+			const key = await this.secretStorageService.get(endpointSecretKey(endpoint.endpoint.id));
+			chat = { provider: 'endpoint', url: endpoint.endpoint.url, model: endpoint.model, key: key || undefined };
+		} else if (cloud) {
 			// The key only from Secret Storage, and only to its provider's API
 			const provider = ASK_CLOUD_PROVIDERS[cloud.provider];
 			const key = await this.secretStorageService.get(provider.secretKey);
@@ -265,7 +277,7 @@ class AskPollisService extends Disposable implements IAskPollisService {
 			}
 			chat = local;
 		}
-		// A model of this computer does not see images yet
+		// A model of this computer, or of an endpoint, which may not read them, is not sent images
 		const seen = (attached: readonly IAskPollisAttachment[] | undefined) => cloud ? attached : attached?.filter(attachment => attachment.kind !== 'image');
 		return this.stream(chat, cloud?.label ?? chat.model, askPollisMessages(turns.map(turn => ({ ...turn, attachments: seen(turn.attachments) })), question, passages, seen(attachments), collection), onText, token);
 	}

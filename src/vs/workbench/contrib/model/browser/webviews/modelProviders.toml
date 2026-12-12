@@ -1,0 +1,20 @@
+# Configure Model Providers Webview Configuration
+# A page in the Minimal style of the scaffold, not a panel: Learn More only, as no Julia package powers it. `pageCommand`
+# is the command that opens it, from the Accounts menu. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/modelProviders.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Configure Model Providers"
+viewType = "pollis.modelProviders"
+pageCommand = "pollis.compose.modelProviders"
+
+[[wikis]]
+name = "Factsheet"
+file = "modelProviders/factsheet.md"
+bundled = true
+
+[[wikis]]
+name = "Overview"
+file = "modelProviders/overview.md"
+bundled = true

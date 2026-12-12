@@ -634,6 +634,11 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				'default': true,
 				'description': localize('notificationsButton', "Controls the visibility of the Notifications button in the title bar. Only applies when notifications are positioned at the top right.")
 			},
+			'workbench.accounts.showAvatar': {
+				'type': 'boolean',
+				'default': true,
+				'description': localize('accountsShowAvatar', "Controls whether the Accounts button shows the picture of the account signed in, such as its GitHub avatar, in place of the Accounts icon.")
+			},
 			[LayoutSettings.ACTIVITY_BAR_LOCATION]: {
 				'type': 'string',
 				'enum': ['default', 'top', 'bottom', 'hidden'],

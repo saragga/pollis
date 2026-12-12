@@ -44,6 +44,8 @@ import { KeyCode } from '../../../base/common/keyCodes.js';
 import { ACTIVITY_BAR_BADGE_BACKGROUND, ACTIVITY_BAR_BADGE_FOREGROUND } from '../../common/theme.js';
 import { IBaseActionViewItemOptions } from '../../../base/browser/ui/actionbar/actionViewItems.js';
 import { ICommandService } from '../../../platform/commands/common/commands.js';
+import { URI } from '../../../base/common/uri.js';
+import { FileAccess } from '../../../base/common/network.js';
 
 export class GlobalCompositeBar extends Disposable {
 
@@ -258,11 +260,14 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
 export class AccountsActivityActionViewItem extends AbstractGlobalActivityActionViewItem {
 
 	static readonly ACCOUNTS_VISIBILITY_PREFERENCE_KEY = 'workbench.activity.showAccounts';
+	static readonly SHOW_AVATAR_SETTING = 'workbench.accounts.showAvatar';
 
 	private readonly groupedAccounts: Map<string, (AuthenticationSessionAccount & { canSignOut: boolean })[]> = new Map();
 	private readonly problematicProviders: Set<string> = new Set();
 
 	private initialized = false;
+	private avatarImage: HTMLImageElement | undefined;
+	private showingAvatar = false;
 	private sessionFromEmbedder = new Lazy<Promise<AuthenticationSessionInfo | undefined>>(() => getCurrentAuthenticationSessionInfo(this.secretStorageService, this.productService));
 
 	constructor(
@@ -301,11 +306,13 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
 	private registerListeners(): void {
 		this._register(this.authenticationService.onDidRegisterAuthenticationProvider(async (e) => {
 			await this.addAccountsFromProvider(e.id);
+			this.updateAvatar();
 		}));
 
 		this._register(this.authenticationService.onDidUnregisterAuthenticationProvider((e) => {
 			this.groupedAccounts.delete(e.id);
 			this.problematicProviders.delete(e.id);
+			this.updateAvatar();
 		}));
 
 		this._register(this.authenticationService.onDidChangeSessions(async e => {
@@ -320,6 +327,13 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
 				} catch (e) {
 					this.logService.error(e);
 				}
+			}
+			this.updateAvatar();
+		}));
+
+		this._register(this.configurationService.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration(AccountsActivityActionViewItem.SHOW_AVATAR_SETTING)) {
+				this.updateAvatar();
 			}
 		}));
 	}
@@ -351,6 +365,66 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
 		}
 
 		this.initialized = true;
+		this.updateAvatar();
+	}
+
+	override render(container: HTMLElement): void {
+		super.render(container);
+
+		const avatarImage = this.avatarImage = $<HTMLImageElement>('img.accounts-avatar');
+		avatarImage.alt = '';
+		avatarImage.setAttribute('aria-hidden', 'true');
+		avatarImage.draggable = false;
+		avatarImage.referrerPolicy = 'no-referrer';
+		hide(avatarImage);
+		// A picture that fails to load gives the Accounts icon back
+		this._register(addDisposableListener(avatarImage, EventType.ERROR, () => this.showAvatar(false)));
+		append(this.label, avatarImage);
+		this.updateAvatar();
+	}
+
+	/**
+	 * Shows the picture of the first account signed in that has one in place of the Accounts icon, unless
+	 * `workbench.accounts.showAvatar` is off.
+	 */
+	private updateAvatar(): void {
+		if (!this.avatarImage) {
+			return;
+		}
+		let icon: URI | undefined;
+		if (this.configurationService.getValue<boolean>(AccountsActivityActionViewItem.SHOW_AVATAR_SETTING) !== false) {
+			for (const accounts of this.groupedAccounts.values()) {
+				const account = accounts.find(account => account.icon);
+				if (account?.icon) {
+					icon = URI.revive(account.icon);
+					break;
+				}
+			}
+		}
+		if (icon) {
+			this.avatarImage.src = FileAccess.uriToBrowserUri(icon).toString(true);
+		} else {
+			this.avatarImage.removeAttribute('src');
+		}
+		this.showAvatar(!!icon);
+	}
+
+	private showAvatar(showing: boolean): void {
+		this.showingAvatar = showing;
+		if (this.avatarImage) {
+			if (showing) {
+				show(this.avatarImage);
+			} else {
+				hide(this.avatarImage);
+			}
+		}
+		this.label?.classList.toggle('has-avatar', showing);
+	}
+
+	protected override updateLabel(): void {
+		super.updateLabel();
+		// The label's classes are set anew, so the picture's class is put back
+		this.label.classList.toggle('has-avatar', this.showingAvatar);
 	}
 
 	//#region overrides
@@ -537,6 +611,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
 			if (!canSignOut) {
 				existingAccount.canSignOut = canSignOut;
 			}
+			existingAccount.icon = account.icon;
 		} else {
 			accounts.push({ ...account, canSignOut });
 		}

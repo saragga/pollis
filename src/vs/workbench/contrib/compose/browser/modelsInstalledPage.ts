@@ -30,6 +30,7 @@ import { sortHeadingsCss, sortHeadingsScript, sortHint } from '../../model/brows
 import { ASK_EMBEDDING_MODEL, ASK_LOCAL_PREFIX, embeddingPrefixes, MODELS_INSTALLED_COMMAND_ID } from '../common/askPollis.js';
 import { askModels, chooseAskModel } from './askPollisPage.js';
 import { askModelName } from './askPollisWebview.js';
+import { MODEL_ENDPOINTS_SETTING } from '../common/modelProviders.js';
 import { COMPARE_EMBEDDINGS_COMMAND_ID, useAskEmbeddingModel } from './compareEmbeddingsPage.js';
 import { COMPARE_MODELS_COMMAND_ID } from './compareModelsPage.js';
 import { COMPARE_RERANKERS_COMMAND_ID } from './compareRerankersPage.js';
@@ -171,7 +172,7 @@ async function openModelsInstalledPage(accessor: ServicesAccessor): Promise<void
 		webviewInput.webview.postMessage({
 			command: 'state',
 			inUse: {
-				answering: { value: answering.chosen, local: answering.local, cloud: answering.cloud },
+				answering: { value: answering.chosen, local: answering.local, cloud: answering.cloud, endpoints: answering.endpoints },
 				embedding: { value: embedder(), models: choices('embedding', embedder()) },
 				reranker: { value: reranker, models: choices('reranker', reranker), installed: models.some(model => model.kind === 'reranker') },
 				// The files of the models on this computer in use, which the table marks
@@ -202,7 +203,7 @@ async function openModelsInstalledPage(accessor: ServicesAccessor): Promise<void
 		}
 	}));
 	disposables.add(configurationService.onDidChangeConfiguration(e => {
-		if (['pollis.ask.answerWith', 'pollis.ask.chatModel', 'pollis.ask.embeddingModel', 'pollis.ask.reranker'].some(setting => e.affectsConfiguration(setting))) {
+		if (['pollis.ask.answerWith', 'pollis.ask.chatModel', 'pollis.ask.embeddingModel', 'pollis.ask.reranker', MODEL_ENDPOINTS_SETTING].some(setting => e.affectsConfiguration(setting))) {
 			sendState();
 		}
 	}));
@@ -220,7 +221,7 @@ async function openModelsInstalledPage(accessor: ServicesAccessor): Promise<void
 			commandService.executeCommand(COMPARE_RERANKERS_COMMAND_ID);
 		} else if (message.command === 'setAnswering') {
 			const answering = await askModels(commandService, configurationService);
-			if ([...answering.local, ...answering.cloud].some(model => model.value === message.value)) {
+			if ([...answering.local, ...answering.cloud, ...answering.endpoints].some(model => model.value === message.value)) {
 				await chooseAskModel(configurationService, message.value);
 			}
 		} else if (message.command === 'setEmbedding') {
@@ -289,6 +290,7 @@ function pageHtml(): string {
 		answeringHint: localize('modelsInstalled.answeringHint', "Writes the answers of Ask Pollis, of each panel's Ask Pollis and of Retrieval-Augmented Generation: a model of this computer, or Claude, Gemini or ChatGPT in the cloud, with your own key, which is set below the question in Ask Pollis."),
 		onThisComputer: localize('modelsInstalled.onThisComputer', "On this computer: nothing leaves it"),
 		inTheCloud: localize('modelsInstalled.inTheCloud', "Cloud, with your own key"),
+		atEndpoints: localize('modelsInstalled.atEndpoints', "OpenAI-compatible endpoints"),
 		embeddingHint: localize('modelsInstalled.embeddingHint', "Finds passages by their meaning. Another model means making the index again."),
 		rerankerHint: localize('modelsInstalled.rerankerHint', "Reads the question with each passage found and keeps the best: more precise, and slower. None leaves them in the order of the search."),
 		noReranker: localize('modelsInstalled.noReranker', "None"),
@@ -558,7 +560,7 @@ function pageHtml(): string {
 	}
 
 	function renderSetModels(inUse) {
-		fillSelect(document.getElementById('answering'), [{ label: TEXT.onThisComputer, models: inUse.answering.local }, { label: TEXT.inTheCloud, models: inUse.answering.cloud }], inUse.answering.value);
+		fillSelect(document.getElementById('answering'), [{ label: TEXT.onThisComputer, models: inUse.answering.local }, { label: TEXT.inTheCloud, models: inUse.answering.cloud }, { label: TEXT.atEndpoints, models: inUse.answering.endpoints }].filter(group => group.models.length), inUse.answering.value);
 		fillSelect(document.getElementById('embedding'), [{ models: inUse.embedding.models }], inUse.embedding.value);
 		fillSelect(document.getElementById('reranker'), [{ models: [{ value: '', label: TEXT.noReranker }, ...inUse.reranker.models] }], inUse.reranker.value);
 		document.getElementById('noRerankers').hidden = inUse.reranker.installed;

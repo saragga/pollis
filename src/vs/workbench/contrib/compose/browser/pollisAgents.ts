@@ -34,7 +34,9 @@ import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '.
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { LIBRARY_PAGE_HELPERS, LIBRARY_PAGE_MINIMAL_STYLE } from './libraryPage.js';
-import { AGENT_TASKS, AgentTask, agentTiers, DEFAULT_TIER, ICellRun, localModelLaunch, MODEL_ROUTING_COMMAND_ID, modelName, taskTier, tierRun } from './modelRouting.js';
+import { AGENT_TASKS, AgentTask, agentTiers, DEFAULT_TIER, endpointModelLaunch, ICellRun, localModelLaunch, MODEL_ROUTING_COMMAND_ID, modelName, taskTier, tierRun } from './modelRouting.js';
+import { endpointSecretKey } from '../common/modelProviders.js';
+import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
@@ -416,6 +418,7 @@ export async function startAgent(accessor: ServicesAccessor, title: string, prom
 	const pathService = accessor.get(IPathService);
 	const commandService = accessor.get(ICommandService);
 	const progressService = accessor.get(IProgressService);
+	const secretStorageService = accessor.get(ISecretStorageService);
 
 	// The task runs on its tier, a skill with no task on the Standard tier: the agent and model of the tier's cell
 	const agents = codingAgents(configurationService);
@@ -427,7 +430,7 @@ export async function startAgent(accessor: ServicesAccessor, title: string, prom
 		notificationService.prompt(Severity.Info, localize('pollisAgents.noCell', "{0} runs on the {1} tier, which is in no cell of Model Tasks and Routing: put it in one, then run {0} again.", title, tier.label), [openRouting]);
 		return undefined;
 	}
-	const launched = await launchAgent({ terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService, pathService }, {
+	const launched = await launchAgent({ terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService, pathService, secretStorageService }, {
 		name: localize('pollisAgents.terminalName', "Pollis Agents: {0}", localize('pollisAgents.tierTitle', "{0} ({1})", title, tier.label)),
 		run: routed,
 		prompt,
@@ -462,6 +465,8 @@ export interface IAgentLaunchServices {
 	readonly progressService: IProgressService;
 	readonly workspaceContextService: IWorkspaceContextService;
 	readonly pathService: IPathService;
+	/** For the key of an OpenAI-compatible endpoint a cell's model is on. */
+	readonly secretStorageService: ISecretStorageService;
 }
 
 /** A run of an agent in a terminal. */
@@ -511,7 +516,7 @@ function recorderText() {
  * it did not start, as a message.
  */
 export async function launchAgent(services: IAgentLaunchServices, launch: IAgentLaunch): Promise<ITerminalInstance | 'missing' | string> {
-	const { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService, pathService } = services;
+	const { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService, pathService, secretStorageService } = services;
 	const environment = await terminalEnvironment(terminalInstanceService);
 	const [program, ...args] = commandWords(launch.run.command);
 	const executable = await findProgram(program, environment, fileService);
@@ -522,7 +527,17 @@ export async function launchAgent(services: IAgentLaunchServices, launch: IAgent
 	let launchArgs = args;
 	let env: Record<string, string> | undefined;
 	const model = launch.run.model;
-	if (model) {
+	const endpoint = launch.run.endpoint;
+	if (endpoint) {
+		// The key only from Secret Storage, and only into the agent's environment
+		const key = await secretStorageService.get(endpointSecretKey(endpoint.endpoint.id));
+		const remote = endpointModelLaunch(program, args, endpoint, key || undefined);
+		if (typeof remote === 'string') {
+			return remote;
+		}
+		launchArgs = remote.args;
+		env = remote.env;
+	} else if (model) {
 		const local = await progressService.withProgress(
 			{ location: ProgressLocation.Notification, title: localize('pollisAgents.startingModel', "Starting {0} with llama.cpp", modelName(model)) },
 			() => localModelLaunch(commandService, program, args, model)

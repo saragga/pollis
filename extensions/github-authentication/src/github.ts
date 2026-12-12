@@ -22,6 +22,8 @@ interface SessionData {
 		// Unfortunately, for some time the id was a number, so we need to support both.
 		// This can be removed once we are confident that all users have migrated to the new id.
 		id: string | number;
+		// The account's avatar, stored as a serialized Uri
+		icon?: vscode.Uri;
 	};
 	scopes: string[];
 	accessToken: string;
@@ -278,12 +280,14 @@ export class GitHubAuthenticationProvider implements vscode.AuthenticationProvid
 		// the sessions to migrate away from the bad number usage.
 		// TODO@TylerLeonhardt: Remove this after we are confident that all users have migrated to the new id.
 		let seenNumberAccountId: boolean = false;
+		// Sessions stored before the account's avatar was kept get it once, then are stored again with it
+		let seenAccountWithoutIcon: boolean = false;
 		// TODO: eventually remove this Set because we should only have one session per set of scopes.
 		const scopesSeen = new Set<string>();
 		const sessionPromises = sessionData.map(async (session: SessionData): Promise<vscode.AuthenticationSession | undefined> => {
 			// For GitHub scope list, order doesn't matter so we immediately sort the scopes
 			const scopesStr = [...session.scopes].sort().join(' ');
-			let userInfo: { id: string; accountName: string } | undefined;
+			let userInfo: { id: string; accountName: string; avatarUrl?: string } | undefined;
 			if (!session.account) {
 				try {
 					userInfo = await this._githubServer.getUserInfo(session.accessToken);
@@ -293,6 +297,14 @@ export class GitHubAuthenticationProvider implements vscode.AuthenticationProvid
 					if (e.message === 'Unauthorized') {
 						return undefined;
 					}
+				}
+			} else if (!session.account.icon) {
+				try {
+					userInfo = await this._githubServer.getUserInfo(session.accessToken);
+					seenAccountWithoutIcon = true;
+				} catch (e) {
+					// The session is kept without its avatar
+					this._logger.warn(`Could not get the avatar of the account: ${e.message ?? e}`);
 				}
 			}
 
@@ -314,7 +326,8 @@ export class GitHubAuthenticationProvider implements vscode.AuthenticationProvid
 					label: session.account
 						? session.account.label ?? session.account.displayName ?? '<unknown>'
 						: userInfo?.accountName ?? '<unknown>',
-					id: accountId
+					id: accountId,
+					icon: session.account?.icon ? vscode.Uri.from(session.account.icon) : userInfo?.avatarUrl ? vscode.Uri.parse(userInfo.avatarUrl) : undefined
 				},
 				// we set this to session.scopes to maintain the original order of the scopes requested
 				// by the extension that called getSession()
@@ -329,7 +342,7 @@ export class GitHubAuthenticationProvider implements vscode.AuthenticationProvid
 			.filter(<T>(p?: T): p is T => Boolean(p));
 
 		this._logger.info(`Got ${verifiedSessions.length} verified sessions.`);
-		if (seenNumberAccountId || verifiedSessions.length !== sessionData.length) {
+		if (seenNumberAccountId || seenAccountWithoutIcon || verifiedSessions.length !== sessionData.length) {
 			await this.storeSessions(verifiedSessions);
 		}
 
@@ -412,7 +425,7 @@ export class GitHubAuthenticationProvider implements vscode.AuthenticationProvid
 		return {
 			id: crypto.getRandomValues(new Uint32Array(2)).reduce((prev, curr) => prev += curr.toString(16), ''),
 			accessToken: token,
-			account: { label: userInfo.accountName, id: userInfo.id },
+			account: { label: userInfo.accountName, id: userInfo.id, icon: userInfo.avatarUrl ? vscode.Uri.parse(userInfo.avatarUrl) : undefined },
 			scopes
 		};
 	}

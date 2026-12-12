@@ -610,7 +610,7 @@ async function openSystematicReviewPage(accessor: ServicesAccessor): Promise<voi
 	const fileDialogService = accessor.get(IFileDialogService);
 	const requestService = accessor.get(IRequestService);
 	const secretStorageService = accessor.get(ISecretStorageService);
-	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService };
+	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService, secretStorageService };
 	const providers = new ProviderRequests(requestService, secretStorageService, CALL_SITE);
 
 	if (openPage && !openPage.isDisposed()) {

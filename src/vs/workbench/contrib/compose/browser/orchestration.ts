@@ -22,6 +22,7 @@ import { cellAvailable, CLOUD_PREFIX, cloudModels, IAgentCommand, ICellRun, cell
 import { IInstalledModel } from './modelsInstalledPage.js';
 import { isChatModel } from './localModelKinds.js';
 import { CODING_AGENTS, commandWords, findProgram, IAgentLaunchServices, knownAgent, launchAgent, terminalEnvironment } from './pollisAgents.js';
+import { endpointModels, modelEndpoints } from '../common/modelProviders.js';
 
 // What the pages of Compose > Orchestration share, where several coding agents work on the same research at once
 // (Many Analysts, in manyAnalystsPage.ts): the command lines that run an agent to the end with no one to answer
@@ -44,7 +45,8 @@ function unattendedAgents(): IAgentCommand[] {
 
 /**
  * The cells a page can run unattended: each agent that comes with Pollis installed on this computer with each
- * cloud model it has arguments for, then with each local chat model that can call tools, when it runs local models.
+ * cloud model it has arguments for, with each model of an OpenAI-compatible endpoint when it runs those, then with
+ * each local chat model that can call tools, when it runs local models.
  */
 export async function unattendedCells(configurationService: IConfigurationService, commandService: ICommandService, terminalInstanceService: ITerminalInstanceService, fileService: IFileService): Promise<IOrchestrationCell[]> {
 	const environment = await terminalEnvironment(terminalInstanceService);
@@ -57,6 +59,7 @@ export async function unattendedCells(configurationService: IConfigurationServic
 		}
 		const models = [
 			...clouds.map(cloud => ({ model: CLOUD_PREFIX + cloud.name, name: cloud.name })),
+			...endpointModels(modelEndpoints(configurationService)).map(endpoint => ({ model: endpoint.value, name: localize('orchestration.endpointModel', "{0} ({1})", endpoint.model, endpoint.endpoint.name) })),
 			...installed.map(model => ({ model: LOCAL_PREFIX + model.file, name: model.name })),
 		];
 		for (const model of models) {

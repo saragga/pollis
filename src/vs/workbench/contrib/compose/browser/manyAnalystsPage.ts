@@ -39,6 +39,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { compareCss } from './compareShared.js';
 import { DataKind, EXAMPLE_DATASETS, freeStudyName, IOrchestrationCell, IStudyAgentRun, JULIA_TO_JSON, orchestrationCss, orchestrationPageJs, quantile, stopAgentRun, studiesFolder, studyDataText, studyStepHtml, studyStepText, tomlString, unattendedCells, unattendedRun, validStudyName } from './orchestration.js';
 import { launchAgent, pollisJlPath, skillFile } from './pollisAgents.js';
+import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 
 // Many Analysts, from Compose > Orchestration (compose.contribution.ts): several coding agents get the same question
 // and the same data, each answers it alone in a folder of its own, and the page shows how far their estimates
@@ -293,7 +294,7 @@ async function openManyAnalystsPage(accessor: ServicesAccessor): Promise<void> {
 	const terminalInstanceService = accessor.get(ITerminalInstanceService);
 	const progressService = accessor.get(IProgressService);
 	const instantiationService = accessor.get(IInstantiationService);
-	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService };
+	const launchServices = { terminalService, terminalInstanceService, fileService, commandService, progressService, workspaceContextService: contextService, pathService, secretStorageService: accessor.get(ISecretStorageService) };
 
 	if (openPage && !openPage.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);

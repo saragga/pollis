@@ -48,7 +48,8 @@ import { WebviewViewPane } from '../../webviewView/browser/webviewViewPane.js';
 import { IWebviewViewService, WebviewView } from '../../webviewView/browser/webviewViewService.js';
 import { createApiKeyWiring, IApiKeyWiring } from '../../model/browser/handlers/model.handler.js';
 import { colorizeBracketsJs, composerSendSvg, lineNumbersCss, lineNumbersJs, spinnerCss, spinnerSvg, voiceSpeakerSvg } from '../../model/browser/webviews/webviewScaffold.js';
-import { ASK_CHAT_MODEL, ASK_CLOUD_MODELS, ASK_EMBEDDING_MODEL, ASK_PASSAGE_PREFIX, ASK_PASSAGES, ASK_QUERY_PREFIX, MODELS_INSTALLED_COMMAND_ID, ASK_CLOUD_PROVIDERS, ASK_LOCAL_PREFIX, ASK_POLLIS_ANSWERS_IN_CLOUD_COMMAND_ID, ASK_POLLIS_ADD_ATTACHMENT_COMMAND_ID, ASK_POLLIS_ATTACH_COMMAND_ID, ASK_POLLIS_COMMAND_ID, ASK_THIS_COMPUTER, ASK_ATTACHED_CHARACTERS, askCloudModel, AskPollisAttachRequest, AskPollisProvider, IAskPollisAddAttachment, IAskPollisAttached, IAskPollisAttachment, IAskPollisFromPanel, IAskPollisNamedIndex, IAskPollisPanel, IAskPollisPassage, IAskPollisSearchResult, IAskPollisService } from '../common/askPollis.js';
+import { ASK_CHAT_MODEL, ASK_CLOUD_MODELS, ASK_EMBEDDING_MODEL, ASK_PASSAGE_PREFIX, ASK_PASSAGES, ASK_QUERY_PREFIX, MODELS_INSTALLED_COMMAND_ID, ASK_CLOUD_PROVIDERS, ASK_LOCAL_PREFIX, ASK_POLLIS_ANSWERS_IN_CLOUD_COMMAND_ID, ASK_POLLIS_ADD_ATTACHMENT_COMMAND_ID, ASK_POLLIS_ATTACH_COMMAND_ID, ASK_POLLIS_COMMAND_ID, ASK_THIS_COMPUTER, ASK_ATTACHED_CHARACTERS, askCloudModel, AskCloudProvider, AskPollisAttachRequest, IAskPollisAddAttachment, IAskPollisAttached, IAskPollisAttachment, IAskPollisFromPanel, IAskPollisNamedIndex, IAskPollisPanel, IAskPollisPassage, IAskPollisSearchResult, IAskPollisService } from '../common/askPollis.js';
+import { endpointModel, endpointModels, MODEL_ENDPOINTS_SETTING, modelEndpoints } from '../common/modelProviders.js';
 import { ASK_DEFAULT_STRATEGY, IAskPollisStrategiesService, askPollisStrategy, askStrategyRerank, askStrategyReranks, askStrategySearchRequest } from '../common/askPollisStrategies.js';
 import { AskAttachMessage, askAddHtml, askAttachCss, askAttachmentsHtml, askAttachScript, handleAskAttachMessage } from './askPollisAttach.js';
 import { askAnswerCss, askAnswerScript, askModelName, askNothingFound, askOpenPassage, askPassageView, askSearchedNames, askSearchesDuckDB, askSearchesJulia, askSearchesNothing, askSearchWithin, askWordsOnlyNote, askMenuCss, askMenuScript, ASK_CHEVRON } from './askPollisWebview.js';
@@ -202,6 +203,7 @@ CommandsRegistry.registerCommand(ASK_POLLIS_ATTACH_COMMAND_ID, async (accessor: 
 	}
 });
 
+// Whether images can be attached: only a cloud model is sent them
 CommandsRegistry.registerCommand(ASK_POLLIS_ANSWERS_IN_CLOUD_COMMAND_ID, (accessor: ServicesAccessor): boolean => !!askCloudModel(accessor.get(IConfigurationService).getValue<string>('pollis.ask.answerWith')));
 
 // The text, the table or the picture of an area of a PDF, from Send to Ask Pollis of the PDF Viewer
@@ -269,13 +271,19 @@ interface IAskModelChoice {
 	readonly detail: string;
 }
 
-/** The model the answers are written by, its name and provider, and the models of the menu that chooses it. */
+/**
+ * The model the answers are written by, its name and provider (a cloud provider or an endpoint's name, none for a
+ * model of this computer), whether it is a model of an endpoint, and the models of the menu that chooses it.
+ */
 interface IAskModels {
 	readonly chosen: string;
 	readonly model: string;
 	readonly provider: string | undefined;
+	readonly endpoint: boolean;
 	readonly local: readonly IAskModelChoice[];
 	readonly cloud: readonly IAskModelChoice[];
+	/** The models of the OpenAI-compatible endpoints of Configure Model Providers. */
+	readonly endpoints: readonly IAskModelChoice[];
 }
 
 /**
@@ -288,16 +296,21 @@ export async function askModels(commandService: ICommandService, configurationSe
 	const current = chat.find(model => askModelName(model.file) === askModelName(setting));
 	// A specialist model (medicine, finance, law, translation, SQL, OCR) is not offered to answer, unless it was set to before
 	const installed = chat.filter(model => !model.domain || model === current);
-	const cloud = askCloudModel(configurationService.getValue<string>('pollis.ask.answerWith'));
+	const answerWith = configurationService.getValue<string>('pollis.ask.answerWith');
+	const cloud = askCloudModel(answerWith);
+	const endpoints = modelEndpoints(configurationService);
+	const endpoint = endpointModel(answerWith, endpoints);
 	return {
-		chosen: cloud?.id ?? ASK_LOCAL_PREFIX + (current?.file ?? setting),
-		model: cloud?.label ?? current?.name ?? askModelName(setting),
-		provider: cloud ? ASK_CLOUD_PROVIDERS[cloud.provider].label : undefined,
+		chosen: endpoint?.value ?? cloud?.id ?? ASK_LOCAL_PREFIX + (current?.file ?? setting),
+		model: endpoint?.model ?? cloud?.label ?? current?.name ?? askModelName(setting),
+		provider: endpoint?.endpoint.name ?? (cloud ? ASK_CLOUD_PROVIDERS[cloud.provider].label : undefined),
+		endpoint: !!endpoint,
 		local: [
 			...(current ? [] : [{ value: ASK_LOCAL_PREFIX + setting, label: askModelName(setting), detail: localize('askPollis.downloadedFirst', "downloaded when first asked") }]),
 			...installed.map(model => ({ value: ASK_LOCAL_PREFIX + model.file, label: model.name, detail: model.sizeLabel ?? '' })),
 		],
 		cloud: ASK_CLOUD_MODELS.map(model => ({ value: model.id, label: model.label, detail: ASK_CLOUD_PROVIDERS[model.provider].label })),
+		endpoints: endpointModels(endpoints).map(model => ({ value: model.value, label: model.model, detail: model.endpoint.name })),
 	};
 }
 
@@ -317,7 +330,7 @@ export async function chooseAskModel(configurationService: IConfigurationService
 
 /** Whether a configuration change changes the model the answers are written by. */
 function affectsAskModel(e: { affectsConfiguration(section: string): boolean }): boolean {
-	return e.affectsConfiguration('pollis.ask.chatModel') || e.affectsConfiguration('pollis.ask.answerWith');
+	return e.affectsConfiguration('pollis.ask.chatModel') || e.affectsConfiguration('pollis.ask.answerWith') || e.affectsConfiguration(MODEL_ENDPOINTS_SETTING);
 }
 
 /** The conversation of the Ask Pollis pane, which it is given when it is first shown. */
@@ -366,7 +379,7 @@ class AskPollisView extends Disposable implements IWorkbenchContribution {
 		};
 		disposables.add(this.themeService.onDidColorThemeChange(() => post({ command: 'recolor' })));
 		// The key indicator below the question, of the chosen cloud model's provider
-		const keys: { [provider in Exclude<AskPollisProvider, 'local'>]: IApiKeyWiring } = {
+		const keys: { [provider in AskCloudProvider]: IApiKeyWiring } = {
 			anthropic: createApiKeyWiring(webview, { label: ASK_CLOUD_PROVIDERS.anthropic.label, fields: [{ secretKey: ASK_CLOUD_PROVIDERS.anthropic.secretKey, envVar: ASK_CLOUD_PROVIDERS.anthropic.envVar, prompt: localize('askPollis.anthropicKey', "Anthropic API key") }] }, this.secretStorageService, this.quickInputService, this.webviewService),
 			google: createApiKeyWiring(webview, { label: ASK_CLOUD_PROVIDERS.google.label, fields: [{ secretKey: ASK_CLOUD_PROVIDERS.google.secretKey, envVar: ASK_CLOUD_PROVIDERS.google.envVar, prompt: localize('askPollis.googleKey', "Google API key") }] }, this.secretStorageService, this.quickInputService, this.webviewService),
 			openai: createApiKeyWiring(webview, { label: ASK_CLOUD_PROVIDERS.openai.label, fields: [{ secretKey: ASK_CLOUD_PROVIDERS.openai.secretKey, envVar: ASK_CLOUD_PROVIDERS.openai.envVar, prompt: localize('askPollis.openaiKey', "OpenAI API key") }] }, this.secretStorageService, this.quickInputService, this.webviewService),
@@ -546,15 +559,17 @@ class AskPollisView extends Disposable implements IWorkbenchContribution {
 				post({ command: 'done', turn: index, stopped: true });
 				return;
 			}
-			const cloud = askCloudModel(configurationService.getValue<string>('pollis.ask.answerWith'));
-			// A cloud model, or a model of this computer whose server is ready, is asked; otherwise it is started, and downloaded first when its file is not here
+			const answerWith = configurationService.getValue<string>('pollis.ask.answerWith');
+			const cloud = askCloudModel(answerWith);
+			const endpoint = endpointModel(answerWith, modelEndpoints(configurationService));
+			// A cloud model, a model of an endpoint, or a model of this computer whose server is ready, is asked; otherwise it is started, and downloaded first when its file is not here
 			const chatModel = configurationService.getValue<string>('pollis.ask.chatModel')?.trim() || ASK_CHAT_MODEL;
-			const server = cloud ? undefined : await commandService.executeCommand<{ readonly state: string; readonly onComputer: boolean }>('language-julia.pollisLlamaServerState', { model: chatModel }).catch(() => undefined);
+			const server = cloud || endpoint ? undefined : await commandService.executeCommand<{ readonly state: string; readonly onComputer: boolean }>('language-julia.pollisLlamaServerState', { model: chatModel }).catch(() => undefined);
 			if (!current()) {
 				return;
 			}
-			const phase = cloud || server?.state === 'ready' ? 'asking' : server?.onComputer === false ? 'downloading' : 'starting';
-			post({ command: 'starting', turn: index, model: cloud?.label ?? askModelName(chatModel), phase });
+			const phase = cloud || endpoint || server?.state === 'ready' ? 'asking' : server?.onComputer === false ? 'downloading' : 'starting';
+			post({ command: 'starting', turn: index, model: endpoint?.model ?? cloud?.label ?? askModelName(chatModel), phase });
 			const answer = await askPollisService.answer(before, question, result.passages, text => {
 				if (current()) {
 					turn.answer = text;
@@ -757,7 +772,9 @@ class AskPollisModelStatus extends Disposable implements IWorkbenchContribution 
 		// Each line as said, with the model's name as it is, and as the hover shows it, with the name in the Pollis yellow
 		const linesWith = (model: (name: string) => string) => [
 			models.provider
-				? localize('askPollis.statusAnsweringCloud', "Answering: {0} of {1}, with your own key", model(models.model), escapeMarkdownSyntaxTokens(models.provider))
+				? models.endpoint
+					? localize('askPollis.statusAnsweringEndpoint', "Answering: {0} of {1}", model(models.model), escapeMarkdownSyntaxTokens(models.provider))
+					: localize('askPollis.statusAnsweringCloud', "Answering: {0} of {1}, with your own key", model(models.model), escapeMarkdownSyntaxTokens(models.provider))
 				: answeringReady
 					? localize('askPollis.statusAnsweringLocal', "Answering: {0}, local", model(models.model))
 					: localize('askPollis.statusAnsweringMissing', "Answering: {0}, not downloaded yet", model(models.model)),
@@ -1229,10 +1246,10 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		'pollis.ask.answerWith': {
 			type: 'string',
 			default: ASK_THIS_COMPUTER,
-			enum: [ASK_THIS_COMPUTER, ...ASK_CLOUD_MODELS.map(model => model.id)],
-			enumItemLabels: [localize('askPollis.thisComputer', "This Computer"), ...ASK_CLOUD_MODELS.map(model => model.label)],
+			// No enum: a model of an endpoint is `endpoint:`, the endpoint's id, `/` and the model
+			examples: [ASK_THIS_COMPUTER, ...ASK_CLOUD_MODELS.map(model => model.id)],
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: localize('askPollis.answerWithSetting', "Who writes the answers of **Help > Ask Pollis**: the chat model of `#pollis.ask.chatModel#` on this computer, or a cloud model of Anthropic, Google or OpenAI with your own key, which the key indicator below the question keeps in VS Code Secret Storage. **Set Models** in Set Active Models chooses it. A cloud model is sent the question, the conversation so far and the passages found on this computer, never your files."),
+			markdownDescription: localize('askPollis.answerWithEndpointSetting', "Who writes the answers of **Help > Ask Pollis**: `local`, the chat model of `#pollis.ask.chatModel#` on this computer; a cloud model of Anthropic, Google or OpenAI by its id, such as `claude-sonnet-5-5`, with your own key; or a model of an OpenAI-compatible endpoint of **Accounts > Configure Model Providers**, as `endpoint:` followed by the endpoint's id, `/` and the model. The keys are kept in VS Code Secret Storage. **Set Models** in Set Active Models chooses it. A cloud model or an endpoint is sent the question, the conversation so far and the passages found on this computer, never your files."),
 		},
 		'pollis.ask.chatModel': {
 			type: 'string',

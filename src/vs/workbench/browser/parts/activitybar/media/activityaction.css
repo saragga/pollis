@@ -254,3 +254,16 @@
 	left: auto;
 	right: 0;
 }
+
+/* The picture of the account signed in, in place of the Accounts icon */
+.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-label.has-avatar::before {
+	display: none;
+}
+
+.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-label .accounts-avatar {
+	width: var(--activity-bar-icon-size, 24px);
+	height: var(--activity-bar-icon-size, 24px);
+	border-radius: 50%;
+	object-fit: cover;
+	pointer-events: none;
+}
