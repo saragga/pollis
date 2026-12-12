@@ -107,12 +107,24 @@ export interface IDocumentReading {
 	/** The lowest and highest character error rates of the recognition models, in percent. */
 	readonly cer_min: number | null;
 	readonly cer_max: number | null;
-	/**
-	 * The recognition model, or the models, separated by semicolons, of the rate `cer_min`, as `recognition` names them; absent
-	 * when there is no rate or it was not recorded.
-	 */
-	readonly best?: string | null;
+	/** The seconds the model of `segmentation` took to find the lines, summed over the pages read. */
+	readonly detection_seconds?: number | null;
+	/** What each recognition model read on the lines found, in the order it read them; null when no model read them. */
+	readonly models?: readonly IReadingModel[] | null;
 	readonly note: string | null;
+}
+
+/** What one recognition model read on the lines of a reading, measured on one version of Seshat.jl. */
+export interface IReadingModel {
+	/** Its name, as `recognition` names it. */
+	readonly model: string;
+	/** Its readings of 8 letters or more (8 characters for Chinese and Japanese), and their letters. */
+	readonly readings: number;
+	readonly letters: number;
+	/** Its character error rate, in percent; null without an authoritative transcription to measure it against. */
+	readonly cer: number | null;
+	/** The seconds it took to read the lines, after a first reading of a few lines that its compiling is not counted in. */
+	readonly seconds: number;
 }
 
 /** The two tables, as the Famous Documents page reads them. */
@@ -137,14 +149,14 @@ export const FAMOUS_DOCUMENT_COLUMNS = {
 	},
 	document_readings: {
 		id: 'VARCHAR PRIMARY KEY', document: 'VARCHAR', part: 'VARCHAR', image: 'VARCHAR', segmentation: 'VARCHAR', recognition: 'VARCHAR', lines_found: 'INTEGER',
-		readings: 'INTEGER', letters: 'INTEGER', cer_min: 'DOUBLE', cer_max: 'DOUBLE', best: 'VARCHAR', note: 'VARCHAR',
+		readings: 'INTEGER', letters: 'INTEGER', cer_min: 'DOUBLE', cer_max: 'DOUBLE', detection_seconds: 'DOUBLE', models: 'JSON', note: 'VARCHAR',
 	},
 } as const;
 
 /** What each table holds, as its comment in the database says. */
 export const FAMOUS_DOCUMENT_COMMENTS = {
 	famous_documents: 'Famous documents to transcribe, one row each, written by Pollis from its sources each time it opens PollisATR: its name and page, its date and a year to sort by (negative before the common era), its holder and shelfmark, what it is written on, whether it is carved, handwritten or printed, its scripts and languages, where its images are and their licence, where an authoritative transcription of it is, what it is, the page images Transcribe a Document downloads, each with the name it is saved under, its address and its SHA-1 checksum (JSON), which of them its small image shows and the page viewer opens on (counted from 0; null for the first), the values the Transcribe a Document page opens with for it (JSON, by the ids of its inputs), the address of a small image of a page Seshat.jl read, and notes on these values (JSON, by column).',
-	document_readings: 'What the models Seshat.jl ports read on the famous documents, one row for each image and model of line detection: its document (famous_documents.id), the part read, the image, the models that found and read the lines, the lines found, the most readings of 8 letters or more and the most letters in them that one recognition model gave, the lowest and highest character error rates of the recognition models (percent), the model or models of the lowest (separated by semicolons; null where there is no rate or it was not recorded), and a note.',
+	document_readings: 'What the models Seshat.jl ports read on the famous documents, one row for each image and model of line detection: its document (famous_documents.id), the part read, the image, the models that found and read the lines, the lines found, the most readings of 8 letters or more and the most letters in them that one recognition model gave, the lowest and highest character error rates of the recognition models (percent), the seconds the line detection took, what each recognition model read (JSON: its name, readings, letters, character error rate and the seconds it took to read the lines), and a note.',
 } as const;
 
 /** The documents, by their age. */
@@ -187,7 +199,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 			page: 'rosetta_stone', imageSource: 'London, British Museum, EA 24, the Rosetta Stone: the middle of the first lines of its Greek text, photographed by Gary Todd',
 			sourceLink: 'https://commons.wikimedia.org/wiki/File:Greek_Script_from_Rosetta_Stone_(36536697465).jpg', licence: 'cc0', language: 'grc', script: 'greek',
 			direction: 'ltr', period: '196 BCE', material: 'stone', benchmark: 'no',
-			// The lines found by PP-OCRv6_medium_det and read by Tesseract's model of Ancient Greek, the readings of the lowest error rate
+			// The lines found by PP-OCRv6_medium_det and read by Tesseract's model of Ancient Greek, the lowest error rate of the models that read more than one passage
 			segmenter: 'paddle', recogniser: 'tesseract', tesseractLanguage: 'grc',
 		},
 		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Greek_Script_from_Rosetta_Stone_%2836536697465%29.jpg/250px-Greek_Script_from_Rosetta_Stone_%2836536697465%29.jpg',
@@ -447,7 +459,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 			page: 'decameron_hamilton_90', imageSource: 'Berlin, Staatsbibliothek, Hamilton 90, Boccaccio\'s autograph of the Decameron: folio 1 recto, the beginning of the Proem, digitised by the Staatsbibliothek',
 			sourceLink: 'https://commons.wikimedia.org/wiki/File:Boccaccio,_Giovanni_Decameron_Ms._Ham._90_1370_1_r.png', licence: 'pdm', language: 'it', script: 'semitextualis',
 			direction: 'ltr', period: 'c. 1370', material: 'parchment', benchmark: 'no',
-			// The lines found by BLLA and read by CATMuS Medieval, the readings of the lowest error rate, as TRIDIS v2's but far faster
+			// The lines found by BLLA and read by CATMuS Medieval, the readings of the lowest error rate, lower than TRIDIS v2's and far faster
 			segmenter: 'default', recogniser: 'catmus',
 		},
 		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Boccaccio%2C_Giovanni_Decameron_Ms._Ham._90_1370_1_r.png/250px-Boccaccio%2C_Giovanni_Decameron_Ms._Ham._90_1370_1_r.png',
@@ -742,10 +754,34 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// (script/Greek) models; each reading of 8 letters or more matched to the passage of the 54 Greek lines of Greek Wikisource
 	// closest to it, both in capitals, letters only
 	...[
-		{ id: 'rosettaBlla', image: 'As taken', segmentation: 'BLLA', lines_found: 102, readings: 7, letters: 71, cer_min: 46, cer_max: 50 },
-		{ id: 'rosettaPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', lines_found: 7, readings: 2, letters: 18, cer_min: 37.5, cer_max: 44, best: 'Tesseract: Ancient Greek' },
-		{ id: 'rosettaBllaInverted', image: 'Shades inverted', segmentation: 'BLLA', lines_found: 199, readings: 22, letters: 229, cer_min: 42, cer_max: 50 },
-		{ id: 'rosettaPaddleInverted', image: 'Shades inverted', segmentation: 'PP-OCRv6 Line Detection', lines_found: 2, readings: 1, letters: 18, cer_min: 53, cer_max: 56 },
+		{
+			id: 'rosettaBlla', image: 'As taken', segmentation: 'BLLA', lines_found: 102, readings: 7, letters: 71, cer_min: 46.5, cer_max: 50, detection_seconds: 10.1, models: [
+				{ model: 'Tesseract: Ancient Greek', readings: 3, letters: 29, cer: 48.3, seconds: 0.6 },
+				{ model: 'Tesseract: Modern Greek', readings: 1, letters: 8, cer: 50, seconds: 0.9 },
+				{ model: 'Tesseract: Greek Script', readings: 7, letters: 71, cer: 46.5, seconds: 0.8 },
+			]
+		},
+		{
+			id: 'rosettaPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', lines_found: 7, readings: 2, letters: 18, cer_min: 37.5, cer_max: 44.4, detection_seconds: 50.6, models: [
+				{ model: 'Tesseract: Ancient Greek', readings: 2, letters: 16, cer: 43.8, seconds: 0.3 },
+				{ model: 'Tesseract: Modern Greek', readings: 1, letters: 8, cer: 37.5, seconds: 0.1 },
+				{ model: 'Tesseract: Greek Script', readings: 2, letters: 18, cer: 44.4, seconds: 0.2 },
+			]
+		},
+		{
+			id: 'rosettaBllaInverted', image: 'Shades inverted', segmentation: 'BLLA', lines_found: 199, readings: 22, letters: 229, cer_min: 42.3, cer_max: 49.6, detection_seconds: 9.6, models: [
+				{ model: 'Tesseract: Ancient Greek', readings: 13, letters: 137, cer: 49.6, seconds: 0.9 },
+				{ model: 'Tesseract: Modern Greek', readings: 3, letters: 26, cer: 42.3, seconds: 1.9 },
+				{ model: 'Tesseract: Greek Script', readings: 22, letters: 229, cer: 45.4, seconds: 1.6 },
+			]
+		},
+		{
+			id: 'rosettaPaddleInverted', image: 'Shades inverted', segmentation: 'PP-OCRv6 Line Detection', lines_found: 2, readings: 1, letters: 18, cer_min: 53.3, cer_max: 56.2, detection_seconds: 50.4, models: [
+				{ model: 'Tesseract: Ancient Greek', readings: 1, letters: 15, cer: 53.3, seconds: 0.1 },
+				{ model: 'Tesseract: Modern Greek', readings: 1, letters: 16, cer: 56.2, seconds: 0.2 },
+				{ model: 'Tesseract: Greek Script', readings: 1, letters: 18, cer: 55.6, seconds: 0.3 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'rosetta',
@@ -757,8 +793,20 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// detection, read by CATMuS Medieval, Tesseract's Latin (lat) and TRIDIS v2; each reading of 8 letters or more matched to
 	// the passage of Petrushevsky's Latin text closest to it, both in capitals, letters only, marks taken off
 	...[
-		{ id: 'magnaCartaBlla', segmentation: 'BLLA', lines_found: 64, readings: 56, letters: 15871, cer_min: 45.5, cer_max: 65.3, best: 'CATMuS Medieval' },
-		{ id: 'magnaCartaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 29, readings: 24, letters: 7031, cer_min: 44.6, cer_max: 65.9, best: 'CATMuS Medieval' },
+		{
+			id: 'magnaCartaBlla', segmentation: 'BLLA', lines_found: 64, readings: 56, letters: 15871, cer_min: 45.5, cer_max: 65.3, detection_seconds: 8.8, models: [
+				{ model: 'CATMuS Medieval', readings: 55, letters: 15871, cer: 45.5, seconds: 13.8 },
+				{ model: 'Tesseract: Latin', readings: 45, letters: 2045, cer: 63.5, seconds: 4.4 },
+				{ model: 'TRIDIS v2', readings: 56, letters: 4852, cer: 65.3, seconds: 183.3 },
+			]
+		},
+		{
+			id: 'magnaCartaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 29, readings: 24, letters: 7031, cer_min: 44.6, cer_max: 65.9, detection_seconds: 47.9, models: [
+				{ model: 'CATMuS Medieval', readings: 23, letters: 7031, cer: 44.6, seconds: 8.1 },
+				{ model: 'Tesseract: Latin', readings: 23, letters: 1527, cer: 64, seconds: 1.9 },
+				{ model: 'TRIDIS v2', readings: 24, letters: 1881, cer: 65.9, seconds: 85.3 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'magnaCarta',
@@ -771,11 +819,38 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// so that its columns are lines; each reading of 8 characters or more matched to the passage of the text of the slips on
 	// Chinese Wikisource closest to it
 	...[
-		{ id: 'guodianBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 4, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'guodianPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 13, readings: 13, letters: 264, cer_min: 89, cer_max: 89.3, best: 'NDLkotenOCR-Lite' },
-		{ id: 'guodianKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 12, readings: 12, letters: 246, cer_min: 88.2, cer_max: 89, best: 'Tesseract: Traditional Chinese, Vertical' },
-		{ id: 'guodianBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 52, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'guodianPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 12, readings: 12, letters: 255, cer_min: 84.8, cer_max: 90.3, best: 'PP-OCRv6_medium_rec' },
+		{
+			id: 'guodianBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 4, readings: 0, letters: 0, cer_min: null, cer_max: null, detection_seconds: 2.6, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 0, letters: 0, cer: null, seconds: 0.4 },
+				{ model: 'Tesseract: Traditional Chinese, Vertical', readings: 0, letters: 0, cer: null, seconds: 0.1 },
+			]
+		},
+		{
+			id: 'guodianPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 13, readings: 13, letters: 264, cer_min: 89, cer_max: 89.3, detection_seconds: 1.8, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 13, letters: 264, cer: 89, seconds: 0.8 },
+				{ model: 'Tesseract: Traditional Chinese, Vertical', readings: 8, letters: 103, cer: 89.3, seconds: 1.1 },
+			]
+		},
+		{
+			id: 'guodianKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 12, readings: 12, letters: 246, cer_min: 88.2, cer_max: 89, detection_seconds: 1.4, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 12, letters: 246, cer: 89, seconds: 0.9 },
+				{ model: 'Tesseract: Traditional Chinese, Vertical', readings: 7, letters: 119, cer: 88.2, seconds: 1.3 },
+			]
+		},
+		{
+			id: 'guodianBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 52, readings: 0, letters: 0, cer_min: null, cer_max: null, detection_seconds: 9.4, models: [
+				{ model: 'PP-OCRv6_medium_rec', readings: 0, letters: 0, cer: null, seconds: 3.1 },
+				{ model: 'NDLkotenOCR-Lite', readings: 0, letters: 0, cer: null, seconds: 3.4 },
+				{ model: 'Tesseract: Traditional Chinese', readings: 0, letters: 0, cer: null, seconds: 0.9 },
+			]
+		},
+		{
+			id: 'guodianPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 12, readings: 12, letters: 255, cer_min: 84.8, cer_max: 90.3, detection_seconds: 2, models: [
+				{ model: 'PP-OCRv6_medium_rec', readings: 10, letters: 165, cer: 84.8, seconds: 4 },
+				{ model: 'NDLkotenOCR-Lite', readings: 12, letters: 255, cer: 89.4, seconds: 0.8 },
+				{ model: 'Tesseract: Traditional Chinese', readings: 7, letters: 124, cer: 90.3, seconds: 1.8 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'guodian',
@@ -785,8 +860,18 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Great Isaiah Scroll: the photograph of column 44 on Wikimedia Commons, read by Tesseract's Hebrew (heb) and Hebrew
 	// script (script/Hebrew) models; each reading matched to the passage of columns 43 to 45 of the ETCBC transcription closest to it
 	...[
-		{ id: 'isaiahBlla', segmentation: 'BLLA', lines_found: 21, readings: 18, letters: 645, cer_min: 56.9, cer_max: 81.7, best: 'Tesseract: Hebrew' },
-		{ id: 'isaiahPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 568, cer_min: 59.2, cer_max: 66.9, best: 'Tesseract: Hebrew' },
+		{
+			id: 'isaiahBlla', segmentation: 'BLLA', lines_found: 21, readings: 18, letters: 645, cer_min: 56.9, cer_max: 81.7, detection_seconds: 5.9, models: [
+				{ model: 'Tesseract: Hebrew', readings: 18, letters: 645, cer: 56.9, seconds: 0.2 },
+				{ model: 'Tesseract: Hebrew Script', readings: 17, letters: 442, cer: 81.7, seconds: 0.7 },
+			]
+		},
+		{
+			id: 'isaiahPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 568, cer_min: 59.2, cer_max: 66.9, detection_seconds: 19.4, models: [
+				{ model: 'Tesseract: Hebrew', readings: 19, letters: 568, cer: 59.2, seconds: 0.3 },
+				{ model: 'Tesseract: Hebrew Script', readings: 18, letters: 534, cer: 66.9, seconds: 0.6 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'isaiah',
@@ -823,8 +908,22 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Greek (ell) and Greek script (script/Greek) models and by PP-OCRv6 [Medium]; each reading matched to the passage of John 21
 	// in Scrivener's text (1894) on Greek Wikisource closest to it
 	...[
-		{ id: 'sinaiticusBlla', segmentation: 'BLLA', lines_found: 196, readings: 179, letters: 2274, cer_min: 19.9, cer_max: 51.1, best: 'PP-OCRv6 [Medium]' },
-		{ id: 'sinaiticusPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 209, readings: 181, letters: 2381, cer_min: 25.3, cer_max: 47.2, best: 'PP-OCRv6 [Medium]' },
+		{
+			id: 'sinaiticusBlla', segmentation: 'BLLA', lines_found: 196, readings: 179, letters: 2274, cer_min: 19.9, cer_max: 51.1, detection_seconds: 8.7, models: [
+				{ model: 'Tesseract: Ancient Greek', readings: 162, letters: 1980, cer: 46.8, seconds: 1.6 },
+				{ model: 'Tesseract: Modern Greek', readings: 157, letters: 2118, cer: 51.1, seconds: 2.1 },
+				{ model: 'Tesseract: Greek Script', readings: 170, letters: 2046, cer: 47.3, seconds: 2.2 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 179, letters: 2274, cer: 19.9, seconds: 38 },
+			]
+		},
+		{
+			id: 'sinaiticusPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 209, readings: 181, letters: 2381, cer_min: 25.3, cer_max: 47.2, detection_seconds: 11, models: [
+				{ model: 'Tesseract: Ancient Greek', readings: 180, letters: 2381, cer: 37.9, seconds: 1.4 },
+				{ model: 'Tesseract: Modern Greek', readings: 170, letters: 2253, cer: 47.2, seconds: 1.8 },
+				{ model: 'Tesseract: Greek Script', readings: 181, letters: 2303, cer: 42.5, seconds: 1.8 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 180, letters: 2231, cer: 25.3, seconds: 45.4 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'sinaiticus',
@@ -836,8 +935,18 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Birmingham Qur'an: the photograph of folio 1 recto on Wikimedia Commons, read by Tesseract's Arabic (ara) and Arabic
 	// script (script/Arabic) models; each reading matched to the passage of Suras 18 to 20 closest to it, by the skeletons of the letters
 	...[
-		{ id: 'birminghamBlla', segmentation: 'BLLA', lines_found: 36, readings: 24, letters: 448, cer_min: 51.3, cer_max: 75.5, best: 'Tesseract: Arabic' },
-		{ id: 'birminghamPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 28, readings: 22, letters: 444, cer_min: 47.3, cer_max: 47.7, best: 'Tesseract: Arabic Script' },
+		{
+			id: 'birminghamBlla', segmentation: 'BLLA', lines_found: 36, readings: 24, letters: 448, cer_min: 51.3, cer_max: 75.5, detection_seconds: 5.9, models: [
+				{ model: 'Tesseract: Arabic', readings: 24, letters: 448, cer: 51.3, seconds: 1 },
+				{ model: 'Tesseract: Arabic Script', readings: 15, letters: 204, cer: 75.5, seconds: 1.2 },
+			]
+		},
+		{
+			id: 'birminghamPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 28, readings: 22, letters: 444, cer_min: 47.3, cer_max: 47.7, detection_seconds: 6, models: [
+				{ model: 'Tesseract: Arabic', readings: 22, letters: 444, cer: 47.7, seconds: 0.8 },
+				{ model: 'Tesseract: Arabic Script', readings: 21, letters: 351, cer: 47.3, seconds: 0.5 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'birmingham',
@@ -849,8 +958,18 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Sanaa Palimpsest: the photograph of folio 2 recto on Wikimedia Commons, its upper text, read by Tesseract's Arabic (ara)
 	// and Arabic script (script/Arabic) models; each reading matched to the passage of Sura 2 closest to it, by the skeletons of the letters
 	...[
-		{ id: 'sanaaBlla', segmentation: 'BLLA', lines_found: 61, readings: 12, letters: 139, cer_min: 38.8, cer_max: 100, best: 'Tesseract: Arabic' },
-		{ id: 'sanaaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 5, readings: 2, letters: 28, cer_min: 35.7, cer_max: 36.4, best: 'Tesseract: Arabic' },
+		{
+			id: 'sanaaBlla', segmentation: 'BLLA', lines_found: 61, readings: 12, letters: 139, cer_min: 38.8, cer_max: 100, detection_seconds: 4.3, models: [
+				{ model: 'Tesseract: Arabic', readings: 12, letters: 139, cer: 38.8, seconds: 1 },
+				{ model: 'Tesseract: Arabic Script', readings: 4, letters: 40, cer: 100, seconds: 0.8 },
+			]
+		},
+		{
+			id: 'sanaaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 5, readings: 2, letters: 28, cer_min: 35.7, cer_max: 36.4, detection_seconds: 1.4, models: [
+				{ model: 'Tesseract: Arabic', readings: 2, letters: 28, cer: 35.7, seconds: 0.2 },
+				{ model: 'Tesseract: Arabic Script', readings: 2, letters: 22, cer: 36.4, seconds: 0.1 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'sanaa',
@@ -863,11 +982,38 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// and turned a quarter to the left, so that its columns are lines; each reading matched to the passage of Kumarajiva's
 	// translation on Chinese Wikisource closest to it
 	...[
-		{ id: 'diamondSutraBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 200, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'diamondSutraPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 28, readings: 7, letters: 114, cer_min: 32.5, cer_max: 79.8, best: 'NDLkotenOCR-Lite' },
-		{ id: 'diamondSutraKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 16, readings: 11, letters: 180, cer_min: 51.1, cer_max: 79.9, best: 'NDLkotenOCR-Lite' },
-		{ id: 'diamondSutraBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 164, readings: 7, letters: 118, cer_min: 25.8, cer_max: 85.5, best: 'PP-OCRv6_medium_rec' },
-		{ id: 'diamondSutraPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 27, readings: 6, letters: 108, cer_min: 18.9, cer_max: 89.6, best: 'PP-OCRv6_medium_rec' },
+		{
+			id: 'diamondSutraBlla', image: 'As taken', segmentation: 'BLLA', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 200, readings: 0, letters: 0, cer_min: null, cer_max: null, detection_seconds: 12.2, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 0, letters: 0, cer: null, seconds: 13.9 },
+				{ model: 'Tesseract: Traditional Chinese, Vertical', readings: 0, letters: 0, cer: null, seconds: 3.2 },
+			]
+		},
+		{
+			id: 'diamondSutraPaddle', image: 'As taken', segmentation: 'PP-OCRv6 Line Detection', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 28, readings: 7, letters: 114, cer_min: 32.5, cer_max: 79.8, detection_seconds: 7.8, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 7, letters: 114, cer: 32.5, seconds: 2.2 },
+				{ model: 'Tesseract: Traditional Chinese, Vertical', readings: 6, letters: 89, cer: 79.8, seconds: 0.5 },
+			]
+		},
+		{
+			id: 'diamondSutraKoten', image: 'As taken', segmentation: 'NDLkotenOCR-Lite Layout', recognition: 'NDLkotenOCR-Lite; Tesseract: Traditional Chinese, Vertical', lines_found: 16, readings: 11, letters: 180, cer_min: 51.1, cer_max: 79.9, detection_seconds: 1.2, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 11, letters: 180, cer: 51.1, seconds: 1.1 },
+				{ model: 'Tesseract: Traditional Chinese, Vertical', readings: 10, letters: 154, cer: 79.9, seconds: 0.4 },
+			]
+		},
+		{
+			id: 'diamondSutraBllaTurned', image: 'Turned a quarter left', segmentation: 'BLLA', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 164, readings: 7, letters: 118, cer_min: 25.8, cer_max: 85.5, detection_seconds: 3.9, models: [
+				{ model: 'PP-OCRv6_medium_rec', readings: 6, letters: 97, cer: 25.8, seconds: 10.2 },
+				{ model: 'NDLkotenOCR-Lite', readings: 7, letters: 118, cer: 41.5, seconds: 9.5 },
+				{ model: 'Tesseract: Traditional Chinese', readings: 4, letters: 55, cer: 85.5, seconds: 3 },
+			]
+		},
+		{
+			id: 'diamondSutraPaddleTurned', image: 'Turned a quarter left', segmentation: 'PP-OCRv6 Line Detection', recognition: 'PP-OCRv6_medium_rec; NDLkotenOCR-Lite; Tesseract: Traditional Chinese', lines_found: 27, readings: 6, letters: 108, cer_min: 18.9, cer_max: 89.6, detection_seconds: 6.3, models: [
+				{ model: 'PP-OCRv6_medium_rec', readings: 6, letters: 106, cer: 18.9, seconds: 1.8 },
+				{ model: 'NDLkotenOCR-Lite', readings: 6, letters: 108, cer: 36.1, seconds: 2 },
+				{ model: 'Tesseract: Traditional Chinese', readings: 4, letters: 67, cer: 89.6, seconds: 0.8 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'diamondSutra',
@@ -877,8 +1023,19 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Domesday Book: Open Domesday's image of the first page of Bedfordshire, read by CATMuS Medieval, Tesseract's Latin (lat)
 	// and TRIDIS v2
 	...[
-		{ id: 'domesdayBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Latin; TRIDIS v2', lines_found: 105, readings: 104, letters: 3219 },
-		{ id: 'domesdayPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Latin', lines_found: 101, readings: 100, letters: 2774 },
+		{
+			id: 'domesdayBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Latin; TRIDIS v2', lines_found: 105, readings: 104, letters: 3219, detection_seconds: 5.1, models: [
+				{ model: 'CATMuS Medieval', readings: 104, letters: 2777, cer: null, seconds: 4.4 },
+				{ model: 'Tesseract: Latin', readings: 101, letters: 1946, cer: null, seconds: 1 },
+				{ model: 'TRIDIS v2', readings: 104, letters: 3219, cer: null, seconds: 226.4 },
+			]
+		},
+		{
+			id: 'domesdayPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Latin', lines_found: 101, readings: 100, letters: 2774, detection_seconds: 26.4, models: [
+				{ model: 'CATMuS Medieval', readings: 100, letters: 2774, cer: null, seconds: 5.6 },
+				{ model: 'Tesseract: Latin', readings: 98, letters: 2167, cer: null, seconds: 1.3 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'domesday',
@@ -891,9 +1048,24 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// columns from the right, by NDLkotenOCR-Lite and Tesseract's vertical Japanese (jpn_vert); each reading matched to the
 	// passage of the Hashihime chapter on Japanese Wikisource closest to it
 	...[
-		{ id: 'genjiBlla', segmentation: 'BLLA', lines_found: 119, readings: 0, letters: 0, cer_min: null, cer_max: null },
-		{ id: 'genjiPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 8, readings: 7, letters: 101, cer_min: 50, cer_max: 57.4, best: 'Tesseract: Japanese, Vertical' },
-		{ id: 'genjiKoten', segmentation: 'NDLkotenOCR-Lite Layout', lines_found: 20, readings: 20, letters: 283, cer_min: 53.4, cer_max: 75.8, best: 'NDLkotenOCR-Lite' },
+		{
+			id: 'genjiBlla', segmentation: 'BLLA', lines_found: 119, readings: 0, letters: 0, cer_min: null, cer_max: null, detection_seconds: 14.2, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 0, letters: 0, cer: null, seconds: 7.1 },
+				{ model: 'Tesseract: Japanese, Vertical', readings: 0, letters: 0, cer: null, seconds: 1.6 },
+			]
+		},
+		{
+			id: 'genjiPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 8, readings: 7, letters: 101, cer_min: 50, cer_max: 57.4, detection_seconds: 30.2, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 7, letters: 101, cer: 57.4, seconds: 0.8 },
+				{ model: 'Tesseract: Japanese, Vertical', readings: 1, letters: 8, cer: 50, seconds: 0.6 },
+			]
+		},
+		{
+			id: 'genjiKoten', segmentation: 'NDLkotenOCR-Lite Layout', lines_found: 20, readings: 20, letters: 283, cer_min: 53.4, cer_max: 75.8, detection_seconds: 1.3, models: [
+				{ model: 'NDLkotenOCR-Lite', readings: 20, letters: 283, cer: 53.4, seconds: 1.5 },
+				{ model: 'Tesseract: Japanese, Vertical', readings: 3, letters: 33, cer: 75.8, seconds: 1.6 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'genji',
@@ -905,8 +1077,20 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Gutenberg Bible: the Staatsbibliothek zu Berlin's image of the beginning of Genesis, read by CATMuS-Print [Large],
 	// CATMuS Medieval and Tesseract's Latin (lat); each reading matched to the passage of Genesis in the Clementine Vulgate closest to it
 	...[
-		{ id: 'gutenbergBlla', segmentation: 'BLLA', lines_found: 82, readings: 80, letters: 2378, cer_min: 20.6, cer_max: 55.4, best: 'CATMuS Medieval' },
-		{ id: 'gutenbergPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 81, readings: 80, letters: 2384, cer_min: 20.4, cer_max: 52.9, best: 'CATMuS Medieval' },
+		{
+			id: 'gutenbergBlla', segmentation: 'BLLA', lines_found: 82, readings: 80, letters: 2378, cer_min: 20.6, cer_max: 55.4, detection_seconds: 5.1, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 80, letters: 2318, cer: 47.4, seconds: 2.6 },
+				{ model: 'CATMuS Medieval', readings: 80, letters: 2378, cer: 20.6, seconds: 2.9 },
+				{ model: 'Tesseract: Latin', readings: 80, letters: 2080, cer: 55.4, seconds: 1 },
+			]
+		},
+		{
+			id: 'gutenbergPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 81, readings: 80, letters: 2384, cer_min: 20.4, cer_max: 52.9, detection_seconds: 30.2, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 80, letters: 2328, cer: 45.8, seconds: 2 },
+				{ model: 'CATMuS Medieval', readings: 80, letters: 2384, cer: 20.4, seconds: 3.7 },
+				{ model: 'Tesseract: Latin', readings: 80, letters: 2113, cer: 52.9, seconds: 0.9 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'gutenberg',
@@ -918,8 +1102,21 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Dante's Commedia: the photograph of Plut. 90 sup. 125 on Wikimedia Commons, read by CATMuS Medieval, Tesseract's Italian
 	// (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of Paradiso XXXIII on Italian Wikisource closest to it
 	...[
-		{ id: 'danteBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 62, readings: 60, letters: 1732, cer_min: 18.1, cer_max: 48, best: 'CATMuS Medieval' },
-		{ id: 'dantePaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 62, readings: 60, letters: 1670, cer_min: 17.5, cer_max: 44.2, best: 'CATMuS Medieval' },
+		{
+			id: 'danteBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 62, readings: 60, letters: 1732, cer_min: 17.9, cer_max: 48, detection_seconds: 14.3, models: [
+				{ model: 'CATMuS Medieval', readings: 60, letters: 1666, cer: 17.9, seconds: 2.3 },
+				{ model: 'Tesseract: Italian', readings: 51, letters: 1021, cer: 48, seconds: 0.8 },
+				{ model: 'Tesseract: Old Italian', readings: 53, letters: 1047, cer: 44.5, seconds: 1 },
+				{ model: 'TRIDIS v2', readings: 60, letters: 1732, cer: 19.1, seconds: 104.6 },
+			]
+		},
+		{
+			id: 'dantePaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 62, readings: 60, letters: 1670, cer_min: 17.3, cer_max: 44.1, detection_seconds: 56.6, models: [
+				{ model: 'CATMuS Medieval', readings: 60, letters: 1670, cer: 17.3, seconds: 3.4 },
+				{ model: 'Tesseract: Italian', readings: 60, letters: 1457, cer: 44.1, seconds: 0.8 },
+				{ model: 'Tesseract: Old Italian', readings: 60, letters: 1452, cer: 39.5, seconds: 1.4 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'dante',
@@ -931,8 +1128,21 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Italian (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of the Petrarchive's diplomatic
 	// transcription of folios 1 recto and verso closest to it
 	...[
-		{ id: 'petrarchBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 48, readings: 44, letters: 1662, cer_min: 17.7, cer_max: 55.1, best: 'CATMuS Medieval' },
-		{ id: 'petrarchPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 37, readings: 31, letters: 1621, cer_min: 19.5, cer_max: 53, best: 'CATMuS Medieval' },
+		{
+			id: 'petrarchBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 48, readings: 44, letters: 1662, cer_min: 17.7, cer_max: 55.1, detection_seconds: 7.6, models: [
+				{ model: 'CATMuS Medieval', readings: 42, letters: 1653, cer: 17.7, seconds: 3.1 },
+				{ model: 'Tesseract: Italian', readings: 13, letters: 189, cer: 54, seconds: 1.2 },
+				{ model: 'Tesseract: Old Italian', readings: 13, letters: 196, cer: 55.1, seconds: 1.4 },
+				{ model: 'TRIDIS v2', readings: 44, letters: 1662, cer: 23.8, seconds: 107.7 },
+			]
+		},
+		{
+			id: 'petrarchPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 37, readings: 31, letters: 1621, cer_min: 19.5, cer_max: 53, detection_seconds: 20.8, models: [
+				{ model: 'CATMuS Medieval', readings: 31, letters: 1621, cer: 19.5, seconds: 3.6 },
+				{ model: 'Tesseract: Italian', readings: 31, letters: 1426, cer: 53, seconds: 1.3 },
+				{ model: 'Tesseract: Old Italian', readings: 31, letters: 1458, cer: 47.1, seconds: 1.1 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'petrarch',
@@ -943,8 +1153,21 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Decameron: the Staatsbibliothek zu Berlin's image of folio 1 recto of Hamilton 90, read by CATMuS Medieval, Tesseract's
 	// Italian (ita) and old Italian (ita_old) and TRIDIS v2; each reading matched to the passage of the Proem on Italian Wikisource closest to it
 	...[
-		{ id: 'decameronBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 111, readings: 90, letters: 2285, cer_min: 36.2, cer_max: 47.1, best: 'CATMuS Medieval; TRIDIS v2' },
-		{ id: 'decameronPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 112, readings: 86, letters: 2362, cer_min: 40.7, cer_max: 55.1, best: 'CATMuS Medieval' },
+		{
+			id: 'decameronBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian; TRIDIS v2', lines_found: 111, readings: 90, letters: 2285, cer_min: 36.2, cer_max: 47.1, detection_seconds: 4.3, models: [
+				{ model: 'CATMuS Medieval', readings: 76, letters: 1988, cer: 36.2, seconds: 3.1 },
+				{ model: 'Tesseract: Italian', readings: 14, letters: 136, cer: 47.1, seconds: 1.9 },
+				{ model: 'Tesseract: Old Italian', readings: 17, letters: 160, cer: 41.2, seconds: 1.9 },
+				{ model: 'TRIDIS v2', readings: 90, letters: 2285, cer: 36.2, seconds: 190 },
+			]
+		},
+		{
+			id: 'decameronPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: Italian, Old Italian', lines_found: 112, readings: 86, letters: 2362, cer_min: 40.7, cer_max: 55.1, detection_seconds: 6.2, models: [
+				{ model: 'CATMuS Medieval', readings: 86, letters: 2362, cer: 40.7, seconds: 5.6 },
+				{ model: 'Tesseract: Italian', readings: 84, letters: 2041, cer: 55.1, seconds: 1.7 },
+				{ model: 'Tesseract: Old Italian', readings: 82, letters: 1837, cer: 52.9, seconds: 1.7 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'decameron',
@@ -955,8 +1178,18 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// The Tres Riches Heures: the photographs of the calendar, January to December, and of folios 14 verso to 23 verso on Wikimedia
 	// Commons, 27 pages, read by CATMuS Medieval and Tesseract's Latin (lat); lines, readings and letters summed over the pages
 	...[
-		{ id: 'berryBlla', segmentation: 'BLLA', lines_found: 816, readings: 513, letters: 9089 },
-		{ id: 'berryPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 889, readings: 530, letters: 9276 },
+		{
+			id: 'berryBlla', segmentation: 'BLLA', lines_found: 816, readings: 513, letters: 9089, detection_seconds: 86.1, models: [
+				{ model: 'CATMuS Medieval', readings: 513, letters: 9089, cer: null, seconds: 14.9 },
+				{ model: 'Tesseract: Latin', readings: 481, letters: 6713, cer: null, seconds: 6.6 },
+			]
+		},
+		{
+			id: 'berryPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 889, readings: 530, letters: 9276, detection_seconds: 457.2, models: [
+				{ model: 'CATMuS Medieval', readings: 530, letters: 9276, cer: null, seconds: 22.5 },
+				{ model: 'Tesseract: Latin', readings: 498, letters: 6862, cer: null, seconds: 8.9 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'berry',
@@ -969,8 +1202,20 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Leonardo's Codex Arundel: the British Library's image of the opening ff. 24v-21r, turned over so that its mirror writing
 	// reads from left to right, read by CATMuS Medieval and Tesseract's Italian (ita) and old Italian (ita_old)
 	...[
-		{ id: 'arundelBlla', segmentation: 'BLLA', lines_found: 35, readings: 31, letters: 1267 },
-		{ id: 'arundelPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 33, readings: 31, letters: 1260 },
+		{
+			id: 'arundelBlla', segmentation: 'BLLA', lines_found: 35, readings: 31, letters: 1267, detection_seconds: 6.4, models: [
+				{ model: 'CATMuS Medieval', readings: 31, letters: 1267, cer: null, seconds: 1.8 },
+				{ model: 'Tesseract: Italian', readings: 26, letters: 566, cer: null, seconds: 1.1 },
+				{ model: 'Tesseract: Old Italian', readings: 25, letters: 583, cer: null, seconds: 0.8 },
+			]
+		},
+		{
+			id: 'arundelPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 33, readings: 31, letters: 1260, detection_seconds: 9.7, models: [
+				{ model: 'CATMuS Medieval', readings: 31, letters: 1260, cer: null, seconds: 2 },
+				{ model: 'Tesseract: Italian', readings: 31, letters: 1024, cer: null, seconds: 0.6 },
+				{ model: 'Tesseract: Old Italian', readings: 31, letters: 1058, cer: null, seconds: 0.7 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'arundel',
@@ -984,8 +1229,20 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Tesseract's Italian (ita) and old Italian (ita_old); each reading matched to the passage of book 2, chapter 3, of the
 	// edition of 1790 on Italian Wikisource closest to it
 	...[
-		{ id: 'palladioBlla', segmentation: 'BLLA', lines_found: 21, readings: 19, letters: 1378, cer_min: 3, cer_max: 7.8, best: 'CATMuS-Print [Large]' },
-		{ id: 'palladioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 1379, cer_min: 3, cer_max: 8.1, best: 'CATMuS-Print [Large]' },
+		{
+			id: 'palladioBlla', segmentation: 'BLLA', lines_found: 21, readings: 19, letters: 1378, cer_min: 3, cer_max: 7.8, detection_seconds: 3.7, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 19, letters: 1378, cer: 3, seconds: 1.9 },
+				{ model: 'Tesseract: Italian', readings: 19, letters: 1374, cer: 7.8, seconds: 0.9 },
+				{ model: 'Tesseract: Old Italian', readings: 19, letters: 1377, cer: 4.9, seconds: 0.7 },
+			]
+		},
+		{
+			id: 'palladioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 1379, cer_min: 3, cer_max: 8.1, detection_seconds: 39, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 19, letters: 1378, cer: 3, seconds: 2.7 },
+				{ model: 'Tesseract: Italian', readings: 19, letters: 1376, cer: 8.1, seconds: 0.7 },
+				{ model: 'Tesseract: Old Italian', readings: 19, letters: 1379, cer: 4.3, seconds: 0.9 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'palladio',
@@ -998,8 +1255,20 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Tesseract's English (eng) and Middle English (enm); each reading matched to the passage of the Internet Shakespeare Editions'
 	// transcription of the page closest to it
 	...[
-		{ id: 'firstFolioBlla', segmentation: 'BLLA', lines_found: 102, readings: 83, letters: 2683, cer_min: 2.1, cer_max: 32, best: 'CATMuS-Print [Large]' },
-		{ id: 'firstFolioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 102, readings: 84, letters: 2679, cer_min: 0.9, cer_max: 7.3, best: 'CATMuS-Print [Large]' },
+		{
+			id: 'firstFolioBlla', segmentation: 'BLLA', lines_found: 102, readings: 83, letters: 2683, cer_min: 2.1, cer_max: 32, detection_seconds: 15.4, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 83, letters: 2683, cer: 2.1, seconds: 5.2 },
+				{ model: 'Tesseract: English', readings: 81, letters: 2420, cer: 20, seconds: 3.2 },
+				{ model: 'Tesseract: Middle English', readings: 75, letters: 1922, cer: 32, seconds: 2.7 },
+			]
+		},
+		{
+			id: 'firstFolioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 102, readings: 84, letters: 2679, cer_min: 0.9, cer_max: 7.3, detection_seconds: 49.9, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 84, letters: 2679, cer: 0.9, seconds: 3.7 },
+				{ model: 'Tesseract: English', readings: 84, letters: 2652, cer: 7.3, seconds: 2.5 },
+				{ model: 'Tesseract: Middle English', readings: 84, letters: 2660, cer: 5.2, seconds: 2.3 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'firstFolio',
@@ -1012,8 +1281,21 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// (eng) and Middle English (enm) and TRIDIS v2; each reading matched to the passage of Pollard et al.'s transcription of
 	// the three pages closest to it
 	...[
-		{ id: 'handDBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: English, Middle English; TRIDIS v2', lines_found: 71, readings: 57, letters: 1771, cer_min: 43.8, cer_max: 59.6, best: 'Tesseract: Middle English' },
-		{ id: 'handDPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: English, Middle English', lines_found: 56, readings: 49, letters: 1618, cer_min: 53.5, cer_max: 58.6, best: 'Tesseract: Middle English' },
+		{
+			id: 'handDBlla', segmentation: 'BLLA', recognition: 'CATMuS Medieval; Tesseract: English, Middle English; TRIDIS v2', lines_found: 71, readings: 57, letters: 1771, cer_min: 43.8, cer_max: 59.6, detection_seconds: 3.8, models: [
+				{ model: 'CATMuS Medieval', readings: 54, letters: 1771, cer: 59.6, seconds: 3 },
+				{ model: 'Tesseract: English', readings: 12, letters: 118, cer: 50.8, seconds: 2.4 },
+				{ model: 'Tesseract: Middle English', readings: 8, letters: 73, cer: 43.8, seconds: 1.9 },
+				{ model: 'TRIDIS v2', readings: 57, letters: 1687, cer: 52.5, seconds: 163.5 },
+			]
+		},
+		{
+			id: 'handDPaddle', segmentation: 'PP-OCRv6 Line Detection', recognition: 'CATMuS Medieval; Tesseract: English, Middle English', lines_found: 56, readings: 49, letters: 1618, cer_min: 53.5, cer_max: 58.6, detection_seconds: 5.6, models: [
+				{ model: 'CATMuS Medieval', readings: 49, letters: 1618, cer: 58.6, seconds: 3.3 },
+				{ model: 'Tesseract: English', readings: 37, letters: 461, cer: 54, seconds: 2.9 },
+				{ model: 'Tesseract: Middle English', readings: 40, letters: 523, cer: 53.5, seconds: 2.7 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'handD',
@@ -1025,8 +1307,20 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Medieval and Tesseract's Latin (lat); each reading matched to the passage of the Text Creation Partnership's text of the
 	// page closest to it
 	...[
-		{ id: 'principiaBlla', segmentation: 'BLLA', lines_found: 34, readings: 31, letters: 1042, cer_min: 5.6, cer_max: 21.5, best: 'CATMuS-Print [Large]' },
-		{ id: 'principiaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 50, readings: 31, letters: 1031, cer_min: 4.6, cer_max: 15.3, best: 'CATMuS-Print [Large]' },
+		{
+			id: 'principiaBlla', segmentation: 'BLLA', lines_found: 34, readings: 31, letters: 1042, cer_min: 5.6, cer_max: 21.5, detection_seconds: 11.6, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 29, letters: 1003, cer: 5.6, seconds: 3 },
+				{ model: 'CATMuS Medieval', readings: 31, letters: 1042, cer: 7.1, seconds: 2.4 },
+				{ model: 'Tesseract: Latin', readings: 28, letters: 955, cer: 21.5, seconds: 0.5 },
+			]
+		},
+		{
+			id: 'principiaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 50, readings: 31, letters: 1031, cer_min: 4.6, cer_max: 15.3, detection_seconds: 13.8, models: [
+				{ model: 'CATMuS-Print [Large]', readings: 29, letters: 1001, cer: 4.6, seconds: 2.3 },
+				{ model: 'CATMuS Medieval', readings: 31, letters: 1031, cer: 7.4, seconds: 2.5 },
+				{ model: 'Tesseract: Latin', readings: 29, letters: 989, cer: 15.3, seconds: 0.5 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'principia',
@@ -1038,8 +1332,22 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Omar Khayyam's Rubaiyat: Heron-Allen's plate of pages 51 and 52 of MS. Ouseley 140, read by Tesseract's Arabic (ara), Persian (fas) and
 	// Arabic script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the page's four quatrains closest to it
 	...[
-		{ id: 'rubaiyatBlla', segmentation: 'BLLA', lines_found: 17, readings: 7, letters: 127, cer_min: 35.4, cer_max: 100, best: 'PP-OCRv6 [Medium]' },
-		{ id: 'rubaiyatPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 15, letters: 293, cer_min: 25.9, cer_max: 100, best: 'PP-OCRv6 [Medium]' },
+		{
+			id: 'rubaiyatBlla', segmentation: 'BLLA', lines_found: 17, readings: 7, letters: 127, cer_min: 35.4, cer_max: 100, detection_seconds: 3.4, models: [
+				{ model: 'Tesseract: Arabic', readings: 1, letters: 8, cer: 37.5, seconds: 0.3 },
+				{ model: 'Tesseract: Persian', readings: 1, letters: 8, cer: 50, seconds: 0.1 },
+				{ model: 'Tesseract: Arabic Script', readings: 1, letters: 11, cer: 100, seconds: 0.2 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 7, letters: 127, cer: 35.4, seconds: 1.2 },
+			]
+		},
+		{
+			id: 'rubaiyatPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 15, letters: 293, cer_min: 25.9, cer_max: 100, detection_seconds: 29.9, models: [
+				{ model: 'Tesseract: Arabic', readings: 1, letters: 10, cer: 40, seconds: 0.8 },
+				{ model: 'Tesseract: Persian', readings: 4, letters: 42, cer: 45.2, seconds: 0.2 },
+				{ model: 'Tesseract: Arabic Script', readings: 1, letters: 21, cer: 100, seconds: 0.3 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 15, letters: 293, cer: 25.9, seconds: 2.2 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'rubaiyat',
@@ -1051,8 +1359,22 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Ibn al-Farid's Khamriyya: the view of Arabe 3150 with the ode, read by Tesseract's Arabic (ara), Persian (fas) and Arabic script
 	// (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the ode on Arabic Wikisource closest to it
 	...[
-		{ id: 'khamriyyaBlla', segmentation: 'BLLA', lines_found: 38, readings: 38, letters: 1664, cer_min: 6.7, cer_max: 49.6, best: 'PP-OCRv6 [Medium]' },
-		{ id: 'khamriyyaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 40, readings: 38, letters: 1673, cer_min: 6.6, cer_max: 49.7, best: 'PP-OCRv6 [Medium]' },
+		{
+			id: 'khamriyyaBlla', segmentation: 'BLLA', lines_found: 38, readings: 38, letters: 1664, cer_min: 6.7, cer_max: 49.6, detection_seconds: 6.3, models: [
+				{ model: 'Tesseract: Arabic', readings: 38, letters: 1302, cer: 46.2, seconds: 1.2 },
+				{ model: 'Tesseract: Persian', readings: 38, letters: 1308, cer: 45.6, seconds: 0.4 },
+				{ model: 'Tesseract: Arabic Script', readings: 38, letters: 1153, cer: 49.6, seconds: 0.7 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 38, letters: 1664, cer: 6.7, seconds: 10.3 },
+			]
+		},
+		{
+			id: 'khamriyyaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 40, readings: 38, letters: 1673, cer_min: 6.6, cer_max: 49.7, detection_seconds: 52.2, models: [
+				{ model: 'Tesseract: Arabic', readings: 38, letters: 1326, cer: 47, seconds: 1.2 },
+				{ model: 'Tesseract: Persian', readings: 38, letters: 1315, cer: 47.1, seconds: 0.4 },
+				{ model: 'Tesseract: Arabic Script', readings: 38, letters: 1158, cer: 49.7, seconds: 0.6 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 38, letters: 1673, cer: 6.6, seconds: 10.6 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'khamriyya',
@@ -1064,8 +1386,22 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 	// Saadi's Gulistan: the first page of Prince Baysunghur's Gulistan, Per 119, read by Tesseract's Arabic (ara), Persian (fas) and Arabic
 	// script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the Gulistan's preface on Persian Wikisource closest to it
 	...[
-		{ id: 'gulistanBlla', segmentation: 'BLLA', lines_found: 35, readings: 25, letters: 762, cer_min: 14.2, cer_max: 100, best: 'PP-OCRv6 [Medium]' },
-		{ id: 'gulistanPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 24, letters: 801, cer_min: 12.5, cer_max: 48.1, best: 'PP-OCRv6 [Medium]' },
+		{
+			id: 'gulistanBlla', segmentation: 'BLLA', lines_found: 35, readings: 25, letters: 762, cer_min: 14.2, cer_max: 100, detection_seconds: 2.2, models: [
+				{ model: 'Tesseract: Arabic', readings: 13, letters: 183, cer: 45.9, seconds: 0.8 },
+				{ model: 'Tesseract: Persian', readings: 3, letters: 38, cer: 44.7, seconds: 0.3 },
+				{ model: 'Tesseract: Arabic Script', readings: 4, letters: 45, cer: 100, seconds: 0.6 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 25, letters: 762, cer: 14.2, seconds: 5.2 },
+			]
+		},
+		{
+			id: 'gulistanPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 24, letters: 801, cer_min: 12.5, cer_max: 48.1, detection_seconds: 9.5, models: [
+				{ model: 'Tesseract: Arabic', readings: 15, letters: 268, cer: 48.1, seconds: 0.9 },
+				{ model: 'Tesseract: Persian', readings: 19, letters: 324, cer: 47.5, seconds: 0.3 },
+				{ model: 'Tesseract: Arabic Script', readings: 13, letters: 176, cer: 44.9, seconds: 0.4 },
+				{ model: 'PP-OCRv6 [Medium]', readings: 24, letters: 801, cer: 12.5, seconds: 4.5 },
+			]
+		},
 	].map(reading => ({
 		...reading,
 		document: 'gulistan',

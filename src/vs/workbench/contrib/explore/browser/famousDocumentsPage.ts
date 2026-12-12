@@ -28,7 +28,7 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { compareCss } from '../../compose/browser/compareShared.js';
 import { gunzip, untar } from '../../compose/browser/latexSource.js';
-import { FAMOUS_DOCUMENT_PAGES, FAMOUS_DOCUMENTS_COMMAND_ID, IDocumentReading, IFamousDocument, IFamousDocumentTables } from '../../compose/common/famousDocuments.js';
+import { FAMOUS_DOCUMENT_PAGES, FAMOUS_DOCUMENTS_COMMAND_ID, IDocumentReading, IFamousDocument, IFamousDocumentTables, IReadingModel } from '../../compose/common/famousDocuments.js';
 import { TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { panelSteps } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
@@ -90,9 +90,12 @@ function rowTexts() {
 		images: localize('famousDocuments.imagesDetails', "Images"),
 		transcription: localize('famousDocuments.transcriptionDetails', "Authoritative Transcription"),
 		open: localize('famousDocuments.open', "Open"),
-		rateHint: localize('famousDocuments.rateHint', "Character error rates of {0} across the models and the lines found; Expand shows each reading"),
 		noRate: localize('famousDocuments.noRate', "No character error rate: no open transcription to measure the readings against, or no model Seshat.jl ports reads its script; Expand shows each reading"),
-		modelUnknown: localize('famousDocuments.modelUnknown', "Which model read with this rate was not recorded"),
+		noTime: localize('famousDocuments.noTime', "No model Seshat.jl ports reads its script: lines were found, not read"),
+		seconds: localize('famousDocuments.seconds', "{0} s"),
+		modelReading: localize('famousDocuments.modelReading', "{0}: {1} readings, {2} letters, character error rate {3}, read in {4} s"),
+		modelReadingNoRate: localize('famousDocuments.modelReadingNoRate', "{0}: {1} readings, {2} letters, read in {3} s"),
+		detection: localize('famousDocuments.detection', "lines found in {0} s"),
 		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open its pages at full size"),
 		noComplete: localize('famousDocuments.noComplete', "No copy of the whole document was found online"),
 		pageElsewhere: localize('famousDocuments.pageImageElsewhere', "A page Seshat.jl read; click to open where its images are"),
@@ -127,20 +130,47 @@ function count(value: number | null): string {
 	return value === null ? DASH : value.toLocaleString('en-US');
 }
 
+/** A recognition model's reading of the lines of one of a document's readings. */
+interface IModelEntry {
+	readonly reading: IDocumentReading;
+	readonly model: IReadingModel;
+}
+
+/**
+ * The cells `valueId` and `modelId` of the extreme, by `pick` (Math.min or Math.max), of `measure` over `entries`: its value,
+ * and the model, or models when several give it, as tags, the pointer on them saying on which image and lines; dashes, with
+ * `none` as their hint, when there are no entries.
+ */
+function extremeCells(valueId: string, modelId: string, entries: readonly IModelEntry[], measure: (entry: IModelEntry) => number, pick: (...values: number[]) => number,
+	show: (value: number) => string, none: string, text: RowTexts): Record<string, ICatalogueCell> {
+	if (!entries.length) {
+		return { [valueId]: { text: DASH, muted: true, hint: none }, [modelId]: { text: DASH, muted: true, hint: none } };
+	}
+	const value = pick(...entries.map(measure));
+	const at = entries.filter(entry => measure(entry) === value);
+	const where = [...new Set(at.map(entry => text.readingLabel.replace('{0}', entry.reading.image).replace('{1}', entry.reading.segmentation)))].join('; ');
+	return {
+		[valueId]: { text: show(value), sort: value, hint: where },
+		[modelId]: { tags: [...new Set(at.map(entry => entry.model.model))].map(model => ({ value: model })), hint: where },
+	};
+}
+
 /** A document as a row of the catalogue: its cells, the words Search finds it by, and its details. */
 function documentRow(document: IFamousDocument, readings: readonly IDocumentReading[], text: RowTexts): ICatalogueRow {
 	const note = (column: string) => document.notes[column];
 	const image = smallImage(document);
-	const rates = readings.flatMap(reading => [reading.cer_min, reading.cer_max]).filter((rate): rate is number => rate !== null);
-	const lowest = rates.length ? Math.min(...rates) : null;
-	// The readings of the lowest rate, and their models: more than one when the lines of BLLA and of PP-OCRv6 give the same rate
-	const best = readings.filter(reading => lowest !== null && reading.cer_min === lowest);
-	const models = [...new Set(best.flatMap(reading => reading.best ? reading.best.split('; ') : []))];
+	// Each model's reading of the lines of each reading, with the reading it belongs to
+	const read = readings.flatMap(reading => (reading.models ?? []).map(model => ({ reading, model })));
+	const rated = read.filter(entry => entry.model.cer !== null);
 	const opens = !!document.example_pages?.length && !!document.example_inputs?.page;
 	const readingLines = readings.map((reading): ICatalogueDetailLine => ({
 		label: text.readingLabel.replace('{0}', reading.image).replace('{1}', reading.segmentation),
 		text: [
 			reading.recognition === null ? text.linesOnly.replace('{0}', reading.part).replace('{1}', count(reading.lines_found)) : text.reading.replace('{0}', reading.part).replace('{1}', reading.recognition).replace('{2}', count(reading.lines_found)).replace('{3}', count(reading.readings)).replace('{4}', count(reading.letters)).replace('{5}', rateRange(reading.cer_min, reading.cer_max)),
+			typeof reading.detection_seconds === 'number' ? text.detection.replace('{0}', String(reading.detection_seconds)) : undefined,
+			(reading.models ?? []).map(model => model.cer === null
+				? text.modelReadingNoRate.replace('{0}', model.model).replace('{1}', count(model.readings)).replace('{2}', count(model.letters)).replace('{3}', String(model.seconds))
+				: text.modelReading.replace('{0}', model.model).replace('{1}', count(model.readings)).replace('{2}', count(model.letters)).replace('{3}', `${model.cer}%`).replace('{4}', String(model.seconds))).join('; '),
 			reading.note,
 		].filter(part => part).join('. '),
 	}));
@@ -164,13 +194,10 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 			languages: tagsCell(document.languages, note('languages')),
 			images: document.images_url ? { text: text.open, url: document.images_url, ...(note('images_url') ? { hint: note('images_url') } : {}) } : textCell(null, note('images_url')),
 			complete: document.complete_url ? { text: text.open, url: document.complete_url } : { text: DASH, muted: true, hint: text.noComplete },
-			lowestRate: lowest === null
-				? { text: DASH, muted: true, hint: text.noRate }
-				: { text: `${lowest}%`, sort: lowest, hint: text.rateHint.replace('{0}', rateRange(lowest, Math.max(...rates))) },
-			// The model, or models, of the lowest rate; the pointer says on which lines and image
-			model: lowest === null ? { text: DASH, muted: true, hint: text.noRate }
-				: models.length ? { tags: models.map(value => ({ value })), hint: best.map(reading => text.readingLabel.replace('{0}', reading.image).replace('{1}', reading.segmentation)).join('; ') }
-					: { text: DASH, hint: text.modelUnknown },
+			...extremeCells('lowestRate', 'lowestModel', rated, entry => entry.model.cer ?? 0, Math.min, value => `${value}%`, text.noRate, text),
+			...extremeCells('highestRate', 'highestModel', rated, entry => entry.model.cer ?? 0, Math.max, value => `${value}%`, text.noRate, text),
+			...extremeCells('fastest', 'fastestModel', read, entry => entry.model.seconds, Math.min, value => text.seconds.replace('{0}', String(value)), text.noTime, text),
+			...extremeCells('slowest', 'slowestModel', read, entry => entry.model.seconds, Math.max, value => text.seconds.replace('{0}', String(value)), text.noTime, text),
 		},
 		details: [
 			{
@@ -390,8 +417,18 @@ function pageHtml(rows: number): string {
 			{ id: 'languages', label: localize('famousDocuments.languages', "Languages"), hint: localize('famousDocuments.languagesHint', "The languages of its text"), filter: true },
 			{ id: 'images', label: localize('famousDocuments.images', "Images"), hint: localize('famousDocuments.imagesHint', "Where its images can be seen or downloaded; a dash where none are open to all, the pointer on it saying where they are") },
 			{ id: 'complete', label: localize('famousDocuments.complete', "Complete Document"), hint: localize('famousDocuments.completeHint', "Where the whole document can be perused, page after page, at its holder or in a complete facsimile; a dash where none was found") },
-			{ id: 'lowestRate', label: localize('famousDocuments.lowestRate', "Lowest Error Rate"), hint: localize('famousDocuments.lowestRateHint', "The lowest character error rate of the models Seshat.jl ports on the page read, measured against its authoritative transcription; a dash where there is none to measure against or no model reads its script"), kind: 'number' },
-			{ id: 'model', label: localize('famousDocuments.model', "Model"), hint: localize('famousDocuments.modelHint', "The recognition model of the lowest error rate; the pointer on it says which model found the lines, and Expand shows every reading"), filter: true },
+			{ id: 'lowestRate', label: localize('famousDocuments.lowestRate', "Lowest"), hint: localize('famousDocuments.lowestRateHint', "The lowest character error rate of the models Seshat.jl ports on the page read, measured against its authoritative transcription; the pointer says on which image and lines; a dash where there is none to measure against or no model reads its script"), kind: 'number', group: 'rate' },
+			{ id: 'lowestModel', label: localize('famousDocuments.lowestModel', "Model"), hint: localize('famousDocuments.lowestModelHint', "The recognition model of the lowest character error rate"), filter: true, group: 'rate' },
+			{ id: 'highestRate', label: localize('famousDocuments.highestRate', "Highest"), hint: localize('famousDocuments.highestRateHint', "The highest character error rate of the models Seshat.jl ports on the page read; the pointer says on which image and lines"), kind: 'number', group: 'rate' },
+			{ id: 'highestModel', label: localize('famousDocuments.highestModel', "Model"), hint: localize('famousDocuments.highestModelHint', "The recognition model of the highest character error rate"), group: 'rate' },
+			{ id: 'fastest', label: localize('famousDocuments.fastest', "Fastest"), hint: localize('famousDocuments.fastestHint', "The fewest seconds a recognition model took to read the lines found on the page read, all of them on one Mac, after a first reading that the models' compiling is not counted in; finding the lines not counted; the pointer says on which image and lines"), kind: 'number', group: 'time' },
+			{ id: 'fastestModel', label: localize('famousDocuments.fastestModel', "Model"), hint: localize('famousDocuments.fastestModelHint', "The recognition model that read the lines fastest"), group: 'time' },
+			{ id: 'slowest', label: localize('famousDocuments.slowest', "Slowest"), hint: localize('famousDocuments.slowestHint', "The most seconds a recognition model took to read the lines found on the page read; the pointer says on which image and lines"), kind: 'number', group: 'time' },
+			{ id: 'slowestModel', label: localize('famousDocuments.slowestModel', "Model"), hint: localize('famousDocuments.slowestModelHint', "The recognition model that read the lines slowest"), group: 'time' },
+		],
+		groups: [
+			{ id: 'rate', label: localize('famousDocuments.errorRate', "Character Error Rate"), hint: localize('famousDocuments.errorRateHint', "The lowest and highest character error rates of the models Seshat.jl ports on the page read, and their models; Expand shows each model's rate") },
+			{ id: 'time', label: localize('famousDocuments.readingTime', "Reading Time"), hint: localize('famousDocuments.readingTimeHint', "The fewest and most seconds a recognition model took to read the lines found on the page read, and their models; Expand shows each model's time") },
 		],
 		actions: [
 			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Transcribe a Document"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcribe a Document page on the document ticked, its pages and what is known of them filled in Step 1, downloaded into data/examples of the Pollis Cabinet the first time: the pointer on a document's name says whether it opens there") },
