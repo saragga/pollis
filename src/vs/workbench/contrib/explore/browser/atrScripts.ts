@@ -144,6 +144,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	const leftToRight = localize('atrScripts.leftToRight', "Left to right");
 	const rightToLeft = localize('atrScripts.rightToLeft', "Right to left");
 	const eastAsian = localize('atrScripts.eastAsian', "Left to right or top to bottom");
+	const anyDirection = localize('atrScripts.anyDirection', "Right to left, left to right or top to bottom");
 	const noModels = localize('atrScripts.noModels', "No model of the table is trained on lines in this script");
 	const noDatasets = localize('atrScripts.noDatasets', "HTR-United lists none; datasets may be published elsewhere");
 	const noFamilies = localize('atrScripts.noFamilies', "HTR-United does not record script families, and none of its datasets' descriptions names this one");
@@ -284,6 +285,12 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	family(localize('atrScripts.westernSyriac', "Western"), localize('atrScripts.westernSyriacHint', "Serto, the West Syriac script, which ISO 15924 codes as a variant of Syriac (Syrj)"), 'syriac', { count: 1, names: localize('atrScripts.westernSyriacDatasets', "ÖNB Cod. Syr. 1") }, 'Syrj');
 	family(localize('atrScripts.easternSyriac', "Eastern"), localize('atrScripts.easternSyriacHint', "Madnhaya, the East Syriac script, which ISO 15924 codes as a variant of Syriac (Syrn)"), 'syriac', undefined, 'Syrn');
 	script({ code: 'Armi', name: localize('atrScripts.aramaic', "Aramaic"), direction: rightToLeft, hint: localize('atrScripts.aramaicHint', "ISO 15924 codes Imperial Aramaic (Armi); the later Aramaic scripts, as Nabataean and Palmyrene, have codes of their own") });
+	script({ code: 'Phnx', name: localize('atrScripts.phoenician', "Phoenician"), direction: rightToLeft });
+
+	heading(localize('atrScripts.group3Multidirectional', "Multidirectional Consonantal Alphabets"), localize('atrScripts.group3MultidirectionalHint', "The early consonantal alphabets, written in more than one direction"));
+	script({ code: 'Psin', name: localize('atrScripts.protoSinaitic', "Proto-Sinaitic"), direction: anyDirection });
+	script({ code: 'Sarb', name: localize('atrScripts.oldSouthArabian', "Old South Arabian"), direction: localize('atrScripts.oldSouthArabianDirection', "Right to left or boustrophedon") });
+	script({ name: localize('atrScripts.protoCanaanite', "Proto-Canaanite"), direction: localize('atrScripts.protoCanaaniteDirection', "Right to left, left to right, top to bottom or boustrophedon") });
 
 	heading(localize('atrScripts.group4', "Featural Alphabets"), localize('atrScripts.group4Hint', "Syllable blocks made of letters for consonants and vowels"));
 	script({ code: 'Hang', name: localize('atrScripts.hangul', "Hangul"), direction: eastAsian, hint: localize('atrScripts.hangulHint', "Korean") });
@@ -325,7 +332,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	family(families.kuzushiji, localize('atrScripts.kuzushijiHint', "The cursive style of Japanese writing, of its Kanji and of its kana, whose variant forms are the Hentaigana (under Hiragana)"), 'kanji');
 
 	heading(localize('atrScripts.group8', "Logoconsonantal"));
-	script({ code: 'Egyp', name: localize('atrScripts.hieroglyphs', "Egyptian Hieroglyphs"), direction: localize('atrScripts.hieroglyphsDirection', "Right to left, left to right or top to bottom") });
+	script({ code: 'Egyp', name: localize('atrScripts.hieroglyphs', "Egyptian Hieroglyphs"), direction: anyDirection });
 	// The cursive forms of Egyptian writing, in the order they arose, by the names of ISO 15924 (Egyh, Egyd)
 	script({ code: 'Egyh', name: localize('atrScripts.hieratic', "Egyptian Hieratic"), direction: rightToLeft, hint: localize('atrScripts.hieraticHint', "The cursive form of the hieroglyphs, written with a reed brush on papyrus and ostraca; in its earliest texts also in columns, top to bottom") });
 	script({ code: 'Egyd', name: localize('atrScripts.demotic', "Egyptian Demotic"), direction: rightToLeft, hint: localize('atrScripts.demoticHint', "A later and more cursive script, which grew out of Hieratic from the 7th century BCE, the script of the middle text of the Rosetta Stone") });
