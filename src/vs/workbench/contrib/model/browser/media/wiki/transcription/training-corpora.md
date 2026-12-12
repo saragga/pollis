@@ -44,11 +44,11 @@ TRIDIS (Tria Digita Scribunt) gathers about 4,000 pages of documentary manuscrip
 
 ## Himanis and HOME-Alcar, Two Corpora of Medieval Charters
 
-[HIMANIS Guérin](https://doi.org/10.5281/zenodo.5535306) aligns 30,015 lines of 1,217 images of the registers of the French royal chancery with the text of Paul Guérin's edition of their acts about Poitou, published between 1881 and 1919 and corrected for its abbreviations in the HIMANIS project. [HOME-Alcar](https://doi.org/10.5281/zenodo.5600884) (Aligned and Annotated Cartularies) aligns the scholarly editions of 17 cartularies of the 12th to the 14th century, books copying charters and legal acts, with their images, and marks their names of persons and places. Both transcribe as their editions print: abbreviations expanded, punctuation modern, and words the editor supplies in square brackets. Teklia trained its PyLaia model Himanis on both, and publishes their lines, scaled to 128 rows, as [Teklia/Himanis-line](https://huggingface.co/datasets/Teklia/Himanis-line) and [Teklia/HOME-Alcar-line](https://huggingface.co/datasets/Teklia/HOME-Alcar-line) on Hugging Face.
+HIMANIS Guérin aligns 30,015 lines of 1,217 images of the registers of the French royal chancery with the text of Paul Guérin's edition of their acts about Poitou, published between 1881 and 1919 and corrected for its abbreviations in the HIMANIS project ([Stutzmann et al. (2021)](#ref-SHKMH2021a)). That project indexes the text of the chancery's registers of 1302 to 1483, kept at the Archives nationales ([Stutzmann, Moufflet and Hamel (2017)](#ref-SMH2017a)). HOME-Alcar (Aligned and Annotated Cartularies) ([Stutzmann, Torres Aguilar and Chaffenet (2021)](#ref-STC2021a)) aligns the scholarly editions of 17 cartularies of the 12th to the 14th century, books copying charters and legal acts, with their images, and marks their names of persons and places. Both transcribe as their editions print: abbreviations expanded, punctuation modern, and words the editor supplies in square brackets. Teklia trained its PyLaia model Himanis on both, and publishes their lines, scaled to 128 rows, as [Teklia/Himanis-line](https://huggingface.co/datasets/Teklia/Himanis-line) and [Teklia/HOME-Alcar-line](https://huggingface.co/datasets/Teklia/HOME-Alcar-line) on Hugging Face.
 
 ## Teklia's Line Datasets
 
-Teklia publishes on Hugging Face the lines each of its PyLaia models was trained on, split into training, validation and test lines, each line scaled to 128 rows: documents of the 19th and 20th centuries in French (the minutes of the council of Belfort, letters of the First World War, the census of Paris), Norwegian (NorHand, three versions), German (Austrian newspapers printed in Fraktur, with no test set) and Catalan (the marriage licences of the Cathedral of Barcelona), and modern handwriting in English (IAM), French (RIMES) and Chinese (CASIA-HWDB2). Each card names the corpus its lines come from. The lines serve to train and test a model that reads lines, not one that finds them on a page, and a few keep conventions of their own: Esposalles's text is written as its characters separated by spaces, with `<space>` between words, and IAM's with a space before each mark of punctuation, which is undone before a model is fine-tuned or measured on them.
+Teklia publishes on Hugging Face the lines each of its PyLaia models was trained on, split into training, validation and test lines, each line scaled to 128 rows: documents of the 19th and 20th centuries in French (the minutes of the council of Belfort, [Tarride et al. (2023a)](#ref-TFBMK2023a) and [Tarride et al. (2023b)](#ref-TFBMK2023b); letters of the First World War; the census of Paris, [Constum et al. (2022)](#ref-CKPTC...2022a)), Norwegian (NorHand, three versions, [Beyer and Kåsen (2022)](#ref-BK2022b), [Beyer and Solberg (2023)](#ref-BS2023b) and [Beyer and Solberg (2024)](#ref-BS2024a)), German (Austrian newspapers printed in Fraktur, with no test set, [Muehlberger and Hackl (2019)](#ref-MH2019a)) and Catalan (the marriage licences of the Cathedral of Barcelona, [Romero et al. (2013)](#ref-RFSST...2013a)), and modern handwriting in English (IAM, [Marti and Bunke (2002)](#ref-MB2002a)), French (RIMES, [Grosicki et al. (2024)](#ref-GCGAP...2024a)) and Chinese (CASIA-HWDB2, [Liu et al. (2013)](#ref-LYWW2013a)). Each card names the corpus its lines come from. [Tarride et al. (2024)](#ref-TSGBA...2024a) describe twelve of these models and measure them with and without language models. The lines serve to train and test a model that reads lines, not one that finds them on a page, and a few keep conventions of their own: Esposalles's text is written as its characters separated by spaces, with `<space>` between words, and IAM's with a space before each mark of punctuation, which is undone before a model is fine-tuned or measured on them.
 
 ## The PERO Layout Dataset for Layout Analysis
 
@@ -72,17 +72,47 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 
 ## References
 
-<a id="ref-CCR2021a"></a>Chagué, A., Clérice, T. and Romary, L. (2021). HTR-United : Mutualisons la vérité de terrain ! In *DHNord2021 - Publier, partager, réutiliser les données de la recherche : les data papers et leurs enjeux*, Lille. [hal-03398740](https://hal.science/hal-03398740)
+<a id="ref-BK2022b"></a>Beyer, Y. and Kåsen, A. (2022). NorHand / Dataset for Handwritten Text Recognition in Norwegian. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.6542056](https://doi.org/10.5281/zenodo.6542056)
 
-<a id="ref-CPVCC...2024a"></a>Clérice, T., Pinche, A., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S., O'Connor, P., Haverals, W., Kestemont, M., Vandyck, C. and Kiessling, B. (2024). CATMuS Medieval: A Multilingual Large-Scale Cross-Century Dataset in Latin Script for Handwritten Text Recognition and Beyond. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 174–194. Springer Nature Switzerland. [doi:10.1007/978-3-031-70543-4_11](https://doi.org/10.1007/978-3-031-70543-4_11)
+<a id="ref-BS2023b"></a>Beyer, Y. and Solberg, P. E. (2023). NorHand v3 / Dataset for Handwritten Text Recognition in Norwegian. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.10255840](https://doi.org/10.5281/zenodo.10255840)
+
+<a id="ref-BS2024a"></a>Beyer, Y. and Solberg, P. E. (2024). NorHand v2 / Dataset for Handwritten Text Recognition in Norwegian. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.10555698](https://doi.org/10.5281/zenodo.10555698)
+
+<a id="ref-CCR2021a"></a>Chagué, A., Clérice, T. and Romary, L. (2021). HTR-United : Mutualisons la vérité de terrain ! In *DHNord2021 - Publier, partager, réutiliser les données de la recherche : les data papers et leurs enjeux*, Lille. [hal-03398740](https://hal.science/hal-03398740)
 
 <a id="ref-CK2026a"></a>Clérice, T. and Kiessling, B. (2026). ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition. Test set with its transcriptions, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.19884972](https://doi.org/10.5281/zenodo.19884972)
 
+<a id="ref-CPVCC...2024a"></a>Clérice, T., Pinche, A., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S., O'Connor, P., Haverals, W., Kestemont, M., Vandyck, C. and Kiessling, B. (2024). CATMuS Medieval: A Multilingual Large-Scale Cross-Century Dataset in Latin Script for Handwritten Text Recognition and Beyond. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 174–194. Springer Nature Switzerland. [doi:10.1007/978-3-031-70543-4_11](https://doi.org/10.1007/978-3-031-70543-4_11)
+
+<a id="ref-CKPTC...2022a"></a>Constum, T., Kempf, N., Paquet, T., Tranouez, P., Chatelain, C., Brée, S. and Merveille, F. (2022). Recognition and Information Extraction in Historical Handwritten Tables: Toward Understanding Early 20th Century Paris Census. In *Document Analysis Systems*, Lecture Notes in Computer Science, 143–157. Springer International Publishing. [doi:10.1007/978-3-031-06555-2_10](https://doi.org/10.1007/978-3-031-06555-2_10)
+
+<a id="ref-GCGAP...2024a"></a>Grosicki, E., Carré, M., Geoffrois, E., Augustin, E., Preteux, F. and Messina, R. (2024). RIMES, complete. Dataset, CC BY-NC 4.0. Zenodo. [doi:10.5281/zenodo.10812725](https://doi.org/10.5281/zenodo.10812725)
+
 <a id="ref-KH2021b"></a>Kodym, O. and Hradiš, M. (2021). PERO layout dataset. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.19184850](https://doi.org/10.5281/zenodo.19184850)
+
+<a id="ref-LYWW2013a"></a>Liu, C.-L., Yin, F., Wang, D.-H. and Wang, Q.-F. (2013). Online and offline handwritten Chinese character recognition: Benchmarking on new databases. *Pattern Recognition* 46(1), 155–162. [doi:10.1016/j.patcog.2012.06.021](https://doi.org/10.1016/j.patcog.2012.06.021)
+
+<a id="ref-MB2002a"></a>Marti, U.-V. and Bunke, H. (2002). The IAM-database: an English sentence database for offline handwriting recognition. *International Journal on Document Analysis and Recognition* 5(1), 39–46. [doi:10.1007/s100320200071](https://doi.org/10.1007/s100320200071)
 
 <a id="ref-MHCCC...2026a"></a>Moins, T., Hensley, B., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Kapitan, K. A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA: A Curriculum-Based Vision-Language Framework for Multilingual Medieval Handwritten Text Recognition. In *8th International Workshop on Historical Document Imaging and Processing (HIP’26)*, Wien. [hal-05744493](https://enc.hal.science/hal-05744493)
 
+<a id="ref-MH2019a"></a>Muehlberger, G. and Hackl, G. (2019). NewsEye / READ OCR training dataset from Austrian Newspapers (19th C.). Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.3387369](https://doi.org/10.5281/zenodo.3387369)
+
 <a id="ref-NDL2022a"></a>National Diet Library (2022). Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials). Dataset, Public Domain Mark. [github.com/ndl-lab/pdmocrdataset-part1](https://github.com/ndl-lab/pdmocrdataset-part1)
+
+<a id="ref-RFSST...2013a"></a>Romero, V., Fornés, A., Serrano, N., Sánchez, J. A., Toselli, A. H., Frinken, V., Vidal, E. and Lladós, J. (2013). The ESPOSALLES database: An ancient marriage license corpus for off-line handwriting recognition. *Pattern Recognition* 46(6), 1658–1669. [doi:10.1016/j.patcog.2012.11.024](https://doi.org/10.1016/j.patcog.2012.11.024)
+
+<a id="ref-SHKMH2021a"></a>Stutzmann, D., Hamel, S., Kernier, I. de, Mühlberger, G. and Hackl, G. (2021). HIMANIS Guérin. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.5535306](https://doi.org/10.5281/zenodo.5535306)
+
+<a id="ref-SMH2017a"></a>Stutzmann, D., Moufflet, J.-F. and Hamel, S. (2017). La recherche en plein texte dans les sources manuscrites médiévales : enjeux et perspectives du projet HIMANIS pour l’édition électronique. *Médiévales* 73, 67–96. [doi:10.4000/medievales.8198](https://doi.org/10.4000/medievales.8198)
+
+<a id="ref-STC2021a"></a>Stutzmann, D., Torres Aguilar, S. and Chaffenet, P. (2021). HOME-Alcar: Aligned and Annotated Cartularies. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.5600884](https://doi.org/10.5281/zenodo.5600884)
+
+<a id="ref-TFBMK2023a"></a>Tarride, S., Faine, T., Boillet, M., Mouchère, H. and Kermorvant, C. (2023a). Handwritten Text Recognition from Crowdsourced Annotations. In *Proceedings of the 7th International Workshop on Historical Document Imaging and Processing*, 1–6. ACM. [doi:10.1145/3604951.3605517](https://doi.org/10.1145/3604951.3605517)
+
+<a id="ref-TFBMK2023b"></a>Tarride, S., Faine, T., Boillet, M., Mouchère, H. and Kermorvant, C. (2023b). The Belfort dataset: Handwritten Text Recognition from Crowdsourced Annotations. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.8041668](https://doi.org/10.5281/zenodo.8041668)
+
+<a id="ref-TSGBA...2024a"></a>Tarride, S., Schneider, Y., Generali-Lince, M., Boillet, M., Abadie, B. and Kermorvant, C. (2024). Improving Automatic Text Recognition with Language Models in the PyLaia Open-Source Library. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 387–404. Springer Nature Switzerland. [doi:10.1007/978-3-031-70549-6_23](https://doi.org/10.1007/978-3-031-70549-6_23)
 
 <a id="ref-TO2018a"></a>Tesseract OCR (2018). langdata_lstm: Data Used for LSTM Model Training. Dataset, Apache License 2.0. GitHub. [github.com/tesseract-ocr/langdata_lstm](https://github.com/tesseract-ocr/langdata_lstm)
 

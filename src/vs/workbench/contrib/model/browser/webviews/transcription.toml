@@ -127,6 +127,9 @@ key = "LLCCL...2023a"
 key = "Tor2024a"
 
 [[references]]
+key = "TSGBA...2024a"
+
+[[references]]
 separator = true
 label = "Datasets"
 
@@ -140,10 +143,52 @@ key = "CK2026a"
 key = "Tor2025a"
 
 [[references]]
+key = "SHKMH2021a"
+
+[[references]]
+key = "SMH2017a"
+
+[[references]]
+key = "STC2021a"
+
+[[references]]
 key = "KH2021b"
 
 [[references]]
 key = "NDL2022a"
+
+[[references]]
+key = "TFBMK2023a"
+
+[[references]]
+key = "TFBMK2023b"
+
+[[references]]
+key = "LYWW2013a"
+
+[[references]]
+key = "RFSST...2013a"
+
+[[references]]
+key = "MB2002a"
+
+[[references]]
+key = "MH2019a"
+
+[[references]]
+key = "BK2022b"
+
+[[references]]
+key = "BS2023b"
+
+[[references]]
+key = "BS2024a"
+
+[[references]]
+key = "CKPTC...2022a"
+
+[[references]]
+key = "GCGAP...2024a"
 
 [[references]]
 key = "CCR2021a"
