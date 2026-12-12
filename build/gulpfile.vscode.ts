@@ -125,6 +125,7 @@ const vscodeResourceIncludes = [
 	// The schema of the Dataset Catalog of Manage Challenge Datasets
 	'out-build/vs/workbench/contrib/compose/browser/media/forecastingCatalogue.toml',
 	'out-build/vs/workbench/contrib/compose/browser/media/methods/**/*.{ipynb,jl,toml,csv,md,tex,bib,png,jpg}',
+	'out-build/vs/workbench/contrib/explore/browser/media/famousDocuments/*.jpg',
 	'out-build/vs/workbench/contrib/compose/browser/media/correctness/**/*.{ipynb,jl,dat}',
 	'out-build/vs/workbench/contrib/compose/browser/media/reports/*.{md,jl}',
 	'out-build/vs/workbench/contrib/compose/browser/media/practice/**/*.{toml,jl}',

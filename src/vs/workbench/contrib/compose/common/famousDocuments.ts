@@ -12,7 +12,7 @@
 export const FAMOUS_DOCUMENTS_COMMAND_ID = '_pollis.atr.famousDocuments';
 
 /**
- * The pages of the famous documents as a Julia artifact, archived on the release documents-3 of Seshat.jl's repository: a
+ * The pages of the famous documents as a Julia artifact, archived on the release documents-4 of Seshat.jl's repository: a
  * folder for each document, by the name of its folder in data/examples (`example_inputs.page`), and NOTICE.md, where each
  * page was published and its licence. Transcribe a Document unpacks it once among the artifacts of the Julia depot and copies
  * a document's pages from there; the pages of a document it does not hold, whose images may not be published again, are
@@ -27,11 +27,11 @@ export const FAMOUS_DOCUMENT_PAGES: {
 	/** The documents whose pages it holds, by their ids. */
 	readonly documents: readonly string[];
 } = {
-	treeSha1: 'a644e58ebb13061175b9760ddbc266e1709087f0',
-	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-3/famous-documents.tar.gz',
-	sha256: '0df69f8d733a0138e8a6bed77db90a3b385ee2768af85a242d3ef2aada19c170',
+	treeSha1: 'e7fa5465bf973380731465cead61eb8d9b0561b7',
+	url: 'https://github.com/Trumpingtons/Seshat.jl/releases/download/documents-4/famous-documents.tar.gz',
+	sha256: 'a978bd0bc6ed7adee297b3dc7f49caa446487f7c2c5a1f6580c1c6f0d61c94f3',
 	documents: [
-		'guodian', 'rosetta', 'isaiah', 'gandhara', 'bakhshali', 'sinaiticus', 'birmingham', 'sanaa', 'diamondSutra', 'domesday', 'genji', 'magnaCarta', 'dante', 'decameron', 'berry', 'gutenberg', 'rubaiyat', 'arundel', 'gulistan', 'khamriyya', 'palladio', 'handD', 'firstFolio', 'principia',
+		'guodian', 'rosetta', 'isaiah', 'gandhara', 'bakhshali', 'sinaiticus', 'birmingham', 'sanaa', 'diamondSutra', 'domesday', 'genji', 'magnaCarta', 'dante', 'decameron', 'berry', 'gulistan', 'gutenberg', 'rubaiyat', 'arundel', 'khamriyya', 'palladio', 'handD', 'firstFolio', 'principia',
 	],
 };
 
@@ -71,7 +71,10 @@ export interface IFamousDocument {
 	readonly example_pages: readonly IExamplePage[] | null;
 	/** The values the Transcribe a Document page opens with for it, by the ids of its inputs: its pages, source, licence, language... */
 	readonly example_inputs: Readonly<Record<string, string>> | null;
-	/** A small image of a page Seshat.jl read, by its address, shown beside the document; null when none was read. */
+	/**
+	 * A small image of a page Seshat.jl read, at its source, by its address; null when none was read. The page shows Pollis's own,
+	 * made from the document's first page, for the documents whose pages are in FAMOUS_DOCUMENT_PAGES, and this one for the others.
+	 */
 	readonly thumbnail: string | null;
 	/** A word on a value, by the name of its column. */
 	readonly notes: Readonly<Record<string, string>>;
@@ -518,6 +521,27 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
+		// Wikipedia's page on the Gulistan; Prince Baysunghur's Gulistan, the Chester Beatty Library's Per 119, whose first page on
+		// Wikimedia Commons the readings used; the Gulistan's preface on Persian Wikisource
+		id: 'gulistan', name: 'Saadi Gulistan', url: 'https://en.wikipedia.org/wiki/Gulistan_(book)', date: '1427', year: 1427, held_by: 'Chester Beatty Library, Dublin', shelfmark: 'Per 119',
+		material: 'Paper', writing: ['Handwritten'], scripts: ['Arabic'], languages: ['Persian'],
+		images_url: 'https://commons.wikimedia.org/wiki/File:First_Page_of_the_Baysunghur%27s_Gulistan_(CBL_Per119.10f.1.v).jpg', images_licence: 'Public domain', complete_url: 'https://viewer.cbl.ie/viewer/image/Per_119/10/',
+		transcription: 'The Gulistan in Saadi\'s Collected Works, on Persian Wikisource', transcription_url: 'https://fa.wikisource.org/wiki/%DA%A9%D9%84%DB%8C%D8%A7%D8%AA_%D8%B3%D8%B9%D8%AF%DB%8C/%DA%AF%D9%84%D8%B3%D8%AA%D8%A7%D9%86/%D8%AF%DB%8C%D8%A8%D8%A7%DA%86%D9%87',
+		about: 'The Rose Garden of Saadi Shirazi (1210\u20131291/92), of 1258: stories and maxims in prose and verse. This copy was written in nasta\'liq by Ja\'far Tabrizi at Herat in 1427 for the Timurid prince Baysunghur, with paintings; its first page opens the preface under an illuminated headpiece',
+		example_pages: [{ file: 'Gulistan_Baysunghur_f1v.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/7/71/First_Page_of_the_Baysunghur%27s_Gulistan_%28CBL_Per119.10f.1.v%29.jpg', sha1: '3422348e34b0be97647813ad4f5519cd282f3a40' }],
+		example_inputs: {
+			page: 'gulistan_baysunghur', imageSource: 'Dublin, Chester Beatty Library, Per 119, Prince Baysunghur\'s Gulistan: folio 1 verso, the beginning of the preface, digitised by the Chester Beatty Library', sourceLink: 'https://commons.wikimedia.org/wiki/File:First_Page_of_the_Baysunghur%27s_Gulistan_(CBL_Per119.10f.1.v).jpg', licence: 'pdm', language: 'und', script: 'arabic', direction: 'rtl', period: '1427', material: 'paper', benchmark: 'no',
+			// The lines found by PP-OCRv6_medium_det and read by PP-OCRv6 [Medium], the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'ppocr',
+		},
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/First_Page_of_the_Baysunghur%27s_Gulistan_%28CBL_Per119.10f.1.v%29.jpg/250px-First_Page_of_the_Baysunghur%27s_Gulistan_%28CBL_Per119.10f.1.v%29.jpg',
+		notes: {
+			date: 'Herat, 830 AH, 1427 CE; Saadi wrote the Gulistan in 1258',
+			images_url: 'The Chester Beatty Library\'s image of the first page, on Wikimedia Commons; the whole manuscript in the Chester Beatty Library\'s viewer',
+			transcription: 'The preface of the Gulistan, not line by line of this copy',
+		},
+	},
+	{
 		// Wikipedia's page on the Gutenberg Bible; the Staatsbibliothek zu Berlin's image of the beginning of Genesis in its copy,
 		// on Wikimedia Commons, which the readings used; the Clementine Vulgate on Latin Wikisource
 		id: 'gutenberg', name: 'Gutenberg Bible', url: 'https://en.wikipedia.org/wiki/Gutenberg_Bible', date: 'c. 1454\u20131455', year: 1455, held_by: 'Staatsbibliothek zu Berlin', shelfmark: null,
@@ -584,27 +608,6 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
-		// Wikipedia's page on the Gulistan; the Walters Art Museum's W.617, a copy of Saadi's Collected Works, whose incipit of the Gulistan on
-		// Wikimedia Commons the readings used; the Gulistan's preface on Persian Wikisource
-		id: 'gulistan', name: 'Saadi Gulistan', url: 'https://en.wikipedia.org/wiki/Gulistan_(book)', date: '1527', year: 1527, held_by: 'Walters Art Museum, Baltimore', shelfmark: 'W.617',
-		material: 'Paper', writing: ['Handwritten'], scripts: ['Arabic'], languages: ['Persian'],
-		images_url: 'https://commons.wikimedia.org/wiki/File:Sa\'di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg', images_licence: 'Public domain', complete_url: 'https://manuscripts.thewalters.org/viewer.php?id=W.617',
-		transcription: 'The Gulistan in Saadi\'s Collected Works, on Persian Wikisource', transcription_url: 'https://fa.wikisource.org/wiki/%DA%A9%D9%84%DB%8C%D8%A7%D8%AA_%D8%B3%D8%B9%D8%AF%DB%8C/%DA%AF%D9%84%D8%B3%D8%AA%D8%A7%D9%86/%D8%AF%DB%8C%D8%A8%D8%A7%DA%86%D9%87',
-		about: 'The Rose Garden of Saadi Shirazi (1210\u20131291/92), of 1258: stories and maxims in prose and verse. This copy of his Collected Works was made in 1527; its Gulistan opens under an illuminated headpiece, with more text written diagonally in the margin',
-		example_pages: [{ file: 'Walters_W617_Gulistan_incipit.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/c/cb/Sa%27di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg', sha1: '10e5e255face5d344618632619bf59f08505db17' }],
-		example_inputs: {
-			page: 'gulistan_walters_w617', imageSource: 'Baltimore, Walters Art Museum, W.617, Saadi\'s Collected Works: the incipit of the Gulistan, digitised by the Walters Art Museum', sourceLink: 'https://commons.wikimedia.org/wiki/File:Sa\'di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg', licence: 'pdm', language: 'und', script: 'arabic', direction: 'rtl', period: '1527', material: 'paper', benchmark: 'no',
-			// The lines found by BLLA and read by PP-OCRv6 [Medium], the readings of the lowest error rate
-			segmenter: 'default', recogniser: 'ppocr',
-		},
-		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Sa%27di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg/250px-Sa%27di_-_Illuminated_Incipit_of_Kitab-i_Gulistan_-_Walters_W61732B_-_Full_Page.jpg',
-		notes: {
-			date: '934 AH, 1527 CE, as the Walters Art Museum dates it',
-			images_url: 'The Walters Art Museum gives its images to the public domain; the whole manuscript is on Wikimedia Commons',
-			transcription: 'The preface of the Gulistan, not line by line of this copy',
-		},
-	},
-	{
 		// Wikipedia's page on Ibn al-Farid; the Bibliotheque nationale de France's Arabe 3150, whose view of the Khamriyya on Wikimedia
 		// Commons the readings used; the Khamriyya on Arabic Wikisource
 		id: 'khamriyya', name: 'Ibn al-F\u0101ri\u1e0d Khamriyya', url: 'https://en.wikipedia.org/wiki/Ibn_al-Farid', date: '16th century', year: 1550, held_by: 'Biblioth\u00e8que nationale de France, Paris', shelfmark: 'Arabe 3150',
@@ -625,22 +628,22 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
-		// Wikipedia's page on the treatise; a copy of the edition of 1570 on the Internet Archive, whose page 13 the readings used;
+		// Wikipedia's page on the treatise; a copy of the edition of 1570 on the Internet Archive, whose page 18 of book 2 the readings used;
 		// the edition of 1790 on Italian Wikisource
 		id: 'palladio', name: 'Palladio I quattro libri dell\'architettura', url: 'https://en.wikipedia.org/wiki/I_quattro_libri_dell%27architettura', date: '1570', year: 1570, held_by: null, shelfmark: null,
 		material: 'Paper', writing: ['Printed'], scripts: ['Latin'], languages: ['Italian'],
 		images_url: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura', images_licence: null, complete_url: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura',
 		transcription: 'The edition of 1790, on Italian Wikisource', transcription_url: 'https://it.wikisource.org/wiki/I_quattro_libri_dell%27architettura_(1790)',
 		about: 'Andrea Palladio\'s treatise on architecture in four books, printed in Venice by Domenico de\' Franceschi in 1570, with woodcuts of his buildings and of those of antiquity',
-		example_pages: [{ file: 'Palladio_1570_p13.jpg', url: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n10.jpg', sha1: '4fa625e06ab9881f67d9743c14830fb14edf5bbc' }],
+		example_pages: [{ file: 'Palladio_1570_book2_p18.jpg', url: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n81.jpg', sha1: '028e5991654db4e62c4c47f1bd17258d6505ebf1' }],
 		example_inputs: {
-			page: 'palladio_quattro_libri', imageSource: 'Andrea Palladio, I quattro libri dell\'architettura, Venice, Domenico de\' Franceschi, 1570: book 1, page 13, from the Biblioteca digital SEdHC on the Internet Archive',
+			page: 'palladio_quattro_libri', imageSource: 'Andrea Palladio, I quattro libri dell\'architettura, Venice, Domenico de\' Franceschi, 1570: book 2, page 18, on the Rotonda, the villa of Paolo Almerico near Vicenza, from the Biblioteca digital SEdHC on the Internet Archive',
 			sourceLink: 'https://archive.org/details/1570-palladio.-i-quattro-libri-dellarquitettura', licence: 'unknown', language: 'it', script: 'roman',
 			direction: 'ltr', period: '1570', material: 'paper', benchmark: 'no',
 			// The lines found by BLLA and read by CATMuS-Print [Large], the readings of the lowest error rate
 			segmenter: 'default', recogniser: 'catmusPrint',
 		},
-		thumbnail: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n10_w250.jpg',
+		thumbnail: 'https://archive.org/download/1570-palladio.-i-quattro-libri-dellarquitettura/page/n81_w250.jpg',
 		notes: {
 			held_by: 'A printed book, of which many copies survive',
 			images_url: 'A copy of the edition of 1570, from the Biblioteca digital of the Sociedad Espa\u00f1ola de Historia de la Construcci\u00f3n, on the Internet Archive',
@@ -672,40 +675,45 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		},
 	},
 	{
-		// The Bodleian First Folio, whose image of the first page of The Tempest and whose transcription the readings used
-		id: 'firstFolio', name: 'Shakespeare\'s First Folio', url: 'https://firstfolio.bodleian.ox.ac.uk/', date: '1623', year: 1623, held_by: 'Bodleian Library, Oxford', shelfmark: 'Arch. G c.7',
+		// Wikipedia's page on the First Folio; Miami University Libraries' copy, whose first page of The Tempest on Wikimedia Commons the
+		// readings used; the Internet Shakespeare Editions' transcription of the First Folio's Tempest, line by line
+		id: 'firstFolio', name: 'Shakespeare\'s First Folio', url: 'https://en.wikipedia.org/wiki/First_Folio', date: '1623', year: 1623, held_by: 'Miami University Libraries, Oxford, Ohio', shelfmark: null,
 		material: 'Paper', writing: ['Printed'], scripts: ['Latin'], languages: ['English'],
-		images_url: 'https://firstfolio.bodleian.ox.ac.uk/', images_licence: 'CC BY 3.0', complete_url: 'https://firstfolio.bodleian.ox.ac.uk/',
-		transcription: 'The Bodleian First Folio\'s transcription, page by page, in TEI XML (CC BY 3.0)', transcription_url: 'https://firstfolio.bodleian.ox.ac.uk/',
+		images_url: 'https://commons.wikimedia.org/wiki/File:First_Folio-_The_Tempest,_p._1_(22596323380).jpg', images_licence: 'No known copyright restrictions', complete_url: 'https://firstfolio.bodleian.ox.ac.uk/',
+		transcription: 'The Internet Shakespeare Editions\' transcription of the First Folio\'s Tempest, line by line', transcription_url: 'https://internetshakespeare.uvic.ca/doc/Tmp_F1/complete/index.html',
 		about: 'The first collected edition of Shakespeare\'s plays, 36 of them, 18 printed for the first time',
-		example_pages: [{ file: 'First_Folio_Tempest_p1.jpg', url: 'https://iiif.bodleian.ox.ac.uk/iiif/image/4e984e4e-d968-4b2a-8fc8-99524986eaab/full/2400,/0/default.jpg', sha1: '027eff4e091fc955fd3dc6694915d1b04d0d6798' }],
+		example_pages: [{ file: 'First_Folio_Tempest_p1_Miami.jpg', url: 'https://upload.wikimedia.org/wikipedia/commons/2/2d/First_Folio-_The_Tempest%2C_p._1_%2822596323380%29.jpg', sha1: 'ef57247232541ceaf93f4767585678976f33d3ce' }],
 		example_inputs: {
-			page: 'first_folio', imageSource: 'Oxford, Bodleian Library, Arch. G c.7, Shakespeare\'s First Folio: the first page of The Tempest, digitised by the Bodleian Libraries',
-			sourceLink: 'https://firstfolio.bodleian.ox.ac.uk/', licence: 'ccby', language: 'en', script: 'roman',
+			page: 'first_folio', imageSource: 'Oxford, Ohio, Miami University Libraries, Shakespeare\'s First Folio: the first page of The Tempest, digitised by Miami University Libraries',
+			sourceLink: 'https://commons.wikimedia.org/wiki/File:First_Folio-_The_Tempest,_p._1_(22596323380).jpg', licence: 'other', licenceOther: 'No known copyright restrictions', language: 'en', script: 'roman',
 			direction: 'ltr', period: '1623', material: 'paper', benchmark: 'no',
 			// The lines found by PP-OCRv6_medium_det and read by CATMuS-Print [Large], the readings of the lowest error rate
 			segmenter: 'paddle', recogniser: 'catmusPrint',
 		},
-		thumbnail: 'https://iiif.bodleian.ox.ac.uk/iiif/image/4e984e4e-d968-4b2a-8fc8-99524986eaab/full/250,/0/default.jpg',
-		notes: { held_by: 'The Bodleian\'s copy, one of those that survive' },
+		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/First_Folio-_The_Tempest%2C_p._1_%2822596323380%29.jpg/250px-First_Folio-_The_Tempest%2C_p._1_%2822596323380%29.jpg',
+		notes: {
+			held_by: 'Miami University\'s copy, one of those that survive',
+			images_url: 'Miami University Libraries\' image of the page, on Wikimedia Commons',
+			complete_url: 'The Bodleian Library\'s copy, whole, in its digital facsimile',
+		},
 	},
 	{
-		// Newton's annotated copy, in the Cambridge Digital Library, whose image of page 6 the readings used; the text of the first
+		// Newton's annotated copy, in the Cambridge Digital Library, whose image of page 27 the readings used; the text of the first
 		// edition transcribed by the Text Creation Partnership (EEBO-TCP A52251)
 		id: 'principia', name: 'Principia Mathematica', url: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', date: '1687', year: 1687, held_by: 'Cambridge University Library', shelfmark: 'Adv.b.39.1',
 		material: 'Paper', writing: ['Printed', 'Handwritten'], scripts: ['Latin'], languages: ['Latin'],
 		images_url: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', images_licence: 'CC BY-NC 4.0', complete_url: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001',
 		transcription: 'The text of the first edition, transcribed by the Text Creation Partnership, EEBO-TCP A52251 (CC0)', transcription_url: 'https://github.com/textcreationpartnership/A52251',
 		about: 'Newton\'s own copy of the first edition of the Philosophiae Naturalis Principia Mathematica, with his handwritten corrections in the margins',
-		example_pages: [{ file: 'Principia_Adv_b_39_1_p6.jpg', url: 'https://images.lib.cam.ac.uk/iiif/PR-ADV-B-00039-00001-000-00034.jp2/full/2400,/0/default.jpg', sha1: '0fcc41a63682b92991903f9cfcc9a0f399d4c904' }],
+		example_pages: [{ file: 'Principia_Adv_b_39_1_p27.jpg', url: 'https://images.lib.cam.ac.uk/iiif/PR-ADV-B-00039-00001-000-00077.jp2/full/2400,/0/default.jpg', sha1: '0220bf80614b85a4dfe663ea25160cd15d6a63fa' }],
 		example_inputs: {
-			page: 'principia_newton_copy', imageSource: 'Cambridge University Library, Adv.b.39.1, Newton\'s copy of the Principia (1687): page 6, digitised by Cambridge University Library',
+			page: 'principia_newton_copy', imageSource: 'Cambridge University Library, Adv.b.39.1, Newton\'s copy of the Principia (1687): page 27, Book I, Lemmas II and III, digitised by Cambridge University Library',
 			sourceLink: 'https://cudl.lib.cam.ac.uk/view/PR-ADV-B-00039-00001', licence: 'ccbync', language: 'la', script: 'roman',
 			direction: 'ltr', period: '1687', material: 'paper', benchmark: 'no',
-			// The lines found by BLLA and read by CATMuS-Print [Large], the readings of the lowest error rate
-			segmenter: 'default', recogniser: 'catmusPrint',
+			// The lines found by PP-OCRv6_medium_det and read by CATMuS-Print [Large], the readings of the lowest error rate
+			segmenter: 'paddle', recogniser: 'catmusPrint',
 		},
-		thumbnail: 'https://images.lib.cam.ac.uk/iiif/PR-ADV-B-00039-00001-000-00034.jp2/full/250,/0/default.jpg',
+		thumbnail: 'https://images.lib.cam.ac.uk/iiif/PR-ADV-B-00039-00001-000-00077.jp2/full/250,/0/default.jpg',
 		notes: { transcription: 'The printed text, without Newton\'s notes' },
 	},
 ];
@@ -955,33 +963,33 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		cer_min: null, cer_max: null,
 		note: 'No open transcription to measure the readings against: no error rate. Turned over, Leonardo\'s mirror writing reads from left to right, as Transcribe a Document turns it with Mirror Writing; CATMuS Medieval reads the most letters, many words whole, as il quale serue and dachalafatare in qualunche parte deluiaggo',
 	})),
-	// Palladio's I quattro libri: page 13 of the edition of 1570 on the Internet Archive, read by CATMuS-Print [Large] and
-	// Tesseract's Italian (ita) and old Italian (ita_old); each reading matched to the passage of book 1, chapter 9, of the
+	// Palladio's I quattro libri: page 18 of book 2 of the edition of 1570 on the Internet Archive, read by CATMuS-Print [Large] and
+	// Tesseract's Italian (ita) and old Italian (ita_old); each reading matched to the passage of book 2, chapter 3, of the
 	// edition of 1790 on Italian Wikisource closest to it
 	...[
-		{ id: 'palladioBlla', segmentation: 'BLLA', lines_found: 25, readings: 21, letters: 1114, cer_min: 5.7, cer_max: 12.5 },
-		{ id: 'palladioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 30, readings: 21, letters: 1114, cer_min: 5.7, cer_max: 12.7 },
+		{ id: 'palladioBlla', segmentation: 'BLLA', lines_found: 21, readings: 19, letters: 1378, cer_min: 3, cer_max: 7.8 },
+		{ id: 'palladioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 21, readings: 19, letters: 1379, cer_min: 3, cer_max: 8.1 },
 	].map(reading => ({
 		...reading,
 		document: 'palladio',
-		part: 'Book 1, chapter 9, on walls',
+		part: 'Book 2, page 18, on the Rotonda',
 		image: 'As taken',
 		recognition: 'CATMuS-Print [Large]; Tesseract: Italian, Old Italian',
-		note: 'Each reading of 8 letters or more matched to the passage of the chapter in the edition of 1790 closest to it, both in capitals, letters only, u and v, i and j counted alike; where the two editions spell differently, a right reading counts as an error. CATMuS-Print [Large] reads best',
+		note: 'Each reading of 8 letters or more matched to the passage on the Rotonda in the edition of 1790 closest to it, both in capitals, letters only, u and v, i and j counted alike; where the two editions spell differently, a right reading counts as an error. CATMuS-Print [Large] reads best',
 	})),
-	// Shakespeare's First Folio: the Bodleian's image of the first page of The Tempest, read by CATMuS-Print [Large] and
-	// Tesseract's English (eng) and Middle English (enm); each reading matched to the passage of the Bodleian's transcription
-	// of the page closest to it
+	// Shakespeare's First Folio: Miami University Libraries' image of the first page of The Tempest, read by CATMuS-Print [Large] and
+	// Tesseract's English (eng) and Middle English (enm); each reading matched to the passage of the Internet Shakespeare Editions'
+	// transcription of the page closest to it
 	...[
-		{ id: 'firstFolioBlla', segmentation: 'BLLA', lines_found: 101, readings: 79, letters: 2465, cer_min: 3.3, cer_max: 26.8 },
-		{ id: 'firstFolioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 119, readings: 83, letters: 2507, cer_min: 1.3, cer_max: 10.1 },
+		{ id: 'firstFolioBlla', segmentation: 'BLLA', lines_found: 102, readings: 83, letters: 2683, cer_min: 2.1, cer_max: 32 },
+		{ id: 'firstFolioPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 102, readings: 84, letters: 2679, cer_min: 0.9, cer_max: 7.3 },
 	].map(reading => ({
 		...reading,
 		document: 'firstFolio',
 		part: 'The Tempest, page 1',
 		image: 'As taken',
 		recognition: 'CATMuS-Print [Large]; Tesseract: English, Middle English',
-		note: 'Each reading of 8 letters or more matched to the passage of the Bodleian\'s transcription of the page closest to it, both in capitals, letters only, u and v, i and j counted alike. CATMuS-Print [Large] reads the page nearly without error, best on the lines PP-OCRv6 Line Detection finds',
+		note: 'Each reading of 8 letters or more matched to the passage of the Internet Shakespeare Editions\' transcription of the page closest to it, both in capitals, letters only, u and v, i and j counted alike. CATMuS-Print [Large] reads the page nearly without error, best on the lines PP-OCRv6 Line Detection finds',
 	})),
 	// Sir Thomas More, Hand D: the facsimile of folio 9 recto on Wikimedia Commons, read by CATMuS Medieval, Tesseract's English
 	// (eng) and Middle English (enm) and TRIDIS v2; each reading matched to the passage of Pollard et al.'s transcription of
@@ -996,19 +1004,19 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		image: 'As taken',
 		note: 'Each reading of 8 letters or more matched to the passage of the transcription closest to it, both in capitals, letters only, u and v, i and j counted alike; the transcription was taken from the Internet Archive\'s text of the book, which has errors of its own. No model Seshat.jl ports was trained on the English secretary hand: the lowest rates are of Tesseract\'s models, which read few lines, and of TRIDIS v2',
 	})),
-	// The Principia: Cambridge University Library's image of page 6 of Newton's copy, read by CATMuS-Print [Large], CATMuS
+	// The Principia: Cambridge University Library's image of page 27 of Newton's copy, read by CATMuS-Print [Large], CATMuS
 	// Medieval and Tesseract's Latin (lat); each reading matched to the passage of the Text Creation Partnership's text of the
 	// page closest to it
 	...[
-		{ id: 'principiaBlla', segmentation: 'BLLA', lines_found: 34, readings: 33, letters: 1692, cer_min: 1.1, cer_max: 5.5 },
-		{ id: 'principiaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 35, readings: 33, letters: 1688, cer_min: 1.1, cer_max: 5.6 },
+		{ id: 'principiaBlla', segmentation: 'BLLA', lines_found: 34, readings: 31, letters: 1042, cer_min: 5.6, cer_max: 21.5 },
+		{ id: 'principiaPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 50, readings: 31, letters: 1031, cer_min: 4.6, cer_max: 15.3 },
 	].map(reading => ({
 		...reading,
 		document: 'principia',
-		part: 'Page 6, the Scholium to the Definitions',
+		part: 'Page 27, Book I, Lemmas II and III: the figures of parallelograms inscribed in a curve and circumscribed about it, whose widths are diminished without end',
 		image: 'As taken',
 		recognition: 'CATMuS-Print [Large]; CATMuS Medieval; Tesseract: Latin',
-		note: 'Each reading of 8 letters or more matched to the passage of the page\'s printed text closest to it, both in capitals, letters only, u and v, i and j, and \u00e6, \u0153 and e counted alike. Newton\'s notes in the margins are not in the text. CATMuS-Print [Large] reads the page nearly without error',
+		note: 'Each reading of 8 letters or more matched to the passage of the page\'s printed text closest to it, both in capitals, letters only, u and v, i and j, and \u00e6, \u0153 and e counted alike. Newton\'s notes in the margins are not in the text; PP-OCRv6 Line Detection finds the letters of the figure as lines of their own, too short to count; the text has gaps where its transcribers could not read the page. CATMuS-Print [Large] reads best, on the lines PP-OCRv6 Line Detection finds',
 	})),
 	// Omar Khayyam's Rubaiyat: Heron-Allen's plate of pages 51 and 52 of MS. Ouseley 140, read by Tesseract's Arabic (ara), Persian (fas) and
 	// Arabic script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the page's four quatrains closest to it
@@ -1036,17 +1044,17 @@ export const DOCUMENT_READINGS: readonly IDocumentReading[] = [
 		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
 		note: 'Each reading of 8 letters or more matched to the passage of the ode closest to it, both written as the skeletons of their letters, without dots or vowels. PP-OCRv6 [Medium] reads the clear naskh of the copy nearly without error; Tesseract\'s models misread about half its letters',
 	})),
-	// Saadi's Gulistan: the Walters Art Museum's incipit of the Gulistan in W.617, read by Tesseract's Arabic (ara), Persian (fas) and Arabic
+	// Saadi's Gulistan: the first page of Prince Baysunghur's Gulistan, Per 119, read by Tesseract's Arabic (ara), Persian (fas) and Arabic
 	// script (script/Arabic) models and by PP-OCRv6 [Medium]; each reading matched to the passage of the Gulistan's preface on Persian Wikisource closest to it
 	...[
-		{ id: 'gulistanBlla', segmentation: 'BLLA', lines_found: 24, readings: 19, letters: 493, cer_min: 10.8, cer_max: 100 },
-		{ id: 'gulistanPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 22, readings: 21, letters: 534, cer_min: 12.5, cer_max: 45.3 },
+		{ id: 'gulistanBlla', segmentation: 'BLLA', lines_found: 35, readings: 25, letters: 762, cer_min: 14.2, cer_max: 100 },
+		{ id: 'gulistanPaddle', segmentation: 'PP-OCRv6 Line Detection', lines_found: 25, readings: 24, letters: 801, cer_min: 12.5, cer_max: 48.1 },
 	].map(reading => ({
 		...reading,
 		document: 'gulistan',
-		part: 'The incipit of the Gulistan, the beginning of its preface',
+		part: 'Folio 1 verso, the beginning of the preface',
 		image: 'As taken',
 		recognition: 'Tesseract: Arabic, Persian, Arabic Script; PP-OCRv6 [Medium]',
-		note: 'Each reading of 8 letters or more matched to the passage of the preface closest to it, both written as the skeletons of their letters, without dots or vowels. The diagonal lines of the margin hold another text, which the preface does not: their readings count as errors. PP-OCRv6 [Medium] reads best',
+		note: 'Each reading of 8 letters or more matched to the passage of the preface closest to it, both written as the skeletons of their letters, without dots or vowels. The words written in the margin are not in the preface: their readings count as errors. PP-OCRv6 [Medium] reads best, on the lines PP-OCRv6 Line Detection finds',
 	})),
 ];

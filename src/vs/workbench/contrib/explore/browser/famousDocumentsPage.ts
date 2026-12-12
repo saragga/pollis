@@ -8,6 +8,7 @@ import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { hashAsync } from '../../../../base/common/hash.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { FileAccess } from '../../../../base/common/network.js';
 import { basename, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { hasKey } from '../../../../base/common/types.js';
@@ -39,6 +40,7 @@ import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcripti
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
+import { asWebviewUri } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
@@ -48,7 +50,8 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // their images and an authoritative transcription are, and what the models Seshat.jl ports read on them; Transcribe a
 // Document copies the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
 // data/examples of the Pollis Cabinet, from the artifact of the famous documents' pages (FAMOUS_DOCUMENT_PAGES), installed
-// in the Julia depot the first time, each checked by its SHA-1 checksum, and opens the Transcribe a Document page on them, its
+// in the Julia depot the first time (the small image of each of those documents is shipped with Pollis, in
+// media/famousDocuments), each checked by its SHA-1 checksum, and opens the Transcribe a Document page on them, its
 // Step 1 filled in: which documents open, and from which images, is Pollis's, not Seshat.jl's. Everything it shows comes from the tables famous_documents and document_readings of PollisATR (the command
 // FAMOUS_DOCUMENTS_COMMAND_ID), which famousDocuments.ts writes. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Famous Documents wiki describes it.
@@ -61,6 +64,19 @@ const ROWS_PAGE = 'famousDocuments';
 
 /** A value no source gives. */
 const DASH = '\u2013';
+
+/**
+ * The folder of the small images shipped with Pollis: for each document whose pages are in the artifact
+ * (FAMOUS_DOCUMENT_PAGES), its first page made 200 pixels high or wide, as `<id>.jpg`.
+ */
+const SMALL_IMAGES = 'vs/workbench/contrib/explore/browser/media/famousDocuments';
+
+/** The small image of a document: Pollis's own, made from its first page, when its pages are in the artifact; else its thumbnail. */
+function smallImage(document: IFamousDocument): string | null {
+	return FAMOUS_DOCUMENT_PAGES.documents.includes(document.id)
+		? asWebviewUri(FileAccess.asFileUri(`${SMALL_IMAGES}/${document.id}.jpg`)).toString(true)
+		: document.thumbnail;
+}
 
 /** The texts of the cells and details, made with `localize` once for all the rows. */
 function rowTexts() {
@@ -115,6 +131,7 @@ function count(value: number | null): string {
 /** A document as a row of the catalogue: its cells, the words Search finds it by, and its details. */
 function documentRow(document: IFamousDocument, readings: readonly IDocumentReading[], text: RowTexts): ICatalogueRow {
 	const note = (column: string) => document.notes[column];
+	const image = smallImage(document);
 	const rates = readings.flatMap(reading => [reading.cer_min, reading.cer_max]).filter((rate): rate is number => rate !== null);
 	const readingLines = readings.map((reading): ICatalogueDetailLine => ({
 		label: text.readingLabel.replace('{0}', reading.image).replace('{1}', reading.segmentation),
@@ -128,9 +145,9 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 		search: [document.name, document.held_by ?? '', document.shelfmark ?? '', document.material ?? '', ...document.writing, ...document.scripts, ...document.languages, document.about].join(' '),
 		cells: {
 			// The page at full size, from the document's pages; without pages of its own, where its images are
-			page: !document.thumbnail ? { text: DASH }
-				: document.example_pages?.length ? { image: document.thumbnail, text: document.name, hint: text.page, action: 'showPage' }
-					: { image: document.thumbnail, text: document.name, hint: text.pageElsewhere, ...(document.images_url ? { url: document.images_url } : {}) },
+			page: !image ? { text: DASH }
+				: document.example_pages?.length ? { image, text: document.name, hint: text.page, action: 'showPage' }
+					: { image, text: document.name, hint: text.pageElsewhere, ...(document.images_url ? { url: document.images_url } : {}) },
 			// Its page at full size, as Page; without pages of its own, its page at its holder or about it
 			name: document.example_pages?.length ? { text: document.name, action: 'showPage', hint: text.page } : { text: document.name, url: document.url },
 			date: { ...textCell(document.date, note('date')), sort: document.year },
@@ -195,7 +212,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 		{
 			title,
 			options: { retainContextWhenHidden: true },
-			contentOptions: { allowScripts: true, localResourceRoots: [] },
+			contentOptions: { allowScripts: true, localResourceRoots: [FileAccess.asFileUri(SMALL_IMAGES)] },
 			extension: undefined,
 		},
 		'pollis.transcription.famousDocuments',
