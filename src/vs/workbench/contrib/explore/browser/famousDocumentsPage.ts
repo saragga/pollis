@@ -67,6 +67,12 @@ const ROWS_PAGE = 'famousDocuments';
 /** A value no source gives. */
 const DASH = '\u2013';
 
+/** The fewest letters a model must have read on a document for its character error rate to count in Lowest and Highest. */
+const MINIMUM_LETTERS = 50;
+
+/** The least share of the letters of the model that read most on a document that another must have read for its rate to count. */
+const MINIMUM_SHARE = 0.25;
+
 /**
  * The folder of the small images shipped with Pollis: for each document whose pages are in the artifact
  * (FAMOUS_DOCUMENT_PAGES), its page of `shown_page` made 200 pixels high or wide, as `<id>.jpg`.
@@ -91,6 +97,7 @@ function rowTexts() {
 		transcription: localize('famousDocuments.transcriptionDetails', "Authoritative Transcription"),
 		open: localize('famousDocuments.open', "Open"),
 		noRate: localize('famousDocuments.noRate', "No character error rate: no open transcription to measure the readings against, or no model Seshat.jl ports reads its script; Expand shows each reading"),
+		tooFewLetters: localize('famousDocuments.tooFewLetters', "No model read 50 letters or more of the page; Expand shows each reading"),
 		noTime: localize('famousDocuments.noTime', "No model Seshat.jl ports reads its script: lines were found, not read"),
 		seconds: localize('famousDocuments.seconds', "{0} s"),
 		modelReading: localize('famousDocuments.modelReading', "{0}: {1} readings, {2} letters, character error rate {3}, read in {4} s"),
@@ -161,7 +168,11 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 	const image = smallImage(document);
 	// Each model's reading of the lines of each reading, with the reading it belongs to
 	const read = readings.flatMap(reading => (reading.models ?? []).map(model => ({ reading, model })));
-	const rated = read.filter(entry => entry.model.cer !== null);
+	// The rates that say something of the page: of models that read at least 50 letters, and a quarter of the letters of the model that read most
+	const measured = read.filter(entry => entry.model.cer !== null);
+	const mostLetters = Math.max(0, ...measured.map(entry => entry.model.letters));
+	const rated = measured.filter(entry => entry.model.letters >= MINIMUM_LETTERS && entry.model.letters >= MINIMUM_SHARE * mostLetters);
+	const noRate = measured.length ? text.tooFewLetters : text.noRate;
 	const opens = !!document.example_pages?.length && !!document.example_inputs?.page;
 	const readingLines = readings.map((reading): ICatalogueDetailLine => ({
 		label: text.readingLabel.replace('{0}', reading.image).replace('{1}', reading.segmentation),
@@ -194,8 +205,8 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 			languages: tagsCell(document.languages, note('languages')),
 			images: document.images_url ? { text: text.open, url: document.images_url, ...(note('images_url') ? { hint: note('images_url') } : {}) } : textCell(null, note('images_url')),
 			complete: document.complete_url ? { text: text.open, url: document.complete_url } : { text: DASH, muted: true, hint: text.noComplete },
-			...extremeCells('lowestRate', 'lowestModel', rated, entry => entry.model.cer ?? 0, Math.min, value => `${value}%`, text.noRate, text),
-			...extremeCells('highestRate', 'highestModel', rated, entry => entry.model.cer ?? 0, Math.max, value => `${value}%`, text.noRate, text),
+			...extremeCells('lowestRate', 'lowestModel', rated, entry => entry.model.cer ?? 0, Math.min, value => `${value}%`, noRate, text),
+			...extremeCells('highestRate', 'highestModel', rated, entry => entry.model.cer ?? 0, Math.max, value => `${value}%`, noRate, text),
 			...extremeCells('fastest', 'fastestModel', read, entry => entry.model.seconds, Math.min, value => text.seconds.replace('{0}', String(value)), text.noTime, text),
 			...extremeCells('slowest', 'slowestModel', read, entry => entry.model.seconds, Math.max, value => text.seconds.replace('{0}', String(value)), text.noTime, text),
 		},
@@ -417,9 +428,9 @@ function pageHtml(rows: number): string {
 			{ id: 'languages', label: localize('famousDocuments.languages', "Languages"), hint: localize('famousDocuments.languagesHint', "The languages of its text"), filter: true },
 			{ id: 'images', label: localize('famousDocuments.images', "Images"), hint: localize('famousDocuments.imagesHint', "Where its images can be seen or downloaded; a dash where none are open to all, the pointer on it saying where they are") },
 			{ id: 'complete', label: localize('famousDocuments.complete', "Complete Document"), hint: localize('famousDocuments.completeHint', "Where the whole document can be perused, page after page, at its holder or in a complete facsimile; a dash where none was found") },
-			{ id: 'lowestRate', label: localize('famousDocuments.lowestRate', "Lowest"), hint: localize('famousDocuments.lowestRateHint', "The lowest character error rate of the models Seshat.jl ports on the page read, measured against its authoritative transcription; the pointer says on which image and lines; a dash where there is none to measure against or no model reads its script"), kind: 'number', group: 'rate' },
+			{ id: 'lowestRate', label: localize('famousDocuments.lowestRate', "Lowest"), hint: localize('famousDocuments.lowestRateHint', "The lowest character error rate of the models Seshat.jl ports on the page read, measured against its authoritative transcription, counting only the models that read 50 letters or more of it and at least a quarter of the letters of the model that read most; the pointer says on which image and lines; a dash where there is none to measure against or no model reads its script"), kind: 'number', group: 'rate' },
 			{ id: 'lowestModel', label: localize('famousDocuments.lowestModel', "Model"), hint: localize('famousDocuments.lowestModelHint', "The recognition model of the lowest character error rate"), filter: true, group: 'rate' },
-			{ id: 'highestRate', label: localize('famousDocuments.highestRate', "Highest"), hint: localize('famousDocuments.highestRateHint', "The highest character error rate of the models Seshat.jl ports on the page read; the pointer says on which image and lines"), kind: 'number', group: 'rate' },
+			{ id: 'highestRate', label: localize('famousDocuments.highestRate', "Highest"), hint: localize('famousDocuments.highestRateHint', "The highest character error rate of the models Seshat.jl ports on the page read, counting only the models that read 50 letters or more of it and at least a quarter of the letters of the model that read most; the pointer says on which image and lines"), kind: 'number', group: 'rate' },
 			{ id: 'highestModel', label: localize('famousDocuments.highestModel', "Model"), hint: localize('famousDocuments.highestModelHint', "The recognition model of the highest character error rate"), group: 'rate' },
 			{ id: 'fastest', label: localize('famousDocuments.fastest', "Fastest"), hint: localize('famousDocuments.fastestHint', "The fewest seconds a recognition model took to read the lines found on the page read, all of them on one Mac, after a first reading that the models' compiling is not counted in; finding the lines not counted; the pointer says on which image and lines"), kind: 'number', group: 'time' },
 			{ id: 'fastestModel', label: localize('famousDocuments.fastestModel', "Model"), hint: localize('famousDocuments.fastestModelHint', "The recognition model that read the lines fastest"), group: 'time' },
