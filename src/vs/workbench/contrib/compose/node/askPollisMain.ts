@@ -1472,7 +1472,8 @@ class AskPollisIndex implements IAskPollisIndex {
 			return {
 				// The rows as the tables were written from famousDocuments.ts, their lists as arrays; the notes and the inputs, kept as JSON, read as a text
 				documents: documents.map(row => ({ ...row, notes: typeof row.notes === 'string' ? JSON.parse(row.notes) : {}, example_pages: typeof row.example_pages === 'string' ? JSON.parse(row.example_pages) : null, example_inputs: typeof row.example_inputs === 'string' ? JSON.parse(row.example_inputs) : null })) as unknown as IFamousDocument[],
-				readings: readings as unknown as IDocumentReading[],
+				// each model's reading, kept as JSON, read as a text
+				readings: readings.map(row => ({ ...row, models: typeof row.models === 'string' ? JSON.parse(row.models) : null })) as unknown as IDocumentReading[],
 			};
 		});
 	}

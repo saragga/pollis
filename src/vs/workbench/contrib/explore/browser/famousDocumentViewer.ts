@@ -20,13 +20,14 @@ const viewers = new Map<string, WebviewInput>();
 
 /**
  * Opens the pages `files` of the folder `folder` in a tab named `title`, on the page `first`, counted from 0, or shows the
- * tab again when it is open.
+ * tab again when it is open, on that page.
  */
 export function openPageViewer(webviewWorkbenchService: IWebviewWorkbenchService, title: string, folder: URI, files: readonly string[], first: number): void {
 	const key = folder.toString();
 	const open = viewers.get(key);
 	if (open && !open.isDisposed()) {
 		webviewWorkbenchService.revealWebview(open, open.group ?? -1, false);
+		open.webview.postMessage({ page: first });
 		return;
 	}
 	const input = webviewWorkbenchService.openWebview(
@@ -125,6 +126,10 @@ function viewerHtml(title: string, pages: readonly { readonly name: string; read
 				else if (event.key === 'ArrowRight') { show(index + 1); event.preventDefault(); }
 				else if (event.key === 'Home') { show(0); event.preventDefault(); }
 				else if (event.key === 'End') { show(data.pages.length - 1); event.preventDefault(); }
+			});
+			// The page asked for when the tab, already open, is shown again
+			window.addEventListener('message', function(event) {
+				if (event.data && typeof event.data.page === 'number') { show(event.data.page); }
 			});
 			show(index);
 		})();

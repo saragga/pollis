@@ -76,6 +76,11 @@ export interface ICatalogueCell {
 	 * clicked. The page's `imgSrc` must allow its address.
 	 */
 	readonly image?: string;
+	/**
+	 * The small images of several pages, `image` the one shown first: arrows under it go from one to the next, with
+	 * the place of the one shown between them; with `action`, its message gives that place in `images` (`index`).
+	 */
+	readonly images?: readonly string[];
 	/** In place of `url`: the action the page does when the cell, its image or its text, is clicked, an `action` message with the row's id. */
 	readonly action?: string;
 }
@@ -160,13 +165,14 @@ export interface ICatalogueState {
 /**
  * What a catalogue sends its handler: `ready` once loaded, when the handler sends its state; `rows`, the rows per page
  * chosen, to keep (`storeRows` of webviewPager.ts); `link`, a link clicked, to open; `action`, a button of `actions`
- * pressed, with the ids of the rows picked.
+ * pressed, with the ids of the rows picked, or a cell's action, with its row's id and, for a cell of several images, the
+ * place of the one shown (`index`).
  */
 export type CatalogueMessage =
 	| { readonly command: 'ready' }
 	| { readonly command: 'rows'; readonly rows: number }
 	| { readonly command: 'link'; readonly url: string }
-	| { readonly command: 'action'; readonly action: string; readonly ids: readonly string[] };
+	| { readonly command: 'action'; readonly action: string; readonly ids: readonly string[]; readonly index?: number };
 
 /** A catalogue page: its texts, columns and buttons, made with `localize` by the page. */
 export interface ICataloguePage {
@@ -265,6 +271,11 @@ const CATALOGUE_CSS = `${collapsiblePaneCss}
 		.catalogue img.cellImage { display: block; margin: 0 auto; max-width: 72px; max-height: 96px; border: 1px solid var(--vscode-widget-border); background: var(--vscode-editor-background); }
 		.catalogue button.imageLink { padding: 0; border: none; background: none; cursor: pointer; line-height: 0; }
 		.catalogue button.imageLink:hover img.cellImage { border-color: var(--vscode-focusBorder); }
+		/* The arrows under a cell's image that go from one page's image to the next, its place between them */
+		.catalogue .imageTurn { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 3px; font-size: 11px; color: var(--vscode-descriptionForeground); white-space: nowrap; }
+		.catalogue .imageTurn button { font: inherit; font-size: 12px; padding: 0 4px; border: none; border-radius: 3px; background: none; cursor: pointer; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
+		.catalogue .imageTurn button:hover:not(:disabled) { background: var(--vscode-toolbar-hoverBackground); }
+		.catalogue .imageTurn button:disabled { opacity: 0.35; cursor: default; }
 		/* The details of the row expanded, under it */
 		.catalogue tr.detailsRow > td { padding: 4px 16px 16px 16px; background: var(--vscode-editor-background); }
 		.catalogue .details h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground); margin: 14px 0 4px 0; }
@@ -307,6 +318,9 @@ const CATALOGUE_JS = `
 	let stuck = false;
 	let picked = new Set();
 	let shownRows = [];
+	// For each cell of several images, by its row and column: its images, and the place of the one shown
+	const cellImages = new Map();
+	const shownImages = new Map();
 	const filterSelect = document.getElementById('filterField');
 
 	function element(tag, className, content) {
@@ -448,6 +462,22 @@ const CATALOGUE_JS = `
 		expand.setAttribute('aria-expanded', String(row.id === opened));
 		return expand;
 	}
+	// The arrows under a cell's image, with the place of the one shown between them
+	function imageTurn(key, count, index) {
+		const bar = element('div', 'imageTurn');
+		const back = bar.appendChild(element('button', '', '\u2190'));
+		back.dataset.imageStep = '-1';
+		back.dataset.imageKey = key;
+		back.title = TEXT.previousImage;
+		back.disabled = index === 0;
+		bar.appendChild(element('span', 'imageCount', format(TEXT.imageOf, index + 1, count)));
+		const forward = bar.appendChild(element('button', '', '\u2192'));
+		forward.dataset.imageStep = '1';
+		forward.dataset.imageKey = key;
+		forward.title = TEXT.nextImage;
+		forward.disabled = index === count - 1;
+		return bar;
+	}
 	function cellElement(column, cell, rowId) {
 		const td = element('td', column.kind === 'title' ? 'titleCell' : column.kind === 'number' ? 'number' : '');
 		if (!cell) { return td; }
@@ -460,11 +490,18 @@ const CATALOGUE_JS = `
 			const image = element('img', 'cellImage');
 			image.loading = 'lazy';
 			image.alt = cell.text || '';
-			image.src = cell.image;
+			const images = cell.images && cell.images.length > 1 && rowId ? cell.images : null;
+			const key = rowId + '|' + column.id;
+			if (images) {
+				cellImages.set(key, images);
+				if (!shownImages.has(key)) { shownImages.set(key, Math.max(0, images.indexOf(cell.image))); }
+			}
+			image.src = images ? images[shownImages.get(key)] : cell.image;
 			if (cell.action && rowId) {
 				const button = td.appendChild(element('button', 'link imageLink'));
 				button.dataset.cellAction = cell.action;
 				button.dataset.row = rowId;
+				if (images) { button.dataset.imageKey = key; }
 				button.appendChild(image);
 			} else if (cell.url) {
 				const linked = td.appendChild(link(cell.url, ''));
@@ -473,6 +510,7 @@ const CATALOGUE_JS = `
 			} else {
 				td.appendChild(image);
 			}
+			if (images) { td.appendChild(imageTurn(key, images.length, shownImages.get(key))); }
 			return td;
 		}
 		if (cell.text && cell.action && rowId) {
@@ -801,10 +839,26 @@ const CATALOGUE_JS = `
 			render();
 			return;
 		}
-		// A cell whose click the page acts on, for its row alone
+		// An arrow under a cell's image: the image of the page before or after it, in place
+		const step = target.closest('button[data-image-step]');
+		if (step) {
+			const key = step.dataset.imageKey;
+			const images = cellImages.get(key);
+			const index = Math.min(images.length - 1, Math.max(0, shownImages.get(key) + Number(step.dataset.imageStep)));
+			shownImages.set(key, index);
+			const cell = step.closest('td');
+			cell.querySelector('img.cellImage').src = images[index];
+			cell.querySelector('.imageCount').textContent = format(TEXT.imageOf, index + 1, images.length);
+			const turns = cell.querySelectorAll('button[data-image-step]');
+			turns[0].disabled = index === 0;
+			turns[1].disabled = index === images.length - 1;
+			return;
+		}
+		// A cell whose click the page acts on, for its row alone, with the place of the image it shows
 		const cellAction = target.closest('button[data-cell-action]');
 		if (cellAction) {
-			vscode.postMessage({ command: 'action', action: cellAction.dataset.cellAction, ids: [cellAction.dataset.row] });
+			const imageKey = cellAction.dataset.imageKey;
+			vscode.postMessage({ command: 'action', action: cellAction.dataset.cellAction, ids: [cellAction.dataset.row], ...(imageKey ? { index: shownImages.get(imageKey) } : {}) });
 			return;
 		}
 		const action = target.closest('button[data-action]');
@@ -885,6 +939,9 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		previous: localize('catalogue.previous', "Previous"),
 		next: localize('catalogue.next', "Next"),
 		page: localize('catalogue.page', "Page {0} of {1}"),
+		previousImage: localize('catalogue.previousImage', "Previous Page"),
+		nextImage: localize('catalogue.nextImage', "Next Page"),
+		imageOf: localize('catalogue.imageOf', "{0} of {1}"),
 		select: localize('catalogue.select', "Select"),
 		picked: localize('catalogue.picked', "{0} picked"),
 		pickFirst: localize('catalogue.pickFirst', "Tick the rows to act on first."),

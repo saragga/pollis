@@ -75,7 +75,8 @@ const MINIMUM_SHARE = 0.5;
 
 /**
  * The folder of the small images shipped with Pollis: for each document whose pages are in the artifact
- * (FAMOUS_DOCUMENT_PAGES), its page of `shown_page` made 200 pixels high or wide, as `<id>.jpg`.
+ * (FAMOUS_DOCUMENT_PAGES), its page of `shown_page` made 200 pixels high or wide, as `<id>.jpg`, and, of a document
+ * of several pages, each other page as `<id>-<n>.jpg`, `n` its number from 1.
  */
 const SMALL_IMAGES = 'vs/workbench/contrib/explore/browser/media/famousDocuments';
 
@@ -84,6 +85,16 @@ function smallImage(document: IFamousDocument): string | null {
 	return FAMOUS_DOCUMENT_PAGES.documents.includes(document.id)
 		? asWebviewUri(FileAccess.asFileUri(`${SMALL_IMAGES}/${document.id}.jpg`)).toString(true)
 		: document.thumbnail;
+}
+
+/** The small images of each page of a document of several pages whose pages are in the artifact, in their order; else none. */
+function smallImages(document: IFamousDocument): string[] | undefined {
+	const pages = document.example_pages ?? [];
+	if (pages.length < 2 || !FAMOUS_DOCUMENT_PAGES.documents.includes(document.id)) {
+		return undefined;
+	}
+	const shown = document.shown_page ?? 0;
+	return pages.map((_, index) => asWebviewUri(FileAccess.asFileUri(`${SMALL_IMAGES}/${index === shown ? document.id : `${document.id}-${index + 1}`}.jpg`)).toString(true));
 }
 
 /** The texts of the cells and details, made with `localize` once for all the rows. */
@@ -191,7 +202,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 		cells: {
 			// The page at full size, from the document's pages; without pages of its own, where its images are
 			page: !image ? { text: DASH }
-				: document.example_pages?.length ? { image, text: document.name, hint: text.page, action: 'showPage' }
+				: document.example_pages?.length ? { image, images: smallImages(document), text: document.name, hint: text.page, action: 'showPage' }
 					: { image, text: document.name, hint: text.pageElsewhere, ...(document.images_url ? { url: document.images_url } : {}) },
 			// Its page at full size, as Page; without pages of its own, its page at its holder or about it
 			name: document.example_pages?.length
@@ -357,15 +368,15 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 			() => downloadPages(document, folder));
 		return folder;
 	};
-	/** The pages of `id` at full size in the page viewer, on the one its small image shows. */
-	const showPage = async (id: string | undefined) => {
+	/** The pages of `id` at full size in the page viewer, on the page `index`, or the one its small image shows first. */
+	const showPage = async (id: string | undefined, index?: number) => {
 		const document = id ? documents.get(id) : undefined;
 		if (!document?.example_pages?.length) {
 			return;
 		}
 		// The folder Transcribe a Document opens, or, for a document that does not open there, one named by its id
 		const folder = await documentPages(document, document.example_inputs?.page ?? document.id);
-		openPageViewer(webviewWorkbenchService, document.name, folder, document.example_pages.map(page => page.file), document.shown_page ?? 0);
+		openPageViewer(webviewWorkbenchService, document.name, folder, document.example_pages.map(page => page.file), index ?? document.shown_page ?? 0);
 	};
 	/** The Transcribe a Document page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */
 	const openInTranscription = async (ids: readonly string[]) => {
@@ -392,7 +403,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true }) && message.action === 'transcribe') {
 				await openInTranscription(message.ids);
 			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true }) && message.action === 'showPage') {
-				await showPage(message.ids[0]);
+				await showPage(message.ids[0], typeof message.index === 'number' ? message.index : undefined);
 			}
 		} catch (error) {
 			notificationService.error(toErrorMessage(error));
