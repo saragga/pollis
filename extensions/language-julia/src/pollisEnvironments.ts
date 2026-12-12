@@ -54,6 +54,20 @@ interface Repl {
 /** Whether the REPL has run any code since it started: until then it holds nothing that a restart would lose. */
 let g_replHoldsWork = false
 
+/**
+ * The requests of the panels, one after another in the order they come: a request that is slow, as one that merges the
+ * environments of the panels of a submenu, would otherwise finish after a later one and leave the REPL in the environment
+ * chosen before the last.
+ */
+let g_requests: Promise<unknown> = Promise.resolve()
+
+/** Run `request` once the requests before it have finished. */
+function inTurn<T>(request: () => Promise<T>): Promise<T> {
+    const result = g_requests.then(request, request)
+    g_requests = result.catch(() => undefined)
+    return result
+}
+
 /** Where the REPL runs, for a panel to show whether it runs in the panel's environment. */
 interface EnvironmentState {
     running: boolean
@@ -191,8 +205,8 @@ export function activatePollisEnvironments(context: vscode.ExtensionContext, exe
     g_executableFeature = executableFeature
     g_mergeScript = path.join(context.extensionPath, 'scripts', 'terminalserver', 'merge_environments.jl')
     context.subscriptions.push(
-        registerCommand('language-julia.pollisUseEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request)),
-        registerCommand('language-julia.pollisFocusEnvironment', (request: EnvironmentRequest) => useEnvironment(repl, request, false)),
+        registerCommand('language-julia.pollisUseEnvironment', (request: EnvironmentRequest) => inTurn(() => useEnvironment(repl, request))),
+        registerCommand('language-julia.pollisFocusEnvironment', (request: EnvironmentRequest) => inTurn(() => useEnvironment(repl, request, false))),
         registerCommand('language-julia.pollisEnvironmentState', (request: EnvironmentRequest) => environmentState(repl, request)),
         repl.onDidStart(() => {
             g_replHoldsWork = false

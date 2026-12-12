@@ -243,17 +243,34 @@ export function createJuliaEnvironmentWiring(
 			tooltip: elsewhere ? localize('juliaEnvironment.elsewhere', "The Julia REPL has run code in {0}. It restarts in {1}, when you agree, as this panel runs its code, or now with Restart.", current, target) : '',
 		});
 	};
-	// The panel in focus moves the REPL to its environment when the REPL is not running, and leaves a running one as it is
-	const focus = async (): Promise<void> => {
+	// While this panel moves the REPL: the REPL, stopped in the environment it leaves before it starts in the one chosen,
+	// would otherwise be said to run elsewhere for an instant; its state is posted once it has moved
+	let moving = 0;
+	const whileMoving = async (move: () => Promise<unknown>): Promise<void> => {
+		moving++;
 		try {
-			await commandService.executeCommand<boolean>('language-julia.pollisFocusEnvironment', request());
+			await move();
 		} catch {
 			// The Julia extension not started yet: the REPL starts in the environment of the panel that runs it
+		} finally {
+			moving--;
 		}
 		await postState();
 	};
+	// The panel in focus moves the REPL to its environment when the REPL is not running, and leaves a running one as it is;
+	// not while the panel moves it already, as after a click on the switch, which brings the panel into focus too
+	const focus = async (): Promise<void> => {
+		if (moving) {
+			return;
+		}
+		await whileMoving(() => commandService.executeCommand<boolean>('language-julia.pollisFocusEnvironment', request()));
+	};
 	disposables.add(webview.onDidFocus(() => void focus()));
-	disposables.add(onDidChangeReplEnvironment.event(() => void postState()));
+	disposables.add(onDidChangeReplEnvironment.event(() => {
+		if (!moving) {
+			void postState();
+		}
+	}));
 	// The switch; with the REPL's state, except as the choice changes, when the state comes once the REPL has moved or
 	// been left as it is, not before, while it still runs in the environment chosen before
 	const postChoices = (): void => {
@@ -281,16 +298,11 @@ export function createJuliaEnvironmentWiring(
 		await moveRepl();
 		onChange();
 	};
-	const moveRepl = async (): Promise<void> => {
-		try {
-			if (!await commandService.executeCommand<boolean>('language-julia.pollisFocusEnvironment', request())) {
-				await commandService.executeCommand<boolean>('language-julia.pollisUseEnvironment', request());
-			}
-		} catch {
-			// The Julia extension not started yet: the REPL starts in the environment of the panel that runs it
+	const moveRepl = (): Promise<void> => whileMoving(async () => {
+		if (!await commandService.executeCommand<boolean>('language-julia.pollisFocusEnvironment', request())) {
+			await commandService.executeCommand<boolean>('language-julia.pollisUseEnvironment', request());
 		}
-		await postState();
-	};
+	});
 	// The panel opens in focus
 	void focus();
 	return { request, post, choose, restart: moveRepl };
