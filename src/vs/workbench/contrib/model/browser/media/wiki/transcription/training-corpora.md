@@ -14,8 +14,19 @@ A training corpus for automatic transcription, an authoritative transcription, h
 | **McCATMuS** | Zenodo | Graphematic, brought to the CATMuS guidelines after the fact | CC BY 4.0 |
 | **ICDAR 2026 Competition Test Set** | Zenodo | Graphematic, under the CATMuS guidelines | CC BY 4.0 |
 | **TRIDIS** | Hugging Face | Semi-diplomatic: abbreviations expanded | MIT |
+| **Himanis** | Zenodo | Semi-diplomatic: the text of a printed edition, abbreviations expanded | CC BY 4.0 |
+| **HOME-Alcar** | Zenodo | Semi-diplomatic: the text of scholarly editions, abbreviations expanded | CC BY 4.0 |
 | **PERO Layout Dataset** | Zenodo | Layout of the pages | CC BY 4.0 |
 | **NDL Public Domain OCR Dataset** | GitHub | Diplomatic: old character forms and variants as printed | Public Domain Mark |
+| **Belfort-line** | Hugging Face | As written, by volunteers | MIT |
+| **CASIA-HWDB2-line** | Hugging Face | As written, in Simplified characters | MIT |
+| **Esposalles-line** | Hugging Face | As written, its characters separated by spaces | MIT |
+| **IAM-line** | Hugging Face | As written, a space before each mark of punctuation | MIT |
+| **NewsEye-Austrian-line** | Hugging Face | As printed, in Fraktur | MIT |
+| **NorHand-v1-line**, **-v2-line**, **-v3-line** | Hugging Face | As written | MIT |
+| **PELLET-Casimir-Marius-line** | Hugging Face | As written | MIT |
+| **POPP-line** | Hugging Face | As written, the census's abbreviations kept | MIT |
+| **RIMES-2011-line** | Hugging Face | As written | MIT |
 | **HTR-United** | GitHub | Those of its datasets, each under its own guidelines | CC0 1.0 |
 | **langdata_lstm** | GitHub | Synthetic: texts rendered as lines, whose text is exact | Apache 2.0 |
 
@@ -30,6 +41,14 @@ McCATMuS (CATMuS Modern and Contemporary) gathers more than 118,000 lines of doc
 ## The TRIDIS Corpus of Documentary Manuscripts
 
 TRIDIS (Tria Digita Scribunt) gathers about 4,000 pages of documentary manuscripts, such as registers, charters, proceedings and accounts, mainly from Spain, France and Germany, from the 12th to the 17th century, in Latin, French, Spanish, German and Dutch ([Torres Aguilar (2025)](#ref-Tor2025a)). It joins several older corpora, each under an open licence, and transcribes them semi-diplomatically: abbreviations are expanded, and punctuation and letter forms are normalised. Its test sets are chosen to be unlike its training pages, so that they measure how a model reads documents it has not met.
+
+## Himanis and HOME-Alcar, Two Corpora of Medieval Charters
+
+[HIMANIS Guérin](https://doi.org/10.5281/zenodo.5535306) aligns 30,015 lines of 1,217 images of the registers of the French royal chancery with the text of Paul Guérin's edition of their acts about Poitou, published between 1881 and 1919 and corrected for its abbreviations in the HIMANIS project. [HOME-Alcar](https://doi.org/10.5281/zenodo.5600884) (Aligned and Annotated Cartularies) aligns the scholarly editions of 17 cartularies of the 12th to the 14th century, books copying charters and legal acts, with their images, and marks their names of persons and places. Both transcribe as their editions print: abbreviations expanded, punctuation modern, and words the editor supplies in square brackets. Teklia trained its PyLaia model Himanis on both, and publishes their lines, scaled to 128 rows, as [Teklia/Himanis-line](https://huggingface.co/datasets/Teklia/Himanis-line) and [Teklia/HOME-Alcar-line](https://huggingface.co/datasets/Teklia/HOME-Alcar-line) on Hugging Face.
+
+## Teklia's Line Datasets
+
+Teklia publishes on Hugging Face the lines each of its PyLaia models was trained on, split into training, validation and test lines, each line scaled to 128 rows: documents of the 19th and 20th centuries in French (the minutes of the council of Belfort, letters of the First World War, the census of Paris), Norwegian (NorHand, three versions), German (Austrian newspapers printed in Fraktur, with no test set) and Catalan (the marriage licences of the Cathedral of Barcelona), and modern handwriting in English (IAM), French (RIMES) and Chinese (CASIA-HWDB2). Each card names the corpus its lines come from. The lines serve to train and test a model that reads lines, not one that finds them on a page, and a few keep conventions of their own: Esposalles's text is written as its characters separated by spaces, with `<space>` between words, and IAM's with a space before each mark of punctuation, which is undone before a model is fine-tuned or measured on them.
 
 ## The PERO Layout Dataset for Layout Analysis
 
