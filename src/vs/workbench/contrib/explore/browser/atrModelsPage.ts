@@ -999,8 +999,8 @@ function knownModels(): IKnownModel[] {
 			kind: 'recognition',
 			name: 'NewsEye Austrian',
 			material: [print],
-			// The language of its model card, and the century of its dataset's title on Zenodo
-			languages: [localize('atrModels.german', "German")],
+			// The language its model card names, and the century of its dataset's title on Zenodo
+			languages: [localize('atrModels.austrianGerman', "Austrian German")],
 			script: localize('atrModels.frakturScript', "Fraktur"),
 			period: localize('atrModels.newseyePeriod', "19th century"),
 			trainedOn: 'NewsEye / READ Austrian Newspapers',
