@@ -899,6 +899,44 @@ function knownModels(): IKnownModel[] {
 			year: 2024,
 			yearHint: localize('atrModels.tridisYear', "Its weights as uploaded to Hugging Face on 5 November 2024, which Seshat.jl downloads and is checked against"),
 		},
+		{
+			// TrOCR Medieval Base, a TrOCR model of medieval manuscripts by Medieval Data, its weights, configuration and
+			// tokenizer in the folder Seshat.jl downloads them into, from its repository on Hugging Face
+			file: 'trocr-medieval-base',
+			files: ['model.safetensors', 'config.json', 'tokenizer.json'],
+			folder: 'trocr-medieval-base',
+			kind: 'recognition',
+			name: 'TrOCR Medieval Base',
+			material: [manuscript],
+			// The languages of its model card
+			languages: [localize('atrModels.latin', "Latin"), localize('atrModels.french', "French"), localize('atrModels.spanish', "Spanish")],
+			script: latin,
+			// The period and script families of the dataset it was trained on, as for CATMuS Medieval 1.6.2
+			period: localize('atrModels.catmusPeriod', "8th to 16th century"),
+			trainedOn: 'CATMuS Medieval',
+			families: [families.caroline, families.textualis, families.semitextualis, families.cursiva, families.hybrida, families.semihybrida, families.humanistica],
+			familiesSource: localize('atrModels.trocrMedievalFamilies', "Those the CATMuS Medieval dataset, which its model card names as its training data, records for its lines on Hugging Face"),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/medieval-data/trocr-medieval-base',
+			// Its three files, as Seshat.jl downloads them
+			bytes: 1337860667,
+			format: 'safetensors',
+			architecture: 'Vision Transformer + Transformer',
+			method: 'trocr',
+			architectureHint: localize('atrModels.trocrMedievalNetwork', "TrOCR-base (Li et al., 2023): a Vision Transformer of 12 blocks encodes the line, scaled to 384 by 384 pixels, and a Transformer decoder of 12 layers writes its text"),
+			// No engine of text recognition runs it
+			engine: 'transformers',
+			seshat: { recogniser: 'trocrMedieval' },
+			portedHint: localize('atrModels.trocrMedievalPorted', "Seshat.jl runs it in Julia, its text of a line checked against the authoritative transcription of CREMMA Medieval LAT"),
+			lexicon: false,
+			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),
+			// The weights its network computes with, counted by Seshat.jl; it writes pieces of words, not characters
+			weights: 333331200,
+			trained: localize('atrModels.trocrMedievalTrained', "From Microsoft's trocr-base-handwritten, on CATMuS Medieval, as its model card says"),
+			// Its weights, uploaded on 8 July 2024
+			year: 2024,
+			yearHint: localize('atrModels.trocrMedievalYear', "Its weights as uploaded to Hugging Face on 8 July 2024, which Seshat.jl downloads and is checked against"),
+		},
 		// Seshat.jl downloads it into catmus-print-large
 		catmusPrint('catmus-print-fondue-large.mlmodel', 'Large', '10592716', 5721725, { bytes: 22874456, seshat: { recogniser: 'catmusPrint' } }),
 		catmusPrint('catmus-print-fondue-small-2024-01-31.mlmodel', 'Small', '10602307'),

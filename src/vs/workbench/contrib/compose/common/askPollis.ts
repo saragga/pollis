@@ -1131,6 +1131,8 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: '93a2f6c7a0bdfe5c1d362d8494f042529fe62418967adeaa9126450a48cc38ee', model_type: 'segmentation', label: 'pp-doclayoutv4', name: 'PP-DocLayoutV4' },
 	// TRIDIS v2, a TrOCR model of medieval manuscripts: a folder known by the checksum of its model.safetensors
 	{ sha256: '196c0a4bc191f97255ae6e167aff40d9597d20588fa41f6dbc2ef224687013f1', model_type: 'recognition', label: 'tridis-v2', name: 'TRIDIS v2', choice: 'tridis' },
+	// TrOCR Medieval Base, a TrOCR model of medieval manuscripts: a folder known by the checksum of its model.safetensors
+	{ sha256: 'ef783a34b2952c18d421ae17688cb70a652b2bb91ac8e5d5d51efff1a7111609', model_type: 'recognition', label: 'trocr-medieval-base', name: 'TrOCR Medieval Base', choice: 'trocrMedieval' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */
