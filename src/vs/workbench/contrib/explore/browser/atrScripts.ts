@@ -289,8 +289,8 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 
 	heading(localize('atrScripts.group3Multidirectional', "Multidirectional Consonantal Alphabets"), localize('atrScripts.group3MultidirectionalHint', "The early consonantal alphabets, written in more than one direction"));
 	script({ code: 'Psin', name: localize('atrScripts.protoSinaitic', "Proto-Sinaitic"), direction: anyDirection });
-	script({ code: 'Sarb', name: localize('atrScripts.oldSouthArabian', "Old South Arabian"), direction: localize('atrScripts.oldSouthArabianDirection', "Right to left or boustrophedon") });
 	script({ name: localize('atrScripts.protoCanaanite', "Proto-Canaanite"), direction: localize('atrScripts.protoCanaaniteDirection', "Right to left, left to right, top to bottom or boustrophedon") });
+	script({ code: 'Sarb', name: localize('atrScripts.oldSouthArabian', "Old South Arabian"), direction: localize('atrScripts.oldSouthArabianDirection', "Right to left or boustrophedon") });
 
 	heading(localize('atrScripts.group4', "Featural Alphabets"), localize('atrScripts.group4Hint', "Syllable blocks made of letters for consonants and vowels"));
 	script({ code: 'Hang', name: localize('atrScripts.hangul', "Hangul"), direction: eastAsian, hint: localize('atrScripts.hangulHint', "Korean") });
