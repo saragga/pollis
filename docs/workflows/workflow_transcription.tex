@@ -491,7 +491,10 @@ consonants only; the models and datasets of the two are the same. Gothic is the 
 the Gothic families of Latin script. Under Arabic come the scripts of Arabic manuscripts, as \dcite{Gac2009a}{Gacek (2009)} names them;
 no model or Tesseract records them, and of the datasets of HTR-United, two say in their descriptions that they are in
 Maghribi scripts: RASAM 1 and TariMa. Egyptian Hieratic and Egyptian Demotic are the cursive forms of Egyptian
-writing, Hieratic of the hieroglyphs, Demotic, from the 7th century BCE, of Hieratic.
+writing, Hieratic of the hieroglyphs, Demotic, from the 7th century BCE, of Hieratic. Under Hiragana come the
+Hentaigana, variant forms of Hiragana, from other Kanji, in use until the standardisation of 1900, which Unicode encodes
+as Hiragana; under Kanji, Kuzushiji, the cursive style of Japanese writing, of its Kanji and of its kana alike. ISO 15924
+has a code for neither. The three models of NDLkotenOCR read both, and write the Hentaigana as the standard Hiragana.
 
 {\small\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{11mm}>{\raggedright\arraybackslash}p{31mm}*{5}{>{\raggedleft\arraybackslash}p{14mm}}@{}}
@@ -577,6 +580,7 @@ Hangul & \texttt{Hang} & Left to right or top to bottom & 1 & 1 & 1 & 1 & -- \\
 Ethiopic (Ge'ez) & \texttt{Ethi} & Left to right & 2 & 2 & 2 & 2 & -- \\
 \multicolumn{8}{@{}l}{\textbf{Syllabaries}} \\
 Hiragana & \texttt{Hira} & Left to right or top to bottom & 6 & 6 & 1 & 1 & -- \\
+\quad Hentaigana & -- & & 3 & 3 & -- & -- & -- \\
 Katakana & \texttt{Kana} & Left to right or top to bottom & 6 & 6 & 1 & 1 & -- \\
 Linear A & \texttt{Lina} & Left to right & -- & -- & -- & -- & -- \\
 Linear B & \texttt{Linb} & Left to right & -- & -- & -- & -- & -- \\
@@ -584,6 +588,7 @@ Linear B & \texttt{Linb} & Left to right & -- & -- & -- & -- & -- \\
 Traditional Chinese & \texttt{Hant} & Left to right or top to bottom & 2 & 2 & 1 & 1 & 1 \\
 Simplified Chinese & \texttt{Hans} & Left to right or top to bottom & 2 & 2 & 1 & 1 & -- \\
 Kanji & \texttt{Hani} & Left to right or top to bottom & 5 & 5 & 1 & 1 & -- \\
+\quad Kuzushiji & -- & & 3 & 3 & -- & -- & -- \\
 \multicolumn{8}{@{}l}{\textbf{Logoconsonantal}} \\
 Egyptian Hieroglyphs & \texttt{Egyp} & Right to left, left to right or top to bottom & -- & -- & -- & -- & -- \\
 Egyptian Hieratic & \texttt{Egyh} & Right to left & -- & -- & -- & -- & -- \\

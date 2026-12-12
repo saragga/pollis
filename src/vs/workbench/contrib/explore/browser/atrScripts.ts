@@ -9,9 +9,10 @@ import { ICatalogueCell, ICatalogueOverview, ICatalogueOverviewRow, ICatalogueRo
 // The overview of ATR Models (atrModelsPage.ts): the scripts of the world, grouped by the kind of their writing system,
 // each with the number of models of the table trained on lines in it, of those that Seshat.jl ports, of the languages
 // of Tesseract's models and of langdata_lstm's texts in it, and of the datasets of HTR-United in it; under Latin, its script families, as Derolez (2003) names the Gothic ones, Fraktur and Gaelic;
-// under Arabic, the scripts of Arabic manuscripts, as Gacek (2009) names them.
+// under Arabic, the scripts of Arabic manuscripts, as Gacek (2009) names them; under Hiragana, the Hentaigana, and under Kanji,
+// Kuzushiji, the cursive style of Japanese writing.
 
-/** The script families of Latin script, as the overview and the models that record them name them. */
+/** The script families of Latin script, and the Hentaigana and Kuzushiji of Japanese, as the overview and the models that record them name them. */
 export function scriptFamilies() {
 	return {
 		caroline: localize('atrScripts.caroline', "Caroline"),
@@ -23,6 +24,8 @@ export function scriptFamilies() {
 		hybrida: localize('atrScripts.hybrida', "Hybrida"),
 		semihybrida: localize('atrScripts.semihybrida', "Semihybrida"),
 		humanistica: localize('atrScripts.humanistica', "Humanistica"),
+		hentaigana: localize('atrScripts.hentaigana', "Hentaigana"),
+		kuzushiji: localize('atrScripts.kuzushiji', "Kuzushiji"),
 	};
 }
 
@@ -196,10 +199,12 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 			},
 		});
 	};
-	// A script family of Latin or Arabic, under it; with the datasets of HTR-United whose descriptions name it, and its
-	// code of ISO 15924 when it has one of its own
-	const family = (name: string, hint: string, parent = 'latin', datasets?: { readonly count: number; readonly names: string }, iso?: string) => {
-		const { models, ported } = counted('families', name);
+	// A script family of a script, under it; with the datasets of HTR-United whose descriptions name it, its code of ISO
+	// 15924 when it has one of its own, and what the pointer on the number of its models says, when anything
+	const family = (name: string, hint: string, parent = 'latin', datasets?: { readonly count: number; readonly names: string }, iso?: string, modelsHint?: string) => {
+		const counts = counted('families', name);
+		const models = modelsHint && counts.models.filter ? { ...counts.models, hint: modelsHint } : counts.models;
+		const ported = counts.ported;
 		result.push({
 			id: `family${result.length}`,
 			parent,
@@ -306,7 +311,9 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	script({ code: 'Ethi', name: localize('atrScripts.ethiopic', "Ethiopic"), title: localize('atrScripts.geez', "Ethiopic (Ge'ez)"), direction: leftToRight, hint: localize('atrScripts.ethiopicHint', "Amharic, Tigrinya") });
 
 	heading(localize('atrScripts.group6', "Syllabaries"));
-	script({ code: 'Hira', name: localize('atrScripts.hiragana', "Hiragana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
+	script({ code: 'Hira', name: localize('atrScripts.hiragana', "Hiragana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") }, 'hiragana');
+	family(families.hentaigana, localize('atrScripts.hentaiganaHint', "Variant forms of Hiragana, from other Kanji, in use until the standardisation of 1900; Unicode encodes them as Hiragana"), 'hiragana', undefined, undefined,
+		localize('atrScripts.hentaiganaModels', "Read by them, written as the standard Hiragana: their characters hold no Hentaigana"));
 	script({ code: 'Kana', name: localize('atrScripts.katakana', "Katakana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
 	script({ code: 'Lina', name: localize('atrScripts.linearA', "Linear A"), direction: leftToRight, hint: localize('atrScripts.linearAHint', "In part logosyllabic") });
 	script({ code: 'Linb', name: localize('atrScripts.linearB', "Linear B"), direction: leftToRight });
@@ -314,7 +321,8 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	heading(localize('atrScripts.group7', "Logographic (Morphosyllabic)"));
 	script({ code: 'Hant', name: localize('atrScripts.traditionalChinese', "Traditional Chinese"), direction: eastAsian });
 	script({ code: 'Hans', name: localize('atrScripts.simplifiedChinese', "Simplified Chinese"), direction: eastAsian });
-	script({ code: 'Hani', name: localize('atrScripts.kanji', "Kanji"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
+	script({ code: 'Hani', name: localize('atrScripts.kanji', "Kanji"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") }, 'kanji');
+	family(families.kuzushiji, localize('atrScripts.kuzushijiHint', "The cursive style of Japanese writing, of its Kanji and of its kana, whose variant forms are the Hentaigana (under Hiragana)"), 'kanji');
 
 	heading(localize('atrScripts.group8', "Logoconsonantal"));
 	script({ code: 'Egyp', name: localize('atrScripts.hieroglyphs', "Egyptian Hieroglyphs"), direction: localize('atrScripts.hieroglyphsDirection', "Right to left, left to right or top to bottom") });

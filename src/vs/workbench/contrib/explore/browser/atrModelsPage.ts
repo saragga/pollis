@@ -115,8 +115,8 @@ interface IKnownModel {
 	readonly name: string;
 	/** The name the page shows, when it is not `name`, by which PORTED_MODELS and PollisATR know the model. */
 	readonly title?: string;
-	/** Manuscript, Print or both; left out when its publication does not say. */
-	readonly material?: string;
+	/** What it was trained on: Manuscript, Print (with type), Woodblock Print, one or more; left out when its publication does not say. */
+	readonly material?: readonly string[];
 	readonly materialHint?: string;
 	readonly languages: readonly string[];
 	readonly script?: string;
@@ -201,7 +201,7 @@ interface IKnownModel {
 	readonly trained?: string;
 	/** What the pointer on its corpus says, as why it is not recorded. */
 	readonly trainedOnHint?: string;
-	/** The script families of Latin of the lines it was trained on, as its sources name them, in the names of the overview (atrScripts.ts). */
+	/** The script families of the lines it was trained on, as its sources name them, in the names of the overview (atrScripts.ts). */
 	readonly families?: readonly string[];
 	/** Where its script families come from, for its details. */
 	readonly familiesSource?: string;
@@ -443,7 +443,7 @@ function tesseractModels(): IKnownModel[] {
 			name: localize('atrModels.tesseractLayoutName', "Tesseract Layout Analysis"),
 			portedHint: localize('atrModels.tesseractLayoutPorted', "Run by Tesseract itself, through Tesseract_jll, not ported"),
 			linesAs: 'baselines',
-			material: print,
+			material: [print],
 			languages: [],
 			source: 'Tesseract',
 			url: 'https://github.com/tesseract-ocr/tesseract',
@@ -470,7 +470,7 @@ function tesseractModels(): IKnownModel[] {
 			name: 'Tesseract tessdata_best',
 			ported: true,
 			portedHint: localize('atrModels.tessdataPorted', "Seshat.jl reads its models in Julia, ported from Tesseract 5.1.0 and checked against it"),
-			material: print,
+			material: [print],
 			languages,
 			scripts,
 			languagesUrl: `${list}#languages`,
@@ -504,7 +504,7 @@ function knownModels(): IKnownModel[] {
 	const latin = localize('atrModels.latinScript', "Latin");
 	const families = scriptFamilies();
 	const print = localize('atrModels.print', "Print");
-	const manuscriptAndPrint = localize('atrModels.manuscriptAndPrint', "Manuscript and Print");
+	const manuscript = localize('atrModels.manuscript', "Manuscript");
 	const printLanguages = [localize('atrModels.french', "French"), localize('atrModels.spanish', "Spanish"), localize('atrModels.german', "German"), localize('atrModels.english', "English"), localize('atrModels.corsican', "Corsican"), localize('atrModels.catalan', "Catalan"), localize('atrModels.latin', "Latin"), localize('atrModels.italian', "Italian")];
 	const printPeriod = localize('atrModels.printPeriod', "16th to 21st century");
 	// NDLkotenOCR-Lite's models: classical books of Japan, to the end of the Edo period, written by hand and printed from
@@ -512,8 +512,11 @@ function knownModels(): IKnownModel[] {
 	const kotenLanguages = [localize('atrModels.classicalJapanese', "Classical Japanese")];
 	const kotenLanguagesHint = localize('atrModels.kotenLanguages', "Classical Japanese. Japanese editions of Classical Chinese texts make up about 1.5% of its training images; the National Diet Library describes it as for Chinese books too, but its own example of one has misreadings");
 	const kotenScript = localize('atrModels.kotenScript', "Kanji, Hiragana, Katakana");
-	const kotenMaterial = localize('atrModels.kotenMaterial', "Manuscript, Kuzushiji and Print (woodblock)");
-	const kotenMaterialHint = localize('atrModels.kotenMaterialHint', "Kuzushiji, a cursive Japanese orthographic style employed in manuscripts and woodblock printing for over a millennium, was discontinued from school curricula following the 1900 standardization of modern kana. Consequently, millions of extant pre-modern texts, letters, and archival documents remain inaccessible to contemporary Japanese readers lacking specialized paleographic training or digital recognition software.");
+	const kotenMaterial = [manuscript, localize('atrModels.woodblockPrint', "Woodblock Print")];
+	const kotenMaterialHint = localize('atrModels.kotenMaterialHint', "Books written by hand and books printed from carved woodblocks, both in Kuzushiji, the cursive style of Japanese writing");
+	// Kuzushiji, the style of the classical books of Minna de Honkoku, and the Hentaigana in them, among the script families
+	const kotenFamilies = [families.kuzushiji, families.hentaigana];
+	const kotenFamiliesSource = localize('atrModels.kotenFamilies', "Kuzushiji, the cursive style of Japanese writing of the classical books of Minna de Honkoku, written by hand or printed from woodblocks, with their Hentaigana, which it writes as the standard Hiragana");
 	const kotenPeriod = localize('atrModels.kotenPeriod', "To the end of the Edo period (1868)");
 	const kotenTrainedOn = localize('atrModels.kotenTrainedOn', "Minna de Honkoku, Japan's National Library classical texts");
 	// PaddlePaddle's PP-OCRv6: the languages Seshat.jl records for its recognition model, and the scripts of its 18,709
@@ -524,7 +527,7 @@ function knownModels(): IKnownModel[] {
 	// The scripts of the table of training data of Kraken's PP-OCRv6
 	const ppocrScripts = [localize('atrModels.arabicScript', "Arabic"), localize('atrModels.armenianScript', "Armenian"), localize('atrModels.cyrillicScript', "Cyrillic"), localize('atrModels.ethiopicScript', "Ethiopic"), localize('atrModels.georgianScript', "Georgian"), localize('atrModels.greekScript', "Greek"), localize('atrModels.hebrewScript', "Hebrew"), latin, localize('atrModels.malayalamScript', "Malayalam"), localize('atrModels.syriacScript', "Syriac")];
 	const catmusPrint = (file: string, size: string, record: string, weights?: number, ported?: Partial<IKnownModel>): IKnownModel => ({
-		file, kind: 'recognition', method: 'ctc', name: `CATMuS-Print [${size}]`, material: print, languages: printLanguages, script: latin, period: printPeriod,
+		file, kind: 'recognition', method: 'ctc', name: `CATMuS-Print [${size}]`, material: [print], languages: printLanguages, script: latin, period: printPeriod,
 		// Its record says only that it was trained on the data of several projects, published as no corpus
 		source: 'Zenodo', url: `https://zenodo.org/records/${record}`, paper: 'GCR2023a',
 		// Each was published once, in January 2024
@@ -539,7 +542,7 @@ function knownModels(): IKnownModel[] {
 			kind: 'recognition',
 			name: 'CATMuS Medieval 1.6.2',
 			method: 'ctc',
-			material: localize('atrModels.manuscript', "Manuscript"),
+			material: [manuscript],
 			// The languages of its description, those of Spain by the manuscripts of its dataset HTRomance's middle-ages-in-spain
 			languages: [localize('atrModels.latin', "Latin"), localize('atrModels.oldFrench', "Old French"), localize('atrModels.middleFrench', "Middle French"), localize('atrModels.italian', "Italian"), localize('atrModels.castilian', "Castilian"), localize('atrModels.catalan', "Catalan"), localize('atrModels.navarrese', "Navarrese")],
 			script: latin,
@@ -567,7 +570,7 @@ function knownModels(): IKnownModel[] {
 			method: 'blla',
 			folder: 'kiessling-2020',
 			linesAs: 'baselines',
-			material: manuscriptAndPrint,
+			material: [manuscript, print],
 			languages: [],
 			source: 'Kraken',
 			url: 'https://github.com/mittagessen/kraken',
@@ -586,7 +589,7 @@ function knownModels(): IKnownModel[] {
 			kind: 'recognition',
 			name: 'PP-OCRv6 [Medium]',
 			title: 'PP-OCRv6 Multilingual',
-			material: manuscriptAndPrint,
+			material: [manuscript, print],
 			// The languages of the table of its training data, as its record names them
 			languages: PPOCR_LANGUAGES,
 			// Both listed in the table of its training data, in its record
@@ -630,7 +633,8 @@ function knownModels(): IKnownModel[] {
 			kind: 'recognition',
 			name: 'NDLOCR-Lite',
 			trainedOnHint: localize('atrModels.ndlocrTrainedOn', "Not published; NDLOCR, which it lightens, was trained on the National Diet Library's datasets of its digitised books and magazines"),
-			material: localize('atrModels.printAndHandwriting', "Print and Handwriting"),
+			material: [print, manuscript],
+			materialHint: localize('atrModels.ndlocrMaterial', "Print, and handwriting in the documents it reads"),
 			period: localize('atrModels.ndlocrPeriod', "From the end of the Edo period (1868) on"),
 			languages: [localize('atrModels.japanese', "Japanese")],
 			script: localize('atrModels.ndlocrScript', "Kanji, Hiragana, Katakana, Latin"),
@@ -666,6 +670,8 @@ function knownModels(): IKnownModel[] {
 			linesAs: 'boxes',
 			material: kotenMaterial,
 			materialHint: kotenMaterialHint,
+			families: kotenFamilies,
+			familiesSource: kotenFamiliesSource,
 			languages: kotenLanguages,
 			languagesHint: kotenLanguagesHint,
 			script: kotenScript,
@@ -699,6 +705,8 @@ function knownModels(): IKnownModel[] {
 			name: 'NDLkotenOCR-Lite',
 			material: kotenMaterial,
 			materialHint: kotenMaterialHint,
+			families: kotenFamilies,
+			familiesSource: kotenFamiliesSource,
 			languages: kotenLanguages,
 			languagesHint: kotenLanguagesHint,
 			script: kotenScript,
@@ -734,6 +742,8 @@ function knownModels(): IKnownModel[] {
 			name: 'NDLkotenOCR',
 			material: kotenMaterial,
 			materialHint: kotenMaterialHint,
+			families: kotenFamilies,
+			familiesSource: kotenFamiliesSource,
 			languages: kotenLanguages,
 			languagesHint: localize('atrModels.kotenocrLanguages', "Classical Japanese. The README of NDLkotenOCR describes it as reading Japanese books to the end of the Edo period and Chinese books (kanseki) to the end of the Qing dynasty"),
 			script: kotenScript,
@@ -858,7 +868,7 @@ function knownModels(): IKnownModel[] {
 			folder: 'tridis-v2',
 			kind: 'recognition',
 			name: 'TRIDIS v2',
-			material: localize('atrModels.manuscript', "Manuscript"),
+			material: [manuscript],
 			// The languages of its corpora, as Torres Aguilar (2025) names them, Spanish as its model card says
 			languages: [localize('atrModels.latin', "Latin"), localize('atrModels.oldFrench', "Old French"), localize('atrModels.middleHighGerman', "Middle High German"), localize('atrModels.spanish', "Spanish")],
 			script: latin,
@@ -1513,7 +1523,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const recorded = textField(record, 'languages')?.split(/\s*,\s*/).filter(language => language);
 	const languages = [...new Set(known?.languages.length ? known.languages : recorded ?? (metadata?.language ?? []).map(code => LANGUAGES[code] ?? code))];
 	const words = [name, textField(record, 'label'), model.file ? basename(model.file) : undefined, textField(record, 'training_data')].filter(word => word).join(' ');
-	const material = known?.material ?? (/print|imprim|incunab|druck/i.test(words) ? text.print : undefined);
+	const material = known?.material ?? (/print|imprim|incunab|druck/i.test(words) ? [text.print] : undefined);
 	// The corpus of a model Pollis knows is what Pollis knows, Not Recorded when it was published as no corpus, whatever an
 	// earlier version of the page recorded for it in PollisATR
 	const trainedOn = known ? known.trainedOn : textField(record, 'training_data');
@@ -1632,7 +1642,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	return {
 		id: model.id,
 		// Its scripts, its script families, and for a model of many lexicons, Yes in Filter by Lexicon
-		...(scriptList.length || known?.families || known?.lexiconCount ? { values: { ...(scriptList.length ? { scripts: scriptList } : {}), ...(known?.families ? { families: known.families } : {}), ...(known?.lexiconCount ? { lexicon: [text.yes] } : {}) } } : {}),
+		...(scriptList.length || known?.families || known?.lexiconCount ? { values: { ...(scriptList.length ? { scripts: scriptList } : {}), ...(known?.families ? { families: known.families } : {}),...(known?.lexiconCount ? { lexicon: [text.yes] } : {}) } } : {}),
 		search: [words, ...languages, ...known?.scripts ?? [script ?? '']].join(' ').toLowerCase(),
 		cells: {
 			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: text.documentationHint } : {}) },
@@ -1653,7 +1663,8 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			weights: untrained ?? (weights === undefined ? {} : { text: `${(weights / 1e6).toFixed(1)} M`, sort: weights, hint: weights.toLocaleString() }),
 			size: rules ? { text: text.none, hint: rules.size } : known?.sizeRange ? { text: text.range(megabytes(known.sizeRange[0]), megabytes(known.sizeRange[1])), sort: known.sizeRange[1], hint: text.rangeHint } : bytes === undefined ? {} : { text: megabytes(bytes), sort: bytes },
 			trainedOn: untrained ?? (trainedOn ? { text: trainedOn } : { ...notRecorded, ...(known?.trainedOnHint ? { hint: known.trainedOnHint } : {}) }),
-			material: rules ? { text: material, hint: rules.material } : untrained ?? (material ? { text: material, ...(known?.materialHint ? { hint: known.materialHint } : {}) } : notRecorded),
+			// Each kind of material a value of its own, in Filter by too
+			material: rules ? { tags: (material ?? []).map(value => ({ value })), hint: rules.material } : untrained ?? (material ? { tags: material.map(value => ({ value })), ...(known?.materialHint ? { hint: known.materialHint } : {}) } : notRecorded),
 			// A model of many scripts gives its languages and scripts as numbers, linked to the page that lists them: Tesseract's
 			// documentation, or the record of PP-OCRv6, whose list is on the pointer too
 			languages: rules ? { text: text.any, hint: rules.languages } : untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : [text.listedHint(languages.join(', ')), spanish ? text.spanishHint : undefined].filter(hint => hint).join('. ') } : languages.length ? { text: languages.join(', '), ...(languagesHint ? { hint: languagesHint } : {}) } : notRecorded),
@@ -1812,7 +1823,7 @@ function pageHtml(rows: number): string {
 		sortColumn: 'name',
 		overview: scriptsOverview(),
 		tableHeading: localize('atrModels.tableHeading', "List of Models"),
-		filters: [{ id: 'families', label: localize('atrModels.familiesFilter', "Script Families"), hint: localize('atrModels.familiesFilterHint', "The script families of Latin of the lines it was trained on, as its sources name them") }],
+		filters: [{ id: 'families', label: localize('atrModels.familiesFilter', "Script Families"), hint: localize('atrModels.familiesFilterHint', "The script families of the lines it was trained on, as its sources name them") }],
 		groups: [
 			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task, architecture and method, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
 			{ id: 'training', label: localize('atrModels.trainingGroup', "Training"), hint: localize('atrModels.trainingGroupHint', "The lines it was trained on") },
@@ -1835,7 +1846,7 @@ function pageHtml(rows: number): string {
 			{ id: 'weights', label: localize('atrModels.weights', "Weights"), hint: localize('atrModels.weightsHint', "The number of its weights, in millions"), kind: 'number', group: 'model' },
 			{ id: 'size', label: localize('atrModels.size', "Size"), hint: localize('atrModels.sizeHint', "The size of its file"), kind: 'number', group: 'model' },
 			{ id: 'trainedOn', label: localize('atrModels.corpus', "Corpus"), hint: localize('atrModels.corpusHint', "The corpus of transcribed lines it was trained on"), filter: true, group: 'training' },
-			{ id: 'material', label: localize('atrModels.material', "Material"), hint: localize('atrModels.materialHint', "Whether it was trained on manuscripts or on printed books"), filter: true, group: 'training' },
+			{ id: 'material', label: localize('atrModels.material', "Material"), hint: localize('atrModels.materialHint', "What it was trained on: manuscripts, books printed with type, or books printed from woodblocks"), filter: true, group: 'training' },
 			{ id: 'scripts', label: localize('atrModels.scripts', "Scripts"), hint: localize('atrModels.scriptsHint', "The writing systems of the lines it was trained on (Latin, Greek, Cyrillic...), not palaeographic hands such as Caroline minuscule; for Tesseract, a link to the page that lists them"), filter: true, group: 'training' },
 			{ id: 'languages', label: localize('atrModels.languages', "Languages"), hint: localize('atrModels.languagesHint', "The languages of the lines it was trained on; Search finds the models by them. For Tesseract, a link to the page that lists them"), group: 'training' },
 			{ id: 'period', label: localize('atrModels.period', "Period"), hint: localize('atrModels.periodHint', "The centuries of the documents it was trained on"), group: 'training' },
