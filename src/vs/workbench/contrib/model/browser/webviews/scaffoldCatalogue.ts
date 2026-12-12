@@ -228,8 +228,10 @@ const CATALOGUE_CSS = `${collapsiblePaneCss}
 		.catalogue input#search { width: 200px; }
 		.catalogue .controls label { font-size: 12px; white-space: nowrap; }
 		/* The values of the column chosen in Filter by, each a tick with the number of rows that have it */
-		.catalogue .filterValues { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--vscode-widget-border); border-radius: 3px; }
-		.catalogue .filterValues label { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; cursor: pointer; }
+		.catalogue .filterValues { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px 12px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--vscode-widget-border); border-radius: 3px; }
+		.catalogue .filterValues[hidden] { display: none; }
+		.catalogue .filterValues label { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; white-space: nowrap; cursor: pointer; }
+		.catalogue .filterValues .value { overflow: hidden; text-overflow: ellipsis; }
 		.catalogue .filterValues .number { color: var(--vscode-descriptionForeground); }
 		.catalogue .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 		.catalogue .chips:empty { display: none; }
@@ -643,7 +645,9 @@ const CATALOGUE_JS = `
 				tick.dataset.field = filterField;
 				tick.dataset.value = value;
 				tick.checked = chosen.includes(value);
-				option.append(value);
+				// Every value in a cell of the same width: one too long for it is cut, whole in its pointer
+				option.appendChild(element('span', 'value', value));
+				option.title = value;
 				option.appendChild(element('span', 'number', count));
 			}
 		}

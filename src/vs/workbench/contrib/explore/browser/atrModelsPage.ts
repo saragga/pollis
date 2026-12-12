@@ -130,7 +130,7 @@ interface IKnownModel {
 	/** The page that documents it when no work does, as its repository on GitHub, which its name links to. */
 	readonly documentation?: string;
 	readonly bytes?: number;
-	/** For a published model of Seshat.jl, the choice of the Transcribe a Document panel that loads it, downloaded the first time. */
+	/** For a published model of Seshat.jl, the choice of the Transcribe a Document panel that loads it, downloaded the first time; an empty record when the panel does not offer it. */
 	readonly seshat?: Readonly<Record<string, string>>;
 	/** The folder Seshat.jl downloads it into, in models/atr, when it is not named after the model. */
 	readonly folder?: string;
@@ -406,8 +406,11 @@ function tesseractModels(): IKnownModel[] {
 	const layoutYearHint = localize('atrModels.tesseractLayoutYear', "Tesseract {0}, published on {1}, the newest version of the engine. Pollis runs Tesseract {2}, of {3}, the newest version of Tesseract_jll, whose layout analysis lacks the fix of a regression since 5.0.0 (in 5.3.3) and the layout analysis of 5.5.5, which finds more text, inside scan borders, between leaders and at the edges of the image.", TESSERACT_NEWEST.version, date(TESSERACT_NEWEST.date), TESSERACT_RUN.version, date(TESSERACT_RUN.date));
 	const trained = localize('atrModels.tesseractTrained', "29 June 2017, for Tesseract 4, on lines rendered in many fonts from the texts of langdata_lstm");
 	const print = localize('atrModels.print', "Print");
+	// Cherokee and Canadian Aboriginal Syllabics are left out of its scripts, and Cherokee and Inuktitut, written in them,
+	// of its languages, as the overview leaves them out
+	const leftOut = new Set(['Cherokee', 'Canadian Aboriginal Syllabics', 'Inuktitut']);
 	// Its languages without the script or direction of a model, as Serbian for srp and srp_latn
-	const languages = [...new Set(TESSDATA_BEST.filter(([, , script]) => !script).map(([, name]) => name.replace(/ \([^)]*\)$/, '')))];
+	const languages = [...new Set(TESSDATA_BEST.filter(([, name, script]) => !script && !leftOut.has(name)).map(([, name]) => name.replace(/ \([^)]*\)$/, '')))];
 	// Its scripts by their common names: a vertical model is the script of the horizontal one; Japanese is three scripts,
 	// and Vietnamese is Latin
 	const scriptNames: Readonly<Record<string, readonly string[]>> = {
@@ -418,7 +421,7 @@ function tesseractModels(): IKnownModel[] {
 		'Oriya': ['Odia'],
 		'Myanmar': ['Burmese'],
 	};
-	const scripts = [...new Set(TESSDATA_BEST.filter(([file, , script]) => script && !file.endsWith('_vert.traineddata')).flatMap(([, name]) => scriptNames[name] ?? [name]))];
+	const scripts = [...new Set(TESSDATA_BEST.filter(([file, name, script]) => script && !file.endsWith('_vert.traineddata') && !leftOut.has(name)).flatMap(([, name]) => scriptNames[name] ?? [name]))];
 	const characters = TESSDATA_BEST.map(([, , , , count]) => count);
 	// The models with the fewest and the most characters, and those of Chinese, by the name of their file
 	const fewest = TESSDATA_BEST.reduce((least, model) => model[4] < least[4] ? model : least);
@@ -747,6 +750,8 @@ function knownModels(): IKnownModel[] {
 			method: 'trocr',
 			architectureHint: localize('atrModels.kotenocrNetwork', "TrOCR (Li et al., 2023): a Vision Transformer of 12 blocks encodes the line, scaled to 384 by 384 pixels in patches of 16 by 16, and a RoBERTa decoder of 12 layers writes its text a token at a time, a character or a piece of a word of its 5,000, keeping the four likeliest texts as it goes"),
 			engine: 'ndlkotenocr',
+			// Published by Seshat.jl, though not a choice of the Transcribe a Document panel
+			seshat: {},
 			ported: true,
 			portedHint: localize('atrModels.kotenocrPorted', "Seshat.jl runs it in Julia, load_model(:ndlkotenocr), its texts checked against those of Transformers 5.8.1"),
 			lexicon: false,
