@@ -129,9 +129,10 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 		cells: {
 			// The page at full size, from the document's pages; without pages of its own, where its images are
 			page: !document.thumbnail ? { text: DASH }
-				: document.example_pages?.length ? { image: document.thumbnail, text: document.name, hint: text.page, imageAction: 'showPage' }
+				: document.example_pages?.length ? { image: document.thumbnail, text: document.name, hint: text.page, action: 'showPage' }
 					: { image: document.thumbnail, text: document.name, hint: text.pageElsewhere, ...(document.images_url ? { url: document.images_url } : {}) },
-			name: { text: document.name, url: document.url },
+			// Its page at full size, as Page; without pages of its own, its page at its holder or about it
+			name: document.example_pages?.length ? { text: document.name, action: 'showPage', hint: text.page } : { text: document.name, url: document.url },
 			date: { ...textCell(document.date, note('date')), sort: document.year },
 			heldBy: textCell(document.held_by, note('held_by')),
 			material: document.material === null ? textCell(null, note('material')) : { tags: [{ value: document.material }], ...(note('material') ? { hint: note('material') } : {}) },
@@ -152,7 +153,7 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 			{
 				heading: text.document,
 				lines: [
-					{ label: text.about, text: document.about },
+					{ label: text.about, text: document.about, url: document.url, urlText: document.url.replace(/^https?:\/\//, '') },
 					...(document.shelfmark ? [{ label: text.shelfmark, text: [document.shelfmark, note('shelfmark')].filter(part => part).join('. ') }] : []),
 					...(document.images_url
 						? [{ label: text.images, text: [note('images_url'), document.images_licence].filter(part => part).join('. '), url: document.images_url, urlText: document.images_url.replace(/^https?:\/\//, '') }]
@@ -358,7 +359,7 @@ function pageHtml(rows: number): string {
 		sortColumn: 'date',
 		columns: [
 			{ id: 'page', label: localize('famousDocuments.page', "Page"), hint: localize('famousDocuments.pageHint', "A page Seshat.jl read, small; a click opens it at full size") },
-			{ id: 'name', label: localize('famousDocuments.name', "Document"), hint: localize('famousDocuments.nameHint', "The document's name, a link to its page at its holder, or to a page about it"), kind: 'title' },
+			{ id: 'name', label: localize('famousDocuments.name', "Document"), hint: localize('famousDocuments.nameHint', "The document's name; a click opens the page Seshat.jl read at full size, as Page does"), kind: 'title' },
 			{ id: 'date', label: localize('famousDocuments.date', "Date"), hint: localize('famousDocuments.dateHint', "When it was written or printed; the pointer on it says how the date is known, where it is disputed") },
 			{ id: 'heldBy', label: localize('famousDocuments.heldBy', "Held By"), hint: localize('famousDocuments.heldByHint', "The library, museum or archive that holds it; Expand gives its shelfmark") },
 			{ id: 'material', label: localize('famousDocuments.material', "Material"), hint: localize('famousDocuments.materialHint', "What it is written on"), filter: true },

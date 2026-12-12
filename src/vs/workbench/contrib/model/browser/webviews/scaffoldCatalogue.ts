@@ -76,8 +76,8 @@ export interface ICatalogueCell {
 	 * clicked. The page's `imgSrc` must allow its address.
 	 */
 	readonly image?: string;
-	/** With `image`, in place of `url`: the action the page does when the image is clicked, an `action` message with the row's id. */
-	readonly imageAction?: string;
+	/** In place of `url`: the action the page does when the cell, its image or its text, is clicked, an `action` message with the row's id. */
+	readonly action?: string;
 }
 
 /** A line of a row's details: what it is (greyed), its text, and a link after it. */
@@ -459,9 +459,9 @@ const CATALOGUE_JS = `
 			image.loading = 'lazy';
 			image.alt = cell.text || '';
 			image.src = cell.image;
-			if (cell.imageAction && rowId) {
+			if (cell.action && rowId) {
 				const button = td.appendChild(element('button', 'link imageLink'));
-				button.dataset.imageAction = cell.imageAction;
+				button.dataset.cellAction = cell.action;
 				button.dataset.row = rowId;
 				button.appendChild(image);
 			} else if (cell.url) {
@@ -473,7 +473,11 @@ const CATALOGUE_JS = `
 			}
 			return td;
 		}
-		if (cell.text && cell.url) {
+		if (cell.text && cell.action && rowId) {
+			const button = td.appendChild(element('button', 'link cellText', cell.text));
+			button.dataset.cellAction = cell.action;
+			button.dataset.row = rowId;
+		} else if (cell.text && cell.url) {
 			const linked = td.appendChild(link(cell.url, cell.text));
 			linked.classList.add('cellText');
 		} else if (cell.text) {
@@ -793,10 +797,10 @@ const CATALOGUE_JS = `
 			render();
 			return;
 		}
-		// An image whose click the page acts on, for its row alone
-		const imageAction = target.closest('button[data-image-action]');
-		if (imageAction) {
-			vscode.postMessage({ command: 'action', action: imageAction.dataset.imageAction, ids: [imageAction.dataset.row] });
+		// A cell whose click the page acts on, for its row alone
+		const cellAction = target.closest('button[data-cell-action]');
+		if (cellAction) {
+			vscode.postMessage({ command: 'action', action: cellAction.dataset.cellAction, ids: [cellAction.dataset.row] });
 			return;
 		}
 		const action = target.closest('button[data-action]');
