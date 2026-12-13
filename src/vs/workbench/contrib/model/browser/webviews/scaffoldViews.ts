@@ -311,6 +311,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'graph' ? localize('scaffoldViews.graphTitle', "Operators of the ONNX Graphs")
 		: view.kind === 'systems' ? localize('scaffoldViews.systemsRates', "Error Rates by System")
 		: view.kind === 'text' ? localize('scaffoldViews.textFileTitle', "Text")
+		: view.kind === 'markdown' ? localize('scaffoldViews.markdownTitle', "Markdown")
 		: view.kind === 'training' ? localize('scaffoldViews.trainingTitle', "Training Progress")
 		: view.kind === 'textCompare' ? localize('scaffoldViews.compareTitle', "Text Read and Benchmark Transcription") : localize('scaffoldViews.textTitle', "Text Read"));
 	const frame = imageFrameHtml('view-img', true);
@@ -323,6 +324,7 @@ export function stepViewHtml(view: IModelStepView, key: string): string {
 		: view.kind === 'systems' ? systemsViewHtml()
 		: view.kind === 'training' ? trainingViewHtml(title)
 		: view.kind === 'text' ? `<div class="text-file-window">${detailWindowHtml(title, '<pre class="text-file"></pre>', [], false, false, true, 'box')}</div>`
+		: view.kind === 'markdown' ? `<div class="markdown-window">${detailWindowHtml(title, '<div class="markdown-file"></div>', [], false, false, true, 'box')}</div>`
 		: view.kind === 'weights' ? `<div class="weights-window">${detailWindowHtml(title, '<div class="model-checks"></div>', [], false, false, true, 'box')}</div>`
 		: view.kind === 'textCompare' ? detailWindowHtml(title, '<div class="compare-pages"></div>', [], 'content', true)
 		: detailWindowHtml(title, view.kind === 'layout' ? frame : `<div class="view-grid">${frame}<div class="view-lines-box"><ol class="view-lines"></ol><div class="view-lines-frame" hidden></div></div></div>`, [], true, true);
@@ -583,6 +585,17 @@ export const stepViewCss = `
 		.systems-rates :is(th, td):not(:first-child) { text-align: right; padding-inline: 8px; font-variant-numeric: tabular-nums; }
 		.systems-lines-window .model-table-box { max-height: 420px; }
 		pre.text-file { margin: 0; max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--vscode-editor-font-family); font-size: 12px; }
+		.markdown-file { max-height: 520px; overflow: auto; padding: 4px 12px; line-height: 1.5; overflow-wrap: anywhere; }
+		.markdown-file :is(h1, h2, h3, h4, h5, h6) { margin: 12px 0 6px; line-height: 1.25; }
+		.markdown-file h1 { font-size: 1.5em; }
+		.markdown-file h2 { font-size: 1.3em; }
+		.markdown-file h3 { font-size: 1.15em; }
+		.markdown-file p { margin: 6px 0; }
+		.markdown-file table { border-collapse: collapse; margin: 8px auto; }
+		.markdown-file :is(th, td) { border: 1px solid var(--vscode-panel-border); padding: 3px 8px; text-align: left; vertical-align: top; }
+		.markdown-file img { display: block; max-width: 100%; margin: 8px auto; }
+		.markdown-file code.formula { font-family: var(--vscode-editor-font-family); font-size: 12px; background: var(--vscode-textCodeBlock-background); padding: 1px 4px; border-radius: 3px; }
+		.markdown-file code.formula.display { display: block; margin: 6px 0; padding: 4px 8px; white-space: pre-wrap; }
 		table.systems-lines td:first-child { white-space: nowrap; color: var(--vscode-descriptionForeground); padding-right: 12px; }
 		table.systems-lines td:last-child { font-family: "Junicode Pollis", "Pollis Medieval Supplement", var(--vscode-font-family); }
 		table.systems-lines tr.systems-line-head td { font-weight: 600; color: var(--vscode-foreground); padding-top: 8px; border-top: 1px solid var(--vscode-panel-border); }
@@ -799,6 +812,7 @@ export function stepViewJs(): string {
 			boxClasses: localize('scaffoldViews.rulesBoxClasses', "At each point of the page, at three scales, a box and a score for each of the {0} kinds of object below."),
 		},
 		textFileStatus: localize('scaffoldViews.textFileStatus', "{0}, word for word"),
+		markdownStatus: localize('scaffoldViews.markdownStatus', "{0}, as a reader sees it, its formulas as their LaTeX source"),
 		systemsText: {
 			status: localize('scaffoldViews.systemsStatus', "{0} readings over the pages each shares with the benchmark"),
 			statusLines: localize('scaffoldViews.systemsStatusLines', "{0} readings over the pages each shares with the benchmark; {1} on the same {2} lines of the benchmark"),
@@ -1962,6 +1976,21 @@ export function stepViewJs(): string {
 			view.querySelector('pre.text-file').textContent = msg.text || '';
 			body.hidden = false;
 		}
+		// A Markdown file as a reader sees it, from the HTML the host made of it and sanitized
+		function renderMarkdownView(view, msg) {
+			var status = view.querySelector('.step-view-status');
+			var body = view.querySelector('.step-view-body');
+			if (!msg.found) {
+				fillStatus(status, msg.error || view.dataset.empty, {}, []);
+				status.classList.toggle('missing', !!msg.error);
+				body.hidden = true;
+				return;
+			}
+			fillStatus(status, VIEW_TEXT.markdownStatus, { '0': msg.name || '' }, ['0']);
+			status.classList.remove('missing');
+			view.querySelector('.markdown-file').innerHTML = msg.html || '';
+			body.hidden = false;
+		}
 		// The epochs of a training so far, the best highlighted, with the state of the training and its lines in the status
 		function renderTrainingView(view, msg) {
 			var status = view.querySelector('.step-view-status');
@@ -2757,6 +2786,10 @@ export function stepViewJs(): string {
 			}
 			if (view.dataset.kind === 'text') {
 				renderTextFileView(view, msg);
+				return;
+			}
+			if (view.dataset.kind === 'markdown') {
+				renderMarkdownView(view, msg);
 				return;
 			}
 			if (view.dataset.kind === 'architecture') {

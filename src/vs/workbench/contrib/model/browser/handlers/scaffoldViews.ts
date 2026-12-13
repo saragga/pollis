@@ -5,6 +5,10 @@
 
 import { RunOnceScheduler } from '../../../../../base/common/async.js';
 import { streamToBuffer } from '../../../../../base/common/buffer.js';
+import { sanitizeHtml } from '../../../../../base/browser/domSanitize.js';
+import { allowedMarkdownHtmlAttributes, allowedMarkdownHtmlTags } from '../../../../../base/browser/markdownRenderer.js';
+import * as marked from '../../../../../base/common/marked/marked.js';
+import { escape } from '../../../../../base/common/strings.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ResourceSet } from '../../../../../base/common/map.js';
@@ -173,6 +177,31 @@ async function namedImage(name: string, file: URI, fileService: IFileService): P
 		}
 	}
 	return undefined;
+}
+
+/**
+ * A Markdown file (`text`, read from `file`) as the HTML of a `markdown` view, sanitized: its formulas, between `$$` or
+ * `$`, kept as their LaTeX source in code, never rendered nor read as Markdown; each picture it names by a relative path
+ * loaded from beside it, at the address `pageUri` gives.
+ */
+function markdownHtml(text: string, file: URI, pageUri: (file: URI) => string): string {
+	const formulas: string[] = [];
+	const held = text.replace(/\$\$(?<display>[\s\S]+?)\$\$|\$(?<inline>[^$\n]+?)\$/g, (match: string) => {
+		formulas.push(match.trim());
+		return `PollisFormula${formulas.length - 1}End`;
+	});
+	const rendered = new marked.Marked().parse(held, { async: false, gfm: true });
+	const html = rendered
+		.replace(/PollisFormula(?<index>\d+)End/g, (_match: string, index: string) => {
+			const formula = formulas[Number(index)] ?? '';
+			return `<code class="${formula.startsWith('$$') ? 'formula display' : 'formula'}">${escape(formula)}</code>`;
+		})
+		.replace(/(?<before><img\b[^>]*?\ssrc=")(?<source>[^"]+)"/g, (match: string, before: string, source: string) =>
+			/^[a-z][a-z0-9+.-]*:/i.test(source) || isAbsolute(source) ? match : `${before}${pageUri(joinPath(dirname(file), source))}"`);
+	return sanitizeHtml(html, {
+		allowedTags: { override: allowedMarkdownHtmlTags },
+		allowedAttributes: { override: [...allowedMarkdownHtmlAttributes, 'class'] },
+	}).toString();
 }
 
 /**
@@ -443,6 +472,8 @@ export function createStepFilesWiring(
 				post({ found: true, pages: rows(record.pages), lines: rows(record.lines), sample });
 			} else if (kind === 'text') {
 				post({ found: true, text });
+			} else if (kind === 'markdown') {
+				post({ found: true, html: markdownHtml(text, file, pageUri) });
 			} else if (kind === 'training') {
 				// The progress of a training, as Seshat's training_progress writes it after each epoch: of a recognition model,
 				// with the error rates of the validation lines; of a layout model, with the validation metrics of its pages
@@ -573,7 +604,7 @@ export function createStepFilesWiring(
 			}
 			// A network from its VGSL is written as a model is, without the weights' character set or kinds of object; the
 			// metadata of a model's weights is read from its description, and the model kept in PollisATR
-			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' || view.kind === 'rules' || view.kind === 'tensors' || view.kind === 'systems' || view.kind === 'text' || view.kind === 'training' || view.kind === 'graph' ? view.kind : 'lineText', file);
+			await watchView(view.key, view.kind === 'architecture' ? 'model' : view.kind === 'layout' || view.kind === 'model' || view.kind === 'weights' || view.kind === 'textCompare' || view.kind === 'alphabet' || view.kind === 'rules' || view.kind === 'tensors' || view.kind === 'systems' || view.kind === 'text' || view.kind === 'markdown' || view.kind === 'training' || view.kind === 'graph' ? view.kind : 'lineText', file);
 		}
 		for (const key of [...views.keys()]) {
 			if (!shown.has(key)) {

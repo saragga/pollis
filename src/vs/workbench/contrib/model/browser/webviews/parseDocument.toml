@@ -303,7 +303,7 @@ tooltip = "Each table as an HTML page of its own, in the folder of its page."
 default = "yes"
 
 [[steps.views]]
-kind = "text"
+kind = "markdown"
 title = "Markdown of the Document"
 file = "{{page:dir}}/parsed/document.md"
 empty = "The Markdown of the document shows here once this step has run with Markdown ticked."

@@ -340,11 +340,13 @@ export interface IModelStepView {
 	 * benchmark's lines) and `sample` (each line of the sample with its `truth` and the `readings` of the rows of `lines`),
 	 * in two tables and a table of the lines.
 	 * `text`: a text file as it is, such as the instructions a coding agent was given, in a box.
+	 * `markdown`: a Markdown file shown as a reader sees it, such as the document Seshat.jl's `write_parsed_document` writes:
+	 * headings, paragraphs, tables and the pictures it names beside it, its formulas kept as their LaTeX source, never rendered.
 	 * `graph`: the ONNX graphs of a model's networks, as Seshat.jl's `write_graph_summary` writes them: each network with its
 	 * input, version of ONNX's operators and nodes, and a table of the operators, each with its role, its nodes in each
 	 * network and what Seshat.jl computes for it, under a verdict on whether it computes them all.
 	 */
-	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights' | 'rules' | 'tensors' | 'systems' | 'text' | 'training' | 'graph';
+	readonly kind: 'layout' | 'lineText' | 'model' | 'textCompare' | 'architecture' | 'alphabet' | 'weights' | 'rules' | 'tensors' | 'systems' | 'text' | 'markdown' | 'training' | 'graph';
 	readonly file: string;
 	/** The title of its window, when not that of its kind. */
 	readonly title?: string;
