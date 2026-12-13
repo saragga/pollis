@@ -279,6 +279,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	family(localize('atrScripts.sudani', "Sudani"), gacek, 'arabic');
 	family(localize('atrScripts.bihari', "Bihari"), gacek, 'arabic');
 	script({ code: 'Hebr', name: localize('atrScripts.hebrew', "Hebrew"), direction: rightToLeft });
+	script({ code: 'Samr', name: localize('atrScripts.samaritan', "Samaritan"), direction: rightToLeft });
 	script({ code: 'Syrc', name: localize('atrScripts.syriac', "Syriac"), direction: rightToLeft }, 'syriac');
 	// The variants of Syriac that ISO 15924 codes, by its names, with the datasets of HTR-United coded in each
 	family(localize('atrScripts.estrangelo', "Estrangelo"), localize('atrScripts.estrangeloHint', "Estrangela, which ISO 15924 codes as a variant of Syriac (Syre)"), 'syriac', { count: 1, names: localize('atrScripts.estrangeloDatasets', "MS Jerusalem, Saint Mark's Monastery 36") }, 'Syre');
