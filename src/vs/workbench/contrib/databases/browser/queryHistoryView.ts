@@ -201,12 +201,11 @@ export class QueryHistoryView extends ViewPane {
 		this.filtered.set(this.shownSources().length < QUERY_SOURCES.length);
 	}
 
-	/** The sources the view lists: those chosen with Filter by Source, or all of them. */
+	/** The sources the view lists: those ticked in Filter by Source, none if none is, or all of them before any choice. */
 	private shownSources(): readonly QuerySource[] {
 		try {
-			const value: unknown = JSON.parse(this.storageService.get(SOURCES_KEY, StorageScope.APPLICATION, '[]'));
-			const sources = Array.isArray(value) ? QUERY_SOURCES.filter(source => value.includes(source)) : [];
-			return sources.length ? sources : QUERY_SOURCES;
+			const value: unknown = JSON.parse(this.storageService.get(SOURCES_KEY, StorageScope.APPLICATION) ?? 'null');
+			return Array.isArray(value) ? QUERY_SOURCES.filter(source => value.includes(source)) : QUERY_SOURCES;
 		} catch {
 			return QUERY_SOURCES;
 		}
@@ -312,7 +311,7 @@ export class QueryHistoryView extends ViewPane {
 		await this.refresh();
 	}
 
-	/** Chooses the sources the view lists; none chosen lists them all. */
+	/** Chooses the sources the view lists: all ticked is no filter, none ticked lists no query. */
 	async filterBySource(): Promise<void> {
 		const shown = this.shownSources();
 		const item = (source: QuerySource, label: string, description: string): IQuickPickItem & { readonly source: QuerySource } =>
@@ -342,13 +341,13 @@ export class QueryHistoryView extends ViewPane {
 		if (!picks) {
 			return;
 		}
-		const chosen = picks.length && picks.length < QUERY_SOURCES.length ? picks.map(pick => pick.source) : [];
-		if (chosen.length) {
-			this.storageService.store(SOURCES_KEY, JSON.stringify(chosen), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		const filtered = picks.length < QUERY_SOURCES.length;
+		if (filtered) {
+			this.storageService.store(SOURCES_KEY, JSON.stringify(picks.map(pick => pick.source)), StorageScope.APPLICATION, StorageTarget.MACHINE);
 		} else {
 			this.storageService.remove(SOURCES_KEY, StorageScope.APPLICATION);
 		}
-		this.filtered.set(chosen.length > 0);
+		this.filtered.set(filtered);
 		await this.refresh();
 	}
 
