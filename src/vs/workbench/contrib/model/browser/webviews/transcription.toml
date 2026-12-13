@@ -850,13 +850,22 @@ empty = "The characters, and how often each appears, show here once you run this
 id = "layout"
 part = "Transcription"
 title = "Layout Phase"
-chosenWhen = "layoutModel=doclayout"
+chosenWhen = "layoutModel!=none"
 intro = "A layout analysis model finds the regions of each page, its paragraphs, titles, tables, figures and formulas, each with its kind, and the order to read them in. Step 3 then puts the lines it finds in the reading order of the regions, or finds them region by region. It helps most on printed pages in columns, with notes, tables or formulas; a page of a manuscript in one block of writing gains little. Without a layout model, Run leaves the step out and Step 3 finds the lines on the whole page."
 cite = "CLZWZ...2026a"
+
+[[steps.buttons]]
+label = "Open Parse a Document"
+command = "pollis.parseDocument"
+tooltip = "Parse a Document reads a page region by region and saves it as Markdown, plain text and tables. Its Layout Phase loads the same layout analysis model and shows its weights, its row of the Model Metadata Table and the check of its weights."
 
 [[steps.badges]]
 label = "PP-DocLayoutV4"
 when = "layoutModel=doclayout"
+
+[[steps.badges]]
+label = "Fine-Tuned Layout Analysis Model"
+when = "layoutModel!=none|doclayout"
 
 [[steps.badges]]
 label = "No Layout Analysis"
@@ -866,7 +875,7 @@ when = "layoutModel=none"
 id = "layoutModel"
 label = "Layout Analysis"
 kind = "radio"
-tooltip = "None: Step 3 finds the lines on the whole page, and this step's sub-steps are left out. PP-DocLayoutV4: PaddlePaddle's layout analysis model, the one PaddleOCR-VL-1.8 reads pages with, which finds the regions of each page, among 25 kinds, and their reading order (138 MB, installed with Seshat.jl); Step 3.7 then uses them."
+tooltip = "None: Step 3 finds the lines on the whole page, and this step's sub-steps are left out. PP-DocLayoutV4: PaddlePaddle's layout analysis model, the one PaddleOCR-VL-1.8 reads pages with, which finds the regions of each page, among 25 kinds, and their reading order (138 MB, installed with Seshat.jl); Step 3.7 then uses them. Below it, the models fine-tuned from it in Fine-Tune a Layout Analysis Model, with the kinds they were trained on."
 default = "none"
 
 [[steps.inputs.options]]
@@ -881,14 +890,16 @@ cite = "CLZWZ...2026a"
 [[steps.substeps]]
 id = "layoutChoice"
 title = "Model and Settings"
-when = "layoutModel=doclayout"
+when = "layoutModel!=none"
 runAllAlways = true
-intro = "PP-DocLayoutV4, read from its configuration without its weights, and the settings by which its regions are kept. Its network is an RT-DETR, a detector of objects whose queries look at the page through deformable attention, each query a region. `Seshat.jl` computes it in Julia, its regions checked against those of PaddleOCR and PaddleX, so Step 2.2 only describes it and may be skipped."
+intro = "Loads PP-DocLayoutV4, installed with `Seshat.jl`, or a model fine-tuned from it in Fine-Tune a Layout Analysis Model, with the settings by which its regions are kept. Its network is an RT-DETR, a detector of objects whose queries look at the page through deformable attention, each query a region. `Seshat.jl` computes it in Julia, its regions checked against those of PaddleOCR and PaddleX. Its weights, its row of the Model Metadata Table and the check of its weights are in the Layout Phase of Parse a Document, which the button above opens."
 cite = "ZLXWW...2024a"
 code = '''
-layout_file, layout_name = model_path(:pp_doclayoutv4), "PP-DocLayoutV4";  # its folder, installed with Seshat.jl (138 MB)
-layout_specification = model_specification(layout_file);  # read from its configuration, without loading its weights
-println(layout_name, ": a layout analysis model (", layout_specification.architecture, "), finding ", length(layout_specification.class_mapping["regions"]), " kinds of region")
+{{?layoutModel=doclayout}}layout_file, layout_name = model_path(:pp_doclayoutv4), "PP-DocLayoutV4";  # its folder, installed with Seshat.jl (138 MB)
+{{?layoutModel!=none|doclayout}}layout_file = expanduser(raw"{{layoutModel}}");  # a model fine-tuned in Fine-Tune a Layout Analysis Model, a folder
+{{?layoutModel!=none|doclayout}}layout_name = basename(layout_file);
+{{?layoutSettings=paddlex}}layout_analyser = load_doclayout(layout_file);  # PaddleX's settings
+{{?layoutSettings=vl}}layout_analyser = load_doclayout(layout_file; PADDLEOCR_VL_LAYOUT...);  # PaddleOCR-VL-1.8's settings
 '''
 
 [[steps.substeps.inputs]]
@@ -907,85 +918,9 @@ value = "vl"
 label = "PaddleOCR-VL-1.8's Settings"
 
 [[steps.substeps]]
-id = "layoutRules"
-title = "Input and Output Rules"
-when = "layoutModel=doclayout"
-optional = true
-optionalNote = "PP-DocLayoutV4 has been checked against the results of PaddleOCR and PaddleX: this step only describes it."
-runWhen = ["layoutModel=own"]
-intro = "What PP-DocLayoutV4 takes and gives, read from its configuration: each page scaled to 800 by 800 pixels, in colour; 300 queries, each a region of four corners with a score for each of 25 kinds; the reading order, which region comes directly after which and which before which; and the page's roll, shear and perspective. The regions kept are those that score above the threshold of the settings; some kinds, as headers, footers, tables and figure titles, are kept without a place in the reading order."
-code = '''
-write_rules_summary(joinpath(document_folder, "layout.rules.json"), layout_file; name = layout_name);  # shown under this code
-show_rules(layout_specification)  # the size of its input, the kinds of region and the reading order of its output
-'''
-
-[[steps.substeps.views]]
-kind = "rules"
-file = "{{page:dir}}/layout.rules.json"
-empty = "What the model takes and gives shows here once this step has run."
-
-[[steps.substeps]]
-id = "layoutWeights"
-title = "Weights"
-when = "layoutModel=doclayout"
-runAllAlways = true
-intro = "Loads the weights of PP-DocLayoutV4, with the settings of Step 2.1. Under the code, Tensors lists them as its file keeps them, each with its name, shape and type, with the names of its port to Transformers."
-code = '''
-{{?layoutSettings=paddlex}}layout_analyser = load_doclayout(layout_file);  # PaddleX's settings
-{{?layoutSettings=vl}}layout_analyser = load_doclayout(layout_file; PADDLEOCR_VL_LAYOUT...);  # PaddleOCR-VL-1.8's settings
-# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 2.4)
-write_model_summary(joinpath(document_folder, "layout.weights.json"), layout_analyser; name = layout_name, source = layout_file);
-layout_tensors = weight_tensors(layout_analyser);
-show_tensors(layout_tensors)
-'''
-
-[[steps.substeps.views]]
-kind = "tensors"
-file = "{{page:dir}}/layout.weights.json"
-empty = "The tensors show here once this step has run."
-
-[[steps.substeps]]
-id = "layoutRecord"
-title = "Model Metadata Table"
-when = "layoutModel=doclayout"
-runAllAlways = true
-intro = "What is known of PP-DocLayoutV4: where it comes from and the works that describe it. Under the code, it is one row, highlighted, of a table of every segmentation and layout analysis model loaded so far, kept in the database PollisATR."
-code = '''
-# The model in one row of the table of models, kept in PollisATR, shown under this code
-layout_record = model_record(layout_analyser; name = layout_name, source = layout_file);
-show_record(layout_record)
-'''
-
-[[steps.substeps.views]]
-kind = "weights"
-title = "Model Metadata Table"
-file = "{{page:dir}}/layout.weights.json"
-empty = "The model's row shows here once Step 2.3 has loaded its weights."
-
-[[steps.substeps]]
-id = "layoutChecks"
-title = "Check the Weights"
-when = "layoutModel=doclayout"
-runAllAlways = true
-intro = "A test, in a box under the code: do the weights fit the network? Each tensor of the file against the shape the configuration of PP-DocLayoutV4 implies, those that serve only in training among them, and its 25 kinds of region against the outputs of its head of kinds."
-code = '''
-# Do the weights fit the network? Each tensor against the shape its configuration implies
-layout_checks = check_model(layout_analyser; source = layout_file);
-show_checks(layout_checks)
-# The test, shown under this code
-write_model_summary(joinpath(document_folder, "layout.model.json"), layout_analyser; name = layout_name, checks = layout_checks);
-'''
-
-[[steps.substeps.views]]
-kind = "model"
-title = "Layout Analysis Model"
-file = "{{page:dir}}/layout.model.json"
-empty = "The test shows here once this step has run."
-
-[[steps.substeps]]
 id = "analyse"
 title = "Run the Model"
-when = "layoutModel=doclayout"
+when = "layoutModel!=none"
 runAllAlways = true
 intro = "PP-DocLayoutV4 finds the regions of each page, each a box of four corners with its kind, and puts them in reading order, as PaddleOCR's layout detection does. With Split Formulas into Rows, a formula set apart from the text that runs over several rows becomes one region a row, as PaddleX splits it. With a folder, each page is done in turn."
 code = '''
@@ -1004,7 +939,7 @@ tooltip = "A formula set apart from the text (display_formula) that runs over se
 [[steps.substeps]]
 id = "showRegions"
 title = "Display the Regions"
-when = "layoutModel=doclayout"
+when = "layoutModel!=none"
 runAllAlways = true
 intro = "Draws the regions on each page, numbered in reading order, each with its kind. They are written alone, in ALTO, in the hidden folder `.regions` of the pages; Step 3.8 saves them with the lines."
 code = '''
@@ -1260,8 +1195,8 @@ intro = "The model marks every point of the page with how likely it is to lie on
 code = '''
 # The lines file of each page names the image the lines were found on
 {{?layoutModel=none}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction);
-{{?layoutModel=doclayout}}{{?layoutLines=order}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction, regions = page_regions);  # the lines in the reading order of the regions of Step 2
-{{?layoutModel=doclayout}}{{?layoutLines=regions}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction, regions = page_regions, by_region = true);  # the lines found region by region, the model run once for each
+{{?layoutModel!=none}}{{?layoutLines=order}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction, regions = page_regions);  # the lines in the reading order of the regions of Step 2
+{{?layoutModel!=none}}{{?layoutLines=regions}}segmentations = segment_pages(segmenter, image_files, page_images; text_direction, regions = page_regions, by_region = true);  # the lines found region by region, the model run once for each
 # The pages with the lines found, kept in memory for Step 4, whether or not Step 3.8 saves them
 found_pages = [Page(abspath(joinpath(dirname(file), s.image)), s.width, s.height, s.lines) for (file, s) in zip(image_files, segmentations)];
 '''
@@ -1270,17 +1205,13 @@ found_pages = [Page(abspath(joinpath(dirname(file), s.image)), s.width, s.height
 id = "layoutLines"
 label = "Lines and Regions"
 kind = "radio"
-tooltip = "Shown when Step 2 finds the regions. In the Order of the Regions: the model finds the lines on the whole page, and each goes to the region that holds most of its baseline, the lines put in the reading order of the regions. Region by Region: the model finds the lines of each region of text, formulas or tables alone, the page whitened around it, so that no line runs across two regions, running once for each region, several times as long."
+tooltip = "Shown when Step 2 finds the regions. In the Order of the Regions: the model finds the lines on the whole page, and each goes to the region that holds most of its baseline, the lines put in the reading order of the regions. Region by Region: the model finds the lines of each region of text, formulas or tables alone, the page whitened around it, so that no line runs across two regions, running once for each region, several times as long; a kind added in Fine-Tune a Layout Analysis Model is not a region of text, so its lines are not found."
 default = "order"
-when = "layoutModel=doclayout"
+when = "layoutModel!=none"
 
 [[steps.substeps.inputs.options]]
 value = "order"
 label = "In the Order of the Regions"
-{{?recogniser=ppocrv5Devanagari}}recogniser_file, recogniser_name = model_path(:ppocrv5_devanagari), "PP-OCRv5 Devanagari";  # its folder, downloaded the first time (23 MB), then kept
-{{?recogniser=ppocrv5Thai}}recogniser_file, recogniser_name = model_path(:ppocrv5_thai), "PP-OCRv5 Thai";  # its folder, downloaded the first time (23 MB), then kept
-{{?recogniser=ppocrv5Telugu}}recogniser_file, recogniser_name = model_path(:ppocrv5_telugu), "PP-OCRv5 Telugu";  # its folder, downloaded the first time (23 MB), then kept
-{{?recogniser=ppocrv5Tamil}}recogniser_file, recogniser_name = model_path(:ppocrv5_tamil), "PP-OCRv5 Tamil";  # its folder, downloaded the first time (23 MB), then kept
 
 [[steps.substeps.inputs.options]]
 value = "regions"
@@ -1336,26 +1267,6 @@ file = "{{page:dir}}/.lines/{{page:name}}.alto.xml"
 when = "saveLinesAlto=no&saveLinesPage=no"
 empty = "The lines show here, drawn on the page, once this step has run."
 
-[[steps.substeps.inputs.options]]
-value = "ppocrv5Devanagari"
-label = "PP-OCRv5 Devanagari"
-cite = "CSLGZ...2025a"
-
-[[steps.substeps.inputs.options]]
-value = "ppocrv5Thai"
-label = "PP-OCRv5 Thai"
-cite = "CSLGZ...2025a"
-
-[[steps.substeps.inputs.options]]
-value = "ppocrv5Telugu"
-label = "PP-OCRv5 Telugu"
-cite = "CSLGZ...2025a"
-
-[[steps.substeps.inputs.options]]
-value = "ppocrv5Tamil"
-label = "PP-OCRv5 Tamil"
-cite = "CSLGZ...2025a"
-
 [[steps]]
 id = "recognition"
 title = "Recognition Phase"
@@ -1372,6 +1283,10 @@ code = '''
 {{?recogniser=ndlocr}}recogniser_file, recogniser_name = model_path(:ndlocr_lite), "NDLOCR-Lite";  # its folder, its three networks installed with Seshat.jl (117 MB)
 {{?recogniser=ndlkoten}}recogniser_file, recogniser_name = model_path(:ndlkotenocr_lite), "NDLkotenOCR-Lite";  # its folder, its network installed with Seshat.jl (42 MB)
 {{?recogniser=paddleocr}}recogniser_file, recogniser_name = model_path(:pp_ocrv6_medium_rec), "PP-OCRv6_medium_rec";  # its folder, installed with Seshat.jl (77 MB)
+{{?recogniser=ppocrv5Devanagari}}recogniser_file, recogniser_name = model_path(:ppocrv5_devanagari), "PP-OCRv5 Devanagari";  # its folder, downloaded the first time (23 MB), then kept
+{{?recogniser=ppocrv5Thai}}recogniser_file, recogniser_name = model_path(:ppocrv5_thai), "PP-OCRv5 Thai";  # its folder, downloaded the first time (23 MB), then kept
+{{?recogniser=ppocrv5Telugu}}recogniser_file, recogniser_name = model_path(:ppocrv5_telugu), "PP-OCRv5 Telugu";  # its folder, downloaded the first time (23 MB), then kept
+{{?recogniser=ppocrv5Tamil}}recogniser_file, recogniser_name = model_path(:ppocrv5_tamil), "PP-OCRv5 Tamil";  # its folder, downloaded the first time (23 MB), then kept
 {{?recogniser=tridis}}recogniser_file, recogniser_name = model_path(:tridis_v2), "TRIDIS v2";  # its folder, downloaded the first time (2.3 GB), then kept
 {{?recogniser=trocrMedieval}}recogniser_file, recogniser_name = model_path(:trocr_medieval_base), "TrOCR Medieval Base";  # its folder, downloaded the first time (1.3 GB), then kept
 {{?recogniser=paddleocrVl}}recogniser_file, recogniser_name = model_path(:paddleocr_vl), "PaddleOCR-VL-1.8";  # its folder, downloaded the first time (1.9 GB), then kept
@@ -1426,6 +1341,26 @@ cite = "BA2022a"
 value = "paddleocr"
 label = "PP-OCRv6_medium_rec"
 cite = "ZWLZD...2026a"
+
+[[steps.substeps.inputs.options]]
+value = "ppocrv5Devanagari"
+label = "PP-OCRv5 Devanagari"
+cite = "CSLGZ...2025a"
+
+[[steps.substeps.inputs.options]]
+value = "ppocrv5Thai"
+label = "PP-OCRv5 Thai"
+cite = "CSLGZ...2025a"
+
+[[steps.substeps.inputs.options]]
+value = "ppocrv5Telugu"
+label = "PP-OCRv5 Telugu"
+cite = "CSLGZ...2025a"
+
+[[steps.substeps.inputs.options]]
+value = "ppocrv5Tamil"
+label = "PP-OCRv5 Tamil"
+cite = "CSLGZ...2025a"
 
 [[steps.substeps.inputs.options]]
 value = "tridis"

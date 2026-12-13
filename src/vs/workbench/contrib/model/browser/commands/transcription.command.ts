@@ -32,7 +32,7 @@ export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
 };
 
 /** The radio input of each task whose choices are the ported models of that task: Step 3.1's and Step 4.1's. */
-const MODEL_INPUTS: Readonly<Record<string, PortedModelTask>> = { segmenter: 'segmentation', recogniser: 'recognition' };
+const MODEL_INPUTS: Readonly<Record<string, PortedModelTask>> = { layoutModel: 'layout', segmenter: 'segmentation', recogniser: 'recognition' };
 
 /** The radio input of Step 5.2, the language model of characters that reads with the recognition model. */
 const CHARACTER_MODEL_INPUT = 'characterModel';
@@ -41,9 +41,9 @@ const CHARACTER_MODEL_INPUT = 'characterModel';
 export const LANGUAGE_MODELS_FOLDER = 'language-models';
 
 /**
- * Open Transcription with the choices of Steps 3.1 and 4.1 made from PollisATR: of the models of each task marked
- * `ported`, the published ones the panel's TOML has a choice for, then those Seshat.jl fine-tuned whose file is on this
- * computer, then Load. Without PollisATR, the choices of the TOML. Step 5.2 offers, before Load, the language models
+ * Open Transcription with the choices of Steps 2, 3.1 and 4.1 made from PollisATR: the TOML's choices, then the models
+ * of each task marked `ported` that Seshat.jl fine-tuned and whose file is on this computer (in Step 2, the layout
+ * analysis models fine-tuned from PP-DocLayoutV4), then Load where there is one. Without PollisATR, the choices of the TOML. Step 5.2 offers, before Load, the language models
  * of characters made in Fine-Tune a Character Language Model.
  */
 export function openTranscription(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
@@ -165,11 +165,11 @@ async function portedChoices(commandService: ICommandService, fileService: IFile
 }
 
 /**
- * The panel's data with the radio inputs of `choices` offering, of the TOML's choices, those of the ported published
- * models, then the fine-tuned models given, then Load; an input given no choices keeps the TOML's.
+ * The panel's data with the radio inputs of `choices` offering the TOML's choices but Load (the published models, and
+ * a choice of no model, as Transcription's None), then the fine-tuned models given, then Load; an input given no
+ * choices keeps the TOML's.
  */
 function withModelChoices(data: IScaffoldPanelData, choices: Readonly<Record<string, IModelInputOption[] | undefined>>): IScaffoldPanelData {
-	const portedChoice = new Set(PORTED_MODELS.map(model => model.choice).filter(choice => !!choice));
 	const step = (s: IModelStep): IModelStep => ({
 		...s,
 		inputs: s.inputs?.map(input => {
@@ -177,7 +177,7 @@ function withModelChoices(data: IScaffoldPanelData, choices: Readonly<Record<str
 			if (!fineTuned || !input.options) {
 				return input;
 			}
-			const published = input.options.filter(option => portedChoice.has(option.value));
+			const published = input.options.filter(option => option.value !== 'own');
 			const load = input.options.filter(option => option.value === 'own');
 			return { ...input, options: [...published, ...fineTuned, ...load] };
 		}),

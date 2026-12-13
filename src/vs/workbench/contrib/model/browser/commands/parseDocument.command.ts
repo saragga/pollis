@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IScaffoldPanel, openScaffoldWebview } from './scaffold.command.js';
+import { IScaffoldPanel } from './scaffold.command.js';
+import { openWithPortedModels } from './transcription.command.js';
 import { PARSEDOCUMENT_METADATA } from '../webviews/parseDocument.data.js';
 import { getParseDocumentHtml } from '../webviews/parseDocument.template.js';
 
@@ -20,7 +21,10 @@ const PARSE_DOCUMENT_PANEL: IScaffoldPanel = {
 	html: () => getParseDocumentHtml(PARSEDOCUMENT_METADATA.parseDocument),
 };
 
-/** Open Parse a Document, with some of its inputs set, by their ids, when given. */
-export function openParseDocument(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): void {
-	openScaffoldWebview(accessor, PARSE_DOCUMENT_PANEL, undefined, inputs);
+/**
+ * Open Parse a Document with the choices of Step 2.1 made from PollisATR: PP-DocLayoutV4 and the models fine-tuned from
+ * it; with some of its inputs set, by their ids, when given.
+ */
+export function openParseDocument(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
+	return openWithPortedModels(accessor, PARSE_DOCUMENT_PANEL, getParseDocumentHtml, { layoutModel: 'layout' }, inputs);
 }

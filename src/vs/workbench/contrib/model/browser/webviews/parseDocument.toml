@@ -79,7 +79,7 @@ id = "layout"
 part = "Parsing"
 title = "Layout Phase"
 cite = "CLZWZ...2026a"
-intro = "PP-DocLayoutV4 finds the regions of each page, among 25 kinds, and their reading order, with the settings PaddleOCR-VL-1.8 reads pages with."
+intro = "PP-DocLayoutV4, or a model fine-tuned from it in Fine-Tune a Layout Analysis Model, finds the regions of each page, each of a kind, and their reading order, with the settings PaddleOCR-VL-1.8 reads pages with."
 
 [[steps.substeps]]
 id = "layoutChoice"
@@ -88,16 +88,30 @@ runAllAlways = true
 cite = "ZLXWW...2024a"
 intro = "PP-DocLayoutV4, PaddlePaddle's layout analysis model, an RT-DETR, with PaddleOCR-VL-1.8's settings: the regions that score above 0.3, boxes that overlap a better one of the same kind suppressed, and a region within another merged with it or kept, by its kind."
 code = '''
-layout_file, layout_name = model_path(:pp_doclayoutv4), "PP-DocLayoutV4";  # its folder, installed with Seshat.jl (138 MB)
+{{?layoutModel=doclayout}}layout_file, layout_name = model_path(:pp_doclayoutv4), "PP-DocLayoutV4";  # its folder, installed with Seshat.jl (138 MB)
+{{?layoutModel!=doclayout}}layout_file = expanduser(raw"{{layoutModel}}");  # a model fine-tuned in Fine-Tune a Layout Analysis Model, a folder
+{{?layoutModel!=doclayout}}layout_name = basename(layout_file);
 layout_specification = model_specification(layout_file);  # read from its configuration, without loading its weights
 println(layout_name, ": a layout analysis model (", layout_specification.architecture, "), finding ", length(layout_specification.class_mapping["regions"]), " kinds of region")
 '''
+
+[[steps.substeps.inputs]]
+id = "layoutModel"
+label = "Layout Analysis"
+kind = "radio"
+tooltip = "PP-DocLayoutV4: PaddlePaddle's layout analysis model, the one PaddleOCR-VL-1.8 reads pages with, among 25 kinds of region (138 MB, installed with Seshat.jl). Below it, the models fine-tuned from it in Fine-Tune a Layout Analysis Model, with the kinds they were trained on; a kind added there is read and kept in the plain text, but left out of the Markdown."
+default = "doclayout"
+
+[[steps.substeps.inputs.options]]
+value = "doclayout"
+label = "PP-DocLayoutV4"
+cite = "CLZWZ...2026a"
 
 [[steps.substeps]]
 id = "layoutWeights"
 title = "Weights"
 runAllAlways = true
-intro = "Loads the weights of PP-DocLayoutV4, with PaddleOCR-VL-1.8's settings. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
+intro = "Loads the weights of the layout analysis model, with PaddleOCR-VL-1.8's settings. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
 code = '''
 layout_analyser = load_doclayout(layout_file; PADDLEOCR_VL_LAYOUT...);  # PaddleOCR-VL-1.8's settings
 # The model's description, with its tensors (shown under this code) and its row of the table of models (Step 2.3)
@@ -115,7 +129,7 @@ empty = "The tensors show here once this step has run."
 id = "layoutRecord"
 title = "Model Metadata Table"
 runAllAlways = true
-intro = "What is known of PP-DocLayoutV4: where it comes from and how it was trained. Under the code, it is one row, highlighted, of a table of every model loaded so far, kept in the database PollisATR."
+intro = "What is known of the layout analysis model: where it comes from and how it was trained. Under the code, it is one row, highlighted, of a table of every model loaded so far, kept in the database PollisATR."
 code = '''
 # The model in one row of the table of models, kept in PollisATR, shown under this code
 layout_record = model_record(layout_analyser; name = layout_name, source = layout_file);
@@ -132,7 +146,7 @@ empty = "The model's row shows here once Step 2.2 has loaded its weights."
 id = "layoutChecks"
 title = "Check the Weights"
 runAllAlways = true
-intro = "Do the weights fit the network? Each tensor against the shape PP-DocLayoutV4's configuration implies, in a box under the code."
+intro = "Do the weights fit the network? Each tensor against the shape the model's configuration implies, in a box under the code."
 code = '''
 # Do the weights fit the network? Each tensor against the shape its configuration implies
 layout_checks = check_model(layout_analyser; source = layout_file);

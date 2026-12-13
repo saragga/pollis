@@ -1165,7 +1165,7 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: 'bb48c481d8c46b41465920482e253dc990163405c584d24700cfb0d9b4ca9147', model_type: 'recognition', label: 'biblia-01', name: 'BiblIA_01', choice: 'biblia' },
 	{ sha256: 'b8d5cd0da405ab86a202352015da7a306abde6f007deadb9a94f21cd10d86a99', model_type: 'segmentation', label: 'biblialong02', name: 'BiblIAlong02', choice: 'biblialong02' },
 	// Benjamin Kiessling's base model of printed Arabic, trained on OpenITI's arabic_print_data
-	{ sha256: '673064a58bde5bb0d5dbbe72c9e4c14cfba97065e8145ea982d64576fe7f89e1', model_type: 'recognition', label: 'openiti-printed-arabic', name: 'OpenITI Printed Arabic', choice: 'openiti_arabic' },
+	{ sha256: '673064a58bde5bb0d5dbbe72c9e4c14cfba97065e8145ea982d64576fe7f89e1', model_type: 'recognition', label: 'openiti-printed-arabic', name: 'OpenITI Printed Arabic', choice: 'openitiArabic' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */

@@ -1104,7 +1104,7 @@ function knownModels(): IKnownModel[] {
 			paper: 'Kie2022a',
 			bytes: 16279935,
 			licence: 'CC0 1.0',
-			seshat: { recogniser: 'openiti_arabic' },
+			seshat: { recogniser: 'openitiArabic' },
 			lexicon: false,
 			// As its file records it: 96.43% of the characters of the lines held out in its training read right
 			accuracy: 0.9643,
