@@ -17,7 +17,7 @@ intro = "A language model of characters gives the probability of each character 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.56"
+minimum = "0.1.57"
 
 [[wikis]]
 name = "Overview"
@@ -45,6 +45,15 @@ label = "Software"
 key = "TSGBA...2024a"
 
 [[references]]
+key = "Sto2002a"
+
+[[references]]
+key = "Hea2011a"
+
+[[references]]
+key = "HPCK2013a"
+
+[[references]]
 separator = true
 label = "Datasets"
 
@@ -66,6 +75,9 @@ label = "Original Papers"
 
 [[references]]
 key = "Kat1987a"
+
+[[references]]
+key = "KN1995a"
 
 [[references]]
 key = "CG1999a"

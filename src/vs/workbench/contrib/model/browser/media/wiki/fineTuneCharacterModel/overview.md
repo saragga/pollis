@@ -18,7 +18,7 @@ Step 1.2, Validation Lines, sets aside a share of the lines, drawn at random wit
 
 ## Create a New Model: Order and Smoothing
 
-Create a New Model, in Step 2.1, estimates a model from the texts alone with the function `estimate_language_model` of `Seshat.jl`. Order, 6 by default, is the number of characters of the longest n-gram: the probability of each character is given after the five before it. The model is estimated with interpolated modified Kneser-Ney smoothing, as KenLM's `lmplz` estimates one, and written in the ARPA format, with a back-off weight for each history, as Katz introduced for n-grams never seen ([Katz (1987)](#ref-Kat1987a)). Chen and Goodman found modified Kneser-Ney smoothing the best of the methods they compared ([Chen and Goodman (1999)](#ref-CG1999a); [Goodman (2001)](#ref-Goo2001a)). A new model suits many lines: with few, most of its n-grams are seen once or never, and fine-tuning a published model serves better.
+Create a New Model, in Step 2.1, estimates a model from the texts alone with the function `estimate_language_model` of `Seshat.jl`. Order, 6 by default, is the number of characters of the longest n-gram: the probability of each character is given after the five before it. The model is estimated with interpolated modified Kneser-Ney smoothing, which extends the smoothing of Kneser and Ney ([Kneser and Ney (1995)](#ref-KN1995a)), as KenLM's `lmplz` estimates one ([Heafield (2011)](#ref-Hea2011a); [Heafield et al. (2013)](#ref-HPCK2013a)), and written in the ARPA format, as SRILM writes one ([Stolcke (2002)](#ref-Sto2002a)), with a back-off weight for each history, as Katz introduced for n-grams never seen ([Katz (1987)](#ref-Kat1987a)). Chen and Goodman found modified Kneser-Ney smoothing the best of the methods they compared ([Chen and Goodman (1999)](#ref-CG1999a); [Goodman (2001)](#ref-Goo2001a)). A new model suits many lines: with few, most of its n-grams are seen once or never, and fine-tuning a published model serves better.
 
 ## Fine-Tune a Model: The Base Models
 
@@ -34,7 +34,15 @@ Step 4, Save the Model, writes the model with the function `save_language_model`
 
 <a id="ref-Goo2001a"></a>Goodman, J. T. (2001). A Bit of Progress in Language Modeling. *Computer Speech and Language*, 15(4), 403–434. [doi:10.1006/csla.2001.0174](https://doi.org/10.1006/csla.2001.0174)
 
+<a id="ref-Hea2011a"></a>Heafield, K. (2011). KenLM: Faster and Smaller Language Model Queries. In *Proceedings of the Sixth Workshop on Statistical Machine Translation*, 187–197. Edinburgh, Scotland: Association for Computational Linguistics. [aclanthology.org/W11-2123](https://aclanthology.org/W11-2123/)
+
+<a id="ref-HPCK2013a"></a>Heafield, K., Pouzyrevsky, I., Clark, J. H. and Koehn, P. (2013). Scalable Modified Kneser-Ney Language Model Estimation. In *Proceedings of the 51st Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)*, 690–696. Sofia, Bulgaria: Association for Computational Linguistics. [aclanthology.org/P13-2121](https://aclanthology.org/P13-2121/)
+
 <a id="ref-Kat1987a"></a>Katz, S. M. (1987). Estimation of Probabilities from Sparse Data for the Language Model Component of a Speech Recognizer. *IEEE Transactions on Acoustics Speech and Signal Processing*, 35(3), 400–401. [doi:10.1109/TASSP.1987.1165125](https://doi.org/10.1109/TASSP.1987.1165125)
+
+<a id="ref-KN1995a"></a>Kneser, R. and Ney, H. (1995). Improved backing-off for M-gram language modeling. In *1995 International Conference on Acoustics, Speech, and Signal Processing*, 1, 181–184. IEEE. [doi:10.1109/ICASSP.1995.479394](https://doi.org/10.1109/ICASSP.1995.479394)
+
+<a id="ref-Sto2002a"></a>Stolcke, A. (2002). SRILM - an extensible language modeling toolkit. In *7th International Conference on Spoken Language Processing (ICSLP 2002)*, 901–904. ISCA. [doi:10.21437/ICSLP.2002-303](https://doi.org/10.21437/ICSLP.2002-303)
 
 <a id="ref-TSGBA...2024a"></a>Tarride, S., Schneider, Y., Generali-Lince, M., Boillet, M., Abadie, B. and Kermorvant, C. (2024). Improving Automatic Text Recognition with Language Models in the PyLaia Open-Source Library. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 387–404. Springer Nature Switzerland. [doi:10.1007/978-3-031-70549-6_23](https://doi.org/10.1007/978-3-031-70549-6_23)
 
