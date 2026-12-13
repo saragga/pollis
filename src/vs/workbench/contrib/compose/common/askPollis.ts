@@ -1147,6 +1147,8 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: '196c0a4bc191f97255ae6e167aff40d9597d20588fa41f6dbc2ef224687013f1', model_type: 'recognition', label: 'tridis-v2', name: 'TRIDIS v2', choice: 'tridis' },
 	// TrOCR Medieval Base, a TrOCR model of medieval manuscripts: a folder known by the checksum of its model.safetensors
 	{ sha256: 'ef783a34b2952c18d421ae17688cb70a652b2bb91ac8e5d5d51efff1a7111609', model_type: 'recognition', label: 'trocr-medieval-base', name: 'TrOCR Medieval Base', choice: 'trocrMedieval' },
+	// PaddlePaddle's PaddleOCR-VL-1.8, a vision-language model of documents: a folder known by the checksum of its model.safetensors
+	{ sha256: 'f81de9c1db9fa5efcc0e7b330ae139303293706c071bbaeea2b0e8cd21c66b61', model_type: 'recognition', label: 'paddleocr-vl-1.8', name: 'PaddleOCR-VL-1.8', choice: 'paddleocrVl' },
 	// Teklia's PyLaia models: each a folder known by the checksum of its weights.ckpt (Seshat.jl's folder_sha256)
 	{ sha256: 'd11c5c5b6b01a8a45ab48f5433e6f86a5266b8c55fc82c68ac05cd3fe2f9c2a7', model_type: 'recognition', label: 'pylaia-himanis-weights', name: 'Himanis / HOME-Alcar', choice: 'himanis' },
 	{ sha256: '263563dfd71bce1b6e42156a8f9b70dc09795f585a28c4d098d17952f4b76225', model_type: 'recognition', label: 'pylaia-newseye-austrian-weights', name: 'NewsEye Austrian', choice: 'newseye' },

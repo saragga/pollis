@@ -107,10 +107,10 @@ type AtrKind = AtrFileKind | 'languageModel';
 
 /**
  * The method by which a model finds the lines or regions of a page, or reads a line: Connectionist Temporal Classification,
- * PARSeq or TrOCR for a recognition model; Baseline Layout Analysis (BLLA), Tesseract's tab-stop detection, Differentiable Binarization, RTMDet or RT-DETR
+ * PARSeq, TrOCR or a vision-language model for a recognition model; Baseline Layout Analysis (BLLA), Tesseract's tab-stop detection, Differentiable Binarization, RTMDet or RT-DETR
  * for a line detection or layout analysis model; modified Kneser-Ney smoothing for a language model of characters estimated by Seshat.jl.
  */
-type AtrMethod = 'ctc' | 'parseq' | 'trocr' | 'blla' | 'tabStops' | 'db' | 'rtmdet' | 'rtdetr' | 'kneserNey';
+type AtrMethod = 'ctc' | 'parseq' | 'trocr' | 'vlm' | 'blla' | 'tabStops' | 'db' | 'rtmdet' | 'rtdetr' | 'kneserNey';
 
 /** A model Pollis knows, by the name of its file: what its file does not say, and, for Seshat.jl's own, how the Transcribe a Document panel chooses it. */
 interface IKnownModel {
@@ -965,6 +965,38 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.trocrMedievalYear', "Its weights as uploaded to Hugging Face on 8 July 2024, which Seshat.jl downloads and is checked against"),
 		},
 		{
+			// PaddlePaddle's PaddleOCR-VL-1.8, a vision-language model of documents, its weights, configuration and tokenizer in the
+			// folder Seshat.jl downloads them into, from its repository on Hugging Face
+			file: 'paddleocr-vl-1.8',
+			files: ['model.safetensors', 'config.json', 'tokenizer.json'],
+			folder: 'paddleocr-vl-1.8',
+			kind: 'recognition',
+			name: 'PaddleOCR-VL-1.8',
+			// The languages of its model card, which adds multilingual
+			languages: [localize('atrModels.english', "English"), localize('atrModels.chinese', "Chinese")],
+			languagesHint: localize('atrModels.paddleVlLanguages', "Those its model card names, with multilingual; its card measures it on MDPBench, of 17 languages, and on eight languages of ethnic minorities of China"),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8',
+			paper: 'CLZWZ...2026a',
+			licence: 'Apache 2.0',
+			// Its three files, as Seshat.jl downloads them
+			bytes: 1928447183,
+			format: 'safetensors',
+			architecture: 'Vision Transformer + Transformer',
+			method: 'vlm',
+			architectureHint: localize('atrModels.paddleVlNetwork', "PaddleOCR-VL-1.8 (Cui et al., 2026): a vision encoder of SigLIP's design, of 27 layers, cuts the image, scaled to a multiple of 28 pixels each way, into patches of 14 by 14 pixels with rotary positions in two dimensions; a projector joins each block of 2 by 2 patches into one token; and the decoder, ERNIE-4.5 0.3B, of 18 layers, reads them with a prompt and writes the text a token at a time, each the most probable of 103,424"),
+			engine: 'paddleocr',
+			seshat: { recogniser: 'paddleocrVl' },
+			portedHint: localize('atrModels.paddleVlPorted', "Seshat.jl runs it in Julia, a line or a region of a page at a time, its tokens checked against those of Transformers 5.8.1 on three crops, and the Markdown of four pages against that of PaddleX 3.8.0"),
+			lexicon: false,
+			lexiconHint: localize('atrModels.paddleVlLexicon', "It writes pieces of words of its own vocabulary, of 103,424, with no list of words"),
+			// The weights its network computes with, counted by Seshat.jl: all those of its file but a pooling head and the positions of packed images
+			weights: 905601648,
+			trained: localize('atrModels.paddleVlTrained', "By PaddlePaddle, as its model card says: the network of PaddleOCR-VL-1.5 and 1.6, its weights updated on recognition data rebuilt around rare characters, the scripts of ethnic minorities, complex tables and formulas"),
+			year: 2026,
+			yearHint: localize('atrModels.paddleVlYear', "PaddleOCR-VL-1.8 (Cui et al., 2026), released on 3 December 2026, as its repository on Hugging Face holds it at commit 104b2c0, the version Seshat.jl downloads and is checked against"),
+		},
+		{
 			// BiblIA_01, Daniel Stökl Ben Ezra's general model of medieval Hebrew manuscripts in square script, trained on the
 			// BiblIA dataset, as its record on Zenodo publishes it; Seshat.jl downloads it, not as an artifact, into biblia of
 			// its folder of models, models/atr of the Pollis Cabinet
@@ -1751,7 +1783,7 @@ function rowTexts() {
 		spanishHint: localize('atrModels.spanishHint', "Spanish, as its sources say: they do not say which languages of Spain it includes, as Castilian, Catalan, Galician or Basque"),
 		tokensHint: localize('atrModels.tokensHint', "It writes pieces of words, not characters"),
 		transformersEngine: localize('atrModels.transformersEngine', "No engine: its README runs it in Python with Hugging Face's Transformers library. Seshat.jl reads its safetensors file and computes its network and its beam search in Julia, its texts checked against those of Transformers 5.8.1"),
-		paddleocrEngine: localize('atrModels.paddleocrEngine', "Run by PaddleOCR, PaddlePaddle's program of optical character recognition in Python, which computes the models with PaddlePaddle. Seshat.jl reads the safetensors files of the models and computes their networks, the boxes of the lines and the cutting of each line in Julia, its boxes and texts checked against PaddleOCR 3.8.0's, and the regions of PP-DocLayoutV4 against those of PaddleOCR 3.8.0 and PaddleX 3.8.0"),
+		paddleocrEngine: localize('atrModels.paddleocrEngine', "Run by PaddleOCR, PaddlePaddle's program of optical character recognition in Python, which computes the models with PaddlePaddle. Seshat.jl reads the safetensors files of the models and computes their networks, the boxes of the lines and the cutting of each line in Julia, its boxes and texts checked against PaddleOCR 3.8.0's, and the regions of PP-DocLayoutV4 against those of PaddleOCR 3.8.0 and PaddleX 3.8.0, and the texts of PaddleOCR-VL-1.8 against those of Transformers 5.8.1"),
 		pylaiaEngine: localize('atrModels.pylaiaEngine', "Run by PyLaia, Teklia's library of handwritten text recognition in Python, built on PyTorch (Tarride et al., 2024). Seshat.jl reads its folders without Python and computes their networks in Julia, its readings checked against PyLaia 1.1.2's"),
 		seshatEngine: localize('atrModels.seshatEngine', "A model fine-tuned by Seshat.jl, which runs it in Julia"),
 		noLexicon: localize('atrModels.noLexicon', "A line detection model reads no text, so it has no lexicon"),
@@ -1793,6 +1825,7 @@ function rowTexts() {
 			ctc: { text: localize('atrModels.ctc', "Connectionist Temporal Classification"), hint: localize('atrModels.ctcHint', "Connectionist Temporal Classification (CTC) (Graves et al., 2006): the network gives, for each slice of the line, how likely each character is, or none, and the text is read from all the slices at once, repeats and gaps removed") },
 			trocr: { text: 'TrOCR', hint: localize('atrModels.trocrHint', "TrOCR (Li et al., 2023): it writes the line a token at a time, each a piece of a word, after those before it, and keeps the three likeliest texts as it goes (a beam search)") },
 			parseq: { text: 'PARSeq', hint: localize('atrModels.parseqHint', "Permuted autoregressive sequence model (Bautista and Atienza, 2022): it writes the line a character at a time, each after those before it, then reads it again with all the other characters in view and corrects it") },
+			vlm: { text: localize('atrModels.vlm', "Vision-Language Model"), hint: localize('atrModels.vlmHint', "A vision-language model (Cui et al., 2026): a vision encoder turns the image into tokens, which a language model reads with a prompt that says what to read, text, a table or a formula, and answers a token at a time, each the most probable after those before it") },
 			blla: { text: localize('atrModels.blla', "Baseline Layout Analysis"), hint: localize('atrModels.bllaHint', "Baseline Layout Analysis (BLLA) (Kiessling, 2020): the network labels each point of the page as on a baseline or not, and the baselines are traced from those points, then grouped into regions") },
 			tabStops: { text: localize('atrModels.tabStops', "Tab-Stop Detection"), hint: localize('atrModels.tabStopsHint', "Tesseract's layout analysis (Smith, 2009): rules find the tab-stops a printed page was set with, and from them its columns, blocks and lines") },
 			db: { text: localize('atrModels.db', "Differentiable Binarization"), hint: localize('atrModels.dbHint', "Differentiable Binarization (Liao et al., 2020): the network gives a map of how likely each point of the page is to be text, and learns in training the threshold that cuts it into text and not text; each patch of text becomes a line") },
@@ -2210,7 +2243,7 @@ function pageHtml(rows: number): string {
 			{ id: 'recognitionModel', label: localize('atrModels.recognitionModel', "Recognition Model"), hint: localize('atrModels.recognitionModelHint', "For a language model of characters, the recognition model it goes with, whose characters it gives the probabilities of; a dash for any other model"), filter: true, group: 'model' },
 			{ id: 'linesAs', label: localize('atrModels.linesAs', "Lines As"), hint: localize('atrModels.linesAsHint', "What a line detection model gives for each line: its baseline, the line its letters stand on (Baselines), its topline, the line its letters hang from (Toplines), or a box around it (Boxes); a dash for a recognition model, for a layout analysis model, which finds regions, or for a language model of characters"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "The kinds of layer of its network: CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention, Vision Transformer for self-attention over patches of the image; Rules for Tesseract's layout analysis, which has no network; 6-Gram for a language model of characters of six-grams"), filter: true, group: 'model' },
-			{ id: 'method', label: localize('atrModels.method', "Method"), hint: localize('atrModels.methodHint', "How it reads a line, for a recognition model: Connectionist Temporal Classification, PARSeq or TrOCR; or how it finds the lines or regions of a page: Baseline Layout Analysis, Tab-Stop Detection, Differentiable Binarization, RTMDet or RT-DETR; or how a language model of characters was estimated, when known: Modified Kneser-Ney"), filter: true, group: 'model' },
+			{ id: 'method', label: localize('atrModels.method', "Method"), hint: localize('atrModels.methodHint', "How it reads a line, for a recognition model: Connectionist Temporal Classification, PARSeq, TrOCR or a vision-language model; or how it finds the lines or regions of a page: Baseline Layout Analysis, Tab-Stop Detection, Differentiable Binarization, RTMDet or RT-DETR; or how a language model of characters was estimated, when known: Modified Kneser-Ney"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcribe a Document panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },
 			{ id: 'lexicon', label: localize('atrModels.lexicon', "Lexicon"), hint: localize('atrModels.lexiconHint', "Whether it holds a list of words that its reading prefers; for Tesseract, the number of its lexicons, one in each model, a link to the page that lists the models"), filter: true, group: 'model' },
 			{ id: 'year', label: localize('atrModels.year', "Year"), hint: localize('atrModels.yearHint', "The year of its newest version, or, for Tesseract, of the newest version of Tesseract"), filter: true, group: 'model' },
