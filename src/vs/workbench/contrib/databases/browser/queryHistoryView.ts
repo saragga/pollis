@@ -41,9 +41,6 @@ const SHOWN_QUERIES = 500;
 /** When the view was last cleared, in milliseconds since 1970: it lists only the queries run after. */
 const CLEARED_KEY = 'pollis.databases.history.cleared';
 
-/** Whether the view is cleared, so that Restore shows in its title. */
-const HISTORY_CLEARED = new RawContextKey<boolean>('pollis.databases.historyCleared', false);
-
 /** The sources the view lists, as a JSON array; unset, all of them. */
 const SOURCES_KEY = 'pollis.databases.history.sources';
 
@@ -171,7 +168,6 @@ export class QueryHistoryView extends ViewPane {
 	private readonly refreshScheduler = this._register(new RunOnceScheduler(() => this.refresh(), 500));
 	private log: URI | undefined;
 	private size: { readonly height: number; readonly width: number } | undefined;
-	private readonly cleared: IContextKey<boolean>;
 	private readonly filtered: IContextKey<boolean>;
 	private emptyText: HTMLElement | undefined;
 
@@ -195,8 +191,6 @@ export class QueryHistoryView extends ViewPane {
 		@IStorageService private readonly storageService: IStorageService,
 	) {
 		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
-		this.cleared = HISTORY_CLEARED.bindTo(this.scopedContextKeyService);
-		this.cleared.set(this.storageService.getNumber(CLEARED_KEY, StorageScope.APPLICATION, 0) > 0);
 		this.filtered = HISTORY_FILTERED.bindTo(this.scopedContextKeyService);
 		this.filtered.set(this.shownSources().length < QUERY_SOURCES.length);
 	}
@@ -289,7 +283,7 @@ export class QueryHistoryView extends ViewPane {
 		this.empty?.classList.toggle('hidden', entries.length > 0);
 		if (this.emptyText) {
 			this.emptyText.textContent = logged.length
-				? localize('queryHistory.hidden', "No queries to show. Restore lists the queries cleared from the view, and Filter by Source those of the other sources.")
+				? localize('queryHistory.hidden', "No queries to show. Restore lists every query again, of every source.")
 				: localize('queryHistory.empty', "No queries yet. The queries you run in the DuckDB terminal, in the Pollis REPL terminal and in the SQL cells of notebooks show here.");
 		}
 		if (this.size) {
@@ -300,18 +294,19 @@ export class QueryHistoryView extends ViewPane {
 	/** Empties the view: the queries run so far stay in the log, and those run from now on are listed. */
 	async clear(): Promise<void> {
 		this.storageService.store(CLEARED_KEY, Date.now(), StorageScope.APPLICATION, StorageTarget.MACHINE);
-		this.cleared.set(true);
 		await this.refresh();
 	}
 
-	/** Lists again the queries the view was cleared of. */
+	/** Lists again every query of the log: those the view was cleared of, and those of every source. */
 	async restore(): Promise<void> {
 		this.storageService.remove(CLEARED_KEY, StorageScope.APPLICATION);
-		this.cleared.set(false);
-		await this.refresh();
+		await this.showSources(QUERY_SOURCES);
 	}
 
-	/** Chooses the sources the view lists: all ticked is no filter, none ticked lists no query. */
+	/**
+	 * Chooses the sources the view lists, each tick at once: all ticked is no filter, none ticked lists no query.
+	 * OK keeps the choice; Escape lists again the sources listed before.
+	 */
 	async filterBySource(): Promise<void> {
 		const shown = this.shownSources();
 		const item = (source: QuerySource, label: string, description: string): IQuickPickItem & { readonly source: QuerySource } =>
@@ -329,21 +324,26 @@ export class QueryHistoryView extends ViewPane {
 		quickPick.placeholder = localize('queryHistory.filterPlaceholder', "The sources whose queries the History lists");
 		quickPick.items = items;
 		quickPick.selectedItems = items.filter(candidate => candidate.picked);
-		const picks = await new Promise<readonly (IQuickPickItem & { readonly source: QuerySource })[] | undefined>(resolve => {
+		disposables.add(quickPick.onDidChangeSelection(selected => this.showSources(selected.map(pick => pick.source))));
+		const accepted = await new Promise<boolean>(resolve => {
 			disposables.add(quickPick.onDidAccept(() => {
-				resolve(quickPick.selectedItems);
+				resolve(true);
 				quickPick.hide();
 			}));
-			disposables.add(quickPick.onDidHide(() => resolve(undefined)));
+			disposables.add(quickPick.onDidHide(() => resolve(false)));
 			quickPick.show();
 		});
 		disposables.dispose();
-		if (!picks) {
-			return;
+		if (!accepted) {
+			await this.showSources(shown);
 		}
-		const filtered = picks.length < QUERY_SOURCES.length;
+	}
+
+	/** Lists the queries of `sources` only; all of them is no filter. */
+	private async showSources(sources: readonly QuerySource[]): Promise<void> {
+		const filtered = sources.length < QUERY_SOURCES.length;
 		if (filtered) {
-			this.storageService.store(SOURCES_KEY, JSON.stringify(picks.map(pick => pick.source)), StorageScope.APPLICATION, StorageTarget.MACHINE);
+			this.storageService.store(SOURCES_KEY, JSON.stringify(sources), StorageScope.APPLICATION, StorageTarget.MACHINE);
 		} else {
 			this.storageService.remove(SOURCES_KEY, StorageScope.APPLICATION);
 		}
@@ -405,7 +405,7 @@ registerAction2(class extends ViewAction<QueryHistoryView> {
 			viewId: QueryHistoryView.ID,
 			menu: {
 				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', QueryHistoryView.ID), HISTORY_CLEARED),
+				when: ContextKeyExpr.equals('view', QueryHistoryView.ID),
 				group: 'navigation',
 				order: 1,
 			},
