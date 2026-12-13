@@ -18,7 +18,7 @@ intro = "Parsing a document turns pages of print, with their headings, paragraph
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.62"
+minimum = "0.1.63"
 
 [[wikis]]
 name = "Overview"
@@ -162,8 +162,8 @@ code = '''
 id = "layoutFormulas"
 label = "Split Formulas into Rows"
 kind = "checkbox"
-tooltip = "A formula set apart from the text that spans several rows, such as a system of equations, becomes a region for each row, each read alone, as PaddleX splits it."
-default = "yes"
+tooltip = "A formula set apart from the text that spans several rows, such as a system of equations, becomes a region for each row, each read alone, as PaddleX splits it. Unticked by default, as in PaddleX's pipeline of PaddleOCR-VL-1.8."
+default = "no"
 
 [[steps.substeps]]
 id = "showRegions"
