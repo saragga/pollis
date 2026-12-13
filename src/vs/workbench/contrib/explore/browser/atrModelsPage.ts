@@ -544,6 +544,7 @@ function knownModels(): IKnownModel[] {
 	const hebrewLanguages = [localize('atrModels.hebrew', "Hebrew"), localize('atrModels.aramaic', "Aramaic")];
 	const hebrewScript = localize('atrModels.hebrewScript', "Hebrew");
 	const hebrewPeriod = localize('atrModels.hebrewPeriod', "11th to 16th century");
+	const arabicScript = localize('atrModels.arabicScript', "Arabic");
 	// The language models of characters: six-grams in the ARPA format, each a file of the folder of its recognition model
 	const sixGram = localize('atrModels.sixGram', "6-Gram");
 	const sixGramHint = localize('atrModels.sixGramHint', "The probability of each character after the five before it, and of each after fewer, to back off to when those five were not seen in its text, written in the ARPA format");
@@ -1048,6 +1049,32 @@ function knownModels(): IKnownModel[] {
 			lexicon: false,
 			portedHint: localize('atrModels.biblialong02Ported', "Seshat.jl binarises the page as Kraken's nlbin does, then finds its toplines and outlines in Julia, checked against Kraken 7.2's on a drawn page of Hebrew"),
 			trained: localize('atrModels.biblialong02Trained', "By Daniel Stökl Ben Ezra, with Kraken, on pages in black and white, to find toplines and the regions of the main text, as its file says; its repository does not say on which pages. Its licence, CC BY-NC-SA 4.0, covers the BiblIA dataset and its weights: for non-commercial use only, and what is made from them is shared under the same licence"),
+		},
+		{
+			// OpenITI Printed Arabic, Benjamin Kiessling's base model of printed Arabic, trained on the Arabic lines of OpenITI's
+			// arabic_print_data, as its record on Zenodo publishes it; an artifact of Seshat.jl, openiti-arabic, installed with it
+			file: 'arabic_best.mlmodel',
+			folder: 'openiti-arabic',
+			kind: 'recognition',
+			name: 'OpenITI Printed Arabic',
+			method: 'ctc',
+			material: [print],
+			languages: [localize('atrModels.arabic', "Arabic")],
+			script: arabicScript,
+			trainedOn: 'OpenITI arabic_print_data',
+			source: 'Zenodo',
+			url: 'https://zenodo.org/records/7050296',
+			paper: 'Kie2022a',
+			bytes: 16279935,
+			licence: 'CC0 1.0',
+			seshat: { recogniser: 'openiti_arabic' },
+			lexicon: false,
+			// As its file records it: 96.43% of the characters of the lines held out in its training read right
+			accuracy: 0.9643,
+			accuracyHint: localize('atrModels.openitiAccuracy', "As its file records it, on the lines held out from its training"),
+			trained: localize('atrModels.openitiTrained', "With Kraken, by fine-tuning a model of printed Arabic-script text on the Arabic lines of OpenITI's arabic_print_data, about 23,000 in a variety of typefaces, with 600 lines drawn in Tahoma; its transcriptions in NFD. Meant above all as a model to fine-tune for a given typeface"),
+			portedHint: localize('atrModels.openitiPorted', "Seshat.jl reads its file and computes its network in Julia, its reading of a line of Arabic checked against Kraken 7.2's, in display order and in the order of reading"),
+			year: 2022,
 		},
 		{
 			// Himanis, Teklia's PyLaia model of medieval manuscripts, trained on Himanis and HOME-Alcar, whose weights HOME-Alcar
