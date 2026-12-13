@@ -73,6 +73,7 @@ interface ICorpus {
 
 function corpora(): ICorpus[] {
 	const language = {
+		aramaic: localize('trainingCorpora.aramaic', "Aramaic"),
 		castilian: localize('trainingCorpora.castilian', "Castilian"),
 		catalan: localize('trainingCorpora.catalan', "Catalan"),
 		chinese: localize('trainingCorpora.chinese', "Chinese"),
@@ -82,6 +83,7 @@ function corpora(): ICorpus[] {
 		french: localize('trainingCorpora.french', "French"),
 		galician: localize('trainingCorpora.galician', "Galician"),
 		german: localize('trainingCorpora.german', "German"),
+		hebrew: localize('trainingCorpora.hebrew', "Hebrew"),
 		italian: localize('trainingCorpora.italian', "Italian"),
 		japanese: localize('trainingCorpora.japanese', "Japanese"),
 		latin: localize('trainingCorpora.latin', "Latin"),
@@ -206,6 +208,27 @@ function corpora(): ICorpus[] {
 			licence: 'CC BY 4.0',
 			describedIn: localize('trainingCorpora.homeAlcarCite', "Stutzmann, Torres Aguilar and Chaffenet (2021)"),
 			describedInUrl: 'https://doi.org/10.5281/zenodo.5600884',
+		},
+		{
+			// allow-any-unicode-next-line
+			// Stökl Ben Ezra et al. (2021), its Tables 1 to 4; the Zenodo record 5167263, its catalogue and ALTO files, counted on 13 December 2026
+			id: 'biblia',
+			name: 'BiblIA',
+			url: 'https://zenodo.org/records/5167263',
+			where: 'Zenodo',
+			holds: localize('trainingCorpora.bibliaHolds', "202 pages of 94 medieval Hebrew manuscripts in square script, mainly of the 11th to the 15th century, from the Bibliothèque nationale de France and the Vatican Library, 178 of them of the Hebrew Bible and 24 of rabbinic texts: 183 pages for training and 19 for testing, 12,461 lines, each with its topline and its outline, in ALTO files; the images of the Vatican Library's 70 pages are not in the download, but its catalogue links each to the library's IIIF server"),
+			languages: [language.hebrew, language.aramaic],
+			languagesHint: localize('trainingCorpora.bibliaLanguages', "Biblical and Rabbinic Hebrew, and Aramaic: of the 5,852 words of its test pages, 278 are in Aramaic, as the article counts them"),
+			scripts: localize('trainingCorpora.hebrewScript', "Hebrew"),
+			scriptsHint: localize('trainingCorpora.bibliaScripts', "Square Hebrew script, in Ashkenazi and Sephardi hands and hands written in Italy; its catalogue sorts the pages by their hand"),
+			transcriptionKind: kind.graphematic,
+			transcription: localize('trainingCorpora.bibliaTranscription', "Graphematic: the consonants and abbreviations of the main text as written, without vowel points, marginal or interlinear corrections; most lines aligned with existing digital texts, then corrected by hand"),
+			size: '0.55 GB',
+			gigabytes: 0.55,
+			sizeHint: localize('trainingCorpora.bibliaSize', "One zip file on Zenodo, without the images of the Vatican Library"),
+			licence: 'CC BY-NC-SA 4.0',
+			describedIn: localize('trainingCorpora.bibliaCite', "Stökl Ben Ezra et al. (2021)"),
+			describedInUrl: 'https://doi.org/10.1145/3476887.3476896',
 		},
 		{
 			id: 'pero',

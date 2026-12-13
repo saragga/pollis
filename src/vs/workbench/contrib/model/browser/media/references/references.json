@@ -5607,6 +5607,36 @@
 			"open_access": true
 		},
 		{
+			"key": "BK2022b",
+			"type": "misc",
+			"title": "NorHand / Dataset for Handwritten Text Recognition in Norwegian",
+			"authors": [
+				"Beyer, Yngvil",
+				"Kåsen, Andre"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.6542056",
+			"openalex": "W4393842773",
+			"url": "https://zenodo.org/records/6542056",
+			"abstract": "The dataset comprises Norwegian letter and diary line images and text from 19th and early 20th century.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"handwritten text recognition",
+				"Norwegian",
+				"letters and diaries",
+				"historical documents"
+			],
+			"keywords_source": "manual",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0, of the HUGIN-MUNIN project"
+		},
+		{
 			"key": "BKG2026a",
 			"type": "misc",
 			"title": "Verwaltungsgebiete 1:250 000 (VG250)",
@@ -7611,6 +7641,66 @@
 			"retrieved": "2026-10-31",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "BS2023b",
+			"type": "misc",
+			"title": "NorHand v3 / Dataset for Handwritten Text Recognition in Norwegian",
+			"authors": [
+				"Beyer, Yngvil",
+				"Solberg, Per Erik"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.10255840",
+			"openalex": "W4393677674",
+			"url": "https://zenodo.org/records/10255840",
+			"abstract": "This dataset comprises Norwegian letter and diary documents from 19th and early 20th century. It can be used to train Handwritten Text Recognition (HTR) models.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"Document Layout Analysis",
+				"Handwritten Text Recognition",
+				"Automatic Document Understanding",
+				"Historical Documents"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0, of the HUGIN-MUNIN project"
+		},
+		{
+			"key": "BS2024a",
+			"type": "misc",
+			"title": "NorHand v2 / Dataset for Handwritten Text Recognition in Norwegian",
+			"authors": [
+				"Beyer, Yngvil",
+				"Solberg, Per Erik"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.10555698",
+			"openalex": "W4393577969",
+			"url": "https://zenodo.org/records/10555698",
+			"abstract": "This dataset comprises Norwegian letter and diary documents from 19th and early 20th century. It can be used to train Handwritten Text Recognition (HTR) models.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"Document Layout Analysis",
+				"Handwritten Text Recognition",
+				"Automatic Document Understanding",
+				"Historical Documents"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0, of the HUGIN-MUNIN project"
 		},
 		{
 			"key": "BSF1994a",
@@ -12017,6 +12107,45 @@
 			"retrieved": "2026-11-06",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "CKPTC...2022a",
+			"type": "incollection",
+			"title": "Recognition and Information Extraction in Historical Handwritten Tables: Toward Understanding Early 20th Century Paris Census",
+			"authors": [
+				"Constum, Thomas",
+				"Kempf, Nicolas",
+				"Paquet, Thierry",
+				"Tranouez, Pierrick",
+				"Chatelain, Clément",
+				"Brée, Sandra",
+				"Merveille, François"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"booktitle": "Document Analysis Systems",
+			"publisher": "Springer International Publishing",
+			"pages": "143-157",
+			"doi": "10.1007/978-3-031-06555-2_10",
+			"openalex": "W4281390395",
+			"abstract": "We aim to build a vast database (up to 9 million individuals) from the handwritten tabular nominal census of Paris of 1926, 1931 and 1936, each composed of about 100,000 handwritten simple pages in a tabular format. We created a complete pipeline that goes from the scan of double pages to text prediction while minimizing the need for segmentation labels. We describe how weighted finite state transducers, writer specialization and self-training further improved our results. We also introduce through this communication two annotated datasets for handwriting recognition that are now publicly available, and an open-source toolkit to apply WFST on CTC lattices.",
+			"abstract_source": "hal",
+			"keywords": [
+				"handwriting recognition",
+				"census records",
+				"information extraction",
+				"weighted finite-state transducers",
+				"self-training",
+				"digitization of historical documents"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"series": "Lecture Notes in Computer Science",
+			"note": "Describes the POPP datasets of the census of Paris; also hal-03675614"
 		},
 		{
 			"key": "CKS2014a",
@@ -22933,6 +23062,43 @@
 			"open_access": true
 		},
 		{
+			"key": "GCGAP...2024a",
+			"type": "misc",
+			"title": "RIMES, complete",
+			"authors": [
+				"Grosicki, Emmanuèle",
+				"Carré, Matthieu",
+				"Geoffrois, Edouard",
+				"Augustin, Emmanuel",
+				"Preteux, Françoise",
+				"Messina, Ronaldo"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.10812725",
+			"openalex": "W6967604744",
+			"url": "https://zenodo.org/records/10812725",
+			"abstract": "Introduction The RIMES-database (Reconnaissance et Indexation de données Manuscrites et de fac similÉS / Recognition and Indexing of handwritten documents and faxes) comprises handwritten correspondence letters, in French, “sent” by individuals to companies or administrations; all correspondence is fictitious and there is no PII in the records. The database was collected by asking volunteers to write handwritten letters in exchange for gift vouchers. Volunteers were given a fictitious identity (same sex as the real one) and up to 5 scenarios. Each scenario was chosen from among 9 realistic topics: change of personal data (address, bank account), request for information, opening and closing (customer account), change of contract or order, complaint (e.g. poor quality of service), payment difficulties (request for delay, tax exemption, etc.), reminder, claim with other circumstances and a target (administrations or service providers such as telephone, electricity, bank, insurance companies). The volunteers wrote a letter with this information in their own words. The layout was free and the only request was to use white paper and to write legibly in black ink. Contents There are several files in this record; they correpond to the whole dataset and also some subsets that were created during the project. The Communications part is where the full document images and their annotations are stored. We give some detail of what the annotations comprise and briefly describe the other subsets; NB there was a subset comprising images from the cropped logos, which are not distributed here, due to some issues with the annotations. Communications -- Images_Courriers.zip There are in total 5605 communications, each containing from 2 to 3 pages: One correspondence (mandatory) One questionnaire (mandatory) One fax (optional) Filenames are constituted as follows: Communication number [1, 5605] Underscore “_” One letter [F, L, Q] L for correspondence/ L etter (Lettre, in French) Q uestionnaire F ax The images and the corresponding annotations are split into 3 folders: DVD1: images from 1 to 1799 DVD2: images from 1800 to 3699 DVD3: images from 3700 to 5605 There are in total 12610 images. The annotation files are in xml format and support different tasks: Document Structure Identification Handwritten text recognition Writer recognition Information Extraction Document Structure Identification For the document structure, there are 8 \"types\" to be identified in the Letters for the different blocks of text in the image: Sender address Recipient address Date/Place (each is annotated with it's own tag) Subject Introduction ( Ouverture in French) Text body Signature PS / annex Types 1 and 2 have further details, if it is a person or a corporate entity and address can also contain telephone/fax number. For example: <box top_left_x=\"76\" top_left_y=\"91\" bottom_right_x=\"1250\" bottom_right_y=\"579\"> <type>Coordonnées Expéditeur</type> ( Sender Address ) <text>Maxime Granier\\n13 Grand rue\\n57370 Dames et Quatre Vents</text> </box> In the case of Faxes, the types can be further complemented by the type of text: Dactylographié , which stands for Printed; Manuscrit, for Handwritten text. For instance: <box top_left_x=\"558\" top_left_y=\"550\" bottom_right_x=\"755\" bottom_right_y=\"664\"> <type>Expéditeur_autre / Dactylographié</type> <text>De :</text> </box> <box top_left_x=\"778\" top_left_y=\"549\" bottom_right_x=\"1461\" bottom_right_y=\"675\"> <type>Expéditeur_personne / Manuscrit</type> <text>Lucie FOURES</text> </box> Questionnaires have several other types, but there is no remanescent documentation about them. Handwritten text recognition There are annotations for the paragraphs; line breaks are indicated with \"\\n\". The transcriptions are verbatim and contain the same spelling and grammar errors that could be seen in the pages. When there could be more than one possible spelling ( j’essaie/j’essaye, événement/évènement, ultrason/ultra son , and writing errors), the options are in the ground truth following a special construction: ¤{ alternative_1 / alternative_2 }¤ Writer recognition There is an identity for each writer in the database, so the usual tasks of identification and verification can be realized. The writer is identified in the usual French form, with family name, in all caps, first followed by the given name, for instance: <writer>GRANIER Maxime</writer> Information Extraction Nine scenarios are annotated for the different types of communication. We provide some free translations into English. Scenario Free translation Changement de données personnelles Change of personal data Demande d'information Request for information Difficulté de paiement Payment Difficulties Fermeture de compte Account Closure Gestion de sinistre Claims Handling Modification de contrat / Commande Contract Changes / Order Ouverture de compte Account Opening Réclamation Complaint Relance de courrier sans réponse Correspondance Reminder Paragraphs -- images_blocs_de_texte.zip The main body of the letters was cropped from the full page images and stored as grayscale JPEG images and split into 3 folders: DVD1: images from 1 to 1799 (1796 images) DVD2: images from 1800 to 3699 (1899 images) DVD3: images from 3700 to 5605 (1905 images) The transcriptions can be obtained from the corresponding Communications transcriptions; the numbers in the filenames correspond to the communications. Cursive words -- imagettes_mots_cursif.zip The paragraphs were split into lines and each line was further split into words. The images were split into 57 blocks ( lot in French ) organized in folders named: lot_N_rimes_version_definitive , where N is the block number [1, 57] Each folder has data from 100 letters, further organized into sub-folders following the convention: <Communication number>_L Then each sub-folder has one image per word, with naming: <Communication number>_L_<Line Number>_<Word position>.tiff Where Line Number and Word position start from 0. The transcription should be inferred from the corresponding Communications transcriptions. Character snippets -- imagettes_caracteres.zip Words were split to characters (A to Z) and digits (0 to 9), totalling 95269 images. They are distributed in 3 folders: characters_rimes_DVD1 characters_rimes_DVD2 characters_rimes_DVD3 Each is further divided into 4 blocks ( lot in French ): lot_1 lot_2 lot_3 lot_4 The naming of the image files follows the following: < Class >_< Correspondance number >_< character position in the image >.png Where Class is in [A-Z0-9]. Acknowledgments This dataset was originally collected and prepared in 2007 by the following partners: DGA/CTA/DT/GIP - CEP Arcueil; TSP – ARTEMIS Télécom SudParis; and A2iA SA, as part of the Techno-Vision project. This project was funded by the French ministries for Research and Defense (Ministère de la Recherche and Ministère de la Défense). After the acquisition of A2iA SA in September 2018, Mitek Systems, Inc. became a legal owner of the dataset, and decided to release it publicly – which was one of the objectives of the project after its conclusion – under a permissive license in 2024, to encourage open science.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"OCR",
+				"Handwritten Text Recognition",
+				"RIMES",
+				"Document Image Analysis",
+				"Information Extraction",
+				"Writer recognition",
+				"Document Structure Identification"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY-NC 4.0: the RIMES database of handwritten letters"
+		},
+		{
 			"key": "GCP2017a",
 			"type": "article",
 			"title": "Probit transformation for nonparametric kernel estimation of the copula density",
@@ -29092,6 +29258,39 @@
 			"open_access": true
 		},
 		{
+			"key": "HPCK2013a",
+			"type": "inproceedings",
+			"title": "Scalable Modified Kneser-Ney Language Model Estimation",
+			"authors": [
+				"Heafield, Kenneth",
+				"Pouzyrevsky, Ivan",
+				"Clark, Jonathan H.",
+				"Koehn, Philipp"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"booktitle": "Proceedings of the 51st Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)",
+			"publisher": "Association for Computational Linguistics",
+			"address": "Sofia, Bulgaria",
+			"pages": "690-696",
+			"openalex": "W2141440284",
+			"url": "https://aclanthology.org/P13-2121/",
+			"oa_url": "https://aclanthology.org/P13-2121.pdf",
+			"abstract": "We present an efficient algorithm to estimate large modified Kneser-Ney models including interpolation. Streaming and sorting enables the algorithm to scale to much larger models by using a fixed amount of RAM and variable amount of disk. Using one machine with 140 GB RAM for 2.8 days, we built an unpruned model on 126 billion tokens. Machine translation experiments with this model show improvement of 0.8 BLEU point over constrained systems for the 2013 Workshop on Machine Translation task in three language pairs. Our algorithm is also faster for small models: we estimated a model on 302 million tokens using 7.7% of the RAM and 14.0 % of the wall time taken by SRILM. The code is open source as part of KenLM. 1",
+			"abstract_source": "openalex",
+			"keywords": [
+				"interpolation",
+				"memory-efficient estimation",
+				"machine translation"
+			],
+			"keywords_source": "openalex",
+			"source": "aclanthology",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "HPF2014a",
 			"type": "article",
 			"title": "Global Energy Forecasting Competition 2012",
@@ -31068,6 +31267,37 @@
 			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "Hea2011a",
+			"type": "inproceedings",
+			"title": "KenLM: Faster and Smaller Language Model Queries",
+			"authors": [
+				"Heafield, Kenneth"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2011,
+			"booktitle": "Proceedings of the Sixth Workshop on Statistical Machine Translation",
+			"publisher": "Association for Computational Linguistics",
+			"address": "Edinburgh, Scotland",
+			"pages": "187-197",
+			"openalex": "W2134800885",
+			"url": "https://aclanthology.org/W11-2123/",
+			"oa_url": "https://aclanthology.org/W11-2123.pdf",
+			"abstract": "We present KenLM, a library that implements two data structures for efficient language model queries, reducing both time and memory costs. The PROBING data structure uses linear probing hash tables and is designed for speed. Compared with the widelyused SRILM, our PROBING model is 2.4 times as fast while using 57 % of the memory. The TRIE data structure is a trie with bit-level packing, sorted records, interpolation search, and optional quantization aimed at lower memory consumption. TRIE simultaneously uses less memory than the smallest lossless baseline and less CPU than the fastest baseline. Our code is open-source1, thread-safe, and integrated into the Moses, cdec, and Joshua translation systems. This paper describes the several performance techniques used and presents benchmarks against alternative implementations. 1",
+			"abstract_source": "openalex",
+			"keywords": [
+				"trie data structure",
+				"interpolation search",
+				"CDEC",
+				"statistical machine translation"
+			],
+			"keywords_source": "openalex",
+			"source": "aclanthology",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "Hei1998a",
@@ -35594,6 +35824,38 @@
 			"source": "crossref",
 			"retrieved": "2026-11-02",
 			"checked": true,
+			"open_access": false
+		},
+		{
+			"key": "KN1995a",
+			"type": "inproceedings",
+			"title": "Improved backing-off for M-gram language modeling",
+			"authors": [
+				"Kneser, R.",
+				"Ney, H."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1995,
+			"booktitle": "1995 International Conference on Acoustics, Speech, and Signal Processing",
+			"publisher": "IEEE",
+			"volume": "1",
+			"pages": "181-184",
+			"doi": "10.1109/ICASSP.1995.479394",
+			"openalex": "W1934041838",
+			"abstract": "In stochastic language modeling, backing-off is a widely used method to cope with the sparse data problem. In case of unseen events this method backs off to a less specific distribution. In this paper we propose to use distributions which are especially optimized for the task of backing-off. Two different theoretical derivations lead to distributions which are quite different from the probability distributions that are usually used for backing-off. Experiments show an improvement of about 10% in terms of perplexity and 5% in terms of word error rate.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"data sparsity",
+				"probability distributions",
+				"perplexity",
+				"word error rate",
+				"statistical language models"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-13",
+			"checked": false,
 			"open_access": false
 		},
 		{
@@ -41226,6 +41488,41 @@
 			"open_access": true
 		},
 		{
+			"key": "LYWW2013a",
+			"type": "article",
+			"title": "Online and offline handwritten Chinese character recognition: Benchmarking on new databases",
+			"authors": [
+				"Liu, Cheng-Lin",
+				"Yin, Fei",
+				"Wang, Da-Han",
+				"Wang, Qiu-Feng"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Pattern Recognition",
+			"publisher": "Elsevier BV",
+			"volume": "46",
+			"number": "1",
+			"pages": "155-162",
+			"doi": "10.1016/j.patcog.2012.06.021",
+			"openalex": "W2119305530",
+			"keywords": [
+				"handwritten Chinese character recognition",
+				"online handwriting",
+				"offline handwriting",
+				"benchmarking",
+				"discriminative feature extraction",
+				"isolated character recognition"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": false,
+			"note": "Describes the CASIA handwriting databases, CASIA-HWDB2 among them"
+		},
+		{
 			"key": "LZ2009a",
 			"type": "article",
 			"title": "Multiobjective Optimization Problems With Complicated Pareto Sets, MOEA/D and NSGA-II",
@@ -42377,6 +42674,40 @@
 			"retrieved": "2026-11-18",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "MB2002a",
+			"type": "article",
+			"title": "The IAM-database: an English sentence database for offline handwriting recognition",
+			"authors": [
+				"Marti, U.-V.",
+				"Bunke, H."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2002,
+			"journal": "International Journal on Document Analysis and Recognition",
+			"publisher": "Springer Science and Business Media LLC",
+			"volume": "5",
+			"number": "1",
+			"pages": "39-46",
+			"doi": "10.1007/s100320200071",
+			"openalex": "W2152928267",
+			"abstract": "In this paper we describe a database that consists of handwritten English sentences. It is based on the Lancaster-Oslo/Bergen (LOB) corpus. This corpus is a collection of texts that comprise about one million word instances. The database includes 1,066 forms produced by approximately 400 different writers. A total of 82,227 word instances out of a vocabulary of 10,841 words occur in the collection. The database consists of full English sentences. It can serve as a basis for a variety of handwriting recognition tasks. However, it is expected that the database would be particularly useful for recognition tasks where linguistic knowledge beyond the lexicon level is used, because this knowledge can be automatically derived from the underlying corpus. The database also includes a few image-processing procedures for extracting the handwritten text from the forms and the segmentation of the text into lines and words.",
+			"abstract_source": "semanticscholar",
+			"keywords": [
+				"offline handwriting recognition",
+				"LOB corpus",
+				"handwriting database",
+				"linguistic knowledge",
+				"word segmentation",
+				"line segmentation"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "MBMGL...2016a",
@@ -43575,6 +43906,37 @@
 			"source": "manual",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "MH2019a",
+			"type": "misc",
+			"title": "NewsEye / READ OCR training dataset from Austrian Newspapers (19th C.)",
+			"authors": [
+				"Muehlberger, Guenter",
+				"Hackl, Guenter"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.3387369",
+			"openalex": "W4393657844",
+			"url": "https://zenodo.org/records/3387369",
+			"abstract": "The dataset comprises Austrian newspaper pages from 19th and early 20th century with carefully corrected text. The page images were provided by the Austrian National Library and comprise 148 pages (training set) and 13 pages (validation set). The data are formed according to the PAGE format (cf. Cf. https://github.com/PRImA-Research-Lab/PAGE-XML/ ) and were produced with the Transkribus platform with support of the NewsEye and the READ project.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"OCR",
+				"text recognition",
+				"Transkribus",
+				"Fraktur",
+				"historical newspapers"
+			],
+			"keywords_source": "manual",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0, of the NewsEye project: Austrian newspapers of the 19th and early 20th century"
 		},
 		{
 			"key": "MH2021a",
@@ -53919,6 +54281,44 @@
 			"open_access": true
 		},
 		{
+			"key": "RFSST...2013a",
+			"type": "article",
+			"title": "The ESPOSALLES database: An ancient marriage license corpus for off-line handwriting recognition",
+			"authors": [
+				"Romero, Verónica",
+				"Fornés, Alicia",
+				"Serrano, Nicolás",
+				"Sánchez, Joan Andreu",
+				"Toselli, Alejandro H.",
+				"Frinken, Volkmar",
+				"Vidal, Enrique",
+				"Lladós, Josep"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2013,
+			"journal": "Pattern Recognition",
+			"publisher": "Elsevier BV",
+			"volume": "46",
+			"number": "6",
+			"pages": "1658-1669",
+			"doi": "10.1016/j.patcog.2012.11.024",
+			"openalex": "W2008274828",
+			"keywords": [
+				"marriage licenses",
+				"historical documents",
+				"handwriting recognition",
+				"genealogy",
+				"demography",
+				"church records"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "RG1978a",
 			"type": "article",
 			"title": "Estimating Prevalence from the Results of a Screening Test",
@@ -57537,6 +57937,43 @@
 			"note": "Boundary data of the small areas of the 2020 Population Census"
 		},
 		{
+			"key": "SBJLK...2021a",
+			"type": "inproceedings",
+			"title": "BiblIA - a General Model for Medieval Hebrew Manuscripts and an Open Annotated Dataset",
+			"authors": [
+				"Stökl Ben Ezra, Daniel",
+				"Brown-DeVost, Bronson",
+				"Jablonski, Pawel",
+				"Lapin, Hayim",
+				"Kiessling, Benjamin",
+				"Lolli, Elena"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"booktitle": "The 6th International Workshop on Historical Document Imaging and Processing",
+			"publisher": "ACM",
+			"address": "New York, NY, USA",
+			"pages": "61-66",
+			"doi": "10.1145/3476887.3476896",
+			"openalex": "W3208193076",
+			"oa_url": "https://hal.science/hal-04937186/document",
+			"abstract": "The paper presents Open Source generalized models for recognition and page segmentation, intended for use on the eScriptorium platform or kraken OCR engine, of Medieval Hebrew manuscripts in square that arrive at a character accuracy of around 96% on the validation set and a dataset consisting of 212 pages from 100 different literary manuscripts with layout annotation (regions and lines) as well as transcription. The manuscript pages are sourced from material in different script types, geographical, and chronological origins. In addition we describe the bootstrapping procedure that enabled us to create most of the dataset automatically through text-image alignment.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"medieval Hebrew manuscripts",
+				"page segmentation",
+				"annotated dataset",
+				"image-text alignment",
+				"eScriptorium"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "SBM1996a",
 			"type": "inproceedings",
 			"title": "Pivoted document length normalization",
@@ -58281,6 +58718,40 @@
 			"open_access": true
 		},
 		{
+			"key": "SHKMH2021a",
+			"type": "misc",
+			"title": "HIMANIS Guérin",
+			"authors": [
+				"Stutzmann, Dominique",
+				"Hamel, Sébastien",
+				"Kernier, Iseut de",
+				"Mühlberger, Günter",
+				"Hackl, Günter"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.5535306",
+			"openalex": "W4393579535",
+			"url": "https://zenodo.org/records/5535306",
+			"abstract": "The dataset HIMANIS Guérin provides a ground-truth for HTR training (Handwritten Text Recognition) for 1217 images or part of images and 30015 lines (933 images and 22093 lines in Guérin 1; 284 images and 7922 lines in Guérin 2). It was established as part of the HIMANIS research project in collaboration with the READ consortium (Recognition and Enrichment of Archival Documents). The base text is the edition by Paul Guérin, Recueil des documents concernant le Poitou contenus dans les registres de la Chancellerie de France , published between 1881 and 1919. The edition was digitized and OCR processed by the Bibliothèque nationale de France, then encoded by the Ecole nationale des Chartes (http://corpus.enc.sorbonne.fr/actesroyauxdupoitou/), then corrected and enhanced in HIMANIS, esp. for abbreviations and links to digital images (https://github.com/oriflamms/himanis/blob/master/Editions/Guerin_tome1-tome12.xml). The text was aligned line by line on Transkribus by the READ consortium for the acts whose coordinates were indicated in the HIMANIS project, mainly for volumes Paris, Archives nationales, JJ 35 to JJ 91, but supplemented by information for the vol. 12 of Guérin's edition. This dataset comprises two Transkribus exports, enriched with links to images accessible via IIIF protocol in the @corresp attribute of <graphic/> elements. The historical corpus is described in Stutzmann, Dominique, Jean-François Moufflet, and Sébastien Hamel. « La recherche en plein texte dans les sources manuscrites médiévales : enjeux et perspectives du projet HIMANIS pour l’édition électronique ». Médiévales : Langue, textes, histoire 73 (2017): 67‑96. https://doi.org/10.4000/medievales.8198 . The present dataset is the training data for the \" HIMANIS Chancery M1+ \" model, cf. https://readcoop.eu/model/french-and-latin-chancery-documents/",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"handwritten text recognition",
+				"medieval manuscripts",
+				"royal chancery registers",
+				"Latin palaeography",
+				"image analysis"
+			],
+			"keywords_source": "manual",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0: lines of the registers of the French royal chancery, aligned with the edition of Paul Guérin"
+		},
+		{
 			"key": "SHMGS...2016a",
 			"type": "article",
 			"title": "Mastering the Game of Go with Deep Neural Networks and Tree Search",
@@ -58904,6 +59375,45 @@
 			"retrieved": "2026-11-20",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "SMH2017a",
+			"type": "article",
+			"title": "La recherche en plein texte dans les sources manuscrites médiévales : enjeux et perspectives du projet HIMANIS pour l’édition électronique",
+			"authors": [
+				"Stutzmann, Dominique",
+				"Moufflet, Jean-François",
+				"Hamel, Sébastien"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"journal": "Médiévales",
+			"publisher": "OpenEdition",
+			"volume": "73",
+			"pages": "67-96",
+			"doi": "10.4000/medievales.8198",
+			"openalex": "W2785892129",
+			"abstract": "HIMANIS (Historical MANuscript Indexing for user-controlled Search) est un projet de recherche européen, associant, sous le pilotage de l’IRHT (CNRS, France), la société innovante A2iA (France), la Rijksuniversiteit Groningen (Pays-Bas) et l’Universitat Politècnica de València (Espagne). Il vise à l’indexation du texte des registres de la chancellerie royale française des années 1302-1483, conservés aux Archives nationales sous les cotes JJ35 à JJ211, à partir des images produites par leur numérisation. Les enjeux de recherche d’information (données massives et bruitées) permettent de conjoindre les enjeux technologiques (reconnaissance de l’écriture manuscrite) et historiques (analyses paléographiques et diplomatiques, recherche sur les institutions, le fonctionnement de la monarchie, la naissance de l’État-nation). La présente contribution propose un modèle d’accès à l’information dans un corpus de données massives, d’un point de vue tant ergonomique qu’herméneutique. À cette fin, après une présentation du corpus, des outils actuels pour accéder à l’information qu’ils contiennent et de leur formalisation en TEI, elle problématise l’édition électronique comme « vérité terrain » et « terrain d’apprentissage », en renversant l’approche classique de l’édition critique comme finalité. Enfin, elle décrit le modèle d’accès proposé, à la fois pour une approche par « indexation » (et non par transcription) et pour une granularité par acte.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"full-text search",
+				"digital editions",
+				"TEI",
+				"paleography",
+				"diplomatics",
+				"human factors",
+				"hermeneutics",
+				"medieval France",
+				"nation-state formation",
+				"critical edition"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Describes the HIMANIS project and the historical corpus of its dataset HIMANIS Guérin"
 		},
 		{
 			"key": "SMLC2026a",
@@ -60435,6 +60945,36 @@
 			"retrieved": "2026-11-20",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "STC2021a",
+			"type": "misc",
+			"title": "HOME-Alcar: Aligned and Annotated Cartularies",
+			"authors": [
+				"Stutzmann, Dominique",
+				"Torres Aguilar, Sergio",
+				"Chaffenet, Paul"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.5600884",
+			"openalex": "W4393417902",
+			"url": "https://zenodo.org/records/5600884",
+			"abstract": "The HOME-Alcar (Aligned and Annotated Cartularies) corpus was produced as part of the European research project HOME History of Medieval Europe (https://www.heritageresearch-hub.eu/project/home/), led under the coordination of Institut de Recherche et d'Histoire des Textes (PI: D. Stutzmann), with the Universitat Politecnica de Valencia (PI: E. Vidal), the National Archives of the Czech Republic in Prague (PI: J. Kreckova), and Teklia SAS (PI: C. Kermorvant) The HOME-Alcar (Aligned and Annotated Cartularies) corpus is a resource created to train Handwritten Text Recognition (HTR) and Named Entity Recognition (NER), and presents a collection of (i) digital images of 17 medieval manuscripts; (ii) scholarly editions thereof; (iii) coordinates linking images and text at line level; (iv) annotations of Named Entities (place and person names). The 17 medieval manuscripts in this corpus are cartularies, i.e. books copying charters and legal acts, produced between the 12th and 14th centuries.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"named entity recognition",
+				"handwritten text recognition",
+				"Latin palaeography"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0, of the HOME project (History of Medieval Europe)"
 		},
 		{
 			"key": "STGV2016a",
@@ -62374,6 +62914,39 @@
 			"open_access": false
 		},
 		{
+			"key": "Sto2002a",
+			"type": "inproceedings",
+			"title": "SRILM - an extensible language modeling toolkit",
+			"authors": [
+				"Stolcke, Andreas"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2002,
+			"booktitle": "7th International Conference on Spoken Language Processing (ICSLP 2002)",
+			"publisher": "ISCA",
+			"pages": "901-904",
+			"doi": "10.21437/ICSLP.2002-303",
+			"openalex": "W1631260214",
+			"abstract": "SRILM is a collection of C++ libraries, executable programs, and helper scripts designed to allow both production of and experimentation with statistical language models for speech recognition and other applications. SRILM is freely available for noncommercial purposes. The toolkit supports creation and evaluation of a variety of language model types based on N-gram statistics, as well as several related tasks, such as statistical tagging and manipulation of N-best lists and word lattices. This paper summarizes the functionality of the toolkit and discusses its design and implementation, highlighting ease of rapid prototyping, reusability, and combinability of tools.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"statistical language models",
+				"n-gram language models",
+				"speech recognition",
+				"N-best lists",
+				"word lattices",
+				"software toolkit",
+				"C++ library",
+				"rapid prototyping"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Str1966a",
 			"type": "article",
 			"title": "A New Representation for Stochastic Integrals and Equations",
@@ -62738,6 +63311,74 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "TFBMK2023a",
+			"type": "inproceedings",
+			"title": "Handwritten Text Recognition from Crowdsourced Annotations",
+			"authors": [
+				"Tarride, Solène",
+				"Faine, Tristan",
+				"Boillet, Mélodie",
+				"Mouchère, Harold",
+				"Kermorvant, Christopher"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"booktitle": "Proceedings of the 7th International Workshop on Historical Document Imaging and Processing",
+			"publisher": "ACM",
+			"pages": "1-6",
+			"doi": "10.1145/3604951.3605517",
+			"openalex": "W4385470912",
+			"abstract": "In this paper, we explore different ways of training a model for handwritten text recognition when multiple imperfect or noisy transcriptions are available. We consider various training configurations, such as selecting a single transcription, retaining all transcriptions, or computing an aggregated transcription from all available annotations. In addition, we evaluate the impact of quality-based data selection, where samples with low agreement are removed from the training set. Our experiments are carried out on municipal registers of the city of Belfort (France) written between 1790 and 1946. The results show that computing a consensus transcription or training on multiple transcriptions are good alternatives. However, selecting training samples based on the degree of agreement between annotators introduces a bias in the training data and does not improve the results. Our dataset is publicly available on Zenodo.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"handwriting recognition",
+				"crowdsourced annotation",
+				"training data selection",
+				"annotation agreement",
+				"training bias"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Describes the Belfort dataset, doi:10.5281/zenodo.8041668"
+		},
+		{
+			"key": "TFBMK2023b",
+			"type": "misc",
+			"title": "The Belfort dataset: Handwritten Text Recognition from Crowdsourced Annotations",
+			"authors": [
+				"Tarride, Solène",
+				"Faine, Tristan",
+				"Boillet, Mélodie",
+				"Mouchère, Harold",
+				"Kermorvant, Christopher"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.8041668",
+			"openalex": "W4393837903",
+			"url": "https://zenodo.org/records/8041668",
+			"abstract": "This dataset includes minutes of Belfort municipal council drawn up between 1790 and 1946. Documents include deliberations, lists of councillors, convocations, and agendas. The dataset includes 24,105 text-line images that were automatically detected from pages. Up to 4 transcriptions are available for each line image: two from humans, and two from automatic models. We would like to thank the Archives municipales de la ville de Belfort, France for giving us access to these documents.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"handwritten text recognition",
+				"crowdsourcing",
+				"text aggregation",
+				"historical documents"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset, CC BY 4.0, of the article Handwritten Text Recognition from Crowdsourced Annotations"
 		},
 		{
 			"key": "TG2004a",
@@ -63321,6 +63962,49 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "TSGBA...2024a",
+			"type": "incollection",
+			"title": "Improving Automatic Text Recognition with Language Models in the PyLaia Open-Source Library",
+			"authors": [
+				"Tarride, Solène",
+				"Schneider, Yoann",
+				"Generali-Lince, Marie",
+				"Boillet, Mélodie",
+				"Abadie, Bastien",
+				"Kermorvant, Christopher"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"booktitle": "Document Analysis and Recognition - ICDAR 2024",
+			"publisher": "Springer Nature Switzerland",
+			"pages": "387-404",
+			"doi": "10.1007/978-3-031-70549-6_23",
+			"arxiv": "2404.18722",
+			"openalex": "W4402343056",
+			"oa_url": "https://arxiv.org/abs/2404.18722",
+			"abstract": "PyLaia is one of the most popular open-source software for Automatic Text Recognition (ATR), delivering strong performance in terms of speed and accuracy. In this paper, we outline our recent contributions to the PyLaia library, focusing on the incorporation of reliable confidence scores and the integration of statistical language modeling during decoding. Our implementation provides an easy way to combine PyLaia with n-grams language models at different levels. One of the highlights of this work is that language models are completely auto-tuned: they can be built and used easily without any expert knowledge, and without requiring any additional data. To demonstrate the significance of our contribution, we evaluate PyLaia's performance on twelve datasets, both with and without language modelling. The results show that decoding with small language models improves the Word Error Rate by 13% and the Character Error Rate by 12% in average. Additionally, we conduct an analysis of confidence scores and highlight the importance of calibration techniques. Our implementation is publicly available in the official PyLaia repository at https://gitlab.teklia.com/atr/pylaia, and twelve open-source models are released on Hugging Face.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"automatic text recognition",
+				"statistical language models",
+				"n-gram language models",
+				"confidence scores",
+				"calibration",
+				"decoding",
+				"open-source library",
+				"word error rate",
+				"character error rate"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-12",
+			"checked": false,
+			"open_access": true,
+			"series": "Lecture Notes in Computer Science",
+			"note": "Also arXiv:2404.18722"
 		},
 		{
 			"key": "TSGBD...2012a",
@@ -71975,6 +72659,12 @@
 			"date": "2026-11-11"
 		},
 		{
+			"key": "BK2022b",
+			"count": 2,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
 			"key": "BKK2018a",
 			"count": 4553,
 			"source": "openalex",
@@ -72489,6 +73179,18 @@
 			"count": 287,
 			"source": "openalex",
 			"date": "2026-10-31"
+		},
+		{
+			"key": "BS2023b",
+			"count": 12,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "BS2024a",
+			"count": 2,
+			"source": "openalex",
+			"date": "2026-12-12"
 		},
 		{
 			"key": "BSF1994a",
@@ -73479,6 +74181,18 @@
 			"count": 3018,
 			"source": "openalex",
 			"date": "2026-11-06"
+		},
+		{
+			"key": "CKPTC...2022a",
+			"count": 22,
+			"source": "crossref",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "CKPTC...2022a",
+			"count": 37,
+			"source": "openalex",
+			"date": "2026-12-12"
 		},
 		{
 			"key": "CKS2014a",
@@ -75821,6 +76535,12 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "GCGAP...2024a",
+			"count": 5,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
 			"key": "GCP2017a",
 			"count": 74,
 			"source": "crossref",
@@ -77279,6 +77999,12 @@
 			"date": "2026-10-31"
 		},
 		{
+			"key": "HPCK2013a",
+			"count": 655,
+			"source": "openalex",
+			"date": "2026-12-13"
+		},
+		{
 			"key": "HPF2014a",
 			"count": 506,
 			"source": "crossref",
@@ -77835,6 +78561,12 @@
 			"count": 2257,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "Hea2011a",
+			"count": 1772,
+			"source": "openalex",
+			"date": "2026-12-13"
 		},
 		{
 			"key": "Hei1998a",
@@ -78837,6 +79569,18 @@
 			"count": 1395,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "KN1995a",
+			"count": 511,
+			"source": "crossref",
+			"date": "2026-12-13"
+		},
+		{
+			"key": "KN1995a",
+			"count": 1366,
+			"source": "openalex",
+			"date": "2026-12-13"
 		},
 		{
 			"key": "KN2010a",
@@ -80267,6 +81011,18 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "LYWW2013a",
+			"count": 287,
+			"source": "crossref",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "LYWW2013a",
+			"count": 350,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
 			"key": "LZ2009a",
 			"count": 2350,
 			"source": "crossref",
@@ -80591,6 +81347,18 @@
 			"date": "2026-11-18"
 		},
 		{
+			"key": "MB2002a",
+			"count": 1263,
+			"source": "crossref",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "MB2002a",
+			"count": 1833,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
 			"key": "MC1985a",
 			"count": 2859,
 			"source": "crossref",
@@ -80799,6 +81567,12 @@
 			"count": 1754,
 			"source": "openalex",
 			"date": "2026-11-14"
+		},
+		{
+			"key": "MH2019a",
+			"count": 6,
+			"source": "openalex",
+			"date": "2026-12-12"
 		},
 		{
 			"key": "MH2021a",
@@ -82913,6 +83687,18 @@
 			"date": "2026-11-26"
 		},
 		{
+			"key": "RFSST...2013a",
+			"count": 102,
+			"source": "crossref",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "RFSST...2013a",
+			"count": 144,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
 			"key": "RG1978a",
 			"count": 868,
 			"source": "crossref",
@@ -83873,6 +84659,18 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "SBJLK...2021a",
+			"count": 12,
+			"source": "crossref",
+			"date": "2026-12-13"
+		},
+		{
+			"key": "SBJLK...2021a",
+			"count": 22,
+			"source": "openalex",
+			"date": "2026-12-13"
+		},
+		{
 			"key": "SBM1996a",
 			"count": 470,
 			"source": "crossref",
@@ -84017,6 +84815,12 @@
 			"date": "2026-11-22"
 		},
 		{
+			"key": "SHKMH2021a",
+			"count": 5,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
 			"key": "SHMGS...2016a",
 			"count": 11987,
 			"source": "crossref",
@@ -84153,6 +84957,18 @@
 			"count": 489,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "SMH2017a",
+			"count": 9,
+			"source": "crossref",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "SMH2017a",
+			"count": 25,
+			"source": "openalex",
+			"date": "2026-12-12"
 		},
 		{
 			"key": "SMLJA2015a",
@@ -84501,6 +85317,12 @@
 			"count": 601,
 			"source": "openalex",
 			"date": "2026-11-07"
+		},
+		{
+			"key": "STC2021a",
+			"count": 18,
+			"source": "openalex",
+			"date": "2026-12-12"
 		},
 		{
 			"key": "STGV2016a",
@@ -85049,6 +85871,18 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "Sto2002a",
+			"count": 736,
+			"source": "crossref",
+			"date": "2026-12-13"
+		},
+		{
+			"key": "Sto2002a",
+			"count": 4806,
+			"source": "openalex",
+			"date": "2026-12-13"
+		},
+		{
 			"key": "Str1966a",
 			"count": 498,
 			"source": "crossref",
@@ -85155,6 +85989,24 @@
 			"count": 1542,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "TFBMK2023a",
+			"count": 6,
+			"source": "crossref",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "TFBMK2023a",
+			"count": 12,
+			"source": "openalex",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "TFBMK2023b",
+			"count": 1,
+			"source": "openalex",
+			"date": "2026-12-12"
 		},
 		{
 			"key": "TG2007a",
@@ -85281,6 +86133,18 @@
 			"count": 446,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "TSGBA...2024a",
+			"count": 14,
+			"source": "crossref",
+			"date": "2026-12-12"
+		},
+		{
+			"key": "TSGBA...2024a",
+			"count": 33,
+			"source": "openalex",
+			"date": "2026-12-12"
 		},
 		{
 			"key": "TSGPK...2019a",
@@ -87082,6 +87946,7 @@
 				"ZLXWW...2024a",
 				"ZSLLW...2021a",
 				"LWYCB2020a",
+				"TSGBA...2024a",
 				"Smi2007a",
 				"Smi2009a",
 				"Der2003a",
@@ -87640,6 +88505,20 @@
 				"LD1997a",
 				"BL2007a",
 				"TP2010a"
+			]
+		},
+		{
+			"id": "compareAtrSystems",
+			"title": "Compare ATR Systems",
+			"commands": [
+				"pollis.compareAtrSystems"
+			],
+			"keys": [
+				"Kie2019a",
+				"PCVCC...2026a",
+				"Kie2026a",
+				"CK2026a",
+				"Kie2020a"
 			]
 		},
 		{
@@ -88296,6 +89175,27 @@
 			]
 		},
 		{
+			"id": "fineTuneCharacterModel",
+			"title": "Fine-Tune a Character Language Model",
+			"commands": [
+				"pollis.fineTuneCharacterModel"
+			],
+			"keys": [
+				"TSGBA...2024a",
+				"Sto2002a",
+				"Hea2011a",
+				"HPCK2013a",
+				"SHKMH2021a",
+				"STC2021a",
+				"MH2019a",
+				"CPVCC...2024a",
+				"Kat1987a",
+				"KN1995a",
+				"CG1999a",
+				"Goo2001a"
+			]
+		},
+		{
 			"id": "fineTuneLayout",
 			"title": "Fine-Tune a Line Detection Model",
 			"commands": [
@@ -88524,7 +89424,7 @@
 		{
 			"id": "gsheets",
 			"title": "Read, Edit and Write Google Sheets",
-			"description": "Write · Import · Formulas and Formats · Charts",
+			"description": "Write · Read · Formulas and Formats · Charts",
 			"commands": [
 				"pollis.spreadsheets.gsheets"
 			],
@@ -89898,7 +90798,7 @@
 		{
 			"id": "ods",
 			"title": "Read, Edit and Write Calc Spreadsheets",
-			"description": "Write · Import · Formulas and Formats · Charts",
+			"description": "Write · Read · Formulas and Formats · Charts",
 			"commands": [
 				"pollis.spreadsheets.ods"
 			],
@@ -90747,7 +91647,7 @@
 		},
 		{
 			"id": "transcription",
-			"title": "Transcription",
+			"title": "Transcribe a Document",
 			"commands": [
 				"pollis.transcription"
 			],
@@ -90762,11 +91662,30 @@
 				"ZWLZD...2026a",
 				"LWYCB2020a",
 				"CLZWZ...2026a",
+				"Smi2007a",
+				"LLCCL...2023a",
+				"Tor2024a",
+				"TSGBA...2024a",
 				"CPVCC...2024a",
 				"CK2026a",
 				"Tor2025a",
+				"SHKMH2021a",
+				"SMH2017a",
+				"STC2021a",
+				"SBJLK...2021a",
 				"KH2021b",
 				"NDL2022a",
+				"TFBMK2023a",
+				"TFBMK2023b",
+				"LYWW2013a",
+				"RFSST...2013a",
+				"MB2002a",
+				"MH2019a",
+				"BK2022b",
+				"BS2023b",
+				"BS2024a",
+				"CKPTC...2022a",
+				"GCGAP...2024a",
 				"CCR2021a",
 				"TO2018a",
 				"LMCZS...2026a",

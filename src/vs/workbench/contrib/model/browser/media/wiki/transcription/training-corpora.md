@@ -16,6 +16,7 @@ A training corpus for automatic transcription, an authoritative transcription, h
 | **TRIDIS** | Hugging Face | Semi-diplomatic: abbreviations expanded | MIT |
 | **Himanis** | Zenodo | Semi-diplomatic: the text of a printed edition, abbreviations expanded | CC BY 4.0 |
 | **HOME-Alcar** | Zenodo | Semi-diplomatic: the text of scholarly editions, abbreviations expanded | CC BY 4.0 |
+| **BiblIA** | Zenodo | Graphematic: the consonants and abbreviations as written, without vowel points | CC BY-NC-SA 4.0 |
 | **PERO Layout Dataset** | Zenodo | Layout of the pages | CC BY 4.0 |
 | **NDL Public Domain OCR Dataset** | GitHub | Diplomatic: old character forms and variants as printed | Public Domain Mark |
 | **Belfort-line** | Hugging Face | As written, by volunteers | MIT |
@@ -45,6 +46,10 @@ TRIDIS (Tria Digita Scribunt) gathers about 4,000 pages of documentary manuscrip
 ## Himanis and HOME-Alcar, Two Corpora of Medieval Charters
 
 HIMANIS Guérin aligns 30,015 lines of 1,217 images of the registers of the French royal chancery with the text of Paul Guérin's edition of their acts about Poitou, published between 1881 and 1919 and corrected for its abbreviations in the HIMANIS project ([Stutzmann et al. (2021)](#ref-SHKMH2021a)). That project indexes the text of the chancery's registers of 1302 to 1483, kept at the Archives nationales ([Stutzmann, Moufflet and Hamel (2017)](#ref-SMH2017a)). HOME-Alcar (Aligned and Annotated Cartularies) ([Stutzmann, Torres Aguilar and Chaffenet (2021)](#ref-STC2021a)) aligns the scholarly editions of 17 cartularies of the 12th to the 14th century, books copying charters and legal acts, with their images, and marks their names of persons and places. Both transcribe as their editions print: abbreviations expanded, punctuation modern, and words the editor supplies in square brackets. Teklia trained its PyLaia model Himanis on both, and publishes their lines, scaled to 128 rows, as [Teklia/Himanis-line](https://huggingface.co/datasets/Teklia/Himanis-line) and [Teklia/HOME-Alcar-line](https://huggingface.co/datasets/Teklia/HOME-Alcar-line) on Hugging Face.
+
+## BiblIA, a Corpus of Medieval Hebrew Manuscripts in Square Script
+
+BiblIA holds 202 pages of 94 medieval Hebrew manuscripts in square script, in Ashkenazi and Sephardi hands and hands written in Italy, from the Bibliothèque nationale de France and the Vatican Library ([Stökl Ben Ezra et al. (2021)](#ref-SBJLK...2021a)). Most of its pages are of the Hebrew Bible and a few of rabbinic texts, in Hebrew and Aramaic. Its catalogue marks 19 pages for testing and the rest for training, and gives each page's hand, date and genre. Each line has its topline, as Hebrew letters hang from a ruled line, its outline and the transcription of the consonants of the main text, without vowel points, in ALTO files. Most transcriptions were made by aligning existing digital texts with the images and then corrected by hand. The article gives the accuracy of a general model, BiblIA_01, and of a model for each hand on the test pages. The data are on Zenodo under CC BY-NC-SA 4.0; the images of the Vatican Library are not in the download, but its catalogue links each to the library's IIIF server.
 
 ## Teklia's Line Datasets
 
@@ -101,6 +106,8 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-NDL2022a"></a>National Diet Library (2022). Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials). Dataset, Public Domain Mark. [github.com/ndl-lab/pdmocrdataset-part1](https://github.com/ndl-lab/pdmocrdataset-part1)
 
 <a id="ref-RFSST...2013a"></a>Romero, V., Fornés, A., Serrano, N., Sánchez, J. A., Toselli, A. H., Frinken, V., Vidal, E. and Lladós, J. (2013). The ESPOSALLES database: An ancient marriage license corpus for off-line handwriting recognition. *Pattern Recognition* 46(6), 1658–1669. [doi:10.1016/j.patcog.2012.11.024](https://doi.org/10.1016/j.patcog.2012.11.024)
+
+<a id="ref-SBJLK...2021a"></a>Stökl Ben Ezra, D., Brown-DeVost, B., Jablonski, P., Lapin, H., Kiessling, B. and Lolli, E. (2021). BiblIA - a General Model for Medieval Hebrew Manuscripts and an Open Annotated Dataset. In *The 6th International Workshop on Historical Document Imaging and Processing*, 61–66. ACM. [doi:10.1145/3476887.3476896](https://doi.org/10.1145/3476887.3476896)
 
 <a id="ref-SHKMH2021a"></a>Stutzmann, D., Hamel, S., Kernier, I. de, Mühlberger, G. and Hackl, G. (2021). HIMANIS Guérin. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.5535306](https://doi.org/10.5281/zenodo.5535306)
 
