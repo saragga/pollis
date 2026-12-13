@@ -322,7 +322,23 @@ export class QueryHistoryView extends ViewPane {
 			item('pollis', 'pollis>', localize('queryHistory.source.pollis', "Pollis REPL")),
 			item('notebook', localize('queryHistory.notebook', "notebook"), localize('queryHistory.source.notebook', "SQL cells of notebooks")),
 		];
-		const picks = await this.quickInputService.pick(items, { canPickMany: true, placeHolder: localize('queryHistory.filterPlaceholder', "The sources whose queries the History lists") });
+		// A list of its own, for one without the box that ticks all the sources
+		const disposables = new DisposableStore();
+		const quickPick = disposables.add(this.quickInputService.createQuickPick<IQuickPickItem & { readonly source: QuerySource }>());
+		quickPick.canSelectMany = true;
+		quickPick.hideCheckAll = true;
+		quickPick.placeholder = localize('queryHistory.filterPlaceholder', "The sources whose queries the History lists");
+		quickPick.items = items;
+		quickPick.selectedItems = items.filter(candidate => candidate.picked);
+		const picks = await new Promise<readonly (IQuickPickItem & { readonly source: QuerySource })[] | undefined>(resolve => {
+			disposables.add(quickPick.onDidAccept(() => {
+				resolve(quickPick.selectedItems);
+				quickPick.hide();
+			}));
+			disposables.add(quickPick.onDidHide(() => resolve(undefined)));
+			quickPick.show();
+		});
+		disposables.dispose();
 		if (!picks) {
 			return;
 		}
