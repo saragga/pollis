@@ -27,7 +27,7 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 | `best.safetensors` | The training process, after each best epoch | The model of the best epoch so far |
 | `test.systems.json` | Step 5 | The error rates of the base and fine-tuned models on the held-out lines |
 | `tuned.weights.json` | Step 6 | The saved model's tensors and its row of the table of models |
-| **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name; for a model fine-tuned from PP-OCRv6_medium_rec, a folder of that name with `model.safetensors`, `config.json` and `preprocessor_config.json` |
+| **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name in lower case with hyphens, with its error rates on the held-out lines beside it (`.test.systems.json`); for a model fine-tuned from PP-OCRv6_medium_rec, a folder of that name with `model.safetensors`, `config.json` and `preprocessor_config.json` |
 
 ## The Example Pages of Fine-Tune a Recognition Model
 

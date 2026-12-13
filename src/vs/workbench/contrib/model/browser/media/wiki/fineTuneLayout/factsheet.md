@@ -37,7 +37,7 @@ Fine-Tune a Line Detection Model trains segmentation models with `Seshat.jl`, a 
 | `test.systems.json` | Step 5 | The error rates of the transcriptions of the lines each model finds on the held-out pages |
 | `test.json` | Step 5 | The validation metrics of both models on the held-out pages, their error rates page by page, and the pages left out |
 | `tuned.weights.json` | Step 6 | The saved model's tensors and its row of the table of models |
-| **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name |
+| **Saved model** (`.safetensors`) | Step 6 | In `models/atr` of the Pollis Cabinet, under the Model Name in lower case with hyphens |
 
 ## The Example Pages of Fine-Tune a Line Detection Model
 
