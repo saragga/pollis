@@ -1,0 +1,26 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Antonio Saragga Seabra
+ *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
+import { IScaffoldPanel, openScaffoldWebview } from './scaffold.command.js';
+import { PARSEDOCUMENT_METADATA } from '../webviews/parseDocument.data.js';
+import { getParseDocumentHtml } from '../webviews/parseDocument.template.js';
+
+/** The command that opens Parse a Document, from Explore > Transcription > Parse a Document.... */
+export const PARSE_DOCUMENT_COMMAND_ID = 'pollis.parseDocument';
+
+/** Parse a Document, from Explore > Transcription: pages read region by region and written as Markdown, with Seshat.jl in the Julia REPL. */
+const PARSE_DOCUMENT_PANEL: IScaffoldPanel = {
+	id: 'parseDocument',
+	viewType: 'pollis.parseDocument',
+	title: 'Parse a Document',
+	data: PARSEDOCUMENT_METADATA.parseDocument,
+	html: () => getParseDocumentHtml(PARSEDOCUMENT_METADATA.parseDocument),
+};
+
+/** Open Parse a Document, with some of its inputs set, by their ids, when given. */
+export function openParseDocument(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): void {
+	openScaffoldWebview(accessor, PARSE_DOCUMENT_PANEL, undefined, inputs);
+}

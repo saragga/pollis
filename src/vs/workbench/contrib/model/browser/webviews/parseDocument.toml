@@ -1,0 +1,309 @@
+# Parse a Document Webview Configuration
+# A Time Arrow panel of Explore > Transcription, beside Transcribe a Document, in five steps: the pages, the layout
+# phase (PP-DocLayoutV4 with PaddleOCR-VL-1.8's settings, its weights, metadata, checks and regions), the recognition
+# model (PaddleOCR-VL-1.8, its weights, metadata and checks), the regions read whole, as PaddleX 3.8 reads them, and
+# the document saved as Markdown, plain text and tables. `pageCommand` is the command that opens it. The build script
+# generates:
+# - src/vs/workbench/contrib/model/browser/webviews/parseDocument.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Parse a Document"
+viewType = "pollis.parseDocument"
+pageCommand = "pollis.parseDocument"
+style = "timeArrow"
+flowchart = true
+intro = "Parsing a document turns pages of print, with their headings, paragraphs, tables and formulas, into Markdown. A layout analysis model finds the regions of each page and their reading order; a vision-language model reads each region whole, with a prompt for its kind: text as text, a table as HTML, a formula in LaTeX. The pages are read in Julia, with `Seshat.jl`, as PaddleX 3.8 reads them with PaddleOCR-VL-1.8."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+minimum = "0.1.62"
+
+[[wikis]]
+name = "Overview"
+file = "parseDocument/overview.md"
+bundled = true
+description = "What Parse a Document does, step by step, and the files it reads and writes"
+
+[[wikis]]
+name = "Factsheet"
+file = "parseDocument/factsheet.md"
+bundled = true
+description = "PP-DocLayoutV4 and PaddleOCR-VL-1.8, how they were checked, and the Julia functions the page runs"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "CLZWZ...2026a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "ZLXWW...2024a"
+
+[[steps]]
+id = "document"
+part = "Data"
+title = "Pages"
+intro = "The pages to parse: a page image (a JPEG or PNG file), or a folder of them, read in the order of their names. Left empty, the example is used: page 3 of the vignette of `Seshat.jl`, with a table of 15 rows, and a page of 12 formulas, bent as the page of an open book."
+code = '''
+using Seshat
+source_path = expanduser(raw"{{page}}");  # a page image, or a folder of them
+{{?page=@default}}example_document(:seshat_pages, source_path);  # the example's two pages, downloaded the first time
+image_files = page_files(source_path);  # the pages, in the order of their names
+document_folder = pages_folder(source_path);  # the folder of the pages, where the files of the document are written
+println(length(image_files), " pages: ", join(basename.(image_files), ", "))
+'''
+
+[[steps.inputs]]
+id = "page"
+label = "Page Image"
+tooltip = "A JPEG or PNG file, or a folder of them, one file per page, read in the order of their names (p9 comes before p10). Write its full path, or only a file name to use the example's folder (data/examples in the Pollis Cabinet)."
+default = "seshat_pages"
+defaultFolder = "data/examples"
+chooseLabel = "Choose a Page..."
+fileTypes = ["jpg", "jpeg", "png"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+preview = true
+downloadUrl = "https://raw.githubusercontent.com/Trumpingtons/Seshat.jl/4b374c14b9d6d4f363e7bde58bf92c66d3ebe64a/test/data/{name}"
+downloadNames = ["doclayout_page.jpg", "formula_bent.jpg"]
+
+[[steps]]
+id = "layout"
+part = "Parsing"
+title = "Layout Phase"
+cite = "CLZWZ...2026a"
+intro = "PP-DocLayoutV4 finds the regions of each page, among 25 kinds, and their reading order, with the settings PaddleOCR-VL-1.8 reads pages with."
+
+[[steps.substeps]]
+id = "layoutChoice"
+title = "Model and Settings"
+runAllAlways = true
+cite = "ZLXWW...2024a"
+intro = "PP-DocLayoutV4, PaddlePaddle's layout analysis model, an RT-DETR, with PaddleOCR-VL-1.8's settings: the regions that score above 0.3, boxes that overlap a better one of the same kind suppressed, and a region within another merged with it or kept, by its kind."
+code = '''
+layout_file, layout_name = model_path(:pp_doclayoutv4), "PP-DocLayoutV4";  # its folder, installed with Seshat.jl (138 MB)
+layout_specification = model_specification(layout_file);  # read from its configuration, without loading its weights
+println(layout_name, ": a layout analysis model (", layout_specification.architecture, "), finding ", length(layout_specification.class_mapping["regions"]), " kinds of region")
+'''
+
+[[steps.substeps]]
+id = "layoutWeights"
+title = "Weights"
+runAllAlways = true
+intro = "Loads the weights of PP-DocLayoutV4, with PaddleOCR-VL-1.8's settings. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
+code = '''
+layout_analyser = load_doclayout(layout_file; PADDLEOCR_VL_LAYOUT...);  # PaddleOCR-VL-1.8's settings
+# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 2.3)
+write_model_summary(joinpath(document_folder, "layout.weights.json"), layout_analyser; name = layout_name, source = layout_file);
+layout_tensors = weight_tensors(layout_analyser);
+show_tensors(layout_tensors)
+'''
+
+[[steps.substeps.views]]
+kind = "tensors"
+file = "{{page:dir}}/layout.weights.json"
+empty = "The tensors show here once this step has run."
+
+[[steps.substeps]]
+id = "layoutRecord"
+title = "Model Metadata Table"
+runAllAlways = true
+intro = "What is known of PP-DocLayoutV4: where it comes from and how it was trained. Under the code, it is one row, highlighted, of a table of every model loaded so far, kept in the database PollisATR."
+code = '''
+# The model in one row of the table of models, kept in PollisATR, shown under this code
+layout_record = model_record(layout_analyser; name = layout_name, source = layout_file);
+show_record(layout_record)
+'''
+
+[[steps.substeps.views]]
+kind = "weights"
+title = "Model Metadata Table"
+file = "{{page:dir}}/layout.weights.json"
+empty = "The model's row shows here once Step 2.2 has loaded its weights."
+
+[[steps.substeps]]
+id = "layoutChecks"
+title = "Check the Weights"
+runAllAlways = true
+intro = "Do the weights fit the network? Each tensor against the shape PP-DocLayoutV4's configuration implies, in a box under the code."
+code = '''
+# Do the weights fit the network? Each tensor against the shape its configuration implies
+layout_checks = check_model(layout_analyser; source = layout_file);
+show_checks(layout_checks)
+# The test, shown under this code
+write_model_summary(joinpath(document_folder, "layout.model.json"), layout_analyser; name = layout_name, checks = layout_checks);
+'''
+
+[[steps.substeps.views]]
+kind = "model"
+title = "Layout Analysis Model"
+file = "{{page:dir}}/layout.model.json"
+empty = "The test shows here once this step has run."
+
+[[steps.substeps]]
+id = "analyse"
+title = "Run the Model"
+runAllAlways = true
+intro = "PP-DocLayoutV4 finds the regions of each page, each a box of four corners with its kind, and puts them in reading order. With Split Formulas into Rows, a formula set apart from the text that spans several rows becomes a region for each row, as PaddleX splits it."
+code = '''
+# The regions of each page, in reading order, each with its kind, kept in memory for Step 4
+{{?layoutFormulas=no}}page_regions = analyse_pages(layout_analyser, image_files);
+{{?layoutFormulas=yes}}page_regions = analyse_pages(layout_analyser, image_files; layout_split_formula = true);  # a formula of several rows, one region a row
+'''
+
+[[steps.substeps.inputs]]
+id = "layoutFormulas"
+label = "Split Formulas into Rows"
+kind = "checkbox"
+tooltip = "A formula set apart from the text that spans several rows, such as a system of equations, becomes a region for each row, each read alone, as PaddleX splits it."
+default = "yes"
+
+[[steps.substeps]]
+id = "showRegions"
+title = "Display the Regions"
+runAllAlways = true
+intro = "Draws the regions on each page, numbered in reading order, each with its kind. They are written in ALTO, in the hidden folder `.regions` of the pages."
+code = '''
+# The regions alone, to draw them on the page, in the hidden folder .regions of the pages
+region_files = write_regions(image_files, page_regions);
+'''
+
+[[steps.substeps.views]]
+kind = "layout"
+title = "Regions on the Page"
+file = "{{page:dir}}/.regions/{{page:name}}.alto.xml"
+empty = "The regions show here, drawn on the page, once this step has run."
+
+[[steps]]
+id = "recognition"
+title = "Recognition Model"
+cite = "CLZWZ...2026a"
+intro = "PaddleOCR-VL-1.8, PaddlePaddle's vision-language model of documents: what it is, its weights and their tests."
+
+[[steps.substeps]]
+id = "recognitionModel"
+title = "Model"
+runAllAlways = true
+intro = "PaddleOCR-VL-1.8: a vision encoder of SigLIP's design reads the image of a region, and the decoder ERNIE-4.5 0.3B writes its text a token at a time, after a prompt that says what to read. `Seshat.jl` has been checked against Transformers: the same tokens on three crops."
+code = '''
+recogniser_file, recogniser_name = model_path(:paddleocr_vl), "PaddleOCR-VL-1.8";  # its folder, downloaded the first time (1.9 GB), then kept
+recogniser_specification = model_specification(recogniser_file);  # read from its configuration, without loading its weights
+println(recogniser_name, ": a ", recogniser_specification.task, " model (", recogniser_specification.architecture, "), in ", basename(recogniser_file))
+'''
+
+[[steps.substeps]]
+id = "recognitionWeights"
+title = "Weights"
+runAllAlways = true
+intro = "Loads the weights of PaddleOCR-VL-1.8, kept in bfloat16, as its file holds them. Under the code, Tensors lists them as the file keeps them, each with its name, shape and type."
+code = '''
+model = load_model(recogniser_file);
+# The model's description, with its tensors (shown under this code) and its row of the table of models (Step 3.3)
+write_model_summary(joinpath(document_folder, "reading.weights.json"), model; name = recogniser_name, source = recogniser_file);
+model_tensors = weight_tensors(model);
+show_tensors(model_tensors)
+'''
+
+[[steps.substeps.views]]
+kind = "tensors"
+file = "{{page:dir}}/reading.weights.json"
+empty = "The tensors show here once this step has run."
+
+[[steps.substeps]]
+id = "recognitionRecord"
+title = "Model Metadata Table"
+runAllAlways = true
+intro = "What is known of PaddleOCR-VL-1.8: where it comes from, its languages and how it was trained. Under the code, it is one row, highlighted, of a table of every recognition model loaded so far, kept in the database PollisATR."
+code = '''
+# The model in one row of the table of models, kept in PollisATR, shown under this code
+model_row = model_record(model; name = recogniser_name, source = recogniser_file);
+show_record(model_row)
+'''
+
+[[steps.substeps.views]]
+kind = "weights"
+title = "Model Metadata Table"
+file = "{{page:dir}}/reading.weights.json"
+empty = "The model's row shows here once Step 3.2 has loaded its weights."
+
+[[steps.substeps]]
+id = "recognitionChecks"
+title = "Check the Weights"
+runAllAlways = true
+intro = "Do the weights fit the network? Each tensor against the shape PaddleOCR-VL-1.8's configuration implies, and its tokens against the outputs of its network, one for each, in boxes under the code."
+code = '''
+# Do the weights fit the network? Each tensor against the shape its configuration implies, and a token for each output
+model_checks = check_model(model; source = recogniser_file);
+show_checks(model_checks)
+# The tests, shown under this code
+write_model_summary(joinpath(document_folder, "reading.model.json"), model; name = recogniser_name, checks = model_checks);
+'''
+
+[[steps.substeps.views]]
+kind = "model"
+file = "{{page:dir}}/reading.model.json"
+empty = "The tests show here once this step has run."
+
+[[steps]]
+id = "read"
+title = "Read the Regions"
+intro = "PaddleOCR-VL-1.8 reads the regions of each page as PaddleX 3.8 reads them: regions of text one under another, aligned on one side, joined into one image and read together; each region read with the prompt of its kind, a formula first cut to its ink; a table written as HTML and a formula in LaTeX; images, charts and seals left unread; an answer that ends repeating itself cut. A page takes some 3 minutes on an Apple M4."
+code = '''
+# Each page's regions read whole, and the page written as Markdown, as PaddleX 3.8 writes it
+{{?joinRegions=yes}}parsed_pages = read_pages_regions(model, image_files, page_regions; layout_shape_mode = layout_analyser.settings.layout_shape_mode);
+{{?joinRegions=no}}parsed_pages = read_pages_regions(model, image_files, page_regions; layout_shape_mode = layout_analyser.settings.layout_shape_mode, merge = false);  # each region read alone
+'''
+
+[[steps.inputs]]
+id = "joinRegions"
+label = "Join Regions of Text"
+kind = "checkbox"
+tooltip = "Regions of text one under another, aligned on one side, with nothing between them that is not text, joined into one image and read together, as PaddleX joins them. Unticked, each region is read alone."
+default = "yes"
+
+[[steps]]
+id = "save"
+part = "Results"
+title = "Display and Save the Document"
+intro = "Saves the document in the folder `parsed` of the pages, in the formats ticked. Under the code, the Markdown of the document, as it is written."
+code = '''
+# In the folder parsed, the formats ticked: Markdown (a file to a page and the whole document), plain text and the tables
+formats = [format for (format, ticked) in (:md => "{{saveMd}}", :txt => "{{saveTxt}}", :tables => "{{saveTables}}") if ticked == "yes"];
+parsed_folder = joinpath(document_folder, "parsed");
+parsed_files = write_parsed_document(parsed_folder, "document", image_files, parsed_pages; formats,
+	layout_shape_mode = layout_analyser.settings.layout_shape_mode);
+'''
+
+[[steps.inputs]]
+id = "saveMd"
+label = "Markdown (`.md`)"
+kind = "checkbox"
+tooltip = "Each page as PaddleX writes it, in a folder named after its image, with the crops of its images, charts and seals in its folder imgs; and the whole document, document.md, the pages one after another."
+default = "yes"
+
+[[steps.inputs]]
+id = "saveTxt"
+label = "Plain Text (`.txt`)"
+kind = "checkbox"
+tooltip = "The text of every region read but the tables, in reading order, each page under the name of its image in brackets: document.txt."
+default = "yes"
+
+[[steps.inputs]]
+id = "saveTables"
+label = "Tables (`.html`)"
+kind = "checkbox"
+tooltip = "Each table as an HTML page of its own, in the folder of its page."
+default = "yes"
+
+[[steps.views]]
+kind = "text"
+title = "Markdown of the Document"
+file = "{{page:dir}}/parsed/document.md"
+empty = "The Markdown of the document shows here once this step has run with Markdown ticked."

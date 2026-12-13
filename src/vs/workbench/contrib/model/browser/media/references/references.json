@@ -89957,6 +89957,17 @@
 			]
 		},
 		{
+			"id": "parseDocument",
+			"title": "Parse a Document",
+			"commands": [
+				"pollis.parseDocument"
+			],
+			"keys": [
+				"CLZWZ...2026a",
+				"ZLXWW...2024a"
+			]
+		},
+		{
 			"id": "pbm",
 			"title": "Pareto-Based Multi-Objective Optimisation",
 			"description": "NSGA-II · NSGA-III · SPEA2 · SMS-EMOA",
