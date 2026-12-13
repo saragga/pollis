@@ -12,21 +12,23 @@ import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
-import { localize } from '../../../../nls.js';
+import { localize, localize2 } from '../../../../nls.js';
+import { MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { FileChangeType, IFileService } from '../../../../platform/files/common/files.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { WorkbenchList } from '../../../../platform/list/browser/listService.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IViewPaneOptions, ViewPane } from '../../../browser/parts/views/viewPane.js';
+import { IViewPaneOptions, ViewAction, ViewPane } from '../../../browser/parts/views/viewPane.js';
 import { IViewDescriptorService } from '../../../common/views.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
@@ -35,6 +37,22 @@ import { DUCKDB_QUERY_LOG, IQueryHistoryEntry, parseDuckDBQueryLog, RUN_IN_DUCKD
 
 /** The queries the view lists, the newest first. */
 const SHOWN_QUERIES = 500;
+
+/** When the view was last cleared, in milliseconds since 1970: it lists only the queries run after. */
+const CLEARED_KEY = 'pollis.databases.history.cleared';
+
+/** Whether the view is cleared, so that Restore shows in its title. */
+const HISTORY_CLEARED = new RawContextKey<boolean>('pollis.databases.historyCleared', false);
+
+/** The sources the view lists, as a JSON array; unset, all of them. */
+const SOURCES_KEY = 'pollis.databases.history.sources';
+
+/** Whether the view lists only some sources, so that its filter shows filled. */
+const HISTORY_FILTERED = new RawContextKey<boolean>('pollis.databases.historyFiltered', false);
+
+type QuerySource = IQueryHistoryEntry['source'];
+
+const QUERY_SOURCES: readonly QuerySource[] = ['duckdb', 'pollis', 'notebook'];
 
 interface IQueryTemplate {
 	readonly row: HTMLElement;
@@ -153,6 +171,9 @@ export class QueryHistoryView extends ViewPane {
 	private readonly refreshScheduler = this._register(new RunOnceScheduler(() => this.refresh(), 500));
 	private log: URI | undefined;
 	private size: { readonly height: number; readonly width: number } | undefined;
+	private readonly cleared: IContextKey<boolean>;
+	private readonly filtered: IContextKey<boolean>;
+	private emptyText: HTMLElement | undefined;
 
 	constructor(
 		options: IViewPaneOptions,
@@ -171,15 +192,31 @@ export class QueryHistoryView extends ViewPane {
 		@ICommandService private readonly commandService: ICommandService,
 		@IClipboardService private readonly clipboardService: IClipboardService,
 		@IEditorService private readonly editorService: IEditorService,
+		@IStorageService private readonly storageService: IStorageService,
 	) {
 		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		this.cleared = HISTORY_CLEARED.bindTo(this.scopedContextKeyService);
+		this.cleared.set(this.storageService.getNumber(CLEARED_KEY, StorageScope.APPLICATION, 0) > 0);
+		this.filtered = HISTORY_FILTERED.bindTo(this.scopedContextKeyService);
+		this.filtered.set(this.shownSources().length < QUERY_SOURCES.length);
+	}
+
+	/** The sources the view lists: those chosen with Filter by Source, or all of them. */
+	private shownSources(): readonly QuerySource[] {
+		try {
+			const value: unknown = JSON.parse(this.storageService.get(SOURCES_KEY, StorageScope.APPLICATION, '[]'));
+			const sources = Array.isArray(value) ? QUERY_SOURCES.filter(source => value.includes(source)) : [];
+			return sources.length ? sources : QUERY_SOURCES;
+		} catch {
+			return QUERY_SOURCES;
+		}
 	}
 
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 		const root = dom.append(container, dom.$('.databases-view'));
 		this.empty = dom.append(root, dom.$('.welcome-view-content.databases-empty'));
-		dom.append(this.empty, dom.$('p')).textContent = localize('queryHistory.empty', "No queries yet. The queries you run in the DuckDB terminal, in the Pollis REPL terminal and in the SQL cells of notebooks show here.");
+		this.emptyText = dom.append(this.empty, dom.$('p'));
 		const listContainer = dom.append(root, dom.$('.databases-tree'));
 		this.list = this._register(this.instantiationService.createInstance(
 			WorkbenchList<IQueryHistoryEntry>,
@@ -242,14 +279,61 @@ export class QueryHistoryView extends ViewPane {
 		if (!this.log || !this.list) {
 			return;
 		}
-		const entries = parseDuckDBQueryLog(await this.read(this.log))
+		const cleared = this.storageService.getNumber(CLEARED_KEY, StorageScope.APPLICATION, 0);
+		const sources = this.shownSources();
+		const logged = parseDuckDBQueryLog(await this.read(this.log));
+		const entries = logged
+			.filter(entry => entry.time > cleared && sources.includes(entry.source))
 			.sort((a, b) => b.time - a.time)
 			.slice(0, SHOWN_QUERIES);
 		this.list.splice(0, this.list.length, entries);
 		this.empty?.classList.toggle('hidden', entries.length > 0);
+		if (this.emptyText) {
+			this.emptyText.textContent = logged.length
+				? localize('queryHistory.hidden', "No queries to show. Restore lists the queries cleared from the view, and Filter by Source those of the other sources.")
+				: localize('queryHistory.empty', "No queries yet. The queries you run in the DuckDB terminal, in the Pollis REPL terminal and in the SQL cells of notebooks show here.");
+		}
 		if (this.size) {
 			this.layoutBody(this.size.height, this.size.width);
 		}
+	}
+
+	/** Empties the view: the queries run so far stay in the log, and those run from now on are listed. */
+	async clear(): Promise<void> {
+		this.storageService.store(CLEARED_KEY, Date.now(), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		this.cleared.set(true);
+		await this.refresh();
+	}
+
+	/** Lists again the queries the view was cleared of. */
+	async restore(): Promise<void> {
+		this.storageService.remove(CLEARED_KEY, StorageScope.APPLICATION);
+		this.cleared.set(false);
+		await this.refresh();
+	}
+
+	/** Chooses the sources the view lists; none chosen lists them all. */
+	async filterBySource(): Promise<void> {
+		const shown = this.shownSources();
+		const item = (source: QuerySource, label: string, description: string): IQuickPickItem & { readonly source: QuerySource } =>
+			({ label, description, source, picked: shown.includes(source) });
+		const items = [
+			item('duckdb', 'duckdb>', localize('queryHistory.source.duckdb', "DuckDB REPL")),
+			item('pollis', 'pollis>', localize('queryHistory.source.pollis', "Pollis REPL")),
+			item('notebook', localize('queryHistory.notebook', "notebook"), localize('queryHistory.source.notebook', "SQL cells of notebooks")),
+		];
+		const picks = await this.quickInputService.pick(items, { canPickMany: true, placeHolder: localize('queryHistory.filterPlaceholder', "The sources whose queries the History lists") });
+		if (!picks) {
+			return;
+		}
+		const chosen = picks.length && picks.length < QUERY_SOURCES.length ? picks.map(pick => pick.source) : [];
+		if (chosen.length) {
+			this.storageService.store(SOURCES_KEY, JSON.stringify(chosen), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		} else {
+			this.storageService.remove(SOURCES_KEY, StorageScope.APPLICATION);
+		}
+		this.filtered.set(chosen.length > 0);
+		await this.refresh();
 	}
 
 	/** Run Again, Copy SQL or Open in Editor, for a query clicked. */
@@ -274,4 +358,69 @@ export class QueryHistoryView extends ViewPane {
 				break;
 		}
 	}
+}
+
+registerAction2(class extends ViewAction<QueryHistoryView> {
+	constructor() {
+		super({
+			id: 'pollis.databases.history.clear',
+			title: localize2('queryHistory.clear', "Clear"),
+			icon: Codicon.clearAll,
+			viewId: QueryHistoryView.ID,
+			menu: {
+				id: MenuId.ViewTitle,
+				when: ContextKeyExpr.equals('view', QueryHistoryView.ID),
+				group: 'navigation',
+				order: 2,
+			},
+		});
+	}
+
+	runInView(_accessor: ServicesAccessor, view: QueryHistoryView): Promise<void> {
+		return view.clear();
+	}
+});
+
+registerAction2(class extends ViewAction<QueryHistoryView> {
+	constructor() {
+		super({
+			id: 'pollis.databases.history.restore',
+			title: localize2('queryHistory.restore', "Restore"),
+			icon: Codicon.discard,
+			viewId: QueryHistoryView.ID,
+			menu: {
+				id: MenuId.ViewTitle,
+				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', QueryHistoryView.ID), HISTORY_CLEARED),
+				group: 'navigation',
+				order: 1,
+			},
+		});
+	}
+
+	runInView(_accessor: ServicesAccessor, view: QueryHistoryView): Promise<void> {
+		return view.restore();
+	}
+});
+
+for (const filtered of [false, true]) {
+	registerAction2(class extends ViewAction<QueryHistoryView> {
+		constructor() {
+			super({
+				id: filtered ? 'pollis.databases.history.filterFiltered' : 'pollis.databases.history.filter',
+				title: localize2('queryHistory.filter', "Filter by Source"),
+				icon: filtered ? Codicon.filterFilled : Codicon.filter,
+				viewId: QueryHistoryView.ID,
+				menu: {
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.and(ContextKeyExpr.equals('view', QueryHistoryView.ID), filtered ? HISTORY_FILTERED : HISTORY_FILTERED.negate()),
+					group: 'navigation',
+					order: 0,
+				},
+			});
+		}
+
+		runInView(_accessor: ServicesAccessor, view: QueryHistoryView): Promise<void> {
+			return view.filterBySource();
+		}
+	});
 }
