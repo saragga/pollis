@@ -6,7 +6,7 @@
 /** The command that opens Zenodo Repository, from Explore > Access Data Sources > Zenodo Repository, with an `IZenodoSearch` when given. */
 export const ZENODO_REPOSITORY_COMMAND_ID = 'pollis.explore.zenodo';
 
-/** A search Zenodo Repository opens with, as Browse ATR Models opens it on Kraken's community of models. */
+/** A search Zenodo Repository opens with, as Browse Scripts and ATR Models opens it on Kraken's community of models. */
 export interface IZenodoSearch {
 	/** The words searched for. */
 	readonly query?: string;

@@ -39,7 +39,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { IZenodoSearch, KRAKEN_MODELS_COMMUNITY, ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { scriptFamilies, scriptsOverview, scriptsOverviewRows } from './atrScripts.js';
 
-// ATR Models, from Explore > Transcription > Browse ATR Models... (explore.contribution.ts), in the Catalogue style of
+// Scripts and ATR Models, from Explore > Transcription > Browse Scripts and ATR Models... (explore.contribution.ts), in the Catalogue style of
 // the scaffold (scaffoldCatalogue.ts): the models of automatic text recognition on this computer, segmentation models,
 // which find the lines of a page, and recognition models, which read them. A row for each model the Transcribe a Document panel
 // loaded or Zenodo Repository downloaded, which PollisATR keeps (the command ATR_MODELS_COMMAND_ID); and for each of
@@ -53,7 +53,7 @@ import { scriptFamilies, scriptsOverview, scriptsOverviewRows } from './atrScrip
 // VGSL specification and kind, near its start. The link of
 // the introduction opens Zenodo Repository on Kraken's community of models.
 
-/** The command that opens the page, from Explore > Transcription > Browse ATR Models... */
+/** The command that opens the page, from Explore > Transcription > Browse Scripts and ATR Models... */
 export const ATR_MODELS_PAGE_COMMAND_ID = 'pollis.transcription.atrModels';
 
 /**
@@ -2180,7 +2180,7 @@ const OTHER_SECTION = 'others';
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
 
-/** Opens ATR Models, or shows it again when it is open. */
+/** Opens Scripts and ATR Models, or shows it again when it is open. */
 async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const fileService = accessor.get(IFileService);
@@ -2200,7 +2200,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
 		return;
 	}
-	const title = localize('atrModels.title', "ATR Models");
+	const title = localize('atrModels.title', "Scripts and ATR Models");
 	const webviewInput = webviewWorkbenchService.openWebview(
 		{
 			title,
@@ -2307,7 +2307,7 @@ function pageHtml(rows: number): string {
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcribe a Document panel reads");
 	return buildCatalogueHtml({
-		title: localize('atrModels.title', "ATR Models"),
+		title: localize('atrModels.title', "Scripts and ATR Models"),
 		omitPoweredBy: !ATRMODELS_METADATA.atrModels.packages.length,
 		introHtml: `${intro} <button class="link findMore" data-url="${ZENODO_LINK}" title="${htmlEsc(moreHint)}">${htmlEsc(more)}</button>`,
 		extraCss: `${compareCss}
@@ -2374,7 +2374,7 @@ function pageHtml(rows: number): string {
 
 registerAction2(class extends Action2 {
 	constructor() {
-		super({ id: ATR_MODELS_PAGE_COMMAND_ID, title: localize2('atrModels.action', "Browse ATR Models"), category: localize2('atrModels.category', "Explore"), f1: true });
+		super({ id: ATR_MODELS_PAGE_COMMAND_ID, title: localize2('atrModels.action', "Browse Scripts and ATR Models"), category: localize2('atrModels.category', "Explore"), f1: true });
 	}
 	run(accessor: ServicesAccessor): Promise<void> {
 		return openAtrModelsPage(accessor);

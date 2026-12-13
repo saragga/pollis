@@ -45,7 +45,7 @@ import { atrModelsFolder, IModelOrigin, keepModelFile, modelFolderName } from '.
 // by words, resource type and community, read from Zenodo's REST API 100 at a time (four requests of 25, the most it
 // answers without a key), with More Results for the next 100. Download Files saves the files of the records picked: those
 // of a record of ATR models in models/atr of the Pollis Cabinet, each model kept in PollisATR as it is saved, which
-// Browse ATR Models lists, the others in the data folder of the Pollis Cabinet.
+// Browse Scripts and ATR Models lists, the others in the data folder of the Pollis Cabinet.
 
 /** The name of the page for the rows the user chose (webviewPager.ts). */
 const ROWS_PAGE = 'zenodo';
@@ -422,7 +422,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 		}
 		const folder = folderOf(open[0]);
 		const message = kept
-			? localize('zenodo.downloadedModels', "{0} files downloaded from Zenodo, and {1} models kept in PollisATR, which Browse ATR Models lists.", saved, kept)
+			? localize('zenodo.downloadedModels', "{0} files downloaded from Zenodo, and {1} models kept in PollisATR, which Browse Scripts and ATR Models lists.", saved, kept)
 			: localize('zenodo.downloaded', "{0} files downloaded from Zenodo.", saved);
 		notificationService.prompt(Severity.Info, message, [{
 			label: localize('zenodo.openFolder', "Open Folder"),
@@ -530,7 +530,7 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 	return buildCatalogueHtml({
 		title: localize('zenodo.title', "Zenodo Repository"),
 		omitPoweredBy: !ZENODO_METADATA.zenodo.packages.length,
-		introHtml: htmlEsc(localize('zenodo.intro', "Zenodo Repository searches Zenodo, the open repository of CERN, for datasets, trained models, software and publications, by their words, resource type and community. Download Files saves the open files of the records picked in the Pollis Cabinet: an ATR model in models/atr, where Browse ATR Models lists it, the others in the data folder.")),
+		introHtml: htmlEsc(localize('zenodo.intro', "Zenodo Repository searches Zenodo, the open repository of CERN, for datasets, trained models, software and publications, by their words, resource type and community. Download Files saves the open files of the records picked in the Pollis Cabinet: an ATR model in models/atr, where Browse Scripts and ATR Models lists it, the others in the data folder.")),
 		extraCss: `${compareCss}
 		.container { max-width: 1300px; }
 		.catalogue .zenodoSearch { margin-bottom: 8px; }
@@ -557,7 +557,7 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 			{ id: 'downloads', label: localize('zenodo.downloads', "Downloads"), hint: localize('zenodo.downloadsHint', "How many times the record's files were downloaded"), kind: 'number' },
 		],
 		actions: [
-			{ id: 'download', label: localize('zenodo.downloadFiles', "Download Files"), hint: localize('zenodo.downloadFilesHint', "Save the open files of the records picked, each record in a folder of its own: an ATR model in models/atr of the Pollis Cabinet, kept in PollisATR for Browse ATR Models, the others in the data folder") },
+			{ id: 'download', label: localize('zenodo.downloadFiles', "Download Files"), hint: localize('zenodo.downloadFilesHint', "Save the open files of the records picked, each record in a folder of its own: an ATR model in models/atr of the Pollis Cabinet, kept in PollisATR for Browse Scripts and ATR Models, the others in the data folder") },
 			{ id: 'open', label: localize('zenodo.openOnZenodo', "Open on Zenodo"), hint: localize('zenodo.openOnZenodoHint', "Open the page of each record picked on Zenodo") },
 		],
 		text: {

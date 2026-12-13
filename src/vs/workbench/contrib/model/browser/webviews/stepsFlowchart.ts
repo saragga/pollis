@@ -294,7 +294,7 @@ export const stepsFlowchartCss = `
 		.steps-flow svg { display: block; max-width: 100%; height: auto; }
 		.steps-flow figcaption { margin: 2px 0 0 0; }
 		.steps-flow .flow-part { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; fill: var(--vscode-descriptionForeground); }
-		/* As the line under a group of columns of ATR Models (--rowLine): one pixel, sharp, however the flowchart is scaled */
+		/* As the line under a group of columns of Scripts and ATR Models (--rowLine): one pixel, sharp, however the flowchart is scaled */
 		.steps-flow .flow-part-line { stroke: color-mix(in srgb, var(--vscode-foreground) 35%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 		.steps-flow .flow-box { cursor: pointer; outline: none; }
 		.steps-flow .flow-box rect { fill: var(--vscode-editor-background); stroke: var(--vscode-descriptionForeground); stroke-width: 1; }

@@ -185,7 +185,7 @@ export interface IModelInputOption {
 	readonly citeAsLabel?: boolean;
 }
 
-/** A button beside a file input that runs a command of Pollis, as Browse ATR Models... beside the model file of Transcription. */
+/** A button beside a file input that runs a command of Pollis, as Browse Scripts and ATR Models... beside the model file of Transcription. */
 export interface IModelInputButton {
 	readonly label: string;
 	/** The id of the command it runs. */

@@ -465,7 +465,7 @@ scripts, and gives for each the direction its lines are read in and what there i
   Slavonic (\texttt{Cyrs}) and the Estrangelo, Western and Eastern forms of Syriac (\texttt{Syre}, \texttt{Syrj},
   \texttt{Syrn}) have codes of their own, as variants of Latin, Arabic, Cyrillic and Syriac. A dash means the registry
   has no code: Zapotec, Aztec and Olmec.
-\item \textbf{Models}: the published models that \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Models...} lists
+\item \textbf{Models}: the published models that \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Scripts and ATR Models...} lists
   trained on lines in the script, the models you train or download from Zenodo aside; \textbf{Ported}, those of them
   that Seshat.jl runs in Julia (\S\ref{sec:historicalatr}).
 \item \textbf{Tesseract Lexicons}: the languages of Tesseract's models of tessdata\_best in the script, each model
@@ -1259,7 +1259,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     if the box is left empty, the code stops with an error asking for a file. Seshat.jl's \texttt{model\_specification}
     reads the model's file without loading its weights.
 
-    A model Seshat.jl ports to Julia (the Ported column of ATR Models) has been checked against Kraken's results, so
+    A model Seshat.jl ports to Julia (the Ported column of Scripts and ATR Models) has been checked against Kraken's results, so
     steps 3.2 and 3.3, or 4.2 and 4.3, only describe it: they are optional, and \ui{Run} leaves them out unless they are
     chosen. A model loaded with \ui{Load} has not been checked, so they run before its weights are loaded in step 3.4 or
     4.4. PP-OCRv6 [Medium] has no VGSL code, its network being of another kind, so step 4.2 is left out for it.
@@ -1956,7 +1956,7 @@ The first time they are used & TRIDIS v2 (2.3 GB, published in two parts that Se
 \texttt{Seshat.install\_model} installs one from its archive, copied from another computer, on a computer that cannot
 reach GitHub. A model that an earlier version of Seshat.jl downloaded into \file{models/atr} of the Pollis Cabinet is
 not downloaded again: Seshat.jl checks it and installs it as the artifact, after which the copy in \file{models/atr} is
-no longer needed, and ATR Models offers to move it to the Trash. The models fine-tuned in Pollis, and those downloaded from Zenodo, are not artifacts: they stay in
+no longer needed, and Scripts and ATR Models offers to move it to the Trash. The models fine-tuned in Pollis, and those downloaded from Zenodo, are not artifacts: they stay in
 \file{models/atr}, or in any folder they are saved to, and are loaded from there.
 
 \subsection{The default line-finding model}\label{sec:segmenter}
@@ -2275,12 +2275,12 @@ NDLkotenOCR-Lite reads Kou Zhun at 10.8\% and the \emph{Shiji} at 32.8\%, PP-OCR
 PaddleOCR-VL-1.6 at 3.8\% and 5.7\%. PP-OCRv6's errors on the \emph{Shiji} are mostly of order: it reads the small
 columns of the commentary in another order, and, counted without their order, its characters agree with Wikisource's at
 an F1 of 0.952, against 0.964 for PaddleOCR-VL-1.6 and 0.867 for NDLkotenOCR-Lite. PP-OCRv6 [Medium], the model of
-Kraken in ATR Models, has 1,622 characters and no Chinese one. Four books are a small sample of Chinese print.
+Kraken in Scripts and ATR Models, has 1,622 characters and no Chinese one. Four books are a small sample of Chinese print.
 
 \subsection{PP-OCRv6 as PaddlePaddle publishes it}\label{sec:paddleocr}
 PP-OCRv6 (\dcite{ZWLZD...2026a}{Zhang et al. (2026)}) is PaddleOCR's system of optical character recognition. Its two
 medium models, published by PaddlePaddle on Hugging Face as safetensors files with the names of their port to
-Transformers, are in ATR Models with the engine PaddleOCR, the first of Task Line Detection, whose Lines As column
+Transformers, are in Scripts and ATR Models with the engine PaddleOCR, the first of Task Line Detection, whose Lines As column
 says it gives Boxes where BLLA gives Baselines, the second of Task Recognition; steps 3.1 and 4.1 offer them. PP-OCRv6\_medium\_det finds the
 lines: a backbone of convolutions, PP-LCNetV4, at four scales, a neck that joins them, and the head of Differentiable
 Binarization (DB, \dcite{LWYCB2020a}{Liao et al. (2020)}), which marks every point of the page, kept at its size, its
@@ -2321,7 +2321,7 @@ weights), and takes the regions from it as PaddleX does, a port of its code, wit
 PaddleOCR-VL-1.8. On nine pages (a page of a manuscript, three of Chinese Wikisource, four of an article in English and
 one of Seshat.jl's vignette), it finds the same regions as PaddleOCR 3.8.0, of the same kinds, in the same order and with
 the same boxes to the pixel, with both settings; with nine other settings, the same regions as PaddleX in all 81
-cases. A page takes about 1~s on 4 threads of an Apple M4. ATR Models lists it with the engine PaddleOCR and the Task
+cases. A page takes about 1~s on 4 threads of an Apple M4. Scripts and ATR Models lists it with the engine PaddleOCR and the Task
 Layout Analysis, its Lines As a dash, as it finds regions, not lines; step 2 of the Transcription page runs it.
 
 Splitting a formula of several rows into one region a row, as PaddleX does, and cutting the regions out of the page, as
@@ -2960,7 +2960,7 @@ reading order to keep them apart.
 \ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune a Recognition Model...} & Opens Fine-Tune a Recognition Model: a recognition model trained
   further on transcribed pages, in a Julia process of its own, followed epoch by epoch, tested on held-out lines and
   saved where Transcription's Step 4.1 offers it \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Models...} & Opens the ATR Models page: the line detection and
+\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Scripts and ATR Models...} & Opens the Scripts and ATR Models page: the line detection and
   recognition models on this computer, the published models Seshat.jl runs read from their artifacts, and those not
   installed yet, in a table to search, filter and sort; it offers to move to the Trash the copies of the published
   models that earlier versions of Seshat.jl downloaded into \file{models/atr} or its scratch space, once their artifacts

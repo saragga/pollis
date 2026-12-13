@@ -28,7 +28,7 @@ import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
 // Training Corpora, from Explore > Transcription > Browse Training Corpora... (explore.contribution.ts). A page of the
-// scaffold in the Catalogue style, as ATR Models (atrModelsPage.ts): a table of the corpora of manuscripts and printed
+// scaffold in the Catalogue style, as Scripts and ATR Models (atrModelsPage.ts): a table of the corpora of manuscripts and printed
 // books with their transcriptions on which models of automatic transcription are trained and tested, to search, filter
 // and sort, each opening at its source and its details under Expand. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Training Corpora wiki describes them.
@@ -51,7 +51,7 @@ interface ICorpus {
 	readonly languages: readonly string[];
 	/** Said of its languages, when the list alone does not say it all. */
 	readonly languagesHint?: string;
-	/** The scripts of its lines, by their common names, as ATR Models names them; for a catalogue, with the number of its datasets in each. */
+	/** The scripts of its lines, by their common names, as Scripts and ATR Models names them; for a catalogue, with the number of its datasets in each. */
 	readonly scripts: string;
 	/** Said of its scripts, when the list alone does not say it all. */
 	readonly scriptsHint?: string;

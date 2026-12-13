@@ -1112,7 +1112,7 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '3_browse',
-	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse ATR Models...") },
+	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse Scripts and ATR Models...") },
 	order: 1,
 });
 

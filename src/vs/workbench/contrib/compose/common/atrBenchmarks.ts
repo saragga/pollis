@@ -25,7 +25,7 @@ export interface IAtrBenchmark {
 	/** Handwritten, Printed, Born-Digital or Maps. */
 	readonly material: readonly string[];
 	readonly languages: readonly string[] | null;
-	/** Its scripts, by the names of the Scripts overview of ATR Models. */
+	/** Its scripts, by the names of the List of Scripts of Scripts and ATR Models. */
 	readonly scripts: readonly string[] | null;
 	readonly period: string | null;
 	/** Its pages, or for maps its map sheets, of all its sets. */

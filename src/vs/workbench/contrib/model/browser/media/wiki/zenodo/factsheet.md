@@ -54,4 +54,4 @@ The pointer on the count of records, above the table, gives the address of the s
 
 ## See Also
 - [Overview](overview.md)
-- [ATR Models: Factsheet](../atrModels/factsheet.md)
+- [Scripts and ATR Models: Factsheet](../atrModels/factsheet.md)

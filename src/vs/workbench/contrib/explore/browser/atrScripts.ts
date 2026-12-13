@@ -6,7 +6,7 @@
 import { localize } from '../../../../nls.js';
 import { ICatalogueCell, ICatalogueOverview, ICatalogueOverviewRow, ICatalogueRow } from '../../model/browser/webviews/scaffoldCatalogue.js';
 
-// The overview of ATR Models (atrModelsPage.ts): the scripts of the world, grouped by the kind of their writing system,
+// The overview of Scripts and ATR Models (atrModelsPage.ts): the scripts of the world, grouped by the kind of their writing system,
 // each with the number of models of the table trained on lines in it, of those that Seshat.jl ports, of the languages
 // of Tesseract's models and of langdata_lstm's texts in it, and of the datasets of HTR-United in it; under Latin, its script families, as Derolez (2003) names the Gothic ones, Fraktur and Gaelic;
 // under Arabic, the scripts of Arabic manuscripts, as Gacek (2009) names them; under Hiragana, the Hentaigana, and under Kanji,
@@ -118,7 +118,7 @@ const LANGDATA_ONLY: Readonly<Record<string, readonly string[]>> = {
 /** The pane of the overview: its heading and its columns. */
 export function scriptsOverview(): ICatalogueOverview {
 	return {
-		heading: localize('atrScripts.heading', "Scripts and ATR Models"),
+		heading: localize('atrScripts.heading', "List of Scripts"),
 		columns: [
 			{ id: 'script', label: localize('atrScripts.script', "Script"), hint: localize('atrScripts.scriptHint', "The scripts of the world, grouped by the kind of their writing system, each group opening and closing; the Brahmic scripts of the Alphasyllabaries in a group of their own; under Latin, its script families; under Arabic, the scripts of Arabic manuscripts"), kind: 'title' },
 			{ id: 'iso', label: localize('atrScripts.iso', "ISO 15924"), hint: localize('atrScripts.isoHint', "The script's four-letter code in ISO 15924, the international standard of the codes of scripts, its registry kept by the Unicode Consortium; a dash where it has none") },

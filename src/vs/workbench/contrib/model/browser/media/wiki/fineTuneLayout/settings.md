@@ -18,7 +18,7 @@ The model learns to give a map in which each baseline is a band of pixels. Line 
 
 ## Label and Languages of a Fine-Tuned Line Detection Model
 
-The Label of Step 3.3 is a short name of the training, written in the fine-tuned model's metadata after the base model's own label and a colon, as `default-segmentation:fine-tuned`. Languages are the languages of the training pages, as ISO 639 codes separated by commas, such as `la` for Latin. PollisATR lists the saved model by them, and ATR Models shows them in its columns.
+The Label of Step 3.3 is a short name of the training, written in the fine-tuned model's metadata after the base model's own label and a colon, as `default-segmentation:fine-tuned`. Languages are the languages of the training pages, as ISO 639 codes separated by commas, such as `la` for Latin. PollisATR lists the saved model by them, and Scripts and ATR Models shows them in its columns.
 
 ## References
 

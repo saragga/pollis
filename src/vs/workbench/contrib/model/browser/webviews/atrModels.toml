@@ -1,4 +1,4 @@
-# ATR Models Webview Configuration
+# Scripts and ATR Models Webview Configuration
 # A page of Explore > Transcription in the Catalogue style of the scaffold, not a panel: only its Powered by, Learn More
 # and References. Its models are those of automatic text recognition on this computer: the segmentation and recognition
 # models PollisATR keeps, the files in Seshat's folder of models and in ~/.pollis/atr/models, and Seshat's published
@@ -7,7 +7,7 @@
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "ATR Models"
+title = "Scripts and ATR Models"
 viewType = "pollis.atrModels"
 pageCommand = "pollis.transcription.atrModels"
 
@@ -19,7 +19,7 @@ github = "https://github.com/Trumpingtons/Seshat.jl"
 name = "Overview"
 file = "atrModels/overview.md"
 bundled = true
-description = "What the ATR Models page lists, where its models come from, and how to use one in the Transcribe a Document panel or find more on Zenodo"
+description = "What the Scripts and ATR Models page lists, where its models come from, and how to use one in the Transcribe a Document panel or find more on Zenodo"
 
 [[wikis]]
 name = "Factsheet"

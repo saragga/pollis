@@ -32,7 +32,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { paperLine } from './atrModelsPage.js';
 
 // ATR Benchmarks, from Explore > Transcription > Browse ATR Benchmarks... (explore.contribution.ts). A page of the
-// scaffold in the Catalogue style, as ATR Models (atrModelsPage.ts): the leaderboards, grouped by task, in a pane that
+// scaffold in the Catalogue style, as Scripts and ATR Models (atrModelsPage.ts): the leaderboards, grouped by task, in a pane that
 // closes, then the benchmarks of automatic text recognition on which models are scored, for line detection,
 // recognition, layout, document parsing and map text, to search, filter and sort, each opening at its source and its
 // details under Expand. Everything it shows comes from the tables benchmarks, leaderboards and metrics of PollisATR
@@ -316,7 +316,7 @@ function pageHtml(rows: number): string {
 		extraCss: `
 		.container { max-width: none; }
 		div.catalogue { margin-bottom: 32px; }
-		/* The benchmarks centred in their columns, as the models of ATR Models; headings and tags on one line */
+		/* The benchmarks centred in their columns, as the models of Scripts and ATR Models; headings and tags on one line */
 		.catalogue table:not(.overview) thead th, .catalogue table:not(.overview) thead th.number, .catalogue tr.catalogueRow td, .catalogue tr.catalogueRow td.number { text-align: center; }
 		.catalogue th, .catalogue button.tag { white-space: nowrap; }`,
 		rows,
@@ -342,7 +342,7 @@ function pageHtml(rows: number): string {
 			{ id: 'tasks', label: localize('atrBenchmarks.tasks', "Task"), hint: localize('atrBenchmarks.tasksHint', "What it scores: Line Detection, finding the lines of a page; Recognition, reading them; Document Parsing, reading a whole page, from the regions found on it, their kinds and reading order, to its text, formulas and tables; Map Text, finding and reading the words of maps"), filter: true },
 			{ id: 'material', label: localize('atrBenchmarks.material', "Material"), hint: localize('atrBenchmarks.materialHint', "Handwritten, Printed, Born-Digital (pages made by computer) or Maps"), filter: true },
 			{ id: 'languages', label: localize('atrBenchmarks.languages', "Languages"), hint: localize('atrBenchmarks.languagesHint', "The languages of its pages; a dash where its sources do not name them"), filter: true },
-			{ id: 'scripts', label: localize('atrBenchmarks.scripts', "Scripts"), hint: localize('atrBenchmarks.scriptsHint', "The scripts of its pages, by the names of the Scripts overview of ATR Models; a dash where its sources do not name them"), filter: true },
+			{ id: 'scripts', label: localize('atrBenchmarks.scripts', "Scripts"), hint: localize('atrBenchmarks.scriptsHint', "The scripts of its pages, by the names of the List of Scripts of Scripts and ATR Models; a dash where its sources do not name them"), filter: true },
 			{ id: 'period', label: localize('atrBenchmarks.period', "Period"), hint: localize('atrBenchmarks.periodHint', "The years its documents come from, where its sources give them") },
 			{ id: 'pages', label: localize('atrBenchmarks.pages', "Pages"), hint: localize('atrBenchmarks.pagesHint', "Its pages, of all its sets; for maps, its map sheets"), kind: 'number' },
 			{ id: 'testPages', label: localize('atrBenchmarks.testPages', "Test Pages"), hint: localize('atrBenchmarks.testPagesHint', "The pages of its test set, on which models are scored"), kind: 'number' },
