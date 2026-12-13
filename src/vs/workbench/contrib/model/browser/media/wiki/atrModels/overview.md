@@ -10,7 +10,7 @@ The Task column says which of the four a model is, Line Detection, Recognition, 
 
 ## What the Lines As Column Says
 
-The Lines As column of the ATR Models page says what a line detection model gives for each line it finds. Baselines: the line the letters of a line stand on, with an outline around the line, as BLLA gives them, or with an upright box, as Tesseract Layout Analysis gives them. Boxes: a box around each line, with no baseline, upright for NDLkotenOCR-Lite Layout, and of four corners turned with the line for PP-OCRv6_medium_det. A recognition model shows a dash, as it reads the lines another model finds. PP-OCRv6_medium_rec, as PaddleOCR does, straightens each box of four corners into an upright line image before it reads it.
+The Lines As column of the ATR Models page says what a line detection model gives for each line it finds. Baselines: the line the letters of a line stand on, with an outline around the line, as BLLA gives them, or with an upright box, as Tesseract Layout Analysis gives them. Toplines: the line the letters of a line hang from, with an outline below it, as BiblIAlong02 gives them for Hebrew manuscripts, whose letters hang from the line ruled for them. Boxes: a box around each line, with no baseline, upright for NDLkotenOCR-Lite Layout, and of four corners turned with the line for PP-OCRv6_medium_det. A recognition model shows a dash, as it reads the lines another model finds. PP-OCRv6_medium_rec, as PaddleOCR does, straightens each box of four corners into an upright line image before it reads it.
 
 ## Where the Models of the ATR Models Page Come From
 

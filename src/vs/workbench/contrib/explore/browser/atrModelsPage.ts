@@ -134,6 +134,8 @@ interface IKnownModel {
 	/** The page that documents it when no work does, as its repository on GitHub or its model card on Hugging Face, which its name links to. */
 	readonly documentation?: string;
 	readonly bytes?: number;
+	/** Its licence, as where it was published gives it, for a model Seshat.jl downloads, whose licence PollisATR does not keep as it keeps that of a model saved by Zenodo Repository. */
+	readonly licence?: string;
 	/** For a published model of Seshat.jl, the choice of the Transcribe a Document panel that loads it, downloaded the first time; an empty record when the panel does not offer it. */
 	readonly seshat?: Readonly<Record<string, string>>;
 	/** The folder Seshat.jl downloads it into, in models/atr, when it is not named after the model. */
@@ -143,8 +145,8 @@ interface IKnownModel {
 	readonly portedHint?: string;
 	/** The engine that runs it, when Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite, NDLkotenOCR, PaddleOCR or PyLaia does, or `transformers` for a model no engine runs, which Hugging Face's Transformers library computes; else Kraken, which Seshat.jl ports. */
 	readonly engine?: 'tesseract' | 'ndlocr' | 'ndlkoten' | 'ndlkotenocr' | 'paddleocr' | 'pylaia' | 'transformers';
-	/** For a model that finds lines, what it gives for each: its baseline, or a box around it. */
-	readonly linesAs?: 'baselines' | 'boxes';
+	/** For a model that finds lines, what it gives for each: its baseline, its topline, or a box around it. */
+	readonly linesAs?: 'baselines' | 'toplines' | 'boxes';
 	/** For a model of layout analysis, which finds the regions of a page, their kinds and reading order, not its lines. */
 	readonly layout?: boolean;
 	/**
@@ -538,6 +540,10 @@ function knownModels(): IKnownModel[] {
 	// Teklia's PyLaia models: PyLaia's LaiaCRNN, which each reads a line with
 	const laiaNetwork = localize('atrModels.himanisNetwork', "PyLaia's LaiaCRNN (Puigcerver, 2017): four convolutions of 12, 24, 48 and 48 channels, a max pooling of 2 by 2 after the first, second and fourth, and three bidirectional LSTM layers of 256 units; it reads a line scaled to 128 rows");
 	const laiaPorted = localize('atrModels.laiaPorted', "Seshat.jl reads its folder and computes its network in Julia, as it does Himanis's");
+	// Daniel Stökl Ben Ezra's models of medieval Hebrew manuscripts, BiblIA_01 and BiblIAlong02
+	const hebrewLanguages = [localize('atrModels.hebrew', "Hebrew"), localize('atrModels.aramaic', "Aramaic")];
+	const hebrewScript = localize('atrModels.hebrewScript', "Hebrew");
+	const hebrewPeriod = localize('atrModels.hebrewPeriod', "11th to 16th century");
 	// The language models of characters: six-grams in the ARPA format, each a file of the folder of its recognition model
 	const sixGram = localize('atrModels.sixGram', "6-Gram");
 	const sixGramHint = localize('atrModels.sixGramHint', "The probability of each character after the five before it, and of each after fewer, to back off to when those five were not seen in its text, written in the ARPA format");
@@ -959,6 +965,59 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.trocrMedievalYear', "Its weights as uploaded to Hugging Face on 8 July 2024, which Seshat.jl downloads and is checked against"),
 		},
 		{
+			// BiblIA_01, Daniel Stökl Ben Ezra's general model of medieval Hebrew manuscripts in square script, trained on the
+			// BiblIA dataset, as its record on Zenodo publishes it; Seshat.jl downloads it, not as an artifact, into biblia of
+			// its folder of models, models/atr of the Pollis Cabinet
+			file: 'BiblIA_01.mlmodel',
+			folder: 'biblia',
+			kind: 'recognition',
+			name: 'BiblIA_01',
+			method: 'ctc',
+			material: [manuscript],
+			languages: hebrewLanguages,
+			script: hebrewScript,
+			period: hebrewPeriod,
+			trainedOn: 'BiblIA',
+			source: 'Zenodo',
+			url: 'https://zenodo.org/records/5468286',
+			paper: 'SBJLK...2021a',
+			bytes: 16079359,
+			licence: 'CC BY-SA 4.0',
+			seshat: { recogniser: 'biblia' },
+			lexicon: false,
+			// The article's, on its test pages: an accuracy of 97.24% and a word error rate of 8.5%
+			accuracy: 0.9724,
+			wordAccuracy: 0.915,
+			accuracyHint: localize('atrModels.bibliaAccuracy', "As its article gives them, on the test pages of BiblIA: 2.76% of characters and 8.5% of words wrong; 3.55%, 3.61% and 1.52% of characters on the pages of Ashkenazi hands, of hands written in Italy and of Sephardi hands"),
+			trained: localize('atrModels.bibliaTrained', "With Kraken, on the BiblIA dataset: its consonants and abbreviations as written, without the vowel points. The BiblIA dataset is published under CC BY-NC-SA 4.0, for non-commercial use only"),
+			portedHint: localize('atrModels.bibliaPorted', "Seshat.jl reads its file and computes its network in Julia, its reading of a line of Hebrew checked against Kraken 7.2's, in display order and in the order of reading"),
+			year: 2021,
+		},
+		{
+			// BiblIAlong02, Daniel Stökl Ben Ezra's segmentation model of medieval Hebrew manuscripts, which finds toplines and
+			// takes pages in black and white, as the repository of Sofer Mahir publishes it at its commit 0a16ec6; Seshat.jl
+			// downloads it, not as an artifact, into biblialong02 of its folder of models, models/atr of the Pollis Cabinet
+			file: 'BiblIAlong02_se3_2_tl.mlmodel',
+			folder: 'biblialong02',
+			kind: 'segmentation',
+			name: 'BiblIAlong02',
+			method: 'blla',
+			linesAs: 'toplines',
+			material: [manuscript],
+			languages: hebrewLanguages,
+			script: hebrewScript,
+			source: 'GitHub',
+			url: 'https://github.com/dstoekl/sofer_mahir',
+			// No work documents it: the repository of Sofer Mahir, which publishes it, does
+			documentation: 'https://github.com/dstoekl/sofer_mahir',
+			bytes: 5174691,
+			licence: 'CC BY-NC-SA 4.0',
+			seshat: { segmenter: 'biblialong02' },
+			lexicon: false,
+			portedHint: localize('atrModels.biblialong02Ported', "Seshat.jl binarises the page as Kraken's nlbin does, then finds its toplines and outlines in Julia, checked against Kraken 7.2's on a drawn page of Hebrew"),
+			trained: localize('atrModels.biblialong02Trained', "By Daniel Stökl Ben Ezra, with Kraken, on pages in black and white, to find toplines and the regions of the main text, as its file says; its repository does not say on which pages. Its licence, CC BY-NC-SA 4.0, covers the BiblIA dataset and its weights: for non-commercial use only, and what is made from them is shared under the same licence"),
+		},
+		{
 			// Himanis, Teklia's PyLaia model of medieval manuscripts, trained on Himanis and HOME-Alcar, whose weights HOME-Alcar
 			// publishes too, of the same SHA-256: one row for both. Its folder, as Seshat.jl downloads it, with the language
 			// models of characters of both
@@ -1375,7 +1434,7 @@ export async function keepModelFile(fileService: IFileService, commandService: I
 		vgsl: vgslOfHead(head) ?? null,
 		script: script ?? null,
 		authors: origin?.authors ?? null,
-		licence: origin?.licence ?? null,
+		licence: origin?.licence ?? known?.licence ?? null,
 		source: origin?.source ?? known?.url ?? null,
 		downloaded,
 	};
@@ -1673,6 +1732,8 @@ function rowTexts() {
 		baselines: localize('atrModels.baselines', "Baselines"),
 		baselinesHint: localize('atrModels.baselinesHint', "Each line found as its baseline, the line its letters stand on, with the outline around it"),
 		tesseractBaselinesHint: localize('atrModels.tesseractBaselinesHint', "Each line found as its baseline, the line its letters stand on, with the upright box around it"),
+		toplines: localize('atrModels.toplines', "Toplines"),
+		toplinesHint: localize('atrModels.toplinesHint', "Each line found as its topline, the line its letters hang from, as Hebrew letters hang from the line ruled for them, with the outline below it"),
 		boxes: localize('atrModels.boxes', "Boxes"),
 		boxesHint: localize('atrModels.boxesHint', "Each line found as a box around it, upright, with no baseline"),
 		turnedBoxesHint: localize('atrModels.turnedBoxesHint', "Each line found as a box of four corners around it, turned with the line, with no baseline"),
@@ -1913,7 +1974,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const firstLoaded = numberField(record, 'first_loaded');
 	const lastLoaded = numberField(record, 'last_loaded');
 	add(text.authors, textField(record, 'authors'));
-	add(text.licence, textField(record, 'licence'));
+	add(text.licence, textField(record, 'licence') ?? known?.licence);
 	const downloadedAt = numberField(record, 'downloaded');
 	add(text.downloaded, downloadedAt === undefined ? undefined : new Date(downloadedAt).toLocaleString());
 	add(text.firstLoaded, firstLoaded === undefined ? undefined : new Date(firstLoaded).toLocaleString());
@@ -1941,6 +2002,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const linesAs = characterModel ? { text: text.none, hint: text.languageModelNoLines } : known?.layout ? { text: text.none, hint: text.regionsHint } : model.kind !== 'segmentation' ? { text: text.none, hint: text.readsLines }
 		: known?.linesAs === 'boxes' ? { text: text.boxes, hint: paddleocr ? text.turnedBoxesHint : text.boxesHint }
 			: known?.linesAs === 'baselines' ? { text: text.baselines, hint: tesseract ? text.tesseractBaselinesHint : text.baselinesHint }
+				: known?.linesAs === 'toplines' ? { text: text.toplines, hint: text.toplinesHint }
 				: { text: text.baselines, hint: text.linesUnknown };
 	const year = known?.year;
 	// Ported: a published model Seshat.jl ports, or one fine-tuned from it, as PollisATR marks it
@@ -2146,7 +2208,7 @@ function pageHtml(rows: number): string {
 			{ id: 'ported', label: localize('atrModels.ported', "Ported"), hint: localize('atrModels.portedColumnHint', "Whether Seshat.jl runs the model in Julia, its results checked against Kraken's: BLLA, CATMuS Medieval 1.6.2, PP-OCRv6 Multilingual, CATMuS-Print [Large], and the models Seshat.jl fine-tuned from them; or against ONNX Runtime's: NDLOCR-Lite, and NDLkotenOCR-Lite's line detection and recognition models; or against PaddleOCR's: PaddlePaddle's PP-OCRv6 line detection and recognition models, and the models Seshat.jl fine-tuned from the latter; or against PaddleOCR's and PaddleX's: PP-DocLayoutV4; or against Tesseract's: Tesseract tessdata_best; or against PyLaia's: Himanis; and the language models of characters, which Seshat.jl reads from their ARPA files"), filter: true, group: 'model' },
 			{ id: 'task', label: localize('atrModels.task', "Task"), hint: localize('atrModels.taskHint', "Line Detection for a model that finds the lines of a page, Recognition for one that reads each line, Layout Analysis for one that finds the regions of a page, their kinds and reading order, Character Language Model for the probability of each character after those before it, which the reading of a recognition model adds to the network's"), filter: true, group: 'model' },
 			{ id: 'recognitionModel', label: localize('atrModels.recognitionModel', "Recognition Model"), hint: localize('atrModels.recognitionModelHint', "For a language model of characters, the recognition model it goes with, whose characters it gives the probabilities of; a dash for any other model"), filter: true, group: 'model' },
-			{ id: 'linesAs', label: localize('atrModels.linesAs', "Lines As"), hint: localize('atrModels.linesAsHint', "What a line detection model gives for each line: its baseline, the line its letters stand on (Baselines), or a box around it (Boxes); a dash for a recognition model, for a layout analysis model, which finds regions, or for a language model of characters"), filter: true, group: 'model' },
+			{ id: 'linesAs', label: localize('atrModels.linesAs', "Lines As"), hint: localize('atrModels.linesAsHint', "What a line detection model gives for each line: its baseline, the line its letters stand on (Baselines), its topline, the line its letters hang from (Toplines), or a box around it (Boxes); a dash for a recognition model, for a layout analysis model, which finds regions, or for a language model of characters"), filter: true, group: 'model' },
 			{ id: 'architecture', label: localize('atrModels.architecture', "Architecture"), hint: localize('atrModels.architectureHint', "The kinds of layer of its network: CNN for convolutions, LSTM or BiLSTM for long short-term memory, GRU or BiGRU for gated recurrent units, Transformer for self-attention, Vision Transformer for self-attention over patches of the image; Rules for Tesseract's layout analysis, which has no network; 6-Gram for a language model of characters of six-grams"), filter: true, group: 'model' },
 			{ id: 'method', label: localize('atrModels.method', "Method"), hint: localize('atrModels.methodHint', "How it reads a line, for a recognition model: Connectionist Temporal Classification, PARSeq or TrOCR; or how it finds the lines or regions of a page: Baseline Layout Analysis, Tab-Stop Detection, Differentiable Binarization, RTMDet or RT-DETR; or how a language model of characters was estimated, when known: Modified Kneser-Ney"), filter: true, group: 'model' },
 			{ id: 'fineTune', label: localize('atrModels.fineTune', "Fine-Tune"), hint: localize('atrModels.fineTuneColumnHint', "For a model fine-tuned by Seshat.jl, as in the Transcribe a Document panel, the label given to fine_tune, after the label of the model it was fine-tuned from; a dash for any other model"), group: 'model' },

@@ -1151,6 +1151,10 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: 'd11c5c5b6b01a8a45ab48f5433e6f86a5266b8c55fc82c68ac05cd3fe2f9c2a7', model_type: 'recognition', label: 'pylaia-himanis-weights', name: 'Himanis / HOME-Alcar', choice: 'himanis' },
 	{ sha256: '263563dfd71bce1b6e42156a8f9b70dc09795f585a28c4d098d17952f4b76225', model_type: 'recognition', label: 'pylaia-newseye-austrian-weights', name: 'NewsEye Austrian', choice: 'newseye' },
 	{ sha256: '8dd0dc7e9d4a81a8fb46000d04e37b9f24ad7eafa63dda92ee105e5b649b0e03', model_type: 'recognition', label: 'pylaia-casia-hwdb2-weights', name: 'CASIA-HWDB2', choice: 'casia' },
+	// allow-any-unicode-next-line
+	// Daniel Stökl Ben Ezra's models of medieval Hebrew manuscripts: BiblIA_01, which reads lines, and BiblIAlong02, which finds their toplines
+	{ sha256: 'bb48c481d8c46b41465920482e253dc990163405c584d24700cfb0d9b4ca9147', model_type: 'recognition', label: 'biblia-01', name: 'BiblIA_01', choice: 'biblia' },
+	{ sha256: 'b8d5cd0da405ab86a202352015da7a306abde6f007deadb9a94f21cd10d86a99', model_type: 'segmentation', label: 'biblialong02', name: 'BiblIAlong02', choice: 'biblialong02' },
 ];
 
 /** The command that keeps a model of automatic text recognition in PollisATR and gives the models kept of its kind (`IAskPollisService.atrModels`). */

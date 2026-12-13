@@ -21,7 +21,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.58"
+minimum = "0.1.61"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -1014,16 +1014,17 @@ intro = "The model that finds the lines of writing on each page, and the order t
 [[steps.substeps]]
 id = "segmentationModel"
 title = "Model"
-intro = "The model that finds the lines: one of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model, NDLkotenOCR-Lite Layout, PP-OCRv6_medium_det, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLkotenOCR-Lite Layout against those of NDLkotenOCR-Lite and PP-OCRv6_medium_det against those of PaddleOCR, so Steps 3.2 and 3.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 3.4, to check that `Seshat.jl` can run its layers. NDLkotenOCR-Lite Layout has no VGSL code, its network being an ONNX file, so its Step 3.2 shows the operators of its graph; PP-OCRv6_medium_det has none either, so Step 3.2 is left out for it."
+intro = "The model that finds the lines: one of the segmentation models `Seshat.jl` ports to Julia, the Default Segmentation Model, NDLkotenOCR-Lite Layout, PP-OCRv6_medium_det, BiblIAlong02, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model that takes pages in black and white, as BiblIAlong02 does, has each page binarised first, as Kraken's `nlbin` does. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLkotenOCR-Lite Layout against those of NDLkotenOCR-Lite and PP-OCRv6_medium_det against those of PaddleOCR, so Steps 3.2 and 3.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 3.4, to check that `Seshat.jl` can run its layers. NDLkotenOCR-Lite Layout has no VGSL code, its network being an ONNX file, so its Step 3.2 shows the operators of its graph; PP-OCRv6_medium_det has none either, so Step 3.2 is left out for it."
 code = '''
 {{?segmenter=default}}segmenter_file, segmenter_name = model_path(:default_segmentation), "Default Segmentation Model";  # installed with Seshat.jl (5 MB)
 {{?segmenter=ndlkoten}}segmenter_file, segmenter_name = model_path(:ndlkotenocr_lite_layout), "NDLkotenOCR-Lite Layout";  # its RTMDet network, installed with Seshat.jl (40 MB)
 {{?segmenter=paddle}}segmenter_file, segmenter_name = model_path(:pp_ocrv6_medium_det), "PP-OCRv6_medium_det";  # its folder, installed with Seshat.jl (88 MB)
+{{?segmenter=biblialong02}}segmenter_file, segmenter_name = model_path(:biblialong02), "BiblIAlong02";  # downloaded the first time (5 MB), then kept; CC BY-NC-SA 4.0, for non-commercial use only
 {{?segmenter=own}}{{?segmenterFile=@default}}error("Load: write the path of a segmentation model file, a .safetensors or .mlmodel file, or choose it")
 {{?segmenter=own}}segmenter_file = expanduser(raw"{{segmenterFile}}");
 {{?segmenter=own}}segmenter_name = basename(segmenter_file);
-{{?segmenter!=default|ndlkoten|paddle|own}}segmenter_file = expanduser(raw"{{segmenter}}");  # a model fine-tuned by Seshat.jl
-{{?segmenter!=default|ndlkoten|paddle|own}}segmenter_name = basename(segmenter_file);
+{{?segmenter!=default|ndlkoten|paddle|biblialong02|own}}segmenter_file = expanduser(raw"{{segmenter}}");  # a model fine-tuned by Seshat.jl
+{{?segmenter!=default|ndlkoten|paddle|biblialong02|own}}segmenter_name = basename(segmenter_file);
 segmenter_specification = model_specification(segmenter_file);  # read from the file, without loading its weights
 println(segmenter_name, ": a ", segmenter_specification.task, " model (", segmenter_specification.architecture, "), in ", basename(segmenter_file))
 '''
@@ -1032,7 +1033,7 @@ println(segmenter_name, ": a ", segmenter_specification.task, " model (", segmen
 id = "segmenter"
 label = "Segmentation Model"
 kind = "radio"
-tooltip = "The segmentation models Seshat.jl ports to Julia, as PollisATR lists them: the Default Segmentation Model, the standard model for finding lines (5 MB); NDLkotenOCR-Lite Layout, the National Diet Library's RTMDet network for classical books of Japan and China, which finds each line as a box, written across or down the page, and puts the lines in reading order (40 MB); PP-OCRv6_medium_det, PaddlePaddle's detection model of PP-OCRv6, which finds each line of a page, across or down it, as a box of four corners on a map of where text lies (88 MB), each installed with Seshat.jl; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
+tooltip = "The segmentation models Seshat.jl ports to Julia, as PollisATR lists them: the Default Segmentation Model, the standard model for finding lines (5 MB); NDLkotenOCR-Lite Layout, the National Diet Library's RTMDet network for classical books of Japan and China, which finds each line as a box, written across or down the page, and puts the lines in reading order (40 MB); PP-OCRv6_medium_det, PaddlePaddle's detection model of PP-OCRv6, which finds each line of a page, across or down it, as a box of four corners on a map of where text lies (88 MB), each installed with Seshat.jl; BiblIAlong02, Daniel Stökl Ben Ezra's model of medieval Hebrew manuscripts, which finds each line as its topline, the line its letters hang from, on the page binarised as Kraken's nlbin binarises it, under CC BY-NC-SA 4.0, which covers the BiblIA dataset and its weights, for non-commercial use only (5 MB, downloaded the first time); and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "default"
 
 [[steps.substeps.inputs.options]]
@@ -1049,6 +1050,10 @@ cite = "LZHZW...2022a"
 value = "paddle"
 label = "PP-OCRv6_medium_det"
 cite = "ZWLZD...2026a"
+
+[[steps.substeps.inputs.options]]
+value = "biblialong02"
+label = "BiblIAlong02"
 
 [[steps.substeps.inputs.options]]
 value = "own"
@@ -1323,7 +1328,7 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, TRIDIS v2, TrOCR Medieval Base, Teklia's PyLaia models Himanis / HOME-Alcar, NewsEye Austrian and CASIA-HWDB2, Tesseract's models of tessdata_best, each named after its language or script, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, TRIDIS v2 against those of Transformers, TrOCR Medieval Base against the authoritative transcription of a line, the PyLaia models against those of PyLaia, Tesseract's models against those of Tesseract, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium], PP-OCRv6_medium_rec and the PyLaia models have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs. TRIDIS v2 and TrOCR Medieval Base, TrOCR models, write pieces of words rather than characters, at no known place on the line: Steps 4.2, 4.3, 4.6 and 6.1 are left out for them, and Step 5, as they are not read with CTC."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, TRIDIS v2, TrOCR Medieval Base, Teklia's PyLaia models Himanis / HOME-Alcar, NewsEye Austrian and CASIA-HWDB2, BiblIA_01, Tesseract's models of tessdata_best, each named after its language or script, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, TRIDIS v2 against those of Transformers, TrOCR Medieval Base against the authoritative transcription of a line, the PyLaia models against those of PyLaia, Tesseract's models against those of Tesseract, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium], PP-OCRv6_medium_rec and the PyLaia models have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs. TRIDIS v2 and TrOCR Medieval Base, TrOCR models, write pieces of words rather than characters, at no known place on the line: Steps 4.2, 4.3, 4.6 and 6.1 are left out for them, and Step 5, as they are not read with CTC."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # installed with Seshat.jl (16 MB)
 {{?recogniser=ppocr}}recogniser_file, recogniser_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # installed with Seshat.jl (64 MB)
@@ -1336,12 +1341,13 @@ code = '''
 {{?recogniser=himanis}}recogniser_file, recogniser_name = model_path(:himanis), "Himanis / HOME-Alcar";  # its folder, downloaded the first time (47 MB, with its two language models), then kept
 {{?recogniser=newseye}}recogniser_file, recogniser_name = model_path(:newseye_austrian), "NewsEye Austrian";  # its folder, downloaded the first time (46 MB, with its language model), then kept
 {{?recogniser=casia}}recogniser_file, recogniser_name = model_path(:casia_hwdb2), "CASIA-HWDB2";  # its folder, downloaded the first time (53 MB, with its language model), then kept
+{{?recogniser=biblia}}recogniser_file, recogniser_name = model_path(:biblia), "BiblIA_01";  # downloaded the first time (16 MB), then kept
 {{?recogniser=tesseract}}recogniser_file, recogniser_name = tesseract_path("{{tesseractLanguage}}"), "Tesseract {{tesseractLanguage}}";  # its .traineddata file, installed with Seshat.jl for lat and eng, downloaded the first time for the others, then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}recogniser_name = basename(recogniser_file);
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia|tesseract|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia|tesseract|own}}recogniser_name = basename(recogniser_file);
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia|biblia|tesseract|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia|biblia|tesseract|own}}recogniser_name = basename(recogniser_file);
 recogniser_specification = model_specification(recogniser_file);  # read from the file, without loading its weights
 println(recogniser_name, ": a ", recogniser_specification.task, " model (", recogniser_specification.architecture, "), in ", basename(recogniser_file))
 '''
@@ -1350,7 +1356,7 @@ println(recogniser_name, ": a ", recogniser_specification.task, " model (", reco
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB); TRIDIS v2, a TrOCR model of medieval manuscripts in Latin, Old French, Middle High German and Spanish, which writes pieces of words and takes several seconds a line (2.3 GB, downloaded the first time); TrOCR Medieval Base, Medieval Data's TrOCR model of medieval manuscripts in Latin, French and Spanish, trained on CATMuS Medieval, which writes pieces of words and keeps their abbreviations (1.3 GB, downloaded the first time); Himanis / HOME-Alcar, Teklia's PyLaia model of medieval manuscripts in Latin and French, trained on Himanis and HOME-Alcar, with the language models of characters of both (47 MB, downloaded the first time); NewsEye Austrian, Teklia's PyLaia model of Austrian newspapers of the 19th century printed in Fraktur, with a language model of characters Seshat.jl estimated (46 MB, downloaded the first time); CASIA-HWDB2, Teklia's PyLaia model of modern Chinese handwriting, with its language model of characters (53 MB, downloaded the first time); Tesseract, the models of tessdata_best, Tesseract's own, run in Julia, one for each language or script, named as Tesseract names it in the Language box (grc, Ancient Greek; ell, Modern Greek; lat, Latin; script/Greek, every language written in Greek letters), those of Latin and English installed with Seshat.jl and the others downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB); TRIDIS v2, a TrOCR model of medieval manuscripts in Latin, Old French, Middle High German and Spanish, which writes pieces of words and takes several seconds a line (2.3 GB, downloaded the first time); TrOCR Medieval Base, Medieval Data's TrOCR model of medieval manuscripts in Latin, French and Spanish, trained on CATMuS Medieval, which writes pieces of words and keeps their abbreviations (1.3 GB, downloaded the first time); Himanis / HOME-Alcar, Teklia's PyLaia model of medieval manuscripts in Latin and French, trained on Himanis and HOME-Alcar, with the language models of characters of both (47 MB, downloaded the first time); NewsEye Austrian, Teklia's PyLaia model of Austrian newspapers of the 19th century printed in Fraktur, with a language model of characters Seshat.jl estimated (46 MB, downloaded the first time); CASIA-HWDB2, Teklia's PyLaia model of modern Chinese handwriting, with its language model of characters (53 MB, downloaded the first time); BiblIA_01, Daniel Stökl Ben Ezra's general model of medieval Hebrew manuscripts in square script, in Hebrew and Aramaic, which reads lines written from right to left, so Right to Left in Step 1 (16 MB, downloaded the first time); Tesseract, the models of tessdata_best, Tesseract's own, run in Julia, one for each language or script, named as Tesseract names it in the Language box (grc, Ancient Greek; ell, Modern Greek; lat, Latin; script/Greek, every language written in Greek letters), those of Latin and English installed with Seshat.jl and the others downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -1407,6 +1413,11 @@ cite = "TSGBA...2024a"
 value = "casia"
 label = "CASIA-HWDB2"
 cite = "TSGBA...2024a"
+
+[[steps.substeps.inputs.options]]
+value = "biblia"
+label = "BiblIA_01"
+cite = "SBJLK...2021a"
 
 [[steps.substeps.inputs.options]]
 value = "tesseract"
