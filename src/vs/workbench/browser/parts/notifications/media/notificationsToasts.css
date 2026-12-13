@@ -9,7 +9,7 @@
 	right: 3px;
 	bottom: 25px; /* 22px status bar height + 3px */
 	display: none;
-	border-radius: 0; /* Pollis: square corners, as the band along the top of each toast */
+	border-radius: 0; /* Pollis: square corners, as the bar along the top of each toast */
 }
 
 .monaco-workbench.nostatusbar > .notifications-toasts {
@@ -46,10 +46,31 @@
 	box-shadow: var(--vscode-shadow-lg);
 }
 
-/* Pollis: a band of our yellow, the colour of the header of the notifications center, along the top of each toast */
-.monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast {
-	border-top-width: 4px !important;
-	border-top-color: var(--vscode-notificationCenterHeader-background) !important;
+/* Pollis: the bar of the notifications center, in our yellow, along the top of each toast, with its title and buttons */
+.monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast > .notification-toast-header {
+	display: flex;
+	align-items: center;
+	padding-left: 8px;
+	padding-right: 5px;
+	height: 35px;
+}
+
+.monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast > .notification-toast-header > .notification-toast-header-title {
+	text-transform: uppercase;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast > .notification-toast-header > .notification-toast-header-toolbar {
+	flex: 1;
+}
+
+.monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast > .notification-toast-header > .notification-toast-header-toolbar .actions-container {
+	justify-content: flex-end;
+}
+
+.monaco-workbench > .notifications-toasts .notification-toast-container > .notification-toast > .notification-toast-header > .notification-toast-header-toolbar .action-label {
+	color: inherit !important;
 }
 
 .monaco-workbench > .notifications-toasts .notifications-list-container,

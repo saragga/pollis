@@ -12,10 +12,15 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { NotificationsList } from './notificationsList.js';
 import { Event, Emitter } from '../../../../base/common/event.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
-import { NOTIFICATIONS_TOAST_BORDER, NOTIFICATIONS_BACKGROUND } from '../../../common/theme.js';
+import { NOTIFICATIONS_TOAST_BORDER, NOTIFICATIONS_BACKGROUND, NOTIFICATIONS_CENTER_HEADER_BACKGROUND, NOTIFICATIONS_CENTER_HEADER_FOREGROUND } from '../../../common/theme.js';
 import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { INotificationsToastController } from './notificationsCommands.js';
+import { HIDE_NOTIFICATION_TOAST, INotificationsToastController, NotificationActionRunner, SHOW_NOTIFICATIONS_CENTER } from './notificationsCommands.js';
+import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
+import { toAction } from '../../../../base/common/actions.js';
+import { ThemeIcon } from '../../../../base/common/themables.js';
+import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ClearAllNotificationsAction, hideIcon, hideUpIcon, ToggleDoNotDisturbAction } from './notificationsActions.js';
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { Severity, NotificationsFilter, NotificationPriority, withSeverityPrefix } from '../../../../platform/notification/common/notification.js';
 import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
@@ -34,6 +39,8 @@ interface INotificationToast {
 	readonly list: NotificationsList;
 	readonly container: HTMLElement;
 	readonly toast: HTMLElement;
+	/** Pollis: the bar along the top of the toast, in the colours of the header of the notifications center. */
+	readonly header: HTMLElement;
 }
 
 enum ToastVisibility {
@@ -88,7 +95,8 @@ export class NotificationsToasts extends Themable implements INotificationsToast
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
 		@IHostService private readonly hostService: IHostService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
-		@IConfigurationService private readonly configurationService: IConfigurationService
+		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super(themeService);
 
@@ -213,6 +221,42 @@ export class NotificationsToasts extends Themable implements INotificationsToast
 		itemDisposables.add(scheduleAtNextAnimationFrame(getWindow(this.container), () => this.doAddToast(item, itemDisposables)));
 	}
 
+	/** Pollis: the bar of a toast: Notifications, then Clear All, Do Not Disturb, Show All Notifications and Hide. */
+	private createToastHeader(notificationToast: HTMLElement, itemDisposables: DisposableStore): HTMLElement {
+		const header = $('.notification-toast-header');
+		notificationToast.appendChild(header);
+		const title = $('span.notification-toast-header-title');
+		title.textContent = localize('notifications', "Notifications");
+		header.appendChild(title);
+		const toolbarContainer = $('.notification-toast-header-toolbar');
+		header.appendChild(toolbarContainer);
+
+		const actionRunner = itemDisposables.add(this.instantiationService.createInstance(NotificationActionRunner));
+		const toolbar = itemDisposables.add(new ActionBar(toolbarContainer, {
+			ariaLabel: localize('notificationToastToolbar', "Notification Actions"),
+			actionRunner,
+		}));
+		const atTop = getNotificationsPosition(this.configurationService) === NotificationsPosition.TOP_RIGHT;
+		const actions = [
+			itemDisposables.add(this.instantiationService.createInstance(ClearAllNotificationsAction, ClearAllNotificationsAction.ID, ClearAllNotificationsAction.LABEL)),
+			itemDisposables.add(this.instantiationService.createInstance(ToggleDoNotDisturbAction, ToggleDoNotDisturbAction.ID, ToggleDoNotDisturbAction.LABEL)),
+			toAction({
+				id: SHOW_NOTIFICATIONS_CENTER,
+				label: localize('showAllNotifications', "Show All Notifications"),
+				class: ThemeIcon.asClassName(atTop ? hideIcon : hideUpIcon),
+				run: () => this.commandService.executeCommand(SHOW_NOTIFICATIONS_CENTER),
+			}),
+			toAction({
+				id: HIDE_NOTIFICATION_TOAST,
+				label: localize('hideNotificationToasts', "Hide Notifications"),
+				class: ThemeIcon.asClassName(atTop ? hideUpIcon : hideIcon),
+				run: () => this.commandService.executeCommand(HIDE_NOTIFICATION_TOAST),
+			}),
+		];
+		toolbar.push(actions, { icon: true, label: false });
+		return header;
+	}
+
 	private isElementInNotificationQuarter(element: HTMLElement): boolean {
 		const position = getNotificationsPosition(this.configurationService);
 		const domPosition = getDomNodePagePosition(element);
@@ -259,6 +303,9 @@ export class NotificationsToasts extends Themable implements INotificationsToast
 		const notificationToast = $('.notification-toast');
 		notificationToastContainer.appendChild(notificationToast);
 
+		// Pollis: the bar of the notifications center along the top of the toast, with its title and buttons
+		const header = this.createToastHeader(notificationToast, itemDisposables);
+
 		// Create toast with item and show
 		const notificationList = this.instantiationService.createInstance(NotificationsList, notificationToast, {
 			verticalScrollMode: ScrollbarVisibility.Hidden,
@@ -272,7 +319,7 @@ export class NotificationsToasts extends Themable implements INotificationsToast
 		});
 		itemDisposables.add(notificationList);
 
-		const toast: INotificationToast = { item, list: notificationList, container: notificationToastContainer, toast: notificationToast };
+		const toast: INotificationToast = { item, list: notificationList, container: notificationToastContainer, toast: notificationToast, header };
 		this.mapNotificationToToast.set(item, toast);
 
 		// When disposed, remove as visible
@@ -554,6 +601,10 @@ export class NotificationsToasts extends Themable implements INotificationsToast
 
 			const borderColor = this.getColor(NOTIFICATIONS_TOAST_BORDER);
 			toast.style.border = borderColor ? `1px solid ${borderColor}` : '';
+		});
+		this.mapNotificationToToast.forEach(({ header }) => {
+			header.style.color = this.getColor(NOTIFICATIONS_CENTER_HEADER_FOREGROUND) ?? '';
+			header.style.background = this.getColor(NOTIFICATIONS_CENTER_HEADER_BACKGROUND) ?? '';
 		});
 	}
 
