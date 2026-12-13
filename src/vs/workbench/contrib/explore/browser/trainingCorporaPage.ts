@@ -73,7 +73,9 @@ interface ICorpus {
 
 function corpora(): ICorpus[] {
 	const language = {
+		arabic: localize('trainingCorpora.arabic', "Arabic"),
 		aramaic: localize('trainingCorpora.aramaic', "Aramaic"),
+		azerbaijani: localize('trainingCorpora.azerbaijani', "Azerbaijani"),
 		castilian: localize('trainingCorpora.castilian', "Castilian"),
 		catalan: localize('trainingCorpora.catalan', "Catalan"),
 		chinese: localize('trainingCorpora.chinese', "Chinese"),
@@ -94,7 +96,10 @@ function corpora(): ICorpus[] {
 		occitan: localize('trainingCorpora.occitan', "Occitan"),
 		oldEnglish: localize('trainingCorpora.oldEnglish', "Old English"),
 		oldFrench: localize('trainingCorpora.oldFrench', "Old French"),
+		ottomanTurkish: localize('trainingCorpora.ottomanTurkish', "Ottoman Turkish"),
+		persian: localize('trainingCorpora.persian', "Persian"),
 		spanish: localize('trainingCorpora.spanish', "Spanish"),
+		urdu: localize('trainingCorpora.urdu', "Urdu"),
 		venetian: localize('trainingCorpora.venetian', "Venetian"),
 	};
 	const kind = {
@@ -109,6 +114,7 @@ function corpora(): ICorpus[] {
 	const japanese = localize('trainingCorpora.japaneseScripts', "Kanji, Hiragana, Katakana");
 	const fraktur = localize('trainingCorpora.frakturScript', "Fraktur");
 	const simplifiedChinese = localize('trainingCorpora.simplifiedChineseScript', "Simplified Chinese");
+	const arabic = localize('trainingCorpora.arabicScript', "Arabic");
 	return [
 		{
 			id: 'catmus',
@@ -264,6 +270,66 @@ function corpora(): ICorpus[] {
 			licence: localize('trainingCorpora.ndlLicence', "Public Domain Mark"),
 			describedIn: localize('trainingCorpora.ndlCite', "National Diet Library (2022)"),
 			describedInUrl: 'https://github.com/ndl-lab/pdmocrdataset-part1',
+		},
+		{
+			// Its README and its files on GitHub on 13 December 2026: 3,829 pages in its 26 folders of typefaces and 864 in its 29
+			// of page layouts, each an image with an ALTO file; its size that of its repository, 15,065,460 KB; no licence stated
+			id: 'arabicPrintData',
+			name: 'arabic_print_data',
+			url: 'https://github.com/OpenITI/arabic_print_data',
+			where: 'GitHub',
+			holds: localize('trainingCorpora.arabicPrintHolds', "The Open Islamicate Texts Initiative's pages of printed books in Arabic script, for training models of transcription and of layout: 3,829 pages in 26 folders of typefaces, among them Bulaq, Ottoman Naskh, Lotus Linotype, Nastaliq and synthetic lines in Tahoma, and 864 pages of 29 books for layout analysis, each page with its lines and regions in an ALTO file; lists name the files to train on"),
+			languages: [language.arabic, language.persian, language.ottomanTurkish, language.urdu],
+			languagesHint: localize('trainingCorpora.arabicPrintLanguages', "As its folders of typefaces name them: Arabic, Persian, Ottoman Turkish and Urdu"),
+			scripts: arabic,
+			scriptsHint: localize('trainingCorpora.arabicPrintScripts', "Arabic script in Naskh, Nastaliq and Maghribi typefaces"),
+			transcriptionKind: kind.various,
+			transcription: localize('trainingCorpora.arabicPrintTranscription', "Each line's text, baseline and outline in ALTO files, from transcriptions made in eScriptorium; some pages have their lines marked but not transcribed, for layout analysis"),
+			size: '15.1 GB',
+			gigabytes: 15.07,
+			sizeHint: localize('trainingCorpora.arabicPrintSize', "The size of its repository on GitHub"),
+			licence: '\u2013',
+			describedIn: localize('trainingCorpora.arabicPrintCite', "Open Islamicate Texts Initiative (2022)"),
+			describedInUrl: 'https://github.com/OpenITI/arabic_print_data',
+		},
+		{
+			// Its README and its files on GitHub on 13 December 2026; the lines of the seven Arabic books counted in their
+			// folders 7_final; its size that of its repository, 8,397,764 KB
+			id: 'ocrGsData',
+			name: 'OCR_GS_Data',
+			url: 'https://github.com/OpenITI/OCR_GS_Data',
+			where: 'GitHub',
+			holds: localize('trainingCorpora.ocrGsHolds', "The Open Islamicate Texts Initiative's line images of printed books in Arabic script, each with its transcription, checked twice by hand: seven books of classical Arabic, 7,140 lines, on which its 2017 study trained and tested a model for each book, and the journal al-Abhath; three Persian books; and an Azeri Turkish book of 29,551 lines. Its test folders hold line images without transcriptions"),
+			languages: [language.arabic, language.persian, language.ottomanTurkish, language.azerbaijani],
+			languagesHint: localize('trainingCorpora.ocrGsLanguages', "Persian, Arabic, Ottoman Turkish and Azeri Turkish, as its README names them"),
+			scripts: arabic,
+			transcriptionKind: kind.graphematic,
+			transcription: localize('trainingCorpora.ocrGsTranscription', "Graphematic: the letters as printed, without vowel signs, of which the seven Arabic books hold 8 in 434,392 characters; a line image and a text file for each line"),
+			size: '8.4 GB',
+			gigabytes: 8.4,
+			sizeHint: localize('trainingCorpora.ocrGsSize', "The size of its repository on GitHub"),
+			licence: 'CC BY-NC-SA 4.0',
+			describedIn: localize('trainingCorpora.ocrGsCite', "Romanov et al. (2017)"),
+			describedInUrl: 'https://arxiv.org/pdf/1703.09550',
+		},
+		{
+			// Heakl et al. (2025); its README and its OCR evaluation on GitHub (ocr-eval/eval.py, MIT); the 13 datasets it reads on
+			// Hugging Face, their images and sizes as their cards give them on 13 December 2026
+			id: 'kitabBench',
+			name: 'KITAB-Bench',
+			url: 'https://github.com/mbzuai-oryx/KITAB-Bench',
+			where: 'Hugging Face',
+			holds: localize('trainingCorpora.kitabHolds', "8,809 samples of Arabic documents for nine tasks: 3,760 images with their transcriptions for text recognition, from 13 datasets, among them PATS, KHATT, Muharaf, Hindawi and EvArEST, some of them single lines and others whole pages; 378 lines for line recognition; and samples for layout detection, tables, charts, diagrams, conversion of PDF pages to Markdown and questions on documents"),
+			languages: [language.arabic],
+			scripts: arabic,
+			transcriptionKind: kind.various,
+			transcription: localize('trainingCorpora.kitabTranscription', "Those of its datasets: printed, handwritten, scene and synthetic text, each image with its text; its evaluation leaves out vowel signs and tatweel, and brings the forms of alef, teh marbuta and alef maksura together, before it counts the character and word error rates"),
+			size: '0.3 GB',
+			gigabytes: 0.3,
+			sizeHint: localize('trainingCorpora.kitabSize', "Its 13 datasets of text recognition on Hugging Face; the data of its other tasks apart"),
+			licence: 'MIT',
+			describedIn: localize('trainingCorpora.kitabCite', "Heakl et al. (2025)"),
+			describedInUrl: 'https://aclanthology.org/2025.findings-acl.1135.pdf',
 		},
 		{
 			// Teklia's copy on Hugging Face, the lines its PyLaia model was trained on, each scaled to 128 rows; its licence

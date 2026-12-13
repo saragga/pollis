@@ -29862,6 +29862,39 @@
 			"open_access": true
 		},
 		{
+			"key": "HSREA...2025a",
+			"type": "inproceedings",
+			"title": "KITAB-Bench: A Comprehensive Multi-Domain Benchmark for Arabic OCR and Document Understanding",
+			"authors": [
+				"Heakl, Ahmed",
+				"Sohail, Muhammad Abdullah",
+				"Ranjan, Mukul",
+				"Elbadry, Rania",
+				"Ahmad, Ghazi Shazan",
+				"El-Geish, Mohamed",
+				"Maher, Omar",
+				"Shen, Zhiqiang",
+				"Khan, Fahad Shahbaz",
+				"Khan, Salman"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2025,
+			"booktitle": "Findings of the Association for Computational Linguistics: ACL 2025",
+			"publisher": "Association for Computational Linguistics",
+			"address": "Vienna, Austria",
+			"pages": "22006-22024",
+			"doi": "10.18653/v1/2025.findings-acl.1135",
+			"url": "https://aclanthology.org/2025.findings-acl.1135/",
+			"oa_url": "https://aclanthology.org/2025.findings-acl.1135.pdf",
+			"abstract": "With the growing adoption of Retrieval-Augmented Generation (RAG) in document processing, robust text recognition has become increasingly critical for knowledge extraction. While OCR (Optical Character Recognition) for English and other languages benefits from large datasets and well-established benchmarks, Arabic OCR faces unique challenges due to its cursive script, right-to-left text flow, and complex typographic and calligraphic features. We present KITAB-Bench, a comprehensive Arabic OCR benchmark that fills the gaps in current evaluation systems. Our benchmark comprises 8,809 samples across 9 major domains and 36 sub-domains, encompassing diverse document types including handwritten text, structured tables, and specialized coverage of 21 chart types for business intelligence. Our findings show that modern vision-language models (such as GPT-4o, Gemini, and Qwen) outperform traditional OCR approaches (like EasyOCR, PaddleOCR, and Surya) by an average of 60% in Character Error Rate (CER). Furthermore, we highlight significant limitations of current Arabic OCR models, particularly in PDF-to-Markdown conversion, where the best model Gemini-2.0-Flash achieves only 65% accuracy. This underscores the challenges in accurately recognizing Arabic text, including issues with complex fonts, numeral recognition errors, word elongation, and table structure detection. This work establishes a rigorous evaluation framework that can drive improvements in Arabic document analysis methods and bridge the performance gap with English OCR technologies.",
+			"abstract_source": "arxiv",
+			"source": "acl_anthology",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "HSS1982a",
 			"type": "article",
 			"title": "Techniques of Trend Analysis for Monthly Water Quality Data",
@@ -37577,6 +37610,31 @@
 			"retrieved": "2026-11-27",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "Kie2022a",
+			"type": "misc",
+			"title": "Printed Arabic Base Model Trained on the OpenITI Corpus",
+			"authors": [
+				"Kiessling, Benjamin"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.7050296",
+			"url": "https://zenodo.org/records/7050296",
+			"abstract": "This is a text recognition model trained on the OpenITI dataset of printed Arabic-script text available at [0] in its state of 2022-09-03. It encompasses real world Arabic (~23k lines) material in a variety of typefaces augmented by synthetic data in the Tahoma (600 lines) typeface. The model has been obtained by fine-tuning the Arabic-script base model [1] on the purely Arabic-language subset of the corpus. As the model is trained on a variety of highly diverse typefaces it is mostly intended as a base model for fine-tuning more specific models from it. In line with this it has not been extensively verified or optimized.",
+			"abstract_source": "zenodo",
+			"keywords": [
+				"kraken_pytorch"
+			],
+			"keywords_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true,
+			"note": "Recognition model trained with Kraken, CC0 1.0"
 		},
 		{
 			"key": "Kie2025a",
@@ -50737,6 +50795,36 @@
 			"note": "Dataset"
 		},
 		{
+			"key": "Ope2022b",
+			"type": "misc",
+			"title": "Arabic Print Data",
+			"authors": [
+				"Open Islamicate Texts Initiative"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2022,
+			"publisher": "GitHub",
+			"url": "https://github.com/OpenITI/arabic_print_data",
+			"abstract": "This repository contains all of the data for training transcription and layout analysis models of Arabic print. The data is organized according to typefaces. Accompanying the data is .lst files that point to the ALTO XML files that are to be used for training both transcription and layout analysis models.",
+			"abstract_source": "github",
+			"keywords": [
+				"OpenITI",
+				"OCR",
+				"training data",
+				"Arabic script",
+				"printed books",
+				"typefaces",
+				"ALTO"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true,
+			"note": "Dataset: pages of printed books in Arabic script, arranged by typeface, with their lines and regions in ALTO files; repository first committed on 2 September 2022; no licence stated"
+		},
+		{
 			"key": "Ope2026a",
 			"type": "misc",
 			"title": "OpenTopography API",
@@ -55092,6 +55180,30 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "RMSK2017a",
+			"type": "misc",
+			"title": "Important New Developments in Arabographic Optical Character Recognition (OCR)",
+			"authors": [
+				"Romanov, Maxim",
+				"Miller, Matthew Thomas",
+				"Savant, Sarah Bowen",
+				"Kiessling, Benjamin"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.1703.09550",
+			"url": "https://arxiv.org/abs/1703.09550",
+			"abstract": "The OpenITI team has achieved Optical Character Recognition (OCR) accuracy rates for classical Arabic-script texts in the high nineties. These numbers are based on our tests of seven different Arabic-script texts of varying quality and typefaces, totaling over 7,000 lines. These accuracy rates not only represent a distinct improvement over the actual accuracy rates of the various proprietary OCR options for classical Arabic-script texts, but, equally important, they are produced using an open-source OCR software, thus enabling us to make this Arabic-script OCR technology freely available to the broader Islamic, Persian, and Arabic Studies communities.",
+			"abstract_source": "arxiv",
+			"source": "arxiv",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true,
+			"note": "arXiv:1703.09550"
 		},
 		{
 			"key": "RMW2013a",
@@ -91688,6 +91800,9 @@
 				"GCGAP...2024a",
 				"CCR2021a",
 				"TO2018a",
+				"Ope2022b",
+				"RMSK2017a",
+				"HSREA...2025a",
 				"LMCZS...2026a",
 				"OQZZZ...2025a",
 				"DKSG2019a",

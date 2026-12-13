@@ -19,6 +19,9 @@ A training corpus for automatic transcription, an authoritative transcription, h
 | **BiblIA** | Zenodo | Graphematic: the consonants and abbreviations as written, without vowel points | CC BY-NC-SA 4.0 |
 | **PERO Layout Dataset** | Zenodo | Layout of the pages | CC BY 4.0 |
 | **NDL Public Domain OCR Dataset** | GitHub | Diplomatic: old character forms and variants as printed | Public Domain Mark |
+| **arabic_print_data** | GitHub | Each line's text in ALTO files; some pages for layout only | None stated |
+| **OCR_GS_Data** | GitHub | Graphematic: the letters as printed, without vowel signs | CC BY-NC-SA 4.0 |
+| **KITAB-Bench** | Hugging Face | Those of its 13 datasets of text recognition | MIT |
 | **Belfort-line** | Hugging Face | As written, by volunteers | MIT |
 | **CASIA-HWDB2-line** | Hugging Face | As written, in Simplified characters | MIT |
 | **Esposalles-line** | Hugging Face | As written, its characters separated by spaces | MIT |
@@ -63,6 +66,14 @@ The PERO layout dataset holds pages of historical documents with their layout, f
 
 The NDL Public Domain OCR Dataset, published by the National Diet Library of Japan in the repository pdmocrdataset-part1, holds 2,713 page images of Japanese books of the 1870s to the 1940s whose copyright has expired, grouped by decade and by subject ([National Diet Library (2022)](#ref-NDL2022a)). It was made in the financial year 2021 to train the library's own OCR. Each line has its text, its direction, vertical or horizontal, and the four corners of its region; regions not to be read are marked apart. Characters are not unified: old character forms (kyūjitai, as 氣 for 気) and variants are typed as they appear on the page, which a model must learn to read books printed before the reform of Japanese characters. The dataset comes in two formats: JSON files with the images at full size (4.8 GB), and PascalVOC files with the images at half their size (1.8 GB). Its lines are regions of four corners rather than baselines and boundary polygons, and its files are neither ALTO nor PAGE XML, so they are converted before the Transcribe a Document and Fine-Tune panels can read them. It is published under the Public Domain Mark.
 
+## OpenITI's Corpora of Printed Books in Arabic Script
+
+The Open Islamicate Texts Initiative (OpenITI) publishes two corpora of printed books in Arabic script on GitHub. arabic_print_data holds the data for training models of transcription and of layout of Arabic-script print ([Open Islamicate Texts Initiative (2022)](#ref-Ope2022b)): 3,829 pages in 26 folders of typefaces, among them Bulaq, Ottoman Naskh, Lotus Linotype and Nastaliq, in Arabic, Persian, Ottoman Turkish and Urdu, with synthetic lines in Tahoma, and 864 pages of 29 books for layout analysis. Each page has its lines and regions in an ALTO file, and lists name the files to train on. OCR_GS_Data holds line images with their transcriptions, checked twice by hand, under CC BY-NC-SA 4.0: seven books of classical Arabic, 7,140 lines, on which OpenITI's study of 2017 trained and tested a model for each book, reaching accuracies in the high nineties ([Romanov et al. (2017)](#ref-RMSK2017a)); the journal al-Abhath; three Persian books; and an Azeri Turkish book. Its transcriptions leave out vowel signs, and its test folders hold images without transcriptions.
+
+## KITAB-Bench, Arabic Documents for Nine Tasks
+
+KITAB-Bench gathers 8,809 samples of Arabic documents for nine tasks, from text recognition to the conversion of PDF pages to Markdown ([Heakl et al. (2025)](#ref-HSREA...2025a)). For text recognition it holds 3,760 images, each with its transcription, drawn from 13 datasets on Hugging Face, among them PATS, KHATT, Muharaf, Hindawi and EvArEST: printed, handwritten, scene and synthetic text, some images single lines and others whole pages. Its evaluation code on GitHub counts the character and word error rates of a model's text against these transcriptions, after leaving out vowel signs and tatweel and bringing together the forms of alef, teh marbuta and alef maksura. A model of line recognition reads a page image only after its lines have been found. KITAB-Bench has no leaderboard of its own: its results are the tables of its article.
+
 ## HTR-United, a Catalogue of Authoritative Transcriptions for Text Recognition
 
 HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test ATR models ([Chagué, Clérice and Romary (2021)](#ref-CCR2021a)). It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo, and each is downloaded from there. Each description gives the dataset's languages, its scripts by their ISO 15924 codes, whether it is handwritten, printed or both, its dates, its size in lines or pages, its format, such as ALTO or PAGE XML, its transcription guidelines and its licence. Projects add their datasets by sending a description to the catalogue's repository on GitHub, under CC0 1.0. On 10 December 2026 it listed 138 datasets, by script: Latin 119, Greek 12, Arabic 5, Fraktur 4, Devanagari 2, Syriac 2, Malayalam 1, Traditional Chinese 1 and Hebrew 1. A script it does not list may still have datasets published elsewhere: it lists none in the scripts of Japanese, of which the NDL Public Domain OCR Dataset is one.
@@ -93,6 +104,8 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 
 <a id="ref-GCGAP...2024a"></a>Grosicki, E., Carré, M., Geoffrois, E., Augustin, E., Preteux, F. and Messina, R. (2024). RIMES, complete. Dataset, CC BY-NC 4.0. Zenodo. [doi:10.5281/zenodo.10812725](https://doi.org/10.5281/zenodo.10812725)
 
+<a id="ref-HSREA...2025a"></a>Heakl, A., Sohail, M. A., Ranjan, M., Elbadry, R., Ahmad, G. S., El-Geish, M., Maher, O., Shen, Z., Khan, F. S. and Khan, S. (2025). KITAB-Bench: A Comprehensive Multi-Domain Benchmark for Arabic OCR and Document Understanding. In *Findings of the Association for Computational Linguistics: ACL 2025*, 22006–22024. Association for Computational Linguistics. [doi:10.18653/v1/2025.findings-acl.1135](https://doi.org/10.18653/v1/2025.findings-acl.1135)
+
 <a id="ref-KH2021b"></a>Kodym, O. and Hradiš, M. (2021). PERO layout dataset. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.19184850](https://doi.org/10.5281/zenodo.19184850)
 
 <a id="ref-LYWW2013a"></a>Liu, C.-L., Yin, F., Wang, D.-H. and Wang, Q.-F. (2013). Online and offline handwritten Chinese character recognition: Benchmarking on new databases. *Pattern Recognition* 46(1), 155–162. [doi:10.1016/j.patcog.2012.06.021](https://doi.org/10.1016/j.patcog.2012.06.021)
@@ -104,6 +117,10 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-MH2019a"></a>Muehlberger, G. and Hackl, G. (2019). NewsEye / READ OCR training dataset from Austrian Newspapers (19th C.). Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.3387369](https://doi.org/10.5281/zenodo.3387369)
 
 <a id="ref-NDL2022a"></a>National Diet Library (2022). Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials). Dataset, Public Domain Mark. [github.com/ndl-lab/pdmocrdataset-part1](https://github.com/ndl-lab/pdmocrdataset-part1)
+
+<a id="ref-Ope2022b"></a>Open Islamicate Texts Initiative (2022). Arabic Print Data. Dataset. GitHub. [github.com/OpenITI/arabic_print_data](https://github.com/OpenITI/arabic_print_data)
+
+<a id="ref-RMSK2017a"></a>Romanov, M., Miller, M. T., Savant, S. B. and Kiessling, B. (2017). Important New Developments in Arabographic Optical Character Recognition (OCR). arXiv:1703.09550. [doi:10.48550/arXiv.1703.09550](https://doi.org/10.48550/arXiv.1703.09550)
 
 <a id="ref-RFSST...2013a"></a>Romero, V., Fornés, A., Serrano, N., Sánchez, J. A., Toselli, A. H., Frinken, V., Vidal, E. and Lladós, J. (2013). The ESPOSALLES database: An ancient marriage license corpus for off-line handwriting recognition. *Pattern Recognition* 46(6), 1658–1669. [doi:10.1016/j.patcog.2012.11.024](https://doi.org/10.1016/j.patcog.2012.11.024)
 
