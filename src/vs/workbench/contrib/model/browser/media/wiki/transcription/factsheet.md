@@ -97,6 +97,7 @@ The CATMuS Medieval model is trained on the CATMuS Medieval dataset, described b
 | `read_image(path)` | The page image, read by Step 3.7 to find its lines |
 | `segment(segmenter, image; text_direction)` | The text lines and regions of a page image, in reading order |
 | `analyse_pages(model, files, images; settings...)` | The regions PP-DocLayoutV4 finds on each page, in reading order, by `analyse_layout`, for Step 2.2 |
+| `analyse_pages(model, files, images; reuse = true)` | The same, but a page whose regions are already in its hidden folder `.regions`, written for the same image, has them read from there by `saved_regions`, for Step 2.2 with Reuse Regions Already Found ticked |
 | `write_regions(files, regions, images)` | The regions of each page alone, in ALTO in the hidden folder `.regions`, to draw them, for Step 2.3 |
 | `segment_pages(segmenter, files, images; text_direction, regions, by_region)` | The lines found on each page, by `segment`, for Step 3.7; with `regions`, put in the reading order of the regions (`order_lines`), or with `by_region = true` found region by region (`segment_regions`) |
 | `write_lines(files, segmentations; format)` | The lines file of each page, by `write_alto` or `write_page_xml`, in ALTO or PAGE XML, for Step 3.8 |

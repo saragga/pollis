@@ -21,7 +21,7 @@ intro = "Transcription turns photographs of manuscript pages into text. It works
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.70"
+minimum = "0.1.72"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
@@ -922,11 +922,13 @@ id = "analyse"
 title = "Run the Model"
 when = "layoutModel!=none"
 runAllAlways = true
-intro = "PP-DocLayoutV4 finds the regions of each page, each a box of four corners with its kind, and puts them in reading order, as PaddleOCR's layout detection does. With Split Formulas into Rows, a formula set apart from the text that runs over several rows becomes one region a row, as PaddleX splits it. With a folder, each page is done in turn."
+intro = "The layout analysis model finds the regions of each page, each a box of four corners with its kind, and puts them in reading order, as PaddleOCR's layout detection does. With Split Formulas into Rows, a formula set apart from the text that runs over several rows becomes one region a row, as PaddleX splits it. With a folder, each page is done in turn. Optionally, Reuse Regions Already Found reads the regions of a page already in its hidden folder `.regions`, as Parse a Document writes them, rather than finding them again."
 code = '''
 # The regions of each page, in reading order, each with its kind, kept in memory for Step 3
-{{?layoutFormulas=no}}page_regions = analyse_pages(layout_analyser, image_files, page_images);
-{{?layoutFormulas=yes}}page_regions = analyse_pages(layout_analyser, image_files, page_images; layout_split_formula = true);  # a formula of several rows, one region a row
+{{?layoutReuse=no}}{{?layoutFormulas=no}}page_regions = analyse_pages(layout_analyser, image_files, page_images);
+{{?layoutReuse=no}}{{?layoutFormulas=yes}}page_regions = analyse_pages(layout_analyser, image_files, page_images; layout_split_formula = true);  # a formula of several rows, one region a row
+{{?layoutReuse=yes}}{{?layoutFormulas=no}}page_regions = analyse_pages(layout_analyser, image_files, page_images; reuse = true);  # a page's regions in .regions read from there, the other pages analysed
+{{?layoutReuse=yes}}{{?layoutFormulas=yes}}page_regions = analyse_pages(layout_analyser, image_files, page_images; reuse = true, layout_split_formula = true);  # a page's regions in .regions read from there, the other pages analysed
 '''
 
 [[steps.substeps.inputs]]
@@ -935,6 +937,13 @@ label = "Split Formulas into Rows"
 kind = "checkbox"
 default = "no"
 tooltip = "A formula set apart from the text (display_formula) that runs over several rows becomes one region a row, as PaddleX splits it, so that each row is found and read as a line of its own."
+
+[[steps.substeps.inputs]]
+id = "layoutReuse"
+label = "Reuse Regions Already Found"
+kind = "checkbox"
+default = "no"
+tooltip = "Optional, unticked by default. Ticked: a page whose regions are already in the hidden folder .regions beside it, written for the same page image by an earlier run of this step or by the Layout Phase of Parse a Document, has its regions read from there and is not analysed again; the other pages are analysed. The regions read are those of the model and settings that found them, not those chosen here, and Split Formulas into Rows does not change them. Unticked: every page is analysed."
 
 [[steps.substeps]]
 id = "showRegions"
