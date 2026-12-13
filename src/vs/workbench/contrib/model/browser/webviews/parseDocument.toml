@@ -18,7 +18,7 @@ intro = "Parsing a document turns pages of print, with their headings, paragraph
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.63"
+minimum = "0.1.66"
 
 [[wikis]]
 name = "Overview"
@@ -272,14 +272,31 @@ default = "yes"
 id = "save"
 part = "Results"
 title = "Display and Save the Document"
-intro = "Saves the document in the folder `parsed` of the pages, in the formats ticked. Under the code, the Markdown of the document, as it is written."
+intro = "Puts the pages together, as PaddleX 3.8 does when ticked: a table that runs on to the next page joined into one, and the titles given levels. Saves the document in the folder `parsed` of the pages, in the formats ticked. Under the code, the Markdown of the document, as it is written."
 code = '''
+# The pages put together as PaddleX 3.8 puts them together: tables that run on to the next page joined, titles given levels
+document_pages = restructure_pages(parsed_pages; merge_tables = "{{joinTables}}" == "yes",
+	relevel_titles = "{{titleLevels}}" == "yes");
 # In the folder parsed, the formats ticked: Markdown (a file to a page and the whole document), plain text and the tables
 formats = [format for (format, ticked) in (:md => "{{saveMd}}", :txt => "{{saveTxt}}", :tables => "{{saveTables}}") if ticked == "yes"];
 parsed_folder = joinpath(document_folder, "parsed");
-parsed_files = write_parsed_document(parsed_folder, "document", image_files, parsed_pages; formats,
+parsed_files = write_parsed_document(parsed_folder, "document", image_files, document_pages; formats,
 	layout_shape_mode = layout_analyser.settings.layout_shape_mode);
 '''
+
+[[steps.inputs]]
+id = "joinTables"
+label = "Join Tables Across Pages"
+kind = "checkbox"
+tooltip = "A table that runs on to the next page joined into one, as PaddleX joins them: the two as wide, nothing but footers, footnotes or page numbers between them, and as many columns. The rows at its head that repeat the head of the table before are left out."
+default = "yes"
+
+[[steps.inputs]]
+id = "titleLevels"
+label = "Title Levels"
+kind = "checkbox"
+tooltip = "Each title of a paragraph given a level from its numbering, its words and the height of its lines, as PaddleX gives them, and written with one # more than its level. Unticked, a title's level comes from its numbering alone."
+default = "yes"
 
 [[steps.inputs]]
 id = "saveMd"

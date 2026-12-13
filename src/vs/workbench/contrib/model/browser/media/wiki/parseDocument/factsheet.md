@@ -56,6 +56,7 @@
 | `check_model(model; source)` | 2.4, 3.4 | Tests each tensor against the shape its configuration implies |
 | `read_pages_regions(model, files, regions)` | 4 | Reads each page region by region, as PaddleX 3.8 reads it, and writes it as Markdown |
 | `read_page_regions(model, page)` | none | Finds the regions of one page, reads them and writes its Markdown, in one call |
+| `restructure_pages(pages; merge_tables, relevel_titles)` | 5 | Joins tables that run on to the next page and gives the titles levels, as PaddleX 3.8 does |
 | `write_parsed_document(folder, name, files, pages)` | 5 | Writes the document in Markdown, plain text and tables |
 
 ## References
