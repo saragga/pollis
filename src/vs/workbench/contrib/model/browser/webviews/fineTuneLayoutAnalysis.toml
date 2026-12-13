@@ -1,0 +1,469 @@
+# Fine-Tune a Layout Analysis Model Webview Configuration
+# A Time Arrow panel of Explore > Transcription, in six steps: the pages with their regions split into training,
+# validation and held-out pages, the base model (PP-DocLayoutV4) and the kinds of region put in its kinds, the settings,
+# the training (in a Julia process of its own, followed live), the test on the pages held out, and the model saved where
+# this page finds it. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/fineTuneLayoutAnalysis.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Fine-Tune a Layout Analysis Model"
+viewType = "pollis.fineTuneLayoutAnalysis"
+pageCommand = "pollis.fineTuneLayoutAnalysis"
+style = "timeArrow"
+flowchart = true
+intro = "Fine-tuning a layout analysis model trains PP-DocLayoutV4 further on pages whose regions were drawn by hand, each of a kind, in their reading order, so that it finds the regions of such pages better. The training runs in a Julia process of its own, with `Seshat.jl`, and the page follows it epoch by epoch. Steps 4.2, 4.3, 5 and 6 run only when you run them; no later step starts the training again."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+minimum = "0.1.68"
+
+[[wikis]]
+name = "Overview"
+file = "fineTuneLayoutAnalysis/overview.md"
+bundled = true
+description = "What Fine-Tune a Layout Analysis Model does, step by step, and the files it reads and writes"
+
+[[wikis]]
+name = "Factsheet"
+file = "fineTuneLayoutAnalysis/factsheet.md"
+bundled = true
+description = "The base model, what is trained, the loss and its weights, the settings, and the Julia functions the page runs"
+
+[[wikis]]
+name = "Reading the Results"
+file = "fineTuneLayoutAnalysis/results.md"
+bundled = true
+description = "The table of epochs, the mean average precision, and the test on the pages held out, with the distance of the reading order"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "CLZWZ...2026a"
+
+[[references]]
+separator = true
+label = "Datasets"
+
+[[references]]
+key = "LMBHP...2014a"
+
+[[references]]
+key = "CPVCC...2024a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "ZLXWW...2024a"
+
+[[references]]
+key = "ZSLLW...2021a"
+
+[[references]]
+key = "Kuh1955a"
+
+[[references]]
+key = "ZWDS2021a"
+
+[[references]]
+key = "LZKJ2021a"
+
+[[references]]
+key = "SMPHS...2022a"
+
+[[references]]
+key = "LH2019a"
+
+[[references]]
+key = "OQZZZ...2025a"
+
+[[steps]]
+id = "data"
+part = "Data and Model"
+title = "Training Data"
+intro = "The pages the model learns from: page images whose regions were drawn by hand, each of a kind, in ALTO or PAGE files. Whole pages are set apart: some check the model after each epoch, some are kept out of the training altogether, to test it at the end, and the others train it."
+
+[[steps.substeps]]
+id = "pages"
+title = "Pages with Their Regions"
+intro = "A folder of ALTO or PAGE files, or one of them, each beside or one folder below its page image, giving the outline and kind of each region of the page. The reading order is that of a PAGE file's `ReadingOrder`, else the order of the regions in the file. Left empty, the example: seven pages of Leipzig, Universitätsbibliothek, Ms 758, drawn and transcribed by the CREMMA project. The run keeps its files in the folder `doclayout-fine-tuning` beside the pages."
+code = '''
+pages_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
+{{?pages=@default}}example_document(:leipzig_ms758, dirname(pages_path));  # the example's pages and their layout, downloaded the first time
+# The page files, the regions of each with their kinds, and the folder doclayout-fine-tuning beside them, where this run keeps its files
+page_xml, page_layouts, run_folder = layout_pages(pages_path; run = "doclayout-fine-tuning");
+'''
+
+[[steps.substeps.inputs]]
+id = "pages"
+label = "Pages with Their Regions"
+tooltip = "ALTO or PAGE files, each giving the regions of a page, with their outlines and kinds, in a folder, or one file. The image of each page is found beside its file, or in the folder above. Left empty, the example: seven pages of Leipzig, Ms 758, drawn and transcribed by the CREMMA project."
+default = "leipzig_ms758/ground_truth"
+defaultFolder = "data/examples"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.xml", "UBL_Ms758_228v.xml", "UBL_Ms758_229r.xml", "UBL_Ms758_229v.xml", "UBL_Ms758_230r.xml", "UBL_Ms758_230v.xml", "UBL_Ms758_231r.xml"]
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+
+[[steps.substeps]]
+id = "split"
+title = "Training, Validation and Held-Out Pages"
+intro = "The pages, drawn at random or chosen by hand. The validation pages measure the model after each epoch, and the epoch with the highest mean average precision is the model kept. The held-out pages take no part in the training: Step 5 tests the model on them. The other pages train it."
+code = '''
+# Each set's pages, written to pages.json in run_folder and printed
+{{?splitBy=random}}drawn_pages = choose_pages(page_xml; validation = {{validationPages}}, held_out = {{heldOutPages}}, seed = {{seed}}, output = run_folder);
+{{?splitBy=hand}}{{?validationNames=@default}}{{?pages=@default}}validation_names = "UBL_Ms758_228v";
+{{?splitBy=hand}}{{?validationNames=@default}}{{?pages!=@default}}error("Chosen by Hand: name the validation pages under Validation")
+{{?splitBy=hand}}{{?validationNames!=@default}}validation_names = raw"{{validationNames}}";
+{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages=@default}}held_out_names = "UBL_Ms758_229v, UBL_Ms758_231r";
+{{?splitBy=hand}}{{?heldOutNames=@default}}{{?pages!=@default}}held_out_names = "";
+{{?splitBy=hand}}{{?heldOutNames!=@default}}held_out_names = raw"{{heldOutNames}}";
+{{?splitBy=hand}}{{?trainingNames=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names), output = run_folder);
+{{?splitBy=hand}}{{?trainingNames!=@default}}drawn_pages = choose_pages(page_xml; sets = (validation = validation_names, held_out = held_out_names, training = raw"{{trainingNames}}"), output = run_folder);
+'''
+
+[[steps.substeps.inputs]]
+id = "splitBy"
+label = "Pages"
+kind = "radio"
+tooltip = "Drawn at Random: numbers of pages, drawn with a seed. Chosen by Hand: the pages named under Validation, Held Out and Training. A layout analysis model learns from whole pages, so the pages are set apart."
+default = "random"
+
+[[steps.substeps.inputs.options]]
+value = "random"
+label = "Drawn at Random"
+
+[[steps.substeps.inputs.options]]
+value = "hand"
+label = "Chosen by Hand"
+
+[[steps.substeps.inputs]]
+id = "validationPages"
+label = "Validation Pages"
+tooltip = "The number of pages that check the model after each epoch, drawn at random; at least one."
+default = "1"
+when = "splitBy=random"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "heldOutPages"
+label = "Held-Out Pages"
+tooltip = "The number of pages kept out of the training for Step 5 to test the model on, drawn at random. 0 holds out none, and Step 5 has nothing to test on."
+default = "2"
+when = "splitBy=random"
+
+[[steps.substeps.inputs]]
+id = "seed"
+label = "Seed"
+tooltip = "The number that starts the random draw of the pages: the same seed draws the same pages, so that two settings can be compared on the same pages."
+default = "1"
+when = "splitBy=random"
+
+[[steps.substeps.inputs]]
+id = "validationNames"
+label = "Validation"
+tooltip = "The pages that check the model after each epoch, by their names without the extension, separated by commas. Left empty, the example's page 228v with the example."
+default = ""
+placeholder = "UBL_Ms758_228v"
+when = "splitBy=hand"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "heldOutNames"
+label = "Held Out"
+tooltip = "The pages kept out of the training for Step 5 to test the model on, written as under Validation. Left empty, the example's pages 229v and 231r with the example; with your own pages, none."
+default = ""
+placeholder = "UBL_Ms758_229v, UBL_Ms758_231r"
+when = "splitBy=hand"
+
+[[steps.substeps.inputs]]
+id = "trainingNames"
+label = "Training"
+tooltip = "The pages that train the model, written as under Validation. Left empty, every page in no other set."
+default = ""
+placeholder = "the pages in no other set"
+when = "splitBy=hand"
+
+[[steps]]
+id = "base"
+title = "Base Model"
+intro = "The layout analysis model that the training starts from, what is known of it, and how the kinds of region of the pages are put in its kinds."
+
+[[steps.substeps]]
+id = "baseModel"
+title = "Choose a Model"
+intro = "PP-DocLayoutV4, PaddlePaddle's layout analysis model, installed with `Seshat.jl`, or a model fine-tuned from it, as PollisATR lists them, or a model folder loaded from this computer."
+code = '''
+{{?segmenter=doclayout}}base_file, base_name = model_path(:pp_doclayoutv4), "PP-DocLayoutV4";  # its folder, installed with Seshat.jl (138 MB)
+{{?segmenter=own}}{{?segmenterFile=@default}}error("Load: write the path of the model.safetensors of a folder of PP-DocLayoutV4, or choose it")
+{{?segmenter=own}}base_file = expanduser(raw"{{segmenterFile}}");  # the model.safetensors of its folder, beside its config.json
+{{?segmenter=own}}base_name = basename(dirname(base_file));
+{{?segmenter!=doclayout|own}}base_file = expanduser(raw"{{segmenter}}");  # a model fine-tuned by Seshat.jl
+{{?segmenter!=doclayout|own}}base_name = basename(base_file);
+# The model, checked to be PP-DocLayoutV4, with its kinds of region
+base_model, base_label = load_base_segmenter(base_file; name = base_name);
+base_model isa DocLayoutSegmenter || error(base_name, " is not PP-DocLayoutV4: choose a layout analysis model")
+'''
+
+[[steps.substeps.inputs]]
+id = "segmenter"
+label = "Base Model"
+kind = "radio"
+tooltip = "PP-DocLayoutV4, PaddlePaddle's layout analysis model, the one PaddleOCR-VL-1.8 reads pages with, which finds the regions of a page among 25 kinds and their reading order (138 MB, installed with Seshat.jl), and the models fine-tuned from it. Load: the model.safetensors of a folder of PP-DocLayoutV4 on this computer, beside its config.json."
+default = "doclayout"
+
+[[steps.substeps.inputs.options]]
+value = "doclayout"
+label = "PP-DocLayoutV4"
+cite = "CLZWZ...2026a"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Load"
+input = "segmenterFile"
+
+[[steps.substeps.inputs]]
+id = "segmenterFile"
+label = "Model File"
+tooltip = "The model.safetensors of a folder of PP-DocLayoutV4 or of a model fine-tuned from it, beside its config.json. The grey name in the box is only an example."
+default = ""
+placeholder = "my-layout-model/model.safetensors"
+chooseLabel = "Choose a Model..."
+fileTypes = ["safetensors"]
+when = "segmenter=own"
+
+[[steps.substeps]]
+id = "baseRecord"
+title = "Model Metadata"
+optional = true
+optionalNote = "The training does not need it: this step only describes the base model."
+intro = "What is known of the base model: where it comes from and the kinds of region it finds, as a row of the table of models kept in PollisATR."
+code = '''
+# The base model in one row of the table of models, kept in PollisATR, shown under this code
+write_model_summary(joinpath(run_folder, "base.weights.json"), base_model; name = base_name, source = base_file);
+'''
+
+[[steps.substeps.views]]
+kind = "weights"
+title = "Model Metadata"
+file = "{{pages:dir}}/doclayout-fine-tuning/base.weights.json"
+empty = "The base model's row shows here once this step has run."
+
+[[steps.substeps]]
+id = "kinds"
+title = "Kinds of Region"
+intro = "The kinds of region of the pages, and the model's kinds they are trained as. A kind the model has, as `text` or `footnote`, is trained as itself; another is put in one of the model's under Kinds, written as `MainZone = text`; a kind left is given a new kind of its own, or ends the training."
+code = '''
+{{?regionKinds=@default}}{{?pages=@default}}region_kinds = parse_kinds("MainZone = text, MarginTextZone = aside_text, NumberingZone = number");  # the example's kinds in the model's
+{{?regionKinds=@default}}{{?pages!=@default}}region_kinds = Dict{String, String}();  # each kind as it is
+{{?regionKinds!=@default}}region_kinds = parse_kinds(raw"{{regionKinds}}");
+{{?newKinds=add}}region_new_kinds = :add;  # a new kind for each kind the model lacks
+{{?newKinds=fail}}region_new_kinds = :fail;  # the training stops on a kind the model lacks
+show_region_kinds(base_model, page_layouts; kinds = region_kinds, new_kinds = region_new_kinds)  # each kind of the pages, how many, and what it is trained as
+'''
+
+[[steps.substeps.inputs]]
+id = "regionKinds"
+label = "Kinds"
+kind = "textarea"
+tooltip = "Each kind of the pages and the model's kind it is trained as, kind = model's kind, one to a line or separated by commas: Main = text, Page Number = number. The model's 25 kinds include text, paragraph_title, doc_title, header, footer, number, footnote, aside_text, image, table and content. Left empty, the example's kinds with the example; with your own pages, each kind as it is."
+default = ""
+placeholder = "MainZone = text, MarginTextZone = aside_text, NumberingZone = number"
+
+[[steps.substeps.inputs]]
+id = "newKinds"
+label = "Kinds the Model Lacks"
+kind = "radio"
+tooltip = "Add a Kind for Each: the model keeps its 25 kinds and learns each new one, an output added to each of its heads of kinds. Stop: the training stops with an error when the pages have a kind the model lacks."
+default = "add"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "add"
+label = "Add a Kind for Each"
+
+[[steps.substeps.inputs.options]]
+value = "fail"
+label = "Stop"
+
+[[steps]]
+id = "settings"
+part = "Training"
+title = "Settings"
+intro = "How the model is trained, and the name the trained model is known by."
+
+[[steps.substeps]]
+id = "preset"
+title = "Training Settings"
+intro = "The settings of PaddleDetection for PP-DocLayoutV3, with the learning rate of PaddleOCR-VL-1.8's technical report: AdamW at a learning rate of 0.0004, batches of 4 pages, at most 12 epochs, stopping once the mean average precision of the validation pages has not risen for 5 epochs. The decoder and its heads are trained; what the model reads of each page before them is computed once and kept on disk, 6.4 MiB a page, until the training ends."
+code = '''
+region_settings = Dict{Symbol, Any}(:epochs => {{maxEpochs}}, :lag => {{patience}});
+{{?learningRate!=@default}}region_settings[:learning_rate] = {{learningRate}};
+{{?batchSize!=@default}}region_settings[:batch_size] = {{batchSize}};
+println(length(drawn_pages.training), " training pages; settings: ", join(["$(k) = $(v)" for (k, v) in region_settings], ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "maxEpochs"
+label = "Most Epochs"
+tooltip = "The most times the training goes through all its pages."
+default = "12"
+
+[[steps.substeps.inputs]]
+id = "patience"
+label = "Patience"
+tooltip = "The training stops once the mean average precision of the validation pages has not risen for this many epochs."
+default = "5"
+
+[[steps.substeps.inputs]]
+id = "learningRate"
+label = "Learning Rate"
+tooltip = "The size of the steps of AdamW, such as 1e-4. Left empty, the technical report's 0.0004."
+default = ""
+placeholder = "0.0004"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "batchSize"
+label = "Batch Size"
+tooltip = "The pages of each step of the training. Left empty, PaddleDetection's 4."
+default = ""
+placeholder = "4"
+
+[[steps.substeps]]
+id = "label"
+title = "Label and Languages"
+intro = "The name of the training kept in the model's metadata, after the base model's own, as `pp-doclayoutv4:arabic-print`, and the languages of the training pages. PollisATR lists the model by them."
+code = '''
+region_label = raw"{{tuneLabel}}";
+region_languages = raw"{{tuneLanguages}}";
+'''
+
+[[steps.substeps.inputs]]
+id = "tuneLabel"
+label = "Label"
+tooltip = "A short name of the training, added to the base model's label after a colon."
+default = "fine-tuned"
+
+[[steps.substeps.inputs]]
+id = "tuneLanguages"
+label = "Languages"
+tooltip = "The languages of the training pages, as ISO 639 codes separated by commas, such as ar for Arabic. Left empty, none is recorded."
+default = ""
+placeholder = "la"
+
+[[steps]]
+id = "training"
+title = "Training"
+intro = "The training runs in a Julia process of its own, so that the Julia REPL stays free. After each epoch, it writes its progress and, when the epoch is the best so far, its model, so that stopping it keeps the best model."
+
+[[steps.substeps]]
+id = "start"
+title = "Start"
+runFirst = false
+intro = "Starts the training with the pages of Step 1, the model and kinds of Step 2 and the settings of Step 3, starting again from the base model."
+code = '''
+# In a Julia process of its own, which keeps progress.json after each epoch and the folder best, the model of the best epoch so far, in run_folder
+start_training(run_folder, base_file, drawn_pages.training; validation = drawn_pages.validation, region_settings...,
+	kinds = region_kinds, new_kinds = region_new_kinds, label = region_label, languages = region_languages);
+'''
+
+[[steps.substeps]]
+id = "progress"
+title = "Progress"
+optional = true
+runFirst = false
+optionalNote = "The table under this step follows the training by itself: this step's code only prints what the training process has printed."
+intro = "The epochs so far, each with its mean loss on the training pages, the mean average precision and the loss on the validation pages, the learning rate and its time. The best epoch is highlighted: its model is the one kept."
+code = '''
+show_training(run_folder)  # the last lines the training has printed, and whether it is running
+'''
+
+[[steps.substeps.views]]
+kind = "training"
+file = "{{pages:dir}}/doclayout-fine-tuning/progress.json"
+empty = "The epochs show here once the first has ended."
+
+[[steps.substeps]]
+id = "stop"
+title = "Stop"
+optional = true
+runFirst = false
+optionalNote = "The training stops by itself after its last epoch, or once Patience stops it."
+intro = "Stops the training at its next batch. The model of the best epoch so far is kept, and Steps 5 and 6 can test and save it."
+code = '''
+stop_training(run_folder)  # at its next batch, keeping the model of the best epoch so far
+'''
+
+[[steps]]
+id = "test"
+part = "Results"
+title = "Test on the Held-Out Pages"
+optional = true
+runFirst = false
+optionalNote = "It needs held-out pages (Step 1.2)."
+intro = "Measures the base model and the model of the best epoch on the held-out pages: the mean average precision of the regions each finds, over all kinds and for each, and how far the order of the regions each finds is from the pages' reading order."
+code = '''
+isempty(drawn_pages.held_out) && error("Step 1.2 holds out no page: give Held-Out Pages a number, and train again.")
+tuned_model = load_segmenter(best_model_path(run_folder));  # the model of the best epoch, kept by Step 4
+# Both models on the held-out pages, a page at a time, written to test.txt after each page and shown under this code
+region_test = compare_doclayout_models(base_model, tuned_model, drawn_pages.held_out; kinds = region_kinds, output = run_folder,
+	names = (base_name, string(base_name, ", fine-tuned")));
+'''
+
+[[steps.views]]
+kind = "text"
+title = "Test on the Held-Out Pages"
+file = "{{pages:dir}}/doclayout-fine-tuning/test.txt"
+empty = "The results show here once this step has run."
+
+[[steps]]
+id = "save"
+title = "Save the Model"
+runFirst = false
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, as a folder as PaddlePaddle publishes PP-DocLayoutV4, and adds its row to PollisATR, so that Step 2.1 of this page offers it."
+code = '''
+# The model's name, which Scripts and ATR Models shows, and its folder's: the name in lower case without accents, its
+# words joined by hyphens; and its code, if given, which Scripts and ATR Models shows after its name
+model_name = raw"{{modelName}}";
+model_code = strip(raw"{{modelCode}}");
+folder_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripmark = true)), r"[^a-z0-9.]+" => "-"), ['-', '.']);
+# The model of the best epoch, kept by Step 4, saved as a folder
+tuned_folder = save_best_model(run_folder, raw"{{saveFolder}}", folder_name);
+# Its row of the table of models, added to PollisATR, shown under this code
+write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_segmenter(tuned_folder); name = model_name, code = model_code, source = tuned_folder);
+println("Saved ", tuned_folder)
+'''
+
+[[steps.inputs]]
+id = "modelName"
+label = "Model Name"
+tooltip = "The name of the model, which Scripts and ATR Models shows, and, in lower case with hyphens, of its folder: Arabic Print Layout, say, saved as arabic-print-layout."
+default = "Fine-Tuned Layout Analysis Model"
+
+[[steps.inputs]]
+id = "modelCode"
+label = "Model Code"
+tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name: ARPL, say. Left empty, the model has no code."
+default = ""
+
+[[steps.inputs]]
+id = "saveFolder"
+label = "Folder"
+tooltip = "The folder of models, models/atr in the Pollis Cabinet, where this page finds the models fine-tuned."
+folder = "models/atr"
+default = "~/.pollis/models/atr"
+
+[[steps.views]]
+kind = "weights"
+title = "Model Metadata"
+file = "{{pages:dir}}/doclayout-fine-tuning/tuned.weights.json"
+empty = "The model's row shows here once this step has run."

@@ -839,6 +839,10 @@ export function stepViewJs(): string {
 			layoutFinished: localize('scaffoldViews.trainingLayoutFinished', "Finished: {0} epochs, the best {1}, on {2} training pages and {3} validation pages"),
 			layoutStopped: localize('scaffoldViews.trainingLayoutStopped', "Stopped after {0} epochs, the best {1}, on {2} training pages and {3} validation pages"),
 			layoutBest: localize('scaffoldViews.trainingLayoutBest', "The highlighted epoch is the best so far, the highest mean IU on the validation pages: its model is the one kept."),
+			regionHead: [localize('scaffoldViews.trainingRegionEpoch', "Epoch"), localize('scaffoldViews.trainingRegionLoss', "Mean Loss"), localize('scaffoldViews.trainingMap', "mAP"),
+				localize('scaffoldViews.trainingMap50', "mAP50"), localize('scaffoldViews.trainingValidationLoss', "Validation Loss"),
+				localize('scaffoldViews.trainingRegionRate', "Learning Rate"), localize('scaffoldViews.trainingRegionSeconds', "Seconds")],
+			regionBest: localize('scaffoldViews.trainingRegionBest', "The highlighted epoch is the best so far, the highest mean average precision (mAP) on the validation pages: its model is the one kept."),
 			addedClasses: localize('scaffoldViews.trainingAddedClasses', "Kinds added to the model: {0}"),
 			removedClasses: localize('scaffoldViews.trainingRemovedClasses', "Kinds removed from the model: {0}"),
 		},
@@ -2004,6 +2008,7 @@ export function stepViewJs(): string {
 			var epochs = msg.epochs || [];
 			var text = VIEW_TEXT.trainingText;
 			var layout = !!msg.layout;
+			var regions = !!msg.regions;
 			var values = { '0': numberText(epochs.length), '1': msg.best ? numberText(msg.best) : '-', '2': numberText(msg.trainingLines || 0), '3': numberText(msg.validationLines || 0) };
 			if (msg.state === 'failed') {
 				fillStatus(status, text.failed, { '0': numberText(epochs.length), '1': msg.message || '' }, []);
@@ -2012,11 +2017,12 @@ export function stepViewJs(): string {
 			} else {
 				fillStatus(status, msg.state === 'finished' ? text.finished : msg.state === 'stopped' ? text.stopped : text.training, values, []);
 			}
-			// a layout model's epochs have its validation metrics in place of the error rates
+			// a layout model's epochs have its validation metrics in place of the error rates: a line detection model's, its
+			// mean IU, pixel accuracy and baseline F1; a layout analysis model's, its mean average precision and loss
 			if (layout) {
 				var head = view.querySelector('table.training-table thead tr');
 				head.textContent = '';
-				text.layoutHead.forEach(function(label) {
+				(regions ? text.regionHead : text.layoutHead).forEach(function(label) {
 					var th = document.createElement('th');
 					th.textContent = label;
 					head.appendChild(th);
@@ -2031,7 +2037,8 @@ export function stepViewJs(): string {
 				var tr = document.createElement('tr');
 				if (epoch.epoch === msg.best) { tr.className = 'current'; }
 				var rate = typeof epoch.rate === 'number' ? epoch.rate.toExponential(2) : '-';
-				(layout ? [numberText(epoch.epoch), fixed(epoch.loss, 4), fixed(epoch.meanIu, 4), percent(epoch.accuracy), fixed(epoch.f1, 4), rate, fixed(epoch.seconds, 0)]
+				(regions ? [numberText(epoch.epoch), fixed(epoch.loss, 4), fixed(epoch.map, 4), fixed(epoch.map50, 4), fixed(epoch.validationLoss, 4), rate, fixed(epoch.seconds, 0)]
+					: layout ? [numberText(epoch.epoch), fixed(epoch.loss, 4), fixed(epoch.meanIu, 4), percent(epoch.accuracy), fixed(epoch.f1, 4), rate, fixed(epoch.seconds, 0)]
 					: [numberText(epoch.epoch), fixed(epoch.loss, 4), percent(epoch.cer), percent(epoch.wer), rate, fixed(epoch.seconds, 0)]).forEach(function(value) {
 					var td = document.createElement('td');
 					td.textContent = value;
@@ -2039,7 +2046,7 @@ export function stepViewJs(): string {
 				});
 				tbody.appendChild(tr);
 			});
-			var notes = [layout ? text.layoutBest : text.best];
+			var notes = [regions ? text.regionBest : layout ? text.layoutBest : text.best];
 			if (msg.skippedLines) { notes.push(fillText(text.skipped, { '0': numberText(msg.skippedLines) })); }
 			if ((msg.added || []).length) { notes.push(fillText(layout ? text.addedClasses : text.added, { '0': msg.added.join(layout ? ', ' : ' ') })); }
 			if ((msg.removed || []).length) { notes.push(fillText(layout ? text.removedClasses : text.removed, { '0': msg.removed.join(layout ? ', ' : ' ') })); }

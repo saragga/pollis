@@ -73,6 +73,7 @@ import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { COMPARE_ATR_SYSTEMS_COMMAND_ID, COMPARE_ATR_SYSTEMS_PANEL } from '../../model/browser/commands/compareAtrSystems.command.js';
 import { FINE_TUNE_LAYOUT_COMMAND_ID, openFineTuneLayout } from '../../model/browser/commands/fineTuneLayout.command.js';
+import { FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, openFineTuneLayoutAnalysis } from '../../model/browser/commands/fineTuneLayoutAnalysis.command.js';
 import { openParseDocument, PARSE_DOCUMENT_COMMAND_ID } from '../../model/browser/commands/parseDocument.command.js';
 import { FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, openFineTuneCharacterModel } from '../../model/browser/commands/fineTuneCharacterModel.command.js';
 import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
@@ -148,6 +149,7 @@ CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaf
 CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openTranscription(accessor, inputs));
 CommandsRegistry.registerCommand(COMPARE_ATR_SYSTEMS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPARE_ATR_SYSTEMS_PANEL));
 CommandsRegistry.registerCommand(FINE_TUNE_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTune(accessor, inputs));
+CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneLayoutAnalysis(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneLayout(accessor, inputs));
 CommandsRegistry.registerCommand(PARSE_DOCUMENT_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openParseDocument(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneCharacterModel(accessor, inputs));
@@ -1055,7 +1057,8 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 
 // Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
 // line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml); pages of
-// print read region by region and written as Markdown (the Time Arrow panel parseDocument.toml); a line
+// print read region by region and written as Markdown (the Time Arrow panel parseDocument.toml); a layout analysis
+// model trained further on pages with their regions (the Time Arrow panel fineTuneLayoutAnalysis.toml), a line
 // detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), a
 // reading model trained further on transcribed pages (the Time Arrow panel fineTune.toml), and a language model of
 // characters made or fine-tuned from texts (the Time Arrow panel fineTuneCharacterModel.toml); and the models on this computer
@@ -1071,8 +1074,8 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	order: 7,
 });
 
-// Three groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its two models further, the line detection model first, as the
-// Transcribe a Document panel runs it first; and the catalogues, the models first, then the corpora and benchmarks they are
+// Three groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model
+// first, then the line detection model, in the order the Transcribe a Document panel runs them; and the catalogues, the models first, then the corpora and benchmarks they are
 // trained and scored on
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcribe',
@@ -1094,20 +1097,26 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '2_fineTune',
-	command: { id: FINE_TUNE_LAYOUT_COMMAND_ID, title: localize('showExplore.fineTuneLayoutModel', "Fine-Tune a Line Detection Model...") },
+	command: { id: FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, title: localize('showExplore.fineTuneLayoutAnalysisModel', "Fine-Tune a Layout Analysis Model...") },
 	order: 1,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '2_fineTune',
-	command: { id: FINE_TUNE_COMMAND_ID, title: localize('showExplore.fineTuneModel', "Fine-Tune a Recognition Model...") },
+	command: { id: FINE_TUNE_LAYOUT_COMMAND_ID, title: localize('showExplore.fineTuneLayoutModel', "Fine-Tune a Line Detection Model...") },
 	order: 2,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '2_fineTune',
-	command: { id: FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, title: localize('showExplore.fineTuneCharacterModel', "Fine-Tune a Character Language Model...") },
+	command: { id: FINE_TUNE_COMMAND_ID, title: localize('showExplore.fineTuneModel', "Fine-Tune a Recognition Model...") },
 	order: 3,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '2_fineTune',
+	command: { id: FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, title: localize('showExplore.fineTuneCharacterModel', "Fine-Tune a Character Language Model...") },
+	order: 4,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
