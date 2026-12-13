@@ -3,7 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from '../../../../base/common/buffer.js';
+import { decodeBase64, encodeHex, VSBuffer } from '../../../../base/common/buffer.js';
 import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { basename, dirname, extname, isEqual, joinPath } from '../../../../base/common/resources.js';
@@ -11,6 +11,7 @@ import { hasKey } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { IChecksumService } from '../../../../platform/checksum/common/checksumService.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
@@ -1348,6 +1349,48 @@ interface IAtrModel {
 	readonly vgsl?: string;
 	/** For Tesseract, the models of tessdata_best on this computer, by their names, as lat or script/Latin. */
 	readonly downloaded?: readonly string[];
+	/** For a model fine-tuned, its error rates and those of the model it was fine-tuned from on the lines held out. */
+	readonly heldOut?: IHeldOutRates;
+}
+
+/** The error rates of a reading of the lines held out, as compare_recognition_models of Seshat.jl writes them. */
+interface IReadingRates {
+	readonly name: string;
+	readonly cer: number;
+	readonly wer?: number;
+}
+
+/** The error rates of a fine-tuned model and of the model it was fine-tuned from, on the same lines held out. */
+interface IHeldOutRates {
+	readonly base: IReadingRates;
+	readonly tuned: IReadingRates;
+	readonly lines: number;
+}
+
+/**
+ * The file of a fine-tuned model's error rates on the lines held out, beside it: test.systems.json in the folder of a
+ * model in PaddlePaddle's format, else the name of its file with .test.systems.json in place of its extension. The
+ * Fine-Tune a Recognition Model panel copies there the test.systems.json of Step 5 when it saves the model.
+ */
+function heldOutFile(file: URI): URI {
+	return basename(file) === 'model.safetensors' ? joinPath(dirname(file), 'test.systems.json') : joinPath(dirname(file), `${basename(file).replace(/\.[^.]+$/, '')}.test.systems.json`);
+}
+
+/** The rates of the file beside a model, its first reading that of the base model and its last the fine-tuned one's. */
+async function heldOutRates(fileService: IFileService, file: URI): Promise<IHeldOutRates | undefined> {
+	try {
+		const value: unknown = JSON.parse((await fileService.readFile(heldOutFile(file))).value.toString());
+		const pages = typeof value === 'object' && value !== null ? (value as { pages?: unknown }).pages : undefined;
+		const rates = (Array.isArray(pages) ? pages : []).flatMap((row: unknown): IReadingRates[] => {
+			const { name, cer, wer } = (typeof row === 'object' && row !== null ? row : {}) as { name?: unknown; cer?: unknown; wer?: unknown };
+			return typeof name === 'string' && typeof cer === 'number' ? [{ name, cer, wer: typeof wer === 'number' ? wer : undefined }] : [];
+		});
+		const lines = (Array.isArray(pages) ? pages : []).map((row: unknown) => (row as { count?: unknown }).count).find((count): count is number => typeof count === 'number');
+		return rates.length >= 2 ? { base: rates[0], tuned: rates[rates.length - 1], lines: lines ?? 0 } : undefined;
+	} catch {
+		// A model with no file of rates beside it
+		return undefined;
+	}
 }
 
 function field(record: IAtrModelRecord | undefined, name: string): AtrValue | undefined {
@@ -1465,11 +1508,11 @@ export interface IModelOrigin {
  * and from `origin`; `downloaded`, when it was saved. What only loading it gives, Seshat.jl writes when the Transcription
  * panel loads it, merged with this. False when PollisATR cannot be written, as in a browser.
  */
-export async function keepModelFile(fileService: IFileService, commandService: ICommandService, file: URI, downloaded: number, origin?: IModelOrigin): Promise<boolean> {
-	const content = (await fileService.readFile(file)).value;
-	const digest = await crypto.subtle.digest('SHA-256', content.buffer as Uint8Array<ArrayBuffer>);
-	const sha256 = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-	const head = content.slice(0, HEAD_BYTES);
+export async function keepModelFile(fileService: IFileService, commandService: ICommandService, checksumService: IChecksumService, file: URI, downloaded: number, origin?: IModelOrigin): Promise<boolean> {
+	// Its checksum from the checksum service, which reads the file a piece at a time outside the window, as the weights of
+	// a model may take gigabytes; the window reads only the start of the file
+	const sha256 = encodeHex(decodeBase64(await checksumService.checksum(file)));
+	const head = (await fileService.readFile(file, { length: HEAD_BYTES })).value;
 	const typed = /"model_type"\s*:\s*"(?<kind>recognition|segmentation)"/.exec(new TextDecoder('latin1').decode(head.buffer))?.groups?.kind;
 	const known = knownModels().find(model => model.file === basename(file));
 	const knownKind = known?.kind === 'recognition' || known?.kind === 'segmentation' ? known.kind : undefined;
@@ -1561,7 +1604,7 @@ interface IReadModels {
  * Seshat.jl keeps its published models as Julia artifacts; a copy that a version before them downloaded, into models/atr
  * of the Cabinet or its scratch space, is an earlier copy once the model's artifact is installed.
  */
-async function readModels(fileService: IFileService, commandService: ICommandService, userHome: URI, cabinetModels: URI | undefined): Promise<IReadModels> {
+async function readModels(fileService: IFileService, commandService: ICommandService, checksumService: IChecksumService, userHome: URI, cabinetModels: URI | undefined): Promise<IReadModels> {
 	const depot = joinPath(userHome, '.julia');
 	const scratchFolder = joinPath(depot, 'scratchspaces', SESHAT_UUID, 'models');
 	const known = knownModels();
@@ -1629,7 +1672,7 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	if (lacking.length) {
 		let written = false;
 		for (const found of lacking) {
-			written = await keepModelFile(fileService, commandService, found.resource, found.mtime).catch(() => false) || written;
+			written = await keepModelFile(fileService, commandService, checksumService, found.resource, found.mtime).catch(() => false) || written;
 		}
 		if (written) {
 			kept = await records();
@@ -1637,8 +1680,8 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	}
 	const models: IAtrModel[] = [];
 	const add = async (model: Omit<IAtrModel, 'metadata' | 'vgsl'>, found: { resource: URI; mtime: number } | undefined) => {
-		const [metadata, vgsl] = found ? await Promise.all([krakenMetadata(fileService, found.resource), fileVgsl(fileService, found)]) : [undefined, undefined];
-		models.push({ ...model, metadata, vgsl: textField(model.record, 'vgsl') ?? vgsl });
+		const [metadata, vgsl, heldOut] = found ? await Promise.all([krakenMetadata(fileService, found.resource), fileVgsl(fileService, found), heldOutRates(fileService, found.resource)]) : [undefined, undefined, undefined];
+		models.push({ ...model, metadata, vgsl: textField(model.record, 'vgsl') ?? vgsl, heldOut });
 	};
 	for (const record of kept) {
 		const path = textField(record, 'file');
@@ -1862,6 +1905,11 @@ function rowTexts() {
 		} satisfies Record<AtrMethod, { text: string; hint: string }>,
 		fineTuneHint: (base: string) => localize('atrModels.fineTuneHint', "Fine-tuned from {0} by fine_tune of Seshat.jl, with this label", base),
 		notFineTuned: localize('atrModels.notFineTuned', "Not a model fine-tuned by Seshat.jl"),
+		fineTunedFrom: (base: string) => localize('atrModels.fineTunedFrom', "from {0}", base),
+		heldOut: (base: string, tuned: string) => localize('atrModels.heldOutRates', "{0} \u2192 {1}", base, tuned),
+		heldOutHint: (lines: number, base: string, baseCer: string, baseWer: string, tunedCer: string, tunedWer: string) => localize('atrModels.heldOutHint', "On {0} lines held out from training: {1} reads them with a character error rate of {2} (word error rate {3}), the fine-tuned model with {4} ({5})", lines, base, baseCer, baseWer, tunedCer, tunedWer),
+		noHeldOut: localize('atrModels.noHeldOut', "No error rates on lines held out: a model not fine-tuned here, or one whose test of Step 5 of the Fine-Tune a Recognition Model panel was not run before it was saved"),
+		heldOutLine: localize('atrModels.heldOutLine', "Held-Out CER"),
 		tesseractFirstUsed: localize('atrModels.tesseractFirstUsed', "Seshat.jl downloads a model of tessdata_best the first time the Transcribe a Document panel reads with it"),
 		tesseractModels: localize('atrModels.tesseractModels', "Models on this computer"),
 		trained: localize('atrModels.trained', "Trained"),
@@ -1896,6 +1944,12 @@ function rowTexts() {
 		papers: localize('atrModels.papers', "Papers"),
 		modes: colourModes,
 	};
+}
+
+/** What the pointer on a model's held-out error rates says, and its line in the details. */
+function heldOutHint(heldOut: IHeldOutRates, text: ReturnType<typeof rowTexts>): string {
+	const rate = (value: number | undefined) => value === undefined ? text.none : percent(value);
+	return text.heldOutHint(heldOut.lines, heldOut.base.name, percent(heldOut.base.cer), rate(heldOut.base.wer), percent(heldOut.tuned.cer), rate(heldOut.tuned.wer));
 }
 
 function percent(value: number): string {
@@ -1946,7 +2000,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const name = known?.title ?? known?.name ?? textField(record, 'name') ?? metadata?.summary ?? textField(record, 'label') ?? (model.file ? basename(model.file) : model.id);
 	const recorded = textField(record, 'languages')?.split(/\s*,\s*/).filter(language => language);
 	const languages = [...new Set(known?.languages.length ? known.languages : recorded ?? (metadata?.language ?? []).map(code => LANGUAGES[code] ?? code))];
-	const words = [name, textField(record, 'label'), model.file ? basename(model.file) : undefined, textField(record, 'training_data')].filter(word => word).join(' ');
+	const words = [name, textField(record, 'label'), model.file ? basename(model.file) : undefined, textField(record, 'training_data'), model.heldOut?.base.name, textField(record, 'base_model')].filter(word => word).join(' ');
 	const material = known?.material ?? (/print|imprim|incunab|druck/i.test(words) ? [text.print] : undefined);
 	// The corpus of a model Pollis knows is what Pollis knows, Not Recorded when it was published as no corpus, whatever an
 	// earlier version of the page recorded for it in PollisATR
@@ -1983,6 +2037,11 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const baseModel = textField(record, 'base_model');
 	const label = textField(record, 'label');
 	const fineTune = baseModel ? (label?.startsWith(`${baseModel}:`) ? label.slice(baseModel.length) : label) : undefined;
+	// A model fine-tuned here: by the model PollisATR names as its base, or by its error rates on the lines held out; the
+	// name of the model it comes from, as Pollis knows it, else as the file of rates or PollisATR names it
+	const heldOut = model.heldOut;
+	const fineTuned = !!baseModel || !!heldOut;
+	const baseName = (baseModel ? PORTED_MODELS.find(ported => ported.label === baseModel)?.name : undefined) ?? heldOut?.base.name ?? baseModel;
 	// The software that trained it: Tesseract's own, NDL's for NDLOCR-Lite and NDLkotenOCR-Lite, Seshat.jl for a fine-tune of its, else Kraken,
 	// which wrote its file; Tesseract's layout analysis, never trained, is written in C++ with no framework
 	const untrained = known?.untrained ? { text: text.none, hint: known.untrained } : undefined;
@@ -2023,7 +2082,8 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	add(text.families, known?.families ? `${known.families.join(', ')}. ${known.familiesSource ?? ''}` : undefined);
 	add(text.tesseractModels, model.downloaded?.join(', '));
 
-	add(text.baseModel, textField(record, 'base_model'));
+	add(text.baseModel, textField(record, 'base_model') ?? heldOut?.base.name);
+	add(text.heldOutLine, heldOut ? heldOutHint(heldOut, text) : undefined);
 	add(text.normalization, textField(record, 'normalization'));
 	const mode = textField(record, 'one_channel_mode');
 	add(text.colour, mode ? text.modes[mode] ?? mode : undefined);
@@ -2072,11 +2132,12 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const scriptList = rules || untrained ? [] : known?.scripts ?? script?.split(/\s*,\s*/).filter(name => name) ?? [];
 	return {
 		id: model.id,
+		section: fineTuned ? FINE_TUNED_SECTION : OTHER_SECTION,
 		// Its scripts, its script families, and for a model of many lexicons, Yes in Filter by Lexicon
 		...(scriptList.length || known?.families || known?.lexiconCount ? { values: { ...(scriptList.length ? { scripts: scriptList } : {}), ...(known?.families ? { families: known.families } : {}),...(known?.lexiconCount ? { lexicon: [text.yes] } : {}) } } : {}),
 		search: [words, ...languages, ...known?.scripts ?? [script ?? '']].join(' ').toLowerCase(),
 		cells: {
-			name: { text: name, ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: known.documentation.startsWith('https://huggingface.co/') ? text.modelCardHint : text.documentationHint } : {}) },
+			name: { text: name, ...(fineTuned && baseName ? { subText: text.fineTunedFrom(baseName) } : {}), ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: known.documentation.startsWith('https://huggingface.co/') ? text.modelCardHint : text.documentationHint } : {}) },
 			engine,
 			ported: { text: ported ? text.yes : text.no, hint: known?.portedHint ?? (characterModel ? text.languageModelPorted : ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint) },
 			task,
@@ -2105,11 +2166,16 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			characters: rules ? { text: text.none, hint: rules.characters } : untrained ? untrained : transformers ? { text: text.none, hint: text.tokensHint } : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters, ...(known?.characterHint ? { hint: known.characterHint } : {}) },
 			accuracy: untrained ?? (accuracy === undefined ? {} : { text: percent(accuracy), sort: accuracy, ...accuracyHint }),
 			wordAccuracy: untrained ?? (wordAccuracy === undefined ? {} : { text: percent(wordAccuracy), sort: wordAccuracy, ...accuracyHint }),
+			heldOut: heldOut ? { text: text.heldOut(percent(heldOut.base.cer), percent(heldOut.tuned.cer)), sort: heldOut.tuned.cer, hint: heldOutHint(heldOut, text) } : { text: text.none, hint: text.noHeldOut },
 			source: { text: source ?? text.yourOwnFile },
 		},
 		...(details.length ? { details } : {}),
 	};
 }
+
+/** The sections of the table: the models fine-tuned here first, then the others. */
+const FINE_TUNED_SECTION = 'fineTuned';
+const OTHER_SECTION = 'others';
 
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
@@ -2118,6 +2184,7 @@ let openPage: WebviewInput | undefined;
 async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const fileService = accessor.get(IFileService);
+	const checksumService = accessor.get(IChecksumService);
 	const editorService = accessor.get(IEditorService);
 	const commandService = accessor.get(ICommandService);
 	const openerService = accessor.get(IOpenerService);
@@ -2187,7 +2254,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 	};
 	const sendState = async () => {
 		const cabinetModels = await atrModelsFolder(contextService, fileService, configurationService, false);
-		const [read, { references }] = await Promise.all([readModels(fileService, commandService, userHome, cabinetModels), library.pollis()]);
+		const [read, { references }] = await Promise.all([readModels(fileService, commandService, checksumService, userHome, cabinetModels), library.pollis()]);
 		models = read.models;
 		offerRemoval(read.earlierCopies);
 		const keys = new Set(models.flatMap(model => [...(model.known?.paper ? [model.known.paper] : []), ...(textField(model.record, 'references')?.split(/[\s,;]+/) ?? [])]));
@@ -2197,6 +2264,11 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 		send({
 			command: 'state',
 			rows,
+			// Your fine-tuned models first, under their own heading, then the published models and the files loaded
+			sections: rows.some(row => row.section === FINE_TUNED_SECTION) ? [
+				{ id: FINE_TUNED_SECTION, label: localize('atrModels.fineTunedSection', "Your Fine-Tuned Models"), hint: localize('atrModels.fineTunedSectionHint', "The models fine-tuned on this computer by Seshat.jl, from the Fine-Tune panels or fine_tune, each with the model it comes from under its name and its error rates on the lines held out from training, before and after. Close or open them here") },
+				{ id: OTHER_SECTION, label: localize('atrModels.otherSection', "Other Models"), hint: localize('atrModels.otherSectionHint', "The models published by others, as Seshat.jl installs them, Zenodo Repository downloads them or a file of yours holds them. Close or open them here") },
+			] : [],
 			// The scripts of the models that read or find text, not of the language models of characters, which go with a recognition model
 			overview: scriptsOverviewRows(rows.filter((_row, index) => models[index].kind !== 'languageModel'), text.yes),
 			summary: localize('atrModels.summaryTasks', "{0} recognition, {1} line detection, {2} layout analysis, {3} character language models", models.filter(model => model.kind === 'recognition').length, models.filter(model => model.kind === 'segmentation' && !model.known?.layout).length, models.filter(model => model.known?.layout).length, models.filter(model => model.kind === 'languageModel').length),
@@ -2260,7 +2332,7 @@ function pageHtml(rows: number): string {
 		groups: [
 			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task, the recognition model a language model of characters goes with, its architecture and method, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
 			{ id: 'training', label: localize('atrModels.trainingGroup', "Training"), hint: localize('atrModels.trainingGroupHint', "The lines it was trained on") },
-			{ id: 'accuracy', label: localize('atrModels.accuracyGroup', "Accuracy"), hint: localize('atrModels.accuracyGroupHint', "The share read right on its validation lines, at the best point of its training") },
+			{ id: 'accuracy', label: localize('atrModels.accuracyGroup', "Accuracy"), hint: localize('atrModels.accuracyGroupHintHeldOut', "The share read right on its validation lines, at the best point of its training; for a model fine-tuned here, its character error rate on the lines held out from training, before and after") },
 		],
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
@@ -2287,6 +2359,7 @@ function pageHtml(rows: number): string {
 			{ id: 'characters', label: localize('atrModels.characterSet', "Character Set"), hint: localize('atrModels.characterSetHint', "The number of characters a recognition model can write: letters, signs and digits, or the characters of Chinese, Japanese or Korean; for a language model of characters, those it gives the probabilities of"), kind: 'number', group: 'training' },
 			{ id: 'accuracy', label: localize('atrModels.characterAccuracy', "Character"), hint: localize('atrModels.characterAccuracyHint', "The share of characters read right on its validation lines, at the best point of its training, as its file or its published metadata records it"), kind: 'number', group: 'accuracy' },
 			{ id: 'wordAccuracy', label: localize('atrModels.wordAccuracy', "Word"), hint: localize('atrModels.wordAccuracyHint', "The share of words read right on its validation lines, at the best point of its training"), kind: 'number', group: 'accuracy' },
+			{ id: 'heldOut', label: localize('atrModels.heldOut', "Held-Out CER"), hint: localize('atrModels.heldOutColumnHint', "For a model fine-tuned here, the character error rate on the lines held out from training of the model it comes from, then its own; sorted by its own. A dash for any other model"), kind: 'number', group: 'accuracy' },
 			{ id: 'source', label: localize('atrModels.source', "Source"), hint: localize('atrModels.sourceHint', "Where it is published: Zenodo, Kraken, Tesseract, tessdata_best, the National Diet Library, Hugging Face, GitHub, or Your Own File for a model loaded from a file of yours"), filter: true },
 		],
 		text: {

@@ -595,13 +595,16 @@ empty = "The error rates show here once this step has run."
 id = "save"
 title = "Save the Model"
 runFirst = false
-intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcribe a Document offers it in Step 4.1, and this page in Step 2.1. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads."
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcribe a Document offers it in Step 4.1, and this page in Step 2.1. The error rates of Step 5 go beside it, which Scripts and ATR Models shows under Held-Out CER. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads."
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors; a model of PaddlePaddle's in a folder of its own,
 # name/model.safetensors with its two configuration files
 tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", raw"{{modelName}}");
 # Its row of the table of models, added to PollisATR, shown under this code
 write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned_file); name = raw"{{modelName}}", source = tuned_file);
+# The error rates of Step 5 beside the model, which Scripts and ATR Models shows: name.test.systems.json, or test.systems.json in its folder
+rates_file = basename(tuned_file) == "model.safetensors" ? joinpath(dirname(tuned_file), "test.systems.json") : string(splitext(tuned_file)[1], ".test.systems.json");
+isfile(joinpath(run_folder, "test.systems.json")) && cp(joinpath(run_folder, "test.systems.json"), rates_file; force = true);
 println("Saved ", tuned_file)
 '''
 

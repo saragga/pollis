@@ -20,7 +20,9 @@ import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
  * (`ICatalogueState`); the page draws them, the same on every catalogue. With `overview`, a second table comes first,
  * as ATR Models has its scripts over its models: each in a pane that closes, rows of the overview under headings and
  * under other rows, which they are shown under once those are opened, and a cell that shows the rows of the table with
- * a value when clicked.
+ * a value when clicked. With `sections` in the state, the rows of the table come in sections, each under a heading
+ * across the table that closes it, as ATR Models puts the models the user fine-tuned first: Search, Filter by and the
+ * sort work within each, and a section with no row left is not shown.
  */
 
 /** A column of a catalogue, in the order of the table. */
@@ -83,6 +85,8 @@ export interface ICatalogueCell {
 	readonly images?: readonly string[];
 	/** In place of `url`: the action the page does when the cell, its image or its text, is clicked, an `action` message with the row's id. */
 	readonly action?: string;
+	/** A line under its text, smaller and greyed: the model a fine-tuned model comes from, say. */
+	readonly subText?: string;
 }
 
 /** A line of a row's details: what it is (greyed), its text, and a link after it. */
@@ -112,6 +116,16 @@ export interface ICatalogueRow {
 	 * gives only their number, say.
 	 */
 	readonly values?: Readonly<Record<string, readonly string[]>>;
+	/** The id of the section of the state's `sections` it is shown in; a row in none comes after them all. */
+	readonly section?: string;
+}
+
+/** A section of the rows of a catalogue, under its heading across the table, which closes it and opens it again. */
+export interface ICatalogueSection {
+	readonly id: string;
+	readonly label: string;
+	/** Said when the pointer is on its heading. */
+	readonly hint: string;
 }
 
 /**
@@ -160,6 +174,8 @@ export interface ICatalogueState {
 	readonly overview?: readonly ICatalogueOverviewRow[];
 	/** Said under the overview's table: what the abbreviations in it stand for, say. */
 	readonly overviewLegend?: string;
+	/** The sections of the rows, in their order, which the rows name in their `section`. */
+	readonly sections?: readonly ICatalogueSection[];
 }
 
 /**
@@ -290,6 +306,14 @@ const CATALOGUE_CSS = `${collapsiblePaneCss}
 		.catalogue button.open { margin: 0 4px 0 -22px; padding: 0 2px; line-height: 0; vertical-align: middle; cursor: pointer; background: none; border: none; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
 		.catalogue button.open svg { width: 14px; height: 14px; transition: transform 0.15s; }
 		.catalogue button.open[aria-expanded="false"] svg { transform: rotate(-90deg); }
+		/* The heading of a section of the rows, across the table, which closes it, with the number of its rows */
+		.catalogue tr.sectionHeading td { padding: 16px 8px 6px 8px; text-align: left; }
+		.catalogue button.sectionToggle { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: none; background: none; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-foreground); }
+		.catalogue button.sectionToggle svg { width: 14px; height: 14px; transition: transform 0.15s; }
+		.catalogue button.sectionToggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+		.catalogue button.sectionToggle .sectionCount { font-weight: normal; color: var(--vscode-descriptionForeground); }
+		/* A line under a cell's text */
+		.catalogue .subText { display: block; margin-top: 2px; font-size: 11px; font-weight: normal; color: var(--vscode-descriptionForeground); }
 		/* The table's pane: its body is not .illus-body, whose overflow would keep its headings from staying at the top */
 		.illus-section.collapsed .catalogueBody { display: none; }
 `;
@@ -318,6 +342,9 @@ const CATALOGUE_JS = `
 	let stuck = false;
 	let picked = new Set();
 	let shownRows = [];
+	// The sections of the rows, as the state gives them, and those closed
+	let sections = [];
+	const closedSections = new Set();
 	// For each cell of several images, by its row and column: its images, and the place of the one shown
 	const cellImages = new Map();
 	const shownImages = new Map();
@@ -386,6 +413,46 @@ const CATALOGUE_JS = `
 		}
 		const order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
 		return (sortDescending ? -order : order) || titleOf(a).localeCompare(titleOf(b));
+	}
+
+	// The place of a row's section, those in none after them all
+	function sectionIndex(row) {
+		const index = sections.findIndex(section => section.id === row.section);
+		return index < 0 ? sections.length : index;
+	}
+	// The rows shown, in order, each section's heading before its rows, with their number; the rows of a closed section
+	// left out, its heading kept
+	function entriesOf(rows) {
+		if (!sections.length) {
+			return rows.map(row => ({ row }));
+		}
+		const entries = [];
+		let current;
+		for (const row of rows) {
+			const section = sections.find(candidate => candidate.id === row.section);
+			if (section && section !== current) {
+				entries.push({ section, count: rows.filter(other => other.section === section.id).length });
+			}
+			current = section;
+			if (!section || !closedSections.has(section.id)) {
+				entries.push({ row });
+			}
+		}
+		return entries;
+	}
+	function sectionElement(entry, span) {
+		const tr = element('tr', 'sectionHeading');
+		const td = tr.appendChild(element('td'));
+		td.colSpan = span;
+		const closed = closedSections.has(entry.section.id);
+		const toggle = td.appendChild(element('button', 'sectionToggle'));
+		toggle.dataset.section = entry.section.id;
+		toggle.title = entry.section.hint;
+		toggle.setAttribute('aria-expanded', String(!closed));
+		toggle.innerHTML = CHEVRON;
+		toggle.appendChild(element('span', '', entry.section.label));
+		toggle.appendChild(element('span', 'sectionCount', entry.count));
+		return tr;
 	}
 
 	function tag(field, value, yellow) {
@@ -522,6 +589,9 @@ const CATALOGUE_JS = `
 			linked.classList.add('cellText');
 		} else if (cell.text) {
 			td.appendChild(element('span', 'cellText' + (cell.muted ? ' muted' : cell.yellow ? ' yellow' : ''), cell.text));
+		}
+		if (cell.subText) {
+			td.appendChild(element('span', 'subText', cell.subText));
 		}
 		for (const value of cell.tags || []) {
 			td.appendChild(tag(value.field || column.id, value.value, value.yellow));
@@ -746,18 +816,31 @@ const CATALOGUE_JS = `
 			return;
 		}
 		drawFilters();
-		shownRows = catalogue.filter(matches).sort(compare);
+		shownRows = catalogue.filter(matches).sort((a, b) => sectionIndex(a) - sectionIndex(b) || compare(a, b));
 		drawHead();
 		const withDetails = hasDetails();
-		const size = rowsPerPage(rows, shownRows.length);
-		const pages = Math.max(1, Math.ceil(shownRows.length / size));
+		const span = COLUMNS.length + (withDetails || TICKS ? 1 : 0);
+		const entries = entriesOf(shownRows);
+		const size = rowsPerPage(rows, entries.length);
+		const pages = Math.max(1, Math.ceil(entries.length / size));
 		page = Math.min(page, pages - 1);
 		const body = document.getElementById('rows');
 		body.textContent = '';
-		for (const row of shownRows.slice(page * size, (page + 1) * size)) {
-			body.appendChild(rowElement(row, withDetails));
-			if (row.id === opened) {
-				body.appendChild(detailsRow(row, COLUMNS.length + (withDetails || TICKS ? 1 : 0)));
+		const onPage = entries.slice(page * size, (page + 1) * size);
+		// A page that starts within a section starts with its heading again
+		const first = onPage[0];
+		if (first && first.row) {
+			const heading = entries.slice(0, page * size).reverse().find(entry => entry.section);
+			if (heading && heading.section.id === first.row.section) { onPage.unshift(heading); }
+		}
+		for (const entry of onPage) {
+			if (entry.section) {
+				body.appendChild(sectionElement(entry, span));
+				continue;
+			}
+			body.appendChild(rowElement(entry.row, withDetails));
+			if (entry.row.id === opened) {
+				body.appendChild(detailsRow(entry.row, span));
 			}
 		}
 		fillPager(shownRows.length, pages);
@@ -833,6 +916,14 @@ const CATALOGUE_JS = `
 			section.scrollIntoView({ block: 'start' });
 			return;
 		}
+		// A section's heading closes its rows, or opens them again
+		const sectionToggle = target.closest('button[data-section]');
+		if (sectionToggle) {
+			const id = sectionToggle.dataset.section;
+			if (closedSections.has(id)) { closedSections.delete(id); } else { closedSections.add(id); }
+			render();
+			return;
+		}
 		const expand = target.closest('button[data-expand]');
 		if (expand) {
 			opened = opened === expand.dataset.expand ? '' : expand.dataset.expand;
@@ -899,6 +990,7 @@ const CATALOGUE_JS = `
 			return;
 		}
 		catalogue = message.rows || [];
+		sections = message.sections || [];
 		overview = message.overview || [];
 		drawOverview();
 		const legend = document.getElementById('overviewLegend');

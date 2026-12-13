@@ -14,6 +14,7 @@ import { Action2, registerAction2 } from '../../../../platform/actions/common/ac
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+import { IChecksumService } from '../../../../platform/checksum/common/checksumService.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
@@ -249,6 +250,7 @@ let openPage: { readonly input: WebviewInput; readonly search: (search: IZenodoS
 async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch | undefined): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const fileService = accessor.get(IFileService);
+	const checksumService = accessor.get(IChecksumService);
 	const editorService = accessor.get(IEditorService);
 	const commandService = accessor.get(ICommandService);
 	const openerService = accessor.get(IOpenerService);
@@ -402,7 +404,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 					title: record.metadata.title,
 				};
 				for (const file of recordFiles.filter(candidate => /\.(?:mlmodel|safetensors)$/i.test(candidate.key))) {
-					if (await keepModelFile(fileService, commandService, joinPath(folderOf(record), file.key), Date.now(), origin)) {
+					if (await keepModelFile(fileService, commandService, checksumService, joinPath(folderOf(record), file.key), Date.now(), origin)) {
 						kept++;
 					}
 				}
