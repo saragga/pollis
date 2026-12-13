@@ -1875,7 +1875,7 @@ code = '''
 views = ["Without Language Context" => predictions];
 {{?languageContext=lexicon|both}}push!(views, "Lexicon" => lexicon_view);
 {{?languageContext=characterModel|both}}push!(views, language_model.name => model_view);
-show_view_differences(pages, views)
+{{?languageContext!=none}}show_view_differences(pages, views)
 {{?benchmark=yes}}show_rates(system_rates([name => view_readings(pages, view) for (name, view) in views], truth))  # each against the benchmark
 '''
 
