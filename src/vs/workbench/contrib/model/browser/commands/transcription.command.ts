@@ -4,10 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { basename, isAbsolute } from '../../../../../base/common/path.js';
+import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
+import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
+import { findPollisCabinet, pollisCabinetFolderPath } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { ATR_MODELS_COMMAND_ID, IAtrModelRecord, PORTED_MODELS } from '../../../compose/common/askPollis.js';
 import { IModelInputOption, IModelStep, IScaffoldPanelData } from '../common/model.types.js';
 import { IScaffoldPanel, openScaffoldWebview } from './scaffold.command.js';
@@ -30,22 +34,82 @@ export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
 /** The radio input of each task whose choices are the ported models of that task: Step 3.1's and Step 4.1's. */
 const MODEL_INPUTS: Readonly<Record<string, IAtrModelRecord['model_type']>> = { segmenter: 'segmentation', recogniser: 'recognition' };
 
+/** The radio input of Step 5.2, the language model of characters that reads with the recognition model. */
+const CHARACTER_MODEL_INPUT = 'characterModel';
+
+/** The folder of models/atr in the Pollis Cabinet where Fine-Tune a Character Language Model saves its models, each an ARPA file and its description in JSON. */
+export const LANGUAGE_MODELS_FOLDER = 'language-models';
+
 /**
  * Open Transcription with the choices of Steps 3.1 and 4.1 made from PollisATR: of the models of each task marked
  * `ported`, the published ones the panel's TOML has a choice for, then those Seshat.jl fine-tuned whose file is on this
- * computer, then Load. Without PollisATR, the choices of the TOML.
+ * computer, then Load. Without PollisATR, the choices of the TOML. Step 5.2 offers, before Load, the language models
+ * of characters made in Fine-Tune a Character Language Model.
  */
 export function openTranscription(accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>): Promise<void> {
-	return openWithPortedModels(accessor, TRANSCRIPTION_PANEL, getTranscriptionHtml, MODEL_INPUTS, inputs);
+	const contextService = accessor.get(IWorkspaceContextService);
+	const fileService = accessor.get(IFileService);
+	const configurationService = accessor.get(IConfigurationService);
+	return openWithPortedModels(accessor, TRANSCRIPTION_PANEL, getTranscriptionHtml, MODEL_INPUTS, inputs, async data => {
+		const own = await ownLanguageModels(contextService, fileService, configurationService);
+		return withChoicesBeforeLoad(data, CHARACTER_MODEL_INPUT, own);
+	});
+}
+
+/**
+ * The language models of characters in models/atr/language-models of the Pollis Cabinet, as Seshat.jl's
+ * save_language_model writes them: each an ARPA file and a JSON file beside it with its name and the file's name.
+ */
+export async function ownLanguageModels(contextService: IWorkspaceContextService, fileService: IFileService, configurationService: IConfigurationService): Promise<IModelInputOption[]> {
+	const cabinet = await findPollisCabinet(contextService, fileService, configurationService);
+	if (!cabinet) {
+		return [];
+	}
+	const folder = joinPath(await pollisCabinetFolderPath(fileService, cabinet, 'models'), 'atr', LANGUAGE_MODELS_FOLDER);
+	const children = await fileService.resolve(folder).then(stat => stat.children ?? [], () => []);
+	const options = await Promise.all(children.filter(child => child.isFile && child.name.endsWith('.json')).map(async child => {
+		try {
+			const description: { readonly name?: unknown; readonly file?: unknown } = JSON.parse((await fileService.readFile(child.resource)).value.toString());
+			const file = joinPath(folder, typeof description.file === 'string' ? basename(description.file) : child.name.replace(/\.json$/, '.arpa'));
+			if (!await fileService.exists(file)) {
+				return undefined;
+			}
+			const label = typeof description.name === 'string' && description.name ? description.name : basename(file.fsPath);
+			return { value: file.fsPath, label };
+		} catch {
+			return undefined;
+		}
+	}));
+	return options.filter((option): option is IModelInputOption => !!option).sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** The panel's data with the radio input `id` offering `options` after the TOML's choices and before Load. */
+export function withChoicesBeforeLoad(data: IScaffoldPanelData, id: string, options: readonly IModelInputOption[]): IScaffoldPanelData {
+	if (!options.length) {
+		return data;
+	}
+	const step = (s: IModelStep): IModelStep => ({
+		...s,
+		inputs: s.inputs?.map(input => {
+			if (input.id !== id || !input.options) {
+				return input;
+			}
+			const load = input.options.filter(option => option.value === 'own');
+			return { ...input, options: [...input.options.filter(option => option.value !== 'own'), ...options, ...load] };
+		}),
+		substeps: s.substeps?.map(step),
+	});
+	return { ...data, steps: data.steps?.map(step) };
 }
 
 /**
  * Open `panel` with the choices of its radio inputs of `modelInputs` (an input's id, the task of its models) made from
- * PollisATR, as Transcription's ([`openTranscription`]): its page made by `html` from its data so changed, with some
- * inputs set, by their ids, when given.
+ * PollisATR, as Transcription's ([`openTranscription`]): its page made by `html` from its data so changed, and then
+ * by `prepare` when given, with some inputs set, by their ids, when given.
  */
 export async function openWithPortedModels(accessor: ServicesAccessor, panel: IScaffoldPanel, html: (data: IScaffoldPanelData) => string,
-	modelInputs: Readonly<Record<string, IAtrModelRecord['model_type']>>, inputs?: Readonly<Record<string, string>>): Promise<void> {
+	modelInputs: Readonly<Record<string, IAtrModelRecord['model_type']>>, inputs?: Readonly<Record<string, string>>,
+	prepare?: (data: IScaffoldPanelData) => Promise<IScaffoldPanelData>): Promise<void> {
 	// Read while the command that opens the panel runs, before the choices are read from PollisATR
 	const environments = panel.environments ?? runningPanelEnvironments(panel.title);
 	const commandService = accessor.get(ICommandService);
@@ -55,7 +119,8 @@ export async function openWithPortedModels(accessor: ServicesAccessor, panel: IS
 	await Promise.all(Object.entries(modelInputs).map(async ([input, task]) => {
 		choices[input] = await portedChoices(commandService, fileService, task);
 	}));
-	const data = withModelChoices(panel.data, choices);
+	const chosen = withModelChoices(panel.data, choices);
+	const data = prepare ? await prepare(chosen) : chosen;
 	const opened: IScaffoldPanel = { ...panel, data, html: () => html(data), environments };
 	instantiationService.invokeFunction(opener => openScaffoldWebview(opener, opened, undefined, inputs));
 }

@@ -73,6 +73,7 @@ import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { COMPARE_ATR_SYSTEMS_COMMAND_ID, COMPARE_ATR_SYSTEMS_PANEL } from '../../model/browser/commands/compareAtrSystems.command.js';
 import { FINE_TUNE_LAYOUT_COMMAND_ID, openFineTuneLayout } from '../../model/browser/commands/fineTuneLayout.command.js';
+import { FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, openFineTuneCharacterModel } from '../../model/browser/commands/fineTuneCharacterModel.command.js';
 import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
@@ -147,6 +148,7 @@ CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAc
 CommandsRegistry.registerCommand(COMPARE_ATR_SYSTEMS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPARE_ATR_SYSTEMS_PANEL));
 CommandsRegistry.registerCommand(FINE_TUNE_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTune(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneLayout(accessor, inputs));
+CommandsRegistry.registerCommand(FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneCharacterModel(accessor, inputs));
 CommandsRegistry.registerCommand(WRDS_PAGE_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WRDS_PANEL));
 
 CommandsRegistry.registerCommand(NOD_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, NOD_PANEL));
@@ -1051,8 +1053,9 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 
 // Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
 // line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml); a line
-// detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), and a
-// reading model trained further on transcribed pages (the Time Arrow panel fineTune.toml); and the models on this computer
+// detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), a
+// reading model trained further on transcribed pages (the Time Arrow panel fineTune.toml), and a language model of
+// characters made or fine-tuned from texts (the Time Arrow panel fineTuneCharacterModel.toml); and the models on this computer
 // (atrModelsPage.ts), the corpora models of automatic transcription are trained and tested on (trainingCorporaPage.ts) and
 // the benchmarks they are scored on, with their leaderboards (atrBenchmarksPage.ts), and famous documents to transcribe,
 // with what those models read on them (famousDocumentsPage.ts)
@@ -1090,6 +1093,12 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '2_fineTune',
 	command: { id: FINE_TUNE_COMMAND_ID, title: localize('showExplore.fineTuneModel', "Fine-Tune a Recognition Model...") },
 	order: 2,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '2_fineTune',
+	command: { id: FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, title: localize('showExplore.fineTuneCharacterModel', "Fine-Tune a Character Language Model...") },
+	order: 3,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {

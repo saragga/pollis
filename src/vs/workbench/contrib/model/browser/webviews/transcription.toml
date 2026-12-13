@@ -1,8 +1,9 @@
 # Transcription Webview Configuration
-# A Time Arrow panel of Explore, in five steps in three parts: Datasets (the document, its benchmark and character set),
+# A Time Arrow panel of Explore, in seven steps in three parts: Datasets (the document, its benchmark and character set),
 # Transcription (the layout phase, chosen with a layout model, then the segmentation and recognition phases, each with its
-# model, architecture, rules, weights, metadata, checks and run) and Validation (against the benchmark). Its Next Steps
-# open Compare ATR Systems and the two Fine-Tune panels.
+# model, architecture, rules, weights, metadata, checks and run, the optional language context phase, a lexicon or a
+# language model of characters, and the transcription saved) and Validation (against the benchmark). Its Next Steps
+# open Compare ATR Systems and the three Fine-Tune panels.
 # The Training Corpora page (trainingCorporaPage.ts), the ATR Benchmarks page (atrBenchmarksPage.ts) and the Famous
 # Documents page (famousDocumentsPage.ts) share its Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
@@ -15,16 +16,16 @@ viewType = "pollis.transcription"
 pageCommand = "pollis.transcription"
 style = "timeArrow"
 flowchart = true
-intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line; a layout analysis model can first find the regions of each page, to put the lines in their order. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 5.3, 5.4, 5.6 and 5.8, which run only when you run them or with Run, at the top, when their step is chosen, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
+intro = "Transcription turns photographs of manuscript pages into text. It works in two stages: one model finds the lines of writing on each page, and a second model reads each line; a layout analysis model can first find the regions of each page, to put the lines in their order. A lexicon of the document's words or a language model of characters can then correct what was read. You can then compare what it read with a transcription benchmark, to count its mistakes. Each step runs its code in the Julia REPL with the package `Seshat.jl`, and first runs any earlier step that has not run yet, except Steps 7.3, 7.4, 7.6 and 7.8, which run only when you run them or with Run, at the top, when their step is chosen, and Document Character Set (Step 1.3) while it has neither the benchmark nor characters you typed."
 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.49"
+minimum = "0.1.56"
 
 # Save Timings, at the bottom right of the flowchart: the table in the reports folder of the Pollis Cabinet that each click adds a row to, and
 # the Julia code giving its columns before Julia's version, its threads, the matrix library, the processor and the times
-# of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Step 5 when it has run
+# of the sub-steps: the document, Seshat.jl's version, the models, and the error rates of Step 7 when it has run
 [timings]
 file = "transcription_timings.csv"
 code = '''
@@ -256,7 +257,7 @@ key = "Whi2026a"
 id = "document"
 part = "Datasets"
 title = "Document"
-intro = "The pages to read, what is known of them, and a transcription benchmark of them, when there is one. Whether there is one decides much of what follows: with a benchmark, the text read can be measured against it (Step 5), and it is what fine-tuning a model on such pages needs."
+intro = "The pages to read, what is known of them, and a transcription benchmark of them, when there is one. Whether there is one decides much of what follows: with a benchmark, the text read can be measured against it (Step 7), and it is what fine-tuning a model on such pages needs."
 
 [[steps.badges]]
 label = "With Benchmark"
@@ -270,16 +271,16 @@ when = "benchmark=no"
 id = "benchmark"
 label = "Transcription Benchmark"
 kind = "radio"
-tooltip = "The transcription the text read is measured against: an authoritative transcription, checked and taken as correct however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives, or another system's reading. With one, Step 1.2 takes it, Step 5 measures the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
+tooltip = "The transcription the text read is measured against: an authoritative transcription, checked and taken as correct however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives, or another system's reading. With one, Step 1.2 takes it, Step 7 measures the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
 default = "yes"
 
 [[steps.inputs.options]]
 value = "yes"
-label = "The pages have a transcription benchmark: Step 1.2 takes it, and Step 5 measures the text read against it"
+label = "The pages have a transcription benchmark: Step 1.2 takes it, and Step 7 measures the text read against it"
 
 [[steps.inputs.options]]
 value = "no"
-label = "The pages have none: Steps 1.2 and 5 are left out"
+label = "The pages have none: Steps 1.2 and 7 are left out"
 
 [[steps.substeps]]
 id = "images"
@@ -303,7 +304,7 @@ document_licence = licence_name("{{licence}}"; other = raw"{{licenceOther}}");
 document_description = Dict{String, Any}("source" => raw"{{imageSource}}", "licence" => document_licence,
 	"link" => raw"{{sourceLink}}", "language" => "{{language}}",  # its ISO 639 code
 	"script" => "{{script}}", "period" => raw"{{period}}", "material" => "{{material}}", "direction" => text_direction, "pages" => basename.(image_files));
-{{?benchmark=no}}truth = nothing;  # no transcription benchmark: Steps 1.2 and 5 are left out
+{{?benchmark=no}}truth = nothing;  # no transcription benchmark: Steps 1.2 and 7 are left out
 write_description(joinpath(document_folder, "document.toml"), document_description);
 println("Source: ", document_description["source"], " (", document_licence, ")")
 '''
@@ -648,7 +649,7 @@ label = "Not Known"
 id = "benchmark"
 title = "Transcription Benchmark"
 when = "benchmark=yes"
-intro = "The transcription the text read is measured against, an authoritative transcription or another system's reading, however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 4.7 can read its lines, and Step 5 measures the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
+intro = "The transcription the text read is measured against, an authoritative transcription or another system's reading, however it was made, with who made it, where it was published, how it was transcribed, its licence, and the article that describes it, when there is one: ALTO or PAGE files, which also give the lines, or text files named after the page images. Its code reads which of these formats the files are in. Step 1.3 can count its characters, Step 4.7 can read its lines, and Step 7 measures the text read against it. Pages are matched by the names of their images. How it was transcribed matters: a reading is measured against the benchmark's own way of writing abbreviations and spelling."
 code = '''
 benchmark_kind = transcription_kind("{{benchmarkKind}}");  # what the benchmark keeps of the text
 benchmark_licence = licence_name("{{benchmarkLicence}}"; other = raw"{{benchmarkLicenceOther}}");
@@ -1319,7 +1320,7 @@ intro = "The model that reads each line: what it is, what it takes and gives, it
 [[steps.substeps]]
 id = "recognitionModel"
 title = "Model"
-intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, TRIDIS v2, TrOCR Medieval Base, Tesseract's models of tessdata_best, each named after its language or script, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, TRIDIS v2 against those of Transformers, TrOCR Medieval Base against the authoritative transcription of a line, Tesseract's models against those of Tesseract, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium] and PP-OCRv6_medium_rec have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs. TRIDIS v2 and TrOCR Medieval Base, TrOCR models, write pieces of words rather than characters, at no known place on the line: Steps 4.2, 4.3, 4.6 and 4.9 are left out for them."
+intro = "The model that reads the lines: one of the recognition models `Seshat.jl` ports to Julia, the Default Recognition Model, CATMuS Medieval, PP-OCRv6 [Medium], CATMuS-Print [Large], NDLOCR-Lite, NDLkotenOCR-Lite, PP-OCRv6_medium_rec, TRIDIS v2, TrOCR Medieval Base, Teklia's PyLaia models Himanis / HOME-Alcar, NewsEye Austrian and CASIA-HWDB2, Tesseract's models of tessdata_best, each named after its language or script, and those fine-tuned from them, as PollisATR lists them, or a model file loaded from this computer. A model `Seshat.jl` ports to Julia has been checked against Kraken's results, NDLOCR-Lite and NDLkotenOCR-Lite against those of ONNX Runtime, PP-OCRv6_medium_rec against those of PaddleOCR, TRIDIS v2 against those of Transformers, TrOCR Medieval Base against the authoritative transcription of a line, the PyLaia models against those of PyLaia, Tesseract's models against those of Tesseract, so Steps 4.2 and 4.3 only describe it and may be skipped; a model loaded with Load has not, so they run before Step 4.4, to check that `Seshat.jl` can run its layers. PP-OCRv6 [Medium], PP-OCRv6_medium_rec and the PyLaia models have no VGSL code, so Step 4.2 is left out for them; NDLOCR-Lite and NDLkotenOCR-Lite have none either, their networks being ONNX files, so their Step 4.2 shows the operators of their graphs. TRIDIS v2 and TrOCR Medieval Base, TrOCR models, write pieces of words rather than characters, at no known place on the line: Steps 4.2, 4.3, 4.6 and 6.1 are left out for them, and Step 5, as they are not read with CTC."
 code = '''
 {{?recogniser=catmus}}recogniser_file, recogniser_name = model_path(:catmus_medieval), "CATMuS Medieval 1.6.2";  # installed with Seshat.jl (16 MB)
 {{?recogniser=ppocr}}recogniser_file, recogniser_name = model_path(:ppocr_medium), "PP-OCRv6 [Medium]";  # installed with Seshat.jl (64 MB)
@@ -1329,12 +1330,15 @@ code = '''
 {{?recogniser=paddleocr}}recogniser_file, recogniser_name = model_path(:pp_ocrv6_medium_rec), "PP-OCRv6_medium_rec";  # its folder, installed with Seshat.jl (77 MB)
 {{?recogniser=tridis}}recogniser_file, recogniser_name = model_path(:tridis_v2), "TRIDIS v2";  # its folder, downloaded the first time (2.3 GB), then kept
 {{?recogniser=trocrMedieval}}recogniser_file, recogniser_name = model_path(:trocr_medieval_base), "TrOCR Medieval Base";  # its folder, downloaded the first time (1.3 GB), then kept
+{{?recogniser=himanis}}recogniser_file, recogniser_name = model_path(:himanis), "Himanis / HOME-Alcar";  # its folder, downloaded the first time (47 MB, with its two language models), then kept
+{{?recogniser=newseye}}recogniser_file, recogniser_name = model_path(:newseye_austrian), "NewsEye Austrian";  # its folder, downloaded the first time (46 MB, with its language model), then kept
+{{?recogniser=casia}}recogniser_file, recogniser_name = model_path(:casia_hwdb2), "CASIA-HWDB2";  # its folder, downloaded the first time (53 MB, with its language model), then kept
 {{?recogniser=tesseract}}recogniser_file, recogniser_name = tesseract_path("{{tesseractLanguage}}"), "Tesseract {{tesseractLanguage}}";  # its .traineddata file, installed with Seshat.jl for lat and eng, downloaded the first time for the others, then kept
 {{?recogniser=own}}{{?modelFile=@default}}error("Load: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniser=own}}recogniser_file = expanduser(raw"{{modelFile}}");
 {{?recogniser=own}}recogniser_name = basename(recogniser_file);
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|tesseract|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
-{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|tesseract|own}}recogniser_name = basename(recogniser_file);
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia|tesseract|own}}recogniser_file = expanduser(raw"{{recogniser}}");  # a model fine-tuned by Seshat.jl
+{{?recogniser!=catmus|ppocr|catmusPrint|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia|tesseract|own}}recogniser_name = basename(recogniser_file);
 recogniser_specification = model_specification(recogniser_file);  # read from the file, without loading its weights
 println(recogniser_name, ": a ", recogniser_specification.task, " model (", recogniser_specification.architecture, "), in ", basename(recogniser_file))
 '''
@@ -1343,7 +1347,7 @@ println(recogniser_name, ": a ", recogniser_specification.task, " model (", reco
 id = "recogniser"
 label = "Recognition Model"
 kind = "radio"
-tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB); TRIDIS v2, a TrOCR model of medieval manuscripts in Latin, Old French, Middle High German and Spanish, which writes pieces of words and takes several seconds a line (2.3 GB, downloaded the first time); TrOCR Medieval Base, Medieval Data's TrOCR model of medieval manuscripts in Latin, French and Spanish, trained on CATMuS Medieval, which writes pieces of words and keeps their abbreviations (1.3 GB, downloaded the first time); Tesseract, the models of tessdata_best, Tesseract's own, run in Julia, one for each language or script, named as Tesseract names it in the Language box (grc, Ancient Greek; ell, Modern Greek; lat, Latin; script/Greek, every language written in Greek letters), those of Latin and English installed with Seshat.jl and the others downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
+tooltip = "The recognition models Seshat.jl ports to Julia, as PollisATR lists them: the Default Recognition Model, CATMuS Medieval 1.6.2, trained on lines from more than 200 medieval manuscripts (16 MB); PP-OCRv6 [Medium], the model Kraken reads with by default, trained on manuscripts and print in 44 languages (64 MB); CATMuS-Print [Large], trained on printed books of the 16th to the 21st century in 8 languages (23 MB); NDLOCR-Lite, the National Diet Library's three PARSeq networks for Japanese, of 30, 50 and 100 characters at most, which read a line together, written across or down the page (117 MB); NDLkotenOCR-Lite, the National Diet Library's PARSeq network for classical books of Japan and China, of 100 characters at most, which reads a line down the page turned a quarter to the left (42 MB); PP-OCRv6_medium_rec, PaddlePaddle's recognition model of PP-OCRv6, of 18,709 characters, for Chinese, Japanese and English, which reads each line PP-OCRv6_medium_det finds straightened from its four corners (77 MB); TRIDIS v2, a TrOCR model of medieval manuscripts in Latin, Old French, Middle High German and Spanish, which writes pieces of words and takes several seconds a line (2.3 GB, downloaded the first time); TrOCR Medieval Base, Medieval Data's TrOCR model of medieval manuscripts in Latin, French and Spanish, trained on CATMuS Medieval, which writes pieces of words and keeps their abbreviations (1.3 GB, downloaded the first time); Himanis / HOME-Alcar, Teklia's PyLaia model of medieval manuscripts in Latin and French, trained on Himanis and HOME-Alcar, with the language models of characters of both (47 MB, downloaded the first time); NewsEye Austrian, Teklia's PyLaia model of Austrian newspapers of the 19th century printed in Fraktur, with a language model of characters Seshat.jl estimated (46 MB, downloaded the first time); CASIA-HWDB2, Teklia's PyLaia model of modern Chinese handwriting, with its language model of characters (53 MB, downloaded the first time); Tesseract, the models of tessdata_best, Tesseract's own, run in Julia, one for each language or script, named as Tesseract names it in the Language box (grc, Ancient Greek; ell, Modern Greek; lat, Latin; script/Greek, every language written in Greek letters), those of Latin and English installed with Seshat.jl and the others downloaded the first time; and the models fine-tuned from them. Load: a model file on this computer, a .safetensors file, or a .mlmodel file, the format in which the models Kraken runs are published; Search Zenodo... finds more to download."
 default = "catmus"
 
 [[steps.substeps.inputs.options]]
@@ -1387,6 +1391,21 @@ label = "TrOCR Medieval Base"
 cite = "LLCCL...2023a"
 
 [[steps.substeps.inputs.options]]
+value = "himanis"
+label = "Himanis / HOME-Alcar"
+cite = "TSGBA...2024a"
+
+[[steps.substeps.inputs.options]]
+value = "newseye"
+label = "NewsEye Austrian"
+cite = "TSGBA...2024a"
+
+[[steps.substeps.inputs.options]]
+value = "casia"
+label = "CASIA-HWDB2"
+cite = "TSGBA...2024a"
+
+[[steps.substeps.inputs.options]]
 value = "tesseract"
 label = "Tesseract"
 cite = "Smi2007a"
@@ -1426,7 +1445,7 @@ title = "Computation Graph (Architecture): VGSL"
 optional = true
 optionalNote = "A model Seshat.jl ports to Julia has been checked against Kraken's results: this step only describes it. Before Step 4.4, it runs only for a model loaded with Load."
 runWhen = ["recogniser=own"]
-when = "recogniser!=ppocr|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval"
+when = "recogniser!=ppocr|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia"
 intro = "The layers of the model, described by a short code called VGSL and read from its file. You can also type a VGSL code of your own and click OK to see the layers it describes. For a model loaded with Load, this step runs before Step 4.4: if `Seshat.jl` cannot run one of its layers, the model cannot be loaded. For a model `Seshat.jl` ports to Julia, it only describes the layers."
 code = '''
 show_layers(recogniser_specification)  # its VGSL specification, then each layer with what it computes
@@ -1454,7 +1473,7 @@ okRuns = true
 tooltip = "A short code describing the network, as above. Left empty, the code stored in the model file you imported. OK runs this step and draws the layers."
 default = ""
 placeholder = "Left empty, the VGSL of the model file"
-when = "recogniser!=catmus|ppocr|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval"
+when = "recogniser!=catmus|ppocr|ndlocr|ndlkoten|paddleocr|tridis|trocrMedieval|himanis|newseye|casia"
 
 [[steps.substeps.views]]
 kind = "architecture"
@@ -1508,7 +1527,8 @@ code = '''
 {{?recogniserWeights=own}}{{?recogniserWeightsFile=@default}}error("Import: write the path of a recognition model file, a .safetensors or .mlmodel file, or choose it")
 {{?recogniserWeights=own}}recogniser_weights = expanduser(raw"{{recogniserWeightsFile}}");  # such as a model fine-tuned from CATMuS Medieval
 {{?recogniserWeights=own}}recogniser_weights_name = basename(recogniser_weights);
-model = load_model(recogniser_weights);
+{{?recogniser!=casia}}model = load_model(recogniser_weights);
+{{?recogniser=casia}}model = load_pylaia(recogniser_weights; height = 128);  # it takes lines of any height, and was trained on lines 128 pixels high
 # The model's description, with its tensors (shown under this code) and its row of the table of models (Step 4.5)
 write_model_summary(joinpath(document_folder, "recognition.weights.json"), model; name = recogniser_weights_name, source = recogniser_weights);
 model_tensors = weight_tensors(model);
@@ -1566,7 +1586,7 @@ empty = "The model's row shows here once Step 4.4 has loaded its weights."
 id = "recognitionChecks"
 title = "Check the Weights"
 when = "recogniser!=tridis|trocrMedieval"
-intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 4.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 4.1 describes, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq's architecture implies for each of their networks, tensor by tensor, and for Tesseract the shapes its VGSL specification implies, weight matrix by weight matrix. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
+intro = "Three tests, each in its own box under the code, for every model. A: do the weights fit the network? For a model loaded with Load, the layers of Step 4.2; for a model `Seshat.jl` ports to Julia, the network its file of Step 4.1 describes, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq's architecture implies for each of their networks, tensor by tensor, for the PyLaia models the network their file `model` describes, tensor by tensor, and for Tesseract the shapes its VGSL specification implies, weight matrix by weight matrix. B: is the file of the weights sound? The model's list of characters must give exactly one character to each of its outputs. C: does the model character set hold every character of the document character set (Step 1.3)? A character it does not hold can never be written. C is made only when Step 1.3 has been run."
 code = '''
 # A: do the weights fit the network? The layers of Step 4.2 for a model loaded with Load, those of the file of Step 4.1
 # for a model Seshat.jl ports to Julia, for PP-OCRv6 [Medium] and PP-OCRv6_medium_rec the network of its size, and for NDLOCR-Lite and NDLkotenOCR-Lite the shapes PARSeq implies. (They fit when both come from the same file.)
@@ -1574,8 +1594,8 @@ code = '''
 # C: does the model character set hold every character of the document character set (Step 1.3)? One it lacks is never written.
 # C is left out when Step 1.3, which is optional, has not been run.
 {{?recogniser=own}}model_checks = check_model(model, recogniser_vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
-{{?recogniser!=own|ppocr|ndlocr|ndlkoten|paddleocr|tesseract}}model_checks = check_model(model, recogniser_specification.vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
-{{?recogniser=ppocr|ndlocr|ndlkoten|paddleocr|tesseract}}model_checks = check_model(model; text = alphabet_text, source = recogniser_weights);
+{{?recogniser!=own|ppocr|ndlocr|ndlkoten|paddleocr|himanis|newseye|casia|tesseract}}model_checks = check_model(model, recogniser_specification.vgsl; text = alphabet_text, source = recogniser_weights, architecture = recogniser_file);
+{{?recogniser=ppocr|ndlocr|ndlkoten|paddleocr|himanis|newseye|casia|tesseract}}model_checks = check_model(model; text = alphabet_text, source = recogniser_weights);
 show_checks(model_checks)
 # The tests, shown under this code
 write_model_summary(joinpath(document_folder, "recognition.model.json"), model;
@@ -1657,10 +1677,233 @@ empty = "The lines of the benchmark show here, drawn on the page, once this step
 [[steps.substeps]]
 id = "read"
 title = "Run the Model"
-intro = "The model reads every line of each page. The work is shared among the processor cores Julia may use."
+intro = "The model reads every line of each page. The work is shared among the processor cores Julia may use. A model trained with CTC, as all but NDLOCR-Lite, NDLkotenOCR-Lite, the TrOCR models and Tesseract are, keeps the outputs of its network for each line, from which Step 5 decodes the text again with a language context, without reading the pages again; the text of this step is the view without language context."
 code = '''
-predictions = recognise_pages(model, pages; base_direction);  # each page's lines, read on Julia's threads
+# A model trained with CTC: the outputs of its network for each line of each page, kept for Step 5, and the text decoded
+# from them without language context; any other model: the text of each line. Each page's lines read on Julia's threads
+line_outputs = ctc_trained(model) ? read_pages_outputs(model, pages; base_direction) : nothing;
+predictions = line_outputs === nothing ? recognise_pages(model, pages; base_direction) : recognise.(line_outputs);
+language_context = "none";  # Step 5.4 chooses another view
 '''
+
+[[steps]]
+id = "languageContext"
+title = "Language Context Phase"
+when = "recogniser!=ndlocr|ndlkoten|tridis|trocrMedieval|tesseract"
+chosenWhen = "languageContext!=none"
+intro = "The text read again with a language context: from the outputs of the network that Step 4.8 kept for each line, without reading the pages again, a beam search goes along each line and adds to the network's probability of each character that of a lexicon, a list of words its reading prefers, or of a language model of characters, the probability of each character after those before it, step by step, so that the two decide the text together. Each is a view of the same reading: Step 5.3 sets them side by side, and Step 5.4 chooses the one Step 6 saves. A model trained without CTC (NDLOCR-Lite, NDLkotenOCR-Lite, the TrOCR models) has no such outputs, and Tesseract reads with its own lexicons, so the step is left out for them. Without a language context, Run leaves the step out and Step 6 saves the text of Step 4.8."
+cite = "TSGBA...2024a"
+
+[[steps.badges]]
+label = "Lexicon"
+when = "languageContext=lexicon"
+
+[[steps.badges]]
+label = "Character Language Model"
+when = "languageContext=characterModel"
+
+[[steps.badges]]
+label = "Lexicon and Character Language Model"
+when = "languageContext=both"
+
+[[steps.badges]]
+label = "No Language Context"
+when = "languageContext=none"
+
+[[steps.inputs]]
+id = "languageContext"
+label = "Language Context"
+kind = "radio"
+tooltip = "None: the text of Step 4.8, as the network reads it, and this step's sub-steps are left out. Lexicon: a list of words of your own, each read in preference to a near reading outside it (Step 5.1). Character Language Model: the probability of each character after the five before it, from the text it was estimated from (Step 5.2), the model's own or one made in Fine-Tune a Character Language Model. Both: the two views, each beside the text without language context (Step 5.3)."
+default = "none"
+
+[[steps.inputs.options]]
+value = "none"
+label = "None: the text as the network reads it"
+
+[[steps.inputs.options]]
+value = "lexicon"
+label = "Lexicon"
+
+[[steps.inputs.options]]
+value = "characterModel"
+label = "Character Language Model"
+cite = "TSGBA...2024a"
+
+[[steps.inputs.options]]
+value = "both"
+label = "Both, Each a View of Its Own"
+
+[[steps.substeps]]
+id = "lexiconView"
+title = "Lexicon"
+when = "languageContext=lexicon|both"
+runAllAlways = true
+intro = "A list of words, one to a line, as Tesseract's `--user-words` takes it: the words of an edition of texts of the period, or of the authoritative transcriptions of a collection, written as the model writes them. The beam search prefers a reading of a word in the list to a near reading outside it, a word outside it counted Ratio times, as Tesseract counts it (2.25); a word read right that the list lacks, an abbreviation or a spelling of the time, is penalised all the same."
+code = '''
+{{?lexiconFile=@default}}error("Lexicon: write the path of a file of words, one to a line, or choose it")
+line_outputs === nothing && error("{{recogniser}} is not read with CTC, so it keeps no outputs to decode again.")
+lexicon = Lexicon(expanduser(raw"{{lexiconFile}}"));  # its words, one to a line
+lexicon_view = [apply_lexicon(outputs, lexicon; ratio = {{lexiconRatio}}) for outputs in line_outputs];  # each page's lines, read with it
+println(lexicon, ": ", sum(count(((a, b),) -> a.text != b.text, zip(v, p)) for (v, p) in zip(lexicon_view, predictions)), " lines changed")
+'''
+
+[[steps.substeps.inputs]]
+id = "lexiconFile"
+label = "Word List"
+tooltip = "A text file of words, one to a line, written in the conventions and Unicode form of the model's transcriptions. The grey name in the box is only an example."
+default = ""
+placeholder = "latin_words.txt"
+chooseLabel = "Choose a Word List..."
+fileTypes = ["txt"]
+
+[[steps.substeps.inputs]]
+id = "lexiconRatio"
+label = "Ratio"
+tooltip = "How many times a word outside the list is counted: 1 does not prefer the list; Tesseract's 2.25 by default; more prefers it more."
+default = "2.25"
+
+[[steps.substeps]]
+id = "characterModelView"
+title = "Character Language Model"
+when = "languageContext=characterModel|both"
+runAllAlways = true
+intro = "A language model of characters, n-grams estimated from text: the language models published with the model of Step 4.1, or one made in Fine-Tune a Character Language Model, from transcribed pages or text files, new or fine-tuned from another, or an ARPA file of your own. The beam search adds, at each character it reads, Weight times the logarithm of its probability after the characters before it, and Bonus, which keeps short readings from being preferred. The weight and the bonus are in no file of a model: left empty, those measured for the model, as 0.5 and 1 for NewsEye Austrian 6-Gram, else PyLaia's, 1 and 0."
+code = '''
+{{?characterModel=own}}{{?characterModelFile=@default}}error("Load: write the path of a language model in the ARPA format, or choose it")
+line_outputs === nothing && error("{{recogniser}} is not read with CTC, so it keeps no outputs to decode again.")
+{{?characterModel=himanis}}language_model = CharacterLanguageModel(model_path(:himanis_language_model); name = "Himanis 6-Gram");  # downloaded with the model
+{{?characterModel=homeAlcar}}language_model = CharacterLanguageModel(model_path(:home_alcar_language_model); name = "HOME-Alcar 6-Gram");
+{{?characterModel=casia}}language_model = CharacterLanguageModel(model_path(:casia_hwdb2_language_model); name = "CASIA-HWDB2 6-Gram");
+{{?characterModel=newseye}}language_model = CharacterLanguageModel(model_path(:newseye_austrian_language_model); name = "NewsEye Austrian 6-Gram");  # estimated by Seshat.jl
+{{?characterModel=own}}language_model = CharacterLanguageModel(expanduser(raw"{{characterModelFile}}"));
+{{?characterModel!=himanis|homeAlcar|casia|newseye|own}}language_model = CharacterLanguageModel(expanduser(raw"{{characterModel}}"); name = first(splitext(basename(raw"{{characterModel}}"))));  # made in Fine-Tune a Character Language Model
+# The weight and the bonus: those typed, else those measured for the model, else PyLaia's
+language_weight, language_bonus = 1.0, 0.0;
+{{?characterModel=newseye}}language_weight, language_bonus = 0.5, 1.0;  # measured by Seshat.jl on the 4,379 validation lines of Teklia/NewsEye-Austrian-line
+{{?languageWeight!=@default}}language_weight = {{languageWeight}};
+{{?languageBonus!=@default}}language_bonus = {{languageBonus}};
+model_view = [apply_language_model(outputs, language_model; weight = language_weight, bonus = language_bonus) for outputs in line_outputs];
+println(language_model, ", weight ", language_weight, ", bonus ", language_bonus, ": ",
+	sum(count(((a, b),) -> a.text != b.text, zip(v, p)) for (v, p) in zip(model_view, predictions)), " lines changed")
+'''
+
+[[steps.substeps.inputs]]
+id = "characterModel"
+label = "Character Language Model"
+kind = "radio"
+tooltip = "The language models published with the model of Step 4.1: Himanis 6-Gram and HOME-Alcar 6-Gram, from the text of the training lines of Himanis and of HOME-Alcar, for Himanis / HOME-Alcar; CASIA-HWDB2 6-Gram for CASIA-HWDB2; NewsEye Austrian 6-Gram, which Seshat.jl estimated from the text of NewsEye Austrian's training lines; then those made in Fine-Tune a Character Language Model, saved in models/atr/language-models of the Pollis Cabinet. Load: a language model of characters in the ARPA format, as KenLM and SRILM write them, not compressed."
+default = "himanis"
+
+[[steps.substeps.inputs.options]]
+value = "himanis"
+label = "Himanis 6-Gram"
+cite = "TSGBA...2024a"
+when = "recogniser=himanis"
+
+[[steps.substeps.inputs.options]]
+value = "homeAlcar"
+label = "HOME-Alcar 6-Gram"
+cite = "TSGBA...2024a"
+when = "recogniser=himanis"
+
+[[steps.substeps.inputs.options]]
+value = "casia"
+label = "CASIA-HWDB2 6-Gram"
+cite = "TSGBA...2024a"
+when = "recogniser=casia"
+
+[[steps.substeps.inputs.options]]
+value = "newseye"
+label = "NewsEye Austrian 6-Gram"
+when = "recogniser=newseye"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Load"
+input = "characterModelFile"
+
+[[steps.substeps.inputs]]
+id = "characterModelFile"
+label = "Language Model File"
+tooltip = "A language model of characters in the ARPA format, each token a character and <space> a space, not compressed. The grey name in the box is only an example."
+default = ""
+placeholder = "my_language_model.arpa"
+chooseLabel = "Choose a Language Model..."
+fileTypes = ["arpa"]
+when = "characterModel=own"
+
+[[steps.substeps.inputs.buttons]]
+label = "Fine-Tune a Character Language Model..."
+command = "pollis.fineTuneCharacterModel"
+tooltip = "Make a language model of characters from transcribed pages or text files, new or fine-tuned from another; Step 5.2 then offers it"
+
+[[steps.substeps.inputs]]
+id = "languageWeight"
+label = "Weight"
+tooltip = "How much the language model counts beside the network: the logarithm of its probability of each character is multiplied by it. Left empty, the weight measured for the model (0.5 for NewsEye Austrian 6-Gram), else 1, PyLaia's. Too high, it overrules the network where it reads right."
+default = ""
+placeholder = "As measured for the model, else 1"
+
+[[steps.substeps.inputs]]
+id = "languageBonus"
+label = "Bonus"
+tooltip = "Added for each character read, so that readings with fewer characters, each penalised by the language model, are not preferred. Left empty, the bonus measured for the model (1 for NewsEye Austrian 6-Gram), else 0, PyLaia's."
+default = ""
+placeholder = "As measured for the model, else 0"
+
+[[steps.substeps]]
+id = "compareViews"
+title = "Compare the Readings"
+intro = "The views of the reading side by side: the lines whose text differs, each with the text without language context and with each language context, and how many lines each changed. With a transcription benchmark (Step 1.2), the character and word error rates of each view over the pages it shares with it, so that the language context, its weight and its bonus can be judged before one is chosen."
+code = '''
+# The views: the text of Step 4.8, without language context, and those of Steps 5.1 and 5.2 that have run
+views = ["Without Language Context" => predictions];
+{{?languageContext=lexicon|both}}push!(views, "Lexicon" => lexicon_view);
+{{?languageContext=characterModel|both}}push!(views, language_model.name => model_view);
+show_view_differences(pages, views)
+{{?benchmark=yes}}show_rates(system_rates([name => view_readings(pages, view) for (name, view) in views], truth))  # each against the benchmark
+'''
+
+[[steps.substeps]]
+id = "chooseView"
+title = "Choose the Reading"
+intro = "The view that Step 6 saves, colours and analyses, and Step 7 measures against the benchmark."
+code = '''
+{{?chosenView=lexicon}}{{?languageContext=characterModel}}error("Step 5.1 has not made a view with a lexicon: choose Lexicon or Both in Language Context")
+{{?chosenView=characterModel}}{{?languageContext=lexicon}}error("Step 5.2 has not made a view with a language model: choose Character Language Model or Both in Language Context")
+{{?chosenView=lexicon}}predictions = lexicon_view;
+{{?chosenView=characterModel}}predictions = model_view;
+{{?chosenView=none}}predictions = recognise.(line_outputs);
+language_context = Dict("none" => "none", "lexicon" => "lexicon", "characterModel" => "character language model")["{{chosenView}}"];
+println("The reading chosen: ", Dict("none" => "without language context", "lexicon" => "with the lexicon", "characterModel" => "with the language model")["{{chosenView}}"])
+'''
+
+[[steps.substeps.inputs]]
+id = "chosenView"
+label = "Reading"
+kind = "radio"
+tooltip = "The view Step 6 saves: the text without language context (Step 4.8), with the lexicon (Step 5.1) or with the language model of characters (Step 5.2)."
+default = "characterModel"
+
+[[steps.substeps.inputs.options]]
+value = "characterModel"
+label = "With the Character Language Model"
+when = "languageContext=characterModel|both"
+
+[[steps.substeps.inputs.options]]
+value = "lexicon"
+label = "With the Lexicon"
+when = "languageContext=lexicon|both"
+
+[[steps.substeps.inputs.options]]
+value = "none"
+label = "Without Language Context"
+
+[[steps]]
+id = "transcription"
+title = "Transcription"
+intro = "The text read, as Step 4.8 read it or as Step 5.4 chose it: the words written in red ink, the text saved in the formats ticked, and three looks into it."
 
 [[steps.substeps]]
 id = "rubrication"
@@ -1704,7 +1947,8 @@ write_transcription(transcription_folder, document_name, pages, predictions; fil
 	tex = (; font = "Junicode-Regular.otf", supplement = "PollisMedievalSupplement-Regular.otf", supplement_characters = "\U107A5ᶞꞦ♡\uF1AC",
 		font_path = font_folder, fallback_font = "Junicode", right_to_left = base_direction === :R));
 {{?saveDescription=yes}}# The description of the document (Step 1) and of the reading
-{{?saveDescription=yes}}description = merge(document_description, Dict("lines" => "{{lines}}", "recognition_model" => recogniser_weights_name));
+{{?saveDescription=yes}}description = merge(document_description, Dict("lines" => "{{lines}}", "recognition_model" => recogniser_weights_name,
+{{?saveDescription=yes}}	"language_context" => language_context));
 {{?saveDescription=yes}}write_description(joinpath(transcription_folder, document_name * ".description.json"), description);
 '''
 
@@ -1857,10 +2101,10 @@ title = "Character and Word Error Rates: Segmentation and Recognition"
 intro = "Counts the mistakes of Steps 3 and 4 together: how many letters (or words) must be added, removed or changed to turn the text read into the benchmark, as a share of all its letters (or words). Lower is better. Given for each page and for all of them. An accent counts as a character of its own, and a line break as a space."
 code = '''
 show_error_rates(compared)  # each page, and all of them
-# For Step 5.3, each reading: its name, and what it read on each page; the benchmark of the pages compared in Step 5.1
+# For Step 7.3, each reading: its name, and what it read on each page; the benchmark of the pages compared in Step 7.1
 compared_read, compared_truth = compared_readings(compared);
 readings = ["Segmentation and recognition (Steps 3 and 4)" => compared_read];
-# The pages of the benchmark with their lines (ALTO or PAGE files), which Steps 5.3, 5.4, 5.6 and 5.8 read
+# The pages of the benchmark with their lines (ALTO or PAGE files), which Steps 7.3, 7.4, 7.6 and 7.8 read
 truth_files = layout_files(truth_path);
 truth_pages = ground_truth_pages(truth_files; stems = keys(compared_truth));
 # The readings of the benchmark's lines line by line, under each line's page and number
@@ -1875,7 +2119,7 @@ optionalNote = "Optional: it reads every line of the benchmark again, which take
 runFirst = false
 intro = "The reading model alone, given the lines of the benchmark rather than those of Step 3, beside the result of Steps 3 and 4. Since the lines are then right, the difference shows how many mistakes come from finding the lines rather than reading them. It needs a benchmark in ALTO or PAGE files, which give the lines."
 code = '''
-# The recognition model alone, on the lines of the benchmark of Step 5.2, in place of an earlier run's reading
+# The recognition model alone, on the lines of the benchmark of Step 7.2, in place of an earlier run's reading
 add_reading!(readings, line_systems, "Recognition alone (on the benchmark's lines)", model_readings(model, truth_pages; base_direction));
 show_rates(system_rates(readings, compared_truth))
 '''
@@ -1884,13 +2128,13 @@ show_rates(system_rates(readings, compared_truth))
 id = "lineScores"
 title = "Segmentation Alone: Lines Found against the Benchmark's Lines"
 optional = true
-optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the lines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
+optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the lines. A later step never runs it first; Run runs it, with Step 7 chosen, when Step 3 finds the lines."
 runFirst = false
 runWhen = ["lines=find"]
 intro = "The lines Step 3 found against the lines of the benchmark, matched by their outlines: a line found and a line of the benchmark match when the area they share is at least the Threshold of the area of the two together (their intersection over union). Given for each page and for all: the lines matched, missed (split when two or more lines found each cover a fifth of it), extra (merged when it covers half of two or more lines of the benchmark), with the precision, recall and F1 score."
 code = '''
 {{?lines!=find}}error("Segmentation Alone measures the lines Step 3 finds: choose The Lines of Step 3 in Load the Lines (Step 4.7).")
-# Without ALTO or PAGE files in the benchmark of Step 5.2, which give the lines, no page is compared
+# Without ALTO or PAGE files in the benchmark of Step 7.2, which give the lines, no page is compared
 line_matches = line_scores(segmentations, read_page.(truth_files); threshold = {{iouThreshold}});
 show_line_scores(line_matches)
 '''
@@ -1905,7 +2149,7 @@ default = "0.5"
 id = "confusions"
 title = "Most Frequent Confusions"
 optional = true
-optionalNote = "Optional: it needs the comparison of Step 5.1."
+optionalNote = "Optional: it needs the comparison of Step 7.1."
 intro = "The mistakes of the reading, character by character: which character of the benchmark was read as which, or missed, or read where there is none, the most frequent first. They show what training the model further should fix."
 code = '''
 mistakes = confusions(compared);  # in NFD, as the error rates
@@ -1922,7 +2166,7 @@ default = "30"
 id = "baselineScores"
 title = "Baseline Precision, Recall and F-Value"
 optional = true
-optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the baselines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
+optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the baselines. A later step never runs it first; Run runs it, with Step 7 chosen, when Step 3 finds the lines."
 runFirst = false
 runWhen = ["lines=find"]
 intro = "The baselines Step 3 found against those of the benchmark, as cBAD 2019 scores them: a point of a baseline counts when it lies within a tolerance of the other baseline, a quarter of the spacing of the lines there. Precision is the share of the baselines found that lie on the benchmark's, recall the share of the benchmark's that are found, and the F-value their harmonic mean. Higher is better."
@@ -1951,7 +2195,7 @@ text_edit.distance === nothing || println("All pages: ", round(text_edit.distanc
 id = "readingOrder"
 title = "Reading Order Edit Distance"
 optional = true
-optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the outlines of its lines. A later step never runs it first; Run runs it, with Step 5 chosen, when Step 3 finds the lines."
+optionalNote = "Optional: it needs the lines of Step 3 and a benchmark in ALTO or PAGE files, which give the outlines of its lines. A later step never runs it first; Run runs it, with Step 7 chosen, when Step 3 finds the lines."
 runFirst = false
 runWhen = ["lines=find"]
 intro = "Whether Step 3 put the lines in the benchmark's order: each line found matched with a line of the benchmark by their outlines, then the edit distance between the benchmark's order and the order of the lines matched, divided by the longer, as OmniDocBench scores reading order on blocks. A line of the benchmark not matched counts as an edit. From 0, the same order, to 1; lower is better."
@@ -1975,7 +2219,7 @@ default = "0.5"
 [[steps.substeps]]
 id = "errorRateMean"
 title = "Mean of WER and CER"
-intro = "The word and character error rates of Step 5.2 weighed half each, by which READ 2016 ranks the systems it compares: for each page, and for all the pages together. Lower is better."
+intro = "The word and character error rates of Step 7.2 weighed half each, by which READ 2016 ranks the systems it compares: for each page, and for all the pages together. Lower is better."
 cite = "SRTV2016a"
 code = '''
 percent(rate) = rate === nothing ? "no benchmark text" : string(round(100rate; digits = 2), "%")
@@ -2012,4 +2256,11 @@ id = "fineTuneLayout"
 label = "Fine-Tune a Line Detection Model"
 desc = "Opens Fine-Tune a Line Detection Model: trains the line detection model further on pages whose lines were drawn by hand."
 command = "pollis.fineTuneLayout"
+code = ""
+
+[[actionGroups.actions]]
+id = "fineTuneCharacterModel"
+label = "Fine-Tune a Character Language Model"
+desc = "Opens Fine-Tune a Character Language Model: makes a language model of characters from transcribed pages or text files, new or fine-tuned from a published one, which Step 5.2 then offers."
+command = "pollis.fineTuneCharacterModel"
 code = ""

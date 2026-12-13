@@ -65,7 +65,7 @@ key = "Kie2020a"
 id = "readings"
 part = "Datasets"
 title = "Readings of Transcribe a Document"
-intro = "The pages, the transcription benchmark and the readings of Transcribe a Document, in the same Julia REPL: its Steps 1 to 5.2 must have run, and Step 5.3 too for the systems to be measured on the benchmark's lines."
+intro = "The pages, the transcription benchmark and the readings of Transcribe a Document, in the same Julia REPL: its Steps 1 to 7.2 must have run, and Step 7.3 too for the systems to be measured on the benchmark's lines."
 
 [[steps.substeps]]
 id = "load"
@@ -73,7 +73,7 @@ title = "Pages, Benchmark and Readings"
 intro = "Checks that Transcribe a Document has read the pages and measured them against the benchmark, then loads the functions of Pollis that run Kraken 7.2 and the vision-language models, and lists the readings to compare."
 code = '''
 using Seshat
-@isdefined(compared_truth) && @isdefined(readings) && @isdefined(truth_files) || error("Run Transcribe a Document through Step 5.2, Character and Word Error Rates, first: this panel compares other systems with its readings, on its pages and benchmark.")
+@isdefined(compared_truth) && @isdefined(readings) && @isdefined(truth_files) || error("Run Transcribe a Document through Step 7.2, Character and Word Error Rates, first: this panel compares other systems with its readings, on its pages and benchmark.")
 Pollis.atr_systems();  # Kraken 7.2 and the vision-language models, in the module ATRSystems
 using .ATRSystems
 systems = copy(readings);  # filled by Step 2.1
@@ -103,8 +103,8 @@ tableCiteColumn = 2
 intro = "Kraken 7.2 (Kiessling, 2019), the engine `Seshat.jl` ports, runs the models of the table, BLLA, which finds the lines of each page, and the recognition model you choose, which reads them, measured against the benchmark beside the other systems: CATMuS Medieval 1.6.2 or PP-OCRv6 [Medium], the recognition model Kraken runs by default from Kraken 7.3, both of which `Seshat.jl` ports, or the two, one after the other. Kraken prints the time each took, to compare with those of Steps 3.7 and 4.8 of Transcribe a Document. Besides, Another program's transcription of the same pages, such as one from eScriptorium or Transkribus, or another recognition model, such as CATMuS-Print or a model you trained further, read on the benchmark's lines. Give any of them, or more than one."
 code = '''
 {{?reference=none}}{{?otherFile=@default}}{{?otherModel=@default}}error("Give the reference implementation, another system's transcription of the same pages or another recognition model, or more than one.")
-systems = copy(readings);  # the readings of Transcribe a Document: Steps 5.2 and, when it has run, 5.3
-# Whether Step 5.3 of Transcribe a Document read the benchmark's lines: Kraken's recognition model then reads them too
+systems = copy(readings);  # the readings of Transcribe a Document: Steps 7.2 and, when it has run, 7.3
+# Whether Step 7.3 of Transcribe a Document read the benchmark's lines: Kraken's recognition model then reads them too
 on_benchmark_lines = any(reading -> first(reading) == "Recognition alone (on the benchmark's lines)", line_systems);
 {{?reference=kraken}}# Kraken 7.2, the engine Seshat.jl ports, runs the models of the table: BLLA finds the lines of each page and
 {{?reference=kraken}}# the recognition model reads them, written in ALTO; once it ends, it prints the time it
@@ -117,7 +117,7 @@ on_benchmark_lines = any(reading -> first(reading) == "Recognition alone (on the
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_folder = joinpath(document_folder, "kraken-7.2-ppocr");  # downloaded into models/atr the first time
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}ppocr_read = kraken_pages(page_images, ppocr_folder; format = :alto, text_direction, base_direction, model = :ppocr_medium);
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}add_reading!(systems, "BLLA and PP-OCRv6 [Medium], run by Kraken 7.2", page_readings(ppocr_read));
-{{?reference=kraken}}# When Step 5.3 of Transcribe a Document read the benchmark's lines, the recognition model, run by Kraken, reads them too
+{{?reference=kraken}}# When Step 7.3 of Transcribe a Document read the benchmark's lines, the recognition model, run by Kraken, reads them too
 {{?reference=kraken}}{{?krakenModel=catmus|both}}on_benchmark_lines && add_reading!(systems, line_systems, "CATMuS Medieval 1.6.2, run by Kraken 7.2 (on the benchmark's lines)",
 {{?reference=kraken}}{{?krakenModel=catmus|both}}	kraken_readings(truth_files, kraken_folder; format = :alto, base_direction, stems = keys(compared_truth)));
 {{?reference=kraken}}{{?krakenModel=ppocr|both}}on_benchmark_lines && add_reading!(systems, line_systems, "PP-OCRv6 [Medium], run by Kraken 7.2 (on the benchmark's lines)",
@@ -150,7 +150,7 @@ when = "krakenModel=ppocr|both"
 id = "reference"
 label = "Reference Implementation"
 kind = "radio"
-tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Recognition Model Run by Kraken, which reads them; when Step 5.3 of Transcribe a Document read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["POLLIS_KRAKEN"]. Not Used: Kraken 7.2 is not run."
+tooltip = "Kraken 7.2 (Kiessling, 2019): the engine Seshat.jl ports, in Python, which runs the models of the table below, BLLA, which finds the lines of each page, and the Recognition Model Run by Kraken, which reads them; when Step 7.3 of Transcribe a Document read the benchmark's lines, the recognition model reads those too. It runs in a Python environment of your own, with PyTorch (pip install kraken==7.2), whose kraken program is on the PATH or named by ENV["POLLIS_KRAKEN"]. Not Used: Kraken 7.2 is not run."
 default = "kraken"
 
 [[steps.substeps.inputs.options]]
@@ -322,7 +322,7 @@ intro = "The error rates of every system, one row each, and of the systems that 
 [[steps.substeps]]
 id = "table"
 title = "All Systems Side by Side"
-intro = "The character and word error rates of every reading, one row each, over the pages each shares with the benchmark: Steps 3 and 4 of Transcribe a Document, its reading model alone (its Step 5.3, when it has run), and the systems of Step 2.1. Then, when Steps 3.2 or 3.3 have run, every system that read the benchmark's lines, on the lines of Step 3.1 only, so that all are measured on the same lines."
+intro = "The character and word error rates of every reading, one row each, over the pages each shares with the benchmark: Steps 3 and 4 of Transcribe a Document, its reading model alone (its Step 7.3, when it has run), and the systems of Step 2.1. Then, when Steps 3.2 or 3.3 have run, every system that read the benchmark's lines, on the lines of Step 3.1 only, so that all are measured on the same lines."
 code = '''
 # The error rates of every reading over the pages it shares with the benchmark; then, once the vision-language models of
 # Steps 3.2 and 3.3 have read the lines of Step 3.1, of every system that read the benchmark's lines, on those lines only

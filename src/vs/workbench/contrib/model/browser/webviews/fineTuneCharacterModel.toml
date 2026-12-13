@@ -1,0 +1,310 @@
+# Fine-Tune a Character Language Model Webview Configuration
+# A Time Arrow panel of Explore > Transcription, in four steps: the lines of text the model learns from and those set
+# aside to measure it, a new model or the one fine-tuned, the estimation with its perplexities, and the model saved in
+# models/atr/language-models of the Pollis Cabinet, where Step 5.2 of Transcribe a Document finds it.
+# `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/fineTuneCharacterModel.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Fine-Tune a Character Language Model"
+viewType = "pollis.fineTuneCharacterModel"
+pageCommand = "pollis.fineTuneCharacterModel"
+style = "timeArrow"
+flowchart = true
+intro = "A language model of characters gives the probability of each character after the few before it, so that a recognition model's reading can be corrected towards the spelling of a language and a hand. This page makes one from transcribed pages or text files, new or fine-tuned from a published one, with `Seshat.jl` in the Julia REPL, and saves it where Transcribe a Document offers it, in its Step 5.2."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+minimum = "0.1.56"
+
+[[wikis]]
+name = "Overview"
+file = "fineTuneCharacterModel/overview.md"
+bundled = true
+description = "What Fine-Tune a Character Language Model does, step by step, and the files it reads and writes"
+
+[[wikis]]
+name = "Factsheet"
+file = "fineTuneCharacterModel/factsheet.md"
+bundled = true
+description = "The base models, the Julia functions the page runs, and the files of a saved model"
+
+[[wikis]]
+name = "Reading the Perplexities"
+file = "fineTuneCharacterModel/perplexity.md"
+bundled = true
+description = "Perplexity, the lines set aside, the mixture weight and when a fine-tuned model reads better"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "TSGBA...2024a"
+
+[[references]]
+separator = true
+label = "Datasets"
+
+[[references]]
+key = "SHKMH2021a"
+
+[[references]]
+key = "STC2021a"
+
+[[references]]
+key = "MH2019a"
+
+[[references]]
+key = "CPVCC...2024a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "Kat1987a"
+
+[[references]]
+key = "CG1999a"
+
+[[references]]
+key = "Goo2001a"
+
+[[steps]]
+id = "texts"
+part = "Data and Model"
+title = "Texts"
+intro = "The lines of text the model learns from, and those set aside to measure it on lines it has not seen."
+
+[[steps.substeps]]
+id = "lines"
+title = "Training Texts"
+intro = "Transcribed pages, ALTO or PAGE files, or text files with one line of writing to a line, in a folder or one file. Left empty, the example: seven pages of Leipzig, Universitätsbibliothek, Ms 758, transcribed by the CREMMA project."
+code = '''
+{{?textSource=pages}}texts_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
+{{?textSource=pages}}{{?pages=@default}}example_document(:leipzig_ms758, dirname(texts_path));  # the example's pages and their transcription, downloaded the first time
+{{?textSource=files}}{{?textFiles=@default}}error("Text Files: write the path of a folder of .txt files, or of one, or choose it")
+{{?textSource=files}}texts_path = expanduser(raw"{{textFiles}}");  # a folder of .txt files, or one of them
+language_texts = transcription_lines(texts_path);  # its lines of text, the empty ones left out
+println(length(language_texts), " lines, ", sum(length, language_texts; init = 0), " characters")
+'''
+
+[[steps.substeps.inputs]]
+id = "textSource"
+label = "Texts"
+kind = "radio"
+tooltip = "Transcribed Pages: ALTO or PAGE files, whose lines of text are read. Text Files: .txt files, one line of writing to a line, such as an edition of texts in the same language and spelling."
+default = "pages"
+
+[[steps.substeps.inputs.options]]
+value = "pages"
+label = "Transcribed Pages"
+
+[[steps.substeps.inputs.options]]
+value = "files"
+label = "Text Files"
+
+[[steps.substeps.inputs]]
+id = "pages"
+label = "Transcribed Pages"
+tooltip = "ALTO or PAGE files, each giving the lines of a page and their text, in a folder, or one file. Left empty, the example: seven pages of Leipzig, Ms 758, transcribed by the CREMMA project."
+default = "leipzig_ms758/ground_truth"
+defaultFolder = "data/examples"
+downloadUrl = "https://raw.githubusercontent.com/HTR-United/CREMMA-Medieval-LAT/292525969ad98380b398e6606a9c2a36d51913ae/data/UBL758/{name}"
+downloadNames = ["UBL_Ms758_228r.xml", "UBL_Ms758_228v.xml", "UBL_Ms758_229r.xml", "UBL_Ms758_229v.xml", "UBL_Ms758_230r.xml", "UBL_Ms758_230v.xml", "UBL_Ms758_231r.xml"]
+chooseFrom = "data/manuscripts"
+chooseLabel = "Choose a File..."
+fileTypes = ["xml"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+when = "textSource=pages"
+
+[[steps.substeps.inputs]]
+id = "textFiles"
+label = "Text Files"
+tooltip = "Text files, one line of writing to a line, in a folder, or one file. The grey name in the box is only an example."
+default = ""
+placeholder = "my_texts"
+chooseLabel = "Choose a File..."
+fileTypes = ["txt"]
+folders = true
+chooseFolderLabel = "Choose a Folder..."
+when = "textSource=files"
+
+[[steps.substeps]]
+id = "validation"
+title = "Validation Lines"
+intro = "A share of the lines, drawn at random, set aside: the model is measured on them, and a fine-tuned model is mixed with its base in the proportion that reads them best. A new model is then estimated from all the lines; a fine-tuned one mixes its base with a model of the others."
+code = '''
+validation_share, split_seed = {{validationShare}} / 100, {{seed}};
+training_texts, validation_texts = split_lines(language_texts; share = validation_share, seed = split_seed);
+println(length(training_texts), " lines to estimate from, ", length(validation_texts), " set aside to measure on")
+'''
+
+[[steps.substeps.inputs]]
+id = "validationShare"
+label = "Validation Lines (%)"
+tooltip = "The share of the lines, in percent, set aside to measure the model on, drawn at random; at least one line."
+default = "10"
+
+[[steps.substeps.inputs]]
+id = "seed"
+label = "Seed"
+tooltip = "The number that starts the random draw of the lines: the same seed sets aside the same lines, so that two models can be compared on them."
+default = "1"
+
+[[steps]]
+id = "model"
+title = "Model"
+intro = "A new model of the texts alone, or a published one fine-tuned on them."
+
+[[steps.substeps]]
+id = "task"
+title = "Create or Fine-Tune"
+intro = "Create a New Model: estimated from the texts alone, with modified Kneser-Ney smoothing, as KenLM and SRILM estimate them. Fine-Tune a Model: a new model of the texts mixed with a base model, so that it keeps what the base knows of the language and learns the spelling of the texts."
+code = '''
+{{?task=create}}model_order = {{order}};  # the probability of each character after the {{order}} - 1 before it
+{{?task=fineTune}}model_order = nothing;  # that of the base model, Step 2.2
+'''
+
+[[steps.substeps.inputs]]
+id = "task"
+label = "Model"
+kind = "radio"
+tooltip = "Create a New Model: from the texts alone, best with many lines. Fine-Tune a Model: the texts' own model mixed with a published one, best with few lines."
+default = "fineTune"
+
+[[steps.substeps.inputs.options]]
+value = "fineTune"
+label = "Fine-Tune a Model"
+
+[[steps.substeps.inputs.options]]
+value = "create"
+label = "Create a New Model"
+
+[[steps.substeps.inputs]]
+id = "order"
+label = "Order"
+tooltip = "The number of characters of each n-gram: the probability of a character is given after the order minus one characters before it. The published models are of order 6."
+default = "6"
+when = "task=create"
+
+[[steps.substeps]]
+id = "base"
+title = "Base Model"
+when = "task=fineTune"
+intro = "The language model of characters the fine-tuning starts from: one published with a recognition model `Seshat.jl` ports, one made on this page, or an ARPA file."
+code = '''
+{{?baseModel=himanis}}base_language_model = CharacterLanguageModel(model_path(:himanis_language_model); name = "Himanis 6-Gram");  # downloaded with its recognition model
+{{?baseModel=homeAlcar}}base_language_model = CharacterLanguageModel(model_path(:home_alcar_language_model); name = "HOME-Alcar 6-Gram");
+{{?baseModel=casia}}base_language_model = CharacterLanguageModel(model_path(:casia_hwdb2_language_model); name = "CASIA-HWDB2 6-Gram");
+{{?baseModel=newseye}}base_language_model = CharacterLanguageModel(model_path(:newseye_austrian_language_model); name = "NewsEye Austrian 6-Gram");  # estimated by Seshat.jl
+{{?baseModel=own}}{{?baseFile=@default}}error("Load: write the path of a language model of characters, an .arpa file, or choose it")
+{{?baseModel=own}}base_language_model = CharacterLanguageModel(expanduser(raw"{{baseFile}}"); name = first(splitext(basename(raw"{{baseFile}}"))));
+{{?baseModel!=himanis|homeAlcar|casia|newseye|own}}base_language_model = CharacterLanguageModel(expanduser(raw"{{baseModel}}"); name = first(splitext(basename(raw"{{baseModel}}"))));  # made on this page
+println(base_language_model.name, ": order ", base_language_model.order, ", ", length(base_language_model.entries), " n-grams, perplexity ",
+	round(perplexity(base_language_model, validation_texts); digits = 2), " on the lines set aside")
+'''
+
+[[steps.substeps.inputs]]
+id = "baseModel"
+label = "Base Model"
+kind = "radio"
+tooltip = "Himanis 6-Gram and HOME-Alcar 6-Gram: Teklia's, of medieval French and Latin charters and registers, published with Himanis / HOME-Alcar. CASIA-HWDB2 6-Gram: Teklia's, of Chinese, with CASIA-HWDB2. NewsEye Austrian 6-Gram: estimated by Seshat.jl from the training lines of NewsEye Austrian, of German newspapers of the 19th century. Then the models made on this page, and Load: an .arpa file on this computer."
+default = "himanis"
+
+[[steps.substeps.inputs.options]]
+value = "himanis"
+label = "Himanis 6-Gram"
+cite = "SHKMH2021a"
+
+[[steps.substeps.inputs.options]]
+value = "homeAlcar"
+label = "HOME-Alcar 6-Gram"
+cite = "STC2021a"
+
+[[steps.substeps.inputs.options]]
+value = "casia"
+label = "CASIA-HWDB2 6-Gram"
+cite = "TSGBA...2024a"
+
+[[steps.substeps.inputs.options]]
+value = "newseye"
+label = "NewsEye Austrian 6-Gram"
+cite = "MH2019a"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Load"
+input = "baseFile"
+
+[[steps.substeps.inputs]]
+id = "baseFile"
+label = "Language Model File"
+tooltip = "A language model of characters in the ARPA format, each n-gram its characters separated by spaces, as KenLM and SRILM write them. The grey name in the box is only an example."
+default = ""
+placeholder = "my_language_model.arpa"
+chooseLabel = "Choose a Model..."
+fileTypes = ["arpa"]
+when = "baseModel=own"
+
+[[steps]]
+id = "estimate"
+part = "Training"
+title = "Estimate the Model"
+intro = "Estimates the model and measures its perplexity on the lines set aside: the lower, the better it foresees each character. A fine-tuned model is shown beside its base and the texts' own model."
+code = '''
+{{?task=create}}language_result = estimate_language_model(language_texts; order = model_order, validation_share, seed = split_seed, name = raw"{{modelName}}");
+{{?task=create}}println("Perplexity on the ", language_result.validation, " lines set aside: ", round(language_result.perplexity; digits = 2))
+{{?task=fineTune}}{{?mixtureWeight=@default}}mixture = nothing;  # the weight that reads the lines set aside best
+{{?task=fineTune}}{{?mixtureWeight!=@default}}mixture = {{mixtureWeight}};
+{{?task=fineTune}}language_result = fine_tune_language_model(base_language_model, language_texts; validation_share, seed = split_seed, weight = mixture, name = raw"{{modelName}}");
+{{?task=fineTune}}println("Weight of the texts' own model: ", round(language_result.weight; digits = 3))
+{{?task=fineTune}}println("Perplexity on the ", language_result.validation, " lines set aside: ", base_language_model.name, " ", round(language_result.perplexity.base; digits = 2),
+{{?task=fineTune}}	", the texts' own ", round(language_result.perplexity.own; digits = 2), ", fine-tuned ", round(language_result.perplexity.mixed; digits = 2))
+'''
+
+[[steps.inputs]]
+id = "modelName"
+label = "Model Name"
+tooltip = "The name of the model, which Transcribe a Document shows in its Step 5.2, and, in lower case with hyphens, of its file."
+default = "Fine-Tuned 6-Gram"
+
+[[steps.inputs]]
+id = "mixtureWeight"
+label = "Weight of the Texts"
+tooltip = "Fine-Tune a Model: the share, from 0 to 1, of the texts' own model in the mixture with the base model. Left empty, the weight that gives the lines set aside the lowest perplexity, found by expectation-maximisation, as SRILM's compute-best-mix finds it."
+default = ""
+placeholder = "measured"
+when = "task=fineTune"
+
+[[steps]]
+id = "save"
+part = "Results"
+title = "Save the Model"
+runFirst = false
+intro = "Saves the model as an ARPA file, with a JSON file beside it describing it, in the folder of language models of the Pollis Cabinet, so that Transcribe a Document offers it in Step 5.2 when it is opened again, and this page in Step 2.2."
+code = '''
+language_stem = strip(replace(lowercase(language_result.model.name), r"[^a-z0-9.]+" => "-"), '-');
+language_file = joinpath(expanduser(raw"{{saveFolder}}"), language_stem * ".arpa");
+language_description = Dict{Symbol, Any}(:source => texts_path, :training => language_result.training, :validation => language_result.validation, :perplexity => language_result.perplexity);
+{{?task=fineTune}}language_description[:base] = base_language_model.name;
+{{?task=fineTune}}language_description[:weight] = language_result.weight;
+save_language_model(language_file, language_result.model; language_description...);
+println("Saved ", language_file)
+'''
+
+[[steps.inputs]]
+id = "saveFolder"
+label = "Folder"
+tooltip = "The folder of language models of characters, models/atr/language-models in the Pollis Cabinet, where Transcribe a Document and this page find them."
+folder = "models/atr/language-models"
+default = "~/.pollis/models/atr/language-models"
+
+[[steps.buttons]]
+label = "Transcribe a Document..."
+command = "pollis.transcription"
+tooltip = "Open Transcribe a Document, whose Step 5.2 offers the models saved here"

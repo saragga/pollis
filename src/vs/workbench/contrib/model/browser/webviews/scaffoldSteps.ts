@@ -347,7 +347,7 @@ export function stepCodeJs(): string {
 				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); chooseStep(flowBox); }
 			});
 		});
-		// The switch under a chosen step, as Vision-Language Models under Step 5: its sub-steps that need it run only while on
+		// The switch under a chosen step, as Vision-Language Models under Step 3 of Compare ATR Systems: its sub-steps that need it run only while on
 		function flipSwitch(toggle) {
 			var name = toggle.dataset.with;
 			switchedOn[name] = !switchedOn[name];
