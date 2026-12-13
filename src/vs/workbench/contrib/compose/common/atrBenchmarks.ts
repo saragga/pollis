@@ -123,6 +123,25 @@ export const ATR_BENCHMARK_COMMENTS = {
 /** The benchmarks, by name. */
 export const ATR_BENCHMARKS: readonly IAtrBenchmark[] = [
 	{
+		// allow-any-unicode-next-line
+		// Stökl Ben Ezra et al. (2021), its Tables 1 to 4 and 6; the Zenodo record 5167263; its catalogue and ALTO files, counted on 13 December 2026
+		id: 'biblia', name: 'BiblIA', url: 'https://zenodo.org/records/5167263', tasks: ['Recognition'], material: ['Handwritten'],
+		languages: ['Hebrew', 'Aramaic'], scripts: ['Hebrew'], period: '11th\u201316th century', pages: 202, test_pages: 19, lines: 12461, images: 202, document_types: null,
+		annotations: ['Toplines', 'Line Outlines', 'Text Regions', 'Line Transcriptions'], size_gb: 0.55, licence: 'CC BY-NC-SA 4.0', year: 2021, reference: 'SBJLK...2021a', data_url: 'https://zenodo.org/records/5167263',
+		test_labels_public: true, scoring: 'Local',
+		holds: '202 pages of 94 medieval Hebrew manuscripts in square script, from the Biblioth\u00e8que nationale de France and the Vatican Library, 178 of them of the Hebrew Bible and 24 of rabbinic texts, in Ashkenazi and Sephardi hands and hands written in Italy: 183 pages for training and 19 for testing, 12,461 lines, each with its topline, its outline and the transcription of its consonants, in ALTO files, the main text\'s regions marked',
+		notes: {
+			languages: 'Biblical and Rabbinic Hebrew, and Aramaic: of the 5,852 words of its test pages, 278 are in Aramaic, as the article counts them',
+			scripts: 'Square Hebrew script; its catalogue sorts the pages by their hand',
+			period: 'The dates of its manuscripts, mainly of the 11th to the 15th century, as its catalogue gives them',
+			test_pages: 'As its catalogue marks them; the article splits its pages 90% for training and 10% for testing',
+			lines: '1,176 of them on the test pages',
+			images: 'The images of the 132 pages of the Biblioth\u00e8que nationale de France are in its download; for the 70 of the Vatican Library its catalogue gives links to the library\'s IIIF server',
+			annotations: 'Toplines in place of baselines, as Hebrew letters hang from a ruled line; the consonants and abbreviations of the main text, without vowel points, marginal or interlinear corrections',
+			size_gb: 'One zip file on Zenodo, without the images of the Vatican Library',
+		},
+	},
+	{
 		// Diem et al. (2019); the Zenodo record 3568023, the version with the test pages' baselines; Rabaev and Litvak (2025)
 		id: 'cbad2019', name: 'cBAD 2019', url: 'https://zenodo.org/records/3568023', tasks: ['Line Detection'], material: ['Handwritten', 'Printed'],
 		languages: null, scripts: null, period: null, pages: 3021, test_pages: 1511, lines: null, images: 3021, document_types: null,
@@ -235,6 +254,11 @@ export const ATR_BENCHMARKS: readonly IAtrBenchmark[] = [
 /** The leaderboards, by benchmark and task. */
 export const ATR_LEADERBOARDS: readonly IAtrLeaderboard[] = [
 	{
+		id: 'biblia-article', benchmark: 'biblia', task: 'Recognition', track: 'The models of the article, by script type', url: 'https://doi.org/10.1145/3476887.3476896', host: 'Article',
+		metrics: ['accuracy', 'wer'], ranked_by: 'accuracy', status: 'Published Table', reference: 'SBJLK...2021a',
+		note: 'Table 4 of St\u00f6kl Ben Ezra et al. (2021): the accuracy of the general model BiblIA and of a model for each script type on the test pages of each script type and on all; Table 6: the word error rate of BiblIA on all, by length of word',
+	},
+	{
 		id: 'cbad2019-competition', benchmark: 'cbad2019', task: 'Line Detection', track: 'The competition, 2019', url: 'https://doi.org/10.1109/ICDAR.2019.00240', host: 'Article',
 		metrics: ['baseline_p', 'baseline_r', 'baseline_f'], ranked_by: 'baseline_f', status: 'Published Table', reference: 'DKSG2019a',
 		note: 'The entries of the competition; ScriptNet, the competition\'s site, no longer answers',
@@ -322,6 +346,7 @@ export const ATR_METRICS: readonly IAtrMetric[] = [
 	{ id: 'baseline_f', name: 'Baseline F-Value', abbreviation: 'F', description: 'The harmonic mean of the baseline precision and recall', better: 'Higher', well_known: false, reference: 'GLDKF2018a' },
 	{ id: 'cer', name: 'Character Error Rate', abbreviation: 'CER', description: 'The characters to insert, delete or replace to turn the text read into the authoritative transcription, divided by the number of its characters', better: 'Lower', well_known: true, reference: null },
 	{ id: 'wer', name: 'Word Error Rate', abbreviation: 'WER', description: 'The character error rate counted in words', better: 'Lower', well_known: true, reference: null },
+	{ id: 'accuracy', name: 'Accuracy', abbreviation: 'Accuracy', description: 'One minus the character error rate, in percent, as Kraken gives it on the test lines', better: 'Higher', well_known: false, reference: 'SBJLK...2021a' },
 	{ id: 'wer_cer', name: 'Mean of WER and CER', abbreviation: 'WER+CER', description: 'The word and character error rates weighed equally, half each', better: 'Lower', well_known: false, reference: 'SRTV2016a' },
 	{ id: 'word_p', name: 'Word Detection Precision', abbreviation: 'P', description: 'The share of the words found that match a word of the authoritative transcription, their polygons overlapping by more than half of their union', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
 	{ id: 'word_r', name: 'Word Detection Recall', abbreviation: 'R', description: 'The share of the words of the authoritative transcription matched by a word found', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },

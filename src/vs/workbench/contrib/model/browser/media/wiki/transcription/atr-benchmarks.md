@@ -13,6 +13,7 @@ An ATR benchmark is a test set of page images, each with an authoritative transc
 | **cBAD 2019** | Line Detection | Handwritten and printed archival pages | 1,511 | Locally |
 | **READ 2016** | Recognition | Handwritten council minutes, 1470–1805 | 50 | Locally |
 | **CMMHWR26** | Recognition | Medieval manuscripts | 92 | Locally |
+| **BiblIA** | Recognition | Medieval Hebrew manuscripts | 19 | Locally |
 | **METATR** | Recognition | Printed and handwritten, 29 languages | 453 images | Data not yet published |
 | **OmniDocBench** | Document Parsing | PDF pages of 10 document types | 1,651 | Locally |
 | **PureDocBench** | Document Parsing | Pages made from HTML and CSS | 1,475 | Locally |
@@ -33,6 +34,10 @@ The ICFHR 2016 Competition on Handwritten Text Recognition on the READ Dataset s
 ## CMMHWR26: Medieval Handwriting in Languages Seen and Unseen
 
 The ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition (CMMHWR26) scores how well a model reads medieval manuscripts in languages it was and was not trained on ([Clérice and Kiessling (2026)](#ref-CK2026a)). Its training data is the CATMuS Medieval dataset. Its test set has 92 pages and 7,059 lines in three tasks: French, Latin and Spanish, languages of the training data (Task 1); Occitan, a Romance language absent from it (Task 2); and Czech, a language of another family (Task 3). The competition's site gives each team's best character and word error rates on each task. The test pages are on Zenodo with their transcriptions in ALTO files, under CC BY 4.0.
+
+## BiblIA: Medieval Hebrew Manuscripts in Square Script
+
+BiblIA scores how well a model reads medieval Hebrew manuscripts in square script, in Ashkenazi and Sephardi hands and hands written in Italy ([Stökl Ben Ezra et al. (2021)](#ref-SBJLK...2021a)). Its 202 pages come from 94 manuscripts of the Bibliothèque nationale de France and the Vatican Library, most of them of the Hebrew Bible and a few of rabbinic texts, in Hebrew and Aramaic. Its catalogue marks 19 pages for testing and the rest for training, and gives each page's hand, date and genre. Each line has its topline, as Hebrew letters hang from a ruled line, its outline and the transcription of the consonants of the main text, without vowel points, in ALTO files. Most transcriptions were made by aligning existing digital texts with the images and then corrected by hand. The article gives the accuracy of a general model and of a model for each hand on the test pages, and the word error rate of the general model. The data are on Zenodo under CC BY-NC-SA 4.0; the images of the Vatican Library are not in the download, but its catalogue links each to the library's IIIF server.
 
 ## METATR: A Multilingual Benchmark That Grows
 
@@ -60,7 +65,7 @@ PureDocBench and OmniDocBench rank models by the same Overall score: the mean of
 
 ## Character and Word Error Rates of Recognition Benchmarks
 
-READ 2016, CMMHWR26 and METATR score the text a model reads by its character error rate (CER): the number of characters to insert, delete or replace to turn the text read into the authoritative transcription, divided by the number of characters of the authoritative transcription. The word error rate (WER) is the same count in words. A lower rate is better, and a rate can pass 100% when the text read is much longer than the authoritative one. Two error rates are compared only when they were computed on the same pages under the same rules: whether case, punctuation and line breaks count, and how abbreviations are written in the authoritative transcription.
+READ 2016, CMMHWR26 and METATR score the text a model reads by its character error rate (CER): the number of characters to insert, delete or replace to turn the text read into the authoritative transcription, divided by the number of characters of the authoritative transcription. The word error rate (WER) is the same count in words. BiblIA gives accuracy in place of the CER: one minus the character error rate, in percent, as Kraken reports it, so that a higher value is better. A lower rate is better, and a rate can pass 100% when the text read is much longer than the authoritative one. Two error rates are compared only when they were computed on the same pages under the same rules: whether case, punctuation and line breaks count, and how abbreviations are written in the authoritative transcription.
 
 ## The Leaderboards on the ATR Benchmarks Page
 
@@ -87,6 +92,8 @@ The benchmarks on the ATR Benchmarks page and the corpora on the Training Corpor
 <a id="ref-OQZZZ...2025a"></a>Ouyang, L., Qu, Y., Zhou, H., Zhu, J., Zhang, R., Lin, Q., Wang, B., Zhao, Z., Jiang, M., Zhao, X., Shi, J., Wu, F., Chu, P., Liu, M., Li, Z., Xu, C., Zhang, B., Shi, B., Tu, Z. and He, C. (2025). OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations. In *2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*, 24838–24848. IEEE. [doi:10.1109/cvpr52734.2025.02313](https://doi.org/10.1109/cvpr52734.2025.02313)
 
 <a id="ref-RL2025a"></a>Rabaev, I. and Litvak, M. (2025). Recent advances in text line segmentation and baseline detection in historical document images: a systematic review. *International Journal on Document Analysis and Recognition (IJDAR)*, 29(1), 3–39. [doi:10.1007/s10032-025-00526-w](https://doi.org/10.1007/s10032-025-00526-w)
+
+<a id="ref-SBJLK...2021a"></a>Stökl Ben Ezra, D., Brown-DeVost, B., Jablonski, P., Lapin, H., Kiessling, B. and Lolli, E. (2021). BiblIA - a General Model for Medieval Hebrew Manuscripts and an Open Annotated Dataset. In *The 6th International Workshop on Historical Document Imaging and Processing*, 61–66. ACM. [doi:10.1145/3476887.3476896](https://doi.org/10.1145/3476887.3476896)
 
 <a id="ref-SRTV2016a"></a>Sánchez, J. A., Romero, V., Toselli, A. H. and Vidal, E. (2016). ICFHR2016 Competition on Handwritten Text Recognition on the READ Dataset. In *2016 15th International Conference on Frontiers in Handwriting Recognition (ICFHR)*, 630–635. IEEE. [doi:10.1109/ICFHR.2016.0120](https://doi.org/10.1109/ICFHR.2016.0120)
 
