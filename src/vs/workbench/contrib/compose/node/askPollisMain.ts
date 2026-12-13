@@ -477,15 +477,15 @@ const MODEL_EVALUATIONS_DATABASE: IActivityDatabase = {
  * model a row known by the SHA-256 checksum of its file: where it comes from, how it reads, its training (its settings
  * as JSON), when it was first and last loaded; then, added later, the VGSL specification of its network, its script,
  * its authors, licence and source, the page where it is published, and when it was downloaded, for a model saved by
- * Zenodo Repository; and whether Seshat.jl ports it to Julia (`ported`).
+ * Zenodo Repository; and whether Seshat.jl ports it to Julia (`ported`); and the code the user gave a model fine-tuned here (`code`).
  */
 const ATR_COLUMNS = {
-	recognition_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'normalization', 'normalize_whitespace', 'seg_type', 'one_channel_mode', 'legacy_polygons', 'labels', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported'],
-	segmentation_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'topline', 'kinds', 'one_channel_mode', 'legacy_polygons', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported'],
+	recognition_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'normalization', 'normalize_whitespace', 'seg_type', 'one_channel_mode', 'legacy_polygons', 'labels', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported', 'code'],
+	segmentation_models: ['sha256', 'label', 'name', 'file', 'base_model', 'languages', 'training_data', 'references', 'model_type', 'topline', 'kinds', 'one_channel_mode', 'legacy_polygons', 'weights', 'best_accuracy', 'best_word_accuracy', 'checkpoints', 'last_train_loss', 'hyper_params', 'first_loaded', 'last_loaded', 'vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported', 'code'],
 } as const;
 
 /** The columns added to PollisATR after its tables were first made, added to an older database when it is opened. */
-const ATR_ADDED_COLUMNS = ['vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported'] as const;
+const ATR_ADDED_COLUMNS = ['vgsl', 'script', 'authors', 'licence', 'source', 'downloaded', 'ported', 'code'] as const;
 
 /** The SQL type of each column of PollisATR.duckdb; a column not named is VARCHAR. */
 const ATR_TYPES: Readonly<Record<string, string>> = {

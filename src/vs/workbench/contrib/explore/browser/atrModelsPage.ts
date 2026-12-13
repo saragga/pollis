@@ -28,7 +28,7 @@ import { citedAuthors, IReference, ReferenceLibrary, referenceVenue } from '../.
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { ATRMODELS_METADATA } from '../../model/browser/webviews/atrModels.data.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueDetailLine, ICatalogueDetailSection, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueCard, ICatalogueDetailLine, ICatalogueDetailSection, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc, namesLabelHtml } from '../../model/browser/webviews/scaffoldParts.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
@@ -37,6 +37,7 @@ import { findPollisCabinet, pollisCabinetFolder, pollisCabinetFolderPath } from 
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IZenodoSearch, KRAKEN_MODELS_COMMUNITY, ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
+import { atrModelCards } from './atrModelCards.js';
 import { scriptFamilies, scriptsOverview, scriptsOverviewRows } from './atrScripts.js';
 
 // Scripts and ATR Models, from Explore > Transcription > Browse Scripts and ATR Models... (explore.contribution.ts), in the Catalogue style of
@@ -1906,6 +1907,11 @@ function rowTexts() {
 		fineTuneHint: (base: string) => localize('atrModels.fineTuneHint', "Fine-tuned from {0} by fine_tune of Seshat.jl, with this label", base),
 		notFineTuned: localize('atrModels.notFineTuned', "Not a model fine-tuned by Seshat.jl"),
 		fineTunedFrom: (base: string) => localize('atrModels.fineTunedFrom', "from {0}", base),
+		seshatName: localize('atrModels.seshatName', "In Seshat.jl"),
+		cardModel: localize('atrModels.cardModel', "The Model"),
+		cardScripts: localize('atrModels.cardScripts', "Scripts"),
+		cardLanguages: localize('atrModels.cardLanguages', "Target Languages"),
+		cardCorpora: localize('atrModels.cardCorpora', "Training Corpora"),
 		heldOut: (base: string, tuned: string) => localize('atrModels.heldOutRates', "{0} \u2192 {1}", base, tuned),
 		heldOutHint: (lines: number, base: string, baseCer: string, baseWer: string, tunedCer: string, tunedWer: string) => localize('atrModels.heldOutHint', "On {0} lines held out from training: {1} reads them with a character error rate of {2} (word error rate {3}), the fine-tuned model with {4} ({5})", lines, base, baseCer, baseWer, tunedCer, tunedWer),
 		noHeldOut: localize('atrModels.noHeldOut', "No error rates on lines held out: a model not fine-tuned here, or one whose test of Step 5 of the Fine-Tune a Recognition Model panel was not run before it was saved"),
@@ -2130,14 +2136,29 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 
 	// Its scripts, for Filter by and the overview, each by itself, as its Scripts cell may give only their number
 	const scriptList = rules || untrained ? [] : known?.scripts ?? script?.split(/\s*,\s*/).filter(name => name) ?? [];
+	// Its code and card: those of a model Pollis knows; else the code the user gave it, as PollisATR records it, and a card
+	// of its row alone. A part of a card its sources say nothing of is a dash
+	const knownCard = known ? atrModelCards().get(known.file) : undefined;
+	const code = knownCard?.code ?? textField(record, 'code');
+	const dash = '–';
+	const card: ICatalogueCard = knownCard ? {
+		lines: knownCard.seshat ? [{ label: text.seshatName, text: knownCard.seshat }] : [],
+		keyPoints: knownCard.keyPoints,
+		sections: [
+			{ heading: text.cardModel, text: knownCard.model },
+			{ heading: text.cardScripts, text: knownCard.scripts ?? (known?.scripts?.join(', ') || known?.script || dash) },
+			{ heading: text.cardLanguages, text: knownCard.languages ?? (languages.join(', ') || dash) },
+			{ heading: text.cardCorpora, text: knownCard.corpora ?? trainedOn ?? dash },
+		],
+	} : {};
 	return {
 		id: model.id,
 		section: fineTuned ? FINE_TUNED_SECTION : OTHER_SECTION,
 		// Its scripts, its script families, and for a model of many lexicons, Yes in Filter by Lexicon
 		...(scriptList.length || known?.families || known?.lexiconCount ? { values: { ...(scriptList.length ? { scripts: scriptList } : {}), ...(known?.families ? { families: known.families } : {}),...(known?.lexiconCount ? { lexicon: [text.yes] } : {}) } } : {}),
-		search: [words, ...languages, ...known?.scripts ?? [script ?? '']].join(' ').toLowerCase(),
+		search: [words, ...languages, ...known?.scripts ?? [script ?? ''], code ?? ''].join(' ').toLowerCase(),
 		cells: {
-			name: { text: name, ...(fineTuned && baseName ? { subText: text.fineTunedFrom(baseName) } : {}), ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: known.documentation.startsWith('https://huggingface.co/') ? text.modelCardHint : text.documentationHint } : {}) },
+			name: { text: name, ...(code ? { code } : {}), ...(fineTuned && baseName ? { subText: text.fineTunedFrom(baseName) } : {}), ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: known.documentation.startsWith('https://huggingface.co/') ? text.modelCardHint : text.documentationHint } : {}) },
 			engine,
 			ported: { text: ported ? text.yes : text.no, hint: known?.portedHint ?? (characterModel ? text.languageModelPorted : ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint) },
 			task,
@@ -2170,6 +2191,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			source: { text: source ?? text.yourOwnFile },
 		},
 		...(details.length ? { details } : {}),
+		card,
 	};
 }
 
@@ -2328,6 +2350,7 @@ function pageHtml(rows: number): string {
 		sortColumn: 'name',
 		overview: scriptsOverview(),
 		tableHeading: localize('atrModels.tableHeading', "List of Models"),
+		cardRowHeading: localize('atrModels.cardRowHeading', "In the List of Models"),
 		filters: [{ id: 'families', label: localize('atrModels.familiesFilter', "Script Families"), hint: localize('atrModels.familiesFilterHint', "The script families of the lines it was trained on, as its sources name them") }],
 		groups: [
 			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task, the recognition model a language model of characters goes with, its architecture and method, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },

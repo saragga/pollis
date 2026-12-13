@@ -87,6 +87,38 @@ export interface ICatalogueCell {
 	readonly action?: string;
 	/** A line under its text, smaller and greyed: the model a fine-tuned model comes from, say. */
 	readonly subText?: string;
+	/** In the title column, a short code after its text, in yellow, which opens the row's card. */
+	readonly code?: string;
+	/** Labels that each open the card of a row of the table, as the codes of the models of a script in the overview. */
+	readonly labels?: readonly ICatalogueCardLabel[];
+}
+
+/** A label of a cell that opens the card of a row of the table: a model's code, say. */
+export interface ICatalogueCardLabel {
+	readonly text: string;
+	/** The id of the row whose card it opens. */
+	readonly row: string;
+	/** Said when the pointer is on it: the row's full name, say. */
+	readonly hint?: string;
+	/** Filled rather than outlined: a model Seshat.jl runs in Julia, say. */
+	readonly filled?: boolean;
+}
+
+/** A part of a row's card, under its heading. */
+export interface ICatalogueCardSection {
+	readonly heading: string;
+	readonly text: string;
+}
+
+/**
+ * The card of a row, opened over the page by the code of its title cell or a label that names it: its title and code,
+ * its lines, its key points and its sections of text, then the cells of its row and its details.
+ */
+export interface ICatalogueCard {
+	/** Lines under its title, as the name a package loads a model by. */
+	readonly lines?: readonly ICatalogueDetailLine[];
+	readonly keyPoints?: readonly string[];
+	readonly sections?: readonly ICatalogueCardSection[];
 }
 
 /** A line of a row's details: what it is (greyed), its text, and a link after it. */
@@ -118,6 +150,8 @@ export interface ICatalogueRow {
 	readonly values?: Readonly<Record<string, readonly string[]>>;
 	/** The id of the section of the state's `sections` it is shown in; a row in none comes after them all. */
 	readonly section?: string;
+	/** Its card, opened over the page by the code of its title cell or a label that names it. */
+	readonly card?: ICatalogueCard;
 }
 
 /** A section of the rows of a catalogue, under its heading across the table, which closes it and opens it again. */
@@ -226,6 +260,8 @@ export interface ICataloguePage {
 	 */
 	readonly overview?: ICatalogueOverview;
 	readonly tableHeading?: string;
+	/** The heading of a row's cells on its card: "In the List of Models", say; by default "In the Table". */
+	readonly cardRowHeading?: string;
 	readonly text: {
 		/** "{0} of {1} models". */
 		readonly count: string;
@@ -314,6 +350,31 @@ const CATALOGUE_CSS = `${collapsiblePaneCss}
 		.catalogue button.sectionToggle .sectionCount { font-weight: normal; color: var(--vscode-descriptionForeground); }
 		/* A line under a cell's text */
 		.catalogue .subText { display: block; margin-top: 2px; font-size: 11px; font-weight: normal; color: var(--vscode-descriptionForeground); }
+		/* The code after a row's name, which opens its card, and the labels that open the cards of rows, filled or outlined */
+		.catalogue button.cardCode { font-family: var(--vscode-editor-font-family); font-size: 11px; font-weight: 600; margin-left: 6px; padding: 0; border: none; background: none; cursor: pointer; }
+		.catalogue button.cardCode:hover { text-decoration: underline; }
+		.catalogue .cardLabels { display: flex; flex-wrap: wrap; gap: 4px; }
+		.catalogue button.cardLabel { font-family: var(--vscode-editor-font-family); font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 3px; cursor: pointer; border: 1px solid #e8a33d; background: none; color: #e8a33d; }
+		.catalogue button.cardLabel.filled { background: #e8a33d; color: var(--vscode-editor-background); }
+		body.vscode-light .catalogue button.cardLabel { border-color: #a8650d; color: #a8650d; }
+		body.vscode-light .catalogue button.cardLabel.filled { background: #a8650d; color: #ffffff; }
+		.catalogue button.cardLabel:hover { outline: 1px solid var(--vscode-focusBorder); }
+		/* A row's card, over the page: its title and code, key points, sections, then the cells of its row */
+		.catalogue .cardLayer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; background: rgba(0, 0, 0, 0.45); }
+		.catalogue .cardLayer[hidden] { display: none; }
+		.catalogue .cardBox { width: min(760px, 100%); max-height: 88vh; overflow: auto; box-sizing: border-box; padding: 18px 22px; border-radius: 6px; border: 1px solid var(--vscode-widget-border); background: var(--vscode-editor-background); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); font-size: 13px; line-height: 1.5; }
+		.catalogue .cardHead { display: flex; align-items: baseline; gap: 10px; }
+		.catalogue .cardHead h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--vscode-foreground); }
+		.catalogue .cardHead .cardCode { font-family: var(--vscode-editor-font-family); font-size: 13px; font-weight: 600; }
+		.catalogue button.cardClose { margin-left: auto; padding: 0 6px; font-size: 18px; line-height: 1; border: none; border-radius: 3px; background: none; cursor: pointer; color: var(--vscode-icon-foreground, var(--vscode-foreground)); }
+		.catalogue button.cardClose:hover { background: var(--vscode-toolbar-hoverBackground); }
+		.catalogue .cardBox h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground); margin: 16px 0 4px 0; }
+		.catalogue .cardBox ul { margin: 4px 0; padding-left: 20px; }
+		.catalogue .cardBox p { margin: 4px 0; }
+		.catalogue .cardBox .detailLine { margin-bottom: 4px; font-size: 12px; }
+		.catalogue .cardFields { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 4px 0; font-size: 12px; }
+		.catalogue .cardFields dt { color: var(--vscode-descriptionForeground); }
+		.catalogue .cardFields dd { margin: 0; }
 		/* The table's pane: its body is not .illus-body, whose overflow would keep its headings from staying at the top */
 		.illus-section.collapsed .catalogueBody { display: none; }
 `;
@@ -590,11 +651,26 @@ const CATALOGUE_JS = `
 		} else if (cell.text) {
 			td.appendChild(element('span', 'cellText' + (cell.muted ? ' muted' : cell.yellow ? ' yellow' : ''), cell.text));
 		}
+		// The code of the row, after its name, which opens its card
+		if (cell.code && rowId) {
+			const code = td.appendChild(element('button', 'cardCode yellow', cell.code));
+			code.dataset.card = rowId;
+			code.title = TEXT.openCard;
+		}
 		if (cell.subText) {
 			td.appendChild(element('span', 'subText', cell.subText));
 		}
 		for (const value of cell.tags || []) {
 			td.appendChild(tag(value.field || column.id, value.value, value.yellow));
+		}
+		// Labels that each open the card of a row of the table
+		if (cell.labels && cell.labels.length) {
+			const labels = td.appendChild(element('span', 'cardLabels'));
+			for (const label of cell.labels) {
+				const button = labels.appendChild(element('button', 'cardLabel' + (label.filled ? ' filled' : ''), label.text));
+				button.dataset.card = label.row;
+				button.title = label.hint || TEXT.openCard;
+			}
 		}
 		return td;
 	}
@@ -623,18 +699,88 @@ const CATALOGUE_JS = `
 		const details = cell.appendChild(element('div', 'details'));
 		for (const section of row.details || []) {
 			details.appendChild(element('h3', '', section.heading));
-			for (const line of section.lines) {
-				const node = details.appendChild(element('div', 'detailLine'));
-				if (line.label) { node.appendChild(element('span', 'muted', line.label + ': ')); }
-				node.append(line.text);
-				if (line.url) {
-					node.append(' ');
-					node.appendChild(link(line.url, line.urlText || line.url));
-				}
-			}
+			detailLines(details, section.lines);
 		}
 		return tr;
 	}
+	// Lines of details, each its label, its text and its link
+	function detailLines(container, lines) {
+		for (const line of lines) {
+			const node = container.appendChild(element('div', 'detailLine'));
+			if (line.label) { node.appendChild(element('span', 'muted', line.label + ': ')); }
+			node.append(line.text);
+			if (line.url) {
+				node.append(' ');
+				node.appendChild(link(line.url, line.urlText || line.url));
+			}
+		}
+	}
+
+	// A row's card, over the page: its title and code, its lines, key points and sections, then the cells of its row,
+	// each with its column's label, and its details; Escape, the close button or a click beside it closes it
+	const cardLayer = document.getElementById('cardLayer');
+	let cardOpener = null;
+	function cardCellText(cell) {
+		if (!cell) { return ''; }
+		if (typeof cell.number === 'number') { return String(cell.number); }
+		return [cell.text, ...(cell.tags || []).map(value => value.value)].filter(part => part).join(', ');
+	}
+	function openCard(id, opener) {
+		const row = (catalogue || []).find(item => item.id === id);
+		if (!row || !row.card) {
+			return;
+		}
+		cardOpener = opener || null;
+		const box = document.getElementById('cardBox');
+		box.textContent = '';
+		const title = row.cells[TITLE] || {};
+		const head = box.appendChild(element('div', 'cardHead'));
+		head.appendChild(element('h2', '', title.text || '')).id = 'cardTitle';
+		if (title.code) { head.appendChild(element('span', 'cardCode yellow', title.code)); }
+		const close = head.appendChild(element('button', 'cardClose', TEXT.times));
+		close.dataset.closeCard = 'true';
+		close.title = TEXT.closeCard;
+		close.setAttribute('aria-label', TEXT.closeCard);
+		if (title.subText) { box.appendChild(element('div', 'subText', title.subText)); }
+		detailLines(box, row.card.lines || []);
+		if (row.card.keyPoints && row.card.keyPoints.length) {
+			box.appendChild(element('h3', '', TEXT.keyPoints));
+			const list = box.appendChild(element('ul'));
+			for (const point of row.card.keyPoints) { list.appendChild(element('li', '', point)); }
+		}
+		for (const section of row.card.sections || []) {
+			box.appendChild(element('h3', '', section.heading));
+			box.appendChild(element('p', '', section.text));
+		}
+		const fields = COLUMNS.filter(column => column.id !== TITLE && cardCellText(row.cells[column.id]));
+		if (fields.length) {
+			box.appendChild(element('h3', '', TABLE.cardRowHeading));
+			const list = box.appendChild(element('dl', 'cardFields'));
+			for (const column of fields) {
+				const cell = row.cells[column.id];
+				list.appendChild(element('dt', '', column.label)).title = column.hint;
+				const value = list.appendChild(element('dd', cell.muted ? 'muted' : cell.yellow ? 'yellow' : '', cardCellText(cell)));
+				if (cell.hint) { value.title = cell.hint; }
+			}
+		}
+		for (const section of row.details || []) {
+			box.appendChild(element('h3', '', section.heading));
+			detailLines(box, section.lines);
+		}
+		cardLayer.hidden = false;
+		box.scrollTop = 0;
+		close.focus();
+	}
+	function closeCard() {
+		cardLayer.hidden = true;
+		if (cardOpener && document.body.contains(cardOpener)) { cardOpener.focus(); }
+		cardOpener = null;
+	}
+	document.addEventListener('keydown', event => {
+		if (event.key === 'Escape' && !cardLayer.hidden) {
+			closeCard();
+		}
+	});
 
 	// The overview: its headings of groups across the table, its rows, and the rows under a row once it is opened; a
 	// row with rows under it has a chevron before its name
@@ -890,6 +1036,16 @@ const CATALOGUE_JS = `
 	});
 	document.addEventListener('click', event => {
 		const target = event.target;
+		// A row's code or a label that names it opens its card; its close button, or a click beside it, closes it
+		const cardButton = target.closest('button[data-card]');
+		if (cardButton) {
+			openCard(cardButton.dataset.card, cardButton);
+			return;
+		}
+		if (target === cardLayer || target.closest('button[data-close-card]')) {
+			closeCard();
+			return;
+		}
 		// A pane's heading closes it, or opens it again
 		const pane = target.closest('button[data-pane]');
 		if (pane) {
@@ -1037,6 +1193,9 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		select: localize('catalogue.select', "Select"),
 		picked: localize('catalogue.picked', "{0} picked"),
 		pickFirst: localize('catalogue.pickFirst', "Tick the rows to act on first."),
+		openCard: localize('catalogue.openCard', "Open Its Card"),
+		closeCard: localize('catalogue.closeCard', "Close"),
+		keyPoints: localize('catalogue.keyPoints', "Key Points"),
 		sortHint: sortHint(),
 		times: '×',
 		dot: '·',
@@ -1055,6 +1214,7 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		unreadable: page.text.unreadable,
 		summary: '',
 		overview: page.overview ?? null,
+		cardRowHeading: page.cardRowHeading ?? localize('catalogue.cardRowHeading', "In the Table"),
 	};
 	const actionsHtml = page.actions?.length
 		? `\n\t\t<div class="row bar actionsBar">${page.actions.map((action, index) => `<button class="action${index === 0 ? ' current' : ''}" data-action="${htmlEsc(action.id)}" title="${htmlEsc(action.hint)}">${htmlEsc(action.label)}</button>`).join('')}<span class="picked" id="picked"></span></div>`
@@ -1107,6 +1267,7 @@ ${page.headHtml ?? ''}
 	<div class="pager" id="pager" hidden></div>${page.overview ? `
 		</div>
 	</div>` : ''}
+	<div class="cardLayer" id="cardLayer" hidden><div class="cardBox" id="cardBox" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
 </div>
 `,
 		pageScriptJs: `

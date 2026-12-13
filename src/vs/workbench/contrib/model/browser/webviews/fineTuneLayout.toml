@@ -17,7 +17,7 @@ intro = "Fine-tuning a line detection model trains a segmentation model further 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.49"
+minimum = "0.1.67"
 
 [[wikis]]
 name = "Overview"
@@ -548,21 +548,28 @@ runFirst = false
 intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Step 3.1 of Transcribe a Document and Step 2.1 of this page offer it."
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors
-# The model's name, which ATR Models and Transcribe a Document show, and its file's: the name in lower case without
-# accents, its words joined by hyphens
+# The model's name, which Scripts and ATR Models and Transcribe a Document show, and its file's: the name in lower case
+# without accents, its words joined by hyphens; and its code, if given, which Scripts and ATR Models shows after its name
 model_name = raw"{{modelName}}";
+model_code = strip(raw"{{modelCode}}");
 file_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripmark = true)), r"[^a-z0-9.]+" => "-"), ['-', '.']);
 tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", file_name);
 # Its row of the table of models, added to PollisATR, shown under this code
-write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_segmenter(tuned_file); name = model_name, source = tuned_file);
+write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_segmenter(tuned_file); name = model_name, code = model_code, source = tuned_file);
 println("Saved ", tuned_file)
 '''
 
 [[steps.inputs]]
 id = "modelName"
 label = "Model Name"
-tooltip = "The name of the model, which ATR Models and Transcribe a Document show, and, in lower case with hyphens, of its file: Ibn Qutayba, say, saved as ibn-qutayba."
+tooltip = "The name of the model, which Scripts and ATR Models and Transcribe a Document show, and, in lower case with hyphens, of its file: Ibn Qutayba, say, saved as ibn-qutayba."
 default = "Fine-Tuned Line Detection Model"
+
+[[steps.inputs]]
+id = "modelCode"
+label = "Model Code"
+tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name and in its List of Scripts: IBNQ, say. Left empty, the model has no code."
+default = ""
 
 [[steps.inputs]]
 id = "saveFolder"

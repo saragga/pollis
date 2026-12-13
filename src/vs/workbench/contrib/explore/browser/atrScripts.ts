@@ -7,7 +7,7 @@ import { localize } from '../../../../nls.js';
 import { ICatalogueCell, ICatalogueOverview, ICatalogueOverviewRow, ICatalogueRow } from '../../model/browser/webviews/scaffoldCatalogue.js';
 
 // The overview of Scripts and ATR Models (atrModelsPage.ts): the scripts of the world, grouped by the kind of their writing system,
-// each with the number of models of the table trained on lines in it, of those that Seshat.jl ports, of the languages
+// each with the codes of the models of the table trained on lines in it, filled for those Seshat.jl ports, the number of the languages
 // of Tesseract's models and of langdata_lstm's texts in it, and of the datasets of HTR-United in it; under Latin, its script families, as Derolez (2003) names the Gothic ones, Fraktur and Gaelic;
 // under Arabic, the scripts of Arabic manuscripts, as Gacek (2009) names them; under Hiragana, the Hentaigana, and under Kanji,
 // Kuzushiji, the cursive style of Japanese writing.
@@ -123,8 +123,7 @@ export function scriptsOverview(): ICatalogueOverview {
 			{ id: 'script', label: localize('atrScripts.script', "Script"), hint: localize('atrScripts.scriptHint', "The scripts of the world, grouped by the kind of their writing system, each group opening and closing; the Brahmic scripts of the Alphasyllabaries in a group of their own; under Latin, its script families; under Arabic, the scripts of Arabic manuscripts"), kind: 'title' },
 			{ id: 'iso', label: localize('atrScripts.iso', "ISO 15924"), hint: localize('atrScripts.isoHint', "The script's four-letter code in ISO 15924, the international standard of the codes of scripts, its registry kept by the Unicode Consortium; a dash where it has none") },
 			{ id: 'direction', label: localize('atrScripts.direction', "Direction"), hint: localize('atrScripts.directionHint', "The direction its lines are read in") },
-			{ id: 'models', label: localize('atrScripts.models', "Models"), hint: localize('atrScripts.modelsHint', "The models of the table below trained on lines in this script; a number clicked shows them there"), kind: 'number' },
-			{ id: 'ported', label: localize('atrScripts.ported', "Ported"), hint: localize('atrScripts.portedHint', "Of those, the models Seshat.jl runs in Julia"), kind: 'number' },
+			{ id: 'models', label: localize('atrScripts.models', "Models"), hint: localize('atrScripts.modelCodesHint', "The codes of the models of the table below trained on lines in this script, filled for those Seshat.jl runs in Julia; a code clicked opens the model's card") },
 			{ id: 'tesseract', label: localize('atrScripts.tesseract', "Tesseract Lexicons"), hint: localize('atrScripts.tesseractHint', "The languages of tessdata_best in this script, and Tagalog, of tessdata, each model with a lexicon, a list of the words of its language that its reading prefers; the pointer on the number names them. The script models of tessdata_best hold lexicons too, of the words of the languages of their script"), kind: 'number' },
 			{ id: 'langdata', label: localize('atrScripts.langdata', "langdata_lstm Texts"), hint: localize('atrScripts.langdataHint', "The languages of langdata_lstm in this script, the texts Tesseract's models were trained on, each with a training text rendered as lines and a word list: those of the models of tessdata_best, and Akkadian, Bihari, Kurdish and Tagalog, which have none there; the pointer on the number names them"), kind: 'number' },
 			{ id: 'htrUnited', label: 'HTR-United', hint: localize('atrScripts.htrUnitedHint', "HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test ATR models. It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo. The number of its datasets in this script, on 10 December 2026; a dash where it lists none, though datasets may be published elsewhere"), kind: 'number' },
@@ -136,8 +135,9 @@ export function scriptsOverview(): ICatalogueOverview {
 }
 
 /**
- * The rows of the overview, from the rows of the table: for each script, the models whose `values.scripts` name it, and
- * those of them whose Ported cell says `yes`; for each script family, the models whose `values.families` name it.
+ * The rows of the overview, from the rows of the table: for each script, the codes of the models whose `values.scripts`
+ * name it, filled for those whose Ported cell says `yes`; for each script family, those of the models whose
+ * `values.families` name it. A model without a code, one the user fine-tuned without giving it one, is labelled by its name.
  */
 export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string): ICatalogueOverviewRow[] {
 	const dash = '–';
@@ -167,13 +167,13 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	const families = scriptFamilies();
 	const result: ICatalogueOverviewRow[] = [];
 
-	const counted = (field: string, value: string): { models: ICatalogueCell; ported: ICatalogueCell } => {
-		const having = rows.filter(row => row.values?.[field]?.includes(value));
-		const ported = having.filter(row => row.cells.ported?.text === yes).length;
-		return {
-			models: having.length ? { text: String(having.length), sort: having.length, filter: { field, value } } : { text: dash, muted: true, hint: noModels },
-			ported: having.length ? { text: String(ported), sort: ported } : { text: dash, muted: true },
-		};
+	// The codes of the models with the value, each a label that opens the model's card, its name on the pointer
+	const counted = (field: string, value: string, hint?: string): ICatalogueCell => {
+		const labels = rows.filter(row => row.values?.[field]?.includes(value)).map(row => {
+			const name = row.cells.name ?? {};
+			return { text: name.code ?? name.text ?? row.id, row: row.id, hint: name.text, filled: row.cells.ported?.text === yes };
+		}).sort((a, b) => a.text.localeCompare(b.text));
+		return labels.length ? { labels, sort: labels.length, ...(hint ? { hint } : {}) } : { text: dash, muted: true, hint: noModels };
 	};
 	// The group the scripts after it go under: a kind of writing system, opened at first, or a group within one, closed
 	let group = '';
@@ -183,7 +183,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 		return group;
 	};
 	const script = (entry: IScript, id?: string) => {
-		const { models, ported } = counted('scripts', entry.name);
+		const models = counted('scripts', entry.name);
 		const datasets = entry.htrUnited ?? HTR_UNITED[entry.name];
 		result.push({
 			id: id ?? `script${result.length}`,
@@ -193,7 +193,6 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 				iso: code(entry.code),
 				direction: entry.direction === dash ? { text: dash, muted: true } : { text: entry.direction },
 				models,
-				ported,
 				tesseract: lexicons(entry.name),
 				langdata: texts(entry.name),
 				htrUnited: datasets ? { text: String(datasets), sort: datasets } : { text: dash, muted: true, hint: noDatasets },
@@ -203,14 +202,12 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	// A script family of a script, under it; with the datasets of HTR-United whose descriptions name it, its code of ISO
 	// 15924 when it has one of its own, and what the pointer on the number of its models says, when anything
 	const family = (name: string, hint: string, parent = 'latin', datasets?: { readonly count: number; readonly names: string }, iso?: string, modelsHint?: string) => {
-		const counts = counted('families', name);
-		const models = modelsHint && counts.models.filter ? { ...counts.models, hint: modelsHint } : counts.models;
-		const ported = counts.ported;
+		const models = counted('families', name, modelsHint);
 		result.push({
 			id: `family${result.length}`,
 			parent,
 			cells: {
-				script: { text: name, hint }, iso: code(iso), direction: {}, models, ported, tesseract: { text: dash, muted: true, hint: noFamilyLexicon }, langdata: { text: dash, muted: true, hint: noFamilyLexicon },
+				script: { text: name, hint }, iso: code(iso), direction: {}, models, tesseract: { text: dash, muted: true, hint: noFamilyLexicon }, langdata: { text: dash, muted: true, hint: noFamilyLexicon },
 				htrUnited: datasets ? { text: String(datasets.count), sort: datasets.count, hint: datasets.names } : { text: dash, muted: true, hint: iso ? noDatasets : noFamilies },
 			},
 		});
@@ -229,13 +226,13 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	family(families.humanistica, localize('atrScripts.humanisticaHint', "As the CATMuS Medieval dataset names it, after the Gothic scripts of Derolez (2003); Humanistic in Torres Aguilar (2025)"));
 	{
 		// Fraktur, a Gothic typeface of print, which Tesseract and HTR-United count as a script of its own
-		const { models, ported } = counted('scripts', 'Fraktur');
+		const models = counted('scripts', 'Fraktur');
 		result.push({
 			id: 'fraktur',
 			parent: 'latin',
 			cells: {
 				script: { text: 'Fraktur', hint: localize('atrScripts.frakturHint', "A Gothic typeface of print, which Tesseract and HTR-United count as a script of its own") },
-				iso: code('Latf'), direction: {}, models, ported, tesseract: lexicons('Fraktur'), langdata: texts('Fraktur'), htrUnited: { text: String(HTR_UNITED.Fraktur), sort: HTR_UNITED.Fraktur },
+				iso: code('Latf'), direction: {}, models, tesseract: lexicons('Fraktur'), langdata: texts('Fraktur'), htrUnited: { text: String(HTR_UNITED.Fraktur), sort: HTR_UNITED.Fraktur },
 			},
 		});
 	}

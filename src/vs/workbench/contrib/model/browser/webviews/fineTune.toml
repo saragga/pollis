@@ -17,7 +17,7 @@ intro = "Fine-tuning trains a recognition model further on pages transcribed by 
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.49"
+minimum = "0.1.67"
 
 [[wikis]]
 name = "Overview"
@@ -599,13 +599,14 @@ intro = "Saves the model of the best epoch in the folder of models of the Pollis
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors; a model of PaddlePaddle's in a folder of its own,
 # name/model.safetensors with its two configuration files
-# The model's name, which ATR Models and Transcribe a Document show, and its file's: the name in lower case without
-# accents, its words joined by hyphens
+# The model's name, which Scripts and ATR Models and Transcribe a Document show, and its file's: the name in lower case
+# without accents, its words joined by hyphens; and its code, if given, which Scripts and ATR Models shows after its name
 model_name = raw"{{modelName}}";
+model_code = strip(raw"{{modelCode}}");
 file_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripmark = true)), r"[^a-z0-9.]+" => "-"), ['-', '.']);
 tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", file_name);
 # Its row of the table of models, added to PollisATR, shown under this code
-write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned_file); name = model_name, source = tuned_file);
+write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned_file); name = model_name, code = model_code, source = tuned_file);
 # The error rates of Step 5 beside the model, which Scripts and ATR Models shows: name.test.systems.json, or test.systems.json in its folder
 rates_file = basename(tuned_file) == "model.safetensors" ? joinpath(dirname(tuned_file), "test.systems.json") : string(splitext(tuned_file)[1], ".test.systems.json");
 isfile(joinpath(run_folder, "test.systems.json")) && cp(joinpath(run_folder, "test.systems.json"), rates_file; force = true);
@@ -615,8 +616,14 @@ println("Saved ", tuned_file)
 [[steps.inputs]]
 id = "modelName"
 label = "Model Name"
-tooltip = "The name of the model, which ATR Models and Transcribe a Document show, and, in lower case with hyphens, of its file (for a model of PaddlePaddle's, of its folder): Ibn Qutayba, say, saved as ibn-qutayba."
+tooltip = "The name of the model, which Scripts and ATR Models and Transcribe a Document show, and, in lower case with hyphens, of its file (for a model of PaddlePaddle's, of its folder): Ibn Qutayba, say, saved as ibn-qutayba."
 default = "Fine-Tuned Model"
+
+[[steps.inputs]]
+id = "modelCode"
+label = "Model Code"
+tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name and in its List of Scripts: IBNQ, say. Left empty, the model has no code."
+default = ""
 
 [[steps.inputs]]
 id = "saveFolder"
