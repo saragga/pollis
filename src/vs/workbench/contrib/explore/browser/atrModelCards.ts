@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
+import { ICatalogueCardSection } from '../../model/browser/webviews/scaffoldCatalogue.js';
 
 /*
  * The codes and cards of the models Scripts and ATR Models knows. A code is of 3 to 6 capitals and digits, starting
@@ -26,7 +27,60 @@ export interface IAtrModelCard {
 	readonly scripts?: string;
 	readonly languages?: string;
 	readonly corpora?: string;
+	/** Further parts, after those, as its error rates on each language. */
+	readonly more?: readonly ICatalogueCardSection[];
 }
+
+/**
+ * The error rates of Kraken's PP-OCRv6 [Medium] on the test lines of each language, as the Metrics table of its record
+ * (zenodo.org/records/21788410) gives them: the language, its lines, the characters and words wrong (%), and whether its
+ * test lines are synthetic only (marked there by a double dagger).
+ */
+const PPOCR_RATES: readonly (readonly [language: string, lines: number, cer: number, wer: number, synthetic: boolean])[] = [
+	['Ancient Greek', 451, 7.21, 44.03, false],
+	['Arabic', 1926, 9.38, 38.90, false],
+	['Catalan', 128, 2.10, 11.84, false],
+	['Church Slavonic', 6599, 7.53, 33.66, false],
+	['Classical Armenian', 3580, 0.06, 0.35, true],
+	['Corsican', 50, 0.58, 3.14, false],
+	['Czech', 922, 7.38, 37.14, false],
+	['Danish', 25, 0.48, 4.46, false],
+	['Dutch', 4384, 6.86, 27.85, false],
+	['English', 2005, 5.90, 20.35, false],
+	['Finnish', 7907, 0.63, 3.97, false],
+	['French', 5967, 7.56, 14.63, false],
+	['Georgian', 394, 12.75, 51.15, false],
+	['German', 3007, 1.62, 7.20, false],
+	['German (shorthand)', 830, 17.46, 47.69, false],
+	['Geʽez', 2992, 0.11, 0.46, true],
+	['Hebrew', 3426, 5.06, 14.21, false],
+	['Hungarian', 38, 2.40, 16.67, false],
+	['Irish', 2824, 0.14, 0.68, true],
+	['Italian', 2611, 2.89, 10.90, false],
+	['Latin', 5748, 6.45, 23.91, false],
+	['Latvian', 2397, 0.29, 1.56, true],
+	['Lithuanian', 2615, 0.48, 2.45, true],
+	['Malayalam', 59, 26.18, 84.96, false],
+	['Middle Dutch', 3014, 6.77, 25.42, false],
+	['Middle French', 3970, 3.41, 15.46, false],
+	['Multilingual (mixed)', 241, 1.00, 5.42, false],
+	['Norwegian', 2335, 5.22, 19.27, false],
+	['Ottoman Turkish', 451, 5.92, 27.19, false],
+	['Persian', 990, 4.66, 20.46, false],
+	['Polish', 2766, 0.42, 2.44, false],
+	['Portuguese', 2763, 10.06, 38.45, false],
+	['Romanian', 2412, 0.38, 1.85, true],
+	['Russian', 3053, 12.34, 37.21, false],
+	['Serbian (Cyrillic)', 2789, 0.04, 0.21, true],
+	['Slovak', 1550, 2.62, 10.70, false],
+	['Slovenian', 2741, 1.34, 3.02, true],
+	['Spanish', 5465, 4.49, 17.61, false],
+	['Swedish', 3555, 3.56, 16.61, false],
+	['Syriac', 1801, 4.80, 21.72, false],
+	['Ukrainian', 1253, 5.27, 21.96, false],
+	['Urdu', 1656, 3.77, 16.77, false],
+	['Yiddish', 4320, 4.49, 16.24, false],
+];
 
 /** The cards, made once. */
 let cardsMade: ReadonlyMap<string, IAtrModelCard> | undefined;
@@ -46,6 +100,8 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 	const laiaNetwork = localize('atrModelCards.laiaNetwork', "PyLaia's LaiaCRNN (Puigcerver, 2017): four convolutions of 12, 24, 48 and 48 channels, with a max pooling of 2 by 2 after the first, second and fourth, then three bidirectional LSTM layers of 256 units, which read the line in both directions; its outputs are read by CTC, one character or blank for each column.");
 	const sixGram = localize('atrModelCards.sixGram', "Six-grams of characters in the ARPA format, a text file: the probability of each character after the five before it, and of each after fewer, to back off to when those five were not seen in its text. A recognition model reads with it by adding its probabilities, weighted, to its own, so that the reading prefers the sequences of characters of its text.");
 	const parseq = localize('atrModelCards.parseq', "PARSeq (Bautista and Atienza, 2022): a Vision Transformer of 12 blocks that reads the line in patches of 4 by 8 pixels, and a transformer decoder that writes it a character at a time, then reads it again with all the other characters in view.");
+	// PaddlePaddle's mobile recognition models of PP-OCRv5 of one script each
+	const ppo5Model = localize('atrModelCards.ppo5Model', "A convolutional backbone, PP-LCNetV3, of depthwise separable convolutions, each of which sums several convolutions in training and is one in reading; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high. Trained by PaddlePaddle from PP-OCRv5's recognition model (Cui et al., 2025), with PaddleOCR, in Python with PaddlePaddle, then published as safetensors files with the names of its port to Transformers.");
 	const kotenScripts = localize('atrModelCards.kotenScripts', "Kanji, Hiragana and Katakana in Kuzushiji, the cursive style of Japanese writing of the classical books of Minna de Honkoku, with their Hentaigana, which it writes as the standard Hiragana.");
 	const kotenLanguages = localize('atrModelCards.kotenLanguages', "Classical Japanese. Japanese editions of Classical Chinese texts make up about 1.5% of its training images.");
 	const kotenCorpora = localize('atrModelCards.kotenCorpora', "Minna de Honkoku, the transcriptions of the classical books of Japan held by the National Diet Library, to the end of the Edo period (1868), written by hand and printed from woodblocks.");
@@ -99,6 +155,16 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			scripts: localize('atrModelCards.ppo6mkScripts', "Arabic, Armenian, Cyrillic, Ethiopic, Georgian, Greek, Hebrew, Latin, Malayalam and Syriac, and German shorthand, as the table of training data of its record gives them."),
 			languages: localize('atrModelCards.ppo6mkLanguages', "Ancient Greek, Arabic, Catalan, Church Slavonic, Classical Armenian, Corsican, Czech, Danish, Dutch, English, Finnish, French, Georgian, German, Geʽez, Hebrew, Hungarian, Irish, Italian, Latin, Latvian, Lithuanian, Malayalam, Middle Dutch, Middle French, Norwegian, Occitan, Ottoman Turkish, Persian, Picard, Polish, Portuguese, Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swedish, Syriac, Ukrainian, Urdu and Yiddish. The lines of Classical Armenian and Geʽez are synthetic only."),
 			corpora: localize('atrModelCards.ppo6mkCorpora', "160 published datasets, which its record links to, 55 private ones that its table counts, and synthetic lines made with pangoline. Its test pages, 5% of the pages of each language and at most 100, come from the same documents as its training pages."),
+			more: [{
+				heading: localize('atrModelCards.ppo6mkRatesHeading', "Error Rates by Language"),
+				text: localize('atrModelCards.ppo6mkRatesIntro', "As its record gives them, on the test lines of each language, which come from the same documents as its training lines; eight languages are tested on synthetic lines only."),
+				rows: PPOCR_RATES.map(([language, lines, cer, wer, synthetic]) => ({
+					label: language,
+					text: synthetic
+						? localize('atrModelCards.ppo6mkRateSynthetic', "{0}% of characters and {1}% of words wrong, on {2} synthetic lines", cer.toFixed(2), wer.toFixed(2), lines.toLocaleString())
+						: localize('atrModelCards.ppo6mkRate', "{0}% of characters and {1}% of words wrong, on {2} lines", cer.toFixed(2), wer.toFixed(2), lines.toLocaleString()),
+				})),
+			}],
 		}],
 		['ndlocr-lite', {
 			code: 'NDL',
@@ -174,6 +240,58 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			model: localize('atrModelCards.ppo6mrModel', "A convolutional backbone, PP-LCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head of 18,710 outputs that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high. Trained by PaddlePaddle with PaddleOCR, in Python with PaddlePaddle, then published as safetensors files with the names of its port to Transformers."),
 			scripts: localize('atrModelCards.ppo6mrScripts', "Simplified and Traditional Chinese, Hiragana, Katakana and Latin; Greek letters as mathematical symbols, without accents or final sigma."),
 			languages: localize('atrModelCards.ppo6mrLanguages', "Chinese, English and Japanese, as Seshat.jl records them."),
+		}],
+		['ppocrv5-devanagari', {
+			code: 'PPO5DV',
+			seshat: 'load_model(:ppocrv5_devanagari)',
+			keyPoints: [
+				localize('atrModelCards.ppo5dvPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Devanagari, for Hindi, Sanskrit and the other languages written in it, and for digits"),
+				localize('atrModelCards.ppo5dvPoint2', "Writes 569 characters: 122 of Devanagari, 142 Latin letters, 50 Greek, digits and signs"),
+				localize('atrModelCards.ppo5dvPoint3', "An average accuracy of recognition of 84.96%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5dvPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			],
+			model: ppo5Model,
+			scripts: localize('atrModelCards.ppo5dvScripts', "Devanagari, with Latin and Greek letters."),
+			languages: localize('atrModelCards.ppo5dvLanguages', "Hindi and Sanskrit, as PaddleOCR's documentation names them, and other languages written in Devanagari."),
+		}],
+		['ppocrv5-thai', {
+			code: 'PPO5TH',
+			seshat: 'load_model(:ppocrv5_thai)',
+			keyPoints: [
+				localize('atrModelCards.ppo5thPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Thai, for Thai, English and digits"),
+				localize('atrModelCards.ppo5thPoint2', "Writes 525 characters: 82 Thai, 142 Latin letters, 50 Greek, digits and signs"),
+				localize('atrModelCards.ppo5thPoint3', "An average accuracy of recognition of 82.68%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5thPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			],
+			model: ppo5Model,
+			scripts: localize('atrModelCards.ppo5thScripts', "Thai, with Latin and Greek letters."),
+			languages: localize('atrModelCards.ppo5thLanguages', "Thai and English, as PaddleOCR's documentation names them."),
+		}],
+		['ppocrv5-telugu', {
+			code: 'PPO5TE',
+			seshat: 'load_model(:ppocrv5_telugu)',
+			keyPoints: [
+				localize('atrModelCards.ppo5tePoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Telugu, for its script and digits"),
+				localize('atrModelCards.ppo5tePoint2', "Writes 541 characters: 100 of Telugu, 142 Latin letters, 50 Greek, digits and signs"),
+				localize('atrModelCards.ppo5tePoint3', "An average accuracy of recognition of 87.65%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5tePoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			],
+			model: ppo5Model,
+			scripts: localize('atrModelCards.ppo5teScripts', "Telugu, with Latin and Greek letters."),
+			languages: localize('atrModelCards.ppo5teLanguages', "Telugu, as PaddleOCR's documentation names its script."),
+		}],
+		['ppocrv5-tamil', {
+			code: 'PPO5TA',
+			seshat: 'load_model(:ppocrv5_tamil)',
+			keyPoints: [
+				localize('atrModelCards.ppo5taPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Tamil, for its script and digits"),
+				localize('atrModelCards.ppo5taPoint2', "Writes 514 characters: 72 of Tamil, 142 Latin letters, 50 Greek, digits and signs"),
+				localize('atrModelCards.ppo5taPoint3', "An average accuracy of recognition of 94.2%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5taPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			],
+			model: ppo5Model,
+			scripts: localize('atrModelCards.ppo5taScripts', "Tamil, with Latin and Greek letters."),
+			languages: localize('atrModelCards.ppo5taLanguages', "Tamil, as PaddleOCR's documentation names its script."),
 		}],
 		['pp-doclayoutv4', {
 			code: 'PPDL4',

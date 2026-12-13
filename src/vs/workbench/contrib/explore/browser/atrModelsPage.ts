@@ -860,6 +860,41 @@ function knownModels(): IKnownModel[] {
 			year: 2026,
 			yearHint: localize('atrModels.paddleRecYear', "PP-OCRv6 (Zhang et al., 2026), as its safetensors repository holds it at commit 024cad6, the version Seshat.jl downloads and is checked against"),
 		},
+		...([
+			// PaddlePaddle's mobile recognition models of PP-OCRv5 of one script each, its weights, configuration, characters and
+			// PaddleOCR's settings in the folder Seshat.jl downloads them into: the bytes of the four files, the characters of
+			// preprocessor_config.json, the blank left out, and the tensors of model.safetensors
+			['devanagari', 'devanagari', 'PP-OCRv5 Devanagari', localize('atrModels.devanagariScript', "Devanagari"), [localize('atrModels.hindi', "Hindi"), localize('atrModels.sanskrit', "Sanskrit")], 22542281, 569, 5596974, '4b1f198', 'ppocrv5Devanagari'],
+			['th', 'thai', 'PP-OCRv5 Thai', localize('atrModels.thaiScript', "Thai"), [localize('atrModels.thai', "Thai"), localize('atrModels.english', "English")], 22520141, 525, 5591650, '4cc4c99', 'ppocrv5Thai'],
+			['te', 'telugu', 'PP-OCRv5 Telugu', localize('atrModels.teluguScript', "Telugu"), [localize('atrModels.telugu', "Telugu")], 22528189, 541, 5593586, '1949a6f', 'ppocrv5Telugu'],
+			['ta', 'tamil', 'PP-OCRv5 Tamil', localize('atrModels.tamilScript', "Tamil"), [localize('atrModels.tamil', "Tamil")], 22514608, 514, 5590319, 'd1a8d42', 'ppocrv5Tamil'],
+		] as const).map(([prefix, short, title, script, languages, bytes, characters, weights, commit, choice]): IKnownModel => ({
+			file: `ppocrv5-${short}`,
+			files: ['model.safetensors', 'preprocessor_config.json', 'config.json', 'inference.yml'],
+			folder: `ppocrv5-${short}`,
+			kind: 'recognition',
+			name: `${prefix}_PP-OCRv5_mobile_rec`,
+			title,
+			languages,
+			script,
+			source: 'Hugging Face',
+			url: `https://huggingface.co/PaddlePaddle/${prefix}_PP-OCRv5_mobile_rec_safetensors`,
+			paper: 'CSLGZ...2025a',
+			bytes,
+			format: 'safetensors',
+			architecture: 'CNN + Transformer',
+			method: 'ctc',
+			architectureHint: localize('atrModels.paddleV5Network', "A mobile recognition model of PP-OCRv5: a convolutional backbone, PP-LCNetV3; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high"),
+			engine: 'paddleocr',
+			seshat: { recogniser: choice },
+			lexicon: false,
+			characters,
+			weights,
+			trained: localize('atrModels.paddleV5Trained', "By PaddlePaddle, from PP-OCRv5's recognition model, with PaddleOCR, in Python with PaddlePaddle, then published as safetensors files with the names of its port to Transformers"),
+			portedHint: localize('atrModels.paddleV5Ported', "Seshat.jl reads its folder and computes its network in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			year: 2026,
+			yearHint: localize('atrModels.paddleV5Year', "As its safetensors repository holds it at commit {0}, the version Seshat.jl downloads and is checked against", commit),
+		})),
 		{
 			// PaddlePaddle's PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8, its weights, configuration and preprocessing in
 			// the folder Seshat.jl downloads them into, from the safetensors repository of its port to Transformers
@@ -2162,6 +2197,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			engine,
 			ported: { text: ported ? text.yes : text.no, hint: known?.portedHint ?? (characterModel ? text.languageModelPorted : ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint) },
 			task,
+			...knownCard.more ?? [],
 			recognitionModel: known?.recognitionModel ? { text: known.recognitionModel } : { text: text.none, hint: text.notLanguageModel },
 			linesAs,
 			architecture,
@@ -2179,10 +2215,11 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			trainedOn: untrained ?? (trainedOn ? { text: trainedOn } : { ...notRecorded, ...(known?.trainedOnHint ? { hint: known.trainedOnHint } : {}) }),
 			// Each kind of material a value of its own, in Filter by too
 			material: rules ? { tags: (material ?? []).map(value => ({ value })), hint: rules.material } : untrained ?? (material ? { tags: material.map(value => ({ value })), ...(known?.materialHint ? { hint: known.materialHint } : {}) } : notRecorded),
-			// A model of many scripts gives its languages and scripts as numbers, linked to the page that lists them: Tesseract's
-			// documentation, or the record of PP-OCRv6, whose list is on the pointer too
-			languages: rules ? { text: text.any, hint: rules.languages } : untrained ?? (known?.scripts ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : [text.listedHint(languages.join(', ')), spanish ? text.spanishHint : undefined].filter(hint => hint).join('. ') } : languages.length ? { text: languages.join(', '), ...(languagesHint ? { hint: languagesHint } : {}) } : notRecorded),
-			scripts: rules ? { text: text.any, hint: rules.scripts } : untrained ?? (known?.scripts ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: known.scriptsHint ?? (tesseract ? text.listHint : text.listedHint(known.scripts.join(', '))) } : script ? { text: script } : notRecorded),
+			// Its languages and scripts written out, fewer than LISTED_MOST of them; more, as their number, linked to the page that
+			// lists them: Tesseract's documentation, or the record of PP-OCRv6, whose list is on the pointer too
+			languages: rules ? { text: text.any, hint: rules.languages } : untrained ?? (known?.scripts && languages.length >= LISTED_MOST ? { text: text.languageCount(languages.length), ...(known.languagesUrl ? { url: known.languagesUrl } : {}), hint: tesseract ? text.listHint : [text.listedHint(languages.join(', ')), spanish ? text.spanishHint : undefined].filter(hint => hint).join('. ') } : languages.length ? { text: languages.join(', '), ...(languagesHint ? { hint: languagesHint } : {}) } : notRecorded),
+			scripts: rules ? { text: text.any, hint: rules.scripts } : untrained ?? (known?.scripts && known.scripts.length >= LISTED_MOST ? { text: text.scriptCount(known.scripts.length), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), hint: known.scriptsHint ?? (tesseract ? text.listHint : text.listedHint(known.scripts.join(', '))) }
+				: known?.scripts?.length ? { text: known.scripts.join(', '), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), ...(known.scriptsHint ? { hint: known.scriptsHint } : {}) } : script ? { text: script } : notRecorded),
 			period: rules ? { text: text.none, hint: rules.period } : untrained ?? (known?.period ? { text: known.period } : notRecorded),
 			characters: rules ? { text: text.none, hint: rules.characters } : untrained ? untrained : transformers ? { text: text.none, hint: text.tokensHint } : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters, ...(known?.characterHint ? { hint: known.characterHint } : {}) },
 			accuracy: untrained ?? (accuracy === undefined ? {} : { text: percent(accuracy), sort: accuracy, ...accuracyHint }),
@@ -2208,6 +2245,9 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 	const fileService = accessor.get(IFileService);
 	const checksumService = accessor.get(IChecksumService);
 	const editorService = accessor.get(IEditorService);
+/** The fewest languages or scripts a cell gives as their number, linked to the page that lists them, rather than written out. */
+const LISTED_MOST = 20;
+
 	const commandService = accessor.get(ICommandService);
 	const openerService = accessor.get(IOpenerService);
 	const notificationService = accessor.get(INotificationService);

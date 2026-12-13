@@ -104,10 +104,11 @@ export interface ICatalogueCardLabel {
 	readonly filled?: boolean;
 }
 
-/** A part of a row's card, under its heading. */
+/** A part of a row's card, under its heading: a paragraph, then rows, each its label and its text, as a table of figures. */
 export interface ICatalogueCardSection {
 	readonly heading: string;
-	readonly text: string;
+	readonly text?: string;
+	readonly rows?: readonly { readonly label: string; readonly text: string }[];
 }
 
 /**
@@ -750,7 +751,14 @@ const CATALOGUE_JS = `
 		}
 		for (const section of row.card.sections || []) {
 			box.appendChild(element('h3', '', section.heading));
-			box.appendChild(element('p', '', section.text));
+			if (section.text) { box.appendChild(element('p', '', section.text)); }
+			if (section.rows && section.rows.length) {
+				const list = box.appendChild(element('dl', 'cardFields'));
+				for (const line of section.rows) {
+					list.appendChild(element('dt', '', line.label));
+					list.appendChild(element('dd', '', line.text));
+				}
+			}
 		}
 		const fields = COLUMNS.filter(column => column.id !== TITLE && cardCellText(row.cells[column.id]));
 		if (fields.length) {
