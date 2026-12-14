@@ -1125,6 +1125,48 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.trocrMedievalYear', "Its weights as uploaded to Hugging Face on 8 July 2024, which Seshat.jl downloads and is checked against"),
 		},
 		{
+			// ru-trocr-1700s, Maria Levchenko's TrOCR model of Russian printed in the civil type of the 18th century, its weights,
+			// configuration and tokenizer in the folder Seshat.jl downloads them into, from its repository on Hugging Face
+			file: 'ru-trocr-1700s',
+			files: ['model.safetensors', 'config.json', 'tokenizer.json'],
+			folder: 'ru-trocr-1700s',
+			kind: 'recognition',
+			name: 'ru-trocr-1700s',
+			material: [print],
+			materialHint: localize('atrModels.ruTrocrMaterial', "Books printed in the civil type of the 18th century"),
+			languages: [localize('atrModels.russian', "Russian")],
+			script: localize('atrModels.cyrillicScript', "Cyrillic"),
+			period: localize('atrModels.ruTrocrPeriod', "18th century"),
+			trainedOn: localize('atrModels.ruTrocrTrainedOn', "18th-century books of the National Library of Russia"),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/taiga75/ru-trocr-1700s',
+			// No work documents it: its name links to its model card
+			documentation: 'https://huggingface.co/taiga75/ru-trocr-1700s',
+			// Its three files, as Seshat.jl downloads them
+			bytes: 1337860334,
+			licence: 'MIT',
+			format: 'safetensors',
+			architecture: 'Vision Transformer + Transformer',
+			method: 'trocr',
+			architectureHint: localize('atrModels.ruTrocrNetwork', "TrOCR-base (Li et al., 2023): a Vision Transformer of 12 blocks encodes the line, scaled to 384 by 384 pixels, and a Transformer decoder of 12 layers writes its text, by a beam search of 4 texts"),
+			// No engine of text recognition runs it
+			engine: 'transformers',
+			seshat: { recogniser: 'ruTrocr' },
+			portedHint: localize('atrModels.ruTrocrPorted', "Seshat.jl runs it in Julia, its texts of seven lines of Lomonosov's Russian Grammar (1755) checked against those of Transformers 5.8.1"),
+			lexicon: false,
+			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),
+			// The weights its network computes with, counted by Seshat.jl; it writes pieces of words, not characters
+			weights: 333331200,
+			// Its model card: a CER of 1.69% and a WER of 5.75%
+			accuracy: 0.9831,
+			wordAccuracy: 0.9425,
+			accuracyHint: localize('atrModels.ruTrocrAccuracy', "As its model card gives them: a CER of 1.69% and a WER of 5.75%. On 14 pages of 18th-century books whose lines Maria Levchenko transcribed (llm-ocr), each line cut to the box of its outline, Seshat.jl measures a CER of 2.33% and a WER of 13.64%"),
+			trained: localize('atrModels.ruTrocrTrained', "By Maria Levchenko, from raxtemur's trocr-base-ru, on 18th-century books of the National Library of Russia, for 3 epochs, as its model card says"),
+			// Its weights, uploaded on 31 December 2024
+			year: 2024,
+			yearHint: localize('atrModels.ruTrocrYear', "Its weights as uploaded to Hugging Face on 31 December 2024; Seshat.jl downloads them at commit 375e207 and is checked against it"),
+		},
+		{
 			// PaddlePaddle's PaddleOCR-VL-1.8, a vision-language model of documents, its weights, configuration and tokenizer in the
 			// folder Seshat.jl downloads them into, from its repository on Hugging Face
 			file: 'paddleocr-vl-1.8',

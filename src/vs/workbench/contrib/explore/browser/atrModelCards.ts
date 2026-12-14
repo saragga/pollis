@@ -382,6 +382,20 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			languages: localize('atrModelCards.trmbLanguages', "Latin, French and Spanish, as its model card gives them."),
 			corpora: localize('atrModelCards.trmbCorpora', "CATMuS Medieval, as its model card says."),
 		}],
+		['ru-trocr-1700s', {
+			code: 'RUTR18',
+			seshat: 'load_model(:ru_trocr_1700s)',
+			keyPoints: [
+				localize('atrModelCards.rutr18Point1', "A TrOCR model of Russian printed in the civil type of the 18th century, by Maria Levchenko"),
+				localize('atrModelCards.rutr18Point2', "Writes the letters ѣ, і, ѳ and ѵ of Russian spelling before 1918, in pieces of words of its own vocabulary, with 333 million weights"),
+				localize('atrModelCards.rutr18Point3', "A CER of 1.69% and a WER of 5.75%, as its model card gives them"),
+				localize('atrModelCards.rutr18Point4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of Transformers 5.8.1"),
+			],
+			model: localize('atrModelCards.rutr18Model', "TrOCR-base (Li et al., 2023): a Vision Transformer of 12 blocks encodes the line, scaled to 384 by 384 pixels, and a Transformer decoder of 12 layers writes its text from RoBERTa's 50,265 pieces of bytes, its output layer its input embeddings, by a beam search of 4 texts, 256 tokens at most, as its generation configuration sets it. Fine-tuned by Maria Levchenko from raxtemur's trocr-base-ru, a TrOCR-base for Russian, for 3 epochs, as its model card says."),
+			scripts: localize('atrModelCards.rutr18Scripts', "Cyrillic, in the civil type of 18th-century Russian printing, with its capital and small letters and the letters ѣ, і, ѳ, ѵ and ъ."),
+			languages: localize('atrModelCards.rutr18Languages', "Russian, as printed in the 18th century."),
+			corpora: localize('atrModelCards.rutr18Corpora', "18th-century Russian books of the National Library of Russia, as its model card says, which does not name them."),
+		}],
 		['paddleocr-vl-1.8', {
 			code: 'PAVL18',
 			seshat: 'load_model(:paddleocr_vl)',
