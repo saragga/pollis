@@ -34,6 +34,7 @@ A training corpus for automatic transcription, an authoritative transcription, h
 | **Bengali**, **Gujarati**, **Hindi**, **Sanskrit**, **Tamil** and **Telugu Wikisource** | Wikisource | As printed, the text of each page, validated by a second contributor | CC BY-SA 4.0 |
 | **HTR-United** | GitHub | Those of its datasets, each under its own guidelines | CC0 1.0 |
 | **langdata_lstm** | GitHub | Synthetic: texts rendered as lines, whose text is exact | Apache 2.0 |
+| **ru-ocr-benchmark-hard** | Hugging Face | As printed, each character with its box on the page | Apache 2.0 |
 
 ## The Test Set of the ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition
 
@@ -86,6 +87,10 @@ HTR-United is a shared catalogue of authoritative transcriptions for text recogn
 ## langdata_lstm, the Texts of Tesseract's Models
 
 langdata_lstm holds the texts on which the models of Tesseract's tessdata_best were trained in 2017 ([Tesseract OCR (2018)](#ref-TO2018a)). It holds no page images: each training line was made by rendering a text in a font with Tesseract's text2image, so the text of every line is exact. Each language has a folder with its training text, the word list from which the lexicon of its model was built, its characters, its numbers and punctuation, and the list of fonts it was rendered in; a folder of scripts names the languages of each of the 37 script models. Its folders cover the 123 language models of tessdata_best, their vertical ones included, and four languages with no model: Akkadian, in cuneiform, Bihari, Kurdish and Tagalog. The line images were not published, and some of the fonts are commercial, so the training lines cannot be made again exactly; new lines can be rendered from the same texts in other fonts with Tesseract's tesstrain. Rendered lines are how Tesseract trains a model from random weights, before any fine-tuning on lines of real documents.
+
+## ru-ocr-benchmark-hard, a Benchmark of Russian Print
+
+ru-ocr-benchmark-hard, published by Metrika Labs on Hugging Face under the Apache 2.0 licence, is a benchmark for measuring automatic transcription of Russian, not a corpus to train on. It has two parts. The crops part holds 3,182 lines cut from their pages, each with its text, for measuring a recognition model apart from the finding of lines. The pages part holds 145 page images: 29 documents, each in five forms, the original and a scan, an image of low quality, one with print defects and one distorted. Each page has its text as one string and the box of every character on the page, so that a whole system, finding the lines and reading them, can be measured by where each character lies rather than by the order of the lines. Metrika Labs chose its examples to be hard, of varied fonts, image quality and content.
 
 ## Which Transcription Guidelines a Model Learns from Its Corpus
 

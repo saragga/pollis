@@ -101,6 +101,7 @@ function corpora(): ICorpus[] {
 		oldFrench: localize('trainingCorpora.oldFrench', "Old French"),
 		ottomanTurkish: localize('trainingCorpora.ottomanTurkish', "Ottoman Turkish"),
 		persian: localize('trainingCorpora.persian', "Persian"),
+		russian: localize('trainingCorpora.russian', "Russian"),
 		sanskrit: localize('trainingCorpora.sanskrit', "Sanskrit"),
 		spanish: localize('trainingCorpora.spanish', "Spanish"),
 		tamil: localize('trainingCorpora.tamil', "Tamil"),
@@ -600,6 +601,24 @@ function corpora(): ICorpus[] {
 			licence: 'Apache 2.0',
 			describedIn: localize('trainingCorpora.langdataCite', "Tesseract Documentation, Training Tesseract 4.00"),
 			describedInUrl: 'https://tesseract-ocr.github.io/tessdoc/tess4/TrainingTesseract-4.00.html',
+		},
+		{
+			// Metrika Labs' benchmark of Russian, at commit 35c69fc of its repository on Hugging Face; its size that of its
+			// files, 245,752 KB
+			id: 'ruOcrBenchmarkHard',
+			name: 'ru-ocr-benchmark-hard',
+			url: 'https://huggingface.co/datasets/metrika-labs/ru-ocr-benchmark-hard',
+			where: 'Hugging Face',
+			holds: localize('trainingCorpora.ruOcrBenchmarkHolds', "A benchmark, for measuring a model rather than training it: 3,182 lines cut from their pages, each with its text, and 145 pages, 29 documents in five forms (originals, scans, low quality, print defects and distortions), each with its text and the box of every character; with the error rates of the models Metrika Labs measured on it"),
+			languages: [language.russian],
+			scripts: localize('trainingCorpora.cyrillicScript', "Cyrillic"),
+			transcriptionKind: kind.diplomatic,
+			transcription: localize('trainingCorpora.ruOcrBenchmarkTranscription', "As printed, each page's text in one string, each of its characters with its box on the page"),
+			size: '252 MB',
+			gigabytes: 0.252,
+			licence: 'Apache 2.0',
+			describedIn: localize('trainingCorpora.ruOcrBenchmarkCite', "Metrika Labs, ru-ocr-benchmark-hard"),
+			describedInUrl: 'https://huggingface.co/datasets/metrika-labs/ru-ocr-benchmark-hard',
 		},
 	];
 }
