@@ -1,0 +1,690 @@
+# Compile Julia to MLIR and XLA Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/compileXla.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Compile Julia to MLIR and XLA"
+viewType = "pollis.compileXla"
+defaultModel = "fractal"
+decisionFirstColumn = "Backend"
+
+[[packages]]
+name = "Reactant.jl"
+github = "https://github.com/EnzymeAD/Reactant.jl"
+
+[[packages]]
+name = "Lux.jl"
+github = "https://github.com/LuxDL/Lux.jl"
+
+[[packages]]
+name = "Enzyme.jl"
+github = "https://github.com/EnzymeAD/Enzyme.jl"
+
+[[packages]]
+name = "Chairmarks.jl"
+github = "https://github.com/LilithHafner/Chairmarks.jl"
+
+[requires]
+packages = ["Optimisers.jl", "Plots.jl"]
+
+[[wikis]]
+name = "Overview"
+file = "compileXla/overview.md"
+bundled = true
+description = "How Reactant.jl traces a Julia function into MLIR, how XLA compiles it for a backend, and what each of the four tabs times and checks against Julia"
+
+[[wikis]]
+name = "Factsheet"
+file = "compileXla/factsheet.md"
+bundled = true
+description = "Tabs, backends, sizes, names set by the code and actions at a glance"
+
+[[wikis]]
+name = "Tracing and Control Flow"
+file = "compileXla/tracing.md"
+bundled = true
+description = "What tracing keeps and drops, constants and traced arrays, loops and conditions with @trace, and when a function is compiled again"
+
+[[wikis]]
+name = "Backends and What They Need"
+file = "compileXla/backends.md"
+bundled = true
+description = "CPU, GPUs of NVIDIA and AMD, Cloud TPUs and Tenstorrent: the systems, drivers and checks each backend needs"
+
+[[wikis]]
+name = "Rounding in Compiled Programs"
+file = "compileXla/rounding.md"
+bundled = true
+description = "Why a compiled program can round differently from Julia: fused multiply-adds, other orders of summation, and Float32"
+
+[[models]]
+id = "fractal"
+label = "Fractal Images"
+
+[[models]]
+id = "training"
+label = "Network Training"
+
+[[models]]
+id = "heat"
+label = "Heat Equation"
+
+[[models]]
+id = "attention"
+label = "Attention Block"
+
+[[bullets]]
+text = "Fractal Images: the Mandelbrot set, every pixel iterated at once on whole arrays, in a loop that @trace keeps in the compiled program"
+detail = ""
+
+[[bullets]]
+text = "Network Training: a network of Lux.jl trained with the gradients of Enzyme.jl, each step compiled with its gradient and its update"
+detail = ""
+
+[[bullets]]
+text = "Heat Equation: heat spreading over a square by finite differences, hundreds of steps of a stencil that XLA fuses into one pass over the grid"
+detail = ""
+
+[[bullets]]
+text = "Attention Block: the attention of a transformer, a chain of matrix products and a softmax, which XLA compiles as one program"
+detail = ""
+
+[[bullets]]
+text = "Each tab times the same Julia function on Julia arrays and compiled by Reactant on the Backend chosen, and checks that the two give the same result"
+detail = ""
+
+[[decisionRows]]
+task = "CPU"
+context = "Any computer"
+purpose = "set_default_backend(\"cpu\"): the processor itself, on Linux and macOS, x86-64 and aarch64, with nothing more to install"
+
+[[decisionRows]]
+task = "Any GPU"
+context = "First GPU found"
+purpose = "set_default_backend(\"gpu\"): the first of an NVIDIA or an AMD GPU that Reactant finds, so that the same code runs on either"
+
+[[decisionRows]]
+task = "CUDA GPU"
+context = "NVIDIA GPU, Linux"
+purpose = "set_default_backend(\"cuda\"): an NVIDIA GPU on Linux, with CUDA Driver 12.1 or later on x86-64 and 12.3 or later on aarch64"
+
+[[decisionRows]]
+task = "AMD GPU"
+context = "AMD GPU, Linux"
+purpose = "set_default_backend(\"rocm\"): an AMD GPU with its ROCm driver, which Reactant's installation finds through the amdgpu kernel module"
+
+[[decisionRows]]
+task = "Cloud TPU"
+context = "Cloud TPU machine"
+purpose = "set_default_backend(\"tpu\"): a Tensor Processing Unit of Google Cloud, which Reactant finds and loads when it runs on a TPU machine"
+
+[[decisionRows]]
+task = "Tenstorrent"
+context = "Tenstorrent card"
+purpose = "set_default_backend(\"tt\"): a Tenstorrent accelerator, which Reactant's documentation lists as experimental"
+
+[[inputs]]
+id = "backend"
+label = "Backend"
+tooltip = "Where Reactant runs the compiled program. A backend this computer does not have stops the code at its first line, with the backends the computer has."
+kind = "select"
+default = "cpu"
+
+[[inputs.options]]
+value = "cpu"
+label = "CPU"
+
+[[inputs.options]]
+value = "gpu"
+label = "Any GPU"
+
+[[inputs.options]]
+value = "cuda"
+label = "CUDA GPU"
+
+[[inputs.options]]
+value = "rocm"
+label = "AMD GPU"
+
+[[inputs.options]]
+value = "tpu"
+label = "Cloud TPU"
+
+[[inputs.options]]
+value = "tt"
+label = "Tenstorrent"
+
+[[codeBranches]]
+model = "fractal"
+code = '''
+using Reactant, Chairmarks
+
+# The backend, where the compiled program runs. A backend this computer does not have stops here, with the backends
+# it has
+Reactant.set_default_backend("{{backend}}")
+backend_name = Reactant.XLA.platform_name(Reactant.XLA.default_backend())
+println("Backend: ", backend_name, ", with ", length(Reactant.devices()), " device(s); Julia runs on ", Threads.nthreads(), " thread(s)")
+
+# The example: the Mandelbrot set, as the number of iterations of z^2 + c before |z| passes 2, with c the point of
+# the pixel. Float32 throughout, the numbers GPUs and TPUs are fastest with
+x0, x1, y0, y1 = -2.2f0, 0.8f0, -1.2f0, 1.2f0
+width = 1200
+height = round(Int, width * (y1 - y0) / (x1 - x0))
+cr = Float32[x0 + (j - 1) * (x1 - x0) / (width - 1) for i in 1:height, j in 1:width]
+ci = Float32[y0 + (i - 1) * (y1 - y0) / (height - 1) for i in 1:height, j in 1:width]
+maxiter = 256
+
+# The function, written on whole arrays: every pixel takes each iteration, and a pixel that has escaped keeps its z.
+# @trace makes the loop a loop of the compiled program, not 256 copies of its body; in plain Julia it does nothing
+function escape_counts(cr, ci, maxiter)
+    zr = zero(cr)
+    zi = zero(ci)
+    counts = zero(cr)
+    @trace for _ in 1:maxiter
+        zr2 = zr .* zr
+        zi2 = zi .* zi
+        inside = zr2 .+ zi2 .<= 4.0f0
+        counts = counts .+ inside
+        zi = ifelse.(inside, 2.0f0 .* zr .* zi .+ ci, zi)
+        zr = ifelse.(inside, zr2 .- zi2 .+ cr, zr)
+    end
+    return counts
+end
+traced_function = escape_counts
+
+# Julia: the function on Julia arrays
+julia_inputs = (cr, ci, maxiter)
+julia_result = escape_counts(julia_inputs...)
+julia_seconds = (@b escape_counts(julia_inputs...)).time
+
+# Reactant: the arrays copied to the backend, the function traced into MLIR, optimised, and compiled by XLA; maxiter,
+# a plain number, is a constant of the program. Reactant.synchronize waits for the backend to finish
+reactant_inputs = Reactant.to_rarray(julia_inputs)
+compile_seconds = @elapsed compiled = @compile escape_counts(reactant_inputs...)
+reactant_result = Array(compiled(reactant_inputs...))
+reactant_seconds = (@b Reactant.synchronize(compiled(reactant_inputs...))).time
+
+# The runs of this session, tab by tab, for Compare
+runs = @isdefined(runs) ? runs : Dict{String, Any}()
+runs["Fractal Images"] = (backend = backend_name, julia = julia_seconds, reactant = reactant_seconds, compile = compile_seconds)
+
+# Check: the count of every pixel, Reactant against Julia
+differ = count(reactant_result .!= julia_result)
+println(differ == 0 ? "Reactant and Julia give the same count at all $(length(julia_result)) pixels" : "Reactant and Julia differ at $differ of $(length(julia_result)) pixels, where XLA's fused multiply-add rounds once (Diagnose: Fused Multiply-Add)")
+println("Julia: ", round(julia_seconds * 1e3, sigdigits = 4), " ms; Reactant on ", backend_name, ": ", round(reactant_seconds * 1e3, sigdigits = 4), " ms, ", round(julia_seconds / reactant_seconds, sigdigits = 3), " times as fast, after ", round(compile_seconds, digits = 1), " s compiling")
+'''
+
+[[codeBranches]]
+model = "training"
+code = '''
+using Reactant, Lux, Enzyme, Optimisers, Random
+
+# The backend, where the compiled program runs. A backend this computer does not have stops here, with the backends
+# it has
+Reactant.set_default_backend("{{backend}}")
+backend_name = Reactant.XLA.platform_name(Reactant.XLA.default_backend())
+println("Backend: ", backend_name, ", with ", length(Reactant.devices()), " device(s); Julia runs on ", Threads.nthreads(), " thread(s)")
+
+# The example: y the sum of the sines of 16 features, with noise of standard deviation 0.1, for 4096 samples.
+# Replace x and y with your own data, features in rows and samples in columns
+rng = Xoshiro(2026)
+features, samples = 16, 4096
+x = randn(rng, Float32, features, samples)
+y = sum(sin.(x); dims = 1) .+ 0.1f0 .* randn(rng, Float32, 1, samples)
+
+# The network, with two hidden layers of 256, trained for 200 epochs with Adam on the mean squared error. The
+# parameters come from the same seed each time, so that Julia and Reactant start from the same network
+model = Chain(Dense(features => 256, gelu), Dense(256 => 256, gelu), Dense(256 => 1))
+initial() = Lux.setup(Xoshiro(2026), model)
+epochs = 200
+
+# One training: each step takes the gradient with Enzyme and updates the parameters. On Reactant's arrays, Lux
+# compiles the whole step, the network, its gradient and Adam's update, at the first step
+function train(model, ps, st, x, y, epochs)
+    state = Training.TrainState(model, ps, st, Adam(0.001f0))
+    losses = Float32[]
+    for _ in 1:epochs
+        _, loss, _, state = Training.single_train_step!(AutoEnzyme(), MSELoss(), (x, y), state)
+        push!(losses, Float32(loss))
+    end
+    return losses, state
+end
+
+# Julia: the network on Julia arrays, after one step that compiles Julia's own code
+train(model, initial()..., x, y, 1)
+julia_seconds = @elapsed julia_losses, _ = train(model, initial()..., x, y, epochs)
+
+# Reactant: the parameters and data copied to the backend with reactant_device. The first step compiles; each
+# training starts from new copies, as a step gives the old parameters' memory to the new ones
+device = reactant_device()
+compile_seconds = @elapsed train(model, ((initial()..., x, y) .|> device)..., 1)
+reactant_inputs = (initial()..., x, y) .|> device
+reactant_seconds = @elapsed reactant_losses, reactant_state = train(model, reactant_inputs..., epochs)
+
+# The runs of this session, tab by tab, for Compare: the time of a whole training
+runs = @isdefined(runs) ? runs : Dict{String, Any}()
+runs["Network Training"] = (backend = backend_name, julia = julia_seconds, reactant = reactant_seconds, compile = compile_seconds)
+
+# Check: the loss of every epoch, Reactant against Julia
+gap = maximum(abs.(reactant_losses .- julia_losses) ./ julia_losses)
+println("The loss falls from ", round(julia_losses[1], sigdigits = 4), " to ", round(julia_losses[end], sigdigits = 4), " with Julia and to ", round(reactant_losses[end], sigdigits = 4), " with Reactant; the losses of the ", epochs, " epochs differ by ", round(100 * gap, sigdigits = 2), "% at most")
+println("Julia: ", round(julia_seconds, sigdigits = 4), " s; Reactant on ", backend_name, ": ", round(reactant_seconds, sigdigits = 4), " s, ", round(julia_seconds / reactant_seconds, sigdigits = 3), " times as fast, after ", round(compile_seconds, digits = 1), " s compiling")
+'''
+
+[[codeBranches]]
+model = "heat"
+code = '''
+using Reactant, Chairmarks, Random
+
+# The backend, where the compiled program runs. A backend this computer does not have stops here, with the backends
+# it has
+Reactant.set_default_backend("{{backend}}")
+backend_name = Reactant.XLA.platform_name(Reactant.XLA.default_backend())
+println("Backend: ", backend_name, ", with ", length(Reactant.devices()), " device(s); Julia runs on ", Threads.nthreads(), " thread(s)")
+
+# The example: a square of 1024 by 1024 points whose opposite edges are joined, at 0 degrees but for 12 discs at 100
+n = 1024
+rng = Xoshiro(2026)
+u0 = zeros(Float32, n, n)
+for _ in 1:12
+    i, j, radius = rand(rng, 1:n), rand(rng, 1:n), rand(rng, 20:80)
+    for jj in 1:n, ii in 1:n
+        di = min(abs(ii - i), n - abs(ii - i))
+        dj = min(abs(jj - j), n - abs(jj - j))
+        di^2 + dj^2 <= radius^2 && (u0[ii, jj] = 100.0f0)
+    end
+end
+
+# The heat equation by explicit finite differences: each step adds r times the difference between the four
+# neighbours and four times the point. r, the time step times the diffusivity over the spacing squared, must stay
+# below 0.25 for the steps to be stable. @trace keeps the 500 steps a loop of the compiled program. The loop starts
+# from a copy, so that the program leaves its input as it is and every call starts from the same square
+steps = 500
+r = 0.2f0
+function heat_steps(start, steps, r)
+    u = copy(start)
+    @trace for _ in 1:steps
+        u = u .+ r .* (circshift(u, (1, 0)) .+ circshift(u, (-1, 0)) .+ circshift(u, (0, 1)) .+ circshift(u, (0, -1)) .- 4.0f0 .* u)
+    end
+    return u
+end
+traced_function = heat_steps
+
+# Julia: the function on a Julia array
+julia_inputs = (u0, steps, r)
+julia_result = heat_steps(julia_inputs...)
+julia_seconds = (@b heat_steps(julia_inputs...)).time
+
+# Reactant: the grid copied to the backend, the function traced into MLIR, optimised, and compiled by XLA; steps and r,
+# plain numbers, are constants of the program. Reactant.synchronize waits for the backend to finish
+reactant_inputs = Reactant.to_rarray(julia_inputs)
+compile_seconds = @elapsed compiled = @compile heat_steps(reactant_inputs...)
+reactant_result = Array(compiled(reactant_inputs...))
+reactant_seconds = (@b Reactant.synchronize(compiled(reactant_inputs...))).time
+
+# The runs of this session, tab by tab, for Compare
+runs = @isdefined(runs) ? runs : Dict{String, Any}()
+runs["Heat Equation"] = (backend = backend_name, julia = julia_seconds, reactant = reactant_seconds, compile = compile_seconds)
+
+# Check: the temperature at every point, Reactant against Julia
+gap = maximum(abs.(reactant_result .- julia_result))
+println("Reactant and Julia differ by ", gap, " degrees at most, at temperatures up to ", maximum(julia_result))
+println("Julia: ", round(julia_seconds * 1e3, sigdigits = 4), " ms; Reactant on ", backend_name, ": ", round(reactant_seconds * 1e3, sigdigits = 4), " ms, ", round(julia_seconds / reactant_seconds, sigdigits = 3), " times as fast, after ", round(compile_seconds, digits = 1), " s compiling")
+'''
+
+[[codeBranches]]
+model = "attention"
+code = '''
+using Reactant, Chairmarks, Random
+
+# The backend, where the compiled program runs. A backend this computer does not have stops here, with the backends
+# it has
+Reactant.set_default_backend("{{backend}}")
+backend_name = Reactant.XLA.platform_name(Reactant.XLA.default_backend())
+println("Backend: ", backend_name, ", with ", length(Reactant.devices()), " device(s); Julia runs on ", Threads.nthreads(), " thread(s)")
+
+# The example: 2048 tokens of 256 features each, in columns, and the four weight matrices of one head of attention.
+# Replace x with your own tokens
+rng = Xoshiro(2026)
+d, n = 256, 2048
+x = randn(rng, Float32, d, n)
+wq, wk, wv, wo = (randn(rng, Float32, d, d) ./ sqrt(Float32(d)) for _ in 1:4)
+
+# Attention: queries, keys and values, the scores of every token against every other, a softmax down each column,
+# the values they weight, and the output added back to the tokens
+function attention(x, wq, wk, wv, wo)
+    q = wq * x
+    k = wk * x
+    v = wv * x
+    scores = transpose(k) * q ./ sqrt(Float32(size(q, 1)))
+    weights = exp.(scores .- maximum(scores; dims = 1))
+    weights = weights ./ sum(weights; dims = 1)
+    return wo * (v * weights) .+ x
+end
+traced_function = attention
+
+# Julia: the function on Julia arrays
+julia_inputs = (x, wq, wk, wv, wo)
+julia_result = attention(julia_inputs...)
+julia_seconds = (@b attention(julia_inputs...)).time
+
+# Reactant: the arrays copied to the backend, the function traced into MLIR, optimised, and compiled by XLA.
+# Reactant.synchronize waits for the backend to finish
+reactant_inputs = Reactant.to_rarray(julia_inputs)
+compile_seconds = @elapsed compiled = @compile attention(reactant_inputs...)
+reactant_result = Array(compiled(reactant_inputs...))
+reactant_seconds = (@b Reactant.synchronize(compiled(reactant_inputs...))).time
+
+# The runs of this session, tab by tab, for Compare
+runs = @isdefined(runs) ? runs : Dict{String, Any}()
+runs["Attention Block"] = (backend = backend_name, julia = julia_seconds, reactant = reactant_seconds, compile = compile_seconds)
+
+# Check: every output, Reactant against Julia, relative to the largest
+gap = maximum(abs.(reactant_result .- julia_result)) / maximum(abs, julia_result)
+println("Reactant and Julia differ by ", round(gap, sigdigits = 2), " of the largest output at most")
+println("Julia: ", round(julia_seconds * 1e3, sigdigits = 4), " ms; Reactant on ", backend_name, ": ", round(reactant_seconds * 1e3, sigdigits = 4), " ms, ", round(julia_seconds / reactant_seconds, sigdigits = 3), " times as fast, after ", round(compile_seconds, digits = 1), " s compiling")
+'''
+
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "picture"
+label = "Picture of the Set"
+desc = "The counts Reactant computed, as a picture on a log scale, with the real part across and the imaginary part down"
+models = ["fractal"]
+code = '''
+using Plots
+
+xs = range(x0, x1, length = width)
+ys = range(y0, y1, length = height)
+heatmap(xs, ys, log1p.(reactant_result), aspect_ratio = :equal, colorbar = false, xlabel = "real part", ylabel = "imaginary part", title = "Mandelbrot set, computed on $backend_name", size = (700, 560))
+'''
+
+[[actionGroups.actions]]
+id = "losses"
+label = "Loss by Epoch"
+desc = "The mean squared error of each epoch, trained with Julia and with Reactant, on a log scale"
+models = ["training"]
+code = '''
+using Plots
+
+plot(1:epochs, [julia_losses reactant_losses], label = ["Julia" "Reactant on $backend_name"], linestyle = [:solid :dash], yscale = :log10, xlabel = "epoch", ylabel = "mean squared error", size = (700, 420))
+'''
+
+[[actionGroups.actions]]
+id = "temperature"
+label = "Temperature Before and After"
+desc = "The temperature of the square at the start and after the steps Reactant computed, on the same scale"
+models = ["heat"]
+code = '''
+using Plots
+
+before = heatmap(u0, clims = (0, 100), aspect_ratio = :equal, axis = false, title = "At the start")
+after = heatmap(reactant_result, clims = (0, 100), aspect_ratio = :equal, axis = false, title = "After $steps steps, on $backend_name")
+plot(before, after, layout = (1, 2), size = (940, 440))
+'''
+
+[[actionGroups.actions]]
+id = "weights"
+label = "Attention Weights"
+desc = "The weights each of the first 64 tokens gives the first 64, from the softmax of their scores"
+models = ["attention"]
+code = '''
+using Plots
+
+q = wq * x
+k = wk * x
+scores = transpose(k) * q ./ sqrt(Float32(d))
+weights = exp.(scores .- maximum(scores; dims = 1))
+weights = weights ./ sum(weights; dims = 1)
+shown = 1:64
+heatmap(shown, shown, weights[shown, shown], yflip = true, aspect_ratio = :equal, xlabel = "token attending", ylabel = "token attended to", title = "Attention weights of the first 64 tokens", size = (620, 560))
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "program"
+label = "The Compiled Program"
+desc = "The program Reactant hands to XLA, in StableHLO, the operations it has as traced and after Reactant's optimisation, and its first lines"
+models = ["fractal", "heat", "attention"]
+code = '''
+traced = string(@code_hlo optimize = false traced_function(reactant_inputs...))
+optimised = string(@code_hlo traced_function(reactant_inputs...))
+
+# The operations of each, by name
+function operations(program)
+    counted = Dict{String, Int}()
+    for found in eachmatch(r"stablehlo\.(?<name>\w+)", program)
+        counted[found[:name]] = get(counted, found[:name], 0) + 1
+    end
+    return counted
+end
+as_traced, as_optimised = operations(traced), operations(optimised)
+println("Operations: ", sum(values(as_traced)), " as traced, ", sum(values(as_optimised)), " after Reactant's optimisation")
+for (name, number) in sort!(collect(as_optimised), by = last, rev = true)
+    println("  ", rpad(name, 24), lpad(number, 5), lpad(get(as_traced, name, 0), 8), " as traced")
+end
+
+# The optimised program, its first 40 lines
+lines = split(optimised, '\n')
+foreach(println, first(lines, 40))
+length(lines) > 40 && println("... ", length(lines) - 40, " more lines")
+'''
+
+[[actionGroups.actions]]
+id = "fused"
+label = "Fused Multiply-Add"
+desc = "Julia's function written again with fma for 2 zr zi + ci, which rounds once as XLA's fused operation does, and the pixels where each differs from Reactant"
+models = ["fractal"]
+code = '''
+# The same function with fma, one multiply and add rounded once
+function escape_counts_fma(cr, ci, maxiter)
+    zr = zero(cr)
+    zi = zero(ci)
+    counts = zero(cr)
+    for _ in 1:maxiter
+        zr2 = zr .* zr
+        zi2 = zi .* zi
+        inside = zr2 .+ zi2 .<= 4.0f0
+        counts = counts .+ inside
+        zi = ifelse.(inside, fma.(2.0f0 .* zr, zi, ci), zi)
+        zr = ifelse.(inside, zr2 .- zi2 .+ cr, zr)
+    end
+    return counts
+end
+fma_result = escape_counts_fma(cr, ci, maxiter)
+
+println("Pixels where Reactant differs from Julia: ", count(reactant_result .!= julia_result), ", by ", maximum(abs, reactant_result .- julia_result), " iterations at most")
+println("Pixels where Reactant differs from Julia with fma: ", count(reactant_result .!= fma_result))
+println("Pixels inside: ", count(==(maxiter), julia_result), " with Julia, ", count(==(maxiter), fma_result), " with fma, ", count(==(maxiter), reactant_result), " with Reactant")
+'''
+
+[[actionGroups.actions]]
+id = "devices"
+label = "Backend and Devices"
+desc = "The backend of the session, its devices, and the platform of the Reactant library installed"
+code = '''
+backend = Reactant.XLA.default_backend()
+println("Backend: ", Reactant.XLA.platform_name(backend))
+for device in Reactant.devices()
+    println("  ", string(device))
+end
+println("Reactant's library was installed for: ", Reactant.Reactant_jll.host_platform)
+'''
+
+[[actionGroups]]
+id = "compare"
+label = "Compare"
+
+[[actionGroups.actions]]
+id = "tabs"
+label = "Speed-Ups Across the Tabs"
+desc = "Each tab run in this session: Julia's time, Reactant's, how much faster, the time compiling, and the runs that repay it"
+code = '''
+println(rpad("Tab", 20), rpad("Backend", 9), lpad("Julia", 11), lpad("Reactant", 11), lpad("Faster", 8), lpad("Compiling", 11), lpad("Repaid After", 14))
+for (name, run) in sort!(collect(runs), by = first)
+    saved = run.julia - run.reactant
+    repaid = saved > 0 ? (runs_needed = ceil(Int, run.compile / saved); string(runs_needed, runs_needed == 1 ? " run" : " runs")) : "never"
+    println(rpad(name, 20), rpad(run.backend, 9), lpad(string(round(run.julia * 1e3, sigdigits = 4), " ms"), 11), lpad(string(round(run.reactant * 1e3, sigdigits = 4), " ms"), 11), lpad(string(round(run.julia / run.reactant, sigdigits = 3), "x"), 8), lpad(string(round(run.compile, digits = 1), " s"), 11), lpad(repaid, 14))
+end
+println("A run of Network Training is a whole training, of ", @isdefined(epochs) ? epochs : 200, " epochs")
+length(runs) == 1 && println("Run another tab of the page to set its domain beside this one")
+'''
+
+[[actionGroups.actions]]
+id = "loop"
+label = "Against a Loop per Pixel"
+desc = "The Mandelbrot set written as a loop over the pixels on Julia's threads, as the other pages of Compilation Lab write it, timed beside the function on arrays and Reactant"
+models = ["fractal"]
+code = '''
+# One pixel at a time, stopping as soon as it escapes, and the pixels shared among Julia's threads
+function escape_time(cr, ci, maxiter)
+    zr, zi = 0.0f0, 0.0f0
+    for k in 0:maxiter - 1
+        zr2 = zr * zr
+        zi2 = zi * zi
+        zr2 + zi2 > 4.0f0 && return Float32(k)
+        zi = 2.0f0 * zr * zi + ci
+        zr = zr2 - zi2 + cr
+    end
+    return Float32(maxiter)
+end
+function fill_counts!(counts, cr, ci, maxiter)
+    Threads.@threads for j in axes(cr, 2)
+        for i in axes(cr, 1)
+            counts[i, j] = escape_time(cr[i, j], ci[i, j], maxiter)
+        end
+    end
+    return counts
+end
+loop_counts = fill_counts!(similar(cr), cr, ci, maxiter)
+loop_seconds = (@b fill_counts!(loop_counts, cr, ci, maxiter)).time
+
+println("Pixels where the loop differs from the function on arrays: ", count(loop_counts .!= julia_result))
+println(rpad("Julia, a loop per pixel on $(Threads.nthreads()) thread(s)", 44), lpad(round(loop_seconds * 1e3, sigdigits = 4), 10), " ms")
+println(rpad("Julia, the function on arrays", 44), lpad(round(julia_seconds * 1e3, sigdigits = 4), 10), " ms")
+println(rpad("Reactant on $backend_name, the function on arrays", 44), lpad(round(reactant_seconds * 1e3, sigdigits = 4), 10), " ms")
+'''
+
+[[actionGroups.actions]]
+id = "backends"
+label = "Every Backend of This Computer"
+desc = "The function compiled for each backend this computer has, CPU, GPUs, TPUs or Tenstorrent, and timed on each, against Julia"
+models = ["fractal", "heat", "attention"]
+code = '''
+println(rpad("Julia", 14), lpad(round(julia_seconds * 1e3, sigdigits = 4), 10), " ms")
+for name in ("cpu", "cuda", "rocm", "tpu", "tt")
+    # A backend this computer does not have has no client
+    client = try
+        Reactant.XLA.client(name)
+    catch
+        continue
+    end
+    inputs = Reactant.to_rarray(julia_inputs; client)
+    program = @compile traced_function(inputs...)
+    largest = maximum(abs.(Array(program(inputs...)) .- julia_result))
+    seconds = (@b Reactant.synchronize(program(inputs...))).time
+    println(rpad(name, 14), lpad(round(seconds * 1e3, sigdigits = 4), 10), " ms, ", round(julia_seconds / seconds, sigdigits = 3), " times as fast as Julia; largest difference from Julia ", largest)
+end
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "inside"
+label = "Share of Pixels Inside"
+desc = "The share of pixels that did not escape in the iterations allowed, as Reactant counted them, and the area they cover in the region drawn"
+models = ["fractal"]
+code = '''
+share = count(==(maxiter), reactant_result) / length(reactant_result)
+region = (x1 - x0) * (y1 - y0)
+println(round(100 * share, digits = 2), "% of the pixels did not escape in ", maxiter, " iterations")
+println("They cover ", round(share * region, sigdigits = 4), " of the ", region, " of the region drawn")
+'''
+
+[[actionGroups.actions]]
+id = "fit"
+label = "Fit Against the Noise"
+desc = "The network's last loss beside the variance of the noise in y, the least a network that found the sum of the sines could reach"
+models = ["training"]
+code = '''
+noise_variance = 0.01
+println("Last loss: ", round(julia_losses[end], sigdigits = 4), " with Julia, ", round(reactant_losses[end], sigdigits = 4), " with Reactant")
+println("Variance of the noise: ", noise_variance, "; the loss is ", round(reactant_losses[end] / noise_variance, sigdigits = 3), " times it")
+println(reactant_losses[end] < 2 * noise_variance ? "The network has found most of the sum of the sines" : "More epochs, or a larger network, would bring the loss nearer the noise")
+'''
+
+[[actionGroups.actions]]
+id = "heat"
+label = "Heat Kept and Spread"
+desc = "The total heat at the start and at the end, which joined edges keep, the hottest point, and how even the temperature has become"
+models = ["heat"]
+code = '''
+using Statistics
+
+println("Total heat: ", sum(Float64, u0), " at the start, ", sum(Float64, reactant_result), " at the end")
+println("Hottest point: ", maximum(u0), " at the start, ", round(maximum(reactant_result), sigdigits = 4), " at the end")
+println("Standard deviation of the temperature: ", round(std(u0), sigdigits = 4), " at the start, ", round(std(reactant_result), sigdigits = 4), " at the end")
+'''
+
+[[actionGroups.actions]]
+id = "focus"
+label = "How Spread the Attention Is"
+desc = "The entropy of each token's weights, as the number of tokens it attends to evenly, beside the number of tokens"
+models = ["attention"]
+code = '''
+using Statistics
+
+q = wq * x
+k = wk * x
+scores = transpose(k) * q ./ sqrt(Float32(d))
+weights = exp.(scores .- maximum(scores; dims = 1))
+weights = weights ./ sum(weights; dims = 1)
+entropy = vec(-sum(weights .* log.(weights .+ eps(Float32)); dims = 1))
+effective = exp.(entropy)
+println("Each token attends as if evenly to ", round(median(effective), sigdigits = 4), " tokens (median), of the ", n)
+println("Fewest: ", round(minimum(effective), sigdigits = 4), "; most: ", round(maximum(effective), sigdigits = 4))
+'''
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "EADC2026a"
+
+[[references]]
+key = "OXLAC2026a"
+
+[[references]]
+key = "Pal2023a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "LABCD...2021a"
+
+[[references]]
+key = "MC2020a"
+
+[[references]]
+key = "JYPPA...2017a"
+
+[[references]]
+key = "VSPUJ...2017a"
+
+[[references]]
+key = "Man1980a"
+
+[[references]]
+key = "Ric1911a"

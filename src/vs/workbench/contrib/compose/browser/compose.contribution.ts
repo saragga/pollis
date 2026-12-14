@@ -82,6 +82,7 @@ import { CONVERGENCEORDER_PANEL } from '../../model/browser/commands/convergence
 import { MIXCOMPILED_PANEL } from '../../model/browser/commands/mixCompiled.command.js';
 import { SHAREDLIB_PANEL } from '../../model/browser/commands/sharedLib.command.js';
 import { COMPILEEXE_PANEL } from '../../model/browser/commands/compileExe.command.js';
+import { COMPILEXLA_PANEL } from '../../model/browser/commands/compileXla.command.js';
 import { DUCKDBFUNCTIONS_PANEL } from '../../model/browser/commands/duckdbFunctions.command.js';
 import { EXCELSETUP_PANEL } from '../../model/browser/commands/excelSetup.command.js';
 import { CALCSETUP_PANEL } from '../../model/browser/commands/calcSetup.command.js';
@@ -834,10 +835,11 @@ MenuRegistry.appendMenuItem(ComparisonsMenu, {
 	order: 2,
 });
 
-// Compilation Lab, in two groups: Compile Julia (1_compile: a shared library, an executable, WebAssembly) and Other
+// Compilation Lab, in two groups: Compile Julia (1_compile: a shared library, an executable, MLIR and XLA, WebAssembly) and Other
 // Languages (2_languages: Julia mixed with compiled code, Julia translated to Rust, Julia functions in DuckDB).
 CommandsRegistry.registerCommand('pollis.compilation.sharedLibrary', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, SHAREDLIB_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.executable', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPILEEXE_PANEL));
+CommandsRegistry.registerCommand('pollis.compilation.mlirXla', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPILEXLA_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.mix', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, MIXCOMPILED_PANEL));
 CommandsRegistry.registerCommand('pollis.compilation.duckdbFunctions', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DUCKDBFUNCTIONS_PANEL));
 
@@ -855,8 +857,14 @@ MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 
 MenuRegistry.appendMenuItem(CompileGaloreMenu, {
 	group: '1_compile',
-	command: { id: WEB_ASSEMBLY_COMMAND_ID, title: localize('compilation.webAssembly', "Compile Julia to WebAssembly...") },
+	command: { id: 'pollis.compilation.mlirXla', title: localize('compilation.mlirXla', "Compile Julia to MLIR and XLA...") },
 	order: 3,
+});
+
+MenuRegistry.appendMenuItem(CompileGaloreMenu, {
+	group: '1_compile',
+	command: { id: WEB_ASSEMBLY_COMMAND_ID, title: localize('compilation.webAssembly', "Compile Julia to WebAssembly...") },
+	order: 4,
 });
 
 MenuRegistry.appendMenuItem(CompileGaloreMenu, {

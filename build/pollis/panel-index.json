@@ -1964,6 +1964,39 @@
 			]
 		},
 		{
+			"id": "compileXla",
+			"title": "Compile Julia to MLIR and XLA",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.compilation.mlirXla",
+					"menuTitles": [
+						"Compile Julia to MLIR and XLA..."
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "fractal",
+			"decisionFirstColumn": "Backend",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/compileXla.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"compileXla/backends.md",
+				"compileXla/factsheet.md",
+				"compileXla/overview.md",
+				"compileXla/rounding.md",
+				"compileXla/tracing.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"Reactant.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Chairmarks.jl"
+			]
+		},
+		{
 			"id": "connectivity",
 			"title": "Rural Accessibility and Connectivity",
 			"source": "toolbox:pollis-toolbox-smart-regions",
