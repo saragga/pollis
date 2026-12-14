@@ -1173,6 +1173,10 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	// Daniel Stökl Ben Ezra's models of medieval Hebrew manuscripts: BiblIA_01, which reads lines, and BiblIAlong02, which finds their toplines
 	{ sha256: 'bb48c481d8c46b41465920482e253dc990163405c584d24700cfb0d9b4ca9147', model_type: 'recognition', label: 'biblia-01', name: 'BiblIA_01', choice: 'biblia' },
 	{ sha256: 'b8d5cd0da405ab86a202352015da7a306abde6f007deadb9a94f21cd10d86a99', model_type: 'segmentation', label: 'biblialong02', name: 'BiblIAlong02', choice: 'biblialong02' },
+	// Models of Church Slavonic manuscripts: Generic Old Cyrillic, which Kraken runs, and Achim Rabus's CRNN, a folder known by
+	// the checksum of its best_model.pt
+	{ sha256: 'b7f5093da27b559dde74556badc31e5ac9888c4e0075e4700e6f450f2bead690', model_type: 'recognition', label: 'generic-old-cyrillic', name: 'Generic Old Cyrillic', choice: 'oldCyrillic' },
+	{ sha256: '929feb8ae61fda9b411c2d5a2d7c00fd8e0ef8f3889a45d4a57d5ea46aeeb091', model_type: 'recognition', label: 'crnn-ctc-church-slavonic', name: 'crnn-ctc-church-slavonic', choice: 'crnnChurchSlavonic' },
 	// Benjamin Kiessling's base model of printed Arabic, trained on OpenITI's arabic_print_data
 	{ sha256: '673064a58bde5bb0d5dbbe72c9e4c14cfba97065e8145ea982d64576fe7f89e1', model_type: 'recognition', label: 'openiti-printed-arabic', name: 'OpenITI Printed Arabic', choice: 'openitiArabic' },
 ];

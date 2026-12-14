@@ -421,6 +421,32 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			languages: localize('atrModelCards.bib01Languages', "Hebrew and Aramaic."),
 			corpora: localize('atrModelCards.bib01Corpora', "The BiblIA dataset (Stökl Ben Ezra et al., 2021): its consonants and abbreviations as written, without the vowel points. The dataset is published for non-commercial use only."),
 		}],
+		['Cyr02full_best.mlmodel', {
+			code: 'GOCYR',
+			seshat: 'load_model(:generic_old_cyrillic)',
+			keyPoints: [
+				localize('atrModelCards.gocyrPoint1', "Achim Rabus, Walker Riggs Thompson and Daniel Stökl Ben Ezra's recognition model of Old Cyrillic in uncial and semi-uncial hands, of the 11th to the 16th century"),
+				localize('atrModelCards.gocyrPoint2', "5.7% of characters wrong, an accuracy of 94.3%, as its metadata gives it"),
+				localize('atrModelCards.gocyrPoint3', "Seshat.jl runs it in Julia, its reading of three lines of the Codex Suprasliensis checked against Kraken 7.2's"),
+			],
+			model: krakenNetwork,
+			scripts: localize('atrModelCards.gocyrScripts', "Cyrillic, in uncial and semi-uncial hands; 222 characters."),
+			languages: localize('atrModelCards.gocyrLanguages', "Old Church Slavonic and Russian Church Slavonic."),
+			corpora: localize('atrModelCards.gocyrCorpora', "Parts of the Russian Church Slavonic Great Reading Menology (16th century), the Old Church Slavonic Codex Suprasliensis (11th century) and an 11th-century manuscript of the Catecheses of Cyril of Jerusalem, prepared in Transkribus, as its record says."),
+		}],
+		['crnn-church-slavonic', {
+			code: 'CRNNCS',
+			seshat: 'load_model(:crnn_church_slavonic)',
+			keyPoints: [
+				localize('atrModelCards.crnncsPoint1', "Achim Rabus's recognition model of Church Slavonic manuscripts, PyLaia's network written in his own PyTorch"),
+				localize('atrModelCards.crnncsPoint2', "2.89% of characters wrong on 20,679 lines of 205 pages held out for validation, as its model card gives it"),
+				localize('atrModelCards.crnncsPoint3', "Seshat.jl runs it in Julia as PyLaia's network, its reading of three lines of the Codex Suprasliensis checked against his network's, run in PyTorch with his weights"),
+			],
+			model: localize('atrModelCards.crnncsModel', "PyLaia's LaiaCRNN (Puigcerver, 2017) in Achim Rabus's own PyTorch: four convolutions of 12, 24, 48 and 48 channels, each with a bias and a leaky ReLU of slope 0.2, with a max pooling of 2 by 2 after the first, second and fourth, then three bidirectional LSTM layers of 256 units, which read the line in both directions, and an output of 153 labels, read with CTC. Each line is scaled to 128 rows, its grey taken from -1 to 1."),
+			scripts: localize('atrModelCards.crnncsScripts', "Cyrillic, with titlos, abbreviation marks and diacritics; 152 characters."),
+			languages: localize('atrModelCards.crnncsLanguages', "Church Slavonic, mostly of the East Slavic recension, with South Slavic material."),
+			corpora: localize('atrModelCards.crnncsCorpora', "309,959 lines of 2,643 pages, exported from Transkribus, those of the model of Church Slavonic handwriting that Elena Renje trained for the QuantiSlav project: the Codex Suprasliensis, the Catecheses of Cyril of Jerusalem, Methodius of Olympus's Symposion and large parts of the March and May volumes of the Great Reading Menology, with the Apostolos of its June volume."),
+		}],
 		['BiblIAlong02_se3_2_tl.mlmodel', {
 			code: 'BIBL02',
 			seshat: 'load_segmenter(:biblialong02)',

@@ -145,8 +145,8 @@ interface IKnownModel {
 	/** Whether Seshat.jl ports it when PORTED_MODELS does not list it, as tessdata_best, and what the pointer on Ported says. */
 	readonly ported?: boolean;
 	readonly portedHint?: string;
-	/** The engine that runs it, when Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite, NDLkotenOCR, PaddleOCR or PyLaia does, or `transformers` for a model no engine runs, which Hugging Face's Transformers library computes; else Kraken, which Seshat.jl ports. */
-	readonly engine?: 'tesseract' | 'ndlocr' | 'ndlkoten' | 'ndlkotenocr' | 'paddleocr' | 'pylaia' | 'transformers';
+	/** The engine that runs it, when Tesseract, NDLOCR-Lite, NDLkotenOCR-Lite, NDLkotenOCR, PaddleOCR or PyLaia does, or `transformers` for a model no engine runs, which Hugging Face's Transformers library computes, or `polyscriptor` for Achim Rabus's CRNNs, which his application of that name runs by his own code; else Kraken, which Seshat.jl ports. */
+	readonly engine?: 'tesseract' | 'ndlocr' | 'ndlkoten' | 'ndlkotenocr' | 'paddleocr' | 'pylaia' | 'transformers' | 'polyscriptor';
 	/** For a model that finds lines, what it gives for each: its baseline, its topline, or a box around it. */
 	readonly linesAs?: 'baselines' | 'toplines' | 'boxes';
 	/** For a model of layout analysis, which finds the regions of a page, their kinds and reading order, not its lines. */
@@ -1228,6 +1228,79 @@ function knownModels(): IKnownModel[] {
 			year: 2021,
 		},
 		{
+			// Generic Old Cyrillic, Achim Rabus, Walker Riggs Thompson and Daniel Stökl Ben Ezra's model of Old Cyrillic uncial
+			// and semi-uncial hands, as its record on Zenodo publishes it; Seshat.jl downloads it, not as an artifact, into
+			// generic-old-cyrillic of its folder of models, models/atr of the Pollis Cabinet
+			file: 'Cyr02full_best.mlmodel',
+			folder: 'generic-old-cyrillic',
+			kind: 'recognition',
+			name: 'Generic Old Cyrillic',
+			method: 'ctc',
+			material: [manuscript],
+			materialHint: localize('atrModels.oldCyrillicMaterial', "Manuscripts in uncial and semi-uncial hands"),
+			languages: [localize('atrModels.churchSlavonic', "Church Slavonic")],
+			languagesHint: localize('atrModels.oldCyrillicLanguages', "Old Church Slavonic in the Codex Suprasliensis and the Catecheses of Cyril of Jerusalem, Russian Church Slavonic in the Great Reading Menology, as its record says"),
+			script: localize('atrModels.cyrillicScript', "Cyrillic"),
+			period: localize('atrModels.oldCyrillicPeriod', "11th to 16th century"),
+			trainedOn: localize('atrModels.oldCyrillicTrainedOn', "Parts of the Great Reading Menology, the Codex Suprasliensis and an 11th-century manuscript of the Catecheses of Cyril of Jerusalem"),
+			source: 'Zenodo',
+			url: 'https://zenodo.org/records/7755483',
+			// No work documents it: its name links to its record
+			documentation: 'https://doi.org/10.5281/zenodo.7755483',
+			bytes: 16327306,
+			// Its record's; the metadata published beside it gives CC BY-SA 2.0
+			licence: 'CC BY 2.0',
+			seshat: { recogniser: 'oldCyrillic' },
+			lexicon: false,
+			// Its metadata's accuracy, 94.3%
+			accuracy: 0.943,
+			accuracyHint: localize('atrModels.oldCyrillicAccuracy', "As its metadata gives it: 5.7% of characters wrong, an accuracy of 94.3%. Its record warns that the export of its training lines from Transkribus may have distorted some baselines and outlines, which may have raised that rate"),
+			trained: localize('atrModels.oldCyrillicTrained', "With Kraken, for 28 epochs, on lines prepared in Transkribus. The metadata published beside it gives the licence CC BY-SA 2.0, by which what is made from it is to be shared under the same licence"),
+			portedHint: localize('atrModels.oldCyrillicPorted', "Seshat.jl reads its file and computes its network in Julia, its reading of three lines of the Codex Suprasliensis checked against Kraken 7.2's"),
+			year: 2023,
+		},
+		{
+			// crnn-ctc-church-slavonic, Achim Rabus's CRNN of Church Slavonic manuscripts, PyLaia's network in his own PyTorch:
+			// its weights, characters and settings in the folder Seshat.jl downloads them into, from its repository on Hugging Face
+			file: 'crnn-church-slavonic',
+			files: ['best_model.pt', 'symbols.txt', 'model_config.json'],
+			folder: 'crnn-church-slavonic',
+			kind: 'recognition',
+			name: 'crnn-ctc-church-slavonic',
+			material: [manuscript],
+			materialHint: localize('atrModels.crnnChurchSlavonicMaterial', "Manuscripts in uncial and semi-uncial hands, mostly of the East Slavic recension, as its model card says"),
+			languages: [localize('atrModels.churchSlavonic', "Church Slavonic")],
+			script: localize('atrModels.cyrillicScript', "Cyrillic"),
+			period: localize('atrModels.crnnChurchSlavonicPeriod', "10th to 17th century"),
+			trainedOn: localize('atrModels.crnnChurchSlavonicTrainedOn', "{0} lines of {1} pages: the Codex Suprasliensis, the Catecheses of Cyril of Jerusalem, Methodius of Olympus's Symposion and the Great Reading Menology", '309,959', '2,643'),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/achimrabus/crnn-ctc-church-slavonic',
+			// No work documents it: its name links to its model card
+			documentation: 'https://huggingface.co/achimrabus/crnn-ctc-church-slavonic',
+			// Its three files, as Seshat.jl downloads them
+			bytes: 42987355,
+			licence: 'Apache 2.0',
+			format: 'PyTorch',
+			architecture: 'CNN + BiLSTM',
+			method: 'ctc',
+			architectureHint: localize('atrModels.crnnChurchSlavonicNetwork', "PyLaia's LaiaCRNN (Puigcerver, 2017) in Achim Rabus's own PyTorch: four convolutions of 12, 24, 48 and 48 channels, each with a bias and a leaky ReLU of slope 0.2, a max pooling of 2 by 2 after the first, second and fourth, and three bidirectional LSTM layers of 256 units; it reads a line scaled to 128 rows, its grey from -1 to 1"),
+			// No engine of text recognition runs it: his application polyscriptor does
+			engine: 'polyscriptor',
+			seshat: { recogniser: 'crnnChurchSlavonic' },
+			lexicon: false,
+			// Its labels after the blank, from symbols.txt, and its weights, counted from its checkpoint without the running
+			// statistics of batch normalisation
+			characters: 152,
+			weights: 5367857,
+			// Its model card's, on its validation lines
+			accuracy: 0.9711,
+			accuracyHint: localize('atrModels.crnnChurchSlavonicAccuracy', "As its model card gives it: 2.89% of characters wrong on {0} lines of {1} pages held out for validation", '20,679', '205'),
+			trained: localize('atrModels.crnnChurchSlavonicTrained', "By Achim Rabus, in PyTorch, for 59 epochs, on the lines of the Transkribus model of Church Slavonic handwriting that Elena Renje trained for the QuantiSlav project"),
+			portedHint: localize('atrModels.crnnChurchSlavonicPorted', "Seshat.jl reads its folder without Python and computes its network in Julia as PyLaia's, its reading of three lines of the Codex Suprasliensis checked against his network's, run in PyTorch with his weights"),
+			year: 2025,
+			yearHint: localize('atrModels.crnnChurchSlavonicYear', "Trained in November 2025, as the name of its folder in polyscriptor says; its repository on Hugging Face at commit 2b253a8 is the version Seshat.jl downloads and is checked against"),
+		},
+		{
 			// BiblIAlong02, Daniel Stökl Ben Ezra's segmentation model of medieval Hebrew manuscripts, which finds toplines and
 			// takes pages in black and white, as the repository of Sofer Mahir publishes it at its commit 0a16ec6; Seshat.jl
 			// downloads it, not as an artifact, into biblialong02 of its folder of models, models/atr of the Pollis Cabinet
@@ -2062,6 +2135,7 @@ function rowTexts() {
 		spanishHint: localize('atrModels.spanishHint', "Spanish, as its sources say: they do not say which languages of Spain it includes, as Castilian, Catalan, Galician or Basque"),
 		tokensHint: localize('atrModels.tokensHint', "It writes pieces of words, not characters"),
 		transformersEngine: localize('atrModels.transformersEngine', "No engine: its README runs it in Python with Hugging Face's Transformers library. Seshat.jl reads its safetensors file and computes its network and its beam search in Julia, its texts checked against those of Transformers 5.8.1"),
+		polyscriptorEngine: localize('atrModels.polyscriptorEngine', "No engine: its model card runs it with polyscriptor, Achim Rabus's application in Python, by his own PyTorch code. Seshat.jl reads its folder without Python and computes its network in Julia as PyLaia's, its readings checked against his network's, run in PyTorch with his weights"),
 		paddleocrEngine: localize('atrModels.paddleocrEngine', "Run by PaddleOCR, PaddlePaddle's program of optical character recognition in Python, which computes the models with PaddlePaddle. Seshat.jl reads the safetensors files of the models and computes their networks, the boxes of the lines and the cutting of each line in Julia, its boxes and texts checked against PaddleOCR 3.8.0's, and the regions of PP-DocLayoutV4 against those of PaddleOCR 3.8.0 and PaddleX 3.8.0, and the texts of PaddleOCR-VL-1.8 against those of Transformers 5.8.1"),
 		pylaiaEngine: localize('atrModels.pylaiaEngine', "Run by PyLaia, Teklia's library of handwritten text recognition in Python, built on PyTorch (Tarride et al., 2024). Seshat.jl reads its folders without Python and computes their networks in Julia, its readings checked against PyLaia 1.1.2's"),
 		seshatEngine: localize('atrModels.seshatEngine', "A model fine-tuned by Seshat.jl, which runs it in Julia"),
@@ -2242,6 +2316,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const paddleocr = known?.engine === 'paddleocr';
 	const transformers = known?.engine === 'transformers';
 	const pylaia = known?.engine === 'pylaia';
+	const polyscriptor = known?.engine === 'polyscriptor';
 	const characterModel = model.kind === 'languageModel';
 	// Spanish, for a model of documents of before modern times, as every model but Tesseract's is: its sources do not say which
 	// languages of Spain; Tesseract names its own, modern Spanish and the Castilian of old prints
@@ -2265,7 +2340,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	const made = untrained ? { language: text.cpp, framework: text.none, hint: untrained.hint }
 		: characterModel ? (known?.estimated ? { language: text.julia, framework: text.seshatFramework, hint: known.trained ?? '' } : { language: text.none, framework: text.none, hint: known?.trained ?? '' })
 		: tesseract ? { language: text.cpp, framework: text.ownFramework, hint: text.tesseractMade }
-		: ndlocr || ndlkoten || ndlkotenocr || transformers || pylaia ? { language: text.python, framework: text.pytorch, hint: known?.trained ?? '' }
+		: ndlocr || ndlkoten || ndlkotenocr || transformers || pylaia || polyscriptor ? { language: text.python, framework: text.pytorch, hint: known?.trained ?? '' }
 		: paddleocr ? { language: text.python, framework: text.paddlepaddle, hint: known?.trained ?? '' }
 			: fineTuned ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
 				: { language: text.python, framework: text.pytorch, hint: text.krakenMade };
@@ -2277,6 +2352,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			: paddleocr ? { text: 'PaddleOCR', hint: text.paddleocrEngine }
 			: pylaia ? { text: 'PyLaia', hint: characterModel ? text.languageModelEngine : text.pylaiaEngine }
 			: transformers ? { text: text.none, hint: text.transformersEngine }
+			: polyscriptor ? { text: text.none, hint: text.polyscriptorEngine }
 			: fineTuned ? { text: text.seshatFramework, hint: text.seshatEngine }
 				: { text: text.kraken, hint: text.krakenEngine };
 	// The work that documents the model: the one Pollis knows, else the first its record cites
