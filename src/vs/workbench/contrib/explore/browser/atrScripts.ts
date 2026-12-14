@@ -310,6 +310,11 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	script({ code: 'Mymr', name: localize('atrScripts.burmese', "Burmese"), direction: leftToRight });
 	script({ code: 'Khmr', name: localize('atrScripts.khmer', "Khmer"), direction: leftToRight });
 	script({ code: 'Tibt', name: localize('atrScripts.tibetan', "Tibetan"), direction: leftToRight, hint: localize('atrScripts.tibetanHint', "Tibetan, Dzongkha") });
+	// Scripts Sanskrit was written in beside Devanagari, as the Unicode Standard describes them
+	script({ code: 'Gran', name: localize('atrScripts.grantha', "Grantha"), direction: leftToRight, hint: localize('atrScripts.granthaHint', "Sanskrit in Tamil Nadu and Kerala, and the Manipravalam that mixes it with Tamil or Malayalam") });
+	script({ code: 'Shrd', name: localize('atrScripts.sharada', "Sharada"), direction: leftToRight, hint: localize('atrScripts.sharadaHint', "Sanskrit and Kashmiri in Kashmir, from about the 8th century") });
+	script({ code: 'Sidd', name: localize('atrScripts.siddham', "Siddham"), direction: leftToRight, hint: localize('atrScripts.siddhamHint', "Sanskrit in Buddhist texts, carried to East Asia, where Japan still writes its mantras in it") });
+	script({ code: 'Nand', name: localize('atrScripts.nandinagari', "Nandinagari"), direction: leftToRight, hint: localize('atrScripts.nandinagariHint', "Sanskrit in the south of India, in manuscripts and inscriptions from about the 8th to the 19th century") });
 	script({ code: 'Tglg', name: localize('atrScripts.baybayin', "Baybayin"), direction: leftToRight, hint: localize('atrScripts.baybayinHint', "The script the Tagalog language of the Philippines was written in before the Spanish colonised the islands") });
 	// Ethiopic, the one alphasyllabary outside the Brahmic scripts, under the group itself
 	group = alphasyllabaries;
