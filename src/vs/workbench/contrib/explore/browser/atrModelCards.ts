@@ -333,6 +333,19 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			languages: localize('atrModelCards.kohwrLanguages', "Korean, as its model card names it."),
 			corpora: localize('atrModelCards.kohwrCorpora', "Four datasets of AI Hub, whose terms of use are separate and which its repository does not distribute: Korean handwriting at scale, Korean characters in many forms, OCR data of education, for its training, and Korean letter images, for its evaluation; with lines of handwritten digits and signs it generated."),
 		}],
+		['ppocrv6-cyrillic', {
+			code: 'PPO6CY',
+			seshat: 'load_model(:ppocrv6_cyrillic)',
+			keyPoints: [
+				localize('atrModelCards.ppo6cyPoint1', "PaddlePaddle's PP-OCRv6 of medium size (Zhang et al., 2026), trained by Metrika Labs for printed and handwritten Cyrillic in 18 languages, its handwriting Russian alone"),
+				localize('atrModelCards.ppo6cyPoint2', "Writes 851 characters: 409 Cyrillic, among them ѣ, і, ѳ and ѵ of Russian before 1918, 118 Latin letters, Greek letters, digits and signs"),
+				localize('atrModelCards.ppo6cyPoint3', "A CER of 5.5% and a WER of 16.51% on 3,182 Russian lines of Metrika Labs' benchmark ru-ocr-benchmark-hard, as the benchmark gives them, against 34.1% and 60.65% for Tesseract 5 Best"),
+				localize('atrModelCards.ppo6cyPoint4', "Downloaded by Seshat.jl the first time, which reads PaddlePaddle's own format and runs it in Julia, its texts checked against those of ONNX Runtime"),
+			],
+			model: localize('atrModelCards.ppo6cyModel', "A convolutional backbone, PP-LCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head of 852 outputs that reads the line character by character. Each line is straightened from its four corners, scaled to 48 pixels high, keeping its proportions, and set on a canvas at least 640 pixels wide and half as wide again as the line, at most 3,200, as its model card prepares it. Trained by Metrika Labs on 27 million lines, from scans of documents and synthetic images, then published in PaddlePaddle's own format, as ONNX and as safetensors; its safetensors file gives no reading, its values not those of a trained network, and Seshat.jl reads its PaddlePaddle format."),
+			scripts: localize('atrModelCards.ppo6cyScripts', "Cyrillic, with the letters of Russian spelling before 1918; Latin and Greek letters."),
+			languages: localize('atrModelCards.ppo6cyLanguages', "Russian, Kazakh, Belarusian, Uzbek, Tajik, Ukrainian, Bulgarian, Serbian, Macedonian, Tatar, Kyrgyz, Mongolian, Bashkir, Ossetian, Chuvash, Chechen, Yakut and Avar, as its model card names them; handwriting in Russian alone."),
+		}],
 		['pp-doclayoutv4', {
 			code: 'PPDL4',
 			seshat: 'load_segmenter(:pp_doclayoutv4)',

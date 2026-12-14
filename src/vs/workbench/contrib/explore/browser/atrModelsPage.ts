@@ -972,6 +972,52 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.koreanHandwritingYear', "As its repository holds it at commit 5daa70e, the version Seshat.jl downloads and is checked against"),
 		},
 		{
+			// PP-OCRv6 Medium Cyrillic, PP-OCRv6_medium_rec trained by Metrika Labs for Cyrillic, in PaddlePaddle's own format: its
+			// program, weights and settings with its characters, in the folder Seshat.jl downloads them into
+			file: 'ppocrv6-cyrillic',
+			files: ['inference.pdiparams', 'inference.json', 'inference.yml'],
+			folder: 'ppocrv6-cyrillic',
+			kind: 'recognition',
+			name: 'PP-OCRv6 Medium Cyrillic',
+			material: [manuscript, print],
+			materialHint: localize('atrModels.ppocrv6CyrillicMaterial', "Print and handwriting, from scans of documents and synthetic images; its handwriting Russian alone"),
+			languages: [
+				localize('atrModels.russian', "Russian"), localize('atrModels.kazakh', "Kazakh"), localize('atrModels.belarusian', "Belarusian"),
+				localize('atrModels.uzbek', "Uzbek"), localize('atrModels.tajik', "Tajik"), localize('atrModels.ukrainian', "Ukrainian"),
+				localize('atrModels.bulgarian', "Bulgarian"), localize('atrModels.serbian', "Serbian"), localize('atrModels.macedonian', "Macedonian"),
+				localize('atrModels.tatar', "Tatar"), localize('atrModels.kyrgyz', "Kyrgyz"), localize('atrModels.mongolian', "Mongolian"),
+				localize('atrModels.bashkir', "Bashkir"), localize('atrModels.ossetian', "Ossetian"), localize('atrModels.chuvash', "Chuvash"),
+				localize('atrModels.chechen', "Chechen"), localize('atrModels.yakut', "Yakut"), localize('atrModels.avar', "Avar"),
+			],
+			script: localize('atrModels.cyrillicScript', "Cyrillic"),
+			trainedOn: localize('atrModels.ppocrv6CyrillicTrainedOn', "{0} lines of printed and handwritten text, from scans of documents and synthetic images", '27 million'),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/metrika-labs/PP-OCRv6_medium_rec_cyrillic',
+			paper: 'ZWLZD...2026a',
+			bytes: 62909249,
+			licence: 'Apache 2.0',
+			format: 'pdiparams',
+			architecture: 'CNN + Transformer',
+			method: 'ctc',
+			architectureHint: localize('atrModels.ppocrv6CyrillicNetwork', "PP-OCRv6 of medium size: a convolutional backbone, PP-LCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head of 852 outputs that reads the line character by character. Each line is straightened from its four corners, scaled to 48 pixels high and set on a canvas at least 640 pixels wide and half as wide again as the line, as its model card prepares it"),
+			engine: 'paddleocr',
+			seshat: { recogniser: 'ppocrv6Cyrillic' },
+			lexicon: false,
+			// Its characters, those of inference.yml with the space, the blank left out, and its tensors, as the header of its
+			// safetensors file gives them
+			characters: 851,
+			weights: 15729524,
+			// Metrika Labs' benchmark, on its 3,182 Russian lines cut from their pages: one minus the normalised edit distance, and
+			// the share of words read right
+			accuracy: 0.944979,
+			wordAccuracy: 0.8349,
+			accuracyHint: localize('atrModels.ppocrv6CyrillicAccuracy', "As Metrika Labs' benchmark ru-ocr-benchmark-hard gives them, on 3,182 lines cut from Russian pages with distortions, printing defects and low quality: a CER of 5.5%, as a normalised edit distance, and a WER of 16.51%, against 34.1% and 60.65% for Tesseract 5 Best; on its 145 whole pages, its lines found by PP-OCRv6_medium_det, 2.6% and 5.89%"),
+			trained: localize('atrModels.ppocrv6CyrillicTrained', "By Metrika Labs, on PaddlePaddle's PP-OCRv6, with 851 characters of Cyrillic, Latin and Greek letters, digits and signs, then published in PaddlePaddle's own format, as ONNX and as safetensors"),
+			portedHint: localize('atrModels.ppocrv6CyrillicPorted', "Seshat.jl reads its folder, in PaddlePaddle's own format, without PaddlePaddle, and computes its network in Julia, its texts checked against those of ONNX Runtime running its ONNX file"),
+			year: 2026,
+			yearHint: localize('atrModels.ppocrv6CyrillicYear', "As its repository holds it at commit ce58153, the version Seshat.jl downloads and is checked against"),
+		},
+		{
 			// PaddlePaddle's PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8, its weights, configuration and preprocessing in
 			// the folder Seshat.jl downloads them into, from the safetensors repository of its port to Transformers
 			file: 'pp-doclayoutv4',

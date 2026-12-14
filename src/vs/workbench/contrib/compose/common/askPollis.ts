@@ -1153,6 +1153,8 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: '50eae963fc8d4c1b8818214ef892f06f35f81f00b60e65ae8d1852e1c255d6e5', model_type: 'recognition', label: 'kohandocr', name: 'KoHandOCR', choice: 'kohandocr' },
 	// korean-handwriting-rec, korean_PP-OCRv5_mobile_rec fine-tuned for Korean handwriting, as an ONNX file: a folder known by the checksum of its inference.onnx
 	{ sha256: '30b50029ba534c22ee34b4a250f7cd79b6a74ff1439e6487835520710fbb314b', model_type: 'recognition', label: 'korean-handwriting-rec', name: 'korean-handwriting-rec', choice: 'koreanHandwriting' },
+	// PP-OCRv6 Medium Cyrillic, PP-OCRv6_medium_rec trained by Metrika Labs for Cyrillic, in PaddlePaddle's own format: a folder known by the checksum of its inference.pdiparams
+	{ sha256: 'b10372a208371b2555144e5c0d7e46334b505c4a7306e3a5e3d1be7f2330c33a', model_type: 'recognition', label: 'ppocrv6-cyrillic', name: 'PP-OCRv6 Medium Cyrillic', choice: 'ppocrv6Cyrillic' },
 	// PaddlePaddle's PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8, which finds regions, not lines: a folder known by the checksum of its model.safetensors
 	{ sha256: '93a2f6c7a0bdfe5c1d362d8494f042529fe62418967adeaa9126450a48cc38ee', model_type: 'segmentation', label: 'pp-doclayoutv4', name: 'PP-DocLayoutV4', choice: 'doclayout', regions: true },
 	// TRIDIS v2, a TrOCR model of medieval manuscripts: a folder known by the checksum of its model.safetensors
