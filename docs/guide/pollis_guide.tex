@@ -2067,8 +2067,8 @@ tools side by side.
 \subhead{Three ways to WebAssembly}
 \ui{Through Rust} translates the function to Rust and builds it with cargo. \ui{Through C} translates it to C
 and builds it with clang and wasm-ld, which come as Julia packages, so nothing else is installed. \ui{With
-WebAssemblyCompiler.jl} compiles the Julia function itself, in a Julia 1.10 that the code starts through
-juliaup. In Next Steps, \ui{The Same in JavaScript} times the function written in JavaScript beside each
+WasmCodegen.jl} compiles the Julia function itself, to WebAssembly with garbage collection, in a Julia process
+of its own. In Next Steps, \ui{The Same in JavaScript} times the function written in JavaScript beside each
 module, and \ui{Compare the Ways} sets the three modules side by side: what each needs, its size, its fastest
 time, its calls into WebAssembly and the pixels where its counts differ, expected to be none.
 
@@ -2099,7 +2099,7 @@ do unless asked.
     MinGW-w64 on Windows; and \texttt{gfortran} for Call Fortran.
   \item Rust, with cargo, from rustup.rs, for Translate Julia to Rust, the Rust Extension of Add Julia and Rust Functions to
     DuckDB and WebAssembly Through Rust.
-  \item Julia 1.10 through juliaup (\texttt{juliaup add 1.10}) for WebAssembly With WebAssemblyCompiler.jl.
+  \item Julia 1.12 or later for WebAssembly With WasmCodegen.jl, which the code installs once from GitHub.
   \item Python 3 and R, only for the Next Steps that call the library from them.
 \end{itemize}
 An entry asks to install the Julia packages it needs when it opens; the code of the JuliaC tabs installs

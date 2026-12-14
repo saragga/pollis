@@ -150,7 +150,7 @@ change makes a new library rather than one the session already holds open. Next 
 \section{Compile Julia to a Shared Library}\label{sec:shared}
 One Julia function, \file{fill_counts}, compiled into a library by three tools: JuliaC.jl,
 \dcite{JLC2026a}{JuliaLang Contributors (2026a)}, PackageCompiler.jl, \dcite{JLC2026b}{JuliaLang Contributors
-(2026b)}, and StaticCompiler.jl, \dcite{Sho2026a}{Short (2026a)}. It takes only native types, returns
+(2026b)}, and StaticCompiler.jl, \dcite{Sho2026a}{Short (2026)}. It takes only native types, returns
 an \file{Int64} (the pixels inside), allocates nothing and throws no error, so that every tool can compile it.
 
 \begin{center}\small
@@ -290,10 +290,10 @@ Through C & The same function and loop translated to C, compiled by clang for \f
   by wasm-ld, both parts of LLVM, \dcite{LA2004a}{Lattner and Adve (2004)}, from the Julia packages Clang\_jll and
   LLD\_jll, which the code installs once in a project of its own; no C library, so \file{alloc_counts} takes its room
   after \file{__heap_base} & The same as Through Rust, in a smaller module\\
-With WebAssemblyCompiler.jl & The Julia function of step 1 itself, compiled through Binaryen by WebAssemblyCompiler.jl,
-  \dcite{Sho2026b}{Short (2026b)}, in a Julia 1.10 that the code starts through juliaup, \code{julia +1.10}, since the
-  package does not install on Julia 1.12 or later & \file{escape_time} alone: one call for each pixel, from a loop in
-  JavaScript\\
+With WasmCodegen.jl & The Julia function of step 1 itself, compiled to WebAssembly with garbage collection by
+  WasmCodegen.jl, \dcite{JWASMC2026a}{JuliaWASM Contributors (2026)}, in a Julia process of its own, with a project
+  where the code installs the package once from GitHub; it needs Julia 1.12 or later & \file{escape_time} alone: one
+  call for each pixel, from a loop in JavaScript\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -322,12 +322,12 @@ Add Julia and Rust Functions to DuckDB & \file{programs/duckdb_extensions} & \fi
   \file{fractal.duckdb_extension}\\
 Compile Julia to WebAssembly & \file{programs/webassembly} & \file{rust}, with the crate \file{fractal} and
   \file{fractal.wasm}; \file{c}, with \file{fractal.c}, \file{build.jl}, its project and \file{fractal.wasm};
-  \file{webassemblycompiler}, with \file{compile.jl}, its project and \file{fractal.wasm}\\
+  \file{wasmcodegen}, with \file{compile.jl}, its project and \file{fractal.wasm}\\
 Mix Julia with Compiled Code & \file{~/.pollis/mix} & One folder for each tab; no Folder field\\
 \bottomrule
 \end{tabularx}
 \end{center}
-The build folders of Shared Library, Executable, Add Julia and Rust Functions to DuckDB and WebAssemblyCompiler.jl hold
+The build folders of Shared Library, Executable, Add Julia and Rust Functions to DuckDB and WasmCodegen.jl hold
 \file{built_from.txt}: the Julia version, or the version and platform of DuckDB, and the sources the build was made
 from. They build again only when it differs, so a second run takes seconds even where the first build took minutes;
 cargo, for the other Rust crates, builds again only what changed. Each page ends by printing where its program,
@@ -351,8 +351,8 @@ Rust 1.85 or later, with cargo, from rustup & Translate Julia to Rust; Add Julia
   \file{wasm32-unknown-unknown}\\
 Clang\_jll and LLD\_jll & Compile Julia to WebAssembly, Through C, which the code installs once in a project of
   its own\\
-Julia 1.10, through juliaup (\code{juliaup add 1.10}) & Compile Julia to WebAssembly, With WebAssemblyCompiler.jl,
-  which the code installs once in a project of its own\\
+Julia 1.12 or later & Compile Julia to WebAssembly, With WasmCodegen.jl, which the code installs once from GitHub
+  in a project of its own\\
 DuckDB.jl and Tables.jl & Add Julia and Rust Functions to DuckDB\\
 Python 3; R, with \file{Rscript} & Shared Library, Call the Library from Python and Call the Library from R\\
 A coding agent & Translate with Agent\\
@@ -416,12 +416,12 @@ A missing compiler stops the tab with a message that says how to install it.
 \dref{Jul1918a}{Julia, G. (1918). Mémoire sur l'itération des fonctions rationnelles. \emph{Journal de Mathématiques Pures et Appliquées} 1, 47--245. \url{http://www.numdam.org/item/JMPA_1918_8_1__47_0/}}
 \dref{JLC2026a}{JuliaLang Contributors (2026a). JuliaC.jl: CLI app for compiling and bundling julia binaries, especially trimmed ones. \url{https://github.com/JuliaLang/JuliaC.jl}}
 \dref{JLC2026b}{JuliaLang Contributors (2026b). PackageCompiler.jl: Compile your Julia Package. \url{https://github.com/JuliaLang/PackageCompiler.jl}}
+\dref{JWASMC2026a}{JuliaWASM Contributors (2026). WasmCodegen.jl: A Julia to WebAssembly GC compiler that works like juliac --trim. \url{https://github.com/JuliaWASM/WasmCodegen.jl}}
 \dref{Kel...2026a}{Keller, C.\,B. and contributors (2026). StaticTools.jl: Enabling StaticCompiler.jl-based compilation of (some) Julia code to standalone native binaries by avoiding GC allocations and llvmcall-ing all the things! \url{https://github.com/brenhinkeller/StaticTools.jl}}
 \dref{KN2023a}{Klabnik, S. and Nichols, C. (2023). The Rust Programming Language. No Starch Press. \url{https://doc.rust-lang.org/book/}}
 \dref{LA2004a}{Lattner, C. and Adve, V. (2004). LLVM: A Compilation Framework for Lifelong Program Analysis and Transformation. In \emph{International Symposium on Code Generation and Optimization (CGO 2004)}, 75--86. IEEE. \ddoi{10.1109/CGO.2004.1281665}}
 \dref{Man1980a}{Mandelbrot, B.\,B. (1980). Fractal aspects of the iteration of $z \to \lambda z(1 - z)$ for complex $\lambda$ and $z$. \emph{Annals of the New York Academy of Sciences} 357(1), 249--259. \ddoi{10.1111/j.1749-6632.1980.tb29690.x}}
 \dref{MK2014a}{Matsakis, N.\,D. and Klock, F.\,S. (2014). The Rust language. \emph{ACM SIGAda Ada Letters} 34(3), 103--104. \ddoi{10.1145/2692956.2663188}}
-\dref{Sho2026a}{Short, T. (2026a). StaticCompiler.jl: Compiles Julia code to a standalone library (experimental). \url{https://github.com/tshort/StaticCompiler.jl}}
-\dref{Sho2026b}{Short, T. (2026b). WebAssemblyCompiler.jl: Create WebAssembly with Julia. \url{https://github.com/tshort/WebAssemblyCompiler.jl}}
+\dref{Sho2026a}{Short, T. (2026). StaticCompiler.jl: Compiles Julia code to a standalone library (experimental). \url{https://github.com/tshort/StaticCompiler.jl}}
 
 \end{document}

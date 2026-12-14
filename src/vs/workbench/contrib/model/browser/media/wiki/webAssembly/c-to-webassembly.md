@@ -28,4 +28,4 @@ A module holds the code of its functions and whatever that code calls. The C mod
 
 ## See Also
 
-- [Overview](overview.md) · [Factsheet](factsheet.md) · [What Is WebAssembly](webassembly.md) · [Compiling Rust to WebAssembly](rust-to-webassembly.md) · [WebAssemblyCompiler.jl](webassemblycompiler.md) · [Running WebAssembly in the Page](live-view.md)
+- [Overview](overview.md) · [Factsheet](factsheet.md) · [What Is WebAssembly](webassembly.md) · [Compiling Rust to WebAssembly](rust-to-webassembly.md) · [WasmCodegen.jl](wasmcodegen.md) · [Running WebAssembly in the Page](live-view.md)

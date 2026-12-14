@@ -44,8 +44,8 @@ import { ESCAPE_TIME_JULIA, FRACTAL_REGIONS, FractalExample, fractalExampleCode 
 // Time Arrow style, in four steps: 1, The Function, the example (the Mandelbrot set or the Julia set of c) and its
 // counts in Julia; 2, Compile, the function of one pixel compiled to a WebAssembly module through Rust (cargo, target
 // wasm32-unknown-unknown), through C (clang and wasm-ld of the Julia packages Clang_jll and LLD_jll) or with
-// WebAssemblyCompiler.jl (in a Julia 1.10 started through juliaup, as the package does not install on Julia 1.12 or
-// later); 3, Check, the page runs the module on the example and Julia compares every count with step 1's; 4, Live View,
+// WasmCodegen.jl (in a Julia process of its own, with a project where the package is installed from GitHub, as it is
+// not in the General registry); 3, Check, the page runs the module on the example and Julia compares every count with step 1's; 4, Live View,
 // the page draws the set with the module, zoomed with the mouse wheel and moved by dragging. Next Steps: The Same in
 // JavaScript, the function written in JavaScript and timed beside the modules, and Compare the Ways, the three modules
 // side by side, both in the page.
@@ -53,8 +53,8 @@ import { ESCAPE_TIME_JULIA, FRACTAL_REGIONS, FractalExample, fractalExampleCode 
 export const WEB_ASSEMBLY_COMMAND_ID = 'pollis.compilation.webAssembly';
 
 /** The three ways to a module, each also the name of its folder in the folder of Compile. */
-type Way = 'rust' | 'c' | 'webassemblycompiler';
-const WAYS: readonly Way[] = ['rust', 'c', 'webassemblycompiler'];
+type Way = 'rust' | 'c' | 'wasmcodegen';
+const WAYS: readonly Way[] = ['rust', 'c', 'wasmcodegen'];
 
 /** The module of each way is fractal.wasm in its folder; the counts of Check go beside it. */
 const MODULE_FILE = 'fractal.wasm';
@@ -231,16 +231,18 @@ run(\`$(clang()) --target=wasm32-unknown-unknown -O3 -ffreestanding -nostdlib -f
 run(\`$(lld()) -flavor wasm --no-entry --strip-all $object -o $(joinpath(@__DIR__, "${MODULE_FILE}"))\`)
 `;
 
-/** The script of the WebAssemblyCompiler.jl way, which Compile writes to webassemblycompiler of the folder of Compile. */
-const COMPILE_JL = `# Run by Julia 1.10 in the project of this folder, as Compile starts it: WebAssemblyCompiler.jl compiles the function
-# of one pixel to a WebAssembly module
-using WebAssemblyCompiler
+/** The script of the WasmCodegen.jl way, which Compile writes to wasmcodegen of the folder of Compile. */
+const COMPILE_JL = `# Run by Julia in the project of this folder, as Compile starts it: WasmCodegen.jl compiles the function of one pixel
+# to a WebAssembly module
+using WasmCodegen
 
 ${ESCAPE_TIME_JULIA}
 
-# The module ${MODULE_FILE}, which exports escape_time for arguments of these types; beside it ${MODULE_FILE}.wat, the same
-# module as text, and ${MODULE_FILE}.js, the imports of a module that calls JavaScript, which this one does not
-compile((escape_time, Float64, Float64, Float64, Float64, Int32); filepath = joinpath(@__DIR__, "${MODULE_FILE}"))
+# The method of escape_time for arguments of these types, with every function it calls, compiled to WebAssembly and
+# optimised by wasm-opt of Binaryen. The module exports escape_time; a function that allocates nothing, as this one,
+# imports nothing from the page
+compiled = WasmCodegen.compile(escape_time, (Float64, Float64, Float64, Float64, Int32))
+write(joinpath(@__DIR__, "${MODULE_FILE}"), compiled.bytes)
 `;
 
 /**
@@ -336,7 +338,7 @@ function checked(inputs: IWebAssemblyInputs) {
 
 /** The name of a way, as the page and the code's comments write it. */
 function wayName(way: Way): string {
-	return way === 'rust' ? 'Rust' : way === 'c' ? 'C' : 'WebAssemblyCompiler.jl';
+	return way === 'rust' ? 'Rust' : way === 'c' ? 'C' : 'WasmCodegen.jl';
 }
 
 /** The Julia code of Compile for the way of the inputs. */
@@ -381,38 +383,33 @@ end
 seconds = @elapsed run(\`$julia --project=$project $(joinpath(project, "build.jl"))\`)
 println("Built in ", round(seconds, digits = 1), " s: ", wasm, ", ", filesize(wasm), " bytes")`;
 	}
-	return `# The project of WebAssemblyCompiler.jl, with compile.jl above, which Pollis has written there
-project = joinpath(expanduser(raw"${folder}"), "webassemblycompiler")
+	return `# The project of WasmCodegen.jl, with compile.jl above, which Pollis has written there
+project = joinpath(expanduser(raw"${folder}"), "${way}")
 script = joinpath(project, "compile.jl")
 wasm = joinpath(project, "${MODULE_FILE}")
 
-# WebAssemblyCompiler.jl does not install on Julia 1.12 or later: a Julia 1.10 beside this session, started by the
-# launcher of juliaup
-launcher = let installed = joinpath(homedir(), ".juliaup", "bin", Sys.iswindows() ? "julialauncher.exe" : "julialauncher")
-	isfile(installed) ? installed : something(Sys.which("julialauncher"), Sys.which("julia"), "julia")
-end
-julia_110 = \`$launcher +1.10\`
-success(pipeline(\`$julia_110 --version\`, stdin = devnull, stdout = devnull, stderr = devnull)) ||
-	error("Julia 1.10 not found: add it with juliaup add 1.10, in a terminal, and run Compile again")
+# WasmCodegen.jl reads the compiler of the Julia it runs in, and needs Julia 1.12 or later: this Julia, in a process
+# of its own
+VERSION >= v"1.12" || error("WasmCodegen.jl needs Julia 1.12 or later, and this is Julia $VERSION")
+julia = Base.julia_cmd()
 
-# WebAssemblyCompiler.jl in that project, installed once. Julia cannot precompile it and says so with errors at each
-# start, which go to a log
+# WasmCodegen.jl in that project, installed once from GitHub, as it is not in the General registry
 if !isfile(joinpath(project, "Manifest.toml"))
-	println("Installing WebAssemblyCompiler.jl for Julia 1.10, once")
-	install_log = joinpath(project, "install.log")
-	success(pipeline(\`$julia_110 --project=$project -e 'import Pkg; Pkg.add("WebAssemblyCompiler")'\`, stdin = devnull, stderr = install_log)) ||
-		(print(read(install_log, String)); error("WebAssemblyCompiler.jl could not be installed: the messages are above, and in $install_log"))
+	println("Installing WasmCodegen.jl, once")
+	run(\`$julia --project=$project -e 'import Pkg; Pkg.add(url = "https://github.com/JuliaWASM/WasmCodegen.jl")'\`)
 end
 
-# Compiled again only when compile.jl has changed since the module was made, as built_from.txt records
+# Compiled again only when compile.jl or the version of Julia has changed since the module was made, as built_from.txt
+# records
 built_from = joinpath(project, "built_from.txt")
-source = read(script, String)
+source = string(read(script, String), "# Julia ", VERSION, "\\n")
 if isfile(wasm) && isfile(built_from) && read(built_from, String) == source
 	println("The module is up to date: ", wasm, ", ", filesize(wasm), " bytes")
 else
+	println("Compiling with WasmCodegen.jl, which takes longest the first time, while Julia compiles the compiler")
 	compile_log = joinpath(project, "compile.log")
-	seconds = @elapsed compiled = success(pipeline(\`$julia_110 --project=$project $script\`, stdin = devnull, stderr = compile_log))
-	compiled || (print(read(compile_log, String)); error("WebAssemblyCompiler.jl failed: the messages are above, and in $compile_log"))
+	seconds = @elapsed compiled = success(pipeline(\`$julia --project=$project $script\`, stdin = devnull, stderr = compile_log))
+	compiled || (print(read(compile_log, String)); error("WasmCodegen.jl failed: the messages are above, and in $compile_log"))
 	write(built_from, source)
 	println("Compiled in ", round(seconds, digits = 1), " s: ", wasm, ", ", filesize(wasm), " bytes")
 end`;
@@ -446,7 +443,7 @@ function boxCode(box: CodeBox, inputs: IWebAssemblyInputs): string {
 		case 'buildCode':
 			return way === 'c' ? BUILD_JL : '';
 		case 'scriptCode':
-			return way === 'webassemblycompiler' ? COMPILE_JL : '';
+			return way === 'wasmcodegen' ? COMPILE_JL : '';
 		case 'compileCode':
 			return compileCode(way, folder);
 		case 'checkCode':
@@ -603,7 +600,7 @@ async function openWebAssemblyPage(accessor: ServicesAccessor): Promise<void> {
 function pageHtml(): string {
 	const text = {
 		title: localize('webAssembly.title', "Compile Julia to WebAssembly"),
-		intro: localize('webAssembly.intro', "Compile Julia to WebAssembly takes the function of one pixel of the Mandelbrot set or of the Julia set of c to WebAssembly, the code a web page runs, in three ways: through Rust, built by cargo; through C, built by clang and wasm-ld of Julia packages; or with WebAssemblyCompiler.jl, which compiles the Julia function itself. The page then runs the module: it checks the count of every pixel against Julia's, and draws the set live, to zoom into with the mouse wheel and move by dragging."),
+		intro: localize('webAssembly.intro', "Compile Julia to WebAssembly takes the function of one pixel of the Mandelbrot set or of the Julia set of c to WebAssembly, the code a web page runs, in three ways: through Rust, built by cargo; through C, built by clang and wasm-ld of Julia packages; or with WasmCodegen.jl, which compiles the Julia function itself. The page then runs the module: it checks the count of every pixel against Julia's, and draws the set live, to zoom into with the mouse wheel and move by dragging."),
 		function: localize('webAssembly.function', "The Function"),
 		example: localize('webAssembly.example', "Example"),
 		examples: {
@@ -624,11 +621,11 @@ function pageHtml(): string {
 		ways: {
 			rust: localize('webAssembly.way.rust', "Through Rust"),
 			c: localize('webAssembly.way.c', "Through C"),
-			webassemblycompiler: localize('webAssembly.way.webassemblycompiler', "With WebAssemblyCompiler.jl"),
+			wasmcodegen: localize('webAssembly.way.wasmcodegen', "With WasmCodegen.jl"),
 		},
 		rustHint: localize('webAssembly.rustHint', "The function translated to Rust, with the loop over the pixels of a picture, built by {0} for the target {1}, which the code adds to Rust the first time. It needs Rust 1.85 or later, installed with rustup.", '<code>cargo</code>', '<code>wasm32-unknown-unknown</code>'),
 		cHint: localize('webAssembly.cHint', "The function translated to C, with the loop over the pixels of a picture and room for its counts, compiled by clang for the target {0} and linked by wasm-ld, both from the Julia packages {1} and {2}, which the code installs the first time in a project of its folder. Nothing else needs installing: the module has no C library.", '<code>wasm32-unknown-unknown</code>', '<code>Clang_jll</code>', '<code>LLD_jll</code>'),
-		compilerHint: localize('webAssembly.compilerHint', "WebAssemblyCompiler.jl compiles the Julia function of step 1 itself. It does not install on Julia 1.12 or later, so the code starts a Julia 1.10 beside this session through juliaup, with a project of its own where it installs the package the first time. Add Julia 1.10 with {0} if it is missing.", '<code>juliaup add 1.10</code>'),
+		compilerHint: localize('webAssembly.compilerHint', "WasmCodegen.jl compiles the Julia function of step 1 itself, from the code Julia infers for it, to WebAssembly with garbage collection. It needs Julia 1.12 or later. The code compiles in a Julia process of its own, with a project of its folder where it installs the package the first time, from GitHub, as {0} is not in the General registry.", '<code>WasmCodegen.jl</code>'),
 		folder: localize('webAssembly.folder', "Folder"),
 		folderTooltip: localize('webAssembly.folderTooltip', "programs/webassembly of the open Pollis Cabinet, otherwise in Pollis's own folder"),
 		choose: localize('webAssembly.choose', "Choose..."),
@@ -676,12 +673,12 @@ function pageHtml(): string {
 		written: {
 			rust: localize('webAssembly.written.rust', "Rust, translated by hand"),
 			c: localize('webAssembly.written.c', "C, translated by hand"),
-			webassemblycompiler: localize('webAssembly.written.webassemblycompiler', "Julia, the function of step 1"),
+			wasmcodegen: localize('webAssembly.written.wasmcodegen', "Julia, the function of step 1"),
 		},
 		needed: {
 			rust: localize('webAssembly.needed.rust', "Rust, with rustup and cargo"),
 			c: localize('webAssembly.needed.c', "The Julia packages Clang_jll and LLD_jll"),
-			webassemblycompiler: localize('webAssembly.needed.webassemblycompiler', "Julia 1.10 and WebAssemblyCompiler.jl"),
+			wasmcodegen: localize('webAssembly.needed.wasmcodegen', "Julia 1.12 or later and WasmCodegen.jl"),
 		},
 	};
 	const radios = <T extends string>(name: string, values: readonly T[], labels: Record<T, string>) => values
@@ -840,7 +837,7 @@ function pageHtml(): string {
 		document.getElementById('compileHint').innerHTML = way === 'rust' ? TEXT.rustHint : way === 'c' ? TEXT.cHint : TEXT.compilerHint;
 		document.getElementById('rustSources').hidden = way !== 'rust';
 		document.getElementById('cSources').hidden = way !== 'c';
-		document.getElementById('compilerSources').hidden = way !== 'webassemblycompiler';
+		document.getElementById('compilerSources').hidden = way !== 'wasmcodegen';
 		document.getElementById('defineCodeRun').disabled = !valid;
 		document.getElementById('compileCodeRun').disabled = !folderValid;
 		document.getElementById('checkRun').disabled = !valid || !folderValid;
@@ -901,7 +898,7 @@ function pageHtml(): string {
 		vscode.postMessage({ command: 'load', way: checkedValue('way', 'rust'), folder: inputs().folder, purpose });
 	}
 	// The counts of a grid into out, row after row from the bottom: with one call of fill_counts when the module has it
-	// (the Rust and C ways), otherwise with one call of escape_time for each pixel (WebAssemblyCompiler.jl)
+	// (the Rust and C ways), otherwise with one call of escape_time for each pixel (WasmCodegen.jl)
 	function compute(module, g, out) {
 		const e = module.exports;
 		const n = g.width * g.height;

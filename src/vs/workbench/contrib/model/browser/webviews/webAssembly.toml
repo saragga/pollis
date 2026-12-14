@@ -10,8 +10,8 @@ viewType = "pollis.webAssembly"
 pageCommand = "pollis.compilation.webAssembly"
 
 [[packages]]
-name = "WebAssemblyCompiler.jl"
-github = "https://github.com/tshort/WebAssemblyCompiler.jl"
+name = "WasmCodegen.jl"
+github = "https://github.com/JuliaWASM/WasmCodegen.jl"
 
 # clang and wasm-ld of the route through C, which the page's code installs once in a project of its folder
 [[packages]]
@@ -53,10 +53,10 @@ bundled = true
 description = "clang and wasm-ld from Clang_jll and LLD_jll, functions exported by name, memory without a C library, contraction turned off, and the size of the module"
 
 [[wikis]]
-name = "WebAssemblyCompiler.jl"
-file = "webAssembly/webassemblycompiler.md"
+name = "WasmCodegen.jl"
+file = "webAssembly/wasmcodegen.md"
 bundled = true
-description = "How WebAssemblyCompiler.jl compiles a Julia function through Binaryen, what it can compile, why it runs on Julia 1.10, and one call per pixel"
+description = "How WasmCodegen.jl compiles a Julia function to WebAssembly with garbage collection, what Julia code it compiles, how it is installed, and one call per pixel"
 
 [[wikis]]
 name = "Running WebAssembly in the Page"
@@ -69,7 +69,7 @@ separator = true
 label = "Software"
 
 [[references]]
-key = "Sho2026b"
+key = "JWASMC2026a"
 
 [[references]]
 separator = true
