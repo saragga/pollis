@@ -868,6 +868,7 @@ function knownModels(): IKnownModel[] {
 			['th', 'thai', 'PP-OCRv5 Thai', localize('atrModels.thaiScript', "Thai"), [localize('atrModels.thai', "Thai"), localize('atrModels.english', "English")], 22520141, 525, 5591650, '4cc4c99', 'ppocrv5Thai'],
 			['te', 'telugu', 'PP-OCRv5 Telugu', localize('atrModels.teluguScript', "Telugu"), [localize('atrModels.telugu', "Telugu")], 22528189, 541, 5593586, '1949a6f', 'ppocrv5Telugu'],
 			['ta', 'tamil', 'PP-OCRv5 Tamil', localize('atrModels.tamilScript', "Tamil"), [localize('atrModels.tamil', "Tamil")], 22514608, 514, 5590319, 'd1a8d42', 'ppocrv5Tamil'],
+			['korean', 'korean', 'PP-OCRv5 Korean', localize('atrModels.hangulScript', "Hangul"), [localize('atrModels.korean', "Korean"), localize('atrModels.english', "English")], 28265430, 11946, 6973591, '6ef525a', 'ppocrv5Korean'],
 		] as const).map(([prefix, short, title, script, languages, bytes, characters, weights, commit, choice]): IKnownModel => ({
 			file: `ppocrv5-${short}`,
 			files: ['model.safetensors', 'preprocessor_config.json', 'config.json', 'inference.yml'],
@@ -930,6 +931,45 @@ function knownModels(): IKnownModel[] {
 			portedHint: localize('atrModels.kohandPorted', "Seshat.jl reads its folder, in PaddlePaddle's own format, without PaddlePaddle, and computes its network in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			year: 2026,
 			yearHint: localize('atrModels.kohandYear', "As its repository holds it at commit 246760d, of 8 December 2026, the version Seshat.jl downloads and is checked against"),
+		},
+		{
+			// korean-handwriting-rec, korean_PP-OCRv5_mobile_rec fine-tuned by VerifiedIdiot for Korean handwriting, as an ONNX file
+			// exported from PyTorch: inference.onnx and its settings with its characters (model/ppocrv5_korean_dict.yml, saved as
+			// inference.yml), in the folder Seshat.jl downloads them into
+			file: 'korean-handwriting-rec',
+			files: ['inference.onnx', 'inference.yml'],
+			folder: 'korean-handwriting-rec',
+			kind: 'recognition',
+			name: 'korean-handwriting-rec',
+			material: [manuscript, print],
+			materialHint: localize('atrModels.koreanHandwritingMaterial', "Handwriting above all, single words most of all, on paper and on tablets; also the printed words of government forms, and handwritten amounts, dates and signs"),
+			languages: [localize('atrModels.korean', "Korean")],
+			script: localize('atrModels.hangulScript', "Hangul"),
+			trainedOn: localize('atrModels.koreanHandwritingTrainedOn', "AI Hub's Korean handwriting, {0} handwritten words in its first stage, printed words of government forms and students' handwritten words; generated lines of handwritten digits and signs", '3,860,000'),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/Rebeccaaaaaaaa/korean-handwriting-rec',
+			paper: 'CSLGZ...2025a',
+			bytes: 14887139,
+			licence: 'Apache 2.0',
+			format: 'ONNX',
+			architecture: 'CNN + Transformer',
+			method: 'ctc',
+			architectureHint: localize('atrModels.paddleV5Network', "A mobile recognition model of PP-OCRv5: a convolutional backbone, PP-LCNetV3; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high"),
+			engine: 'paddleocr',
+			seshat: { recogniser: 'koreanHandwriting' },
+			lexicon: false,
+			// Its characters, those of inference.yml with the space, the blank left out, and the initializers of its ONNX file
+			characters: 11948,
+			weights: 3677457,
+			// Its model card's: the share of 20,000 handwritten words set aside from its training read exactly right, and its CER
+			// without spaces on 1,300 cursive sentences
+			accuracy: 0.937,
+			wordAccuracy: 0.959,
+			accuracyHint: localize('atrModels.koreanHandwritingAccuracy', "As its model card gives them: a WER of 4.1% on 20,000 handwritten words set aside from its training, each read alone, against 32.8% for korean_PP-OCRv5_mobile_rec; and a CER of 6.3% on 1,300 cursive sentences, spaces left out, against 30.0%. It was trained on words, and writes almost no spaces in a whole line"),
+			trained: localize('atrModels.koreanHandwritingTrained', "By VerifiedIdiot, from korean_PP-OCRv5_mobile_rec converted to PyTorch, in four stages, its characters extended by the won sign and the ditto mark, then exported to ONNX"),
+			portedHint: localize('atrModels.koreanHandwritingPorted', "Seshat.jl reads its ONNX file without ONNX Runtime and computes its network in Julia, its probabilities checked against those of ONNX Runtime"),
+			year: 2026,
+			yearHint: localize('atrModels.koreanHandwritingYear', "As its repository holds it at commit 5daa70e, the version Seshat.jl downloads and is checked against"),
 		},
 		{
 			// PaddlePaddle's PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8, its weights, configuration and preprocessing in

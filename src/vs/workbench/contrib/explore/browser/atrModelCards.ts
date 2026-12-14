@@ -293,6 +293,19 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			scripts: localize('atrModelCards.ppo5taScripts', "Tamil, with Latin and Greek letters."),
 			languages: localize('atrModelCards.ppo5taLanguages', "Tamil, as PaddleOCR's documentation names its script."),
 		}],
+		['ppocrv5-korean', {
+			code: 'PPO5KO',
+			seshat: 'load_model(:ppocrv5_korean)',
+			keyPoints: [
+				localize('atrModelCards.ppo5koPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Korean, with English and digits"),
+				localize('atrModelCards.ppo5koPoint2', "Writes 11,945 characters: all 11,172 Hangul syllables, 332 jamo, 156 Latin letters, 49 Greek, digits and signs; no Hanja"),
+				localize('atrModelCards.ppo5koPoint3', "A line error rate of 12.0%, the share of its test lines not read exactly right, as PaddleOCR's documentation gives it, on test lines it does not publish; a CER of 31.4% on 1,000 lines of high-school notes, as KoHandOCR's model card gives it"),
+				localize('atrModelCards.ppo5koPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			],
+			model: ppo5Model,
+			scripts: localize('atrModelCards.ppo5koScripts', "Hangul, with Latin and Greek letters; no Hanja, the Chinese characters of Korean texts, which it cannot write."),
+			languages: localize('atrModelCards.ppo5koLanguages', "Korean, as PaddleOCR's documentation names it, with English."),
+		}],
 		['kohandocr', {
 			code: 'KOHAND',
 			seshat: 'load_model(:kohandocr)',
@@ -305,6 +318,20 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			model: localize('atrModelCards.kohandModel', "PP-OCRv5's server recognition model: a convolutional backbone, PP-HGNetV2, whose stages shrink a line four times down its height and once along it, its last map averaged over three rows and two columns; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head of 11,947 outputs that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high. Fine-tuned by gaebalja626 with PaddleOCR, in Python with PaddlePaddle, on 1,992,366 lines, after PP-OCRv5_server_rec's characters were replaced by PP-OCRv5's Korean ones, then published in PaddlePaddle's own format."),
 			scripts: localize('atrModelCards.kohandScripts', "Hangul, with Latin and Greek letters; no Hanja, the Chinese characters of Korean texts, which it cannot write."),
 			languages: localize('atrModelCards.kohandLanguages', "Korean and English, as its model card names them, and mathematical formulas."),
+		}],
+		['korean-handwriting-rec', {
+			code: 'KOHWR',
+			seshat: 'load_model(:korean_handwriting_rec)',
+			keyPoints: [
+				localize('atrModelCards.kohwrPoint1', "korean_PP-OCRv5_mobile_rec fine-tuned by VerifiedIdiot for Korean handwriting, single words above all, and the printed words of government forms"),
+				localize('atrModelCards.kohwrPoint2', "Writes 11,947 characters: those of korean_PP-OCRv5_mobile_rec, with the won sign and the ditto mark"),
+				localize('atrModelCards.kohwrPoint3', "A WER of 4.1% on 20,000 handwritten words set aside from its training, against 32.8% for korean_PP-OCRv5_mobile_rec, as its model card gives it"),
+				localize('atrModelCards.kohwrPoint4', "Downloaded by Seshat.jl the first time, which reads its ONNX file and runs it in Julia, its probabilities checked against those of ONNX Runtime"),
+			],
+			model: localize('atrModelCards.kohwrModel', "A mobile recognition model of PP-OCRv5: a convolutional backbone, PP-LCNetV3, of depthwise separable convolutions, each already one convolution with a bias, as PaddleOCR prepares a model for reading; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head of 11,949 outputs that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high. Fine-tuned by VerifiedIdiot from korean_PP-OCRv5_mobile_rec converted to PyTorch, in four stages: 3.86 million handwritten words; printed and handwritten words of government forms; lines of handwritten amounts, dates and telephone numbers, and students' handwritten words; and lines of handwritten signs, for which its head grew by two outputs. Then exported to ONNX."),
+			scripts: localize('atrModelCards.kohwrScripts', "Hangul, with Latin and Greek letters; no Hanja, the Chinese characters of Korean texts, which it cannot write."),
+			languages: localize('atrModelCards.kohwrLanguages', "Korean, as its model card names it."),
+			corpora: localize('atrModelCards.kohwrCorpora', "Four datasets of AI Hub, whose terms of use are separate and which its repository does not distribute: Korean handwriting at scale, Korean characters in many forms, OCR data of education, for its training, and Korean letter images, for its evaluation; with lines of handwritten digits and signs it generated."),
 		}],
 		['pp-doclayoutv4', {
 			code: 'PPDL4',
