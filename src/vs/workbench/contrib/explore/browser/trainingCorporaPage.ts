@@ -76,6 +76,7 @@ function corpora(): ICorpus[] {
 		arabic: localize('trainingCorpora.arabic', "Arabic"),
 		aramaic: localize('trainingCorpora.aramaic', "Aramaic"),
 		azerbaijani: localize('trainingCorpora.azerbaijani', "Azerbaijani"),
+		bengali: localize('trainingCorpora.bengali', "Bengali"),
 		castilian: localize('trainingCorpora.castilian', "Castilian"),
 		catalan: localize('trainingCorpora.catalan', "Catalan"),
 		chinese: localize('trainingCorpora.chinese', "Chinese"),
@@ -85,7 +86,9 @@ function corpora(): ICorpus[] {
 		french: localize('trainingCorpora.french', "French"),
 		galician: localize('trainingCorpora.galician', "Galician"),
 		german: localize('trainingCorpora.german', "German"),
+		gujarati: localize('trainingCorpora.gujarati', "Gujarati"),
 		hebrew: localize('trainingCorpora.hebrew', "Hebrew"),
+		hindi: localize('trainingCorpora.hindi', "Hindi"),
 		italian: localize('trainingCorpora.italian', "Italian"),
 		japanese: localize('trainingCorpora.japanese', "Japanese"),
 		latin: localize('trainingCorpora.latin', "Latin"),
@@ -98,7 +101,10 @@ function corpora(): ICorpus[] {
 		oldFrench: localize('trainingCorpora.oldFrench', "Old French"),
 		ottomanTurkish: localize('trainingCorpora.ottomanTurkish', "Ottoman Turkish"),
 		persian: localize('trainingCorpora.persian', "Persian"),
+		sanskrit: localize('trainingCorpora.sanskrit', "Sanskrit"),
 		spanish: localize('trainingCorpora.spanish', "Spanish"),
+		tamil: localize('trainingCorpora.tamil', "Tamil"),
+		telugu: localize('trainingCorpora.telugu', "Telugu"),
 		urdu: localize('trainingCorpora.urdu', "Urdu"),
 		venetian: localize('trainingCorpora.venetian', "Venetian"),
 	};
@@ -115,6 +121,24 @@ function corpora(): ICorpus[] {
 	const fraktur = localize('trainingCorpora.frakturScript', "Fraktur");
 	const simplifiedChinese = localize('trainingCorpora.simplifiedChineseScript', "Simplified Chinese");
 	const arabic = localize('trainingCorpora.arabicScript', "Arabic");
+	// A Wikisource's validated pages, proofread by one contributor and validated by another, counted in its category of
+	// validated pages on 14 December 2026: the category it names for the fourth level of quality of ProofreadPage
+	const wikisource = (id: string, name: string, url: string, languageName: string, script: string, pages: number): ICorpus => ({
+		id,
+		name,
+		url,
+		where: 'Wikisource',
+		holds: localize('trainingCorpora.wikisourceHolds', "{0} validated pages of scanned books in {1}, each the text of the page, proofread by one contributor and validated by a second, beside its scan; the text is of the page, not of each line", pages.toLocaleString(), languageName),
+		languages: [languageName],
+		scripts: script,
+		transcriptionKind: kind.diplomatic,
+		transcription: localize('trainingCorpora.wikisourceTranscription', "As printed. Running heads and page numbers are kept apart from the text of the page; line breaks, and words broken at the end of a line, are kept on some pages and joined on others. The lines of a page are found and matched to its text before a model is trained or measured on them"),
+		size: localize('trainingCorpora.wikisourceSize', "{0} pages", pages.toLocaleString()),
+		sizeHint: localize('trainingCorpora.wikisourceSizeHint', "Its validated pages on 14 December 2026. Each page's text is read from the wiki, and its scan from the book's file, on Wikimedia Commons or the wiki"),
+		licence: 'CC BY-SA 4.0',
+		describedIn: localize('trainingCorpora.wikisourceCite', "Wikisource, Help:Page Status"),
+		describedInUrl: 'https://en.wikisource.org/wiki/Help:Page_status',
+	});
 	return [
 		{
 			id: 'catmus',
@@ -529,6 +553,12 @@ function corpora(): ICorpus[] {
 			describedIn: localize('trainingCorpora.rimesCite', "Grosicki et al. (2024)"),
 			describedInUrl: 'https://doi.org/10.5281/zenodo.10812725',
 		},
+		wikisource('wikisourceBengali', 'Bengali Wikisource', 'https://bn.wikisource.org/wiki/Category:বৈধকরণ', language.bengali, localize('trainingCorpora.bengaliScript', "Bengali"), 14200),
+		wikisource('wikisourceGujarati', 'Gujarati Wikisource', 'https://gu.wikisource.org/wiki/Category:પ્રમાણિત', language.gujarati, localize('trainingCorpora.gujaratiScript', "Gujarati"), 27789),
+		wikisource('wikisourceHindi', 'Hindi Wikisource', 'https://hi.wikisource.org/wiki/Category:प्रमाणित', language.hindi, localize('trainingCorpora.devanagariScript', "Devanagari"), 13202),
+		wikisource('wikisourceSanskrit', 'Sanskrit Wikisource', 'https://sa.wikisource.org/wiki/Category:पुष्टितम्', language.sanskrit, localize('trainingCorpora.devanagariScript', "Devanagari"), 13795),
+		wikisource('wikisourceTamil', 'Tamil Wikisource', 'https://ta.wikisource.org/wiki/Category:சரிபார்க்கப்பட்டவை', language.tamil, localize('trainingCorpora.tamilScript', "Tamil"), 80918),
+		wikisource('wikisourceTelugu', 'Telugu Wikisource', 'https://te.wikisource.org/wiki/Category:ఆమోదించబడ్డవి', language.telugu, localize('trainingCorpora.teluguScript', "Telugu"), 54809),
 		{
 			// Its catalogue, htr-united.yml, at commit 682d3eb of 8 November 2026, read on 10 December 2026: 138 datasets,
 			// counted by the ISO 15924 codes of their scripts, Latf as Fraktur, Syrj and Syre as Syriac, Hant as Traditional Chinese

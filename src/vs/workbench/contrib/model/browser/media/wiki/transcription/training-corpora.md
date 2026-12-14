@@ -31,6 +31,7 @@ A training corpus for automatic transcription, an authoritative transcription, h
 | **PELLET-Casimir-Marius-line** | Hugging Face | As written | MIT |
 | **POPP-line** | Hugging Face | As written, the census's abbreviations kept | MIT |
 | **RIMES-2011-line** | Hugging Face | As written | MIT |
+| **Bengali**, **Gujarati**, **Hindi**, **Sanskrit**, **Tamil** and **Telugu Wikisource** | Wikisource | As printed, the text of each page, validated by a second contributor | CC BY-SA 4.0 |
 | **HTR-United** | GitHub | Those of its datasets, each under its own guidelines | CC0 1.0 |
 | **langdata_lstm** | GitHub | Synthetic: texts rendered as lines, whose text is exact | Apache 2.0 |
 
@@ -73,6 +74,10 @@ The Open Islamicate Texts Initiative (OpenITI) publishes two corpora of printed 
 ## KITAB-Bench, Arabic Documents for Nine Tasks
 
 KITAB-Bench gathers 8,809 samples of Arabic documents for nine tasks, from text recognition to the conversion of PDF pages to Markdown ([Heakl et al. (2025)](#ref-HSREA...2025a)). For text recognition it holds 3,760 images, each with its transcription, drawn from 13 datasets on Hugging Face, among them PATS, KHATT, Muharaf, Hindawi and EvArEST: printed, handwritten, scene and synthetic text, some images single lines and others whole pages. Its evaluation code on GitHub counts the character and word error rates of a model's text against these transcriptions, after leaving out vowel signs and tatweel and bringing together the forms of alef, teh marbuta and alef maksura. A model of line recognition reads a page image only after its lines have been found. KITAB-Bench has no leaderboard of its own: its results are the tables of its article.
+
+## Wikisource's Validated Pages of Books in Indian Scripts
+
+Wikisource transcribes scanned books page by page, with the ProofreadPage extension of MediaWiki. Each page has its scan beside the text typed from it, and a level of quality: a page is proofread when one contributor has checked its text against the scan, and validated when a second contributor has checked it again; a contributor cannot validate a page they proofread ([Wikisource, Help:Page Status](https://en.wikisource.org/wiki/Help:Page_status)). The Training Corpora page lists the validated pages of six Wikisources as corpora: Bengali (14,200 pages on 14 December 2026), Gujarati (27,789), Hindi (13,202), Sanskrit (13,795), Tamil (80,918) and Telugu (54,809), each in its wiki's category of validated pages. Their transcriptions follow the printed text. A page's running heads and page numbers are kept in its header and footer, apart from its text, and its text is that of the page, not of each line: the lines of a page are found on its scan and matched to its text before a model is trained or measured on them. Line breaks, and words broken at the end of a line, are kept on some pages and joined on others. The texts are under CC BY-SA 4.0.
 
 ## HTR-United, a Catalogue of Authoritative Transcriptions for Text Recognition
 
