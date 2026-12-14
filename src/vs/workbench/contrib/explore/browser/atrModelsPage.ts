@@ -1520,6 +1520,8 @@ interface IKrakenMetadata {
 	readonly script?: readonly string[];
 	readonly language?: readonly string[];
 	readonly graphemes?: readonly string[];
+	/** The keys of PollisReferences of the works it cites, as the work its training lines come from, for a model of yours. */
+	readonly references?: readonly string[];
 }
 
 /** The names of the scripts of ISO 15924 that the metadata of the models name. */
@@ -1681,6 +1683,7 @@ async function krakenMetadata(fileService: IFileService, file: URI): Promise<IKr
 			script: texts(metadata.script),
 			language: texts(metadata.language),
 			graphemes: texts(metadata.graphemes),
+			references: texts(metadata.references),
 		};
 	} catch {
 		return undefined;
@@ -1858,7 +1861,9 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 	// A published model Seshat.jl ports, by the checksum of its file, which PollisATR holds before it is installed
 	const portedAt = (sha256: string | null) => {
 		const ported = PORTED_MODELS.find(model => model.sha256 === sha256);
-		return ported ? known.find(model => model.name === ported.name) : undefined;
+		// By its name, else by the title the page shows of a model of its kind, as Himanis / HOME-Alcar is Himanis's; never
+		// NDLkotenOCR-Lite Layout, a line detection model, whose title is the recognition model's name
+		return ported ? known.find(model => model.name === ported.name) ?? known.find(model => model.title === ported.name && model.kind === ported.model_type) : undefined;
 	};
 	// The models in models/atr of the Pollis Cabinet, or, only when there is no Cabinet, Seshat.jl's scratch space; a model
 	// of several files in its folder, as PaddlePaddle's, is listed as its folder, not as the weights file in it; an earlier
@@ -1897,6 +1902,10 @@ async function readModels(fileService: IFileService, commandService: ICommandSer
 			continue;
 		}
 		const onComputer = !!found || (!!file && await present(file, model));
+		// A file of yours that Pollis does not know, no longer on this computer: not one of the models it can run
+		if (path && !model && !onComputer) {
+			continue;
+		}
 		await add({
 			id: record.sha256 ?? path ?? textField(record, 'label') ?? String(models.length),
 			kind: record.model_type,
@@ -2127,6 +2136,7 @@ function rowTexts() {
 		notFound: localize('atrModels.notFound', "File Not Found"),
 		notFoundHint: localize('atrModels.notFoundHint', "PollisATR keeps the model, but its file is no longer where it was loaded from"),
 		paperHint: localize('atrModels.paperHint', "Open the work that documents the model"),
+		trainingPaperHint: localize('atrModels.trainingPaperHint', "Open the work that documents the lines the model was fine-tuned on"),
 		documentationHint: localize('atrModels.documentationHint', "Open its page on GitHub, which documents the model"),
 		modelCardHint: localize('atrModels.modelCardHint', "Open its model card on Hugging Face, which documents the model"),
 		model: localize('atrModels.modelSection', "Model"),
@@ -2257,7 +2267,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		: tesseract ? { language: text.cpp, framework: text.ownFramework, hint: text.tesseractMade }
 		: ndlocr || ndlkoten || ndlkotenocr || transformers || pylaia ? { language: text.python, framework: text.pytorch, hint: known?.trained ?? '' }
 		: paddleocr ? { language: text.python, framework: text.paddlepaddle, hint: known?.trained ?? '' }
-			: baseModel ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
+			: fineTuned ? { language: text.julia, framework: text.seshatFramework, hint: text.seshatMade }
 				: { language: text.python, framework: text.pytorch, hint: text.krakenMade };
 	// The engine it belongs to: Tesseract, PaddleOCR, Seshat.jl for a fine-tune of its, else Kraken; none for the models of the National Diet Library, which only its own applications run
 	const engine = tesseract ? { text: text.tesseract, hint: text.tesseractEngine }
@@ -2267,10 +2277,10 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			: paddleocr ? { text: 'PaddleOCR', hint: text.paddleocrEngine }
 			: pylaia ? { text: 'PyLaia', hint: characterModel ? text.languageModelEngine : text.pylaiaEngine }
 			: transformers ? { text: text.none, hint: text.transformersEngine }
-			: baseModel ? { text: text.seshatFramework, hint: text.seshatEngine }
+			: fineTuned ? { text: text.seshatFramework, hint: text.seshatEngine }
 				: { text: text.kraken, hint: text.krakenEngine };
 	// The work that documents the model: the one Pollis knows, else the first its record cites
-	const keys = [...new Set([...(known?.paper ? [known.paper] : []), ...(textField(record, 'references')?.split(/[\s,;]+/).filter(key => key) ?? [])])];
+	const keys = [...new Set([...(known?.paper ? [known.paper] : []), ...(textField(record, 'references')?.split(/[\s,;]+/).filter(key => key) ?? []), ...(metadata?.references ?? [])])];
 	const paper = keys.map(key => papers.get(key)).find(reference => reference);
 	const paperUrl = paper?.doi ? `https://doi.org/${paper.doi}` : paper?.url;
 
@@ -2331,7 +2341,10 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 				: { text: text.baselines, hint: text.linesUnknown };
 	const year = known?.year;
 	// Ported: a published model Seshat.jl ports, or one fine-tuned from it, as PollisATR marks it
-	const ported = record?.ported === true || known?.ported === true || (!!known && PORTED_MODELS.some(model => model.name === known.name));
+	const portedModel = (model: IKnownModel) => model.ported === true || PORTED_MODELS.some(ported => ported.name === model.name || (ported.name === model.title && ported.model_type === model.kind));
+	// A model fine-tuned from a ported model is ported too, as PollisATR marks one whose base model it records
+	const baseKnown = fineTuned && baseName ? knownModels().find(model => model.name === baseName || model.title === baseName) : undefined;
+	const ported = record?.ported === true || (!!known && portedModel(known)) || (!!baseKnown && portedModel(baseKnown));
 
 	// Its scripts, for Filter by and the overview, each by itself, as its Scripts cell may give only their number
 	const scriptList = rules || untrained ? [] : known?.scripts ?? script?.split(/\s*,\s*/).filter(name => name) ?? [];
@@ -2348,6 +2361,7 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 			{ heading: text.cardScripts, text: knownCard.scripts ?? (known?.scripts?.join(', ') || known?.script || dash) },
 			{ heading: text.cardLanguages, text: knownCard.languages ?? (languages.join(', ') || dash) },
 			{ heading: text.cardCorpora, text: knownCard.corpora ?? trainedOn ?? dash },
+			...knownCard.more ?? [],
 		],
 	} : {};
 	return {
@@ -2357,11 +2371,10 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 		...(scriptList.length || known?.families || known?.lexiconCount ? { values: { ...(scriptList.length ? { scripts: scriptList } : {}), ...(known?.families ? { families: known.families } : {}),...(known?.lexiconCount ? { lexicon: [text.yes] } : {}) } } : {}),
 		search: [words, ...languages, ...known?.scripts ?? [script ?? ''], code ?? ''].join(' ').toLowerCase(),
 		cells: {
-			name: { text: name, ...(code ? { code } : {}), ...(fineTuned && baseName ? { subText: text.fineTunedFrom(baseName) } : {}), ...(paper && paperUrl ? { url: paperUrl, hint: `${text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: known.documentation.startsWith('https://huggingface.co/') ? text.modelCardHint : text.documentationHint } : {}) },
+			name: { text: name, ...(code ? { code } : {}), ...(fineTuned && baseName ? { subText: text.fineTunedFrom(baseKnown?.title ?? baseName) } : {}), ...(paper && paperUrl ? { url: paperUrl, hint: `${fineTuned && !known ? text.trainingPaperHint : text.paperHint}: ${citedAuthors(paper)} (${paper.year})` } : known?.documentation ? { url: known.documentation, hint: known.documentation.startsWith('https://huggingface.co/') ? text.modelCardHint : text.documentationHint } : {}) },
 			engine,
 			ported: { text: ported ? text.yes : text.no, hint: known?.portedHint ?? (characterModel ? text.languageModelPorted : ported ? known?.layout ? text.layoutPortedHint : text.portedHint : text.notPortedHint) },
 			task,
-			...knownCard.more ?? [],
 			recognitionModel: known?.recognitionModel ? { text: known.recognitionModel } : { text: text.none, hint: text.notLanguageModel },
 			linesAs,
 			architecture,
@@ -2397,6 +2410,9 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 	};
 }
 
+/** The fewest languages or scripts a cell gives as their number, linked to the page that lists them, rather than written out. */
+const LISTED_MOST = 20;
+
 /** The sections of the table: the models fine-tuned here first, then the others. */
 const FINE_TUNED_SECTION = 'fineTuned';
 const OTHER_SECTION = 'others';
@@ -2410,9 +2426,6 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 	const fileService = accessor.get(IFileService);
 	const checksumService = accessor.get(IChecksumService);
 	const editorService = accessor.get(IEditorService);
-/** The fewest languages or scripts a cell gives as their number, linked to the page that lists them, rather than written out. */
-const LISTED_MOST = 20;
-
 	const commandService = accessor.get(ICommandService);
 	const openerService = accessor.get(IOpenerService);
 	const notificationService = accessor.get(INotificationService);
@@ -2484,7 +2497,7 @@ const LISTED_MOST = 20;
 		const [read, { references }] = await Promise.all([readModels(fileService, commandService, checksumService, userHome, cabinetModels), library.pollis()]);
 		models = read.models;
 		offerRemoval(read.earlierCopies);
-		const keys = new Set(models.flatMap(model => [...(model.known?.paper ? [model.known.paper] : []), ...(textField(model.record, 'references')?.split(/[\s,;]+/) ?? [])]));
+		const keys = new Set(models.flatMap(model => [...(model.known?.paper ? [model.known.paper] : []), ...(textField(model.record, 'references')?.split(/[\s,;]+/) ?? []), ...(model.metadata?.references ?? [])]));
 		const papers = new Map(references.filter(reference => keys.has(reference.key)).map(reference => [reference.key, reference] as const));
 		const text = rowTexts();
 		const rows = models.map(model => atrRow(model, papers, text));
@@ -2530,7 +2543,7 @@ const LISTED_MOST = 20;
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
 function pageHtml(rows: number): string {
-	const intro = namesLabelHtml(localize('atrModels.introTasks', "The line detection, recognition and layout analysis models Pollis can run, and the language models of characters a recognition model can read with. A model's name opens the work that documents it."));
+	const intro = namesLabelHtml(localize('atrModels.introTasks', "The line detection, recognition and layout analysis models Pollis can run, and the language models of characters a recognition model can read with. A model's name opens the work that documents it; for a model you fine-tuned, the work that documents the lines it was fine-tuned on."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcribe a Document panel reads");
 	return buildCatalogueHtml({

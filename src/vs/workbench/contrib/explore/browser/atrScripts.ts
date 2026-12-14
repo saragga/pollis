@@ -315,6 +315,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	script({ code: 'Shrd', name: localize('atrScripts.sharada', "Sharada"), direction: leftToRight, hint: localize('atrScripts.sharadaHint', "Sanskrit and Kashmiri in Kashmir, from about the 8th century") });
 	script({ code: 'Sidd', name: localize('atrScripts.siddham', "Siddham"), direction: leftToRight, hint: localize('atrScripts.siddhamHint', "Sanskrit in Buddhist texts, carried to East Asia, where Japan still writes its mantras in it") });
 	script({ code: 'Nand', name: localize('atrScripts.nandinagari', "Nandinagari"), direction: leftToRight, hint: localize('atrScripts.nandinagariHint', "Sanskrit in the south of India, in manuscripts and inscriptions from about the 8th to the 19th century") });
+	script({ code: 'Ranj', name: localize('atrScripts.ranjana', "Ranjana"), direction: leftToRight, hint: localize('atrScripts.ranjanaHint', "Also called Lantsa: Nepal Bhasa and Sanskrit in Nepal from the 11th century, and mantras and the titles of texts in Tibetan Buddhism; not yet in Unicode") });
 	script({ code: 'Tglg', name: localize('atrScripts.baybayin', "Baybayin"), direction: leftToRight, hint: localize('atrScripts.baybayinHint', "The script the Tagalog language of the Philippines was written in before the Spanish colonised the islands") });
 	// Ethiopic, the one alphasyllabary outside the Brahmic scripts, under the group itself
 	group = alphasyllabaries;
@@ -327,6 +328,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	script({ code: 'Kana', name: localize('atrScripts.katakana', "Katakana"), direction: eastAsian, hint: localize('atrScripts.japanese', "Japanese") });
 	script({ code: 'Lina', name: localize('atrScripts.linearA', "Linear A"), direction: leftToRight, hint: localize('atrScripts.linearAHint', "In part logosyllabic") });
 	script({ code: 'Linb', name: localize('atrScripts.linearB', "Linear B"), direction: leftToRight });
+	script({ name: localize('atrScripts.tartessian', "Tartessian"), direction: rightToLeft, hint: localize('atrScripts.tartessianHint', "The southwestern Palaeohispanic script, of the south of Portugal and Spain from the 7th century BCE; in part an alphabet, with syllables for its stops, and in part undeciphered; not yet in Unicode, though proposed as Southern Palaeohispanic") });
 
 	heading(localize('atrScripts.group7', "Logographic (Morphosyllabic)"));
 	script({ code: 'Hant', name: localize('atrScripts.traditionalChinese', "Traditional Chinese"), direction: eastAsian });
@@ -344,6 +346,7 @@ export function scriptsOverviewRows(rows: readonly ICatalogueRow[], yes: string)
 	script({ code: 'Xsux', name: localize('atrScripts.cuneiform', "Mesopotamian Cuneiform"), direction: leftToRight, hint: localize('atrScripts.cuneiformHint', "Sumerian, Akkadian, Hittite, Elamite and others") });
 	script({ name: localize('atrScripts.zapotec', "Zapotec"), direction: dash });
 	script({ code: 'Maya', name: localize('atrScripts.maya', "Maya"), direction: localize('atrScripts.mayaDirection', "In pairs of columns") });
+	script({ code: 'Inds', name: localize('atrScripts.indus', "Indus"), direction: rightToLeft, hint: localize('atrScripts.indusHint', "The Harappan script of the Indus Valley, from about 2600 BCE; undeciphered, most likely logosyllabic, read mostly from right to left; not in Unicode") });
 
 	heading(localize('atrScripts.group10', "Pictographic"));
 	script({ code: 'Pcun', name: localize('atrScripts.protoCuneiform', "Proto-Cuneiform"), direction: dash });
