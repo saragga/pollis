@@ -409,6 +409,20 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			languages: localize('atrModelCards.rutr18Languages', "Russian, as printed in the 18th century."),
 			corpora: localize('atrModelCards.rutr18Corpora', "18th-century Russian books of the National Library of Russia, as its model card says, which does not name them."),
 		}],
+		['cyrillic-large-handwritten', {
+			code: 'CYRLHW',
+			seshat: 'load_model(:cyrillic_large)',
+			keyPoints: [
+				localize('atrModelCards.cyrlhwPoint1', "A model of Russian handwriting by the National Archives of Finland (Kansallisarkisto), of a DINOv2 encoder and a RoBERTa decoder"),
+				localize('atrModelCards.cyrlhwPoint2', "Writes pieces of words of its own vocabulary of Russian, with 611 million weights; its transcriptions write ѣ as е and і as и"),
+				localize('atrModelCards.cyrlhwPoint3', "A CER of 4.05% and a WER of 16.08% on 13,950 lines, as its model card gives them"),
+				localize('atrModelCards.cyrlhwPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of Transformers 5.8.1"),
+			],
+			model: localize('atrModelCards.cyrlhwModel', "An encoder and a decoder, as in TrOCR (Li et al., 2023): a DINOv2 of 24 blocks, 1,024 wide, encodes the line, scaled to 182 by 1,022 pixels, in patches of 14 pixels, and a RoBERTa decoder of 12 layers writes its text from 50,265 pieces of bytes of a vocabulary of its own, by a greedy search, 128 tokens at most, as its generation configuration sets it. Fine-tuned by the National Archives of Finland from their cyrillic-large-stage1 for 400 epochs, its decoder frozen in the first epochs, as its model card says."),
+			scripts: localize('atrModelCards.cyrlhwScripts', "Cyrillic, handwritten above all, with some printed and typed lines; its transcriptions write ѣ as е and і as и."),
+			languages: localize('atrModelCards.cyrlhwLanguages', "Russian, as its model card gives it."),
+			corpora: localize('atrModelCards.cyrlhwCorpora', "121,956 lines, 7,106 of them empty, of historical documents of the National Archives of Estonia, Finland and Latvia, mostly handwritten, with table cells of UoS Data Rescue (Middleton and Singh, 2025) and strings of digits from NIST SD19 and DIDA, as its model card says."),
+		}],
 		['paddleocr-vl-1.8', {
 			code: 'PAVL18',
 			seshat: 'load_model(:paddleocr_vl)',

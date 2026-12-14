@@ -1176,6 +1176,48 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.ruTrocrYear', "Its weights as uploaded to Hugging Face on 31 December 2024; Seshat.jl downloads them at commit 375e207 and is checked against it"),
 		},
 		{
+			// cyrillic-large-handwritten, the National Archives of Finland's model of Russian handwriting, of a DINOv2 encoder and
+			// a RoBERTa decoder, its weights, configuration, tokenizer and image processor in Seshat.jl's artifact of that name,
+			// from its repository on Hugging Face
+			file: 'cyrillic-large-handwritten',
+			files: ['model.safetensors', 'config.json', 'tokenizer.json', 'processor_config.json'],
+			folder: 'cyrillic-large-handwritten',
+			kind: 'recognition',
+			name: 'cyrillic-large-handwritten',
+			material: [manuscript, print],
+			materialHint: localize('atrModels.cyrillicLargeMaterial', "Historical documents, handwritten above all, with some printed and typed lines"),
+			languages: [localize('atrModels.russian', "Russian")],
+			script: localize('atrModels.cyrillicScript', "Cyrillic"),
+			trainedOn: localize('atrModels.cyrillicLargeTrainedOn', "121,956 lines of the National Archives of Estonia, Finland and Latvia"),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/Kansallisarkisto/cyrillic-large-handwritten',
+			// No work documents it: its name links to its model card
+			documentation: 'https://huggingface.co/Kansallisarkisto/cyrillic-large-handwritten',
+			// Its four files, as Seshat.jl downloads them
+			bytes: 2447695546,
+			licence: 'Apache 2.0',
+			format: 'safetensors',
+			architecture: 'DINOv2 + RoBERTa',
+			method: 'trocr',
+			architectureHint: localize('atrModels.cyrillicLargeNetwork', "An encoder and a decoder, as in TrOCR (Li et al., 2023): a DINOv2 of 24 blocks encodes the line, scaled to 182 by 1,022 pixels, and a RoBERTa decoder of 12 layers writes its text, by a greedy search"),
+			// No engine of text recognition runs it
+			engine: 'transformers',
+			seshat: { recogniser: 'cyrillicLarge' },
+			portedHint: localize('atrModels.cyrillicLargePorted', "Seshat.jl runs it in Julia, its texts of the ten lines of Pushkin's autograph of the Akathist to Ekaterina Nikolaevna Karamzina (1827) checked against those of Transformers 5.8.1"),
+			lexicon: false,
+			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),
+			// The weights its network computes with, counted by Seshat.jl; it writes pieces of words, not characters
+			weights: 610502745,
+			// Its model card: a CER of 4.05% and a WER of 16.08%
+			accuracy: 0.9595,
+			wordAccuracy: 0.8392,
+			accuracyHint: localize('atrModels.cyrillicLargeAccuracy', "As its model card gives them, on 13,950 test lines of the same archives: a CER of 4.05% and a WER of 16.08%. Seshat.jl measures a CER of 64.05% and a WER of 95.30% on 10 test pages of Digital Peter, Peter the Great's manuscripts of the early 18th century, and 25.77% and 61.46% on 10 of school_notebooks_RU, each line cut to the box of its outline"),
+			trained: localize('atrModels.cyrillicLargeTrained', "By the National Archives of Finland, from their cyrillic-large-stage1, on 121,956 lines of the National Archives of Estonia, Finland and Latvia, for 400 epochs, as its model card says"),
+			// Its weights, uploaded on 16 November 2026
+			year: 2026,
+			yearHint: localize('atrModels.cyrillicLargeYear', "Its weights as uploaded to Hugging Face on 16 November 2026; Seshat.jl downloads them at commit e2f188d and is checked against it"),
+		},
+		{
 			// PaddlePaddle's PaddleOCR-VL-1.8, a vision-language model of documents, its weights, configuration and tokenizer in the
 			// folder Seshat.jl downloads them into, from its repository on Hugging Face
 			file: 'paddleocr-vl-1.8',
