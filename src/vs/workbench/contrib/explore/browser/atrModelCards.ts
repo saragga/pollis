@@ -306,6 +306,19 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			scripts: localize('atrModelCards.ppo5koScripts', "Hangul, with Latin and Greek letters; no Hanja, the Chinese characters of Korean texts, which it cannot write."),
 			languages: localize('atrModelCards.ppo5koLanguages', "Korean, as PaddleOCR's documentation names it, with English."),
 		}],
+		['ppocrv5-greek', {
+			code: 'PPO5EL',
+			seshat: 'load_model(:ppocrv5_greek)',
+			keyPoints: [
+				localize('atrModelCards.ppo5elPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Greek"),
+				localize('atrModelCards.ppo5elPoint2', "Writes 355 characters: the letters of monotonic Greek, Latin letters, digits and signs; no breathings or accents of polytonic Greek"),
+				localize('atrModelCards.ppo5elPoint3', "A line error rate of 10.72%, the share of its test lines not read exactly right, as its model card gives it; 0.56% of characters and 3.15% of words wrong on 2,532 lines of the Government Gazette of the Hellenic Republic, as Seshat.jl measures them"),
+				localize('atrModelCards.ppo5elPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			],
+			model: ppo5Model,
+			scripts: localize('atrModelCards.ppo5elScripts', "Greek, monotonic, with Latin letters; neither the Greek numeral sign (΄) nor the opening guillemet («)."),
+			languages: localize('atrModelCards.ppo5elLanguages', "Greek, as its model card names it."),
+		}],
 		['kohandocr', {
 			code: 'KOHAND',
 			seshat: 'load_model(:kohandocr)',
@@ -446,6 +459,32 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			scripts: localize('atrModelCards.crnncsScripts', "Cyrillic, with titlos, abbreviation marks and diacritics; 152 characters."),
 			languages: localize('atrModelCards.crnncsLanguages', "Church Slavonic, mostly of the East Slavic recension, with South Slavic material."),
 			corpora: localize('atrModelCards.crnncsCorpora', "309,959 lines of 2,643 pages, exported from Transkribus, those of the model of Church Slavonic handwriting that Elena Renje trained for the QuantiSlav project: the Codex Suprasliensis, the Catecheses of Cyril of Jerusalem, Methodius of Olympus's Symposion and large parts of the March and May volumes of the Great Reading Menology, with the Apostolos of its June volume."),
+		}],
+		['CLLG - 3.safetensors', {
+			code: 'CLLG',
+			seshat: 'load_model(:cllg_polytonic_greek)',
+			keyPoints: [
+				localize('atrModelCards.cllgPoint1', "Antonia Karamolegkou, Thibault Clérice and their co-authors' recognition model of printed polytonic Greek, with the Latin of translations and apparatus"),
+				localize('atrModelCards.cllgPoint2', "3.93% of characters and 21.63% of words wrong on pages of Greek held out, as its record gives them after NFKD; 3.11% and 15.29% on 1,750 lines of Pogretra, as Seshat.jl measures them"),
+				localize('atrModelCards.cllgPoint3', "Seshat.jl runs it in Julia as PP-OCRv6 [Medium], its reading of six lines of Kinkel's Epicorum Graecorum Fragmenta (Teubner, 1877) checked against Kraken 7.2's"),
+			],
+			model: localize('atrModelCards.cllgModel', "PP-OCRv6 [Medium] as Kraken has it (Kiessling, 2026): a convolutional backbone, PPLCNetV4, reads the line in colour; a neck of SVTR blocks lets each column of the line look at every other column (multi-head self-attention); and a CTC head reads the line character by character. Each line is scaled to 96 pixels high."),
+			scripts: localize('atrModelCards.cllgScripts', "Greek, polytonic, with Latin letters; 281 characters."),
+			languages: localize('atrModelCards.cllgLanguages', "Ancient Greek and Latin, as its record names them."),
+			corpora: localize('atrModelCards.cllgCorpora', "794,564 lines of 3,351 books, found by aligning scans of the Internet Archive, e-rara, the Numelyo library of Lyon and scholarly series with digital editions, their text corrected by recognition models; with lines of CATMuS Print and CATMuS Gothic Print, and, for one more epoch, 30,000 synthetic lines and the training lines of ICDAR, as its record says."),
+		}],
+		['greek_minuscule_s9-12_NFC.mlmodel', {
+			code: 'GRMIN',
+			seshat: 'load_model(:greek_minuscule)',
+			keyPoints: [
+				localize('atrModelCards.grminPoint1', "Annette von Stockhausen's recognition model of Greek minuscule hands of the 9th to the 12th century, which its record calls a preview"),
+				localize('atrModelCards.grminPoint2', "5.0% of characters wrong, as its metadata gives it; on 3,345 lines of the Palatine Anthology, a manuscript it was not trained on, 21.39% of characters and 76.66% of words wrong as Seshat.jl measures them, 15.66% and 61.68% with the conventions of the two transcriptions made alike"),
+				localize('atrModelCards.grminPoint3', "Seshat.jl runs it in Julia, its reading of five lines of the Clarke Plato checked against Kraken 7.2's"),
+			],
+			model: krakenNetwork,
+			scripts: localize('atrModelCards.grminScripts', "Greek minuscule, with accents and breathings, in Unicode NFC; 205 characters."),
+			languages: localize('atrModelCards.grminLanguages', "Ancient Greek."),
+			corpora: localize('atrModelCards.grminCorpora', "Pages of manuscripts of the Patristic Text Archive and of the Vatican Library's Greek Paleography, their transcriptions corrected by Annette von Stockhausen, as the GreekHTR repository says; the dataset is not yet published."),
 		}],
 		['BiblIAlong02_se3_2_tl.mlmodel', {
 			code: 'BIBL02',

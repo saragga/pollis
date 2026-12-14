@@ -869,6 +869,7 @@ function knownModels(): IKnownModel[] {
 			['te', 'telugu', 'PP-OCRv5 Telugu', localize('atrModels.teluguScript', "Telugu"), [localize('atrModels.telugu', "Telugu")], 22528189, 541, 5593586, '1949a6f', 'ppocrv5Telugu'],
 			['ta', 'tamil', 'PP-OCRv5 Tamil', localize('atrModels.tamilScript', "Tamil"), [localize('atrModels.tamil', "Tamil")], 22514608, 514, 5590319, 'd1a8d42', 'ppocrv5Tamil'],
 			['korean', 'korean', 'PP-OCRv5 Korean', localize('atrModels.hangulScript', "Hangul"), [localize('atrModels.korean', "Korean"), localize('atrModels.english', "English")], 28265430, 11946, 6973591, '6ef525a', 'ppocrv5Korean'],
+			['el', 'greek', 'PP-OCRv5 Greek', localize('atrModels.greekScript', "Greek"), [localize('atrModels.greek', "Greek")], 22434632, 355, 5571080, '0d7a6ed', 'ppocrv5Greek'],
 		] as const).map(([prefix, short, title, script, languages, bytes, characters, weights, commit, choice]): IKnownModel => ({
 			file: `ppocrv5-${short}`,
 			files: ['model.safetensors', 'preprocessor_config.json', 'config.json', 'inference.yml'],
@@ -895,6 +896,14 @@ function knownModels(): IKnownModel[] {
 			portedHint: localize('atrModels.paddleV5Ported', "Seshat.jl reads its folder and computes its network in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			year: 2026,
 			yearHint: localize('atrModels.paddleV5Year', "As its safetensors repository holds it at commit {0}, the version Seshat.jl downloads and is checked against", commit),
+			// el_PP-OCRv5_mobile_rec: no character or word error rate published, Seshat.jl's measures
+			...(prefix === 'el' ? {
+				ported: true,
+				characterHint: localize('atrModels.ppocrv5GreekCharacters', "The letters of monotonic Greek, without breathings or the accents of polytonic Greek, with Latin letters, digits and symbols; neither the Greek numeral sign (΄) nor the opening guillemet («)"),
+				accuracy: 0.9944,
+				wordAccuracy: 0.9685,
+				accuracyHint: localize('atrModels.ppocrv5GreekAccuracy', "As Seshat.jl measured them, on the {0} lines of the body of pages 1370 to 1392 of the Government Gazette of the Hellenic Republic of 13 April 2020, each cut from its box in the gazette's PDF, whose text is their authoritative transcription: a CER of 0.56% and a WER of 3.15%, at least 286 of its 657 errors of characters being the Greek numeral sign (΄) and the opening guillemet («), which it cannot write. Its model card gives a line accuracy of 89.28%, a line error rate of 10.72%, a line counted wrong when any of its characters is", '2,532'),
+			} : {}),
 		})),
 		{
 			// KoHandOCR, PP-OCRv5_server_rec fine-tuned by gaebalja626 for Korean handwriting, in PaddlePaddle's own format: the
@@ -1299,6 +1308,78 @@ function knownModels(): IKnownModel[] {
 			portedHint: localize('atrModels.crnnChurchSlavonicPorted', "Seshat.jl reads its folder without Python and computes its network in Julia as PyLaia's, its reading of three lines of the Codex Suprasliensis checked against his network's, run in PyTorch with his weights"),
 			year: 2025,
 			yearHint: localize('atrModels.crnnChurchSlavonicYear', "Trained in November 2025, as the name of its folder in polyscriptor says; its repository on Hugging Face at commit 2b253a8 is the version Seshat.jl downloads and is checked against"),
+		},
+		{
+			// CLLG Polytonic Greek Model (Recognition), Antonia Karamolegkou, Thibault Clérice and their co-authors' model of printed
+			// polytonic Greek, a network of PP-OCRv6 [Medium], as its record on Zenodo publishes it; Seshat.jl downloads it, not
+			// as an artifact, into cllg-polytonic-greek of its folder of models, models/atr of the Pollis Cabinet
+			file: 'CLLG - 3.safetensors',
+			folder: 'cllg-polytonic-greek',
+			kind: 'recognition',
+			name: 'CLLG Polytonic Greek Model',
+			material: [print],
+			materialHint: localize('atrModels.cllgMaterial', "Printed editions of polytonic Greek, with the Latin of their translations and apparatus"),
+			languages: [localize('atrModels.ancientGreek', "Ancient Greek"), localize('atrModels.latin', "Latin")],
+			script: localize('atrModels.greekScript', "Greek"),
+			trainedOn: localize('atrModels.cllgTrainedOn', "{0} lines of {1} books, found by aligning their scans with digital editions", '794,564', '3,351'),
+			source: 'Zenodo',
+			url: 'https://zenodo.org/records/23999544',
+			// The work its README cites
+			documentation: 'https://inria.hal.science/hal-05732094v1',
+			bytes: 62716928,
+			licence: 'CC BY 4.0',
+			format: 'safetensors',
+			architecture: 'CNN + Transformer',
+			method: 'ctc',
+			architectureHint: localize('atrModels.cllgNetwork', "PP-OCRv6 [Medium] as Kraken has it: a convolutional backbone, PPLCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head that reads the line character by character. Each line is scaled to 96 pixels high"),
+			seshat: { recogniser: 'cllgGreek' },
+			ported: true,
+			portedHint: localize('atrModels.cllgPorted', "Seshat.jl reads its file and computes its network in Julia as PP-OCRv6 [Medium]'s, its reading of six lines of Kinkel's Epicorum Graecorum Fragmenta (Teubner, 1877) checked against Kraken 7.2's"),
+			lexicon: false,
+			// The codec of its file and its tensors, read from its header
+			characters: 281,
+			weights: 15661559,
+			// Its record's, on its Greek pages held out
+			accuracy: 0.9607,
+			wordAccuracy: 0.7837,
+			accuracyHint: localize('atrModels.cllgAccuracy', "As its record gives them, after NFKD: a CER of 3.93% and a WER of 21.63% on pages of Greek held out; 1.41% and 9.08% on the development set of ICDAR; 2.57% and 16.20% on five volumes of the Patrologia Graeca. On {0} lines of Pogretra, up to 100 of each of its 19 volumes, Seshat.jl measures a CER of 3.11% and a WER of 15.29% after NFKD; Pogretra's pages come from scans of the Internet Archive, as some of the books it was trained on do", '1,750'),
+			trained: localize('atrModels.cllgTrained', "With Kraken, on lines aligned with digital editions and corrected by recognition models, with lines of CATMuS Print and CATMuS Gothic Print; then one more epoch on 30,000 synthetic lines and the training lines of ICDAR"),
+			// Version 26.11, published on 6 November 2026
+			year: 2026,
+			yearHint: localize('atrModels.cllgYear', "Version 26.11, published on Zenodo on 6 November 2026, the version Seshat.jl downloads and is checked against"),
+		},
+		{
+			// Greek Handwritten Text Recognition Model (9th-12th century minuscule), NFC-normalized, Annette von Stockhausen's model
+			// of the Patristic Text Archive, as its record on Zenodo publishes it; Seshat.jl downloads it, not as an artifact, into
+			// greek-minuscule of its folder of models, models/atr of the Pollis Cabinet
+			file: 'greek_minuscule_s9-12_NFC.mlmodel',
+			folder: 'greek-minuscule',
+			kind: 'recognition',
+			name: 'Greek Minuscule 9th-12th Century (NFC)',
+			method: 'ctc',
+			material: [manuscript],
+			materialHint: localize('atrModels.greekMinusculeMaterial', "Manuscripts in Greek minuscule"),
+			languages: [localize('atrModels.ancientGreek', "Ancient Greek")],
+			script: localize('atrModels.greekScript', "Greek"),
+			period: localize('atrModels.greekMinusculePeriod', "9th to 12th century"),
+			trainedOn: localize('atrModels.greekMinusculeTrainedOn', "Pages of manuscripts of the Patristic Text Archive and of the Vatican Library's Greek Paleography, as the list of its GreekHTR repository gives them; the dataset is not yet published"),
+			source: 'Zenodo',
+			url: 'https://zenodo.org/records/15838142',
+			documentation: 'https://github.com/PatristicTextArchive/GreekHTR',
+			bytes: 20148129,
+			licence: 'CC BY-SA 4.0',
+			seshat: { recogniser: 'greekMinuscule' },
+			ported: true,
+			portedHint: localize('atrModels.greekMinusculePorted', "Seshat.jl reads its file and computes its network in Julia, its reading of five lines of the Clarke Plato (Oxford, Bodleian Library, MS. E. D. Clarke 39) checked against Kraken 7.2's"),
+			lexicon: false,
+			characters: 205,
+			weights: 5038670,
+			// Its metadata's accuracy, 94.9956%
+			accuracy: 0.949956,
+			accuracyHint: localize('atrModels.greekMinusculeAccuracy', "As its metadata gives it: 5.0% of characters wrong. On the {0} lines of pages 143 to 215 of the Palatine Anthology (Heidelberg, Cod. Pal. gr. 23, 10th century), a manuscript it was not trained on, Seshat.jl measures a CER of 21.39% and a WER of 76.66%; 15.66% and 61.68% with final sigma written σ and punctuation and marks left out in both texts, as their transcription writes them otherwise; 12.96% and 56.32% on the letters alone", '3,345'),
+			trained: localize('atrModels.greekMinusculeTrained', "By Annette von Stockhausen, with Kraken, for 57 epochs, on lines normalised to Unicode NFC; its record calls it a preview. Under CC BY-SA 4.0, what is made from it is to be shared under the same licence"),
+			year: 2025,
+			yearHint: localize('atrModels.greekMinusculeYear', "Published on Zenodo on 8 July 2025, the version Seshat.jl downloads and is checked against"),
 		},
 		{
 			// BiblIAlong02, Daniel Stökl Ben Ezra's segmentation model of medieval Hebrew manuscripts, which finds toplines and
