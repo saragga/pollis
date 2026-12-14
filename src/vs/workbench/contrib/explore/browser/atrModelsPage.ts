@@ -1176,6 +1176,48 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.ruTrocrYear', "Its weights as uploaded to Hugging Face on 31 December 2024; Seshat.jl downloads them at commit 375e207 and is checked against it"),
 		},
 		{
+			// cyrillic-htr-model, the National Archives of Finland's TrOCR model of Russian handwriting, its weights, configuration
+			// and tokenizer in Seshat.jl's artifact of that name, from its repository on Hugging Face
+			file: 'cyrillic-htr-model',
+			files: ['pytorch_model.bin', 'config.json', 'tokenizer.json'],
+			folder: 'cyrillic-htr-model',
+			kind: 'recognition',
+			name: 'cyrillic-htr-model',
+			material: [manuscript],
+			materialHint: localize('atrModels.cyrillicHtrMaterial', "Handwriting of the 17th to the 20th century"),
+			languages: [localize('atrModels.russian', "Russian")],
+			languagesHint: localize('atrModels.cyrillicHtrLanguages', "Its model card names the script, Cyrillic, not a language"),
+			script: localize('atrModels.cyrillicScript', "Cyrillic"),
+			period: localize('atrModels.cyrillicHtrPeriod', "17th to 20th century"),
+			trainedOn: localize('atrModels.cyrillicHtrTrainedOn', "740 pages of handwriting of the 17th to the 20th century"),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/Kansallisarkisto/cyrillic-htr-model',
+			// No work documents it: its name links to its model card
+			documentation: 'https://huggingface.co/Kansallisarkisto/cyrillic-htr-model',
+			// Its three files, as Seshat.jl downloads them
+			bytes: 2235560106,
+			licence: 'Apache 2.0',
+			format: 'PyTorch',
+			architecture: 'Vision Transformer + Transformer',
+			method: 'trocr',
+			architectureHint: localize('atrModels.cyrillicHtrNetwork', "TrOCR-large (Li et al., 2023): a Vision Transformer of 24 blocks encodes the line, scaled to 384 by 384 pixels, and a Transformer decoder of 12 layers writes its text, by a beam search of 4 texts"),
+			// No engine of text recognition runs it
+			engine: 'transformers',
+			seshat: { recogniser: 'cyrillicHtr' },
+			portedHint: localize('atrModels.cyrillicHtrPorted', "Seshat.jl runs it in Julia, its texts of the ten lines of Pushkin's autograph of the Akathist to Ekaterina Nikolaevna Karamzina (1827) checked against those of Transformers 5.8.1"),
+			lexicon: false,
+			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),
+			// The weights its network computes with, counted by Seshat.jl; it writes pieces of words, not characters
+			weights: 608793600,
+			// Its model card: a CER of 8, without a unit; no WER
+			accuracy: 0.92,
+			accuracyHint: localize('atrModels.cyrillicHtrAccuracy', "As its model card gives it, on about 33,400 lines: a CER of 8, without a unit, here 8%; it gives no WER. Seshat.jl measures a CER of 58.02% and a WER of 97.08% on 10 test pages of Digital Peter, Peter the Great's manuscripts of the early 18th century, and 25.41% and 70.38% on 7 of school_notebooks_RU, each line cut to the box of its outline"),
+			trained: localize('atrModels.cyrillicHtrTrained', "By the National Archives of Finland, from Microsoft's trocr-large-handwritten, on more than 30,000 lines of 740 pages of handwriting of the 17th to the 20th century, as its model card says"),
+			// Its weights, uploaded on 18 June 2025
+			year: 2025,
+			yearHint: localize('atrModels.cyrillicHtrYear', "Its weights as uploaded to Hugging Face on 18 June 2025; Seshat.jl downloads them at commit 0a43f33 and is checked against it"),
+		},
+		{
 			// cyrillic-large-handwritten, the National Archives of Finland's model of Russian handwriting, of a DINOv2 encoder and
 			// a RoBERTa decoder, its weights, configuration, tokenizer and image processor in Seshat.jl's artifact of that name,
 			// from its repository on Hugging Face

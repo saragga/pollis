@@ -1163,6 +1163,8 @@ export const PORTED_MODELS: readonly IPortedModel[] = [
 	{ sha256: 'ef783a34b2952c18d421ae17688cb70a652b2bb91ac8e5d5d51efff1a7111609', model_type: 'recognition', label: 'trocr-medieval-base', name: 'TrOCR Medieval Base', choice: 'trocrMedieval' },
 	// ru-trocr-1700s, a TrOCR model of 18th-century Russian civil type: a folder known by the checksum of its model.safetensors
 	{ sha256: '52176226bbe849befe48a03f5111332fd6d12de50186084c02796d7dbe1bd0bd', model_type: 'recognition', label: 'ru-trocr-1700s', name: 'ru-trocr-1700s', choice: 'ruTrocr' },
+	// cyrillic-htr-model, the National Archives of Finland's TrOCR model of Russian handwriting: a folder known by the checksum of its pytorch_model.bin
+	{ sha256: '72daef5445ae1588d320793dc00b2a14f7f7f4ea1852e75820343629166af58e', model_type: 'recognition', label: 'cyrillic-htr-model', name: 'cyrillic-htr-model', choice: 'cyrillicHtr' },
 	// cyrillic-large-handwritten, the National Archives of Finland's model of Russian handwriting, of a DINOv2 encoder and a RoBERTa decoder: a folder known by the checksum of its model.safetensors
 	{ sha256: 'b90967859aaad80491df4001209adf9a269ca1744a9134c20f3e0182e453da67', model_type: 'recognition', label: 'cyrillic-large-handwritten', name: 'cyrillic-large-handwritten', choice: 'cyrillicLarge' },
 	// PaddlePaddle's PaddleOCR-VL-1.8, a vision-language model of documents: a folder known by the checksum of its model.safetensors

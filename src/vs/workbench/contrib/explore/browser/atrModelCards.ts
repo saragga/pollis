@@ -409,6 +409,20 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			languages: localize('atrModelCards.rutr18Languages', "Russian, as printed in the 18th century."),
 			corpora: localize('atrModelCards.rutr18Corpora', "18th-century Russian books of the National Library of Russia, as its model card says, which does not name them."),
 		}],
+		['cyrillic-htr-model', {
+			code: 'CYRHTR',
+			seshat: 'load_model(:cyrillic_htr)',
+			keyPoints: [
+				localize('atrModelCards.cyrhtrPoint1', "A TrOCR model of Russian handwriting of the 17th to the 20th century, by the National Archives of Finland (Kansallisarkisto)"),
+				localize('atrModelCards.cyrhtrPoint2', "Writes pieces of words of RoBERTa's vocabulary and 71 Cyrillic letters and signs it adds, among them ѣ and і, with 609 million weights"),
+				localize('atrModelCards.cyrhtrPoint3', "A CER of 8 on about 33,400 lines, as its model card gives it, without a unit"),
+				localize('atrModelCards.cyrhtrPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of Transformers 5.8.1"),
+			],
+			model: localize('atrModelCards.cyrhtrModel', "TrOCR-large (Li et al., 2023): a Vision Transformer of 24 blocks, 1,024 wide, encodes the line, scaled to 384 by 384 pixels, in patches of 16 pixels, and a Transformer decoder of 12 layers writes its text from RoBERTa's 50,265 pieces of bytes and the 71 Cyrillic letters and signs it adds, by a beam search of 4 texts, 128 tokens at most, as its generation configuration sets it. Fine-tuned by the National Archives of Finland from Microsoft's trocr-large-handwritten, as its model card says."),
+			scripts: localize('atrModelCards.cyrhtrScripts', "Cyrillic, handwritten, with the letters ѣ and і of Russian spelling before 1918."),
+			languages: localize('atrModelCards.cyrhtrLanguages', "Russian; its model card names the script, Cyrillic, not a language."),
+			corpora: localize('atrModelCards.cyrhtrCorpora', "More than 30,000 lines of 740 pages of handwriting of the 17th to the 20th century, as its model card says, which does not name them."),
+		}],
 		['cyrillic-large-handwritten', {
 			code: 'CYRLHW',
 			seshat: 'load_model(:cyrillic_large)',
