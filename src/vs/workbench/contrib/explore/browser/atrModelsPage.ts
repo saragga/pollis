@@ -896,6 +896,42 @@ function knownModels(): IKnownModel[] {
 			yearHint: localize('atrModels.paddleV5Year', "As its safetensors repository holds it at commit {0}, the version Seshat.jl downloads and is checked against", commit),
 		})),
 		{
+			// KoHandOCR, PP-OCRv5_server_rec fine-tuned by gaebalja626 for Korean handwriting, in PaddlePaddle's own format: the
+			// three files of its folder rec, in the folder Seshat.jl downloads them into
+			file: 'kohandocr',
+			files: ['inference.pdiparams', 'inference.json', 'inference.yml'],
+			folder: 'kohandocr',
+			kind: 'recognition',
+			name: 'KoHandOCR',
+			material: [manuscript, print],
+			materialHint: localize('atrModels.kohandMaterial', "Handwriting above all, Korean and English, and handwritten formulas; also scans of administrative documents and photographs of signs"),
+			languages: [localize('atrModels.korean', "Korean"), localize('atrModels.english', "English")],
+			script: localize('atrModels.hangulScript', "Hangul"),
+			trainedOn: localize('atrModels.kohandTrainedOn', "{0} lines: AI Hub's Korean handwriting, administrative documents, handwritten formulas and signs; IAM and GNHK; generated and synthetic lines", '1,992,366'),
+			source: 'Hugging Face',
+			url: 'https://huggingface.co/gaebalja626/KoHandOCR',
+			paper: 'CSLGZ...2025a',
+			bytes: 81695359,
+			licence: 'Apache 2.0',
+			format: 'pdiparams',
+			architecture: 'CNN + Transformer',
+			method: 'ctc',
+			architectureHint: localize('atrModels.paddleV5ServerNetwork', "PP-OCRv5's server recognition model: a convolutional backbone, PP-HGNetV2; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high"),
+			engine: 'paddleocr',
+			seshat: { recogniser: 'kohandocr' },
+			lexicon: false,
+			// Its characters, those of inference.yml with the space, the blank left out, and its tensors, as PaddlePaddle reads its program
+			characters: 11946,
+			weights: 20315555,
+			// Its model card's, on 1,000 lines of high-school notes set aside from its training
+			accuracy: 0.954,
+			accuracyHint: localize('atrModels.kohandAccuracy', "As its model card gives it, on 1,000 lines of high-school notes of AI Hub set aside from its training: a CER of 4.6%, against 31.4% for korean_PP-OCRv5_mobile_rec; Seshat.jl reads the same text as PaddleOCR 3.8.0 on each of them, a CER of 4.44% when each line is read alone, the card's 4.6% being PaddleOCR's in batches of 64 lines"),
+			trained: localize('atrModels.kohandTrained', "By gaebalja626, from PP-OCRv5_server_rec, its characters replaced by PP-OCRv5's 11,945 Korean characters, with PaddleOCR, in Python with PaddlePaddle, then published in PaddlePaddle's own format"),
+			portedHint: localize('atrModels.kohandPorted', "Seshat.jl reads its folder, in PaddlePaddle's own format, without PaddlePaddle, and computes its network in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			year: 2026,
+			yearHint: localize('atrModels.kohandYear', "As its repository holds it at commit 246760d, of 8 December 2026, the version Seshat.jl downloads and is checked against"),
+		},
+		{
 			// PaddlePaddle's PP-DocLayoutV4, the layout model of PaddleOCR-VL-1.8, its weights, configuration and preprocessing in
 			// the folder Seshat.jl downloads them into, from the safetensors repository of its port to Transformers
 			file: 'pp-doclayoutv4',
@@ -2222,8 +2258,9 @@ function atrRow(model: IAtrModel, papers: ReadonlyMap<string, IReference>, text:
 				: known?.scripts?.length ? { text: known.scripts.join(', '), ...(known.scriptsUrl ? { url: known.scriptsUrl } : {}), ...(known.scriptsHint ? { hint: known.scriptsHint } : {}) } : script ? { text: script } : notRecorded),
 			period: rules ? { text: text.none, hint: rules.period } : untrained ?? (known?.period ? { text: known.period } : notRecorded),
 			characters: rules ? { text: text.none, hint: rules.characters } : untrained ? untrained : transformers ? { text: text.none, hint: text.tokensHint } : known?.characterRange ? { text: known.characterText ?? text.range(known.characterRange[0].toLocaleString(), known.characterRange[1].toLocaleString()), sort: known.characterRange[1], hint: known.characterHint ?? text.rangeHint } : characters === undefined ? {} : { number: characters, ...(known?.characterHint ? { hint: known.characterHint } : {}) },
-			accuracy: untrained ?? (accuracy === undefined ? {} : { text: percent(accuracy), sort: accuracy, ...accuracyHint }),
-			wordAccuracy: untrained ?? (wordAccuracy === undefined ? {} : { text: percent(wordAccuracy), sort: wordAccuracy, ...accuracyHint }),
+			// Its error rates, one minus the shares read right that its file or its source records
+			accuracy: untrained ?? (accuracy === undefined ? {} : { text: percent(1 - accuracy), sort: 1 - accuracy, ...accuracyHint }),
+			wordAccuracy: untrained ?? (wordAccuracy === undefined ? {} : { text: percent(1 - wordAccuracy), sort: 1 - wordAccuracy, ...accuracyHint }),
 			heldOut: heldOut ? { text: text.heldOut(percent(heldOut.base.cer), percent(heldOut.tuned.cer)), sort: heldOut.tuned.cer, hint: heldOutHint(heldOut, text) } : { text: text.none, hint: text.noHeldOut },
 			source: { text: source ?? text.yourOwnFile },
 		},
@@ -2395,7 +2432,7 @@ function pageHtml(rows: number): string {
 		groups: [
 			{ id: 'model', label: localize('atrModels.modelGroup', "Model"), hint: localize('atrModels.modelGroupHint', "The model itself: its name, engine, whether Seshat.jl ports it, its task, the recognition model a language model of characters goes with, its architecture and method, its fine-tune, lexicon and year, the programming language and framework it was trained with, and its file") },
 			{ id: 'training', label: localize('atrModels.trainingGroup', "Training"), hint: localize('atrModels.trainingGroupHint', "The lines it was trained on") },
-			{ id: 'accuracy', label: localize('atrModels.accuracyGroup', "Accuracy"), hint: localize('atrModels.accuracyGroupHintHeldOut', "The share read right on its validation lines, at the best point of its training; for a model fine-tuned here, its character error rate on the lines held out from training, before and after") },
+			{ id: 'accuracy', label: localize('atrModels.errorRatesGroup', "Error Rates"), hint: localize('atrModels.errorRatesGroupHint', "The share read wrong on its validation lines, at the best point of its training; for a model fine-tuned here, its character error rate on the lines held out from training, before and after") },
 		],
 		columns: [
 			{ id: 'name', label: localize('atrModels.name', "Name"), hint: localize('atrModels.nameHint', "The model's name, a link to the work that documents it when there is one"), kind: 'title', group: 'model' },
@@ -2420,8 +2457,8 @@ function pageHtml(rows: number): string {
 			{ id: 'languages', label: localize('atrModels.languages', "Languages"), hint: localize('atrModels.languagesHint', "The languages of the lines it was trained on; Search finds the models by them. For Tesseract, a link to the page that lists them"), group: 'training' },
 			{ id: 'period', label: localize('atrModels.period', "Period"), hint: localize('atrModels.periodHint', "The centuries of the documents it was trained on"), group: 'training' },
 			{ id: 'characters', label: localize('atrModels.characterSet', "Character Set"), hint: localize('atrModels.characterSetHint', "The number of characters a recognition model can write: letters, signs and digits, or the characters of Chinese, Japanese or Korean; for a language model of characters, those it gives the probabilities of"), kind: 'number', group: 'training' },
-			{ id: 'accuracy', label: localize('atrModels.characterAccuracy', "Character"), hint: localize('atrModels.characterAccuracyHint', "The share of characters read right on its validation lines, at the best point of its training, as its file or its published metadata records it"), kind: 'number', group: 'accuracy' },
-			{ id: 'wordAccuracy', label: localize('atrModels.wordAccuracy', "Word"), hint: localize('atrModels.wordAccuracyHint', "The share of words read right on its validation lines, at the best point of its training"), kind: 'number', group: 'accuracy' },
+			{ id: 'accuracy', label: localize('atrModels.cer', "CER"), hint: localize('atrModels.cerHint', "Its character error rate on its validation lines, at the best point of its training: the characters to change, add or remove to reach their authoritative transcription, as a share of its characters; one minus the share read right that its file or its published metadata records"), kind: 'number', group: 'accuracy' },
+			{ id: 'wordAccuracy', label: localize('atrModels.wer', "WER"), hint: localize('atrModels.werHint', "Its word error rate on its validation lines, at the best point of its training: the words to change, add or remove to reach their authoritative transcription, as a share of its words"), kind: 'number', group: 'accuracy' },
 			{ id: 'heldOut', label: localize('atrModels.heldOut', "Held-Out CER"), hint: localize('atrModels.heldOutColumnHint', "For a model fine-tuned here, the character error rate on the lines held out from training of the model it comes from, then its own; sorted by its own. A dash for any other model"), kind: 'number', group: 'accuracy' },
 			{ id: 'source', label: localize('atrModels.source', "Source"), hint: localize('atrModels.sourceHint', "Where it is published: Zenodo, Kraken, Tesseract, tessdata_best, the National Diet Library, Hugging Face, GitHub, or Your Own File for a model loaded from a file of yours"), filter: true },
 		],

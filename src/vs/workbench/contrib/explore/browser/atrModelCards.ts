@@ -247,7 +247,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.ppo5dvPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Devanagari, for Hindi, Sanskrit and the other languages written in it, and for digits"),
 				localize('atrModelCards.ppo5dvPoint2', "Writes 569 characters: 122 of Devanagari, 142 Latin letters, 50 Greek, digits and signs"),
-				localize('atrModelCards.ppo5dvPoint3', "An average accuracy of recognition of 84.96%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5dvPoint3', "A line error rate of 15.04%, the share of its test lines not read exactly right, as PaddleOCR's documentation gives it, on test lines it does not publish"),
 				localize('atrModelCards.ppo5dvPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			],
 			model: ppo5Model,
@@ -260,7 +260,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.ppo5thPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Thai, for Thai, English and digits"),
 				localize('atrModelCards.ppo5thPoint2', "Writes 525 characters: 82 Thai, 142 Latin letters, 50 Greek, digits and signs"),
-				localize('atrModelCards.ppo5thPoint3', "An average accuracy of recognition of 82.68%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5thPoint3', "A line error rate of 17.32%, the share of its test lines not read exactly right, as PaddleOCR's documentation gives it, on test lines it does not publish"),
 				localize('atrModelCards.ppo5thPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			],
 			model: ppo5Model,
@@ -273,7 +273,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.ppo5tePoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Telugu, for its script and digits"),
 				localize('atrModelCards.ppo5tePoint2', "Writes 541 characters: 100 of Telugu, 142 Latin letters, 50 Greek, digits and signs"),
-				localize('atrModelCards.ppo5tePoint3', "An average accuracy of recognition of 87.65%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5tePoint3', "A line error rate of 12.35%, the share of its test lines not read exactly right, as PaddleOCR's documentation gives it, on test lines it does not publish"),
 				localize('atrModelCards.ppo5tePoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			],
 			model: ppo5Model,
@@ -286,12 +286,25 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.ppo5taPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Tamil, for its script and digits"),
 				localize('atrModelCards.ppo5taPoint2', "Writes 514 characters: 72 of Tamil, 142 Latin letters, 50 Greek, digits and signs"),
-				localize('atrModelCards.ppo5taPoint3', "An average accuracy of recognition of 94.2%, as PaddleOCR's documentation gives it, on test lines it does not publish"),
+				localize('atrModelCards.ppo5taPoint3', "A line error rate of 5.8%, the share of its test lines not read exactly right, as PaddleOCR's documentation gives it, on test lines it does not publish"),
 				localize('atrModelCards.ppo5taPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			],
 			model: ppo5Model,
 			scripts: localize('atrModelCards.ppo5taScripts', "Tamil, with Latin and Greek letters."),
 			languages: localize('atrModelCards.ppo5taLanguages', "Tamil, as PaddleOCR's documentation names its script."),
+		}],
+		['kohandocr', {
+			code: 'KOHAND',
+			seshat: 'load_model(:kohandocr)',
+			keyPoints: [
+				localize('atrModelCards.kohandPoint1', "PP-OCRv5_server_rec fine-tuned by gaebalja626 for Korean handwriting, English handwriting and handwritten formulas"),
+				localize('atrModelCards.kohandPoint2', "Writes 11,945 characters: all 11,172 Hangul syllables, 332 jamo, 156 Latin letters, 49 Greek, digits and signs; no Hanja"),
+				localize('atrModelCards.kohandPoint3', "A CER of 4.6% on 1,000 lines of high-school notes set aside from its training, as its model card gives it, against 31.4% for korean_PP-OCRv5_mobile_rec"),
+				localize('atrModelCards.kohandPoint4', "Downloaded by Seshat.jl the first time, which reads PaddlePaddle's own format and runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
+			],
+			model: localize('atrModelCards.kohandModel', "PP-OCRv5's server recognition model: a convolutional backbone, PP-HGNetV2, whose stages shrink a line four times down its height and once along it, its last map averaged over three rows and two columns; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head of 11,947 outputs that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high. Fine-tuned by gaebalja626 with PaddleOCR, in Python with PaddlePaddle, on 1,992,366 lines, after PP-OCRv5_server_rec's characters were replaced by PP-OCRv5's Korean ones, then published in PaddlePaddle's own format."),
+			scripts: localize('atrModelCards.kohandScripts', "Hangul, with Latin and Greek letters; no Hanja, the Chinese characters of Korean texts, which it cannot write."),
+			languages: localize('atrModelCards.kohandLanguages', "Korean and English, as its model card names them, and mathematical formulas."),
 		}],
 		['pp-doclayoutv4', {
 			code: 'PPDL4',
