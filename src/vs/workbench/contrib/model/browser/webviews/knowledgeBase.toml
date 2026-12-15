@@ -31,6 +31,9 @@ separator = true
 label = "Textbooks"
 
 [[references]]
+key = "Eis2018a"
+
+[[references]]
 key = "KKCM2026a"
 
 [[references]]
@@ -41,6 +44,15 @@ key = "KWW2022a"
 
 [[references]]
 key = "Mur2022a"
+
+[[references]]
+key = "Mur2023a"
+
+[[references]]
+key = "Pri2023a"
+
+[[references]]
+key = "SB2018a"
 
 [[references]]
 key = "ZLLS2023a"

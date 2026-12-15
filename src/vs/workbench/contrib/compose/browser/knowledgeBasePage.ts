@@ -273,6 +273,10 @@ interface IKnowledgeText {
 	readonly record_edition?: string;
 	/** The path of its cover, in PollisKnowledge.jl; "" for a text without one. */
 	readonly cover_file?: string;
+	/** The shelf of a book, the group its card is shown in. */
+	readonly shelf?: string;
+	/** The language of the code a book gives its algorithms in. */
+	readonly code?: string;
 	downloaded: boolean;
 	documents: ITextDocument[];
 }
@@ -991,7 +995,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 					...describedBy(text.reference, [], text.classifications ?? [], text.subject_from ? `${text.subject} (${text.subject_from})` : text.subject),
 					packages: text.packages ?? [],
 					record: text.lccn ? libraryRecord(text.lccn) : undefined, recordEdition: text.record_edition, lccn: text.lccn,
-					format: text.format, licence: text.licence, licenceUrl: text.licence_url, page: text.page, hardCopy: text.hard_copy, size: text.size_mb, changes: text.changes,
+					format: text.format, licence: text.licence, licenceUrl: text.licence_url, page: text.page, hardCopy: text.hard_copy, size: text.size_mb, changes: text.changes, shelf: text.shelf, code: text.code,
 					on: settings.on.includes(text.id), downloaded: text.downloaded, downloading: downloading.has(text.id), failed: failed.get(text.id),
 					passages: passagesOf(text.documents),
 				})),
@@ -1254,6 +1258,8 @@ function pageHtml(rows: number): string {
 		thanks: localize('knowledgeBase.thanks', "With Thanks to Their Authors"),
 		thanksIntro: localize('knowledgeBase.thanksIntro', "These books are open because their authors made them so. Each is also a printed book, from its publisher. No part of these books is used to train artificial intelligence systems."),
 		coverOf: localize('knowledgeBase.coverOf', "The cover of {0}", '{0}'),
+		code: localize('knowledgeBase.code', "{0} Code", '{0}'),
+		codeHint: localize('knowledgeBase.codeHint', "The book gives its algorithms in {0} code.", '{0}'),
 		unchanged: localize('knowledgeBase.unchanged', "The PDF of its authors, unchanged."),
 		cutPdf: localize('knowledgeBase.cutPdf', "Cut at its bookmarks into passages of about {0} words.", '{0}'),
 		cutMarkdown: localize('knowledgeBase.cutMarkdown', "One document a section, cut at its headings into passages of about {0} words.", '{0}'),
@@ -1336,8 +1342,11 @@ ${spinnerCss}
 	.switch { width: 8%; }
 	td.switch .choice-switch { flex-wrap: wrap; gap: 4px 10px; }
 	.failed, .missing { color: var(--vscode-errorForeground); }
-	.books { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; margin: 8px 0 20px 0; }
-	.book { display: flex; flex-direction: column; gap: 3px; }
+	/* A shelf of each group of books: its name, then its cards in one row, which scrolls sideways when it is wider than the page */
+	.shelf h3 { font-size: 13px; font-weight: 600; margin: 12px 0 6px 0; }
+	.books { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; margin-bottom: 8px; }
+	.book { display: flex; flex-direction: column; gap: 3px; flex: 0 0 160px; scroll-snap-align: start; }
+	.book .code { align-self: flex-start; margin-top: 2px; padding: 0 6px; border-radius: 8px; font-size: 11px; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
 	/* Every cover the same size, 4:5, cropped from its centre */
 	.book img { width: 100%; max-width: 180px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center; border-radius: 2px; box-shadow: 0 2px 8px var(--vscode-widget-shadow); cursor: pointer; margin-bottom: 6px; }
 	.book .bookTitle { font-weight: 600; }
@@ -1348,7 +1357,7 @@ ${spinnerCss}
 	<section id="thanks" hidden>
 		<h2>${text.thanks}</h2>
 		<p class="hint">${text.thanksIntro}</p>
-		<div class="books" id="books"></div>
+		<div id="books"></div>
 	</section>
 	<div class="filters stickyBand" id="filters">
 		<input class="search" id="search" type="search" placeholder="${text.search}" aria-label="${text.search}">
@@ -1522,12 +1531,16 @@ ${spinnerCss}
 		return tr;
 	}
 
-	// A card for each book with a cover: the cover and title, which open its authors' page, its edition, authors,
-	// publisher and year, and the links to its authors' page and to the printed book at its publisher
+	// A card for each book with a cover, on the shelf of its group: the cover and title, which open its authors' page,
+	// its edition, authors, publisher and year, the language of its code, and the links to its authors' page and to the
+	// printed book at its publisher. The shelves are in the order of their first books in the catalogue, a book
+	// without a shelf last.
 	function renderBooks(shown) {
 		const books = shown.filter(item => covers[item.id]);
 		const box = document.getElementById('books');
 		box.textContent = '';
+		const order = [...new Set(state.texts.filter(item => covers[item.id]).map(item => item.shelf || ''))].sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1));
+		const shelves = new Map(order.map(name => [name, element('div', 'books')]));
 		for (const item of books) {
 			const card = element('div', 'book');
 			const cover = element('img');
@@ -1540,6 +1553,11 @@ ${spinnerCss}
 			card.appendChild(element('div', 'small', item.edition));
 			card.appendChild(element('div', 'small', authorsOf(item.authors)));
 			card.appendChild(element('div', 'small', item.publisher + ', ' + item.year));
+			if (item.code) {
+				const code = element('span', 'code', format(TEXT.code, item.code));
+				code.title = format(TEXT.codeHint, item.code);
+				card.appendChild(code);
+			}
 			const links = element('div', 'links');
 			links.appendChild(link(TEXT.authorsPage, () => vscode.postMessage({ command: 'link', url: item.page })));
 			if (item.hardCopy) {
@@ -1549,7 +1567,17 @@ ${spinnerCss}
 				links.appendChild(hardCopy);
 			}
 			card.appendChild(links);
-			box.appendChild(card);
+			shelves.get(item.shelf || '').appendChild(card);
+		}
+		for (const [name, row] of shelves) {
+			if (row.childElementCount) {
+				const shelf = element('div', 'shelf');
+				if (name) {
+					shelf.appendChild(element('h3', undefined, name));
+				}
+				shelf.appendChild(row);
+				box.appendChild(shelf);
+			}
 		}
 		document.getElementById('thanks').hidden = !books.length;
 	}
