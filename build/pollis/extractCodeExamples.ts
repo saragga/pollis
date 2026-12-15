@@ -36,6 +36,8 @@ interface InputOption {
 	readonly value: string;
 	readonly label?: string;
 	readonly models?: string[];
+	/** The tabs whose example it is: chosen as one of them is chosen (setModel). */
+	readonly defaultFor?: string[];
 	readonly when?: string;
 }
 
@@ -219,6 +221,8 @@ function initialInputs(inputs: Input[], model: string): InputState {
 			// The last option marked `selected` wins; with none, the browser selects the first one
 			let index = -1;
 			options.forEach((o, i) => { if (o.value === input.default) { index = i; } });
+			// setModel then chooses the example of the tab shown (defaultFor), the last one marked
+			options.forEach((o, i) => { if (o.defaultFor?.includes(model)) { index = i; } });
 			index = Math.max(index, 0);
 			selected.set(input, index);
 			state.values.set(input.id, options[index]?.value ?? '');

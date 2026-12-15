@@ -6,9 +6,9 @@ The inputs, the arguments of PiTables.jl, the aggregators, the renderers and the
 
 | Input | Default | Meaning |
 |---|---|---|
-| **Dataset** | Titanic Passengers | One of four tables of PollisDatasets; choosing one sets the other inputs to its example |
-| **Rows** | `pclass` | The column whose values make the rows of the pivot table, or (None) |
-| **Columns** | `sex` | The column whose values make the columns of the pivot table, or (None) |
+| Tabs | Titanic Passengers | One of four tables of PollisDatasets; choosing one sets the inputs to its example |
+| **Rows** | `pclass` | The column whose values make the rows of the pivot table |
+| **Columns** | `sex` | The column whose values make the columns of the pivot table |
 | **Aggregator** | Average | What each cell computes from its rows |
 | **Value**, **Second Value** | `survived` | The columns the aggregator takes: shown only when it takes one or two |
 | **Renderer** | Heatmap | The view the page opens with: a table or a chart |
@@ -59,6 +59,8 @@ The inputs, the arguments of PiTables.jl, the aggregators, the renderers and the
 | File in **Folder** | What it holds |
 |---|---|
 | `titanic.html`, `penguins.html`, `grunfeld.html`, `produc.html` | The page of each dataset, with its data and, by default, its scripts |
+| `titanic-heatmap.html`, `-swapped`, `-average`, `-median`, `-groups`, `-shares`, `-sorted` | The pages of the Next Steps, named after the dataset |
+| `linked/` | The page of Pages Sharing Scripts, with its `pitables_assets/` |
 | `pitables_assets/` | With `inline = false`: jQuery, jQuery UI, PivotTable.js, ECharts, PiTables' script and styles, and their licences |
 
 ## See Also

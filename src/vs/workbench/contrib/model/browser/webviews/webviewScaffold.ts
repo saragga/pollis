@@ -1682,6 +1682,10 @@ ${noExampleCode ? '' : `		document.getElementById('btn-edit-code').addEventListe
 			resetRemoveConfirm();
 			currentModel = model;
 			if (!isAddedTab(model)) { lastBuiltInModel = model; }
+			// A choice that is the example of this tab (defaultFor in the TOML) is chosen as the tab is chosen
+			document.querySelectorAll('.scaffold-input option[data-default-for]').forEach(function(o) {
+				if (o.dataset.defaultFor.split(' ').indexOf(model) >= 0) { o.selected = true; }
+			});
 			applyInputsForModel();
 ${parts.setModelExtraJs ?? ''}			document.querySelectorAll('#model-group .toggle-btn').forEach(function(b) {
 				b.classList.toggle('active', b.dataset.model === model);

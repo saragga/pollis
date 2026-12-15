@@ -8,20 +8,20 @@ Interactive Pivot Tables writes one HTML page for a table: the data, the interfa
 
 ## Which Examples Does Interactive Pivot Tables Give?
 
-**Dataset** offers four tables of PollisDatasets, each with a starting layout:
+The four tabs of Interactive Pivot Tables are four tables of PollisDatasets, each with a starting layout, which choosing the tab sets in **Rows**, **Columns**, **Value**, **Aggregator** and **Renderer**:
 
-| Dataset | Rows | Columns | Value | Aggregator | Renderer |
+| Tab | Rows | Columns | Value | Aggregator | Renderer |
 |---|---|---|---|---|---|
 | Titanic Passengers, [Harrell and Cason (2002)](#ref-HC2002a) | `pclass` | `sex` | `survived` | Average | Heatmap |
 | Palmer Penguins, [Gorman, Williams and Fraser (2014)](#ref-GWF2014a) | `species` | `island` | `body_mass_g` | Average | Bar Chart |
 | Grunfeld Investment, [Grunfeld (1958)](#ref-Gru1958a) | `firm` | `year` | `invest` | Sum | Line Chart |
-| US States Public Capital, [Munnell (1990)](#ref-Mun1990b) | `region` | `year` | `gsp` | Sum | Stacked Bar Chart |
+| US State Capital, the US States Public Capital of [Munnell (1990)](#ref-Mun1990b) | `region` | `year` | `gsp` | Sum | Stacked Bar Chart |
 
 The average of `survived`, a column of zeros and ones, is the share of passengers who survived. Any [Tables.jl (Quinn, 2023)](#ref-Qui2023c) table can take the place of the dataset in the code.
 
 ## How Is the Page of Interactive Pivot Tables Made and Opened?
 
-The code calls `pivot_table` of PiTables.jl with the table and the starting layout, then `save_html`, which writes the page to **Folder**, `reports/pivot-tables` of the open Pollis Cabinet by default, under the name of the dataset, as `titanic.html`. `Pollis.browse` then opens the page in Pollis' browser. A page saved with `save_html(page, path; inline = false)` links to one copy of the scripts in the folder `pitables_assets` beside it instead of holding them, which makes each page smaller.
+The code puts the starting layout in `settings`, a named tuple of the arguments of `pivot_table` of PiTables.jl, which the Next Steps reuse, changing one or two of them. It calls `pivot_table` with the table and `settings`, then `save_html`, which writes the page to **Folder**, `reports/pivot-tables` of the open Pollis Cabinet by default, under the name of the dataset, as `titanic.html`. `Pollis.browse` then opens the page in Pollis' browser. A page saved with `save_html(page, path; inline = false)` links to one copy of the scripts in the folder `pitables_assets` beside it instead of holding them, which makes each page smaller.
 
 ## References
 

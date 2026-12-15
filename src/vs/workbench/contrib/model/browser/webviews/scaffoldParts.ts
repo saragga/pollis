@@ -11,7 +11,7 @@ import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectio
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
 import { stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
 import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs, substepNumbers } from './stepsFlowchart.js';
-import { IModelInput, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
+import { IModelInput, IModelInputOption, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 
 /**
@@ -121,6 +121,11 @@ function modelsAttr(models: string[] | undefined, when?: string): string {
 	return (models?.length ? ` data-models="${htmlEsc(models.join(' '))}"` : '') + (when ? ` data-when="${htmlEsc(when)}"` : '');
 }
 
+/** A choice that is the example of some tabs (`defaultFor`): chosen as one of those tabs is chosen. */
+function defaultForAttr(option: IModelInputOption): string {
+	return option.defaultFor?.length ? ` data-default-for="${htmlEsc(option.defaultFor.join(' '))}"` : '';
+}
+
 /**
  * A `radio` input: its choices one below the other, each with a radio button before it and, when the choice names
  * an `input` of `inputs`, that input beside it, over a hidden select that holds the value, so that the input is read,
@@ -129,7 +134,7 @@ function modelsAttr(models: string[] | undefined, when?: string): string {
 function radioGroupHtml(input: IModelInput, inputs: readonly IModelInput[], previewBeside: boolean): string {
 	const options = input.options ?? [];
 	const chosen = options.find(o => o.value === input.default && !o.disabled) ?? options.find(o => !o.disabled);
-	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label.replace(/`/g, ''))}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
+	const select = `<select id="in-${input.id}" hidden>\n${options.map(o => `\t\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${defaultForAttr(o)}${o.disabled ? ' data-disabled disabled' : ''}${o === chosen ? ' selected' : ''}>${htmlEsc(o.label.replace(/`/g, ''))}</option>`).join('\n')}\n\t\t\t\t\t</select>`;
 	const radios = options.map(o => {
 		const beside = o.input ? inputs.find(i => i.id === o.input && i.kind !== 'radio') : undefined;
 		// A label that is its citation links to the work, with no citation after it
@@ -182,7 +187,7 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		: input.kind === 'textarea'
 		? `<textarea id="in-${input.id}" class="form-input multiline${input.wrap ? ' wraps' : ''}" rows="${(input.default ?? '').split('\n').length + 1}" spellcheck="false"${input.placeholder ? ` placeholder="${htmlEsc(input.placeholder)}"` : ''} data-default="${htmlEsc(input.default ?? '')}"${input.remember ? ' data-remember' : ''}>${htmlEsc(input.default ?? '')}</textarea>`
 		: input.kind === 'select'
-		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
+		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${defaultForAttr(o)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
 		: input.kind === 'radio'
 		? radioGroupHtml(input, inputs, previewBeside)
 		: isConnectionInput(input)
@@ -247,7 +252,7 @@ function stepTableHtml(table: IModelStepTable): string {
 /** The `tabs` inputs: a hidden select (read like any other) driven by a row of tabs above the code box. */
 function buildSubtabsHtml(data: IScaffoldPanelData): string {
 	return (data.inputs ?? []).filter(i => i.kind === 'tabs').map(input => {
-		const options = (input.options ?? []).map(o => `\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${o.value === input.default ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n');
+		const options = (input.options ?? []).map(o => `\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${defaultForAttr(o)}${o.value === input.default ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n');
 		const buttons = (input.options ?? []).map(o => `\t\t\t\t<button class="subtab-btn" data-value="${htmlEsc(o.value)}">${htmlEsc(o.label)}</button>`).join('\n');
 		return `\t\t<div class="scaffold-input scaffold-subtabs"${modelsAttr(input.models, input.when)} aria-label="${htmlEsc(input.label)}">
 			<select id="in-${input.id}" hidden>

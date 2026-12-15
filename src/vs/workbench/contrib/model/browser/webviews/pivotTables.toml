@@ -1,13 +1,13 @@
 # Interactive Pivot Tables Webview Configuration
-# A page in the Minimal style of the scaffold, not a panel: only its Powered by, Learn More and References.
-# `pageCommand` is the command that opens it, which a panel's contribution file would say. The build script generates:
+# This is the declarative source for the webview. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/pivotTables.data.ts
 # Run: npm run gulp compile-toml
 
 [meta]
 title = "Interactive Pivot Tables"
 viewType = "pollis.pivotTables"
-pageCommand = "pollis.explore.pivotTables"
+defaultModel = "titanic"
+decisionFirstColumn = "Dataset"
 
 [[packages]]
 name = "PiTables.jl"
@@ -20,6 +20,10 @@ github = "https://github.com/Trumpingtons/PollisDatasets.jl"
 [[packages]]
 name = "Tables.jl"
 github = "https://github.com/JuliaData/Tables.jl"
+
+# Further packages the examples use: checked by the install indicator, not listed on the Powered-by line
+[requires]
+packages = ["DuckDB.jl"]
 
 [[wikis]]
 name = "Overview"
@@ -74,3 +78,1101 @@ key = "Gru1958a"
 
 [[references]]
 key = "Mun1990b"
+
+[[models]]
+id = "titanic"
+label = "Titanic Passengers"
+
+[[models]]
+id = "penguins"
+label = "Palmer Penguins"
+
+[[models]]
+id = "grunfeld"
+label = "Grunfeld Investment"
+
+[[models]]
+id = "produc"
+label = "US State Capital"
+
+[[bullets]]
+text = "Titanic Passengers"
+detail = "the 1,309 passengers of the Titanic, one row each: the average of survived, a column of zeros and ones, is the share who survived, by class and sex, in a heatmap"
+
+[[bullets]]
+text = "Palmer Penguins"
+detail = "344 penguins of three species on three islands of the Palmer Archipelago: the average body mass by species and island, in a bar chart"
+
+[[bullets]]
+text = "Grunfeld Investment"
+detail = "the investment of eleven American firms from 1935 to 1954, one row a firm and year: the investment of each firm across the years, in a line chart"
+
+[[bullets]]
+text = "US State Capital"
+detail = "the public capital and the output of 48 American states from 1970 to 1986: the gross state product summed by region and year, in stacked bars"
+
+[[decisionRows]]
+task = "Titanic Passengers"
+context = "Rates by category"
+purpose = "A share for each pair of categories: the average of a column of zeros and ones, coloured by value"
+
+[[decisionRows]]
+task = "Palmer Penguins"
+context = "Measurements by group"
+purpose = "The average of a measurement for each group of two groupings, set side by side as bars"
+
+[[decisionRows]]
+task = "Grunfeld Investment"
+context = "Units over time"
+purpose = "A total for each unit and year of a panel, each unit a line across the years"
+
+[[decisionRows]]
+task = "US State Capital"
+context = "Parts of a whole"
+purpose = "Totals of units summed into larger groups, each year a bar stacked from its groups"
+
+[[inputs]]
+id = "rows"
+label = "Rows"
+tooltip = "The column whose values make the rows of the pivot table; in the page, other columns are dragged in beside it"
+kind = "select"
+default = "pclass"
+
+[[inputs.options]]
+value = "pclass"
+label = "pclass"
+models = ["titanic"]
+defaultFor = ["titanic"]
+
+[[inputs.options]]
+value = "survived"
+label = "survived"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "age"
+label = "age"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "sibsp"
+label = "sibsp"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "parch"
+label = "parch"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "fare"
+label = "fare"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "embarked"
+label = "embarked"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "species"
+label = "species"
+models = ["penguins"]
+defaultFor = ["penguins"]
+
+[[inputs.options]]
+value = "island"
+label = "island"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "bill_length_mm"
+label = "bill_length_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "bill_depth_mm"
+label = "bill_depth_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "flipper_length_mm"
+label = "flipper_length_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "body_mass_g"
+label = "body_mass_g"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "firm"
+label = "firm"
+models = ["grunfeld"]
+defaultFor = ["grunfeld"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "invest"
+label = "invest"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "value"
+label = "value"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "capital"
+label = "capital"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "state"
+label = "state"
+models = ["produc"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["produc"]
+
+[[inputs.options]]
+value = "region"
+label = "region"
+models = ["produc"]
+defaultFor = ["produc"]
+
+[[inputs.options]]
+value = "pcap"
+label = "pcap"
+models = ["produc"]
+
+[[inputs.options]]
+value = "hwy"
+label = "hwy"
+models = ["produc"]
+
+[[inputs.options]]
+value = "water"
+label = "water"
+models = ["produc"]
+
+[[inputs.options]]
+value = "util"
+label = "util"
+models = ["produc"]
+
+[[inputs.options]]
+value = "pc"
+label = "pc"
+models = ["produc"]
+
+[[inputs.options]]
+value = "gsp"
+label = "gsp"
+models = ["produc"]
+
+[[inputs.options]]
+value = "emp"
+label = "emp"
+models = ["produc"]
+
+[[inputs.options]]
+value = "unemp"
+label = "unemp"
+models = ["produc"]
+
+[[inputs]]
+id = "cols"
+label = "Columns"
+tooltip = "The column whose values make the columns of the pivot table; in the page, other columns are dragged in beside it"
+kind = "select"
+default = "sex"
+
+[[inputs.options]]
+value = "pclass"
+label = "pclass"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "survived"
+label = "survived"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["titanic"]
+defaultFor = ["titanic"]
+
+[[inputs.options]]
+value = "age"
+label = "age"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "sibsp"
+label = "sibsp"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "parch"
+label = "parch"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "fare"
+label = "fare"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "embarked"
+label = "embarked"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "species"
+label = "species"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "island"
+label = "island"
+models = ["penguins"]
+defaultFor = ["penguins"]
+
+[[inputs.options]]
+value = "bill_length_mm"
+label = "bill_length_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "bill_depth_mm"
+label = "bill_depth_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "flipper_length_mm"
+label = "flipper_length_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "body_mass_g"
+label = "body_mass_g"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "firm"
+label = "firm"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["grunfeld"]
+defaultFor = ["grunfeld"]
+
+[[inputs.options]]
+value = "invest"
+label = "invest"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "value"
+label = "value"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "capital"
+label = "capital"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "state"
+label = "state"
+models = ["produc"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["produc"]
+defaultFor = ["produc"]
+
+[[inputs.options]]
+value = "region"
+label = "region"
+models = ["produc"]
+
+[[inputs.options]]
+value = "pcap"
+label = "pcap"
+models = ["produc"]
+
+[[inputs.options]]
+value = "hwy"
+label = "hwy"
+models = ["produc"]
+
+[[inputs.options]]
+value = "water"
+label = "water"
+models = ["produc"]
+
+[[inputs.options]]
+value = "util"
+label = "util"
+models = ["produc"]
+
+[[inputs.options]]
+value = "pc"
+label = "pc"
+models = ["produc"]
+
+[[inputs.options]]
+value = "gsp"
+label = "gsp"
+models = ["produc"]
+
+[[inputs.options]]
+value = "emp"
+label = "emp"
+models = ["produc"]
+
+[[inputs.options]]
+value = "unemp"
+label = "unemp"
+models = ["produc"]
+
+[[inputs]]
+id = "aggregator"
+label = "Aggregator"
+tooltip = "What each cell computes from its rows: a count, a sum, an average, a spread, or a share of the row, the column or the total"
+kind = "select"
+default = "Average"
+newRow = true
+
+[[inputs.options]]
+value = "Count"
+label = "Count"
+
+[[inputs.options]]
+value = "Count Unique Values"
+label = "Count Unique Values"
+
+[[inputs.options]]
+value = "List Unique Values"
+label = "List Unique Values"
+
+[[inputs.options]]
+value = "Sum"
+label = "Sum"
+defaultFor = ["grunfeld", "produc"]
+
+[[inputs.options]]
+value = "Integer Sum"
+label = "Integer Sum"
+
+[[inputs.options]]
+value = "Average"
+label = "Average"
+defaultFor = ["titanic", "penguins"]
+
+[[inputs.options]]
+value = "Median"
+label = "Median"
+
+[[inputs.options]]
+value = "Sample Variance"
+label = "Sample Variance"
+
+[[inputs.options]]
+value = "Sample Standard Deviation"
+label = "Sample Standard Deviation"
+
+[[inputs.options]]
+value = "Minimum"
+label = "Minimum"
+
+[[inputs.options]]
+value = "Maximum"
+label = "Maximum"
+
+[[inputs.options]]
+value = "First"
+label = "First"
+
+[[inputs.options]]
+value = "Last"
+label = "Last"
+
+[[inputs.options]]
+value = "Sum over Sum"
+label = "Sum over Sum"
+
+[[inputs.options]]
+value = "80% Upper Bound"
+label = "80% Upper Bound"
+
+[[inputs.options]]
+value = "80% Lower Bound"
+label = "80% Lower Bound"
+
+[[inputs.options]]
+value = "Sum as Fraction of Total"
+label = "Sum as Fraction of Total"
+
+[[inputs.options]]
+value = "Sum as Fraction of Rows"
+label = "Sum as Fraction of Rows"
+
+[[inputs.options]]
+value = "Sum as Fraction of Columns"
+label = "Sum as Fraction of Columns"
+
+[[inputs.options]]
+value = "Count as Fraction of Total"
+label = "Count as Fraction of Total"
+
+[[inputs.options]]
+value = "Count as Fraction of Rows"
+label = "Count as Fraction of Rows"
+
+[[inputs.options]]
+value = "Count as Fraction of Columns"
+label = "Count as Fraction of Columns"
+
+[[inputs]]
+id = "value"
+label = "Value"
+tooltip = "The column the aggregator takes; the counts take none"
+kind = "select"
+default = "survived"
+when = "aggregator!=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns"
+
+[[inputs.options]]
+value = "pclass"
+label = "pclass"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "survived"
+label = "survived"
+models = ["titanic"]
+defaultFor = ["titanic"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "age"
+label = "age"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "sibsp"
+label = "sibsp"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "parch"
+label = "parch"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "fare"
+label = "fare"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "embarked"
+label = "embarked"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "species"
+label = "species"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "island"
+label = "island"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "bill_length_mm"
+label = "bill_length_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "bill_depth_mm"
+label = "bill_depth_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "flipper_length_mm"
+label = "flipper_length_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "body_mass_g"
+label = "body_mass_g"
+models = ["penguins"]
+defaultFor = ["penguins"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "firm"
+label = "firm"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "invest"
+label = "invest"
+models = ["grunfeld"]
+defaultFor = ["grunfeld"]
+
+[[inputs.options]]
+value = "value"
+label = "value"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "capital"
+label = "capital"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "state"
+label = "state"
+models = ["produc"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["produc"]
+
+[[inputs.options]]
+value = "region"
+label = "region"
+models = ["produc"]
+
+[[inputs.options]]
+value = "pcap"
+label = "pcap"
+models = ["produc"]
+
+[[inputs.options]]
+value = "hwy"
+label = "hwy"
+models = ["produc"]
+
+[[inputs.options]]
+value = "water"
+label = "water"
+models = ["produc"]
+
+[[inputs.options]]
+value = "util"
+label = "util"
+models = ["produc"]
+
+[[inputs.options]]
+value = "pc"
+label = "pc"
+models = ["produc"]
+
+[[inputs.options]]
+value = "gsp"
+label = "gsp"
+models = ["produc"]
+defaultFor = ["produc"]
+
+[[inputs.options]]
+value = "emp"
+label = "emp"
+models = ["produc"]
+
+[[inputs.options]]
+value = "unemp"
+label = "unemp"
+models = ["produc"]
+
+[[inputs]]
+id = "value2"
+label = "Second Value"
+tooltip = "The second column of Sum over Sum, which divides the sum of Value by the sum of this column, and of the 80% bounds"
+kind = "select"
+default = "fare"
+when = "aggregator=Sum over Sum|80% Upper Bound|80% Lower Bound"
+
+[[inputs.options]]
+value = "pclass"
+label = "pclass"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "survived"
+label = "survived"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "age"
+label = "age"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "sibsp"
+label = "sibsp"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "parch"
+label = "parch"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "fare"
+label = "fare"
+models = ["titanic"]
+defaultFor = ["titanic"]
+
+[[inputs.options]]
+value = "embarked"
+label = "embarked"
+models = ["titanic"]
+
+[[inputs.options]]
+value = "species"
+label = "species"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "island"
+label = "island"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "bill_length_mm"
+label = "bill_length_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "bill_depth_mm"
+label = "bill_depth_mm"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "flipper_length_mm"
+label = "flipper_length_mm"
+models = ["penguins"]
+defaultFor = ["penguins"]
+
+[[inputs.options]]
+value = "body_mass_g"
+label = "body_mass_g"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "sex"
+label = "sex"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["penguins"]
+
+[[inputs.options]]
+value = "firm"
+label = "firm"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "invest"
+label = "invest"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "value"
+label = "value"
+models = ["grunfeld"]
+
+[[inputs.options]]
+value = "capital"
+label = "capital"
+models = ["grunfeld"]
+defaultFor = ["grunfeld"]
+
+[[inputs.options]]
+value = "state"
+label = "state"
+models = ["produc"]
+
+[[inputs.options]]
+value = "year"
+label = "year"
+models = ["produc"]
+
+[[inputs.options]]
+value = "region"
+label = "region"
+models = ["produc"]
+
+[[inputs.options]]
+value = "pcap"
+label = "pcap"
+models = ["produc"]
+
+[[inputs.options]]
+value = "hwy"
+label = "hwy"
+models = ["produc"]
+
+[[inputs.options]]
+value = "water"
+label = "water"
+models = ["produc"]
+
+[[inputs.options]]
+value = "util"
+label = "util"
+models = ["produc"]
+
+[[inputs.options]]
+value = "pc"
+label = "pc"
+models = ["produc"]
+
+[[inputs.options]]
+value = "gsp"
+label = "gsp"
+models = ["produc"]
+
+[[inputs.options]]
+value = "emp"
+label = "emp"
+models = ["produc"]
+defaultFor = ["produc"]
+
+[[inputs.options]]
+value = "unemp"
+label = "unemp"
+models = ["produc"]
+
+[[inputs]]
+id = "renderer"
+label = "Renderer"
+tooltip = "The view the page opens with: a table, a heatmap, or a chart that ECharts draws"
+kind = "select"
+default = "Heatmap"
+newRow = true
+
+[[inputs.options]]
+value = "Table"
+label = "Table"
+
+[[inputs.options]]
+value = "Table Barchart"
+label = "Table Barchart"
+
+[[inputs.options]]
+value = "Heatmap"
+label = "Heatmap"
+defaultFor = ["titanic"]
+
+[[inputs.options]]
+value = "Row Heatmap"
+label = "Row Heatmap"
+
+[[inputs.options]]
+value = "Col Heatmap"
+label = "Col Heatmap"
+
+[[inputs.options]]
+value = "Bar Chart"
+label = "Bar Chart"
+defaultFor = ["penguins"]
+
+[[inputs.options]]
+value = "Stacked Bar Chart"
+label = "Stacked Bar Chart"
+defaultFor = ["produc"]
+
+[[inputs.options]]
+value = "Horizontal Bar Chart"
+label = "Horizontal Bar Chart"
+
+[[inputs.options]]
+value = "Horizontal Stacked Bar Chart"
+label = "Horizontal Stacked Bar Chart"
+
+[[inputs.options]]
+value = "Line Chart"
+label = "Line Chart"
+defaultFor = ["grunfeld"]
+
+[[inputs.options]]
+value = "Area Chart"
+label = "Area Chart"
+
+[[inputs.options]]
+value = "Scatter Chart"
+label = "Scatter Chart"
+
+[[inputs.options]]
+value = "Multiple Pie Chart"
+label = "Multiple Pie Chart"
+
+[[inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Where the page is written, under the name of the dataset: reports/pivot-tables of the open Pollis Cabinet, otherwise in Pollis's own folder"
+default = "~/.pollis/reports/pivot-tables"
+folder = "reports/pivot-tables"
+newRow = true
+
+[[codeBranches]]
+model = "titanic"
+code = '''
+using PiTables, PollisDatasets  # pivot tables in a page of their own; curated example datasets
+
+table = dataset("titanic");  # one row per passenger; datasetinfo("titanic") describes the columns; the semicolon keeps the REPL from printing it. Replace it with your own table
+
+# Where the pivot table starts: in the page, the columns are then dragged between the rows, the columns and the list
+settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
+{{?aggregator=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns}}	vals = String[],  # the counts take no column
+{{?aggregator=Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}", "{{value2}}"],  # the aggregator takes two columns
+{{?aggregator!=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns|Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}"],
+	aggregator = "{{aggregator}}", renderer = "{{renderer}}",
+	hidden = ["name", "ticket", "cabin", "boat", "body", "home_dest"],  # columns left out of the page's lists, kept in its data
+	title = "Titanic Passengers",
+	source = "Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics");
+page = pivot_table(table; settings...)
+
+# The page holds the data and its scripts: it works offline, in any browser
+path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "titanic.html"))
+Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
+'''
+
+[[codeBranches]]
+model = "penguins"
+code = '''
+using PiTables, PollisDatasets  # pivot tables in a page of their own; curated example datasets
+
+table = dataset("penguins");  # one row per penguin; datasetinfo("penguins") describes the columns; the semicolon keeps the REPL from printing it. Replace it with your own table
+
+# Where the pivot table starts: in the page, the columns are then dragged between the rows, the columns and the list
+settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
+{{?aggregator=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns}}	vals = String[],  # the counts take no column
+{{?aggregator=Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}", "{{value2}}"],  # the aggregator takes two columns
+{{?aggregator!=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns|Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}"],
+	aggregator = "{{aggregator}}", renderer = "{{renderer}}",
+	title = "Palmer Penguins",
+	source = "Gorman, Williams and Fraser (2014); palmerpenguins, CC0 1.0");
+page = pivot_table(table; settings...)
+
+# The page holds the data and its scripts: it works offline, in any browser
+path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "penguins.html"))
+Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
+'''
+
+[[codeBranches]]
+model = "grunfeld"
+code = '''
+using PiTables, PollisDatasets  # pivot tables in a page of their own; curated example datasets
+
+table = dataset("grunfeld");  # one row per firm and year; datasetinfo("grunfeld") describes the columns; the semicolon keeps the REPL from printing it. Replace it with your own table
+
+# Where the pivot table starts: in the page, the columns are then dragged between the rows, the columns and the list
+settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
+{{?aggregator=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns}}	vals = String[],  # the counts take no column
+{{?aggregator=Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}", "{{value2}}"],  # the aggregator takes two columns
+{{?aggregator!=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns|Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}"],
+	aggregator = "{{aggregator}}", renderer = "{{renderer}}",
+	title = "Grunfeld Investment",
+	source = "Grunfeld (1958)");
+page = pivot_table(table; settings...)
+
+# The page holds the data and its scripts: it works offline, in any browser
+path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "grunfeld.html"))
+Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
+'''
+
+[[codeBranches]]
+model = "produc"
+code = '''
+using PiTables, PollisDatasets  # pivot tables in a page of their own; curated example datasets
+
+table = dataset("produc");  # one row per state and year; datasetinfo("produc") describes the columns; the semicolon keeps the REPL from printing it. Replace it with your own table
+
+# Where the pivot table starts: in the page, the columns are then dragged between the rows, the columns and the list
+settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
+{{?aggregator=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns}}	vals = String[],  # the counts take no column
+{{?aggregator=Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}", "{{value2}}"],  # the aggregator takes two columns
+{{?aggregator!=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns|Sum over Sum|80% Upper Bound|80% Lower Bound}}	vals = ["{{value}}"],
+	aggregator = "{{aggregator}}", renderer = "{{renderer}}",
+	title = "US States Public Capital",
+	source = "Munnell (1990); Baltagi and Pinnoi (1995)");
+page = pivot_table(table; settings...)
+
+# The page holds the data and its scripts: it works offline, in any browser
+path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "produc.html"))
+Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
+'''
+
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "heatmap"
+label = "As a Heatmap"
+desc = "The same pivot table, its cells coloured by value across the table"
+code = '''
+# The same pivot table, its cells coloured from the smallest value to the largest
+heatmap = pivot_table(table; settings..., renderer = "Heatmap")
+Pollis.browse(save_html(heatmap, joinpath(dirname(path), "{{model}}-heatmap.html")))
+'''
+
+[[actionGroups.actions]]
+id = "swapped"
+label = "Rows and Columns Swapped"
+desc = "The same pivot table with its rows as columns and its columns as rows"
+code = '''
+# The rows of the pivot table become its columns, and its columns its rows: a chart then draws a series for each column
+swapped = pivot_table(table; settings..., rows = settings.cols, cols = settings.rows)
+Pollis.browse(save_html(swapped, joinpath(dirname(path), "{{model}}-swapped.html")))
+'''
+
+[[actionGroups]]
+id = "compare"
+label = "Compare"
+
+[[actionGroups.actions]]
+id = "average-median"
+label = "Average Against Median"
+desc = "The average and the median of Value in each cell, in two pages"
+when = "aggregator!=Count|Count as Fraction of Total|Count as Fraction of Rows|Count as Fraction of Columns"
+code = '''
+# The average and the median of the same column in each cell, in two tables: far apart where the values are skewed
+for aggregator in ("Average", "Median")
+	table_of = pivot_table(table; settings..., vals = settings.vals[1:1], aggregator, renderer = "Table")
+	Pollis.browse(save_html(table_of, joinpath(dirname(path), "{{model}}-" * lowercase(aggregator) * ".html")))
+end
+'''
+
+[[actionGroups.actions]]
+id = "rows-groups"
+label = "Rows Against Groups"
+desc = "The page of the rows beside a page of the groups that DuckDB makes of them, with the same cells"
+when = "aggregator!=Median|Count Unique Values|List Unique Values|First|Last|80% Upper Bound|80% Lower Bound"
+code = '''
+using DuckDB
+
+# DuckDB reads the file of the dataset and reduces its rows to one row per group of the rows and the columns of the
+# pivot table, with the counts, sums, means, spreads, minima and maxima of the values; the page combines the groups,
+# which hold only those columns, so that none is hidden
+db = DuckDB.DB();
+groups = pivot_table(db, "SELECT * FROM '$(datafile("{{model}}"))'"; settings..., hidden = String[],
+	dimensions = unique(vcat(settings.rows, settings.cols)), measures = settings.vals)
+grouped = save_html(groups, joinpath(dirname(path), "{{model}}-groups.html"))
+DBInterface.close!(db)
+println("Rows: ", length(page.rows), ", ", filesize(path), " bytes; groups: ", length(groups.rows), ", ", filesize(grouped), " bytes")
+Pollis.browse(grouped)
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "row-shares"
+label = "Shares of Each Row"
+desc = "How the rows of the table in each row split between its columns, as fractions"
+code = '''
+# Each cell as a fraction of the count of its row: how the rows of the table in each row split between the columns
+shares = pivot_table(table; settings..., vals = String[], aggregator = "Count as Fraction of Rows", renderer = "Row Heatmap")
+Pollis.browse(save_html(shares, joinpath(dirname(path), "{{model}}-shares.html")))
+'''
+
+[[actionGroups.actions]]
+id = "largest-first"
+label = "Largest First"
+desc = "The rows and the columns sorted by their totals, the largest first"
+code = '''
+# The rows and the columns in the order of their totals, the largest first, in place of the order of their names
+sorted = pivot_table(table; settings..., row_order = "value_z_to_a", col_order = "value_z_to_a")
+Pollis.browse(save_html(sorted, joinpath(dirname(path), "{{model}}-sorted.html")))
+'''
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "linked-scripts"
+label = "Pages Sharing Scripts"
+desc = "The page linking to one copy of its scripts beside it, which makes each page smaller"
+code = '''
+# The page links to its scripts, copied once with their licences to the folder pitables_assets beside it, in place of
+# holding them; the folder goes with the page when it is sent
+linked = save_html(page, joinpath(dirname(path), "linked", "{{model}}.html"); inline = false)
+println("Holding its scripts: ", filesize(path), " bytes; linking to them: ", filesize(linked), " bytes")
+Pollis.browse(linked)
+'''

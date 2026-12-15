@@ -9021,6 +9021,36 @@
 			]
 		},
 		{
+			"id": "pivotTables",
+			"title": "Interactive Pivot Tables",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.explore.pivotTables",
+					"menuTitles": [
+						"Interactive Pivot Tables"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "titanic",
+			"decisionFirstColumn": "Dataset",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/pivotTables.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"pivotTables/factsheet.md",
+				"pivotTables/overview.md",
+				"pivotTables/pivot-tables.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"PiTables.jl",
+				"PollisDatasets.jl",
+				"Tables.jl"
+			]
+		},
+		{
 			"id": "pkgVersions",
 			"title": "Compare Package Versions",
 			"source": "pollis",

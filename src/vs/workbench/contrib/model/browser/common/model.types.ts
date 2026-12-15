@@ -171,6 +171,8 @@ export interface IModelInputOption {
 	readonly label: string;
 	/** Offer the choice only for these model toggles. Default: all. */
 	readonly models?: string[];
+	/** Choose it as one of these model toggles is chosen, when it is the example of that tab; `default` gives the choice of the first tab shown. */
+	readonly defaultFor?: string[];
 	/** Offer the choice only while another input matches, as `id=a|b` or `id!=a|b`. */
 	readonly when?: string;
 	/** List the choice greyed: it cannot be chosen. */

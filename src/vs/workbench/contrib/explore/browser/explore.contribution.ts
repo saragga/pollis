@@ -22,6 +22,7 @@ import { ILanguageService } from '../../../../editor/common/languages/language.j
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IRequestService } from '../../../../platform/request/common/request.js';
 import { DSTATS_PANEL } from '../../model/browser/commands/dstats.command.js';
+import { PIVOT_TABLES_PANEL } from '../../model/browser/commands/pivotTables.command.js';
 import { OA_PANEL } from '../../model/browser/commands/oa.command.js';
 import { openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
 import { NOD_PANEL } from '../../model/browser/commands/nod.command.js';
@@ -69,7 +70,6 @@ import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
 import { ATR_BENCHMARKS_PAGE_COMMAND_ID } from './atrBenchmarksPage.js';
 import { FAMOUS_DOCUMENTS_PAGE_COMMAND_ID } from './famousDocumentsPage.js';
-import { PIVOT_TABLES_COMMAND_ID } from './pivotTablesPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { COMPARE_ATR_SYSTEMS_COMMAND_ID, COMPARE_ATR_SYSTEMS_PANEL } from '../../model/browser/commands/compareAtrSystems.command.js';
@@ -81,6 +81,7 @@ import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
 const DSTATS_ID = 'chiara.explore.dstats';
+const PIVOT_TABLES_ID = 'pollis.explore.pivotTables';
 const OA_ID = 'chiara.explore.oa';
 const NOD_ID = 'chiara.explore.nod';
 const ANDE_ID = 'chiara.explore.ande';
@@ -145,6 +146,7 @@ CommandsRegistry.registerCommand(EXPL_COMMAND_ID, () => {
 	alert?.('Explore command executed!');
 });
 
+CommandsRegistry.registerCommand(PIVOT_TABLES_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PIVOT_TABLES_PANEL));
 CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, DSTATS_PANEL));
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
 CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openTranscription(accessor, inputs));
@@ -1264,7 +1266,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 // Interactive Pivot Tables first: a page of PiTables.jl whose pivot table is dragged and dropped in Pollis' browser
 MenuRegistry.appendMenuItem(DOSSubmenuId, {
 	group: '1_dos',
-	command: { id: PIVOT_TABLES_COMMAND_ID, title: localize('eda.pivotTables', "Interactive Pivot Tables") },
+	command: { id: PIVOT_TABLES_ID, title: localize('eda.pivotTables', "Interactive Pivot Tables") },
 	order: 0,
 }); // PiTables.jl + PollisDatasets.jl
 
