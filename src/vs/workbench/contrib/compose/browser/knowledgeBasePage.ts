@@ -1256,7 +1256,7 @@ function pageHtml(rows: number): string {
 		hardCopy: localize('knowledgeBase.hardCopy', "Hard Copy"),
 		hardCopyHint: localize('knowledgeBase.hardCopyHint', "The printed book, at its publisher, {0}", '{0}'),
 		thanks: localize('knowledgeBase.thanks', "With Thanks to Their Authors"),
-		thanksIntro: localize('knowledgeBase.thanksIntro', "These books are open because their authors made them so. Each is also a printed book, from its publisher. No part of these books is used to train artificial intelligence systems."),
+		thanksIntro: localize('knowledgeBase.thanksIntro', "These books are open because their authors made them so. Each is also a printed book, from its publisher, or soon will be. No part of these books is used to train artificial intelligence systems."),
 		coverOf: localize('knowledgeBase.coverOf', "The cover of {0}", '{0}'),
 		code: localize('knowledgeBase.code', "{0} Code", '{0}'),
 		codeHint: localize('knowledgeBase.codeHint', "The book gives its algorithms in {0} code.", '{0}'),
