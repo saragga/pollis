@@ -122,7 +122,7 @@ interface IToolboxContribution {
 	readonly documents?: IToolboxDocumentContribution[];
 	/** The texts it adds to the Knowledge Base. */
 	readonly texts?: IToolboxTextContribution[];
-	/** Its notebook courses, in Help > Notebook Courses. */
+	/** Its notebook courses, in Help > Courses and Guides. */
 	readonly courses?: IToolboxCourseContribution[];
 	/** Its Simulation Games cases, which Host a Game... offers. */
 	readonly games?: IToolboxGameContribution[];
@@ -148,7 +148,7 @@ interface IToolboxDocumentContribution {
 	readonly source: string;
 }
 
-/** A notebook course of a toolbox: a web page of notebooks, which Help > Notebook Courses opens in the internal browser. */
+/** A notebook course of a toolbox: a web page of notebooks, which Help > Courses and Guides opens in the internal browser. */
 interface IToolboxCourseContribution {
 	/** Its menu item. */
 	readonly title: string;
@@ -156,7 +156,7 @@ interface IToolboxCourseContribution {
 	readonly url: string;
 }
 
-/** Help > Notebook Courses (helpActions.ts), where the courses of the toolboxes go, among the built-in ones. */
+/** Help > Courses and Guides (helpActions.ts), where the courses of the toolboxes go, after the built-in ones (coursesAndGuides.ts). */
 const NOTEBOOK_COURSES_MENU = 'MenubarHelpNotebookCoursesMenu';
 /** The group and order of the courses of the toolboxes there: after the built-in ones, by their titles. */
 const COURSES_GROUP = '1_links';
@@ -349,7 +349,7 @@ const toolboxesExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IToolb
 				},
 				courses: {
 					type: 'array',
-					description: localize('pollisToolboxes.courses', "The toolbox's notebook courses, listed in Help > Notebook Courses while it is installed: web pages of notebooks, which Pollis opens in its internal browser."),
+					description: localize('pollisToolboxes.courses', "The toolbox's notebook courses, listed in Help > Courses and Guides while it is installed: web pages of notebooks, which Pollis opens in its internal browser."),
 					items: {
 						type: 'object',
 						required: ['title', 'url'],

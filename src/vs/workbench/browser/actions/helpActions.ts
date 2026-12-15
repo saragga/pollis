@@ -477,12 +477,13 @@ MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
 	order: 1
 });
 
-/** The Help > Documentation, Video Tutorials and Notebook Courses submenus, and Documentation's Drill-downs. */
+/** The Help > Documentation, Video Tutorials and Courses and Guides submenus, and Documentation's Drill-downs. */
 const MenubarHelpDocumentationMenu = new MenuId('MenubarHelpDocumentationMenu');
 const MenubarHelpDrillDownsMenu = new MenuId('MenubarHelpDrillDownsMenu');
 const MenubarHelpVideoTutorialsMenu = new MenuId('MenubarHelpVideoTutorialsMenu');
-// The toolboxes add their courses to it too (toolboxExtensions.ts), whichever of the two names it first
-const MenubarHelpNotebookCoursesMenu = MenuId.for('MenubarHelpNotebookCoursesMenu');
+// Its items, with About These Courses and Guides, are in coursesAndGuides.ts of compose, and the toolboxes add their
+// courses to it too (toolboxExtensions.ts); its id is the one it had as Notebook Courses
+const MenubarHelpCoursesAndGuidesMenu = MenuId.for('MenubarHelpNotebookCoursesMenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
 	group: '2_welcome',
@@ -508,8 +509,8 @@ MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
 
 MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
 	group: '2_welcome',
-	title: localize({ key: 'miNotebookCoursesMenu', comment: ['&& denotes a mnemonic'] }, "&&Notebook Courses"),
-	submenu: MenubarHelpNotebookCoursesMenu,
+	title: localize({ key: 'miCoursesAndGuidesMenu', comment: ['&& denotes a mnemonic'] }, "&&Courses and Guides"),
+	submenu: MenubarHelpCoursesAndGuidesMenu,
 	order: 4
 });
 
@@ -1007,14 +1008,5 @@ registerHelpLink({
 	menu: MenubarHelpVideoTutorialsMenu,
 	order: 2,
 	url: 'https://www.youtube.com/playlist?list=PLUAq6xQKFgGr39PiyrPk_C9dhBKvWcjUA'
-});
-
-registerHelpLink({
-	id: 'pollis.action.openComputationalThinking',
-	title: localize2('openComputationalThinking', "MIT Computational Thinking (Pluto Notebooks)"),
-	mnemonicTitle: localize({ key: 'miComputationalThinking', comment: ['&& denotes a mnemonic'] }, "&&MIT Computational Thinking (Pluto)"),
-	menu: MenubarHelpNotebookCoursesMenu,
-	order: 1,
-	url: 'https://computationalthinking.mit.edu'
 });
 

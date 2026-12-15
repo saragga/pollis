@@ -41,6 +41,7 @@ import './pollisUpdate.js';
 import './pollisDataPackages.js';
 import './vignettesPage.js';
 import './toolboxDocumentsPage.js';
+import './coursesAndGuides.js';
 import './userDocumentsPage.js';
 import './collateDocumentsPage.js';
 import './panelWikisPage.js';
