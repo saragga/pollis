@@ -47,6 +47,7 @@ import { GNN_PANEL } from './commands/gnn.command.js';
 import { TRANSFORMER_PANEL } from './commands/transformer.command.js';
 import { FNN_PANEL } from './commands/fnn.command.js';
 import { NF_PANEL } from './commands/nf.command.js';
+import { RIEMNN_PANEL } from './commands/riemnn.command.js';
 import { COPULA_PANEL } from './commands/copula.command.js';
 import { CEVAL_PANEL } from './commands/ceval.command.js';
 import { CPS_PANEL } from './commands/cps.command.js';
@@ -359,6 +360,8 @@ CommandsRegistry.registerCommand('chiara.statistics.nn.gnn', accessor => openSca
 CommandsRegistry.registerCommand('chiara.statistics.nn.transformer', accessor => openScaffoldWebview(accessor, TRANSFORMER_PANEL));
 
 CommandsRegistry.registerCommand('chiara.statistics.nn.nf', accessor => openScaffoldWebview(accessor, NF_PANEL));
+
+CommandsRegistry.registerCommand('chiara.statistics.nn.riemnn', accessor => openScaffoldWebview(accessor, RIEMNN_PANEL));
 
 CommandsRegistry.registerCommand('chiara.statistics.nn.fnn', accessor => openScaffoldWebview(accessor, FNN_PANEL));
 
@@ -1177,19 +1180,25 @@ MenuRegistry.appendMenuItem(SASubmenuId, {
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',
-	command: { id: NN_FNN_ID, title: localize('nn.fnn', 'Feedforward Neural Network') },
+	command: { id: NN_FNN_ID, title: localize('nn.fnn', 'Feedforward Neural Networks') },
 	order: 1,
 }); // Flux.jl
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',
 	command: { id: NN_NF_ID, title: localize('nn.nf', 'Normalising Flows') },
-	order: 6,
+	order: 7,
 }); // Flux.jl
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',
-	command: { id: NN_RNN_ID, title: localize('nn.rnn', 'Recurrent Neural Network') },
+	command: { id: 'chiara.statistics.nn.riemnn', title: localize('nn.riemnn', 'Riemannian Neural Networks') },
+	order: 5,
+}); // RiemannianNetworks.jl, Lux.jl, Enzyme.jl, Manifolds.jl
+
+MenuRegistry.appendMenuItem(NNSubmenuId, {
+	group: '1_nn',
+	command: { id: NN_RNN_ID, title: localize('nn.rnn', 'Recurrent Neural Networks') },
 	order: 1,
 }); // Flux.jl
 
@@ -1202,20 +1211,20 @@ MenuRegistry.appendMenuItem(NNSubmenuId, {
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',
-	command: { id: NN_CNN_ID, title: localize('nn.cnn', 'Convolutional Neural Network') },
+	command: { id: NN_CNN_ID, title: localize('nn.cnn', 'Convolutional Neural Networks') },
 	order: 3,
 }); // Flux.jl
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',
-	command: { id: NN_GNN_ID, title: localize('nn.gnn', 'Graph Neural Network') },
+	command: { id: NN_GNN_ID, title: localize('nn.gnn', 'Graph Neural Networks') },
 	order: 4,
 }); // Flux.jl, GeometricFlux.jl
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',
 	command: { id: NN_TF_ID, title: localize('nn.t', 'Transformers') },
-	order: 5,
+	order: 6,
 }); // Flux.jl, Transformers.jl
 
 // Neural Networks for Estimation

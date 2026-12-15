@@ -1,0 +1,1047 @@
+# Riemannian Neural Networks Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/riemnn.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Riemannian Neural Networks"
+viewType = "pollis.riemnn"
+defaultModel = "spdnet"
+decisionFirstColumn = "Layers"
+
+[[packages]]
+name = "RiemannianNetworks.jl"
+github = "https://github.com/Trumpingtons/RiemannianNetworks.jl"
+
+[[packages]]
+name = "Lux.jl"
+github = "https://github.com/LuxDL/Lux.jl"
+
+[[packages]]
+name = "Enzyme.jl"
+github = "https://github.com/EnzymeAD/Enzyme.jl"
+
+[[packages]]
+name = "Manifolds.jl"
+github = "https://github.com/JuliaManifolds/Manifolds.jl"
+
+[requires]
+packages = ["Optimisers.jl", "Graphs.jl", "Plots.jl", "CSV.jl"]
+
+[[wikis]]
+name = "Overview"
+file = "riemnn/overview.md"
+bundled = true
+description = "What a Riemannian neural network is, the four tabs, the layers of RiemannianNetworks.jl, and the families of Riemannian networks beyond them"
+
+[[wikis]]
+name = "Factsheet"
+file = "riemnn/factsheet.md"
+bundled = true
+description = "Tabs, layers, inputs, names set by the code and actions at a glance"
+
+[[wikis]]
+name = "Networks of SPD Matrices"
+file = "riemnn/spd.md"
+bundled = true
+description = "Covariance matrices as points of a manifold, the layers of SPDNet, the gradient of an eigenvalue function, and the minimum distance to mean it is compared with"
+
+[[wikis]]
+name = "Hyperbolic Embeddings and Graph Networks"
+file = "riemnn/hyperbolic.md"
+bundled = true
+description = "Why trees fit hyperbolic space, the Poincare ball and the hyperboloid, the embedding loss of Nickel and Kiela, and hyperbolic graph convolutions"
+
+[[wikis]]
+name = "Weights on Manifolds"
+file = "riemnn/optimisation.md"
+bundled = true
+description = "Riemannian Adam: the Riemannian gradient, the retraction, the transport of the first moment, and how riemannian_setup chooses a rule for each weight"
+
+[[models]]
+id = "spdnet"
+label = "SPDNet"
+
+[[models]]
+id = "regimes"
+label = "Covariance Regimes"
+
+[[models]]
+id = "embedding"
+label = "Hyperbolic Embedding"
+
+[[models]]
+id = "hgcn"
+label = "Hyperbolic GCN"
+
+[[bullets]]
+text = "SPDNet: trials of an EEG classified from the covariance of their channels, a symmetric positive definite (SPD) matrix, by BiMap, ReEig and LogEig layers"
+detail = ""
+
+[[bullets]]
+text = "Covariance Regimes: the calm or turbulent regime of a market found from the covariance of the returns of the last 20 days"
+detail = ""
+
+[[bullets]]
+text = "Hyperbolic Embedding: a tree of sectors and industries placed in the hyperbolic plane, where distances keep the hierarchy"
+detail = ""
+
+[[bullets]]
+text = "Hyperbolic GCN: the club each member of Zachary's karate club joined, found from their friendships and the clubs of the two leaders"
+detail = ""
+
+[[bullets]]
+text = "Weights that live on a manifold, orthonormal frames or points of the hyperboloid, stay on it as Riemannian Adam trains them"
+detail = ""
+
+[[decisionRows]]
+task = "BiMap, ReEig, LogEig"
+context = "Covariance matrices"
+purpose = "SPDNet: each SPD matrix mapped to a smaller one, its small eigenvalues lifted, then its logarithm taken, for EEG trials, windows of returns or image features"
+
+[[decisionRows]]
+task = "OrthDense"
+context = "Orthonormal weights"
+purpose = "A dense layer whose weight has orthonormal columns, a point of the Stiefel manifold, which keeps the scale of its inputs"
+
+[[decisionRows]]
+task = "HyperbolicEmbedding"
+context = "Trees and taxonomies"
+purpose = "A point of the hyperbolic space for each node, on the hyperboloid, for hierarchies such as sectors and industries or the words of a taxonomy"
+
+[[decisionRows]]
+task = "HypDense, HypGraphConv"
+context = "Graphs with hierarchy"
+purpose = "Dense layers and graph convolutions in the Poincare ball, for graphs whose nodes branch like a tree"
+
+[[decisionRows]]
+task = "RiemannianAdam"
+context = "Weights on a manifold"
+purpose = "Adam on any manifold of Manifolds.jl; riemannian_setup gives it to the weights of these layers and Adam to the others"
+
+[[inputs]]
+id = "reduced"
+label = "BiMap Output Size"
+tooltip = "The size of the matrices BiMap gives: each input matrix C becomes transpose(W) * C * W, with W of this many orthonormal columns."
+kind = "select"
+default = "6"
+models = ["spdnet", "regimes"]
+
+[[inputs.options]]
+value = "2"
+label = "2"
+models = ["regimes"]
+
+[[inputs.options]]
+value = "3"
+label = "3"
+defaultFor = ["regimes"]
+
+[[inputs.options]]
+value = "4"
+label = "4"
+
+[[inputs.options]]
+value = "6"
+label = "6"
+models = ["spdnet"]
+defaultFor = ["spdnet"]
+
+[[inputs.options]]
+value = "8"
+label = "8"
+models = ["spdnet"]
+
+[[inputs]]
+id = "curvature"
+label = "Curvature (c)"
+tooltip = "The Poincare ball has curvature -c and radius 1 / sqrt(c): the larger c, the more space grows away from the centre."
+kind = "select"
+default = "1.0"
+models = ["hgcn"]
+
+[[inputs.options]]
+value = "0.25"
+label = "0.25"
+
+[[inputs.options]]
+value = "0.5"
+label = "0.5"
+
+[[inputs.options]]
+value = "1.0"
+label = "1"
+
+[[inputs.options]]
+value = "2.0"
+label = "2"
+
+[[inputs.options]]
+value = "4.0"
+label = "4"
+
+[[inputs]]
+id = "eta"
+label = "Learning Rate"
+tooltip = "The step of Riemannian Adam and of Adam, the eta of riemannian_setup."
+kind = "select"
+default = "0.01"
+
+[[inputs.options]]
+value = "0.001"
+label = "0.001"
+
+[[inputs.options]]
+value = "0.005"
+label = "0.005"
+
+[[inputs.options]]
+value = "0.01"
+label = "0.01"
+defaultFor = ["spdnet", "regimes", "hgcn"]
+
+[[inputs.options]]
+value = "0.05"
+label = "0.05"
+defaultFor = ["embedding"]
+
+[[inputs.options]]
+value = "0.1"
+label = "0.1"
+
+[[inputs]]
+id = "epochs"
+label = "Epochs"
+tooltip = "The number of steps of training, each on all the training data."
+kind = "select"
+default = "300"
+
+[[inputs.options]]
+value = "100"
+label = "100"
+
+[[inputs.options]]
+value = "300"
+label = "300"
+defaultFor = ["spdnet", "regimes", "hgcn"]
+
+[[inputs.options]]
+value = "500"
+label = "500"
+defaultFor = ["embedding"]
+
+[[inputs.options]]
+value = "1000"
+label = "1000"
+
+[[codeBranches]]
+model = "spdnet"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: 240 trials of an EEG of 12 channels, 256 samples each, half of them of each class. Each trial mixes 12
+# sources into the channels; source 1 is stronger in class 1 and source 2 in class 2, as the rhythms over the motor
+# cortex change with imagined movements of the left and the right hand, and every source's power varies from trial to
+# trial. Replace signals and labels with your own trials, channels in rows and samples in columns
+rng = Xoshiro(2026)
+channels, samples, trials = 12, 256, 240
+mixing = randn(rng, channels, channels)
+labels = repeat([1, 2], div(trials, 2))
+signals = Array{Float64}(undef, channels, samples, trials)
+for t in 1:trials
+    power = exp.(0.4 .* randn(rng, channels))
+    power[labels[t]] *= 2.0
+    signals[:, :, t] = mixing * (sqrt.(power) .* randn(rng, channels, samples))
+end
+
+# The covariance of the channels in each trial, a symmetric positive definite (SPD) matrix, the network's input
+covariances = Array{Float32}(undef, channels, channels, trials)
+for t in 1:trials
+    covariances[:, :, t] = cov(signals[:, :, t]; dims = 2)
+end
+targets = Float32.(transpose(labels) .== (1:2))
+train, test = 1:180, 181:trials
+
+# SPDNet (Huang and Van Gool, 2017): BiMap maps each 12 by 12 matrix to a smaller one with a weight on the Stiefel
+# manifold, ReEig lifts its small eigenvalues, LogEig takes its logarithm, and a dense layer classifies the numbers
+# of its upper triangle
+reduced = {{reduced}}
+model = Chain(BiMap(channels => reduced), ReEig(), LogEig(), SPDFlatten(), Dense(div(reduced * (reduced + 1), 2) => 2))
+ps, st = Lux.setup(rng, model)
+
+# The cross-entropy of the classes, the loss Enzyme differentiates; model and st are arguments, not globals
+function loss(model, ps, st, x, y)
+    scores = first(model(x, ps, st))
+    shifted = scores .- maximum(scores; dims = 1)
+    return -sum(y .* (shifted .- log.(sum(exp.(shifted); dims = 1)))) / size(y, 2)
+end
+classes(model, ps, st, x) = [argmax(column) for column in eachcol(first(model(x, ps, st)))]
+
+# Riemannian Adam keeps BiMap's weight on the Stiefel manifold; the dense layer takes Adam
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (covariances[:, :, train], targets[:, train])
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+predicted = classes(model, ps, st, covariances)
+W = ps.layer_1.weight
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Misclassified: ", round(100 * mean(predicted[train] .!= labels[train]), digits = 1), "% of the training trials, ", round(100 * mean(predicted[test] .!= labels[test]), digits = 1), "% of the test trials")
+println("BiMap's weight on the Stiefel manifold: the largest entry of transpose(W) * W - I is ", maximum(abs, transpose(W) * W - I))
+'''
+
+[[codeBranches]]
+model = "regimes"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: daily returns, in percent, of 6 assets over 1500 days, in a market that switches between a calm regime,
+# with a volatility of 1% a day and correlations of 0.3, and a turbulent one, with a volatility of 1.6% and
+# correlations of 0.6. A calm day is followed by a calm one with probability 0.99, a turbulent day by a turbulent one
+# with probability 0.97. Replace returns with your own, assets in rows and days in columns
+rng = Xoshiro(2026)
+assets, days, window = 6, 1500, 20
+regime = ones(Int, days)
+for t in 2:days
+    stay = regime[t - 1] == 1 ? 0.99 : 0.97
+    regime[t] = rand(rng) < stay ? regime[t - 1] : 3 - regime[t - 1]
+end
+function regime_covariance(volatility, correlation)
+    C = fill(correlation, assets, assets)
+    C[diagind(C)] .= 1
+    return volatility^2 .* C
+end
+factors = [cholesky(regime_covariance(1.0, 0.3)).L, cholesky(regime_covariance(1.6, 0.6)).L]
+returns = reduce(hcat, [factors[regime[t]] * randn(rng, assets) for t in 1:days])
+
+# The covariance of the returns in the 20 days to each day, an SPD matrix, and the regime of that day: 1 calm,
+# 2 turbulent. The first 70% of the windows train the network, the later ones test it, as a forecaster would
+ends = window:days
+covariances = Array{Float32}(undef, assets, assets, length(ends))
+for (k, t) in enumerate(ends)
+    covariances[:, :, k] = cov(returns[:, t - window + 1:t]; dims = 2)
+end
+labels = regime[ends]
+targets = Float32.(transpose(labels) .== (1:2))
+split = round(Int, 0.7 * length(ends))
+train, test = 1:split, split + 1:length(ends)
+
+# SPDNet (Huang and Van Gool, 2017): BiMap to a smaller matrix with a weight on the Stiefel manifold, ReEig,
+# LogEig, and a dense layer on the numbers of its upper triangle
+reduced = {{reduced}}
+model = Chain(BiMap(assets => reduced), ReEig(), LogEig(), SPDFlatten(), Dense(div(reduced * (reduced + 1), 2) => 2))
+ps, st = Lux.setup(rng, model)
+
+# The cross-entropy of the regimes, the loss Enzyme differentiates; model and st are arguments, not globals
+function loss(model, ps, st, x, y)
+    scores = first(model(x, ps, st))
+    shifted = scores .- maximum(scores; dims = 1)
+    return -sum(y .* (shifted .- log.(sum(exp.(shifted); dims = 1)))) / size(y, 2)
+end
+classes(model, ps, st, x) = [argmax(column) for column in eachcol(first(model(x, ps, st)))]
+
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (covariances[:, :, train], targets[:, train])
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+predicted = classes(model, ps, st, covariances)
+println("Turbulent days: ", round(100 * mean(labels[train] .== 2), digits = 1), "% of the training windows, ", round(100 * mean(labels[test] .== 2), digits = 1), "% of the test windows")
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+for (r, name) in enumerate(["calm", "turbulent"])
+    days_of = test[labels[test] .== r]
+    println("Test windows of ", name, " days misclassified: ", round(100 * mean(predicted[days_of] .!= r), digits = 1), "% of ", length(days_of))
+end
+'''
+
+[[codeBranches]]
+model = "embedding"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: a tree of the market, its 11 sectors and some industries of each, from the Global Industry
+# Classification Standard (GICS). Replace tree with your own hierarchy: each parent and its children
+tree = [
+    "Energy" => ["Energy Equipment and Services", "Oil, Gas and Consumable Fuels"],
+    "Materials" => ["Chemicals", "Containers and Packaging", "Metals and Mining"],
+    "Industrials" => ["Aerospace and Defense", "Machinery", "Ground Transportation"],
+    "Consumer Discretionary" => ["Automobiles", "Hotels, Restaurants and Leisure", "Specialty Retail"],
+    "Consumer Staples" => ["Beverages", "Food Products", "Household Products"],
+    "Health Care" => ["Biotechnology", "Pharmaceuticals", "Health Care Providers and Services"],
+    "Financials" => ["Banks", "Capital Markets", "Insurance"],
+    "Information Technology" => ["Software", "Semiconductors and Semiconductor Equipment", "IT Services"],
+    "Communication Services" => ["Media", "Entertainment", "Wireless Telecommunication Services"],
+    "Utilities" => ["Electric Utilities", "Gas Utilities", "Water Utilities"],
+    "Real Estate" => ["Residential REITs", "Office REITs", "Real Estate Management and Development"],
+]
+names, parent = ["Market"], [0]
+for (sector, industries) in tree
+    push!(names, sector)
+    push!(parent, 1)
+    s = length(names)
+    for industry in industries
+        push!(names, industry)
+        push!(parent, s)
+    end
+end
+n = length(names)
+depth = [p == 0 ? 0 : parent[p] == 0 ? 1 : 2 for p in parent]
+
+# Two nodes are related when one is an ancestor of the other; the loss of Nickel and Kiela (2017) brings each node
+# nearer the nodes it is related to than those it is not
+function ancestors(i)
+    found = Int[]
+    while parent[i] != 0
+        i = parent[i]
+        push!(found, i)
+    end
+    return found
+end
+related = zeros(n, n)
+for i in 1:n, a in ancestors(i)
+    related[i, a] = related[a, i] = 1
+end
+unrelated = (1 .- related) .- Matrix(I, n, n)
+
+# The embedding: a point of the hyperbolic plane for each node, on the hyperboloid (Nickel and Kiela, 2018), where
+# Riemannian Adam keeps it; in Float64, as points far from the origin need its precision
+rng = Xoshiro(2026)
+model = HyperbolicEmbedding(n, 2)
+ps, st = Lux.setup(rng, model)
+ps = Lux.f64(ps)
+
+# The distances between all pairs of points, and the loss: for each related pair, its distance against those of the
+# first node to the nodes it is not related to
+function distances(model, ps, st)
+    points, _ = model(1:model.n, ps, st)
+    m = size(points, 2)
+    return reshape(lorentz_distance(repeat(points; inner = (1, m)), repeat(points; outer = (1, m))), m, m)
+end
+function loss(model, ps, st, related, unrelated)
+    D = distances(model, ps, st)
+    E = exp.(-D)
+    return sum(related .* (D .+ log.(E .+ sum(E .* unrelated; dims = 2)))) / sum(related)
+end
+
+data = (related, unrelated)
+state = riemannian_setup(model, ps; eta = {{eta}})
+losses = Float64[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+D = distances(model, ps, st)
+# The distance of each point from the centre, the point (0, 0, 1) of the hyperboloid
+from_centre = acosh.(ps.weight[end, :])
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Mean distance: ", round(mean(D[related .== 1]), sigdigits = 4), " between related nodes, ", round(mean(D[unrelated .== 1]), sigdigits = 4), " between the others")
+for (level, name) in enumerate(["market", "sectors", "industries"])
+    println("Mean distance from the centre, ", name, ": ", round(mean(from_centre[depth .== level - 1]), sigdigits = 4))
+end
+'''
+
+[[codeBranches]]
+model = "hgcn"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics, Graphs
+
+# The example: Zachary's karate club, 34 members and the 78 friendships between them, observed before the club split
+# in two (Zachary, 1977), and the club each member joined: 1 the instructor's (member 1), 2 the administrator's
+# (member 34). Only the two leaders' clubs are given to the network, which finds the others'. Replace graph with your
+# own graph and club with its nodes' classes
+graph = smallgraph(:karate)
+n = nv(graph)
+club = [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+labelled = [1, 34]
+others = setdiff(1:n, labelled)
+
+# The adjacency matrix with each member among their own neighbours, each row divided by its sum; the features of each
+# member, a column of the identity, as the graph is all that is known of them
+A = Float32.(Matrix(adjacency_matrix(graph)) + I)
+A = A ./ sum(A; dims = 2)
+features = Matrix{Float32}(I, n, n)
+targets = Float32.(transpose(club[labelled]) .== (1:2))
+
+# The hyperbolic graph convolutional network (Chami et al., 2019): the features mapped into the Poincare ball whose
+# curvature is minus curvature, two hyperbolic graph convolutions, the second to the Poincare disc, then back to the
+# tangent space at the origin, where a dense layer gives the scores of the two clubs
+curvature = {{curvature}}
+model = Chain(ToPoincare(; c = curvature), HypGraphConv(n => 8, A; c = curvature), HypActivation(tanh; c = curvature),
+    HypGraphConv(8 => 2, A; c = curvature), FromPoincare(; c = curvature), Dense(2 => 2))
+rng = Xoshiro(2026)
+ps, st = Lux.setup(rng, model)
+
+# The cross-entropy of the clubs of the labelled members; model and st are arguments, not globals
+function loss(model, ps, st, x, y, labelled)
+    scores = first(model(x, ps, st))[:, labelled]
+    shifted = scores .- maximum(scores; dims = 1)
+    return -sum(y .* (shifted .- log.(sum(exp.(shifted); dims = 1)))) / size(y, 2)
+end
+classes(model, ps, st, x) = [argmax(column) for column in eachcol(first(model(x, ps, st)))]
+
+data = (features, targets, labelled)
+state = riemannian_setup(model, ps; eta = {{eta}})
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+predicted = classes(model, ps, st, features)
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Members whose club the network did not see: ", length(others), "; misclassified: ", count(predicted[others] .!= club[others]), " (", join(others[predicted[others] .!= club[others]], ", "), ")")
+'''
+
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "losses"
+label = "Loss by Epoch"
+desc = "The loss of each epoch of the training, on a log scale"
+code = '''
+using Plots
+
+plot(losses, yscale = :log10, legend = false, xlabel = "epoch", ylabel = "loss", title = "Loss by epoch", size = (700, 420))
+'''
+
+[[actionGroups.actions]]
+id = "classcov"
+label = "Mean Covariance and the Difference"
+desc = "The log-Euclidean mean covariance of class 1, and how that of class 2 differs from it, channel by channel"
+models = ["spdnet"]
+code = '''
+using Plots
+
+# The log-Euclidean mean of each class (Arsigny et al., 2007), the exponential of the mean of the logarithms: class 1's,
+# and how class 2's differs from it
+logs = [log(Symmetric(Float64.(covariances[:, :, t]))) for t in 1:trials]
+means = [Matrix(exp(Symmetric(mean(logs[labels .== k])))) for k in 1:2]
+difference = means[2] - means[1]
+largest = maximum(abs, difference)
+first_class = heatmap(means[1], yflip = true, aspect_ratio = :equal, title = "Mean of class 1", xlabel = "channel", ylabel = "channel")
+gap = heatmap(difference, clims = (-largest, largest), color = :balance, yflip = true, aspect_ratio = :equal, title = "Class 2 minus class 1", xlabel = "channel")
+plot(first_class, gap, layout = (1, 2), size = (920, 400))
+'''
+
+[[actionGroups.actions]]
+id = "regimeplot"
+label = "Regimes and Predictions Over Time"
+desc = "The probability of turbulence the network gives each test window, against the days of the turbulent regime"
+models = ["regimes"]
+code = '''
+using Plots
+
+# The probability of the turbulent regime the network gives each test window, against the regime of its last day
+scores = first(model(covariances[:, :, test], ps, st))
+probability = vec(exp.(scores[2:2, :]) ./ sum(exp.(scores); dims = 1))
+plot(ends[test], labels[test] .== 2, seriestype = :steppost, fill = (0, 0.2), linealpha = 0, label = "turbulent regime", color = :gray)
+plot!(ends[test], probability, label = "probability of turbulence", color = :firebrick, xlabel = "day", ylabel = "probability", ylims = (0, 1), size = (800, 380))
+'''
+
+[[actionGroups.actions]]
+id = "disc"
+label = "Tree in the Poincaré Disc"
+desc = "The nodes in the Poincaré disc, each joined to its parent and coloured by its depth, with the sectors named"
+models = ["embedding"]
+code = '''
+using Plots
+
+# The points in the Poincare disc, each joined to its parent; the sectors named
+points = to_poincare(ps.weight)
+figure = plot(cos.(range(0, 2pi, 200)), sin.(range(0, 2pi, 200)), color = :black, label = "", aspect_ratio = :equal, axis = false, grid = false, size = (720, 720), xlims = (-1.45, 1.45), ylims = (-1.15, 1.15))
+for i in 2:n
+    plot!(figure, points[1, [i, parent[i]]], points[2, [i, parent[i]]], color = :lightgray, label = "")
+end
+scatter!(figure, points[1, :], points[2, :], marker_z = depth, color = :viridis, markersize = 5, label = "", colorbar = false)
+for i in findall(depth .== 1)
+    annotate!(figure, points[1, i], points[2, i], text(names[i], 7, :left))
+end
+figure
+'''
+
+[[actionGroups.actions]]
+id = "clubdisc"
+label = "Members in the Poincaré Disc"
+desc = "The members after the second graph convolution, in the Poincaré disc, by the club each joined, with their friendships"
+models = ["hgcn"]
+code = '''
+using Plots
+
+# The members after the second hyperbolic graph convolution, points of the Poincare disc, coloured by the club each
+# joined, and the friendships between them
+h = foldl((x, k) -> first(model.layers[k](x, ps[k], st[k])), 1:4; init = features)
+h = Float64.(h) .* sqrt(curvature)
+figure = plot(cos.(range(0, 2pi, 200)), sin.(range(0, 2pi, 200)), color = :black, label = "", aspect_ratio = :equal, axis = false, grid = false, size = (680, 680), xlims = (-1.15, 1.15), ylims = (-1.15, 1.15))
+for edge in edges(graph)
+    plot!(figure, h[1, [src(edge), dst(edge)]], h[2, [src(edge), dst(edge)]], color = :lightgray, label = "")
+end
+for (k, name) in enumerate(["instructor's club", "administrator's club"])
+    scatter!(figure, h[1, club .== k], h[2, club .== k], label = name, markersize = 6)
+end
+# The two leaders named, and the members the network places in the other club
+shown = union(labelled, findall(predicted .!= club))
+annotate!(figure, [(h[1, i], h[2, i], text(string(" ", i), 8, :left)) for i in shown])
+figure
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "stiefel"
+label = "Weights on the Stiefel Manifold"
+desc = "Whether BiMap's weight is still on the Stiefel manifold after training: its columns orthonormal, its singular values 1"
+models = ["spdnet", "regimes"]
+code = '''
+using Manifolds
+
+# BiMap's weight after training: on the Stiefel manifold, its columns orthonormal and its singular values all 1
+W = Float64.(ps.layer_1.weight)
+println("On the Stiefel manifold St(", size(W, 1), ", ", size(W, 2), "): ", is_point(Stiefel(size(W)...), W; atol = 1e-5))
+println("Largest entry of transpose(W) * W - I: ", maximum(abs, transpose(W) * W - I))
+println("Singular values: ", round.(svdvals(W), digits = 7))
+'''
+
+[[actionGroups.actions]]
+id = "reeig"
+label = "Eigenvalues Lifted by ReEig"
+desc = "The eigenvalues of the matrices BiMap gives, and how many ReEig lifts to its threshold"
+models = ["spdnet", "regimes"]
+code = '''
+# The eigenvalues of the matrices BiMap gives, and how many ReEig lifts to its threshold of 1e-4
+mapped, _ = model.layers[1](covariances, ps.layer_1, st.layer_1)
+eigenvalues = reduce(vcat, [eigvals(Symmetric(mapped[:, :, t])) for t in axes(mapped, 3)])
+println("Eigenvalues after BiMap: smallest ", minimum(eigenvalues), ", median ", median(eigenvalues), ", largest ", maximum(eigenvalues))
+println("Lifted by ReEig: ", count(eigenvalues .< 1e-4), " of ", length(eigenvalues))
+'''
+
+[[actionGroups.actions]]
+id = "hyperboloid"
+label = "Points on the Hyperboloid"
+desc = "Each point's Minkowski product with itself against -1, and whether the points are on Manifolds.jl's hyperboloid"
+models = ["embedding"]
+code = '''
+using Manifolds
+
+# Each point on the hyperboloid: its Minkowski product with itself is -1, to the precision of Float64 at its distance
+# from the centre
+minkowski = vec(sum(ps.weight[1:end-1, :] .^ 2; dims = 1) .- ps.weight[end:end, :] .^ 2)
+println("Largest gap of a Minkowski product from -1: ", maximum(abs, minkowski .+ 1))
+println("Farthest point from the centre: ", round(maximum(from_centre), digits = 3), ", its last coordinate ", round(maximum(ps.weight[end, :]), sigdigits = 5))
+println("On the power manifold of ", n, " hyperbolic planes: ", is_point(PowerManifold(Hyperbolic(2), n), ps.weight; atol = 1e-6))
+'''
+
+[[actionGroups.actions]]
+id = "precision"
+label = "How Well the Distances Rebuild the Tree"
+desc = "The mean average precision of Nickel and Kiela: each node's relatives ranked among all nodes by distance"
+models = ["embedding"]
+code = '''
+# How well the distances rebuild the tree: for each node, its related nodes ranked among all others by distance, and the
+# mean average precision of Nickel and Kiela (2017), 1 when every related node is nearer than every other
+function mean_average_precision(D)
+    precisions = Float64[]
+    for u in 1:n
+        relatives = findall(related[u, :] .== 1)
+        order = sortperm(D[u, :])
+        order = order[order .!= u]
+        ranks = sort([findfirst(==(v), order) for v in relatives])
+        push!(precisions, mean([k / r for (k, r) in enumerate(ranks)]))
+    end
+    return mean(precisions)
+end
+println("Mean average precision of the hyperbolic embedding: ", round(mean_average_precision(D), digits = 4))
+'''
+
+[[actionGroups.actions]]
+id = "ball"
+label = "Distance From the Boundary"
+desc = "How near the boundary of the Poincaré ball the members lie after each layer"
+models = ["hgcn"]
+code = '''
+# How near the boundary of the Poincare ball, at 1 / sqrt(curvature) from its centre, the members lie after each layer
+for (k, name) in enumerate(["ToPoincare", "first graph convolution", "activation", "second graph convolution"])
+    h = foldl((x, j) -> first(model.layers[j](x, ps[j], st[j])), 1:k; init = features)
+    radius = sqrt.(vec(sum(abs2, Float64.(h); dims = 1))) .* sqrt(curvature)
+    println(rpad(name, 26), "distance from the centre over the boundary's: median ", round(median(radius), digits = 4), ", largest ", round(maximum(radius), digits = 6))
+end
+'''
+
+[[actionGroups]]
+id = "predict"
+label = "Predict"
+
+[[actionGroups.actions]]
+id = "newtrials"
+label = "Classes of New Trials"
+desc = "Twenty new trials made as the example's were, and the probability of class 2 the network gives each"
+models = ["spdnet"]
+code = '''
+# Ten new trials of each class, made as the example's were, and the probability of class 2 the network gives each
+new_labels = repeat([1, 2], 10)
+new_covariances = Array{Float32}(undef, channels, channels, length(new_labels))
+for (t, label) in enumerate(new_labels)
+    power = exp.(0.4 .* randn(rng, channels))
+    power[label] *= 2.0
+    new_covariances[:, :, t] = cov(mixing * (sqrt.(power) .* randn(rng, channels, samples)); dims = 2)
+end
+scores = first(model(new_covariances, ps, st))
+probability = vec(exp.(scores[2:2, :]) ./ sum(exp.(scores); dims = 1))
+println(rpad("Trial", 8), rpad("Class", 8), "Probability of class 2")
+for t in eachindex(new_labels)
+    println(rpad(t, 8), rpad(new_labels[t], 8), round(probability[t], digits = 3))
+end
+'''
+
+[[actionGroups.actions]]
+id = "today"
+label = "Regime of the Last Days"
+desc = "The probability of turbulence on each of the last 10 days, beside the regime of the day"
+models = ["regimes"]
+code = '''
+# The probability of the turbulent regime on each of the last 10 days, from the covariance of the 20 days to it
+scores = first(model(covariances[:, :, end-9:end], ps, st))
+probability = vec(exp.(scores[2:2, :]) ./ sum(exp.(scores); dims = 1))
+println(rpad("Day", 8), rpad("Regime", 12), "Probability of turbulence")
+for (k, t) in enumerate(ends[end-9:end])
+    println(rpad(t, 8), rpad(regime[t] == 1 ? "calm" : "turbulent", 12), round(probability[k], digits = 3))
+end
+'''
+
+[[actionGroups.actions]]
+id = "members"
+label = "Club of Every Member"
+desc = "Each member's friends, the club they joined, the network's club and its probability"
+models = ["hgcn"]
+code = '''
+# Each member's friends, the club they joined, the network's and the probability it gives the administrator's club
+scores = first(model(features, ps, st))
+probability = vec(exp.(scores[2:2, :]) ./ sum(exp.(scores); dims = 1))
+println(rpad("Member", 8), rpad("Friends", 9), rpad("Club", 6), rpad("Network", 9), "Probability of the administrator's club")
+for i in 1:n
+    println(rpad(i, 8), rpad(degree(graph, i), 9), rpad(club[i], 6), rpad(predicted[i], 9), round(probability[i], digits = 3), i in labelled ? "  (given)" : "")
+end
+'''
+
+[[actionGroups]]
+id = "compare"
+label = "Compare"
+
+[[actionGroups.actions]]
+id = "mdm"
+label = "Against the Minimum Distance to Mean"
+desc = "The Riemannian mean of each class and the nearest mean for each matrix, beside SPDNet, on the training and the test matrices"
+models = ["spdnet", "regimes"]
+code = '''
+using Manifolds
+
+# The minimum distance to mean (Barachant et al., 2012): the Riemannian mean of each class's training matrices, with
+# the affine-invariant metric, and each matrix given the class of the nearest mean
+M = SymmetricPositiveDefinite(size(covariances, 1))
+matrices = [Float64.(covariances[:, :, k]) for k in axes(covariances, 3)]
+train_labels, test_labels = argmax.(eachcol(targets[:, train])), argmax.(eachcol(targets[:, test]))
+means = [mean(M, matrices[train][train_labels .== k], GradientDescentEstimation()) for k in 1:2]
+nearest = [argmin([distance(M, C, means[k]) for k in 1:2]) for C in matrices]
+println(rpad("", 34), rpad("Training", 12), "Test")
+println(rpad("Minimum distance to mean", 34), rpad(string(round(100 * mean(nearest[train] .!= train_labels), digits = 1), "%"), 12), round(100 * mean(nearest[test] .!= test_labels), digits = 1), "%")
+println(rpad("SPDNet", 34), rpad(string(round(100 * mean(predicted[train] .!= train_labels), digits = 1), "%"), 12), round(100 * mean(predicted[test] .!= test_labels), digits = 1), "%")
+println("Shares of matrices misclassified")
+'''
+
+[[actionGroups.actions]]
+id = "euclidean"
+label = "Against a Network on Raw Covariances"
+desc = "A dense network on the covariances' upper triangles as they are, with no BiMap, ReEig or LogEig, beside SPDNet"
+models = ["spdnet", "regimes"]
+code = '''
+# A network of the same size on the covariances' upper triangles as they are, with no BiMap, ReEig or LogEig, trained
+# with Adam as long
+flat = first(SPDFlatten()(covariances, NamedTuple(), NamedTuple()))
+plain = Chain(Dense(size(flat, 1) => 16, tanh), Dense(16 => 2))
+plain_ps, plain_st = Lux.setup(Xoshiro(2026), plain)
+plain_state = Optimisers.setup(Optimisers.Adam({{eta}}), plain_ps)
+plain_data = (flat[:, train], targets[:, train])
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(plain_ps)
+    Enzyme.autodiff(Reverse, loss, Active, Const(plain), Duplicated(plain_ps, dps), Const(plain_st), Const.(plain_data)...)
+    Optimisers.update!(plain_state, plain_ps, dps)
+end
+plain_predicted = classes(plain, plain_ps, plain_st, flat)
+truth = argmax.(eachcol(targets))
+println(rpad("", 34), rpad("Training", 12), "Test")
+println(rpad("Dense network on the matrices", 34), rpad(string(round(100 * mean(plain_predicted[train] .!= truth[train]), digits = 1), "%"), 12), round(100 * mean(plain_predicted[test] .!= truth[test]), digits = 1), "%")
+println(rpad("SPDNet", 34), rpad(string(round(100 * mean(predicted[train] .!= truth[train]), digits = 1), "%"), 12), round(100 * mean(predicted[test] .!= truth[test]), digits = 1), "%")
+println("Shares of matrices misclassified")
+'''
+
+[[actionGroups.actions]]
+id = "euclidembed"
+label = "Against a Euclidean Embedding"
+desc = "The same loss in the Euclidean plane, and the mean average precision of each embedding"
+models = ["embedding"]
+code = '''
+# The same loss with points of the Euclidean plane, trained with Adam as long, and the two embeddings' mean average
+# precision: how well each rebuilds the tree
+function euclidean_distances(points)
+    m = size(points, 2)
+    return reshape(sqrt.(sum(abs2, repeat(points; inner = (1, m)) .- repeat(points; outer = (1, m)); dims = 1) .+ 1e-12), m, m)
+end
+function euclidean_loss(points, related, unrelated)
+    D = euclidean_distances(points)
+    E = exp.(-D)
+    return sum(related .* (D .+ log.(E .+ sum(E .* unrelated; dims = 2)))) / sum(related)
+end
+points = 1e-3 .* randn(Xoshiro(2026), 2, n)
+euclidean_state = Optimisers.setup(Optimisers.Adam({{eta}}), points)
+for epoch in 1:{{epochs}}
+    dpoints = Enzyme.make_zero(points)
+    Enzyme.autodiff(Reverse, euclidean_loss, Active, Duplicated(points, dpoints), Const.(data)...)
+    Optimisers.update!(euclidean_state, points, dpoints)
+end
+function mean_average_precision(D)
+    precisions = Float64[]
+    for u in 1:n
+        order = sortperm(D[u, :])
+        order = order[order .!= u]
+        ranks = sort([findfirst(==(v), order) for v in findall(related[u, :] .== 1)])
+        push!(precisions, mean([k / r for (k, r) in enumerate(ranks)]))
+    end
+    return mean(precisions)
+end
+println(rpad("", 22), rpad("Loss", 10), "Mean average precision")
+println(rpad("Hyperbolic plane", 22), rpad(round(losses[end], sigdigits = 4), 10), round(mean_average_precision(D), digits = 4))
+println(rpad("Euclidean plane", 22), rpad(round(euclidean_loss(points, data...), sigdigits = 4), 10), round(mean_average_precision(euclidean_distances(points)), digits = 4))
+'''
+
+[[actionGroups.actions]]
+id = "gcn"
+label = "Against a Euclidean Graph Network"
+desc = "A graph convolutional network of the same sizes in Euclidean space, beside the hyperbolic one, on the members not given"
+models = ["hgcn"]
+code = '''
+# A Euclidean graph convolutional network of the same sizes, each layer a dense layer whose outputs the neighbours
+# average, trained with Adam as long from the same two members. The adjacency matrix the layers capture asks Enzyme
+# for runtime activity
+average = WrappedFunction(h -> h * transpose(A))
+euclidean = Chain(Dense(n => 8), average, WrappedFunction(h -> tanh.(h)), Dense(8 => 2), average, Dense(2 => 2))
+euclidean_ps, euclidean_st = Lux.setup(Xoshiro(2026), euclidean)
+euclidean_state = Optimisers.setup(Optimisers.Adam({{eta}}), euclidean_ps)
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(euclidean_ps)
+    Enzyme.autodiff(set_runtime_activity(Reverse), loss, Active, Const(euclidean), Duplicated(euclidean_ps, dps), Const(euclidean_st), Const.(data)...)
+    Optimisers.update!(euclidean_state, euclidean_ps, dps)
+end
+euclidean_predicted = classes(euclidean, euclidean_ps, euclidean_st, features)
+for (name, found) in [("Hyperbolic", predicted), ("Euclidean", euclidean_predicted)]
+    wrong = others[found[others] .!= club[others]]
+    println(rpad(name, 12), "misclassified ", length(wrong), " of ", length(others), isempty(wrong) ? "" : string(": ", join(wrong, ", ")))
+end
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "directions"
+label = "Directions BiMap Keeps"
+desc = "For each column of BiMap's weight, the ratio of the signals' variance along it in class 2 to that in class 1"
+models = ["spdnet"]
+code = '''
+# Each direction BiMap keeps, a column w of its weight, and the ratio of the variance of the signals along it in class 2
+# to that in class 1, transpose(w) * C * w averaged over each class's training trials: the directions far from 1
+# separate the classes, as the filters of common spatial patterns do
+W = Float64.(ps.layer_1.weight)
+class_mean(k) = mean(Float64.(covariances[:, :, t]) for t in train if labels[t] == k)
+C1, C2 = class_mean(1), class_mean(2)
+ratios = [(transpose(w) * C2 * w) / (transpose(w) * C1 * w) for w in eachcol(W)]
+for j in sortperm(abs.(log.(ratios)); rev = true)
+    println(rpad(string("Direction ", j), 14), "variance in class 2 over class 1: ", round(ratios[j], digits = 3))
+end
+'''
+
+[[actionGroups.actions]]
+id = "separation"
+label = "Distance Between the Regimes"
+desc = "The affine-invariant distance between the mean covariances of the two regimes, against the spread of each about its mean"
+models = ["regimes"]
+code = '''
+using Manifolds
+
+# The affine-invariant distance between the Riemannian means of the calm and the turbulent windows, against the mean
+# distance of the windows of each regime from their own mean
+M = SymmetricPositiveDefinite(assets)
+matrices = [Float64.(covariances[:, :, k]) for k in axes(covariances, 3)]
+means = [mean(M, matrices[labels .== r], GradientDescentEstimation()) for r in 1:2]
+println("Distance between the means of the two regimes: ", round(distance(M, means[1], means[2]), digits = 3))
+for (r, name) in enumerate(["calm", "turbulent"])
+    println("Mean distance of the ", name, " windows from their mean: ", round(mean(distance(M, C, means[r]) for C in matrices[labels .== r]), digits = 3))
+end
+println("Volatility of the means, in percent a day: ", round.(sqrt.(diag(means[1])), digits = 2), " calm, ", round.(sqrt.(diag(means[2])), digits = 2), " turbulent")
+'''
+
+[[actionGroups.actions]]
+id = "nearest"
+label = "Nearest Nodes of Each Sector"
+desc = "The three nodes nearest each sector, by hyperbolic distance"
+models = ["embedding"]
+code = '''
+# The three nodes nearest each sector, by hyperbolic distance
+for s in findall(depth .== 1)
+    order = sortperm(D[s, :])
+    println(rpad(names[s], 26), join(names[order[2:4]], "; "))
+end
+'''
+
+[[actionGroups.actions]]
+id = "centre"
+label = "Members Near the Centre"
+desc = "The members nearest the centre of the Poincaré disc, where the network is least sure of their club"
+models = ["hgcn"]
+code = '''
+# The members nearest the centre of the Poincare disc after the second graph convolution: the farther from the
+# centre, the more the next layers pull a member's scores towards one club
+h = foldl((x, k) -> first(model.layers[k](x, ps[k], st[k])), 1:4; init = features)
+radius = sqrt.(vec(sum(abs2, Float64.(h); dims = 1))) .* sqrt(curvature)
+scores = first(model(features, ps, st))
+probability = vec(exp.(scores[2:2, :]) ./ sum(exp.(scores); dims = 1))
+println(rpad("Member", 8), rpad("Club", 6), rpad("Network", 9), rpad("Distance from the centre", 26), "Probability of the administrator's club")
+for i in sortperm(radius)[1:6]
+    println(rpad(i, 8), rpad(club[i], 6), rpad(predicted[i], 9), rpad(round(radius[i], digits = 4), 26), round(probability[i], digits = 3))
+end
+'''
+
+[[actionGroups.actions]]
+id = "mopt"
+label = "Optimisation on Riemannian Manifolds"
+desc = "Opens Optimisation on Riemannian Manifolds, where Manopt.jl minimises functions on the manifolds of this page: Stiefel, SPD and hyperbolic"
+command = "chiara.optimise.mopt"
+code = ""
+
+[[actionGroups.actions]]
+id = "manifold"
+label = "Manifold Learning"
+desc = "Opens Manifold Learning, which finds the low-dimensional manifold data lie near: Isomap, locally linear embedding and diffusion maps"
+command = "chiara.statistics.pm.manifold"
+code = ""
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "saveembedding"
+label = "Points to a CSV File"
+desc = "Each node's name, depth, parent, place in the Poincaré disc and distance from the centre, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["embedding"]
+code = '''
+using CSV
+
+# Each node's name, depth, parent, place in the Poincare disc and distance from the centre, in a CSV file of the folder
+# reports/riemannian-networks of the Pollis Cabinet
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+points = to_poincare(ps.weight)
+table = (name = names, depth = depth, parent = [p == 0 ? "" : names[p] for p in parent], x = points[1, :], y = points[2, :], from_centre = from_centre)
+file = CSV.write(joinpath(folder, "hyperbolic-embedding.csv"), table)
+println("Saved ", n, " nodes to ", file)
+'''
+
+[[actionGroups.actions]]
+id = "savemembers"
+label = "Members to a CSV File"
+desc = "Each member's friends, club, the network's club and place in the Poincaré disc, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["hgcn"]
+code = '''
+using CSV
+
+# Each member's friends, club, the network's club and place in the Poincare disc, in a CSV file of the folder
+# reports/riemannian-networks of the Pollis Cabinet
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+h = Float64.(foldl((x, k) -> first(model.layers[k](x, ps[k], st[k])), 1:4; init = features))
+table = (member = 1:n, friends = degree(graph), club = club, network = predicted, x = h[1, :], y = h[2, :])
+file = CSV.write(joinpath(folder, "karate-club.csv"), table)
+println("Saved ", n, " members to ", file)
+'''
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "ABBR2023a"
+
+[[references]]
+key = "Pal2023a"
+
+[[references]]
+key = "MC2020a"
+
+[[references]]
+key = "Ber2022a"
+
+[[references]]
+separator = true
+label = "Textbooks"
+
+[[references]]
+key = "AMS2008a"
+
+[[references]]
+key = "Bou2023b"
+
+[[references]]
+key = "Ung2009a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "HG2017a"
+
+[[references]]
+key = "IVS2015a"
+
+[[references]]
+key = "AFPA2007a"
+
+[[references]]
+key = "BBCJ2012a"
+
+[[references]]
+key = "NK2017a"
+
+[[references]]
+key = "NK2018a"
+
+[[references]]
+key = "GBH2018a"
+
+[[references]]
+key = "CYRL2019a"
+
+[[references]]
+key = "BG2019a"
+
+[[references]]
+key = "Zac1977a"

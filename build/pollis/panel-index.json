@@ -9726,6 +9726,39 @@
 			]
 		},
 		{
+			"id": "riemnn",
+			"title": "Riemannian Neural Networks",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.statistics.nn.riemnn",
+					"menuTitles": [
+						"Riemannian Neural Networks"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "spdnet",
+			"decisionFirstColumn": "Layers",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/riemnn.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"riemnn/factsheet.md",
+				"riemnn/hyperbolic.md",
+				"riemnn/optimisation.md",
+				"riemnn/overview.md",
+				"riemnn/spd.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"RiemannianNetworks.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Manifolds.jl"
+			]
+		},
+		{
 			"id": "rl",
 			"title": "Recurrent Layers",
 			"source": "pollis",
