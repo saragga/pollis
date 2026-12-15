@@ -31,7 +31,7 @@ import { panelFaqItems, panelKeyPoints, parseToml, TomlValue, tomlToPanelData } 
 import { IApiKeyField, IApiKeyProvider } from '../../model/browser/handlers/model.handler.js';
 import { buildScaffoldHtml } from '../../model/browser/webviews/scaffoldParts.js';
 import { IAskPollisEvalItem } from '../common/askPollis.js';
-import { IToolboxDocumentInfo, IToolboxInfo, IToolboxTextInfo, IToolboxPanelsService, IToolboxPlace, IToolboxPlacement, TOOLBOX_END_GROUP, TOOLBOX_MENU, TOOLBOX_SUBMENU_PREFIX } from '../common/toolboxPanels.js';
+import { IToolboxCourseInfo, IToolboxDocumentInfo, IToolboxInfo, IToolboxTextInfo, IToolboxPanelsService, IToolboxPlace, IToolboxPlacement, TOOLBOX_END_GROUP, TOOLBOX_MENU, TOOLBOX_SUBMENU_PREFIX } from '../common/toolboxPanels.js';
 import { IPollisViewsService } from '../../pollisViews/common/pollisViews.js';
 
 /** A panel of a toolbox contributed by an extension. */
@@ -148,13 +148,11 @@ interface IToolboxDocumentContribution {
 	readonly source: string;
 }
 
-/** A notebook course of a toolbox: a web page of notebooks, which Help > Courses and Guides opens in the internal browser. */
-interface IToolboxCourseContribution {
-	/** Its menu item. */
-	readonly title: string;
-	/** The https link to its page. */
-	readonly url: string;
-}
+/**
+ * A notebook course of a toolbox: a web page of notebooks, which Help > Courses and Guides opens in the internal browser,
+ * with what About These Courses and Guides says of it, as IToolboxCourseInfo.
+ */
+type IToolboxCourseContribution = IToolboxCourseInfo;
 
 /** Help > Courses and Guides (helpActions.ts), where the courses of the toolboxes go, after the built-in ones (coursesAndGuides.ts). */
 const NOTEBOOK_COURSES_MENU = 'MenubarHelpNotebookCoursesMenu';
@@ -356,6 +354,22 @@ const toolboxesExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IToolb
 						properties: {
 							title: { type: 'string', description: localize('pollisToolboxes.course.title', "The course's menu item, with the kind of its notebooks, such as QuantEcon Julia Lectures (Jupyter).") },
 							url: { type: 'string', description: localize('pollisToolboxes.course.url', "The https link to the course's page.") },
+							description: { type: 'string', description: localize('pollisToolboxes.course.description', "What the course is, as its authors describe it, for About These Courses and Guides.") },
+							authors: { type: 'array', items: { type: 'string' }, description: localize('pollisToolboxes.course.authors', "Its authors, as they name themselves.") },
+							licences: {
+								type: 'array',
+								description: localize('pollisToolboxes.course.licences', "Its licences, as its authors state them, such as Text: CC BY-SA 4.0 and Code: MIT."),
+								items: {
+									type: 'object',
+									required: ['name', 'url'],
+									properties: {
+										name: { type: 'string', description: localize('pollisToolboxes.course.licence.name', "The licence and what it covers.") },
+										url: { type: 'string', description: localize('pollisToolboxes.course.licence.url', "The https link to the text of the licence.") },
+									},
+								},
+							},
+							github: { type: 'string', description: localize('pollisToolboxes.course.github', "The https link to its GitHub repository.") },
+							lastBuilt: { type: 'string', description: localize('pollisToolboxes.course.lastBuilt', "When its website was last built, as the website says.") },
 						},
 					},
 				},
@@ -502,6 +516,7 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 					version: loaded.version,
 					documents: loaded.documents,
 					texts: loaded.texts,
+					courses: loaded.courses,
 					games: loaded.games,
 					forecastingDatasets: loaded.forecastingDatasets,
 					panels: inMenuOrder(loaded.toolbox, loaded.panels).map(({ contribution, panel, faq, tabs }) => ({
@@ -640,7 +655,16 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 						extension.collector.error(localize('pollisToolboxes.course', "Course {0} must have its title and an https link to its page.", String(course.title)));
 						continue;
 					}
-					courses.push({ title: course.title, url: course.url });
+					const https = (value: unknown): value is string => typeof value === 'string' && value.startsWith('https://');
+					courses.push({
+						title: course.title,
+						url: course.url,
+						description: typeof course.description === 'string' && course.description ? course.description : undefined,
+						authors: Array.isArray(course.authors) ? course.authors.filter((author): author is string => typeof author === 'string' && !!author) : undefined,
+						licences: Array.isArray(course.licences) ? course.licences.filter(licence => typeof licence?.name === 'string' && !!licence.name && https(licence.url)).map(({ name, url }) => ({ name, url })) : undefined,
+						github: https(course.github) ? course.github : undefined,
+						lastBuilt: typeof course.lastBuilt === 'string' && course.lastBuilt ? course.lastBuilt : undefined,
+					});
 				}
 				const games: URI[] = [];
 				for (const game of toolbox.games ?? []) {

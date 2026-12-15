@@ -13,11 +13,12 @@ import { ServicesAccessor } from '../../../../platform/instantiation/common/inst
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { LIBRARY_PAGE_HELPERS, LIBRARY_PAGE_STYLE } from './libraryPage.js';
+import { IToolboxPanelsService } from '../common/toolboxPanels.js';
 
 // Help > Courses and Guides (helpActions.ts): the courses and guides on other websites that Pollis links to, each
 // opened in the integrated browser, and About These Courses and Guides, a page that acknowledges each one's authors,
 // licence, website and GitHub repository. The toolboxes add their notebook courses to the same menu
-// (toolboxExtensions.ts).
+// (toolboxExtensions.ts), and the page lists them too, with what their toolboxes say of them.
 
 /** Help > Courses and Guides, by the id it has had since it was Notebook Courses, which the toolboxes use too. */
 const COURSES_AND_GUIDES_MENU = MenuId.for('MenubarHelpNotebookCoursesMenu');
@@ -70,8 +71,34 @@ const COURSES_AND_GUIDES: readonly ICourseOrGuide[] = [
 	},
 ];
 
-/** The links the page may open: the websites, licences and repositories above. */
-const PAGE_LINKS = new Set(COURSES_AND_GUIDES.flatMap(entry => [entry.url, entry.github, ...entry.licences.map(licence => licence.url)]));
+/** A course or guide as the page shows it: those of Pollis, then those of the installed toolboxes, with the toolbox's name. */
+interface IListedCourse {
+	readonly title: string;
+	readonly url: string;
+	readonly description?: string;
+	readonly authors?: readonly string[];
+	readonly licences?: readonly { readonly name: string; readonly url: string }[];
+	readonly github?: string;
+	readonly lastBuilt?: string;
+	/** The toolbox that brings it, undefined for one of Pollis. */
+	readonly toolbox?: string;
+}
+
+/** The courses and guides of Pollis, then those of the installed toolboxes, by toolbox and title. */
+function listedCourses(toolboxPanelsService: IToolboxPanelsService): IListedCourse[] {
+	const builtIn: IListedCourse[] = COURSES_AND_GUIDES.map(entry => ({
+		title: entry.title.value, url: entry.url, description: entry.description, authors: entry.authors, licences: entry.licences,
+		github: entry.github, lastBuilt: entry.lastBuilt,
+	}));
+	const fromToolboxes = toolboxPanelsService.getToolboxes().flatMap(toolbox => toolbox.courses.map(course => ({ ...course, toolbox: toolbox.extensionName })))
+		.sort((a, b) => a.toolbox.localeCompare(b.toolbox) || a.title.localeCompare(b.title));
+	return [...builtIn, ...fromToolboxes];
+}
+
+/** The links of a course or guide the page may open: its website, its licences and its repository. */
+function linksOf(course: IListedCourse): string[] {
+	return [course.url, ...(course.github ? [course.github] : []), ...(course.licences ?? []).map(licence => licence.url)];
+}
 
 for (const entry of COURSES_AND_GUIDES) {
 	registerAction2(class extends Action2 {
@@ -92,7 +119,9 @@ for (const entry of COURSES_AND_GUIDES) {
 	});
 }
 
-type CoursesAndGuidesMessage = { readonly command: 'link'; readonly url: string };
+type CoursesAndGuidesMessage =
+	| { readonly command: 'ready' }
+	| { readonly command: 'link'; readonly url: string };
 
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
@@ -101,6 +130,7 @@ let openPage: WebviewInput | undefined;
 function openCoursesAndGuidesPage(accessor: ServicesAccessor): void {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const commandService = accessor.get(ICommandService);
+	const toolboxPanelsService = accessor.get(IToolboxPanelsService);
 
 	if (openPage && !openPage.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
@@ -127,9 +157,19 @@ function openCoursesAndGuidesPage(accessor: ServicesAccessor): void {
 		openPage = undefined;
 		disposables.dispose();
 	}));
+	// The courses and guides, sent again when a toolbox is installed or removed
+	let courses = listedCourses(toolboxPanelsService);
+	const sendCourses = () => {
+		courses = listedCourses(toolboxPanelsService);
+		webviewInput.webview.postMessage({ command: 'courses', courses });
+	};
+	disposables.add(toolboxPanelsService.onDidChange(() => sendCourses()));
 	disposables.add(webviewInput.webview.onMessage((e: { message: CoursesAndGuidesMessage }) => {
-		if (e.message.command === 'link' && PAGE_LINKS.has(e.message.url)) {
-			commandService.executeCommand(BrowserViewCommandId.Open, e.message.url);
+		const message = e.message;
+		if (message.command === 'ready') {
+			sendCourses();
+		} else if (message.command === 'link' && courses.some(course => linksOf(course).includes(message.url))) {
+			commandService.executeCommand(BrowserViewCommandId.Open, message.url);
 		}
 	}));
 }
@@ -143,11 +183,9 @@ function pageHtml(): string {
 		lastBuilt: localize('coursesAndGuides.lastBuilt', "Last built: {0}", '{0}'),
 		website: localize('coursesAndGuides.website', "Website"),
 		github: localize('coursesAndGuides.github', "GitHub"),
+		toolbox: localize('coursesAndGuides.toolbox', "From the toolbox {0}", '{0}'),
+		toolboxes: localize('coursesAndGuides.toolboxes', "From the Toolboxes"),
 	};
-	const entries = COURSES_AND_GUIDES.map(entry => ({
-		title: entry.title.value, description: entry.description, authors: entry.authors, licences: entry.licences,
-		url: entry.url, github: entry.github, lastBuilt: entry.lastBuilt,
-	}));
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -170,7 +208,6 @@ function pageHtml(): string {
 <script>
 	const vscode = acquireVsCodeApi();
 	const TEXT = ${JSON.stringify(text)};
-	const ENTRIES = ${JSON.stringify(entries)};
 	${LIBRARY_PAGE_HELPERS}
 
 	// The authors in words: A, A and B, A, B and C
@@ -189,32 +226,60 @@ function pageHtml(): string {
 	}
 
 	// (a) its title, which opens its website, (b) what it is, (c) its authors, (d) its licences, (e) when it was last
-	// built, (f) its website and its GitHub repository
-	const box = document.getElementById('entries');
-	for (const entry of ENTRIES) {
+	// built, (f) the toolbox that brings it, (g) its website and its GitHub repository; each only when it is known
+	function entryOf(entry) {
 		const node = element('div', 'entry');
-		const title = opener(entry.title, entry.url, 'title');
-		node.appendChild(title);
-		node.appendChild(element('div', '', entry.description));
-		node.appendChild(element('div', 'small', TEXT.by.replace('{0}', authorsOf(entry.authors))));
-		const licences = element('div', 'small');
-		entry.licences.forEach((licence, index) => {
-			if (index) {
-				licences.appendChild(document.createTextNode(' \\u00b7 '));
-			}
-			licences.appendChild(opener(licence.name, licence.url));
-		});
-		node.appendChild(licences);
+		node.appendChild(opener(entry.title, entry.url, 'title'));
+		if (entry.description) {
+			node.appendChild(element('div', '', entry.description));
+		}
+		if (entry.authors && entry.authors.length) {
+			node.appendChild(element('div', 'small', TEXT.by.replace('{0}', authorsOf(entry.authors))));
+		}
+		if (entry.licences && entry.licences.length) {
+			const licences = element('div', 'small');
+			entry.licences.forEach((licence, index) => {
+				if (index) {
+					licences.appendChild(document.createTextNode(' \\u00b7 '));
+				}
+				licences.appendChild(opener(licence.name, licence.url));
+			});
+			node.appendChild(licences);
+		}
 		if (entry.lastBuilt) {
 			node.appendChild(element('div', 'small', TEXT.lastBuilt.replace('{0}', entry.lastBuilt)));
 		}
+		if (entry.toolbox) {
+			node.appendChild(element('div', 'small', TEXT.toolbox.replace('{0}', entry.toolbox)));
+		}
 		const links = element('div', 'small');
 		links.appendChild(opener(TEXT.website, entry.url));
-		links.appendChild(document.createTextNode(' \\u00b7 '));
-		links.appendChild(opener(TEXT.github, entry.github));
+		if (entry.github) {
+			links.appendChild(document.createTextNode(' \\u00b7 '));
+			links.appendChild(opener(TEXT.github, entry.github));
+		}
 		node.appendChild(links);
-		box.appendChild(node);
+		return node;
 	}
+
+	// Those of Pollis, then, under their heading, those of the toolboxes
+	function render(courses) {
+		const box = document.getElementById('entries');
+		box.textContent = '';
+		courses.filter(entry => !entry.toolbox).forEach(entry => box.appendChild(entryOf(entry)));
+		const fromToolboxes = courses.filter(entry => entry.toolbox);
+		if (fromToolboxes.length) {
+			box.appendChild(element('h2', '', TEXT.toolboxes));
+			fromToolboxes.forEach(entry => box.appendChild(entryOf(entry)));
+		}
+	}
+
+	window.addEventListener('message', event => {
+		if (event.data.command === 'courses') {
+			render(event.data.courses);
+		}
+	});
+	vscode.postMessage({ command: 'ready' });
 </script>
 </body>
 </html>`;

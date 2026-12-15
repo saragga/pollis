@@ -105,6 +105,23 @@ export interface IToolboxPlacement {
 	readonly panels: Readonly<Record<string, IToolboxPlace>>;
 }
 
+/** A notebook course of a toolbox, in Help > Courses and Guides, with what About These Courses and Guides says of it. */
+export interface IToolboxCourseInfo {
+	/** Its menu item. */
+	readonly title: string;
+	/** The https link to its page. */
+	readonly url: string;
+	/** What it is, as its authors describe it. */
+	readonly description?: string;
+	readonly authors?: readonly string[];
+	/** Its licences, each its name and the https link to its text. */
+	readonly licences?: readonly { readonly name: string; readonly url: string }[];
+	/** The https link to its GitHub repository. */
+	readonly github?: string;
+	/** When its website was last built, as the website says. */
+	readonly lastBuilt?: string;
+}
+
 /** A toolbox of an installed extension. */
 export interface IToolboxInfo {
 	/** The extension id, `<publisher>.<name>`, lower case. */
@@ -119,6 +136,8 @@ export interface IToolboxInfo {
 	readonly documents: readonly IToolboxDocumentInfo[];
 	/** The texts it adds to the Knowledge Base. */
 	readonly texts: readonly IToolboxTextInfo[];
+	/** Its notebook courses, in Help > Courses and Guides. */
+	readonly courses: readonly IToolboxCourseInfo[];
 	/** The folders of its Simulation Games cases, each with case.toml and model.jl, which Host a Game... offers. */
 	readonly games: readonly URI[];
 	/** Its forecasting datasets file, which Manage Challenge Datasets lists, if it has one. */
