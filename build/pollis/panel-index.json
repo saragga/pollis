@@ -78,6 +78,7 @@
 			"menubarRLSubmenu",
 			"menubarReplicationMenu",
 			"menubarReportsMenu",
+			"menubarRiemNNSubmenu",
 			"menubarRssSubmenu",
 			"menubarSASubmenu",
 			"menubarSDMSubmenu",
@@ -1850,7 +1851,7 @@
 				{
 					"id": "chiara.statistics.nn.cnn",
 					"menuTitles": [
-						"Convolutional Neural Network"
+						"Convolutional Neural Networks"
 					]
 				}
 			],
@@ -4138,7 +4139,7 @@
 				{
 					"id": "chiara.statistics.nn.fnn",
 					"menuTitles": [
-						"Feedforward Neural Network"
+						"Feedforward Neural Networks"
 					]
 				}
 			],
@@ -4562,7 +4563,7 @@
 				{
 					"id": "chiara.statistics.nn.gnn",
 					"menuTitles": [
-						"Graph Neural Network"
+						"Graph Neural Networks"
 					]
 				}
 			],
@@ -5392,6 +5393,47 @@
 			],
 			"packages": [
 				"HypothesisTests.jl"
+			]
+		},
+		{
+			"id": "hypnn",
+			"title": "Hyperbolic Networks",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.statistics.nn.hypnn",
+					"menuTitles": [
+						"Hyperbolic Networks"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "embedding",
+			"decisionFirstColumn": "Layers",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/hypnn.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"riemnn/hyp-factsheet.md",
+				"riemnn/hyp-overview.md",
+				"riemnn/hyperbolic.md",
+				"riemnn/optimisation.md",
+				"riemnn/rot-factsheet.md",
+				"riemnn/rot-overview.md",
+				"riemnn/rotations.md",
+				"riemnn/spd-factsheet.md",
+				"riemnn/spd-overview.md",
+				"riemnn/spd.md",
+				"riemnn/sph-factsheet.md",
+				"riemnn/sph-overview.md",
+				"riemnn/spheres.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"RiemannianNetworks.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Manifolds.jl"
 			]
 		},
 		{
@@ -9726,39 +9768,6 @@
 			]
 		},
 		{
-			"id": "riemnn",
-			"title": "Riemannian Neural Networks",
-			"source": "pollis",
-			"commands": [
-				{
-					"id": "chiara.statistics.nn.riemnn",
-					"menuTitles": [
-						"Riemannian Neural Networks"
-					]
-				}
-			],
-			"portable": true,
-			"defaultModel": "spdnet",
-			"decisionFirstColumn": "Layers",
-			"toml": "src/vs/workbench/contrib/model/browser/webviews/riemnn.toml",
-			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
-			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
-			"wikis": [
-				"riemnn/factsheet.md",
-				"riemnn/hyperbolic.md",
-				"riemnn/optimisation.md",
-				"riemnn/overview.md",
-				"riemnn/spd.md"
-			],
-			"notebooks": [],
-			"packages": [
-				"RiemannianNetworks.jl",
-				"Lux.jl",
-				"Enzyme.jl",
-				"Manifolds.jl"
-			]
-		},
-		{
 			"id": "rl",
 			"title": "Recurrent Layers",
 			"source": "pollis",
@@ -9844,7 +9853,7 @@
 				{
 					"id": "chiara.statistics.nn.rnn",
 					"menuTitles": [
-						"Recurrent Neural Network"
+						"Recurrent Neural Networks"
 					]
 				}
 			],
@@ -9915,6 +9924,47 @@
 				"HiGHS.jl",
 				"Clarabel.jl",
 				"Plots.jl"
+			]
+		},
+		{
+			"id": "rotnn",
+			"title": "Rotation Networks (SO(3))",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.statistics.nn.rotnn",
+					"menuTitles": [
+						"Rotation Networks (SO(3))"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "alignment",
+			"decisionFirstColumn": "Layers",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/rotnn.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"riemnn/hyp-factsheet.md",
+				"riemnn/hyp-overview.md",
+				"riemnn/hyperbolic.md",
+				"riemnn/optimisation.md",
+				"riemnn/rot-factsheet.md",
+				"riemnn/rot-overview.md",
+				"riemnn/rotations.md",
+				"riemnn/spd-factsheet.md",
+				"riemnn/spd-overview.md",
+				"riemnn/spd.md",
+				"riemnn/sph-factsheet.md",
+				"riemnn/sph-overview.md",
+				"riemnn/spheres.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"RiemannianNetworks.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Manifolds.jl"
 			]
 		},
 		{
@@ -11080,6 +11130,47 @@
 			]
 		},
 		{
+			"id": "spdnn",
+			"title": "SPD Matrix Networks",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.statistics.nn.spdnn",
+					"menuTitles": [
+						"SPD Matrix Networks"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "spdnet",
+			"decisionFirstColumn": "Layers",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/spdnn.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"riemnn/hyp-factsheet.md",
+				"riemnn/hyp-overview.md",
+				"riemnn/hyperbolic.md",
+				"riemnn/optimisation.md",
+				"riemnn/rot-factsheet.md",
+				"riemnn/rot-overview.md",
+				"riemnn/rotations.md",
+				"riemnn/spd-factsheet.md",
+				"riemnn/spd-overview.md",
+				"riemnn/spd.md",
+				"riemnn/sph-factsheet.md",
+				"riemnn/sph-overview.md",
+				"riemnn/spheres.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"RiemannianNetworks.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Manifolds.jl"
+			]
+		},
+		{
 			"id": "speedRace",
 			"title": "Run a Speed Race",
 			"source": "pollis",
@@ -11107,6 +11198,47 @@
 				"PythonCall.jl",
 				"RCall.jl",
 				"Chairmarks.jl"
+			]
+		},
+		{
+			"id": "sphnn",
+			"title": "Spherical Networks",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.statistics.nn.sphnn",
+					"menuTitles": [
+						"Spherical Networks"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "cosine",
+			"decisionFirstColumn": "Layers",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/sphnn.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"riemnn/hyp-factsheet.md",
+				"riemnn/hyp-overview.md",
+				"riemnn/hyperbolic.md",
+				"riemnn/optimisation.md",
+				"riemnn/rot-factsheet.md",
+				"riemnn/rot-overview.md",
+				"riemnn/rotations.md",
+				"riemnn/spd-factsheet.md",
+				"riemnn/spd-overview.md",
+				"riemnn/spd.md",
+				"riemnn/sph-factsheet.md",
+				"riemnn/sph-overview.md",
+				"riemnn/spheres.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"RiemannianNetworks.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Manifolds.jl"
 			]
 		},
 		{

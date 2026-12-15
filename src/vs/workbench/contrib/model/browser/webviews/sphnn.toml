@@ -1,0 +1,740 @@
+# Spherical Networks Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/sphnn.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Spherical Networks"
+viewType = "pollis.sphnn"
+defaultModel = "cosine"
+decisionFirstColumn = "Layers"
+
+[[packages]]
+name = "RiemannianNetworks.jl"
+github = "https://github.com/Trumpingtons/RiemannianNetworks.jl"
+
+[[packages]]
+name = "Lux.jl"
+github = "https://github.com/LuxDL/Lux.jl"
+
+[[packages]]
+name = "Enzyme.jl"
+github = "https://github.com/EnzymeAD/Enzyme.jl"
+
+[[packages]]
+name = "Manifolds.jl"
+github = "https://github.com/JuliaManifolds/Manifolds.jl"
+
+[requires]
+packages = ["Optimisers.jl", "PollisDatasets.jl", "Plots.jl", "CSV.jl"]
+
+[[wikis]]
+name = "Overview"
+file = "riemnn/sph-overview.md"
+bundled = true
+description = "What a spherical network is, the three tabs, the sphere layers of RiemannianNetworks.jl, and the other Riemannian Neural Networks"
+
+[[wikis]]
+name = "Factsheet"
+file = "riemnn/sph-factsheet.md"
+bundled = true
+description = "Tabs, layers, inputs, names set by the code and actions at a glance"
+
+[[wikis]]
+name = "Networks on the Sphere"
+file = "riemnn/spheres.md"
+bundled = true
+description = "Unit vectors as points of a sphere, the cosine classifier, embeddings on the sphere, the great-circle distance, and compositions as points of a sphere"
+
+[[wikis]]
+name = "Weights on Manifolds"
+file = "riemnn/optimisation.md"
+bundled = true
+description = "Riemannian Adam: the Riemannian gradient, the retraction, the transport of the first moment, and how riemannian_setup chooses a rule for each weight"
+
+[[models]]
+id = "cosine"
+label = "Cosine Classifier"
+
+[[models]]
+id = "cities"
+label = "Cities on the Globe"
+
+[[models]]
+id = "portfolio"
+label = "Portfolio Compositions"
+
+[[bullets]]
+text = "Cosine Classifier: the species of the Palmer penguins found from the cosines between their features and a unit vector for each species"
+detail = ""
+
+[[bullets]]
+text = "Cities on the Globe: the places of 26 cities found on the sphere from the distances between them alone"
+detail = ""
+
+[[bullets]]
+text = "Portfolio Compositions: the style of a fund found from the square roots of its weights, a point of a sphere, and the prototype of each style"
+detail = ""
+
+[[bullets]]
+text = "Unit vectors, the weights of CosineDense and the points of SphereEmbedding, stay on the sphere as Riemannian Adam trains them"
+detail = ""
+
+[[decisionRows]]
+task = "CosineDense"
+context = "Classes by angle"
+purpose = "Scores of the classes that are cosines between the input and a unit vector for each class, times a scale, whatever the length of the input"
+
+[[decisionRows]]
+task = "SphereEmbedding"
+context = "Points on a globe"
+purpose = "A point of the sphere for each item, for places on the Earth, directions, or embeddings compared by angle"
+
+[[decisionRows]]
+task = "ToSphere, sphere_distance"
+context = "Directions"
+purpose = "Each column divided by its length, and the great-circle distance between points of the sphere"
+
+[[decisionRows]]
+task = "RiemannianAdam"
+context = "Weights on a manifold"
+purpose = "Adam on any manifold of Manifolds.jl; riemannian_setup gives it to the unit vectors and Adam to the others"
+
+[[inputs]]
+id = "scale"
+label = "Scale"
+tooltip = "CosineDense multiplies the cosines by this number before the softmax: the larger, the sharper the probabilities."
+kind = "select"
+default = "8"
+models = ["cosine"]
+
+[[inputs.options]]
+value = "4"
+label = "4"
+
+[[inputs.options]]
+value = "8"
+label = "8"
+
+[[inputs.options]]
+value = "16"
+label = "16"
+
+[[inputs.options]]
+value = "32"
+label = "32"
+
+[[inputs]]
+id = "eta"
+label = "Learning Rate"
+tooltip = "The step of Riemannian Adam and of Adam, the eta of riemannian_setup."
+kind = "select"
+default = "0.05"
+
+[[inputs.options]]
+value = "0.001"
+label = "0.001"
+
+[[inputs.options]]
+value = "0.005"
+label = "0.005"
+
+[[inputs.options]]
+value = "0.01"
+label = "0.01"
+defaultFor = ["cosine"]
+
+[[inputs.options]]
+value = "0.05"
+label = "0.05"
+defaultFor = ["cities", "portfolio"]
+
+[[inputs.options]]
+value = "0.1"
+label = "0.1"
+
+[[inputs]]
+id = "epochs"
+label = "Epochs"
+tooltip = "The number of steps of training, each on all the training data."
+kind = "select"
+default = "300"
+
+[[inputs.options]]
+value = "100"
+label = "100"
+
+[[inputs.options]]
+value = "300"
+label = "300"
+defaultFor = ["cosine", "portfolio"]
+
+[[inputs.options]]
+value = "500"
+label = "500"
+defaultFor = ["cities"]
+
+[[inputs.options]]
+value = "1000"
+label = "1000"
+
+[[codeBranches]]
+model = "cosine"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+using PollisDatasets  # curated example datasets
+
+# The example: the Palmer penguins (Gorman, Williams and Fraser, 2014), three species measured on four features, the
+# penguins with all four measured. Replace table, columns and the column of species with your own table
+table = dataset("penguins")
+columns = [:bill_length_mm, :bill_depth_mm, :flipper_length_mm, :body_mass_g]
+measured = [all(c -> !ismissing(getproperty(table, c)[i]), columns) for i in eachindex(table.species)]
+features = Float32.(reduce(vcat, [transpose(collect(skipmissing(getproperty(table, c)[measured]))) for c in columns]))
+species = String.(table.species[measured])
+classes_found = sort(unique(species))
+labels = [findfirst(==(s), classes_found) for s in species]
+targets = Float32.(transpose(labels) .== (1:length(classes_found)))
+
+# 70% of the penguins train, the others test; each feature standardised with the training penguins' mean and spread
+rng = Xoshiro(2026)
+order = randperm(rng, length(labels))
+train, test = sort(order[1:round(Int, 0.7 * end)]), sort(order[round(Int, 0.7 * end)+1:end])
+centre, spread = mean(features[:, train]; dims = 2), std(features[:, train]; dims = 2)
+x = (features .- centre) ./ spread
+
+# Two dense layers make 8 features of each penguin; CosineDense scores each species by the cosine between them and a
+# unit vector of its own, times the scale (Wang et al., 2017), its weights kept on the sphere by Riemannian Adam
+model = Chain(Dense(4 => 16, tanh), Dense(16 => 8), CosineDense(8 => length(classes_found); scale = {{scale}}))
+ps, st = Lux.setup(rng, model)
+
+# The cross-entropy of the species, the loss Enzyme differentiates; model and st are arguments, not globals
+function loss(model, ps, st, x, y)
+    scores = first(model(x, ps, st))
+    shifted = scores .- maximum(scores; dims = 1)
+    return -sum(y .* (shifted .- log.(sum(exp.(shifted); dims = 1)))) / size(y, 2)
+end
+classes(model, ps, st, x) = [argmax(column) for column in eachcol(first(model(x, ps, st)))]
+
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (x[:, train], targets[:, train])
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+predicted = classes(model, ps, st, x)
+W = ps.layer_3.weight
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Misclassified: ", round(100 * mean(predicted[train] .!= labels[train]), digits = 1), "% of the training penguins, ", round(100 * mean(predicted[test] .!= labels[test]), digits = 1), "% of the test penguins")
+println("CosineDense's weights on the sphere: lengths within ", maximum(abs.(sqrt.(sum(abs2, W; dims = 1)) .- 1)), " of 1")
+'''
+
+[[codeBranches]]
+model = "cities"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: 26 cities and their latitude and longitude in degrees, from which their great-circle distances are
+# computed, rounded to the nearest 50 km, as in a table of distances. The network sees the distances alone, in
+# radians of the Earth, whose radius is 6371 km. Replace places with your own
+# places, or D with your own distances, in radians of the sphere
+places = [
+    "Bologna" => (44.49, 11.34), "Oxford" => (51.75, -1.26), "Cambridge" => (52.21, 0.12), "Bruges" => (51.21, 3.22),
+    "Paris" => (48.86, 2.35), "Rome" => (41.90, 12.50), "London" => (51.51, -0.13), "Madrid" => (40.42, -3.70),
+    "Athens" => (37.98, 23.73), "Cairo" => (30.04, 31.24), "Istanbul" => (41.01, 28.98), "Moscow" => (55.76, 37.62),
+    "Reykjavik" => (64.15, -21.94), "Nairobi" => (-1.29, 36.82), "Cape Town" => (-33.92, 18.42), "Delhi" => (28.61, 77.21),
+    "Singapore" => (1.35, 103.82), "Beijing" => (39.90, 116.41), "Tokyo" => (35.68, 139.69), "Sydney" => (-33.87, 151.21),
+    "Honolulu" => (21.31, -157.86), "Los Angeles" => (34.05, -118.24), "Mexico City" => (19.43, -99.13),
+    "New York" => (40.71, -74.01), "Rio de Janeiro" => (-22.91, -43.17), "Buenos Aires" => (-34.60, -58.38),
+]
+names = first.(places)
+latitude, longitude = deg2rad.(first.(last.(places))), deg2rad.(last.(last.(places)))
+real_points = vcat(transpose(cos.(latitude) .* cos.(longitude)), transpose(cos.(latitude) .* sin.(longitude)), transpose(sin.(latitude)))
+n = length(names)
+earth = 6371.0
+D = [round(earth * acos(clamp(dot(real_points[:, i], real_points[:, j]), -1, 1)) / 50) * 50 / earth for i in 1:n, j in 1:n]
+
+# The embedding: a point of the sphere for each city, on Manifolds.jl's power of Sphere(2), where Riemannian Adam
+# keeps it, in Float64. The loss: the squared differences between the distances of the points and those given
+function distances(model, ps, st)
+    points, _ = model(1:model.n, ps, st)
+    m = size(points, 2)
+    return reshape(sphere_distance(repeat(points; inner = (1, m)), repeat(points; outer = (1, m))), m, m)
+end
+loss(model, ps, st, D) = sum(abs2, distances(model, ps, st) .- D) / length(D)
+
+rng = Xoshiro(2026)
+model = SphereEmbedding(n, 2)
+ps, st = Lux.setup(rng, model)
+ps = Lux.f64(ps)
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (D,)
+losses = Float64[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+# The points are found up to a rotation or a reflection of the globe, which keep every distance
+fitted = distances(model, ps, st)
+errors = earth .* abs.(fitted .- D)
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Distances between the points against those given: ", round(mean(errors[triu(trues(n, n), 1)]), digits = 1), " km apart on average, ", round(maximum(errors), digits = 1), " km at most")
+'''
+
+[[codeBranches]]
+model = "portfolio"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: 600 simulated funds of three styles, each fund's weights in eight asset classes, which sum to 1; some
+# funds hold no commodities or no emerging markets, as real funds do. Replace weights and labels with your own
+# portfolios, one fund a column
+assets = ["Domestic Equity", "Foreign Equity", "Emerging Equity", "Government Bonds", "Corporate Bonds", "Real Estate", "Commodities", "Cash"]
+styles = ["Growth", "Balanced", "Income"]
+typical = [0.40 0.25 0.08; 0.25 0.15 0.04; 0.10 0.05 0.02; 0.05 0.20 0.35; 0.05 0.15 0.30; 0.08 0.08 0.10; 0.05 0.04 0.01; 0.02 0.08 0.10]
+rng = Xoshiro(2026)
+funds = 600
+labels = rand(rng, 1:3, funds)
+weights = zeros(length(assets), funds)
+for f in 1:funds
+    w = typical[:, labels[f]] .* exp.(0.5 .* randn(rng, length(assets)))
+    rand(rng) < 0.3 && (w[7] = 0.0)
+    rand(rng) < 0.3 && (w[3] = 0.0)
+    weights[:, f] = w ./ sum(w)
+end
+targets = Float32.(transpose(labels) .== (1:3))
+train, test = 1:400, 401:funds
+
+# The square roots of a fund's weights are a unit vector, a point of the sphere (Scealy and Welsh, 2011), zeros
+# included. CosineDense gives the cosine between that point and a unit vector for each style, its prototype; the cosine
+# of two square-root compositions is their Bhattacharyya coefficient, and the square of a unit vector is a composition
+x = Float32.(sqrt.(weights))
+model = CosineDense(length(assets) => 3; scale = 1)
+ps, st = Lux.setup(rng, model)
+
+# The loss: minus the mean cosine between each fund and the prototype of its style, least when each prototype is the
+# mean direction of its style's funds on the sphere; model and st are arguments of the loss, not globals
+loss(model, ps, st, x, y) = -sum(y .* first(model(x, ps, st))) / size(y, 2)
+# Each fund is given the style of the nearest prototype on the sphere
+classes(model, ps, st, x) = [argmax(column) for column in eachcol(first(model(x, ps, st)))]
+
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (x[:, train], targets[:, train])
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+predicted = classes(model, ps, st, x)
+W = ps.weight
+prototypes = W .^ 2
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Misclassified: ", round(100 * mean(predicted[train] .!= labels[train]), digits = 1), "% of the training funds, ", round(100 * mean(predicted[test] .!= labels[test]), digits = 1), "% of the test funds")
+println(rpad("Prototypes (%)", 22), join(rpad.(styles, 10)), "  Typical weights of the simulation (%)")
+for (a, asset) in enumerate(assets)
+    println(rpad(asset, 22), join(rpad.(round.(100 .* prototypes[a, :], digits = 1), 10)), "  ", join(rpad.(round.(100 .* typical[a, :], digits = 1), 10)))
+end
+'''
+
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "losses"
+label = "Loss by Epoch"
+desc = "The loss of each epoch of the training, on a log scale when every loss is above zero"
+code = '''
+using Plots
+
+# A log scale when every loss is above zero
+plot(losses, yscale = all(>(0), losses) ? :log10 : :identity, legend = false, xlabel = "epoch", ylabel = "loss", title = "Loss by epoch", size = (700, 420))
+'''
+
+[[actionGroups.actions]]
+id = "cosines"
+label = "Cosines to the Species"
+desc = "For each test penguin, the cosine to its own species against the largest cosine to another"
+models = ["cosine"]
+code = '''
+using Plots
+
+# For each test penguin, the cosine between its features and the unit vector of its own species, against the largest
+# cosine to another species' vector: the penguins below the diagonal are classified right
+cosines = first(model(x[:, test], ps, st)) ./ model.layers.layer_3.scale
+own = [cosines[labels[t], k] for (k, t) in enumerate(test)]
+other = [maximum(cosines[setdiff(axes(cosines, 1), labels[t]), k]) for (k, t) in enumerate(test)]
+figure = plot([-1, 1], [-1, 1], color = :gray, linestyle = :dash, label = "", xlabel = "cosine to its own species", ylabel = "largest cosine to another species", aspect_ratio = :equal, xlims = (-1, 1), ylims = (-1, 1), size = (640, 600), legend = :topleft)
+for (s, name) in enumerate(classes_found)
+    chosen = labels[test] .== s
+    scatter!(figure, own[chosen], other[chosen], label = name, markersize = 5)
+end
+figure
+'''
+
+[[actionGroups.actions]]
+id = "globe"
+label = "Places Found on the Map"
+desc = "The points found from the distances, turned onto the real places, beside them by longitude and latitude"
+models = ["cities"]
+code = '''
+using Plots
+
+# The points found, turned onto the real places by the rotation or reflection that fits them best, the orthogonal
+# Procrustes solution of Kabsch (1976), drawn by longitude and latitude beside the real places
+F = svd(real_points * transpose(ps.weight))
+turned = F.U * F.Vt * ps.weight
+found_latitude = rad2deg.(asin.(clamp.(turned[3, :], -1, 1)))
+found_longitude = rad2deg.(atan.(turned[2, :], turned[1, :]))
+figure = scatter(rad2deg.(longitude), rad2deg.(latitude), label = "Real place", markersize = 8, markercolor = :white, xlabel = "longitude", ylabel = "latitude", xlims = (-180, 180), ylims = (-60, 75), size = (960, 500), legend = :bottomleft)
+scatter!(figure, found_longitude, found_latitude, label = "Found from the distances", markersize = 3)
+for i in 1:n
+    annotate!(figure, found_longitude[i], found_latitude[i] + 3.5, text(names[i], 6))
+end
+figure
+'''
+
+[[actionGroups.actions]]
+id = "prototypemap"
+label = "Prototypes of the Styles"
+desc = "The prototype weights of each style in the eight asset classes, as a heatmap"
+models = ["portfolio"]
+code = '''
+using Plots
+
+# The prototype of each style, the square of its unit vector: a composition of the eight asset classes, in %
+figure = heatmap(1:length(styles), 1:length(assets), 100 .* prototypes, color = :Blues, yflip = true, xticks = (1:length(styles), styles), yticks = (1:length(assets), assets), title = "Prototype weights (%)", size = (760, 560), clims = (0, 50), left_margin = 10Plots.mm)
+for (j, _) in enumerate(styles), (a, _) in enumerate(assets)
+    annotate!(figure, j, a, text(string(round(100 * prototypes[a, j], digits = 1)), 8))
+end
+figure
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "unitweights"
+label = "Weights on the Sphere"
+desc = "The length of each column of CosineDense's weight, which Riemannian Adam keeps at 1"
+models = ["cosine", "portfolio"]
+code = '''
+# Riemannian Adam keeps each column of CosineDense's weight W a unit vector, a point of the sphere: their lengths
+lengths = vec(sqrt.(sum(abs2, W; dims = 1)))
+println("Lengths of the columns of CosineDense's weight: ", join(round.(lengths, digits = 9), ", "))
+println("Largest departure from 1: ", maximum(abs.(lengths .- 1)))
+'''
+
+[[actionGroups.actions]]
+id = "cityerrors"
+label = "Distance Errors by City"
+desc = "For each city, how far the distances of its point to the others are from those given, in km"
+models = ["cities"]
+code = '''
+# For each city, the mean and the largest difference, in km, between the distances of its point to the others and the
+# distances given, the cities with the largest first
+average = [sum(errors[i, :]) / (n - 1) for i in 1:n]
+for i in sortperm(average; rev = true)
+    println(rpad(names[i], 16), lpad(round(average[i], digits = 1), 10), " km on average, ", round(maximum(errors[i, :]), digits = 1), " km at most")
+end
+'''
+
+[[actionGroups.actions]]
+id = "zeros"
+label = "Funds Holding Nothing in an Asset"
+desc = "The share misclassified among the funds with a weight of zero and among the others"
+models = ["portfolio"]
+code = '''
+# The square root takes a weight of zero to a coordinate of zero, so the funds without commodities or emerging markets
+# need no special treatment: the share misclassified among the test funds with a weight of zero and among the others
+with_zero = vec(any(weights .== 0; dims = 1))
+for (name, chosen) in [("With a weight of zero", with_zero), ("Without", .!with_zero)]
+    k = intersect(findall(chosen), test)
+    println(rpad(name, 24), lpad(length(k), 4), " test funds, ", round(100 * mean(predicted[k] .!= labels[k]), digits = 1), "% misclassified")
+end
+'''
+
+[[actionGroups]]
+id = "predict"
+label = "Predict"
+
+[[actionGroups.actions]]
+id = "newpenguins"
+label = "Species of New Measurements"
+desc = "The species and its probability for three penguins measured anew"
+models = ["cosine"]
+code = '''
+# Three penguins measured anew, in the columns: bill length and depth (mm), flipper length (mm) and body mass (g).
+# Replace them with your own measurements
+new = Float32[39.0 47.5 49.0; 18.5 15.0 18.5; 190 217 196; 3700 5200 3700]
+scores = first(model((new .- centre) ./ spread, ps, st))
+probabilities = exp.(scores .- maximum(scores; dims = 1))
+probabilities = probabilities ./ sum(probabilities; dims = 1)
+for k in axes(new, 2)
+    println("Penguin ", k, ": ", classes_found[argmax(probabilities[:, k])], "; probabilities ", join([string(c, " ", round(p, digits = 3)) for (c, p) in zip(classes_found, probabilities[:, k])], ", "))
+end
+'''
+
+[[actionGroups.actions]]
+id = "newcity"
+label = "Place a New City From Its Distances"
+desc = "Lima placed on the sphere from its distances to the 26 cities, against its real place"
+models = ["cities"]
+code = '''
+# Lima, placed on the sphere from its distances to the 26 cities alone, computed here from its latitude and longitude:
+# a SphereEmbedding of one point, trained on the same loss with the 26 points held where they are. Replace distances
+# with your own, in radians of the sphere
+lima = (-12.05, -77.04)
+p = [cosd(lima[1]) * cosd(lima[2]), cosd(lima[1]) * sind(lima[2]), sind(lima[1])]
+distances_to_lima = [acos(clamp(dot(p, real_points[:, j]), -1, 1)) for j in 1:n]
+newcomer = SphereEmbedding(1, 2)
+new_ps, new_st = Lux.setup(Xoshiro(1), newcomer)
+new_ps = Lux.f64(new_ps)
+place_loss(newcomer, new_ps, new_st, placed, d) = sum(abs2, vec(sphere_distance(first(newcomer(ones(Int, length(d)), new_ps, new_st)), placed)) .- d) / length(d)
+new_state = riemannian_setup(newcomer, new_ps; eta = {{eta}})
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(new_ps)
+    Enzyme.autodiff(Reverse, place_loss, Active, Const(newcomer), Duplicated(new_ps, dps), Const(new_st), Const(ps.weight), Const(distances_to_lima))
+    Optimisers.update!(new_state, new_ps, dps)
+end
+# Its place on the map, after the turn that brings the 26 points onto the real places
+F = svd(real_points * transpose(ps.weight))
+q = F.U * F.Vt * new_ps.weight[:, 1]
+println("Lima found at latitude ", round(rad2deg(asin(clamp(q[3], -1, 1))), digits = 2), ", longitude ", round(rad2deg(atan(q[2], q[1])), digits = 2), "; its real place ", lima)
+println("Found ", round(earth * acos(clamp(dot(q, p), -1, 1)), digits = 2), " km from its real place")
+'''
+
+[[actionGroups.actions]]
+id = "newfunds"
+label = "Style of New Funds"
+desc = "The style of three new funds and their Bhattacharyya coefficient with each prototype"
+models = ["portfolio"]
+code = '''
+# Three funds' weights in the eight asset classes, in the columns, in the order of assets. Replace them with your own
+new = [0.45 0.20 0.05; 0.20 0.15 0.05; 0.05 0.00 0.00; 0.05 0.25 0.40; 0.05 0.20 0.30; 0.10 0.05 0.10; 0.00 0.05 0.00; 0.10 0.10 0.10]
+cosines = first(model(Float32.(sqrt.(new ./ sum(new; dims = 1))), ps, st))
+for k in axes(new, 2)
+    println("Fund ", k, ": ", styles[argmax(cosines[:, k])], "; Bhattacharyya coefficient with each prototype: ", join([string(s, " ", round(c, digits = 3)) for (s, c) in zip(styles, cosines[:, k])], ", "))
+end
+'''
+
+[[actionGroups]]
+id = "compare"
+label = "Compare"
+
+[[actionGroups.actions]]
+id = "plaindense"
+label = "Against an Ordinary Dense Layer"
+desc = "The same network with a dense layer in place of CosineDense, beside it"
+models = ["cosine"]
+code = '''
+# The same network with an ordinary dense layer in place of CosineDense, trained with Adam as long: the shares of
+# penguins misclassified side by side
+plain = Chain(Dense(4 => 16, tanh), Dense(16 => 8), Dense(8 => length(classes_found)))
+plain_ps, plain_st = Lux.setup(Xoshiro(2026), plain)
+plain_state = Optimisers.setup(Optimisers.Adam({{eta}}), plain_ps)
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(plain_ps)
+    Enzyme.autodiff(Reverse, loss, Active, Const(plain), Duplicated(plain_ps, dps), Const(plain_st), Const.(data)...)
+    Optimisers.update!(plain_state, plain_ps, dps)
+end
+plain_predicted = classes(plain, plain_ps, plain_st, x)
+println(rpad("", 16), rpad("Training", 12), "Test")
+for (name, found) in [("CosineDense", predicted), ("Dense", plain_predicted)]
+    println(rpad(name, 16), rpad(string(round(100 * mean(found[train] .!= labels[train]), digits = 1), "%"), 12), round(100 * mean(found[test] .!= labels[test]), digits = 1), "%")
+end
+'''
+
+[[actionGroups.actions]]
+id = "flatmap"
+label = "Against Classical Scaling in the Plane"
+desc = "The same distances scaled into the plane, and the errors of the plane beside those of the sphere"
+models = ["cities"]
+code = '''
+# Classical scaling (Torgerson, 1952) of the same distances into the plane, the best a flat map does with them: the
+# differences between its distances and those given, in km, beside those of the points on the sphere
+J = I - ones(n, n) ./ n
+B = -0.5 .* (J * (D .^ 2) * J)
+E = eigen(Symmetric(B))
+top = sortperm(E.values; rev = true)[1:2]
+plane = transpose(E.vectors[:, top] .* transpose(sqrt.(max.(E.values[top], 0))))
+flat_errors = earth .* abs.([norm(plane[:, i] .- plane[:, j]) for i in 1:n, j in 1:n] .- D)
+pairs = triu(trues(n, n), 1)
+println(rpad("", 12), rpad("Mean (km)", 14), "Largest (km)")
+println(rpad("Sphere", 12), rpad(round(mean(errors[pairs]), digits = 1), 14), round(maximum(errors[pairs]), digits = 1))
+println(rpad("Plane", 12), rpad(round(mean(flat_errors[pairs]), digits = 1), 14), round(maximum(flat_errors[pairs]), digits = 1))
+'''
+
+[[actionGroups.actions]]
+id = "logratio"
+label = "Against Log-Ratios"
+desc = "The nearest mean of centred log-ratios, with the zeros replaced, beside the prototypes on the sphere"
+models = ["portfolio"]
+code = '''
+# The centred log-ratio transform of compositions (Aitchison, 1982) needs weights above zero: the zeros replaced by
+# 0.1% and each fund's weights closed to sum to 1 again, and each fund given the style of the nearest training mean of
+# its log-ratios; beside the prototypes on the sphere
+replaced = max.(weights, 0.001)
+replaced = replaced ./ sum(replaced; dims = 1)
+clr = log.(replaced) .- mean(log.(replaced); dims = 1)
+means = [vec(mean(clr[:, train[labels[train] .== s]]; dims = 2)) for s in 1:3]
+nearest = [argmin([sum(abs2, clr[:, f] .- means[s]) for s in 1:3]) for f in 1:funds]
+println(rpad("", 28), rpad("Training", 12), "Test")
+for (name, found) in [("Prototypes on the sphere", predicted), ("Nearest log-ratio mean", nearest)]
+    println(rpad(name, 28), rpad(string(round(100 * mean(found[train] .!= labels[train]), digits = 1), "%"), 12), round(100 * mean(found[test] .!= labels[test]), digits = 1), "%")
+end
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "prototypeangles"
+label = "Angles Between the Prototypes"
+desc = "The angle on the sphere between each pair of CosineDense's unit vectors"
+models = ["cosine", "portfolio"]
+code = '''
+# The angle, in degrees, between each pair of CosineDense's unit vectors: how far apart on the sphere the classes lie
+{{?model=cosine}} groups = classes_found
+{{?model=portfolio}} groups = styles
+for i in axes(W, 2), j in axes(W, 2)
+    i < j && println(rpad(string(groups[i], " and ", groups[j]), 28), round(rad2deg(only(sphere_distance(W[:, i:i], W[:, j:j]))), digits = 1), " degrees")
+end
+'''
+
+[[actionGroups.actions]]
+id = "foundplaces"
+label = "Found Against Real Places"
+desc = "Each city's latitude and longitude found from the distances, beside its real place"
+models = ["cities"]
+code = '''
+# Each city's place found from the distances, after the rotation or reflection that brings all the points nearest the
+# real places (Kabsch, 1976), beside its real latitude and longitude
+F = svd(real_points * transpose(ps.weight))
+turned = F.U * F.Vt * ps.weight
+println(rpad("City", 16), rpad("Real", 22), rpad("Found", 22), "Apart (km)")
+for i in 1:n
+    real = string(round(rad2deg(latitude[i]), digits = 2), ", ", round(rad2deg(longitude[i]), digits = 2))
+    found = string(round(rad2deg(asin(clamp(turned[3, i], -1, 1))), digits = 2), ", ", round(rad2deg(atan(turned[2, i], turned[1, i])), digits = 2))
+    println(rpad(names[i], 16), rpad(real, 22), rpad(found, 22), round(earth * only(sphere_distance(turned[:, i:i], real_points[:, i:i])), digits = 1))
+end
+'''
+
+[[actionGroups.actions]]
+id = "mopt"
+label = "Optimisation on Riemannian Manifolds"
+desc = "Opens Optimisation on Riemannian Manifolds, where Manopt.jl minimises functions on the manifold of this page, the sphere"
+command = "chiara.optimise.mopt"
+code = ""
+
+[[actionGroups.actions]]
+id = "manifold"
+label = "Manifold Learning"
+desc = "Opens Manifold Learning, which finds the low-dimensional manifold data lie near: Isomap, locally linear embedding and diffusion maps"
+command = "chiara.statistics.pm.manifold"
+code = ""
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "savecities"
+label = "Places to a CSV File"
+desc = "Each city's point on the sphere and the latitude and longitude found, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["cities"]
+code = '''
+using CSV
+
+# Each city's point on the sphere and its latitude and longitude found, after the turn onto the real places, in a CSV
+# file of the folder reports/riemannian-networks of the Pollis Cabinet
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+F = svd(real_points * transpose(ps.weight))
+turned = F.U * F.Vt * ps.weight
+table = (city = names, x = ps.weight[1, :], y = ps.weight[2, :], z = ps.weight[3, :], latitude_found = rad2deg.(asin.(clamp.(turned[3, :], -1, 1))), longitude_found = rad2deg.(atan.(turned[2, :], turned[1, :])))
+file = CSV.write(joinpath(folder, "cities-on-the-sphere.csv"), table)
+println("Saved ", n, " cities to ", file)
+'''
+
+[[actionGroups.actions]]
+id = "saveprototypes"
+label = "Prototypes to a CSV File"
+desc = "The prototype weights of each style, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["portfolio"]
+code = '''
+using CSV
+
+# The prototype weights of each style, in %, an asset class a row, in a CSV file of the folder reports/riemannian-networks
+# of the Pollis Cabinet
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+table = (; asset = assets, (Symbol(lowercase(s)) => 100 .* prototypes[:, j] for (j, s) in enumerate(styles))...)
+file = CSV.write(joinpath(folder, "style-prototypes.csv"), table)
+println("Saved the prototypes of ", length(styles), " styles to ", file)
+'''
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "ABBR2023a"
+
+[[references]]
+key = "Pal2023a"
+
+[[references]]
+key = "MC2020a"
+
+[[references]]
+key = "Ber2022a"
+
+[[references]]
+separator = true
+label = "Textbooks"
+
+[[references]]
+key = "AMS2008a"
+
+[[references]]
+key = "Bou2023b"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "WXCY2017a"
+
+[[references]]
+key = "WI2020a"
+
+[[references]]
+key = "SW2011a"
+
+[[references]]
+key = "Ait1982a"
+
+[[references]]
+key = "Tor1952a"
+
+[[references]]
+key = "Kab1976a"
+
+[[references]]
+key = "GWF2014a"
+
+[[references]]
+key = "BG2019a"

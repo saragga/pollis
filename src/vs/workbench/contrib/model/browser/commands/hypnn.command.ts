@@ -3,13 +3,14 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RIEMNN_METADATA } from './riemnn.data.js';
-import { buildScaffoldHtml } from './scaffoldParts.js';
+import { IScaffoldPanel } from './scaffold.command.js';
+import { HYPNN_METADATA } from '../webviews/hypnn.data.js';
+import { getHypnnHtml } from '../webviews/hypnn.template.js';
 
-export function getRiemnnHtml(): string {
-	return buildScaffoldHtml('riemnn', RIEMNN_METADATA.riemnn, {
-		title: 'Riemannian Neural Networks',
-		defaultModel: 'spdnet',
-		decisionFirstColumn: 'Layers',
-	});
-}
+export const HYPNN_PANEL: IScaffoldPanel = {
+	id: 'hypnn',
+	viewType: 'pollis.hypnn',
+	title: 'Hyperbolic Networks',
+	data: HYPNN_METADATA.hypnn,
+	html: getHypnnHtml,
+};

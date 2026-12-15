@@ -47,7 +47,10 @@ import { GNN_PANEL } from './commands/gnn.command.js';
 import { TRANSFORMER_PANEL } from './commands/transformer.command.js';
 import { FNN_PANEL } from './commands/fnn.command.js';
 import { NF_PANEL } from './commands/nf.command.js';
-import { RIEMNN_PANEL } from './commands/riemnn.command.js';
+import { SPDNN_PANEL } from './commands/spdnn.command.js';
+import { HYPNN_PANEL } from './commands/hypnn.command.js';
+import { SPHNN_PANEL } from './commands/sphnn.command.js';
+import { ROTNN_PANEL } from './commands/rotnn.command.js';
 import { COPULA_PANEL } from './commands/copula.command.js';
 import { CEVAL_PANEL } from './commands/ceval.command.js';
 import { CPS_PANEL } from './commands/cps.command.js';
@@ -361,7 +364,10 @@ CommandsRegistry.registerCommand('chiara.statistics.nn.transformer', accessor =>
 
 CommandsRegistry.registerCommand('chiara.statistics.nn.nf', accessor => openScaffoldWebview(accessor, NF_PANEL));
 
-CommandsRegistry.registerCommand('chiara.statistics.nn.riemnn', accessor => openScaffoldWebview(accessor, RIEMNN_PANEL));
+CommandsRegistry.registerCommand('chiara.statistics.nn.spdnn', accessor => openScaffoldWebview(accessor, SPDNN_PANEL));
+CommandsRegistry.registerCommand('chiara.statistics.nn.hypnn', accessor => openScaffoldWebview(accessor, HYPNN_PANEL));
+CommandsRegistry.registerCommand('chiara.statistics.nn.sphnn', accessor => openScaffoldWebview(accessor, SPHNN_PANEL));
+CommandsRegistry.registerCommand('chiara.statistics.nn.rotnn', accessor => openScaffoldWebview(accessor, ROTNN_PANEL));
 
 CommandsRegistry.registerCommand('chiara.statistics.nn.fnn', accessor => openScaffoldWebview(accessor, FNN_PANEL));
 
@@ -384,6 +390,7 @@ const LMSubmenuId = new MenuId('menubarLMSubmenu'); // Linear Models
 const MMSubmenuId = new MenuId('menubarMMSubmenu'); // Mixed Models
 const SASubmenuId = new MenuId('menubarSASubmenu');
 const NNSubmenuId = new MenuId('menubarNNSubmenu');
+const RiemNNSubmenuId = new MenuId('menubarRiemNNSubmenu'); // Riemannian Neural Networks
 const CLSubmenuId = new MenuId('menubarCLSubmenu');
 const PMSubmenuId = new MenuId('menubarPMSubmenu');
 
@@ -1192,9 +1199,34 @@ MenuRegistry.appendMenuItem(NNSubmenuId, {
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',
-	command: { id: 'chiara.statistics.nn.riemnn', title: localize('nn.riemnn', 'Riemannian Neural Networks') },
+	submenu: RiemNNSubmenuId,
+	title: localize('nn.riemnn', 'Riemannian Neural Networks'),
 	order: 5,
 }); // RiemannianNetworks.jl, Lux.jl, Enzyme.jl, Manifolds.jl
+
+MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
+	group: '1_riemnn',
+	command: { id: 'chiara.statistics.nn.spdnn', title: localize('nn.spdnn', 'SPD Matrix Networks') },
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
+	group: '1_riemnn',
+	command: { id: 'chiara.statistics.nn.hypnn', title: localize('nn.hypnn', 'Hyperbolic Networks') },
+	order: 2,
+});
+
+MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
+	group: '1_riemnn',
+	command: { id: 'chiara.statistics.nn.sphnn', title: localize('nn.sphnn', 'Spherical Networks') },
+	order: 3,
+});
+
+MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
+	group: '1_riemnn',
+	command: { id: 'chiara.statistics.nn.rotnn', title: localize('nn.rotnn', 'Rotation Networks (SO(3))') },
+	order: 4,
+});
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {
 	group: '1_nn',

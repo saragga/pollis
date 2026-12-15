@@ -1,0 +1,806 @@
+# Rotation Networks (SO(3)) Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/rotnn.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Rotation Networks (SO(3))"
+viewType = "pollis.rotnn"
+defaultModel = "alignment"
+decisionFirstColumn = "Layers"
+
+[[packages]]
+name = "RiemannianNetworks.jl"
+github = "https://github.com/Trumpingtons/RiemannianNetworks.jl"
+
+[[packages]]
+name = "Lux.jl"
+github = "https://github.com/LuxDL/Lux.jl"
+
+[[packages]]
+name = "Enzyme.jl"
+github = "https://github.com/EnzymeAD/Enzyme.jl"
+
+[[packages]]
+name = "Manifolds.jl"
+github = "https://github.com/JuliaManifolds/Manifolds.jl"
+
+[requires]
+packages = ["Optimisers.jl", "Plots.jl", "CSV.jl"]
+
+[[wikis]]
+name = "Overview"
+file = "riemnn/rot-overview.md"
+bundled = true
+description = "What a rotation network is, the three tabs, the rotation layers and Vector Neurons of RiemannianNetworks.jl, and the other Riemannian Neural Networks"
+
+[[wikis]]
+name = "Factsheet"
+file = "riemnn/rot-factsheet.md"
+bundled = true
+description = "Tabs, layers, inputs, names set by the code and actions at a glance"
+
+[[wikis]]
+name = "Rotations and Vector Neurons"
+file = "riemnn/rotations.md"
+bundled = true
+description = "The rotations SO(3), axis and angle, the angle between rotations, rotations from six numbers, learnable rotations, and Vector Neurons, which turn with a point cloud"
+
+[[wikis]]
+name = "Weights on Manifolds"
+file = "riemnn/optimisation.md"
+bundled = true
+description = "Riemannian Adam: the Riemannian gradient, the retraction, the transport of the first moment, and how riemannian_setup chooses a rule for each weight"
+
+[[models]]
+id = "alignment"
+label = "Point Cloud Alignment"
+
+[[models]]
+id = "pose"
+label = "Pose Regression"
+
+[[models]]
+id = "vectorneurons"
+label = "Vector Neurons"
+
+[[bullets]]
+text = "Point Cloud Alignment: a scan of a shape turned back onto its reference by a learnable rotation, with points that are not paired"
+detail = ""
+
+[[bullets]]
+text = "Pose Regression: the rotation of an object read from its turned markers, by a network whose last layer makes a rotation of six numbers"
+detail = ""
+
+[[bullets]]
+text = "Vector Neurons: shapes classified in any orientation by layers that turn with the point cloud, trained on upright shapes alone"
+detail = ""
+
+[[bullets]]
+text = "The weight of RotationLayer, a rotation, stays on SO(3) as Riemannian Adam trains it"
+detail = ""
+
+[[decisionRows]]
+task = "RotationLayer"
+context = "Aligning shapes"
+purpose = "A learnable rotation that turns the points of its input, trained with any loss, such as a distance between clouds whose points are not paired"
+
+[[decisionRows]]
+task = "ToRotation, rotation_angle"
+context = "Predicting rotations"
+purpose = "A rotation from six numbers by Gram-Schmidt, and the angle between two rotations as the loss"
+
+[[decisionRows]]
+task = "VNLinear, VNReLU, VNInvariant"
+context = "Any orientation"
+purpose = "Vector Neurons: layers that turn with a point cloud, and features that do not change with its orientation, for classifying shapes"
+
+[[decisionRows]]
+task = "rotation_exp, rotation_log"
+context = "Axis and angle"
+purpose = "A rotation from its axis-angle vector, by Rodrigues' formula, and back"
+
+[[decisionRows]]
+task = "RiemannianAdam"
+context = "Weights on a manifold"
+purpose = "Adam on any manifold of Manifolds.jl; riemannian_setup gives it to the rotation of RotationLayer and Adam to the others"
+
+[[inputs]]
+id = "noise"
+label = "Noise"
+tooltip = "The standard deviation of the noise added to each coordinate of the scan or of the markers seen."
+kind = "select"
+default = "0.02"
+models = ["alignment", "pose"]
+
+[[inputs.options]]
+value = "0.0"
+label = "0"
+
+[[inputs.options]]
+value = "0.01"
+label = "0.01"
+
+[[inputs.options]]
+value = "0.02"
+label = "0.02"
+
+[[inputs.options]]
+value = "0.05"
+label = "0.05"
+
+[[inputs.options]]
+value = "0.1"
+label = "0.1"
+
+[[inputs]]
+id = "starts"
+label = "Starts"
+tooltip = "The number of random rotations training starts from; the rotation with the least chamfer distance is kept."
+kind = "select"
+default = "8"
+models = ["alignment"]
+
+[[inputs.options]]
+value = "1"
+label = "1"
+
+[[inputs.options]]
+value = "4"
+label = "4"
+
+[[inputs.options]]
+value = "8"
+label = "8"
+
+[[inputs.options]]
+value = "16"
+label = "16"
+
+[[inputs]]
+id = "channels"
+label = "Channels"
+tooltip = "The number of vectors Vector Neurons keep at each point."
+kind = "select"
+default = "16"
+models = ["vectorneurons"]
+
+[[inputs.options]]
+value = "8"
+label = "8"
+
+[[inputs.options]]
+value = "16"
+label = "16"
+
+[[inputs.options]]
+value = "32"
+label = "32"
+
+[[inputs]]
+id = "eta"
+label = "Learning Rate"
+tooltip = "The step of Riemannian Adam and of Adam, the eta of riemannian_setup."
+kind = "select"
+default = "0.01"
+
+[[inputs.options]]
+value = "0.001"
+label = "0.001"
+
+[[inputs.options]]
+value = "0.005"
+label = "0.005"
+
+[[inputs.options]]
+value = "0.01"
+label = "0.01"
+defaultFor = ["pose", "vectorneurons"]
+
+[[inputs.options]]
+value = "0.05"
+label = "0.05"
+defaultFor = ["alignment"]
+
+[[inputs.options]]
+value = "0.1"
+label = "0.1"
+
+[[inputs]]
+id = "epochs"
+label = "Epochs"
+tooltip = "The number of steps of training, each on all the training data."
+kind = "select"
+default = "300"
+
+[[inputs.options]]
+value = "100"
+label = "100"
+
+[[inputs.options]]
+value = "200"
+label = "200"
+defaultFor = ["alignment"]
+
+[[inputs.options]]
+value = "300"
+label = "300"
+defaultFor = ["pose", "vectorneurons"]
+
+[[inputs.options]]
+value = "500"
+label = "500"
+
+[[inputs.options]]
+value = "1000"
+label = "1000"
+
+[[codeBranches]]
+model = "alignment"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: a shape of three blobs, a body with a handle and a spout, as of a jug, and two clouds of points of its
+# surface: the reference, and a scan, turned by a rotation the network does not know and measured with noise. The
+# points of the two clouds are not paired. Replace reference and scan with your own point clouds, 3 x n
+rng = Xoshiro(2026)
+blobs = [([0.0, 0.0, 0.0], [1.0, 0.8, 1.2], 0.70), ([1.3, 0.0, 0.4], [0.5, 0.2, 0.3], 0.18), ([-0.9, 0.0, 0.9], [0.2, 0.2, 0.5], 0.12)]
+function surface(rng, blobs, n)
+    points = zeros(3, n)
+    for k in 1:n
+        centre, radii, _ = blobs[findfirst(cumsum(last.(blobs)) .>= rand(rng))]
+        points[:, k] = centre .+ radii .* normalize(randn(rng, 3))
+    end
+    return points
+end
+truth = rotation_exp([0.8, -1.9, 1.2])
+reference = surface(rng, blobs, 300)
+scan = truth * surface(rng, blobs, 300) .+ {{noise}} .* randn(rng, 3, 300)
+reference = reference .- mean(reference; dims = 2)
+scan = scan .- mean(scan; dims = 2)
+
+# The network: one RotationLayer, a rotation on Manifolds.jl's Rotations(3), where Riemannian Adam keeps it, which
+# turns the scan. The loss, the chamfer distance: the mean squared distance from each point of one cloud to the
+# nearest point of the other, both ways; model and st are arguments of the loss, not globals
+function chamfer(a, b)
+    d = sum(abs2, a; dims = 1) .+ transpose(sum(abs2, b; dims = 1)) .- 2 .* (transpose(b) * a)
+    return mean(minimum(d; dims = 1)) + mean(minimum(d; dims = 2))
+end
+loss(model, ps, st, scan, reference) = chamfer(first(model(scan, ps, st)), reference)
+
+# The chamfer distance has local minima, so training starts from several random rotations and keeps the best
+model = RotationLayer(; eltype = Float64)
+data = (scan, reference)
+best, losses, finals, found = nothing, Float64[], Float64[], Matrix{Float64}[]
+for start in 1:{{starts}}
+    ps, st = Lux.setup(rng, model)
+    state = riemannian_setup(model, ps; eta = {{eta}})
+    trace = Float64[]
+    for epoch in 1:{{epochs}}
+        dps = Enzyme.make_zero(ps)
+        _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+        Optimisers.update!(state, ps, dps)
+        push!(trace, value)
+    end
+    push!(finals, trace[end])
+    push!(found, copy(ps.weight))
+    if best === nothing || trace[end] < losses[end]
+        global best, losses = (ps, st), trace
+    end
+end
+ps, st = best
+
+R = ps.weight
+aligned = R * scan
+println("Chamfer distance: ", round(losses[1], sigdigits = 4), " at the first epoch of the best start, ", round(losses[end], sigdigits = 4), " at the last")
+println("The rotation found against the inverse of the true one: ", round(rad2deg(rotation_angle(R, transpose(truth))), digits = 2), " degrees apart; det(R) = ", round(det(R), digits = 12))
+'''
+
+[[codeBranches]]
+model = "pose"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+using Manifolds: Rotations  # random rotations, uniform on SO(3)
+
+# The example: 12 markers on an object, in a fixed order, as in motion capture, and 2500 views of it, each turned by a
+# random rotation and measured with noise. The network reads the turned markers and gives the rotation. Replace
+# markers, rotations and views with your own: a 3 x 3 x n array of rotations and the 3 x 12 x n coordinates seen
+rng = Xoshiro(2026)
+markers = randn(rng, 3, 12)
+markers = markers .- mean(markers; dims = 2)
+views = 2500
+rotations = stack(rand(rng, Rotations(3)) for _ in 1:views)
+seen = stack(rotations[:, :, k] * markers .+ {{noise}} .* randn(rng, 3, 12) for k in 1:views)
+x = Float32.(reshape(seen, 36, views))
+y = Float32.(rotations)
+train, test = 1:2000, 2001:views
+
+# The network: two dense layers give six numbers, which ToRotation makes a rotation by Gram-Schmidt, a representation
+# without the discontinuities of Euler angles or quaternions (Zhou et al., 2019)
+model = Chain(Dense(36 => 128, tanh), Dense(128 => 6), ToRotation())
+ps, st = Lux.setup(rng, model)
+
+# The loss: the mean angle between the rotations given and the true ones, the geodesic distance of SO(3); model and
+# st are arguments of the loss, not globals
+loss(model, ps, st, x, y) = mean(rotation_angle(first(model(x, ps, st)), y))
+
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (x[:, train], y[:, :, train])
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+predicted = first(model(x, ps, st))
+errors = rad2deg.(rotation_angle(predicted, y))
+println("Loss: ", round(rad2deg(losses[1]), digits = 1), " degrees at the first epoch, ", round(rad2deg(losses[end]), digits = 2), " at the last")
+println("Angle between the rotation given and the true one: ", round(mean(errors[train]), digits = 2), " degrees on average for the training views, ", round(mean(errors[test]), digits = 2), " for the test views, ", round(maximum(errors[test]), digits = 2), " at most")
+'''
+
+[[codeBranches]]
+model = "vectorneurons"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+using Manifolds: Rotations  # random rotations, uniform on SO(3)
+
+# The example: point clouds of four kinds of shape, 64 points of each surface, of random sizes: lens-like ellipsoids,
+# cylinders, cones and boxes. The training shapes stand upright; the test shapes are turned at random. Replace clouds
+# and labels with your own point clouds, 3 x points x shapes, and their classes
+rng = Xoshiro(2026)
+kinds = ["Ellipsoid", "Cylinder", "Cone", "Box"]
+function shape(rng, kind, n)
+    a, b = 0.8 + 0.4 * rand(rng), 0.8 + 0.4 * rand(rng)
+    points = zeros(3, n)
+    for k in 1:n
+        t, h = 2pi * rand(rng), 2 * rand(rng) - 1
+        if kind == 1
+            u = normalize(randn(rng, 3))
+            points[:, k] = [a * u[1], a * u[2], 0.4 * b * u[3]]
+        elseif kind == 2
+            points[:, k] = [0.6 * a * cos(t), 0.6 * a * sin(t), b * h]
+        elseif kind == 3
+            r = 0.6 * a * (1 - h) / 2
+            points[:, k] = [r * cos(t), r * sin(t), b * h]
+        else
+            p = 2 .* rand(rng, 3) .- 1
+            face = rand(rng, 1:3)
+            p[face] = sign(p[face])
+            points[:, k] = [0.7 * a, 0.5 * b, 0.9] .* p
+        end
+    end
+    return points
+end
+per_kind, n = 60, 64
+labels = repeat(1:4, inner = per_kind)
+clouds = stack(shape(rng, k, n) for k in labels)
+turned = stack(rand(rng, Rotations(3)) * shape(rng, k, n) for k in labels)
+targets = Float32.(transpose(labels) .== (1:4))
+
+# Two vectors at each point, which turn with the shape: its position from the centroid, and its offset from the mean
+# of its 8 nearest neighbours; an array of 2 x 3 x points x shapes, the input of Vector Neurons
+function vectors(clouds; k = 8)
+    m = size(clouds, 2)
+    out = zeros(Float32, 2, 3, m, size(clouds, 3))
+    for s in axes(clouds, 3)
+        P = clouds[:, :, s] .- mean(clouds[:, :, s]; dims = 2)
+        D = sum(abs2, P; dims = 1) .+ transpose(sum(abs2, P; dims = 1)) .- 2 .* (transpose(P) * P)
+        for i in 1:m
+            neighbours = partialsortperm(D[:, i], 2:k+1)
+            out[1, :, i, s] = P[:, i]
+            out[2, :, i, s] = P[:, i] .- vec(mean(P[:, neighbours]; dims = 2))
+        end
+    end
+    return out
+end
+x, x_turned = vectors(clouds), vectors(turned)
+
+# Vector Neurons (Deng et al., 2021): VNLinear and VNReLU turn with the shape, VNInvariant gives features that do not,
+# averaged over the points, and a dense layer classifies them
+channels = {{channels}}
+model = Chain(VNLinear(2 => channels), VNReLU(channels), VNLinear(channels => channels), VNReLU(channels), VNInvariant(channels),
+    WrappedFunction(v -> reshape(sum(v; dims = 3) ./ size(v, 3), 3 * size(v, 1), size(v, 4))), Dense(3 * channels => 4))
+ps, st = Lux.setup(rng, model)
+
+# The cross-entropy of the kinds, the loss Enzyme differentiates; model and st are arguments, not globals
+function loss(model, ps, st, x, y)
+    scores = first(model(x, ps, st))
+    shifted = scores .- maximum(scores; dims = 1)
+    return -sum(y .* (shifted .- log.(sum(exp.(shifted); dims = 1)))) / size(y, 2)
+end
+classes(model, ps, st, x) = [argmax(column) for column in eachcol(first(model(x, ps, st)))]
+
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (x, targets)
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+predicted, predicted_turned = classes(model, ps, st, x), classes(model, ps, st, x_turned)
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Misclassified: ", round(100 * mean(predicted .!= labels), digits = 1), "% of the upright training shapes, ", round(100 * mean(predicted_turned .!= labels), digits = 1), "% of the turned test shapes")
+'''
+
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "losses"
+label = "Loss by Epoch"
+desc = "The loss of each epoch of the training, on a log scale"
+code = '''
+using Plots
+
+# A log scale when every loss is above zero
+plot(losses, yscale = all(>(0), losses) ? :log10 : :identity, legend = false, xlabel = "epoch", ylabel = "loss", title = "Loss by epoch", size = (700, 420))
+'''
+
+[[actionGroups.actions]]
+id = "aligned"
+label = "Scan Before and After"
+desc = "The reference and the scan, before and after the rotation found"
+models = ["alignment"]
+code = '''
+using Plots
+
+# The reference, and the scan before and after the rotation found, seen from the same side
+figure = plot(layout = (1, 2), size = (980, 470), legend = :topright)
+scatter!(figure[1], reference[1, :], reference[2, :], reference[3, :], markersize = 2, label = "Reference", title = "Before")
+scatter!(figure[1], scan[1, :], scan[2, :], scan[3, :], markersize = 2, label = "Scan")
+scatter!(figure[2], reference[1, :], reference[2, :], reference[3, :], markersize = 2, label = "Reference", title = "After")
+scatter!(figure[2], aligned[1, :], aligned[2, :], aligned[3, :], markersize = 2, label = "Scan turned")
+figure
+'''
+
+[[actionGroups.actions]]
+id = "poseerrors"
+label = "Errors of the Test Views"
+desc = "A histogram of the angle between the rotation given and the true one, for each test view"
+models = ["pose"]
+code = '''
+using Plots
+
+# The angle between the rotation the network gives and the true one, for each test view
+histogram(errors[test], bins = 40, legend = false, xlabel = "angle to the true rotation (degrees)", ylabel = "test views", size = (700, 420))
+'''
+
+[[actionGroups.actions]]
+id = "shapes"
+label = "Shapes Upright and Turned"
+desc = "One shape of each kind, upright as in training and turned as in the test"
+models = ["vectorneurons"]
+code = '''
+using Plots
+
+# One shape of each kind, upright as in training and turned as in the test
+figure = plot(layout = (2, 4), size = (1100, 560), legend = false)
+for k in 1:4
+    s = findfirst(==(k), labels)
+    scatter!(figure[k], clouds[1, :, s], clouds[2, :, s], clouds[3, :, s], markersize = 2, title = kinds[k])
+    scatter!(figure[k + 4], turned[1, :, s], turned[2, :, s], turned[3, :, s], markersize = 2, color = :darkorange, title = string(kinds[k], ", turned"))
+end
+figure
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "onso3"
+label = "Rotations on SO(3)"
+desc = "Whether the rotations are orthogonal with determinant 1"
+models = ["alignment", "pose"]
+code = '''
+# Whether the rotations stay on SO(3): transpose(R) * R against the identity, and the determinant against 1
+{{?model=alignment}} rotations_found = reshape(R, 3, 3, 1)
+{{?model=pose}} rotations_found = predicted
+gaps = [maximum(abs, transpose(rotations_found[:, :, k]) * rotations_found[:, :, k] - I) for k in axes(rotations_found, 3)]
+determinants = [det(rotations_found[:, :, k]) for k in axes(rotations_found, 3)]
+println("Largest entry of transpose(R) * R - I: ", maximum(gaps))
+println("Determinants between ", minimum(determinants), " and ", maximum(determinants))
+'''
+
+[[actionGroups.actions]]
+id = "starts"
+label = "Chamfer Distance of Each Start"
+desc = "The chamfer distance each start reached and how far its rotation is from the true one"
+models = ["alignment"]
+code = '''
+# The chamfer distance each start reached and the angle between its rotation and the inverse of the true one: the
+# starts that end in a local minimum stand out
+for (k, (final, rotation)) in enumerate(zip(finals, found))
+    println("Start ", lpad(k, 2), ": chamfer distance ", rpad(round(final, sigdigits = 4), 10), " ", round(rad2deg(rotation_angle(rotation, transpose(truth))), digits = 1), " degrees from the true rotation")
+end
+'''
+
+[[actionGroups.actions]]
+id = "invariance"
+label = "Invariance Under Rotation"
+desc = "How much the scores of 20 shapes change when the shapes are turned"
+models = ["vectorneurons"]
+code = '''
+using Manifolds: Rotations
+
+# The scores of 20 shapes, and of the same shapes under 10 rotations each: the largest change, against the size of
+# the scores
+sample = 1:20
+scores = first(model(x[:, :, :, sample], ps, st))
+change = 0.0
+for _ in 1:10
+    rotation = rand(Xoshiro(7), Rotations(3))
+    turned_scores = first(model(vectors(stack(rotation * clouds[:, :, s] for s in sample)), ps, st))
+    global change = max(change, maximum(abs, turned_scores .- scores))
+end
+println("Largest change of a score under rotation: ", change, ", the scores being up to ", maximum(abs, scores))
+'''
+
+[[actionGroups]]
+id = "predict"
+label = "Predict"
+
+[[actionGroups.actions]]
+id = "newviews"
+label = "Rotations of New Views"
+desc = "The rotation given for five new views, and its angle to the true one"
+models = ["pose"]
+code = '''
+using Manifolds: Rotations
+
+# Five new views of the markers, turned at random and measured with the same noise: the rotation given and its angle
+# to the true one. Replace new_rotations with your own, or new_seen with the coordinates you see
+new_rotations = stack(rand(Xoshiro(11), Rotations(3)) for _ in 1:5)
+new_seen = stack(new_rotations[:, :, k] * markers .+ {{noise}} .* randn(Xoshiro(k), 3, 12) for k in 1:5)
+given = first(model(Float32.(reshape(new_seen, 36, :)), ps, st))
+for k in 1:5
+    w = rotation_log(Float64.(given[:, :, k]))
+    println("View ", k, ": rotation of ", round(rad2deg(norm(w)), digits = 1), " degrees about ", round.(w ./ norm(w), digits = 3), "; ", round(rad2deg(rotation_angle(Float64.(given[:, :, k]), new_rotations[:, :, k])), digits = 2), " degrees from the true one")
+end
+'''
+
+[[actionGroups.actions]]
+id = "newshapes"
+label = "Kinds of New Shapes"
+desc = "The kind and its probability for eight new shapes turned at random"
+models = ["vectorneurons"]
+code = '''
+using Manifolds: Rotations
+
+# Eight new shapes, two of each kind, turned at random: the kind the network gives and its probability. Replace
+# new_clouds with your own point clouds of 64 points, 3 x 64 x shapes
+generator = Xoshiro(99)
+new_labels = repeat(1:4, inner = 2)
+new_clouds = stack(rand(generator, Rotations(3)) * shape(generator, k, n) for k in new_labels)
+scores = first(model(vectors(new_clouds), ps, st))
+probabilities = exp.(scores .- maximum(scores; dims = 1))
+probabilities = probabilities ./ sum(probabilities; dims = 1)
+for s in axes(new_clouds, 3)
+    k = argmax(probabilities[:, s])
+    println("Shape ", s, " (", kinds[new_labels[s]], "): ", kinds[k], ", probability ", round(probabilities[k, s], digits = 3))
+end
+'''
+
+[[actionGroups]]
+id = "compare"
+label = "Compare"
+
+[[actionGroups.actions]]
+id = "kabsch"
+label = "Against Kabsch With Paired Points"
+desc = "The rotation of Kabsch from paired points, beside the one found without pairs"
+models = ["alignment"]
+code = '''
+# With the points paired, the same surface points seen in the reference and the scan, the rotation of Kabsch (1976)
+# is found in one step from a singular value decomposition: the angle of each to the true rotation. The chamfer
+# distance needs no pairs
+rng_paired = Xoshiro(5)
+paired = surface(rng_paired, blobs, 300)
+paired = paired .- mean(paired; dims = 2)
+paired_scan = truth * paired .+ {{noise}} .* randn(rng_paired, 3, 300)
+F = svd(paired * transpose(paired_scan))
+kabsch = F.U * Diagonal([1, 1, sign(det(F.U * F.Vt))]) * F.Vt
+println(rpad("Kabsch, points paired", 34), round(rad2deg(rotation_angle(kabsch, transpose(truth))), digits = 2), " degrees from the true rotation")
+println(rpad("RotationLayer, points not paired", 34), round(rad2deg(rotation_angle(R, transpose(truth))), digits = 2), " degrees from the true rotation")
+'''
+
+[[actionGroups.actions]]
+id = "quaternion"
+label = "Against Quaternions"
+desc = "The same network giving a quaternion in place of six numbers, beside it"
+models = ["pose"]
+code = '''
+# The same network with four outputs, a quaternion made unit and turned into a rotation, trained as long on the same
+# loss: Zhou et al. (2019) show this representation is not continuous, and networks learn it less well
+function quaternion_rotation(q)
+    q = q ./ sqrt.(sum(abs2, q; dims = 1))
+    a, b, c, d = q[1:1, :], q[2:2, :], q[3:3, :], q[4:4, :]
+    entries = vcat(a .^ 2 .+ b .^ 2 .- c .^ 2 .- d .^ 2, 2 .* (b .* c .+ a .* d), 2 .* (b .* d .- a .* c),
+        2 .* (b .* c .- a .* d), a .^ 2 .- b .^ 2 .+ c .^ 2 .- d .^ 2, 2 .* (c .* d .+ a .* b),
+        2 .* (b .* d .+ a .* c), 2 .* (c .* d .- a .* b), a .^ 2 .- b .^ 2 .- c .^ 2 .+ d .^ 2)
+    return reshape(entries, 3, 3, :)
+end
+quaternion_model = Chain(Dense(36 => 128, tanh), Dense(128 => 4), WrappedFunction(quaternion_rotation))
+quaternion_ps, quaternion_st = Lux.setup(Xoshiro(2026), quaternion_model)
+quaternion_state = Optimisers.setup(Optimisers.Adam({{eta}}), quaternion_ps)
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(quaternion_ps)
+    Enzyme.autodiff(Reverse, loss, Active, Const(quaternion_model), Duplicated(quaternion_ps, dps), Const(quaternion_st), Const.(data)...)
+    Optimisers.update!(quaternion_state, quaternion_ps, dps)
+end
+quaternion_errors = rad2deg.(rotation_angle(first(quaternion_model(x, quaternion_ps, quaternion_st)), y))
+println(rpad("", 26), rpad("Training (degrees)", 22), "Test (degrees)")
+for (name, e) in [("Six numbers, ToRotation", errors), ("Quaternion", quaternion_errors)]
+    println(rpad(name, 26), rpad(round(mean(e[train]), digits = 2), 22), round(mean(e[test]), digits = 2))
+end
+'''
+
+[[actionGroups.actions]]
+id = "pointnet"
+label = "Against a Usual Point Network"
+desc = "A point network that does not turn with the shape, trained on the same upright shapes, beside Vector Neurons"
+models = ["vectorneurons"]
+code = '''
+# A usual point network: each point's coordinates through the same dense layers, averaged over the points, then
+# classified, trained with Adam as long on the upright shapes; it does not turn with the shape
+usual = Chain(WrappedFunction(v -> v[1, :, :, :]), Dense(3 => 3 * channels, tanh), Dense(3 * channels => 3 * channels, tanh),
+    WrappedFunction(h -> dropdims(sum(h; dims = 2) ./ size(h, 2); dims = 2)), Dense(3 * channels => 4))
+usual_ps, usual_st = Lux.setup(Xoshiro(2026), usual)
+usual_state = Optimisers.setup(Optimisers.Adam({{eta}}), usual_ps)
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(usual_ps)
+    Enzyme.autodiff(Reverse, loss, Active, Const(usual), Duplicated(usual_ps, dps), Const(usual_st), Const.(data)...)
+    Optimisers.update!(usual_state, usual_ps, dps)
+end
+usual_predicted, usual_turned = classes(usual, usual_ps, usual_st, x), classes(usual, usual_ps, usual_st, x_turned)
+println(rpad("", 18), rpad("Upright", 12), "Turned")
+for (name, upright, turned_found) in [("Vector Neurons", predicted, predicted_turned), ("Usual network", usual_predicted, usual_turned)]
+    println(rpad(name, 18), rpad(string(round(100 * mean(upright .!= labels), digits = 1), "%"), 12), round(100 * mean(turned_found .!= labels), digits = 1), "%")
+end
+println("Shares of shapes misclassified")
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "axisangle"
+label = "Axis and Angle of the Rotation"
+desc = "The rotation found as an axis and an angle, beside the true one"
+models = ["alignment"]
+code = '''
+# The rotation found as an axis and an angle, rotation_log, beside those of the inverse of the true rotation
+for (name, rotation) in [("Found", R), ("True (inverse)", transpose(truth))]
+    w = rotation_log(rotation)
+    println(rpad(name, 16), round(rad2deg(norm(w)), digits = 2), " degrees about the axis ", round.(w ./ norm(w), digits = 4))
+end
+'''
+
+[[actionGroups.actions]]
+id = "worstviews"
+label = "Views With the Largest Errors"
+desc = "The five test views the network gets least right, and how far each is turned"
+models = ["pose"]
+code = '''
+# The five test views with the largest errors, with the angle of their true rotation from the identity
+for k in test[sortperm(errors[test]; rev = true)[1:5]]
+    println("View ", k, ": ", round(errors[k], digits = 2), " degrees off; its rotation turns ", round(rad2deg(norm(rotation_log(rotations[:, :, k]))), digits = 1), " degrees")
+end
+'''
+
+[[actionGroups.actions]]
+id = "confusion"
+label = "Shapes Confused"
+desc = "The kinds given to the turned test shapes, for each true kind"
+models = ["vectorneurons"]
+code = '''
+# The kinds the network gives the turned test shapes, a row for each true kind
+println(rpad("True \\ given", 14), join(rpad.(kinds, 11)))
+for k in 1:4
+    println(rpad(kinds[k], 14), join(rpad.([count((labels .== k) .& (predicted_turned .== j)) for j in 1:4], 11)))
+end
+'''
+
+[[actionGroups.actions]]
+id = "mopt"
+label = "Optimisation on Riemannian Manifolds"
+desc = "Opens Optimisation on Riemannian Manifolds, where Manopt.jl minimises functions on the manifold of this page, the rotations"
+command = "chiara.optimise.mopt"
+code = ""
+
+[[actionGroups.actions]]
+id = "manifold"
+label = "Manifold Learning"
+desc = "Opens Manifold Learning, which finds the low-dimensional manifold data lie near: Isomap, locally linear embedding and diffusion maps"
+command = "chiara.statistics.pm.manifold"
+code = ""
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "savealigned"
+label = "Aligned Scan to a CSV File"
+desc = "The scan turned onto the reference and the rotation found, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["alignment"]
+code = '''
+using CSV
+
+# The scan turned onto the reference, a point a row, and the rotation found, in CSV files of the folder
+# reports/riemannian-networks of the Pollis Cabinet
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+file = CSV.write(joinpath(folder, "aligned-scan.csv"), (x = aligned[1, :], y = aligned[2, :], z = aligned[3, :]))
+rotation_file = CSV.write(joinpath(folder, "rotation-found.csv"), (column_1 = R[:, 1], column_2 = R[:, 2], column_3 = R[:, 3]))
+println("Saved ", size(aligned, 2), " points to ", file, " and the rotation to ", rotation_file)
+'''
+
+[[actionGroups.actions]]
+id = "saveposes"
+label = "Rotations to a CSV File"
+desc = "For each test view, the rotation given and the true one, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["pose"]
+code = '''
+using CSV
+
+# For each test view, the rotation given and the true one as axis-angle vectors (in radians), and the angle between
+# them in degrees, in a CSV file of the folder reports/riemannian-networks of the Pollis Cabinet
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+given = [rotation_log(Float64.(predicted[:, :, k])) for k in test]
+real = [rotation_log(rotations[:, :, k]) for k in test]
+table = (view = collect(test), given_x = getindex.(given, 1), given_y = getindex.(given, 2), given_z = getindex.(given, 3),
+    true_x = getindex.(real, 1), true_y = getindex.(real, 2), true_z = getindex.(real, 3), error_degrees = errors[test])
+file = CSV.write(joinpath(folder, "poses.csv"), table)
+println("Saved ", length(test), " views to ", file)
+'''
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "ABBR2023a"
+
+[[references]]
+key = "Pal2023a"
+
+[[references]]
+key = "MC2020a"
+
+[[references]]
+key = "Ber2022a"
+
+[[references]]
+separator = true
+label = "Textbooks"
+
+[[references]]
+key = "AMS2008a"
+
+[[references]]
+key = "Bou2023b"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "ZBLYL2019a"
+
+[[references]]
+key = "DLDPT...2021a"
+
+[[references]]
+key = "Kab1976a"
+
+[[references]]
+key = "BG2019a"

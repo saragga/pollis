@@ -5,6 +5,6 @@
 
 import { IScaffoldPanelData } from './model.types.js';
 
-export interface IRiemnnMetadata {
-	readonly riemnn: IScaffoldPanelData;
+export interface IRotnnMetadata {
+	readonly rotnn: IScaffoldPanelData;
 }

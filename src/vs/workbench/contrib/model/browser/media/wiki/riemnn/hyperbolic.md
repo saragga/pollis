@@ -1,6 +1,6 @@
-# Riemannian Neural Networks: Hyperbolic Embeddings and Graph Networks
+# Hyperbolic Networks: Hyperbolic Embeddings and Graph Networks
 
-How the Hyperbolic Embedding and Hyperbolic GCN tabs of Riemannian Neural Networks place nodes in hyperbolic space, and the two models of that space RiemannianNetworks.jl uses.
+How the Hyperbolic Embedding and Hyperbolic GCN tabs of Hyperbolic Networks place nodes in hyperbolic space, and the two models of that space RiemannianNetworks.jl uses.
 
 ## Why Do Trees Fit Hyperbolic Space?
 
@@ -42,4 +42,4 @@ A graph convolution transforms the features of each node and averages them over 
 
 ## See Also
 
-- [Overview](overview.md) · [Factsheet](factsheet.md) · [Networks of SPD Matrices](spd.md) · [Weights on Manifolds](optimisation.md)
+- [Overview](hyp-overview.md) · [Factsheet](hyp-factsheet.md) · [Weights on Manifolds](optimisation.md)

@@ -1,6 +1,6 @@
-# Riemannian Neural Networks: Networks of SPD Matrices
+# SPD Matrix Networks: Networks of SPD Matrices
 
-How the SPDNet and Covariance Regimes tabs of Riemannian Neural Networks treat covariance matrices: as points of the manifold of symmetric positive definite (SPD) matrices, passed through the layers of SPDNet.
+How the SPDNet and Covariance Regimes tabs of SPD Matrix Networks treat covariance matrices: as points of the manifold of symmetric positive definite (SPD) matrices, passed through the layers of SPDNet.
 
 ## Why Treat Covariance Matrices as Points of a Manifold?
 
@@ -34,4 +34,4 @@ Covariance Regimes computes, for every day, the covariance matrix of the assets'
 
 ## See Also
 
-- [Overview](overview.md) · [Factsheet](factsheet.md) · [Hyperbolic Embeddings and Graph Networks](hyperbolic.md) · [Weights on Manifolds](optimisation.md)
+- [Overview](spd-overview.md) · [Factsheet](spd-factsheet.md) · [Weights on Manifolds](optimisation.md)
