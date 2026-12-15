@@ -1,0 +1,76 @@
+# Interactive Pivot Tables Webview Configuration
+# A page in the Minimal style of the scaffold, not a panel: only its Powered by, Learn More and References.
+# `pageCommand` is the command that opens it, which a panel's contribution file would say. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/pivotTables.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Interactive Pivot Tables"
+viewType = "pollis.pivotTables"
+pageCommand = "pollis.explore.pivotTables"
+
+[[packages]]
+name = "PiTables.jl"
+github = "https://github.com/Trumpingtons/PiTables.jl"
+
+[[packages]]
+name = "PollisDatasets.jl"
+github = "https://github.com/Trumpingtons/PollisDatasets.jl"
+
+[[packages]]
+name = "Tables.jl"
+github = "https://github.com/JuliaData/Tables.jl"
+
+[[wikis]]
+name = "Overview"
+file = "pivotTables/overview.md"
+bundled = true
+description = "What Interactive Pivot Tables makes, the four examples, and how a page is made, saved and opened"
+
+[[wikis]]
+name = "Factsheet"
+file = "pivotTables/factsheet.md"
+bundled = true
+description = "The inputs, the arguments of pivot_table and save_html, the aggregators, the renderers and the files, in tables"
+
+[[wikis]]
+name = "Pivot Tables"
+file = "pivotTables/pivot-tables.md"
+bundled = true
+description = "Rows, columns and values, aggregators and totals, filters and sorting, the cube of Gray et al. (1997), and what a page holds"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Kru2018a"
+
+[[references]]
+key = "Qui2023c"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "GCBLR...1997a"
+
+[[references]]
+key = "LMSSZ...2018a"
+
+[[references]]
+separator = true
+label = "Datasets"
+
+[[references]]
+key = "HC2002a"
+
+[[references]]
+key = "GWF2014a"
+
+[[references]]
+key = "Gru1958a"
+
+[[references]]
+key = "Mun1990b"

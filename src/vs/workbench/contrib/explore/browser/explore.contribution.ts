@@ -69,6 +69,7 @@ import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
 import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
 import { ATR_BENCHMARKS_PAGE_COMMAND_ID } from './atrBenchmarksPage.js';
 import { FAMOUS_DOCUMENTS_PAGE_COMMAND_ID } from './famousDocumentsPage.js';
+import { PIVOT_TABLES_COMMAND_ID } from './pivotTablesPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { COMPARE_ATR_SYSTEMS_COMMAND_ID, COMPARE_ATR_SYSTEMS_PANEL } from '../../model/browser/commands/compareAtrSystems.command.js';
@@ -1259,6 +1260,13 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	title: localize('showExplore.dos', 'Descriptive and Online Statistics'),
 	order: 2,
 });
+
+// Interactive Pivot Tables first: a page of PiTables.jl whose pivot table is dragged and dropped in Pollis' browser
+MenuRegistry.appendMenuItem(DOSSubmenuId, {
+	group: '1_dos',
+	command: { id: PIVOT_TABLES_COMMAND_ID, title: localize('eda.pivotTables', "Interactive Pivot Tables") },
+	order: 0,
+}); // PiTables.jl + PollisDatasets.jl
 
 MenuRegistry.appendMenuItem(DOSSubmenuId, {
 	group: '1_dos',
