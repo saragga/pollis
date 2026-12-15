@@ -1,0 +1,284 @@
+# Profiling Webview Configuration
+# A Time Arrow panel of Explore > Transcription, in four steps: Seshat.jl's benchmark script copied from the package into
+# the Pollis Cabinet with the pages it reads and the models it runs, the cases chosen, each case run in a Julia process
+# of its own, and the results, each case's latest run beside an earlier one of another version of Seshat.jl.
+# `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/profiling.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Profiling"
+viewType = "pollis.profiling"
+pageCommand = "pollis.profiling"
+style = "timeArrow"
+flowchart = true
+intro = "How well and how fast `Seshat.jl` reads and trains on this computer: its benchmark, a few pages of nine scripts each fixed to a revision or a checksum, read by the models of each network family, and three recognition models fine-tuned on the same lines. Each case runs in a Julia process of its own and gives its character and word error rates, its times, the memory it allocated and at its peak, and the disk its models take. Run again after a change of `Seshat.jl`, of Julia or of the computer, to see what the change did."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+minimum = "0.1.81"
+
+[[wikis]]
+name = "Overview"
+file = "profiling/overview.md"
+bundled = true
+description = "What Profiling does, step by step, and the files it reads and writes"
+
+[[wikis]]
+name = "Factsheet"
+file = "profiling/factsheet.md"
+bundled = true
+description = "The four Julia files of the benchmark, the columns of results.csv and the folders the page uses"
+
+[[wikis]]
+name = "Pages and Cases"
+file = "profiling/pages-and-cases.md"
+bundled = true
+description = "The pages of the benchmark, where each comes from and how it is fixed, and the models each case runs on them"
+
+[[wikis]]
+name = "Reading the Measures"
+file = "profiling/measures.md"
+bundled = true
+description = "First and warm runs, peak memory, allocations and garbage collection, and how to compare two runs"
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "Kie2019a"
+
+[[references]]
+key = "CSLGZ...2025a"
+
+[[references]]
+key = "LLCCL...2023a"
+
+[[references]]
+key = "TSGBA...2024a"
+
+[[references]]
+separator = true
+label = "Datasets and Models"
+
+[[references]]
+key = "CPVCC...2024a"
+
+[[references]]
+key = "Kie2022a"
+
+[[references]]
+key = "NDL2022a"
+
+[[steps]]
+id = "script"
+part = "Data"
+title = "Script and Pages"
+intro = "The benchmark's script, copied from `Seshat.jl` into the Pollis Cabinet, and the pages and models it reads, downloaded once so that no case measures a download."
+
+[[steps.substeps]]
+id = "copy"
+title = "Benchmark Script"
+intro = "Copies the four Julia files of the benchmark from the folder `benchmark` of `Seshat.jl` into a folder of the Pollis Cabinet, with a Julia environment of its own that uses the `Seshat.jl` of this REPL, then installs that environment in a separate Julia process."
+code = '''
+using Seshat, TOML
+profiling_source = joinpath(pkgdir(Seshat), "benchmark");
+isdir(profiling_source) || error("Seshat.jl $(pkgversion(Seshat)) has no benchmark: update it to 0.1.81 or later")
+profiling_folder = mkpath(expanduser(raw"{{scriptFolder}}"));
+for file in ("Project.toml", "sources.jl", "prepare.jl", "run.jl", "report.jl")
+	cp(joinpath(profiling_source, file), joinpath(profiling_folder, file); force = true)
+end
+profiling_project = TOML.parsefile(joinpath(profiling_folder, "Project.toml"));
+profiling_project["sources"] = Dict("Seshat" => Dict("path" => pkgdir(Seshat)));  # the Seshat.jl of this REPL
+open(io -> TOML.print(io, profiling_project), joinpath(profiling_folder, "Project.toml"), "w");
+run(`$(Base.julia_cmd()) --startup-file=no --project=$profiling_folder -e "using Pkg; Pkg.resolve(); Pkg.instantiate()"`);
+println("The benchmark of Seshat.jl ", pkgversion(Seshat), " in ", profiling_folder)
+'''
+
+[[steps.substeps.inputs]]
+id = "scriptFolder"
+label = "Script Folder"
+tooltip = "The folder the benchmark's Julia files and their environment are copied to, programs/seshat-benchmark in the Pollis Cabinet. Copied again, they replace those there."
+folder = "programs/seshat-benchmark"
+default = "~/.pollis/programs/seshat-benchmark"
+
+[[steps.substeps]]
+id = "prepare"
+title = "Pages and Models"
+intro = "Downloads the pages of the benchmark from their sources, each checked against its revision or checksum, and writes each set with its lines and their authoritative transcription in `set.json`; then downloads every model the cases run. Pages and models already there are kept. Runs in a separate Julia process."
+code = '''
+profiling_data = mkpath(expanduser(raw"{{dataFolder}}"));
+run(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$profiling_folder $(joinpath(profiling_folder, "prepare.jl"))`,
+	"SESHAT_BENCHMARK_DATA" => profiling_data));
+'''
+
+[[steps.substeps.inputs]]
+id = "dataFolder"
+label = "Pages Folder"
+tooltip = "The folder of the benchmark's pages, data/seshat-benchmark in the Pollis Cabinet: a folder for each set, with its images and set.json, and the folder sources, with the files the sets are cut from. Copied whole, it serves another computer."
+folder = "data/seshat-benchmark"
+default = "~/.pollis/data/seshat-benchmark"
+
+[[steps]]
+id = "cases"
+part = "Cases"
+title = "Cases"
+intro = "The cases to run: each a set of pages and the models that read it, or a recognition model fine-tuned on the same lines. A case not ticked keeps its earlier results."
+
+[[steps.substeps]]
+id = "transcription"
+title = "Transcription Cases"
+intro = "Each page read by its models and measured against its authoritative transcription, three times after a first run that compiles the code: the first run gives the time to the first result, the median of the others the time once compiled. PaddleOCR-VL-1.6-Bangla is run once more only."
+code = '''
+profiling_cases = String[];
+{{?leipzig=yes}}push!(profiling_cases, "leipzig-catmus");
+{{?greek=yes}}push!(profiling_cases, "greek-gazette-ppocrv5");
+{{?russian=yes}}push!(profiling_cases, "russian-trocr");
+{{?chinese=yes}}push!(profiling_cases, "chinese-ppocrv6");
+{{?japanese=yes}}push!(profiling_cases, "japanese-ndlocr");
+{{?hindi=yes}}push!(profiling_cases, "hindi-ppocrv5");
+{{?bangla=yes}}push!(profiling_cases, "bangla-paddleocrvl");
+{{?arabic=yes}}push!(profiling_cases, "arabic-openiti");
+{{?layout=yes}}push!(profiling_cases, "layout-doclayoutv4");
+println(length(profiling_cases), " transcription cases: ", join(profiling_cases, ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "leipzig"
+label = "Latin Manuscript: BLLA and CATMuS Medieval"
+kind = "checkbox"
+default = "yes"
+tooltip = "Two folios of Leipzig, Universitätsbibliothek, Ms 758, transcribed by the CREMMA project: the lines found by BLLA, read by CATMuS Medieval."
+
+[[steps.substeps.inputs]]
+id = "greek"
+label = "Greek Gazette: PP-OCRv5 Greek"
+kind = "checkbox"
+default = "yes"
+tooltip = "A page of the Government Gazette of the Hellenic Republic, its lines cut from their boxes in the PDF, whose text is their authoritative transcription, read by PP-OCRv5 Greek."
+
+[[steps.substeps.inputs]]
+id = "russian"
+label = "Russian Print: ru-trocr-1700s"
+kind = "checkbox"
+default = "yes"
+tooltip = "A page of a Russian book of the 18th century, its lines as transcribed, read by ru-trocr-1700s, a TrOCR model."
+
+[[steps.substeps.inputs]]
+id = "chinese"
+label = "Chinese Gazette: PP-OCRv6 [Medium]"
+kind = "checkbox"
+default = "yes"
+tooltip = "A page of the State Council Gazette of 1990, from Chinese Wikisource, its lines found and read by PP-OCRv6 [Medium], measured on letters and digits."
+
+[[steps.substeps.inputs]]
+id = "japanese"
+label = "Japanese Book: NDLOCR-Lite"
+kind = "checkbox"
+default = "yes"
+tooltip = "A page of the National Diet Library's OCR dataset of public-domain books, its lines in columns, read by NDLOCR-Lite, measured on letters and digits."
+
+[[steps.substeps.inputs]]
+id = "hindi"
+label = "Hindi Book: BLLA and PP-OCRv5 Devanagari"
+kind = "checkbox"
+default = "yes"
+tooltip = "A page of a Hindi book from Hindi Wikisource, the lines found by BLLA, read by PP-OCRv5 Devanagari."
+
+[[steps.substeps.inputs]]
+id = "bangla"
+label = "Bangla Novel: BLLA and PaddleOCR-VL-1.6-Bangla"
+kind = "checkbox"
+default = "yes"
+tooltip = "A page of a Bangla novel from Bangla Wikisource, the lines found by BLLA, read by PaddleOCR-VL-1.6-Bangla, a vision-language model."
+
+[[steps.substeps.inputs]]
+id = "arabic"
+label = "Arabic Print: OpenITI Printed Arabic"
+kind = "checkbox"
+default = "yes"
+tooltip = "Fifty lines of Ibn al-Faqih's Kitab al-Buldan, transcribed by the Open Islamicate Texts Initiative, read by the OpenITI model of printed Arabic, from right to left."
+
+[[steps.substeps.inputs]]
+id = "layout"
+label = "Layout: PP-DocLayoutV4"
+kind = "checkbox"
+default = "yes"
+tooltip = "The regions of a page found by PP-DocLayoutV4: times and memory only, with no error rates."
+
+[[steps.substeps]]
+id = "training"
+title = "Training Cases"
+intro = "A recognition model fine-tuned for three epochs on the lines of four folios of Leipzig, Ms 758, a fifth set aside for validation, and measured on two folios it has not seen. Each takes minutes, PP-OCRv6 [Medium] the longest, and the most memory."
+code = '''
+filter!(c -> !startswith(c, "train-"), profiling_cases);
+{{?trainCatmus=yes}}push!(profiling_cases, "train-catmus");
+{{?trainPpocr=yes}}push!(profiling_cases, "train-ppocrv6");
+{{?trainPylaia=yes}}push!(profiling_cases, "train-pylaia");
+isempty(profiling_cases) && error("Tick at least one case")
+println(length(profiling_cases), " cases: ", join(profiling_cases, ", "))
+'''
+
+[[steps.substeps.inputs]]
+id = "trainCatmus"
+label = "CATMuS Medieval"
+kind = "checkbox"
+default = "no"
+tooltip = "CATMuS Medieval, a Kraken network, fine-tuned with the gradient Seshat.jl computes by hand."
+
+[[steps.substeps.inputs]]
+id = "trainPpocr"
+label = "PP-OCRv6 [Medium]"
+kind = "checkbox"
+default = "no"
+tooltip = "PP-OCRv6 [Medium], a PaddleOCR network, fine-tuned with the gradient Seshat.jl computes by hand: the largest of the three in time and memory."
+
+[[steps.substeps.inputs]]
+id = "trainPylaia"
+label = "PyLaia Himanis"
+kind = "checkbox"
+default = "no"
+tooltip = "Himanis, a PyLaia network, fine-tuned with the gradient Seshat.jl computes by hand."
+
+[[steps]]
+id = "run"
+part = "Run"
+title = "Run the Cases"
+runFirst = false
+intro = "Runs each case ticked in a Julia process of its own, on the threads given, so that its peak memory and its time to the first result are its own, and adds a row for it to `results.csv`. A case that fails is named at the end and the others still run."
+code = '''
+profiling_results = mkpath(expanduser(raw"{{resultsFolder}}"));
+run(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$profiling_folder --threads={{threads}} $(joinpath(profiling_folder, "run.jl")) $profiling_cases`,
+	"SESHAT_BENCHMARK_DATA" => profiling_data, "SESHAT_BENCHMARK_RESULTS" => profiling_results));
+'''
+
+[[steps.inputs]]
+id = "threads"
+label = "Threads"
+tooltip = "The Julia threads of each case: auto, as many as the computer's cores, or a number, to measure fewer."
+default = "auto"
+
+[[steps.inputs]]
+id = "resultsFolder"
+label = "Results Folder"
+tooltip = "The folder of results.csv, with a row for each case run, and of results.md, the table of Step 4: reports/seshat-benchmark in the Pollis Cabinet."
+folder = "reports/seshat-benchmark"
+default = "~/.pollis/reports/seshat-benchmark"
+
+[[steps]]
+id = "results"
+part = "Results"
+title = "Results"
+intro = "Writes `results.md` from `results.csv`: for each case, its latest run, and in brackets the latest run before it of another version or commit of `Seshat.jl`, so that a change shows in each measure. Runs in a separate Julia process."
+code = '''
+run(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$profiling_folder $(joinpath(profiling_folder, "report.jl"))`,
+	"SESHAT_BENCHMARK_RESULTS" => profiling_results));
+'''
+
+[[steps.views]]
+kind = "markdown"
+title = "Results"
+file = "{{resultsFolder}}/results.md"
+empty = "The table of results shows here once this step has run."

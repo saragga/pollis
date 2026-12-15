@@ -73,6 +73,7 @@ import { FAMOUS_DOCUMENTS_PAGE_COMMAND_ID } from './famousDocumentsPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { COMPARE_ATR_SYSTEMS_COMMAND_ID, COMPARE_ATR_SYSTEMS_PANEL } from '../../model/browser/commands/compareAtrSystems.command.js';
+import { PROFILING_COMMAND_ID, PROFILING_PANEL } from '../../model/browser/commands/profiling.command.js';
 import { FINE_TUNE_LAYOUT_COMMAND_ID, openFineTuneLayout } from '../../model/browser/commands/fineTuneLayout.command.js';
 import { FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, openFineTuneLayoutAnalysis } from '../../model/browser/commands/fineTuneLayoutAnalysis.command.js';
 import { openParseDocument, PARSE_DOCUMENT_COMMAND_ID } from '../../model/browser/commands/parseDocument.command.js';
@@ -151,6 +152,7 @@ CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => open
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
 CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openTranscription(accessor, inputs));
 CommandsRegistry.registerCommand(COMPARE_ATR_SYSTEMS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPARE_ATR_SYSTEMS_PANEL));
+CommandsRegistry.registerCommand(PROFILING_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PROFILING_PANEL));
 CommandsRegistry.registerCommand(FINE_TUNE_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTune(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneLayoutAnalysis(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneLayout(accessor, inputs));
@@ -1034,9 +1036,6 @@ const CONNSubmenuId = new MenuId('menubarCONNSubmenu');
 // Define a new submenu ID for "Data Visualization"
 const DVSubmenuId = new MenuId('menubarDVSubmenu');
 
-// Define a new submenu ID for "Descriptive and Online Statistics"
-const DOSSubmenuId = new MenuId('menubarDOSSubmenu');
-
 // Define a new submenu ID for "Anomalies and Novelties"
 const ANSubmenuId = new MenuId('menubarANSubmenu');
 
@@ -1064,7 +1063,8 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 // model trained further on pages with their regions (the Time Arrow panel fineTuneLayoutAnalysis.toml), a line
 // detection model trained further on pages with their lines and regions (the Time Arrow panel fineTuneLayout.toml), a
 // reading model trained further on transcribed pages (the Time Arrow panel fineTune.toml), and a language model of
-// characters made or fine-tuned from texts (the Time Arrow panel fineTuneCharacterModel.toml); and the models on this computer
+// characters made or fine-tuned from texts (the Time Arrow panel fineTuneCharacterModel.toml); Seshat.jl's benchmark
+// run on this computer, case by case (the Time Arrow panel profiling.toml); and the models on this computer
 // (atrModelsPage.ts), the corpora models of automatic transcription are trained and tested on (trainingCorporaPage.ts) and
 // the benchmarks they are scored on, with their leaderboards (atrBenchmarksPage.ts), and famous documents to transcribe,
 // with what those models read on them (famousDocumentsPage.ts)
@@ -1077,8 +1077,8 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	order: 7,
 });
 
-// Three groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model
-// first, then the line detection model, in the order the Transcribe a Document panel runs them; and the catalogues, the models first, then the corpora and benchmarks they are
+// Four groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model
+// first, then the line detection model, in the order the Transcribe a Document panel runs them; Seshat.jl's benchmark run on this computer; and the catalogues, the models first, then the corpora and benchmarks they are
 // trained and scored on
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcribe',
@@ -1123,25 +1123,31 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '3_browse',
+	group: '3_profiling',
+	command: { id: PROFILING_COMMAND_ID, title: localize('showExplore.profiling', "Profiling...") },
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '4_browse',
 	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse Scripts and ATR Models...") },
 	order: 1,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '3_browse',
+	group: '4_browse',
 	command: { id: TRAINING_CORPORA_PAGE_COMMAND_ID, title: localize('showExplore.trainingCorpora', "Browse Training Corpora...") },
 	order: 2,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '3_browse',
+	group: '4_browse',
 	command: { id: ATR_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.atrBenchmarks', "Browse ATR Benchmarks...") },
 	order: 3,
 });
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
-	group: '3_browse',
+	group: '4_browse',
 	command: { id: FAMOUS_DOCUMENTS_PAGE_COMMAND_ID, title: localize('showExplore.famousDocuments', "Browse Famous Documents...") },
 	order: 4,
 });
@@ -1249,6 +1255,8 @@ MenuRegistry.appendMenuItem(AlertsSubmenuId, {
 	order: 2,
 });
 
+// Looking at the data: Visualise, Interactive Pivot Tables, a panel of PiTables.jl whose pivot table is dragged and
+// dropped in Pollis' browser, Descriptive Statistics and Online Statistics
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '3_explore',
 	submenu: DVSubmenuId,
@@ -1258,54 +1266,46 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '3_explore',
-	submenu: DOSSubmenuId,
-	title: localize('showExplore.dos', 'Descriptive and Online Statistics'),
-	order: 2,
-});
-
-// Interactive Pivot Tables first: a page of PiTables.jl whose pivot table is dragged and dropped in Pollis' browser
-MenuRegistry.appendMenuItem(DOSSubmenuId, {
-	group: '1_dos',
 	command: { id: PIVOT_TABLES_ID, title: localize('eda.pivotTables', "Interactive Pivot Tables") },
-	order: 0,
-}); // PiTables.jl + PollisDatasets.jl
-
-MenuRegistry.appendMenuItem(DOSSubmenuId, {
-	group: '1_dos',
-	command: { id: DSTATS_ID, title: localize('eda.ds', 'Descriptive Statistics') },
-	order: 1,
-}); // StatsBase.jl + FreqTables.jl + Statistics.jl
-
-MenuRegistry.appendMenuItem(DOSSubmenuId, {
-	group: '1_dos',
-	command: { id: OA_ID, title: localize('eda.oa', 'Online Statistics') },
 	order: 2,
-}); // OnlineStats.jl
+}); // PiTables.jl + PollisDatasets.jl
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '3_explore',
+	command: { id: DSTATS_ID, title: localize('eda.ds', 'Descriptive Statistics') },
+	order: 3,
+}); // StatsBase.jl + FreqTables.jl + Statistics.jl
+
+MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
+	group: '3_explore',
+	command: { id: OA_ID, title: localize('eda.oa', 'Online Statistics') },
+	order: 4,
+}); // OnlineStats.jl
+
+// Checking and repairing the data, after a separator: anomalies and novelties found, then the gaps filled
+MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
+	group: '4_explore',
 	submenu: ANSubmenuId,
 	title: localize('showExplore.an', 'Detect Anomalies'),
-	order: 3,
+	order: 1,
 }); // OutlierDetection.jl
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
-	group: '3_explore',
+	group: '4_explore',
 	command: { id: NOVD_ID, title: localize('showExplore.novd', 'Detect Novelties') },
-	order: 3.5,
+	order: 2,
 }); // LIBSVM.jl + OnlineStats.jl + ChangePointDetection.jl
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
-	group: '3_explore',
+	group: '4_explore',
 	command: { id: HMD_ID, title: localize('showExplore.hmd', 'Handle Missing Data') },
-	order: 4,
+	order: 3,
 }); // Impute.jl
 
-
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
-	group: '3_explore',
+	group: '4_explore',
 	command: { id: IDAT_ID, title: localize('eda.interpolation', 'Interpolate Data') },
-	order: 5,
+	order: 4,
 }); // Interpolations.jl + Dierckx.jl
 
 // ===================================================

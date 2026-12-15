@@ -13717,6 +13717,58 @@
 			"open_access": true
 		},
 		{
+			"key": "CSLGZ...2025a",
+			"type": "misc",
+			"title": "PaddleOCR 3.0 Technical Report",
+			"authors": [
+				"Cui, Cheng",
+				"Sun, Ting",
+				"Lin, Manhui",
+				"Gao, Tingquan",
+				"Zhang, Yubo",
+				"Liu, Jiaxuan",
+				"Wang, Xueqing",
+				"Zhang, Zelun",
+				"Zhou, Changda",
+				"Liu, Hongen",
+				"Zhang, Yue",
+				"Lv, Wenyu",
+				"Huang, Kui",
+				"Zhang, Yichao",
+				"Zhang, Jing",
+				"Zhang, Jun",
+				"Liu, Yi",
+				"Yu, Dianhai",
+				"Ma, Yanjun"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2025,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2507.05595",
+			"openalex": "W4416060568",
+			"url": "https://arxiv.org/abs/2507.05595",
+			"oa_url": "https://arxiv.org/pdf/2507.05595",
+			"abstract": "This technical report introduces PaddleOCR 3.0, an Apache-licensed open-source toolkit for OCR and document parsing. To address the growing demand for document understanding in the era of large language models, PaddleOCR 3.0 presents three major solutions: (1) PP-OCRv5 for multilingual text recognition, (2) PP-StructureV3 for hierarchical document parsing, and (3) PP-ChatOCRv4 for key information extraction. Compared to mainstream vision-language models (VLMs), these models with fewer than 100 million parameters achieve competitive accuracy and efficiency, rivaling billion-parameter VLMs. In addition to offering a high-quality OCR model library, PaddleOCR 3.0 provides efficient tools for training, inference, and deployment, supports heterogeneous hardware acceleration, and enables developers to easily build intelligent document applications.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"optical character recognition",
+				"document parsing",
+				"multilingual text recognition",
+				"hierarchical document structure",
+				"key information extraction",
+				"vision-language models",
+				"efficient models",
+				"document understanding",
+				"PaddleOCR"
+			],
+			"keywords_source": "openalex",
+			"source": "datacite",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "CSRBB2023a",
 			"type": "article",
 			"title": "Plots.jl – A User Extendable Plotting API for the Julia Programming Language",
@@ -18374,6 +18426,24 @@
 			"open_access": true
 		},
 		{
+			"key": "EADC2026a",
+			"type": "misc",
+			"title": "Reactant.jl: Optimize Julia Functions With MLIR and XLA for High-Performance Execution on CPU, GPU, TPU and more",
+			"authors": [
+				"EnzymeAD Contributors"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/EnzymeAD/Reactant.jl",
+			"abstract": "Optimize Julia Functions With MLIR and XLA for High-Performance Execution on CPU, GPU, TPU and more.",
+			"abstract_source": "github",
+			"source": "manual",
+			"retrieved": "2026-12-14",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "EC2009a",
 			"type": "misc",
 			"title": "Commission Regulation (EC) No 976/2009 of 19 October 2009 implementing Directive 2007/2/EC of the European Parliament and of the Council as regards the Network Services",
@@ -23023,6 +23093,35 @@
 			"open_access": true
 		},
 		{
+			"key": "GCBLR...1997a",
+			"type": "article",
+			"title": "Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals",
+			"authors": [
+				"Gray, Jim",
+				"Chaudhuri, Surajit",
+				"Bosworth, Adam",
+				"Layman, Andrew",
+				"Reichart, Don",
+				"Venkatrao, Murali",
+				"Pellow, Frank",
+				"Pirahesh, Hamid"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1997,
+			"journal": "Data Mining and Knowledge Discovery",
+			"volume": "1",
+			"number": "1",
+			"pages": "29-53",
+			"doi": "10.1023/A:1009726021843",
+			"abstract": "Data analysis applications typically aggregate data across many dimensions looking for anomalies or unusual patterns. The SQL aggregate functions and the GROUP BY operator produce zero-dimensional or one-dimensional aggregates. Applications need the N-dimensional generalization of these operators. This paper defines that operator, called the data cube or simply cube. The cube operator generalizes the histogram, cross-tabulation, roll-up, drill-down, and sub-total constructs found in most report writers. The novelty is that cubes are relations. Consequently, the cube operator can be imbedded in more complex non-procedural data analysis programs. The cube operator treats each of the N aggregation attributes as a dimension of N-space. The aggregate of a particular set of attribute values is a point in this space. The set of points forms an N-dimensional cube. Super-aggregates are computed by aggregating the N-cube to lower dimensional spaces. This paper (1) explains the cube and roll-up operators, (2) shows how they fit in SQL, (3) explains how users can define new aggregate functions for cubes, and (4) discusses efficient techniques to compute the cube. Many of these features are being added to the SQL Standard.",
+			"abstract_source": "semanticscholar",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "GCG2021a",
 			"type": "article",
 			"title": "COSMO: A Conic Operator Splitting Method for Convex Conic Problems",
@@ -25626,6 +25725,30 @@
 			"open_access": true
 		},
 		{
+			"key": "GWF2014a",
+			"type": "article",
+			"title": "Ecological Sexual Dimorphism and Environmental Variability within a Community of Antarctic Penguins (Genus Pygoscelis)",
+			"authors": [
+				"Gorman, Kristen B.",
+				"Williams, Tony D.",
+				"Fraser, William R."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"journal": "PLoS ONE",
+			"volume": "9",
+			"number": "3",
+			"pages": "e90081",
+			"doi": "10.1371/journal.pone.0090081",
+			"abstract": "BACKGROUND: Sexual segregation in vertebrate foraging niche is often associated with sexual size dimorphism (SSD), i.e., ecological sexual dimorphism. Although foraging behavior of male and female seabirds can vary markedly, differences in isotopic (carbon, δ13C and nitrogen, δ15N) foraging niche are generally more pronounced within sexually dimorphic species and during phases when competition for food is greater. We examined ecological sexual dimorphism among sympatric nesting Pygoscelis penguins asking whether environmental variability is associated with differences in male and female pre-breeding foraging niche. We predicted that all Pygoscelis species would forage sex-specifically, and that higher quality winter habitat, i.e., higher or lower sea ice coverage for a given species, would be associated with a more similar foraging niche among the sexes. RESULTS: P2/P8 primers reliably amplified DNA of all species. On average, male Pygoscelis penguins are structurally larger than female conspecifics. However, chinstrap penguins were more sexually dimorphic in culmen and flipper features than Adélie and gentoo penguins. Adélies and gentoos were more sexually dimorphic in body mass than chinstraps. Only male and female chinstraps and gentoos occupied separate δ15N foraging niches. Strong year effects in δ15N signatures were documented for all three species, however, only for Adélies, did yearly variation in δ15N signatures tightly correlate with winter sea ice conditions. There was no evidence that variation in sex-specific foraging niche interacted with yearly winter habitat quality. CONCLUSION: Chinstraps were most sexually size dimorphic followed by gentoos and Adélies. Pre-breeding sex-specific foraging niche was associated with overall SSD indices across species; male chinstrap and gentoo penguins were enriched in δ15N relative to females. Our results highlight previously unknown trophic pathways that link Pygoscelis penguins with variation in Southern Ocean sea ice suggesting that each sex within a species should respond similarly in pre-breeding trophic foraging to changes in future winter habitat.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "GXG2018a",
 			"type": "inproceedings",
 			"title": "Turing: A Language for Flexible Probabilistic Inference",
@@ -27121,6 +27244,22 @@
 			"checked": false,
 			"open_access": false,
 			"series": "Advances in Spatial Science"
+		},
+		{
+			"key": "Gru1958a",
+			"type": "phdthesis",
+			"title": "The Determinants of Corporate Investment",
+			"authors": [
+				"Grunfeld, Yehuda"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1958,
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": false,
+			"open_access": false,
+			"school": "University of Chicago"
 		},
 		{
 			"key": "Gru1996a",
@@ -34154,6 +34293,24 @@
 			"open_access": true
 		},
 		{
+			"key": "JWASMC2026a",
+			"type": "misc",
+			"title": "WasmCodegen.jl: A Julia to WebAssembly GC compiler that works like juliac --trim",
+			"authors": [
+				"JuliaWASM Contributors"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/JuliaWASM/WasmCodegen.jl",
+			"abstract": "A Julia to WebAssembly GC compiler that works like juliac --trim, serializing Julia objects into the module",
+			"abstract_source": "github",
+			"source": "manual",
+			"retrieved": "2026-12-14",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "JWLSS...2024a",
 			"type": "article",
 			"title": "Accelerated and Interpretable Oblique Random Survival Forests",
@@ -34192,6 +34349,109 @@
 			"retrieved": "2026-11-20",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "JYPPA...2017a",
+			"type": "inproceedings",
+			"title": "In-Datacenter Performance Analysis of a Tensor Processing Unit",
+			"authors": [
+				"Jouppi, Norman P.",
+				"Young, Cliff",
+				"Patil, Nishant",
+				"Patterson, David",
+				"Agrawal, Gaurav",
+				"Bajwa, Raminder",
+				"Bates, Sarah",
+				"Bhatia, Suresh",
+				"Boden, Nan",
+				"Borchers, Al",
+				"Boyle, Rick",
+				"Cantin, Pierre-luc",
+				"Chao, Clifford",
+				"Clark, Chris",
+				"Coriell, Jeremy",
+				"Daley, Mike",
+				"Dau, Matt",
+				"Dean, Jeffrey",
+				"Gelb, Ben",
+				"Ghaemmaghami, Tara Vazir",
+				"Gottipati, Rajendra",
+				"Gulland, William",
+				"Hagmann, Robert",
+				"Ho, C. Richard",
+				"Hogberg, Doug",
+				"Hu, John",
+				"Hundt, Robert",
+				"Hurt, Dan",
+				"Ibarz, Julian",
+				"Jaffey, Aaron",
+				"Jaworski, Alek",
+				"Kaplan, Alexander",
+				"Khaitan, Harshit",
+				"Killebrew, Daniel",
+				"Koch, Andy",
+				"Kumar, Naveen",
+				"Lacy, Steve",
+				"Laudon, James",
+				"Law, James",
+				"Le, Diemthu",
+				"Leary, Chris",
+				"Liu, Zhuyuan",
+				"Lucke, Kyle",
+				"Lundin, Alan",
+				"MacKean, Gordon",
+				"Maggiore, Adriana",
+				"Mahony, Maire",
+				"Miller, Kieran",
+				"Nagarajan, Rahul",
+				"Narayanaswami, Ravi",
+				"Ni, Ray",
+				"Nix, Kathy",
+				"Norrie, Thomas",
+				"Omernick, Mark",
+				"Penukonda, Narayana",
+				"Phelps, Andy",
+				"Ross, Jonathan",
+				"Ross, Matt",
+				"Salek, Amir",
+				"Samadiani, Emad",
+				"Severn, Chris",
+				"Sizikov, Gregory",
+				"Snelham, Matthew",
+				"Souter, Jed",
+				"Steinberg, Dan",
+				"Swing, Andy",
+				"Tan, Mercedes",
+				"Thorson, Gregory",
+				"Tian, Bo",
+				"Toma, Horia",
+				"Tuttle, Erick",
+				"Vasudevan, Vijay",
+				"Walter, Richard",
+				"Wang, Walter",
+				"Wilcox, Eric",
+				"Yoon, Doe Hyun"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"booktitle": "Proceedings of the 44th Annual International Symposium on Computer Architecture",
+			"pages": "1-12",
+			"doi": "10.1145/3079856.3080246",
+			"arxiv": "1704.04760",
+			"url": "https://doi.org/10.1145/3079856.3080246",
+			"abstract": "Many architects believe that major improvements in cost-energy-performance must now come from domain-specific hardware. This paper evaluates a custom ASIC---called a Tensor Processing Unit (TPU)---deployed in datacenters since 2015 that accelerates the inference phase of neural networks (NN). The heart of the TPU is a 65,536 8-bit MAC matrix multiply unit that offers a peak throughput of 92 TeraOps/second (TOPS) and a large (28 MiB) software-managed on-chip memory. The TPU's deterministic execution model is a better match to the 99th-percentile response-time requirement of our NN applications than are the time-varying optimizations of CPUs and GPUs (caches, out-of-order execution, multithreading, multiprocessing, prefetching, ...) that help average throughput more than guaranteed latency. The lack of such features helps explain why, despite having myriad MACs and a big memory, the TPU is relatively small and low power. We compare the TPU to a server-class Intel Haswell CPU and an Nvidia K80 GPU, which are contemporaries deployed in the same datacenters. Our workload, written in the high-level TensorFlow framework, uses production NN applications (MLPs, CNNs, and LSTMs) that represent 95% of our datacenters' NN inference demand. Despite low utilization for some applications, the TPU is on average about 15X - 30X faster than its contemporary GPU or CPU, with TOPS/Watt about 30X - 80X higher. Moreover, using the GPU's GDDR5 memory in the TPU would triple achieved TOPS and raise TOPS/Watt to nearly 70X the GPU and 200X the CPU.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"cs.AR",
+				"cs.LG",
+				"cs.NE"
+			],
+			"keywords_source": "arxiv",
+			"source": "crossref",
+			"retrieved": "2026-12-14",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "JYWYP...2023a",
@@ -38064,6 +38324,24 @@
 			"open_access": true
 		},
 		{
+			"key": "Kru2018a",
+			"type": "misc",
+			"title": "PivotTable.js: Open-source Javascript Pivot Table (aka Pivot Grid, Pivot Chart, Cross-Tab) implementation with drag'n'drop",
+			"authors": [
+				"Kruchten, Nicolas"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"url": "https://github.com/nicolaskruchten/pivottable",
+			"abstract": "Open-source Javascript Pivot Table (aka Pivot Grid, Pivot Chart, Cross-Tab) implementation with drag'n'drop.",
+			"abstract_source": "github",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Kue2015a",
 			"type": "book",
 			"title": "Continuation of bifurcations for dynamical systems",
@@ -38459,6 +38737,42 @@
 			"retrieved": "2026-11-19",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "LABCD...2021a",
+			"type": "inproceedings",
+			"title": "MLIR: Scaling Compiler Infrastructure for Domain Specific Computation",
+			"authors": [
+				"Lattner, Chris",
+				"Amini, Mehdi",
+				"Bondhugula, Uday",
+				"Cohen, Albert",
+				"Davis, Andy",
+				"Pienaar, Jacques",
+				"Riddle, River",
+				"Shpeisman, Tatiana",
+				"Vasilache, Nicolas",
+				"Zinenko, Oleksandr"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"booktitle": "2021 IEEE/ACM International Symposium on Code Generation and Optimization (CGO)",
+			"pages": "2-14",
+			"doi": "10.1109/CGO51591.2021.9370308",
+			"arxiv": "2002.11054",
+			"url": "https://doi.org/10.1109/CGO51591.2021.9370308",
+			"abstract": "This work presents MLIR, a novel approach to building reusable and extensible compiler infrastructure. MLIR aims to address software fragmentation, improve compilation for heterogeneous hardware, significantly reduce the cost of building domain specific compilers, and aid in connecting existing compilers together. MLIR facilitates the design and implementation of code generators, translators and optimizers at different levels of abstraction and also across application domains, hardware targets and execution environments. The contribution of this work includes (1) discussion of MLIR as a research artifact, built for extension and evolution, and identifying the challenges and opportunities posed by this novel design point in design, semantics, optimization specification, system, and engineering. (2) evaluation of MLIR as a generalized infrastructure that reduces the cost of building compilers-describing diverse use-cases to show research and educational opportunities for future programming languages, compilers, execution environments, and computer architecture. The paper also presents the rationale for MLIR, its original design principles, structures and semantics.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"cs.PL",
+				"cs.LG"
+			],
+			"keywords_source": "arxiv",
+			"source": "crossref",
+			"retrieved": "2026-12-14",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "LAKDL...2019a",
@@ -39939,6 +40253,52 @@
 			"source": "manual",
 			"retrieved": "2026-10-31",
 			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "LMBHP...2014a",
+			"type": "inproceedings",
+			"title": "Microsoft COCO: Common Objects in Context",
+			"authors": [
+				"Lin, Tsung-Yi",
+				"Maire, Michael",
+				"Belongie, Serge",
+				"Hays, James",
+				"Perona, Pietro",
+				"Ramanan, Deva",
+				"Dollár, Piotr",
+				"Zitnick, C. Lawrence"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"booktitle": "Computer Vision – ECCV 2014",
+			"publisher": "Springer International Publishing",
+			"volume": "8693",
+			"pages": "740--755",
+			"issn": "0302-9743",
+			"doi": "10.1007/978-3-319-10602-1_48",
+			"arxiv": "1405.0312",
+			"openalex": "W1861492603",
+			"url": "https://doi.org/10.1007/978-3-319-10602-1_48",
+			"oa_url": "https://link.springer.com/content/pdf/10.1007%2F978-3-319-10602-1_48.pdf",
+			"abstract": "We present a new dataset with the goal of advancing the state-of-the-art in object recognition by placing the question of object recognition in the context of the broader question of scene understanding. This is achieved by gathering images of complex everyday scenes containing common objects in their natural context. Objects are labeled using per-instance segmentations to aid in precise object localization. Our dataset contains photos of 91 objects types that would be easily recognizable by a 4 year old. With a total of 2.5 million labeled instances in 328k images, the creation of our dataset drew upon extensive crowd worker involvement via novel user interfaces for category detection, instance spotting and instance segmentation. We present a detailed statistical analysis of the dataset in comparison to PASCAL, ImageNet, and SUN. Finally, we provide baseline performance analysis for bounding box and segmentation detection results using a Deformable Parts Model.",
+			"abstract_source": "datacite",
+			"keywords": [
+				"COCO dataset",
+				"object recognition",
+				"scene understanding",
+				"instance segmentation",
+				"crowdsourced annotation",
+				"deformable part models",
+				"bounding box detection",
+				"everyday scenes",
+				"dataset evaluation"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-13",
+			"checked": false,
 			"open_access": true
 		},
 		{
@@ -41712,6 +42072,39 @@
 			"keywords_source": "openalex",
 			"source": "datacite",
 			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "LZKJ2021a",
+			"type": "misc",
+			"title": "Gaussian Bounding Boxes and Probabilistic Intersection-over-Union for Object Detection",
+			"authors": [
+				"Llerena, Jeffri M.",
+				"Zeni, Luis Felipe",
+				"Kristen, Lucas N.",
+				"Jung, Claudio"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2106.06072",
+			"arxiv": "2106.06072",
+			"openalex": "W4390660421",
+			"url": "https://arxiv.org/abs/2106.06072",
+			"oa_url": "https://arxiv.org/pdf/2106.06072",
+			"abstract": "Most object detection methods use bounding boxes to encode and represent the object shape and location. In this work, we explore a fuzzy representation of object regions using Gaussian distributions, which provides an implicit binary representation as (potentially rotated) ellipses. We also present a similarity measure for the Gaussian distributions based on the Hellinger Distance, which can be viewed as a Probabilistic Intersection-over-Union (ProbIoU). Our experimental results show that the proposed Gaussian representations are closer to annotated segmentation masks in publicly available datasets, and that loss functions based on ProbIoU can be successfully used to regress the parameters of the Gaussian representation. Furthermore, we present a simple mapping scheme from traditional (or rotated) bounding boxes to Gaussian representations, allowing the proposed ProbIoU-based losses to be seamlessly integrated into any object detector.",
+			"abstract_source": "datacite",
+			"keywords": [
+				"oriented object detection",
+				"oriented bounding boxes",
+				"Hellinger distance",
+				"object detection evaluation"
+			],
+			"keywords_source": "openalex",
+			"source": "datacite",
+			"retrieved": "2026-12-13",
 			"checked": false,
 			"open_access": true
 		},
@@ -50448,6 +50841,24 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": false
+		},
+		{
+			"key": "OXLAC2026a",
+			"type": "misc",
+			"title": "XLA: A machine learning compiler for GPUs, CPUs, and ML accelerators",
+			"authors": [
+				"OpenXLA Contributors"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/openxla/xla",
+			"abstract": "A machine learning compiler for GPUs, CPUs, and ML accelerators",
+			"abstract_source": "github",
+			"source": "manual",
+			"retrieved": "2026-12-14",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "Oeh2024a",
@@ -59623,6 +60034,42 @@
 			"retrieved": "2026-11-20",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "SMPHS...2022a",
+			"type": "misc",
+			"title": "Global Pointer: Novel Efficient Span-based Approach for Named Entity Recognition",
+			"authors": [
+				"Su, Jianlin",
+				"Murtadha, Ahmed",
+				"Pan, Shengfeng",
+				"Hou, Jing",
+				"Sun, Jun",
+				"Huang, Wanwei",
+				"Wen, Bo",
+				"Liu, Yunfeng"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"publisher": "arXiv",
+			"doi": "10.48550/arXiv.2208.03054",
+			"arxiv": "2208.03054",
+			"openalex": "W4300166660",
+			"url": "https://arxiv.org/abs/2208.03054",
+			"oa_url": "https://arxiv.org/pdf/2208.03054",
+			"abstract": "Named entity recognition (NER) task aims at identifying entities from a piece of text that belong to predefined semantic types such as person, location, organization, etc. The state-of-the-art solutions for flat entities NER commonly suffer from capturing the fine-grained semantic information in underlying texts. The existing span-based approaches overcome this limitation, but the computation time is still a concern. In this work, we propose a novel span-based NER framework, namely Global Pointer (GP), that leverages the relative positions through a multiplicative attention mechanism. The ultimate goal is to enable a global view that considers the beginning and the end positions to predict the entity. To this end, we design two modules to identify the head and the tail of a given entity to enable the inconsistency between the training and inference processes. Moreover, we introduce a novel classification loss function to address the imbalance label problem. In terms of parameters, we introduce a simple but effective approximate method to reduce the training parameters. We extensively evaluate GP on various benchmark datasets. Our extensive experiments demonstrate that GP can outperform the existing solution. Moreover, the experimental results show the efficacy of the introduced loss function compared to softmax and entropy alternatives.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"named entity recognition",
+				"label imbalance",
+				"parameter reduction"
+			],
+			"keywords_source": "openalex",
+			"source": "datacite",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "SMR2013a",
@@ -71158,6 +71605,42 @@
 			"open_access": true
 		},
 		{
+			"key": "ZWDS2021a",
+			"type": "inproceedings",
+			"title": "VarifocalNet: An IoU-aware Dense Object Detector",
+			"authors": [
+				"Zhang, Haoyang",
+				"Wang, Ying",
+				"Dayoub, Feras",
+				"Sunderhauf, Niko"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"booktitle": "2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+			"publisher": "IEEE",
+			"pages": "8510--8519",
+			"doi": "10.1109/CVPR46437.2021.00841",
+			"arxiv": "2008.13367",
+			"openalex": "W3172087149",
+			"url": "https://doi.org/10.1109/CVPR46437.2021.00841",
+			"oa_url": "https://arxiv.org/pdf/2008.13367",
+			"abstract": "Accurately ranking the vast number of candidate detections is crucial for dense object detectors to achieve high performance. Prior work uses the classification score or a combination of classification and predicted localization scores to rank candidates. However, neither option results in a reliable ranking, thus degrading detection performance. In this paper, we propose to learn an Iou-Aware Classification Score (IACS) as a joint representation of object presence confidence and localization accuracy. We show that dense object detectors can achieve a more accurate ranking of candidate detections based on the IACS. We design a new loss function, named Varifocal Loss, to train a dense object detector to predict the IACS, and propose a new star-shaped bounding box feature representation for IACS prediction and bounding box refinement. Combining these two new components and a bounding box refinement branch, we build an IoU-aware dense object detector based on the FCOS+ATSS architecture, that we call VarifocalNet or VFNet for short. Extensive experiments on MS COCO show that our VFNet consistently surpasses the strong baseline by ~2.0 AP with different backbones. Our best model VFNet-X-1200 with Res2Net-101-DCN achieves a single-model single-scale AP of 55.1 on COCO test-dev, which is state-of-the-art among various object detectors. Code is available at: https://github.com/hyz-xmaster/VarifocalNet.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"dense object detection",
+				"candidate ranking",
+				"varifocal loss",
+				"bounding box refinement",
+				"FCOS"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-13",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "ZWLZD...2026a",
 			"type": "misc",
 			"title": "PP-OCRv6: From 1.5M to 34.5M Parameters, Surpassing Billion-Scale VLMs on OCR Tasks",
@@ -74599,6 +75082,12 @@
 			"count": 1119,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "CSLGZ...2025a",
+			"count": 517,
+			"source": "openalex",
+			"date": "2026-12-13"
 		},
 		{
 			"key": "CSS2016a",
@@ -80775,6 +81264,12 @@
 			"date": "2026-10-31"
 		},
 		{
+			"key": "LMBHP...2014a",
+			"count": 61300,
+			"source": "openalex",
+			"date": "2026-12-13"
+		},
+		{
 			"key": "LMCZS...2026a",
 			"count": 17,
 			"source": "openalex",
@@ -81163,6 +81658,12 @@
 			"count": 1431,
 			"source": "openalex",
 			"date": "2026-12-09"
+		},
+		{
+			"key": "LZKJ2021a",
+			"count": 158,
+			"source": "openalex",
+			"date": "2026-12-13"
 		},
 		{
 			"key": "LaL1986a",
@@ -85089,6 +85590,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "SMPHS...2022a",
+			"count": 238,
+			"source": "openalex",
+			"date": "2026-12-13"
+		},
+		{
 			"key": "SN2012a",
 			"count": 435,
 			"source": "crossref",
@@ -87825,6 +88332,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "ZWDS2021a",
+			"count": 1671,
+			"source": "openalex",
+			"date": "2026-12-13"
+		},
+		{
 			"key": "ZWLZD...2026a",
 			"count": 26,
 			"source": "openalex",
@@ -88693,6 +89206,25 @@
 			]
 		},
 		{
+			"id": "compileXla",
+			"title": "Compile Julia to MLIR and XLA",
+			"description": "Fractal Images · Network Training · Heat Equation · Attention Block",
+			"commands": [
+				"pollis.compilation.mlirXla"
+			],
+			"keys": [
+				"EADC2026a",
+				"OXLAC2026a",
+				"Pal2023a",
+				"LABCD...2021a",
+				"MC2020a",
+				"JYPPA...2017a",
+				"VSPUJ...2017a",
+				"Man1980a",
+				"Ric1911a"
+			]
+		},
+		{
 			"id": "convergenceOrder",
 			"title": "Check a Convergence Order",
 			"description": "ODE Solver · SDE Strong Order · SDE Weak Order",
@@ -89320,6 +89852,26 @@
 				"Kie2020a",
 				"LH2019a",
 				"Kuh1955a"
+			]
+		},
+		{
+			"id": "fineTuneLayoutAnalysis",
+			"title": "Fine-Tune a Layout Analysis Model",
+			"commands": [
+				"pollis.fineTuneLayoutAnalysis"
+			],
+			"keys": [
+				"CLZWZ...2026a",
+				"LMBHP...2014a",
+				"CPVCC...2024a",
+				"ZLXWW...2024a",
+				"ZSLLW...2021a",
+				"Kuh1955a",
+				"ZWDS2021a",
+				"LZKJ2021a",
+				"SMPHS...2022a",
+				"LH2019a",
+				"OQZZZ...2025a"
 			]
 		},
 		{
@@ -91030,6 +91582,23 @@
 			]
 		},
 		{
+			"id": "pivotTables",
+			"title": "Interactive Pivot Tables",
+			"commands": [
+				"pollis.explore.pivotTables"
+			],
+			"keys": [
+				"Kru2018a",
+				"Qui2023c",
+				"GCBLR...1997a",
+				"LMSSZ...2018a",
+				"HC2002a",
+				"GWF2014a",
+				"Gru1958a",
+				"Mun1990b"
+			]
+		},
+		{
 			"id": "ppl",
 			"title": "Sampling-Based Bayesian Inference",
 			"description": "Gaussian · Linear Regression · Logistic Regression · Hierarchical",
@@ -91056,6 +91625,22 @@
 			"keys": [
 				"GKM1982a",
 				"Gre2016a"
+			]
+		},
+		{
+			"id": "profiling",
+			"title": "Profiling",
+			"commands": [
+				"pollis.profiling"
+			],
+			"keys": [
+				"Kie2019a",
+				"CSLGZ...2025a",
+				"LLCCL...2023a",
+				"TSGBA...2024a",
+				"CPVCC...2024a",
+				"Kie2022a",
+				"NDL2022a"
 			]
 		},
 		{
@@ -91772,6 +92357,7 @@
 				"BA2022a",
 				"LZHZW...2022a",
 				"ZWLZD...2026a",
+				"CSLGZ...2025a",
 				"LWYCB2020a",
 				"CLZWZ...2026a",
 				"Smi2007a",
@@ -91969,7 +92555,7 @@
 				"pollis.compilation.webAssembly"
 			],
 			"keys": [
-				"Sho2026b",
+				"JWASMC2026a",
 				"KN2023a",
 				"HRSTH...2017a",
 				"LA2004a",

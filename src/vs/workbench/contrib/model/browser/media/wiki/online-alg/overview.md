@@ -1,6 +1,6 @@
 # Online Statistics
 
-The Online Statistics panel computes statistics of a data stream in a single pass. Each observation updates the estimates and can then be discarded, so the memory the estimates need does not grow with the length of the stream. The panel runs on `OnlineStats.jl`, described by [Day and Zhou (2020)](#ref-DZ2020a), and its menu item is Explore > Descriptive and Online Statistics > Online Statistics.
+The Online Statistics panel computes statistics of a data stream in a single pass. Each observation updates the estimates and can then be discarded, so the memory the estimates need does not grow with the length of the stream. The panel runs on `OnlineStats.jl`, described by [Day and Zhou (2020)](#ref-DZ2020a), and its menu item is Explore > Online Statistics.
 
 ## What online statistics are for
 

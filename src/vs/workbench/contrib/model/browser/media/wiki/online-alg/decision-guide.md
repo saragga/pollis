@@ -37,7 +37,7 @@ All tabs but **Correlation** read the same **Data stream**, so one pass can feed
 
 ## When to use the Descriptive Statistics panel instead
 
-When the whole sample fits in memory and will not grow, the Descriptive Statistics panel gives exact quantiles and frequency tables of the sample, with no approximation, and correlations by Spearman as well as Pearson. The Online Statistics panel is the choice when observations keep arriving, when the sample is too large to hold, or when recent observations should count more than old ones. The two panels sit together under Explore > Descriptive and Online Statistics.
+When the whole sample fits in memory and will not grow, the Descriptive Statistics panel gives exact quantiles and frequency tables of the sample, with no approximation, and correlations by Spearman as well as Pearson. The Online Statistics panel is the choice when observations keep arriving, when the sample is too large to hold, or when recent observations should count more than old ones. The two panels sit together in the Explore menu, below Visualise and Interactive Pivot Tables.
 
 ## References
 

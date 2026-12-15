@@ -43,7 +43,6 @@
 			"menubarCompileGaloreMenu",
 			"menubarCopulaSubmenu",
 			"menubarCorrectnessMenu",
-			"menubarDOSSubmenu",
 			"menubarDVSubmenu",
 			"menubarDatabasesLabMenu",
 			"menubarDistSubmenu",
@@ -9295,6 +9294,20 @@
 			"packages": [
 				"StatProfilerHTML.jl"
 			]
+		},
+		{
+			"id": "profiling",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.profiling",
+					"menuTitles": [
+						"Profiling..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "src/vs/workbench/contrib/model/browser/webviews/profiling.template.ts does not call buildScaffoldHtml"
 		},
 		{
 			"id": "propertyCheck",
