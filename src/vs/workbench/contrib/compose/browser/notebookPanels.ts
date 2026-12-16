@@ -26,6 +26,7 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IScaffoldPanel, openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
 import { colabNotebook } from '../../model/browser/common/colabNotebook.js';
 import { INotebookPanel, IJupyterNotebook, isPanelLanguage, notebookLanguage, notebookToPanel } from '../../model/browser/common/notebookPanel.js';
+import { isPlutoNotebook, plutoNotebook } from '../../model/browser/common/plutoNotebook.js';
 import { parseToml, tomlToPanelData } from '../../model/browser/common/tomlPanelData.js';
 import { buildScaffoldHtml } from '../../model/browser/webviews/scaffoldParts.js';
 import { getNotebookEditorFromEditorPane } from '../../notebook/browser/notebookBrowser.js';
@@ -167,7 +168,8 @@ registerAction2(class extends Action2 {
 	}
 });
 
-// Compose > New Panels > Import a Notebook as a Panel...: the panel of a notebook file, as Jupyter, Colab and VS Code save it
+// Compose > New Panels > Import a Notebook as a Panel...: the panel of a notebook file, as Jupyter, Colab and VS Code save
+// it (.ipynb), or of a Pluto notebook (.jl)
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
@@ -183,15 +185,29 @@ registerAction2(class extends Action2 {
 			canSelectFiles: true,
 			canSelectFolders: false,
 			canSelectMany: false,
-			filters: [{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] }],
+			filters: [
+				{ name: localize('notebookPanels.allNotebooks', "Jupyter and Pluto Notebooks"), extensions: ['ipynb', 'jl'] },
+				{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] },
+				{ name: localize('notebookPanels.plutoNotebooks', "Pluto Notebooks"), extensions: ['jl'] },
+			],
 		});
 		const file = picked?.[0];
 		if (!file) {
 			return;
 		}
+		const text = (await services.fileService.readFile(file)).value.toString();
+		if (/\.jl$/i.test(file.path)) {
+			if (!isPlutoNotebook(text)) {
+				services.notificationService.info(localize('notebookPanels.notPluto', "{0} is a Julia file, not a Pluto notebook: Pluto notebooks start with the line ### A Pluto.jl notebook ###.", basename(file)));
+				return;
+			}
+			const pluto = plutoNotebook(text);
+			await saveAndOpenPanel(services, notebookToPanel(pluto.notebook, basename(file), { packages: pluto.packages, labels: pluto.labels, notes: pluto.notes }), file);
+			return;
+		}
 		let notebook: IJupyterNotebook;
 		try {
-			notebook = JSON.parse((await services.fileService.readFile(file)).value.toString());
+			notebook = JSON.parse(text);
 		} catch {
 			services.notificationService.error(localize('notebookPanels.unreadable', "{0} cannot be read as a Jupyter notebook.", basename(file)));
 			return;

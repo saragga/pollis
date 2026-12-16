@@ -176,6 +176,18 @@ function numberInputHtml(input: IModelInput): string {
 	return `<div class="slider-input"><input type="range" id="in-${input.id}"${bounds} value="${value}" data-default="${value}"><output class="slider-value" for="in-${input.id}">${value}</output></div>`;
 }
 
+/**
+ * A `multiple` input: a tick box for each of its choices, over a hidden field that holds the values of those ticked,
+ * joined by `, `, so that the input is read as any other; `default` lists those ticked first, the same way.
+ */
+function multipleInputHtml(input: IModelInput): string {
+	const ticked = (input.default ?? '').split(/,\s*/).filter(value => value);
+	const options = (input.options ?? []).filter(option => !option.disabled);
+	const value = options.filter(option => ticked.includes(option.value)).map(option => option.value).join(', ');
+	return `<div class="multiple-input"><input type="hidden" id="in-${input.id}" value="${htmlEsc(value)}">${options.map(option =>
+		`<label class="checkbox-option"><input type="checkbox" data-value="${htmlEsc(option.value)}"${ticked.includes(option.value) ? ' checked' : ''}><span class="checkbox-label">${namesLabelHtml(option.label)}</span></label>`).join('')}</div>`;
+}
+
 /** The ids of the inputs that `radio` inputs show beside one of their choices. */
 function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
 	return new Set(inputs.flatMap(input => input.kind === 'radio' ? (input.options ?? []).flatMap(o => o.input ? [o.input] : []) : []));
@@ -205,6 +217,10 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		? radioGroupHtml(input, inputs, previewBeside)
 		: input.kind === 'slider' || input.kind === 'number'
 		? numberInputHtml(input)
+		: input.kind === 'multiple'
+		? multipleInputHtml(input)
+		: input.kind === 'date' || input.kind === 'time' || input.kind === 'color'
+		? `<input type="${input.kind}" id="in-${input.id}" class="form-input ${input.kind}-input" value="${htmlEsc(input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}">`
 		: isConnectionInput(input)
 		? connectionInputHtml(input)
 		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}"${input.remember ? ' data-remember' : ''}>`;

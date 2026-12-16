@@ -100,6 +100,8 @@ function formField(input: IModelInput, form: 'raw' | 'string' | 'boolean'): stri
 			const values = (input.options ?? []).filter(option => !option.disabled).map(option => form === 'string' ? quoted(option.value) : option.value);
 			return values.length ? `[${values.join(', ')}]` : undefined;
 		}
+		case 'date':
+			return form === 'string' ? '{type:"date"}' : undefined;
 		case undefined:
 		case 'text':
 			return form === 'string' ? '{type:"string"}' : '{type:"raw"}';

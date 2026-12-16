@@ -56,7 +56,7 @@ export function isPanelLanguage(language: string | undefined): boolean {
 type NotebookBlock =
 	| { readonly kind: 'heading'; readonly level: number; readonly text: string }
 	| { readonly kind: 'text'; readonly text: string }
-	| { readonly kind: 'code'; readonly code: string; readonly title?: string; readonly markdown?: string; readonly cell: number };
+	| { readonly kind: 'code'; readonly code: string; readonly title?: string; readonly markdown?: string };
 
 function cellSource(cell: IJupyterCell): string {
 	return (Array.isArray(cell.source) ? cell.source.join('') : typeof cell.source === 'string' ? cell.source : '').replace(/\r\n/g, '\n');
@@ -94,7 +94,7 @@ function markdownBlocks(source: string): NotebookBlock[] {
  * A code cell: its code, its title from Colab's `#@title`, and the text of its `#@markdown` lines, the text of its step;
  * the lines of IPython's magics (`%`) and shell (`!`) are left out, and counted in `dropped`.
  */
-function codeBlocks(source: string, cell: number, dropped: { count: number }): NotebookBlock[] {
+function codeBlocks(source: string, dropped: { count: number }): NotebookBlock[] {
 	let title: string | undefined;
 	const markdown: string[] = [];
 	const code: string[] = [];
@@ -113,7 +113,7 @@ function codeBlocks(source: string, cell: number, dropped: { count: number }): N
 	}
 	const text = markdown.join('\n').trim();
 	const joined = code.join('\n').replace(/^\s*\n|\s+$/g, '');
-	return joined || title || text ? [{ kind: 'code', code: joined, cell, ...(title ? { title } : {}), ...(text ? { markdown: text } : {}) }] : [];
+	return joined || title || text ? [{ kind: 'code', code: joined, ...(title ? { title } : {}), ...(text ? { markdown: text } : {}) }] : [];
 }
 
 /**
@@ -170,8 +170,10 @@ function firstComment(code: string): string | undefined {
 interface IPanelInput {
 	readonly id: string;
 	readonly label: string;
-	readonly kind?: 'select' | 'radio' | 'checkbox' | 'slider' | 'number';
+	readonly kind?: 'select' | 'radio' | 'checkbox' | 'slider' | 'number' | 'textarea' | 'multiple' | 'date' | 'time' | 'color';
 	readonly default?: string;
+	/** Of a file input: the extensions of the files it takes, `*` for any. */
+	readonly fileTypes?: readonly string[];
 	readonly min?: number;
 	readonly max?: number;
 	readonly increment?: number;
@@ -217,7 +219,7 @@ function splitTopLevel(text: string, separator = ','): string[] {
 /** The text of a string literal, or undefined when `source` is not one. */
 function stringLiteral(source: string): string | undefined {
 	const literal = /^(?<quote>"|')(?<text>.*)\k<quote>$/s.exec(source.trim());
-	return literal?.groups ? literal.groups.text.replace(/\\(?<character>["'\\$])/g, '$<character>') : undefined;
+	return literal?.groups ? literal.groups.text.replace(/\\(?<character>["'\\$nt])/g, (_, character: string) => character === 'n' ? '\n' : character === 't' ? '\t' : character) : undefined;
 }
 
 /** A number written as Julia or Python writes it, or undefined. */
@@ -293,28 +295,154 @@ class InputIds {
 }
 
 /** The lines of code that give a variable the value of its input: a string's in quotes, a tick box's as true or false. */
-function valueLines(indent: string, name: string, id: string, form: 'raw' | 'string' | 'boolean'): string[] {
-	if (form === 'boolean') {
-		return [`{{?${id}=yes}}${indent}${name} = true`, `{{?${id}=no}}${indent}${name} = false`];
+function valueLines(indent: string, name: string, id: string, form: ValueForm): string[] {
+	const value = `{{${id}}}`;
+	switch (form) {
+		case 'boolean':
+			return [`{{?${id}=yes}}${indent}${name} = true`, `{{?${id}=no}}${indent}${name} = false`];
+		case 'string':
+			return [`${indent}${name} = "${value}"`];
+		// A text of several lines: the panel writes its value one line for each of its lines, here inside a raw string
+		case 'lines':
+			return [`${indent}${name} = chomp(raw"""`, value, `""")`];
+		case 'list':
+			return [`${indent}${name} = [${value}]`];
+		case 'date':
+		case 'datetime':
+		case 'time':
+			return [`${indent}using Dates`, `${indent}${name} = ${form === 'date' ? 'Date' : form === 'datetime' ? 'DateTime' : 'Time'}("${value}")`];
+		case 'colorant':
+			return [`${indent}${name} = parse(Colorant, "${value}")`];
+		// A file, as PlutoUI's FilePicker gives it: its name, its bytes and its type
+		case 'file':
+			return [`${indent}${name} = let path = expanduser(raw"${value}")`, `${indent}\tDict("name" => basename(path), "data" => read(path), "type" => "")`, `${indent}end`];
+		default:
+			return [`${indent}${name} = ${value}`];
 	}
-	return [form === 'string' ? `${indent}${name} = "{{${id}}}"` : `${indent}${name} = {{${id}}}`];
-}
-
-/** An input made from a widget of `@bind` or a field of `#@param`, and the lines of code that replace the line. */
-interface IReadInput {
-	readonly input: IPanelInput;
-	readonly lines: string[];
 }
 
 /**
- * `@bind name Widget(...)`, with PlutoUI's widgets: Slider and NumberField of a range or a vector, TextField, Select,
- * Radio and CheckBox. Another widget is left as code, undefined.
+ * How a line gives a variable its input's value: as it is (`raw`), in quotes, as true or false, as a text of several
+ * lines, as a vector of the values ticked, as a date, a date and time or a time of Julia's Dates, as a colour of
+ * Colors.jl, or as a file read as PlutoUI's FilePicker gives it.
+ */
+type ValueForm = 'raw' | 'string' | 'boolean' | 'lines' | 'list' | 'date' | 'datetime' | 'time' | 'colorant' | 'file';
+
+/** An input made from a widget of `@bind` or a field of `#@param`, and the lines of code that replace the line. */
+interface IReadInput {
+	/** The input; none for a widget that only makes its cell run again, whose first value the line gives. */
+	readonly input?: IPanelInput;
+	readonly lines: string[];
+	/** Packages the lines need, beside those the code loads. */
+	readonly packages?: readonly string[];
+}
+
+/** File extensions by the media types PlutoUI's FilePicker accepts (`MIME"image/*"()`): any file for a type not listed. */
+const MEDIA_TYPES: Readonly<Record<string, readonly string[]>> = {
+	'image/*': ['png', 'jpg', 'jpeg', 'gif', 'webp', 'tif', 'tiff', 'bmp', 'svg'],
+	'image/png': ['png'],
+	'image/jpeg': ['jpg', 'jpeg'],
+	'image/svg+xml': ['svg'],
+	'text/*': ['txt', 'csv', 'tsv', 'md', 'json', 'toml'],
+	'text/plain': ['txt'],
+	'text/csv': ['csv'],
+	'application/json': ['json'],
+	'application/pdf': ['pdf'],
+	'audio/*': ['wav', 'mp3', 'ogg', 'flac'],
+	'video/*': ['mp4', 'webm', 'mov'],
+};
+
+/** The extensions of the files a FilePicker takes, from the media types and extensions it lists; `*` when it lists none or one not known. */
+function filePickerTypes(source: string): string[] {
+	const accepted = [...source.matchAll(/MIME(?:"(?<literal>[^"]+)"\(\)|\("(?<called>[^"]+)"\))|"(?<extension>\.\w+)"/g)];
+	if (!accepted.length) {
+		return ['*'];
+	}
+	const types = accepted.flatMap(match => match.groups!.extension ? [match.groups!.extension.slice(1).toLowerCase()] : MEDIA_TYPES[match.groups!.literal ?? match.groups!.called] ?? ['*']);
+	return types.includes('*') ? ['*'] : [...new Set(types)];
+}
+
+/** A date written as Julia writes it, `Date(2026, 12, 16)`, as `2026-12-16`; a time, `Time(14, 30)`, as `14:30`. */
+function dateLiteral(source: string | undefined, time: boolean): string | undefined {
+	const parts = /^(?:Dates\.)?(?:Date|DateTime|Time)\((?<parts>[\d,\s]+)\)$/.exec(source?.trim() ?? '')?.groups?.parts.split(',').map(part => part.trim().padStart(2, '0'));
+	if (!parts) {
+		return stringLiteral(source ?? '');
+	}
+	return time ? `${parts[0]}:${parts[1] ?? '00'}` : `${parts[0].padStart(4, '0')}-${parts[1] ?? '01'}-${parts[2] ?? '01'}`;
+}
+
+/**
+ * `@bind name Widget(...)`, with PlutoUI's widgets: Slider, NumberField and Scrubbable of a range or a vector, a value
+ * or a list of choices; TextField of one line or several, and PasswordField; Select, Radio, MultiSelect and
+ * MultiCheckBox; CheckBox; DateField, DatePicker, TimeField and TimePicker; ColorStringPicker and ColorPicker;
+ * FilePicker; and the widget inside `confirm`. Button, LabelButton, CounterButton and Clock, which only make their cell
+ * run again, as Run does in a panel, give their first value. Another widget is left as code, undefined.
  */
 function bindInput(indent: string, name: string, widget: string, args: string, ids: InputIds): IReadInput | undefined {
 	const { positional, keywords } = callArguments(args);
 	const first = positional[0] ?? '';
 	const defaultSource = keywords.get('default');
 	const label = inputLabel(name);
+	// confirm(widget): the widget, whose step runs only when Run is pressed
+	if (widget === 'confirm') {
+		const inner = /^(?:PlutoUI\.)?(?<widget>[A-Za-z]\w*)\((?<args>.*)\)$/s.exec(first.trim());
+		return inner?.groups ? bindInput(indent, name, inner.groups.widget, inner.groups.args, ids) : undefined;
+	}
+	// The widgets that make their cell run again: their first value, the label of a button, a count of 0 or a tick of 1
+	if (widget === 'Button' || widget === 'LabelButton') {
+		return { lines: [`${indent}${name} = ${first ? first : '"Click"'}`] };
+	}
+	if (widget === 'CounterButton') {
+		return { lines: [`${indent}${name} = 0`] };
+	}
+	if (widget === 'Clock') {
+		return { lines: [`${indent}${name} = 1`] };
+	}
+	if (widget === 'Scrubbable') {
+		const range = rangeLiteral(first);
+		const initial = numberLiteral(defaultSource ?? '') ?? (range ? range.min : numberLiteral(first));
+		const choices = range ? undefined : vectorChoices(first);
+		if (choices) {
+			const id = ids.take(name);
+			return { input: { id, label, kind: 'select', options: choices.options, default: choices.options[0]?.value }, lines: valueLines(indent, name, id, choices.strings ? 'string' : 'raw') };
+		}
+		if (initial === undefined) {
+			return undefined;
+		}
+		const id = ids.take(name);
+		return { input: { id, label, kind: 'number', ...(range ?? {}), default: String(initial) }, lines: valueLines(indent, name, id, 'raw') };
+	}
+	if (widget === 'MultiSelect' || widget === 'MultiCheckBox') {
+		const choices = vectorChoices(first);
+		if (!choices) {
+			return undefined;
+		}
+		// Each value as Julia writes it, a string in its quotes, so that the values ticked are the elements of a vector
+		const julia = (value: string) => choices.strings ? `"${value.replace(/[\\"$]/g, '\\$&')}"` : value;
+		const ticked = vectorChoices(defaultSource ?? '')?.options.map(option => julia(option.value)) ?? [];
+		const id = ids.take(name);
+		return { input: { id, label, kind: 'multiple', options: choices.options.map(option => ({ value: julia(option.value), label: option.label })), default: ticked.join(', ') }, lines: valueLines(indent, name, id, 'list') };
+	}
+	if (widget === 'DateField' || widget === 'DatePicker') {
+		const id = ids.take(name);
+		const initial = dateLiteral(defaultSource, false) ?? new Date().toISOString().slice(0, 10);
+		return { input: { id, label, kind: 'date', default: initial }, lines: valueLines(indent, name, id, widget === 'DateField' ? 'datetime' : 'date') };
+	}
+	if (widget === 'TimeField' || widget === 'TimePicker') {
+		const id = ids.take(name);
+		return { input: { id, label, kind: 'time', default: dateLiteral(defaultSource, true) ?? '12:00' }, lines: valueLines(indent, name, id, 'time') };
+	}
+	if (widget === 'ColorStringPicker' || widget === 'ColorPicker') {
+		const id = ids.take(name);
+		const initial = stringLiteral(defaultSource ?? '') ?? '#000000';
+		return widget === 'ColorPicker'
+			? { input: { id, label, kind: 'color', default: initial }, lines: valueLines(indent, name, id, 'colorant'), packages: ['Colors'] }
+			: { input: { id, label, kind: 'color', default: initial }, lines: valueLines(indent, name, id, 'string') };
+	}
+	if (widget === 'FilePicker') {
+		const id = ids.take(name);
+		return { input: { id, label, fileTypes: filePickerTypes(args) }, lines: valueLines(indent, name, id, 'file') };
+	}
 	if (widget === 'Slider' || widget === 'NumberField') {
 		const range = rangeLiteral(first);
 		if (range) {
@@ -338,9 +466,14 @@ function bindInput(indent: string, name: string, widget: string, args: string, i
 		const initial = defaultSource !== undefined ? stringLiteral(defaultSource) ?? defaultSource : choices.options[0]?.value;
 		return { input: { id, label, kind: widget === 'Select' ? 'select' : 'radio', options: choices.options, ...(initial !== undefined ? { default: initial } : {}) }, lines: valueLines(indent, name, id, choices.strings ? 'string' : 'raw') };
 	}
-	if (widget === 'TextField') {
+	if (widget === 'TextField' || widget === 'PasswordField') {
 		const id = ids.take(name);
 		const initial = defaultSource !== undefined ? stringLiteral(defaultSource) ?? '' : '';
+		// TextField((columns, rows)) of more than one row: a text area, its lines kept
+		const rows = /^\(\s*\d+\s*,\s*(?<rows>\d+)\s*\)$/.exec(first.trim())?.groups?.rows;
+		if (widget === 'TextField' && rows && Number(rows) > 1) {
+			return { input: { id, label, kind: 'textarea', ...(initial ? { default: initial } : {}) }, lines: valueLines(indent, name, id, 'lines') };
+		}
 		return { input: { id, label, ...(initial ? { default: initial } : {}) }, lines: valueLines(indent, name, id, 'string') };
 	}
 	if (widget === 'CheckBox') {
@@ -378,7 +511,10 @@ function paramInput(indent: string, name: string, value: string, spec: string, i
 	if (type === 'boolean') {
 		return { input: { id, label, kind: 'checkbox', default: /^true$/i.test(value.trim()) ? 'yes' : 'no' }, lines: valueLines(indent, name, id, 'boolean') };
 	}
-	if (type === 'string' || type === 'date' || (choices && asString !== undefined)) {
+	if (type === 'date') {
+		return { input: { id, label, kind: 'date', ...(asString ? { default: asString } : {}) }, lines: valueLines(indent, name, id, 'string') };
+	}
+	if (type === 'string' || (choices && asString !== undefined)) {
 		return { input: { id, label, ...(asString ?? value ? { default: asString ?? value } : {}) }, lines: valueLines(indent, name, id, 'string') };
 	}
 	return { input: { id, label, default: value }, lines: valueLines(indent, name, id, 'raw') };
@@ -467,9 +603,10 @@ function installLine(line: string, packages: Packages): boolean {
 /**
  * The code of a step as the panel runs it: lines that install packages left out, the widget packages taken out of
  * `using` lines, and each `@bind` and `#@param` line made into the line that reads its input. The step's inputs are
- * added to `inputs`, what is left as it was to `notes`.
+ * added to `inputs`, the variables of widgets left as code to `unbound`, and those of buttons and clocks, given their
+ * first value, to `triggers`.
  */
-function panelCode(code: string, ids: InputIds, packages: Packages, inputs: IPanelInput[], notes: string[]): string {
+function panelCode(code: string, ids: InputIds, packages: Packages, labels: ReadonlyMap<string, string>, inputs: IPanelInput[], unbound: string[], triggers: string[]): string {
 	const lines: string[] = [];
 	for (const line of code.split('\n')) {
 		if (installLine(line, packages)) {
@@ -479,18 +616,29 @@ function panelCode(code: string, ids: InputIds, packages: Packages, inputs: IPan
 		if (bind?.groups) {
 			const read = bindInput(bind.groups.indent, bind.groups.name, bind.groups.widget, bind.groups.args, ids);
 			if (read) {
-				inputs.push(read.input);
+				if (read.input) {
+					const label = labels.get(bind.groups.name);
+					inputs.push(label ? { ...read.input, label } : read.input);
+				} else {
+					triggers.push(bind.groups.name);
+				}
+				read.packages?.forEach(name => packages.add(name));
 				lines.push(...read.lines);
 			} else {
-				notes.push(localize('notebookPanel.bindLeft', "`@bind {0} {1}(...)` is left as code: the panel has no input of that kind. Replace it with a value.", bind.groups.name, bind.groups.widget));
+				unbound.push(bind.groups.name);
 				lines.push(line);
 			}
 			continue;
 		}
+		// A widget of HTML, or bound in an expression: left as code
+		const bound = /@bind\s+(?<name>\S+)/.exec(line);
+		if (bound?.groups) {
+			unbound.push(bound.groups.name);
+		}
 		const param = /^(?<indent>\s*)(?<name>[A-Za-z_]\w*)\s*=\s*(?<value>.*?)\s*#\s*@param\b\s*(?<spec>.*)$/.exec(line);
 		if (param?.groups) {
 			const read = paramInput(param.groups.indent, param.groups.name, param.groups.value, param.groups.spec, ids);
-			inputs.push(read.input);
+			inputs.push(read.input!);
 			lines.push(...read.lines);
 			continue;
 		}
@@ -503,7 +651,9 @@ function panelCode(code: string, ids: InputIds, packages: Packages, inputs: IPan
 		}
 		lines.push(line);
 	}
-	return lines.join('\n').replace(/^\s*\n|\s+$/g, '').replace(/\n{3,}/g, '\n\n');
+	// A line loading a package that the step's code already loads above it, as `using Dates` for each date, is left out
+	const kept = lines.filter((line, index) => !/^\s*using \w+$/.test(line) || lines.findIndex(other => other.trim() === line.trim()) === index);
+	return kept.join('\n').replace(/^\s*\n|\s+$/g, '').replace(/\n{3,}/g, '\n\n');
 }
 
 // ── References ──────────────────────────────────────────────────────────────────────────────
@@ -563,6 +713,7 @@ function inputToml(input: IPanelInput, table: string): string[] {
 		...(input.max !== undefined ? tomlNumber('max', input.max) : []),
 		...(input.increment !== undefined ? tomlNumber('increment', input.increment) : []),
 		...(input.default !== undefined ? tomlString('default', input.default) : []),
+		...(input.fileTypes ? [`fileTypes = [${input.fileTypes.map(type => `"${type}"`).join(', ')}]`] : []),
 		...(input.options ?? []).flatMap(option => ['', `[[${table}.options]]`, ...tomlString('value', option.value), ...tomlString('label', option.label)]),
 	];
 }
@@ -601,20 +752,22 @@ function panelId(title: string): string {
  * it the panel's introduction. Of the headings after it, those of the title's level are parts, those of the next level
  * steps, and those of the level after that sub-steps; deeper headings stay in the text. When the notebook has no heading
  * but its title, its headings of the title's level are steps, or else each code cell, titled by Colab's `#@title` or its
- * first comment. A heading References ends the steps: the works listed under it are the panel's references.
+ * first comment. A heading References ends the steps: the works listed under it are the panel's references. A Pluto
+ * notebook, read by plutoNotebook.ts, gives `from` the packages of its environment, the labels of its widgets and what
+ * was left out of it.
  */
-export function notebookToPanel(notebook: IJupyterNotebook, fileName: string): INotebookPanel {
-	const notes: string[] = [];
+export function notebookToPanel(notebook: IJupyterNotebook, fileName: string, from: { readonly packages?: readonly string[]; readonly labels?: ReadonlyMap<string, string>; readonly notes?: readonly string[] } = {}): INotebookPanel {
+	const notes: string[] = [...from.notes ?? []];
 	const dropped = { count: 0 };
-	const blocks = (notebook.cells ?? []).flatMap((cell, index): NotebookBlock[] =>
+	const blocks = (notebook.cells ?? []).flatMap((cell): NotebookBlock[] =>
 		cell.cell_type === 'markdown' ? markdownBlocks(cellSource(cell))
-			: cell.cell_type === 'code' ? codeBlocks(cellSource(cell), index + 1, dropped)
+			: cell.cell_type === 'code' ? codeBlocks(cellSource(cell), dropped)
 				: []);
 
 	// The levels of the headings: the title's, the steps', the sub-steps'
 	const headings = blocks.filter((block): block is Extract<NotebookBlock, { kind: 'heading' }> => block.kind === 'heading');
 	const titleHeading = headings[0];
-	const title = titleHeading?.text || fileName.replace(/\.ipynb$/i, '');
+	const title = titleHeading?.text || fileName.replace(/\.(?:ipynb|jl)$/i, '');
 	const titleLevel = titleHeading?.level ?? 0;
 	const deeper = [...new Set(headings.slice(1).filter(heading => !REFERENCES_HEADING.test(heading.text)).map(heading => heading.level).filter(level => level > titleLevel))].sort((a, b) => a - b);
 	const stepLevel = deeper[0] ?? (headings.length > 1 ? titleLevel : undefined);
@@ -687,7 +840,7 @@ export function notebookToPanel(notebook: IJupyterNotebook, fileName: string): I
 		}
 		if (cellSteps) {
 			if (block.title || !step || !titledCells) {
-				startStep(block.title ?? firstComment(block.code) ?? localize('notebookPanel.cell', "Cell {0}", block.cell));
+				startStep(block.title ?? firstComment(block.code) ?? localize('notebookPanel.step', "Step {0}", steps.length + 1));
 			}
 		} else if (!step) {
 			// Code before the first step, or between a part's heading and its first step
@@ -709,9 +862,13 @@ export function notebookToPanel(notebook: IJupyterNotebook, fileName: string): I
 	// The code of each step read for its inputs and packages
 	const ids = new InputIds();
 	const packages = new Packages();
+	// The packages of a Pluto notebook's own environment, before those its code loads
+	from.packages?.forEach(name => packages.add(name));
+	const unbound: string[] = [];
+	const triggers: string[] = [];
 	const made = (gathered: IGatheredStep): IPanelStep => {
 		const inputs: IPanelInput[] = [];
-		const code = panelCode(gathered.codes.join('\n\n'), ids, packages, inputs, notes);
+		const code = panelCode(gathered.codes.join('\n\n'), ids, packages, from.labels ?? new Map(), inputs, unbound, triggers);
 		return {
 			title: gathered.title,
 			...(gathered.part ? { part: gathered.part } : {}),
@@ -722,6 +879,18 @@ export function notebookToPanel(notebook: IJupyterNotebook, fileName: string): I
 		};
 	};
 	const panelSteps = steps.map(made).filter((panelStep, index) => !steps[index].made || panelStep.code || panelStep.intro || panelStep.inputs.length);
+	if (unbound.length) {
+		const names = [...new Set(unbound)].map(name => `\`${name}\``);
+		notes.push(names.length === 1
+			? localize('notebookPanel.bindLeft', "The widget bound to {0} is left as code: the panel has no input of its kind. Replace it with a value.", names[0])
+			: localize('notebookPanel.bindsLeft', "The widgets bound to {0} and {1} are left as code: the panel has no inputs of their kinds. Replace them with values.", names.slice(0, -1).join(', '), names[names.length - 1]));
+	}
+	if (triggers.length) {
+		const names = [...new Set(triggers)].map(name => `\`${name}\``);
+		notes.push(names.length === 1
+			? localize('notebookPanel.trigger', "{0}, a button or a clock in the notebook, is given its first value: in the panel, Run runs the step again.", names[0])
+			: localize('notebookPanel.triggers', "{0} and {1}, buttons or clocks in the notebook, are given their first values: in the panel, Run runs the step again.", names.slice(0, -1).join(', '), names[names.length - 1]));
+	}
 	const references = referenceItems.map(reference).filter((work): work is IPanelReference => !!work);
 	if (references.length < referenceItems.length) {
 		const left = referenceItems.length - references.length;

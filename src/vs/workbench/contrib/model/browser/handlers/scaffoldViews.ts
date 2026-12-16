@@ -45,6 +45,11 @@ const SUPPLEMENT = 'vs/workbench/contrib/model/browser/media/fonts/PollisMedieva
  * the input, and each view's file read and watched, drawn on the page image it names as soon as the REPL writes it.
  */
 
+/** Whether a file input takes the file: one of its types, or any file when its types include `*`. */
+function takesType(input: IModelInput, file: URI): boolean {
+	return !!input.fileTypes?.some(type => type === '*' || type === extname(file).slice(1).toLowerCase());
+}
+
 /** Messages of the file inputs and views. */
 export type StepFilesMessage =
 	| { command: 'takeFile'; input: string; value: string }
@@ -301,7 +306,7 @@ export function createStepFilesWiring(
 		const children = (await fileService.resolve(folder)).children ?? [];
 		return children
 			.filter(child => !child.isDirectory && !child.name.startsWith('.') && !child.name.toLowerCase().endsWith('.transcription.xml')
-				&& !!input.fileTypes?.includes(extname(child.resource).slice(1).toLowerCase()))
+				&& takesType(input, child.resource))
 			.sort((a, b) => comparePageNames(a.name, b.name))
 			.map(child => child.resource);
 	};
@@ -320,7 +325,7 @@ export function createStepFilesWiring(
 			return;
 		}
 		const pagesByDefault = !!input.downloadNames?.length && !!byDefault && isEqual(file, byDefault);
-		if (!pagesByDefault && !await fileService.exists(file) && !input.fileTypes?.includes(extname(file).slice(1).toLowerCase())) {
+		if (!pagesByDefault && !await fileService.exists(file) && !takesType(input, file)) {
 			post({ error: localize('scaffoldViews.wrongType', "{0} is not one of the files this field takes: {1}.", basename(file), input.fileTypes?.map(type => `.${type}`).join(', ') ?? '') });
 			return;
 		}
@@ -365,7 +370,7 @@ export function createStepFilesWiring(
 			});
 			return;
 		}
-		if (!input.fileTypes?.includes(extname(file).slice(1).toLowerCase())) {
+		if (!takesType(input, file)) {
 			post({ error: localize('scaffoldViews.wrongType', "{0} is not one of the files this field takes: {1}.", basename(file), input.fileTypes?.map(type => `.${type}`).join(', ') ?? '') });
 			return;
 		}

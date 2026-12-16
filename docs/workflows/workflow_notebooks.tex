@@ -1,0 +1,470 @@
+% Pollis drill-down: Notebooks, how a notebook becomes a Time Arrow panel and a panel a notebook: Jupyter notebooks,
+% the notebooks of Pollis's own editor, Google Colab notebooks and Pluto notebooks; the conventions the import reads
+% (headings, @bind, #@param), the packages, where the panel goes, Open as Notebook and Export > Colab Notebook
+% (16 December 2026). For readers who write notebooks and want panels of them, and for whoever maintains Pollis.
+% Compile with: tectonic workflow_notebooks.tex
+\input{workflow_style}
+
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{listings}
+
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Notebooks}
+\fancyfoot[R]{\footnotesize\color{soft}\thepage}
+
+\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
+\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\parskip}{4pt}
+
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
+  backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
+  framexleftmargin=6pt, aboveskip=4pt, belowskip=4pt, upquote=true, tabsize=2}
+
+\usepackage{xurl}
+\newcommand{\file}[1]{{\small\nolinkurl{#1}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\ui}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\workflowhead[Drill-Down]{Notebooks}
+  {Panels from notebooks, and notebooks from panels}
+  {A Julia notebook made into a Time Arrow panel, its headings the steps and its widgets the inputs; a panel opened
+   as a notebook; and a notebook saved for Google Colab.}
+
+\begin{nbox}
+{\color{amber}\bfseries Drill-down.}\enspace
+A notebook is how an analysis is usually worked out: text, then code, then text again. A Time Arrow panel holds the
+same things in numbered steps, with inputs in place of the values written into the code. Pollis turns one into the
+other. \ui{Open as Panel}, on the toolbar of a notebook, and \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as
+a Panel...} make a panel of a Julia notebook: its headings give the steps, the text under them the text of each step,
+its code the code, and its widgets the inputs. \ui{Open as Notebook}, on a Time Arrow panel, does the reverse, and
+\ui{Export}\gt\ui{Colab Notebook...} saves a notebook for Google Colab.
+
+Four kinds of notebook are read: Jupyter notebooks, the notebooks of Pollis's own editor, Google Colab notebooks and
+Pluto notebooks (\S\ref{sec:kinds}). This drill-down describes the conventions the import reads: headings
+(\S\ref{sec:headings}), inputs (\S\ref{sec:inputs}) and packages (\S\ref{sec:packages}); where the panel goes
+(\S\ref{sec:where}); each kind of notebook in turn (\S\ref{sec:jupyter} to \S\ref{sec:pluto}); Open as Notebook and
+what comes back from a panel sent to a notebook and imported again (\S\ref{sec:open}); the notebook for Colab
+(\S\ref{sec:colab}); and what the import leaves out (\S\ref{sec:limits}).
+\end{nbox}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+
+\section{What it is for}\label{sec:why}
+\begin{itemize}
+  \item \textbf{Panels without learning their format.} Whoever can write a notebook can make a panel: the headings
+    and widgets a notebook already has are the panel's structure. The panel's TOML, written by the import, can then
+    be changed like that of any panel.
+  \item \textbf{Notebooks that already exist.} Course notes, tutorials and analyses written as notebooks become
+    panels as they are, or with a few headings added.
+  \item \textbf{Both ways.} A panel opened as a notebook can be changed there, run cell by cell, shared, and imported
+    back as a panel, with its steps, parts and inputs.
+  \item \textbf{Julia only.} Panels run Julia code; a notebook in another language is not made into a panel.
+\end{itemize}
+
+\section{The kinds of notebook}\label{sec:kinds}
+Jupyter, Pollis's own editor and Google Colab save notebooks in the same format, the Jupyter notebook
+(\file{.ipynb}, a JSON file of cells); Pluto saves a notebook as a Julia file (\file{.jl}).
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}p{0.1\linewidth}p{0.2\linewidth}L@{}}
+\toprule
+\textbf{Notebook} & \textbf{File} & \textbf{Made a panel with} & \textbf{Inputs from}\\
+\midrule
+Jupyter & \file{.ipynb} & Import a Notebook as a Panel..., or Open as Panel once open in Pollis & Colab's form
+  fields (\code{\#@param}), and Pluto's \code{@bind} \\
+Pollis's editor & \file{.ipynb} & Open as Panel, on its toolbar & the same \\
+Google Colab & \file{.ipynb} & Import a Notebook as a Panel..., after downloading it & Colab's form fields
+  (\code{\#@param}) \\
+Pluto & \file{.jl} & Import a Notebook as a Panel... & Pluto's \code{@bind}, with PlutoUI's widgets \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Headings: title, parts, steps and sub-steps}\label{sec:headings}
+The import reads the Markdown headings of the notebook (\code{\#}, \code{\#\#}, \code{\#\#\#}...), by their level,
+not by their words:
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.42\linewidth}L@{}}
+\toprule
+\textbf{In the notebook} & \textbf{In the panel}\\
+\midrule
+The first heading, and the text under it & The panel's title and introduction \\
+A later heading of the title's level & A part of the steps, as \textsc{data} or \textsc{model}, shown above its
+  first step \\
+A heading of the next level & A step, numbered 1, 2, 3 in order \\
+A heading of the level after that & A sub-step of its step: 2.1, 2.2... \\
+A deeper heading & A line of its step's text \\
+The Markdown under a heading & The text of its step \\
+The code cells under a heading & The code of its step, one after the other \\
+A heading \ui{References} & The panel's references (below) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The levels are those the notebook uses: a notebook whose title is \code{\#} and whose sections are \code{\#\#} has
+its sections as steps; one that also has \code{\#\#\#} headings has them as sub-steps. The numbers come from the
+order, so nobody writes ``Step 2.3'': a step inserted between two others renumbers those after it. A heading that
+begins with a number, as Open as Notebook writes them (\code{Step 2: Train the Model}), loses it, and the step is
+titled \ui{Train the Model}.
+
+\textbf{Code without a heading of its own.} Code before the first step becomes a step \ui{Set Up}, left out when
+nothing is left of it once its package lines are taken out (\S\ref{sec:packages}). Code between a part's heading and
+its first step becomes a step titled as the part.
+
+\textbf{A notebook with no headings but its title.} When the notebook has no heading below its title, its steps are
+its cells: each cell titled with Colab's \code{\#@title} begins a step, and the cells after it, until the next titled
+one, are part of it; without titled cells, each code cell is a step, titled by its first comment
+(\code{\# Load the data}) or numbered. The text above a cell is then the text of its step.
+
+\textbf{Text.} The panel shows plain text, in paragraphs: the marks of bold and italic are taken out, a link keeps
+its words, each item of a list is a paragraph of its own, and images and HTML are left out. Names in backticks,
+\code{`DataFrame`}, are kept, and the panel shows them in yellow, as it shows the names of packages and files.
+
+\textbf{References.} The list under a heading \ui{References} (or \ui{Bibliography}, \ui{Works Cited},
+\ui{Literature}) gives the panel's references, and that heading ends the steps. An item written as Open as Notebook
+writes it,
+\begin{lstlisting}[language=]
+- Silverman, B. W. (1986). Density Estimation for Statistics and Data Analysis. *Chapman and Hall*. https://doi.org/10.1201/9781315140919
+\end{lstlisting}
+gives the authors, the year, the title, the venue and the DOI; any other item gives its year, its DOI or link, and the
+rest of it as the title. An item with no year is left out, and the import says so.
+
+\textbf{An example.} A notebook of these cells,
+\begin{lstlisting}[language=]
+# Smoothing a Series                 <- title
+A kernel smoother of a noisy sine.   <- introduction
+## Simulate the Data                 <- step 1
+[code]
+## Smooth It                         <- step 2
+### Choose the Kernel                <- sub-step 2.1
+[code]
+### Plot                             <- sub-step 2.2
+[code]
+## References                        <- the panel's references
+\end{lstlisting}
+becomes a panel titled \ui{Smoothing a Series} with two steps, the second with two sub-steps.
+
+\section{Inputs: \texorpdfstring{\texttt{@bind} and \texttt{\#@param}}{@bind and \#@param}}\label{sec:inputs}
+A panel's inputs are what makes it more than a notebook: a value chosen in a field rather than written into the
+code. The import reads the two ways of marking such a value that notebooks already use: Pluto's \code{@bind} and
+Google Colab's form fields, \code{\#@param}. Each becomes an input of the step whose code holds it, named after its
+variable (\code{n\_epochs} as \ui{N Epochs}), and the line becomes the line that gives the variable the value chosen.
+
+\subsection{Pluto's \texorpdfstring{\texttt{@bind}}{@bind}}
+\code{@bind x Widget(...)} binds a variable to a widget of PlutoUI. The import makes an input of each of PlutoUI's
+widgets that holds a value:
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.4\linewidth}p{0.2\linewidth}L@{}}
+\toprule
+\textbf{In the notebook} & \textbf{Input} & \textbf{Line in the panel's code}\\
+\midrule
+\code{@bind n Slider(50:10:500, default=200)} & a slider, its value beside it, from 50 to 500 by 10 & \code{n = \{\{n\}\}} \\
+\code{@bind sigma NumberField(0:0.05:2)} & a field of numbers & \code{sigma = \{\{sigma\}\}} \\
+\code{@bind amount Scrubbable(0:0.5:10)}, \code{Scrubbable(20)} & a field of numbers & \code{amount = \{\{amount\}\}} \\
+\code{@bind kernel Select(["gaussian" => "Gaussian", "epanechnikov" => "Epanechnikov"])} & a list of choices,
+  each with its label & \code{kernel = "\{\{kernel\}\}"} \\
+\code{@bind order Radio(["1", "2"], default="2")} & choices with radio buttons & \code{order = "\{\{order\}\}"} \\
+\code{@bind basket MultiSelect(["potato", "kale"])}, \code{MultiCheckBox(...)} & a tick box for each choice, several
+  may be ticked & \code{basket = [\{\{basket\}\}]}, the values ticked \\
+\code{@bind show\_raw CheckBox(default=true)} & a tick box & \code{show\_raw = true} or \code{false} \\
+\code{@bind label TextField(default="fit")}, \code{PasswordField()} & a text field & \code{label = "\{\{label\}\}"} \\
+\code{@bind poem TextField((40, 5))} & a text area of several lines & the text in a raw string, inside
+  \code{chomp(raw"""} and \code{""")} \\
+\code{@bind day DatePicker(default=Date(2026, 3, 1))}, \code{DateField()} & a date field &
+  \code{day = Date("\{\{day\}\}")}, after \code{using Dates}; \code{DateTime} for DateField \\
+\code{@bind at TimePicker()}, \code{TimeField()} & a time field & \code{at = Time("\{\{at\}\}")} \\
+\code{@bind tint ColorStringPicker()} & a colour field & \code{tint = "\{\{tint\}\}"}, as \code{"\#3b78b5"} \\
+\code{@bind col ColorPicker()} & a colour field & \code{col = parse(Colorant, "\{\{col\}\}")}, with Colors.jl \\
+\code{@bind doc FilePicker([MIME"image/*"()])} & a file, with \ui{OK} and \ui{Choose...}, of the types it accepts, any
+  file when it names none & \code{doc}, a \code{Dict} of the file's \code{"name"}, \code{"data"} and \code{"type"}, as
+  FilePicker gives it \\
+\code{@bind d confirm(Slider(1:100))} & the widget inside, a slider here & as the widget inside \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A slider, a number field or a Scrubbable of a vector of values, \code{Slider([1, 2, 5])}, is a list of choices. The
+first value is chosen unless \code{default} names another; a date field with no default starts at the day of the
+import. Choices that are strings are written in quotes in the code, other values, numbers or functions
+(\code{Select([sin, cos])}), as they are. A panel runs a step when \ui{Run} is pressed, so \code{confirm}, which holds a
+widget's value back until a button is pressed, needs nothing more.
+
+Button, LabelButton, CounterButton and Clock hold no value to choose: they make their cell run again, which
+\ui{Run} does in a panel. Each line becomes its first value (the button's label, a count of 0, a tick of 1), and the
+import names them. Widgets of one's own, \code{combine}, WebcamInput and widgets written in HTML
+(\code{@bind x html"<input type=range>"}) stay in the code, and the import names their variables, to be given a value
+there.
+
+\subsection{The widgets side by side}\label{sec:widgets-side-by-side}
+A Pluto notebook of PlutoUI's widgets, at the left, and the inputs of the panel the import made of it, at the right.
+Each heading of the notebook is a step of the panel, and each widget an input of the step, with the widget's default
+as its value. An input's label is the bold text that starts the widget's line in Pluto's Markdown,
+\code{**Sample Size** \$(@bind sample\_size Slider(...))}, which leaves the step's text; a widget without one is
+labelled by its variable, \code{sample\_size} as Sample Size.
+
+\newcommand{\widgetpair}[2]{%
+  \par\noindent
+  \begin{minipage}[t]{0.42\linewidth}\vspace{0pt}
+    \includegraphics[width=\linewidth]{images/notebooks_#1_pluto.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+    \includegraphics[width=\linewidth]{images/notebooks_#1_pollis.png}
+  \end{minipage}\par\nopagebreak\smallskip
+  {\centering\footnotesize\color{soft}#2\par}\medskip}
+
+\noindent{\small\bfseries\color{navy}\makebox[0.42\linewidth][l]{In Pluto}\hfill\makebox[0.55\linewidth][l]{In the
+panel}}\par\smallskip
+
+\widgetpair{numbers}{Slider, NumberField and Scrubbable: a slider with its value, and two fields of numbers.}
+\widgetpair{choices}{Select, Radio, MultiCheckBox and CheckBox: a list of choices, radio buttons, a tick box for
+  each choice and a tick box.}
+\widgetpair{text}{TextField, TextField with rows, and PasswordField: a text field, a text area and a text field.}
+\widgetpair{dates}{DatePicker, TimePicker and ColorStringPicker: a date field, a time field and a colour field.}
+\widgetpair{files}{FilePicker: a file, typed in or chosen with \ui{Choose...}.}
+
+\subsection{Colab's form fields, \texorpdfstring{\texttt{\#@param}}{\#@param}}
+In Google Colab a line \code{name = value \#@param ...} shows a field beside the code. The comment after
+\code{\#@param} says what kind of field; the import reads all of them:
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.55\linewidth}L@{}}
+\toprule
+\textbf{In the notebook} & \textbf{Input}\\
+\midrule
+\code{epochs = 12 \#@param \{type:"slider", min:1, max:50, step:1\}} & a slider, from 1 to 50 by 1 \\
+\code{batch = 32 \#@param \{type:"integer"\}} & a field of whole numbers \\
+\code{rate = 0.001 \#@param \{type:"number"\}} & a field of numbers \\
+\code{optimiser = "adam" \#@param ["adam", "sgd"]} & a list of choices \\
+\code{name = "run1" \#@param \{type:"string"\}} & a text field, its value in quotes \\
+\code{day = "2026-12-16" \#@param \{type:"date"\}} & a date field, its value in quotes \\
+\code{shuffle = true \#@param \{type:"boolean"\}} & a tick box \\
+\code{expr = 2 + 2 \#@param \{type:"raw"\}}, or \code{\#@param} alone & a text field, its value as written \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A list of choices with \code{\{allow-input: true\}} is a text field. Since \code{\#@param} is a comment, the code runs
+as it is in Jupyter, in Pollis's editor and in Colab; \code{@bind} needs Pluto, or PlutoUI. Colab's \code{\#@title}
+names a step (above), and the text of its \code{\#@markdown} lines is the text of its step.
+
+\subsection{Values with quotes}
+When the code gives an input's value as a whole Julia string, \code{label = "\{\{label\}\}"}, the panel escapes its
+backslashes, quotes and dollar signs: a label typed as \code{smoothed "fit"} gives \code{label = "smoothed
+\textbackslash"fit\textbackslash""}, and a Windows path or a price in dollars stays a string. This holds for every panel
+of Pollis.
+
+\section{Packages}\label{sec:packages}
+A panel installs the packages its code needs when its code first runs, so the notebook's own install lines are taken
+out:
+\begin{itemize}
+  \item \code{using Pkg}, \code{Pkg.add(...)}, \code{Pkg.activate(...)}, \code{Pkg.instantiate()} and the other
+    lines of Pkg leave the code; the packages they add are the panel's.
+  \item The packages that \code{using} and \code{import} load are the panel's, those that come with Julia
+    (LinearAlgebra, Statistics, Random...) apart. The lines stay in the code.
+  \item PlutoUI is taken out of the \code{using} lines, as the panel's inputs replace its widgets, and PlutoUI's
+    \code{TableOfContents()} is left out, as the panel has its own steps.
+  \item \code{Pollis.packages(...)}, which Open as Notebook writes first, leaves the code; its packages are the
+    panel's, and those given with a link, \code{"KernelDensity" => "https://github.com/..."}, are listed on the panel's
+    \ui{Powered by} line.
+  \item A Pluto notebook's own environment, which Pluto keeps in the notebook, adds its packages.
+\end{itemize}
+Lines of IPython's magics (\code{\%}) and of the shell (\code{!}), which Julia does not run, are left out, and the
+import counts them.
+
+\section{Where the panel goes}\label{sec:where}
+The import writes the panel's TOML and opens the panel at once:
+\begin{itemize}
+  \item With a Pollis Cabinet open, the TOML goes in its \file{panels} folder, as
+    \file{panels/<id>/<id>.toml}, the id being the title's letters and digits in lower case
+    (\ui{Smoothing a Series} as \code{smoothingaseries}). A panel of that id already there is replaced only once the
+    user agrees.
+  \item With no Pollis Cabinet, Pollis asks where to save it, beside the notebook by default.
+\end{itemize}
+A message then says what the import changed or left out, with \ui{Open Its TOML}; the same notes are written as
+comments at the top of the TOML. \ui{Compose}\gt\ui{New Panels}\gt\ui{Open a Panel File...} opens a panel again from
+its TOML, from the \file{panels} folder by default. The panel's Julia Environment line offers an environment of its
+own beside the shared one.
+
+The TOML is a Time Arrow panel's, as those of Pollis and of its toolboxes: \code{[meta]} with its title and
+introduction, \code{[requires]} with its packages, and a \code{[[steps]]} table for each step, with its
+\code{[[steps.inputs]]} and \code{[[steps.substeps]]}. It can be changed by hand, to give a step a part, an input a
+tooltip, or the panel wikis. A slider and a field of numbers are written as
+\begin{lstlisting}[language=]
+[[steps.inputs]]
+id = "n"
+label = "N"
+kind = "slider"
+min = 50
+max = 500
+increment = 10
+default = "200"
+\end{lstlisting}
+with \code{kind = "number"} for the field of numbers.
+
+\section{Jupyter notebooks}\label{sec:jupyter}
+A notebook of JupyterLab or Jupyter Notebook, with the IJulia kernel, is a \file{.ipynb} file.
+\begin{enumerate}
+  \item \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...}, and choose the file; or open it in
+    Pollis and click \ui{Open as Panel} on its toolbar.
+  \item The language is read from the notebook's kernel: a notebook of another language is turned away, one that
+    does not name its language is taken as Julia.
+  \item The panel opens; the message says what was left out.
+\end{enumerate}
+\code{@bind} does not run in Jupyter unless PlutoUI defines it, so in a Jupyter notebook written to become a panel,
+\code{\#@param} is the better way of marking inputs: a comment, it changes nothing when the notebook runs.
+
+\section{Notebooks of Pollis's editor}\label{sec:editor}
+The notebooks Pollis opens, as Jupyter notebooks with the Julia kernel, are \file{.ipynb} files as Jupyter's, and are
+read in the same way. \ui{Open as Panel}, on the notebook's toolbar beside \ui{Export}, makes the panel of the notebook
+as the editor has it, saved or not: a notebook can be changed and made into a panel again in a few seconds. Its
+language is that of its code cells.
+
+\section{Google Colab notebooks}\label{sec:colab-import}
+Colab keeps its notebooks in Google Drive. To make a panel of one:
+\begin{enumerate}
+  \item In Colab, \ui{File}\gt\ui{Download}\gt\ui{Download .ipynb}.
+  \item In Pollis, \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...}, and choose the file.
+\end{enumerate}
+A notebook of Colab's Julia runtime is read as any Julia notebook, with its form fields as inputs, its
+\code{\#@title} cells as steps when it has no headings for them, and the text of its \code{\#@markdown} lines as the
+text of their steps. One of Colab's Python runtime is turned away.
+
+\section{Pluto notebooks}\label{sec:pluto}
+A Pluto notebook is a Julia file, which begins with the line \code{\#\#\# A Pluto.jl notebook \#\#\#}: its cells,
+each after a comment line with its id, then the order in which Pluto shows them. \ui{Import a Notebook as a Panel...}
+takes \file{.jl} files; a Julia file that is not a Pluto notebook is turned away.
+\begin{itemize}
+  \item \textbf{Order.} The cells are read in the order Pluto shows them.
+  \item \textbf{Text.} A cell \code{md"""..."""} is Markdown, read as the text of a Jupyter notebook. A widget bound
+    inside the text, \code{md"Size: \$(@bind n Slider(1:10))"}, becomes an input of the step the text belongs to.
+  \item \textbf{Code.} A cell \code{begin ... end} is read without its block, as the lines of a step. A disabled cell
+    is left out.
+  \item \textbf{Packages.} The packages of the notebook's environment, which Pluto writes at its end, are the
+    panel's.
+\end{itemize}
+
+\textbf{The order of the cells.} Pluto does not run cells from top to bottom: it runs each after the cells that define
+what it uses, wherever they are, as a graph of what each cell uses of the others. A panel runs its steps in order. The
+import therefore looks, for each cell, at the names it uses that only a cell below it defines, and names them: in the
+panel, the step would run before they exist. In Pluto's own sample \emph{The Basel problem}, the cell
+\code{sqrt(sum(seq) * 6.0)} comes first and \code{seq = n .\textasciicircum{} -2} last; the import says that
+\code{seq} is used above the cell that defines it, and the cell is to be moved, in Pluto or in the panel's TOML. The
+check compares the names each cell uses with those the others define at their top level; a local variable named as a
+variable of a later cell is named too.
+
+\section{From a panel to a notebook: Open as Notebook}\label{sec:open}
+\ui{Open as Notebook}, with the notebook icon on the Julia Environment line of a Time Arrow panel whose steps have
+code, opens a new Jupyter notebook with the Julia kernel:
+\begin{itemize}
+  \item the panel's title and introduction, as \code{\#} heading and text;
+  \item a cell that installs the panel's packages, \code{Pollis.packages(...)}, when its code loads any;
+  \item each step and sub-step the page shows, in its order: a part as a \code{\#} heading, a step as
+    \code{\#\# Step 2: Title}, a sub-step as \code{\#\#\# Step 2.1: Title}, with its text, its citation, whether it may
+    be skipped, its dataset, sections and buttons, then its code as its box shows it, with the inputs chosen and the
+    user's own version where there is one;
+  \item the panel's references, under \code{\#\# References}.
+\end{itemize}
+Steps that the inputs hide, and sub-steps of a route not chosen, are left out.
+
+Each line that gives a variable an input's value and nothing else is written with the input's Colab form field:
+\begin{lstlisting}[language=]
+n = 300 #@param {type:"slider", min:50, max:500, step:10}
+kernel = "epanechnikov" #@param ["gaussian", "epanechnikov"]
+show_raw = false #@param {type:"boolean"}
+\end{lstlisting}
+The code runs as it is, and the notebook imported again gives the panel its inputs back, each with the value chosen
+as its default. An input used inside a longer line, \code{fit(model, \{\{x\}\})}, is written as its value only.
+
+\subsection{What comes back}
+A panel opened as a notebook and imported again keeps:
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.3\linewidth}L@{}}
+\toprule
+\textbf{Kept} & \textbf{How}\\
+\midrule
+Title, introduction & as they were \\
+Parts, steps, sub-steps & with their titles and order \\
+Text of the steps & as paragraphs; the citation, dataset and buttons of a step as lines of its text \\
+Code & as its box showed it \\
+Sliders & with their range and increment \\
+Fields of numbers & as fields of whole numbers or of numbers, without their least and greatest values \\
+Lists of choices & with their values; their labels are the values \\
+Radio buttons & as a list of choices \\
+Tick boxes, text fields & as they were \\
+Powered by & the packages listed with their links \\
+References & authors, year, title, venue and DOI \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+What a notebook cannot hold is not kept: the panel's wikis and Learn More, its Next Steps, the table above its steps,
+the views of its steps, the conditions under which a step or an input is shown, and the routes of its sub-steps.
+
+\section{A notebook for Colab}\label{sec:colab}
+\ui{Export}\gt\ui{Colab Notebook...}, on the toolbar of a Jupyter notebook beside \ui{LaTeX Report...} and \ui{Beamer
+Slides...}, saves the notebook in the editor, saved or not, as \file{<name> (Colab).ipynb}, beside it by default,
+without its outputs. What Colab needs is changed:
+\begin{itemize}
+  \item \textbf{The kernel} is named \code{julia}, the name by which Colab chooses its Julia runtime.
+  \item \textbf{Packages.} \code{Pollis.packages(...)}, which only Pollis has, becomes the Pkg code that installs the
+    same packages: the Pollis registry, of Pollis's own packages, added when Colab does not have it, the packages by
+    name, and forks from their links. The least versions it asks for are left out: Colab installs the latest.
+\begin{lstlisting}[language=]
+using Pkg
+any(registry -> registry.name == "PollisRegistry", Pkg.Registry.reachable_registries()) || Pkg.Registry.add(Pkg.RegistrySpec(url = "https://github.com/Trumpingtons/PollisRegistry"))
+Pkg.add(["Seshat", "Plots"])
+\end{lstlisting}
+  \item \textbf{Inputs.} The \code{\#@param} lines of Open as Notebook are Colab's own form fields: Colab shows them as
+    fields beside the code.
+  \item \textbf{What Colab does not have.} Lines that use Pollis's own functions (\code{Pollis.run\_first}...) or the
+    Pollis Cabinet (\code{ENV["POLLIS\_CABINET"]}) are kept, and the message counts them, to be changed in Colab.
+\end{itemize}
+In Colab, \ui{File}\gt\ui{Upload Notebook} opens it; \ui{Open Colab}, in the message, opens Colab's page. A notebook
+in another language than Julia is not exported. Colab's Julia runtime may be of an older Julia than Pollis's: a
+package that needs a newer Julia does not install there.
+
+\section{What the import leaves out}\label{sec:limits}
+\begin{itemize}
+  \item Widgets of one's own, \code{combine}, WebcamInput and widgets in HTML (\S\ref{sec:inputs}): their lines stay
+    in the code, and the import names their variables.
+  \item Outputs: the panel runs its code again.
+  \item Images and HTML in the text; tables in Markdown stay as their text.
+  \item Lines of IPython's magics and of the shell (\code{\%}, \code{!}).
+  \item Notebooks in another language than Julia.
+  \item In a Pluto notebook, disabled cells and PlutoUI's table of contents.
+\end{itemize}
+
+\section{Where things are}\label{sec:where-things}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{0.42\linewidth}L@{}}
+\toprule
+\textbf{Where} & \textbf{What}\\
+\midrule
+Toolbar of a notebook\gt\ui{Open as Panel} & The panel of the notebook in the editor \\
+Toolbar of a notebook\gt\ui{Export}\gt\ui{Colab Notebook...} & The notebook saved for Colab \\
+\ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...} & The panel of a \file{.ipynb} or Pluto
+  \file{.jl} file \\
+\ui{Compose}\gt\ui{New Panels}\gt\ui{Open a Panel File...} & A panel from its TOML \\
+A Time Arrow panel's Julia Environment line\gt\ui{Open as Notebook} & The panel as a notebook \\
+\file{panels/<id>/<id>.toml} in the Pollis Cabinet & The TOML of a panel made from a notebook \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}

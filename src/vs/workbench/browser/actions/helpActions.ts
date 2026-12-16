@@ -563,6 +563,7 @@ export const POLLIS_DOCUMENTS: Readonly<Record<string, string>> = {
 	'pollis-drilldown-localisation.pdf': localize('openDrillDownLocalisation', "Drill-down: Localisation"),
 	'pollis-drilldown-transcription.pdf': localize('openDrillDownTranscription', "Drill-down: Automatic Transcription"),
 	'pollis-drilldown-pollistex.pdf': localize('openDrillDownPollisTeX', "Drill-down: PollisTeX and Tectonic"),
+	'pollis-drilldown-notebooks.pdf': localize('openDrillDownNotebooks', "Drill-down: Notebooks"),
 };
 
 /**
@@ -920,6 +921,25 @@ registerAction2(class extends Action2 {
 
 	run(accessor: ServicesAccessor): Promise<void> {
 		return openDocument(accessor, 'pollis-drilldown-pollistex.pdf');
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: 'pollis.action.openDrillDownNotebooks',
+			title: {
+				...localize2('openDrillDownNotebooks', "Drill-down: Notebooks"),
+				mnemonicTitle: localize({ key: 'miDrillDownNotebooks', comment: ['&& denotes a mnemonic'] }, "&&Notebooks"),
+			},
+			category: Categories.Help,
+			f1: true,
+			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 15 }
+		});
+	}
+
+	run(accessor: ServicesAccessor): Promise<void> {
+		return openDocument(accessor, 'pollis-drilldown-notebooks.pdf');
 	}
 });
 

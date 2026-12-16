@@ -529,7 +529,7 @@ function asName(value: unknown): string {
 /** The `[[steps.inputs]]` of a step, those without a name left out. */
 function stepInputs(value: unknown): IModelInput[] {
 	return asTables(value).filter(input => asName(input.id)).map(input => {
-		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'slider' || input.kind === 'number' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
+		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'slider' || input.kind === 'number' || input.kind === 'multiple' || input.kind === 'date' || input.kind === 'time' || input.kind === 'color' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
 		const initial = ['string', 'number', 'boolean'].includes(typeof input.default) ? String(input.default) : undefined;
 		return {
 			id: asName(input.id),
@@ -537,7 +537,7 @@ function stepInputs(value: unknown): IModelInput[] {
 			...(asText(input.tooltip) ? { tooltip: asText(input.tooltip) } : {}),
 			...(kind ? { kind } : {}),
 			...(initial === undefined ? {} : { default: initial }),
-			...(kind === 'select' || kind === 'radio' ? {
+			...(kind === 'select' || kind === 'radio' || kind === 'multiple' ? {
 				options: asTables(input.options).map(option => ({
 					value: asText(option.value),
 					label: asText(option.label),

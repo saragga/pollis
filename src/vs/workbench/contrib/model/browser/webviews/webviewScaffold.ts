@@ -1128,6 +1128,12 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.slider-input input[type=range] { flex: 1; min-width: 120px; margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
 		.slider-value { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
 		.form-input.number-input { max-width: 140px; }
+		/* Tick boxes of several choices, in a row that wraps; the browser's date, time and colour fields */
+		.multiple-input { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 26px; align-items: center; }
+		.multiple-input .checkbox-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+		.multiple-input input[type=checkbox] { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		.form-input.date-input, .form-input.time-input { max-width: 170px; color-scheme: light dark; }
+		.form-input.color-input { width: 52px; height: 26px; padding: 1px 2px; cursor: pointer; }
 		/* The work that introduced what a choice names, after its label, in the grey of hints; its link opens it */
 		.citation { color: var(--vscode-descriptionForeground); font-size: 12px; }
 		.hint .citation { font-size: inherit; }
@@ -1739,6 +1745,14 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 		document.querySelectorAll('.checkbox-input').forEach(function(group) {
 			group.addEventListener('input', function(e) {
 				if (e.target.type === 'checkbox') { group.querySelector('select').value = e.target.checked ? 'yes' : 'no'; }
+			});
+		});
+		// Tick boxes of several choices set their hidden field, the values ticked joined by commas, before the box below hears of it
+		document.querySelectorAll('.multiple-input').forEach(function(group) {
+			group.addEventListener('input', function(e) {
+				if (e.target.type !== 'checkbox') { return; }
+				group.querySelector('input[type=hidden]').value = Array.prototype.filter.call(group.querySelectorAll('input[type=checkbox]'), function(tick) { return tick.checked; })
+					.map(function(tick) { return tick.dataset.value; }).join(', ');
 			});
 		});
 		// One box of inputs, or one for each step that has some; fires for text inputs, selects radio buttons and tick boxes
