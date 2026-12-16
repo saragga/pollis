@@ -2,23 +2,19 @@
 % page (Step 2.7 of the Transcription panel): how each part is measured (time, bytes, allocations), how the slow parts
 % are found, each change with its cause, its code and its effect, and the checks that the results stay the same
 % (6 December 2026). For anyone who writes Julia code that has to be fast, and for whoever maintains Seshat.
-% Compile with: tectonic workflow_profiling.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_profiling.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Making Julia code faster, step by step}
+\subtitle{%
+  How the slow parts of a Julia program are found, measured by time, memory and number of allocations, and made
+  faster one change at a time, each change checked to give the same result: Seshat finding the lines of a medieval
+  manuscript page.}
+\kicker{Profiling}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Profiling}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -33,14 +29,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Profiling}
-  {Making Julia code faster, step by step}
-  {How the slow parts of a Julia program are found, measured by time, memory and number of allocations, and made
-   faster one change at a time, each change checked to give the same result: Seshat finding the lines of a medieval
-   manuscript page.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A worked example of making Julia code faster. Each change is told with what pointed to it, the code before and after,
 and three numbers before and after: the time, the memory allocated and the number of allocations. It is for anyone
 who writes Julia code that has to be fast, and for whoever maintains Seshat. It describes the state of 6 December 2026.

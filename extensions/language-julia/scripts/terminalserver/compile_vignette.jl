@@ -31,7 +31,7 @@ const LABELS = get(ARGS, 4, "")
 const OWN = get(ARGS, 5, "") == "own"
 const ENVIRONMENT = joinpath(homedir(), ".pollis", "documents", "julia", "v$(VERSION.major).$(VERSION.minor)")
 # The first PollisTeX with the styles a vignette may name in \documentclass[style=NAME]{pollis}: an older one is updated
-const STYLES_VERSION = v"0.4.4"
+const STYLES_VERSION = v"0.4.5"
 
 say(line) = (println(line); flush(stdout))
 json(text) = "\"" * escape_string(text) * "\""

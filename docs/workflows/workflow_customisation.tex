@@ -1,23 +1,18 @@
 % Pollis drill-down: Customisation, the settings of Pollis: every setting of Pollis's own and a few others that matter
 % most, each with its default, its alternatives and where it is changed (21 November 2026). For users who want to make
 % Pollis their own, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_customisation.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_customisation.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{The settings of Pollis}
+\subtitle{%
+  Every setting of Pollis's own, and a few others that matter most: what each does, its default, the alternatives,
+  and where to change it.}
+\kicker{Customisation}
+\series{Drill-Down}
+
 \usepackage{longtable}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Customisation}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \usepackage{xurl}
 \newcommand{\file}[1]{{\small\nolinkurl{#1}}}
@@ -36,13 +31,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Customisation}
-  {The settings of Pollis}
-  {Every setting of Pollis's own, and a few others that matter most: what each does, its default, the alternatives,
-   and where to change it.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 Pollis works as it is installed. Its settings change how it looks, where charts and maps appear, which models answer
 questions and run agents, and which feeds it reads. Most of them have a page or a command of their own in Pollis, and
 all of them can be changed in the Settings editor.

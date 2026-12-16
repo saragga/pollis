@@ -3,24 +3,20 @@
 % For users who want the detail, and for whoever maintains Pollis.
 % Written before the code, as Ask Pollis is to work: the specification to build it from. Check every statement against
 % Pollis once it is built.
-% Compile with: tectonic workflow_ask_pollis.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_ask_pollis.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Questions about Pollis, answered from its own documents}
+\subtitle{%
+  What Ask Pollis reads, how it cuts the documents into passages, how it finds the passages that answer a question,
+  by their words and by their meaning, how the answer is written from them, on this computer or in the cloud, and
+  where all of it is kept.}
+\kicker{Ask Pollis}
+\series{Drill-Down}
+
 \usepackage{listings}
 \usetikzlibrary{positioning,arrows.meta,fit}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Ask Pollis}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -32,14 +28,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Ask Pollis}
-  {Questions about Pollis, answered from its own documents}
-  {What Ask Pollis reads, how it cuts the documents into passages, how it finds the passages that answer a question,
-   by their words and by their meaning, how the answer is written from them, on this computer or in the cloud, and
-   where all of it is kept.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A look under the surface of \menupath{Help\gt Ask Pollis}. It is for anyone who wants to know why an answer says what
 it says, and where it comes from, and for whoever maintains Pollis (\S\ref{sec:where}, \S\ref{sec:panels} and
 \S\ref{sec:open} are for them).

@@ -1,23 +1,18 @@
 % Pollis drill-down: Compose > Orchestration, coding agents and the models they run on (Model Tasks and Routing, local
 % models through llama.cpp, what happens when a task starts), and the pages where agents work together on research
 % (14 November 2026). For users who want the detail, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_orchestration.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_orchestration.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Coding agents and their models}
+\subtitle{%
+  Which agent and which model run each task of the Compose menu, how a local model takes the place of a cloud one,
+  what happens when a task starts, and the pages where several agents work on one piece of research.}
+\kicker{Orchestration}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Orchestration}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -35,13 +30,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Orchestration}
-  {Coding agents and their models}
-  {Which agent and which model run each task of the Compose menu, how a local model takes the place of a cloud one,
-   what happens when a task starts, and the pages where several agents work on one piece of research.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A look under the surface of what the Guide describes in \emph{Orchestration}. It is for anyone who wants to choose
 the models of their tasks with care, run them on models of their own computer, or know what the research pages of
 \textbf{Compose \gt Orchestration} will do; \S\ref{sec:machinery} is for whoever maintains Pollis. It describes the

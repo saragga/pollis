@@ -1,25 +1,20 @@
 % Pollis drill-down: Automatic Transcription, reading manuscripts and early printed books with a model: the phases of a
 % transcription, from the page image to the text and its evaluation, the models and methods behind each, the corpora
 % they are trained on, what Explore > Transcription does in Pollis, and Seshat.jl (30 November 2026).
-% Compile with: tectonic workflow_transcription.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_transcription.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Reading manuscripts with a model}
+\subtitle{%
+  How a computer turns photographs of old pages into text, step by step, the methods behind each step, and the
+  collections of pages the models learn from.}
+\kicker{Automatic Transcription}
+\series{Drill-Down}
+
 \usepackage{longtable}
 \usepackage{listings}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Automatic Transcription}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -59,13 +54,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Automatic Transcription}
-  {Reading manuscripts with a model}
-  {How a computer turns photographs of old pages into text, step by step, the methods behind each step, and the
-   collections of pages the models learn from.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 Automatic transcription means letting a computer read the text of a handwritten manuscript or an early printed book
 from photographs of its pages. It is also called handwritten text recognition (HTR) or automatic text recognition
 (ATR). It works in several steps. The page is photographed. The computer finds the lines of writing on it. It cuts

@@ -1,29 +1,41 @@
 % Pollis New Methods: panel econometrics (random-effects variance estimators) — draft 1 (11 October 2026)
 % Compile with: tectonic ErrorComponents.tex
-\input{newmethods_style}
+\documentclass{pollis}
+\title{Random effects: WALHUS, AMEMIYA, Swamy-Arora and the nested model}
+\subtitle{Five ways to split a panel's error variance, written from one rule and tested against the tables of \nmcite{baltagi2005}{Baltagi (2005)}}
+\kicker{Panel Econometrics}
+\series{New Methods}
+\author{2026 Antonio Saragga Seabra}
+\date{Draft, 11 October 2026}
+\license{\href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}}
+\contact{contact@pollis.org}
+\credit{Methods written and tested with Claude Code (Anthropic) in Pollis, from the published papers and their data.}
+% Where a notebook is in Pollis: its title in Browse Methods, and its file
+\newcommand{\browse}[2]{\menupath{Compose \gt New Methods \gt Browse Methods}: \emph{#1} (\fn{#2.ipynb})}
+
+\setcounter{secnumdepth}{0}
 
 \begin{document}
 
-\nmhead{Panel Econometrics}
-  {Random effects: WALHUS, AMEMIYA, Swamy-Arora and the nested model}
-  {Five ways to split a panel's error variance, written from one rule and tested against the tables of \nmcite{baltagi2005}{Baltagi (2005)}}
+\maketitle
 
-\factsheet
-  {\nmcite{baltagi2005}{Baltagi (2005)}, \emph{Econometric Analysis of Panel Data}, 3rd ed.: Tables 2.1, 2.5, 2.6, 3.1, 3.6, 3.7 and 9.4.
-   The investment data of \nmcite{grunfeld1958}{Grunfeld (1958)}, the OECD gasoline data of \nmcite{baltagigriffin1983}{Baltagi and Griffin (1983)} and the public capital data of \nmcite{munnell1990}{Munnell (1990)} (PollisDatasets).}
-  {Wallace-Hussain (WALHUS), Amemiya (AMEMIYA), the two-way Swamy-Arora, and the estimators of the nested model
-   (states within regions). Julia packages offer the one-way Swamy-Arora at most; R's plm has the rest.}
-  {\browse{WALHUS, AMEMIYA, Swamy-Arora and nested error components}{panelre}}
-  {288 of 298 printed values to every digit. R's plm agrees with Julia to its 7 printed significant digits wherever
-   both use the same convention.}
+\begin{factsheet}
+\fact{Tested against}{\nmcite{baltagi2005}{Baltagi (2005)}, \emph{Econometric Analysis of Panel Data}, 3rd ed.: Tables 2.1, 2.5, 2.6, 3.1, 3.6, 3.7 and 9.4.
+  The investment data of \nmcite{grunfeld1958}{Grunfeld (1958)}, the OECD gasoline data of \nmcite{baltagigriffin1983}{Baltagi and Griffin (1983)} and the public capital data of \nmcite{munnell1990}{Munnell (1990)} (PollisDatasets).}
+\fact{Missing in Julia}{Wallace-Hussain (WALHUS), Amemiya (AMEMIYA), the two-way Swamy-Arora, and the estimators of the nested model
+  (states within regions). Julia packages offer the one-way Swamy-Arora at most; R's plm has the rest.}
+\fact{Notebook}{\browse{WALHUS, AMEMIYA, Swamy-Arora and nested error components}{panelre}}
+\fact{Result}{288 of 298 printed values to every digit. R's plm agrees with Julia to its 7 printed significant digits wherever
+  both use the same convention.}
+\end{factsheet}
 
-\nmsection{The problem}
+\section{The problem}
 A random-effects panel regression is a GLS regression whose weights depend on the variances of the error components:
 an individual effect, perhaps a time effect or a nested effect, and the remainder. The estimators differ only in how they
 estimate those variances before GLS, and the choice moves the standard errors and sometimes the coefficients. A textbook
 that prints a row for each estimator cannot be followed in a language that has one of them.
 
-\nmsection{One rule for all the estimators}
+\section{One rule for all the estimators}
 Let $e = My$ be residuals, where $M$ removes the regressors, so $e = Mu$ whatever the coefficients. A sum of squares
 $q = e'Ae$ has the exact expectation
 \[ \mathrm{E}(q) = \textstyle\sum_c \sigma_c^2 \,\mathrm{tr}(M'AM\,Z_cZ_c'), \]
@@ -40,7 +52,7 @@ and in balanced panels it gives the familiar formulas. The estimators are then o
 A negative variance is set to zero, as in Tables 3.1 and 3.7. Writing the rule once, rather than five sets of formulas,
 is what made the nested, unbalanced case as easy as the one-way case.
 
-\nmsection{What the tests show}
+\section{What the tests show}
 \begin{valuetable}{@{}lXl@{}}
 \textbf{Table} & \textbf{Model and data} & \textbf{Agreement}\\\midrule
 2.1, p.\,21 & Grunfeld, one-way: all estimators & every printed digit\\
@@ -57,26 +69,26 @@ The MLE and REML columns of Table 9.4 also agree to every printed digit; they ar
 the data and the model. The EViews output Baltagi reprints for WALHUS in Table 2.2 is matched to every digit EViews prints:
 $\sigma_\mu = 87.358027$ and $\sigma_\nu = 53.745175$ here, against 87.35803 and 53.74518.
 
-\nmsection{What the replication found}
-\nmsub{The book uses two conventions, and both had to be matched}
+\section{What the replication found}
+\subsection{The book uses two conventions, and both had to be matched}
 The standard errors of the two-way tables (3.1, 3.6, 3.7) are scaled by the residual variance of the transformed
 regression, as EViews does; those of the one-way tables and Table 9.4 are not. With one convention for all, about a third
 of the standard errors differ in the last digit. And the sums of squares are equated to their exact expectations, not
 divided by the traces of eqs.\ (2.21)--(2.22): this gives AMEMIYA's remainder SWAR's divisor $N(T-1)-K$, which is why the two
 share $\sigma_\nu = 52.77$ in Table 2.1.
 
-\nmsub{R's plm does not reproduce the book's WALHUS and AMEMIYA}
+\subsection{R's plm does not reproduce the book's WALHUS and AMEMIYA}
 plm divides by traces, so for one-way WALHUS it gives $\sigma_\mu = .078$ against Baltagi's .082 on the public capital data,
 and 75.43 against 87.36 on Grunfeld. In the two-way models it divides the between sums of squares by $N$ and $T$ rather than
 $N-1$ and $T-1$. Julia reproduces plm exactly with plm's conventions (\fn{divisors = :trace}, \fn{scale = true}), and the
 book exactly with the exact expectations: the two programs differ by a definition, not by an error.
 
-\nmsub{A probable misprint in Table 2.5}
+\subsection{A probable misprint in Table 2.5}
 For SWAR on the gasoline data, the variances agree ($\rho = .82$, $\sigma_\mu = .196$, $\sigma_\nu = .092$), but the price
 coefficient is $-.420$ here against $-.402$ in print. R's plm gives $-.4204$, as Julia does. The printed value looks like
 transposed digits.
 
-\nmsection{Still open}
+\section{Still open}
 \begin{itemize}
   \item \textbf{One standard error in Table 2.5.} With the two-way scaling, Julia's SWAR standard errors are .059, .040 and
     .026 against .059, .042 and .026; plm gives .059, .040 and .0255. The .042 is not explained.
@@ -87,7 +99,7 @@ transposed digits.
     exactly; no prior tried reproduces MV3 (the closest gives $\sigma_\mu^2$ .0018 against .0017), so MV3 is not tested.
 \end{itemize}
 
-\nmsection{Further considerations}
+\section{Further considerations}
 \begin{itemize}
   \item \textbf{A note for users of panel software.} Two programs can both be ``right'' and still disagree in the second
     significant digit: the divisor and the scaling of the standard errors are conventions, and a replication has to name them.
@@ -98,7 +110,7 @@ transposed digits.
     and the estimator of \nmcite{hausman1981}{Hausman and Taylor (1981)}, also in Baltagi's chapters and also missing in Julia.
 \end{itemize}
 
-\nmsection{References}
+\section{References}
 {\footnotesize
 \nmref{amemiya1971}{Amemiya, T. (1971). The estimation of the variances in a variance-components model. \emph{International Economic Review} 12(1), 1--13.}
 \nmref{baltagi2005}{Baltagi, B.\,H. (2005). \emph{Econometric Analysis of Panel Data}, 3rd ed. Wiley.}
@@ -115,5 +127,5 @@ transposed digits.
 \nmref{wansbeek1989}{Wansbeek, T. and Kapteyn, A. (1989). Estimation of the error-components model with incomplete panels. \emph{Journal of Econometrics} 41(3), 341--361.}
 }
 
-\nmcredit
+\makecredit
 \end{document}

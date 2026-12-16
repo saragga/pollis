@@ -1,23 +1,19 @@
 % Pollis drill-down: the Pollis REPL, SQL and Julia at one prompt on the Shared Session, the two bridges between them,
 % name := and @share, worked examples, and how the terminal reaches Julia (9 November 2026).
 % For users who work with both languages, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_pollis_repl.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_pollis_repl.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{SQL and Julia at one prompt}
+\subtitle{%
+  The Pollis REPL runs SQL on the Shared Session, the database of the Julia REPL, and Julia code on the same Julia:
+  how it tells them apart, how a table goes from one to the other and back, three worked examples, and what is under
+  the surface.}
+\kicker{Pollis REPL}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Pollis REPL}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -29,14 +25,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Pollis REPL}
-  {SQL and Julia at one prompt}
-  {The Pollis REPL runs SQL on the Shared Session, the database of the Julia REPL, and Julia code on the same Julia:
-   how it tells them apart, how a table goes from one to the other and back, three worked examples, and what is under
-   the surface.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A look under the surface of what the Guide describes in \emph{Data and Databases}, with its \emph{Four ways to use
 SQL}. It is for anyone who moves between SQL and Julia in one piece of work, and for whoever maintains Pollis
 (\S\ref{sec:machinery} is for them). Drill-down: Data Packages and Databases describes the databases themselves, and

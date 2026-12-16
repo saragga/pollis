@@ -2,23 +2,18 @@
 % documents Pollis compiles with it and where they go, fonts (by file, by folder, by name, through a package), the
 % characters a font lacks, with Junicode 2 as the example, and what to do when a document does not compile
 % (29 November 2026). For readers who write LaTeX in Pollis, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_pollistex.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_pollistex.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{How Pollis typesets LaTeX}
+\subtitle{%
+  One TeX engine for every document, downloaded by a Julia package: what it is, what Pollis compiles with it, and
+  how a document finds its fonts.}
+\kicker{PollisTeX and Tectonic}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: PollisTeX and Tectonic}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -34,13 +29,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{PollisTeX and Tectonic}
-  {How Pollis typesets LaTeX}
-  {One TeX engine for every document, downloaded by a Julia package: what it is, what Pollis compiles with it, and
-   how a document finds its fonts.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 Pollis typesets every LaTeX document with Tectonic, a self-contained TeX engine built on XeTeX, which the Julia
 package PollisTeX.jl downloads the first time it is needed. Nothing else is installed: no TeX Live, no MiKTeX, no
 MacTeX. The documents of \ui{Help}\gt\ui{Documentation}, the package and toolbox vignettes, the user's own

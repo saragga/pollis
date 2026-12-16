@@ -3,23 +3,19 @@
 % the progress of the harnesses can be seen (4 November 2026).
 % Written before the code, as these are to work: the plan to build them from. Check every statement against Pollis
 % once it is built.
-% Compile with: tectonic workflow_explore_ai.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_explore_ai.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{The same small model, sent out into the world with tools and skills}
+\subtitle{%
+  Two harnesses for one chat model: Ask Pollis AI+, which answers from Pollis's own documents, and Explore with
+  Pollis AI+, which searches, reads and computes beyond them; the skills that make a small model on this computer
+  reliable at both; and how each harness is measured, model by model, so that its progress can be seen.}
+\kicker{Explore with Pollis AI+}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Explore with Pollis AI+}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -31,14 +27,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Explore with Pollis AI+}
-  {The same small model, sent out into the world with tools and skills}
-  {Two harnesses for one chat model: Ask Pollis AI+, which answers from Pollis's own documents, and Explore with
-   Pollis AI+, which searches, reads and computes beyond them; the skills that make a small model on this computer
-   reliable at both; and how each harness is measured, model by model, so that its progress can be seen.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 The plan of Explore with Pollis AI+ and of the measure of its harnesses, written before the code. It builds on the
 drill-down of Ask Pollis, whose Evaluate Answering Models it extends (\S\ref{sec:measure}).
 \end{nbox}

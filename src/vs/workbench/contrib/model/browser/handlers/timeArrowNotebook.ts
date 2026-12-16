@@ -12,10 +12,17 @@ import { IModelInput, IModelStep, IScaffoldPanelData } from '../common/model.typ
 import { panelSteps } from '../common/tomlPanelData.js';
 import { substepNumbers } from '../webviews/stepsFlowchart.js';
 
-/** A cell of the notebook. */
+/**
+ * How Jupyter's slideshows (RISE, and nbconvert's reveal.js slides) show a cell: from a new slide, from a new slide
+ * below the one before (a subslide), on the slide of the cell before (`-`), or not at all (skip).
+ */
+type JupyterSlideType = 'slide' | 'subslide' | '-' | 'skip';
+
+/** A cell of the notebook, and how a slideshow of the notebook shows it, when it says. */
 export interface INotebookCellText {
 	readonly kind: 'markdown' | 'code';
 	readonly source: string;
+	readonly slide?: JupyterSlideType;
 }
 
 /** A step or sub-step the page shows: the id of its pane, and its code as its box shows it, or null when it has none. */
@@ -166,14 +173,16 @@ export function referencesText(data: IScaffoldPanelData): string {
  * The cells of the notebook of the Time Arrow panel `title`: its introduction, `packageCheck` (the code that installs
  * the panel's packages, or empty), the steps and sub-steps `shown` in the page's order, each with its code, the
  * inputs' Colab form fields written on the lines that read their `values`, then its references. The heading of a part of the steps comes before its first step shown.
+ * Each cell says how Jupyter's slideshows show it: the title, each step and the references each a slide, a sub-step a
+ * slide below its step, the code of a step on the slide of its text, and the code that installs the packages not shown.
  */
 export function timeArrowNotebookCells(title: string, data: IScaffoldPanelData, shown: readonly ITimeArrowShownStep[], packageCheck: string, values: ReadonlyMap<string, string> = new Map()): INotebookCellText[] {
 	const steps = data.steps ?? [];
 	const panes = paneSteps(steps);
 	const inputs = new Map(panelSteps(data).flatMap(step => step.inputs).map(input => [input.id, input]));
-	const cells: INotebookCellText[] = [{ kind: 'markdown', source: data.intro ? `# ${title}\n\n${data.intro}` : `# ${title}` }];
+	const cells: INotebookCellText[] = [{ kind: 'markdown', source: data.intro ? `# ${title}\n\n${data.intro}` : `# ${title}`, slide: 'slide' }];
 	if (packageCheck.trim()) {
-		cells.push({ kind: 'code', source: packageCheck.trim() });
+		cells.push({ kind: 'code', source: packageCheck.trim(), slide: 'skip' });
 	}
 	for (const { pane, code } of shown) {
 		const found = panes.get(pane);
@@ -185,14 +194,14 @@ export function timeArrowNotebookCells(title: string, data: IScaffoldPanelData, 
 		const heading = `${substep ? '###' : '##'} ${localize('timeArrowNotebook.step', "Step {0}: {1}", label, step.title)}`;
 		const part = !substep && step.part ? `# ${step.part}\n\n` : '';
 		const text = stepText(step);
-		cells.push({ kind: 'markdown', source: `${part}${heading}${text ? `\n\n${text}` : ''}` });
+		cells.push({ kind: 'markdown', source: `${part}${heading}${text ? `\n\n${text}` : ''}`, slide: substep ? 'subslide' : 'slide' });
 		if (code?.trim()) {
-			cells.push({ kind: 'code', source: withFormFields(step.code, code, inputs, values).trim() });
+			cells.push({ kind: 'code', source: withFormFields(step.code, code, inputs, values).trim(), slide: '-' });
 		}
 	}
 	const references = referencesText(data);
 	if (references) {
-		cells.push({ kind: 'markdown', source: references });
+		cells.push({ kind: 'markdown', source: references, slide: 'slide' });
 	}
 	return cells;
 }

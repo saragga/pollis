@@ -2,23 +2,18 @@
 % pages one by one (Mix, Shared Library, Executable, WebAssembly, Translate to Rust, Add Julia and Rust Functions to DuckDB), where the programs
 % go, what each page needs, and how the pages are made (14 November 2026). For users who want the detail, and for
 % whoever maintains Pollis.
-% Compile with: tectonic workflow_compilation_lab.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_compilation_lab.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Julia beside compiled code}
+\subtitle{%
+  How Julia calls compiled code and is called by it, how a Julia function becomes a library, a program, a DuckDB
+  function or WebAssembly, and how every page checks the result against Julia, pixel by pixel.}
+\kicker{Compilation Lab}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Compilation Lab}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -35,13 +30,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Compilation Lab}
-  {Julia beside compiled code}
-  {How Julia calls compiled code and is called by it, how a Julia function becomes a library, a program, a DuckDB
-   function or WebAssembly, and how every page checks the result against Julia, pixel by pixel.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A look under the surface of the pages of \textbf{Compose \gt Compilation Lab}. It is for anyone who wants to know
 what each page builds, where it puts it, what it needs on the computer, and why its check can demand exact
 agreement; \S\ref{sec:machinery} is for whoever maintains Pollis. It describes the state of 14 November 2026.

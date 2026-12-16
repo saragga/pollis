@@ -71,7 +71,8 @@ async function openCellsInNotebook(cells: readonly INotebookCellText[], language
 			language: cell.kind === 'code' ? language : 'markdown',
 			mime: undefined,
 			outputs: [],
-			metadata: {},
+			// Jupyter's cell metadata, as the notebook's file keeps it: how its slideshows show the cell
+			metadata: cell.slide ? { metadata: { slideshow: { slide_type: cell.slide } } } : {},
 		})),
 	}], true, undefined, () => undefined, undefined, false);
 	Event.once(notebook.onWillDispose)(() => ref.dispose());

@@ -4,10 +4,12 @@
 # Pollis: compiles, at the start of a session, the documents of Help > Documentation from their LaTeX sources (docs/
 # of Pollis), with the XeTeX of Tectonic that PollisTeX.jl installs. Run by the Julia extension in a hidden process of
 # low priority (pollisDocuments.ts), with the folder of the sources as its argument; the PDFs go to ~/.pollis/documents,
-# from where Help opens them. Its own environment, ~/.pollis/documents/julia/vX.Y, gets PollisTeX the first time; the
-# user's environments are never touched. The sources are copied to ~/.pollis/documents/build first: the app's folder
-# may be read-only, and LaTeX's working files and the figures built go beside them. Nothing is compiled when the
-# sources and Tectonic are those of the last compile, which ~/.pollis/documents/stamp records. The documents compile a
+# from where Help opens them. Its own environment, ~/.pollis/documents/julia/vX.Y, gets PollisTeX the first time, and a
+# newer one when it is older than STYLES_VERSION; the user's environments are never touched. Tectonic searches
+# PollisTeX's styles after a document's folder, so that the drill-downs find \documentclass{pollis}. The sources are
+# copied to ~/.pollis/documents/build first: the app's folder may be read-only, and LaTeX's working files and the
+# figures built go beside them. Nothing is compiled when the sources, Tectonic and PollisTeX are those of the last
+# compile, which ~/.pollis/documents/stamp records. The documents compile a
 # group at a time, those of a group side by side: the replication flowchart, a figure of the Tour and the Guide; then
 # the Tour and the Guide; then the others. The TeX packages a document uses are downloaded the first time, which on a
 # new computer takes a few minutes; after that each document takes seconds. It writes a line of JSON on stdout as it
@@ -66,19 +68,29 @@ sources() = sort!([relpath(joinpath(dir, file), SOURCES) for (dir, _, files) in 
 	if splitext(file)[2] in (".tex", ".png", ".jpg", ".pdf", ".otf") && !startswith(relpath(dir, SOURCES), "vignettes")])
 
 Pkg.activate(ENVIRONMENT; io = devnull)
-if !any(info -> info.name == "PollisTeX" && info.is_direct_dep, values(Pkg.dependencies()))
+# The first PollisTeX with the class pollis as the drill-downs use it, as compile_vignette.jl: an older one is updated
+const STYLES_VERSION = v"0.4.4"
+installed = [info for info in values(Pkg.dependencies()) if info.name == "PollisTeX" && info.is_direct_dep]
+if isempty(installed)
 	say("{\"status\":\"installing\"}")
 	add_pollis_registry(Pkg; io = devnull)
 	Pkg.add("PollisTeX"; io = devnull)
+elseif only(installed).version < STYLES_VERSION
+	say("{\"status\":\"installing\"}")
+	add_pollis_registry(Pkg; io = devnull)
+	Pkg.update("PollisTeX"; io = devnull)
 end
 
 using PollisTeX, SHA
 
 const TECTONIC = PollisTeX.tectonic()
+# The folder of PollisTeX's styles, searched after the document's own, as PollisTeX.compile does
+const STYLES = ["-Z", "search-path=$(PollisTeX.STYLES)"]
 
-# What the documents are made from: the sources and the version of Tectonic
+# What the documents are made from: the sources, the version of Tectonic and that of PollisTeX, whose styles they use
 stamp = let context = SHA.SHA256_CTX()
 	SHA.update!(context, codeunits(string(PollisTeX.version())))
+	SHA.update!(context, codeunits(string(pkgversion(PollisTeX))))
 	SHA.update!(context, codeunits(FORMAT))
 	for file in sources()
 		SHA.update!(context, codeunits(file))
@@ -105,7 +117,7 @@ function compile(source, name)
 	folder = joinpath(BUILD, dirname(source))
 	file = basename(source)
 	if isempty(name)
-		success(pipeline(Cmd(`$TECTONIC --keep-logs $file`; dir = folder); stdout = devnull, stderr = devnull))
+		success(pipeline(Cmd(`$TECTONIC --keep-logs $STYLES $file`; dir = folder); stdout = devnull, stderr = devnull))
 		return
 	end
 	# The PDF names the copy of its sources as its source, and Tectonic lists the files it reads for the copy
@@ -113,7 +125,7 @@ function compile(source, name)
 	original = read(joinpath(SOURCES, source), String)
 	write(joinpath(folder, file), source_docinfo(joinpath(source_copy, file)) * original)
 	rules = splitext(file)[1] * ".deps"
-	ok = success(pipeline(Cmd(`$TECTONIC --keep-logs --makefile-rules $rules $file`; dir = folder); stdout = devnull, stderr = devnull))
+	ok = success(pipeline(Cmd(`$TECTONIC --keep-logs $STYLES --makefile-rules $rules $file`; dir = folder); stdout = devnull, stderr = devnull))
 	if ok
 		save_source(folder, file, original, joinpath(folder, rules), source_copy)
 		# Copied beside it, then moved, so that Help never opens half a PDF

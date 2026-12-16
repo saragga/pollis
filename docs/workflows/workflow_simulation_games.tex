@@ -2,23 +2,18 @@
 % on a Julia model run on the facilitator's computer: hosting and joining, teams and roles, a round, news,
 % negotiations, the market of a case that trades by the clock, the debrief, the five cases, how a case is written,
 % and how the games are made (17 November 2026). For users who want the detail, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_simulation_games.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_simulation_games.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Teams, rounds and a model the class can open}
+\subtitle{%
+  How a class plays a case in the chat, team against team, round by round, on a Julia model run on the
+  facilitator's computer, and how the debrief turns every decision, result and message into tables.}
+\kicker{Simulation Games}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Simulation Games}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -36,13 +31,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Simulation Games}
-  {Teams, rounds and a model the class can open}
-  {How a class plays a case in the chat, team against team, round by round, on a Julia model run on the
-   facilitator's computer, and how the debrief turns every decision, result and message into tables.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A look under the surface of \textbf{Compose \gt Simulation Games}. It is for anyone who wants to
 run a game with a class, know what each player sees and what is kept, or write a case of their own;
 \S\ref{sec:machinery} is for whoever maintains Pollis. It describes the state of 17 November 2026.

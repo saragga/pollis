@@ -3,23 +3,19 @@
 % Manifolds and Model > Dimensionality Reduction Methods > Manifold Learning; which panel for which problem, the
 % manifolds they share, how they train, how they lead into each other and the data of their tabs (16 December 2026).
 % For users choosing among these panels, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_riemannian_geometry.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_riemannian_geometry.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Data, weights and unknowns on curved spaces}
+\subtitle{%
+  Which of Pollis's panels to open when the data are covariance matrices, trees, directions, rotations or angles,
+  when an unknown must stay on a curved set, or when the data lie near a surface no one has named; what the
+  panels share and how they lead into each other.}
+\kicker{Riemannian Geometry}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Riemannian Geometry}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -36,14 +32,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Riemannian Geometry}
-  {Data, weights and unknowns on curved spaces}
-  {Which of Pollis's panels to open when the data are covariance matrices, trees, directions, rotations or angles,
-   when an unknown must stay on a curved set, or when the data lie near a surface no one has named; what the
-   panels share and how they lead into each other.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A look across eight panels in three menus: the six of \textbf{Model \gt Neural Network Architectures \gt Riemannian
 Neural Networks}, \textbf{Optimise \gt Optimisation on Riemannian Manifolds} and \textbf{Model \gt Dimensionality
 Reduction Methods \gt Manifold Learning}. It is for anyone who wants to know which of them fits a problem, what they
@@ -177,7 +168,7 @@ torus. Rigid Motion Networks also checks that Vector Neurons and \code{EGNNConv}
 The Interpret group of each of the six Riemannian Neural Networks ends with two Next Steps that open the other two
 panels: \ui{Optimisation on Riemannian Manifolds}, where Manopt.jl minimises functions on the manifolds of the page,
 and \ui{Manifold Learning}. They go well together in this order.
-\begin{steps}
+\begin{itemize}[leftmargin=1.2em]
   \nsitem{Learn on the known manifold}{Train the network of the tab, and check with Diagnose that its points stayed
     on the manifold.}
   \nsitem{Compare with a method without a network}{Each panel's Compare group sets the network beside a classical
@@ -194,7 +185,7 @@ and \ui{Manifold Learning}. They go well together in this order.
     for each observation, in place of the matrix \code{X} of its Example Code (the Export group of Hyperbolic,
     Spherical, Mixed-Curvature, Rigid Motion and Flows writes points and samples to CSV files); its Diagnose group
     measures how much of their structure a map of two or three dimensions keeps.}
-\end{steps}
+\end{itemize}
 
 \section{The data of the tabs}\label{sec:data}
 Every tab runs as it is. Its data are real, from PollisDatasets.jl or Graphs.jl, written into the code, or simulated

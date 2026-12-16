@@ -1,23 +1,18 @@
 % Pollis drill-down: Plotting, charts and maps drawn by Pollis: why they are drawn in JavaScript, the libraries for
 % charts, maps, street-level imagery and 3D, the Julia packages that describe them, where each appears, and what is
 % still to come (16 December 2026). For users who want the detail, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_plotting.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_plotting.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Charts and maps drawn by Pollis}
+\subtitle{%
+  Julia computes and describes; a JavaScript library in Pollis draws. Which library draws what, which Julia package
+  describes it, where each chart and map appears, and what is still to come.}
+\kicker{Plotting}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Plotting}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -32,13 +27,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Plotting}
-  {Charts and maps drawn by Pollis}
-  {Julia computes and describes; a JavaScript library in Pollis draws. Which library draws what, which Julia package
-   describes it, where each chart and map appears, and what is still to come.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 The charts are drawn by JavaScript in Pollis's own tab, so they appear without waiting for a Julia plotting package to
 compile. ECharts covers the everyday charts, MapLibre covers the maps, and specialised JavaScript apps cover 3D and
 city models.

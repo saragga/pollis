@@ -1,23 +1,19 @@
 % Pollis drill-down: Prediction Challenges, the package PollisCompetitions.jl, its TOML files, its DuckDB database and
 % the folders that Manage Challenge Datasets, Score Models and Agents' Forecasting Competition write (21 November 2026).
 % For users who want the detail, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_prediction_challenges.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_prediction_challenges.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{The Test Set Decides}
+\subtitle{%
+  A forecast or a prediction is judged on values its maker never saw. This is how Pollis keeps them apart: the
+  package PollisCompetitions.jl and its parts, the TOML files that describe datasets, models and scores, the DuckDB
+  database built from them, and the folders written on your computer and in your Pollis Cabinet.}
+\kicker{Prediction Challenges}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Prediction Challenges}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -30,14 +26,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Prediction Challenges}
-  {The Test Set Decides}
-  {A forecast or a prediction is judged on values its maker never saw. This is how Pollis keeps them apart: the
-   package PollisCompetitions.jl and its parts, the TOML files that describe datasets, models and scores, the DuckDB
-   database built from them, and the folders written on your computer and in your Pollis Cabinet.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A look under the surface of the menu \textbf{Compose\gt Prediction Challenges}: Manage Challenge Datasets, Score
 Models, Agents' Forecasting Competition and Model Zoo. It is for anyone who wants to know where each file is and what
 it holds, and for whoever maintains Pollis. It describes the state of 21 November 2026.

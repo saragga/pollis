@@ -2,23 +2,18 @@
 % the notebooks of Pollis's own editor, Google Colab notebooks, Pluto notebooks, Literate.jl scripts and Quarto documents; the conventions the import reads
 % (headings, @bind, #@param), the packages, where the panel goes, Open as Notebook and Export > Colab Notebook
 % (16 December 2026). For readers who write notebooks and want panels of them, and for whoever maintains Pollis.
-% Compile with: tectonic workflow_notebooks.tex
+% Compile with: julia -e 'using PollisTeX; compile("workflow_notebooks.tex")' (PollisTeX 0.4.4 or newer)
+\documentclass{pollis}
 \input{workflow_style}
 
-\usepackage{titlesec}
-\usepackage{tabularx}
-\usepackage{booktabs}
+\title{Panels from notebooks, and notebooks from panels}
+\subtitle{%
+  A Julia notebook made into a Time Arrow panel, its headings the steps and its widgets the inputs; a panel opened
+  as a notebook; and a notebook saved for Google Colab.}
+\kicker{Notebooks}
+\series{Drill-Down}
+
 \usepackage{listings}
-
-\fancyhf{}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Drill-down: Notebooks}
-\fancyfoot[R]{\footnotesize\color{soft}\thepage}
-
-\titleformat{\section}{\color{navy}\large\bfseries}{\color{deepamber}\thesection}{0.6em}{}
-\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\color{deepamber}\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parskip}{4pt}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
   backgroundcolor=\color{pale}, frame=leftline, rulecolor=\color{amber}, framerule=2pt, xleftmargin=6pt,
@@ -32,13 +27,9 @@
 
 \begin{document}
 
-\workflowhead[Drill-Down]{Notebooks}
-  {Panels from notebooks, and notebooks from panels}
-  {A Julia notebook made into a Time Arrow panel, its headings the steps and its widgets the inputs; a panel opened
-   as a notebook; and a notebook saved for Google Colab.}
+\maketitle
 
-\begin{nbox}
-{\color{amber}\bfseries Drill-down.}\enspace
+\begin{nbox}{Drill-down}
 A notebook is how an analysis is usually worked out: text, then code, then text again. A Time Arrow panel holds the
 same things in numbered steps, with inputs in place of the values written into the code. Pollis turns one into the
 other. \ui{Open as Panel}, on the toolbar of a notebook, and \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as
@@ -434,6 +425,11 @@ Julia kernel. On a Time Arrow panel whose steps have code, it holds:
   \item the panel's references, under \code{\#\# References}.
 \end{itemize}
 Steps that the inputs hide, and sub-steps of a route not chosen, are left out.
+
+Each cell says how Jupyter's slideshows show it, in its metadata (\code{slideshow.slide\_type}): the title, each step
+and the references from a new slide, each sub-step from a slide below its step, the code of a step on the slide of its
+text, and the cell that installs the packages not at all. So the notebook is also a deck: \code{jupyter nbconvert
+--to slides} writes it as reveal.js slides, and RISE shows it in Jupyter.
 
 Each line that gives a variable an input's value and nothing else is written with the input's Colab form field:
 \begin{lstlisting}[language=]

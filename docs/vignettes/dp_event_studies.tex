@@ -1,64 +1,44 @@
 % Pollis Domain Packages: Market Event Studies (EventStudies.jl) -- draft 1 (22 October 2026)
 % Compile with: tectonic dp_event_studies.tex
-\input{newmethods_style}
+\documentclass{pollis}
+\title{Event Studies: a filing's minutes, a law's years}
+\subtitle{How did the market take an 8-K, or the Fed's statement, in the minutes after it came out? And what did a rule, a law
+   or a rollout change, period by period, where it came first?}
+\kicker{Event studies}
+\series{Domain Packages}
+\author{2026 Antonio Saragga Seabra}
+\date{Draft, 22 October 2026}
+\license{\href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}}
+\contact{contact@pollis.org}
+\credit{Package written and tested with Claude Code (Anthropic) in Pollis.}
 
-% A package Pollis needs for a feature of its own, not one that reproduces a paper: its own header, key facts and credit
-\renewcommand{\nmdate}{22 October 2026}
-\fancyfoot[L]{\footnotesize\color{soft}\textbf{Pollis}\enspace Domain Packages\enspace·\enspace\nmtheme\enspace·\enspace Draft}
-\renewcommand{\nmhead}[3]{%
-  \renewcommand{\nmtheme}{#1}%
-  \thispagestyle{fancy}%
-  \begin{minipage}[c]{13mm}\pollislogo{11mm}\end{minipage}%
-  \begin{minipage}[c]{\dimexpr\linewidth-13mm\relax}
-    {\color{navy}\Large\bfseries Pollis}\enspace{\color{soft}Domain Packages}\enspace{\color{deepamber}\bfseries Draft}\hfill
-    {\color{deepamber}\small\bfseries\MakeUppercase{#1}}
-  \end{minipage}\par\vspace{7mm}
-  {\color{navy}\fontsize{22}{26}\selectfont\bfseries #2}\par\vspace{4pt}
-  {\color{soft}\large #3}\par\vspace{5mm}}
-\renewcommand{\factsheet}[4]{%
-  \begin{tcolorbox}[enhanced, colback=pale, colframe=pale, boxrule=0pt, sharp corners,
-    left=7pt, right=7pt, top=5pt, bottom=5pt, fontupper=\small]
-  \begin{tabularx}{\linewidth}{@{}>{\leavevmode\bfseries\color{navy}}p{27mm}>{\leavevmode}X@{}}
-  In Pollis & #1\\
-  Missing in Julia & #2\\
-  Package & #3\\
-  Tests & #4
-  \end{tabularx}
-  \end{tcolorbox}}
-\renewcommand{\nmcredit}{%
-  \par\vfill
-  \begin{minipage}[b]{0.78\linewidth}\footnotesize\color{soft}
-  Package written and tested with Claude Code (Anthropic) in Pollis.\par
-  \textcopyright\ 2026 Antonio Saragga Seabra\enspace·\enspace Licensed under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}\enspace·\enspace Draft, \nmdate
-  \end{minipage}\hfill
-  \begin{minipage}[b]{0.18\linewidth}\raggedleft\pollislogo{9mm}\par\vspace{2pt}{\footnotesize contact@pollis.org}\end{minipage}}
+
+\setcounter{secnumdepth}{0}
 
 \begin{document}
 
-\nmhead{Event studies}
-  {Event Studies: a filing's minutes, a law's years}
-  {How did the market take an 8-K, or the Fed's statement, in the minutes after it came out? And what did a rule, a law
-   or a rollout change, period by period, where it came first?}
+\maketitle
 
-\factsheet
-  {\menupath{Model \gt Event Studies}: studies of the filings an alert on SEC filings fires, and of the
-   FOMC's releases, and panel event studies. Pollis captures the minute prices into
-   \fn{\textasciitilde/.pollis/event-studies}, and the page shows what the package computes from them as they come in;
-   a \fn{study.ipynb} in each study's folder runs the same package, to export, cite and reproduce.}
-  {intraday event studies from minute bars: periods measured in minutes, the next open for a filing outside the session,
-   trading that is not every minute, and the moves of rate futures at a release. The Julia event-study code we compared
-   works on daily returns. Also the stepped-wedge mixed model with effects by exposure time, which R's steppedwedge
-   has.}
-  {\fn{EventStudies.jl}, registered in PollisRegistry: \fn{run\_study("path/to/study")}.}
-  {116 tests: synthetic studies whose answers are known, built minute by minute, and the panel estimators against R's
-   fixest, did, fwildclusterboot and steppedwedge; no published intraday table yet (see Still open).}
+\begin{factsheet}
+\fact{In Pollis}{\menupath{Model \gt Event Studies}: studies of the filings an alert on SEC filings fires, and of the
+  FOMC's releases, and panel event studies. Pollis captures the minute prices into
+  \fn{\textasciitilde/.pollis/event-studies}, and the page shows what the package computes from them as they come in;
+  a \fn{study.ipynb} in each study's folder runs the same package, to export, cite and reproduce.}
+\fact{Missing in Julia}{intraday event studies from minute bars: periods measured in minutes, the next open for a filing outside the session,
+  trading that is not every minute, and the moves of rate futures at a release. The Julia event-study code we compared
+  works on daily returns. Also the stepped-wedge mixed model with effects by exposure time, which R's steppedwedge
+  has.}
+\fact{Package}{\fn{EventStudies.jl}, registered in PollisRegistry: \fn{run\_study("path/to/study")}.}
+\fact{Tests}{116 tests: synthetic studies whose answers are known, built minute by minute, and the panel estimators against R's
+  fixest, did, fwildclusterboot and steppedwedge; no published intraday table yet (see Still open).}
+\end{factsheet}
 
-\nmsection{Why a package}
+\section{Why a package}
 The packages in Pollis so far each came from a replication: a paper, its data and its printed results. This one comes
 from a feature: Pollis watches EDGAR and the Federal Reserve, and an event study turns an alert's filings into evidence.
 The analysis has to live somewhere that a notebook, a test suite and other researchers can all reach.
 
-\nmsub{Where event studies are used}
+\subsection{Where event studies are used}
 An event reaches each unit at a date of its own, and the question is what changed after it, period by period.
 \begin{itemize}
   \item \textbf{Finance: a company's news, firms under a new rule.} The minutes after a filing or the Fed's statement,
@@ -79,7 +59,7 @@ An event reaches each unit at a date of its own, and the question is what change
     Makarin 2022}).
 \end{itemize}
 
-\nmsub{Three designs}
+\subsection{Three designs}
 What stands in for the outcome without the event tells them apart; the estimators follow from it.
 \begin{itemize}
   \item \textbf{A model of the normal outcome, no control units.} The market event study
@@ -103,7 +83,7 @@ What stands in for the outcome without the event tells them apart; the estimator
     under it. The package fits the mixed model too, with Kenny et al.'s effects by exposure time: Stepped wedges, below.
 \end{itemize}
 
-\nmsection{The data}
+\section{The data}
 A study is a folder: \fn{study.toml} (the benchmark, \fn{\^{}GSPC} by default; the model; the estimation days, 5 by
 default; the periods, 30 minutes before to 120 after and the next open by default; and \fn{group\_by}),
 \fn{events.csv} (a filing a row, with its form, 8-K items, EDGAR's acceptance time, the event's time, whether it came
@@ -111,8 +91,8 @@ during the regular session and the next open after it) and \fn{prices/} (a file 
 stock and of the benchmark). The event's time is the earlier of the newswire release and EDGAR's acceptance. A minute in
 which the stock did not trade has no bar.
 
-\nmsection{The method}
-\nmsub{Normal returns}
+\section{The method}
+\subsection{Normal returns}
 \emph{Market-adjusted}: the abnormal return is the stock's log return less the benchmark's. \emph{Market model}: alpha
 and beta are estimated on the regular sessions of the estimation days before the period. A thinly traded stock is
 measured from one trade to the next, against the benchmark's move over the same minutes, and a return over $g$ minutes
@@ -120,14 +100,14 @@ is weighed by $1/g$ (weighted least squares; ordinary least squares when the sto
 zero in each minute without a trade would bias beta towards zero. This is the treatment of thin trading in Stata's
 eventstudy2 and in EventStudy.jl.
 
-\nmsub{Cumulative abnormal returns}
+\subsection{Cumulative abnormal returns}
 Each event's CAR is followed a minute at a time from the start of the period, from the filing and, for a filing outside
 the regular session, from the next open, where the market first trades on it. The AAR and CAAR a minute at a time come
 with their cross-sectional t. A filing outside the session, in a period that follows the next open, is tested at the end
 of the period's minutes after the next open: its CAR from the filing would end while the market is closed. Events
 still capturing prices count up to the last complete minute.
 
-\nmsub{Tests at the end of the period, each with its two-sided p-value}
+\subsection{Tests at the end of the period, each with its two-sided p-value}
 \begin{itemize}
   \item \textbf{The CAR's cross-sectional t.}
   \item \textbf{Boehmer, Masumeci and Poulsen (1991)}: the t of the standardized CARs,
@@ -147,20 +127,20 @@ still capturing prices count up to the last complete minute.
 \end{itemize}
 The p-values come from Student's t (Distributions.jl), with $n-1$ degrees of freedom for the cross-sectional tests.
 
-\nmsub{Groups}
+\subsection{Groups}
 With \fn{group\_by} (\fn{"form"}, \fn{"item"}, \fn{"session"}, \fn{"ticker"}, or a function of the event) every result
 above is given for each group too; a filing with several 8-K items is in the group of each. Pollis sets it from the
 study's Group By field. Grouping follows EventStudy.jl.
 
-\nmsub{FOMC releases}
+\subsection{FOMC releases}
 For the statement, projections and minutes, the move of each instrument over each period (10 minutes before to 20 after
 by default): federal funds and SOFR futures in basis points of the implied rate, FF1 scaled by $D/(D-d)$, $D$ the days
 of the month and $d$ the release's day, and FF2 in its place in the month's last week (\nmcite{kuttner2001}{Kuttner
 2001}); the 5- and 10-year yields in basis points; prices in per cent. The mean move with its cross-sectional t, and the
 mean path a minute at a time.
 
-\nmsection{A worked example}
-\nmsub{The study}
+\section{A worked example}
+\subsection{The study}
 Pollis writes \fn{study.toml} when the study is made on the Event Studies page, with a comment over each setting. A study
 of the filings of an alert on 8-Ks, with the market model, grouped by session:
 
@@ -189,7 +169,7 @@ next_open = false
 \endgroup
 
 
-\nmsub{The report}
+\subsection{The report}
 \fn{run\_study(folder)} reads the folder, analyses each period, prints the report and writes \fn{results/}. Below, the
 report of the package's synthetic study of three filings (the first of the tests), of its Default period: one filing
 during the session that jumps 2\%, one after Friday's close that falls 3\% at Monday's open, and one during the session
@@ -239,7 +219,7 @@ of their own, give 2.426\% ($t = 31.8$). Friday's filing, followed to Monday aft
 standardized abnormal returns are correlated over the estimation minutes they share ($\bar r = -0.008$), and the BMP t
 moves from 0.600 to 0.608.
 
-\nmsub{The files}
+\subsection{The files}
 \fn{write\_results} writes, for each period (its name in lower case, with hyphens):
 \begin{valuetable}{@{}lX@{}}
 \textbf{File} & \textbf{What it holds}\\\midrule
@@ -264,7 +244,7 @@ In Julia, \fn{results = analyse(read\_study(folder))} gives the same, a named tu
 \end{itemize}
 \fn{report(results)} prints them and \fn{write\_results(results, folder)} writes them.
 
-\nmsection{The notebook}
+\section{The notebook}
 The Event Studies page computes nothing itself. It asks EventStudies.jl, in a hidden Julia process with an
 environment of its own (the user's are never touched), for each study's results and draws them: the CAR of each event, the CAAR with its band, abnormal volume and volatility, why an event was left out,
 and the tests. The notebook is the optional export: the same package on the same folder, with the results written to
@@ -290,7 +270,7 @@ table (Kind: Panel Event Study), which Pollis copies into the folder as \fn{pane
 effects by event time, pre-trends tests, Callaway and Sant'Anna's averages and stepped wedge's estimate, which it gets
 from the package, not from \fn{results/}.
 
-\nmsection{What the tests show}
+\section{What the tests show}
 Three synthetic filings over seven trading days, with known betas, jumps and volume; one filed after Friday's close.
 \begin{valuetable}{@{}lXl@{}}
 \textbf{Test} & \textbf{Built in} & \textbf{Measured}\\\midrule
@@ -308,7 +288,7 @@ FOMC: 5-minute bars, FF1 $-5$ cents & 5 bp from minute 5 & mean path 7.5 bp at m
 \end{valuetable}
 The tests also check the groups, the files written, the events still capturing and a study without events.
 
-\nmsection{Panel event studies}
+\section{Panel event studies}
 Units of a panel first treated at different times (firms adopting a rule, states passing a law, hospitals joining a
 stepped-wedge trial) against units not yet or never treated. \fn{panel\_event\_study} takes any Tables.jl table, a row a
 unit and a time, and gives the effect at each event time (the time since the unit was first treated) from
@@ -323,7 +303,7 @@ report(results)
 \end{verbatim}
 \endgroup
 
-\nmsub{Three estimators}
+\subsection{Three estimators}
 \begin{itemize}
   \item \textbf{Two-way fixed effects (TWFE).} The outcome on unit and time effects and an indicator of each event time.
     With effects that differ from cohort to cohort, its effects mix in those of other event times, before treatment
@@ -345,7 +325,7 @@ regressions. A study folder with \fn{source = "panel"} in \fn{study.toml} names 
 (\fn{estimators}: \fn{panel\_event\_study}, \fn{callaway\_santanna} or both), the second's own keywords in a
 \fn{[callaway\_santanna]} table, so that a study made on Pollis's Event Studies page can run either.
 
-\nmsub{Standard errors: three choices}
+\subsection{Standard errors: three choices}
 Standard errors are clustered by \fn{cluster}, the unit by default. Three keywords set how, each with the package's
 choice as the default and R's as the other:
 \begin{itemize}
@@ -358,7 +338,7 @@ choice as the default and R's as the other:
     the pre-trends test as $F(q, G-1)$; \fn{"normal"} takes the normal and $\chi^2(q)$, as did.
 \end{itemize}
 
-\nmsub{t or the normal}
+\subsection{t or the normal}
 The normal is asymptotic. The standard errors come from an influence function, which justifies the normal as the
 number of clusters grows; with 50 states it is a fair approximation. The t with $G-1$ degrees of freedom is a
 small-sample correction, Stata's convention, which fixest follows. With few clusters the clustered standard errors are
@@ -367,7 +347,7 @@ themselves noisy, and the t's thicker tails allow for that. With 10 to 20 cluste
 the two agree.
 
 \newpage
-\nmsub{Against R}
+\subsection{Against R}
 R is the benchmark for these estimators. The tests run the package and R on the same synthetic panels: 60 units over
 12 years in three cohorts and a never-treated group, with effects that differ from cohort to cohort.
 \begin{valuetable}{@{}>{\raggedright\arraybackslash}p{43mm}>{\raggedright\arraybackslash}p{50mm}>{\raggedright\arraybackslash}X@{}}
@@ -383,7 +363,7 @@ same variance at each event time when each unit is a cluster and no event time i
 between event times. Not yet checked against R: the binned ends, the pre-trends test and the weighted last-treated
 control. The bootstraps are in the next section, and datasets with gaps in the one after.
 
-\nmsection{Bootstrap}
+\section{Bootstrap}
 The bootstrap serves the panel estimators three ways: standard errors that need no formula, bands that cover all the
 event times at once, and tests that hold with few clusters. Each takes \fn{draws} and \fn{seed}, to repeat the draws.
 \begin{valuetable}{@{}>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{44mm}>{\raggedright\arraybackslash}X@{}}
@@ -393,7 +373,7 @@ Sup-t & \fn{panel\_event\_study}: \fn{uniform = true} & Simultaneous bands for T
 Wild cluster bootstrap & \fn{panel\_event\_study}: \fn{wild = true}, after \fn{using WildBootTests} & p-values and 95\% intervals for each effect, and the pre-trends test, with few clusters\\
 \end{valuetable}
 
-\nmsub{Simultaneous bands}
+\subsection{Simultaneous bands}
 A 95\% band at each event time covers that event time's effect 95\% of the time; drawn together on an event-study
 plot, the bands cover all the effects at once far less often. Simultaneous bands cover them all together 95\% of the
 time: each effect $\pm$ a critical value $c$ times its standard error, $c$ the 95\% quantile of the largest $|t|$ over
@@ -412,7 +392,7 @@ than normal draws do, and normal weights on the same influences give 2.775. For 
 100{,}000 draws, the critical values and standard errors are did's within the noise of the draws (2.743 against 2.747
 for the event times, 0.1725 against 0.1729 for a cell's standard error).
 
-\nmsub{The wild cluster bootstrap}
+\subsection{The wild cluster bootstrap}
 Clustered standard errors assume many clusters. With 10 to 30, tests on them reject too often, even with t's critical
 values (Cameron, Gelbach and Miller \nmcite{cgm2008}{2008}). The wild cluster bootstrap does better: it refits the
 regression with the null imposed, and in each draw multiplies each cluster's residuals by a single random weight, keeping
@@ -433,17 +413,17 @@ upper bound at event time 3 is 1.158875, R stops its root search after 10 iterat
 stops within a step of 5\% at 1.159517. Both are on the step past the bound, so the intervals agree to its width, here
 0.0005.
 
-\nmsection{Unbalanced datasets}
+\section{Unbalanced datasets}
 Real panels have gaps: a firm enters the sample late, leaves it, or misses a year of data. A panel is unbalanced when
 some units are not observed at every time. Gaps do not bias the estimates when they are unrelated to the outcome; when
 units leave because of how they fare, no estimator here corrects that.
 
-\nmsub{TWFE and Sun and Abraham}
+\subsection{TWFE and Sun and Abraham}
 \fn{panel\_event\_study} needs no option. Its regression takes every observation there is, and the unit and time
 effects absorb who is present when. On a panel where half the 60 units miss a year or two, it agrees with fixest to 6
 decimals, effects and standard errors, with weights, a covariate and clusters coarser than the units.
 
-\nmsub{Callaway and Sant'Anna}
+\subsection{Callaway and Sant'Anna}
 Each ATT(g, t) is a change from the base period to t, which a unit missing at either time does not have. By default,
 as in did, \fn{callaway\_santanna} leaves out every unit not observed at every time, and the report says how many.
 With \fn{unbalanced = true}, as did's \fn{allow\_unbalanced\_panel}, it keeps them:
@@ -468,7 +448,7 @@ Against did 2.5.1 with \fn{allow\_unbalanced\_panel = TRUE}, in five configurati
 control, a universal base period, weights, a covariate and coarser clusters), the cells, the effects by event time, by
 cohort and overall, their standard errors and the pre-trends test are equal to 6 decimals.
 
-\nmsection{Stepped wedges}
+\section{Stepped wedges}
 In a stepped-wedge trial every cluster starts the treatment, each at a time drawn at random. \fn{stepped\_wedge}, after
 \fn{using MixedModels}, fits the mixed model of \nmcite{hh2007}{Hussey and Hughes (2007)}: a fixed effect for each time,
 a random intercept for each cluster, and one for each cluster at each time, so that outcomes in a cluster are more alike
@@ -506,7 +486,7 @@ ETI & 0.693 & 0.173\\
 TEH & 0.524 & 0.185\\
 \end{valuetable}
 
-\nmsub{Against R}
+\subsection{Against R}
 The code is a port of the mixed-model part of R's steppedwedge 1.0.0 (\fn{analyze(method = "mixed")}, calendar time
 categorical). On steppedwedge's simulated example (15 clusters, 5 sequences, 6 times) and on the simulation above, the
 gaussian IT and ETI estimates and standard errors are R's within $10^{-6}$. The binomial fits and TEH are within
@@ -515,8 +495,8 @@ and R stops sooner, at a likelihood no higher than here ($-1376.65973195$ agains
 standard error of a PTE takes the conditional variance of the exposure time asked for; steppedwedge takes that of the
 exposure time before it (0.220108 against R's 0.213374 at exposure time 4).
 
-\nmsection{Case studies}
-\nmsub{A synthetic panel: TWFE's bias}
+\section{Case studies}
+\subsection{A synthetic panel: TWFE's bias}
 The panel of the tests: 60 units over the years 1 to 12, 15 first treated in year 4, 15 in 7, 15 in 9 and 15 never,
 with effects that differ from cohort to cohort: $0.4(l+1)$ at event time $l$ for the first cohort, 2 for the second and
 $-1$ for the third, and none before treatment. The true effect at an event time is the average over the cohorts seen
@@ -548,7 +528,7 @@ not reject ($p = 0.99998$). After treatment the two are the same numbers, each c
 it, Callaway and Sant'Anna compares each year with the one before (the varying base period), Sun and Abraham with
 event time $-1$.
 
-\nmsub{The minimum wage: a published table}
+\subsection{The minimum wage: a published table}
 \fn{mpdta}, in PollisDatasets, is the did package's sample of 500 counties from 2003 to 2007, of which some states
 raised the minimum wage in 2004, 2006 or 2007; the outcome is the log of teen employment (\fn{lemp}). Callaway and
 Sant'Anna's own vignette (did 2.5.1, \emph{Getting Started with the did Package}) publishes the effects without
@@ -580,7 +560,7 @@ to run (0.0203 for the overall effect by event time); the package's are the anal
 \fn{bstrap = FALSE}. TWFE and Sun and Abraham on the same data (\fn{leads = 3, lags = 3}) agree on the sign and the
 growth of the effect: $-0.0188$ and $-0.0209$ at event time 0, $-0.1329$ and $-0.1418$ at 2.
 
-\nmsub{No-fault divorce: Goodman-Bacon's example}
+\subsection{No-fault divorce: Goodman-Bacon's example}
 \fn{divorce}, in PollisDatasets, is the age-standardized female suicide rate (per million women) in 49 states from 1964
 to 1996, and whether each had no-fault (unilateral) divorce (\nmcite{sw2006}{Stevenson and Wolfers 2006}), as Thomas
 Goldring's ddtiming (MIT) ships it. It is Goodman-Bacon's (\nmcite{gb2021}{2021}) example, not Sun and Abraham's. 12
@@ -628,7 +608,7 @@ the single number of TWFE, $-3.08$, averages a growing effect with comparisons o
 the 5 states never treated, the only clean controls, which is why its standard errors stay large.
 
 \newpage
-\nmsection{Still open}
+\section{Still open}
 \begin{itemize}
   \item \textbf{A published intraday table.} The panel estimators match a published table (the minimum wage, above);
     the intraday tests are all synthetic. The package needs an intraday study whose events and
@@ -638,7 +618,7 @@ the 5 states never treated, the only clean controls, which is why its standard e
     to be there.
 \end{itemize}
 
-\nmsection{References}
+\section{References}
 {\footnotesize
 \nmref{bm2003}{Bertrand, M. and Mullainathan, S. (2003). Enjoying the quiet life? Corporate governance and managerial preferences. \emph{Journal of Political Economy} 111(5), 1043--1075. \nmdoi{10.1086/376950}}
 \nmref{bmp1991}{Boehmer, E., Masumeci, J. and Poulsen, A.\,B. (1991). Event-study methodology under conditions of event-induced variance. \emph{Journal of Financial Economics} 30(2), 253--272. \nmdoi{10.1016/0304-405X(91)90032-F}}
@@ -666,5 +646,5 @@ the 5 states never treated, the only clean controls, which is why its standard e
 \nmref{software}{Software: Kaspereit, T., eventstudy2 (Stata); EventStudy.jl (MIT), \url{https://github.com/florian-st/EventStudy.jl}; Berg\'e, L., fixest (R); Callaway, B. and Sant'Anna, P.\,H.\,C., did (R); Sant'Anna, P.\,H.\,C. and Zhao, J., DRDID (R); Sun, L., eventstudyinteract (Stata); Roodman, D., WildBootTests.jl (MIT), \url{https://github.com/droodman/WildBootTests.jl}; Fischer, A. and Roodman, D., fwildclusterboot (R).}
 }
 
-\nmcredit
+\makecredit
 \end{document}
