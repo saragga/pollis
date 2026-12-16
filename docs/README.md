@@ -34,7 +34,7 @@ The LaTeX sources of the documents in Help > Documentation. Pollis ships these s
 
 ## Companions
 
-`companions/` holds the Companions of Help > Documentation > Companions: books on one subject of several topics, each idea followed from its sources to the present, with a Julia lab for each chapter. Each is in a folder of its own, `companions/<name>/`, set in `companion_style.tex`, with its labs, Jupyter notebooks, in `labs/`. Riemann: A Companion has Chapters 1 to 3 and the labs of Chapters 2 and 3.
+`companions/` holds the Companions of Help > Documentation > Companions: books on one subject of several topics, each idea followed from its sources to the present, with a Julia lab for each chapter. Each is in a folder of its own, `companions/<name>/`, set in `companion_style.tex`, with its labs, Jupyter notebooks, in `labs/`. Riemann: A Companion has Chapters 1 to 7, an Appendix of sources and the labs of Chapters 2 to 7.
 
 ## Package vignettes
 
