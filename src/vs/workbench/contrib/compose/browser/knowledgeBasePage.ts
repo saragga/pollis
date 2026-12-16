@@ -85,6 +85,9 @@ const DEFAULT_WORDS = 250;
 const ROWS_PAGE = 'knowledgeBase';
 const DEFAULT_ROWS = 40;
 
+/** The most key words a text takes from its work in PollisReferences or from its first pages: the first ones given. */
+const MAX_KEY_WORDS = 4;
+
 interface IKnowledgeSettings {
 	on: string[];
 	/** The user's own texts switched off, by their paths. */
@@ -845,7 +848,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 				const found = { keyWords: latex?.keyWords.length ? latex.keyWords : printed.keyWords, classifications: latex?.classifications.length ? latex.classifications : printed.classifications };
 				const entry = catalogue.get(text.key);
 				catalogue.set(text.key, {
-					keyWords: entry?.keyWords.length ? entry.keyWords : found.keyWords,
+					keyWords: entry?.keyWords.length ? entry.keyWords : found.keyWords.slice(0, MAX_KEY_WORDS),
 					classifications: entry?.classifications.length ? entry.classifications : found.classifications.map(classificationText),
 					subject: entry?.subject,
 					read: true,
@@ -940,7 +943,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 		const work = reference ? works.get(reference) : undefined;
 		const codes = classifications.length ? classifications : work?.classifications ?? [];
 		return {
-			keyWords: keyWords.length ? keyWords : work?.keywords ?? [],
+			keyWords: keyWords.length ? keyWords : (work?.keywords ?? []).slice(0, MAX_KEY_WORDS),
 			classifications: codes,
 			subject: subject || subjectOf(codes.flatMap(text => parseClassification(text) ?? [])) || '',
 		};
@@ -1342,9 +1345,10 @@ ${spinnerCss}
 	.switch { width: 8%; }
 	td.switch .choice-switch { flex-wrap: wrap; gap: 4px 10px; }
 	.failed, .missing { color: var(--vscode-errorForeground); }
-	/* A shelf of each group of books: its name, then its cards in one row, which scrolls sideways when it is wider than the page */
-	.shelf h3 { font-size: 13px; font-weight: 600; margin: 12px 0 6px 0; }
-	.books { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; margin-bottom: 8px; }
+	/* A shelf of each group of books, a pane that opens and closes: its name, then its cards in one row, which scrolls sideways when it is wider than the page */
+	.books { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
+	/* The links of a card on one line */
+	.book .links { white-space: nowrap; }
 	.book { display: flex; flex-direction: column; gap: 3px; flex: 0 0 160px; scroll-snap-align: start; }
 	.book .code { align-self: flex-start; margin-top: 2px; padding: 0 6px; border-radius: 8px; font-size: 11px; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
 	/* Every cover the same size, 4:5, cropped from its centre */
@@ -1534,7 +1538,9 @@ ${spinnerCss}
 	// A card for each book with a cover, on the shelf of its group: the cover and title, which open its authors' page,
 	// its edition, authors, publisher and year, the language of its code, and the links to its authors' page and to the
 	// printed book at its publisher. The shelves are in the order of their first books in the catalogue, a book
-	// without a shelf last.
+	// without a shelf last. Each shelf is a pane that opens and closes, and stays as it was left.
+	const shelfChevron = '<span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span>';
+	const closedShelves = new Set((vscode.getState() || {}).closedShelves || []);
 	function renderBooks(shown) {
 		const books = shown.filter(item => covers[item.id]);
 		const box = document.getElementById('books');
@@ -1561,7 +1567,7 @@ ${spinnerCss}
 			const links = element('div', 'links');
 			links.appendChild(link(TEXT.authorsPage, () => vscode.postMessage({ command: 'link', url: item.page })));
 			if (item.hardCopy) {
-				links.appendChild(document.createTextNode(' \u00b7 '));
+				links.appendChild(document.createTextNode('\u2009\u00b7\u2009'));
 				const hardCopy = link(TEXT.hardCopy, () => vscode.postMessage({ command: 'link', url: item.hardCopy }));
 				hardCopy.title = format(TEXT.hardCopyHint, item.publisher);
 				links.appendChild(hardCopy);
@@ -1571,11 +1577,29 @@ ${spinnerCss}
 		}
 		for (const [name, row] of shelves) {
 			if (row.childElementCount) {
-				const shelf = element('div', 'shelf');
-				if (name) {
-					shelf.appendChild(element('h3', undefined, name));
+				if (!name) {
+					box.appendChild(row);
+					continue;
 				}
-				shelf.appendChild(row);
+				const shelf = element('div', 'illus-section' + (closedShelves.has(name) ? ' collapsed' : ''));
+				const toggle = element('button', 'illus-toggle');
+				toggle.innerHTML = shelfChevron;
+				toggle.appendChild(document.createTextNode(name));
+				toggle.setAttribute('aria-expanded', String(!closedShelves.has(name)));
+				toggle.addEventListener('click', () => {
+					const closed = shelf.classList.toggle('collapsed');
+					toggle.setAttribute('aria-expanded', String(!closed));
+					if (closed) {
+						closedShelves.add(name);
+					} else {
+						closedShelves.delete(name);
+					}
+					vscode.setState({ ...(vscode.getState() || {}), closedShelves: [...closedShelves] });
+				});
+				shelf.appendChild(toggle);
+				const body = element('div', 'illus-body');
+				body.appendChild(row);
+				shelf.appendChild(body);
 				box.appendChild(shelf);
 			}
 		}
