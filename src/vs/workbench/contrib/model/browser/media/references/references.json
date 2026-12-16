@@ -1008,6 +1008,32 @@
 			"open_access": true
 		},
 		{
+			"key": "AFPA2007a",
+			"type": "article",
+			"title": "Geometric Means in a Novel Vector Space Structure on Symmetric Positive-Definite Matrices",
+			"authors": [
+				"Arsigny, Vincent",
+				"Fillard, Pierre",
+				"Pennec, Xavier",
+				"Ayache, Nicholas"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2007,
+			"journal": "SIAM Journal on Matrix Analysis and Applications",
+			"volume": "29",
+			"number": "1",
+			"pages": "328--347",
+			"doi": "10.1137/050637996",
+			"openalex": "W1986964250",
+			"abstract": "In this work we present a new generalization of the geometric mean of positive numbers on symmetric positive‐definite matrices, called Log‐Euclidean. The approach is based on two novel algebraic structures on symmetric positive‐definite matrices: first, a lie group structure which is compatible with the usual algebraic properties of this matrix space; second, a new scalar multiplication that smoothly extends the Lie group structure into a vector space structure. From bi‐invariant metrics on the Lie group structure, we define the Log‐Euclidean mean from a Riemannian point of view. This notion coincides with the usual Euclidean mean associated with the novel vector space structure. Furthermore, this means corresponds to an arithmetic mean in the domain of matrix logarithms. We detail the invariance properties of this novel geometric mean and compare it to the recently introduced affine‐invariant mean. The two means have the same determinant and are equal in a number of cases, yet they are not identical in general. Indeed, the Log‐Euclidean mean has a larger trace whenever they are not equal. Last but not least, the Log‐Euclidean mean is much easier to compute.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
+		},
+		{
 			"key": "AFR2018a",
 			"type": "article",
 			"title": "The Pruned State-Space System for Non-Linear DSGE Models: Theory and Empirical Applications",
@@ -2412,6 +2438,29 @@
 			"open_access": false
 		},
 		{
+			"key": "Ait1982a",
+			"type": "article",
+			"title": "The Statistical Analysis of Compositional Data",
+			"authors": [
+				"Aitchison, John"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1982,
+			"journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+			"volume": "44",
+			"number": "2",
+			"pages": "139--160",
+			"doi": "10.1111/j.2517-6161.1982.tb01195.x",
+			"openalex": "W2904250115",
+			"abstract": "The simplex plays an important role as sample space in many practical situations where compositional data, in the form of proportions of some whole, require interpretation. It is argued that the statistical analysis of such data has proved difficult because of a lack both of concepts of independence and of rich enough parametric classes of distributions in the simplex. A variety of independence hypotheses are introduced and interrelated, and new classes of transformed-normal distributions in the simplex are provided as models within which the independence hypotheses can be tested through standard theory of parametric hypothesis testing. The new concepts and statistical methodology are illustrated by a number of applications.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
+		},
+		{
 			"key": "Aiy1994a",
 			"type": "article",
 			"title": "Uninsured Idiosyncratic Risk and Aggregate Saving",
@@ -3235,6 +3284,32 @@
 			"retrieved": "2026-11-16",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "BBCJ2012a",
+			"type": "article",
+			"title": "Multiclass Brain-Computer Interface Classification by Riemannian Geometry",
+			"authors": [
+				"Barachant, Alexandre",
+				"Bonnet, Stéphane",
+				"Congedo, Marco",
+				"Jutten, Christian"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2012,
+			"journal": "IEEE Transactions on Biomedical Engineering",
+			"volume": "59",
+			"number": "4",
+			"pages": "920--928",
+			"doi": "10.1109/TBME.2011.2172210",
+			"openalex": "W2096597330",
+			"abstract": "This paper presents a new classification framework for brain-computer interface (BCI) based on motor imagery. This framework involves the concept of Riemannian geometry in the manifold of covariance matrices. The main idea is to use spatial covariance matrices as EEG signal descriptors and to rely on Riemannian geometry to directly classify these matrices using the topology of the manifold of symmetric and positive definite (SPD) matrices. This framework allows to extract the spatial information contained in EEG signals without using spatial filtering. Two methods are proposed and compared with a reference method [multiclass Common Spatial Pattern (CSP) and Linear Discriminant Analysis (LDA)] on the multiclass dataset IIa from the BCI Competition IV. The first method, named minimum distance to Riemannian mean (MDRM), is an implementation of the minimum distance to mean (MDM) classification algorithm using Riemannian distance and Riemannian mean. This simple method shows comparable results with the reference method. The second method, named tangent space LDA (TSLDA), maps the covariance matrices onto the Riemannian tangent space where matrices can be vectorized and treated as Euclidean objects. Then, a variable selection procedure is applied in order to decrease dimensionality and a classification by LDA is performed. This latter method outperforms the reference method increasing the mean classification accuracy from 65.1% to 70.2%.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
 		},
 		{
 			"key": "BBCKP...2010a",
@@ -4478,6 +4553,30 @@
 			"oa_url": "https://arxiv.org/pdf/1602.02218",
 			"source": "datacite",
 			"retrieved": "2026-11-02",
+			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "BG2019a",
+			"type": "inproceedings",
+			"title": "Riemannian Adaptive Optimization Methods",
+			"authors": [
+				"Bécigneul, Gary",
+				"Ganea, Octavian-Eugen"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"booktitle": "International Conference on Learning Representations (ICLR 2019)",
+			"doi": "10.48550/arXiv.1810.00760",
+			"arxiv": "1810.00760",
+			"openalex": "W2894101493",
+			"url": "https://openreview.net/forum?id=r1eiqi09K7",
+			"oa_url": "https://arxiv.org/pdf/1810.00760",
+			"abstract": "Several first order stochastic optimization methods commonly used in the Euclidean domain such as stochastic gradient descent (SGD), accelerated gradient descent or variance reduced methods have already been adapted to certain Riemannian settings. However, some of the most popular of these optimization tools - namely Adam , Adagrad and the more recent Amsgrad - remain to be generalized to Riemannian manifolds. We discuss the difficulty of generalizing such adaptive schemes to the most agnostic Riemannian setting, and then provide algorithms and convergence proofs for geodesically convex objectives in the particular case of a product of Riemannian manifolds, in which adaptivity is implemented across manifolds in the cartesian product. Our generalization is tight in the sense that choosing the Euclidean space as Riemannian manifold yields the same algorithms and regret bounds as those that were already known for the standard algorithms. Experimentally, we show faster convergence and to a lower train loss value for Riemannian adaptive methods over their corresponding baselines on the realistic task of embedding the WordNet taxonomy in the Poincare ball.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
 			"checked": true,
 			"open_access": true
 		},
@@ -14034,6 +14133,32 @@
 			"open_access": true
 		},
 		{
+			"key": "CYRL2019a",
+			"type": "inproceedings",
+			"title": "Hyperbolic Graph Convolutional Neural Networks",
+			"authors": [
+				"Chami, Ines",
+				"Ying, Rex",
+				"Ré, Christopher",
+				"Leskovec, Jure"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"booktitle": "Advances in Neural Information Processing Systems 32 (NeurIPS 2019)",
+			"pages": "4869--4880",
+			"doi": "10.48550/arXiv.1910.12933",
+			"arxiv": "1910.12933",
+			"openalex": "W2970757764",
+			"oa_url": "https://arxiv.org/pdf/1910.12933",
+			"abstract": "Graph convolutional neural networks (GCNs) embed nodes in a graph into Euclidean space, which has been shown to incur a large distortion when embedding real-world graphs with scale-free or hierarchical structure. Hyperbolic geometry offers an exciting alternative, as it enables embeddings with much smaller distortion. However, extending GCNs to hyperbolic geometry presents several unique challenges because it is not clear how to define neural network operations, such as feature transformation and aggregation, in hyperbolic space. Furthermore, since input features are often Euclidean, it is unclear how to transform the features into hyperbolic embeddings with the right amount of curvature. Here we propose Hyperbolic Graph Convolutional Neural Network (HGCN), the first inductive hyperbolic GCN that leverages both the expressiveness of GCNs and hyperbolic geometry to learn inductive node representations for hierarchical and scale-free graphs. We derive GCNs operations in the hyperboloid model of hyperbolic space and map Euclidean input features to embeddings in hyperbolic spaces with different trainable curvature at each layer. Experiments demonstrate that HGCN learns embeddings that preserve hierarchical structure, and leads to improved performance when compared to Euclidean analogs, even with very low dimensional embeddings: compared to state-of-the-art GCNs, HGCN achieves an error reduction of up to 63.1% in ROC AUC for link prediction and of up to 47.5% in F1 score for node classification, also improving state-of-the art on the Pubmed dataset.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "CZ2022a",
 			"type": "article",
 			"title": "Open Source Cross-Sectional Asset Pricing",
@@ -16680,6 +16805,33 @@
 			"keywords_source": "arxiv",
 			"source": "crossref",
 			"retrieved": "2026-11-07",
+			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "DLDPT...2021a",
+			"type": "inproceedings",
+			"title": "Vector Neurons: A General Framework for SO(3)-Equivariant Networks",
+			"authors": [
+				"Deng, Congyue",
+				"Litany, Or",
+				"Duan, Yueqi",
+				"Poulenard, Adrien",
+				"Tagliasacchi, Andrea",
+				"Guibas, Leonidas J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2021,
+			"booktitle": "2021 IEEE/CVF International Conference on Computer Vision (ICCV)",
+			"pages": "12180--12189",
+			"doi": "10.1109/ICCV48922.2021.01198",
+			"openalex": "W3158545781",
+			"oa_url": "https://arxiv.org/pdf/2104.12229",
+			"abstract": "Invariance and equivariance to the rotation group have been widely discussed in the 3D deep learning community for pointclouds. Yet most proposed methods either use complex mathematical tools that may limit their accessibility, or are tied to specific input data types and network architectures. In this paper, we introduce a general framework built on top of what we call Vector Neuron representations for creating SO (3) -equivariant neural networks for pointcloud processing. Extending neurons from 1D scalars to 3D vectors, our vector neurons enable a simple mapping of SO (3) actions to latent spaces thereby providing a framework for building equivariance in common neural operations – including linear layers, non-linearities, pooling, and normalizations. Due to their simplicity, vector neurons are versatile and, as we demonstrate, can be incorporated into diverse network architecture backbones, allowing them to process geometry inputs in arbitrary poses. Despite its simplicity, our method performs comparably well in accuracy and generalization with other more complex and specialized state-of-the-art methods on classification and segmentation tasks. We also show for the first time a rotation equivariant reconstruction network. Source code is available at https://github.com/FlyingGiraffe/vnn.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
 			"checked": true,
 			"open_access": true
 		},
@@ -20249,6 +20401,26 @@
 			"open_access": false
 		},
 		{
+			"key": "Eis2018a",
+			"type": "misc",
+			"title": "Natural Language Processing",
+			"authors": [
+				"Eisenstein, Jacob"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"edition": "Draft of 2018-11-13",
+			"url": "https://github.com/jacobeisenstein/gt-nlp-class/tree/master/notes",
+			"oa_url": "https://github.com/jacobeisenstein/gt-nlp-class/blob/master/notes/eisenstein-nlp-notes.pdf",
+			"abstract": "The goal of this text is focus on a core subset of the natural language processing, unified by the concepts of learning and search. A remarkable number of problems in natural language processing can be solved by a compact set of methods: Search. Viterbi, CKY, minimum spanning tree, shift-reduce, integer linear programming, beam search. Learning. Maximum-likelihood estimation, logistic regression, perceptron, expectation-maximization, matrix factorization, backpropagation. This text explains how these methods work, and how they can be applied to a wide range of tasks: document classification, word sense disambiguation, part-of-speech tagging, named entity recognition, parsing, coreference resolution, relation extraction, discourse analysis, language modeling, and machine translation.",
+			"abstract_source": "author",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "Elh2014a",
 			"type": "book",
 			"title": "Spatial Econometrics: From Cross-Sectional Data to Spatial Panels",
@@ -22805,6 +22977,32 @@
 			"source": "crossref",
 			"retrieved": "2026-11-23",
 			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "GBH2018a",
+			"type": "inproceedings",
+			"title": "Hyperbolic Neural Networks",
+			"authors": [
+				"Ganea, Octavian-Eugen",
+				"Bécigneul, Gary",
+				"Hofmann, Thomas"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"booktitle": "Advances in Neural Information Processing Systems 31 (NeurIPS 2018)",
+			"pages": "5345--5355",
+			"doi": "10.48550/arXiv.1805.09112",
+			"arxiv": "1805.09112",
+			"openalex": "W2803294777",
+			"url": "https://proceedings.neurips.cc/paper_files/paper/2018/hash/dbab2adc8f9d078009ee3fa810bea142-Abstract.html",
+			"oa_url": "https://arxiv.org/pdf/1805.09112",
+			"abstract": "Hyperbolic spaces have recently gained momentum in the context of machine learning due to their high capacity and tree-likeliness properties. However, the representational power of hyperbolic geometry is not yet on par with Euclidean geometry, mostly because of the absence of corresponding hyperbolic neural network layers. This makes it hard to use hyperbolic embeddings in downstream tasks. Here, we bridge this gap in a principled manner by combining the formalism of Möbius gyrovector spaces with the Riemannian geometry of the Poincaré model of hyperbolic spaces. As a result, we derive hyperbolic versions of important deep learning tools: multinomial logistic regression, feed-forward and recurrent neural networks such as gated recurrent units. This allows to embed sequential data and perform classification in the hyperbolic space. Empirically, we show that, even if hyperbolic optimization tools are limited, hyperbolic sentence embeddings either outperform or are on par with their Euclidean variants on textual entailment and noisy-prefix recognition tasks.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
 			"open_access": true
 		},
 		{
@@ -28036,6 +28234,30 @@
 			"open_access": true
 		},
 		{
+			"key": "HG2017a",
+			"type": "inproceedings",
+			"title": "A Riemannian Network for SPD Matrix Learning",
+			"authors": [
+				"Huang, Zhiwu",
+				"Van Gool, Luc"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"booktitle": "Proceedings of the AAAI Conference on Artificial Intelligence",
+			"volume": "31",
+			"number": "1",
+			"doi": "10.1609/aaai.v31i1.10866",
+			"openalex": "W2517500902",
+			"oa_url": "https://ojs.aaai.org/index.php/AAAI/article/view/10866/10725",
+			"abstract": "Symmetric Positive Definite (SPD) matrix learning methods have become popular in many image and video processing tasks, thanks to their ability to learn appropriate statistical representations while respecting Riemannian geometry of underlying SPD manifolds. In this paper we build a Riemannian network architecture to open up a new direction of SPD matrix non-linear learning in a deep model. In particular, we devise bilinear mapping layers to transform input SPD matrices to more desirable SPD matrices, exploit eigenvalue rectification layers to apply a non-linear activation function to the new SPD matrices, and design an eigenvalue logarithm layer to perform Riemannian computing on the resulting SPD matrices for regular output layers. For training the proposed deep network, we exploit a new backpropagation with a variant of stochastic gradient descent on Stiefel manifolds to update the structured connection weights and the involved SPD matrix data. We show through experiments that the proposed SPD matrix network can be simply trained and outperform existing SPD matrix learning and state-of-the-art methods in three typical visual classification tasks.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "HG2020a",
 			"type": "article",
 			"title": "Fastai: A Layered API for Deep Learning",
@@ -33028,6 +33250,29 @@
 			"open_access": false
 		},
 		{
+			"key": "IVS2015a",
+			"type": "inproceedings",
+			"title": "Matrix Backpropagation for Deep Networks with Structured Layers",
+			"authors": [
+				"Ionescu, Catalin",
+				"Vantzos, Orestis",
+				"Sminchisescu, Cristian"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2015,
+			"booktitle": "2015 IEEE International Conference on Computer Vision (ICCV)",
+			"pages": "2965--2973",
+			"doi": "10.1109/ICCV.2015.339",
+			"openalex": "W2204257188",
+			"abstract": "Deep neural network architectures have recently produced excellent results in a variety of areas in artificial intelligence and visual recognition, well surpassing traditional shallow architectures trained using hand-designed features. The power of deep networks stems both from their ability to perform local computations followed by pointwise non-linearities over increasingly larger receptive fields, and from the simplicity and scalability of the gradient-descent training procedure based on backpropagation. An open problem is the inclusion of layers that perform global, structured matrix computations like segmentation (e.g. normalized cuts) or higher-order pooling (e.g. log-tangent space metrics defined over the manifold of symmetric positive definite matrices) while preserving the validity and efficiency of an end-to-end deep training framework. In this paper we propose a sound mathematical apparatus to formally integrate global structured computation into deep computation architectures. At the heart of our methodology is the development of the theory and practice of backpropagation that generalizes to the calculus of adjoint matrix variations. We perform segmentation experiments using the BSDS and MSCOCO benchmarks and demonstrate that deep networks relying on second-order pooling and normalized cuts layers, trained end-to-end using matrix backpropagation, outperform counterparts that do not take advantage of such global layers.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
+		},
+		{
 			"key": "IWG2007a",
 			"type": "misc",
 			"title": "Italian Seismological Instrumental and Parametric Database (ISIDe)",
@@ -35567,6 +35812,31 @@
 			"note": "Dataset, version 1.0.0"
 		},
 		{
+			"key": "KKCM2026a",
+			"type": "book",
+			"title": "Algorithms for Validation",
+			"authors": [
+				"Kochenderfer, Mykel J.",
+				"Katz, Sydney M.",
+				"Corso, Anthony L.",
+				"Moss, Robert J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"publisher": "MIT Press",
+			"address": "Cambridge, MA",
+			"isbn": "9780262056014",
+			"url": "https://algorithmsbook.com/validation/",
+			"oa_url": "https://algorithmsbook.com/validation/files/val.pdf",
+			"abstract": "This book provides a broad introduction to algorithms for validating safety-critical systems. We cover a wide variety of topics related to validation, introducing the underlying mathematical problem formulations and the algorithms for solving them. Figures, examples, and exercises are provided to convey the intuition behind the various approaches. This book is intended for advanced undergraduates and graduate students, as well as professionals. It requires some mathematical maturity and assumes prior exposure to multivariable calculus, linear algebra, and probability concepts. Some review material is provided in the appendices. Disciplines where the book would be especially useful include mathematics, statistics, computer science, aerospace, electrical engineering, and operations research. Fundamental to this textbook are the algorithms, which are all implemented in the Julia programming language.",
+			"abstract_source": "author",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "KKLDN2010a",
 			"type": "article",
 			"title": "The International Best Track Archive for Climate Stewardship (IBTrACS): Unifying Tropical Cyclone Data",
@@ -37453,6 +37723,29 @@
 			"source": "manual",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "Kab1976a",
+			"type": "article",
+			"title": "A Solution for the Best Rotation to Relate Two Sets of Vectors",
+			"authors": [
+				"Kabsch, Wolfgang"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1976,
+			"journal": "Acta Crystallographica Section A",
+			"volume": "32",
+			"number": "5",
+			"pages": "922--923",
+			"doi": "10.1107/S0567739476001873",
+			"openalex": "W2136567909",
+			"abstract": "A simple procedure is derived which determines a best rotation of a given vector set into a second vector set by minimizing the weighted sum of squared deviations. The method is generalized for any given metric constraint on the transformation.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
 		},
 		{
 			"key": "Kag2024a",
@@ -48075,6 +48368,32 @@
 			"open_access": true
 		},
 		{
+			"key": "Mur2023a",
+			"type": "book",
+			"title": "Probabilistic Machine Learning: Advanced Topics",
+			"authors": [
+				"Murphy, Kevin P."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"publisher": "MIT Press",
+			"address": "Cambridge, MA",
+			"isbn": "9780262048439",
+			"url": "https://probml.github.io/pml-book/book2.html",
+			"oa_url": "https://github.com/probml/pml2-book/releases/download/2025-dec-10/book2.pdf",
+			"abstract": "This book provides a deeper dive into various topics in machine learning (ML). The previous book mostly focused on techniques for learning functions of the form f : X → Y, where f is some nonlinear model, such as a deep neural network. In this book, we expand the scope of ML to encompass more challenging problems. For example, we consider training and testing under different distributions; we consider generation of high dimensional outputs, such as images, text, and graphs (this is sometimes called generative AI); we discuss methods for discovering “insights” about data, based on latent variable models; and we discuss how to use probabilistic models for causal inference and decision making under uncertainty.",
+			"abstract_source": "author",
+			"classifications": [
+				"LCC: Q325.5 .M873 2023"
+			],
+			"classifications_source": "pdf",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "Mut1960a",
 			"type": "article",
 			"title": "Optimal Properties of Exponentially Weighted Forecasts",
@@ -48461,6 +48780,56 @@
 			"source": "arxiv",
 			"retrieved": "2026-11-19",
 			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "NK2017a",
+			"type": "inproceedings",
+			"title": "Poincaré Embeddings for Learning Hierarchical Representations",
+			"authors": [
+				"Nickel, Maximilian",
+				"Kiela, Douwe"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"booktitle": "Advances in Neural Information Processing Systems 30 (NIPS 2017)",
+			"doi": "10.48550/arXiv.1705.08039",
+			"arxiv": "1705.08039",
+			"openalex": "W2618798060",
+			"url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/59dfa2df42d9e3d41f5b02bfc32229dd-Abstract.html",
+			"oa_url": "https://arxiv.org/pdf/1705.08039",
+			"abstract": "Representation learning has become an invaluable approach for learning from symbolic data such as text and graphs. However, while complex symbolic datasets often exhibit a latent hierarchical structure, state-of-the-art methods typically learn embeddings in Euclidean vector spaces, which do not account for this property. For this purpose, we introduce a new approach for learning hierarchical representations of symbolic data by embedding them into hyperbolic space -- or more precisely into an n-dimensional Poincaré ball. Due to the underlying hyperbolic geometry, this allows us to learn parsimonious representations of symbolic data by simultaneously capturing hierarchy and similarity. We introduce an efficient algorithm to learn the embeddings based on Riemannian optimization and show experimentally that Poincaré embeddings outperform Euclidean embeddings significantly on data with latent hierarchies, both in terms of representation capacity and in terms of generalization ability.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "NK2018a",
+			"type": "inproceedings",
+			"title": "Learning Continuous Hierarchies in the Lorentz Model of Hyperbolic Geometry",
+			"authors": [
+				"Nickel, Maximilian",
+				"Kiela, Douwe"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"booktitle": "Proceedings of the 35th International Conference on Machine Learning",
+			"volume": "80",
+			"pages": "3779--3788",
+			"doi": "10.48550/arXiv.1806.03417",
+			"arxiv": "1806.03417",
+			"openalex": "W2804622816",
+			"url": "https://proceedings.mlr.press/v80/nickel18a.html",
+			"oa_url": "https://arxiv.org/pdf/1806.03417",
+			"abstract": "We are concerned with the discovery of hierarchical relationships from large-scale unstructured similarity scores. For this purpose, we study different models of hyperbolic space and find that learning embeddings in the Lorentz model is substantially more efficient than in the Poincaré-ball model. We show that the proposed approach allows us to learn high-quality embeddings of large taxonomies which yield improvements over Poincaré embeddings, especially in low dimensions. Lastly, we apply our model to discover hierarchies in two real-world datasets: we show that an embedding in hyperbolic space can reveal important aspects of a company's organizational structure as well as reveal historical relationships between language families.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
 			"open_access": true
 		},
 		{
@@ -54106,6 +54475,28 @@
 			"open_access": true
 		},
 		{
+			"key": "Pri2023a",
+			"type": "book",
+			"title": "Understanding Deep Learning",
+			"authors": [
+				"Prince, Simon J. D."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"publisher": "MIT Press",
+			"address": "Cambridge, MA",
+			"isbn": "9780262048644",
+			"url": "https://udlbook.github.io/udlbook/",
+			"oa_url": "https://github.com/udlbook/udlbook/releases/download/v5.0.3/UnderstandingDeepLearning_02_09_26_C.pdf",
+			"abstract": "This text is primarily about the ideas that underlie deep learning. The first part of the book introduces deep learning models and discusses how to train them, measure their performance, and improve this performance. The next part considers architectures that are specialized to images, text, and graph data. These chapters require only introductory linear algebra, calculus, and probability and should be accessible to any second-year undergraduate in a quantitative discipline. Subsequent parts of the book tackle generative models and reinforcement learning. These chapters require more knowledge of probability and calculus and target more advanced students.",
+			"abstract_source": "author",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "Pro2016a",
 			"type": "misc",
 			"title": "TopicModelsVB.jl: Variational Bayesian Topic Modeling in Julia",
@@ -57284,6 +57675,49 @@
 			"open_access": false
 		},
 		{
+			"key": "Red2026a",
+			"type": "book",
+			"title": "Introduction to Machine Learning Systems",
+			"authors": [
+				"Reddi, Vijay Janapa"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"publisher": "MIT Press",
+			"address": "Cambridge, MA",
+			"isbn": "9780262058889",
+			"url": "https://mlsysbook.ai/vol1/",
+			"oa_url": "https://github.com/harvard-edge/cs249r_book/releases/download/vol1-v0.8.3%2Bvol2-v0.3.3/Machine-Learning-Systems-Vol1.pdf",
+			"abstract": "Machine learning has evolved from a research discipline into an engineering practice. Building systems that learn from data requires more than understanding algorithms; it demands expertise spanning data pipelines, model development, deployment constraints, accelerator behavior, and operational practice. The book treats AI capability as the result of designing data, algorithms, and machines together under statistical and computational constraints. This book introduces AI engineering as the discipline of building intelligent systems that operate in the real world, then develops its ML systems foundation on a single compute node. The treatment progresses through four parts: foundations (deployment paradigms, the ML lifecycle, and data engineering), development (neural computation, model architectures, execution frameworks, and training), optimization (data selection, model compression, hardware acceleration, and benchmarking), and deployment (model serving, operations, and responsible engineering). Throughout, the emphasis is on quantitative trade-offs across data, algorithms, and machines.",
+			"abstract_source": "author",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
+			"key": "Red2027a",
+			"type": "book",
+			"title": "Scaling Machine Learning Systems",
+			"authors": [
+				"Reddi, Vijay Janapa"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2027,
+			"publisher": "MIT Press",
+			"address": "Cambridge, MA",
+			"url": "https://mlsysbook.ai/vol2/",
+			"oa_url": "https://github.com/harvard-edge/cs249r_book/releases/download/vol1-v0.8.3%2Bvol2-v0.3.3/Machine-Learning-Systems-Vol2.pdf",
+			"abstract": "At scale, machine learning changes its engineering requirements: models grow too large for a single accelerator, services span continents, and deployments carry responsibilities to society. At this scale, the costs of distribution limit AI capability as much as the model does, and every system in this book is engineered under both the physical limits of distributed infrastructure and the statistical behavior of learning. This book addresses AI engineering at scale. The treatment follows the lifecycle of a large-scale system: defining the distributed architecture, building the physical infrastructure fleet, ensuring operational reliability, deploying to global users, and hardening the system for safety and responsibility.",
+			"abstract_source": "author",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "Rey1987a",
 			"type": "inproceedings",
 			"title": "Flocks, herds and schools: A distributed behavioral model",
@@ -58246,10 +58680,21 @@
 			"authors_complete": true,
 			"year": 2018,
 			"publisher": "MIT Press",
+			"address": "Cambridge, MA",
+			"edition": "2nd",
+			"isbn": "9780262039246",
 			"url": "http://incompleteideas.net/book/the-book-2nd.html",
+			"oa_url": "http://incompleteideas.net/book/RLbook2020.pdf",
+			"abstract": "Our goal for the second edition was the same as our goal for the first: to provide a clear and simple account of the key ideas and algorithms of reinforcement learning that is accessible to readers in all the related disciplines. The edition remains an introduction, and we retain a focus on core, online learning algorithms. This edition includes some new topics that rose to importance over the intervening years, and we expanded coverage of topics that we now understand better.",
+			"abstract_source": "author",
+			"classifications": [
+				"LCC: Q325.6 .R45 2018"
+			],
+			"classifications_source": "pdf",
 			"legacy_key": "sutton2018",
 			"source": "manual",
-			"checked": false,
+			"retrieved": "2026-12-15",
+			"checked": true,
 			"open_access": true
 		},
 		{
@@ -61921,6 +62366,30 @@
 			"open_access": false
 		},
 		{
+			"key": "SW2011a",
+			"type": "article",
+			"title": "Regression for Compositional Data by using Distributions Defined on the Hypersphere",
+			"authors": [
+				"Scealy, Janice L.",
+				"Welsh, A. H."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2011,
+			"journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+			"volume": "73",
+			"number": "3",
+			"pages": "351--375",
+			"doi": "10.1111/j.1467-9868.2010.00766.x",
+			"openalex": "W1525516619",
+			"abstract": "Compositional data can be transformed to directional data by the square-root transformation and then modelled by using distributions defined on the hypersphere. One advantage of this approach is that zero components are catered for naturally in the models. The Kent distribution for directional data is a good candidate model because it has a sufficiently general covariance structure. We propose a new regression model which models the mean direction of the Kent distribution as a function of a vector of covariates. Our estimators can be regarded as asymptotic maximum likelihood estimators. We show that these estimators perform well and are suitable for typical compositional data sets, including those with some zero components.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
+		},
+		{
 			"key": "SWDRK2017a",
 			"type": "misc",
 			"title": "Proximal Policy Optimization Algorithms",
@@ -65511,6 +65980,29 @@
 			"open_access": false
 		},
 		{
+			"key": "Tor1952a",
+			"type": "article",
+			"title": "Multidimensional Scaling: I. Theory and Method",
+			"authors": [
+				"Torgerson, Warren S."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1952,
+			"journal": "Psychometrika",
+			"volume": "17",
+			"number": "4",
+			"pages": "401--419",
+			"doi": "10.1007/BF02288916",
+			"openalex": "W1993436046",
+			"abstract": "Multidimensional scaling can be considered as involving three basic steps. In the first step, a scale of comparative distances between all pairs of stimuli is obtained. This scale is analogous to the scale of stimuli obtained in the traditional paired comparisons methods. In this scale, however, instead of locating each stimulus-object on a given continuum, the distances between each pair of stimuli are located on a distance continuum. As in paired comparisons, the procedures for obtaining a scale of comparative distances leave the true zero point undetermined. Hence, a comparative distance is not a distance in the usual sense of the term, but is a distance minus an unknown constant. The second step involves estimating this unknown constant. When the unknown constant is obtained, the comparative distances can be converted into absolute distances. In the third step, the dimensionality of the psychological space necessary to account for these absolute distances is determined, and the projections of stimuli on axes of this space are obtained. A set of analytical procedures was developed for each of the three steps given above, including a least-squares solution for obtaining comparative distances by the complete method of triads, two practical methods for estimating the additive constant, and an extension of Young and Householder's Euclidean model to include procedures for obtaining the projections of stimuli on axes from fallible absolute distances.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
+		},
+		{
 			"key": "Tor2024a",
 			"type": "misc",
 			"title": "Handwritten Text Recognition for Historical Documents using Visual Language Models and GANs",
@@ -66123,6 +66615,27 @@
 			"retrieved": "2026-11-02",
 			"checked": true,
 			"open_access": true
+		},
+		{
+			"key": "Ung2009a",
+			"type": "book",
+			"title": "A Gyrovector Space Approach to Hyperbolic Geometry",
+			"authors": [
+				"Ungar, Abraham A."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2009,
+			"publisher": "Springer",
+			"doi": "10.1007/978-3-031-02396-5",
+			"openalex": "W2001070843",
+			"abstract": "The mere mention of hyperbolic geometry is enough to strike fear in the heart of the undergraduate mathematics and physics student. Some regard themselves as excluded from the profound insights of hyperbolic geometry so that this enormous portion of human achievement is a closed door to them. The mission of this book is to open that door by making the hyperbolic geometry of Bolyai and Lobachevsky, as well as the special relativity theory of Einstein that it regulates, accessible to a wider audience in terms of novel analogies that the modern and unknown share with the classical and familiar. These novel analogies that this book captures stem from Thomas gyration, which is the mathematical abstraction of the relativistic effect known as Thomas precession. Remarkably, the mere introduction of Thomas gyration turns Euclidean geometry into hyperbolic geometry, and reveals mystique analogies that the two geometries share. Accordingly, Thomas gyration gives rise to the prefix \"gyro\" that is extensively used in the gyrolanguage of this book, giving rise to terms like gyrocommutative and gyroassociative binary operations in gyrogroups, and gyrovectors in gyrovector spaces. Of particular importance is the introduction of gyrovectors into hyperbolic geometry, where they are equivalence classes that add according to the gyroparallelogram law in full analogy with vectors, which are equivalence classes that add according to the parallelogram law. A gyroparallelogram, in turn, is a gyroquadrilateral the two gyrodiagonals of which intersect at their gyromidpoints in full analogy with a parallelogram, which is a quadrilateral the two diagonals of which intersect at their midpoints.",
+			"abstract_source": "publisher",
+			"source": "manual",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false,
+			"series": "Synthesis Lectures on Mathematics and Statistics"
 		},
 		{
 			"key": "VABDH...2020a",
@@ -67749,6 +68262,28 @@
 			"open_access": true
 		},
 		{
+			"key": "WI2020a",
+			"type": "inproceedings",
+			"title": "Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere",
+			"authors": [
+				"Wang, Tongzhou",
+				"Isola, Phillip"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2020,
+			"booktitle": "Proceedings of the 37th International Conference on Machine Learning (ICML 2020)",
+			"doi": "10.48550/arXiv.2005.10242",
+			"openalex": "W3027758526",
+			"oa_url": "https://proceedings.mlr.press/v119/wang20k/wang20k.pdf",
+			"abstract": "Contrastive representation learning has been outstandingly successful in practice. In this work, we identify two key properties related to the contrastive loss: (1) alignment (closeness) of features from positive pairs, and (2) uniformity of the induced distribution of the (normalized) features on the hypersphere. We prove that, asymptotically, the contrastive loss optimizes these properties, and analyze their positive effects on downstream tasks. Empirically, we introduce an optimizable metric to quantify each property. Extensive experiments on standard vision and language datasets confirm the strong agreement between both metrics and downstream task performance. Remarkably, directly optimizing for these two metrics leads to representations with comparable or better performance at downstream tasks than contrastive learning. Project Page: https://tongzhouwang.info/hypersphere Code: https://github.com/SsnL/align_uniform , https://github.com/SsnL/moco_align_uniform",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "WJ2008a",
 			"type": "article",
 			"title": "Graphical Models, Exponential Families, and Variational Inference",
@@ -68858,6 +69393,31 @@
 			"source": "datacite",
 			"retrieved": "2026-11-20",
 			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "WXCY2017a",
+			"type": "inproceedings",
+			"title": "NormFace: L2 Hypersphere Embedding for Face Verification",
+			"authors": [
+				"Wang, Feng",
+				"Xiang, Xiang",
+				"Cheng, Jian",
+				"Yuille, Alan L."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"booktitle": "Proceedings of the 25th ACM International Conference on Multimedia",
+			"pages": "1041--1049",
+			"doi": "10.1145/3123266.3123359",
+			"openalex": "W2609575245",
+			"oa_url": "https://arxiv.org/pdf/1704.06369",
+			"abstract": "Thanks to the recent developments of Convolutional Neural Networks, the performance of face verification methods has increased rapidly. In a typical face verification method, feature normalization is a critical step for boosting performance. This motivates us to introduce and study the effect of normalization during training. But we find this is non-trivial, despite normalization being differentiable. We identify and study four issues related to normalization through mathematical analysis, which yields understanding and helps with parameter settings. Based on this analysis we propose two strategies for training using normalized features. The first is a modification of softmax loss, which optimizes cosine similarity instead of inner-product. The second is a reformulation of metric learning by introducing an agent vector for each class. We show that both strategies, and small variants, consistently improve performance by between 0.2% to 0.4% on the LFW dataset based on two models. This is significant because the performance of the two models on LFW dataset is close to saturation at over 98%.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
 			"open_access": true
 		},
 		{
@@ -70492,6 +71052,32 @@
 			"open_access": false
 		},
 		{
+			"key": "ZBLYL2019a",
+			"type": "inproceedings",
+			"title": "On the Continuity of Rotation Representations in Neural Networks",
+			"authors": [
+				"Zhou, Yi",
+				"Barnes, Connelly",
+				"Lu, Jingwan",
+				"Yang, Jimei",
+				"Li, Hao"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"booktitle": "2019 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+			"pages": "5738--5746",
+			"doi": "10.1109/CVPR.2019.00589",
+			"openalex": "W2949924544",
+			"oa_url": "https://arxiv.org/pdf/1812.07035",
+			"abstract": "In neural networks, it is often desirable to work with various representations of the same space. For example, 3D rotations can be represented with quaternions or Euler angles. In this paper, we advance a definition of a continuous representation, which can be helpful for training deep neural networks. We relate this to topological concepts such as homeomorphism and embedding. We then investigate what are continuous and discontinuous representations for 2D, 3D, and n-dimensional rotations. We demonstrate that for 3D rotations, all representations are discontinuous in the real Euclidean spaces of four or fewer dimensions. Thus, widely used representations such as quaternions and Euler angles are discontinuous and difficult for neural networks to learn. We show that the 3D rotations have continuous representations in 5D and 6D, which are more suitable for learning. We also present continuous representations for the general case of the n-dimensional rotation group SO(n). While our main focus is on rotations, we also show that our constructions apply to other groups such as the orthogonal group and similarity transforms. We finally present empirical results, which show that our continuous rotation representations outperform discontinuous ones for several practical problems in graphics and vision, including a simple autoencoder sanity test, a rotation estimator for 3D point clouds, and an inverse kinematics solver for 3D human poses.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": true
+		},
+		{
 			"key": "ZCSZW...2023a",
 			"type": "inproceedings",
 			"title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
@@ -71865,6 +72451,29 @@
 			"open_access": true
 		},
 		{
+			"key": "Zac1977a",
+			"type": "article",
+			"title": "An Information Flow Model for Conflict and Fission in Small Groups",
+			"authors": [
+				"Zachary, Wayne W."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1977,
+			"journal": "Journal of Anthropological Research",
+			"volume": "33",
+			"number": "4",
+			"pages": "452--473",
+			"doi": "10.1086/jar.33.4.3629752",
+			"openalex": "W3101413764",
+			"abstract": "Data from a voluntary association are used to construct a new formal model for a traditional anthropological problem, fission in small groups. The process leading to fission is viewed as an unequal flow of sentiments and information across the ties in a social network. This flow is unequal because it is uniquely constrained by the contextual range and sensitivity of each relationship in the network. The subsequent differential sharing of sentiments leads to the formation of subgroups with more internal stability than the group as a whole, and results in fission. The Ford-Fulkerson labeling algorithm allows an accurate prediction of membership in the subgroups and of the locus of the fission to be made from measurements of the potential for information flow across each edge in the network. Methods for measurement of potential information flow are discussed, and it is shown that all appropriate techniques will generate the same predictions.",
+			"abstract_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-15",
+			"checked": true,
+			"open_access": false
+		},
+		{
 			"key": "Zha2011a",
 			"type": "article",
 			"title": "Estimating Covariation: Epps Effect, Microstructure Noise",
@@ -72484,6 +73093,12 @@
 			"count": 572,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "Ait1982a",
+			"count": 4394,
+			"source": "openalex",
+			"date": "2026-12-15"
 		},
 		{
 			"key": "Aiy1994a",
@@ -75790,6 +76405,12 @@
 			"count": 142,
 			"source": "openalex",
 			"date": "2026-11-07"
+		},
+		{
+			"key": "DLDPT...2021a",
+			"count": 529,
+			"source": "openalex",
+			"date": "2026-12-15"
 		},
 		{
 			"key": "DLM1999a",
@@ -80536,6 +81157,12 @@
 			"count": 4290,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "Kab1976a",
+			"count": 4202,
+			"source": "openalex",
+			"date": "2026-12-15"
 		},
 		{
 			"key": "Kai1958a",
@@ -86052,6 +86679,12 @@
 			"date": "2026-11-18"
 		},
 		{
+			"key": "SW2011a",
+			"count": 153,
+			"source": "openalex",
+			"date": "2026-12-15"
+		},
+		{
 			"key": "SWY1975a",
 			"count": 5043,
 			"source": "crossref",
@@ -87006,6 +87639,12 @@
 			"date": "2026-11-22"
 		},
 		{
+			"key": "Tor1952a",
+			"count": 2824,
+			"source": "openalex",
+			"date": "2026-12-15"
+		},
+		{
 			"key": "Tor2024a",
 			"count": 7,
 			"source": "openalex",
@@ -87462,6 +88101,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "WI2020a",
+			"count": 2336,
+			"source": "openalex",
+			"date": "2026-12-15"
+		},
+		{
 			"key": "WJ2008a",
 			"count": 1554,
 			"source": "crossref",
@@ -87706,6 +88351,12 @@
 			"count": 845,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "WXCY2017a",
+			"count": 913,
+			"source": "openalex",
+			"date": "2026-12-15"
 		},
 		{
 			"key": "WZ1965a",
@@ -88108,6 +88759,12 @@
 			"count": 411,
 			"source": "openalex",
 			"date": "2026-11-02"
+		},
+		{
+			"key": "ZBLYL2019a",
+			"count": 2484,
+			"source": "openalex",
+			"date": "2026-12-15"
 		},
 		{
 			"key": "ZCSZW...2023a",
@@ -90240,6 +90897,29 @@
 			]
 		},
 		{
+			"id": "hypnn",
+			"title": "Hyperbolic Networks",
+			"description": "Hyperbolic Embedding · Hyperbolic GCN",
+			"commands": [
+				"chiara.statistics.nn.hypnn"
+			],
+			"keys": [
+				"ABBR2023a",
+				"Pal2023a",
+				"MC2020a",
+				"Ber2022a",
+				"AMS2008a",
+				"Bou2023b",
+				"Ung2009a",
+				"NK2017a",
+				"NK2018a",
+				"GBH2018a",
+				"CYRL2019a",
+				"BG2019a",
+				"Zac1977a"
+			]
+		},
+		{
 			"id": "idat",
 			"title": "Interpolate Data",
 			"description": "Linear · Cubic Spline · B-Spline · Dierckx Spline",
@@ -90388,9 +91068,16 @@
 				"pollis.knowledgeBase"
 			],
 			"keys": [
+				"Eis2018a",
+				"KKCM2026a",
 				"KW2027a",
 				"KWW2022a",
 				"Mur2022a",
+				"Mur2023a",
+				"Pri2023a",
+				"Red2026a",
+				"Red2027a",
+				"SB2018a",
 				"ZLLS2023a"
 			]
 		},
@@ -91584,6 +92271,7 @@
 		{
 			"id": "pivotTables",
 			"title": "Interactive Pivot Tables",
+			"description": "Titanic Passengers · Palmer Penguins · Grunfeld Investment · US State Capital",
 			"commands": [
 				"pollis.explore.pivotTables"
 			],
@@ -91866,6 +92554,26 @@
 				"BS2004b",
 				"BS2003a",
 				"CC2006a"
+			]
+		},
+		{
+			"id": "rotnn",
+			"title": "Rotation Networks (SO(3))",
+			"description": "Point Cloud Alignment · Pose Regression · Vector Neurons",
+			"commands": [
+				"chiara.statistics.nn.rotnn"
+			],
+			"keys": [
+				"ABBR2023a",
+				"Pal2023a",
+				"MC2020a",
+				"Ber2022a",
+				"AMS2008a",
+				"Bou2023b",
+				"ZBLYL2019a",
+				"DLDPT...2021a",
+				"Kab1976a",
+				"BG2019a"
 			]
 		},
 		{
@@ -92177,6 +92885,27 @@
 			]
 		},
 		{
+			"id": "spdnn",
+			"title": "SPD Matrix Networks",
+			"description": "SPDNet · Covariance Regimes",
+			"commands": [
+				"chiara.statistics.nn.spdnn"
+			],
+			"keys": [
+				"ABBR2023a",
+				"Pal2023a",
+				"MC2020a",
+				"Ber2022a",
+				"AMS2008a",
+				"Bou2023b",
+				"HG2017a",
+				"IVS2015a",
+				"AFPA2007a",
+				"BBCJ2012a",
+				"BG2019a"
+			]
+		},
+		{
 			"id": "specificationCurve",
 			"title": "Specification Curve",
 			"commands": [
@@ -92199,6 +92928,30 @@
 			"keys": [
 				"CR2016a",
 				"KJ2013a"
+			]
+		},
+		{
+			"id": "sphnn",
+			"title": "Spherical Networks",
+			"description": "Cosine Classifier · Cities on the Globe · Portfolio Compositions",
+			"commands": [
+				"chiara.statistics.nn.sphnn"
+			],
+			"keys": [
+				"ABBR2023a",
+				"Pal2023a",
+				"MC2020a",
+				"Ber2022a",
+				"AMS2008a",
+				"Bou2023b",
+				"WXCY2017a",
+				"WI2020a",
+				"SW2011a",
+				"Ait1982a",
+				"Tor1952a",
+				"Kab1976a",
+				"GWF2014a",
+				"BG2019a"
 			]
 		},
 		{
