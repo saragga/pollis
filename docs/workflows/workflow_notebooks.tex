@@ -43,7 +43,8 @@ A notebook is how an analysis is usually worked out: text, then code, then text 
 same things in numbered steps, with inputs in place of the values written into the code. Pollis turns one into the
 other. \ui{Open as Panel}, on the toolbar of a notebook, and \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as
 a Panel...} make a panel of a Julia notebook: its headings give the steps, the text under them the text of each step,
-its code the code, and its widgets the inputs. \ui{Open as Notebook}, on a Time Arrow panel, does the reverse, and
+its code the code, and its widgets the inputs. \ui{Open as Notebook}, on a Time Arrow or a Classical panel, does the
+reverse, and
 \ui{Export}\gt\ui{Colab Notebook...} saves a notebook for Google Colab.
 
 Six kinds of notebook are read: Jupyter notebooks, the notebooks of Pollis's own editor, Google Colab notebooks,
@@ -421,8 +422,8 @@ A Quarto document is Markdown with a header in YAML between lines \code{---}, an
 \end{itemize}
 
 \section{From a panel to a notebook: Open as Notebook}\label{sec:open}
-\ui{Open as Notebook}, with the notebook icon on the Julia Environment line of a Time Arrow panel whose steps have
-code, opens a new Jupyter notebook with the Julia kernel:
+\ui{Open as Notebook}, with the notebook icon on the Julia Environment line, opens a new Jupyter notebook with the
+Julia kernel. On a Time Arrow panel whose steps have code, it holds:
 \begin{itemize}
   \item the panel's title and introduction, as \code{\#} heading and text;
   \item a cell that installs the panel's packages, \code{Pollis.packages(...)}, when its code loads any;
@@ -441,7 +442,25 @@ kernel = "epanechnikov" #@param ["gaussian", "epanechnikov"]
 show_raw = false #@param {type:"boolean"}
 \end{lstlisting}
 The code runs as it is, and the notebook imported again gives the panel its inputs back, each with the value chosen
-as its default. An input used inside a longer line, \code{fit(model, \{\{x\}\})}, is written as its value only.
+as its default. A line the panel shows only for some choices, \code{mu = [0.0, 0.0]} for the multivariate normal,
+has its form field too. An input used inside a longer line, \code{fit(model, \{\{x\}\})}, is written as its value
+only.
+
+\subsection{On a Classical panel}
+On a Classical panel, with its tabs, Example Code and Next Steps, the notebook is that of the tab chosen:
+\begin{itemize}
+  \item the panel's title, and its Key Points as a list;
+  \item the cell that installs its packages, as above;
+  \item the Example Code of the tab, under \code{\#\# Example Code: Clustered}, as its box shows it, with the inputs
+    chosen, their form fields, and the user's own version where there is one;
+  \item each group of Next Steps the tab offers, \code{\#\# Visualise}, \code{\#\# Diagnose}..., and under it each of
+    its Next Steps, \code{\#\#\# Residuals vs Fitted}, with its description and its code, which goes on from the
+    Example Code's \code{model} and \code{data};
+  \item the panel's references.
+\end{itemize}
+Next Steps the tab or the inputs do not offer are left out, as are cards that open another panel. A query of Query in
+SQL, which runs in the \code{duckdb>} terminal, stays in the text as a block of SQL. Another tab is another notebook:
+choose it, then \ui{Open as Notebook} again.
 
 \subsection{What comes back}
 A panel opened as a notebook and imported again keeps:
@@ -469,6 +488,10 @@ References & authors, year, title, venue and DOI \\
 
 What a notebook cannot hold is not kept: the panel's wikis and Learn More, its Next Steps, the table above its steps,
 the views of its steps, the conditions under which a step or an input is shown, and the routes of its sub-steps.
+
+A Classical panel comes back as a Time Arrow panel: its Key Points the introduction, its Example Code the first step,
+each group of Next Steps a step, and its Next Steps the sub-steps of that step. Its other tabs, its Decision Table and
+its Explore pane are not kept.
 
 \section{A notebook for Colab}\label{sec:colab}
 \ui{Export}\gt\ui{Colab Notebook...}, on the toolbar of a Jupyter notebook beside \ui{LaTeX Report...} and \ui{Beamer
@@ -519,7 +542,7 @@ Toolbar of a notebook\gt\ui{Export}\gt\ui{Colab Notebook...} & The notebook save
 \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...} & The panel of a \file{.ipynb} file, a Pluto
   notebook, a Literate.jl script or a Quarto document \\
 \ui{Compose}\gt\ui{New Panels}\gt\ui{Open a Panel File...} & A panel from its TOML \\
-A Time Arrow panel's Julia Environment line\gt\ui{Open as Notebook} & The panel as a notebook \\
+The Julia Environment line of a Time Arrow or Classical panel\gt\ui{Open as Notebook} & The panel as a notebook \\
 \file{panels/<id>/<id>.toml} in the Pollis Cabinet & The TOML of a panel made from a notebook \\
 \bottomrule
 \end{tabularx}

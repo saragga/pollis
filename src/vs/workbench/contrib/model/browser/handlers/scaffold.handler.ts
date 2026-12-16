@@ -47,6 +47,7 @@ import { juliaString } from '../../../databases/common/databaseDrivers.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 import { ITimeArrowShownStep, timeArrowNotebookCells } from './timeArrowNotebook.js';
+import { classicalNotebookCells, IClassicalShownAction } from './classicalNotebook.js';
 
 /** The folder a path written in a folder input names: `~` is the home folder, as Julia's expanduser reads it. */
 export function folderUri(path: string, home: URI): URI {
@@ -107,6 +108,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'chooseJuliaEnvironment'; value: string }
 	| { command: 'restartJuliaEnvironment' }
 	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[]; values?: Record<string, string> }
+	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string> }
 	| StepFilesMessage;
 
 /** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
@@ -353,6 +355,19 @@ export function registerScaffoldWebviewHandlers(
 				// The inputs' values, as the page has them
 				const values = new Map(Object.entries(typeof msg.values === 'object' && msg.values !== null ? msg.values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
 				await openCellsInJuliaNotebook(timeArrowNotebookCells(panelTitle, data, shown, packageCheck, values), notebookEditorModelResolverService, editorService, notebookKernelService);
+				break;
+			}
+			case 'openClassicalAsNotebook': {
+				// Open as Notebook of a Classical panel: the tab chosen, its Example Code and the Next Steps it offers, each with its code as its box shows it
+				if (typeof msg.model !== 'string' || typeof msg.code !== 'string') {
+					break;
+				}
+				const actions = (Array.isArray(msg.actions) ? msg.actions : []).filter(action => typeof action?.group === 'string' && typeof action.id === 'string' && typeof action.code === 'string');
+				// The packages of the Julia code, without the queries of Query in SQL
+				const allCode = [msg.code, ...actions.filter(action => action.group !== 'sql').map(action => action.code)].join('\n');
+				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', allCode);
+				const values = new Map(Object.entries(typeof msg.values === 'object' && msg.values !== null ? msg.values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+				await openCellsInJuliaNotebook(classicalNotebookCells(panelTitle, data, msg.model, msg.code, actions, packageCheck, values), notebookEditorModelResolverService, editorService, notebookKernelService);
 				break;
 			}
 			case 'colorize':

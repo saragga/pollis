@@ -515,10 +515,15 @@ function buildStepCodeJs(steps: readonly IModelStep[]): string {
 /** The codicon notebook, as VS Code shows notebooks. */
 const NOTEBOOK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.75 3C4.33579 3 4 3.33579 4 3.75V5.25C4 5.66421 4.33579 6 4.75 6H10.25C10.6642 6 11 5.66421 11 5.25V3.75C11 3.33579 10.6642 3 10.25 3H4.75ZM5 5V4H10V5H5ZM2 2.75C2 1.7835 2.7835 1 3.75 1H11.25C12.2165 1 13 1.7835 13 2.75V13.25C13 14.2165 12.2165 15 11.25 15H3.75C2.7835 15 2 14.2165 2 13.25V2.75ZM3.75 2C3.33579 2 3 2.33579 3 2.75V13.25C3 13.6642 3.33579 14 3.75 14H11.25C11.6642 14 12 13.6642 12 13.25V2.75C12 2.33579 11.6642 2 11.25 2H3.75ZM14.625 4H14V6H14.625C14.8321 6 15 5.83211 15 5.625V4.375C15 4.16789 14.8321 4 14.625 4ZM14 7H14.625C14.8321 7 15 7.16789 15 7.375V8.625C15 8.83211 14.8321 9 14.625 9H14V7ZM14.625 10H14V12H14.625C14.8321 12 15 11.8321 15 11.625V10.375C15 10.1679 14.8321 10 14.625 10Z"/></svg>';
 
-/** Open as Notebook, on the Julia Environment line of a Time Arrow panel whose steps have code: a Jupyter notebook of the steps shown. */
-function openAsNotebookHtml(): string {
+/**
+ * Open as Notebook, on the Julia Environment line of a Time Arrow panel whose steps have code (a Jupyter notebook of the
+ * steps shown) or of a Classical panel (of the tab chosen and its Next Steps).
+ */
+function openAsNotebookHtml(classical = false): string {
 	const label = localize('scaffold.timeArrow.openAsNotebook', "Open as Notebook");
-	const tip = localize('scaffold.timeArrow.openAsNotebookTip', "A Jupyter notebook of the steps shown: the text of each step, then its code as its box shows it, with the inputs chosen");
+	const tip = classical
+		? localize('scaffold.classical.openAsNotebookTip', "A Jupyter notebook of the tab chosen: its Example Code with the inputs chosen, then the Next Steps it offers, each with its code")
+		: localize('scaffold.timeArrow.openAsNotebookTip', "A Jupyter notebook of the steps shown: the text of each step, then its code as its box shows it, with the inputs chosen");
 	return `<button class="link panel-line-link" id="open-as-notebook" title="${htmlEsc(tip)}">${NOTEBOOK_SVG}<span>${htmlEsc(label)}</span></button>`;
 }
 
@@ -751,6 +756,40 @@ function buildMinimalHtml(panelId: string, data: IScaffoldPanelData, title: stri
  * (`style = "minimal"`): introduction and a table of rows, each with its code, Next Steps and Learn More only when the
  * TOML has them. Time Arrow and Minimal use only the title of `options`.
  */
+/**
+ * The script of Open as Notebook on a Classical panel: the tab chosen, its Example Code as its box shows it (the user's
+ * version where there is one), the inputs' values, and the Next Steps the tab and inputs offer, each with its code as
+ * its box would show it, or the user's version; a card that opens another panel has no code and is left out.
+ */
+function classicalNotebookJs(data: IScaffoldPanelData): string {
+	const groups = (data.actionGroups ?? []).map(group => `['${jsEscape(group.id)}', ${actionsVar(group.id)}]`).join(', ');
+	return `
+		(function() {
+			var link = document.getElementById('open-as-notebook');
+			if (!link) { return; }
+			var NOTEBOOK_GROUPS = [${groups}];
+			function plainCode(html) {
+				var holder = document.createElement('div');
+				holder.innerHTML = html;
+				return Array.from(holder.querySelectorAll('.code-line, .code-blank')).map(function(l) { return l.textContent || ''; }).join('\\n');
+			}
+			link.addEventListener('click', function() {
+				var values = {};
+				document.querySelectorAll('[id^="in-"]').forEach(function(field) { values[field.id.slice(3)] = inputRaw(field.id.slice(3)); });
+				var actions = [];
+				NOTEBOOK_GROUPS.forEach(function(group) {
+					group[1].filter(actionShown).forEach(function(a) {
+						if (a.command) { return; }
+						var own = customSteps[a.id];
+						actions.push({ group: group[0], id: a.id, code: typeof own === 'string' ? own : plainCode(a.code()) });
+					});
+				});
+				vscode.postMessage({ command: 'openClassicalAsNotebook', model: currentModel, code: extractCode(), values: values, actions: actions });
+			});
+		})();
+`;
+}
+
 export function buildScaffoldHtml(panelId: string, data: IScaffoldPanelData, options: ScaffoldPanelOptions): string {
 	if (data.style === 'timeArrow') {
 		return buildTimeArrowHtml(panelId, data, options.title);
@@ -770,6 +809,8 @@ export function buildScaffoldHtml(panelId: string, data: IScaffoldPanelData, opt
 		inputsHtml: buildInputsHtml(data.inputs ?? []),
 		subtabsHtml: buildSubtabsHtml(data),
 		...buildNextSteps(panelId, data),
+		panelLinkHtml: openAsNotebookHtml(true),
 		...options,
+		extraJs: (options.extraJs ?? '') + classicalNotebookJs(data),
 	});
 }

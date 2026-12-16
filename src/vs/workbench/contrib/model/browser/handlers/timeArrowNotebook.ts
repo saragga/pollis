@@ -113,11 +113,11 @@ function formField(input: IModelInput, form: 'raw' | 'string' | 'boolean'): stri
 /**
  * The code of a step with the inputs' Colab form fields: each line of its TOML code that gives a variable an input's
  * value and nothing else (`n = {{n}}`, `name = "{{name}}"`, or the two lines of a tick box, `{{?ok=yes}}ok = true` and
- * `{{?ok=no}}ok = false`) is found in the code as the page shows it, with the value chosen, and the input's
+ * `{{?ok=no}}ok = false`), after the guards that show it, is found in the code as the page shows it, with the value chosen, and the input's
  * `#@param` is written after it, so that Import a Notebook as a Panel makes the input again. A line the user has
  * changed is left as it is.
  */
-function withFormFields(template: string, code: string, inputs: ReadonlyMap<string, IModelInput>, values: ReadonlyMap<string, string>): string {
+export function withFormFields(template: string, code: string, inputs: ReadonlyMap<string, IModelInput>, values: ReadonlyMap<string, string>): string {
 	const lines = code.split('\n');
 	const marked = new Set<number>();
 	const mark = (expected: string, field: string | undefined) => {
@@ -128,7 +128,9 @@ function withFormFields(template: string, code: string, inputs: ReadonlyMap<stri
 		}
 	};
 	for (const line of template.split('\n')) {
-		const assigned = /^(?<indent>\s*)(?<name>[A-Za-z_]\w*) = (?<open>"?)\{\{(?<id>[\w-]+)\}\}(?<close>"?)\s*$/.exec(line);
+		// A line shown only while its guards hold (`{{?dist=MvNormal}}mu = {{mu}}`) reads its input as any other
+		const unguarded = line.replace(/^(?:\{\{\?[\w-]+!?=[^}]*\}\} ?)+/, '');
+		const assigned = /^(?<indent>\s*)(?<name>[A-Za-z_]\w*) = (?<open>"?)\{\{(?<id>[\w-]+)\}\}(?<close>"?)\s*$/.exec(unguarded);
 		const ticked = /^\{\{\?(?<id>[\w-]+)=yes\}\}(?<indent>\s*)(?<name>[A-Za-z_]\w*) = true\s*$/.exec(line);
 		const found = assigned?.groups ?? ticked?.groups;
 		const input = found && inputs.get(found.id);
@@ -148,7 +150,7 @@ function withFormFields(template: string, code: string, inputs: ReadonlyMap<stri
 }
 
 /** The panel's references as a Markdown list, under their heading, or nothing when it has none. */
-function referencesText(data: IScaffoldPanelData): string {
+export function referencesText(data: IScaffoldPanelData): string {
 	const items = data.references.flatMap(reference => {
 		if ('separator' in reference) {
 			return [];
