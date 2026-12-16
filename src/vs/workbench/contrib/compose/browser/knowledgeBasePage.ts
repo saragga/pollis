@@ -1347,8 +1347,8 @@ ${spinnerCss}
 	.failed, .missing { color: var(--vscode-errorForeground); }
 	/* A shelf of each group of books, a pane that opens and closes: its name, then its cards in one row, which scrolls sideways when it is wider than the page */
 	.books { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
-	/* The links of a card on one line */
-	.book .links { white-space: nowrap; }
+	/* The links of a card on one line: a library page's links are a flex row that wraps, with gaps of 12px; here it does not wrap, and the thin spaces around the dot are the only gaps */
+	.book .links { flex-wrap: nowrap; gap: 0; white-space: nowrap; }
 	.book { display: flex; flex-direction: column; gap: 3px; flex: 0 0 160px; scroll-snap-align: start; }
 	.book .code { align-self: flex-start; margin-top: 2px; padding: 0 6px; border-radius: 8px; font-size: 11px; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
 	/* Every cover the same size, 4:5, cropped from its centre */

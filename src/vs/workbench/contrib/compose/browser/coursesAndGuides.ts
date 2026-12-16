@@ -45,8 +45,8 @@ interface ICourseOrGuide {
 const COURSES_AND_GUIDES: readonly ICourseOrGuide[] = [
 	{
 		id: 'pollis.action.openComputationalThinking',
-		title: localize2('openComputationalThinking', "MIT Introduction to Computational Thinking (Pluto Notebooks)"),
-		mnemonicTitle: localize({ key: 'miComputationalThinking', comment: ['&& denotes a mnemonic'] }, "&&MIT Introduction to Computational Thinking (Pluto)"),
+		title: localize2('openComputationalThinking', "Introduction to Computational Thinking"),
+		mnemonicTitle: localize({ key: 'miComputationalThinking', comment: ['&& denotes a mnemonic'] }, "&&Introduction to Computational Thinking"),
 		order: 1,
 		url: 'https://computationalthinking.mit.edu',
 		description: localize('coursesAndGuides.computationalThinking', "Course 18.S191 at MIT, Introduction to Computational Thinking with Julia, in Pluto notebooks."),
