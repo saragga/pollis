@@ -545,6 +545,23 @@ export function stepCodeJs(): string {
 				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); runAllSteps(); }
 			});
 		});
+		// Open as Notebook, on a Time Arrow panel: the steps and sub-steps the inputs leave on the page, in its order, each
+		// with its own code as its box shows it (the user's version where there is one), or none; a step closed counts, a
+		// sub-step of a route not chosen does not
+		var notebookLink = document.getElementById('open-as-notebook');
+		if (notebookLink) {
+			notebookLink.addEventListener('click', function() {
+				var onPage = stepBoxesOnPage();
+				var boxOf = function(boxes, pane) { return boxes.find(function(b) { return b.entry.own && b.root.closest('.step-pane') === pane; }); };
+				var panes = Array.from(document.querySelectorAll('.step-pane')).filter(function(pane) {
+					return !pane.closest('[hidden]') && (!boxOf(stepBoxes, pane) || !!boxOf(onPage, pane));
+				});
+				vscode.postMessage({ command: 'openAsNotebook', steps: panes.map(function(pane) {
+					var box = boxOf(onPage, pane);
+					return { pane: pane.id, code: box ? currentStepCode(box.entry) : null };
+				}) });
+			});
+		}
 		// After the scaffold's own listener, which takes the user's versions into customSteps
 		window.addEventListener('message', function(event) {
 			var msg = event.data;

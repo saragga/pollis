@@ -29,7 +29,7 @@ import { tokenizeToString } from '../../../../../editor/common/languages/textToH
 import { TokenizationRegistry } from '../../../../../editor/common/languages.js';
 import { generateTokensCSSForColorMap } from '../../../../../editor/common/languages/supports/tokenization.js';
 import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
-import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook } from './model.handler.js';
+import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook, openCellsInJuliaNotebook } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { createJuliaEnvironmentWiring, IPanelEnvironments } from './juliaEnvironments.js';
 import { hasKey } from '../../../../../base/common/types.js';
@@ -46,6 +46,7 @@ import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, PollisCabinetFolder, 
 import { juliaString } from '../../../databases/common/databaseDrivers.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
+import { ITimeArrowShownStep, timeArrowNotebookCells } from './timeArrowNotebook.js';
 
 /** The folder a path written in a folder input names: `~` is the home folder, as Julia's expanduser reads it. */
 export function folderUri(path: string, home: URI): URI {
@@ -105,6 +106,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'saveTimings'; times: unknown; run: string }
 	| { command: 'chooseJuliaEnvironment'; value: string }
 	| { command: 'restartJuliaEnvironment' }
+	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[] }
 	| StepFilesMessage;
 
 /** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
@@ -341,6 +343,14 @@ export function registerScaffoldWebviewHandlers(
 				} else if (msg.target === 'pluto') {
 					await commandService.executeCommand('pollis.action.sendToPluto', code);
 				}
+				break;
+			}
+			case 'openAsNotebook': {
+				// Open as Notebook of a Time Arrow panel: the steps the page shows, each with its code as its box shows it
+				const shown = (Array.isArray(msg.steps) ? msg.steps : []).filter(step => typeof step?.pane === 'string' && (step.code === null || typeof step.code === 'string'));
+				const allCode = shown.map(step => step.code ?? '').join('\n');
+				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', allCode);
+				await openCellsInJuliaNotebook(timeArrowNotebookCells(panelTitle, data, shown, packageCheck), notebookEditorModelResolverService, editorService, notebookKernelService);
 				break;
 			}
 			case 'colorize':

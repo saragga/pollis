@@ -32,23 +32,29 @@ import { IWorkspaceContextService } from '../../../../../platform/workspace/comm
 import { IReference, NoPollisCabinetError, ReferenceLibrary, referenceBibTeX, referenceOfBibTeX, referencePaper, referencesFolderOf } from '../common/referenceLibrary.js';
 import { normaliseBibText, parseBibTeX } from '../common/referenceImport.js';
 import { DUCKDB_TERMINALS_COMMAND_ID, RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, runnableSql } from '../../../databases/common/duckdbSql.js';
+import { INotebookCellText } from './timeArrowNotebook.js';
 
 /** Opens `code` as the one code cell of a new Jupyter notebook, with the Julia kernel selected. */
 export async function openInJuliaNotebook(code: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
+	await openCellsInJuliaNotebook([{ kind: 'code', source: code }], notebookEditorModelResolverService, editorService, notebookKernelService);
+}
+
+/** Opens `cells`, Markdown and Julia code, as a new Jupyter notebook, with the Julia kernel selected. */
+export async function openCellsInJuliaNotebook(cells: readonly INotebookCellText[], notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
 	const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
 	const notebook = ref.object.notebook;
 	notebook.applyEdits([{
 		editType: CellEditType.Replace,
 		index: 0,
 		count: notebook.cells.length,
-		cells: [{
-			cellKind: CellKind.Code,
-			source: code,
-			language: 'julia',
+		cells: cells.map(cell => ({
+			cellKind: cell.kind === 'code' ? CellKind.Code : CellKind.Markup,
+			source: cell.source,
+			language: cell.kind === 'code' ? 'julia' : 'markdown',
 			mime: undefined,
 			outputs: [],
 			metadata: {},
-		}],
+		})),
 	}], true, undefined, () => undefined, undefined, false);
 	Event.once(notebook.onWillDispose)(() => ref.dispose());
 	await editorService.openEditor({ resource: notebook.uri, options: { override: 'jupyter-notebook' } });

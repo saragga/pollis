@@ -273,6 +273,8 @@ const TIME_ARROW_CSS = `${compareCss}
 		.step-pane h4 { font-size: 13px; font-weight: 600; margin: 14px 0 4px 0; }
 		.step-pane ul { margin: 0; padding-left: 20px; }
 		.step-pane li { margin: 3px 0; line-height: 1.45; }
+		/* Open as Notebook, above the steps, at the right */
+		.steps-notebook { margin: 0 0 8px 0; text-align: right; font-size: 12px; }
 		/* A sub-step inside its step's pane: a smaller title, its number (2.1) on the yellow of the steps */
 		.substep-pane { margin: 14px 0 0 0; }
 		.substep-pane > .step-head .section-toggle { font-size: 14px; }
@@ -481,6 +483,13 @@ function buildStepCodeJs(steps: readonly IModelStep[]): string {
 	return `\t\tvar STEP_CODE = [\n${stepCodeEntries(steps).join(',\n')}\n\t\t];`;
 }
 
+/** Open as Notebook, above the steps of a Time Arrow panel whose steps have code: a Jupyter notebook of the steps shown. */
+function openAsNotebookHtml(): string {
+	const label = localize('scaffold.timeArrow.openAsNotebook', "Open as Notebook");
+	const tip = localize('scaffold.timeArrow.openAsNotebookTip', "A Jupyter notebook of the steps shown: the text of each step, then its code as its box shows it, with the inputs chosen");
+	return `<p class="steps-notebook"><button class="link" id="open-as-notebook" title="${htmlEsc(tip)}">${htmlEsc(label)}</button></p>`;
+}
+
 /**
  * Build the HTML of a Time Arrow panel from its TOML data: introduction, table, numbered steps, and Next Steps when
  * it has action groups. The script of the steps is there only when they have inputs or code, or there are Next Steps.
@@ -492,12 +501,14 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 	const hasNextSteps = !!data.actionGroups?.length;
 	// Sub-steps count: a panel whose steps hold all their code in sub-steps still has code boxes
 	const hasCode = hasNextSteps || panelSteps(data).some(step => step.inputs.length || step.code.trim() || step.actions.length);
+	// Open as Notebook only when a step or sub-step has code of its own to put in it
+	const hasStepCode = panelSteps(data).some(step => step.code.trim());
 	return buildWebviewHtml({
 		title: htmlEsc(title),
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
-		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps, { step: stepKey, substep: (step, substep) => substepKey(stepKey(step), substep) }, hasCode, !!data.timings) : ''),
+		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps, { step: stepKey, substep: (step, substep) => substepKey(stepKey(step), substep) }, hasCode, !!data.timings) : '') + (hasStepCode ? openAsNotebookHtml() : ''),
 		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}), ...(step.badges?.length ? { headHtml: stepBadgesHtml(step) } : {}) })),
 		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
 		...(hasCode ? {
