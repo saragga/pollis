@@ -41,6 +41,24 @@ export async function openInJuliaNotebook(code: string, notebookEditorModelResol
 
 /** Opens `cells`, Markdown and Julia code, as a new Jupyter notebook, with the Julia kernel selected. */
 export async function openCellsInJuliaNotebook(cells: readonly INotebookCellText[], notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
+	const notebook = await openCellsInNotebook(cells, 'julia', notebookEditorModelResolverService, editorService);
+	autoSelectJuliaKernel(notebook, notebookKernelService);
+}
+
+/** The kernel of Pollis's SQL notebooks, DuckDB SQL (Pollis), which runs SQL cells on DuckDB with the databases of Pollis. */
+const DUCKDB_SQL_KERNEL = 'pollis.duckdbSql';
+
+/** Opens `cells`, Markdown and SQL, as a new Jupyter notebook, with the kernel DuckDB SQL (Pollis) selected. */
+export async function openCellsInSqlNotebook(cells: readonly INotebookCellText[], notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
+	const notebook = await openCellsInNotebook(cells, 'sql', notebookEditorModelResolverService, editorService);
+	const kernel = notebookKernelService.getMatchingKernel(notebook).all.find(candidate => candidate.id === DUCKDB_SQL_KERNEL);
+	if (kernel) {
+		notebookKernelService.selectKernelForNotebook(kernel, notebook);
+	}
+}
+
+/** Opens `cells`, Markdown and code in `language`, as a new Jupyter notebook in the editor. */
+async function openCellsInNotebook(cells: readonly INotebookCellText[], language: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService): Promise<INotebookTextModelLike> {
 	const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
 	const notebook = ref.object.notebook;
 	notebook.applyEdits([{
@@ -50,7 +68,7 @@ export async function openCellsInJuliaNotebook(cells: readonly INotebookCellText
 		cells: cells.map(cell => ({
 			cellKind: cell.kind === 'code' ? CellKind.Code : CellKind.Markup,
 			source: cell.source,
-			language: cell.kind === 'code' ? 'julia' : 'markdown',
+			language: cell.kind === 'code' ? language : 'markdown',
 			mime: undefined,
 			outputs: [],
 			metadata: {},
@@ -58,7 +76,7 @@ export async function openCellsInJuliaNotebook(cells: readonly INotebookCellText
 	}], true, undefined, () => undefined, undefined, false);
 	Event.once(notebook.onWillDispose)(() => ref.dispose());
 	await editorService.openEditor({ resource: notebook.uri, options: { override: 'jupyter-notebook' } });
-	autoSelectJuliaKernel(notebook, notebookKernelService);
+	return notebook;
 }
 
 /**

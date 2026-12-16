@@ -48,6 +48,7 @@ import { IRequestService } from '../../../../../platform/request/common/request.
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 import { ITimeArrowShownStep, timeArrowNotebookCells } from './timeArrowNotebook.js';
 import { classicalNotebookCells, IClassicalShownAction } from './classicalNotebook.js';
+import { IMinimalShownRow, minimalNotebookCells } from './minimalNotebook.js';
 
 /** The folder a path written in a folder input names: `~` is the home folder, as Julia's expanduser reads it. */
 export function folderUri(path: string, home: URI): URI {
@@ -109,7 +110,23 @@ type ScaffoldWebviewMessage =
 	| { command: 'restartJuliaEnvironment' }
 	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[]; values?: Record<string, string> }
 	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string> }
+	| { command: 'openMinimalAsNotebook'; rows?: IMinimalShownRow[]; actions?: IClassicalShownAction[]; values?: Record<string, string> }
 	| StepFilesMessage;
+
+/** The Next Steps a page sends for its notebook, those well formed. */
+function shownActions(actions: IClassicalShownAction[] | undefined): IClassicalShownAction[] {
+	return (Array.isArray(actions) ? actions : []).filter(action => typeof action?.group === 'string' && typeof action.id === 'string' && typeof action.code === 'string');
+}
+
+/** The code of Next Steps in Julia, whose packages the notebook installs: the queries of Query in SQL left out. */
+function juliaActionCode(actions: readonly IClassicalShownAction[]): string[] {
+	return actions.filter(action => action.group !== 'sql').map(action => action.code);
+}
+
+/** The inputs' values a page sends, as the page has them: those that are strings. */
+function inputValues(values: Record<string, string> | undefined): Map<string, string> {
+	return new Map(Object.entries(typeof values === 'object' && values !== null ? values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+}
 
 /** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
 const timingsCleared = new Map<string, number>();
@@ -362,12 +379,20 @@ export function registerScaffoldWebviewHandlers(
 				if (typeof msg.model !== 'string' || typeof msg.code !== 'string') {
 					break;
 				}
-				const actions = (Array.isArray(msg.actions) ? msg.actions : []).filter(action => typeof action?.group === 'string' && typeof action.id === 'string' && typeof action.code === 'string');
-				// The packages of the Julia code, without the queries of Query in SQL
-				const allCode = [msg.code, ...actions.filter(action => action.group !== 'sql').map(action => action.code)].join('\n');
-				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', allCode);
-				const values = new Map(Object.entries(typeof msg.values === 'object' && msg.values !== null ? msg.values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
-				await openCellsInJuliaNotebook(classicalNotebookCells(panelTitle, data, msg.model, msg.code, actions, packageCheck, values), notebookEditorModelResolverService, editorService, notebookKernelService);
+				const actions = shownActions(msg.actions);
+				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', [msg.code, ...juliaActionCode(actions)].join('\n'));
+				await openCellsInJuliaNotebook(classicalNotebookCells(panelTitle, data, msg.model, msg.code, actions, packageCheck, inputValues(msg.values)), notebookEditorModelResolverService, editorService, notebookKernelService);
+				break;
+			}
+			case 'openMinimalAsNotebook': {
+				// Open as Notebook of a Minimal panel: the rows the search leaves, each with its code or its steps' code as their boxes show it
+				const rows = (Array.isArray(msg.rows) ? msg.rows : []).filter(row => typeof row?.row === 'string' && Array.isArray(row.code)).map(row => ({
+					row: row.row,
+					code: row.code.filter(box => typeof box?.key === 'string' && typeof box.code === 'string'),
+				}));
+				const actions = shownActions(msg.actions);
+				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', [...rows.flatMap(row => row.code.map(box => box.code)), ...juliaActionCode(actions)].join('\n'));
+				await openCellsInJuliaNotebook(minimalNotebookCells(panelTitle, data, rows, actions, packageCheck, inputValues(msg.values)), notebookEditorModelResolverService, editorService, notebookKernelService);
 				break;
 			}
 			case 'colorize':

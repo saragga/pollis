@@ -5,7 +5,7 @@
 
 import { localize } from '../../../../../nls.js';
 import { collapsiblePaneCss } from '../../../compose/browser/compareShared.js';
-import { htmlEsc } from './scaffoldParts.js';
+import { htmlEsc, openAsNotebookHtml } from './scaffoldParts.js';
 import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript } from './webviewPager.js';
 import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
 
@@ -378,6 +378,41 @@ const CATALOGUE_CSS = `${collapsiblePaneCss}
 		.catalogue .cardFields dd { margin: 0; }
 		/* The table's pane: its body is not .illus-body, whose overflow would keep its headings from staying at the top */
 		.illus-section.collapsed .catalogueBody { display: none; }
+`;
+
+/**
+ * The script of Open as Notebook on a catalogue: its introduction, the whole table, each row with its cells (their
+ * values, and what they sort by), the words its search reads, its section and its values in each field of Filter by,
+ * then how the page shows it now: its search, the values chosen in Filter by, and its sort.
+ */
+const CATALOGUE_NOTEBOOK_JS = `
+	const notebookLink = document.getElementById('open-as-notebook');
+	if (notebookLink) {
+		notebookLink.addEventListener('click', () => {
+			if (!catalogue) { return; }
+			const intro = document.querySelector('p.subtitle');
+			vscode.postMessage({
+				command: 'openCatalogueAsNotebook',
+				intro: intro ? intro.textContent.trim() : '',
+				columns: COLUMNS.map(column => ({ id: column.id, label: column.label, hint: column.hint || '', kind: column.kind || '' })),
+				filters: FILTERS.map(filter => ({ id: filter.id, label: filter.label })),
+				sections: sections.map(section => ({ id: section.id, label: section.label })),
+				rows: catalogue.map(row => ({
+					section: row.section || '',
+					search: (row.search || titleOf(row)).toLowerCase(),
+					cells: Object.fromEntries(COLUMNS.map(column => {
+						const cell = row.cells[column.id];
+						return [column.id, cell ? { text: cell.text || '', number: typeof cell.number === 'number' ? cell.number : null, tags: (cell.tags || []).map(tag => tag.value), url: cell.url || '', sort: cell.sort === undefined ? null : cell.sort, muted: !!cell.muted } : null];
+					})),
+					values: Object.fromEntries(FILTERS.map(filter => [filter.id, valuesOf(row, filter.id)])),
+				})),
+				search: search,
+				chosen: filters,
+				sortField: sortField,
+				sortDescending: sortDescending,
+			});
+		});
+	}
 `;
 
 /** The script of a catalogue, after `TABLE` and `TEXT`, which hold its columns and texts. */
@@ -1235,6 +1270,7 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		omitNextSteps: true,
 		imgSrc: page.imgSrc,
 		introHtml: page.introHtml,
+		panelLinkHtml: openAsNotebookHtml('catalogue'),
 		extraCss: `${page.extraCss}
 ${rowsChoiceCss}
 ${stickyHeadCss}
@@ -1286,6 +1322,7 @@ ${page.headHtml ?? ''}
 	${sortHeadingsScript()}
 	${page.actions?.length ? ONE_BLUE_BUTTON_JS : ''}
 	${CATALOGUE_JS}
+	${CATALOGUE_NOTEBOOK_JS}
 	${page.extraJs ?? ''}`,
 	});
 }

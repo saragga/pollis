@@ -18,7 +18,8 @@ import { INotebookKernelService } from '../../../notebook/common/notebookKernelS
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
 import { panelCitedKeys } from '../common/tomlPanelData.js';
-import { createReplRunsWiring, createCustomCopyWiring, createReferenceWiring, createSqlStepsWiring, createVideoWiring, IApiKeyWiring, openInBrowser, openNotebookByFile, openWikiByFile } from './model.handler.js';
+import { createReplRunsWiring, createCustomCopyWiring, createReferenceWiring, createSqlStepsWiring, createVideoWiring, IApiKeyWiring, openCellsInSqlNotebook, openInBrowser, openNotebookByFile, openWikiByFile } from './model.handler.js';
+import { catalogueNotebookCells, ICatalogueNotebookRequest } from './catalogueNotebook.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { postLearnMoreData } from './scaffold.handler.js';
 
@@ -31,7 +32,8 @@ type ScaffoldPageMessage =
 	| { command: 'voiceLanguage'; value: string }
 	| { command: 'voiceWriteIn'; value: string }
 	| { command: 'setApiKey'; field?: number }
-	| { command: 'clearApiKey'; field?: number };
+	| { command: 'clearApiKey'; field?: number }
+	| ({ command: 'openCatalogueAsNotebook' } & Partial<ICatalogueNotebookRequest>);
 
 /**
  * What a page in the Time Arrow style of the scaffold has of a panel's handler: its Ask Pollis, Powered by, Learn
@@ -105,6 +107,25 @@ export function registerScaffoldPageHandlers(
 			case 'clearApiKey':
 				await apiKey?.handleClear(typeof msg.field === 'number' ? msg.field : undefined);
 				break;
+			case 'openCatalogueAsNotebook': {
+				// Open as Notebook of a Catalogue page: its table and the rows it shows, as SQL cells for DuckDB SQL (Pollis)
+				if (!Array.isArray(msg.columns) || !Array.isArray(msg.rows)) {
+					break;
+				}
+				const request: ICatalogueNotebookRequest = {
+					intro: typeof msg.intro === 'string' ? msg.intro : '',
+					columns: msg.columns,
+					filters: Array.isArray(msg.filters) ? msg.filters : [],
+					sections: Array.isArray(msg.sections) ? msg.sections : [],
+					rows: msg.rows,
+					search: typeof msg.search === 'string' ? msg.search : '',
+					chosen: typeof msg.chosen === 'object' && msg.chosen !== null ? msg.chosen : {},
+					sortField: typeof msg.sortField === 'string' ? msg.sortField : '',
+					sortDescending: msg.sortDescending === true,
+				};
+				await openCellsInSqlNotebook(catalogueNotebookCells(panelTitle, request), notebookEditorModelResolverService, editorService, notebookKernelService);
+				break;
+			}
 		}
 	}));
 	return disposables;

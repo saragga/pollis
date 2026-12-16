@@ -45,7 +45,7 @@ function paneSteps(steps: readonly IModelStep[]): Map<string, IPaneStep> {
 }
 
 /** The text of a step as Markdown: its introduction with its citation, whether it may be skipped, its dataset, sections and buttons. */
-function stepText(step: IModelStep): string {
+export function stepText(step: IModelStep): string {
 	const parts: string[] = [];
 	const paragraphs = step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
 	if (step.citation && paragraphs.length) {

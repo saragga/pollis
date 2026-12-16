@@ -11,7 +11,7 @@
 
 import { localize } from '../../../../../nls.js';
 import { decodeEntities } from '../../../../../platform/alertsMailbox/common/alertEmails.js';
-import { IScaffoldPanelData } from '../common/model.types.js';
+import { IModelInput, IScaffoldPanelData } from '../common/model.types.js';
 import { INotebookCellText, referencesText, withFormFields } from './timeArrowNotebook.js';
 
 /** A Next Step the panel offers for the tab and inputs chosen: its group, its id, and its code as its box shows it. */
@@ -51,6 +51,37 @@ function tabLabel(data: IScaffoldPanelData, model: string): string {
 }
 
 /**
+ * The Next Steps `actions` of a panel as cells, by group in the panel's order: a heading for each group, and under it
+ * each Next Step with its description, then its code with the inputs' Colab form fields; a query of Query in SQL stays
+ * in the text as a block of SQL.
+ */
+export function nextStepsCells(data: IScaffoldPanelData, actions: readonly IClassicalShownAction[], inputs: ReadonlyMap<string, IModelInput>, values: ReadonlyMap<string, string>): INotebookCellText[] {
+	const cells: INotebookCellText[] = [];
+	for (const group of data.actionGroups ?? []) {
+		const shown = group.actions.flatMap(action => {
+			const found = actions.find(item => item.group === group.id && item.id === action.id);
+			return found && found.code.trim() ? [{ action, code: found.code }] : [];
+		});
+		if (!shown.length) {
+			continue;
+		}
+		cells.push({ kind: 'markdown', source: `## ${group.label}` });
+		for (const { action, code: actionCode } of shown) {
+			const desc = markdownOf(action.desc);
+			const text = `### ${action.label}${desc ? `\n\n${desc}` : ''}`;
+			if (group.id === SQL_GROUP) {
+				// A query, which runs in the duckdb> terminal, stays in the text
+				cells.push({ kind: 'markdown', source: `${text}\n\n\`\`\`sql\n${actionCode.trim()}\n\`\`\`` });
+			} else {
+				cells.push({ kind: 'markdown', source: text });
+				cells.push({ kind: 'code', source: withFormFields(action.code, actionCode, inputs, values).trim() });
+			}
+		}
+	}
+	return cells;
+}
+
+/**
  * The cells of the notebook of the Classical panel `title` with the tab `model` chosen: its Key Points, `packageCheck`
  * (the code that installs the panel's packages, or empty), the tab's Example Code `code`, the Next Steps `actions` in
  * the panel's order, each line that gives a variable an input's value with its Colab form field (`#@param`), then its
@@ -76,28 +107,7 @@ export function classicalNotebookCells(title: string, data: IScaffoldPanelData, 
 		const template = model.startsWith('+') ? '' : (branches.find(branch => branch.model === model) ?? branches.find(branch => branch.model === '*'))?.code ?? '';
 		cells.push({ kind: 'code', source: withFormFields(template, code, inputs, values).trim() });
 	}
-	// The Next Steps, by group in the panel's order, each group a heading of its own
-	for (const group of data.actionGroups ?? []) {
-		const shown = group.actions.flatMap(action => {
-			const found = actions.find(item => item.group === group.id && item.id === action.id);
-			return found && found.code.trim() ? [{ action, code: found.code }] : [];
-		});
-		if (!shown.length) {
-			continue;
-		}
-		cells.push({ kind: 'markdown', source: `## ${group.label}` });
-		for (const { action, code: actionCode } of shown) {
-			const desc = markdownOf(action.desc);
-			const text = `### ${action.label}${desc ? `\n\n${desc}` : ''}`;
-			if (group.id === SQL_GROUP) {
-				// A query, which runs in the duckdb> terminal, stays in the text
-				cells.push({ kind: 'markdown', source: `${text}\n\n\`\`\`sql\n${actionCode.trim()}\n\`\`\`` });
-			} else {
-				cells.push({ kind: 'markdown', source: text });
-				cells.push({ kind: 'code', source: withFormFields(action.code, actionCode, inputs, values).trim() });
-			}
-		}
-	}
+	cells.push(...nextStepsCells(data, actions, inputs, values));
 	const references = referencesText(data);
 	if (references) {
 		cells.push({ kind: 'markdown', source: references });

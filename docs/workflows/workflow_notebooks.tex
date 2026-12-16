@@ -43,8 +43,8 @@ A notebook is how an analysis is usually worked out: text, then code, then text 
 same things in numbered steps, with inputs in place of the values written into the code. Pollis turns one into the
 other. \ui{Open as Panel}, on the toolbar of a notebook, and \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as
 a Panel...} make a panel of a Julia notebook: its headings give the steps, the text under them the text of each step,
-its code the code, and its widgets the inputs. \ui{Open as Notebook}, on a Time Arrow or a Classical panel, does the
-reverse, and
+its code the code, and its widgets the inputs. \ui{Open as Notebook}, on a Time Arrow, Classical or Minimal panel, does
+the reverse; on a page with a table to browse, it makes a notebook of SQL; and
 \ui{Export}\gt\ui{Colab Notebook...} saves a notebook for Google Colab.
 
 Six kinds of notebook are read: Jupyter notebooks, the notebooks of Pollis's own editor, Google Colab notebooks,
@@ -462,6 +462,47 @@ Next Steps the tab or the inputs do not offer are left out, as are cards that op
 SQL, which runs in the \code{duckdb>} terminal, stays in the text as a block of SQL. Another tab is another notebook:
 choose it, then \ui{Open as Notebook} again.
 
+\subsection{On a Minimal panel}
+A Minimal panel whose table has code, a row's own or that of its steps, has \ui{Open as Notebook} too. Its notebook
+holds:
+\begin{itemize}
+  \item the panel's title and introduction;
+  \item the cell that installs its packages;
+  \item each row the search leaves, in the table's order, under \code{\#\#} and its title: the line under the title in
+    italics, its description, and its values in the table's columns as a list (\code{- **Region:** ...}); then its
+    code, or each of its steps as \code{\#\#\# Step 2: Manuscripts}, with its text and its code, as their boxes show
+    them, with the inputs chosen and their form fields;
+  \item its Next Steps, as on a Classical panel, and its references.
+\end{itemize}
+To have a notebook of some rows only, search for them first. A step whose conditions hide its code is left out.
+
+\subsection{On a page with a table to browse: a notebook of SQL}
+The pages whose table is browsed, searched, filtered and sorted (Scripts and ATR Models, ATR Benchmarks, Training
+Corpora, Famous Documents, the Model Zoo and Zenodo) have \ui{Open as Notebook} too. Their notebook is of SQL, not
+of Julia: its kernel is DuckDB SQL (Pollis), and it needs no Julia. It holds:
+\begin{itemize}
+  \item the page's title and introduction;
+  \item a list of the table's columns, each with its name in SQL and the label and hint the page gives it;
+  \item \code{CREATE TABLE} and \code{INSERT}, which make the page's whole table, every row, a table of DuckDB;
+  \item a \code{SELECT} of the rows the page shows, as its search, its values chosen in Filter by and its sort choose
+    them.
+\end{itemize}
+The rows are written into the notebook, so it needs no file and runs as it is wherever DuckDB SQL (Pollis) is. In the
+table:
+\begin{itemize}
+  \item a column of tags, such as Languages, is a list, \code{VARCHAR[]}, and Filter by on it is
+    \code{list\_has\_any(languages, ['Arabic'])};
+  \item a column whose cells link somewhere has a column of the links beside it, \code{name\_link};
+  \item a column that shows one thing and sorts by another, a size written \code{15.1 GB} say, has the value it sorts
+    by beside it, \code{size\_order}, which the \code{ORDER BY} reads;
+  \item a field of Filter by that is not a column, as the families of scripts, has a list of its own,
+    \code{families\_values};
+  \item \code{search\_text} holds the words the search reads, in lower case, each word searched for a
+    \code{contains(search\_text, 'latin')}.
+\end{itemize}
+Changing the \code{WHERE} and the \code{ORDER BY} chooses other rows, as the page would; the table may also be joined
+with the databases of Pollis, which the kernel attaches.
+
 \subsection{What comes back}
 A panel opened as a notebook and imported again keeps:
 
@@ -491,7 +532,9 @@ the views of its steps, the conditions under which a step or an input is shown, 
 
 A Classical panel comes back as a Time Arrow panel: its Key Points the introduction, its Example Code the first step,
 each group of Next Steps a step, and its Next Steps the sub-steps of that step. Its other tabs, its Decision Table and
-its Explore pane are not kept.
+its Explore pane are not kept. A Minimal panel comes back as a Time Arrow panel too: each row a step, its values in
+the columns lines of its text, and its steps the sub-steps of that step; the table itself, its search and See Also
+are not kept.
 
 \section{A notebook for Colab}\label{sec:colab}
 \ui{Export}\gt\ui{Colab Notebook...}, on the toolbar of a Jupyter notebook beside \ui{LaTeX Report...} and \ui{Beamer
@@ -542,7 +585,8 @@ Toolbar of a notebook\gt\ui{Export}\gt\ui{Colab Notebook...} & The notebook save
 \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...} & The panel of a \file{.ipynb} file, a Pluto
   notebook, a Literate.jl script or a Quarto document \\
 \ui{Compose}\gt\ui{New Panels}\gt\ui{Open a Panel File...} & A panel from its TOML \\
-The Julia Environment line of a Time Arrow or Classical panel\gt\ui{Open as Notebook} & The panel as a notebook \\
+The Julia Environment line of a Time Arrow, Classical or Minimal panel\gt\ui{Open as Notebook} & The panel as a notebook \\
+The same line on a page with a table to browse\gt\ui{Open as Notebook} & Its table as a notebook of SQL \\
 \file{panels/<id>/<id>.toml} in the Pollis Cabinet & The TOML of a panel made from a notebook \\
 \bottomrule
 \end{tabularx}

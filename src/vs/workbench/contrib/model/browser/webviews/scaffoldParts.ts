@@ -517,13 +517,18 @@ const NOTEBOOK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="
 
 /**
  * Open as Notebook, on the Julia Environment line of a Time Arrow panel whose steps have code (a Jupyter notebook of the
- * steps shown) or of a Classical panel (of the tab chosen and its Next Steps).
+ * steps shown), of a Classical panel (of the tab chosen and its Next Steps) or of a Minimal panel whose rows have code
+ * (of the rows the search leaves); on a Catalogue page, a notebook of SQL of its table.
  */
-function openAsNotebookHtml(classical = false): string {
+export function openAsNotebookHtml(style: 'timeArrow' | 'classical' | 'minimal' | 'catalogue' = 'timeArrow'): string {
 	const label = localize('scaffold.timeArrow.openAsNotebook', "Open as Notebook");
-	const tip = classical
+	const tip = style === 'classical'
 		? localize('scaffold.classical.openAsNotebookTip', "A Jupyter notebook of the tab chosen: its Example Code with the inputs chosen, then the Next Steps it offers, each with its code")
-		: localize('scaffold.timeArrow.openAsNotebookTip', "A Jupyter notebook of the steps shown: the text of each step, then its code as its box shows it, with the inputs chosen");
+		: style === 'minimal'
+			? localize('scaffold.minimal.openAsNotebookTip', "A Jupyter notebook of the rows the search leaves: the text and values of each row, then its code or its steps, as their boxes show them")
+			: style === 'catalogue'
+				? localize('scaffold.catalogue.openAsNotebookTip', "A notebook of SQL for DuckDB SQL (Pollis): the whole table as a table of DuckDB, then a SELECT of the rows shown, with the search, filters and sort chosen")
+				: localize('scaffold.timeArrow.openAsNotebookTip', "A Jupyter notebook of the steps shown: the text of each step, then its code as its box shows it, with the inputs chosen");
 	return `<button class="link panel-line-link" id="open-as-notebook" title="${htmlEsc(tip)}">${NOTEBOOK_SVG}<span>${htmlEsc(label)}</span></button>`;
 }
 
@@ -739,11 +744,13 @@ function buildMinimalHtml(panelId: string, data: IScaffoldPanelData, title: stri
 		omitLearnMore: !hasLearnMore,
 		introHtml: namesLabelHtml(data.intro ?? ''),
 		bodyHtml: buildRowsHtml(data) + buildSeeAlsoHtml(data),
+		// Open as Notebook only when a row has code to put in it
+		...(rows.length ? { panelLinkHtml: openAsNotebookHtml('minimal') } : {}),
 		extraCss: hasCode ? MINIMAL_CSS + stepCodeCss : MINIMAL_CSS,
 		...(hasCode ? {
 			stepSetupJs,
 			inputsChangedJs: '\t\t\trefreshStepCode();\n',
-			extraJs: `\t\tvar STEP_CODE = [\n${entries.join(',\n')}\n\t\t];\n${stepCodeJs()}`,
+			extraJs: `\t\tvar STEP_CODE = [\n${entries.join(',\n')}\n\t\t];\n${stepCodeJs()}${rows.length ? minimalNotebookJs(data) : ''}`,
 		} : {}),
 		pageScriptJs: MINIMAL_JS,
 	});
@@ -757,34 +764,71 @@ function buildMinimalHtml(panelId: string, data: IScaffoldPanelData, title: stri
  * TOML has them. Time Arrow and Minimal use only the title of `options`.
  */
 /**
- * The script of Open as Notebook on a Classical panel: the tab chosen, its Example Code as its box shows it (the user's
- * version where there is one), the inputs' values, and the Next Steps the tab and inputs offer, each with its code as
- * its box would show it, or the user's version; a card that opens another panel has no code and is left out.
+ * `notebookActions()`, in the script of a page with Open as Notebook: the Next Steps the tab and inputs offer, each
+ * with its code as its box would show it, or the user's version; a card that opens another panel has no code and is
+ * left out.
  */
-function classicalNotebookJs(data: IScaffoldPanelData): string {
+function notebookActionsJs(data: IScaffoldPanelData): string {
 	const groups = (data.actionGroups ?? []).map(group => `['${jsEscape(group.id)}', ${actionsVar(group.id)}]`).join(', ');
 	return `
+		function notebookActions() {
+			var actions = [];
+			[${groups}].forEach(function(group) {
+				group[1].filter(actionShown).forEach(function(a) {
+					if (a.command) { return; }
+					var own = customSteps[a.id];
+					var holder = document.createElement('div');
+					holder.innerHTML = a.code();
+					var code = Array.from(holder.querySelectorAll('.code-line, .code-blank')).map(function(l) { return l.textContent || ''; }).join('\\n');
+					actions.push({ group: group[0], id: a.id, code: typeof own === 'string' ? own : code });
+				});
+			});
+			return actions;
+		}
+		function notebookValues() {
+			var values = {};
+			document.querySelectorAll('[id^="in-"]').forEach(function(field) { values[field.id.slice(3)] = inputRaw(field.id.slice(3)); });
+			return values;
+		}
+`;
+}
+
+/**
+ * The script of Open as Notebook on a Classical panel: the tab chosen, its Example Code as its box shows it (the user's
+ * version where there is one), the inputs' values, and the Next Steps the tab and inputs offer.
+ */
+function classicalNotebookJs(data: IScaffoldPanelData): string {
+	return `${notebookActionsJs(data)}
 		(function() {
 			var link = document.getElementById('open-as-notebook');
 			if (!link) { return; }
-			var NOTEBOOK_GROUPS = [${groups}];
-			function plainCode(html) {
-				var holder = document.createElement('div');
-				holder.innerHTML = html;
-				return Array.from(holder.querySelectorAll('.code-line, .code-blank')).map(function(l) { return l.textContent || ''; }).join('\\n');
-			}
 			link.addEventListener('click', function() {
-				var values = {};
-				document.querySelectorAll('[id^="in-"]').forEach(function(field) { values[field.id.slice(3)] = inputRaw(field.id.slice(3)); });
-				var actions = [];
-				NOTEBOOK_GROUPS.forEach(function(group) {
-					group[1].filter(actionShown).forEach(function(a) {
-						if (a.command) { return; }
-						var own = customSteps[a.id];
-						actions.push({ group: group[0], id: a.id, code: typeof own === 'string' ? own : plainCode(a.code()) });
-					});
+				vscode.postMessage({ command: 'openClassicalAsNotebook', model: currentModel, code: extractCode(), values: notebookValues(), actions: notebookActions() });
+			});
+		})();
+`;
+}
+
+/**
+ * The script of Open as Notebook on a Minimal panel: the rows the search leaves, each with its code box or those of
+ * its steps and sub-steps that their conditions show, with the code as each box shows it (the user's version where
+ * there is one), the inputs' values, and the Next Steps the inputs offer.
+ */
+function minimalNotebookJs(data: IScaffoldPanelData): string {
+	return `${notebookActionsJs(data)}
+		(function() {
+			var link = document.getElementById('open-as-notebook');
+			if (!link) { return; }
+			link.addEventListener('click', function() {
+				var rows = [];
+				document.querySelectorAll('tr.minimal-row').forEach(function(tr) {
+					var title = tr.querySelector('button[data-row]');
+					if (tr.hidden || !title) { return; }
+					var id = title.dataset.row;
+					var boxes = stepBoxes.filter(function(b) { return b.entry.group === id && b.root && !b.root.hidden && (b.entry.own || b.entry.key === 'row-' + id); });
+					rows.push({ row: id, code: boxes.map(function(b) { return { key: b.entry.key, code: currentStepCode(b.entry) }; }) });
 				});
-				vscode.postMessage({ command: 'openClassicalAsNotebook', model: currentModel, code: extractCode(), values: values, actions: actions });
+				vscode.postMessage({ command: 'openMinimalAsNotebook', rows: rows, values: notebookValues(), actions: notebookActions() });
 			});
 		})();
 `;
@@ -809,7 +853,7 @@ export function buildScaffoldHtml(panelId: string, data: IScaffoldPanelData, opt
 		inputsHtml: buildInputsHtml(data.inputs ?? []),
 		subtabsHtml: buildSubtabsHtml(data),
 		...buildNextSteps(panelId, data),
-		panelLinkHtml: openAsNotebookHtml(true),
+		panelLinkHtml: openAsNotebookHtml('classical'),
 		...options,
 		extraJs: (options.extraJs ?? '') + classicalNotebookJs(data),
 	});
