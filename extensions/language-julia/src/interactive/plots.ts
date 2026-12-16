@@ -569,16 +569,18 @@ function withSharedECharts(html: string, lib: LibUri) {
 
 // Pollis: a chart of PollisECharts.jl (application/vnd.pollis.echarts+json), drawn with the pane's own copy of ECharts
 // by drawPollisEChart, whose source goes into the page, as in a notebook output; the chart fills the pane. A chart in
-// three dimensions loads ECharts GL after ECharts.
+// three dimensions loads ECharts GL after ECharts, and a word cloud echarts-wordcloud.
 function echartsHtml(lib: LibUri, payload: string) {
     // the chart's JSON goes into a script: a </script> in a value must not end it
     const spec = payload.replace(/<\//g, '<\\/')
     const gl = /"gl"\s*:\s*true/.test(payload) ? `<script src="${lib('echarts-gl', 'echarts-gl.min.js')}"></script>` : ''
+    const wordcloud = /"wordcloud"\s*:\s*true/.test(payload) ? `<script src="${lib('echarts-wordcloud', 'echarts-wordcloud.min.js')}"></script>` : ''
     return `<html lang="en">
         <head>
             <meta charset="UTF-8">
             <script src="${lib('echarts', 'echarts.min.js')}"></script>
             ${gl}
+            ${wordcloud}
             <style>
                 html, body { margin: 0; padding: 0; height: 100%; }
                 #plot-element { position: absolute; inset: 0; }

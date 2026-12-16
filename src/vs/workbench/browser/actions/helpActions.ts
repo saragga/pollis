@@ -574,7 +574,7 @@ export const POLLIS_DOCUMENTS: Readonly<Record<string, string>> = {
 	'pollis-drilldown-pollistex.pdf': localize('openDrillDownPollisTeX', "Drill-down: PollisTeX and Tectonic"),
 	'pollis-drilldown-notebooks.pdf': localize('openDrillDownNotebooks', "Drill-down: Notebooks"),
 	'pollis-drilldown-riemannian-geometry.pdf': localize('openDrillDownRiemannianGeometry', "Drill-down: Riemannian Geometry"),
-	'pollis-companion-riemann.pdf': localize('openCompanionRiemann', "Riemann: A Companion"),
+	'pollis-companion-riemann.pdf': localize('openCompanionRiemann', "The Shape of Space: A Companion to Bernhard Riemann"),
 };
 
 /**
@@ -978,8 +978,8 @@ registerAction2(class extends Action2 {
 		super({
 			id: 'pollis.action.openCompanionRiemann',
 			title: {
-				...localize2('openCompanionRiemann', "Riemann: A Companion"),
-				mnemonicTitle: localize({ key: 'miCompanionRiemann', comment: ['&& denotes a mnemonic'] }, "&&Riemann"),
+				...localize2('openCompanionRiemann', "The Shape of Space: A Companion to Bernhard Riemann"),
+				mnemonicTitle: localize({ key: 'miCompanionRiemann', comment: ['&& denotes a mnemonic'] }, "The &&Shape of Space: A Companion to Bernhard Riemann"),
 			},
 			category: Categories.Help,
 			f1: true,

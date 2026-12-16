@@ -1,8 +1,9 @@
 /// <reference lib="dom" />
 // Pollis: the notebook renderer of charts of PollisECharts.jl (application/vnd.pollis.echarts+json). It loads ECharts
-// from dist/libs/echarts the first time a chart is shown, and ECharts GL from dist/libs/echarts-gl the first time a
-// chart in three dimensions is, and draws each chart with drawPollisEChart. The build copies them beside the renderer,
-// as a notebook's page loads files only from the folder of a renderer's entry point.
+// from dist/libs/echarts the first time a chart is shown, ECharts GL from dist/libs/echarts-gl the first time a
+// chart in three dimensions is, and echarts-wordcloud from dist/libs/echarts-wordcloud the first time a word cloud
+// is, and draws each chart with drawPollisEChart. The build copies them beside the renderer, as a notebook's page
+// loads files only from the folder of a renderer's entry point.
 import { drawPollisEChart, PollisEChartSpec } from '../interactive/pollisECharts.js'
 
 /** An output of a notebook cell, as the renderer API gives it: only what the renderer uses. */
@@ -39,11 +40,15 @@ function loadScript(path: string, loaded: () => boolean): Promise<void> {
     return promise
 }
 
-/** Loads ECharts into the notebook's page, and ECharts GL after it when a chart needs it. */
-async function loadECharts(gl: boolean): Promise<void> {
+/** Loads ECharts into the notebook's page, and ECharts GL and echarts-wordcloud after it when a chart needs them. */
+async function loadECharts(spec: PollisEChartSpec): Promise<void> {
     await loadScript('./libs/echarts/echarts.min.js', () => !!window.echarts)
-    if (gl) {
+    if (spec.gl === true) {
         await loadScript('./libs/echarts-gl/echarts-gl.min.js', () => 'graphicGL' in (window.echarts ?? {}))
+    }
+    if (spec.wordcloud === true) {
+        // echarts-wordcloud defines nothing of its own on echarts: it registers the series wordCloud
+        await loadScript('./libs/echarts-wordcloud/echarts-wordcloud.min.js', () => !!window.echarts)
     }
 }
 
@@ -58,7 +63,7 @@ export function activate() {
             dispose(item.id)
             element.replaceChildren()
             const spec = item.json() as PollisEChartSpec
-            await loadECharts(spec.gl === true)
+            await loadECharts(spec)
             const holder = document.createElement('div')
             holder.style.width = '100%'
             holder.style.height = `${spec.height ?? CHART_HEIGHT}px`

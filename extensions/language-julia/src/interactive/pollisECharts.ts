@@ -1,14 +1,18 @@
 // Pollis: charts of PollisECharts.jl (application/vnd.pollis.echarts+json): the option of ECharts and the chart's
 // height, drawn with the extension's own copy of ECharts (libs/echarts) in notebook outputs, by the renderer
 // pollisEChartsRenderer, and in the Plots tab, by plots.ts; a chart in three dimensions with ECharts GL too
-// (libs/echarts-gl), loaded after ECharts. drawPollisEChart is put into the Plots tab's page as its source, so it uses
+// (libs/echarts-gl), and a word cloud with echarts-wordcloud (libs/echarts-wordcloud), each loaded after ECharts. drawPollisEChart is put into the Plots tab's page as its source, so it uses
 // nothing from outside its body.
 
-/** A chart of PollisECharts.jl: the option of ECharts, the chart's height in pixels, and whether it needs ECharts GL. */
+/**
+ * A chart of PollisECharts.jl: the option of ECharts, the chart's height in pixels, and whether it needs ECharts GL or
+ * echarts-wordcloud.
+ */
 export interface PollisEChartSpec {
     readonly option: Record<string, unknown>
     readonly height?: number
     readonly gl?: boolean
+    readonly wordcloud?: boolean
 }
 
 /** The part of ECharts a chart is drawn with. */
