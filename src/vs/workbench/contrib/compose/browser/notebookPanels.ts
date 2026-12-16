@@ -5,7 +5,8 @@
 
 // Panels made from notebooks: Open as Panel, on the toolbar of a Julia notebook, and Compose > New Panels > Import a
 // Notebook as a Panel..., which make a Time Arrow panel of a notebook (notebookPanel.ts), save its TOML in the panels
-// folder of the Pollis Cabinet and open it; and Open a Panel File..., which opens a panel from its TOML.
+// folder of the Pollis Cabinet and open it; Open a Panel File..., which opens a panel from its TOML; and Export > Colab
+// Notebook..., which saves a Julia notebook for Google Colab's Julia runtime (colabNotebook.ts).
 
 import { VSBuffer } from '../../../../base/common/buffer.js';
 import { Codicon } from '../../../../base/common/codicons.js';
@@ -19,9 +20,11 @@ import { IDialogService, IFileDialogService } from '../../../../platform/dialogs
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IScaffoldPanel, openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
+import { colabNotebook } from '../../model/browser/common/colabNotebook.js';
 import { INotebookPanel, IJupyterNotebook, isPanelLanguage, notebookLanguage, notebookToPanel } from '../../model/browser/common/notebookPanel.js';
 import { parseToml, tomlToPanelData } from '../../model/browser/common/tomlPanelData.js';
 import { buildScaffoldHtml } from '../../model/browser/webviews/scaffoldParts.js';
@@ -32,6 +35,10 @@ import { findPollisCabinet, pollisCabinetFolder } from '../../pollisCabinet/brow
 export const OPEN_NOTEBOOK_AS_PANEL_COMMAND_ID = 'pollis.panels.openNotebookAsPanel';
 export const IMPORT_NOTEBOOK_PANEL_COMMAND_ID = 'pollis.panels.importNotebook';
 export const OPEN_PANEL_FILE_COMMAND_ID = 'pollis.panels.openFile';
+export const EXPORT_COLAB_NOTEBOOK_COMMAND_ID = 'pollis.notebook.exportColab';
+
+/** Where Colab opens a notebook uploaded from this computer: File > Upload Notebook. */
+const COLAB = 'https://colab.research.google.com/';
 
 /** The services a panel made from a notebook needs, taken when its command starts. */
 interface IPanelServices {
@@ -222,5 +229,53 @@ registerAction2(class extends Action2 {
 		} catch {
 			services.notificationService.error(localize('notebookPanels.unreadableToml', "{0} cannot be read as the TOML of a panel.", basename(file)));
 		}
+	}
+});
+
+// Export > Colab Notebook..., on the toolbar of a Jupyter notebook: the notebook as the editor has it, for Colab's Julia runtime
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: EXPORT_COLAB_NOTEBOOK_COMMAND_ID,
+			title: localize2('notebookPanels.exportColab', "Export Notebook for Colab..."),
+			f1: true,
+		});
+	}
+	async run(accessor: ServicesAccessor): Promise<void> {
+		const services = panelServices(accessor);
+		const openerService = accessor.get(IOpenerService);
+		const model = getNotebookEditorFromEditorPane(services.editorService.activeEditorPane)?.textModel;
+		if (!model) {
+			services.notificationService.info(localize('notebookPanels.noNotebookColab', "Open a notebook first: the notebook in the editor is the one saved for Colab."));
+			return;
+		}
+		const language = model.cells.find(cell => cell.cellKind === CellKind.Code)?.language;
+		if (language && language !== 'julia') {
+			services.notificationService.info(localize('notebookPanels.colabLanguage', "Pollis exports Julia notebooks for Colab. This notebook is in {0}.", language));
+			return;
+		}
+		const { json, pollisLines } = colabNotebook(model.cells.map(cell => ({ kind: cell.cellKind === CellKind.Markup ? 'markdown' : 'code', source: cell.getValue() })));
+		const stem = basename(model.uri).replace(/\.ipynb$/i, '');
+		const workspace = await findPollisCabinet(services.contextService, services.fileService, services.configurationService);
+		const folder = model.uri.scheme === 'file' ? dirname(model.uri) : workspace;
+		const file = await services.fileDialogService.showSaveDialog({
+			title: localize('notebookPanels.colabSaveTitle', "Export Notebook for Colab"),
+			defaultUri: folder ? joinPath(folder, `${stem} (Colab).ipynb`) : undefined,
+			filters: [{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] }],
+		});
+		if (!file) {
+			return;
+		}
+		await services.fileService.writeFile(file, VSBuffer.fromString(json));
+		const saved = localize('notebookPanels.colabSaved', "Saved for Colab as {0}. In Colab, File > Upload Notebook opens it on the Julia runtime.", basename(file));
+		const message = pollisLines
+			? `${saved} ${pollisLines === 1
+				? localize('notebookPanels.colabPollisLine', "A line uses Pollis's own functions or the Pollis Cabinet, which Colab does not have: change it there.")
+				: localize('notebookPanels.colabPollisLines', "{0} lines use Pollis's own functions or the Pollis Cabinet, which Colab does not have: change them there.", pollisLines)}`
+			: saved;
+		services.notificationService.prompt(pollisLines ? Severity.Warning : Severity.Info, message, [{
+			label: localize('notebookPanels.openColab', "Open Colab"),
+			run: () => openerService.open(URI.parse(COLAB)),
+		}]);
 	}
 });

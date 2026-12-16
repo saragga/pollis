@@ -32,6 +32,7 @@ import { debugIconStartForeground } from '../../debug/browser/debugColors.js';
 import { CUSTOM_COPY_KINDS, resolveCustomCopy } from '../../model/browser/common/customCopyFileSystem.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
 import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
+import { EXPORT_COLAB_NOTEBOOK_COMMAND_ID } from './notebookPanels.js';
 import { skillFile, startAgent } from './pollisAgents.js';
 
 // Compose > Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or
@@ -298,7 +299,7 @@ registerAction2(class extends Action2 {
 	}
 });
 
-// The notebook's own toolbar: an Export button with the two exports, where a notebook's user looks for them
+// The notebook's own toolbar: an Export button with its exports (a LaTeX report, Beamer slides, a notebook for Colab), where a notebook's user looks for them
 const NotebookExportMenu = new MenuId('pollisNotebookExport');
 MenuRegistry.appendMenuItem(MenuId.NotebookToolbar, {
 	submenu: NotebookExportMenu,
@@ -310,6 +311,7 @@ MenuRegistry.appendMenuItem(MenuId.NotebookToolbar, {
 });
 MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: EXPORT_NOTEBOOK_LATEX_COMMAND_ID, title: localize('reports.exportReport', "LaTeX Report...") }, order: 1 });
 MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: MAKE_NOTEBOOK_SLIDES_COMMAND_ID, title: localize('reports.exportSlides', "Beamer Slides...") }, order: 2 });
+MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: EXPORT_COLAB_NOTEBOOK_COMMAND_ID, title: localize('reports.exportColab', "Colab Notebook...") }, order: 3 });
 
 registerAction2(class extends Action2 {
 	constructor() {
