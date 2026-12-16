@@ -51,6 +51,8 @@ import { SPDNN_PANEL } from './commands/spdnn.command.js';
 import { HYPNN_PANEL } from './commands/hypnn.command.js';
 import { SPHNN_PANEL } from './commands/sphnn.command.js';
 import { ROTNN_PANEL } from './commands/rotnn.command.js';
+import { MIXNN_PANEL } from './commands/mixnn.command.js';
+import { MANFLOW_PANEL } from './commands/manflow.command.js';
 import { COPULA_PANEL } from './commands/copula.command.js';
 import { CEVAL_PANEL } from './commands/ceval.command.js';
 import { CPS_PANEL } from './commands/cps.command.js';
@@ -368,6 +370,8 @@ CommandsRegistry.registerCommand('chiara.statistics.nn.spdnn', accessor => openS
 CommandsRegistry.registerCommand('chiara.statistics.nn.hypnn', accessor => openScaffoldWebview(accessor, HYPNN_PANEL));
 CommandsRegistry.registerCommand('chiara.statistics.nn.sphnn', accessor => openScaffoldWebview(accessor, SPHNN_PANEL));
 CommandsRegistry.registerCommand('chiara.statistics.nn.rotnn', accessor => openScaffoldWebview(accessor, ROTNN_PANEL));
+CommandsRegistry.registerCommand('chiara.statistics.nn.mixnn', accessor => openScaffoldWebview(accessor, MIXNN_PANEL));
+CommandsRegistry.registerCommand('chiara.statistics.nn.manflow', accessor => openScaffoldWebview(accessor, MANFLOW_PANEL));
 
 CommandsRegistry.registerCommand('chiara.statistics.nn.fnn', accessor => openScaffoldWebview(accessor, FNN_PANEL));
 
@@ -1224,8 +1228,20 @@ MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
 
 MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
 	group: '1_riemnn',
-	command: { id: 'chiara.statistics.nn.rotnn', title: localize('nn.rotnn', 'Rotation Networks (SO(3))') },
+	command: { id: 'chiara.statistics.nn.mixnn', title: localize('nn.mixnn', 'Mixed-Curvature Networks') },
 	order: 4,
+});
+
+MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
+	group: '1_riemnn',
+	command: { id: 'chiara.statistics.nn.rotnn', title: localize('nn.rotnn', 'Rigid Motion Networks (SO(3) and SE(3))') },
+	order: 5,
+});
+
+MenuRegistry.appendMenuItem(RiemNNSubmenuId, {
+	group: '1_riemnn',
+	command: { id: 'chiara.statistics.nn.manflow', title: localize('nn.manflow', 'Flows on Manifolds') },
+	order: 6,
 });
 
 MenuRegistry.appendMenuItem(NNSubmenuId, {

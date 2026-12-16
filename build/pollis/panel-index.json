@@ -5414,10 +5414,17 @@
 			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
 			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
 			"wikis": [
+				"riemnn/flow-factsheet.md",
+				"riemnn/flow-overview.md",
+				"riemnn/flowmatching.md",
 				"riemnn/hyp-factsheet.md",
 				"riemnn/hyp-overview.md",
 				"riemnn/hyperbolic.md",
+				"riemnn/mix-factsheet.md",
+				"riemnn/mix-overview.md",
 				"riemnn/optimisation.md",
+				"riemnn/products.md",
+				"riemnn/rigid.md",
 				"riemnn/rot-factsheet.md",
 				"riemnn/rot-overview.md",
 				"riemnn/rotations.md",
@@ -6768,6 +6775,54 @@
 			]
 		},
 		{
+			"id": "manflow",
+			"title": "Flows on Manifolds",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.statistics.nn.manflow",
+					"menuTitles": [
+						"Flows on Manifolds"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "earthquakes",
+			"decisionFirstColumn": "Tools",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/manflow.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"riemnn/flow-factsheet.md",
+				"riemnn/flow-overview.md",
+				"riemnn/flowmatching.md",
+				"riemnn/hyp-factsheet.md",
+				"riemnn/hyp-overview.md",
+				"riemnn/hyperbolic.md",
+				"riemnn/mix-factsheet.md",
+				"riemnn/mix-overview.md",
+				"riemnn/optimisation.md",
+				"riemnn/products.md",
+				"riemnn/rigid.md",
+				"riemnn/rot-factsheet.md",
+				"riemnn/rot-overview.md",
+				"riemnn/rotations.md",
+				"riemnn/spd-factsheet.md",
+				"riemnn/spd-overview.md",
+				"riemnn/spd.md",
+				"riemnn/sph-factsheet.md",
+				"riemnn/sph-overview.md",
+				"riemnn/spheres.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"RiemannianNetworks.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Manifolds.jl"
+			]
+		},
+		{
 			"id": "manifold",
 			"title": "Manifold Learning",
 			"source": "pollis",
@@ -7111,6 +7166,54 @@
 			"notebooks": [],
 			"packages": [
 				"Chairmarks.jl"
+			]
+		},
+		{
+			"id": "mixnn",
+			"title": "Mixed-Curvature Networks",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.statistics.nn.mixnn",
+					"menuTitles": [
+						"Mixed-Curvature Networks"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "rings",
+			"decisionFirstColumn": "Tools",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/mixnn.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"riemnn/flow-factsheet.md",
+				"riemnn/flow-overview.md",
+				"riemnn/flowmatching.md",
+				"riemnn/hyp-factsheet.md",
+				"riemnn/hyp-overview.md",
+				"riemnn/hyperbolic.md",
+				"riemnn/mix-factsheet.md",
+				"riemnn/mix-overview.md",
+				"riemnn/optimisation.md",
+				"riemnn/products.md",
+				"riemnn/rigid.md",
+				"riemnn/rot-factsheet.md",
+				"riemnn/rot-overview.md",
+				"riemnn/rotations.md",
+				"riemnn/spd-factsheet.md",
+				"riemnn/spd-overview.md",
+				"riemnn/spd.md",
+				"riemnn/sph-factsheet.md",
+				"riemnn/sph-overview.md",
+				"riemnn/spheres.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"RiemannianNetworks.jl",
+				"Lux.jl",
+				"Enzyme.jl",
+				"Manifolds.jl"
 			]
 		},
 		{
@@ -9928,13 +10031,13 @@
 		},
 		{
 			"id": "rotnn",
-			"title": "Rotation Networks (SO(3))",
+			"title": "Rigid Motion Networks (SO(3) and SE(3))",
 			"source": "pollis",
 			"commands": [
 				{
 					"id": "chiara.statistics.nn.rotnn",
 					"menuTitles": [
-						"Rotation Networks (SO(3))"
+						"Rigid Motion Networks (SO(3) and SE(3))"
 					]
 				}
 			],
@@ -9945,10 +10048,17 @@
 			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
 			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
 			"wikis": [
+				"riemnn/flow-factsheet.md",
+				"riemnn/flow-overview.md",
+				"riemnn/flowmatching.md",
 				"riemnn/hyp-factsheet.md",
 				"riemnn/hyp-overview.md",
 				"riemnn/hyperbolic.md",
+				"riemnn/mix-factsheet.md",
+				"riemnn/mix-overview.md",
 				"riemnn/optimisation.md",
+				"riemnn/products.md",
+				"riemnn/rigid.md",
 				"riemnn/rot-factsheet.md",
 				"riemnn/rot-overview.md",
 				"riemnn/rotations.md",
@@ -11148,10 +11258,17 @@
 			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
 			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
 			"wikis": [
+				"riemnn/flow-factsheet.md",
+				"riemnn/flow-overview.md",
+				"riemnn/flowmatching.md",
 				"riemnn/hyp-factsheet.md",
 				"riemnn/hyp-overview.md",
 				"riemnn/hyperbolic.md",
+				"riemnn/mix-factsheet.md",
+				"riemnn/mix-overview.md",
 				"riemnn/optimisation.md",
+				"riemnn/products.md",
+				"riemnn/rigid.md",
 				"riemnn/rot-factsheet.md",
 				"riemnn/rot-overview.md",
 				"riemnn/rotations.md",
@@ -11219,10 +11336,17 @@
 			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
 			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
 			"wikis": [
+				"riemnn/flow-factsheet.md",
+				"riemnn/flow-overview.md",
+				"riemnn/flowmatching.md",
 				"riemnn/hyp-factsheet.md",
 				"riemnn/hyp-overview.md",
 				"riemnn/hyperbolic.md",
+				"riemnn/mix-factsheet.md",
+				"riemnn/mix-overview.md",
 				"riemnn/optimisation.md",
+				"riemnn/products.md",
+				"riemnn/rigid.md",
 				"riemnn/rot-factsheet.md",
 				"riemnn/rot-overview.md",
 				"riemnn/rotations.md",

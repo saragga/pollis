@@ -1,6 +1,6 @@
 # Riemannian Neural Networks: Weights on Manifolds
 
-How the four panels of Riemannian Neural Networks, SPD Matrix Networks, Hyperbolic Networks, Spherical Networks and Rotation Networks (SO(3)), train weights that must stay on a manifold, such as the Stiefel weight of `BiMap`, the points of `HyperbolicEmbedding` and `SphereEmbedding`, the unit vectors of `CosineDense` and the rotation of `RotationLayer`, with the Riemannian Adam of RiemannianNetworks.jl.
+How the panels of Riemannian Neural Networks, SPD Matrix Networks, Hyperbolic Networks, Spherical Networks, Mixed-Curvature Networks and Rigid Motion Networks (SO(3) and SE(3)), train weights that must stay on a manifold, such as the Stiefel weight of `BiMap`, the points of `HyperbolicEmbedding`, `SphereEmbedding` and `ProductEmbedding`, the unit vectors of `CosineDense` and the rotations of `RotationLayer` and `RigidMotionLayer`, with the Riemannian Adam of RiemannianNetworks.jl.
 
 ## Why Can Adam Not Train a Weight on a Manifold?
 
@@ -16,7 +16,7 @@ Adam moves a weight by a step in the direction of its gradient, scaled entry by 
 
 ## How Does riemannian_setup Choose a Rule for Each Weight?
 
-`riemannian_setup(model, ps; eta)` walks through the model's layers and their parameters, and asks `parameter_manifolds(layer, ps)` for the manifold of each. `BiMap` answers that its weight lies on the Stiefel manifold, `OrthDense` that its weight does and its bias is Euclidean, `HyperbolicEmbedding` that its points lie on a power of the hyperboloid, `CosineDense` and `SphereEmbedding` that theirs lie on a power of the sphere, and `RotationLayer` that its weight lies on the rotations SO(3); every other layer's parameters are Euclidean by default. Each parameter on a manifold other than Euclidean space gets Riemannian Adam on that manifold, and each Euclidean one gets the rule given as `euclidean`, Adam with the same step by default. The result is an Optimisers.jl state, so `Optimisers.update!(state, ps, gradient)` trains the whole network in one call, and a new layer of one's own declares its manifolds by adding a method of `parameter_manifolds`.
+`riemannian_setup(model, ps; eta)` walks through the model's layers and their parameters, and asks `parameter_manifolds(layer, ps)` for the manifold of each. `BiMap` answers that its weight lies on the Stiefel manifold, `OrthDense` that its weight does and its bias is Euclidean, `HyperbolicEmbedding` that its points lie on a power of the hyperboloid, `CosineDense` and `SphereEmbedding` that theirs lie on a power of the sphere, `ProductEmbedding` that its points lie on powers of the hyperboloid and of the sphere and its scales are Euclidean, and `RotationLayer` and `RigidMotionLayer` that their rotations lie on the rotations SO(3), the translation of `RigidMotionLayer` being Euclidean; every other layer's parameters are Euclidean by default. Each parameter on a manifold other than Euclidean space gets Riemannian Adam on that manifold, and each Euclidean one gets the rule given as `euclidean`, Adam with the same step by default. The result is an Optimisers.jl state, so `Optimisers.update!(state, ps, gradient)` trains the whole network in one call, and a new layer of one's own declares its manifolds by adding a method of `parameter_manifolds`.
 
 ## Where Else in Pollis Is Optimisation on Manifolds?
 
@@ -36,4 +36,4 @@ Optimisation on Riemannian Manifolds, in the Optimise menu, minimises a function
 
 ## See Also
 
-- [Networks of SPD Matrices](spd.md) · [Hyperbolic Embeddings and Graph Networks](hyperbolic.md) · [Networks on the Sphere](spheres.md) · [Rotations and Vector Neurons](rotations.md)
+- [Networks of SPD Matrices](spd.md) · [Hyperbolic Embeddings and Graph Networks](hyperbolic.md) · [Networks on the Sphere](spheres.md) · [Rotations and Vector Neurons](rotations.md) · [Products of Manifolds](products.md) · [Rigid Motions and Equivariant Graph Networks](rigid.md)

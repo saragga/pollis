@@ -1,6 +1,6 @@
 # SPD Matrix Networks: Overview
 
-SPD Matrix Networks, one of the four panels of Riemannian Neural Networks, trains networks whose inputs are symmetric positive definite (SPD) matrices, such as covariance matrices, with RiemannianNetworks.jl, whose layers are layers of [Lux.jl (Pal, 2023)](#ref-Pal2023a), whose gradients come from [Enzyme (Moses and Churavy, 2020)](#ref-MC2020a), and whose manifolds are those of [Manifolds.jl (Axen et al., 2023)](#ref-ABBR2023a). Its two tabs, SPDNet and Covariance Regimes, classify covariance matrices with the SPDNet of [Huang and Van Gool (2017)](#ref-HG2017a).
+SPD Matrix Networks, one of the six panels of Riemannian Neural Networks, trains networks whose inputs are symmetric positive definite (SPD) matrices, such as covariance matrices, with RiemannianNetworks.jl, whose layers are layers of [Lux.jl (Pal, 2023)](#ref-Pal2023a), whose gradients come from [Enzyme (Moses and Churavy, 2020)](#ref-MC2020a), and whose manifolds are those of [Manifolds.jl (Axen et al., 2023)](#ref-ABBR2023a). Its two tabs, SPDNet and Covariance Regimes, classify covariance matrices with the SPDNet of [Huang and Van Gool (2017)](#ref-HG2017a).
 
 ## What Is an SPD Matrix Network?
 
@@ -24,7 +24,7 @@ The Visualise actions draw the loss by epoch, the mean covariances of the classe
 
 ## Which Other Riemannian Neural Networks Does Pollis Have?
 
-Riemannian Neural Networks, under Model › Neural Network Architectures, has three more panels on RiemannianNetworks.jl. Hyperbolic Networks embeds trees and graphs in hyperbolic space. Spherical Networks keeps unit vectors on the sphere, for classes compared by angle, places on a globe and compositions. Rotation Networks (SO(3)) learns rotations and classifies point clouds in any orientation. The literature has further families the package does not provide yet: networks on the Grassmann manifold of subspaces, networks equivariant under the rigid motions SE(3), networks on products of manifolds of different curvatures, and normalising flows and diffusion models whose samples are points of a manifold.
+Riemannian Neural Networks, under Model › Neural Network Architectures, has five more panels on RiemannianNetworks.jl. Hyperbolic Networks embeds trees and graphs in hyperbolic space. Spherical Networks keeps unit vectors on the sphere, for classes compared by angle, places on a globe and compositions. Mixed-Curvature Networks embeds graphs in products of hyperbolic, spherical and flat spaces. Rigid Motion Networks (SO(3) and SE(3)) learns rotations and poses, classifies point clouds in any orientation and predicts the motion of particles. Flows on Manifolds draws new points on the sphere, the rotations and the torus. Networks on the Grassmann manifold of subspaces, and diffusion models on manifolds, are families the package does not provide yet.
 
 ## References
 

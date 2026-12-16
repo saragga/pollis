@@ -1,10 +1,10 @@
-# Rotation Networks (SO(3)) Webview Configuration
+# Rigid Motion Networks (SO(3) and SE(3)) Webview Configuration
 # This is the declarative source for the webview. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/rotnn.data.ts
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Rotation Networks (SO(3))"
+title = "Rigid Motion Networks (SO(3) and SE(3))"
 viewType = "pollis.rotnn"
 defaultModel = "alignment"
 decisionFirstColumn = "Layers"
@@ -32,7 +32,7 @@ packages = ["Optimisers.jl", "Plots.jl", "CSV.jl"]
 name = "Overview"
 file = "riemnn/rot-overview.md"
 bundled = true
-description = "What a rotation network is, the three tabs, the rotation layers and Vector Neurons of RiemannianNetworks.jl, and the other Riemannian Neural Networks"
+description = "What a rigid motion network is, the five tabs, the rotation and rigid motion layers, Vector Neurons and EGNNConv of RiemannianNetworks.jl, and the other Riemannian Neural Networks"
 
 [[wikis]]
 name = "Factsheet"
@@ -45,6 +45,12 @@ name = "Rotations and Vector Neurons"
 file = "riemnn/rotations.md"
 bundled = true
 description = "The rotations SO(3), axis and angle, the angle between rotations, rotations from six numbers, learnable rotations, and Vector Neurons, which turn with a point cloud"
+
+[[wikis]]
+name = "Rigid Motions and Equivariant Graph Networks"
+file = "riemnn/rigid.md"
+bundled = true
+description = "The rigid motions SE(3), their exponential and logarithm, poses from nine numbers, refining a pose on SE(3), and E(n)-equivariant graph networks for particles and molecules"
 
 [[wikis]]
 name = "Weights on Manifolds"
@@ -64,6 +70,14 @@ label = "Pose Regression"
 id = "vectorneurons"
 label = "Vector Neurons"
 
+[[models]]
+id = "camera"
+label = "Camera Pose"
+
+[[models]]
+id = "particles"
+label = "Particle Dynamics"
+
 [[bullets]]
 text = "Point Cloud Alignment: a scan of a shape turned back onto its reference by a learnable rotation, with points that are not paired"
 detail = ""
@@ -74,6 +88,14 @@ detail = ""
 
 [[bullets]]
 text = "Vector Neurons: shapes classified in any orientation by layers that turn with the point cloud, trained on upright shapes alone"
+detail = ""
+
+[[bullets]]
+text = "Camera Pose: where a camera stands and how it is turned, a rigid motion of SE(3), read from the markers it photographs"
+detail = ""
+
+[[bullets]]
+text = "Particle Dynamics: where charged particles will be, given by EGNNConv, which moves its predictions as the system is turned, mirrored or moved"
 detail = ""
 
 [[bullets]]
@@ -94,6 +116,21 @@ purpose = "A rotation from six numbers by Gram-Schmidt, and the angle between tw
 task = "VNLinear, VNReLU, VNInvariant"
 context = "Any orientation"
 purpose = "Vector Neurons: layers that turn with a point cloud, and features that do not change with its orientation, for classifying shapes"
+
+[[decisionRows]]
+task = "ToPose, pose_exp, pose_log"
+context = "Rigid motions"
+purpose = "A rigid motion of SE(3) from nine numbers, a rotation and a translation, and the exponential and logarithm of SE(3), for refining a pose by small steps"
+
+[[decisionRows]]
+task = "RigidMotionLayer"
+context = "Aligning with translation"
+purpose = "A learnable rotation and translation; the rotation stays on SO(3) as Riemannian Adam trains it"
+
+[[decisionRows]]
+task = "EGNNConv"
+context = "Particles and molecules"
+purpose = "An E(n)-equivariant graph convolution: positions and velocities turn, mirror and move with the system, features do not change"
 
 [[decisionRows]]
 task = "rotation_exp, rotation_log"
@@ -158,12 +195,36 @@ value = "16"
 label = "16"
 
 [[inputs]]
+id = "pixels"
+label = "Image Noise (Pixels)"
+tooltip = "The standard deviation of the noise added to each marker's place in the photograph, in pixels of a camera whose focal length is 1000 pixels."
+kind = "select"
+default = "2"
+models = ["camera"]
+
+[[inputs.options]]
+value = "0"
+label = "0"
+
+[[inputs.options]]
+value = "1"
+label = "1"
+
+[[inputs.options]]
+value = "2"
+label = "2"
+
+[[inputs.options]]
+value = "5"
+label = "5"
+
+[[inputs]]
 id = "channels"
 label = "Channels"
-tooltip = "The number of vectors Vector Neurons keep at each point."
+tooltip = "The number of vectors Vector Neurons keep at each point, or the number of features and hidden units of each EGNNConv layer."
 kind = "select"
 default = "16"
-models = ["vectorneurons"]
+models = ["vectorneurons", "particles"]
 
 [[inputs.options]]
 value = "8"
@@ -172,10 +233,16 @@ label = "8"
 [[inputs.options]]
 value = "16"
 label = "16"
+defaultFor = ["vectorneurons"]
 
 [[inputs.options]]
 value = "32"
 label = "32"
+defaultFor = ["particles"]
+
+[[inputs.options]]
+value = "64"
+label = "64"
 
 [[inputs]]
 id = "eta"
@@ -187,6 +254,7 @@ default = "0.01"
 [[inputs.options]]
 value = "0.001"
 label = "0.001"
+defaultFor = ["camera", "particles"]
 
 [[inputs.options]]
 value = "0.005"
@@ -209,13 +277,14 @@ label = "0.1"
 [[inputs]]
 id = "epochs"
 label = "Epochs"
-tooltip = "The number of steps of training, each on all the training data."
+tooltip = "The number of passes of training through all the training data."
 kind = "select"
 default = "300"
 
 [[inputs.options]]
 value = "100"
 label = "100"
+defaultFor = ["particles"]
 
 [[inputs.options]]
 value = "200"
@@ -230,6 +299,7 @@ defaultFor = ["pose", "vectorneurons"]
 [[inputs.options]]
 value = "500"
 label = "500"
+defaultFor = ["camera"]
 
 [[inputs.options]]
 value = "1000"
@@ -427,6 +497,143 @@ println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", roun
 println("Misclassified: ", round(100 * mean(predicted .!= labels), digits = 1), "% of the upright training shapes, ", round(100 * mean(predicted_turned .!= labels), digits = 1), "% of the turned test shapes")
 '''
 
+[[codeBranches]]
+model = "camera"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: 12 markers on an object, at known places in its own frame, in metres, and 3000 photographs of it by a
+# camera 4 to 6 m away, each from a direction and with a roll drawn at random. A photograph gives the markers' places
+# in the image, divided by the focal length of 1000 pixels, with noise of {{pixels}} pixels. The network reads them
+# and gives the pose of the camera, the rigid motion that takes a point of the object's frame to the camera's.
+# Replace markers, poses and seen with your own: a 4 x 4 x n array of poses and the 24 x n coordinates seen
+rng = Xoshiro(2026)
+markers = 0.5 .* (2 .* rand(rng, 3, 12) .- 1)
+markers = markers .- mean(markers; dims = 2)
+function camera_pose(rng)
+    centre = (4 + 2 * rand(rng)) .* normalize(randn(rng, 3))
+    z = normalize(-centre)
+    x = normalize(cross(z, randn(rng, 3)))
+    R = vcat(transpose(x), transpose(cross(z, x)), transpose(z))
+    return vcat(hcat(R, -R * centre), [0 0 0 1.0])
+end
+# The pinhole camera: a point of the object's frame in the camera's frame, divided by its depth
+function project(P, X)
+    Y = P[1:3, 1:3] * X .+ P[1:3, 4]
+    return Y[1:2, :] ./ Y[3:3, :]
+end
+views = 3000
+poses = stack(camera_pose(rng) for _ in 1:views)
+seen = stack(vec(project(poses[:, :, k], markers)) .+ {{pixels}} / 1000 .* randn(rng, 24) for k in 1:views)
+x, y = Float32.(seen), Float32.(poses)
+train, test = 1:2500, 2501:views
+
+# The network: two dense layers give nine numbers, which ToPose makes a rigid motion of SE(3): the rotation by
+# Gram-Schmidt from six of them (Zhou et al., 2019), the translation from the other three
+model = Chain(Dense(24 => 256, tanh), Dense(256 => 256, tanh), Dense(256 => 9), ToPose())
+ps, st = Lux.setup(rng, model)
+
+# The loss: the mean angle between the rotations given and the true ones, in radians, plus the mean distance between
+# the translations, in metres; model and st are arguments of the loss, not globals
+function loss(model, ps, st, x, y)
+    P = first(model(x, ps, st))
+    return mean(rotation_angle(P[1:3, 1:3, :], y[1:3, 1:3, :])) + mean(sqrt.(sum(abs2, P[1:3, 4, :] .- y[1:3, 4, :]; dims = 1) .+ 1.0f-8))
+end
+state = riemannian_setup(model, ps; eta = {{eta}})
+data = (x[:, train], y[:, :, train])
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+# The camera's place in the object's frame, -transpose(R) * t, from each pose
+place(P) = stack(-transpose(P[1:3, 1:3, k]) * P[1:3, 4, k] for k in axes(P, 3))
+predicted = first(model(x, ps, st))
+angles = rad2deg.(rotation_angle(predicted[1:3, 1:3, :], y[1:3, 1:3, :]))
+distances = vec(sqrt.(sum(abs2, place(predicted) .- place(y); dims = 1)))
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Test photographs: the camera's rotation ", round(mean(angles[test]), digits = 2), " degrees off on average, its place ", round(100 * mean(distances[test]), digits = 1), " cm")
+'''
+
+[[codeBranches]]
+model = "particles"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+
+# The example: 1500 systems of 5 charged particles, each charge +1 or -1, as in Garcia Satorras, Hoogeboom and
+# Welling (2021): positions and velocities drawn at random, then 1000 steps of 0.001 under the forces between the
+# charges, like charges repelling. The network reads the positions, velocities and charges at the start and gives the
+# positions at the end. Replace start, velocity, charges and finish with your own systems: 3 x n x systems, and
+# n x systems
+rng = Xoshiro(2026)
+function simulate(rng, systems; n = 5, steps = 1000, dt = 0.001)
+    start, velocity, finish = zeros(3, n, systems), zeros(3, n, systems), zeros(3, n, systems)
+    charges = rand(rng, [-1.0, 1.0], n, systems)
+    for s in 1:systems
+        x, v, c = 0.5 .* randn(rng, 3, n), 0.5 .* randn(rng, 3, n), charges[:, s]
+        start[:, :, s], velocity[:, :, s] = x, v
+        for _ in 1:steps
+            a = zeros(3, n)
+            for i in 1:n, j in 1:n
+                i == j && continue
+                d = x[:, i] .- x[:, j]
+                a[:, i] .+= c[i] * c[j] .* d ./ (sum(abs2, d) + 0.01)^1.5
+            end
+            v .+= dt .* a
+            x .+= dt .* v
+        end
+        finish[:, :, s] = x
+    end
+    return start, velocity, charges, finish
+end
+start, velocity, charges, finish = simulate(rng, 1500)
+train, test = 1:1000, 1001:1500
+
+# The inputs of EGNNConv: each particle's speed, a feature that a rotation does not change; its position and
+# velocity, which turn and move with the system; and, for each pair, the product of their charges
+features = Float32.(sqrt.(sum(abs2, velocity; dims = 1)))
+pairs = Float32.(reshape(charges, 1, 5, 1, :) .* reshape(charges, 1, 1, 5, :))
+inputs(k) = (h = features[:, :, k], x = Float32.(start[:, :, k]), v = Float32.(velocity[:, :, k]), e = pairs[:, :, :, k])
+
+# Four E(n)-equivariant graph convolutions (Garcia Satorras, Hoogeboom and Welling, 2021) of {{channels}} channels:
+# a rotation, reflection or translation of the system moves the positions given in the same way
+model = Chain(EGNNConv(1 => {{channels}}; hidden = {{channels}}, edge_features = 1, velocity = true),
+    EGNNConv({{channels}} => {{channels}}; hidden = {{channels}}, edge_features = 1, velocity = true),
+    EGNNConv({{channels}} => {{channels}}; hidden = {{channels}}, edge_features = 1, velocity = true),
+    EGNNConv({{channels}} => {{channels}}; hidden = {{channels}}, edge_features = 1, velocity = true))
+ps, st = Lux.setup(rng, model)
+
+# The loss: the mean squared error of the positions at the end; model and st are arguments of the loss, not globals
+function loss(model, ps, st, h, x, v, e, y)
+    out = first(model((h = h, x = x, v = v, e = e), ps, st))
+    return mean(abs2, out.x .- y)
+end
+
+# Each epoch: the training systems in batches of 100; the loss of an epoch is the mean of its batches
+state = riemannian_setup(model, ps; eta = {{eta}})
+losses = Float32[]
+for epoch in 1:{{epochs}}
+    total = 0.0f0
+    for batch in Iterators.partition(shuffle(rng, collect(train)), 100)
+        input = inputs(batch)
+        data = (input.h, input.x, input.v, input.e, Float32.(finish[:, :, batch]))
+        dps = Enzyme.make_zero(ps)
+        _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+        Optimisers.update!(state, ps, dps)
+        total += value
+    end
+    push!(losses, total / 10)
+end
+
+predicted = first(model(inputs(test), ps, st)).x
+println("Loss: ", round(losses[1], sigdigits = 4), " at the first epoch, ", round(losses[end], sigdigits = 4), " at the last")
+println("Mean squared error of the test systems' positions: ", round(mean(abs2, predicted .- finish[:, :, test]), sigdigits = 3),
+    "; moving each particle at its starting velocity: ", round(mean(abs2, start[:, :, test] .+ velocity[:, :, test] .- finish[:, :, test]), sigdigits = 3))
+'''
+
 [[actionGroups]]
 id = "visualise"
 label = "Visualise"
@@ -489,6 +696,44 @@ end
 figure
 '''
 
+[[actionGroups.actions]]
+id = "cameras"
+label = "Cameras Around the Object"
+desc = "The markers, and the true place and the place given of 20 test cameras"
+models = ["camera"]
+code = '''
+using Plots
+
+# The markers, and for 20 test photographs the camera's true place and the place the network gives, joined by a line
+figure = scatter(markers[1, :], markers[2, :], markers[3, :], markersize = 4, label = "Markers", size = (760, 600), title = "Cameras around the object")
+truth, given = place(y[:, :, test[1:20]]), place(predicted[:, :, test[1:20]])
+scatter!(figure, truth[1, :], truth[2, :], truth[3, :], markersize = 3, label = "True place")
+scatter!(figure, given[1, :], given[2, :], given[3, :], markersize = 3, label = "Place given")
+for k in 1:20
+    plot!(figure, [truth[1, k], given[1, k]], [truth[2, k], given[2, k]], [truth[3, k], given[3, k]], color = :gray, label = false)
+end
+figure
+'''
+
+[[actionGroups.actions]]
+id = "trajectories"
+label = "Particles of a Test System"
+desc = "Each particle at the start, its true place at the end and the place given"
+models = ["particles"]
+code = '''
+using Plots
+
+# One test system: each particle at the start, its true place at the end and the place the network gives
+s = first(test)
+figure = scatter(start[1, :, s], start[2, :, s], start[3, :, s], markersize = 5, label = "Start", size = (760, 600), title = "Particles of a test system")
+scatter!(figure, finish[1, :, s], finish[2, :, s], finish[3, :, s], markersize = 5, label = "True end")
+scatter!(figure, predicted[1, :, 1], predicted[2, :, 1], predicted[3, :, 1], markersize = 5, label = "End given", marker = :x)
+for p in 1:5
+    plot!(figure, [start[1, p, s], finish[1, p, s]], [start[2, p, s], finish[2, p, s]], [start[3, p, s], finish[3, p, s]], color = charges[p, s] > 0 ? :red : :blue, label = false)
+end
+figure
+'''
+
 [[actionGroups]]
 id = "diagnose"
 label = "Diagnose"
@@ -542,6 +787,42 @@ end
 println("Largest change of a score under rotation: ", change, ", the scores being up to ", maximum(abs, scores))
 '''
 
+[[actionGroups.actions]]
+id = "onse3"
+label = "Poses on SE(3)"
+desc = "Whether the poses given are rigid motions: rotations with determinant 1 and a last row of 0 0 0 1"
+models = ["camera"]
+code = '''
+using LinearAlgebra
+
+# A rigid motion of SE(3) is [R t; 0 0 0 1] with R a rotation: orthonormal columns and determinant 1
+orthogonality = maximum(norm(transpose(predicted[1:3, 1:3, k]) * predicted[1:3, 1:3, k] - I) for k in axes(predicted, 3))
+determinants = extrema(det(predicted[1:3, 1:3, k]) for k in axes(predicted, 3))
+bottom = maximum(abs.(predicted[4, :, :] .- [0, 0, 0, 1]))
+println("Largest |transpose(R) R - I| of the poses given: ", orthogonality)
+println("Determinants of R: from ", determinants[1], " to ", determinants[2])
+println("Largest departure of the last row from [0 0 0 1]: ", bottom)
+'''
+
+[[actionGroups.actions]]
+id = "equivariance"
+label = "Equivariance Under E(3)"
+desc = "Whether the positions given turn, mirror and move with the test systems"
+models = ["particles"]
+code = '''
+using LinearAlgebra
+using Manifolds: Rotations
+
+# The test systems turned by a rotation, mirrored, and moved: the positions given should turn, mirror and move alike
+Q = rand(Xoshiro(7), Rotations(3)) * Diagonal([1, 1, -1])
+s = [2.0, -1.0, 0.5]
+move(z, shift) = stack(Q * z[:, :, k] .+ shift for k in axes(z, 3))
+input = inputs(test)
+moved = first(model((h = input.h, x = Float32.(move(start[:, :, test], s)), v = Float32.(move(velocity[:, :, test], 0)), e = input.e), ps, st)).x
+println("Largest difference between the moved predictions and the predictions moved: ", maximum(abs.(moved .- move(predicted, s))))
+println("Mean squared error of the moved test systems: ", round(mean(abs2, moved .- move(finish[:, :, test], s)), sigdigits = 3), ", as before")
+'''
+
 [[actionGroups]]
 id = "predict"
 label = "Predict"
@@ -584,6 +865,38 @@ probabilities = probabilities ./ sum(probabilities; dims = 1)
 for s in axes(new_clouds, 3)
     k = argmax(probabilities[:, s])
     println("Shape ", s, " (", kinds[new_labels[s]], "): ", kinds[k], ", probability ", round(probabilities[k, s], digits = 3))
+end
+'''
+
+[[actionGroups.actions]]
+id = "newphoto"
+label = "Poses of New Photographs"
+desc = "The pose given for five new photographs, and how far its rotation and place are from the true ones"
+models = ["camera"]
+code = '''
+# Five new photographs, from new places, and the pose the network gives for each
+fresh = Xoshiro(11)
+for k in 1:5
+    P = camera_pose(fresh)
+    photo = Float32.(vec(project(P, markers)) .+ {{pixels}} / 1000 .* randn(fresh, 24))
+    Q = first(model(reshape(photo, 24, 1), ps, st))
+    println("Photograph ", k, ": the camera ", round(norm(place(reshape(P, 4, 4, 1))), digits = 2), " m from the object; the rotation given ",
+        round(rad2deg(rotation_angle(Q[1:3, 1:3, 1], Float32.(P[1:3, 1:3]))), digits = 2), " degrees off, the place ", round(100 * norm(place(Q) .- place(reshape(P, 4, 4, 1))), digits = 1), " cm off")
+end
+'''
+
+[[actionGroups.actions]]
+id = "newsystem"
+label = "Positions in a New System"
+desc = "The true and given positions at the end of a new system of five particles"
+models = ["particles"]
+code = '''
+# A new system of five particles, simulated, and the positions the network gives at the end
+s0, v0, c0, f0 = simulate(Xoshiro(13), 1)
+input = (h = Float32.(sqrt.(sum(abs2, v0; dims = 1))), x = Float32.(s0), v = Float32.(v0), e = Float32.(reshape(c0, 1, 5, 1, 1) .* reshape(c0, 1, 1, 5, 1)))
+given = first(model(input, ps, st)).x
+for p in 1:5
+    println("Particle ", p, " (charge ", Int(c0[p]), "): true end ", round.(f0[:, p, 1], digits = 2), ", given ", round.(Float64.(given[:, p, 1]), digits = 2))
 end
 '''
 
@@ -666,6 +979,71 @@ end
 println("Shares of shapes misclassified")
 '''
 
+[[actionGroups.actions]]
+id = "refine"
+label = "Against Refinement on SE(3)"
+desc = "Each pose given, refined by Gauss-Newton steps of pose_exp on SE(3), beside the network's"
+models = ["camera"]
+code = '''
+using LinearAlgebra
+
+# Each pose the network gives, refined on SE(3): the small rigid motion pose_exp(xi) that, applied after it, brings
+# the markers' projections nearest the photograph, by Gauss-Newton steps on the six numbers xi
+function refine(P0, photo; iterations = 20)
+    residual(xi) = vec(project(pose_exp(xi) * P0, markers)) .- photo
+    xi = zeros(6)
+    for _ in 1:iterations
+        J = stack((residual(xi .+ 1.0e-7 .* (1:6 .== c)) .- residual(xi .- 1.0e-7 .* (1:6 .== c))) ./ 2.0e-7 for c in 1:6)
+        xi = xi .- (transpose(J) * J + 1.0e-9I) \ (transpose(J) * residual(xi))
+    end
+    return pose_exp(xi) * P0
+end
+refined = stack(refine(Float64.(predicted[:, :, k]), seen[:, k]) for k in test)
+refined_angles = rad2deg.(rotation_angle(refined[1:3, 1:3, :], poses[1:3, 1:3, test]))
+refined_distances = vec(sqrt.(sum(abs2, place(refined) .- place(poses[:, :, test]); dims = 1)))
+println(rpad("", 26), rpad("Rotation (degrees)", 22), "Place (cm)")
+println(rpad("Network", 26), rpad(round(mean(angles[test]), digits = 2), 22), round(100 * mean(distances[test]), digits = 1))
+println(rpad("Refined on SE(3)", 26), rpad(round(mean(refined_angles), digits = 2), 22), round(100 * mean(refined_distances), digits = 1))
+'''
+
+[[actionGroups.actions]]
+id = "plainnet"
+label = "Against a Usual Network"
+desc = "A dense network on the same inputs, trained as long, beside EGNNConv, on the test systems as they are and turned"
+models = ["particles"]
+code = '''
+using Manifolds: Rotations
+
+# A usual network on the same inputs, every position, velocity and charge in one vector, trained as long; it gives
+# the 15 coordinates of the end, and nothing in it turns with the system
+flat(k) = Float32.(vcat(reshape(start[:, :, k], 15, :), reshape(velocity[:, :, k], 15, :), charges[:, k]))
+usual = Chain(Dense(35 => 256, swish), Dense(256 => 256, swish), Dense(256 => 15))
+pu, su = Lux.setup(Xoshiro(3), usual)
+usual_loss(model, ps, st, x, y) = mean(abs2, first(model(x, ps, st)) .- y)
+state_usual = Optimisers.setup(Optimisers.Adam({{eta}}), pu)
+for epoch in 1:{{epochs}}
+    for batch in Iterators.partition(shuffle(Xoshiro(epoch), collect(train)), 100)
+        dpu = Enzyme.make_zero(pu)
+        Enzyme.autodiff(Reverse, usual_loss, Active, Const(usual), Duplicated(pu, dpu), Const(su), Const(flat(batch)), Const(Float32.(reshape(finish[:, :, batch], 15, :))))
+        Optimisers.update!(state_usual, pu, dpu)
+    end
+end
+usual_test = reshape(first(usual(flat(test), pu, su)), 3, 5, :)
+# The same test systems turned: EGNNConv's predictions turn with them, the usual network's need not
+R = rand(Xoshiro(5), Rotations(3))
+turn(z) = stack(R * z[:, :, k] for k in axes(z, 3))
+turned_start, turned_velocity = turn(start[:, :, test]), turn(velocity[:, :, test])
+turned_flat = Float32.(vcat(reshape(turned_start, 15, :), reshape(turned_velocity, 15, :), charges[:, test]))
+usual_turned = reshape(first(usual(turned_flat, pu, su)), 3, 5, :)
+input = inputs(test)
+egnn_turned = first(model((h = input.h, x = Float32.(turned_start), v = Float32.(turned_velocity), e = input.e), ps, st)).x
+println(rpad("", 22), rpad("Test systems", 16), "The same, turned")
+println(rpad("EGNNConv", 22), rpad(round(mean(abs2, predicted .- finish[:, :, test]), sigdigits = 3), 16), round(mean(abs2, egnn_turned .- turn(finish[:, :, test])), sigdigits = 3))
+println(rpad("A usual network", 22), rpad(round(mean(abs2, usual_test .- finish[:, :, test]), sigdigits = 3), 16), round(mean(abs2, usual_turned .- turn(finish[:, :, test])), sigdigits = 3))
+println(rpad("Starting velocity", 22), rpad(round(mean(abs2, start[:, :, test] .+ velocity[:, :, test] .- finish[:, :, test]), sigdigits = 3), 16), "the same")
+println("Mean squared errors of the positions at the end; the last row moves each particle at its starting velocity")
+'''
+
 [[actionGroups]]
 id = "interpret"
 label = "Interpret"
@@ -705,6 +1083,36 @@ code = '''
 println(rpad("True \\ given", 14), join(rpad.(kinds, 11)))
 for k in 1:4
     println(rpad(kinds[k], 14), join(rpad.([count((labels .== k) .& (predicted_turned .== j)) for j in 1:4], 11)))
+end
+'''
+
+[[actionGroups.actions]]
+id = "errordistance"
+label = "Errors by Distance"
+desc = "The errors of the test photographs by the camera's distance from the object"
+models = ["camera"]
+code = '''
+# The errors of the test photographs by the camera's distance from the object
+far = vec(sqrt.(sum(abs2, place(y[:, :, test]); dims = 1)))
+for (low, high) in ((4.0, 4.5), (4.5, 5.0), (5.0, 5.5), (5.5, 6.0))
+    inside = findall(d -> low <= d < high, far)
+    println("Camera ", low, " to ", high, " m away (", length(inside), " photographs): rotation ", round(mean(angles[test][inside]), digits = 2), " degrees, place ", round(100 * mean(distances[test][inside]), digits = 1), " cm")
+end
+'''
+
+[[actionGroups.actions]]
+id = "errorspeed"
+label = "Errors by Speed"
+desc = "The error of each test particle's end by how fast it moved at the start"
+models = ["particles"]
+code = '''
+# The error of each test particle's end, by how fast it moved at the start
+errors = vec(sqrt.(sum(abs2, predicted .- finish[:, :, test]; dims = 1)))
+speeds = vec(sqrt.(sum(abs2, velocity[:, :, test]; dims = 1)))
+limits = quantile(speeds, [0, 0.25, 0.5, 0.75, 1])
+for q in 1:4
+    inside = findall(v -> limits[q] <= v <= limits[q+1], speeds)
+    println("Speed ", round(limits[q], digits = 2), " to ", round(limits[q+1], digits = 2), ": the end ", round(mean(errors[inside]), digits = 3), " away on average")
 end
 '''
 
@@ -763,6 +1171,43 @@ file = CSV.write(joinpath(folder, "poses.csv"), table)
 println("Saved ", length(test), " views to ", file)
 '''
 
+[[actionGroups.actions]]
+id = "savecamera"
+label = "Camera Places to a CSV File"
+desc = "For each test photograph, the camera's true place, the place given and the errors, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["camera"]
+code = '''
+using CSV
+
+# For each test photograph, the camera's true place and the place given, and the errors, in the Cabinet's reports
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+truth, given = place(y[:, :, test]), place(predicted[:, :, test])
+table = (photograph = collect(test), true_x = truth[1, :], true_y = truth[2, :], true_z = truth[3, :], given_x = given[1, :], given_y = given[2, :], given_z = given[3, :],
+    rotation_error_degrees = angles[test], place_error_m = distances[test])
+file = CSV.write(joinpath(folder, "camera-poses.csv"), table)
+println("Saved ", length(test), " photographs to ", file)
+'''
+
+[[actionGroups.actions]]
+id = "saveparticles"
+label = "Positions to a CSV File"
+desc = "For each particle of the test systems, its charge, its true end and the end given, in reports/riemannian-networks of the Pollis Cabinet"
+models = ["particles"]
+code = '''
+using CSV
+
+# For each particle of the test systems, its true end and the end given, in the Cabinet's reports
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+system = repeat(collect(test), inner = 5)
+particle = repeat(1:5, outer = length(test))
+table = (system = system, particle = particle, charge = vec(charges[:, test]), true_x = vec(finish[1, :, test]), true_y = vec(finish[2, :, test]), true_z = vec(finish[3, :, test]),
+    given_x = vec(predicted[1, :, :]), given_y = vec(predicted[2, :, :]), given_z = vec(predicted[3, :, :]))
+file = CSV.write(joinpath(folder, "particles.csv"), table)
+println("Saved ", length(system), " particles to ", file)
+'''
+
 [[references]]
 separator = true
 label = "Software"
@@ -801,6 +1246,15 @@ key = "DLDPT...2021a"
 
 [[references]]
 key = "Kab1976a"
+
+[[references]]
+key = "SDA2018a"
+
+[[references]]
+key = "LMF2009a"
+
+[[references]]
+key = "GHW2021a"
 
 [[references]]
 key = "BG2019a"

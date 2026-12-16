@@ -1,6 +1,6 @@
 # Spherical Networks: Overview
 
-Spherical Networks, one of the four panels of Riemannian Neural Networks, trains networks whose weights or outputs are unit vectors, points of a sphere, with RiemannianNetworks.jl on [Lux.jl (Pal, 2023)](#ref-Pal2023a), [Enzyme (Moses and Churavy, 2020)](#ref-MC2020a) and [Manifolds.jl (Axen et al., 2023)](#ref-ABBR2023a). Its three tabs are Cosine Classifier, Cities on the Globe and Portfolio Compositions.
+Spherical Networks, one of the six panels of Riemannian Neural Networks, trains networks whose weights or outputs are unit vectors, points of a sphere, with RiemannianNetworks.jl on [Lux.jl (Pal, 2023)](#ref-Pal2023a), [Enzyme (Moses and Churavy, 2020)](#ref-MC2020a) and [Manifolds.jl (Axen et al., 2023)](#ref-ABBR2023a). Its three tabs are Cosine Classifier, Cities on the Globe and Portfolio Compositions.
 
 ## What Is a Spherical Network?
 
@@ -24,7 +24,7 @@ Visualise draws the loss by epoch, the cosines of the test penguins to their spe
 
 ## Which Other Riemannian Neural Networks Does Pollis Have?
 
-Spherical Networks shares the Riemannian Neural Networks submenu, under Model › Neural Network Architectures, with SPD Matrix Networks, which classifies covariance matrices; Hyperbolic Networks, which embeds trees and graphs in a space of negative curvature, where a sphere has positive curvature; and Rotation Networks (SO(3)), whose rotations act on the sphere of directions in space. The normalised embeddings of contrastive learning, discussed by [Wang and Isola (2020)](#ref-WI2020a), are points of a sphere too, and `ToSphere` places the outputs of any Lux network there.
+Spherical Networks shares the Riemannian Neural Networks submenu, under Model › Neural Network Architectures, with SPD Matrix Networks, which classifies covariance matrices; Hyperbolic Networks, which embeds trees and graphs in a space of negative curvature, where a sphere has positive curvature; Mixed-Curvature Networks, whose products of spaces may have a spherical factor; Rigid Motion Networks (SO(3) and SE(3)), whose rotations act on the sphere of directions in space; and Flows on Manifolds, which draws new points on the sphere among other manifolds. The normalised embeddings of contrastive learning, discussed by [Wang and Isola (2020)](#ref-WI2020a), are points of a sphere too, and `ToSphere` places the outputs of any Lux network there.
 
 ## References
 

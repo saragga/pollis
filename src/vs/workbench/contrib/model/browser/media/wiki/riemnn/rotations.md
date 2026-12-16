@@ -1,6 +1,6 @@
-# Rotation Networks (SO(3)): Rotations and Vector Neurons
+# Rigid Motion Networks (SO(3) and SE(3)): Rotations and Vector Neurons
 
-How the Point Cloud Alignment, Pose Regression and Vector Neurons tabs of Rotation Networks (SO(3)) learn, predict and respect rotations in three dimensions, with the rotation layers of RiemannianNetworks.jl.
+How the Point Cloud Alignment, Pose Regression and Vector Neurons tabs of Rigid Motion Networks (SO(3) and SE(3)) learn, predict and respect rotations in three dimensions, with the rotation layers of RiemannianNetworks.jl.
 
 ## What Is the Rotation Group SO(3)?
 
@@ -36,4 +36,4 @@ Vector Neurons, of [Deng et al. (2021)](#ref-DLDPT...2021a), are layers whose fe
 
 ## See Also
 
-- [Overview](rot-overview.md) · [Factsheet](rot-factsheet.md) · [Weights on Manifolds](optimisation.md)
+- [Overview](rot-overview.md) · [Factsheet](rot-factsheet.md) · [Rigid Motions and Equivariant Graph Networks](rigid.md) · [Weights on Manifolds](optimisation.md)

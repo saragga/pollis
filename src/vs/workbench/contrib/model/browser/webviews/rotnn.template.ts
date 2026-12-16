@@ -8,7 +8,7 @@ import { buildScaffoldHtml } from './scaffoldParts.js';
 
 export function getRotnnHtml(): string {
 	return buildScaffoldHtml('rotnn', ROTNN_METADATA.rotnn, {
-		title: 'Rotation Networks (SO(3))',
+		title: 'Rigid Motion Networks (SO(3) and SE(3))',
 		defaultModel: 'alignment',
 		decisionFirstColumn: 'Layers',
 	});

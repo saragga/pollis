@@ -1,6 +1,6 @@
 # Hyperbolic Networks: Overview
 
-Hyperbolic Networks, one of the four panels of Riemannian Neural Networks, places the nodes of trees and graphs in hyperbolic space and trains networks on them with RiemannianNetworks.jl, a package of [Lux.jl (Pal, 2023)](#ref-Pal2023a) layers on the manifolds of [Manifolds.jl (Axen et al., 2023)](#ref-ABBR2023a), differentiated by [Enzyme (Moses and Churavy, 2020)](#ref-MC2020a). Its two tabs are Hyperbolic Embedding, which embeds a tree, and Hyperbolic GCN, a graph network in the Poincaré ball.
+Hyperbolic Networks, one of the six panels of Riemannian Neural Networks, places the nodes of trees and graphs in hyperbolic space and trains networks on them with RiemannianNetworks.jl, a package of [Lux.jl (Pal, 2023)](#ref-Pal2023a) layers on the manifolds of [Manifolds.jl (Axen et al., 2023)](#ref-ABBR2023a), differentiated by [Enzyme (Moses and Churavy, 2020)](#ref-MC2020a). Its two tabs are Hyperbolic Embedding, which embeds a tree, and Hyperbolic GCN, a graph network in the Poincaré ball.
 
 ## What Is a Hyperbolic Network?
 
@@ -24,7 +24,7 @@ Visualise draws the loss by epoch, the tree in the Poincaré disc and the member
 
 ## Which Other Riemannian Neural Networks Does Pollis Have?
 
-Beside Hyperbolic Networks, the Riemannian Neural Networks submenu of Model › Neural Network Architectures holds SPD Matrix Networks, for covariance matrices as inputs; Spherical Networks, for unit vectors, from cosine classifiers to places on a globe; and Rotation Networks (SO(3)), for learnable rotations, predicted rotations and Vector Neurons. All four share the training of weights on manifolds. Products of hyperbolic, spherical and flat spaces, which suit graphs that are partly trees and partly cycles, are a family the package does not provide yet.
+Beside Hyperbolic Networks, the Riemannian Neural Networks submenu of Model › Neural Network Architectures holds SPD Matrix Networks, for covariance matrices as inputs; Spherical Networks, for unit vectors, from cosine classifiers to places on a globe; Mixed-Curvature Networks, which adds spheres and flat spaces to hyperbolic ones for graphs that are partly trees and partly cycles; Rigid Motion Networks (SO(3) and SE(3)), for rotations, poses and equivariant networks of particles; and Flows on Manifolds, for drawing new points on curved spaces. All six share the training of weights on manifolds.
 
 ## References
 

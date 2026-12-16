@@ -10,7 +10,7 @@ import { getRotnnHtml } from '../webviews/rotnn.template.js';
 export const ROTNN_PANEL: IScaffoldPanel = {
 	id: 'rotnn',
 	viewType: 'pollis.rotnn',
-	title: 'Rotation Networks (SO(3))',
+	title: 'Rigid Motion Networks (SO(3) and SE(3))',
 	data: ROTNN_METADATA.rotnn,
 	html: getRotnnHtml,
 };

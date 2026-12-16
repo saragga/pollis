@@ -1,0 +1,730 @@
+# Flows on Manifolds Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/manflow.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Flows on Manifolds"
+viewType = "pollis.manflow"
+defaultModel = "earthquakes"
+decisionFirstColumn = "Tools"
+
+[[packages]]
+name = "RiemannianNetworks.jl"
+github = "https://github.com/Trumpingtons/RiemannianNetworks.jl"
+
+[[packages]]
+name = "Lux.jl"
+github = "https://github.com/LuxDL/Lux.jl"
+
+[[packages]]
+name = "Enzyme.jl"
+github = "https://github.com/EnzymeAD/Enzyme.jl"
+
+[[packages]]
+name = "Manifolds.jl"
+github = "https://github.com/JuliaManifolds/Manifolds.jl"
+
+[requires]
+packages = ["Optimisers.jl", "PollisDatasets.jl", "Plots.jl", "CSV.jl"]
+
+[[wikis]]
+name = "Overview"
+file = "riemnn/flow-overview.md"
+bundled = true
+description = "What a flow on a manifold is, the three tabs, the flow matching tools of RiemannianNetworks.jl, and the other Riemannian Neural Networks"
+
+[[wikis]]
+name = "Factsheet"
+file = "riemnn/flow-factsheet.md"
+bundled = true
+description = "Tabs, tools, inputs, names set by the code and actions at a glance"
+
+[[wikis]]
+name = "Flow Matching on Manifolds"
+file = "riemnn/flowmatching.md"
+bundled = true
+description = "Riemannian flow matching: geodesic paths, their velocities, the loss, sampling along the exponential map, and the sphere, the rotations and the torus"
+
+[[models]]
+id = "earthquakes"
+label = "Global Earthquakes"
+
+[[models]]
+id = "orientations"
+label = "Orientations"
+
+[[models]]
+id = "torsions"
+label = "Torsion Angles"
+
+[[bullets]]
+text = "Global Earthquakes: new epicentres drawn from a flow on the sphere learnt from 25 years of strong earthquakes, which follow the plate boundaries"
+detail = ""
+
+[[bullets]]
+text = "Orientations: the orientations of a symmetric object, known only up to its 12 symmetries, learnt as a flow on the rotations SO(3)"
+detail = ""
+
+[[bullets]]
+text = "Torsion Angles: pairs of angles of a protein's backbone, points of a torus, drawn in the shares of the three regions of a Ramachandran plot"
+detail = ""
+
+[[bullets]]
+text = "The network learns a velocity at each point and time; samples follow it from uniform points along the exponential map, so they never leave the manifold"
+detail = ""
+
+[[decisionRows]]
+task = "flow_path"
+context = "Training targets"
+purpose = "A point of the geodesic from a uniform point to a data point at time t, and the geodesic's velocity there, the target of the network"
+
+[[decisionRows]]
+task = "flow_sample, flow_step"
+context = "Drawing samples"
+purpose = "Euler steps along the exponential map from uniform points, with the velocities the network gives"
+
+[[decisionRows]]
+task = "uniform_points, flow_features"
+context = "Starting points and inputs"
+purpose = "Uniform points of the sphere, the rotations or the torus, and their coordinates as inputs of a network: the vector, the nine entries, or cosines and sines"
+
+[[decisionRows]]
+task = "tangent_projection"
+context = "Velocities on the sphere"
+purpose = "The network's velocity made tangent to the sphere at the point, before it is compared with the geodesic's"
+
+[[inputs]]
+id = "eta"
+label = "Learning Rate"
+tooltip = "The step of Adam, the eta of riemannian_setup."
+kind = "select"
+default = "0.001"
+
+[[inputs.options]]
+value = "0.0005"
+label = "0.0005"
+
+[[inputs.options]]
+value = "0.001"
+label = "0.001"
+
+[[inputs.options]]
+value = "0.002"
+label = "0.002"
+
+[[inputs.options]]
+value = "0.005"
+label = "0.005"
+
+[[inputs]]
+id = "steps"
+label = "Training Steps"
+tooltip = "The number of steps of training, each on 512 data points, 512 uniform points and 512 times."
+kind = "select"
+default = "5000"
+
+[[inputs.options]]
+value = "1000"
+label = "1000"
+
+[[inputs.options]]
+value = "2000"
+label = "2000"
+
+[[inputs.options]]
+value = "5000"
+label = "5000"
+
+[[inputs.options]]
+value = "10000"
+label = "10000"
+
+[[inputs]]
+id = "integration"
+label = "Integration Steps"
+tooltip = "The number of Euler steps along the exponential map from time 0 to 1 when samples are drawn."
+kind = "select"
+default = "100"
+
+[[inputs.options]]
+value = "25"
+label = "25"
+
+[[inputs.options]]
+value = "50"
+label = "50"
+
+[[inputs.options]]
+value = "100"
+label = "100"
+
+[[inputs.options]]
+value = "200"
+label = "200"
+
+[[codeBranches]]
+model = "earthquakes"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+using Manifolds: Sphere
+using PollisDatasets  # curated example datasets
+
+# The example: the 3,729 earthquakes of magnitude 6 or more in the world from 2000 to 2024, from the catalogue of the
+# US Geological Survey, each epicentre a point of the sphere. Replace table with your own table of latitudes and
+# longitudes in degrees
+table = dataset("earthquake_epicentres")
+latitude, longitude = deg2rad.(table.latitude), deg2rad.(table.longitude)
+points = vcat(transpose(cos.(latitude) .* cos.(longitude)), transpose(cos.(latitude) .* sin.(longitude)), transpose(sin.(latitude)))
+rng = Xoshiro(2026)
+order = randperm(rng, size(points, 2))
+train, test = sort(order[1:round(Int, 0.8 * end)]), sort(order[round(Int, 0.8 * end)+1:end])
+
+# Riemannian flow matching (Chen and Lipman, 2024): a network gives a velocity at each point of the sphere and time,
+# trained to match, at a point x_t of the great circle from a uniform point x0 to an earthquake x1, the velocity of
+# that great circle; following the velocities from uniform points then gives new earthquakes
+M = Sphere(2)
+model = Chain(Dense(4 => 256, swish), Dense(256 => 256, swish), Dense(256 => 256, swish), Dense(256 => 3))
+ps, st = Lux.setup(rng, model)
+
+# The loss: the squared difference between the network's velocity, made tangent to the sphere, and the great circle's;
+# model and st are arguments of the loss, not globals
+loss(model, ps, st, input, xt, ut) = mean(sum(abs2, tangent_projection(Sphere(2), xt, first(model(input, ps, st))) .- ut; dims = 1))
+
+# Each step: 512 earthquakes of the training set, 512 uniform points and 512 times in [0, 1]
+state = riemannian_setup(model, ps; eta = {{eta}})
+losses = Float32[]
+for step in 1:{{steps}}
+    x1 = points[:, rand(rng, train, 512)]
+    x0 = uniform_points(rng, M, 512)
+    t = rand(rng, 512)
+    xt, ut = flow_path(M, x0, x1, t)
+    data = (Float32.(vcat(xt, transpose(t))), Float32.(xt), Float32.(ut))
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+# Samples: uniform points carried along the learnt velocities from time 0 to 1, in {{integration}} steps
+field(x, t) = Float64.(first(model(Float32.(vcat(x, fill(t, 1, size(x, 2)))), ps, st)))
+samples = flow_sample(field, M, uniform_points(rng, M, length(test)); steps = {{integration}})
+uniform = uniform_points(rng, M, length(test))
+
+# How far, along the Earth, each test earthquake lies from the nearest sample, and from the nearest uniform point
+earth = 6371.0
+function nearest(a, b)
+    d = reshape(sphere_distance(repeat(b, 1, size(a, 2)), repeat(a; inner = (1, size(b, 2)))), size(b, 2), size(a, 2))
+    return vec(minimum(d; dims = 1))
+end
+println("Loss: ", round(mean(losses[1:50]), sigdigits = 4), " over the first 50 steps, ", round(mean(losses[end-49:end]), sigdigits = 4), " over the last 50")
+println("Test earthquakes to the nearest of as many samples: ", round(Int, earth * mean(nearest(points[:, test], samples))), " km on average; to the nearest of as many uniform points: ", round(Int, earth * mean(nearest(points[:, test], uniform))), " km")
+println("Samples to the nearest test earthquake: ", round(Int, earth * mean(nearest(samples, points[:, test]))), " km on average; uniform points: ", round(Int, earth * mean(nearest(uniform, points[:, test]))), " km")
+'''
+
+[[codeBranches]]
+model = "orientations"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+using Manifolds: Rotations
+
+# The example: 3000 orientations of a regular tetrahedron, as a camera would estimate them from photographs of it. A
+# tetrahedron looks the same after any of its 12 symmetries, so an orientation is known only up to them: the data
+# gather around 12 rotations, pose * S for each symmetry S, with a spread of about 5 degrees (Murphy et al., 2021).
+# Replace orientations with your own, a 3 x 3 x n array of rotations
+rng = Xoshiro(2026)
+symmetries = [Matrix(1.0I, 3, 3)]
+for a in ([1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]), angle in (2pi / 3, 4pi / 3)
+    push!(symmetries, rotation_exp(angle .* normalize(Float64.(a))))
+end
+for a in ([1, 0, 0], [0, 1, 0], [0, 0, 1])
+    push!(symmetries, rotation_exp(pi .* Float64.(a)))
+end
+pose = rotation_exp([0.4, -0.8, 1.1])
+orientations = stack(pose * symmetries[rand(rng, 1:12)] * rotation_exp(0.08 .* randn(rng, 3)) for _ in 1:3000)
+
+# Riemannian flow matching (Chen and Lipman, 2024) on SO(3): the velocity of the geodesic from a uniform rotation R0
+# to an orientation R1 is one angular velocity, rotation_log(transpose(R0) * R1), all along it; the network, given
+# the nine entries of a rotation and the time, learns it
+M = Rotations(3)
+model = Chain(Dense(10 => 256, swish), Dense(256 => 256, swish), Dense(256 => 256, swish), Dense(256 => 3))
+ps, st = Lux.setup(rng, model)
+
+# The loss: the squared difference between the network's angular velocity and the geodesic's; model and st are
+# arguments of the loss, not globals
+loss(model, ps, st, input, ut) = mean(sum(abs2, first(model(input, ps, st)) .- ut; dims = 1))
+
+state = riemannian_setup(model, ps; eta = {{eta}})
+losses = Float32[]
+for step in 1:{{steps}}
+    x1 = orientations[:, :, rand(rng, 1:3000, 512)]
+    x0 = uniform_points(rng, M, 512)
+    t = rand(rng, 512)
+    xt, ut = flow_path(M, x0, x1, t)
+    data = (Float32.(vcat(flow_features(M, xt), transpose(t))), Float32.(ut))
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+# Samples: 1000 uniform rotations carried along the learnt velocities, in {{integration}} steps
+field(x, t) = Float64.(first(model(Float32.(vcat(flow_features(M, x), fill(t, 1, size(x, 3)))), ps, st)))
+samples = flow_sample(field, M, uniform_points(rng, M, 1000); steps = {{integration}})
+
+# For each sample, the nearest of the 12 symmetric orientations and the angle to it
+angles = [rotation_angle(samples[:, :, k], pose * S) for k in 1:1000, S in symmetries]
+nearest_symmetry = [argmin(angles[k, :]) for k in 1:1000]
+offsets = rad2deg.(vec(minimum(angles; dims = 2)))
+println("Loss: ", round(mean(losses[1:50]), sigdigits = 4), " over the first 50 steps, ", round(mean(losses[end-49:end]), sigdigits = 4), " over the last 50")
+println("Samples within 15 degrees of a symmetric orientation: ", round(100 * mean(offsets .< 15), digits = 1), "%; median angle to the nearest: ", round(median(offsets), digits = 1), " degrees")
+println("Samples near each of the 12 symmetric orientations: ", [count(==(k), nearest_symmetry) for k in 1:12])
+'''
+
+[[codeBranches]]
+model = "torsions"
+code = '''
+using RiemannianNetworks, Lux, Enzyme, Optimisers, LinearAlgebra, Random, Statistics
+using Manifolds: Torus
+
+# The example: 4000 pairs of torsion angles (phi, psi) of a protein's backbone, points of the torus, simulated in the
+# three regions of a Ramachandran plot (Ramachandran, Ramakrishnan and Sasisekharan, 1963): the alpha helix, the beta
+# sheet and the left-handed helix, with shares of 55%, 35% and 10%. Replace angles with your own, in radians, 2 x n
+rng = Xoshiro(2026)
+regions = ["Alpha helix" => (-63.0, -43.0, 0.55, 12.0), "Beta sheet" => (-120.0, 130.0, 0.35, 18.0), "Left-handed helix" => (57.0, 47.0, 0.10, 10.0)]
+wrap_degrees(a) = mod(a + 180, 360) - 180
+labels = [findfirst(cumsum([r[3] for r in last.(regions)]) .>= rand(rng)) for _ in 1:4000]
+angles = stack([deg2rad(wrap_degrees(last(regions[k])[1] + last(regions[k])[4] * randn(rng))), deg2rad(wrap_degrees(last(regions[k])[2] + last(regions[k])[4] * randn(rng)))] for k in labels)
+
+# Riemannian flow matching (Chen and Lipman, 2024) on the torus: each angle moves from a uniform angle to the data's
+# at a constant rate, the shorter way round; the network, given the cosine and sine of both angles and the time,
+# learns the two rates
+M = Torus(2)
+model = Chain(Dense(5 => 256, swish), Dense(256 => 256, swish), Dense(256 => 256, swish), Dense(256 => 2))
+ps, st = Lux.setup(rng, model)
+
+# The loss: the squared difference between the network's rates and the path's; model and st are arguments of the
+# loss, not globals
+loss(model, ps, st, input, ut) = mean(sum(abs2, first(model(input, ps, st)) .- ut; dims = 1))
+
+state = riemannian_setup(model, ps; eta = {{eta}})
+losses = Float32[]
+for step in 1:{{steps}}
+    x1 = angles[:, rand(rng, 1:4000, 512)]
+    x0 = uniform_points(rng, M, 512)
+    t = rand(rng, 512)
+    xt, ut = flow_path(M, x0, x1, t)
+    data = (Float32.(vcat(flow_features(M, xt), transpose(t))), Float32.(ut))
+    dps = Enzyme.make_zero(ps)
+    _, value = Enzyme.autodiff(ReverseWithPrimal, loss, Active, Const(model), Duplicated(ps, dps), Const(st), Const.(data)...)
+    Optimisers.update!(state, ps, dps)
+    push!(losses, value)
+end
+
+# Samples: 2000 uniform pairs of angles carried along the learnt rates, in {{integration}} steps
+field(x, t) = Float64.(first(model(Float32.(vcat(flow_features(M, x), fill(t, 1, size(x, 2)))), ps, st)))
+samples = flow_sample(field, M, uniform_points(rng, M, 2000); steps = {{integration}})
+
+# Each sample given to the region whose centre is nearest on the torus
+region_of(a) = argmin([sum(abs2, wrap_degrees.(rad2deg.(a) .- [r[1], r[2]])) for r in last.(regions)])
+found = [region_of(samples[:, k]) for k in 1:2000]
+println("Loss: ", round(mean(losses[1:50]), sigdigits = 4), " over the first 50 steps, ", round(mean(losses[end-49:end]), sigdigits = 4), " over the last 50")
+for (k, (name, r)) in enumerate(regions)
+    println(rpad(name, 20), round(100 * mean(found .== k), digits = 1), "% of the samples, ", round(100 * r[3], digits = 0), "% in the simulation")
+end
+'''
+
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "losses"
+label = "Loss by Step"
+desc = "The loss of each step of the training, and its mean over the last 100 steps"
+code = '''
+using Plots
+
+# The loss of each step of the training, and its mean over the last 100 steps
+plot(losses, alpha = 0.3, label = "Each step", xlabel = "step", ylabel = "loss", title = "Loss by step", size = (700, 420))
+plot!([mean(losses[max(1, k - 99):k]) for k in eachindex(losses)], linewidth = 2, label = "Mean of the last 100")
+'''
+
+[[actionGroups.actions]]
+id = "map"
+label = "Earthquakes on a Map"
+desc = "The test earthquakes and as many samples of the flow, by longitude and latitude"
+models = ["earthquakes"]
+code = '''
+using Plots
+
+# The test earthquakes and as many samples of the flow, by longitude and latitude
+lonlat(p) = (rad2deg.(atan.(p[2, :], p[1, :])), rad2deg.(asin.(clamp.(p[3, :], -1, 1))))
+figure = plot(layout = (2, 1), size = (900, 860), legend = false, xlims = (-180, 180), ylims = (-90, 90))
+scatter!(figure[1], lonlat(points[:, test])..., markersize = 1.5, title = "Test earthquakes", ylabel = "latitude")
+scatter!(figure[2], lonlat(samples)..., markersize = 1.5, color = :darkorange, title = "Samples of the flow", xlabel = "longitude", ylabel = "latitude")
+figure
+'''
+
+[[actionGroups.actions]]
+id = "axisangle"
+label = "Axis-Angle Vectors"
+desc = "1000 orientations and the 1000 samples as axis-angle vectors, points of the ball of radius pi"
+models = ["orientations"]
+code = '''
+using Plots
+
+# Each rotation as its axis-angle vector, rotation_log, a point of the ball of radius pi: 1000 of the orientations and
+# the 1000 samples, gathered round the 12 symmetric orientations
+vectors(R) = stack(rotation_log(R[:, :, k]) for k in axes(R, 3))
+data_vectors, sample_vectors = vectors(orientations[:, :, 1:1000]), vectors(samples)
+figure = scatter(data_vectors[1, :], data_vectors[2, :], data_vectors[3, :], markersize = 1.5, label = "Orientations", size = (760, 600), title = "Axis-angle vectors")
+scatter!(figure, sample_vectors[1, :], sample_vectors[2, :], sample_vectors[3, :], markersize = 1.5, label = "Samples")
+'''
+
+[[actionGroups.actions]]
+id = "ramachandran"
+label = "Ramachandran Plot"
+desc = "The simulated torsion angles and the samples of the flow, phi against psi"
+models = ["torsions"]
+code = '''
+using Plots
+
+# A Ramachandran plot: the simulated torsion angles and the samples of the flow, in degrees; the square's opposite
+# edges meet, as the torus closes on itself
+figure = plot(layout = (1, 2), size = (1000, 480), legend = false, xlims = (-180, 180), ylims = (-180, 180))
+scatter!(figure[1], rad2deg.(angles[1, :]), rad2deg.(angles[2, :]), markersize = 1.5, title = "Simulated", xlabel = "phi", ylabel = "psi")
+scatter!(figure[2], rad2deg.(samples[1, :]), rad2deg.(samples[2, :]), markersize = 1.5, color = :darkorange, title = "Samples of the flow", xlabel = "phi")
+figure
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "onmanifold"
+label = "Samples on the Manifold"
+desc = "Whether the samples are unit vectors, rotations, or angles in [-pi, pi)"
+code = '''
+# Whether the samples lie on the manifold: unit vectors on the sphere, rotations on SO(3), angles in [-pi, pi) on the torus
+{{?model=earthquakes}}println("Largest departure of the samples' lengths from 1: ", maximum(abs.(sqrt.(sum(abs2, samples; dims = 1)) .- 1)))
+{{?model=orientations}}println("Largest entry of transpose(R) * R - I: ", maximum(maximum(abs, transpose(samples[:, :, k]) * samples[:, :, k] - I) for k in axes(samples, 3)), "; determinants from ", minimum(det, eachslice(samples; dims = 3)), " to ", maximum(det, eachslice(samples; dims = 3)))
+{{?model=torsions}}println("Angles of the samples from ", minimum(samples), " to ", maximum(samples), " radians")
+'''
+
+[[actionGroups.actions]]
+id = "integration"
+label = "Integration Steps"
+desc = "The same uniform points carried with 5 to 200 Euler steps, and the samples' score with each"
+code = '''
+# The same 1000 uniform points carried with fewer and more Euler steps along the exponential map: once the score
+# settles, the steps are enough
+{{?model=earthquakes}}score(s) = string(round(Int, earth * mean(nearest(s, points[:, test]))), " km from the nearest test earthquake on average")
+{{?model=orientations}}score(s) = string(round(100 * mean([minimum(rotation_angle(s[:, :, k], pose * S) for S in symmetries) for k in axes(s, 3)] .< deg2rad(15)), digits = 1), "% within 15 degrees of a symmetric orientation")
+{{?model=torsions}}score(s) = string("shares of the three regions ", [round(100 * mean([region_of(s[:, k]) for k in axes(s, 2)] .== r), digits = 1) for r in 1:3], "%")
+start = uniform_points(Xoshiro(3), M, 1000)
+for steps in (5, 10, 25, 50, 100, 200)
+    println(lpad(steps, 4), " steps: ", score(flow_sample(field, M, start; steps)))
+end
+'''
+
+[[actionGroups]]
+id = "predict"
+label = "Predict"
+
+[[actionGroups.actions]]
+id = "newquakes"
+label = "New Earthquakes"
+desc = "Ten new epicentres from the flow, with the place of the nearest earthquake of the catalogue"
+models = ["earthquakes"]
+code = '''
+# Ten new earthquakes from the flow, by latitude and longitude, each with the place of the nearest earthquake of the
+# catalogue and how far it is
+new = flow_sample(field, M, uniform_points(Xoshiro(11), M, 10); steps = {{integration}})
+for k in 1:10
+    distance = vec(sphere_distance(repeat(new[:, k], 1, size(points, 2)), points))
+    nearest_one = argmin(distance)
+    println("Latitude ", rpad(round(rad2deg(asin(clamp(new[3, k], -1, 1))), digits = 1), 7), "longitude ", rpad(round(rad2deg(atan(new[2, k], new[1, k])), digits = 1), 8),
+        round(Int, earth * distance[nearest_one]), " km from ", table.place[nearest_one])
+end
+'''
+
+[[actionGroups.actions]]
+id = "neworientations"
+label = "New Orientations"
+desc = "Five new orientations from the flow, and their angle to the nearest symmetric orientation"
+models = ["orientations"]
+code = '''
+# Five new orientations from the flow: each as an axis and an angle, and its angle to the nearest symmetric orientation
+new = flow_sample(field, M, uniform_points(Xoshiro(11), M, 5); steps = {{integration}})
+for k in 1:5
+    w = rotation_log(new[:, :, k])
+    offsets_new = [rotation_angle(new[:, :, k], pose * S) for S in symmetries]
+    println("Orientation ", k, ": ", round(rad2deg(norm(w)), digits = 1), " degrees about ", round.(w ./ norm(w), digits = 3), "; ", round(rad2deg(minimum(offsets_new)), digits = 1), " degrees from symmetric orientation ", argmin(offsets_new))
+end
+'''
+
+[[actionGroups.actions]]
+id = "newtorsions"
+label = "New Torsion Angles"
+desc = "Ten new pairs of torsion angles from the flow, and the region of each"
+models = ["torsions"]
+code = '''
+# Ten new pairs of torsion angles from the flow, in degrees, and the region of each
+new = flow_sample(field, M, uniform_points(Xoshiro(11), M, 10); steps = {{integration}})
+for k in 1:10
+    println("phi ", rpad(round(rad2deg(new[1, k]), digits = 1), 8), "psi ", rpad(round(rad2deg(new[2, k]), digits = 1), 8), first(regions[region_of(new[:, k])]))
+end
+'''
+
+[[actionGroups]]
+id = "compare"
+label = "Compare"
+
+[[actionGroups.actions]]
+id = "flatsphere"
+label = "Against a Flow in Flat Space"
+desc = "The same network trained along straight lines in space and its samples brought onto the sphere, beside the flow on the sphere"
+models = ["earthquakes"]
+code = '''
+# Flow matching in the flat space around the sphere (Lipman et al., 2023): straight lines from uniform points of the
+# sphere to the earthquakes, the same network, steps and learning rate, and the samples brought onto the sphere at the
+# end; beside them, the training earthquakes themselves, a sample of the same size
+flat_model = Chain(Dense(4 => 256, swish), Dense(256 => 256, swish), Dense(256 => 256, swish), Dense(256 => 3))
+flat_ps, flat_st = Lux.setup(Xoshiro(2026), flat_model)
+flat_loss(model, ps, st, input, ut) = mean(sum(abs2, first(model(input, ps, st)) .- ut; dims = 1))
+flat_state = Optimisers.setup(Optimisers.Adam({{eta}}), flat_ps)
+generator = Xoshiro(1)
+for step in 1:{{steps}}
+    x1, x0, t = points[:, rand(generator, train, 512)], uniform_points(generator, M, 512), transpose(rand(generator, 512))
+    flat_data = (Float32.(vcat((1 .- t) .* x0 .+ t .* x1, t)), Float32.(x1 .- x0))
+    dps = Enzyme.make_zero(flat_ps)
+    Enzyme.autodiff(Reverse, flat_loss, Active, Const(flat_model), Duplicated(flat_ps, dps), Const(flat_st), Const.(flat_data)...)
+    Optimisers.update!(flat_state, flat_ps, dps)
+end
+x = uniform_points(Xoshiro(4), M, length(test))
+for k in 0:{{integration}}-1
+    global x = x .+ Float64.(first(flat_model(Float32.(vcat(x, fill(k / {{integration}}, 1, size(x, 2)))), flat_ps, flat_st))) ./ {{integration}}
+end
+flat_samples = x ./ sqrt.(sum(abs2, x; dims = 1))
+println(rpad("", 34), rpad("Test to nearest (km)", 24), "Nearest test (km)")
+for (name, s) in [("Flow on the sphere", samples), ("Flow in flat space", flat_samples), ("Uniform points", uniform), ("Training earthquakes", points[:, train[1:length(test)]])]
+    println(rpad(name, 34), rpad(round(Int, earth * mean(nearest(points[:, test], s))), 24), round(Int, earth * mean(nearest(s, points[:, test]))))
+end
+'''
+
+[[actionGroups.actions]]
+id = "flatrotations"
+label = "Against a Flow in Flat Space"
+desc = "The same network trained along straight lines between matrices and its samples brought to the nearest rotations, beside the flow on SO(3)"
+models = ["orientations"]
+code = '''
+# Flow matching in the flat space of 3 x 3 matrices (Lipman et al., 2023): straight lines from uniform rotations to
+# the orientations, the same network, steps and learning rate, and each sample brought to the nearest rotation at the
+# end, by a singular value decomposition
+flat_model = Chain(Dense(10 => 256, swish), Dense(256 => 256, swish), Dense(256 => 256, swish), Dense(256 => 9))
+flat_ps, flat_st = Lux.setup(Xoshiro(2026), flat_model)
+flat_loss(model, ps, st, input, ut) = mean(sum(abs2, first(model(input, ps, st)) .- ut; dims = 1))
+flat_state = Optimisers.setup(Optimisers.Adam({{eta}}), flat_ps)
+generator = Xoshiro(1)
+for step in 1:{{steps}}
+    x1 = reshape(orientations[:, :, rand(generator, 1:3000, 512)], 9, :)
+    x0, t = reshape(uniform_points(generator, M, 512), 9, :), transpose(rand(generator, 512))
+    flat_data = (Float32.(vcat((1 .- t) .* x0 .+ t .* x1, t)), Float32.(x1 .- x0))
+    dps = Enzyme.make_zero(flat_ps)
+    Enzyme.autodiff(Reverse, flat_loss, Active, Const(flat_model), Duplicated(flat_ps, dps), Const(flat_st), Const.(flat_data)...)
+    Optimisers.update!(flat_state, flat_ps, dps)
+end
+x = reshape(uniform_points(Xoshiro(4), M, 1000), 9, :)
+for k in 0:{{integration}}-1
+    global x = x .+ Float64.(first(flat_model(Float32.(vcat(x, fill(k / {{integration}}, 1, size(x, 2)))), flat_ps, flat_st))) ./ {{integration}}
+end
+function nearest_rotation(A)
+    F = svd(A)
+    return F.U * Diagonal([1, 1, sign(det(F.U * F.Vt))]) * F.Vt
+end
+flat_samples = stack(nearest_rotation(reshape(x[:, k], 3, 3)) for k in axes(x, 2))
+offset(s) = rad2deg.([minimum(rotation_angle(s[:, :, k], pose * S) for S in symmetries) for k in axes(s, 3)])
+println(rpad("", 24), rpad("Within 15 degrees", 20), "Median angle (degrees)")
+for (name, s) in [("Flow on SO(3)", samples), ("Flow in flat space", flat_samples), ("Orientations", orientations[:, :, 1:1000])]
+    println(rpad(name, 24), rpad(string(round(100 * mean(offset(s) .< 15), digits = 1), "%"), 20), round(median(offset(s)), digits = 1))
+end
+'''
+
+[[actionGroups.actions]]
+id = "flattorus"
+label = "Against a Flow in Flat Space"
+desc = "The same network trained along straight lines in the plane, never the shorter way round, beside the flow on the torus"
+models = ["torsions"]
+code = '''
+# Flow matching in the plane (Lipman et al., 2023), as if the square of angles did not close on itself: straight lines
+# from uniform pairs of angles to the data, never the shorter way round, the same network, steps and learning rate,
+# and the samples wrapped into [-180, 180) at the end
+flat_model = Chain(Dense(3 => 256, swish), Dense(256 => 256, swish), Dense(256 => 256, swish), Dense(256 => 2))
+flat_ps, flat_st = Lux.setup(Xoshiro(2026), flat_model)
+flat_loss(model, ps, st, input, ut) = mean(sum(abs2, first(model(input, ps, st)) .- ut; dims = 1))
+flat_state = Optimisers.setup(Optimisers.Adam({{eta}}), flat_ps)
+generator = Xoshiro(1)
+for step in 1:{{steps}}
+    x1, x0, t = angles[:, rand(generator, 1:4000, 512)], uniform_points(generator, M, 512), transpose(rand(generator, 512))
+    flat_data = (Float32.(vcat((1 .- t) .* x0 .+ t .* x1, t)), Float32.(x1 .- x0))
+    dps = Enzyme.make_zero(flat_ps)
+    Enzyme.autodiff(Reverse, flat_loss, Active, Const(flat_model), Duplicated(flat_ps, dps), Const(flat_st), Const.(flat_data)...)
+    Optimisers.update!(flat_state, flat_ps, dps)
+end
+x = uniform_points(Xoshiro(4), M, 2000)
+for k in 0:{{integration}}-1
+    global x = x .+ Float64.(first(flat_model(Float32.(vcat(x, fill(k / {{integration}}, 1, size(x, 2)))), flat_ps, flat_st))) ./ {{integration}}
+end
+flat_samples = mod.(x .+ pi, 2pi) .- pi
+# For each region, the share of samples and the angle from each sample to the region's centre, on the torus
+spread(s, k) = median(sqrt(sum(abs2, wrap_degrees.(rad2deg.(s[:, j]) .- [last(regions[k])[1], last(regions[k])[2]]))) for j in axes(s, 2) if region_of(s[:, j]) == k)
+println(rpad("", 20), rpad("Torus: share", 15), rpad("median angle", 15), rpad("Plane: share", 15), "median angle")
+for (k, (name, r)) in enumerate(regions)
+    flat_share = mean(region_of(flat_samples[:, j]) == k for j in axes(flat_samples, 2))
+    println(rpad(name, 20), rpad(string(round(100 * mean(found .== k), digits = 1), "%"), 15), rpad(round(spread(samples, k), digits = 1), 15),
+        rpad(string(round(100 * flat_share, digits = 1), "%"), 15), round(spread(flat_samples, k), digits = 1))
+end
+println("Simulated spreads: the median angle to the centre is about 1.18 times the standard deviation, 14.1, 21.2 and 11.8 degrees")
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "latitude"
+label = "Samples by Latitude"
+desc = "The shares of the test earthquakes, the samples and uniform points in bands of 30 degrees of latitude"
+models = ["earthquakes"]
+code = '''
+# The shares of the test earthquakes, of the samples and of uniform points in bands of 30 degrees of latitude: the
+# samples follow the earthquakes, not the area of each band
+latitude_of(p) = rad2deg.(asin.(clamp.(p[3, :], -1, 1)))
+println(rpad("Latitude", 14), rpad("Test", 10), rpad("Samples", 10), "Uniform")
+for low in -90:30:60
+    share(p) = string(round(100 * mean(low .<= latitude_of(p) .< low + 30), digits = 1), "%")
+    println(rpad(string(low, " to ", low + 30), 14), rpad(share(points[:, test]), 10), rpad(share(samples), 10), share(uniform))
+end
+'''
+
+[[actionGroups.actions]]
+id = "bysymmetry"
+label = "Samples by Symmetry"
+desc = "The share and spread of the orientations and of the samples round each of the 12 symmetric orientations"
+models = ["orientations"]
+code = '''
+# For each of the 12 symmetric orientations, the share of the orientations and of the samples nearest it, and the
+# median angle to it of those nearest
+data_angles = [rotation_angle(orientations[:, :, k], pose * S) for k in axes(orientations, 3), S in symmetries]
+data_nearest = [argmin(data_angles[k, :]) for k in axes(orientations, 3)]
+println(rpad("Symmetry", 10), rpad("Data", 9), rpad("Samples", 10), rpad("Data angle", 12), "Sample angle")
+for s in 1:12
+    println(rpad(s, 10), rpad(string(round(100 * mean(data_nearest .== s), digits = 1), "%"), 9), rpad(string(round(100 * mean(nearest_symmetry .== s), digits = 1), "%"), 10),
+        rpad(round(rad2deg(median(data_angles[data_nearest .== s, s])), digits = 1), 12), round(rad2deg(median(angles[nearest_symmetry .== s, s])), digits = 1))
+end
+'''
+
+[[actionGroups.actions]]
+id = "regionspread"
+label = "Spread of Each Region"
+desc = "The circular mean and spread of phi and psi in each region, simulated and sampled"
+models = ["torsions"]
+code = '''
+# For each region, the circular mean and spread of phi and psi, in degrees, of the simulated angles and of the samples
+# given to it: the spread is sqrt(-2 log R), R the length of the mean of the unit vectors
+circular(a) = (rad2deg(atan(mean(sin.(a)), mean(cos.(a)))), rad2deg(sqrt(-2 * log(hypot(mean(sin.(a)), mean(cos.(a)))))))
+println(rpad("", 20), rpad("Simulated phi", 18), rpad("Samples phi", 18), rpad("Simulated psi", 18), "Samples psi")
+for (k, (name, r)) in enumerate(regions)
+    data_k, samples_k = angles[:, labels .== k], samples[:, found .== k]
+    cell(a) = rpad(string(round.(circular(a), digits = 1)), 18)
+    println(rpad(name, 20), cell(data_k[1, :]), cell(samples_k[1, :]), cell(data_k[2, :]), cell(samples_k[2, :]))
+end
+'''
+
+[[actionGroups.actions]]
+id = "mopt"
+label = "Optimisation on Riemannian Manifolds"
+desc = "Opens Optimisation on Riemannian Manifolds, where Manopt.jl minimises functions on manifolds such as the sphere and the rotations"
+command = "chiara.optimise.mopt"
+code = ""
+
+[[actionGroups.actions]]
+id = "manifold"
+label = "Manifold Learning"
+desc = "Opens Manifold Learning, which finds the low-dimensional manifold data lie near: Isomap, locally linear embedding and diffusion maps"
+command = "chiara.statistics.pm.manifold"
+code = ""
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "savesamples"
+label = "Samples to a CSV File"
+desc = "The samples of the flow in reports/riemannian-networks of the Pollis Cabinet"
+code = '''
+using CSV
+
+# The samples of the flow in a CSV file of the folder reports/riemannian-networks of the Pollis Cabinet: latitudes and
+# longitudes, axis-angle vectors in radians, or torsion angles in degrees
+folder = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "reports", "riemannian-networks")
+mkpath(folder)
+{{?model=earthquakes}}table, name = (latitude = rad2deg.(asin.(clamp.(samples[3, :], -1, 1))), longitude = rad2deg.(atan.(samples[2, :], samples[1, :]))), "flow-earthquakes.csv"
+{{?model=orientations}}vectors_out = stack(rotation_log(samples[:, :, k]) for k in axes(samples, 3))
+{{?model=orientations}}table, name = (axis_angle_x = vectors_out[1, :], axis_angle_y = vectors_out[2, :], axis_angle_z = vectors_out[3, :]), "flow-orientations.csv"
+{{?model=torsions}}table, name = (phi = rad2deg.(samples[1, :]), psi = rad2deg.(samples[2, :])), "flow-torsions.csv"
+file = CSV.write(joinpath(folder, name), table)
+println("Saved ", length(first(table)), " samples to ", file)
+'''
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "ABBR2023a"
+
+[[references]]
+key = "Pal2023a"
+
+[[references]]
+key = "MC2020a"
+
+[[references]]
+separator = true
+label = "Textbooks"
+
+[[references]]
+key = "AMS2008a"
+
+[[references]]
+key = "Bou2023b"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "CL2024a"
+
+[[references]]
+key = "LCBNL2023a"
+
+[[references]]
+key = "MN2020a"
+
+[[references]]
+key = "MEJRM2021a"
+
+[[references]]
+key = "RRS1963a"
+
+[[references]]
+separator = true
+label = "Data"
+
+[[references]]
+key = "USGS2017a"
