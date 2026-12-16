@@ -52,6 +52,8 @@ export enum CellKind {
 }
 
 export const NOTEBOOK_DISPLAY_ORDER: readonly string[] = [
+	// Pollis: a chart of PollisECharts.jl, drawn by Pollis's chart renderer, before the HTML it also offers for Jupyter
+	'application/vnd.pollis.echarts+json',
 	'application/json',
 	'application/javascript',
 	'text/html',

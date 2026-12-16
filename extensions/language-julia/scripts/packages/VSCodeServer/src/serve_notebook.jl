@@ -155,6 +155,8 @@ function serve_notebook(pipename, debugger_pipename, outputchannel_logger; error
 
         # Pollis: a map of Pollis.webmap goes to the notebook as its JSON, which Pollis's map renderer draws
         IJuliaCore.register_jsonmime(MIME("application/vnd.pollis.map+json"))
+        # Pollis: a chart of PollisECharts.jl goes as its option, which Pollis's chart renderer draws
+        IJuliaCore.register_jsonmime(MIME("application/vnd.pollis.echarts+json"))
 
         IJuliaCore.watch_stdio(io_send_callback)
 

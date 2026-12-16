@@ -7,6 +7,7 @@ import { onEvent, registerCommand, setContext } from '../utils'
 import { JuliaKernel } from '../notebook/notebookKernel'
 import { displayTable, shareActiveTable } from './tables'
 import { drawPollisMap, MAP_CSS, MAP_STYLES } from './pollisMap'
+import { drawPollisEChart } from './pollisECharts'
 import { MessageConnection, NotificationType } from 'vscode-jsonrpc/node'
 import { browse } from '../pollisBrowse'
 
@@ -566,6 +567,32 @@ function withSharedECharts(html: string, lib: LibUri) {
     return `<script src="${lib('echarts', 'echarts.min.js')}"></script>\n${chart}`
 }
 
+// Pollis: a chart of PollisECharts.jl (application/vnd.pollis.echarts+json), drawn with the pane's own copy of ECharts
+// by drawPollisEChart, whose source goes into the page, as in a notebook output; the chart fills the pane. A chart in
+// three dimensions loads ECharts GL after ECharts.
+function echartsHtml(lib: LibUri, payload: string) {
+    // the chart's JSON goes into a script: a </script> in a value must not end it
+    const spec = payload.replace(/<\//g, '<\\/')
+    const gl = /"gl"\s*:\s*true/.test(payload) ? `<script src="${lib('echarts-gl', 'echarts-gl.min.js')}"></script>` : ''
+    return `<html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <script src="${lib('echarts', 'echarts.min.js')}"></script>
+            ${gl}
+            <style>
+                html, body { margin: 0; padding: 0; height: 100%; }
+                #plot-element { position: absolute; inset: 0; }
+            </style>
+        </head>
+        <body>
+            <div id="plot-element"></div>
+            <script>
+                (${drawPollisEChart.toString()})(echarts, document.getElementById('plot-element'), ${spec})
+            </script>
+        </body>
+        </html>`
+}
+
 // Pollis: a map of Pollis.webmap (application/vnd.pollis.map+json), drawn with MapLibre GL JS by drawPollisMap, whose
 // source goes into the page, as in a notebook output. A map of Pollis.streetview loads MapillaryJS too.
 function mapHtml(lib: LibUri, payload: string) {
@@ -681,6 +708,8 @@ function chartHtml(kind: string, payload: string, lib: LibUri, inPlotsTab: boole
             return wrapHtml(inPlotsTab ? withSharedECharts(payload, lib) : payload)
         case 'application/vnd.pollis.map+json':
             return mapHtml(lib, payload)
+        case 'application/vnd.pollis.echarts+json':
+            return echartsHtml(lib, payload)
         case 'application/vnd.vegalite.v2+json':
             return vegaHtml(lib, 'vega-lite', payload, 'vega-3', 'vega-lite-2')
         case 'application/vnd.vegalite.v3+json':

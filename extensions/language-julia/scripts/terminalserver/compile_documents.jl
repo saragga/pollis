@@ -50,6 +50,8 @@ const GROUPS = [
 		("workflows/workflow_transcription.tex", "pollis-drilldown-transcription.pdf"),
 		("workflows/workflow_pollistex.tex", "pollis-drilldown-pollistex.pdf"),
 		("workflows/workflow_notebooks.tex", "pollis-drilldown-notebooks.pdf"),
+		("workflows/workflow_riemannian_geometry.tex", "pollis-drilldown-riemannian-geometry.pdf"),
+		("companions/riemann/riemann.tex", "pollis-companion-riemann.pdf"),
 	],
 ]
 const DOCUMENTS = [name for group in GROUPS for (_, name) in group if !isempty(name)]

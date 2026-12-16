@@ -52,6 +52,14 @@
                 ]
             },
             {
+                "id": "pollis-echarts-renderer",
+                "displayName": "Pollis Charts",
+                "entrypoint": "./dist/pollisEChartsRenderer.js",
+                "mimeTypes": [
+                    "application/vnd.pollis.echarts+json"
+                ]
+            },
+            {
                 "id": "pollis-math-renderer",
                 "displayName": "Pollis Formulas",
                 "entrypoint": {

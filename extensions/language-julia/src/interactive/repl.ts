@@ -37,7 +37,7 @@ import { answerBrowseRequests } from '../pollisBrowse'
 import { answerAgentRequests } from '../pollisAgent'
 import { answerRunPartNotifications } from '../pollisRunParts'
 import { answerLlamaServerRequests } from '../pollisLlamaServer'
-import { POLLIS_WINDOW, pollisCabinetEnv } from '../pollisWindow'
+import { POLLIS_WINDOW, pollisCabinetEnv, pollisEChartsEnv } from '../pollisWindow'
 import { activatePollisRepl } from './pollisTerminal'
 import { promise as fastq } from 'fastq'
 import { randomUUID } from 'crypto'
@@ -313,6 +313,7 @@ export async function startREPL(
         JULIA_VSCODE_REPL: isPersistentSession ? null : '1',
         POLLIS_WINDOW: POLLIS_WINDOW,
         ...pollisCabinetEnv(),
+        ...pollisEChartsEnv(g_context.extensionPath),
         // POLLIS: in the environment of a panel, a submenu or a toolbox, only its packages and the standard library's
         ...jlpkgenv.pollisLoadPath(),
     }

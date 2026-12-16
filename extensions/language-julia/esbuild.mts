@@ -44,10 +44,11 @@ async function main() {
         logLevel: 'warning',
         plugins: [esbuildProblemMatcherPlugin],
     })
-    // Pollis: the notebook renderers of maps and of formulas, which run in the notebook's page as ES modules
+    // Pollis: the notebook renderers of maps, of charts and of formulas, which run in the notebook's page as ES modules
     const rendererCtx = await esbuild.context({
         entryPoints: [
             { in: 'src/renderers/pollisMapRenderer.mts', out: 'pollisMapRenderer' },
+            { in: 'src/renderers/pollisEChartsRenderer.mts', out: 'pollisEChartsRenderer' },
             { in: 'src/renderers/pollisMathRenderer.mts', out: 'pollisMathRenderer' },
         ],
         bundle: true,
@@ -74,8 +75,8 @@ async function main() {
         plugins: [esbuildProblemMatcherPlugin],
     })
     // Pollis: a notebook's page loads files only from the folder of a renderer's entry point, so the libraries the map
-    // renderer loads, with their licences, are copied beside it, into dist/libs
-    for (const lib of ['maplibre', 'mapillary']) {
+    // and chart renderers load, with their licences, are copied beside them, into dist/libs
+    for (const lib of ['maplibre', 'mapillary', 'echarts', 'echarts-gl']) {
         cpSync(`libs/${lib}`, `dist/libs/${lib}`, { recursive: true })
     }
     for (const context of [ctx, rendererCtx, pageCtx]) {

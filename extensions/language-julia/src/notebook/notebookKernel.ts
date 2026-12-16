@@ -24,7 +24,7 @@ import { DebugConfigTreeProvider } from '../debugger/debugConfig'
 import { answerBrowseRequests } from '../pollisBrowse'
 import { answerAgentRequests } from '../pollisAgent'
 import { answerLlamaServerRequests } from '../pollisLlamaServer'
-import { POLLIS_WINDOW, pollisCabinetEnv } from '../pollisWindow'
+import { POLLIS_WINDOW, pollisCabinetEnv, pollisEChartsEnv } from '../pollisWindow'
 
 const notifyTypeDisplay = new NotificationType<{
     items: { mimetype: string; data: string }[]
@@ -365,6 +365,7 @@ export class JuliaKernel {
                 ...credentialEnv,
                 POLLIS_WINDOW,
                 ...pollisCabinetEnv(),
+                ...pollisEChartsEnv(this.extensionPath),
             }
 
             if (nthreads === 'auto') {

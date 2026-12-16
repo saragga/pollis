@@ -1,6 +1,6 @@
 % Pollis drill-down: Plotting, charts and maps drawn by Pollis: why they are drawn in JavaScript, the libraries for
 % charts, maps, street-level imagery and 3D, the Julia packages that describe them, where each appears, and what is
-% still to come (21 November 2026). For users who want the detail, and for whoever maintains Pollis.
+% still to come (16 December 2026). For users who want the detail, and for whoever maintains Pollis.
 % Compile with: tectonic workflow_plotting.tex
 \input{workflow_style}
 
@@ -44,8 +44,8 @@ compile. ECharts covers the everyday charts, MapLibre covers the maps, and speci
 city models.
 
 This drill-down is for anyone who wants to know how a chart made in Julia reaches the screen, and for whoever
-maintains Pollis. It describes the state of 21 November 2026, early in the work: the direction is set, and
-\S\ref{sec:next} lists what is still to come.
+maintains Pollis. It describes the state of 16 December 2026, early in the work: the direction is set,
+PollisECharts.jl is written, and \S\ref{sec:next} lists what is still to come.
 \end{nbox}
 
 \tableofcontents
@@ -72,8 +72,8 @@ made for it (\S\ref{sec:libraries}).
 \toprule
 \textbf{Picture} & \textbf{Library} & \textbf{Described in Julia by}\\
 \midrule
-Charts & Apache ECharts 6.0.0, \dcite{LMSSZ...2018a}{Li et al. (2018)} & ECharts.jl for now; PollisECharts.jl
-  (\S\ref{sec:charts})\\
+Charts & Apache ECharts 6.0.0, \dcite{LMSSZ...2018a}{Li et al. (2018)} & PollisECharts.jl; ECharts.jl in the panels
+  for now (\S\ref{sec:charts})\\
 Maps & MapLibre GL JS 5.24.0, \dcite{MLC2026a}{MapLibre Contributors (2026)}, on the vector tiles of OpenFreeMap,
   \dcite{Ero2026a}{Ero (2026)} & \file{Pollis.webmap} and \file{Pollis.layer}, of Pollis.jl (\S\ref{sec:maps})\\
 Street-level imagery & MapillaryJS 4.1.2, \dcite{Map2023a}{Mapillary (2023)} & \file{Pollis.streetview}
@@ -93,16 +93,25 @@ the tooltip. It draws line, bar and scatter charts, box plots, heat maps, candle
 graphs, calendars, radar and parallel coordinates, among others, on a canvas or as SVG.
 
 \subsection{PollisECharts.jl}
-The package that Pollis's charts are to be written with is \textbf{PollisECharts.jl}, a light package of Pollis's
-own.
+The package that Pollis's charts are written with is \textbf{PollisECharts.jl}, a light package of Pollis's own,
+with a vignette of its own in \ui{Help \gt Documentation \gt Package Vignettes}.
 \begin{itemize}
-  \item It depends only on JSON and Tables.jl: a table goes in, the option of the chart comes out.
-  \item The chart is shown as its option alone, under a type of its own, as the maps of \file{Pollis.webmap} are
-    (\S\ref{sec:maps}). Pollis draws it with the one copy of ECharts it ships, in the \ui{Plots} tab, in notebook cells
-    and on pages, so a chart carries no copy of the library.
-  \item It installs and loads in seconds, with no web server and no Node.js.
+  \item It depends only on JSON.jl and Tables.jl. A chart is the option of ECharts, kept as a \file{Dict}:
+    \file{line}, \file{scatter} and \file{bar} take vectors or the columns of a table, one series for each value of a
+    \file{group} column; \file{waterfall} draws a running total step by step; \file{title!}, \file{xaxis!},
+    \file{yaxis!}, \file{legend!} and \file{option!} set any other key of the option.
+  \item The chart is shown as its option alone, of the type \file{application/vnd.pollis.echarts+json}, as the maps of
+    \file{Pollis.webmap} are (\S\ref{sec:maps}). Pollis draws it with the one copy of ECharts it ships: in notebook
+    cells with the renderer \ui{Pollis Charts}, and in the \ui{Plots} tab, so a chart carries no copy of the library.
+    Pollis puts the type first among those a notebook cell may show, before HTML. A log axis that sets no labels shows
+    values from 0.001 to 99,999 as numbers and others as powers of ten; a dark Pollis draws charts in ECharts' dark
+    theme.
+  \item In Jupyter and Google Colab a chart is shown as HTML, which loads ECharts 6.0.0 from jsDelivr once;
+    \file{save\_html} writes it as a page of its own.
+  \item It loads in a fraction of a second, with no web server and no Node.js: on an Apple M4, \file{using
+    PollisECharts} took 0.15 seconds and the first chart 0.59, against 5.7 to 7.6 seconds and 1.6 for CairoMakie.
 \end{itemize}
-PollisECharts.jl is not written yet.
+The labs of the Companions draw their charts with it; the panels still draw with ECharts.jl, and move to it next.
 
 \subsection{ECharts.jl, for now}
 Until then, the panels draw their charts with ECharts.jl 0.9, \dcite{Zwi2026a}{Zwitch (2026)}, a Julia package for
@@ -209,9 +218,10 @@ that the charts of the Julia packages written for them show in the \ui{Plots} ta
 \toprule
 \textbf{Library} & \textbf{Versions} & \textbf{Julia packages} & \textbf{Where Pollis uses it}\\
 \midrule
-Apache ECharts & 6.0.0 & ECharts.jl; PollisECharts.jl, to come & The charts of the panels of Pollis and its
-  toolboxes (\S\ref{sec:charts}): in the \ui{Plots} tab with the copy in \file{libs/echarts}, in notebook and Pluto
-  cells with the copy each chart of ECharts.jl carries\\
+Apache ECharts & 6.0.0 & PollisECharts.jl; ECharts.jl & The charts of PollisECharts.jl, in the \ui{Plots} tab and
+  in notebook cells with the copy in \file{libs/echarts}; those of the panels of Pollis and its toolboxes, drawn with
+  ECharts.jl (\S\ref{sec:charts}): in the \ui{Plots} tab with the same copy, in notebook and Pluto cells with the
+  copy each chart of ECharts.jl carries\\
 Plotly.js & 2.35.3 & PlotlyJS.jl and PlotlyBase.jl; Plots.jl with its plotly backend & Plotly charts shown in the
   \ui{Plots} tab. No panel of Pollis or of its toolboxes draws with it\\
 Vega and Vega-Lite & Vega 5.33.1, 4.4.0 and 3.3.1; Vega-Lite 5.23.0, 4.17.0, 3.4.0 and 2.7.0; vega-embed 6.29.0 &
@@ -238,7 +248,7 @@ Vega-Lite 5 today; the older versions serve charts written before.
 \subsection{Where they are not used}
 \begin{itemize}
   \item \textbf{Jupyter notebooks}: a cell sends every format of its value, but Pollis has no notebook renderer for
-    Plotly or Vega, so a cell shows such a chart in another format its package gives, such as HTML or an image. The
+    Plotly or Vega, so a cell shows such a chart in another format its package gives, such as HTML or an image. Their
     copies in \file{libs} serve the \ui{Plots} tab only.
   \item \textbf{Pollis's own pages}: the charts of the pages of Pollis, such as Evaluate Answering Models and Benchmark
     Answering Models, are drawn in SVG by the pages themselves, with none of the three.
@@ -261,7 +271,7 @@ Some pictures need a library made for them, and the panels that use one open a p
 
 \section{Still to come}\label{sec:next}
 \begin{itemize}
-  \item \textbf{PollisECharts.jl}, written and registered, and the panels moved to it from ECharts.jl.
+  \item \textbf{The panels moved to PollisECharts.jl} from ECharts.jl.
   \item \textbf{The panels that still draw in Julia}: on 21 November 2026, 168 panels of Pollis and its toolboxes
     draw with Plots.jl or StatsPlots.jl, and 3 with Makie.jl. Each is to move to ECharts.
   \item \textbf{What ECharts does not draw}: contour plots with labelled levels, mathematics in labels, and still images,
@@ -289,8 +299,14 @@ Some pictures need a library made for them, and the panels that use one open a p
   \file{Pollis.tiles}, \file{Pollis.streetview}, and the pages of the maps\\
 \file{extensions/language-julia/src/interactive/pollisMap.ts} & The drawing of a map, shared by its page and notebook
   cells\\
+\file{extensions/language-julia/src/interactive/pollisECharts.ts} & The drawing of a chart of PollisECharts.jl, shared
+  by the \ui{Plots} tab and notebook cells\\
+\file{extensions/language-julia/src/renderers/pollisEChartsRenderer.mts} & The notebook renderer \ui{Pollis Charts}\\
+\file{src/vs/workbench/contrib/notebook/common/notebookCommon.ts} & The order of the types a notebook cell may show,
+  the chart's first\\
 \file{extensions/language-julia/src/interactive/pollisMapPage.ts} & The page of a map in Pollis's browser\\
-\file{extensions/language-julia/package.json} & The commands of the \ui{Plots} tab and the renderer \ui{Pollis Maps}\\
+\file{extensions/language-julia/package.json} & The commands of the \ui{Plots} tab and the renderers \ui{Pollis Maps}
+  and \ui{Pollis Charts}\\
 \bottomrule
 \end{tabularx}
 \end{center}

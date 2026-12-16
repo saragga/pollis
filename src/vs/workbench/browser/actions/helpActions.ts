@@ -477,9 +477,10 @@ MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
 	order: 1
 });
 
-/** The Help > Documentation, Video Tutorials and Courses and Guides submenus, and Documentation's Drill-downs. */
+/** The Help > Documentation, Video Tutorials and Courses and Guides submenus, and Documentation's Drill-downs and Companions. */
 const MenubarHelpDocumentationMenu = new MenuId('MenubarHelpDocumentationMenu');
 const MenubarHelpDrillDownsMenu = new MenuId('MenubarHelpDrillDownsMenu');
+const MenubarHelpCompanionsMenu = new MenuId('MenubarHelpCompanionsMenu');
 const MenubarHelpVideoTutorialsMenu = new MenuId('MenubarHelpVideoTutorialsMenu');
 // Its items, with About These Courses and Guides, are in coursesAndGuides.ts of compose, and the toolboxes add their
 // courses to it too (toolboxExtensions.ts); its id is the one it had as Notebook Courses
@@ -498,6 +499,14 @@ MenuRegistry.appendMenuItem(MenubarHelpDocumentationMenu, {
 	title: localize({ key: 'miDrillDownsMenu', comment: ['&& denotes a mnemonic'] }, "D&&rill-downs"),
 	submenu: MenubarHelpDrillDownsMenu,
 	order: 5
+});
+
+// The Companions, books on one subject of several topics with a Julia lab for each chapter, by their subjects alone
+MenuRegistry.appendMenuItem(MenubarHelpDocumentationMenu, {
+	group: '0_pollis',
+	title: localize({ key: 'miCompanionsMenu', comment: ['&& denotes a mnemonic'] }, "&&Companions"),
+	submenu: MenubarHelpCompanionsMenu,
+	order: 6
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
@@ -564,6 +573,8 @@ export const POLLIS_DOCUMENTS: Readonly<Record<string, string>> = {
 	'pollis-drilldown-transcription.pdf': localize('openDrillDownTranscription', "Drill-down: Automatic Transcription"),
 	'pollis-drilldown-pollistex.pdf': localize('openDrillDownPollisTeX', "Drill-down: PollisTeX and Tectonic"),
 	'pollis-drilldown-notebooks.pdf': localize('openDrillDownNotebooks', "Drill-down: Notebooks"),
+	'pollis-drilldown-riemannian-geometry.pdf': localize('openDrillDownRiemannianGeometry', "Drill-down: Riemannian Geometry"),
+	'pollis-companion-riemann.pdf': localize('openCompanionRiemann', "Riemann: A Companion"),
 };
 
 /**
@@ -940,6 +951,44 @@ registerAction2(class extends Action2 {
 
 	run(accessor: ServicesAccessor): Promise<void> {
 		return openDocument(accessor, 'pollis-drilldown-notebooks.pdf');
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: 'pollis.action.openDrillDownRiemannianGeometry',
+			title: {
+				...localize2('openDrillDownRiemannianGeometry', "Drill-down: Riemannian Geometry"),
+				mnemonicTitle: localize({ key: 'miDrillDownRiemannianGeometry', comment: ['&& denotes a mnemonic'] }, "&&Riemannian Geometry"),
+			},
+			category: Categories.Help,
+			f1: true,
+			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 16 }
+		});
+	}
+
+	run(accessor: ServicesAccessor): Promise<void> {
+		return openDocument(accessor, 'pollis-drilldown-riemannian-geometry.pdf');
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: 'pollis.action.openCompanionRiemann',
+			title: {
+				...localize2('openCompanionRiemann', "Riemann: A Companion"),
+				mnemonicTitle: localize({ key: 'miCompanionRiemann', comment: ['&& denotes a mnemonic'] }, "&&Riemann"),
+			},
+			category: Categories.Help,
+			f1: true,
+			menu: { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 1 }
+		});
+	}
+
+	run(accessor: ServicesAccessor): Promise<void> {
+		return openDocument(accessor, 'pollis-companion-riemann.pdf');
 	}
 });
 

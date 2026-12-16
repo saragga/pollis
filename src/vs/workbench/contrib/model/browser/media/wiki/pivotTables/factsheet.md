@@ -30,7 +30,7 @@ The inputs, the arguments of PiTables.jl, the aggregators, the renderers and the
 | `menu_limit` | `500` | The most values a filter menu lists |
 | `missing_label` | `"missing"` | The text of a `missing` value |
 
-`save_html(page, path; inline = true)` writes the page and returns `path`; `inline = false` links to the scripts in `pitables_assets` instead.
+`save_html(page, path; inline = true)` writes the page and returns `path`; `inline = false` links to the scripts in `pitables_assets` instead. In Pollis, the page links Pollis' copy of ECharts, given to Julia as `POLLIS_ECHARTS`, and loads ECharts from jsDelivr where that copy is not; `echarts = nothing` puts the package's copy in the page.
 
 ## Aggregators of Interactive Pivot Tables
 
@@ -61,7 +61,7 @@ The inputs, the arguments of PiTables.jl, the aggregators, the renderers and the
 | `titanic.html`, `penguins.html`, `grunfeld.html`, `produc.html` | The page of each dataset, with its data and, by default, its scripts |
 | `titanic-heatmap.html`, `-swapped`, `-average`, `-median`, `-groups`, `-shares`, `-sorted` | The pages of the Next Steps, named after the dataset |
 | `linked/` | The page of Pages Sharing Scripts, with its `pitables_assets/` |
-| `pitables_assets/` | With `inline = false`: jQuery, jQuery UI, PivotTable.js, ECharts, PiTables' script and styles, and their licences |
+| `pitables_assets/` | With `inline = false`: jQuery, jQuery UI, PivotTable.js, ECharts (outside Pollis), PiTables' script and styles, and their licences |
 
 ## See Also
 

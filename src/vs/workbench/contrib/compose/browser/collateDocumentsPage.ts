@@ -70,19 +70,22 @@ const LATEX_LOCATION_STORAGE_KEY = 'pollis.collateDocuments.latexLocation';
 const OPEN_IN_EDITOR_STORAGE_KEY = 'pollis.collateDocuments.openInEditor';
 
 /** The categories of documents, in the order the page lists them. */
-type DocumentCategory = 'tours' | 'guides' | 'drillDowns' | 'packageVignettes' | 'toolboxVignettes';
+type DocumentCategory = 'tours' | 'guides' | 'drillDowns' | 'companions' | 'packageVignettes' | 'toolboxVignettes';
 
 const CATEGORY_TITLES: Readonly<Record<DocumentCategory, string>> = {
 	tours: localize('collateDocuments.tours', "Tours"),
 	guides: localize('collateDocuments.guides', "Guides"),
 	drillDowns: localize('collateDocuments.drillDowns', "Drill-downs"),
+	companions: localize('collateDocuments.companions', "Companions"),
 	packageVignettes: localize('collateDocuments.packageVignettes', "Package Vignettes"),
 	toolboxVignettes: localize('collateDocuments.toolboxVignettes', "Toolbox Vignettes"),
 };
 
 /** The category of a document of Help > Documentation, by its PDF's name. */
 function helpCategory(file: string): DocumentCategory {
-	return file === 'pollis-tour.pdf' || file === 'pollis-ai-brochure.pdf' ? 'tours' : file.startsWith('pollis-drilldown-') ? 'drillDowns' : 'guides';
+	return file === 'pollis-tour.pdf' || file === 'pollis-ai-brochure.pdf' ? 'tours'
+		: file.startsWith('pollis-drilldown-') ? 'drillDowns'
+			: file.startsWith('pollis-companion-') ? 'companions' : 'guides';
 }
 
 /** A document the page lists, with how to have its PDF. */

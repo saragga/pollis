@@ -1005,7 +1005,7 @@ settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
 	source = "Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics");
 page = pivot_table(table; settings...)
 
-# The page holds the data and its scripts: it works offline, in any browser
+# The page holds the data and its scripts, and links Pollis' copy of ECharts
 path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "titanic.html"))
 Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
 '''
@@ -1027,7 +1027,7 @@ settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
 	source = "Gorman, Williams and Fraser (2014); palmerpenguins, CC0 1.0");
 page = pivot_table(table; settings...)
 
-# The page holds the data and its scripts: it works offline, in any browser
+# The page holds the data and its scripts, and links Pollis' copy of ECharts
 path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "penguins.html"))
 Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
 '''
@@ -1049,7 +1049,7 @@ settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
 	source = "Grunfeld (1958)");
 page = pivot_table(table; settings...)
 
-# The page holds the data and its scripts: it works offline, in any browser
+# The page holds the data and its scripts, and links Pollis' copy of ECharts
 path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "grunfeld.html"))
 Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
 '''
@@ -1071,7 +1071,7 @@ settings = (rows = ["{{rows}}"], cols = ["{{cols}}"],
 	source = "Munnell (1990); Baltagi and Pinnoi (1995)");
 page = pivot_table(table; settings...)
 
-# The page holds the data and its scripts: it works offline, in any browser
+# The page holds the data and its scripts, and links Pollis' copy of ECharts
 path = save_html(page, joinpath(expanduser(raw"{{folder}}"), "produc.html"))
 Pollis.browse(path)  # opened in Pollis' browser; run again, the page reloads
 '''

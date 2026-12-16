@@ -25,6 +25,14 @@ export function pollisCabinetEnv(): { POLLIS_CABINET?: string; SESHAT_MODELS?: s
     return workspace ? { POLLIS_CABINET: workspace, SESHAT_MODELS: join(workspace, modelsFolder(workspace), 'atr') } : {}
 }
 
+// POLLIS: Pollis' copy of ECharts, in the extension's libs, which the Julia REPL and the notebook kernels get as
+// POLLIS_ECHARTS, so that the pages a package writes for Pollis' browser, such as those of PiTables.jl, link it in
+// place of a copy of their own.
+export function pollisEChartsEnv(extensionPath: string): { POLLIS_ECHARTS?: string } {
+    const file = join(extensionPath, 'libs', 'echarts', 'echarts.min.js')
+    return existsSync(file) ? { POLLIS_ECHARTS: file } : {}
+}
+
 // POLLIS: the folder of models of a Pollis Cabinet: the one its pollis.toml names as `models` in [folders], as
 // pollisCabinet.contribution.ts reads it, inside the Pollis Cabinet; else models.
 function modelsFolder(workspace: string): string {

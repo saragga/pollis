@@ -4,7 +4,7 @@ Interactive Pivot Tables makes a page of a table on which a pivot table is built
 
 ## What Does Interactive Pivot Tables Make?
 
-Interactive Pivot Tables writes one HTML page for a table: the data, the interface of [PivotTable.js (Kruchten, 2018)](#ref-Kru2018a), which aggregates in the browser, and [ECharts (Li et al., 2018)](#ref-LMSSZ...2018a), which draws the charts. The page holds its scripts, so it works offline, in any browser, and can be sent to someone who has neither Julia nor Pollis. The inputs of the page only set where the pivot table starts: after that, every change is made in the page, with no code. Running the code again writes the page again and reloads it in its tab of Pollis' browser.
+Interactive Pivot Tables writes one HTML page for a table: the data, the interface of [PivotTable.js (Kruchten, 2018)](#ref-Kru2018a), which aggregates in the browser, and [ECharts (Li et al., 2018)](#ref-LMSSZ...2018a), which draws the charts. The page holds its scripts, and links Pollis' copy of ECharts in place of its own; sent to someone who has neither Julia nor Pollis, it loads ECharts from jsDelivr, and `save_html(page, path; echarts = nothing)` writes a page that holds ECharts as well and works offline in any browser. The inputs of the page only set where the pivot table starts: after that, every change is made in the page, with no code. Running the code again writes the page again and reloads it in its tab of Pollis' browser.
 
 ## Which Examples Does Interactive Pivot Tables Give?
 

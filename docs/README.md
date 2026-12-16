@@ -23,12 +23,18 @@ The LaTeX sources of the documents in Help > Documentation. Pollis ships these s
 | `workflows/workflow_transcription.tex` | `pollis-drilldown-transcription.pdf` (Drill-down: Automatic Transcription) |
 | `workflows/workflow_pollistex.tex` | `pollis-drilldown-pollistex.pdf` (Drill-down: PollisTeX and Tectonic) |
 | `workflows/workflow_notebooks.tex` | `pollis-drilldown-notebooks.pdf` (Drill-down: Notebooks) |
+| `workflows/workflow_riemannian_geometry.tex` | `pollis-drilldown-riemannian-geometry.pdf` (Drill-down: Riemannian Geometry) |
+| `companions/riemann/riemann.tex` | `pollis-companion-riemann.pdf` (Companion: Riemann, a draft) |
 
 `fonts/` holds the fonts the documents load by file that Tectonic's TeX bundle does not have, each with its licence: `Junicode-Regular.otf` (Junicode 2.226, SIL Open Font License), for the characters of medieval manuscripts in the Automatic Transcription drill-down, loaded with `\newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]`; and `PollisMedievalSupplement-Regular.otf` (SIL Open Font License), the characters of CATMuS Medieval's alphabet that Junicode lacks, built from Junicode's outlines. Pollis ships them with the sources. `fonts/source/pollis_medieval_supplement.py` builds the supplement with FontForge (`fontforge -lang=py -script docs/fonts/source/pollis_medieval_supplement.py`), both its `.otf` here and its `.woff2` for the Transcription page.
 
 `code_caret.tex`, input in the preamble of every document after `ask_labels.tex`, keeps code in Latin Modern Mono but for its flat caret: a `^` in the typewriter font is set in Inconsolata's caret (from Tectonic's bundle), in Latin Modern Mono's width, so columns stay aligned. The vignette styles (`vignettes/newmethods_style.tex` and each package's `vignette_style.tex`) carry the same block, as a package cannot input a file of Pollis.
 
 `workflows/replication_flowchart.pdf`, a figure of the Tour and the Guide, is not kept here either: it is built from `replication_flowchart.tex` before them.
+
+## Companions
+
+`companions/` holds the Companions of Help > Documentation > Companions: books on one subject of several topics, each idea followed from its sources to the present, with a Julia lab for each chapter. Each is in a folder of its own, `companions/<name>/`, set in `companion_style.tex`, with its labs, Jupyter notebooks, in `labs/`. Riemann: A Companion has Chapters 1 to 3 and the labs of Chapters 2 and 3.
 
 ## Package vignettes
 
