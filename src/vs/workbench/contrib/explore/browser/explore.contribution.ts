@@ -61,6 +61,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { ADD_FEED_COMMAND_ID, RSS_FEEDS_COMMAND_ID } from '../../monitor/browser/rssFeedsPage.js';
 import { ADD_ALERT_COMMAND_ID, SHOW_ALERTS_COMMAND_ID } from '../../monitor/browser/alertsPage.js';
 import { SHOW_MEDIA_COVERAGE_COMMAND_ID } from '../../monitor/browser/mediaCoveragePage.js';
+import { SHOW_EVENT_STUDIES_COMMAND_ID } from '../../monitor/browser/eventStudiesService.js';
 import { JOURNAL_METRICS_COMMAND_ID, NEW_CONNECTION_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, WRDS_PAGE_COMMAND_ID } from '../../databases/common/databaseDrivers.js';
 import { ASK_POLLIS_OPEN_PDF_COMMAND_ID } from '../../compose/common/askPollis.js';
 import { PDF_VIEWER_OPEN_COMMAND_ID } from '../../../common/pdfViewer.js';
@@ -1282,7 +1283,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	order: 4,
 }); // OnlineStats.jl
 
-// Checking and repairing the data, after a separator: anomalies and novelties found, then the gaps filled
+// Checking the data, after a separator: anomalies and novelties found, then the events studied
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '4_explore',
 	submenu: ANSubmenuId,
@@ -1296,16 +1297,24 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	order: 2,
 }); // LIBSVM.jl + OnlineStats.jl + ChangePointDetection.jl
 
+// Event studies of SEC filings, FOMC releases and staggered treatments, around the time of each event (eventStudiesPage.ts)
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '4_explore',
-	command: { id: HMD_ID, title: localize('showExplore.hmd', 'Handle Missing Data') },
+	command: { id: SHOW_EVENT_STUDIES_COMMAND_ID, title: localize('showExplore.eventStudies', 'Event Studies') },
 	order: 3,
+}); // EventStudies.jl
+
+// Repairing the data, after a separator: the gaps filled
+MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
+	group: '5_explore',
+	command: { id: HMD_ID, title: localize('showExplore.hmd', 'Handle Missing Data') },
+	order: 1,
 }); // Impute.jl
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
-	group: '4_explore',
+	group: '5_explore',
 	command: { id: IDAT_ID, title: localize('eda.interpolation', 'Interpolate Data') },
-	order: 4,
+	order: 2,
 }); // Interpolations.jl + Dierckx.jl
 
 // ===================================================

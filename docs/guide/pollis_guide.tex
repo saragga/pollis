@@ -1313,7 +1313,7 @@ PollisCompetitions & The datasets of forecasting competitions and of tabular ben
   and their published scores, the error measures sMAPE, MASE and OWA, and eight statistical benchmarks &
   \ui{Compose > Prediction Challenges > Score Models} (Score Models, \pg{Score Models}) \\
 EventStudies & Event studies: intraday studies of SEC filings and of FOMC releases, and panel event studies &
-  \ui{Model > Event Studies} \\
+  \ui{Explore > Event Studies} \\
 \end{tabularx}}
 
 \subhead{Install one}
@@ -1769,7 +1769,7 @@ The filings an alert fires can be the events of a study of how the stock moved a
 % =====================================================================
 % PAGES 28–31 — EVENT STUDIES
 % =====================================================================
-\topic{Event Studies}{Model > Event Studies}{How stocks move around SEC filings, and rates, yields and stocks around the FOMC's releases, a minute at a time; and how an outcome moves when units are treated at different times.}
+\topic{Event Studies}{Explore > Event Studies}{How stocks move around SEC filings, and rates, yields and stocks around the FOMC's releases, a minute at a time; and how an outcome moves when units are treated at different times.}
 
 An event study measures how something moves around events. A \emph{market event study} follows prices in
 the minutes around them: the \emph{SEC filings} an alert fires, with the minute prices of each filer's stock
@@ -1784,7 +1784,7 @@ study is a folder that a notebook analyses with EventStudies.jl.
 \begin{enumerate}[label=\arabic*.]
   \item An alert on SEC filings chooses the events: its companies, forms, 8-K items and words (Alerts,
     \pg{Alerts}). \ui{Add Alert...} on the page makes one.
-  \item \ui{Model > Event Studies}, \ui{New Study}: a \ui{Title}, \ui{Kind} \ui{Market Event
+  \item \ui{Explore > Event Studies}, \ui{New Study}: a \ui{Title}, \ui{Kind} \ui{Market Event
     Study}, \ui{Events} \ui{SEC Filings}, and the alert.
   \item \ui{Benchmark}: a Yahoo Finance symbol, \texttt{\^{}GSPC} for the S\&P 500 at first.
     \ui{Normal Return}: \ui{Market-Adjusted} takes the benchmark's return out; \ui{Market Model} takes out

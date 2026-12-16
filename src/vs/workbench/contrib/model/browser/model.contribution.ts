@@ -7,7 +7,6 @@ import { localize } from '../../../../../vs/nls.js';
 import { MenuRegistry, MenuId } from '../../../../platform/actions/common/actions.js';
 import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { SHOW_EVENT_STUDIES_COMMAND_ID } from '../../monitor/browser/eventStudiesService.js';
 
 import { NLLS_PANEL } from './commands/nlls.command.js';
 import { LM_PANEL } from './commands/lm.command.js';
@@ -935,18 +934,11 @@ MenuRegistry.appendMenuItem(MenuId.MenubarModelMenu, {
 	order: 5,
 }); // DynamicalSystems.jl
 
-// Event studies of SEC filings, FOMC releases and staggered treatments, around the time of each event (eventStudiesPage.ts)
-MenuRegistry.appendMenuItem(MenuId.MenubarModelMenu, {
-	group: '6_time_related',
-	command: { id: SHOW_EVENT_STUDIES_COMMAND_ID, title: localize('showStatistics.eventStudies', 'Event Studies') },
-	order: 1,
-}); // EventStudies.jl
-
 MenuRegistry.appendMenuItem(MenuId.MenubarModelMenu, {
 	group: '6_time_related',
 	submenu: SASubmenuId,
 	title: localize('showStatistics.sa', 'Survival Analysis'),
-	order: 2,
+	order: 1,
 }); // Survivaljl, SurvivalAnalysis.jl, HazReg.jl, JointSurvivalModels.jl
 
 
