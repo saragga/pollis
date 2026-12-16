@@ -53,11 +53,20 @@ say(value) = (println(json(value)); flush(stdout))
 documents_of(PK, id) = [(; file = d.file, title = d.title, kind = d.kind) for d in PK.documents(id)]
 
 """
+The file to read of a text downloaded, such as the PDF of a book whose documents were converted from its sources, from
+a PollisKnowledge.jl that has it; otherwise its first document.
+"""
+function reading_of(PK, id)
+	d = isdefined(PK, :reading) ? PK.reading(id) : first(PK.documents(id))
+	(; file = d.file, title = d.title, kind = d.kind)
+end
+
+"""
 What the Julia extension runs, with the task as JSON in its argument. It writes one line of JSON on stdout: what the
 task answers, or {"error"}. The tasks:
   - {"task": "texts"}: answers {texts}, the entries of the catalogue, each with `downloaded`, `cover_file`, the path of its
-    cover or "" for none, and, when it is downloaded, its `documents`;
-  - {"task": "download", "id"}: downloads the text `id`, unless it is on this computer, and answers {documents}.
+    cover or "" for none, and, when it is downloaded, its `documents` and `reading`, the file to read;
+  - {"task": "download", "id"}: downloads the text `id`, unless it is on this computer, and answers {documents, reading}.
 """
 function main(task_json)
 	if Base.locate_package(POLLIS_KNOWLEDGE) === nothing
@@ -77,11 +86,11 @@ function run_task(PK, task_json)
 				downloaded = PK.downloaded(entry["id"])
 				# The path of its cover, from a PollisKnowledge.jl that has covers
 				cover = isdefined(PK, :cover) ? PK.cover(entry["id"]) : nothing
-				merge(entry, Dict("downloaded" => downloaded, "documents" => downloaded ? documents_of(PK, entry["id"]) : [], "cover_file" => something(cover, "")))
+				merge(entry, Dict("downloaded" => downloaded, "documents" => downloaded ? documents_of(PK, entry["id"]) : [], "reading" => downloaded ? reading_of(PK, entry["id"]) : nothing, "cover_file" => something(cover, "")))
 			end
 			say((; texts))
 		elseif task !== nothing && task[:task] == "download" && id !== nothing
-			say((; documents = documents_of(PK, id[:id])))
+			say((; documents = documents_of(PK, id[:id]), reading = reading_of(PK, id[:id])))
 		else
 			say((; error = "no task in $(task_json)"))
 		end

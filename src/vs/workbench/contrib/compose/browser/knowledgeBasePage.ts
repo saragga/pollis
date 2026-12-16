@@ -282,6 +282,13 @@ interface IKnowledgeText {
 	readonly code?: string;
 	downloaded: boolean;
 	documents: ITextDocument[];
+	/** The file to read, which a click on its title or cover opens: the book as its authors publish it, such as the PDF of a book whose documents were converted from its sources, or its first document; absent from an older PollisKnowledge.jl. */
+	reading?: ITextDocument;
+}
+
+/** The file to read of a text downloaded: its reading, or, from an older PollisKnowledge.jl, its first document. */
+function readingOf(text: IKnowledgeText | undefined): ITextDocument | undefined {
+	return text?.reading ?? text?.documents[0];
 }
 
 /** How far the index has come, from language-julia.pollisCollectionProgress. */
@@ -1003,12 +1010,12 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 					passages: passagesOf(text.documents),
 				})),
 				...toolboxTexts.map(toolboxText => {
-					const { id, text, source, downloaded } = toolboxText;
+					const { id, text, downloaded } = toolboxText;
 					return {
 						id, title: text.title, type: text.type, edition: text.edition, authors: text.authors, publisher: text.publisher, year: text.year,
 						...describedBy(text.reference, text.keyWords, text.classifications, text.subject),
 						packages: text.packages,
-						format: 'pdf', licence: text.licence, licenceUrl: text.licenceUrl, page: text.page, size: text.size, changes: text.changes, source,
+						format: 'pdf', licence: text.licence, licenceUrl: text.licenceUrl, page: text.page, size: text.size, changes: text.changes,
 						on: settings.on.includes(id), downloaded, downloading: downloading.has(id), failed: failed.get(id),
 						passages: downloaded ? passagesOf([toolboxDocument(toolboxText)]) : 0,
 					};
@@ -1032,10 +1039,11 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 	const switchTexts = async (ids: readonly string[], on: boolean) => {
 		// The texts of PollisKnowledge.jl, downloaded by knowledge_base.jl, and those of the toolboxes, by Pollis
 		const fetchKnowledge = async (text: IKnowledgeText) => {
-			const answer = await commandService.executeCommand<{ documents?: ITextDocument[]; error?: string }>(KNOWLEDGE_BASE_JULIA_COMMAND, { task: 'download', id: text.id }).catch(() => undefined);
+			const answer = await commandService.executeCommand<{ documents?: ITextDocument[]; reading?: ITextDocument; error?: string }>(KNOWLEDGE_BASE_JULIA_COMMAND, { task: 'download', id: text.id }).catch(() => undefined);
 			if (answer?.documents) {
 				text.downloaded = true;
 				text.documents = answer.documents;
+				text.reading = answer.reading;
 				return undefined;
 			}
 			return answer?.error ?? 'failed';
@@ -1157,7 +1165,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 			// A text of the user's opens as its file, a PDF with its LaTeX source as the PDF
 			const own = yours.find(t => t.id === message.id);
 			const toolboxText = toolboxTexts.find(t => t.id === message.id && t.downloaded);
-			const document = own ? { file: own.id, kind: extname(URI.file(own.id)).toLowerCase() === '.pdf' ? 'pdf' : own.document.kind } : toolboxText ? toolboxDocument(toolboxText) : texts?.find(t => t.id === message.id && t.downloaded)?.documents[0];
+			const document = own ? { file: own.id, kind: extname(URI.file(own.id)).toLowerCase() === '.pdf' ? 'pdf' : own.document.kind } : toolboxText ? toolboxDocument(toolboxText) : readingOf(texts?.find(t => t.id === message.id && t.downloaded));
 			if (document?.kind === 'pdf') {
 				await openPdfInViewer(commandService, URI.file(document.file));
 			} else if (document) {
@@ -1238,9 +1246,6 @@ function pageHtml(rows: number): string {
 		count: localize('knowledgeBase.count', "{0} of {1} texts switched on", '{0}', '{1}'),
 		textColumn: localize('knowledgeBase.textColumn', "Text"),
 		type: localize('knowledgeBase.type', "Type"),
-		source: localize('knowledgeBase.source', "Source"),
-		sourceHint: localize('knowledgeBase.sourceHint', "PollisKnowledge.jl, a toolbox installed, such as Finance Toolbox, or User: a file of yours in the knowledge_base folder of the Pollis Cabinet open"),
-		yours: localize('knowledgeBase.user', "User"),
 		yourFile: localize('knowledgeBase.yourFile', "Your file, unchanged."),
 		yourFileWithSource: localize('knowledgeBase.yourFileWithSource', "Your PDF, with its LaTeX source beside it, which the passages come from."),
 		cutLatex: localize('knowledgeBase.cutLatex', "Cut at the sections of its LaTeX source into passages of about {0} words, its mathematics as LaTeX.", '{0}'),
@@ -1323,13 +1328,12 @@ ${spinnerCss}
 	.link:disabled { color: var(--vscode-disabledForeground); cursor: default; text-decoration: none; }
 	.pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); }
 	.pager .link { font-size: 12px; }
-	/* Eleven columns that fit the page: fixed widths, adding up to it, and words that wrap */
+	/* Ten columns that fit the page: fixed widths, adding up to it, and words that wrap */
 	table { table-layout: fixed; }
 	td { overflow-wrap: break-word; }
 	th { white-space: normal; }
-	.name { width: 17%; }
+	.name { width: 26%; }
 	.type { width: 7%; }
-	.source { width: 9%; }
 	.subject { width: 11%; }
 	.licence { width: 6%; }
 	.title.unavailable { color: var(--vscode-foreground); cursor: default; }
@@ -1376,7 +1380,6 @@ ${spinnerCss}
 		<thead><tr>
 			<th class="name sortable" data-sort="title" data-label="${text.textColumn}" title="${text.sortHint}">${text.textColumn}</th>
 			<th class="type sortable" data-sort="type" data-label="${text.type}" title="${text.sortHint}">${text.type}</th>
-			<th class="source sortable" data-sort="source" data-label="${text.source}" title="${text.sourceHint}">${text.source}</th>
 			<th class="subject sortable" data-sort="subject" data-label="${text.subject}" title="${text.sortHint}">${text.subject}</th>
 			<th class="keyWords">${text.keyWords}</th>
 			<th class="classes" title="${text.classificationsHint}">${text.classifications}</th>
@@ -1417,7 +1420,9 @@ ${spinnerCss}
 	let covers = {};
 	let building = false;
 	let buildError;
-	let sortColumn = (vscode.getState() || {}).sortColumn || 'title';
+	// A sort kept from before by the column Source, which the table no longer has, sorts by title
+	const savedSort = (vscode.getState() || {}).sortColumn;
+	let sortColumn = savedSort && savedSort !== 'source' ? savedSort : 'title';
 	let sortDescending = !!(vscode.getState() || {}).sortDescending;
 	const search = document.getElementById('search');
 	const modelSelect = document.getElementById('model');
@@ -1430,18 +1435,13 @@ ${spinnerCss}
 		return authors.length <= 2 ? authors.join(' and ') : authors.slice(0, -1).join(', ') + ' and ' + authors[authors.length - 1];
 	}
 
-	// Where a text comes from: PollisKnowledge.jl, a toolbox, or the user
-	function sourceOf(item) {
-		return item.yours ? TEXT.yours : item.source || 'PollisKnowledge.jl';
-	}
-
 	// The subject as words: the Julia packages the text is about, then its subject
 	function subjectText(item) {
 		return [(item.packages || []).join(', '), item.subject].filter(part => part).join('; ');
 	}
 
 	function sortValue(item) {
-		return sortColumn === 'source' ? sourceOf(item).toLowerCase() : sortColumn === 'subject' ? subjectText(item).toLowerCase() : sortColumn === 'size' ? item.size : sortColumn === 'passages' ? item.passages : sortColumn === 'on' ? (item.on ? 1 : 0) : String(item[sortColumn] || '').toLowerCase();
+		return sortColumn === 'subject' ? subjectText(item).toLowerCase() : sortColumn === 'size' ? item.size : sortColumn === 'passages' ? item.passages : sortColumn === 'on' ? (item.on ? 1 : 0) : String(item[sortColumn] || '').toLowerCase();
 	}
 
 	// (a) the text, its edition, authors and publisher, and its authors' page, or, for a text of the user's, its path in
@@ -1479,7 +1479,6 @@ ${spinnerCss}
 			name.appendChild(links);
 		}
 		cell(tr).textContent = item.type;
-		cell(tr).textContent = sourceOf(item);
 		const editable = (td, field) => {
 			if (item.yours) {
 				td.classList.add('editable');
@@ -1630,7 +1629,7 @@ ${spinnerCss}
 	function shownTexts() {
 		const query = search.value.trim().toLowerCase();
 		const shown = state.texts.filter(item => (!types.value || item.type === types.value)
-			&& (!query || [item.title, item.type, sourceOf(item), item.subject, ...(item.packages || []), item.licence, item.edition, item.publisher, item.path, ...item.authors, ...(item.keyWords || []), ...(item.classifications || [])].some(field => String(field || '').toLowerCase().includes(query))));
+			&& (!query || [item.title, item.type, item.subject, ...(item.packages || []), item.licence, item.edition, item.publisher, item.path, ...item.authors, ...(item.keyWords || []), ...(item.classifications || [])].some(field => String(field || '').toLowerCase().includes(query))));
 		return shown.sort((a, b) => {
 			const x = sortValue(a), y = sortValue(b);
 			return (x < y ? -1 : x > y ? 1 : 0) * (sortDescending ? -1 : 1);
