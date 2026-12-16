@@ -1542,7 +1542,9 @@ ${spinnerCss}
 	const shelfChevron = '<span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span>';
 	const closedShelves = new Set((vscode.getState() || {}).closedShelves || []);
 	function renderBooks(shown) {
-		const books = shown.filter(item => covers[item.id]);
+		// In the order of the catalogue, whatever the order of the table
+		const inTable = new Set(shown);
+		const books = state.texts.filter(item => inTable.has(item) && covers[item.id]);
 		const box = document.getElementById('books');
 		box.textContent = '';
 		const order = [...new Set(state.texts.filter(item => covers[item.id]).map(item => item.shelf || ''))].sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1));
