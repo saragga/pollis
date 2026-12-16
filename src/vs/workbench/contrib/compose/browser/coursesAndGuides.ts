@@ -70,18 +70,18 @@ const COURSES_AND_GUIDES: readonly ICourseOrGuide[] = [
 		lastBuilt: localize('coursesAndGuides.modernJuliaWorkflowsBuilt', "December 5, 2026"),
 	},
 	{
-		id: 'pollis.action.openKindling',
-		title: localize2('openKindling', "Kindling: Build a Machine Learning Framework in Julia"),
-		mnemonicTitle: localize({ key: 'miKindling', comment: ['&& denotes a mnemonic'] }, "&&Kindling: Build a Machine Learning Framework in Julia"),
+		id: 'pollis.action.openSpinther',
+		title: localize2('openSpinther', "Spinther: Build a Machine Learning Framework in Julia"),
+		mnemonicTitle: localize({ key: 'miSpinther', comment: ['&& denotes a mnemonic'] }, "&&Spinther: Build a Machine Learning Framework in Julia"),
 		order: 3,
-		url: 'https://github.com/Trumpingtons/Kindling.jl/tree/main/notebooks',
-		description: localize('coursesAndGuides.kindling', "A machine-learning framework built from nothing, in Julia, one notebook a module, with tests after each exercise: a Julia port of TinyTorch, by Vijay Janapa Reddi and the TinyTorch contributors at Harvard University, the companion of the textbook Machine Learning Systems."),
+		url: 'https://github.com/Trumpingtons/Spinther.jl/tree/main/notebooks',
+		description: localize('coursesAndGuides.spinther', "A machine-learning framework built from nothing, in Julia, one notebook a module, with tests after each exercise: a Julia port of TinyTorch, by Vijay Janapa Reddi and the TinyTorch contributors at Harvard University, the companion of the textbook Machine Learning Systems."),
 		authors: ['Antonio Saragga Seabra', 'Vijay Janapa Reddi', localize('coursesAndGuides.tinyTorchContributors', "the TinyTorch contributors")],
 		licences: [
 			{ name: localize('coursesAndGuides.textLicence', "Text: {0}", 'CC BY-NC-SA 4.0'), url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/' },
 			{ name: localize('coursesAndGuides.codeLicence', "Code: {0}", 'MIT'), url: 'https://opensource.org/licenses/MIT' },
 		],
-		github: 'https://github.com/Trumpingtons/Kindling.jl',
+		github: 'https://github.com/Trumpingtons/Spinther.jl',
 	},
 ];
 
