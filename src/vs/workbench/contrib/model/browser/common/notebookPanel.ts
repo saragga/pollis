@@ -588,7 +588,8 @@ function installLine(line: string, packages: Packages): boolean {
 		}
 		return true;
 	}
-	const statements = trimmed.split(/;\s*/).filter(statement => statement);
+	// A comment at the end of the line, `Pkg.activate("."); # ...`, is not a statement
+	const statements = trimmed.replace(/\s*#[^"]*$/, '').split(/;\s*/).filter(statement => statement);
 	const installs = statements.length > 0 && statements.every(statement => /^(?:using|import)\s+Pkg$/.test(statement) || /^(?:Pkg|Base\.Pkg)\.(?:add|activate|instantiate|status|update|resolve|precompile|develop|rm)\(/.test(statement));
 	if (installs) {
 		for (const statement of statements.filter(statement => /\.add\(/.test(statement))) {
@@ -767,7 +768,7 @@ export function notebookToPanel(notebook: IJupyterNotebook, fileName: string, fr
 	// The levels of the headings: the title's, the steps', the sub-steps'
 	const headings = blocks.filter((block): block is Extract<NotebookBlock, { kind: 'heading' }> => block.kind === 'heading');
 	const titleHeading = headings[0];
-	const title = titleHeading?.text || fileName.replace(/\.(?:ipynb|jl)$/i, '');
+	const title = titleHeading?.text || fileName.replace(/\.(?:ipynb|jl|qmd)$/i, '');
 	const titleLevel = titleHeading?.level ?? 0;
 	const deeper = [...new Set(headings.slice(1).filter(heading => !REFERENCES_HEADING.test(heading.text)).map(heading => heading.level).filter(level => level > titleLevel))].sort((a, b) => a - b);
 	const stepLevel = deeper[0] ?? (headings.length > 1 ? titleLevel : undefined);

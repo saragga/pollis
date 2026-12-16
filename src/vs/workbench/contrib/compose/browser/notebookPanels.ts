@@ -28,6 +28,7 @@ import { colabNotebook } from '../../model/browser/common/colabNotebook.js';
 import { INotebookPanel, IJupyterNotebook, isPanelLanguage, notebookLanguage, notebookToPanel } from '../../model/browser/common/notebookPanel.js';
 import { literateNotebook } from '../../model/browser/common/literateNotebook.js';
 import { isPlutoNotebook, plutoNotebook } from '../../model/browser/common/plutoNotebook.js';
+import { quartoNotebook } from '../../model/browser/common/quartoNotebook.js';
 import { parseToml, tomlToPanelData } from '../../model/browser/common/tomlPanelData.js';
 import { buildScaffoldHtml } from '../../model/browser/webviews/scaffoldParts.js';
 import { getNotebookEditorFromEditorPane } from '../../notebook/browser/notebookBrowser.js';
@@ -131,13 +132,13 @@ async function saveAndOpenPanel(services: IPanelServices, made: INotebookPanel, 
 }
 
 /** Makes the panel of a notebook, unless it is in a language Pollis does not make panels of. */
-async function panelOfNotebook(services: IPanelServices, notebook: IJupyterNotebook, source: URI): Promise<void> {
+async function panelOfNotebook(services: IPanelServices, notebook: IJupyterNotebook, source: URI, notes?: readonly string[]): Promise<void> {
 	const language = notebookLanguage(notebook);
 	if (!isPanelLanguage(language)) {
 		services.notificationService.info(localize('notebookPanels.language', "Pollis makes panels from Julia notebooks. This notebook is in {0}.", language ?? ''));
 		return;
 	}
-	await saveAndOpenPanel(services, notebookToPanel(notebook, basename(source)), source);
+	await saveAndOpenPanel(services, notebookToPanel(notebook, basename(source), { notes }), source);
 }
 
 // Open as Panel, on the toolbar of a Jupyter notebook: the panel of the notebook as the editor has it, saved or not
@@ -187,9 +188,10 @@ registerAction2(class extends Action2 {
 			canSelectFolders: false,
 			canSelectMany: false,
 			filters: [
-				{ name: localize('notebookPanels.allNotebooks', "Jupyter, Pluto and Literate.jl Notebooks"), extensions: ['ipynb', 'jl'] },
+				{ name: localize('notebookPanels.allNotebooks', "Jupyter, Pluto, Literate.jl and Quarto Notebooks"), extensions: ['ipynb', 'jl', 'qmd'] },
 				{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] },
 				{ name: localize('notebookPanels.plutoNotebooks', "Pluto and Literate.jl Notebooks"), extensions: ['jl'] },
+				{ name: localize('notebookPanels.quartoNotebooks', "Quarto Documents"), extensions: ['qmd'] },
 			],
 		});
 		const file = picked?.[0];
@@ -210,6 +212,11 @@ registerAction2(class extends Action2 {
 				return;
 			}
 			await saveAndOpenPanel(services, notebookToPanel(literate, basename(file)), file);
+			return;
+		}
+		if (/\.qmd$/i.test(file.path)) {
+			const quarto = quartoNotebook(text);
+			await panelOfNotebook(services, quarto.notebook, file, quarto.notes);
 			return;
 		}
 		let notebook: IJupyterNotebook;

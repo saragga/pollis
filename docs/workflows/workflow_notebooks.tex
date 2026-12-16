@@ -1,5 +1,5 @@
 % Pollis drill-down: Notebooks, how a notebook becomes a Time Arrow panel and a panel a notebook: Jupyter notebooks,
-% the notebooks of Pollis's own editor, Google Colab notebooks, Pluto notebooks and Literate.jl scripts; the conventions the import reads
+% the notebooks of Pollis's own editor, Google Colab notebooks, Pluto notebooks, Literate.jl scripts and Quarto documents; the conventions the import reads
 % (headings, @bind, #@param), the packages, where the panel goes, Open as Notebook and Export > Colab Notebook
 % (16 December 2026). For readers who write notebooks and want panels of them, and for whoever maintains Pollis.
 % Compile with: tectonic workflow_notebooks.tex
@@ -46,10 +46,10 @@ a Panel...} make a panel of a Julia notebook: its headings give the steps, the t
 its code the code, and its widgets the inputs. \ui{Open as Notebook}, on a Time Arrow panel, does the reverse, and
 \ui{Export}\gt\ui{Colab Notebook...} saves a notebook for Google Colab.
 
-Five kinds of notebook are read: Jupyter notebooks, the notebooks of Pollis's own editor, Google Colab notebooks,
-Pluto notebooks and Literate.jl scripts (\S\ref{sec:kinds}). This drill-down describes the conventions the import reads: headings
+Six kinds of notebook are read: Jupyter notebooks, the notebooks of Pollis's own editor, Google Colab notebooks,
+Pluto notebooks, Literate.jl scripts and Quarto documents (\S\ref{sec:kinds}). This drill-down describes the conventions the import reads: headings
 (\S\ref{sec:headings}), inputs (\S\ref{sec:inputs}) and packages (\S\ref{sec:packages}); where the panel goes
-(\S\ref{sec:where}); each kind of notebook in turn (\S\ref{sec:jupyter} to \S\ref{sec:literate}); Open as Notebook and
+(\S\ref{sec:where}); each kind of notebook in turn (\S\ref{sec:jupyter} to \S\ref{sec:quarto}); Open as Notebook and
 what comes back from a panel sent to a notebook and imported again (\S\ref{sec:open}); the notebook for Colab
 (\S\ref{sec:colab}); and what the import leaves out (\S\ref{sec:limits}).
 \end{nbox}
@@ -70,9 +70,10 @@ what comes back from a panel sent to a notebook and imported again (\S\ref{sec:o
 
 \section{The kinds of notebook}\label{sec:kinds}
 Jupyter, Pollis's own editor and Google Colab save notebooks in the same format, the Jupyter notebook
-(\file{.ipynb}, a JSON file of cells); Pluto saves a notebook as a Julia file (\file{.jl}); and a Literate.jl script
+(\file{.ipynb}, a JSON file of cells); Pluto saves a notebook as a Julia file (\file{.jl}); a Literate.jl script
 is a Julia file whose comments are its text, from which Literate.jl makes notebooks and the pages of a package's
-documentation.
+documentation; and a Quarto document (\file{.qmd}) is Markdown with blocks of code, from which Quarto makes pages,
+books and articles.
 
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}
@@ -87,6 +88,7 @@ Google Colab & \file{.ipynb} & Import a Notebook as a Panel..., after downloadin
   (\code{\#@param}) \\
 Pluto & \file{.jl} & Import a Notebook as a Panel... & Pluto's \code{@bind}, with PlutoUI's widgets \\
 Literate.jl & \file{.jl} & Import a Notebook as a Panel... & lines \code{@bind} and \code{\#@param} in its code \\
+Quarto & \file{.qmd} & Import a Notebook as a Panel... & its parameters, and lines \code{@bind} and \code{\#@param} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -131,7 +133,7 @@ one, are part of it; without titled cells, each code cell is a step, titled by i
 
 \textbf{Text.} The panel shows plain text, in paragraphs: the marks of bold and italic are taken out, a link keeps
 its words, each item of a list is a paragraph of its own, and images and HTML are left out. Names in backticks,
-\code{`DataFrame`}, are kept, and the panel shows them in yellow, as it shows the names of packages and files.
+\code{\textasciigrave{}DataFrame\textasciigrave{}}, are kept, and the panel shows them in yellow, as it shows the names of packages and files.
 
 \textbf{References.} The list under a heading \ui{References} (or \ui{Bibliography}, \ui{Works Cited},
 \ui{Literature}) gives the panel's references, and that heading ends the steps. An item written as Open as Notebook
@@ -387,13 +389,36 @@ it a notebook, then as that notebook:
     \code{\#!jl} is kept, without its mark.
   \item \textbf{Documenter.} A link \code{[the estimator](@ref kde)} is its text; an admonition
     \code{\# !!! note "Silverman"}, with the lines indented under it, is a quote with its title in bold; math in
-    double backticks, \code{``h = 0.9 n\textasciicircum\{-1/5\}``}, is written between dollar signs.
+    double backticks, \code{\textasciigrave{}\textasciigrave{}h = 0.9 n\textasciicircum\{-1/5\}\textasciigrave{}\textasciigrave{}}, is written between dollar signs.
   \item \textbf{Cell metadata.} A cell's first line \code{\%\% ...}, which gives a notebook's cell its metadata (a
     slide, say), is left out.
   \item \textbf{\texttt{@\_\_NAME\_\_}} is the name of the file, without \file{.jl}.
 \end{itemize}
 A Julia file without a line of text, a script with no comment that starts with \code{\#} and a space, is turned away:
 it is neither a Pluto notebook nor a Literate.jl script.
+
+\section{Quarto documents}\label{sec:quarto}
+A Quarto document is Markdown with a header in YAML between lines \code{---}, and blocks of code that Quarto runs,
+\code{\textasciigrave{}\textasciigrave{}\textasciigrave{}\{julia\}}. The import reads it as a notebook:
+\begin{itemize}
+  \item \textbf{Title.} The header's \code{title} is the panel's title, and its \code{description}, or else its
+    \code{abstract}, when on one line, the introduction. Its headings are then the parts, steps and sub-steps
+    (\S\ref{sec:headings}): \code{\#\# Sample} is a step.
+  \item \textbf{Code.} A block \code{\textasciigrave{}\textasciigrave{}\textasciigrave{}\{julia\}} is a code cell. Its options, the lines \code{\#| key: value} at its
+    start, are left out; a block with \code{\#| eval: false}, which Quarto shows without running, stays in the text as
+    code to read. A block of code that is not in braces, \code{\textasciigrave{}\textasciigrave{}\textasciigrave{}julia}, is text, as Quarto shows it.
+  \item \textbf{Parameters.} A block with \code{\#| tags: [parameters]} holds the document's parameters, the values
+    one changes to render it again. Each line \code{name = value} of it is an input: a number field for a number, a
+    tick box for \code{true} or \code{false}, a text field for a string.
+  \item \textbf{Callouts.} A callout, \code{::: \{.callout-note\}} to \code{:::}, is a quote with its title in bold:
+    the \code{title="..."} of the callout, its first heading, or its kind (Note, Tip, Warning...). The fences of other
+    divs, \code{::: \{.columns\}}, are left out, and their text kept.
+  \item \textbf{Other marks.} Shortcodes, \code{\{\{< pagebreak >\}\}}, and the attributes of headings,
+    \code{\#\# Sample \{\#sec-sample\}}, are left out; inline code \code{\textasciigrave{}\{julia\} n\textasciigrave{}} is \code{\textasciigrave{}n\textasciigrave{}}.
+  \item \textbf{Other languages.} Blocks in another language, \code{\textasciigrave{}\textasciigrave{}\textasciigrave{}\{python\}}, stay in the text, and the import
+    says how many; diagrams (\code{\{mermaid\}}, \code{\{dot\}}) and Observable JS (\code{\{ojs\}}) stay in the text as
+    well. A document with no block of Julia, in Python or R, is turned away.
+\end{itemize}
 
 \section{From a panel to a notebook: Open as Notebook}\label{sec:open}
 \ui{Open as Notebook}, with the notebook icon on the Julia Environment line of a Time Arrow panel whose steps have
@@ -478,6 +503,8 @@ package that needs a newer Julia does not install there.
   \item Notebooks in another language than Julia.
   \item In a Pluto notebook, disabled cells and PlutoUI's table of contents.
   \item In a Literate.jl script, the lines for Markdown or a script only, and the cells' metadata.
+  \item In a Quarto document, the options of its blocks, shortcodes and the attributes of headings; its blocks in
+    another language stay in the text.
 \end{itemize}
 
 \section{Where things are}\label{sec:where-things}
@@ -490,7 +517,7 @@ package that needs a newer Julia does not install there.
 Toolbar of a notebook\gt\ui{Open as Panel} & The panel of the notebook in the editor \\
 Toolbar of a notebook\gt\ui{Export}\gt\ui{Colab Notebook...} & The notebook saved for Colab \\
 \ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...} & The panel of a \file{.ipynb} file, a Pluto
-  notebook or a Literate.jl script \\
+  notebook, a Literate.jl script or a Quarto document \\
 \ui{Compose}\gt\ui{New Panels}\gt\ui{Open a Panel File...} & A panel from its TOML \\
 A Time Arrow panel's Julia Environment line\gt\ui{Open as Notebook} & The panel as a notebook \\
 \file{panels/<id>/<id>.toml} in the Pollis Cabinet & The TOML of a panel made from a notebook \\
