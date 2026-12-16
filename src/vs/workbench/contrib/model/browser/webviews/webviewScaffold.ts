@@ -102,9 +102,9 @@ const RUN_CODE_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidde
 /**
  * A bar on the right edge of the page, shown once the Julia Environment line has scrolled out of view, with an icon for
  * each of that line's features the page has: the Julia environment its code runs in, whose icon opens a pop-up with the
- * choices of the line and, while the Julia REPL runs elsewhere, its Restart; and Open as Notebook, which clicks the link
- * on the line, so that each style keeps its own script for it. Its grip moves it up and down the edge; a double-click on
- * the grip puts it back.
+ * choices of the line and, while the Julia REPL runs elsewhere, its Restart; then one for each link of the line, in its
+ * order (Open as Notebook, Open as Slides), which clicks that link, so that each page keeps its own script for it. Its
+ * grip moves it up and down the edge; a double-click on the grip puts it back.
  */
 function panelFloatBarHtml(): string {
 	const grip = localize('scaffold.floatBar.grip', "Drag to move. Double-click to reset the position.");
@@ -112,7 +112,6 @@ function panelFloatBarHtml(): string {
 	<div class="panel-float-bar" id="panel-float-bar" hidden>
 		<div class="panel-float-grip" id="panel-float-grip" title="${grip}"><svg viewBox="0 0 12 6" fill="currentColor" aria-hidden="true"><circle cx="2" cy="1" r="1"/><circle cx="6" cy="1" r="1"/><circle cx="10" cy="1" r="1"/><circle cx="2" cy="5" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="10" cy="5" r="1"/></svg></div>
 		<button class="panel-float-button" id="panel-float-environment" aria-haspopup="menu" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 1.5 5 8 8.5 14.5 5z"/><path d="M1.5 8 8 11.5 14.5 8"/><path d="M1.5 11 8 14.5 14.5 11"/></svg><span class="panel-float-badge" id="panel-float-badge"></span><span class="panel-float-dot" id="panel-float-dot" hidden></span></button>
-		<button class="panel-float-button" id="panel-float-notebook" hidden></button>
 	</div>
 	<div class="scaffold-dropdown panel-float-popup" id="panel-float-popup" role="menu" hidden></div>
 	<script>
@@ -122,22 +121,26 @@ function panelFloatBarHtml(): string {
 			var envButton = document.getElementById('panel-float-environment');
 			var badge = document.getElementById('panel-float-badge');
 			var dot = document.getElementById('panel-float-dot');
-			var notebookButton = document.getElementById('panel-float-notebook');
 			var popup = document.getElementById('panel-float-popup');
 			var line = document.getElementById('julia-environment-line');
-			var link = document.getElementById('open-as-notebook');
-			if (!bar || !grip || !envButton || !badge || !dot || !notebookButton || !popup || !line) { return; }
+			if (!bar || !grip || !envButton || !badge || !dot || !popup || !line) { return; }
 			// Only when it changes: the page watches the hidden attribute, which an assignment sets even to the same value
 			var setHidden = function(el, hidden) { if (el.hidden !== hidden) { el.hidden = hidden; } };
-			// Open as Notebook: the link's icon and tooltip, which say what the notebook holds in each style
-			if (link) {
+			// The links of the line, Open as Notebook and Open as Slides: each with its icon and tooltip, which say what it
+			// makes on this page
+			var links = Array.from(line.querySelectorAll('.panel-line-link')).map(function(link) {
+				var button = document.createElement('button');
+				button.className = 'panel-float-button';
+				button.hidden = true;
 				var icon = link.querySelector('svg');
-				if (icon) { notebookButton.appendChild(icon.cloneNode(true)); }
+				if (icon) { button.appendChild(icon.cloneNode(true)); }
 				var label = link.textContent.trim();
-				notebookButton.title = label + (link.title ? ': ' + link.title : '');
-				notebookButton.setAttribute('aria-label', label);
-				notebookButton.addEventListener('click', function() { link.click(); });
-			}
+				button.title = label + (link.title ? ': ' + link.title : '');
+				button.setAttribute('aria-label', label);
+				button.addEventListener('click', function() { link.click(); });
+				bar.appendChild(button);
+				return { link: link, button: button };
+			});
 			// The Julia environment, as the line's switch has it: its choices and the one chosen, and where the REPL runs
 			var env = null;
 			var envState = null;
@@ -240,8 +243,8 @@ function panelFloatBarHtml(): string {
 			var lineAbove = false;
 			var update = function() {
 				setHidden(envButton, !(env && env.choices && env.choices.length >= 2));
-				setHidden(notebookButton, !link || !!link.closest('[hidden]'));
-				var hidden = !lineAbove || (envButton.hidden && notebookButton.hidden);
+				links.forEach(function(entry) { setHidden(entry.button, !!entry.link.closest('[hidden]')); });
+				var hidden = !lineAbove || (envButton.hidden && links.every(function(entry) { return entry.button.hidden; }));
 				if (bar.hidden !== hidden) {
 					bar.hidden = hidden;
 					if (hidden) { closePopup(false); } else { place(); }
