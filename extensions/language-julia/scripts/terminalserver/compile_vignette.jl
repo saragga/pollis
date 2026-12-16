@@ -16,8 +16,10 @@
 # (document_source.jl, document_file): packages carry no PDF. The PDF names its source for Edit the LaTeX Source in the
 # PDF Viewer: a copy of the sources, NAME.source/ beside the PDF, or the user's own main file (document_source.jl). The sources are copied to a folder of their own first, LaTeX's working files beside
 # them. The environment is that of the documents of Help > Documentation, ~/.pollis/documents/julia/vX.Y, which gets
-# PollisTeX the first time; the user's environments are never touched. It writes a line of JSON on stdout as it goes:
-# {"status": "installing"} while it installs PollisTeX, then {"pdf"} once the PDF is ready, or {"error"}.
+# PollisTeX the first time, and a newer one when it is older than STYLES_VERSION; the user's environments are never
+# touched. Tectonic searches PollisTeX's styles after the vignette's folder, so \documentclass{pollis} finds them.
+# It writes a line of JSON on stdout as it goes: {"status": "installing"} while it installs PollisTeX, then {"pdf"}
+# once the PDF is ready, or {"error"}.
 import Pkg, Downloads
 include(joinpath(@__DIR__, "pollis_registry.jl"))
 include(joinpath(@__DIR__, "document_source.jl"))
@@ -28,6 +30,8 @@ const PDF = abspath(ARGS[3])
 const LABELS = get(ARGS, 4, "")
 const OWN = get(ARGS, 5, "") == "own"
 const ENVIRONMENT = joinpath(homedir(), ".pollis", "documents", "julia", "v$(VERSION.major).$(VERSION.minor)")
+# The first PollisTeX with the styles a vignette may name in \documentclass[style=NAME]{pollis}: an older one is updated
+const STYLES_VERSION = v"0.4.4"
 
 say(line) = (println(line); flush(stdout))
 json(text) = "\"" * escape_string(text) * "\""
@@ -68,12 +72,21 @@ end
 
 try
 	Pkg.activate(ENVIRONMENT; io = devnull)
-	if !any(info -> info.name == "PollisTeX" && info.is_direct_dep, values(Pkg.dependencies()))
+	installed = [info for info in values(Pkg.dependencies()) if info.name == "PollisTeX" && info.is_direct_dep]
+	if isempty(installed)
 		say("{\"status\":\"installing\"}")
 		add_pollis_registry(Pkg; io = devnull)
 		Pkg.add("PollisTeX"; io = devnull)
+	elseif only(installed).version < STYLES_VERSION
+		# A PollisTeX older than the styles that vignettes may name: \documentclass[style=NAME]{pollis}
+		say("{\"status\":\"installing\"}")
+		add_pollis_registry(Pkg; io = devnull)
+		Pkg.update("PollisTeX"; io = devnull)
 	end
-	tectonic = Base.invokelatest(Base.require(Main, :PollisTeX).tectonic)
+	PollisTeX = Base.require(Main, :PollisTeX)
+	tectonic = Base.invokelatest(PollisTeX.tectonic)
+	# The folder of PollisTeX's styles, searched after the vignette's own, as PollisTeX.compile does
+	styles = ["-Z", "search-path=$(Base.invokelatest(getproperty, PollisTeX, :STYLES))"]
 	mktempdir() do build
 		startswith(SOURCE, "https://") ? download_repository(SOURCE, build) : copy_installed(SOURCE, build)
 		main = joinpath(build, "$NAME.tex")
@@ -89,7 +102,7 @@ try
 		end
 		write(main, top * original)
 		log = joinpath(build, "$NAME.log")
-		if !success(pipeline(Cmd(`$tectonic --keep-logs --makefile-rules $NAME.deps $NAME.tex`; dir = build); stdout = devnull, stderr = devnull))
+		if !success(pipeline(Cmd(`$tectonic --keep-logs $styles --makefile-rules $NAME.deps $NAME.tex`; dir = build); stdout = devnull, stderr = devnull))
 			# LaTeX's own words on what went wrong, the last lines of its log that start with !
 			problems = isfile(log) ? filter(line -> startswith(line, "!"), readlines(log)) : String[]
 			error(isempty(problems) ? "Tectonic could not compile $NAME.tex" : last(problems))

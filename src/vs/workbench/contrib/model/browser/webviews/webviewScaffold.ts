@@ -1145,6 +1145,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.panel-line-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 28px; }
 		.panel-line-link svg { width: 14px; height: 14px; flex-shrink: 0; }
 		#julia-environment-choices:empty ~ .panel-line-link { margin-left: 0; }
+		#julia-environment-choices ~ .panel-line-link + .panel-line-link { margin-left: 20px; }
 		/* The bar on the right edge, once the Julia Environment line has scrolled out of view: its grip moves it up and down */
 		.panel-float-bar { position: fixed; right: 6px; top: 96px; z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 8px; background: var(--vscode-editorWidget-background); box-shadow: 0 2px 8px var(--vscode-widget-shadow); }
 		.panel-float-bar[hidden] { display: none; }

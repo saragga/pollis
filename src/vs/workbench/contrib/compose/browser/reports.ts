@@ -4,12 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { RunOnceScheduler } from '../../../../base/common/async.js';
+import { VSBuffer } from '../../../../base/common/buffer.js';
+import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { FileAccess } from '../../../../base/common/network.js';
 import { basename, basenameOrAuthority, dirname, extname, isEqual, joinPath } from '../../../../base/common/resources.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { URI } from '../../../../base/common/uri.js';
+import { hasKey } from '../../../../base/common/types.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
@@ -20,7 +23,10 @@ import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.
 import { FileChangeType, IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
+import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
@@ -31,9 +37,13 @@ import { ITextFileService } from '../../../services/textfile/common/textfiles.js
 import { debugIconStartForeground } from '../../debug/browser/debugColors.js';
 import { CUSTOM_COPY_KINDS, resolveCustomCopy } from '../../model/browser/common/customCopyFileSystem.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
+import { ITimeArrowDeck, MAKE_PANEL_SLIDES_COMMAND_ID } from '../../model/browser/handlers/timeArrowSlides.js';
 import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
+import { IAskPollisService } from '../common/askPollis.js';
+import { askModels } from './askPollisPage.js';
 import { EXPORT_COLAB_NOTEBOOK_COMMAND_ID } from './notebookPanels.js';
 import { skillFile, startAgent } from './pollisAgents.js';
+import { shortenDeck } from './slidesShorten.js';
 
 // Compose > Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or
 // as beamer slides, in reports/NAME of the open Pollis Cabinet, written by Pollis in its Julia REPL with
@@ -47,6 +57,12 @@ import { skillFile, startAgent } from './pollisAgents.js';
 // coding agent (its tier in Model Tasks and Routing, Light by default) that follows the polish-report
 // skill of the Pollis Agents plugin with notebook.md, the notebook as short Markdown, so it neither reads
 // the notebook's JSON nor runs it.
+//
+// Open as Slides, on a Time Arrow panel, gives its deck (the steps shown, with their code, the Next Steps, Learn More
+// and the references) to MAKE_PANEL_SLIDES_COMMAND_ID: the user chooses a style of PollisTeX and a citation style, the
+// deck is written to reports/PANEL/deck.json, and PollisReports.panel_slides writes slides.tex from it, again each
+// time, and compiles it. The text of the frames is as the panel has it, or shortened by the chat model of this
+// computer, frame by frame, each answer checked before it is used (slidesShorten.ts).
 
 export const EXPORT_NOTEBOOK_LATEX_COMMAND_ID = 'pollis.reports.notebookLatex';
 export const MAKE_NOTEBOOK_SLIDES_COMMAND_ID = 'pollis.reports.notebookSlides';
@@ -213,6 +229,174 @@ async function makeReport(accessor: ServicesAccessor, kind: IReportKind): Promis
 	}
 }
 
+/** A style of PollisTeX, or a citation style, as PollisTeX.styles() and PollisTeX.citations() list them. */
+interface ISlidesChoice extends IQuickPickItem {
+	readonly id: string;
+}
+
+/** The styles of PollisTeX's slides, which follow its four styles of documents, so that a deck can match its report. */
+const SLIDE_STYLES: readonly ISlidesChoice[] = [
+	{ id: 'pollis', label: localize('reports.stylePollis', "Pollis"), description: localize('reports.stylePollisDescription', "Source Sans Pro, titles in navy over an amber rule, the Pollis logo at the foot") },
+	{ id: 'tufte', label: localize('reports.styleTufte', "Tufte"), description: localize('reports.styleTufteDescription', "TeX Gyre Pagella, titles in italics, a wide margin on the right, one dark red") },
+	{ id: 'classic', label: localize('reports.styleClassic', "Classic"), description: localize('reports.styleClassicDescription', "Latin Modern, titles in bold over a thin rule, code between rules") },
+	{ id: 'discreet', label: localize('reports.styleDiscreet', "Discreet"), description: localize('reports.styleDiscreetDescription', "Libertinus, titles in Source Sans Pro Light, no rules, one muted blue") },
+];
+
+/** The citation styles of PollisTeX. */
+const CITATION_STYLES: readonly ISlidesChoice[] = [
+	{ id: 'pollis', label: localize('reports.citationsPollis', "Pollis") },
+	{ id: 'econometrica', label: localize('reports.citationsEconometrica', "Econometrica") },
+	{ id: 'jf', label: localize('reports.citationsJf', "The Journal of Finance") },
+	{ id: 'jfe', label: localize('reports.citationsJfe', "Journal of Financial Economics") },
+	{ id: 'aer', label: localize('reports.citationsAer', "American Economic Review") },
+	{ id: 'apa', label: localize('reports.citationsApa', "APA, 7th edition") },
+	{ id: 'chicago', label: localize('reports.citationsChicago', "Chicago, author-date") },
+	{ id: 'ieee', label: localize('reports.citationsIeee', "IEEE, numbered") },
+];
+
+const SLIDES_STYLE_KEY = 'pollis.reports.slidesStyle';
+const SLIDES_CITATIONS_KEY = 'pollis.reports.slidesCitations';
+const SLIDES_TEXT_KEY = 'pollis.reports.slidesText';
+
+/** The deck written before in `json`, if there is one: what the model shortened then is not sent to it again. */
+async function previousDeck(fileService: IFileService, json: URI): Promise<ITimeArrowDeck | undefined> {
+	try {
+		const deck = JSON.parse((await fileService.readFile(json)).value.toString());
+		return typeof deck === 'object' && deck !== null && Array.isArray(deck.steps) ? deck : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/** A choice of the text of the frames: the panel's, or a model's shorter one, the model's menu value in `id`. */
+interface ISlidesTextChoice extends ISlidesChoice {
+	/** The model's name, when it is a model's choice. */
+	readonly model?: string;
+}
+
+/**
+ * The text of the frames, chosen: the panel's whole text, or one shortened by a chat model, of this computer, of a
+ * cloud provider or of an endpoint, the models of Set Active Models; the choice is remembered for the next time.
+ */
+async function pickSlidesText(quickInputService: IQuickInputService, storageService: IStorageService, commandService: ICommandService, configurationService: IConfigurationService): Promise<ISlidesTextChoice | undefined> {
+	const models = await askModels(commandService, configurationService);
+	const shortened = (choice: { readonly value: string; readonly label: string; readonly detail?: string }): ISlidesTextChoice => ({ id: choice.value, label: choice.label, description: choice.detail, model: choice.label });
+	const items: (ISlidesTextChoice | IQuickPickSeparator)[] = [
+		{ id: 'full', label: localize('reports.textFull', "As the panel has it"), detail: localize('reports.textFullDetail', "Each step's whole text, over as many frames as it needs") },
+		{ type: 'separator', label: localize('reports.textShortened', "Shortened by a model, frame by frame, each text checked: one that fails a check stays whole") },
+		...models.local.map(shortened),
+		...(models.cloud.length ? [{ type: 'separator', label: localize('reports.textCloud', "Cloud models") } satisfies IQuickPickSeparator, ...models.cloud.map(shortened)] : []),
+		...(models.endpoints.length ? [{ type: 'separator', label: localize('reports.textEndpoints', "Endpoints") } satisfies IQuickPickSeparator, ...models.endpoints.map(shortened)] : []),
+	];
+	const last = storageService.get(SLIDES_TEXT_KEY, StorageScope.PROFILE);
+	const choices = items.filter((item): item is ISlidesTextChoice => item.type !== 'separator');
+	const picked = await quickInputService.pick(items, { placeHolder: localize('reports.pickText', "The text of the frames"), matchOnDescription: true, activeItem: choices.find(choice => choice.id === last) });
+	if (picked) {
+		storageService.store(SLIDES_TEXT_KEY, picked.id, StorageScope.PROFILE, StorageTarget.USER);
+	}
+	return picked;
+}
+
+/** A choice of `choices`, the one made last time at the top of the list; it is remembered for the next time. */
+async function pickSlidesChoice(quickInputService: IQuickInputService, storageService: IStorageService, key: string, choices: readonly ISlidesChoice[], placeHolder: string): Promise<string | undefined> {
+	const last = storageService.get(key, StorageScope.PROFILE);
+	const picked = await quickInputService.pick([...choices], { placeHolder, activeItem: choices.find(choice => choice.id === last) });
+	if (picked) {
+		storageService.store(key, picked.id, StorageScope.PROFILE, StorageTarget.USER);
+	}
+	return picked?.id;
+}
+
+/**
+ * Makes the slides of a Time Arrow panel from its deck, in the style and citation style the user chooses, with the
+ * panel's text or one shortened by the chat model the user chooses: deck.json in reports/PANEL of the Pollis Cabinet, then slides.tex written from it in the Julia REPL and compiled; the .tex
+ * opens in a tab and the PDF beside it.
+ */
+async function makePanelSlides(accessor: ServicesAccessor, deck: ITimeArrowDeck): Promise<void> {
+	const editorService = accessor.get(IEditorService);
+	const fileService = accessor.get(IFileService);
+	const contextService = accessor.get(IWorkspaceContextService);
+	const configurationService = accessor.get(IConfigurationService);
+	const notificationService = accessor.get(INotificationService);
+	const commandService = accessor.get(ICommandService);
+	const quickInputService = accessor.get(IQuickInputService);
+	const storageService = accessor.get(IStorageService);
+	const progressService = accessor.get(IProgressService);
+	const askPollisService = accessor.get(IAskPollisService);
+
+	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
+	if (!workspace) {
+		notificationService.prompt(Severity.Info, localize('reports.slidesNoCabinet', "Slides are written in the reports folder of a Pollis Cabinet: open one or make a new one first."), [
+			{ label: localize('reports.newCabinet', "Create a Pollis Cabinet..."), run: () => commandService.executeCommand(NEW_POLLIS_CABINET_COMMAND_ID) },
+		]);
+		return;
+	}
+	const style = await pickSlidesChoice(quickInputService, storageService, SLIDES_STYLE_KEY, SLIDE_STYLES, localize('reports.pickSlidesStyle', "The style of the slides"));
+	if (!style) {
+		return;
+	}
+	const citations = await pickSlidesChoice(quickInputService, storageService, SLIDES_CITATIONS_KEY, CITATION_STYLES, localize('reports.pickCitations', "The style of the citations and references"));
+	if (!citations) {
+		return;
+	}
+	const text = await pickSlidesText(quickInputService, storageService, commandService, configurationService);
+	if (!text) {
+		return;
+	}
+	// The panel's title as the folder's name, without the characters a file name cannot have
+	const name = deck.title.replace(/[\\/:*?"<>|]/g, '-').trim() || 'slides';
+	const folder = joinPath(await pollisCabinetFolder(fileService, workspace, 'reports'), name);
+	await fileService.createFolder(folder);
+	const json = joinPath(folder, 'deck.json');
+	let made = deck;
+	if (text.model !== undefined) {
+		const model = text.id;
+		const modelName = text.model;
+		const previous = await previousDeck(fileService, json);
+		const source = new CancellationTokenSource();
+		try {
+			const result = await progressService.withProgress({
+				location: ProgressLocation.Notification,
+				title: localize('reports.shortening', "Shortening the text of the slides with {0}", modelName),
+				cancellable: true,
+			}, progress => shortenDeck(askPollisService, model, deck, previous, (done, total) => progress.report({ message: localize('reports.shorteningProgress', "{0} of {1} texts", done, total) }), source.token), () => source.cancel());
+			if (!result) {
+				return;
+			}
+			if (hasKey(result, { error: true })) {
+				notificationService.error(localize('reports.shortenFailed', "{0} could not shorten the text of the slides: {1}", modelName, result.error));
+				return;
+			}
+			made = { ...result, shortenedWith: modelName };
+		} finally {
+			source.dispose();
+		}
+		const kept = made.steps.filter(step => step.kept !== undefined);
+		if (kept.length) {
+			const sent = made.steps.filter(step => step.full !== undefined).length;
+			notificationService.info(localize('reports.shortenKept', "{0} of the {1} texts {2} shortened failed a check and stay whole: {3}. slides.tex says which check each failed.", kept.length, sent, modelName, kept.map(step => step.label).join(', ')));
+		}
+	}
+	await fileService.writeFile(json, VSBuffer.fromString(JSON.stringify({ ...made, style, citations }, undefined, '\t')));
+	const tex = joinPath(folder, 'slides.tex');
+	const pdf = joinPath(folder, 'slides.pdf');
+
+	// The PDF opens the .tex and the PDF beside it, each time it is made again; a failed run shows its errors in the REPL
+	const disposables = watchPdf(fileService, pdf, async () => {
+		disposables.dispose();
+		await editorService.openEditor({ resource: tex, options: { pinned: true, preserveFocus: true, revealIfOpened: true } });
+		await showPdf(editorService, pdf);
+	});
+	disposables.add(new RunOnceScheduler(() => disposables.dispose(), EXPORT_TIMEOUT)).schedule();
+
+	// A PollisReports included before panel_slides was written is included again
+	const make = `PollisReports.panel_slides(${juliaPath(json)}, ${juliaPath(folder)}; library = ${juliaPath(FileAccess.asFileUri(LIBRARY))})`;
+	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) && isdefined(PollisReports, :panel_slides) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
+	if (!await sendToJuliaRepl(code, commandService)) {
+		disposables.dispose();
+	}
+}
+
 /** Starts the coding agent on the .tex in the active editor, and reloads the PDF each time it compiles it. */
 async function polishReport(accessor: ServicesAccessor, resource?: URI): Promise<void> {
 	const editorService = accessor.get(IEditorService);
@@ -324,6 +508,23 @@ registerAction2(class extends Action2 {
 	}
 	run(accessor: ServicesAccessor, resource?: URI): Promise<void> {
 		return polishReport(accessor, URI.isUri(resource) ? resource : undefined);
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: MAKE_PANEL_SLIDES_COMMAND_ID,
+			title: localize2('reports.panelSlides', "Make Slides from a Panel"),
+			category: localize2('reports.category', "Reports"),
+		});
+	}
+	run(accessor: ServicesAccessor, deck?: ITimeArrowDeck): Promise<void> {
+		// Open as Slides of a Time Arrow panel gives the deck
+		if (typeof deck !== 'object' || deck === null || typeof deck.title !== 'string' || !Array.isArray(deck.steps)) {
+			return Promise.resolve();
+		}
+		return makePanelSlides(accessor, deck);
 	}
 });
 

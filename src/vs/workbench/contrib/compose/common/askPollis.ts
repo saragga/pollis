@@ -1236,9 +1236,10 @@ export interface IAskPollisService {
 	 */
 	answer(turns: readonly IAskPollisTurn[], question: string, passages: readonly IAskPollisPassage[], onText: (text: string) => void, token: CancellationToken, answerWith?: string, attachments?: readonly IAskPollisAttachment[], collection?: string): Promise<IAskPollisAnswer>;
 	/**
-	 * Has the model `model` of this computer (a value of pollis.ask.chatModel: an `hf:` file of ~/.pollis/models, or a
-	 * path), started through the Julia extension, write the reply to `messages`, `onText` given the reply so far as it
-	 * comes: the translations of OCR Files and Snippets.
+	 * Has the model `model` write the reply to `messages`, `onText` given the reply so far as it comes: a cloud model (its
+	 * key from Secret Storage), a model of an endpoint, or a model of this computer (a value of pollis.ask.chatModel: an
+	 * `hf:` file of ~/.pollis/models, or a path, with or without the local prefix), started through the Julia extension.
+	 * The translations of OCR Files and Snippets, and the shortened text of the slides of a panel.
 	 */
 	converse(model: string, messages: readonly IAskPollisMessage[], onText: (text: string) => void, token: CancellationToken): Promise<IAskPollisAnswer>;
 	/** The tables and views of the DuckDB database at `path`, with their columns, as an attachment gives them; it is opened read-only and no view is run. */

@@ -532,6 +532,36 @@ export function openAsNotebookHtml(style: 'timeArrow' | 'classical' | 'minimal' 
 	return `<button class="link panel-line-link" id="open-as-notebook" title="${htmlEsc(tip)}">${NOTEBOOK_SVG}<span>${htmlEsc(label)}</span></button>`;
 }
 
+/** A screen on its stand, for slides. */
+const SLIDES_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2H15V3H14V10H2V3H1V2ZM3 3V9H13V3H3ZM7.5 10H8.5V12.25L10.85 14.01L10.25 14.81L8 13.13L5.75 14.81L5.15 14.01L7.5 12.25V10Z"/></svg>';
+
+/**
+ * Open as Slides, beside Open as Notebook on a Time Arrow panel: beamer slides of the steps shown, in a style of
+ * PollisTeX, written to the reports folder of the Pollis Cabinet.
+ */
+function openAsSlidesHtml(): string {
+	const label = localize('scaffold.timeArrow.openAsSlides', "Open as Slides");
+	const tip = localize('scaffold.timeArrow.openAsSlidesTip', "Beamer slides of the steps shown, in a style of PollisTeX: a slide for each step, its code as its box shows it, then the Next Steps, Learn More and the references");
+	return `<button class="link panel-line-link" id="open-as-slides" title="${htmlEsc(tip)}">${SLIDES_SVG}<span>${htmlEsc(label)}</span></button>`;
+}
+
+/**
+ * `slidesActions()`, in the script of a Time Arrow panel with Next Steps: the Next Steps the inputs offer, each by its
+ * group's id and its own, a card that opens another panel among them.
+ */
+function slidesActionsJs(data: IScaffoldPanelData): string {
+	const groups = (data.actionGroups ?? []).map(group => `['${jsEscape(group.id)}', ${actionsVar(group.id)}]`).join(', ');
+	return `
+		function slidesActions() {
+			var actions = [];
+			[${groups}].forEach(function(group) {
+				group[1].filter(actionShown).forEach(function(a) { actions.push({ group: group[0], id: a.id }); });
+			});
+			return actions;
+		}
+`;
+}
+
 /**
  * Build the HTML of a Time Arrow panel from its TOML data: introduction, table, numbered steps, and Next Steps when
  * it has action groups. The script of the steps is there only when they have inputs or code, or there are Next Steps.
@@ -551,13 +581,13 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
 		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps, { step: stepKey, substep: (step, substep) => substepKey(stepKey(step), substep) }, hasCode, !!data.timings) : ''),
-		...(hasStepCode ? { panelLinkHtml: openAsNotebookHtml() } : {}),
+		...(hasStepCode ? { panelLinkHtml: openAsNotebookHtml() + openAsSlidesHtml() } : {}),
 		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}), ...(step.badges?.length ? { headHtml: stepBadgesHtml(step) } : {}) })),
 		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
 		...(hasCode ? {
 			stepSetupJs,
 			inputsChangedJs: '\t\t\trefreshStepCode();\n\t\t\trefreshStepViews();\n',
-			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}\n${stepViewJs()}\n${connectionInputJs()}`,
+			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}\n${stepViewJs()}\n${connectionInputJs()}${hasNextSteps ? slidesActionsJs(data) : ''}`,
 		} : {}),
 		pageScriptJs: TIME_ARROW_JS + (data.flowchart ? stepsFlowchartJs : ''),
 	});

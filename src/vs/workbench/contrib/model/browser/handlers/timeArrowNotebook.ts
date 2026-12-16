@@ -25,14 +25,14 @@ export interface ITimeArrowShownStep {
 }
 
 /** A step or sub-step by the id of its pane: its number, as the page shows it, and whether it is a sub-step. */
-interface IPaneStep {
+export interface IPaneStep {
 	readonly step: IModelStep;
 	readonly label: string;
 	readonly substep: boolean;
 }
 
 /** The steps and sub-steps of the panel by the ids of their panes: step-1, step-2... and, of a sub-step, step-<step's id>-<its id>. */
-function paneSteps(steps: readonly IModelStep[]): Map<string, IPaneStep> {
+export function paneSteps(steps: readonly IModelStep[]): Map<string, IPaneStep> {
 	const panes = new Map<string, IPaneStep>();
 	steps.forEach((step, index) => {
 		panes.set(`step-${index + 1}`, { step, label: String(index + 1), substep: false });

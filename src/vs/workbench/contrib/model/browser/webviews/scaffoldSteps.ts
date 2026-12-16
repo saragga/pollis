@@ -545,24 +545,34 @@ export function stepCodeJs(): string {
 				if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); runAllSteps(); }
 			});
 		});
-		// Open as Notebook, on a Time Arrow panel: the steps and sub-steps the inputs leave on the page, in its order, each
-		// with its own code as its box shows it (the user's version where there is one), or none; a step closed counts, a
-		// sub-step of a route not chosen does not
+		// Open as Notebook and Open as Slides, on a Time Arrow panel: the steps and sub-steps the inputs leave on the page, in
+		// its order, each with its own code as its box shows it (the user's version where there is one), or none; a step
+		// closed counts, a sub-step of a route not chosen does not
+		var shownSteps = function() {
+			var onPage = stepBoxesOnPage();
+			var boxOf = function(boxes, pane) { return boxes.find(function(b) { return b.entry.own && b.root.closest('.step-pane') === pane; }); };
+			var panes = Array.from(document.querySelectorAll('.step-pane')).filter(function(pane) {
+				return !pane.closest('[hidden]') && (!boxOf(stepBoxes, pane) || !!boxOf(onPage, pane));
+			});
+			return panes.map(function(pane) {
+				var box = boxOf(onPage, pane);
+				return { pane: pane.id, code: box ? currentStepCode(box.entry) : null };
+			});
+		};
 		var notebookLink = document.getElementById('open-as-notebook');
 		if (notebookLink) {
 			notebookLink.addEventListener('click', function() {
-				var onPage = stepBoxesOnPage();
-				var boxOf = function(boxes, pane) { return boxes.find(function(b) { return b.entry.own && b.root.closest('.step-pane') === pane; }); };
-				var panes = Array.from(document.querySelectorAll('.step-pane')).filter(function(pane) {
-					return !pane.closest('[hidden]') && (!boxOf(stepBoxes, pane) || !!boxOf(onPage, pane));
-				});
 				// The value of each input, which the notebook writes as a Colab form field (#@param) on the line that reads it
 				var values = {};
 				document.querySelectorAll('[id^="in-"]').forEach(function(field) { values[field.id.slice(3)] = inputRaw(field.id.slice(3)); });
-				vscode.postMessage({ command: 'openAsNotebook', values: values, steps: panes.map(function(pane) {
-					var box = boxOf(onPage, pane);
-					return { pane: pane.id, code: box ? currentStepCode(box.entry) : null };
-				}) });
+				vscode.postMessage({ command: 'openAsNotebook', values: values, steps: shownSteps() });
+			});
+		}
+		// The slides have the Next Steps the inputs offer as well
+		var slidesLink = document.getElementById('open-as-slides');
+		if (slidesLink) {
+			slidesLink.addEventListener('click', function() {
+				vscode.postMessage({ command: 'openAsSlides', steps: shownSteps(), actions: typeof slidesActions === 'function' ? slidesActions() : [] });
 			});
 		}
 		// After the scaffold's own listener, which takes the user's versions into customSteps

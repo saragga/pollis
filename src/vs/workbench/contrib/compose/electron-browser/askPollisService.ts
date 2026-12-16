@@ -256,26 +256,9 @@ class AskPollisService extends Disposable implements IAskPollisService {
 	async answer(turns: readonly IAskPollisTurn[], question: string, passages: readonly IAskPollisPassage[], onText: (text: string) => void, token: CancellationToken, answerWith?: string, attachments?: readonly IAskPollisAttachment[], collection?: string): Promise<IAskPollisAnswer> {
 		const value = answerWith ?? this.configurationService.getValue<string>('pollis.ask.answerWith');
 		const cloud = askCloudModel(value);
-		const endpoint = endpointModel(value, modelEndpoints(this.configurationService));
-		let chat: Omit<IAskPollisChatRequest, 'id' | 'messages'>;
-		if (endpoint) {
-			// Its key, when it has one, only from Secret Storage, and only to its address
-			const key = await this.secretStorageService.get(endpointSecretKey(endpoint.endpoint.id));
-			chat = { provider: 'endpoint', url: endpoint.endpoint.url, model: endpoint.model, key: key || undefined };
-		} else if (cloud) {
-			// The key only from Secret Storage, and only to its provider's API
-			const provider = ASK_CLOUD_PROVIDERS[cloud.provider];
-			const key = await this.secretStorageService.get(provider.secretKey);
-			if (!key) {
-				return { model: cloud.label, noKey: provider };
-			}
-			chat = { provider: cloud.provider, url: provider.url, model: cloud.id, key };
-		} else {
-			const local = await this.localChat(answerWith?.startsWith(ASK_LOCAL_PREFIX) ? answerWith.slice(ASK_LOCAL_PREFIX.length) : this.configurationService.getValue<string>('pollis.ask.chatModel')?.trim() || ASK_CHAT_MODEL);
-			if (!hasKey(local, { url: true })) {
-				return local;
-			}
-			chat = local;
+		const chat = await this.chatOf(value, false);
+		if (!hasKey(chat, { url: true })) {
+			return chat;
 		}
 		// A model of this computer, or of an endpoint, which may not read them, is not sent images
 		const seen = (attached: readonly IAskPollisAttachment[] | undefined) => cloud ? attached : attached?.filter(attachment => attachment.kind !== 'image');
@@ -283,8 +266,33 @@ class AskPollisService extends Disposable implements IAskPollisService {
 	}
 
 	async converse(model: string, messages: readonly IAskPollisMessage[], onText: (text: string) => void, token: CancellationToken): Promise<IAskPollisAnswer> {
-		const local = await this.localChat(model);
-		return hasKey(local, { url: true }) ? this.stream(local, local.model, messages, onText, token) : local;
+		const chat = await this.chatOf(model, true);
+		return hasKey(chat, { url: true }) ? this.stream(chat, askCloudModel(model)?.label ?? chat.model, messages, onText, token) : chat;
+	}
+
+	/**
+	 * The chat of the model `value`: a cloud model, a model of an endpoint, or a model of this computer, with the local
+	 * prefix or, when `bareIsLocal`, without it; any other value, the model of pollis.ask.chatModel. Or why there is none.
+	 */
+	private async chatOf(value: string | undefined, bareIsLocal: boolean): Promise<Omit<IAskPollisChatRequest, 'id' | 'messages'> | IAskPollisAnswer> {
+		const cloud = askCloudModel(value);
+		const endpoint = endpointModel(value, modelEndpoints(this.configurationService));
+		if (endpoint) {
+			// Its key, when it has one, only from Secret Storage, and only to its address
+			const key = await this.secretStorageService.get(endpointSecretKey(endpoint.endpoint.id));
+			return { provider: 'endpoint', url: endpoint.endpoint.url, model: endpoint.model, key: key || undefined };
+		}
+		if (cloud) {
+			// The key only from Secret Storage, and only to its provider's API
+			const provider = ASK_CLOUD_PROVIDERS[cloud.provider];
+			const key = await this.secretStorageService.get(provider.secretKey);
+			if (!key) {
+				return { model: cloud.label, noKey: provider };
+			}
+			return { provider: cloud.provider, url: provider.url, model: cloud.id, key };
+		}
+		const local = value?.startsWith(ASK_LOCAL_PREFIX) ? value.slice(ASK_LOCAL_PREFIX.length) : bareIsLocal ? value?.trim() : undefined;
+		return this.localChat(local || this.configurationService.getValue<string>('pollis.ask.chatModel')?.trim() || ASK_CHAT_MODEL);
 	}
 
 	/** The chat of the model `model` of this computer, in a llama-server the Julia extension starts; or why it did not start. */

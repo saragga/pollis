@@ -48,6 +48,7 @@ import { juliaString } from '../../../databases/common/databaseDrivers.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 import { ITimeArrowShownStep, timeArrowNotebookCells } from './timeArrowNotebook.js';
+import { ITimeArrowShownAction, MAKE_PANEL_SLIDES_COMMAND_ID, timeArrowSlidesDeck } from './timeArrowSlides.js';
 import { classicalNotebookCells, IClassicalShownAction } from './classicalNotebook.js';
 import { IMinimalShownRow, minimalNotebookCells } from './minimalNotebook.js';
 
@@ -110,6 +111,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'chooseJuliaEnvironment'; value: string }
 	| { command: 'restartJuliaEnvironment' }
 	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[]; values?: Record<string, string> }
+	| { command: 'openAsSlides'; steps: ITimeArrowShownStep[]; actions?: ITimeArrowShownAction[] }
 	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string> }
 	| { command: 'openMinimalAsNotebook'; rows?: IMinimalShownRow[]; actions?: IClassicalShownAction[]; values?: Record<string, string> }
 	| StepFilesMessage;
@@ -374,6 +376,13 @@ export function registerScaffoldWebviewHandlers(
 				// The inputs' values, as the page has them
 				const values = new Map(Object.entries(typeof msg.values === 'object' && msg.values !== null ? msg.values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
 				await openCellsInJuliaNotebook(timeArrowNotebookCells(panelTitle, data, shown, packageCheck, values), notebookEditorModelResolverService, editorService, notebookKernelService);
+				break;
+			}
+			case 'openAsSlides': {
+				// Open as Slides of a Time Arrow panel: the steps the page shows, each with its code as its box shows it, and the Next Steps it offers
+				const shown = (Array.isArray(msg.steps) ? msg.steps : []).filter(step => typeof step?.pane === 'string' && (step.code === null || typeof step.code === 'string'));
+				const actions = (Array.isArray(msg.actions) ? msg.actions : []).filter(action => typeof action?.group === 'string' && typeof action.id === 'string');
+				await commandService.executeCommand(MAKE_PANEL_SLIDES_COMMAND_ID, timeArrowSlidesDeck(panelTitle, data, shown, actions));
 				break;
 			}
 			case 'openClassicalAsNotebook': {
