@@ -163,6 +163,19 @@ function checkboxInputHtml(input: IModelInput, tooltip: string): string {
 			</div>`;
 }
 
+/**
+ * A `slider` input, with its value beside it, or a `number` input, a field of numbers, each from `min` to `max` by
+ * `increment`, its default in it.
+ */
+function numberInputHtml(input: IModelInput): string {
+	const bounds = `${input.min !== undefined ? ` min="${input.min}"` : ''}${input.max !== undefined ? ` max="${input.max}"` : ''}${input.increment !== undefined ? ` step="${input.increment}"` : ' step="any"'}`;
+	const value = htmlEsc(input.default ?? '');
+	if (input.kind === 'number') {
+		return `<input type="number" id="in-${input.id}" class="form-input number-input"${bounds} value="${value}" data-default="${value}">`;
+	}
+	return `<div class="slider-input"><input type="range" id="in-${input.id}"${bounds} value="${value}" data-default="${value}"><output class="slider-value" for="in-${input.id}">${value}</output></div>`;
+}
+
 /** The ids of the inputs that `radio` inputs show beside one of their choices. */
 function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
 	return new Set(inputs.flatMap(input => input.kind === 'radio' ? (input.options ?? []).flatMap(o => o.input ? [o.input] : []) : []));
@@ -190,6 +203,8 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		? `<select id="in-${input.id}" class="form-input">\n${(input.options ?? []).map(o => `\t\t\t\t\t<option value="${htmlEsc(o.value)}"${modelsAttr(o.models, o.when)}${defaultForAttr(o)}${o.disabled ? ' data-disabled disabled' : ''}${o.value === input.default && !o.disabled ? ' selected' : ''}>${htmlEsc(o.label)}</option>`).join('\n')}\n\t\t\t\t</select>`
 		: input.kind === 'radio'
 		? radioGroupHtml(input, inputs, previewBeside)
+		: input.kind === 'slider' || input.kind === 'number'
+		? numberInputHtml(input)
 		: isConnectionInput(input)
 		? connectionInputHtml(input)
 		: `<input type="text" id="in-${input.id}" class="form-input" spellcheck="false" placeholder="${htmlEsc(input.placeholder ?? input.default ?? '')}" data-default="${htmlEsc(input.default ?? '')}"${input.remember ? ' data-remember' : ''}>`;
@@ -273,8 +288,6 @@ const TIME_ARROW_CSS = `${compareCss}
 		.step-pane h4 { font-size: 13px; font-weight: 600; margin: 14px 0 4px 0; }
 		.step-pane ul { margin: 0; padding-left: 20px; }
 		.step-pane li { margin: 3px 0; line-height: 1.45; }
-		/* Open as Notebook, above the steps, at the right */
-		.steps-notebook { margin: 0 0 8px 0; text-align: right; font-size: 12px; }
 		/* A sub-step inside its step's pane: a smaller title, its number (2.1) on the yellow of the steps */
 		.substep-pane { margin: 14px 0 0 0; }
 		.substep-pane > .step-head .section-toggle { font-size: 14px; }
@@ -483,11 +496,14 @@ function buildStepCodeJs(steps: readonly IModelStep[]): string {
 	return `\t\tvar STEP_CODE = [\n${stepCodeEntries(steps).join(',\n')}\n\t\t];`;
 }
 
-/** Open as Notebook, above the steps of a Time Arrow panel whose steps have code: a Jupyter notebook of the steps shown. */
+/** The codicon notebook, as VS Code shows notebooks. */
+const NOTEBOOK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.75 3C4.33579 3 4 3.33579 4 3.75V5.25C4 5.66421 4.33579 6 4.75 6H10.25C10.6642 6 11 5.66421 11 5.25V3.75C11 3.33579 10.6642 3 10.25 3H4.75ZM5 5V4H10V5H5ZM2 2.75C2 1.7835 2.7835 1 3.75 1H11.25C12.2165 1 13 1.7835 13 2.75V13.25C13 14.2165 12.2165 15 11.25 15H3.75C2.7835 15 2 14.2165 2 13.25V2.75ZM3.75 2C3.33579 2 3 2.33579 3 2.75V13.25C3 13.6642 3.33579 14 3.75 14H11.25C11.6642 14 12 13.6642 12 13.25V2.75C12 2.33579 11.6642 2 11.25 2H3.75ZM14.625 4H14V6H14.625C14.8321 6 15 5.83211 15 5.625V4.375C15 4.16789 14.8321 4 14.625 4ZM14 7H14.625C14.8321 7 15 7.16789 15 7.375V8.625C15 8.83211 14.8321 9 14.625 9H14V7ZM14.625 10H14V12H14.625C14.8321 12 15 11.8321 15 11.625V10.375C15 10.1679 14.8321 10 14.625 10Z"/></svg>';
+
+/** Open as Notebook, on the Julia Environment line of a Time Arrow panel whose steps have code: a Jupyter notebook of the steps shown. */
 function openAsNotebookHtml(): string {
 	const label = localize('scaffold.timeArrow.openAsNotebook', "Open as Notebook");
 	const tip = localize('scaffold.timeArrow.openAsNotebookTip', "A Jupyter notebook of the steps shown: the text of each step, then its code as its box shows it, with the inputs chosen");
-	return `<p class="steps-notebook"><button class="link" id="open-as-notebook" title="${htmlEsc(tip)}">${htmlEsc(label)}</button></p>`;
+	return `<button class="link panel-line-link" id="open-as-notebook" title="${htmlEsc(tip)}">${NOTEBOOK_SVG}<span>${htmlEsc(label)}</span></button>`;
 }
 
 /**
@@ -508,7 +524,8 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		introHtml: namesLabelHtml(data.intro ?? ''),
-		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps, { step: stepKey, substep: (step, substep) => substepKey(stepKey(step), substep) }, hasCode, !!data.timings) : '') + (hasStepCode ? openAsNotebookHtml() : ''),
+		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps, { step: stepKey, substep: (step, substep) => substepKey(stepKey(step), substep) }, hasCode, !!data.timings) : ''),
+		...(hasStepCode ? { panelLinkHtml: openAsNotebookHtml() } : {}),
 		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}), ...(step.badges?.length ? { headHtml: stepBadgesHtml(step) } : {}) })),
 		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
 		...(hasCode ? {

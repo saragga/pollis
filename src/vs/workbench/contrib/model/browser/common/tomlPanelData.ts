@@ -529,7 +529,7 @@ function asName(value: unknown): string {
 /** The `[[steps.inputs]]` of a step, those without a name left out. */
 function stepInputs(value: unknown): IModelInput[] {
 	return asTables(value).filter(input => asName(input.id)).map(input => {
-		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
+		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'slider' || input.kind === 'number' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
 		const initial = ['string', 'number', 'boolean'].includes(typeof input.default) ? String(input.default) : undefined;
 		return {
 			id: asName(input.id),
@@ -548,6 +548,8 @@ function stepInputs(value: unknown): IModelInput[] {
 					...(kind === 'radio' && option.citeAsLabel === true ? { citeAsLabel: true } : {}),
 				})),
 			} : {}),
+			// A slider's or a number field's least and greatest values and increment
+			...(kind === 'slider' || kind === 'number' ? inputBounds(input) : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
 			...(input.newRow === true ? { newRow: true } : {}),
 			...(input.separator === true ? { separator: true } : {}),
@@ -579,6 +581,16 @@ function stepInputs(value: unknown): IModelInput[] {
 			...(input.remember === true ? { remember: true } : {}),
 		};
 	});
+}
+
+/** The `min`, `max` and `increment` of a slider or a number field that are numbers; a slider without them goes from 0 to 100 by 1. */
+function inputBounds(input: TomlValue): Pick<IModelInput, 'min' | 'max' | 'increment'> {
+	const number = (value: unknown) => typeof value === 'number' ? value : typeof value === 'string' && value.trim() && Number.isFinite(Number(value)) ? Number(value) : undefined;
+	const slider = input.kind === 'slider';
+	const min = number(input.min) ?? (slider ? 0 : undefined);
+	const max = number(input.max) ?? (slider ? 100 : undefined);
+	const increment = number(input.increment) ?? (slider ? 1 : undefined);
+	return { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}), ...(increment !== undefined && increment > 0 ? { increment } : {}) };
 }
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */

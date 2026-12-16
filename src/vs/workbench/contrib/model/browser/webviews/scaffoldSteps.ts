@@ -556,7 +556,10 @@ export function stepCodeJs(): string {
 				var panes = Array.from(document.querySelectorAll('.step-pane')).filter(function(pane) {
 					return !pane.closest('[hidden]') && (!boxOf(stepBoxes, pane) || !!boxOf(onPage, pane));
 				});
-				vscode.postMessage({ command: 'openAsNotebook', steps: panes.map(function(pane) {
+				// The value of each input, which the notebook writes as a Colab form field (#@param) on the line that reads it
+				var values = {};
+				document.querySelectorAll('[id^="in-"]').forEach(function(field) { values[field.id.slice(3)] = inputRaw(field.id.slice(3)); });
+				vscode.postMessage({ command: 'openAsNotebook', values: values, steps: panes.map(function(pane) {
 					var box = boxOf(onPage, pane);
 					return { pane: pane.id, code: box ? currentStepCode(box.entry) : null };
 				}) });

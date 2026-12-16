@@ -208,8 +208,12 @@ export interface IModelInput {
 	readonly id: string;
 	readonly label: string;
 	readonly tooltip?: string;
-	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. `checkbox` is a tick box with its label beside it, whose value is `yes` when ticked and `no` when not; `default` is `yes` or `no`. */
-	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio' | 'checkbox' | 'library' | 'table' | 'columns' | 'column';
+	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. `checkbox` is a tick box with its label beside it, whose value is `yes` when ticked and `no` when not; `default` is `yes` or `no`. `slider` is a slider with its value beside it, `number` a field of numbers, each from `min` to `max` by `increment`. */
+	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio' | 'checkbox' | 'slider' | 'number' | 'library' | 'table' | 'columns' | 'column';
+	/** Of a `slider` or `number` input (a slider with its value beside it, or a number field): its least and greatest values and its increment. */
+	readonly min?: number;
+	readonly max?: number;
+	readonly increment?: number;
 	/**
 	 * Of a `library` input: the name of the connection of the Databases view whose libraries (schemas) are its choices,
 	 * as the code of a step shows it (`PollisDB.show(con; name = "WRDS")`). A `table` input's choices are the tables of

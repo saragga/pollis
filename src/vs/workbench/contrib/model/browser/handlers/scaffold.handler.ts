@@ -106,7 +106,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'saveTimings'; times: unknown; run: string }
 	| { command: 'chooseJuliaEnvironment'; value: string }
 	| { command: 'restartJuliaEnvironment' }
-	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[] }
+	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[]; values?: Record<string, string> }
 	| StepFilesMessage;
 
 /** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
@@ -350,7 +350,9 @@ export function registerScaffoldWebviewHandlers(
 				const shown = (Array.isArray(msg.steps) ? msg.steps : []).filter(step => typeof step?.pane === 'string' && (step.code === null || typeof step.code === 'string'));
 				const allCode = shown.map(step => step.code ?? '').join('\n');
 				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', allCode);
-				await openCellsInJuliaNotebook(timeArrowNotebookCells(panelTitle, data, shown, packageCheck), notebookEditorModelResolverService, editorService, notebookKernelService);
+				// The inputs' values, as the page has them
+				const values = new Map(Object.entries(typeof msg.values === 'object' && msg.values !== null ? msg.values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+				await openCellsInJuliaNotebook(timeArrowNotebookCells(panelTitle, data, shown, packageCheck, values), notebookEditorModelResolverService, editorService, notebookKernelService);
 				break;
 			}
 			case 'colorize':

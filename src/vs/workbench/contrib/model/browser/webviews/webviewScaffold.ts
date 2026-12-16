@@ -363,6 +363,11 @@ export interface WebviewParts {
 	readonly steps?: readonly IScaffoldStep[];
 	/** Time Arrow: what goes between the introduction and the first step, such as a table that the steps follow. */
 	readonly beforeStepsHtml?: string;
+	/**
+	 * A link for the whole panel on the Julia Environment line, after its switch, or alone on that line when the panel has
+	 * no switch: Open as Notebook of a Time Arrow panel.
+	 */
+	readonly panelLinkHtml?: string;
 	/** Minimal: anything, in place of Example Code. */
 	readonly bodyHtml?: string;
 	/** Time Arrow and Minimal: the page's own script, after the scaffold's, whose names are kept out of its way; `vscode` is set. */
@@ -926,6 +931,10 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.julia-env-switch { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; }
 		.julia-env-label { margin: 0; padding: 0; border: none; background: none; font: inherit; white-space: nowrap; color: var(--vscode-descriptionForeground); cursor: pointer; }
 		.julia-env-label:hover, .julia-env-label.on { color: var(--vscode-foreground); }
+		/* A link for the whole panel after the switch, with its icon; at the start of the line when the panel has no switch */
+		.panel-line-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 28px; }
+		.panel-line-link svg { width: 14px; height: 14px; flex-shrink: 0; }
+		#julia-environment-choices:empty ~ .panel-line-link { margin-left: 0; }
 		.julia-env-label.on { cursor: default; }
 		.julia-env-label:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
 		.julia-env-label.above, .julia-env-label.below { position: absolute; transform: translateX(-50%); }
@@ -1114,6 +1123,11 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		/* A tick box: the box, then its label, on one line */
 		.scaffold-input.checkbox-input .checkbox-option { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; cursor: pointer; }
 		.checkbox-option input { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		/* A slider with its value beside it, and a field of numbers */
+		.slider-input { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+		.slider-input input[type=range] { flex: 1; min-width: 120px; margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		.slider-value { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+		.form-input.number-input { max-width: 140px; }
 		/* The work that introduced what a choice names, after its label, in the grey of hints; its link opens it */
 		.citation { color: var(--vscode-descriptionForeground); font-size: 12px; }
 		.hint .citation { font-size: inherit; }
@@ -1162,7 +1176,7 @@ ${parts.extraCss ?? ''}${noExampleCode ? `		${stepsCss}
 				<h1>${parts.title}</h1>
 				<div class="powered-by"${parts.omitPoweredBy ? ' style="display: none;"' : ''}>Powered by:&nbsp;<span id="package-links"></span><span class="package-status" id="package-status"></span></div>
 				<div class="credentials" id="credentials-line" hidden>Credentials:&nbsp;<span id="api-key-status"></span></div>
-				<div class="credentials julia-environment" id="julia-environment-line" hidden><span id="julia-environment-label"></span><span id="julia-environment-choices"></span><span class="julia-env-state" id="julia-environment-state" hidden></span></div>
+				<div class="credentials julia-environment" id="julia-environment-line"${parts.panelLinkHtml ? '' : ' hidden'}><span id="julia-environment-label"></span><span id="julia-environment-choices"></span><span class="julia-env-state" id="julia-environment-state" hidden></span>${parts.panelLinkHtml ?? ''}</div>
 			</div>
 			${panelAskHtml()}
 		</div>
@@ -1332,6 +1346,9 @@ ${parts.headScriptJs ?? ''}
 				if (relative === null) { return all; }
 				return relative ? 'joinpath(ENV["POLLIS_CABINET"], "' + relative.replace(/[\\\\"$]/g, '\\\\$&') + '")' : 'ENV["POLLIS_CABINET"]';
 			});
+			// A value that is a whole Julia string, "{{id}}", has its backslashes, quotes and dollar signs escaped, so that
+			// it stays a string whatever is typed; raw"..." and """...""" strings are left as they are
+			s = s.replace(/(^|[^\\w"])"[{][{]([\\w-]+)[}][}]"(?!")/g, function(_, before, id) { return before + '"' + inputRaw(id).replace(/[\\\\"$]/g, '\\\\$&') + '"'; });
 			// A multi-line value (a textarea) becomes one code line per line.
 			return s.replace(/[{][{]([\\w-]+)[}][}]/g, function(_, id) { return inputRaw(id); }).split('\\n').map(function(l) { return l ? line(esc(l)) : blank(); }).join('');
 		}
@@ -1382,6 +1399,10 @@ ${parts.headScriptJs ?? ''}
 			// A tick box mirrors its hidden select
 			document.querySelectorAll('.checkbox-input').forEach(function(group) {
 				group.querySelector('input[type=checkbox]').checked = group.querySelector('select').value === 'yes';
+			});
+			// A slider shows its value beside it
+			document.querySelectorAll('.slider-input').forEach(function(group) {
+				group.querySelector('output').textContent = group.querySelector('input').value;
 			});
 			// Second-level tabs mirror their hidden select: the available choices, and the chosen one
 			document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {

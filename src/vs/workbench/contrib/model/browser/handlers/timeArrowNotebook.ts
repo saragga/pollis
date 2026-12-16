@@ -8,7 +8,8 @@
 // user's own version where there is one; the panel's title and introduction first, its references last.
 
 import { localize } from '../../../../../nls.js';
-import { IModelStep, IScaffoldPanelData } from '../common/model.types.js';
+import { IModelInput, IModelStep, IScaffoldPanelData } from '../common/model.types.js';
+import { panelSteps } from '../common/tomlPanelData.js';
 import { substepNumbers } from '../webviews/stepsFlowchart.js';
 
 /** A cell of the notebook. */
@@ -74,6 +75,76 @@ function stepText(step: IModelStep): string {
 	return parts.join('\n\n');
 }
 
+/** A value as a Julia string, in double quotes, its backslashes, quotes and dollar signs escaped. */
+function quoted(value: string): string {
+	return `"${value.replace(/[\\"$]/g, '\\$&')}"`;
+}
+
+/**
+ * The Colab form field (`#@param`) of an input whose value a line gives a variable as it is (`raw`) or in quotes
+ * (`string`): a slider, an integer or a number, a list of choices, a tick box, a string or a raw value; none for a text
+ * area, or for an input whose value is not one line.
+ */
+function formField(input: IModelInput, form: 'raw' | 'string' | 'boolean'): string | undefined {
+	if (form === 'boolean') {
+		return input.kind === 'checkbox' ? '{type:"boolean"}' : undefined;
+	}
+	switch (input.kind) {
+		case 'slider':
+			return `{type:"slider", min:${input.min ?? 0}, max:${input.max ?? 100}, step:${input.increment ?? 1}}`;
+		case 'number':
+			return input.increment !== undefined && Number.isInteger(input.increment) && Number.isInteger(input.min ?? 0) ? '{type:"integer"}' : '{type:"number"}';
+		case 'select':
+		case 'radio':
+		case 'tabs': {
+			const values = (input.options ?? []).filter(option => !option.disabled).map(option => form === 'string' ? quoted(option.value) : option.value);
+			return values.length ? `[${values.join(', ')}]` : undefined;
+		}
+		case undefined:
+		case 'text':
+			return form === 'string' ? '{type:"string"}' : '{type:"raw"}';
+		default:
+			return undefined;
+	}
+}
+
+/**
+ * The code of a step with the inputs' Colab form fields: each line of its TOML code that gives a variable an input's
+ * value and nothing else (`n = {{n}}`, `name = "{{name}}"`, or the two lines of a tick box, `{{?ok=yes}}ok = true` and
+ * `{{?ok=no}}ok = false`) is found in the code as the page shows it, with the value chosen, and the input's
+ * `#@param` is written after it, so that Import a Notebook as a Panel makes the input again. A line the user has
+ * changed is left as it is.
+ */
+function withFormFields(template: string, code: string, inputs: ReadonlyMap<string, IModelInput>, values: ReadonlyMap<string, string>): string {
+	const lines = code.split('\n');
+	const marked = new Set<number>();
+	const mark = (expected: string, field: string | undefined) => {
+		const index = lines.findIndex((line, at) => !marked.has(at) && line.trimEnd() === expected);
+		if (index >= 0 && field) {
+			lines[index] = `${expected} #@param ${field}`;
+			marked.add(index);
+		}
+	};
+	for (const line of template.split('\n')) {
+		const assigned = /^(?<indent>\s*)(?<name>[A-Za-z_]\w*) = (?<open>"?)\{\{(?<id>[\w-]+)\}\}(?<close>"?)\s*$/.exec(line);
+		const ticked = /^\{\{\?(?<id>[\w-]+)=yes\}\}(?<indent>\s*)(?<name>[A-Za-z_]\w*) = true\s*$/.exec(line);
+		const found = assigned?.groups ?? ticked?.groups;
+		const input = found && inputs.get(found.id);
+		const value = found && values.get(found.id);
+		if (!found || !input || value === undefined || value.includes('\n')) {
+			continue;
+		}
+		if (ticked) {
+			mark(`${found.indent}${found.name} = ${value === 'yes'}`, formField(input, 'boolean'));
+		} else if (found.open === found.close) {
+			const form = found.open ? 'string' : 'raw';
+			// In quotes, the value as the panel writes it, its backslashes, quotes and dollar signs escaped
+			mark(`${found.indent}${found.name} = ${form === 'string' ? quoted(value) : value}`, formField(input, form));
+		}
+	}
+	return lines.join('\n');
+}
+
 /** The panel's references as a Markdown list, under their heading, or nothing when it has none. */
 function referencesText(data: IScaffoldPanelData): string {
 	const items = data.references.flatMap(reference => {
@@ -89,13 +160,13 @@ function referencesText(data: IScaffoldPanelData): string {
 
 /**
  * The cells of the notebook of the Time Arrow panel `title`: its introduction, `packageCheck` (the code that installs
- * the panel's packages, or empty), the steps and sub-steps `shown` in the page's order, each with its code, then its
- * references. The heading of a part of the steps comes before its first step shown.
+ * the panel's packages, or empty), the steps and sub-steps `shown` in the page's order, each with its code, the
+ * inputs' Colab form fields written on the lines that read their `values`, then its references. The heading of a part of the steps comes before its first step shown.
  */
-export function timeArrowNotebookCells(title: string, data: IScaffoldPanelData, shown: readonly ITimeArrowShownStep[], packageCheck: string): INotebookCellText[] {
+export function timeArrowNotebookCells(title: string, data: IScaffoldPanelData, shown: readonly ITimeArrowShownStep[], packageCheck: string, values: ReadonlyMap<string, string> = new Map()): INotebookCellText[] {
 	const steps = data.steps ?? [];
 	const panes = paneSteps(steps);
-	const hasParts = steps.some(step => step.part);
+	const inputs = new Map(panelSteps(data).flatMap(step => step.inputs).map(input => [input.id, input]));
 	const cells: INotebookCellText[] = [{ kind: 'markdown', source: data.intro ? `# ${title}\n\n${data.intro}` : `# ${title}` }];
 	if (packageCheck.trim()) {
 		cells.push({ kind: 'code', source: packageCheck.trim() });
@@ -106,13 +177,13 @@ export function timeArrowNotebookCells(title: string, data: IScaffoldPanelData, 
 			continue;
 		}
 		const { step, label, substep } = found;
-		const level = (hasParts ? 3 : 2) + (substep ? 1 : 0);
-		const heading = `${'#'.repeat(level)} ${localize('timeArrowNotebook.step', "Step {0}: {1}", label, step.title)}`;
-		const part = !substep && step.part ? `## ${step.part}\n\n` : '';
+		// As Import a Notebook as a Panel reads them: a part at the title's level, a step one below, a sub-step two below
+		const heading = `${substep ? '###' : '##'} ${localize('timeArrowNotebook.step', "Step {0}: {1}", label, step.title)}`;
+		const part = !substep && step.part ? `# ${step.part}\n\n` : '';
 		const text = stepText(step);
 		cells.push({ kind: 'markdown', source: `${part}${heading}${text ? `\n\n${text}` : ''}` });
 		if (code?.trim()) {
-			cells.push({ kind: 'code', source: code.trim() });
+			cells.push({ kind: 'code', source: withFormFields(step.code, code, inputs, values).trim() });
 		}
 	}
 	const references = referencesText(data);
