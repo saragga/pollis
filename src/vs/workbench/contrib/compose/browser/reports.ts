@@ -46,9 +46,10 @@ import { skillFile, startAgent } from './pollisAgents.js';
 import { shortenDeck } from './slidesShorten.js';
 
 // Compose > Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or
-// as beamer slides, in reports/NAME of the open Pollis Cabinet, written by Pollis in its Julia REPL with
+// as slides, in reports/NAME of the open Pollis Cabinet, written by Pollis in its Julia REPL with
 // no coding agent (media/reports/reports.jl). It runs the notebook, saves each cell's printed output and
-// figure, and writes a draft .tex of the markdown cells with them; when the workflow has a LaTeX template
+// figure, and writes a draft .tex of the markdown cells with them, in the style and citation style of
+// PollisTeX the user chooses (\documentclass{pollis}, or {pollisslides} for slides); when the workflow has a LaTeX template
 // (a latex/ folder beside the notebook, or beside the shipped workflow), it copies the template instead
 // and runs its make.jl for the figures and tables. A .tex already in the folder is kept, so exporting
 // again refreshes the numbers and keeps the user's edits. PollisTeX.jl (Tectonic) compiles it; the .tex
@@ -61,8 +62,8 @@ import { shortenDeck } from './slidesShorten.js';
 // Open as Slides, on a Time Arrow panel, gives its deck (the steps shown, with their code, the Next Steps, Learn More
 // and the references) to MAKE_PANEL_SLIDES_COMMAND_ID: the user chooses a style of PollisTeX and a citation style, the
 // deck is written to reports/PANEL/deck.json, and PollisReports.panel_slides writes slides.tex from it, again each
-// time, and compiles it. The text of the frames is as the panel has it, or shortened by the chat model of this
-// computer, frame by frame, each answer checked before it is used (slidesShorten.ts).
+// time, and compiles it. The text of the frames is as the panel has it, or shortened by the chat model the user
+// chooses, frame by frame, each answer checked before it is used (slidesShorten.ts).
 
 export const EXPORT_NOTEBOOK_LATEX_COMMAND_ID = 'pollis.reports.notebookLatex';
 export const MAKE_NOTEBOOK_SLIDES_COMMAND_ID = 'pollis.reports.notebookSlides';
@@ -108,7 +109,7 @@ function juliaPath(resource: URI): string {
 	return `raw"${resource.fsPath.replace(/"/g, '\\"')}"`;
 }
 
-/** The two kinds of document: a LaTeX article or beamer slides. */
+/** The two kinds of document: a report (\documentclass{pollis}) or slides ({pollisslides}). */
 interface IReportKind {
 	/** The document's file name, without `.tex`. */
 	readonly file: string;
@@ -193,6 +194,8 @@ async function makeReport(accessor: ServicesAccessor, kind: IReportKind): Promis
 	const configurationService = accessor.get(IConfigurationService);
 	const notificationService = accessor.get(INotificationService);
 	const commandService = accessor.get(ICommandService);
+	const quickInputService = accessor.get(IQuickInputService);
+	const storageService = accessor.get(IStorageService);
 
 	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
 	if (!workspace) {
@@ -213,6 +216,14 @@ async function makeReport(accessor: ServicesAccessor, kind: IReportKind): Promis
 	const tex = joinPath(folder, `${kind.file}.tex`);
 	const pdf = joinPath(folder, `${kind.file}.pdf`);
 	const template = await findTemplate(fileService, pathService, notebook, kind);
+	// A draft's style and citation style; a template has its own, and a .tex already written keeps the one it names
+	let styles: { readonly style: string; readonly citations: string } | undefined;
+	if (!template && !await fileService.exists(tex)) {
+		styles = await pickStyles(quickInputService, storageService, kind === SLIDES ? localize('reports.pickSlidesStyle', "The style of the slides") : localize('reports.pickReportStyle', "The style of the report"));
+		if (!styles) {
+			return;
+		}
+	}
 
 	// The first PDF opens the .tex beside the notebook and the PDF beside it; a failed run shows its errors in the REPL
 	const disposables = watchPdf(fileService, pdf, async () => {
@@ -222,28 +233,32 @@ async function makeReport(accessor: ServicesAccessor, kind: IReportKind): Promis
 	});
 	disposables.add(new RunOnceScheduler(() => disposables.dispose(), EXPORT_TIMEOUT)).schedule();
 
-	const make = `PollisReports.make(${juliaPath(notebook)}, ${juliaPath(folder)}, :${kind.file}${template ? `; template = ${juliaPath(template)}` : ''}, library = ${juliaPath(FileAccess.asFileUri(LIBRARY))})`;
-	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
+	const make = `PollisReports.make(${juliaPath(notebook)}, ${juliaPath(folder)}, :${kind.file}${template ? `; template = ${juliaPath(template)}` : ''}, library = ${juliaPath(FileAccess.asFileUri(LIBRARY))}${styles ? `, style = "${styles.style}", citations = "${styles.citations}"` : ''})`;
+	// A PollisReports included before the styles (with no front_matter) is included again
+	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) && isdefined(PollisReports, :front_matter) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
 	if (!await sendToJuliaRepl(code, commandService)) {
 		disposables.dispose();
 	}
 }
 
 /** A style of PollisTeX, or a citation style, as PollisTeX.styles() and PollisTeX.citations() list them. */
-interface ISlidesChoice extends IQuickPickItem {
+interface IStyleChoice extends IQuickPickItem {
 	readonly id: string;
 }
 
-/** The styles of PollisTeX's slides, which follow its four styles of documents, so that a deck can match its report. */
-const SLIDE_STYLES: readonly ISlidesChoice[] = [
-	{ id: 'pollis', label: localize('reports.stylePollis', "Pollis"), description: localize('reports.stylePollisDescription', "Source Sans Pro, titles in navy over an amber rule, the Pollis logo at the foot") },
+/**
+ * The styles of PollisTeX, of its documents (\documentclass{pollis}) and of its slides ({pollisslides}) alike, so
+ * that a deck can match its report.
+ */
+const STYLES: readonly IStyleChoice[] = [
+	{ id: 'pollis', label: localize('reports.stylePollis', "Pollis"), description: localize('reports.stylePollisDescription', "Source Sans Pro, titles in navy, amber accents") },
 	{ id: 'tufte', label: localize('reports.styleTufte', "Tufte"), description: localize('reports.styleTufteDescription', "TeX Gyre Pagella, titles in italics, a wide margin on the right, one dark red") },
-	{ id: 'classic', label: localize('reports.styleClassic', "Classic"), description: localize('reports.styleClassicDescription', "Latin Modern, titles in bold over a thin rule, code between rules") },
-	{ id: 'discreet', label: localize('reports.styleDiscreet', "Discreet"), description: localize('reports.styleDiscreetDescription', "Libertinus, titles in Source Sans Pro Light, no rules, one muted blue") },
+	{ id: 'classic', label: localize('reports.styleClassic', "Classic"), description: localize('reports.styleClassicDescription', "Latin Modern, as the classic LaTeX textbook, titles in bold") },
+	{ id: 'discreet', label: localize('reports.styleDiscreet', "Discreet"), description: localize('reports.styleDiscreetDescription', "Libertinus, titles in Source Sans Pro, no rules, one muted blue") },
 ];
 
 /** The citation styles of PollisTeX. */
-const CITATION_STYLES: readonly ISlidesChoice[] = [
+const CITATION_STYLES: readonly IStyleChoice[] = [
 	{ id: 'pollis', label: localize('reports.citationsPollis', "Pollis") },
 	{ id: 'econometrica', label: localize('reports.citationsEconometrica', "Econometrica") },
 	{ id: 'jf', label: localize('reports.citationsJf', "The Journal of Finance") },
@@ -254,8 +269,8 @@ const CITATION_STYLES: readonly ISlidesChoice[] = [
 	{ id: 'ieee', label: localize('reports.citationsIeee', "IEEE, numbered") },
 ];
 
-const SLIDES_STYLE_KEY = 'pollis.reports.slidesStyle';
-const SLIDES_CITATIONS_KEY = 'pollis.reports.slidesCitations';
+const STYLE_KEY = 'pollis.reports.style';
+const CITATIONS_KEY = 'pollis.reports.citations';
 const SLIDES_TEXT_KEY = 'pollis.reports.slidesText';
 
 /** The deck written before in `json`, if there is one: what the model shortened then is not sent to it again. */
@@ -269,7 +284,7 @@ async function previousDeck(fileService: IFileService, json: URI): Promise<ITime
 }
 
 /** A choice of the text of the frames: the panel's, or a model's shorter one, the model's menu value in `id`. */
-interface ISlidesTextChoice extends ISlidesChoice {
+interface ISlidesTextChoice extends IStyleChoice {
 	/** The model's name, when it is a model's choice. */
 	readonly model?: string;
 }
@@ -298,13 +313,26 @@ async function pickSlidesText(quickInputService: IQuickInputService, storageServ
 }
 
 /** A choice of `choices`, the one made last time at the top of the list; it is remembered for the next time. */
-async function pickSlidesChoice(quickInputService: IQuickInputService, storageService: IStorageService, key: string, choices: readonly ISlidesChoice[], placeHolder: string): Promise<string | undefined> {
+async function pickChoice(quickInputService: IQuickInputService, storageService: IStorageService, key: string, choices: readonly IStyleChoice[], placeHolder: string): Promise<string | undefined> {
 	const last = storageService.get(key, StorageScope.PROFILE);
 	const picked = await quickInputService.pick([...choices], { placeHolder, activeItem: choices.find(choice => choice.id === last) });
 	if (picked) {
 		storageService.store(key, picked.id, StorageScope.PROFILE, StorageTarget.USER);
 	}
 	return picked?.id;
+}
+
+/**
+ * The style of PollisTeX and the citation style of a document or of slides, `what` saying which in the placeholder;
+ * the same two for reports and slides, remembered, so that a deck matches its report. Nothing when either is not chosen.
+ */
+async function pickStyles(quickInputService: IQuickInputService, storageService: IStorageService, what: string): Promise<{ readonly style: string; readonly citations: string } | undefined> {
+	const style = await pickChoice(quickInputService, storageService, STYLE_KEY, STYLES, what);
+	if (!style) {
+		return undefined;
+	}
+	const citations = await pickChoice(quickInputService, storageService, CITATIONS_KEY, CITATION_STYLES, localize('reports.pickCitations', "The style of the citations and references"));
+	return citations ? { style, citations } : undefined;
 }
 
 /**
@@ -331,14 +359,11 @@ async function makePanelSlides(accessor: ServicesAccessor, deck: ITimeArrowDeck)
 		]);
 		return;
 	}
-	const style = await pickSlidesChoice(quickInputService, storageService, SLIDES_STYLE_KEY, SLIDE_STYLES, localize('reports.pickSlidesStyle', "The style of the slides"));
-	if (!style) {
+	const styles = await pickStyles(quickInputService, storageService, localize('reports.pickSlidesStyle', "The style of the slides"));
+	if (!styles) {
 		return;
 	}
-	const citations = await pickSlidesChoice(quickInputService, storageService, SLIDES_CITATIONS_KEY, CITATION_STYLES, localize('reports.pickCitations', "The style of the citations and references"));
-	if (!citations) {
-		return;
-	}
+	const { style, citations } = styles;
 	const text = await pickSlidesText(quickInputService, storageService, commandService, configurationService);
 	if (!text) {
 		return;
@@ -391,7 +416,7 @@ async function makePanelSlides(accessor: ServicesAccessor, deck: ITimeArrowDeck)
 
 	// A PollisReports included before panel_slides was written is included again
 	const make = `PollisReports.panel_slides(${juliaPath(json)}, ${juliaPath(folder)}; library = ${juliaPath(FileAccess.asFileUri(LIBRARY))})`;
-	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) && isdefined(PollisReports, :panel_slides) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
+	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) && isdefined(PollisReports, :front_matter) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
 	if (!await sendToJuliaRepl(code, commandService)) {
 		disposables.dispose();
 	}

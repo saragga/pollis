@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Antonio Saragga Seabra
 # SPDX-License-Identifier: MIT
 
-# Compose > Reports without a coding agent: a notebook as a LaTeX report (article) or slides (beamer); and the slides
-# of a Time Arrow panel, in a style of PollisTeX (panel_slides).
+# Compose > Reports without a coding agent: a notebook as a LaTeX report or slides, in a style of PollisTeX
+# (\documentclass{pollis} or {pollisslides}); and the slides of a Time Arrow panel, in a style of PollisTeX (panel_slides).
 # Pollis includes this file in its Julia REPL and calls PollisReports.make(notebook, folder, kind).
 #
 # With a template (a workflow's latex/ folder: report.tex or slides.tex, references.bib and make.jl), its
@@ -22,27 +22,6 @@ export make, panel_slides
 """The printed output kept of a cell, in characters."""
 const MAX_OUTPUT = 20_000
 
-const FONTS = raw"""
-\usepackage{fontspec}
-\setmainfont{LibertinusSerif}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
-\setsansfont{LibertinusSans}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic]
-\setmonofont{DejaVuSansMono}[Extension=.ttf, Scale=MatchLowercase, BoldFont=*-Bold]
-"""
-
-const PACKAGES = raw"""
-\usepackage{amsmath, booktabs, graphicx, xcolor, fancyvrb}
-"""
-
-const LINKS = raw"""
-\usepackage[colorlinks, allcolors=blue!50!black]{hyperref}
-"""
-
-# beamer loads hyperref itself
-const BEAMER_LINKS = raw"""
-\hypersetup{colorlinks, allcolors=blue!50!black}
-\setbeamertemplate{frametitle continuation}{}
-"""
-
 """A cell of the notebook, with what running it gave."""
 mutable struct Cell
 	kind::Symbol
@@ -52,18 +31,21 @@ mutable struct Cell
 end
 
 """
-	make(notebook, folder, kind; template = nothing, library = nothing)
+	make(notebook, folder, kind; template = nothing, library = nothing, style = "pollis", citations = "pollis")
 
 Writes `kind.tex` (`:report` or `:slides`) for `notebook` in `folder` and compiles it with PollisTeX. With
 `template`, a folder holding `kind.tex` and its `make.jl`, those are used instead of a draft. `library` is the folder
-of pollis.bib, so that `\\bibliography{pollis}` finds it.
+of pollis.bib, so that `\\bibliography{pollis}` finds it. A draft is in the style `style` of PollisTeX, with the
+citation style `citations`: `\\documentclass[style=NAME, citations=NAME]{pollis}`, or `{pollisslides}` for slides.
 """
-function make(notebook::AbstractString, folder::AbstractString, kind::Symbol; template = nothing, library = nothing)
+function make(notebook::AbstractString, folder::AbstractString, kind::Symbol; template = nothing, library = nothing,
+		style::AbstractString = "pollis", citations::AbstractString = "pollis")
 	mkpath(folder)
 	tex = joinpath(folder, "$kind.tex")
 	data = JSON.parsefile(notebook)
 	cells = [Cell(Symbol(c["cell_type"]), source(c["source"]), "", false) for c in data["cells"]]
 	metadata = get(get(data, "metadata", Dict()), "pollis", Dict())
+	front = front_matter(get(data, "metadata", Dict()), style, citations)
 	if template !== nothing && isfile(joinpath(template, "$kind.tex"))
 		for file in readdir(template)
 			target = joinpath(folder, file)
@@ -74,8 +56,10 @@ function make(notebook::AbstractString, folder::AbstractString, kind::Symbol; te
 			Base.include(m, script)
 		end
 	else
+		isfile(tex) || isfile(joinpath(PollisTeX.STYLES, "pollis.cls")) ||
+			error("This PollisTeX has no styles: update it (] up PollisTeX), restart the Julia REPL and export again.")
 		run_cells!(cells, notebook, folder)
-		isfile(tex) || write(tex, kind === :slides ? slides(cells, metadata) : report(cells, metadata))
+		isfile(tex) || write(tex, kind === :slides ? slides(cells, front) : report(cells, front))
 	end
 	write(joinpath(folder, "notebook.md"), lean(cells, metadata, notebook))
 	return compile(tex, library)
@@ -207,8 +191,17 @@ end
 
 output_tex(i, cell, size) = "\\VerbatimInput[fontsize=\\$size, frame=leftline, framerule=0.4pt, rulecolor=\\color{gray}]{outputs/cell$i.txt}\n\n"
 
+"""
+What a draft's preamble takes from the notebook and from the choices of the user: the style and citation style of
+PollisTeX, the authors of the notebook's metadata (Jupyter's `authors`, each with its `name`), and today's date.
+"""
+function front_matter(notebook_metadata, style, citations)
+	authors = [string(a["name"]) for a in get(notebook_metadata, "authors", []) if a isa AbstractDict && haskey(a, "name")]
+	return (; style, citations, authors = join(escape.(authors), ", "), date = Dates.format(Dates.today(), "d U yyyy"))
+end
+
 """A draft report: the markdown cells, the printed outputs and the figures, without the code."""
-function report(cells, metadata)
+function report(cells, front)
 	cells = deepcopy(cells)
 	title = title!(cells)
 	section(l, text) = l <= 2 ? "\\section*{$text}\n\n" : l == 3 ? "\\subsection*{$text}\n\n" : "\\paragraph*{$text}\n"
@@ -230,13 +223,13 @@ function report(cells, metadata)
 		end
 	end
 	"""
-	% A draft written by Pollis from the notebook: edit it, then compile with the run button above.
-	\\documentclass[11pt]{article}
-	$FONTS\\usepackage[a4paper, margin=2.5cm]{geometry}
-	$PACKAGES$LINKS
+	% A draft written by Pollis from the notebook: edit it, then compile with the run button above. The style and the
+	% citation style are PollisTeX's: PollisTeX.styles() and PollisTeX.citations() list the others.
+	\\documentclass[style=$(front.style), citations=$(front.citations)]{pollis}
+	\\usepackage{fancyvrb}
 	\\title{$title}
-	\\author{}
-	\\date{\\today}
+	\\author{$(front.authors)}
+	\\date{$(front.date)}
 
 	\\begin{document}
 	\\maketitle
@@ -246,12 +239,16 @@ function report(cells, metadata)
 end
 
 """Draft slides: a frame for each heading's text, and one for each output and each figure."""
-function slides(cells, metadata)
+function slides(cells, front)
 	cells = deepcopy(cells)
 	title = title!(cells)
 	frames = IOBuffer()
 	heading = title
-	frame(content; fragile = false) = print(frames, "\\begin{frame}[$(fragile ? "fragile, " : "")allowframebreaks]{$heading}\n\\small\n", rstrip(content), "\n\\end{frame}\n\n")
+	# A figure fills its frame, which does not break: a frame that may break would put it on a second one
+	function frame(content; fragile = false, breaks = true)
+		options = join(filter(!isempty, [fragile ? "fragile" : "", breaks ? "allowframebreaks" : ""]), ", ")
+		print(frames, "\\begin{frame}", isempty(options) ? "" : "[$options]", "{$heading}\n\\small\n", rstrip(content), "\n\\end{frame}\n\n")
+	end
 	for (i, cell) in enumerate(cells)
 		if cell.kind === :markdown
 			text = IOBuffer()
@@ -266,19 +263,19 @@ function slides(cells, metadata)
 			position(text) > 0 && frame(String(take!(text)))
 		elseif cell.kind === :code
 			isempty(cell.output) || frame(output_tex(i, cell, "tiny"); fragile = true)
-			cell.figure && frame("\\centering\n\\includegraphics[width=\\linewidth, height=0.75\\textheight, keepaspectratio]{figures/cell$i.pdf}")
+			cell.figure && frame("\\centering\n\\includegraphics[width=\\linewidth, height=0.7\\textheight, keepaspectratio]{figures/cell$i.pdf}"; breaks = false)
 		end
 	end
 	"""
-	% Draft slides written by Pollis from the notebook: edit them, then compile with the run button above.
-	\\documentclass{beamer}
-	$FONTS$PACKAGES$BEAMER_LINKS
+	% Draft slides written by Pollis from the notebook: edit them, then compile with the run button above. The style and
+	% the citation style are PollisTeX's: PollisTeX.styles() and PollisTeX.citations() list the others.
+	\\documentclass[style=$(front.style), citations=$(front.citations)]{pollisslides}
 	\\title{$title}
-	\\author{}
-	\\date{\\today}
+	\\author{$(front.authors)}
+	\\date{$(front.date)}
 
 	\\begin{document}
-	\\begin{frame}
+	\\begin{frame}[plain,c]
 	\\titlepage
 	\\end{frame}
 
