@@ -1,5 +1,5 @@
 % Pollis drill-down: Notebooks, how a notebook becomes a Time Arrow panel and a panel a notebook: Jupyter notebooks,
-% the notebooks of Pollis's own editor, Google Colab notebooks and Pluto notebooks; the conventions the import reads
+% the notebooks of Pollis's own editor, Google Colab notebooks, Pluto notebooks and Literate.jl scripts; the conventions the import reads
 % (headings, @bind, #@param), the packages, where the panel goes, Open as Notebook and Export > Colab Notebook
 % (16 December 2026). For readers who write notebooks and want panels of them, and for whoever maintains Pollis.
 % Compile with: tectonic workflow_notebooks.tex
@@ -46,10 +46,10 @@ a Panel...} make a panel of a Julia notebook: its headings give the steps, the t
 its code the code, and its widgets the inputs. \ui{Open as Notebook}, on a Time Arrow panel, does the reverse, and
 \ui{Export}\gt\ui{Colab Notebook...} saves a notebook for Google Colab.
 
-Four kinds of notebook are read: Jupyter notebooks, the notebooks of Pollis's own editor, Google Colab notebooks and
-Pluto notebooks (\S\ref{sec:kinds}). This drill-down describes the conventions the import reads: headings
+Five kinds of notebook are read: Jupyter notebooks, the notebooks of Pollis's own editor, Google Colab notebooks,
+Pluto notebooks and Literate.jl scripts (\S\ref{sec:kinds}). This drill-down describes the conventions the import reads: headings
 (\S\ref{sec:headings}), inputs (\S\ref{sec:inputs}) and packages (\S\ref{sec:packages}); where the panel goes
-(\S\ref{sec:where}); each kind of notebook in turn (\S\ref{sec:jupyter} to \S\ref{sec:pluto}); Open as Notebook and
+(\S\ref{sec:where}); each kind of notebook in turn (\S\ref{sec:jupyter} to \S\ref{sec:literate}); Open as Notebook and
 what comes back from a panel sent to a notebook and imported again (\S\ref{sec:open}); the notebook for Colab
 (\S\ref{sec:colab}); and what the import leaves out (\S\ref{sec:limits}).
 \end{nbox}
@@ -70,7 +70,9 @@ what comes back from a panel sent to a notebook and imported again (\S\ref{sec:o
 
 \section{The kinds of notebook}\label{sec:kinds}
 Jupyter, Pollis's own editor and Google Colab save notebooks in the same format, the Jupyter notebook
-(\file{.ipynb}, a JSON file of cells); Pluto saves a notebook as a Julia file (\file{.jl}).
+(\file{.ipynb}, a JSON file of cells); Pluto saves a notebook as a Julia file (\file{.jl}); and a Literate.jl script
+is a Julia file whose comments are its text, from which Literate.jl makes notebooks and the pages of a package's
+documentation.
 
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}
@@ -84,6 +86,7 @@ Pollis's editor & \file{.ipynb} & Open as Panel, on its toolbar & the same \\
 Google Colab & \file{.ipynb} & Import a Notebook as a Panel..., after downloading it & Colab's form fields
   (\code{\#@param}) \\
 Pluto & \file{.jl} & Import a Notebook as a Panel... & Pluto's \code{@bind}, with PlutoUI's widgets \\
+Literate.jl & \file{.jl} & Import a Notebook as a Panel... & lines \code{@bind} and \code{\#@param} in its code \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -345,7 +348,8 @@ text of their steps. One of Colab's Python runtime is turned away.
 \section{Pluto notebooks}\label{sec:pluto}
 A Pluto notebook is a Julia file, which begins with the line \code{\#\#\# A Pluto.jl notebook \#\#\#}: its cells,
 each after a comment line with its id, then the order in which Pluto shows them. \ui{Import a Notebook as a Panel...}
-takes \file{.jl} files; a Julia file that is not a Pluto notebook is turned away.
+takes \file{.jl} files; a Julia file that is not a Pluto notebook is read as a Literate.jl script
+(\S\ref{sec:literate}).
 \begin{itemize}
   \item \textbf{Order.} The cells are read in the order Pluto shows them.
   \item \textbf{Text.} A cell \code{md"""..."""} is Markdown, read as the text of a Jupyter notebook. A widget bound
@@ -364,6 +368,32 @@ panel, the step would run before they exist. In Pluto's own sample \emph{The Bas
 \code{seq} is used above the cell that defines it, and the cell is to be moved, in Pluto or in the panel's TOML. The
 check compares the names each cell uses with those the others define at their top level; a local variable named as a
 variable of a later cell is named too.
+
+\section{Literate.jl scripts}\label{sec:literate}
+Literate.jl writes notebooks, and the pages of many packages' documentation, from a plain Julia script: its comment
+lines are the text and its other lines the code. The import reads such a script as \code{Literate.notebook} would make
+it a notebook, then as that notebook:
+\begin{itemize}
+  \item \textbf{Text and code.} A line that starts with \code{\#} and a space, or is \code{\#} alone, is Markdown; any
+    other line is code. A new cell begins where text turns into code or code into text, and at a line \code{\#-}.
+    A block between lines \code{\#=} and \code{=\#} is text.
+  \item \textbf{Headings.} The headings are in the text: \code{\# \# Kernel Density} is the title,
+    \code{\# \#\# Bandwidth} a step, as in a notebook (\S\ref{sec:headings}).
+  \item \textbf{Comments in code.} \code{\#\# the sample} in code is the comment \code{\# the sample}.
+  \item \textbf{Cells that continue.} A line \code{\#+} starts code that continues the cell before, the text between
+    going into it as comments, as in Literate's notebooks.
+  \item \textbf{Lines for one output.} The lines that Literate leaves out of a notebook are left out: those marked
+    \code{\#md}, \code{\#jl}, \code{\#!nb} or \code{\#src}, at their start or end. A line marked \code{\#nb}, \code{\#!md} or
+    \code{\#!jl} is kept, without its mark.
+  \item \textbf{Documenter.} A link \code{[the estimator](@ref kde)} is its text; an admonition
+    \code{\# !!! note "Silverman"}, with the lines indented under it, is a quote with its title in bold; math in
+    double backticks, \code{``h = 0.9 n\textasciicircum\{-1/5\}``}, is written between dollar signs.
+  \item \textbf{Cell metadata.} A cell's first line \code{\%\% ...}, which gives a notebook's cell its metadata (a
+    slide, say), is left out.
+  \item \textbf{\texttt{@\_\_NAME\_\_}} is the name of the file, without \file{.jl}.
+\end{itemize}
+A Julia file without a line of text, a script with no comment that starts with \code{\#} and a space, is turned away:
+it is neither a Pluto notebook nor a Literate.jl script.
 
 \section{From a panel to a notebook: Open as Notebook}\label{sec:open}
 \ui{Open as Notebook}, with the notebook icon on the Julia Environment line of a Time Arrow panel whose steps have
@@ -447,6 +477,7 @@ package that needs a newer Julia does not install there.
   \item Lines of IPython's magics and of the shell (\code{\%}, \code{!}).
   \item Notebooks in another language than Julia.
   \item In a Pluto notebook, disabled cells and PlutoUI's table of contents.
+  \item In a Literate.jl script, the lines for Markdown or a script only, and the cells' metadata.
 \end{itemize}
 
 \section{Where things are}\label{sec:where-things}
@@ -458,8 +489,8 @@ package that needs a newer Julia does not install there.
 \midrule
 Toolbar of a notebook\gt\ui{Open as Panel} & The panel of the notebook in the editor \\
 Toolbar of a notebook\gt\ui{Export}\gt\ui{Colab Notebook...} & The notebook saved for Colab \\
-\ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...} & The panel of a \file{.ipynb} or Pluto
-  \file{.jl} file \\
+\ui{Compose}\gt\ui{New Panels}\gt\ui{Import a Notebook as a Panel...} & The panel of a \file{.ipynb} file, a Pluto
+  notebook or a Literate.jl script \\
 \ui{Compose}\gt\ui{New Panels}\gt\ui{Open a Panel File...} & A panel from its TOML \\
 A Time Arrow panel's Julia Environment line\gt\ui{Open as Notebook} & The panel as a notebook \\
 \file{panels/<id>/<id>.toml} in the Pollis Cabinet & The TOML of a panel made from a notebook \\

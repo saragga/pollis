@@ -26,6 +26,7 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IScaffoldPanel, openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
 import { colabNotebook } from '../../model/browser/common/colabNotebook.js';
 import { INotebookPanel, IJupyterNotebook, isPanelLanguage, notebookLanguage, notebookToPanel } from '../../model/browser/common/notebookPanel.js';
+import { literateNotebook } from '../../model/browser/common/literateNotebook.js';
 import { isPlutoNotebook, plutoNotebook } from '../../model/browser/common/plutoNotebook.js';
 import { parseToml, tomlToPanelData } from '../../model/browser/common/tomlPanelData.js';
 import { buildScaffoldHtml } from '../../model/browser/webviews/scaffoldParts.js';
@@ -186,9 +187,9 @@ registerAction2(class extends Action2 {
 			canSelectFolders: false,
 			canSelectMany: false,
 			filters: [
-				{ name: localize('notebookPanels.allNotebooks', "Jupyter and Pluto Notebooks"), extensions: ['ipynb', 'jl'] },
+				{ name: localize('notebookPanels.allNotebooks', "Jupyter, Pluto and Literate.jl Notebooks"), extensions: ['ipynb', 'jl'] },
 				{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] },
-				{ name: localize('notebookPanels.plutoNotebooks', "Pluto Notebooks"), extensions: ['jl'] },
+				{ name: localize('notebookPanels.plutoNotebooks', "Pluto and Literate.jl Notebooks"), extensions: ['jl'] },
 			],
 		});
 		const file = picked?.[0];
@@ -197,12 +198,18 @@ registerAction2(class extends Action2 {
 		}
 		const text = (await services.fileService.readFile(file)).value.toString();
 		if (/\.jl$/i.test(file.path)) {
-			if (!isPlutoNotebook(text)) {
-				services.notificationService.info(localize('notebookPanels.notPluto', "{0} is a Julia file, not a Pluto notebook: Pluto notebooks start with the line ### A Pluto.jl notebook ###.", basename(file)));
+			if (isPlutoNotebook(text)) {
+				const pluto = plutoNotebook(text);
+				await saveAndOpenPanel(services, notebookToPanel(pluto.notebook, basename(file), { packages: pluto.packages, labels: pluto.labels, notes: pluto.notes }), file);
 				return;
 			}
-			const pluto = plutoNotebook(text);
-			await saveAndOpenPanel(services, notebookToPanel(pluto.notebook, basename(file), { packages: pluto.packages, labels: pluto.labels, notes: pluto.notes }), file);
+			// Another Julia file is read as Literate.jl reads it, its text in the lines that start with `# `
+			const literate = literateNotebook(text, basename(file));
+			if (!literate.cells?.some(cell => cell.cell_type === 'markdown')) {
+				services.notificationService.info(localize('notebookPanels.noText', "{0} is neither a Pluto notebook nor a Literate.jl script: it has no lines of text, which start with # and a space.", basename(file)));
+				return;
+			}
+			await saveAndOpenPanel(services, notebookToPanel(literate, basename(file)), file);
 			return;
 		}
 		let notebook: IJupyterNotebook;
