@@ -21,7 +21,8 @@ import { panelCitedKeys } from '../common/tomlPanelData.js';
 import { createReplRunsWiring, createCustomCopyWiring, createReferenceWiring, createSqlStepsWiring, createVideoWiring, IApiKeyWiring, openCellsInSqlNotebook, openInBrowser, openNotebookByFile, openWikiByFile } from './model.handler.js';
 import { catalogueNotebookCells, ICatalogueNotebookRequest } from './catalogueNotebook.js';
 import { createCodeHoverWiring } from './codeHover.js';
-import { createFloatBarWiring, postLearnMoreData } from './scaffold.handler.js';
+import { postLearnMoreData } from './scaffold.handler.js';
+import { createFloatBarWiring } from './floatBar.js';
 
 /** Messages a page in the Time Arrow style sends that are not handled by the shared wirings of model.handler.ts. */
 type ScaffoldPageMessage =

@@ -12,6 +12,7 @@ import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '../../../../.
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IJuliaEnvironmentRequest, JuliaEnvironmentLevel } from './model.handler.js';
+import { createFloatBarWiring } from './floatBar.js';
 
 /**
  * A submenu or a toolbox whose panels share a Julia environment: the key of its folder, its name, as `Transcription`, which
@@ -328,6 +329,7 @@ export function createOwnJuliaEnvironment(
 	onChange: () => void = () => { },
 ): IJuliaEnvironmentWiring {
 	const wiring = createJuliaEnvironmentWiring(webview, disposables, panelId, panelTitle, runningPanelEnvironments(panelTitle), storageService, commandService, onChange);
+	createFloatBarWiring(webview, disposables, storageService);
 	disposables.add(disposableTimeout(() => wiring.post(), 0));
 	disposables.add(webview.onMessage(({ message }) => {
 		if (isEnvironmentMessage(message) && message.command === 'chooseJuliaEnvironment') {

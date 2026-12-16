@@ -100,43 +100,152 @@ const RESTORE_CODE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="1
 const RUN_CODE_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.25 3l1.166-.624 8 5.333v1.248l-8 5.334-1.166-.624V3z"/></svg>';
 
 /**
- * What became of the code of a box, as it is now, in its REPL's session, the Julia REPL or, for a query, the DuckDB REPL,
- * which the triangle shows: its classes `ran`, `failed` and `running`, and Pollis's spinner in place of the triangle while
- * the code runs; the page's script sets it from what the host knows of the REPLs (`replRuns`), and the triangle's tooltip
- * says what it says.
- */
-/**
  * A bar on the right edge of the page, shown once the Julia Environment line has scrolled out of view, with an icon for
- * Open as Notebook that clicks the link on that line, so that each style keeps its own script for it. Its grip moves it
- * up and down the edge; a double-click on the grip puts it back.
+ * each of that line's features the page has: the Julia environment its code runs in, whose icon opens a pop-up with the
+ * choices of the line and, while the Julia REPL runs elsewhere, its Restart; and Open as Notebook, which clicks the link
+ * on the line, so that each style keeps its own script for it. Its grip moves it up and down the edge; a double-click on
+ * the grip puts it back.
  */
 function panelFloatBarHtml(): string {
 	const grip = localize('scaffold.floatBar.grip', "Drag to move. Double-click to reset the position.");
 	return `
 	<div class="panel-float-bar" id="panel-float-bar" hidden>
 		<div class="panel-float-grip" id="panel-float-grip" title="${grip}"><svg viewBox="0 0 12 6" fill="currentColor" aria-hidden="true"><circle cx="2" cy="1" r="1"/><circle cx="6" cy="1" r="1"/><circle cx="10" cy="1" r="1"/><circle cx="2" cy="5" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="10" cy="5" r="1"/></svg></div>
-		<button class="panel-float-button" id="panel-float-notebook"></button>
+		<button class="panel-float-button" id="panel-float-environment" aria-haspopup="menu" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 1.5 5 8 8.5 14.5 5z"/><path d="M1.5 8 8 11.5 14.5 8"/><path d="M1.5 11 8 14.5 14.5 11"/></svg><span class="panel-float-badge" id="panel-float-badge"></span><span class="panel-float-dot" id="panel-float-dot" hidden></span></button>
+		<button class="panel-float-button" id="panel-float-notebook" hidden></button>
 	</div>
+	<div class="scaffold-dropdown panel-float-popup" id="panel-float-popup" role="menu" hidden></div>
 	<script>
 		(function() {
 			var bar = document.getElementById('panel-float-bar');
 			var grip = document.getElementById('panel-float-grip');
-			var button = document.getElementById('panel-float-notebook');
+			var envButton = document.getElementById('panel-float-environment');
+			var badge = document.getElementById('panel-float-badge');
+			var dot = document.getElementById('panel-float-dot');
+			var notebookButton = document.getElementById('panel-float-notebook');
+			var popup = document.getElementById('panel-float-popup');
 			var line = document.getElementById('julia-environment-line');
 			var link = document.getElementById('open-as-notebook');
-			if (!bar || !grip || !button || !line || !link) { return; }
-			// The link's icon and tooltip, which say what the notebook holds in each style
-			var icon = link.querySelector('svg');
-			if (icon) { button.appendChild(icon.cloneNode(true)); }
-			var label = link.textContent.trim();
-			button.title = label + (link.title ? ': ' + link.title : '');
-			button.setAttribute('aria-label', label);
-			button.addEventListener('click', function() { link.click(); });
-			// Shown while the line is above the view, and the link itself is on it
+			if (!bar || !grip || !envButton || !badge || !dot || !notebookButton || !popup || !line) { return; }
+			// Only when it changes: the page watches the hidden attribute, which an assignment sets even to the same value
+			var setHidden = function(el, hidden) { if (el.hidden !== hidden) { el.hidden = hidden; } };
+			// Open as Notebook: the link's icon and tooltip, which say what the notebook holds in each style
+			if (link) {
+				var icon = link.querySelector('svg');
+				if (icon) { notebookButton.appendChild(icon.cloneNode(true)); }
+				var label = link.textContent.trim();
+				notebookButton.title = label + (link.title ? ': ' + link.title : '');
+				notebookButton.setAttribute('aria-label', label);
+				notebookButton.addEventListener('click', function() { link.click(); });
+			}
+			// The Julia environment, as the line's switch has it: its choices and the one chosen, and where the REPL runs
+			var env = null;
+			var envState = null;
+			var envTitle = function() { return env && env.label ? env.label.replace(/:\\s*$/, '') : ''; };
+			var envChosen = function() { return env.choices.find(function(c) { return c.value === env.chosen; }) || env.choices[0]; };
+			// The chosen environment's first letter, or its first two when another choice starts with the same letter
+			var shortName = function(choice) {
+				var first = choice.label.charAt(0).toLocaleUpperCase();
+				var shared = env.choices.some(function(c) { return c !== choice && c.label.charAt(0).toLocaleUpperCase() === first; });
+				return shared ? first + choice.label.charAt(1) : first;
+			};
+			var drawEnvironment = function() {
+				if (!env) { return; }
+				var choice = envChosen();
+				var elsewhere = !!(envState && envState.elsewhere);
+				badge.textContent = shortName(choice);
+				setHidden(dot, !elsewhere);
+				envButton.title = envTitle() + ': ' + choice.label + '\\n' + choice.tooltip + (elsewhere ? '\\n\\n' + envState.text : '');
+				envButton.setAttribute('aria-label', envTitle() + ': ' + choice.label);
+				if (!popup.hidden) { drawPopup(); }
+			};
+			// The pop-up beside the icon: the choices, the one chosen ticked, then where the REPL runs and Restart
+			var items = [];
+			var focusItem = function(i) {
+				items.forEach(function(item, j) { item.classList.toggle('focused', j === i); });
+				if (items[i]) { items[i].focus(); }
+			};
+			var addItem = function(text, tooltip, selected, action) {
+				var item = document.createElement('div');
+				item.className = 'dropdown-item' + (selected ? ' selected' : '');
+				item.setAttribute('role', selected === undefined ? 'menuitem' : 'menuitemradio');
+				if (selected !== undefined) { item.setAttribute('aria-checked', String(selected)); }
+				item.tabIndex = -1;
+				item.textContent = text;
+				if (tooltip) { item.title = tooltip; }
+				var index = items.length;
+				item.addEventListener('mouseenter', function() { focusItem(index); });
+				item.addEventListener('click', function() { closePopup(true); action(); });
+				items.push(item);
+				popup.appendChild(item);
+			};
+			var drawPopup = function() {
+				popup.textContent = '';
+				items = [];
+				var title = document.createElement('div');
+				title.className = 'panel-float-popup-title';
+				title.textContent = envTitle();
+				if (env.tooltip) { title.title = env.tooltip; }
+				popup.appendChild(title);
+				env.choices.forEach(function(choice) {
+					var selected = choice.value === env.chosen;
+					addItem(choice.label, choice.tooltip, selected, function() {
+						if (!selected) { vscode.postMessage({ command: 'chooseJuliaEnvironment', value: choice.value }); }
+					});
+				});
+				if (envState && envState.elsewhere) {
+					var separator = document.createElement('div');
+					separator.className = 'panel-float-popup-separator';
+					popup.appendChild(separator);
+					var state = document.createElement('div');
+					state.className = 'panel-float-popup-state';
+					if (envState.tooltip) { state.title = envState.tooltip; }
+					state.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.56 1h.88l6.54 12.26-.44.74H1.44L1 13.26 7.56 1zM8 2.28 2.28 13H13.7L8 2.28zM8.63 12h-1.2v-1.2h1.2V12zm-1.2-2.4V5.6h1.2v4h-1.2z"/></svg>');
+					var text = document.createElement('span');
+					text.textContent = envState.text || '';
+					state.appendChild(text);
+					popup.appendChild(state);
+					addItem(envState.restart || '', envState.tooltip, undefined, function() { vscode.postMessage({ command: 'restartJuliaEnvironment' }); });
+				}
+			};
+			var openPopup = function() {
+				drawPopup();
+				popup.hidden = false;
+				var button = envButton.getBoundingClientRect();
+				popup.style.left = 'auto';
+				popup.style.right = (window.innerWidth - bar.getBoundingClientRect().left + 6) + 'px';
+				popup.style.top = Math.max(4, Math.min(window.innerHeight - popup.offsetHeight - 4, button.top)) + 'px';
+				envButton.setAttribute('aria-expanded', 'true');
+				focusItem(Math.max(0, env.choices.findIndex(function(c) { return c.value === env.chosen; })));
+			};
+			var closePopup = function(refocus) {
+				if (popup.hidden) { return; }
+				popup.hidden = true;
+				envButton.setAttribute('aria-expanded', 'false');
+				if (refocus && !bar.hidden) { envButton.focus(); }
+			};
+			envButton.addEventListener('click', function() { if (popup.hidden) { openPopup(); } else { closePopup(false); } });
+			popup.addEventListener('keydown', function(e) {
+				var current = items.findIndex(function(item) { return item === document.activeElement; });
+				if (e.key === 'Escape') { e.preventDefault(); closePopup(true); }
+				if (e.key === 'ArrowDown') { e.preventDefault(); focusItem((current + 1) % items.length); }
+				if (e.key === 'ArrowUp') { e.preventDefault(); focusItem((current - 1 + items.length) % items.length); }
+				if ((e.key === 'Enter' || e.key === ' ') && items[current]) { e.preventDefault(); items[current].click(); }
+			});
+			document.addEventListener('mousedown', function(e) {
+				if (!popup.contains(e.target) && !envButton.contains(e.target)) { closePopup(false); }
+			}, true);
+			window.addEventListener('blur', function() { closePopup(false); });
+			// Shown while the line is above the view, with the icons of the features the line has
 			var lineAbove = false;
 			var update = function() {
-				var hidden = !lineAbove || !!link.closest('[hidden]');
-				if (bar.hidden !== hidden) { bar.hidden = hidden; if (!hidden) { place(); } }
+				setHidden(envButton, !(env && env.choices && env.choices.length >= 2));
+				setHidden(notebookButton, !link || !!link.closest('[hidden]'));
+				var hidden = !lineAbove || (envButton.hidden && notebookButton.hidden);
+				if (bar.hidden !== hidden) {
+					bar.hidden = hidden;
+					if (hidden) { closePopup(false); } else { place(); }
+				}
 			};
 			new IntersectionObserver(function(entries) {
 				var entry = entries[entries.length - 1];
@@ -157,6 +266,7 @@ function panelFloatBarHtml(): string {
 				start = { y: e.clientY, top: top };
 				grip.setPointerCapture(e.pointerId);
 				grip.classList.add('dragging');
+				closePopup(false);
 				e.preventDefault();
 			});
 			grip.addEventListener('pointermove', function(e) {
@@ -175,17 +285,33 @@ function panelFloatBarHtml(): string {
 			grip.addEventListener('dblclick', function() { top = DEFAULT_TOP; place(); save(); });
 			window.addEventListener('message', function(event) {
 				var msg = event.data;
-				if (msg && msg.command === 'floatBarTop' && typeof msg.top === 'number') {
+				if (!msg) { return; }
+				if (msg.command === 'floatBarTop' && typeof msg.top === 'number') {
 					top = msg.top;
 					bar.style.top = top + 'px';
 					if (!bar.hidden) { place(); }
 				}
+				if (msg.command === 'juliaEnvironments' && Array.isArray(msg.choices) && msg.choices.length) {
+					env = msg;
+					drawEnvironment();
+					update();
+				}
+				if (msg.command === 'juliaEnvironmentState') {
+					envState = msg;
+					drawEnvironment();
+				}
 			});
-			window.addEventListener('resize', function() { if (!bar.hidden) { place(); } });
+			window.addEventListener('resize', function() { closePopup(false); if (!bar.hidden) { place(); } });
 		})();
 	</script>`;
 }
 
+/**
+ * What became of the code of a box, as it is now, in its REPL's session, the Julia REPL or, for a query, the DuckDB REPL,
+ * which the triangle shows: its classes `ran`, `failed` and `running`, and Pollis's spinner in place of the triangle while
+ * the code runs; the page's script sets it from what the host knows of the REPLs (`replRuns`), and the triangle's tooltip
+ * says what it says.
+ */
 export function codeRunStateHtml(): string {
 	return `<span class="code-run-state" aria-hidden="true"><span class="icon-running">${spinnerSvg}</span></span>`;
 }
@@ -1026,6 +1152,17 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.panel-float-button:hover { background: var(--vscode-toolbar-hoverBackground); }
 		.panel-float-button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		.panel-float-button svg { width: 16px; height: 16px; }
+		.panel-float-button { position: relative; }
+		.panel-float-button[hidden] { display: none; }
+		/* On the environment's icon: the first letter of the one chosen, and an orange dot while the Julia REPL runs elsewhere */
+		.panel-float-badge { position: absolute; right: 0; bottom: 0; padding: 0 1px; border-radius: 3px; font-size: 8px; font-weight: 700; line-height: 9px; background: var(--vscode-editorWidget-background); pointer-events: none; }
+		.panel-float-dot { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--vscode-editorWarning-foreground, var(--vscode-charts-orange)); pointer-events: none; }
+		.panel-float-popup { max-width: 320px; }
+		.panel-float-popup .dropdown-item:focus { outline: none; }
+		.panel-float-popup-title { padding: 3px 10px 4px; font-weight: 600; color: var(--vscode-descriptionForeground); cursor: default; }
+		.panel-float-popup-separator { margin: 4px 0; border-top: 1px solid var(--vscode-menu-separatorBackground, var(--vscode-widget-border)); }
+		.panel-float-popup-state { display: flex; align-items: flex-start; gap: 6px; padding: 3px 10px; color: var(--vscode-editorWarning-foreground, var(--vscode-charts-orange)); white-space: normal; }
+		.panel-float-popup-state svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; }
 		.julia-env-label.on { cursor: default; }
 		.julia-env-label:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
 		.julia-env-label.above, .julia-env-label.below { position: absolute; transform: translateX(-50%); }
@@ -2769,7 +2906,7 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 		setModel('${parts.defaultModel ?? ''}');
 ${parts.tailScriptJs ?? ''}
 ${parts.extraJs ?? ''}${noExampleCode ? '})();\n' : ''}	</script>${noExampleCode ? `
-	<script>${parts.pageScriptJs ?? ''}</script>` : ''}${parts.panelLinkHtml ? panelFloatBarHtml() : ''}
+	<script>${parts.pageScriptJs ?? ''}</script>` : ''}${panelFloatBarHtml()}
 </body>
 </html>`;
 }

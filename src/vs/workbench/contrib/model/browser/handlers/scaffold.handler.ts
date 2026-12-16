@@ -4,8 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { disposableTimeout } from '../../../../../base/common/async.js';
-import { Event } from '../../../../../base/common/event.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { IDatabaseConnectionsService } from '../../../databases/common/databaseConnections.js';
 import { createConnectionInputsWiring } from './scaffoldConnections.js';
@@ -34,6 +32,7 @@ import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
 import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook, openCellsInJuliaNotebook } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { createJuliaEnvironmentWiring, IPanelEnvironments } from './juliaEnvironments.js';
+import { createFloatBarWiring } from './floatBar.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { ADD_ALERT_COMMAND_ID } from '../../../monitor/browser/alertsPage.js';
 import { FORECASTING_CATALOGUE_COMMAND_ID } from '../../../compose/browser/forecastingActive.js';
@@ -169,26 +168,6 @@ export function runScaffoldStepWith(input: string, value: string): boolean {
 	}
 	panel.webview.postMessage({ command: 'runStepWith', input, value });
 	return true;
-}
-
-/** Where the bar on the right edge of a page stands, its distance from the top of the view, kept for every page. */
-const FLOAT_BAR_TOP_KEY = 'pollis.panels.floatBarTop';
-
-/**
- * The bar on the right edge of a page with Open as Notebook: sends it where it stood when it was last moved, on any page,
- * and keeps where it is moved to.
- */
-export function createFloatBarWiring(webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: unknown }> }, disposables: DisposableStore, storageService: IStorageService): void {
-	const top = storageService.getNumber(FLOAT_BAR_TOP_KEY, StorageScope.PROFILE);
-	if (top !== undefined) {
-		disposables.add(disposableTimeout(() => webview.postMessage({ command: 'floatBarTop', top }), 0));
-	}
-	disposables.add(webview.onMessage(({ message }) => {
-		const msg = message as { readonly command?: unknown; readonly top?: unknown } | null;
-		if (msg?.command === 'saveFloatBarTop' && typeof msg.top === 'number' && Number.isFinite(msg.top)) {
-			storageService.store(FLOAT_BAR_TOP_KEY, Math.round(msg.top), StorageScope.PROFILE, StorageTarget.MACHINE);
-		}
-	}));
 }
 
 /** Sends what Powered by and Learn More show: the links of the packages, and the references, notebooks, wikis and FAQ there are. */
