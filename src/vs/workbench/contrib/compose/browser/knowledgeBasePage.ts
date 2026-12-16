@@ -1261,6 +1261,7 @@ function pageHtml(rows: number): string {
 		thanks: localize('knowledgeBase.thanks', "With Thanks to Their Authors"),
 		thanksIntro: localize('knowledgeBase.thanksIntro', "These books are open because their authors made them so. Each is also a printed book, from its publisher, or soon will be. No part of these books is used to train artificial intelligence systems."),
 		coverOf: localize('knowledgeBase.coverOf', "The cover of {0}", '{0}'),
+		openBook: localize('knowledgeBase.openBook', "Open the PDF of {0}", '{0}'),
 		code: localize('knowledgeBase.code', "{0} Code", '{0}'),
 		codeHint: localize('knowledgeBase.codeHint', "The book gives its algorithms in {0} code.", '{0}'),
 		unchanged: localize('knowledgeBase.unchanged', "The PDF of its authors, unchanged."),
@@ -1535,7 +1536,8 @@ ${spinnerCss}
 		return tr;
 	}
 
-	// A card for each book with a cover, on the shelf of its group: the cover and title, which open its authors' page,
+	// A card for each book with a cover, on the shelf of its group: the cover, which opens the book once it is downloaded
+	// and its authors' page before, the title,
 	// its edition, authors, publisher and year, the language of its code, and the links to its authors' page and to the
 	// printed book at its publisher. The shelves are in the order of their first books in the catalogue, a book
 	// without a shelf last. Each shelf is a pane that opens and closes, and stays as it was left.
@@ -1554,8 +1556,9 @@ ${spinnerCss}
 			const cover = element('img');
 			cover.src = covers[item.id];
 			cover.alt = format(TEXT.coverOf, item.title);
-			cover.title = item.page;
-			cover.addEventListener('click', () => vscode.postMessage({ command: 'link', url: item.page }));
+			// The book itself once it is downloaded, else its authors' page
+			cover.title = item.downloaded ? format(TEXT.openBook, item.title) : item.page;
+			cover.addEventListener('click', () => vscode.postMessage(item.downloaded ? { command: 'open', id: item.id } : { command: 'link', url: item.page }));
 			card.appendChild(cover);
 			card.appendChild(element('div', 'bookTitle', item.title));
 			card.appendChild(element('div', 'small', item.edition));
