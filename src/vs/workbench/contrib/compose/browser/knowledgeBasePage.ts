@@ -140,7 +140,7 @@ interface ICatalogueEntry {
 /** The file of the key words, subjects and subject classifications of the user's texts, in the knowledge_base folder. */
 const CATALOGUE_FILE = 'catalogue.toml';
 /** The fields of a text of the user's the page changes. */
-type CatalogueField = 'keyWords' | 'subject' | 'classifications';
+type CatalogueField = 'keyWords' | 'subject';
 
 /** The files the Knowledge Base reads as the user's texts, by their extensions. */
 const YOUR_EXTENSIONS: Record<string, TextFormat> = { '.pdf': 'pdf', '.md': 'markdown', '.markdown': 'markdown', '.txt': 'text', '.tex': 'latex' };
@@ -870,7 +870,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 			classifying = false;
 		}
 	};
-	/** Changes the key words, subject or subject classifications of a text of the user's, as they write them. */
+	/** Changes the key words or subject of a text of the user's, as they write them. */
 	const editText = async (id: string, field: CatalogueField) => {
 		const text = yours.find(candidate => candidate.id === id);
 		if (!text) {
@@ -878,12 +878,10 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 		}
 		const entry = catalogue.get(text.key) ?? { keyWords: [], classifications: [], read: true };
 		const value = await quickInputService.input({
-			value: field === 'keyWords' ? entry.keyWords.join(', ') : field === 'classifications' ? entry.classifications.join(' | ') : text.subject,
+			value: field === 'keyWords' ? entry.keyWords.join(', ') : text.subject,
 			prompt: field === 'keyWords'
 				? localize('knowledgeBase.editKeyWords', "The key words of {0}, between commas.", text.document.title)
-				: field === 'classifications'
-					? localize('knowledgeBase.editClassifications', "The subject classifications of {0}: each its system, a colon and its codes, the primary first, between | (MSC: 68N15, 65Y05 | JEL: G12).", text.document.title)
-					: localize('knowledgeBase.editSubject', "The subject of {0}; left empty, it is the top-level class of its first code.", text.document.title),
+				: localize('knowledgeBase.editSubject', "The subject of {0}; left empty, it is the top-level class of its first code.", text.document.title),
 		});
 		if (value === undefined) {
 			return;
@@ -893,7 +891,6 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 		catalogue.set(text.key, {
 			...entry,
 			keyWords: field === 'keyWords' ? items(/\s*[,;]\s*/) : entry.keyWords,
-			classifications: field === 'classifications' ? items(/\s*\|\s*/).flatMap(item => { const parsed = parseClassification(item); return parsed ? [classificationText(parsed)] : []; }) : entry.classifications,
 			subject: field === 'subject' ? (value.trim() && value.trim() !== derived ? value.trim() : undefined) : entry.subject,
 			read: true,
 		});
@@ -1186,7 +1183,7 @@ function openKnowledgeBasePage(accessor: ServicesAccessor): void {
 			await getSource(message.id);
 		} else if (message.command === 'rename' && hasKey(message, { id: true })) {
 			await renameText(message.id);
-		} else if (message.command === 'edit' && hasKey(message, { id: true, field: true }) && ['keyWords', 'subject', 'classifications'].includes(message.field)) {
+		} else if (message.command === 'edit' && hasKey(message, { id: true, field: true }) && ['keyWords', 'subject'].includes(message.field)) {
 			await editText(message.id, message.field);
 		} else if (message.command === 'build') {
 			const model = modelOf(await embeddingModels());
@@ -1229,8 +1226,6 @@ function pageHtml(rows: number): string {
 		rename: localize('knowledgeBase.rename', "Rename..."),
 		renameHint: localize('knowledgeBase.renameHint', "Write the title of the text: Pollis renames its file by it"),
 		keyWords: localize('knowledgeBase.keyWords', "Key Words"),
-		classifications: localize('knowledgeBase.classifications', "Subject Classifications"),
-		classificationsHint: localize('knowledgeBase.classificationsHint', "The classification systems a text gives on its first page, each with its codes, the primary first: MSC, JEL or ACM CCS"),
 		editHint: localize('knowledgeBase.editHint', "Click to change"),
 		libraryRecord: localize('knowledgeBase.libraryRecord', "Library of Congress Record"),
 		fromRecord: localize('knowledgeBase.fromRecord', "From its record at the Library of Congress, LCCN {0}", '{0}'),
@@ -1328,11 +1323,11 @@ ${spinnerCss}
 	.link:disabled { color: var(--vscode-disabledForeground); cursor: default; text-decoration: none; }
 	.pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); }
 	.pager .link { font-size: 12px; }
-	/* Ten columns that fit the page: fixed widths, adding up to it, and words that wrap */
+	/* Nine columns that fit the page: fixed widths, adding up to it, and words that wrap */
 	table { table-layout: fixed; }
 	td { overflow-wrap: break-word; }
 	th { white-space: normal; }
-	.name { width: 26%; }
+	.name { width: 31%; }
 	.type { width: 7%; }
 	.subject { width: 11%; }
 	.licence { width: 6%; }
@@ -1342,11 +1337,9 @@ ${spinnerCss}
 	.size { width: 5%; white-space: nowrap; text-align: right; }
 	.kept { width: 9%; }
 	.cut { width: 7%; }
-	.keyWords { width: 11%; }
-	.classes { width: 10%; }
+	.keyWords { width: 16%; }
 	.editable { cursor: pointer; }
 	.editable:hover { background: var(--vscode-list-hoverBackground); }
-	.classes div + div { margin-top: 2px; }
 	.switch { width: 8%; }
 	td.switch .choice-switch { flex-wrap: wrap; gap: 4px 10px; }
 	.failed, .missing { color: var(--vscode-errorForeground); }
@@ -1382,7 +1375,6 @@ ${spinnerCss}
 			<th class="type sortable" data-sort="type" data-label="${text.type}" title="${text.sortHint}">${text.type}</th>
 			<th class="subject sortable" data-sort="subject" data-label="${text.subject}" title="${text.sortHint}">${text.subject}</th>
 			<th class="keyWords">${text.keyWords}</th>
-			<th class="classes" title="${text.classificationsHint}">${text.classifications}</th>
 			<th class="licence sortable" data-sort="licence" data-label="${text.licence}" title="${text.sortHint}">${text.licence}</th>
 			<th class="size sortable" data-sort="size" data-label="${text.size}" title="${text.sizeHint}">${text.size}</th>
 			<th class="kept">${text.kept}</th>
@@ -1503,13 +1495,6 @@ ${spinnerCss}
 			subject.title = recordHint;
 		}
 		editable(cell(tr, 'keyWords small'), 'keyWords').textContent = (item.keyWords || []).join(', ');
-		const classes = editable(cell(tr, 'classes small'), 'classifications');
-		if (recordHint) {
-			classes.title = recordHint;
-		}
-		for (const classification of item.classifications || []) {
-			classes.appendChild(element('div', '', classification));
-		}
 		const licence = cell(tr);
 		if (item.licence) {
 			licence.appendChild(link(item.licence, () => vscode.postMessage({ command: 'link', url: item.licenceUrl })));
@@ -1629,7 +1614,7 @@ ${spinnerCss}
 	function shownTexts() {
 		const query = search.value.trim().toLowerCase();
 		const shown = state.texts.filter(item => (!types.value || item.type === types.value)
-			&& (!query || [item.title, item.type, item.subject, ...(item.packages || []), item.licence, item.edition, item.publisher, item.path, ...item.authors, ...(item.keyWords || []), ...(item.classifications || [])].some(field => String(field || '').toLowerCase().includes(query))));
+			&& (!query || [item.title, item.type, item.subject, ...(item.packages || []), item.licence, item.edition, item.publisher, item.path, ...item.authors, ...(item.keyWords || [])].some(field => String(field || '').toLowerCase().includes(query))));
 		return shown.sort((a, b) => {
 			const x = sortValue(a), y = sortValue(b);
 			return (x < y ? -1 : x > y ? 1 : 0) * (sortDescending ? -1 : 1);
