@@ -63,8 +63,9 @@ made for it (\S\ref{sec:libraries}).
 \toprule
 \textbf{Picture} & \textbf{Library} & \textbf{Described in Julia by}\\
 \midrule
-Charts & Apache ECharts 6.0.0, \dcite{LMSSZ...2018a}{Li et al. (2018)} & PollisECharts.jl; ECharts.jl in the panels
-  for now (\S\ref{sec:charts})\\
+Charts & Apache ECharts 6.0.0, \dcite{LMSSZ...2018a}{Li et al. (2018)}, with its extensions ECharts GL 2.1.0 for 3D
+  charts and echarts-wordcloud 2.1.0 for word clouds & PollisECharts.jl; ECharts.jl in the panels for now
+  (\S\ref{sec:charts})\\
 Maps & MapLibre GL JS 5.24.0, \dcite{MLC2026a}{MapLibre Contributors (2026)}, on the vector tiles of OpenFreeMap,
   \dcite{Ero2026a}{Ero (2026)} & \file{Pollis.webmap} and \file{Pollis.layer}, of Pollis.jl (\S\ref{sec:maps})\\
 Street-level imagery & MapillaryJS 4.1.2, \dcite{Map2023a}{Mapillary (2023)} & \file{Pollis.streetview}
@@ -74,7 +75,7 @@ Photorealistic 3D cities & The Maps JavaScript API, \dcite{Goo2026a}{Google (202
 \bottomrule
 \end{tabularx}
 \end{center}
-ECharts, MapLibre GL JS and MapillaryJS are bundled with Pollis, in the folder \file{libs} of the Julia extension, so
+ECharts with its two extensions, MapLibre GL JS and MapillaryJS are bundled with Pollis, in the folder \file{libs} of the Julia extension, so
 they draw without the internet; the base maps of MapLibre and the Google maps need it. Two other chart libraries are
 bundled beside ECharts, Plotly and Vega, for the charts of other Julia packages (\S\ref{sec:chartlibs}).
 
@@ -89,7 +90,10 @@ with a vignette of its own in \ui{Help \gt Documentation \gt Package Vignettes}.
 \begin{itemize}
   \item It depends only on JSON.jl and Tables.jl. A chart is the option of ECharts, kept as a \file{Dict}:
     \file{line}, \file{scatter} and \file{bar} take vectors or the columns of a table, one series for each value of a
-    \file{group} column; \file{waterfall} draws a running total step by step; \file{title!}, \file{xaxis!},
+    \file{group} column; \file{waterfall} draws a running total step by step; \file{surface} a surface in 3D, the
+    graph of a function or one given by parameters; \file{word\_cloud} words in sizes that follow their weights, such
+    as counts; \file{domain\_colouring} a function of a complex variable by colour; \file{catalogue} lists these
+    chart types, a list that grows; \file{title!}, \file{xaxis!},
     \file{yaxis!}, \file{legend!} and \file{option!} set any other key of the option.
   \item The chart is shown as its option alone, of the type \file{application/vnd.pollis.echarts+json}, as the maps of
     \file{Pollis.webmap} are (\S\ref{sec:maps}). Pollis draws it with the one copy of ECharts it ships: in notebook
@@ -97,8 +101,12 @@ with a vignette of its own in \ui{Help \gt Documentation \gt Package Vignettes}.
     Pollis puts the type first among those a notebook cell may show, before HTML. A log axis that sets no labels shows
     values from 0.001 to 99,999 as numbers and others as powers of ten; a dark Pollis draws charts in ECharts' dark
     theme.
-  \item In Jupyter and Google Colab a chart is shown as HTML, which loads ECharts 6.0.0 from jsDelivr once;
-    \file{save\_html} writes it as a page of its own.
+  \item Surfaces are drawn by ECharts GL and word clouds by echarts-wordcloud, extensions of ECharts that Pollis
+    ships beside it, in \file{libs/echarts-gl} and \file{libs/echarts-wordcloud}. A chart that needs one says so in
+    its JSON, \file{"gl": true} or \file{"wordcloud": true}, and only then do the renderer and the \ui{Plots} tab
+    load it, after ECharts.
+  \item In Jupyter and Google Colab a chart is shown as HTML, which loads ECharts 6.0.0 from jsDelivr once, and ECharts
+    GL or echarts-wordcloud for a chart that needs them; \file{save\_html} writes it as a page of its own.
   \item It loads in a fraction of a second, with no web server and no Node.js: on an Apple M4, \file{using
     PollisECharts} took 0.15 seconds and the first chart 0.59, against 5.7 to 7.6 seconds and 1.6 for CairoMakie.
 \end{itemize}
@@ -209,8 +217,9 @@ that the charts of the Julia packages written for them show in the \ui{Plots} ta
 \toprule
 \textbf{Library} & \textbf{Versions} & \textbf{Julia packages} & \textbf{Where Pollis uses it}\\
 \midrule
-Apache ECharts & 6.0.0 & PollisECharts.jl; ECharts.jl & The charts of PollisECharts.jl, in the \ui{Plots} tab and
-  in notebook cells with the copy in \file{libs/echarts}; those of the panels of Pollis and its toolboxes, drawn with
+Apache ECharts & 6.0.0; its extensions ECharts GL 2.1.0 and echarts-wordcloud 2.1.0 & PollisECharts.jl; ECharts.jl &
+  The charts of PollisECharts.jl, in the \ui{Plots} tab and in notebook cells with the copies in \file{libs/echarts},
+  \file{libs/echarts-gl} and \file{libs/echarts-wordcloud}; those of the panels of Pollis and its toolboxes, drawn with
   ECharts.jl (\S\ref{sec:charts}): in the \ui{Plots} tab with the same copy, in notebook and Pluto cells with the
   copy each chart of ECharts.jl carries\\
 Plotly.js & 2.35.3 & PlotlyJS.jl and PlotlyBase.jl; Plots.jl with its plotly backend & Plotly charts shown in the
@@ -256,8 +265,6 @@ Some pictures need a library made for them, and the panels that use one open a p
     offline.
   \item \textbf{Point clouds, 3D city models and large layers}: deck.gl is the library meant for them; Pollis does not
     draw them yet.
-  \item \textbf{3D charts}, such as surfaces and 3D scatter plots: echarts-gl, an extension of ECharts, which Pollis
-    does not ship yet.
 \end{itemize}
 
 \section{Still to come}\label{sec:next}
@@ -267,7 +274,7 @@ Some pictures need a library made for them, and the panels that use one open a p
     draw with Plots.jl or StatsPlots.jl, and 3 with Makie.jl. Each is to move to ECharts.
   \item \textbf{What ECharts does not draw}: contour plots with labelled levels, mathematics in labels, and still images,
     SVG or PDF, for the reports Pollis writes in LaTeX.
-  \item \textbf{3D}: deck.gl for point clouds and city models, echarts-gl for 3D charts.
+  \item \textbf{3D}: deck.gl for point clouds and city models.
 \end{itemize}
 
 \section{Where things are}
@@ -280,6 +287,8 @@ Some pictures need a library made for them, and the panels that use one open a p
 \file{extensions/language-julia/src/interactive/plots.ts} & The \ui{Plots} tab: each kind of picture it draws, and
   ECharts.jl's charts drawn with the tab's own copy of ECharts\\
 \file{extensions/language-julia/libs/echarts} & ECharts 6.0.0\\
+\file{extensions/language-julia/libs/echarts-gl}, \file{.../libs/echarts-wordcloud} & ECharts GL 2.1.0, for 3D
+  charts, and echarts-wordcloud 2.1.0, for word clouds, loaded after ECharts by the charts that need them\\
 \file{extensions/language-julia/libs/plotly} & Plotly.js 2.35.3\\
 \file{extensions/language-julia/libs/vega-3}, \file{vega-4}, \file{vega-5}, \file{vega-lite-2} to \file{vega-lite-5},
   \file{vega-embed} & Vega, Vega-Lite and vega-embed, for the \ui{Plots} tab\\
