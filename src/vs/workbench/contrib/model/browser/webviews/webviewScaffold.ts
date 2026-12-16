@@ -105,6 +105,70 @@ const RUN_CODE_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidde
  * the code runs; the page's script sets it from what the host knows of the REPLs (`replRuns`), and the triangle's tooltip
  * says what it says.
  */
+/**
+ * A bar on the right edge of the page, shown once the Julia Environment line has scrolled out of view, with an icon for
+ * Open as Notebook that clicks the link on that line, so that each style keeps its own script for it. Its grip moves it
+ * up and down the edge; a double-click on the grip puts it back.
+ */
+function panelFloatBarHtml(): string {
+	const grip = localize('scaffold.floatBar.grip', "Drag to move. Double-click to reset the position.");
+	return `
+	<div class="panel-float-bar" id="panel-float-bar" hidden>
+		<div class="panel-float-grip" id="panel-float-grip" title="${grip}"><svg viewBox="0 0 12 6" fill="currentColor" aria-hidden="true"><circle cx="2" cy="1" r="1"/><circle cx="6" cy="1" r="1"/><circle cx="10" cy="1" r="1"/><circle cx="2" cy="5" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="10" cy="5" r="1"/></svg></div>
+		<button class="panel-float-button" id="panel-float-notebook"></button>
+	</div>
+	<script>
+		(function() {
+			var bar = document.getElementById('panel-float-bar');
+			var grip = document.getElementById('panel-float-grip');
+			var button = document.getElementById('panel-float-notebook');
+			var line = document.getElementById('julia-environment-line');
+			var link = document.getElementById('open-as-notebook');
+			if (!bar || !grip || !button || !line || !link) { return; }
+			// The link's icon and tooltip, which say what the notebook holds in each style
+			var icon = link.querySelector('svg');
+			if (icon) { button.appendChild(icon.cloneNode(true)); }
+			var label = link.textContent.trim();
+			button.title = label + (link.title ? ': ' + link.title : '');
+			button.setAttribute('aria-label', label);
+			button.addEventListener('click', function() { link.click(); });
+			// Shown while the line is above the view, and the link itself is on it
+			var lineAbove = false;
+			var update = function() { bar.hidden = !lineAbove || !!link.closest('[hidden]'); };
+			new IntersectionObserver(function(entries) {
+				var entry = entries[entries.length - 1];
+				lineAbove = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+				update();
+			}).observe(line);
+			new MutationObserver(update).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+			// Up and down the right edge, kept inside the view
+			var DEFAULT_TOP = 96;
+			var top = DEFAULT_TOP;
+			var place = function() {
+				top = Math.max(4, Math.min(window.innerHeight - bar.offsetHeight - 4, top));
+				bar.style.top = top + 'px';
+			};
+			var start = null;
+			grip.addEventListener('pointerdown', function(e) {
+				start = { y: e.clientY, top: top };
+				grip.setPointerCapture(e.pointerId);
+				grip.classList.add('dragging');
+				e.preventDefault();
+			});
+			grip.addEventListener('pointermove', function(e) {
+				if (!start) { return; }
+				top = start.top + e.clientY - start.y;
+				place();
+			});
+			var stop = function() { start = null; grip.classList.remove('dragging'); };
+			grip.addEventListener('pointerup', stop);
+			grip.addEventListener('pointercancel', stop);
+			grip.addEventListener('dblclick', function() { top = DEFAULT_TOP; place(); });
+			window.addEventListener('resize', function() { if (!bar.hidden) { place(); } });
+		})();
+	</script>`;
+}
+
 export function codeRunStateHtml(): string {
 	return `<span class="code-run-state" aria-hidden="true"><span class="icon-running">${spinnerSvg}</span></span>`;
 }
@@ -935,6 +999,16 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.panel-line-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 28px; }
 		.panel-line-link svg { width: 14px; height: 14px; flex-shrink: 0; }
 		#julia-environment-choices:empty ~ .panel-line-link { margin-left: 0; }
+		/* The bar on the right edge, once the Julia Environment line has scrolled out of view: its grip moves it up and down */
+		.panel-float-bar { position: fixed; right: 6px; top: 96px; z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 8px; background: var(--vscode-editorWidget-background); box-shadow: 0 2px 8px var(--vscode-widget-shadow); }
+		.panel-float-bar[hidden] { display: none; }
+		.panel-float-grip { width: 22px; height: 10px; display: flex; align-items: center; justify-content: center; cursor: grab; color: var(--vscode-descriptionForeground); touch-action: none; }
+		.panel-float-grip.dragging { cursor: grabbing; }
+		.panel-float-grip svg { width: 12px; height: 6px; }
+		.panel-float-button { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 5px; background: none; color: var(--vscode-icon-foreground, var(--vscode-foreground)); cursor: pointer; }
+		.panel-float-button:hover { background: var(--vscode-toolbar-hoverBackground); }
+		.panel-float-button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.panel-float-button svg { width: 16px; height: 16px; }
 		.julia-env-label.on { cursor: default; }
 		.julia-env-label:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
 		.julia-env-label.above, .julia-env-label.below { position: absolute; transform: translateX(-50%); }
@@ -2678,7 +2752,7 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 		setModel('${parts.defaultModel ?? ''}');
 ${parts.tailScriptJs ?? ''}
 ${parts.extraJs ?? ''}${noExampleCode ? '})();\n' : ''}	</script>${noExampleCode ? `
-	<script>${parts.pageScriptJs ?? ''}</script>` : ''}
+	<script>${parts.pageScriptJs ?? ''}</script>` : ''}${parts.panelLinkHtml ? panelFloatBarHtml() : ''}
 </body>
 </html>`;
 }
