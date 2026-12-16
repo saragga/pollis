@@ -29,7 +29,7 @@ import { TOOLBOX_SUBMENU_PREFIX } from '../../compose/common/toolboxPanels.js';
 import { IPollisMenuNode, IPollisView, IPollisViewsService, IPollisViewToolbox, MAX_VIEW_NAME, POLLIS_VIEW_SETTING } from '../common/pollisViews.js';
 
 /** The menus a View can trim with its `show` list, in menu bar order. */
-const POLLIS_MENUS = [MenuId.MenubarExploreMenu, MenuId.MenubarModelMenu, MenuId.MenubarSimulateMenu, MenuId.MenubarOptimiseMenu, MenuId.MenubarExtendMenu, MenuId.MenubarComposeMenu];
+const POLLIS_MENUS = [MenuId.MenubarExploreMenu, MenuId.MenubarModelMenu, MenuId.MenubarSimulateMenu, MenuId.MenubarOptimiseMenu, MenuId.MenubarComposeMenu, MenuId.MenubarExtendMenu];
 
 const BUILTIN_VIEWS: readonly IPollisView[] = [
 	{ name: MAX_VIEW_NAME },

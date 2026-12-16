@@ -441,7 +441,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarMainMenu, {
 		original: 'Extend',
 		mnemonicTitle: localize({ key: 'mExtend', comment: ['&& denotes a mnemonic'] }, "E&&xtend")
 	},
-	order: 9
+	order: 9.5
 });
 
 /** The group of a panel in its toolbox's own menu that names none. */

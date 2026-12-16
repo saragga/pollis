@@ -131,7 +131,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarMainMenu, {
 		original: 'Compose',
 		mnemonicTitle: localize({ key: 'mCompose', comment: ['&& denotes a mnemonic'] }, "&&Compose")
 	},
-	order: 9.5
+	order: 9
 });
 
 // ===================================================

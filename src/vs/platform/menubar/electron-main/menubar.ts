@@ -378,6 +378,14 @@ export class Menubar extends Disposable {
 			menubar.append(optimiseMenuItem);
 		}
 
+		// Compose
+		if (this.shouldDrawMenu('Compose')) {
+			const composeMenu = new Menu();
+			const composeMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mCompose', comment: ['&& denotes a mnemonic'] }, "&&Compose")), submenu: composeMenu });
+			this.setMenuById(composeMenu, 'Compose');
+			menubar.append(composeMenuItem);
+		}
+
 		// Extend: only when a toolbox is in it
 		if (this.shouldDrawMenu('Extend')) {
 			const extendMenu = new Menu();
@@ -396,14 +404,6 @@ export class Menubar extends Disposable {
 
 		if (macWindowMenuItem) {
 			// menubar.append(macWindowMenuItem);
-		}
-
-		// Compose
-		if (this.shouldDrawMenu('Compose')) {
-			const composeMenu = new Menu();
-			const composeMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mCompose', comment: ['&& denotes a mnemonic'] }, "&&Compose")), submenu: composeMenu });
-			this.setMenuById(composeMenu, 'Compose');
-			menubar.append(composeMenuItem);
 		}
 
 		// Help
