@@ -134,14 +134,18 @@ function panelFloatBarHtml(): string {
 			button.addEventListener('click', function() { link.click(); });
 			// Shown while the line is above the view, and the link itself is on it
 			var lineAbove = false;
-			var update = function() { bar.hidden = !lineAbove || !!link.closest('[hidden]'); };
+			var update = function() {
+				var hidden = !lineAbove || !!link.closest('[hidden]');
+				if (bar.hidden !== hidden) { bar.hidden = hidden; if (!hidden) { place(); } }
+			};
 			new IntersectionObserver(function(entries) {
 				var entry = entries[entries.length - 1];
 				lineAbove = !entry.isIntersecting && entry.boundingClientRect.top < 0;
 				update();
 			}).observe(line);
 			new MutationObserver(update).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
-			// Up and down the right edge, kept inside the view
+			// Up and down the right edge, kept inside the view; where it was last moved to, on any page, comes from Pollis,
+			// which keeps where it is moved to
 			var DEFAULT_TOP = 96;
 			var top = DEFAULT_TOP;
 			var place = function() {
@@ -160,10 +164,23 @@ function panelFloatBarHtml(): string {
 				top = start.top + e.clientY - start.y;
 				place();
 			});
-			var stop = function() { start = null; grip.classList.remove('dragging'); };
+			var save = function() { vscode.postMessage({ command: 'saveFloatBarTop', top: top }); };
+			var stop = function() {
+				if (start && start.top !== top) { save(); }
+				start = null;
+				grip.classList.remove('dragging');
+			};
 			grip.addEventListener('pointerup', stop);
 			grip.addEventListener('pointercancel', stop);
-			grip.addEventListener('dblclick', function() { top = DEFAULT_TOP; place(); });
+			grip.addEventListener('dblclick', function() { top = DEFAULT_TOP; place(); save(); });
+			window.addEventListener('message', function(event) {
+				var msg = event.data;
+				if (msg && msg.command === 'floatBarTop' && typeof msg.top === 'number') {
+					top = msg.top;
+					bar.style.top = top + 'px';
+					if (!bar.hidden) { place(); }
+				}
+			});
 			window.addEventListener('resize', function() { if (!bar.hidden) { place(); } });
 		})();
 	</script>`;

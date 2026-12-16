@@ -4,6 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
+import { disposableTimeout } from '../../../../../base/common/async.js';
+import { Event } from '../../../../../base/common/event.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { IDatabaseConnectionsService } from '../../../databases/common/databaseConnections.js';
 import { createConnectionInputsWiring } from './scaffoldConnections.js';
@@ -169,6 +171,26 @@ export function runScaffoldStepWith(input: string, value: string): boolean {
 	return true;
 }
 
+/** Where the bar on the right edge of a page stands, its distance from the top of the view, kept for every page. */
+const FLOAT_BAR_TOP_KEY = 'pollis.panels.floatBarTop';
+
+/**
+ * The bar on the right edge of a page with Open as Notebook: sends it where it stood when it was last moved, on any page,
+ * and keeps where it is moved to.
+ */
+export function createFloatBarWiring(webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: unknown }> }, disposables: DisposableStore, storageService: IStorageService): void {
+	const top = storageService.getNumber(FLOAT_BAR_TOP_KEY, StorageScope.PROFILE);
+	if (top !== undefined) {
+		disposables.add(disposableTimeout(() => webview.postMessage({ command: 'floatBarTop', top }), 0));
+	}
+	disposables.add(webview.onMessage(({ message }) => {
+		const msg = message as { readonly command?: unknown; readonly top?: unknown } | null;
+		if (msg?.command === 'saveFloatBarTop' && typeof msg.top === 'number' && Number.isFinite(msg.top)) {
+			storageService.store(FLOAT_BAR_TOP_KEY, Math.round(msg.top), StorageScope.PROFILE, StorageTarget.MACHINE);
+		}
+	}));
+}
+
 /** Sends what Powered by and Learn More show: the links of the packages, and the references, notebooks, wikis and FAQ there are. */
 export function postLearnMoreData(webview: { postMessage(message: unknown): void }, data: IScaffoldPanelData): void {
 	const packages = data.packages.map(pkg => ({ name: pkg.name, url: pkg.github }));
@@ -238,6 +260,7 @@ export function registerScaffoldWebviewHandlers(
 	}));
 	// The Julia environment the panel's code runs in, chosen on the Julia Environment line, whose packages Powered by checks
 	const juliaEnvironment = createJuliaEnvironmentWiring(webviewInput.webview, disposables, panelId, panelTitle, environments, storageService, commandService, () => void pkgStatus.postStatus());
+	createFloatBarWiring(webviewInput.webview, disposables, storageService);
 	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages, data.requires ?? [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, panelId, fileService, pathService, notificationService);
 	createReplRunsWiring(webviewInput.webview, disposables, commandService);
