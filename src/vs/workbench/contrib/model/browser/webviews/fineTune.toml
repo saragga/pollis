@@ -577,8 +577,7 @@ tooltip = "Checked, the encoder, which reads the image, is trained with the deco
 id = "adapters"
 title = "LoRA: Low-Rank Adapters"
 optional = true
-optionalNote = "For every base model but Tesseract's."
-intro = "Whether the model is trained with low-rank adapters (LoRA): two small matrices beside each weight matrix chosen, which alone are trained, the model's own weights kept. A TrOCR model needs 6 to 10 GB to train every weight and 1.6 to 2.6 GB with LoRA; a model of Kraken's, PyLaia's or PP-OCRv6 needs less than half a gigabyte either way, and LoRA spares it little. The model saved has its adapters merged into its weights, and reads as a model of its kind."
+intro = "Whether the model is trained with low-rank adapters (LoRA): two small matrices beside each weight matrix chosen, which alone are trained, the model's own weights kept. A TrOCR model needs 6 to 10 GB to train every weight and 1.6 to 2.6 GB with LoRA; a model of Kraken's, PyLaia's, Tesseract's or PP-OCRv6 needs less than half a gigabyte either way, and LoRA spares it little. The model saved has its adapters merged into its weights, and reads as a model of its kind."
 code = '''
 {{?lora=yes}}training_settings[:lora] = {{loraRank}};  # low-rank adapters of this rank, trained in place of the weights
 {{?lora=yes}}training_settings[:lora_alpha] = {{loraAlpha}};  # their scale, alpha over the rank
@@ -612,7 +611,7 @@ when = "lora=yes"
 id = "loraLayers"
 label = "Layers"
 kind = "select"
-tooltip = "The layers given adapters. All Weight Matrices: of a TrOCR model, the attention and feed-forward layers of the encoder (when it is trained) and of the decoder, as peft's all-linear chooses them; of a model of Kraken's, PyLaia's or PP-OCRv6, its convolutions, LSTMs and linear layers; but the output layer. Queries and Values: the queries and values of each attention of a TrOCR model, as the paper that introduced LoRA adapts them. Names of Your Own: the layers whose names end with the names written, as peft's target_modules chooses them."
+tooltip = "The layers given adapters. All Weight Matrices: of a TrOCR model, the attention and feed-forward layers of the encoder (when it is trained) and of the decoder, as peft's all-linear chooses them; of a model of Kraken's, PyLaia's or PP-OCRv6, its convolutions, LSTMs and linear layers; of Tesseract's, the gates of its LSTMs, their biases kept; but the output layer. Queries and Values: the queries and values of each attention of a TrOCR model, as the paper that introduced LoRA adapts them. Names of Your Own: the layers whose names end with the names written, as peft's target_modules chooses them."
 default = "all"
 when = "lora=yes"
 
@@ -632,7 +631,7 @@ label = "Names of Your Own"
 [[steps.substeps.inputs]]
 id = "loraNames"
 label = "Names"
-tooltip = "The names of the layers given adapters, separated by commas, each the end of a layer's name, as peft's target_modules: q_proj, v_proj, fc1 of a TrOCR model; co, weight_ih_l0 of a model of Kraken's."
+tooltip = "The names of the layers given adapters, separated by commas, each the end of a layer's name, as peft's target_modules: q_proj, v_proj, fc1 of a TrOCR model; co, weight_ih_l0 of a model of Kraken's; GI, GF1 of Tesseract's."
 default = "q_proj, v_proj"
 when = "loraLayers=own"
 

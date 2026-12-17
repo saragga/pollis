@@ -46,7 +46,7 @@ A TrOCR model ([Li et al. (2023)](#ref-LLCCL...2023a)) is trained in Fine-Tune a
 
 ## LoRA: Low-Rank Adapters in Fine-Tune a Recognition Model
 
-Train with LoRA, in Step 3.5, trains a model with low-rank adapters ([Hu et al. (2022)](#ref-HSWAL...2022a)): beside each weight matrix W chosen, two matrices A and B of Rank columns, whose product, times Alpha over Rank, is added to W. Only A and B are trained; the model's own weights, biases and normalisations keep their values. When the training adds or removes characters, the output layer is trained in full beside the adapters, as peft's modules_to_save trains a layer. Layers chooses the matrices: All Weight Matrices, of a TrOCR model those of the attention and feed-forward layers, as peft's all-linear chooses them, and of a model of Kraken's, PyLaia's or PP-OCRv6 its convolutions, LSTMs and linear layers, a convolution as a matrix of its outputs by its inputs times its kernel; Queries and Values, of a TrOCR model, as Hu et al. adapt them; or names of the layers' own. The model saved has the adapters merged into its weights and reads as a model of its kind; Save the LoRA Adapter Too, in Step 6, also keeps the adapter as peft saves one. Adapters are often trained at a higher learning rate than a whole model, such as 1e-4. Tesseract's models are trained without LoRA.
+Train with LoRA, in Step 3.5, trains a model with low-rank adapters ([Hu et al. (2022)](#ref-HSWAL...2022a)): beside each weight matrix W chosen, two matrices A and B of Rank columns, whose product, times Alpha over Rank, is added to W. Only A and B are trained; the model's own weights, biases and normalisations keep their values. When the training adds or removes characters, the output layer is trained in full beside the adapters, as peft's modules_to_save trains a layer. Layers chooses the matrices: All Weight Matrices, of a TrOCR model those of the attention and feed-forward layers, as peft's all-linear chooses them, of a model of Kraken's, PyLaia's or PP-OCRv6 its convolutions, LSTMs and linear layers, a convolution as a matrix of its outputs by its inputs times its kernel, and of a model of Tesseract's the input and gates of its LSTMs (CI, GI, GF1, GO), each beside the weights and not the biases, which Tesseract keeps as the matrix's last row; Queries and Values, of a TrOCR model, as Hu et al. adapt them; or names of the layers' own. The model saved has the adapters merged into its weights and reads as a model of its kind; Save the LoRA Adapter Too, in Step 6, also keeps the adapter as peft saves one. Adapters are often trained at a higher learning rate than a whole model, such as 1e-4.
 
 ## When LoRA Is Worthwhile: Model Size and Memory
 
@@ -54,7 +54,7 @@ LoRA spares AdamW's two averages of the weights it adapts, 8 bytes for each weig
 
 | Model | Weights | Every weight | LoRA |
 |---|---|---|---|
-| Tesseract lat (tessdata_best) | 0.9 million | 15 MB | — |
+| Tesseract lat (tessdata_best) | 0.9 million | 15 MB | 8 MB |
 | CATMuS Medieval 1.6.2 | 4.1 million | 66 MB | 35 MB |
 | Himanis (PyLaia) | 5.4 million | 86 MB | 46 MB |
 | PP-OCRv6_medium_rec | 33.1 million | 529 MB | 272 MB |
