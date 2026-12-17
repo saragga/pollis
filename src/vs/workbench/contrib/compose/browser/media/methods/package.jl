@@ -394,12 +394,12 @@ function list_vignette(registry, name, method, owner)
 	println("Listed the vignette of $name in $registry (Vignettes.toml).")
 end
 
-"Commits the package and pushes it to github.com/OWNER/NAME.jl; returns whether it was pushed."
-function publish(root, name, owner)
+"Commits the package, saying it was tested when its tests ran, and pushes it to github.com/OWNER/NAME.jl; returns whether it was pushed."
+function publish(root, name, owner, tested)
 	cd(root) do
 		isdir(".git") || run(`git init -b main`)
 		run(`git add -A`)
-		success(`git diff --cached --quiet`) || run(`git commit -m "Package $name, tested on its published tables"`)
+		success(`git diff --cached --quiet`) || run(`git commit -m $(tested ? "Package $name, tested on its published tables" : "Package $name")`)
 		if success(pipeline(`git remote get-url origin`; stdout = devnull, stderr = devnull))
 			run(`git push`)
 		elseif Sys.which("gh") === nothing
@@ -455,7 +455,7 @@ function main(args)
 				println("$name does not meet the Pollis registry rules yet:\n", join("  - " .* problems, "\n"))
 				println("Prepare for Registration, on the method's page (Compose > Article Replication > Browse Article Methods), asks your coding agent to fix them.")
 			end
-			owner !== nothing && publish(root, name, owner) && set_published(folder, "https://github.com/$owner/$name.jl")
+			owner !== nothing && publish(root, name, owner, !skip) && set_published(folder, "https://github.com/$owner/$name.jl")
 			if registry !== nothing
 				if isempty(problems)
 					register(root, registry)
