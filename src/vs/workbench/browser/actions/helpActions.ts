@@ -575,6 +575,7 @@ export const POLLIS_DOCUMENTS: Readonly<Record<string, string>> = {
 	'pollis-drilldown-notebooks.pdf': localize('openDrillDownNotebooks', "Drill-down: Notebooks"),
 	'pollis-drilldown-riemannian-geometry.pdf': localize('openDrillDownRiemannianGeometry', "Drill-down: Riemannian Geometry"),
 	'pollis-companion-riemann.pdf': localize('openCompanionRiemann', "The Shape of Space: A Companion to Bernhard Riemann"),
+	'pollis-companion-cambridge1893.pdf': localize('openCompanionCambridge1893', "The Number of the Muses: A Companion to the Cambridge Jubilee of 1893"),
 };
 
 /**
@@ -989,6 +990,25 @@ registerAction2(class extends Action2 {
 
 	run(accessor: ServicesAccessor): Promise<void> {
 		return openDocument(accessor, 'pollis-companion-riemann.pdf');
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: 'pollis.action.openCompanionCambridge1893',
+			title: {
+				...localize2('openCompanionCambridge1893', "The Number of the Muses: A Companion to the Cambridge Jubilee of 1893"),
+				mnemonicTitle: localize({ key: 'miCompanionCambridge1893', comment: ['&& denotes a mnemonic'] }, "The &&Number of the Muses: A Companion to the Cambridge Jubilee of 1893"),
+			},
+			category: Categories.Help,
+			f1: true,
+			menu: { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 2 }
+		});
+	}
+
+	run(accessor: ServicesAccessor): Promise<void> {
+		return openDocument(accessor, 'pollis-companion-cambridge1893.pdf');
 	}
 });
 
