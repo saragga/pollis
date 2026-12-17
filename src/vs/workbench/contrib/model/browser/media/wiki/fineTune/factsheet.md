@@ -10,7 +10,9 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 | **PP-OCRv6 [Medium]** ([Kiessling (2026)](#ref-Kie2026a)) | A convolutional backbone and a neck of Transformer blocks, a line image in colour 96 pixels high | AdamW+Muon, a learning rate of 0.0005, 1,000 warmup steps and a cosine schedule, 100 epochs in batches of 64 lines |
 | **CATMuS-Print [Large]** ([Gabay, Clérice and Reul (2023)](#ref-GCR2023a)) | Convolutions and bidirectional LSTM layers, a line image in grey 120 pixels high | AdamW, a learning rate of 0.001, constant, until the validation has not improved for 10 epochs |
 | **PP-OCRv6_medium_rec** ([Zhang et al. (2026)](#ref-ZWLZD...2026a)) | The network of PP-OCRv6 [Medium], a line image in colour 48 pixels high, 18,709 characters | Those of PP-OCRv6 [Medium] |
-| **Load** | A `.safetensors` or `.mlmodel` recognition model in Kraken's format | Those of its kind of network |
+| **TRIDIS v2** ([Torres Aguilar (2024)](#ref-Tor2024a)), **TrOCR Medieval Base**, **ru-trocr-1700s**, **cyrillic-htr-model** | TrOCR ([Li et al. (2023)](#ref-LLCCL...2023a)): a Vision Transformer encoder of the line image, 384 by 384 pixels, and a Transformer decoder that writes pieces of words | Those of transformers' Trainer: AdamW, a learning rate of 5e-5 falling linearly, 10 epochs at most in batches of 8 lines |
+| **cyrillic-large-handwritten** | A DINOv2 encoder and a RoBERTa decoder, trained as a TrOCR model | Those of transformers' Trainer |
+| **Load** | A `.safetensors` or `.mlmodel` recognition model in Kraken's format, or a TrOCR model's folder, by its `config.json` | Those of its kind of network |
 
 ## The Files of a Training Run in Fine-Tune a Recognition Model
 
@@ -43,14 +45,18 @@ Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231
 | `model_path(name)`, `load_base_recogniser(path; name)` | The file of a published model, downloaded the first time, and the recognition model read from a file, any other kind of model refused, for Step 2.1 |
 | `write_model_summary(path, model; name, source)` | A model's tensors and its row of the table of models, for Steps 2.2 and 6 |
 | `missing_characters(model, pages)` | The characters of the training texts the model has no label for, for Step 2.3 |
-| `start_training(folder, base, lines; validation, ...)` | The training of Step 4.1, in a Julia process of its own: `fine_tune` with `training_progress(folder)`, which writes `progress.json` after each epoch and `best.safetensors` after each best one |
+| `start_training(folder, base, lines; validation, ...)` | The training of Step 4.1, in a Julia process of its own: `fine_tune` with `training_progress(folder)`, which writes `progress.json` after each epoch and `best.safetensors` after each best one, a folder `best` for a TrOCR model, and `best-adapter` for one trained with LoRA; the settings kept to those of the kind of model by `training_keywords` |
+| `fine_tune(model, lines; encoder, lora, lora_alpha, lora_targets, ...)` | The training of a TrOCR model, its encoder with its decoder or not, with low-rank adapters (LoRA, [Hu et al. (2022)](#ref-HSWAL...2022a)) of rank `lora` or without, for Steps 3.4 and 4.1 |
+| `save_adapter(folder, lora)`, `load_adapter(model, folder)` | A TrOCR model's LoRA adapter saved as peft saves one, and an adapter of Seshat.jl's or peft's merged into a TrOCR model |
 | `show_training(folder)`, `stop_training(folder)` | The last lines the training has printed, and the training stopped at its next step, for Steps 4.2 and 4.3 |
 | `compare_recognition_models(base, tuned, held_out; names, output)` | The two models on the held-out lines, for Step 5: their error rates, printed and written for Error Rates by System, and the lines read better and worse |
-| `save_best_model(run_folder, folder, name)` | The model of the best epoch saved for Step 6, as `name.safetensors` or, for PaddlePaddle's, `name/model.safetensors`; a name taken is refused |
+| `best_model_path(run_folder)`, `save_best_model(run_folder, folder, name)` | The model of the best epoch, for Step 5, and saved for Step 6, as `name.safetensors`, for PaddlePaddle's `name/model.safetensors`, and for a TrOCR model the folder `name`; a name taken is refused |
 
 ## References
 
 <a id="ref-GCR2023a"></a>Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). *Journal of Data Mining and Digital Humanities*, 2023(Dataset). [doi:10.46298/jdmdh.6492](https://doi.org/10.46298/jdmdh.6492)
+
+<a id="ref-HSWAL...2022a"></a>Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L. and Chen, W. (2022). LoRA: Low-Rank Adaptation of Large Language Models. *International Conference on Learning Representations*. [doi:10.48550/arXiv.2106.09685](https://doi.org/10.48550/arXiv.2106.09685)
 
 <a id="ref-Kie2019a"></a>Kiessling, B. (2019). Kraken - a Universal Text Recognizer for the Humanities. In *Digital Humanities 2019 (DH2019)*, Utrecht. DataverseNL. [doi:10.34894/z9g2ex](https://doi.org/10.34894/z9g2ex)
 
@@ -58,7 +64,11 @@ Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231
 
 <a id="ref-Kie2026a"></a>Kiessling, B. (2026). PP-OCRv6 (medium) multilingual handwritten and printed text recognition model. Recognition model trained with Kraken, Apache-2.0. Zenodo. [doi:10.5281/zenodo.21788410](https://doi.org/10.5281/zenodo.21788410)
 
+<a id="ref-LLCCL...2023a"></a>Li, M., Lv, T., Chen, J., Cui, L., Lu, Y., Florencio, D., Zhang, C., Li, Z. and Wei, F. (2023). TrOCR: Transformer-Based Optical Character Recognition with Pre-trained Models. In *Proceedings of the AAAI Conference on Artificial Intelligence*, vol. 37, no. 11, 13094–13102. Association for the Advancement of Artificial Intelligence (AAAI). [doi:10.1609/aaai.v37i11.26538](https://doi.org/10.1609/aaai.v37i11.26538)
+
 <a id="ref-PCVCC...2026a"></a>Pinche, A., Clérice, T., Vlachou-Efstathiou, M., Chagué, A., Camps, J.-B., Gille Levenson, M., Brisville-Fertin, O., Boschetti, F., Fischer, F., Gervers, M., Boutreux, A., Manton, A., Gabay, S. and Ferrante, G. (2026). CATMuS Medieval 1.6.2. Recognition model trained with Kraken, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.21488839](https://doi.org/10.5281/zenodo.21488839)
+
+<a id="ref-Tor2024a"></a>Torres Aguilar, S. (2024). Handwritten Text Recognition for Historical Documents using Visual Language Models and GANs. Preprint, HAL. [hal-04716654](https://hal.science/hal-04716654)
 
 <a id="ref-ZWLZD...2026a"></a>Zhang, Y., Wang, X., Lin, M., Zhang, Y., Deng, P., Sun, T., Gao, T., Zhang, Z., Liu, J., Zhou, C., Liu, H., Liang, S., Cui, C., Liu, Y., Yu, D. and Ma, Y. (2026). PP-OCRv6: From 1.5M to 34.5M Parameters, Surpassing Billion-Scale VLMs on OCR Tasks. arXiv. [doi:10.48550/arXiv.2606.13108](https://doi.org/10.48550/arXiv.2606.13108)
 

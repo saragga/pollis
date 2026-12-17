@@ -13228,6 +13228,75 @@
 			"open_access": true
 		},
 		{
+			"key": "CR2018a",
+			"type": "article",
+			"title": "End-to-End Neural Optical Music Recognition of Monophonic Scores",
+			"authors": [
+				"Calvo-Zaragoza, Jorge",
+				"Rizo, David"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"journal": "Applied Sciences",
+			"volume": "8",
+			"number": "4",
+			"pages": "606",
+			"issn": "2076-3417",
+			"doi": "10.3390/app8040606",
+			"openalex": "W2796517058",
+			"url": "https://doi.org/10.3390/app8040606",
+			"oa_url": "https://www.mdpi.com/2076-3417/8/4/606/pdf?version=1525348098",
+			"abstract": "Optical Music Recognition is a field of research that investigates how to computationally decode music notation from images. Despite the efforts made so far, there are hardly any complete solutions to the problem. In this work, we study the use of neural networks that work in an end-to-end manner. This is achieved by using a neural model that combines the capabilities of convolutional neural networks, which work on the input image, and recurrent neural networks, which deal with the sequential nature of the problem. Thanks to the use of the the so-called Connectionist Temporal Classification loss function, these models can be directly trained from input images accompanied by their corresponding transcripts into music symbol sequences. We also present the Printed Music Scores dataset, containing more than 80,000 monodic single-staff real scores in common western notation, that is used to train and evaluate the neural approach. In our experiments, it is demonstrated that this formulation can be carried out successfully. Additionally, we study several considerations about the codification of the output musical sequences, the convergence and scalability of the neural models, as well as the ability of this approach to locate symbols in the input score.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"optical music recognition",
+				"end-to-end learning",
+				"convolutional recurrent neural network",
+				"connectionist temporal classification",
+				"music symbol recognition"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "CR2018b",
+			"type": "inproceedings",
+			"title": "Camera-PrIMuS: Neural End-to-End Optical Music Recognition on Realistic Monophonic Scores",
+			"authors": [
+				"Calvo-Zaragoza, Jorge",
+				"Rizo, David"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2018,
+			"booktitle": "Proceedings of the 19th International Society for Music Information Retrieval Conference",
+			"address": "Paris",
+			"pages": "248-255",
+			"doi": "10.5281/zenodo.1492394",
+			"openalex": "W2902632486",
+			"url": "https://doi.org/10.5281/zenodo.1492394",
+			"oa_url": "https://zenodo.org/records/1492395/files/33_Paper.pdf",
+			"abstract": "The optical music recognition (OMR) field studies how to automate the process of reading the musical notation present in a given image. Among its many uses, an interesting scenario is that in which a score captured with a camera is to be automatically reproduced. Recent approaches to OMR have shown that the use of deep neural networks allows important advances in the field. However, these approaches have been evaluated on images with ideal conditions, which do not correspond to the previous scenario. In this work, we evaluate the performance of an end-to-end approach that uses a deep convolutional recurrent neural network (CRNN) over non-ideal image conditions of music scores. Consequently, our contribution also consists of Camera-PrIMuS, a corpus of printed monophonic scores of real music synthetically modified to resemble camera-based realistic scenarios, involving distortions such as irregular lighting, rotations, or blurring. Our results confirm that the CRNN is able to successfully solve the task under these conditions, obtaining an error around 2% at music-symbol level, thereby representing a groundbreaking piece of research towards useful OMR systems.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"optical music recognition",
+				"convolutional recurrent neural network",
+				"end-to-end learning",
+				"rotated images",
+				"blurred images",
+				"music symbol recognition"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "CRABV...2023a",
 			"type": "article",
 			"title": "The 50-year Landsat collection 2 archive",
@@ -30441,6 +30510,51 @@
 			"open_access": false
 		},
 		{
+			"key": "HSWAL...2022a",
+			"type": "inproceedings",
+			"title": "LoRA: Low-Rank Adaptation of Large Language Models",
+			"authors": [
+				"Hu, Edward J.",
+				"Shen, Yelong",
+				"Wallis, Phillip",
+				"Allen-Zhu, Zeyuan",
+				"Li, Yuanzhi",
+				"Wang, Shean",
+				"Wang, Lu",
+				"Chen, Weizhu"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2022,
+			"booktitle": "International Conference on Learning Representations",
+			"doi": "10.48550/arXiv.2106.09685",
+			"openalex": "W3168867926",
+			"url": "https://openreview.net/forum?id=nZeVKeeFYf9",
+			"oa_url": "https://openreview.net/forum?id=nZeVKeeFYf9",
+			"abstract": "An important paradigm of natural language processing consists of large-scale pre-training on general domain data and adaptation to particular tasks or domains. As we pre-train larger models, full fine-tuning, which retrains all model parameters, becomes less feasible. Using GPT-3 175B as an example -- deploying independent instances of fine-tuned models, each with 175B parameters, is prohibitively expensive. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks. Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times. LoRA performs on-par or better than fine-tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency. We also provide an empirical investigation into rank-deficiency in language model adaptation, which sheds light on the efficacy of LoRA. We release a package that facilitates the integration of LoRA with PyTorch models and provide our implementations and model checkpoints for RoBERTa, DeBERTa, and GPT-2 at https://github.com/microsoft/LoRA.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"low-rank adaptation",
+				"LoRa",
+				"large language models",
+				"parameter-efficient fine-tuning",
+				"rank decomposition",
+				"transformer layers",
+				"GPU memory efficiency",
+				"rank deficiency",
+				"GPT-3",
+				"RoBERTa",
+				"DeBERTa",
+				"GPT-2",
+				"adapters"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "HT1989a",
 			"type": "article",
 			"title": "Regression and time series model selection in small samples",
@@ -46777,6 +46891,43 @@
 			"open_access": true
 		},
 		{
+			"key": "MSHP2024a",
+			"type": "incollection",
+			"title": "Practical End-to-End Optical Music Recognition for Pianoform Music",
+			"authors": [
+				"Mayer, Jiří",
+				"Straka, Milan",
+				"Hajič, Jan",
+				"Pecina, Pavel"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2024,
+			"booktitle": "Document Analysis and Recognition - ICDAR 2024",
+			"publisher": "Springer Nature Switzerland",
+			"pages": "55-73",
+			"isbn": "9783031705519",
+			"doi": "10.1007/978-3-031-70552-6_4",
+			"openalex": "W4402423721",
+			"oa_url": "https://arxiv.org/pdf/2403.13763",
+			"abstract": "The majority of recent progress in Optical Music Recognition (OMR) has been achieved with Deep Learning methods, especially models following the end-to-end paradigm, reading input images and producing a linear sequence of tokens. Unfortunately, many music scores, especially piano music, cannot be easily converted to a linear sequence. This has led OMR researchers to use custom linearized encodings, instead of broadly accepted structured formats for music notation. Their diversity makes it difficult to compare the performance of OMR systems directly. To bring recent OMR model progress closer to useful results: (a) We define a sequential format called Linearized MusicXML, allowing to train an end-to-end model directly and maintaining close cohesion and compatibility with the industry-standard MusicXML format. (b) We create a dev and test set for benchmarking typeset OMR with MusicXML ground truth based on the OpenScore Lieder corpus. They contain 1,438 and 1,493 pianoform systems, each with an image from IMSLP. (c) We train and fine-tune an end-to-end model to serve as a baseline on the dataset and employ the TEDn metric to evaluate the model. We also test our model against the recently published synthetic pianoform dataset GrandStaff and surpass the state-of-the-art results.",
+			"abstract_source": "arxiv",
+			"keywords": [
+				"optical music recognition",
+				"piano music",
+				"end-to-end model",
+				"MusicXML",
+				"benchmark dataset",
+				"musical notation"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true,
+			"series": "Lecture Notes in Computer Science"
+		},
+		{
 			"key": "MSHPS...2025a",
 			"type": "article",
 			"title": "The M6 forecasting competition: Bridging the gap between forecasting and investment decisions",
@@ -52062,6 +52213,44 @@
 			"open_access": true
 		},
 		{
+			"key": "PBBS2017a",
+			"type": "inproceedings",
+			"title": "The SEILS Dataset: Symbolically Encoded Scores in Modern-Early Notation for Computational Musicology",
+			"authors": [
+				"Parada-Cabaleiro, Emilia",
+				"Batliner, Anton",
+				"Baird, Alice",
+				"Schuller, Björn"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"booktitle": "Proceedings of the 18th International Society for Music Information Retrieval Conference",
+			"address": "Suzhou",
+			"pages": "575-581",
+			"doi": "10.5281/zenodo.1415163",
+			"openalex": "W2774669086",
+			"url": "https://doi.org/10.5281/zenodo.1415163",
+			"oa_url": "https://opus.bibliothek.uni-augsburg.de/opus4/frontdoor/index/index/docId/45073",
+			"abstract": "The automatic analysis of notated Renaissance music is restricted by a shortfall in codified repertoire. Thousands of scores have been digitised by music libraries across the world, but the absence of symbolically codified information makes these inaccessible for computational evaluation. Optical Music Recognition (OMR) made great progress in addressing this issue, however, early notation is still an on-going challenge for OMR.To this end, we present the Symbolically Encoded Il Lauro Secco (SEILS) dataset, a new dataset of codified scores for use within computational musicology. We focus on a collection of Italian madrigals from the 16 th century, a polyphonic secular a cappella composition characterised by strong musical-linguistic synergies. Thirty madrigals for five unaccompanied voices are presented in modern and early notation, considering a variety of digital formats: Lilypond, Music XML, MIDI, and Finale (a total of 150 symbolically codified scores). Given the musical and poetic value of the chosen repertoire, we aim to promote synergies between computational musicology and linguistics.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"Renaissance music",
+				"Italian madrigal",
+				"optical music recognition",
+				"music linguistics",
+				"MusicXML",
+				"LilyPond",
+				"MIDI",
+				"Finale"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "PBCCD...2008a",
 			"type": "article",
 			"title": "Comparing the input, output, and validation maps for several models of land change",
@@ -52109,6 +52298,42 @@
 			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "PBS2019a",
+			"type": "inproceedings",
+			"title": "A Diplomatic Edition of Il Lauro Secco: Ground Truth for OMR of White Mensural Notation",
+			"authors": [
+				"Parada-Cabaleiro, Emilia",
+				"Batliner, Anton",
+				"Schuller, Björn"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"booktitle": "Proceedings of the 20th International Society for Music Information Retrieval Conference",
+			"address": "Delft",
+			"pages": "557-564",
+			"doi": "10.5281/zenodo.3527867",
+			"openalex": "W2991012116",
+			"url": "https://doi.org/10.5281/zenodo.3527867",
+			"oa_url": "https://opus.bibliothek.uni-augsburg.de/opus4/files/71057/2019_Proceedings_ISMIR.pdf",
+			"abstract": "Early musical sources in white mensural notation—the most common notation in European printed music during the Renaissance—are nowadays preserved by libraries worldwide trough digitalisation. Still, the application of music information retrieval to this repertoire is restricted by the use of digitalisation techniques which produce an uncodified output. Optical Music Recognition (OMR) automatically generates a symbolic representation of image-based musical content, thus making this repertoire reachable from the computational point of view; yet, further improvements are often constricted by the limited ground truth available. We address this lacuna by presenting a symbolic representation in original notation of Il Lauro Secco, an anthology of Italian madrigals in white mensural notation. For musicological analytic purposes, we encoded the repertoire in **mens and MEI formats; for OMR ground truth, we automatically codified the repertoire in agnostic and semantic formats, via conversion from the **mens files.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"optical music recognition",
+				"ground truth",
+				"Renaissance music",
+				"Italian madrigal",
+				"MEI",
+				"symbolic music representation",
+				"music information retrieval"
+			],
+			"keywords_source": "openalex",
+			"source": "openalex",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "PC1986a",
@@ -56659,6 +56884,40 @@
 			"checked": false,
 			"open_access": true,
 			"note": "Geofabrik, version of 2026-04-02"
+		},
+		{
+			"key": "RRIC2023a",
+			"type": "article",
+			"title": "End-to-end optical music recognition for pianoform sheet music",
+			"authors": [
+				"Ríos-Vila, Antonio",
+				"Rizo, David",
+				"Iñesta, José M.",
+				"Calvo-Zaragoza, Jorge"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"journal": "International Journal on Document Analysis and Recognition (IJDAR)",
+			"volume": "26",
+			"number": "3",
+			"pages": "347-362",
+			"issn": "1433-2833",
+			"doi": "10.1007/s10032-023-00432-z",
+			"openalex": "W4382602926",
+			"url": "https://doi.org/10.1007/s10032-023-00432-z",
+			"oa_url": "https://link.springer.com/content/pdf/10.1007/s10032-023-00432-z.pdf",
+			"abstract": "End-to-end solutions have brought about significant advances in the field of Optical Music Recognition. These approaches directly provide the symbolic representation of a given image of a musical score. Despite this, several documents, such as pianoform musical scores, cannot yet benefit from these solutions since their structural complexity does not allow their effective transcription. This paper presents a neural method whose objective is to transcribe these musical scores in an end-to-end fashion. We also introduce the GrandStaff dataset, which contains 53,882 single-system piano scores in common western modern notation. The sources are encoded in both a standard digital music representation and its adaptation for current transcription technologies. The method proposed in this paper is trained and evaluated using this dataset. The results show that the approach presented is, for the first time, able to effectively transcribe pianoform notation in an end-to-end manner.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"optical music recognition",
+				"end-to-end learning"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "RRKOW2018a",
@@ -66034,6 +66293,43 @@
 			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "Tho2026a",
+			"type": "article",
+			"title": "Semi-Automatic Pipeline for the Transcription of Mensural Polyphony into Symbolic Interpreted Scores",
+			"authors": [
+				"Thomae, Martha E."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"journal": "Transactions of the International Society for Music Information Retrieval",
+			"volume": "9",
+			"number": "1",
+			"pages": "293-308",
+			"issn": "2514-3298",
+			"doi": "10.5334/tismir.292",
+			"openalex": "W7168338951",
+			"url": "https://doi.org/10.5334/tismir.292",
+			"oa_url": "https://doi.org/10.5334/tismir.292",
+			"abstract": "This paper presents the first semi-automatic pipeline for transcribing early polyphonic music, written in separate parts, into symbolic scores. While current optical music recognition (OMR) software can recognize and encode musical symbols, it falls short of producing complete transcriptions from these historical sources. Polyphonic music from the late Middle Ages and Renaissance is written in mensural notation, where note duration cannot be inferred from graphical symbols alone. Accurate interpretation requires consideration of additional features, such as mensuration signs and the contextual placement of notes. This article introduces an integrated MIR pipeline that transcribes digital images of mensural sources into aligned symbolic scores by combining OMR, a mensural rhythmic interpretation expert system, and error-checking technologies—thereby reducing human intervention. A central aim of this work is to improve interoperability among existing specialized tools rather than develop new monolithic solutions and to rely on free, open-access software to enable adoption by institutions and scholars worldwide, including those in developing countries. The pipeline was successfully applied to the Guatemalan choirbook GCA-Gaha 1, demonstrating its practical utility and effectiveness.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"optical music recognition",
+				"mensural notation",
+				"expert systems",
+				"error detection",
+				"choir books",
+				"late Middle Ages",
+				"Renaissance music",
+				"interoperability"
+			],
+			"keywords_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-17",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "Tia...2020a",
@@ -75847,6 +76143,18 @@
 			"date": "2026-11-09"
 		},
 		{
+			"key": "CR2018a",
+			"count": 166,
+			"source": "openalex",
+			"date": "2026-12-17"
+		},
+		{
+			"key": "CR2018b",
+			"count": 68,
+			"source": "openalex",
+			"date": "2026-12-17"
+		},
+		{
 			"key": "CRBD2018a",
 			"count": 2093,
 			"source": "openalex",
@@ -79657,6 +79965,12 @@
 			"date": "2026-11-02"
 		},
 		{
+			"key": "HSWAL...2022a",
+			"count": 42233,
+			"source": "openalex",
+			"date": "2026-12-17"
+		},
+		{
 			"key": "HT1989a",
 			"count": 5472,
 			"source": "crossref",
@@ -83425,6 +83739,12 @@
 			"date": "2026-11-14"
 		},
 		{
+			"key": "MSHP2024a",
+			"count": 39,
+			"source": "openalex",
+			"date": "2026-12-17"
+		},
+		{
 			"key": "MSHPS...2025a",
 			"count": 58,
 			"source": "openalex",
@@ -84413,6 +84733,18 @@
 			"count": 4095,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "PBBS2017a",
+			"count": 14,
+			"source": "openalex",
+			"date": "2026-12-17"
+		},
+		{
+			"key": "PBS2019a",
+			"count": 21,
+			"source": "openalex",
+			"date": "2026-12-17"
 		},
 		{
 			"key": "PC1986a",
@@ -85499,6 +85831,12 @@
 			"count": 1554,
 			"source": "openalex",
 			"date": "2026-10-31"
+		},
+		{
+			"key": "RRIC2023a",
+			"count": 64,
+			"source": "openalex",
+			"date": "2026-12-17"
 		},
 		{
 			"key": "RRKOW2018a",
@@ -87863,6 +88201,12 @@
 			"count": 2708,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "Tho2026a",
+			"count": 0,
+			"source": "openalex",
+			"date": "2026-12-17"
 		},
 		{
 			"key": "Tob1958a",
@@ -90735,11 +91079,14 @@
 				"Kie2026a",
 				"GCR2023a",
 				"ZWLZD...2026a",
+				"Tor2024a",
 				"CPVCC...2024a",
 				"GFGS2006a",
 				"HCHYL2020a",
+				"HSWAL...2022a",
 				"KB2015a",
 				"LH2019a",
+				"LLCCL...2023a",
 				"SCX2019a"
 			]
 		},
@@ -93464,6 +93811,13 @@
 				"LTLJC...2025a",
 				"GLDKF2018a",
 				"RL2025a",
+				"CR2018a",
+				"CR2018b",
+				"RRIC2023a",
+				"MSHP2024a",
+				"PBBS2017a",
+				"PBS2019a",
+				"Tho2026a",
 				"GFGS2006a",
 				"HS1997a",
 				"Kie2020a",
