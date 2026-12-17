@@ -44,24 +44,24 @@ Guided Training (GTC) trains a PP-OCRv6 model with a second decoder beside its C
 
 A TrOCR model ([Li et al. (2023)](#ref-LLCCL...2023a)) is trained in Fine-Tune a Recognition Model as Hugging Face's transformers trains it with its Trainer: AdamW, a learning rate of 5e-5 falling linearly to 0 at the end of the last epoch, batches of 8 lines and a dropout of 0.1 in the decoder. Each line is cut as the box around its outline, the decoder is given the tokens of the line before each one it is to write, and the loss is the cross-entropy of each token. After each epoch, the validation lines are read by the model's beam search, and the model of the lowest character error rate is kept. Of the settings of Steps 3.2 and 3.3, a TrOCR model takes the learning rate, the warmup, the schedules Linear and Constant, the epochs, the patience and the lines per batch; the optimisers, the other schedules, the distortions, the frozen backbone and guided training are for the other models, and Step 4.1 says which it leaves out. Train the Encoder, in Step 3.4, trains the encoder with the decoder; unchecked, only the decoder is trained, in about half the time.
 
-## LoRA: Low-Rank Adapters of a TrOCR Model
+## LoRA: Low-Rank Adapters in Fine-Tune a Recognition Model
 
-Train with LoRA, in Step 3.4, trains a TrOCR model with low-rank adapters ([Hu et al. (2022)](#ref-HSWAL...2022a)): beside the weights W of each linear layer chosen, two matrices A and B of Rank columns, whose product, times Alpha over Rank, is added to W. Only A and B are trained; the model's own weights, biases, normalisations and embeddings keep their values, so the training holds far less, its gradients and the averages of AdamW only those of the adapters. Layers chooses the layers: All Linear Layers, those of the attention and the feed-forward layers, as peft's all-linear chooses them; Queries and Values, as Hu et al. adapt them; or names of the layers' own. The model saved has the adapters merged into its weights, and Transcription and transformers read it as a model of its kind; Save the LoRA Adapter Too, in Step 6, also keeps the adapter as peft saves one. Adapters are often trained at a higher learning rate than a whole model, such as 1e-4.
+Train with LoRA, in Step 3.5, trains a model with low-rank adapters ([Hu et al. (2022)](#ref-HSWAL...2022a)): beside each weight matrix W chosen, two matrices A and B of Rank columns, whose product, times Alpha over Rank, is added to W. Only A and B are trained; the model's own weights, biases and normalisations keep their values. When the training adds or removes characters, the output layer is trained in full beside the adapters, as peft's modules_to_save trains a layer. Layers chooses the matrices: All Weight Matrices, of a TrOCR model those of the attention and feed-forward layers, as peft's all-linear chooses them, and of a model of Kraken's, PyLaia's or PP-OCRv6 its convolutions, LSTMs and linear layers, a convolution as a matrix of its outputs by its inputs times its kernel; Queries and Values, of a TrOCR model, as Hu et al. adapt them; or names of the layers' own. The model saved has the adapters merged into its weights and reads as a model of its kind; Save the LoRA Adapter Too, in Step 6, also keeps the adapter as peft saves one. Adapters are often trained at a higher learning rate than a whole model, such as 1e-4. Tesseract's models are trained without LoRA.
 
 ## When LoRA Is Worthwhile: Model Size and Memory
 
-LoRA spares the gradients of the weights it adapts and AdamW's two averages of them, 12 bytes for each weight in Float32. It does not spare the backward pass through every layer, nor the values each line keeps for it, so what it saves grows with the model's weights. Memory to train every weight (the weights, their gradients and AdamW's averages) and with adapters of rank 8 beside every weight matrix and convolution:
+LoRA spares AdamW's two averages of the weights it adapts, 8 bytes for each weight in Float32, and, of a TrOCR model, whose backward pass gives the adapters their gradients directly, the weights' gradients too, 4 bytes more. It does not spare the backward pass through every layer, nor the values each line keeps for it, so what it saves grows with the model's weights. Memory to train every weight (the weights, their gradients and AdamW's averages) and with adapters of rank 8 beside every weight matrix chosen by All Weight Matrices:
 
 | Model | Weights | Every weight | LoRA |
 |---|---|---|---|
-| Tesseract lat (tessdata_best) | 0.9 million | 15 MB | 5 MB |
-| CATMuS Medieval 1.6.2 | 4.1 million | 66 MB | 19 MB |
-| Himanis (PyLaia) | 5.4 million | 86 MB | 24 MB |
-| PP-OCRv6_medium_rec | 33.1 million | 529 MB | 149 MB |
+| Tesseract lat (tessdata_best) | 0.9 million | 15 MB | — |
+| CATMuS Medieval 1.6.2 | 4.1 million | 66 MB | 35 MB |
+| Himanis (PyLaia) | 5.4 million | 86 MB | 46 MB |
+| PP-OCRv6_medium_rec | 33.1 million | 529 MB | 272 MB |
 | TrOCR Medieval Base | 385 million | 6.2 GB | 1.6 GB |
 | cyrillic-large-handwritten | 611 million | 9.8 GB | 2.6 GB |
 
-Kraken's, PyLaia's, Tesseract's and the PP-OCR models are trained in full in at most about half a gigabyte, and LoRA would spare them little beside the values a batch of lines keeps, while restricting each layer's change to the rank chosen. A TrOCR model needs 6 to 10 GB to train every weight: on a computer of 16 GB, LoRA is what makes it trainable beside other work.
+Kraken's, PyLaia's, Tesseract's and the PP-OCR models are trained in full in at most about half a gigabyte, and LoRA spares them little beside the values a batch of lines keeps, while restricting each layer's change to the rank chosen. A TrOCR model needs 6 to 10 GB to train every weight: on a computer of 16 GB, LoRA is what makes it trainable beside other work.
 
 ## References
 

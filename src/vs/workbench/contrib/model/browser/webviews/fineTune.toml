@@ -446,7 +446,7 @@ label = "SGD with Momentum"
 [[steps.substeps.inputs]]
 id = "learningRate"
 label = "Learning Rate"
-tooltip = "The size of the steps of the optimiser, such as 1e-4. Left empty, the optimiser's own: 5e-5 for a TrOCR model. Low-rank adapters (LoRA, Step 3.4) are often trained at a higher rate, such as 1e-4."
+tooltip = "The size of the steps of the optimiser, such as 1e-4. Left empty, the optimiser's own: 5e-5 for a TrOCR model. Low-rank adapters (LoRA, Step 3.5) are often trained at a higher rate, such as 1e-4."
 default = ""
 placeholder = "the optimiser's own"
 
@@ -557,17 +557,13 @@ tooltip = "For PP-OCRv6 only: a second decoder, an attention decoder (NRTR) star
 
 [[steps.substeps]]
 id = "trocr"
-title = "TrOCR Models: Encoder and LoRA"
+title = "TrOCR Models: the Encoder"
 optional = true
-optionalNote = "For a TrOCR base model only: the other models are trained without these settings."
-intro = "Whether a TrOCR model's encoder is trained with its decoder, and whether the model is trained with low-rank adapters (LoRA): two small matrices beside each linear layer, which alone are trained, the model's own weights kept. The model saved has its adapters merged into its weights, and reads as a model of its kind."
+optionalNote = "For a TrOCR base model only: the other models have no encoder of this kind."
+intro = "Whether a TrOCR model's encoder, which reads the image, is trained with its decoder, which writes the text."
 code = '''
 {{?trainEncoder=no}}training_settings[:encoder] = false;  # the decoder alone, the encoder kept as it is
-{{?lora=yes}}training_settings[:lora] = {{loraRank}};  # low-rank adapters of this rank, trained in place of the weights
-{{?lora=yes}}training_settings[:lora_alpha] = {{loraAlpha}};  # their scale, alpha over the rank
-{{?lora=yes}}{{?loraLayers=qv}}training_settings[:lora_targets] = ["q_proj", "v_proj", "query", "value"];  # the queries and values of each attention
-{{?lora=yes}}{{?loraLayers=own}}training_settings[:lora_targets] = split(raw"{{loraNames}}", r"[,\s]+"; keepempty = false);  # the layers named
-trocr_base || println("These settings are for TrOCR models: ", base_name, " is trained without them.")
+trocr_base || println("This setting is for TrOCR models: ", base_name, " is trained without it.")
 '''
 
 [[steps.substeps.inputs]]
@@ -577,12 +573,25 @@ kind = "checkbox"
 default = "yes"
 tooltip = "Checked, the encoder, which reads the image, is trained with the decoder, which writes the text. Unchecked, only the decoder is trained, the encoder kept as it is: each step takes about half the time and memory."
 
+[[steps.substeps]]
+id = "adapters"
+title = "LoRA: Low-Rank Adapters"
+optional = true
+optionalNote = "For every base model but Tesseract's."
+intro = "Whether the model is trained with low-rank adapters (LoRA): two small matrices beside each weight matrix chosen, which alone are trained, the model's own weights kept. A TrOCR model needs 6 to 10 GB to train every weight and 1.6 to 2.6 GB with LoRA; a model of Kraken's, PyLaia's or PP-OCRv6 needs less than half a gigabyte either way, and LoRA spares it little. The model saved has its adapters merged into its weights, and reads as a model of its kind."
+code = '''
+{{?lora=yes}}training_settings[:lora] = {{loraRank}};  # low-rank adapters of this rank, trained in place of the weights
+{{?lora=yes}}training_settings[:lora_alpha] = {{loraAlpha}};  # their scale, alpha over the rank
+{{?lora=yes}}{{?loraLayers=qv}}training_settings[:lora_targets] = ["q_proj", "v_proj", "query", "value"];  # the queries and values of each attention
+{{?lora=yes}}{{?loraLayers=own}}training_settings[:lora_targets] = split(raw"{{loraNames}}", r"[,\s]+"; keepempty = false);  # the layers named
+'''
+
 [[steps.substeps.inputs]]
 id = "lora"
 label = "Train with LoRA"
 kind = "checkbox"
 default = "no"
-tooltip = "Low-rank adapters (LoRA): beside each linear layer chosen, two matrices of a few columns, which alone are trained, the model's own weights, biases and normalisations kept as they are. The training holds far less: about 3 GB in place of about 10 GB for cyrillic-large-handwritten, before the lines. The model saved has its adapters merged into its weights."
+tooltip = "Low-rank adapters (LoRA): beside each weight matrix chosen, two matrices of a few columns, which alone are trained, the model's own weights, biases and normalisations kept as they are; when the training adds or removes characters, the output layer is trained in full. A TrOCR model's training then holds about 3 GB in place of about 10 GB for cyrillic-large-handwritten, before the lines. The model saved has its adapters merged into its weights."
 
 [[steps.substeps.inputs]]
 id = "loraRank"
@@ -603,13 +612,13 @@ when = "lora=yes"
 id = "loraLayers"
 label = "Layers"
 kind = "select"
-tooltip = "The layers given adapters. All Linear Layers: those of the attention and the feed-forward layers of the encoder (when it is trained) and of the decoder, as peft's all-linear chooses them, but the output layer. Queries and Values: the queries and values of each attention only, as the paper that introduced LoRA adapts them. Names of Your Own: the layers whose names end with the names written, as peft's target_modules chooses them."
+tooltip = "The layers given adapters. All Weight Matrices: of a TrOCR model, the attention and feed-forward layers of the encoder (when it is trained) and of the decoder, as peft's all-linear chooses them; of a model of Kraken's, PyLaia's or PP-OCRv6, its convolutions, LSTMs and linear layers; but the output layer. Queries and Values: the queries and values of each attention of a TrOCR model, as the paper that introduced LoRA adapts them. Names of Your Own: the layers whose names end with the names written, as peft's target_modules chooses them."
 default = "all"
 when = "lora=yes"
 
 [[steps.substeps.inputs.options]]
 value = "all"
-label = "All Linear Layers"
+label = "All Weight Matrices"
 
 [[steps.substeps.inputs.options]]
 value = "qv"
@@ -623,7 +632,7 @@ label = "Names of Your Own"
 [[steps.substeps.inputs]]
 id = "loraNames"
 label = "Names"
-tooltip = "The names of the layers given adapters, separated by commas, each the end of a layer's name, as peft's target_modules: q_proj, v_proj, fc1, say."
+tooltip = "The names of the layers given adapters, separated by commas, each the end of a layer's name, as peft's target_modules: q_proj, v_proj, fc1 of a TrOCR model; co, weight_ih_l0 of a model of Kraken's."
 default = "q_proj, v_proj"
 when = "loraLayers=own"
 
@@ -717,7 +726,7 @@ empty = "The error rates show here once this step has run."
 id = "save"
 title = "Save the Model"
 runFirst = false
-intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcribe a Document offers it in Step 4.1, and this page in Step 2.1. The error rates of Step 5 go beside it, which Scripts and ATR Models shows under Held-Out CER. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads; a TrOCR model as a folder, as transformers saves one, with, when it was trained with LoRA and Save the LoRA Adapter Too is checked, its adapter in the folder `lora-adapter` within it, as peft saves one."
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcribe a Document offers it in Step 4.1, and this page in Step 2.1. The error rates of Step 5 go beside it, which Scripts and ATR Models shows under Held-Out CER. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads; a TrOCR model as a folder, as transformers saves one. A model trained with LoRA, when Save the LoRA Adapter Too is checked, has its adapter saved too, as peft saves one: in the folder `lora-adapter` within the model's folder, or beside its file as `name-lora-adapter`."
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors; a model of PaddlePaddle's in a folder of its own,
 # name/model.safetensors with its two configuration files
@@ -732,8 +741,9 @@ write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned
 # The error rates of Step 5 beside the model, which Scripts and ATR Models shows: name.test.systems.json, or test.systems.json in its folder
 rates_file = basename(tuned_file) == "model.safetensors" ? joinpath(dirname(tuned_file), "test.systems.json") : string(splitext(tuned_file)[1], ".test.systems.json");
 isfile(joinpath(run_folder, "test.systems.json")) && cp(joinpath(run_folder, "test.systems.json"), rates_file; force = true);
-# A TrOCR model trained with LoRA: its adapter of the best epoch, as peft saves one, in the folder lora-adapter within the model's
-{{?saveAdapter=yes}}isdir(joinpath(run_folder, "best-adapter")) ? cp(joinpath(run_folder, "best-adapter"), joinpath(tuned_file, "lora-adapter")) :
+# A model trained with LoRA: its adapter of the best epoch, as peft saves one, in the folder lora-adapter within the model's
+# folder, or beside its file as name-lora-adapter
+{{?saveAdapter=yes}}isdir(joinpath(run_folder, "best-adapter")) ? cp(joinpath(run_folder, "best-adapter"), isdir(tuned_file) ? joinpath(tuned_file, "lora-adapter") : string(splitext(tuned_file)[1], "-lora-adapter")) :
 {{?saveAdapter=yes}}	println("The model was not trained with LoRA: it has no adapter to save.");
 println("Saved ", tuned_file)
 '''
@@ -755,7 +765,7 @@ id = "saveAdapter"
 label = "Save the LoRA Adapter Too"
 kind = "checkbox"
 default = "no"
-tooltip = "For a TrOCR model trained with LoRA (Step 3.4): its adapter, the two matrices of each layer, saved as peft saves one in the folder lora-adapter within the model's, which peft's PeftModel.from_pretrained reads onto the base model, and Seshat.jl's load_adapter."
+tooltip = "For a model trained with LoRA (Step 3.5): its adapter, the two matrices of each layer, saved as peft saves one, in the folder lora-adapter within the model's folder or beside its file as name-lora-adapter, which Seshat.jl's load_adapter merges into the base model again, and peft's PeftModel.from_pretrained reads onto a TrOCR model."
 
 [[steps.inputs]]
 id = "saveFolder"
