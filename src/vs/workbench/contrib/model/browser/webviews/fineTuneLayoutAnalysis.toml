@@ -17,7 +17,7 @@ intro = "Fine-tuning a layout analysis model trains PP-DocLayoutV4 further on pa
 [[packages]]
 name = "Seshat.jl"
 github = "https://github.com/Trumpingtons/Seshat.jl"
-minimum = "0.1.71"
+minimum = "0.1.85"
 
 [[wikis]]
 name = "Overview"
