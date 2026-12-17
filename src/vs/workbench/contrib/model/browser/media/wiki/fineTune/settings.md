@@ -48,6 +48,21 @@ A TrOCR model ([Li et al. (2023)](#ref-LLCCL...2023a)) is trained in Fine-Tune a
 
 Train with LoRA, in Step 3.4, trains a TrOCR model with low-rank adapters ([Hu et al. (2022)](#ref-HSWAL...2022a)): beside the weights W of each linear layer chosen, two matrices A and B of Rank columns, whose product, times Alpha over Rank, is added to W. Only A and B are trained; the model's own weights, biases, normalisations and embeddings keep their values, so the training holds far less, its gradients and the averages of AdamW only those of the adapters. Layers chooses the layers: All Linear Layers, those of the attention and the feed-forward layers, as peft's all-linear chooses them; Queries and Values, as Hu et al. adapt them; or names of the layers' own. The model saved has the adapters merged into its weights, and Transcription and transformers read it as a model of its kind; Save the LoRA Adapter Too, in Step 6, also keeps the adapter as peft saves one. Adapters are often trained at a higher learning rate than a whole model, such as 1e-4.
 
+## When LoRA Is Worthwhile: Model Size and Memory
+
+LoRA spares the gradients of the weights it adapts and AdamW's two averages of them, 12 bytes for each weight in Float32. It does not spare the backward pass through every layer, nor the values each line keeps for it, so what it saves grows with the model's weights. Memory to train every weight (the weights, their gradients and AdamW's averages) and with adapters of rank 8 beside every weight matrix and convolution:
+
+| Model | Weights | Every weight | LoRA |
+|---|---|---|---|
+| Tesseract lat (tessdata_best) | 0.9 million | 15 MB | 5 MB |
+| CATMuS Medieval 1.6.2 | 4.1 million | 66 MB | 19 MB |
+| Himanis (PyLaia) | 5.4 million | 86 MB | 24 MB |
+| PP-OCRv6_medium_rec | 33.1 million | 529 MB | 149 MB |
+| TrOCR Medieval Base | 385 million | 6.2 GB | 1.6 GB |
+| cyrillic-large-handwritten | 611 million | 9.8 GB | 2.6 GB |
+
+Kraken's, PyLaia's, Tesseract's and the PP-OCR models are trained in full in at most about half a gigabyte, and LoRA would spare them little beside the values a batch of lines keeps, while restricting each layer's change to the rank chosen. A TrOCR model needs 6 to 10 GB to train every weight: on a computer of 16 GB, LoRA is what makes it trainable beside other work.
+
 ## References
 
 <a id="ref-GFGS2006a"></a>Graves, A., Fernández, S., Gomez, F. and Schmidhuber, J. (2006). Connectionist Temporal Classification: Labelling Unsegmented Sequence Data with Recurrent Neural Networks. In *Proceedings of the 23rd International Conference on Machine Learning*, 369–376. ACM Press. [doi:10.1145/1143844.1143891](https://doi.org/10.1145/1143844.1143891)
