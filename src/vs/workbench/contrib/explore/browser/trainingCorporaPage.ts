@@ -51,6 +51,8 @@ interface ICorpus {
 	readonly languages: readonly string[];
 	/** Said of its languages, when the list alone does not say it all. */
 	readonly languagesHint?: string;
+	/** A corpus of music notation, whose lines are staves: it has no language, and its Languages cell is a dash. */
+	readonly notation?: boolean;
 	/** The scripts of its lines, by their common names, as Scripts and ATR Models names them; for a catalogue, with the number of its datasets in each. */
 	readonly scripts: string;
 	/** Said of its scripts, when the list alone does not say it all. */
@@ -116,12 +118,22 @@ function corpora(): ICorpus[] {
 		layoutOnly: localize('trainingCorpora.layoutOnly', "Layout Only"),
 		various: localize('trainingCorpora.variousKinds', "Various"),
 		synthetic: localize('trainingCorpora.synthetic', "Synthetic"),
+		musicEncoding: localize('trainingCorpora.musicEncoding', "Music Encoding"),
 	};
 	const latin = localize('trainingCorpora.latinScript', "Latin");
 	const japanese = localize('trainingCorpora.japaneseScripts', "Kanji, Hiragana, Katakana");
 	const fraktur = localize('trainingCorpora.frakturScript', "Fraktur");
 	const simplifiedChinese = localize('trainingCorpora.simplifiedChineseScript', "Simplified Chinese");
 	const arabic = localize('trainingCorpora.arabicScript', "Arabic");
+	const modernStaff = localize('trainingCorpora.modernStaffNotation', "Modern Staff Notation");
+	const noLanguage = localize('trainingCorpora.noLanguage', "Music notation, without text");
+	// PrIMuS and Camera-PrIMuS, from the page of the University of Alicante's GRFIA; the numbers of tokens of their two
+	// encodings are those of the vocabularies its authors published with their model (calvozaragoza/tf-deep-omr)
+	const primusTranscription = localize('trainingCorpora.primusTranscription', "Each staff as tokens separated by tabs, in two encodings: semantic, what each symbol means, as note-Bb4_eighth (1,781 tokens), and agnostic, each symbol's shape and its place on the staff, as note.eighth-L4 (758 tokens); and in MEI and Plaine & Easie code");
+	// GUATEMALA and SEILS share one repository on GitHub, of 449,405 KB
+	const mensuralRepository = 'https://github.com/martha-thomae/mensural-omr-dataset';
+	const mensuralTranscription = localize('trainingCorpora.mensuralTranscription', "Each staff in Humdrum **mens, one token to a line; for training, each **mens token is split into smaller ones, a ligature's start, the note's shape, its colour, its pitch and its accidental each a token of its own");
+	const mensuralSizeHint = localize('trainingCorpora.mensuralSizeHint', "The size of the repository on GitHub, which holds GUATEMALA and SEILS together, with a model trained on them");
 	// A Wikisource's validated pages, proofread by one contributor and validated by another, counted in its category of
 	// validated pages on 14 December 2026: the category it names for the fourth level of quality of ProofreadPage
 	const wikisource = (id: string, name: string, url: string, languageName: string, script: string, pages: number): ICorpus => ({
@@ -620,6 +632,119 @@ function corpora(): ICorpus[] {
 			describedIn: localize('trainingCorpora.ruOcrBenchmarkCite', "Metrika Labs, ru-ocr-benchmark-hard"),
 			describedInUrl: 'https://huggingface.co/datasets/metrika-labs/ru-ocr-benchmark-hard',
 		},
+		{
+			// 273,645,577 bytes
+			id: 'primus',
+			name: 'PrIMuS',
+			url: 'https://grfia.dlsi.ua.es/primus/',
+			where: localize('trainingCorpora.alicante', "University of Alicante"),
+			holds: localize('trainingCorpora.primusHolds', "87,678 incipits of real music from RISM, the first notes of a work on one staff, each engraved by Verovio in one of three fonts, as an image with its encodings"),
+			languages: [],
+			notation: true,
+			languagesHint: noLanguage,
+			scripts: modernStaff,
+			transcriptionKind: kind.musicEncoding,
+			transcription: primusTranscription,
+			size: '274 MB',
+			gigabytes: 0.274,
+			licence: '\u2013',
+			describedIn: localize('trainingCorpora.primusCite', "Calvo-Zaragoza and Rizo (2018a)"),
+			describedInUrl: 'https://www.mdpi.com/2076-3417/8/4/606/pdf',
+		},
+		{
+			// 2,436,130,024 bytes
+			id: 'cameraPrimus',
+			name: 'Camera-PrIMuS',
+			url: 'https://grfia.dlsi.ua.es/primus/',
+			where: localize('trainingCorpora.alicante', "University of Alicante"),
+			holds: localize('trainingCorpora.cameraPrimusHolds', "The incipits of PrIMuS with their images distorted to resemble photographs of sheet music, with irregular lighting, rotations and blurring, and their encodings"),
+			languages: [],
+			notation: true,
+			languagesHint: noLanguage,
+			scripts: modernStaff,
+			transcriptionKind: kind.musicEncoding,
+			transcription: primusTranscription,
+			size: '2.4 GB',
+			gigabytes: 2.44,
+			licence: '\u2013',
+			describedIn: localize('trainingCorpora.cameraPrimusCite', "Calvo-Zaragoza and Rizo (2018b)"),
+			describedInUrl: 'https://zenodo.org/records/1492395/files/33_Paper.pdf',
+		},
+		{
+			// 951,566,707 bytes
+			id: 'grandStaff',
+			name: 'GrandStaff',
+			url: 'https://grfia.dlsi.ua.es/sheet-music-transformer/',
+			where: localize('trainingCorpora.alicante', "University of Alicante"),
+			holds: localize('trainingCorpora.grandStaffHolds', "53,882 printed piano scores of one system each, original works of six composers from the Humdrum repository and augmentations of them; the 7,000 original scores are its test set. With Camera GrandStaff, the same images distorted to resemble photocopies of low quality"),
+			languages: [],
+			notation: true,
+			languagesHint: noLanguage,
+			scripts: modernStaff,
+			transcriptionKind: kind.musicEncoding,
+			transcription: localize('trainingCorpora.grandStaffTranscription', "Each system in Humdrum **kern, and in a form of it adapted for transcription"),
+			size: '952 MB',
+			gigabytes: 0.952,
+			licence: '\u2013',
+			describedIn: localize('trainingCorpora.grandStaffCite', "Ríos-Vila et al. (2023)"),
+			describedInUrl: 'https://link.springer.com/content/pdf/10.1007/s10032-023-00432-z.pdf',
+		},
+		{
+			id: 'olimpic',
+			name: 'OLiMPiC',
+			url: 'https://lindat.mff.cuni.cz/repository/xmlui/handle/11234/1-5419',
+			where: 'LINDAT/CLARIAH-CZ',
+			holds: localize('trainingCorpora.olimpicHolds', "OpenScore Lieder Linearized MusicXML Piano Corpus: systems of the piano songs of OpenScore Lieder, one part rendered from their scores and one scanned, whose development and test sets hold 1,438 and 1,493 systems, each with an image from IMSLP"),
+			languages: [],
+			notation: true,
+			languagesHint: noLanguage,
+			scripts: modernStaff,
+			transcriptionKind: kind.musicEncoding,
+			transcription: localize('trainingCorpora.olimpicTranscription', "Each system in MusicXML and in Linearized MusicXML, a sequence of tokens kept close to MusicXML"),
+			size: '1.08 GB',
+			gigabytes: 1.08,
+			licence: 'CC BY-SA 4.0',
+			describedIn: localize('trainingCorpora.olimpicCite', "Mayer et al. (2024)"),
+			describedInUrl: 'https://arxiv.org/pdf/2403.13763',
+		},
+		{
+			id: 'seils',
+			name: localize('trainingCorpora.seilsName', "SEILS (Il Lauro Secco)"),
+			url: mensuralRepository,
+			where: 'GitHub',
+			holds: localize('trainingCorpora.seilsHolds', "1,136 staves of Il Lauro Secco, an anthology of Italian madrigals of the 16th century for five voices, printed in white mensural notation, each staff's image with its encoding"),
+			languages: [],
+			notation: true,
+			languagesHint: noLanguage,
+			scripts: localize('trainingCorpora.whiteMensuralNotation', "White Mensural Notation"),
+			transcriptionKind: kind.musicEncoding,
+			transcription: mensuralTranscription,
+			size: '439 MB',
+			gigabytes: 0.439,
+			sizeHint: mensuralSizeHint,
+			licence: '\u2013',
+			describedIn: localize('trainingCorpora.seilsCite', "Parada-Cabaleiro, Batliner and Schuller (2019)"),
+			describedInUrl: 'https://doi.org/10.5281/zenodo.3527867',
+		},
+		{
+			id: 'guatemala',
+			name: localize('trainingCorpora.guatemalaName', "GUATEMALA (GCA-Gaha 1)"),
+			url: mensuralRepository,
+			where: 'GitHub',
+			holds: localize('trainingCorpora.guatemalaHolds', "3,260 staves of the Guatemalan choirbook GCA-Gaha 1, a manuscript of 27 pieces in mensural notation, 12 masses and 15 short polyphonic pieces, each staff's image with its encoding"),
+			languages: [],
+			notation: true,
+			languagesHint: noLanguage,
+			scripts: localize('trainingCorpora.mensuralNotation', "Mensural Notation"),
+			transcriptionKind: kind.musicEncoding,
+			transcription: mensuralTranscription,
+			size: '439 MB',
+			gigabytes: 0.439,
+			sizeHint: mensuralSizeHint,
+			licence: '\u2013',
+			describedIn: localize('trainingCorpora.guatemalaCite', "Thomae (2026)"),
+			describedInUrl: 'https://doi.org/10.5334/tismir.292',
+		},
 	];
 }
 
@@ -630,7 +755,7 @@ function corpusRows(): ICatalogueRow[] {
 	return corpora().map(corpus => {
 		const languages: ICatalogueCell = corpus.languages.length
 			? { tags: corpus.languages.map(value => ({ value })), ...(corpus.languagesHint ? { hint: corpus.languagesHint } : {}) }
-			: { text: various, muted: true, ...(corpus.languagesHint ? { hint: corpus.languagesHint } : {}) };
+			: { text: corpus.notation ? '\u2013' : various, muted: true, ...(corpus.languagesHint ? { hint: corpus.languagesHint } : {}) };
 		return {
 			id: corpus.id,
 			search: [corpus.name, corpus.holds, ...corpus.languages, corpus.scripts, corpus.transcription].join(' '),
@@ -735,7 +860,7 @@ function pageHtml(rows: number): string {
 			{ id: 'holds', label: localize('trainingCorpora.holds', "What It Holds"), hint: localize('trainingCorpora.holdsHint', "Its documents, their period, and what it gives with them") },
 			{ id: 'languages', label: localize('trainingCorpora.languages', "Languages"), hint: localize('trainingCorpora.languagesHint', "The languages of its documents; a language clicked filters by it"), filter: true },
 			{ id: 'scripts', label: localize('trainingCorpora.scripts', "Scripts"), hint: localize('trainingCorpora.scriptsColumnHint', "The scripts of its lines; for HTR-United, a catalogue, the number of its datasets in each") },
-			{ id: 'transcription', label: localize('trainingCorpora.transcription', "Transcription"), hint: localize('trainingCorpora.transcriptionHint', "How its lines are transcribed: graphematic, abbreviations as written; semi-diplomatic, abbreviations expanded; diplomatic, letter forms as printed; synthetic, a text rendered as lines, whose text is exact; or the layout alone, without text. Expand says it in full"), filter: true },
+			{ id: 'transcription', label: localize('trainingCorpora.transcription', "Transcription"), hint: localize('trainingCorpora.transcriptionHint', "How its lines are transcribed: graphematic, abbreviations as written; semi-diplomatic, abbreviations expanded; diplomatic, letter forms as printed; synthetic, a text rendered as lines, whose text is exact; music encoding, the symbols of a staff as tokens; or the layout alone, without text. Expand says it in full"), filter: true },
 			{ id: 'size', label: localize('trainingCorpora.size', "Size"), hint: localize('trainingCorpora.sizeHint', "The size of its download"), kind: 'number' },
 			{ id: 'licence', label: localize('trainingCorpora.licence', "Licence"), hint: localize('trainingCorpora.licenceHint', "The licence it is published under"), filter: true },
 			{ id: 'describedIn', label: localize('trainingCorpora.describedIn', "Described In"), hint: localize('trainingCorpora.describedInHint', "The work that describes it, a link to its PDF or to the page where it is published") },

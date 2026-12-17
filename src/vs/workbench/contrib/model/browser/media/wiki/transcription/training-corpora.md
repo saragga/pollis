@@ -1,6 +1,6 @@
 # Training Corpora
 
-The Training Corpora page, in Explore > Transcription > Browse Training Corpora..., lists corpora of manuscripts and printed books with their transcriptions made by hand, on which models of automatic transcription are trained and tested. Each corpus opens at its source, from which it is downloaded.
+The Training Corpora page, in Explore > Transcription > Browse Training Corpora..., lists corpora of manuscripts and printed books with their transcriptions made by hand, and corpora of music with their encodings, on which models of automatic transcription are trained and tested. Each corpus opens at its source, from which it is downloaded.
 
 ## What a Training Corpus for Automatic Transcription Holds
 
@@ -35,6 +35,11 @@ A training corpus for automatic transcription, an authoritative transcription, h
 | **HTR-United** | GitHub | Those of its datasets, each under its own guidelines | CC0 1.0 |
 | **langdata_lstm** | GitHub | Synthetic: texts rendered as lines, whose text is exact | Apache 2.0 |
 | **ru-ocr-benchmark-hard** | Hugging Face | As printed, each character with its box on the page | Apache 2.0 |
+| **PrIMuS** | University of Alicante | Music encoding: semantic and agnostic tokens, MEI | None stated |
+| **Camera-PrIMuS** | University of Alicante | Music encoding, as PrIMuS, its images distorted as photographs | None stated |
+| **GrandStaff** | University of Alicante | Music encoding: Humdrum `**kern` | None stated |
+| **OLiMPiC** | LINDAT/CLARIAH-CZ | Music encoding: MusicXML and Linearized MusicXML | CC BY-SA 4.0 |
+| **SEILS** and **GUATEMALA** | GitHub | Music encoding: Humdrum `**mens` | None stated |
 
 ## The Test Set of the ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition
 
@@ -96,6 +101,18 @@ ru-ocr-benchmark-hard, published by Metrika Labs on Hugging Face under the Apach
 
 Generic Old Cyrillic and crnn-ctc-church-slavonic, two recognition models of Church Slavonic manuscripts that `Seshat.jl` runs, were trained on lines that are not published, so the Training Corpora page has no entry for them. Generic Old Cyrillic, by Achim Rabus, Walker Riggs Thompson and Daniel Stökl Ben Ezra, was trained with Kraken on parts of three manuscripts: the Russian Church Slavonic Great Reading Menology (16th century), the Old Church Slavonic Codex Suprasliensis (11th century) and an 11th-century manuscript of the Catecheses of Cyril of Jerusalem. Its record on Zenodo says the lines were prepared in Transkribus and exported from it, which may have distorted some baselines and line outlines. crnn-ctc-church-slavonic, by Achim Rabus, was trained on 309,959 lines of 2,643 pages and validated on 20,679 lines of 205 pages, all exported from Transkribus: the lines of the Transkribus model of Church Slavonic handwriting that Elena Renje trained for the QuantiSlav project. Its model card lists the Codex Suprasliensis, the Catecheses of Cyril of Jerusalem, Methodius of Olympus's Symposion in a 17th-century copy, and large parts of the March and May volumes of the Great Reading Menology, with the Apostolos of its June volume. The Codex Suprasliensis is among the sources of both models, so its pages do not measure either model on hands it has not seen.
 
+## PrIMuS and Camera-PrIMuS, Printed Staves of Modern Music
+
+PrIMuS, the Printed Images of Music Staves, holds 87,678 incipits of real music, the first notes by which a work is identified, each on one staff, exported from the RISM dataset in Plaine & Easie code and engraved by Verovio in one of three fonts, Leipzig, Bravura and Gootville ([Calvo-Zaragoza and Rizo (2018a)](#ref-CR2018a)). Each incipit has five files: its Plaine & Easie code, its image, its MEI encoding and two sequences of tokens separated by tabs. The semantic encoding gives what each symbol means, as `note-Bb4_eighth`; the agnostic encoding gives each symbol's shape and its place on the staff, as `note.eighth-L4`, without musical meaning. A network of convolutional and recurrent layers trained with the Connectionist Temporal Classification (CTC) loss, the kind of model trained on lines of text, learns either sequence from the images of the staves. Camera-PrIMuS holds the same incipits, their images distorted with GraphicsMagick to resemble photographs of sheet music, with irregular lighting, rotations and blurring ([Calvo-Zaragoza and Rizo (2018b)](#ref-CR2018b)).
+
+## GrandStaff and OLiMPiC, Printed Piano Music
+
+Piano music is not easily written as one sequence of tokens, and both corpora of printed piano music encode their systems in sequences made for it. GrandStaff holds 53,882 printed piano scores of one system each, in modern staff notation, encoded in Humdrum `**kern` and in a form of it adapted for transcription ([Ríos-Vila et al. (2023)](#ref-RRIC2023a)). Its scores are original works of six composers from the Humdrum repository, its test set of 7,000, and augmentations of their encodings, its training set of 46,882; Camera GrandStaff has the same images distorted to resemble photocopies of low quality. OLiMPiC, the OpenScore Lieder Linearized MusicXML Piano Corpus, holds systems of the piano songs of the OpenScore Lieder corpus in MusicXML and in Linearized MusicXML, a sequence of tokens kept close to MusicXML, so that an end-to-end model is trained on it directly and its output is converted to MusicXML ([Mayer et al. (2024)](#ref-MSHP2024a)). Its development and test sets hold 1,438 and 1,493 systems, each with an image from IMSLP. OLiMPiC is published under CC BY-SA 4.0.
+
+## SEILS and GUATEMALA, Staves in Mensural Notation
+
+SEILS and GUATEMALA, two corpora of early music in mensural notation, share one repository on GitHub, each staff an image with its sequence of symbols, prepared for training an end-to-end model. SEILS, the Symbolically Encoded Il Lauro Secco, holds 1,136 staves of Il Lauro Secco, an anthology of Italian madrigals of the 16th century for five voices ([Parada-Cabaleiro et al. (2017)](#ref-PBBS2017a)), printed in white mensural notation, the most common notation of European printed music in the Renaissance; its editors encoded it in `**mens` and MEI, and made agnostic and semantic encodings for optical music recognition from the `**mens` files ([Parada-Cabaleiro, Batliner and Schuller (2019)](#ref-PBS2019a)). GUATEMALA holds 3,260 staves of the Guatemalan choirbook GCA-Gaha 1, a manuscript of 27 pieces, 12 masses and 15 short polyphonic pieces, to which a semi-automatic pipeline from page images to aligned symbolic scores was applied ([Thomae (2026)](#ref-Tho2026a)). Each staff is encoded in Humdrum `**mens`, one token to a line; for training, each token is split into smaller ones, the start of a ligature, the note's shape, its colouration, its pitch and its accidental, which makes the vocabulary smaller. In mensural notation a note's duration depends on the mensuration sign and on the notes around it, so the symbols read from a staff are interpreted before they become a score.
+
 ## Which Transcription Guidelines a Model Learns from Its Corpus
 
 A model writes text as its training corpus was transcribed. Trained on CATMuS Medieval, whose transcriptions are graphematic, it keeps abbreviations as written, each mark of abbreviation a character of its own ([Clérice et al. (2024)](#ref-CPVCC...2024a)). Trained on TRIDIS, whose transcriptions are semi-diplomatic, it expands abbreviations and normalises letter forms. Corpora under different guidelines are therefore not simply added together: their transcriptions are first brought to the same guidelines, or the model is trained on them in stages, the corpus under the guidelines wanted coming last, as MEDUSA is trained ([Moins et al. (2026)](#ref-MHCCC...2026a)). A model is compared with another only on a test set transcribed under the guidelines both follow.
@@ -107,6 +124,10 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-BS2023b"></a>Beyer, Y. and Solberg, P. E. (2023). NorHand v3 / Dataset for Handwritten Text Recognition in Norwegian. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.10255840](https://doi.org/10.5281/zenodo.10255840)
 
 <a id="ref-BS2024a"></a>Beyer, Y. and Solberg, P. E. (2024). NorHand v2 / Dataset for Handwritten Text Recognition in Norwegian. Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.10555698](https://doi.org/10.5281/zenodo.10555698)
+
+<a id="ref-CR2018a"></a>Calvo-Zaragoza, J. and Rizo, D. (2018a). End-to-End Neural Optical Music Recognition of Monophonic Scores. *Applied Sciences* 8(4), 606. [doi:10.3390/app8040606](https://doi.org/10.3390/app8040606)
+
+<a id="ref-CR2018b"></a>Calvo-Zaragoza, J. and Rizo, D. (2018b). Camera-PrIMuS: Neural End-to-End Optical Music Recognition on Realistic Monophonic Scores. In *Proceedings of the 19th International Society for Music Information Retrieval Conference*, Paris, 248–255. [doi:10.5281/zenodo.1492394](https://doi.org/10.5281/zenodo.1492394)
 
 <a id="ref-CCR2021a"></a>Chagué, A., Clérice, T. and Romary, L. (2021). HTR-United : Mutualisons la vérité de terrain ! In *DHNord2021 - Publier, partager, réutiliser les données de la recherche : les data papers et leurs enjeux*, Lille. [hal-03398740](https://hal.science/hal-03398740)
 
@@ -126,6 +147,8 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 
 <a id="ref-MB2002a"></a>Marti, U.-V. and Bunke, H. (2002). The IAM-database: an English sentence database for offline handwriting recognition. *International Journal on Document Analysis and Recognition* 5(1), 39–46. [doi:10.1007/s100320200071](https://doi.org/10.1007/s100320200071)
 
+<a id="ref-MSHP2024a"></a>Mayer, J., Straka, M., Hajič, J. and Pecina, P. (2024). Practical End-to-End Optical Music Recognition for Pianoform Music. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 55–73. Springer Nature Switzerland. [doi:10.1007/978-3-031-70552-6_4](https://doi.org/10.1007/978-3-031-70552-6_4)
+
 <a id="ref-MHCCC...2026a"></a>Moins, T., Hensley, B., Cafiero, F., Camps, J.-B., Conte, L., Guidi, É., Kapitan, K. A., Macedo, C., Peratello, P., Vermaas, C. and Vidal-Gorène, C. (2026). MEDUSA: A Curriculum-Based Vision-Language Framework for Multilingual Medieval Handwritten Text Recognition. In *8th International Workshop on Historical Document Imaging and Processing (HIP’26)*, Wien. [hal-05744493](https://enc.hal.science/hal-05744493)
 
 <a id="ref-MH2019a"></a>Muehlberger, G. and Hackl, G. (2019). NewsEye / READ OCR training dataset from Austrian Newspapers (19th C.). Dataset, CC BY 4.0. Zenodo. [doi:10.5281/zenodo.3387369](https://doi.org/10.5281/zenodo.3387369)
@@ -133,6 +156,12 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-NDL2022a"></a>National Diet Library (2022). Public Domain OCR Training Dataset (FY2021 Project of OCR Text Conversion of Digitised Materials). Dataset, Public Domain Mark. [github.com/ndl-lab/pdmocrdataset-part1](https://github.com/ndl-lab/pdmocrdataset-part1)
 
 <a id="ref-Ope2022b"></a>Open Islamicate Texts Initiative (2022). Arabic Print Data. Dataset. GitHub. [github.com/OpenITI/arabic_print_data](https://github.com/OpenITI/arabic_print_data)
+
+<a id="ref-PBBS2017a"></a>Parada-Cabaleiro, E., Batliner, A., Baird, A. and Schuller, B. (2017). The SEILS Dataset: Symbolically Encoded Scores in Modern-Early Notation for Computational Musicology. In *Proceedings of the 18th International Society for Music Information Retrieval Conference*, Suzhou, 575–581. [doi:10.5281/zenodo.1415163](https://doi.org/10.5281/zenodo.1415163)
+
+<a id="ref-PBS2019a"></a>Parada-Cabaleiro, E., Batliner, A. and Schuller, B. (2019). A Diplomatic Edition of Il Lauro Secco: Ground Truth for OMR of White Mensural Notation. In *Proceedings of the 20th International Society for Music Information Retrieval Conference*, Delft, 557–564. [doi:10.5281/zenodo.3527867](https://doi.org/10.5281/zenodo.3527867)
+
+<a id="ref-RRIC2023a"></a>Ríos-Vila, A., Rizo, D., Iñesta, J. M. and Calvo-Zaragoza, J. (2023). End-to-end optical music recognition for pianoform sheet music. *International Journal on Document Analysis and Recognition (IJDAR)* 26(3), 347–362. [doi:10.1007/s10032-023-00432-z](https://doi.org/10.1007/s10032-023-00432-z)
 
 <a id="ref-RMSK2017a"></a>Romanov, M., Miller, M. T., Savant, S. B. and Kiessling, B. (2017). Important New Developments in Arabographic Optical Character Recognition (OCR). arXiv:1703.09550. [doi:10.48550/arXiv.1703.09550](https://doi.org/10.48550/arXiv.1703.09550)
 
@@ -153,6 +182,8 @@ A model writes text as its training corpus was transcribed. Trained on CATMuS Me
 <a id="ref-TSGBA...2024a"></a>Tarride, S., Schneider, Y., Generali-Lince, M., Boillet, M., Abadie, B. and Kermorvant, C. (2024). Improving Automatic Text Recognition with Language Models in the PyLaia Open-Source Library. In *Document Analysis and Recognition - ICDAR 2024*, Lecture Notes in Computer Science, 387–404. Springer Nature Switzerland. [doi:10.1007/978-3-031-70549-6_23](https://doi.org/10.1007/978-3-031-70549-6_23)
 
 <a id="ref-TO2018a"></a>Tesseract OCR (2018). langdata_lstm: Data Used for LSTM Model Training. Dataset, Apache License 2.0. GitHub. [github.com/tesseract-ocr/langdata_lstm](https://github.com/tesseract-ocr/langdata_lstm)
+
+<a id="ref-Tho2026a"></a>Thomae, M. E. (2026). Semi-Automatic Pipeline for the Transcription of Mensural Polyphony into Symbolic Interpreted Scores. *Transactions of the International Society for Music Information Retrieval* 9(1), 293–308. [doi:10.5334/tismir.292](https://doi.org/10.5334/tismir.292)
 
 <a id="ref-Tor2025a"></a>Torres Aguilar, S. (2025). TRIDIS: A Comprehensive Medieval and Early Modern Corpus for HTR and NER. arXiv:2503.22714. [doi:10.48550/arXiv.2503.22714](https://doi.org/10.48550/arXiv.2503.22714)
 

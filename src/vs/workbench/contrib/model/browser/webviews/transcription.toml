@@ -237,6 +237,27 @@ key = "GLDKF2018a"
 key = "RL2025a"
 
 [[references]]
+key = "CR2018a"
+
+[[references]]
+key = "CR2018b"
+
+[[references]]
+key = "RRIC2023a"
+
+[[references]]
+key = "MSHP2024a"
+
+[[references]]
+key = "PBBS2017a"
+
+[[references]]
+key = "PBS2019a"
+
+[[references]]
+key = "Tho2026a"
+
+[[references]]
 separator = true
 label = "Original Papers"
 
