@@ -20,6 +20,7 @@ Fine-Tune a Layout Analysis Model trains PP-DocLayoutV4, the layout analysis mod
 | **Heads of kinds and quadrilaterals** | Of each of the six layers, trained |
 | **Heads of the reading order** | Trained, scored on the last layer, which the model reads the order from |
 | **Denoising queries** | Left out |
+| **With LoRA (Step 3.2)** | Adapters beside the decoder's linear layers chosen, trained in place of their weights; the heads of kinds trained in full when kinds are added, kept otherwise |
 
 ## The Loss of Fine-Tune a Layout Analysis Model
 

@@ -73,6 +73,9 @@ key = "LH2019a"
 [[references]]
 key = "Kuh1955a"
 
+[[references]]
+key = "HSWAL...2022a"
+
 [[steps]]
 id = "data"
 part = "Data and Model"
@@ -415,6 +418,71 @@ default = ""
 placeholder = "8"
 
 [[steps.substeps]]
+id = "adapters"
+title = "LoRA: Low-Rank Adapters"
+optional = true
+intro = "Whether the model is trained with low-rank adapters (LoRA): two small matrices beside each weight matrix chosen, which alone are trained, the model's own weights kept. A model of Kraken's for lines needs some 20 MB to train every weight, and LoRA spares it little; the adapters change it more slowly than training every weight at the same learning rate. The model saved has its adapters merged into its weights, and reads as a model of its kind."
+code = '''
+{{?lora=yes}}layout_settings[:lora] = {{loraRank}};  # low-rank adapters of this rank, trained in place of the weights
+{{?lora=yes}}layout_settings[:lora_alpha] = {{loraAlpha}};  # their scale, alpha over the rank
+{{?lora=yes}}{{?loraRate!=@default}}layout_settings[:learning_rate] = {{loraRate}};  # the adapters' learning rate
+{{?lora=yes}}{{?loraLayers=own}}layout_settings[:lora_targets] = split(raw"{{loraNames}}", r"[,\s]+"; keepempty = false);  # the layers named
+'''
+
+[[steps.substeps.inputs]]
+id = "lora"
+label = "Train with LoRA"
+kind = "checkbox"
+default = "no"
+tooltip = "Low-rank adapters (LoRA): beside each weight matrix chosen, two matrices of a few columns, which alone are trained, the model's own weights, biases and normalisations kept as they are; when the training adds or removes classes of lines or regions, the output layer is trained in full. The model saved has its adapters merged into its weights."
+
+[[steps.substeps.inputs]]
+id = "loraRank"
+label = "Rank"
+tooltip = "The number of columns of each adapter's two matrices: the larger, the more the adapters can change, and the more they hold. 8, peft's default."
+default = "8"
+when = "lora=yes"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "loraAlpha"
+label = "Alpha"
+tooltip = "The scale of the adapters: what they add to a layer's output is multiplied by alpha over the rank. 8, peft's default."
+default = "8"
+when = "lora=yes"
+
+[[steps.substeps.inputs]]
+id = "loraRate"
+label = "Learning Rate"
+tooltip = "The size of the steps of AdamW for the adapters, such as 0.001, in place of the preset's or Step 3.2's. Left empty, theirs, 0.0002 by default. The adapters start with no effect on the model, and are often trained at a higher rate than a whole model."
+default = ""
+placeholder = "0.0002"
+when = "lora=yes"
+
+[[steps.substeps.inputs]]
+id = "loraLayers"
+label = "Layers"
+kind = "select"
+tooltip = "The layers given adapters. All Weight Matrices: the model's convolutions, each as a matrix of its outputs by its inputs times its kernel, and its LSTMs' weights, but the output layer. Names of Your Own: the layers whose names end with the names written, as peft's target_modules chooses them."
+default = "all"
+when = "lora=yes"
+
+[[steps.substeps.inputs.options]]
+value = "all"
+label = "All Weight Matrices"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Names of Your Own"
+
+[[steps.substeps.inputs]]
+id = "loraNames"
+label = "Names"
+tooltip = "The names of the layers given adapters, separated by commas, each the end of a layer's name as the model's file names its tensors: co for the convolutions, weight_ih_l0 for the LSTMs' input weights."
+default = "weight_ih_l0, weight_hh_l0"
+when = "loraLayers=own"
+
+[[steps.substeps]]
 id = "label"
 title = "Label and Languages"
 intro = "The name of the training kept in the model's metadata, after the base model's own, as `default-segmentation:leipzig`, and the languages of the training pages. PollisATR lists the model by them."
@@ -556,6 +624,9 @@ file_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripmark
 tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", file_name);
 # Its row of the table of models, added to PollisATR, shown under this code
 write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_segmenter(tuned_file); name = model_name, code = model_code, source = tuned_file);
+# A model trained with LoRA: its adapter of the best epoch, beside the model's file as name-lora-adapter
+{{?saveAdapter=yes}}isdir(joinpath(run_folder, "best-adapter")) ? cp(joinpath(run_folder, "best-adapter"), string(splitext(tuned_file)[1], "-lora-adapter")) :
+{{?saveAdapter=yes}}	println("The model was not trained with LoRA: it has no adapter to save.");
 println("Saved ", tuned_file)
 '''
 
@@ -570,6 +641,13 @@ id = "modelCode"
 label = "Model Code"
 tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name and in its List of Scripts: IBNQ, say. Left empty, the model has no code."
 default = ""
+
+[[steps.inputs]]
+id = "saveAdapter"
+label = "Save the LoRA Adapter Too"
+kind = "checkbox"
+default = "no"
+tooltip = "For a model trained with LoRA (Step 3.3): its adapter, the two matrices of each layer, saved beside the model's file as name-lora-adapter, which Seshat.jl's load_adapter merges into the base model again."
 
 [[steps.inputs]]
 id = "saveFolder"

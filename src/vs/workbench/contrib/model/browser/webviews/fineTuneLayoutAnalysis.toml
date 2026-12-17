@@ -82,6 +82,9 @@ key = "LH2019a"
 [[references]]
 key = "OQZZZ...2025a"
 
+[[references]]
+key = "HSWAL...2022a"
+
 [[steps]]
 id = "data"
 part = "Data and Model"
@@ -339,6 +342,68 @@ default = ""
 placeholder = "4"
 
 [[steps.substeps]]
+id = "adapters"
+title = "LoRA: Low-Rank Adapters"
+optional = true
+intro = "Whether the decoder is trained with low-rank adapters (LoRA): two small matrices beside each of its weight matrices chosen, which alone are trained, its own weights kept. The heads that score the kinds of region are trained in full when kinds are added. PP-DocLayoutV4's decoder and heads, some 8 million weights, need some 130 MB to train every weight, and LoRA spares them little. The model saved has its adapters merged into its weights, and reads as PP-DocLayoutV4."
+code = '''
+{{?lora=yes}}region_settings[:lora] = {{loraRank}};  # low-rank adapters of this rank, trained in place of the decoder's weights
+{{?lora=yes}}region_settings[:lora_alpha] = {{loraAlpha}};  # their scale, alpha over the rank
+{{?lora=yes}}{{?loraLayers=qv}}region_settings[:lora_targets] = ["q_proj", "v_proj"];  # the queries and values of each self-attention
+{{?lora=yes}}{{?loraLayers=own}}region_settings[:lora_targets] = split(raw"{{loraNames}}", r"[,\s]+"; keepempty = false);  # the layers named
+'''
+
+[[steps.substeps.inputs]]
+id = "lora"
+label = "Train with LoRA"
+kind = "checkbox"
+default = "no"
+tooltip = "Low-rank adapters (LoRA): beside each weight matrix of the decoder chosen, two matrices of a few columns, which alone are trained, the decoder's own weights, biases and normalisations kept as they are; the heads that score the kinds of region are trained in full when kinds are added. The moving average of the training is taken of the adapters. The model saved has its adapters merged into its weights."
+
+[[steps.substeps.inputs]]
+id = "loraRank"
+label = "Rank"
+tooltip = "The number of columns of each adapter's two matrices: the larger, the more the adapters can change, and the more they hold. 8, peft's default."
+default = "8"
+when = "lora=yes"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "loraAlpha"
+label = "Alpha"
+tooltip = "The scale of the adapters: what they add to a layer's output is multiplied by alpha over the rank. 8, peft's default."
+default = "8"
+when = "lora=yes"
+
+[[steps.substeps.inputs]]
+id = "loraLayers"
+label = "Layers"
+kind = "select"
+tooltip = "The layers given adapters. All Weight Matrices: the decoder's linear layers, those of its attention, its feed-forward layers and its heads of boxes and reading order, and those that choose its queries, but the heads of the kinds of region. Queries and Values: the queries and values of each self-attention of the decoder, as the paper that introduced LoRA adapts them. Names of Your Own: the layers whose names end with the names written, as peft's target_modules chooses them."
+default = "all"
+when = "lora=yes"
+
+[[steps.substeps.inputs.options]]
+value = "all"
+label = "All Weight Matrices"
+
+[[steps.substeps.inputs.options]]
+value = "qv"
+label = "Queries and Values"
+cite = "HSWAL...2022a"
+
+[[steps.substeps.inputs.options]]
+value = "own"
+label = "Names of Your Own"
+
+[[steps.substeps.inputs]]
+id = "loraNames"
+label = "Names"
+tooltip = "The names of the layers given adapters, separated by commas, each the end of a layer's name as transformers names it: q_proj, v_proj or fc1 of each decoder layer, sampling_offsets of its attention over the page."
+default = "q_proj, v_proj"
+when = "loraLayers=own"
+
+[[steps.substeps]]
 id = "label"
 title = "Label and Languages"
 intro = "The name of the training kept in the model's metadata, after the base model's own, as `pp-doclayoutv4:arabic-print`, and the languages of the training pages. PollisATR lists the model by them."
@@ -440,6 +505,9 @@ folder_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripma
 tuned_folder = save_best_model(run_folder, raw"{{saveFolder}}", folder_name);
 # Its row of the table of models, added to PollisATR, shown under this code
 write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_segmenter(tuned_folder); name = model_name, code = model_code, source = tuned_folder);
+# A model trained with LoRA: its adapter of the best epoch, in the folder lora-adapter within the model's folder
+{{?saveAdapter=yes}}isdir(joinpath(run_folder, "best-adapter")) ? cp(joinpath(run_folder, "best-adapter"), joinpath(tuned_folder, "lora-adapter")) :
+{{?saveAdapter=yes}}	println("The model was not trained with LoRA: it has no adapter to save.");
 println("Saved ", tuned_folder)
 '''
 
@@ -454,6 +522,13 @@ id = "modelCode"
 label = "Model Code"
 tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name: ARPL, say. Left empty, the model has no code."
 default = ""
+
+[[steps.inputs]]
+id = "saveAdapter"
+label = "Save the LoRA Adapter Too"
+kind = "checkbox"
+default = "no"
+tooltip = "For a model trained with LoRA (Step 3.2): its adapter, the two matrices of each layer, saved in the folder lora-adapter within the model's folder, which Seshat.jl's load_adapter merges into the base model again."
 
 [[steps.inputs]]
 id = "saveFolder"

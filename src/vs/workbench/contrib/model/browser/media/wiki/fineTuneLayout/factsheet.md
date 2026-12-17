@@ -53,7 +53,8 @@ Left empty, Pages with Their Layout takes the example: seven pages, folios 228r 
 | `model_path(name)`, `load_base_segmenter(path; name)` | The file of a published model, downloaded the first time, and the base model read from a file, refused unless it is a segmentation model, with its label |
 | `model_record(model; source)`, `write_model_summary(path, model; name, source)` | A model's row of the table of models, and its tensors with that row, for Steps 2.1, 2.2 and 6 |
 | `model_merge(model, layouts)`, `show_kinds(layouts; merge)` | Every kind of the pages put in the model's one class of each, and the kinds printed with their counts and classes, for Step 2.3 |
-| `fine_tune(model, pages; validation, merge, resize, on_epoch, ...)` | The training: the model of the best epoch, and a report of the epochs |
+| `fine_tune(model, pages; validation, merge, resize, on_epoch, lora, lora_alpha, lora_targets, ...)` | The training: the model of the best epoch, and a report of the epochs; with `lora`, a rank, the model trained with low-rank adapters (Step 3.3) |
+| `save_adapter(folder, lora)`, `load_adapter(model, folder)` | A model's LoRA adapter saved, and an adapter merged into its base model again |
 | `start_training(folder, base, pages; validation, ...)`, `show_training(folder)`, `stop_training(folder)` | The training in a Julia process of its own, its log, and its stop, for Steps 4.1 to 4.3 |
 | `training_progress(folder)` | A function for `on_epoch` that writes `progress.json` after each epoch and `best.safetensors` after each best one |
 | `compare_layout_models(base, tuned, pages; merge, recognition, output, names)` | The two models measured on the held-out pages, for Step 5 |
