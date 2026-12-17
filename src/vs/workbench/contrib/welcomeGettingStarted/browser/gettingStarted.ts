@@ -73,6 +73,7 @@ import { seriesPage } from '../../monitor/browser/economicSeries.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { startEntries } from '../common/gettingStartedContent.js';
 import { discoverPollisEntries } from '../common/discoverPollisContent.js';
+import { DiscoverGlobe } from './discoverGlobe.js';
 import { GroupsOrder, IEditorGroup, IEditorGroupsService, preferredSideBySideGroupDirection } from '../../../services/editor/common/editorGroupsService.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
@@ -1561,10 +1562,12 @@ export class GettingStartedPage extends EditorPane {
 	 * link that opens it. The arrows and dots change the slide. Pictures start still: the Run button in the top-left
 	 * corner of the picture plays the animated version (from the start), and once it has played the next slide
 	 * plays, all the slides in turn and again, until Stop is pressed. With reduced motion the slides do not advance.
+	 * One slide is a globe in place of a picture: the reader can turn it, and Run draws a descent on it.
 	 */
 	private buildDiscoverSection(): HTMLElement {
 		const entries = discoverPollisEntries;
 		const media = $<HTMLImageElement>('img.pollis-discover-media');
+		const globe = this.categoriesSlideDisposables.add(new DiscoverGlobe(() => this.accessibilityService.isMotionReduced()));
 		const menuPath = $('span.pollis-discover-path');
 		const title = $('span.pollis-discover-title');
 		const description = $('span.pollis-discover-description');
@@ -1586,17 +1589,23 @@ export class GettingStartedPage extends EditorPane {
 			runIcon.className = `codicon ${ThemeIcon.asClassName(playing ? Codicon.debugStop : Codicon.play)}`;
 			run.setAttribute('aria-label', label);
 			run.setAttribute('aria-pressed', String(playing));
-			run.disabled = !entries[index].animatedMedia;
+			run.disabled = !(entries[index].animatedMedia || entries[index].globe);
 			runHover.update(label);
 		};
 		const show = (i: number) => {
 			index = (i + entries.length) % entries.length;
 			const entry = entries[index];
 			const animated = playing && entry.animatedMedia;
-			const uri = FileAccess.asBrowserUri(`vs/workbench/contrib/welcomeGettingStarted/common/media/discover/${animated || entry.media}`);
-			// An animated picture plays once: a query of its own each time makes it play again from the start
-			media.src = (animated ? uri.with({ query: `play=${++plays}` }) : uri).toString(true);
-			media.alt = entry.title;
+			const picture = animated || entry.media;
+			if (picture) {
+				const uri = FileAccess.asBrowserUri(`vs/workbench/contrib/welcomeGettingStarted/common/media/discover/${picture}`);
+				// An animated picture plays once: a query of its own each time makes it play again from the start
+				media.src = (animated ? uri.with({ query: `play=${++plays}` }) : uri).toString(true);
+				media.alt = entry.title;
+			}
+			media.style.display = entry.globe ? 'none' : '';
+			globe.setShown(!!entry.globe);
+			globe.setRunning(!!entry.globe && playing);
 			menuPath.textContent = entry.menuPath;
 			title.textContent = entry.title;
 			description.textContent = entry.description;
@@ -1607,7 +1616,7 @@ export class GettingStartedPage extends EditorPane {
 			});
 			updateRun();
 			if (playing && !this.accessibilityService.isMotionReduced()) {
-				advance.schedule((entry.animationSeconds ?? 9) * 1000);
+				advance.schedule((entry.globe ? globe.runSeconds : entry.animationSeconds ?? 9) * 1000);
 			} else {
 				advance.cancel();
 			}
@@ -1627,7 +1636,7 @@ export class GettingStartedPage extends EditorPane {
 		}));
 
 		this.discoverCard = $('.pollis-discover-card', {},
-			$('.pollis-discover-frame', {}, media, run),
+			$('.pollis-discover-frame', {}, media, globe.element, run),
 			$('.pollis-discover-body', { 'aria-live': 'polite' }, menuPath, title, description),
 			$('.pollis-discover-footer', {},
 				action,

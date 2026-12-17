@@ -1501,6 +1501,19 @@
 	object-fit: contain;
 }
 
+.monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-discover-globe {
+	width: 100%;
+	height: 100%;
+	color: var(--vscode-foreground);
+	cursor: grab;
+	touch-action: none;
+	outline-offset: -2px;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-discover-globe.grabbing {
+	cursor: grabbing;
+}
+
 .monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-discover-body {
 	display: flex;
 	flex-direction: column;

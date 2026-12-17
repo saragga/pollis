@@ -18,8 +18,10 @@ export interface IDiscoverPollisEntry {
 	/** Label of the link that runs `command`. */
 	readonly action: string;
 	readonly command: string;
-	/** Still picture, relative to `vs/workbench/contrib/welcomeGettingStarted/common/media/discover/`. */
-	readonly media: string;
+	/** Still picture, relative to `vs/workbench/contrib/welcomeGettingStarted/common/media/discover/`; none for the globe. */
+	readonly media?: string;
+	/** In place of a picture, a globe the reader can turn, on which Run draws a Riemannian gradient descent. */
+	readonly globe?: boolean;
 	/** Animated version of `media`, shown unless reduced motion is on. It plays once. */
 	readonly animatedMedia?: string;
 	/** How long `animatedMedia` plays, in seconds, its latest staggered start included; 9 when left out. */
@@ -99,6 +101,15 @@ export const discoverPollisEntries: readonly IDiscoverPollisEntry[] = [
 		command: 'chiara.optimise.bopt',
 		media: 'bayesianOptimisation.still.svg',
 		animatedMedia: 'bayesianOptimisation.svg',
+	},
+	{
+		id: 'riemannianOptimisation',
+		menuPath: localize('discover.riemannianOptimisation.path', "Optimise \u203A Optimisation on Riemannian Manifolds"),
+		title: localize('discover.riemannianOptimisation.title', "Optimise on Curved Spaces"),
+		description: localize('discover.riemannianOptimisation.description', "Riemannian gradient descent walks along great circles to the mean of the world's largest cities. Drag the globe to turn it."),
+		action: localize('discover.riemannianOptimisation.action', "Open Optimisation on Riemannian Manifolds"),
+		command: 'chiara.optimise.mopt',
+		globe: true,
 	},
 	{
 		id: 'reinforcementLearning',
