@@ -1,0 +1,1715 @@
+% Pollis Companions: The Number of the Muses, a Companion to the Cambridge Jubilee of 1893. A book on the two days of
+% June 1893 when Cambridge made four composers Doctors of Music, told from the letters, memoirs, reports and orations of
+% those who were there.
+% Compile from this folder with: julia -e 'using PollisTeX; display(compile("cambridge1893.tex"))'
+% Chapters 1 to 6 and the Appendix of sources are written, with the labs of Chapters 1 to 6 in labs/.
+\input{../companion_style}
+\usepackage{longtable}
+\usepackage{needspace}
+
+\renewcommand{\vignetteauthor}{Antonio Saragga Seabra}
+\renewcommand{\vignettedate}{16 December 2026}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+% An hour in the timeline, in the colour of the headings' numbers
+\newcommand{\hr}[1]{{\color{deepamber}\bfseries #1}}
+
+\begin{document}
+\emergencystretch=3em
+
+\nmhead{Cambridge 1893}
+  {The Number of the Muses:\\ A Companion to the Cambridge Jubilee of 1893}
+  {Saint-Saëns, Bruch, Tchaikovsky and Boito made Doctors of Music on 13 June 1893, Grieg absent, at the fiftieth
+   anniversary of the Cambridge University Musical Society, followed in the letters, memoirs, reports and Latin
+   orations of those who were there}
+
+\factsheet
+  {Two days in Cambridge, 12 and 13 June 1893: a concert in which four composers conducted or played their own works,
+   a banquet, and a ceremony in the Senate House at which nine men received honorary degrees, four of them in music;
+   how the composers came to be chosen, what each brought, what was said of them in Latin, and what became of them
+   after June 1893.}
+  {1 Two Days in June. 2 The Invitations. 3 The Concert. 4 The Senate House. 5 The Guests. 6 After June 1893.
+   Appendix: Sources.}
+  {Six Jupyter notebooks in Julia, one with each chapter: the two days on a map, Kalbeck's Fraktur read by machine,
+   the programme as data, the orations' Latin, the letters of the journey, and calendars and lives.}
+  {The \emph{Musical Times} and \emph{The Athenaeum}; Tchaikovsky's letters, in Tchaikovsky Research's English; the
+   memoirs of Saint-Saëns, Klein, Stanford and Modest Tchaikovsky; Sandys's Latin orations. Modern studies are cited
+   in each chapter.}
+
+\nmcontents
+
+\nmpart{The Occasion}
+
+\nmsection{Two Days in June}\label{sec:twodays}
+
+\nmsub{Monday afternoon in the Guildhall}
+On the afternoon of Monday 12 June 1893 the Guildhall of Cambridge was full. The Cambridge University Musical Society
+was fifty years old, and to mark it the University was to make four foreign composers Doctors of Music the next
+morning. The Society gave a Jubilee Concert the afternoon before, and each of the four took part in a work of his own
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}):
+
+\begin{pbox}{\emph{The Musical Times}, 1 July 1893}
+``The hall was crowded, and many distinguished leaders of the profession were observable in the audience. After the
+proceedings had been loyally and suitably prefaced by the National Anthem, Herr Max Bruch came forward, amid hearty
+applause, to direct an important excerpt from his `Odysseus'.''
+\end{pbox}
+
+Bruch conducted the scene of the banquet with the Phaeacians, from his \emph{Odysseus}, with Mr and Mrs Henschel,
+Marie Brema and Plunket Greene as soloists and the Society's choir. Camille Saint-Saëns then played
+the solo part of his fantasia for piano and orchestra, \emph{Africa}, with Charles Villiers Stanford, the Society's
+conductor, conducting. Arrigo Boito conducted the Prologue of his opera \emph{Mefistofele}, with Henschel as
+Mefistofele, and Peter Tchaikovsky his symphonic poem \emph{Francesca da Rimini}, its first performance in England (\nmcite{tchaikovsky4949}{Tchaikovsky, letter 4949}, note).
+Stanford conducted the last two works: a \emph{Peer Gynt} Suite by Edvard Grieg, the fifth composer invited, who was
+ill, and his own ode for chorus and orchestra to words by Swinburne, \emph{East to West}
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}; \nmcite{saintsaens1900}{Saint-Saëns, 1900}).
+\emph{The Athenaeum}'s critic began his report with the guests who had not come
+(\nmcite{athenaeum1893c}{\emph{Athenaeum}, 1893c}):
+
+\begin{pbox}{\emph{The Athenaeum}, 17 June 1893}
+``Never before \dots\ in the history of music at Cambridge have so many eminent continental composers assembled within its
+boundaries as during the past week; and the list might have been extended by the inclusion of Verdi and Grieg had not
+old age in the first instance and ill health in the second rendered a visit to this country undesirable.''
+\end{pbox}
+
+Tchaikovsky had arrived in Cambridge that day. Three days later, in Paris, he wrote to his brother Anatoly that
+\emph{Francesca} ``went well and received a large ovation'' (\nmcite{tchaikovsky4952}{Tchaikovsky, letter 4952}).
+Stanford, writing twenty years later, remembered an audience ``as diplomatic as could be wished'': its reception of
+each composer ``was so similar in warmth and in length that it might have been timed by a watch''
+(\nmcite{stanford1914}{Stanford, 1914}, p.~280).
+
+\nmsub{A Society fifty years old}
+The Cambridge University Musical Society was founded in 1843. The \emph{Musical Times}, in the issue that reported the
+Jubilee, added that the Society ``was evolved from a more private one started at Peterhouse in the previous year,
+1843'', and reprinted a notice of its first concert, on 1 May 1844, at which a Mr Dykes of Catharine Hall sang
+Callcott's glee \emph{When Arthur first}, presided at the piano, and threw the room ``into fits of laughter'' with his
+imitations of the comic singer John Parry. He became the Rev.\ J. B. Dykes, the composer of hymn tunes
+(\nmcite{mt1893c}{\emph{Musical Times}, 1893c}).
+
+By 1893 the Society had been conducted for twenty years by Stanford. Born in Dublin in 1852, he came to Queens'
+College in 1870 as its organ scholar, moved to Trinity in 1873, and was organist of Trinity and conductor of the
+Society through the 1870s and 1880s; he became Professor of Music in the University in 1887
+(\nmcite{venn1940}{Venn, 1940--1954}). Venn and Grove's \emph{Dictionary} differ by a year on when he began each post
+(1872 or 1873 for the Society, 1873 or 1874 for Trinity's organ). Grove's adds that the Cambridge Amateur Vocal Guild, which Stanford conducted, was joined to the Society, whose choir
+``had hitherto consisted of male voices only'', and that its concert for Joachim's honorary
+degree in 1877 ``was the first of many concerts at which the recipients of honorary musical degrees were similarly
+honoured'' (\nmcite{grove1908}{Fuller Maitland, 1908}). By 1892 Stanford had settled in London, where he taught
+composition at the Royal College of Music. The Jubilee was also his farewell: he resigned the conductorship that summer,
+and at the conversazione on the evening of the concert he was presented with ``a handsome set of silver candlesticks''
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}). The Public Orator spoke of him the next day in the Senate House as the
+Society's ``leader and standard-bearer'', who had so long played Apollo, leader of the Muses, in the Muses' choir
+(\nmcite{sandys1910}{Sandys, 1910}, no.~215).
+
+\nmsub{Nine men, the number of the Muses}
+On Tuesday 13 June the Senate House conferred honorary degrees on nine men: five Doctors of Law and four Doctors of
+Music. The Public Orator, John Edwin Sandys, presented each in a Latin speech, and printed the nine speeches, with notes,
+in his \emph{Orationes et epistolae Cantabrigienses} of 1910, as numbers 210 to 218
+(\nmcite{sandys1910}{Sandys, 1910}, pp.~105--108).
+
+\begin{longtable}{@{}P{9mm}P{0.30\linewidth}P{12mm}P{0.48\linewidth}@{}}
+\toprule
+\textbf{No.} & \textbf{Honorand} & \textbf{Degree} & \textbf{As Sandys presents him}\\ \midrule
+\endhead
+210 & The Maharaja of Bhavnagar & LL.D. & A king loyal to the Empire, founder in his state of a hospital and of an
+  arts college affiliated to the University of Bombay\\
+211 & Lord Herschell & LL.D. & The Lord Chancellor, whose Act of 1892 protected students from moneylenders\\
+212 & Lord Roberts of Kandahar & LL.D. & The general of the march from Kabul to Kandahar in 1880, back from seven
+  years as Commander-in-Chief in India\\
+213 & Julius Zupitza & LL.D. & Professor of English Philology at Berlin, editor of \emph{Beowulf}, \emph{Guy of
+  Warwick} and Cynewulf's \emph{Elene}\\
+214 & Standish Hayes O'Grady & LL.D. & The editor of \emph{Silva Gadelica}, gatherer of the old literature of
+  Ireland\\
+215 & Camille Saint-Saëns (born 1835) & Mus.D. & France; above the others ``in age and in experience''\\
+216 & Max Bruch (born 1838) & Mus.D. & Germany; the composer of \emph{Odysseus}\\
+217 & Peter Tchaikovsky (born 1840) & Mus.D. & Russia; a pupil of Anton Rubinstein\\
+218 & Arrigo Boito (born 1842) & Mus.D. & Italy; poet and composer, ``gifted with the double boon of the Muses''\\
+\bottomrule
+\end{longtable}
+
+The composers were presented in the order of their ages, the eldest first, the order in which Stanford had proposed
+their healths at the banquet the evening before (\nmcite{stanford1914}{Stanford, 1914}, p.~279). The speeches reached
+back to the concert: Saint-Saëns's opened with the Society's celebration ``yesterday'', and Bruch's quoted the lines of
+the \emph{Odyssey} in which Odysseus honours the bard Demodocus at the banquet of the Phaeacians, the scene Bruch had
+conducted in the Guildhall. Boito's was the last of the day, and it ended with the phrase that gives this Companion its
+title (\nmcite{sandys1910}{Sandys, 1910}, no.~218):
+
+\begin{pbox}{Sandys, 13 June 1893, presenting Boito}
+``Fortasse etiam alios suo tempore laudabimus: hodie Musarum numero contenti, artis Musicae praesertim inter praeconia
+novem virorum illustrium laudes terminamus.''
+
+\smallskip
+Perhaps in their time we shall praise others too. Today, content with the number of the Muses, we bring to an end the
+praises of nine illustrious men, the last of them among the heralds of the art of Music. (Translated here.)
+\end{pbox}
+
+Sandys's note on ``others'' is ``e.g.\ Grieg''. Grieg, who turned fifty on 15 June 1893, two days after the
+ceremony, came to Cambridge the next year and was presented on 10 May 1894 (\nmcite{sandys1910}{Sandys, 1910},
+no.~223, p.~111).
+
+\nmsub{The two days, hour by hour}
+No single witness saw everything, but together they give the two days nearly hour by hour. The \emph{Musical Times}
+reported the concert, the dinner and the ceremony; Tchaikovsky's letters of 15 June give the hours of the second day;
+Saint-Saëns, who stayed until the evening of the 13th, adds the rehearsals, the banquet and the luncheon.
+
+\begin{longtable}{@{}P{22mm}P{0.50\linewidth}P{0.30\linewidth}@{}}
+\toprule
+\textbf{When} & \textbf{What} & \textbf{Source}\\ \midrule
+\endhead
+\multicolumn{3}{@{}l}{\textbf{\color{navy}Monday 12 June}}\\
+\hr{Morning} & The last rehearsal of the concert, after several in London & Saint-Saëns, 1900\\
+\hr{2 pm} & The Jubilee Concert in the Guildhall, on the afternoon Tchaikovsky arrived & Tchaikovsky, letter 4952;
+  \emph{Musical Times}, 1893b\\
+\hr{Evening} & A banquet of a hundred covers for the Society's fiftieth year, in King's College Hall; the Doctors of
+  Law absent; Stanford proposes the composers' healths in the order of their ages, and Saint-Saëns answers for them &
+  Saint-Saëns, 1900; Stanford, 1914\\
+\hr{Later} & A conversazione; silver candlesticks for Stanford. Saint-Saëns, tired, looks in for a few minutes at ``a
+  grand soirée \dots\ in the rooms of the Museum'' & \emph{Musical Times}, 1893b; Saint-Saëns, 1900\\
+\multicolumn{3}{@{}l}{\textbf{\color{navy}Tuesday 13 June}}\\
+\hr{11.30 am} & The nine honorands gather in a room apart and are robed, in the presence of the professors and
+  officers of the University & Tchaikovsky, letters 4949, 4952\\
+\hr{Noon} & The procession to the Senate House, Tchaikovsky beside Boito and behind Saint-Saëns, the Maharaja's
+  turban drawing the crowd's eyes & Tchaikovsky, letters 4949, 4952; Saint-Saëns, 1900\\
+\hr{} & In the Senate House the degrees, each after Sandys's Latin speech, then the recitation of the prize poems &
+  \emph{Musical Times}, 1893b; Sandys, 1910\\
+\hr{Half an hour later} & A luncheon, the doctors in their robes, at which an ancient loving cup goes round the
+  tables; a walk in the garden to see ``Milton's tree'', an old mulberry & Tchaikovsky, letters 4949, 4952;
+  Saint-Saëns, 1900\\
+\hr{Afternoon} & A garden party given by the Vice-Chancellor's wife. Saint-Saëns plays the organ of Trinity College
+  Chapel: Bach's Prelude in E flat, his own Fantaisie in E flat, and two improvisations, one a fugue &
+  Tchaikovsky, letter 4952; \emph{Musical Times}, 1893b\\
+\hr{4 pm} & Tchaikovsky is free, and leaves for London & Tchaikovsky, letter 4952\\
+\hr{Evening} & Saint-Saëns leaves his hosts for London & Saint-Saëns, 1900\\
+\multicolumn{3}{@{}l}{\textbf{\color{navy}After}}\\
+\hr{14 June} & Tchaikovsky leaves London for Paris at 8 am & Tchaikovsky, letter 4952\\
+\hr{15 June} & Bruch conducts his G minor Violin Concerto and three movements of \emph{Achilleus} at the last
+  Philharmonic concert of the season, in London & \nmcite{athenaeum1893d}{\emph{Athenaeum}, 1893d}\\
+\bottomrule
+\end{longtable}
+
+Saint-Saëns took the luncheon at the house of ``le président, prévôt du \emph{Christ's College}'', by whom he means the
+Vice-Chancellor, who presided at the ceremony, and whom he takes to be the head of Christ's
+(\nmcite{saintsaens1900}{Saint-Saëns, 1900}). The head of Christ's is its Master; John Peile, Master of
+Christ's, had been Vice-Chancellor since 1891, and Sandys's notes show him still in office in March 1893
+(\nmcite{sandys1910}{Sandys, 1910}). In the garden the guests admired ``Milton's tree'', a very old mulberry, and
+Saint-Saëns was told, «charitablement», that it had nothing in common with the poet of \emph{Paradise Lost}.
+Tchaikovsky's ``chancellor'', who took his hand and admitted him and whose wife gave the garden party, is the same
+Vice-Chancellor, before whom, in the \emph{Musical Times}, the composers ``advanced in turn''.
+
+\nmsub{Robes, Latin and whistles}
+Three witnesses describe the robes the composers wore on the 13th, and no two agree on the colours. Florence Maitland,
+the wife of Tchaikovsky's host, photographed him in them that day, in black and white
+(\nmcite{maitland1893}{Maitland, 1893}; \nmcite{stanford1914}{Stanford, 1914}, p.~280).
+
+\begin{valuetable}{@{}P{34mm} P{20mm} L@{}}
+\textbf{Witness} & \textbf{Written} & \textbf{The robe and the cap}\\ \midrule
+Tchaikovsky, to Vladimir Nápravník & 15 June 1893 & ``a white robe (silk) trimmed in crimson velvet, and a black
+  velvet beret''\\
+Tchaikovsky, to Anatoly Tchaikovsky & 15 June 1893 & ``a white gown (silk), trimmed with velvet, and \dots\ a black
+  velvet beret''\\
+\emph{The Musical Times} & 1 July 1893 & ``all beautiful in their gowns of cream and gold''\\
+Saint-Saëns & 1900 & «amples robes de soie, aux larges manches, mi-parties blanches et rouges», and «mortiers de velours
+  noir à torsade et à gland d'or»: full silk robes with wide sleeves, half white and half red, and black velvet caps
+  with a cord and a gold tassel\\
+\end{valuetable}
+
+All three agree on silk and a pale ground; the red of the two composers is the trimming, and the gold of the
+\emph{Musical Times} may be the tassel of the caps, which only Saint-Saëns describes. Thus robed, Saint-Saëns wrote,
+``we processed through the town, under a torrid sun'', behind the Maharaja of Bhavnagar ``in a gold turban glittering
+with fabulous jewels'', and he confessed that, an enemy of ``the neutral tones of our modern clothes'', he was
+delighted with the adventure (\nmcite{saintsaens1900}{Saint-Saëns, 1900}; translated here).
+
+In the Senate House the honorands sat on a raised platform, and each stood forward in turn for his speech. Both
+composers who wrote of it remembered the students in the galleries, and Saint-Saëns the patience of the Orator
+(\nmcite{tchaikovsky4949}{Tchaikovsky, letter 4949}; \nmcite{saintsaens1900}{Saint-Saëns, 1900}):
+
+\begin{pbox}{Tchaikovsky, to Vladimir Nápravník, Paris, 15 June 1893}
+``During this speech he who is being honoured comes forward and stands motionless. In accordance with medieval
+tradition, the students filling the stalls whistle, squeal, sing and shout, but no attention must be paid to any of
+this.'' (Translated by Brett Langston, Tchaikovsky Research.)
+\end{pbox}
+
+\begin{pbox}{Saint-Saëns, \emph{Portraits et souvenirs}, 1900}
+«De temps en temps, un étudiant lançait une plaisanterie; on riait, l'orateur attendait patiemment qu'on eût fini de
+rire et reprenait son discours.»
+
+\smallskip
+From time to time a student would throw out a joke; everyone laughed, and the orator waited patiently until the
+laughter was over and took up his speech again. (Translated here.)
+\end{pbox}
+
+Then the Orator led each by the hand to the Vice-Chancellor, who took his hand and admitted him in the name of the
+Father, the Son and the Holy Spirit: Tchaikovsky gives the formula in Russian, Saint-Saëns in its Latin, \emph{in
+nomine Patris, et Filii, et Spiritus Sancti}. Saint-Saëns, who copied his own speech into his book ``as a
+curiosity'', noted that Sandys quoted Homer and Schiller for Bruch and Propertius for Tchaikovsky. Chapter~4 reads the
+nine speeches, their quotations and what they say of each man.
+
+\nmsub{A rare degree}
+The four degrees in music were many for one day. Under the statute of 1882, Sandys wrote in 1910, Cambridge had made
+only twelve honorary Doctors of Music: Boito, Bruch, Cowen, Dvořák, Elgar, Glazunov, Grieg, Mackenzie, Horatio Parker,
+Parry, Saint-Saëns and Tchaikovsky (\nmcite{sandys1910}{Sandys, 1910}, preface). Four of the twelve received it on
+13 June 1893, and a fifth, Grieg, was invited with them. Saint-Saëns, who had looked into it, wrote that such degrees
+were ``rather rare'', and that in 1880, 1882 and 1885 Cambridge had made none
+(\nmcite{saintsaens1900}{Saint-Saëns, 1900}). The two composers the University had asked first, Verdi and
+Brahms, declined, and with their refusals the plan for the Jubilee changed: Chapter~2 follows the invitations.
+
+\nmsub{The witnesses}
+This Companion is built from what the people who were there wrote, and when. Their accounts differ in their purpose,
+their language and their distance from the event.
+
+\begin{longtable}{@{}P{0.26\linewidth}P{20mm}P{16mm}P{0.38\linewidth}@{}}
+\toprule
+\textbf{Witness} & \textbf{Written} & \textbf{Language} & \textbf{What it gives}\\ \midrule
+\endhead
+\emph{The Athenaeum}, its music columns & 17 June 1893 & English & The concert, work by work\\
+Tchaikovsky, letters to Vladimir Nápravník and to Anatoly Tchaikovsky & 15 June 1893 & Russian & The second day, hour by
+  hour; the robes; the students; his host\\
+\emph{The Musical Times}, ``our own correspondent'' & 1 July 1893 & English & The concert, the dinner and the ceremony;
+  the speeches in summary; the organ recital\\
+Saint-Saëns, ``Docteur à Cambridge (1893)'' & 1900 & French & The programme as he planned it; the banquet; the
+  procession; his own speech in Latin; the luncheon\\
+Sandys, \emph{Orationes et epistolae Cantabrigienses} & 1910 & Latin & The nine speeches, with the Orator's notes; the
+  list of music doctors\\
+Stanford, \emph{Pages from an Unwritten Diary} & 1914 & English & The choice of the composers; the order of the toasts;
+  Tchaikovsky's talk on the train\\
+\bottomrule
+\end{longtable}
+
+The reports of 1893 are anonymous and written within days or weeks; the memoirs come seven and twenty-one years later,
+when their authors could remember what had happened since. Stanford's, the latest, has slips: it calls Bruch's scene
+the banquet ``of the Phoenicians'', where the \emph{Musical Times}, Saint-Saëns and Sandys's speech have the
+Phaeacians, and it has Tchaikovsky die ``the following year'', where he died in November 1893, five months after the
+Jubilee. Each chapter that follows quotes its witnesses in their own words, and says where they disagree. The Jubilee
+has been told before, by \nmcite{vlasto1968}{Vlasto (1968)}, seventy-five years after it, and in
+\nmcite{dibble2024}{Dibble (2024)}'s life of Stanford, chapter~7.
+
+\nmsub{The lab: the two days on a map}
+Lab~1, \fn{labs/01\_two\_days.ipynb}, puts the places of the two days on a map of OpenStreetMap, measures how far apart
+they are, sets the witnesses by how long after the event each wrote, and counts the colours each gives the robes;
+PollisECharts.jl draws the charts. It runs in a few seconds.
+
+\begin{valuetable}{@{}P{30mm} L P{52mm}@{}}
+\textbf{Section} & \textbf{What it computes} & \textbf{What it finds}\\ \midrule
+1 The places & Seven places of the two days, with coordinates from OpenStreetMap, drawn on a map & All but the
+  station within 756~m of the Senate House; the station 1,878~m from it\\
+2 How far apart & Straight-line distances, by the haversine formula & The Senate House to Christ's 372~m, and on to
+  Trinity College Chapel 393~m; Downing to the Guildhall 612~m; King's to the Senate House 236~m\\
+3 The witnesses, and when & Days from 13 June 1893 to each witness & Tchaikovsky's letters 2, the \emph{Athenaeum} 4,
+  the \emph{Musical Times} 18; the memoirs at least 2,393, 6,045 and 7,506: 6.6, 16.6 and 20.6 years\\
+4 The robes & The colour words of four texts, in four groups & The pale ground in all four, the black cap in three,
+  the red in two, the gold in two\\
+\end{valuetable}
+
+\nmsub{What follows}
+Chapter~2 follows the invitations of 1892: the first plan, for Verdi and Brahms alone; their refusals; and the choice of
+one composer for each nation. Chapter~3 is the concert, the seven works and their performers, and what the critics
+heard. Chapter~4 is the Senate House: the nine Latin speeches, translated, with the authors Sandys quotes. Chapter~5
+follows the guests through their days in England, where they stayed, and what they wrote and said of each other.
+Chapter~6 follows them after June 1893: Tchaikovsky's Sixth Symphony and his death in November, Grieg's degree in
+1894, and Stanford's career in London. An Appendix lists the sources and where each can be read.
+
+\nmsection{The Invitations}\label{sec:invitations}
+
+\nmsub{A Jubilee prepared in 1892}
+``In the spring of 1892'', Stanford wrote, ``we set on foot the organization of the movement to celebrate the Jubilee
+of the University Musical Society in 1893'' (\nmcite{stanford1914}{Stanford, 1914}, p.~278). He was then Professor of
+Music in the University, and that year he gave up the organ of Trinity and settled in London
+(\nmcite{venn1940}{Venn, 1940--1954}; \nmcite{grove1908}{Fuller Maitland, 1908}). The Jubilee was prepared from London
+and was his farewell to the Society he had conducted for twenty years.
+
+The Society already had a way of marking such a year. In 1877 the University had offered honorary degrees to Joseph
+Joachim and Johannes Brahms, with a concert of the Society ``to be coincident with the ceremony''
+(\nmcite{stanford1914}{Stanford, 1914}, p.~172), and in 1891 Antonín Dvořák came to Cambridge for his degree and
+conducted a concert of the Society, his \emph{Stabat Mater} and his Symphony in G (\nmcite{stanford1914}{Stanford,
+1914}, p.~270). A degree in music came with a concert, and the composer took part in it. Saint-Saëns, explaining to
+his French readers why five musicians were among the doctors of 1893, pointed to the Society itself
+(\nmcite{saintsaens1900}{Saint-Saëns, 1900}):
+
+\begin{pbox}{Saint-Saëns, \emph{Portraits et souvenirs}, 1900}
+«Ce luxe de musiciens s'explique par ce fait que l'Université fêtait le cinquantième anniversaire de sa Société
+musicale. Les Anglais, c'est chose convenue, ne sont pas musiciens, alors que nous le sommes jusqu'au bout des ongles;
+et cependant, je ne vois pas que nos Facultés des lettres et des sciences s'ajoutent l'ornement d'une Société de
+musique avec chœurs et orchestre \dots»
+
+\smallskip
+This wealth of musicians is explained by the fact that the University was celebrating the fiftieth anniversary of its
+Musical Society. The English, it is agreed, are not musicians, while we are musicians to our fingertips; and yet I do
+not see our Faculties of letters and sciences adorning themselves with a Musical Society with chorus and orchestra
+\dots\ (Translated here.)
+\end{pbox}
+
+\nmsub{The first plan: Verdi and Brahms}
+The first plan was not for five composers but for two (\nmcite{stanford1914}{Stanford, 1914}, p.~278):
+
+\begin{pbox}{Stanford, \emph{Pages from an Unwritten Diary}, 1914}
+``The first step taken was the invitation of Verdi and of Brahms to become honoris causa Doctors of the University,
+and the programme outlined was Verdi's `Requiem' and Brahms' C minor Symphony. It was decided that if either of these
+composers accepted no other should be included. The answers of both were unfortunately in the negative.''
+\end{pbox}
+
+Giuseppe Verdi was born in 1813 and Brahms in 1833. One of the two works had a Cambridge history: Brahms's First Symphony, in C minor, had its first performance in England at the Society's concert
+of 8 March 1877, from the manuscript, prepared by Joachim, who conducted it at the rehearsals, after Stanford had arranged it in Berlin
+(\nmcite{stanford1914}{Stanford, 1914}, pp.~172--174). Brahms had not come to hear it.
+
+\nmsub{Brahms declines a second time}
+In 1877 Brahms had been brought close to accepting. Stanford tells how near, and why he did not come
+(\nmcite{stanford1914}{Stanford, 1914}, pp.~173--174):
+
+\begin{pbox}{Stanford, \emph{Pages from an Unwritten Diary}, 1914}
+``It had been a hard task to induce him to consider the journey at all, and it had necessitated all the pressure of
+Joachim and the humouring of Madame Schumann to get him within range of an acceptance, so greatly did he dread the
+inevitable lionizing which he would have had to face.''
+\end{pbox}
+
+The Crystal Palace then announced that it hoped for a concert of his works conducted by himself; the announcement
+reached Brahms, ``and the opportunity was lost for good''. Joachim came and the concert was given for his degree
+(\nmcite{grove1908}{Fuller Maitland, 1908}); Brahms stayed away.
+
+Fifteen years later Cambridge asked again. Max Kalbeck's life of Brahms gives the episode its own line in the contents
+of the chapter on 1892 (\nmcite{kalbeck1914}{Kalbeck, 1914--1915}, volume~4):
+
+\begin{pbox}{Kalbeck, \emph{Johannes Brahms}, volume 4}
+„Noch einmal der Doktortitel honoris causa von der Universität Cambridge. --- Ablehnender Brief an Stanford.“
+
+\smallskip
+Once more the honorary doctorate of the University of Cambridge. --- A letter to Stanford declining. (Translated
+here.)
+\end{pbox}
+
+Kalbeck tells it after the London première of the Clarinet Quintet at a Monday Popular
+Concert on 28 March 1892, when Joachim wrote to Brahms that he would have rejoiced in its reception, ``wie alle Guten:
+Stanford, Hubert, Parry, Grove usw.\ usw.'' (``as all the good people did: Stanford, Hubert, Parry, Grove and so on'';
+``Hubert'' and ``Parry'' presumably one man, Hubert Parry) (\nmcite{kalbeck1914}{Kalbeck, 1914--1915}, volume~4, p.~266). Stanford calls
+Brahms's answer ``a most charming and appreciative letter'', which ``made it clear that the long journey was hateful to
+him'' (\nmcite{stanford1914}{Stanford, 1914}, p.~278); the \emph{Musical Times} put it more bluntly: ``Brahms's
+rooted distaste for public functions once more stood in the way of his acceptance''
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}). A year later Brahms spent his sixtieth birthday, 7 May 1893, away
+from Vienna (\nmcite{mt1893a}{\emph{Musical Times}, 1893a}):
+
+\begin{pbox}{\emph{The Musical Times}, 1 June 1893}
+``Johannes Brahms celebrated his sixtieth birthday on the 7th ult., or rather fled to Sicily to avoid its celebration,
+as he has an inherent dislike to public notice of any kind. A congratulatory telegram, which was dispatched to
+Palermo, returned the next day undelivered, with the official remark `Brahms inconnu!'.''
+\end{pbox}
+
+The letter itself is on the next page of Kalbeck, p.~267, which is blank in the only scan found online, and the scan's
+text does not help with the page before. Kalbeck is set in Fraktur, and the text recognised from the scan reads
+Joachim's line as ``toic alle ®uten: ©tanforb, |)ubert, \^{}ßarr\^{}, ®rot)e uftt).\ ufto.'', so that a search of it for
+Stanford, Parry or Grove finds nothing.
+
+\nmsub{Verdi declines}
+Verdi, Stanford wrote, ``regretfully declined on the score of his age and the illness of his wife''
+(\nmcite{stanford1914}{Stanford, 1914}, p.~278). The \emph{Musical Times} gave the same reason, ``the fatigue which a
+journey to England would entail on an octogenarian'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}), though Verdi
+turned eighty only in October 1893, and \emph{The Athenaeum} spoke of ``old age'' (\nmcite{athenaeum1893c}{\emph{Athenaeum},
+1893c}). His answer survives: the catalogue of Cambridge University Library lists a ``Letter to John Peile, 1892''
+from Verdi (\nmcite{culverdi}{Cambridge University Library, n.d.}). Peile, Master of Christ's, was Vice-Chancellor from
+1891 (\nmcite{sandys1910}{Sandys, 1910}), so the letter is very probably the answer to the University's offer. Its
+text has not been printed in any source found here.
+
+Age did not keep Verdi from the theatre. On 9 February 1893 his \emph{Falstaff}, to Boito's libretto, was first given
+at La Scala in Milan, and Stanford was there: ``In the early days of 1893 we were invited by Boito to be present at the
+premiere of Verdi's `Falstaff'\,'' (\nmcite{stanford1914}{Stanford, 1914}, p.~281). In the \emph{Fortnightly Review}
+of 1 April he wrote of the composer, then seventy-nine (\nmcite{stanford1893}{Stanford, 1893}, pp.~445--446, 453):
+
+\begin{pbox}{Stanford, ``Verdi's \emph{Falstaff}'', 1893}
+``To a man of such strength and health, such brains and wealth of imagination, nothing is impossible. \dots\ The praise
+it has met with on all sides has been the same which it would have deserved if it had been composed by a man in the
+full vigour of youth. No apology is needed on the score of the writer's years.''
+\end{pbox}
+
+The morning after the première Stanford called on Verdi with Boito, and found him pacing the room, ``thoroughly out of
+temper'', over a telegram from the King offering to make him Marchese di Busseto. To Boito's question what he had
+answered, Verdi said: ``I have answered him, `Musician I was born, musician I remain'\,''. Stanford introduces the story
+with the remark that Verdi ``had no taste for titular distinction'' (\nmcite{stanford1914}{Stanford, 1914},
+pp.~282--283). He does not connect it with Cambridge, and Verdi's letter to Peile, the one document that could, has not
+been read here.
+
+\nmsub{One composer for each nation}
+With both refusals the plan changed (\nmcite{stanford1914}{Stanford, 1914}, p.~278):
+
+\begin{pbox}{Stanford, \emph{Pages from an Unwritten Diary}, 1914}
+``We had therefore to consider the claims of the other officers of the musical army, and determined to make the
+invitation include one leading representative of each nation. The choice was not difficult to make. Saint-Saëns was
+chosen for France, Max Bruch for Germany, Tschaikowsky (then far less known in England than since his death) for
+Russia, Boito for Italy, and Grieg for the North.''
+\end{pbox}
+
+Each composer chose the work by which he would be heard: ``The programme contained one specimen of each composer,
+chosen by himself'' (\nmcite{stanford1914}{Stanford, 1914}, p.~278). For two of them the choice can be followed.
+
+\begin{longtable}{@{}P{15mm}P{0.20\linewidth}P{0.24\linewidth}P{0.37\linewidth}@{}}
+\toprule
+\textbf{For} & \textbf{Composer} & \textbf{Work} & \textbf{How it was chosen}\\ \midrule
+\endhead
+France & Camille Saint-Saëns (1835) & \emph{Africa}, fantasia for piano and orchestra & His psalm \emph{Cœli
+  enarrant} was proposed first, but it lasts three quarters of an hour; he chose instead a piece for piano and
+  orchestra which he played himself (Saint-Saëns, 1900)\\
+Germany & Max Bruch (1838) & \emph{Odysseus}: the banquet with the Phaeacians & Chosen by himself (Stanford, 1914)\\
+Russia & Peter Tchaikovsky (1840) & \emph{Francesca da Rimini}, symphonic poem & Stanford had announced the Piano
+  Concerto, which could not be played; Tchaikovsky proposed \emph{Francesca} (Tchaikovsky, letter 4855)\\
+Italy & Arrigo Boito (1842) & \emph{Mefistofele}: the Prologue & Chosen by himself; he had never conducted it, nor
+  heard it but on the stage (Stanford, 1914)\\
+The North & Edvard Grieg (1843) & \emph{Peer Gynt}, a suite & Conducted by Stanford in his absence (Stanford, 1914)\\
+\bottomrule
+\end{longtable}
+
+Saint-Saëns counted a sixth: ``Cinq compositeurs à produire, et même six, en y comprenant M. Stanford'', five
+composers to present, and even six with Stanford, whose \emph{East to West} ended the concert
+(\nmcite{saintsaens1900}{Saint-Saëns, 1900}; translated here).
+
+Tchaikovsky's side of the exchange survives in two letters to Stanford, of February and March 1893, in French; six
+letters of Stanford to Tchaikovsky, of 1892 and 1893, are kept in the Tchaikovsky museum at Klin
+(\nmcite{tchresearchstanford}{Tchaikovsky Research, n.d.h}). The first answers three letters that had waited for him at Klin
+while he travelled, and ends with a postscript (\nmcite{tchaikovsky4855}{Tchaikovsky, letter 4855}):
+
+\begin{pbox}{Tchaikovsky, to Stanford, Klin, February 1893}
+``Forgive me! I have just re-read your letter from Milan and see that it is not possible to play the concerto.
+Therefore let us settle on one of my symphonic poems. I propose `Francesca da Rimini' to you, which is, however,
+difficult, and requires an orchestra of the first order. As for the Serenade for Strings, I think it lasts for more
+than 20 minutes. Allow me then to play `Francesca', which is the work I prefer above all of mine in this genre.''
+(Translated by Brett Langston, Tchaikovsky Research.)
+\end{pbox}
+
+The letter from Milan was presumably written during Stanford's visit for \emph{Falstaff}. In the body of his letter,
+before he reread Stanford's, Tchaikovsky had accepted the concerto, which Stanford had announced with the pianist
+Leonard Borwick, and had named Vasily Sapelnikov, who would be in England at the time, should Borwick decline. In the second letter Tchaikovsky thanks Stanford for accepting \emph{Francesca} and asks for three
+players more than Stanford's list: a cor anglais, which ``could not possibly be played by the 2nd oboe'', a fourth
+trumpet and a tam-tam (\nmcite{tchaikovsky4870}{Tchaikovsky, letter 4870}). Stanford remembered the choice in his own
+words: \emph{Francesca}, ``as he wrote to me, he considered to be his best work in that style''
+(\nmcite{stanford1914}{Stanford, 1914}, pp.~278--279).
+
+Two of the guests were also heard in London that June. On 1 June the Philharmonic Society gave a concert at which
+Tchaikovsky conducted his Fourth Symphony and Saint-Saëns played his Second Piano Concerto. \emph{The Athenaeum}
+found Tchaikovsky's symphonies ``strangely neglected here'', the Fourth ``being now performed for the first time in
+London, though it was composed many years ago'' (\nmcite{athenaeum1893b}{\emph{Athenaeum}, 1893b}). Saint-Saëns, for
+his part, did not go to Cambridge without apprehension (\nmcite{saintsaens1900}{Saint-Saëns, 1900}):
+
+\begin{pbox}{Saint-Saëns, \emph{Portraits et souvenirs}, 1900}
+«Tous ceux qui me connaissent savent à quel point je suis peu apte à recevoir des honneurs et à payer de ma personne
+dans les réunions d'apparat; aussi n'allais-je pas à Cambridge sans une certaine appréhension. Je me disais, pour me
+rassurer, qu'on ne doit point s'effaroucher des honneurs qui viennent d'eux-mêmes au-devant de vous, quand le fardeau
+en est partagé.»
+
+\smallskip
+All who know me know how little fitted I am to receive honours and to put myself forward at ceremonies; so I did not
+go to Cambridge without some apprehension. I told myself, to reassure myself, that one should not shy away from
+honours that come to meet you of their own accord, when the burden is shared. (Translated here.)
+\end{pbox}
+
+\nmsub{Grieg, who did not come}
+Of the five, only Grieg did not come. \emph{The Athenaeum} announced it ten days before the ceremony
+(\nmcite{athenaeum1893a}{\emph{Athenaeum}, 1893a}):
+
+\begin{pbox}{\emph{The Athenaeum}, 3 June 1893}
+``We regret to learn Herr Edvard Grieg is too unwell to come to England for the purpose of taking the honorary degree
+of Doctor in Music at Cambridge on the 13th inst. The four other distinguished foreign composers invited are,
+however, fully expected to attend, and also to take part in the concert on the previous day.''
+\end{pbox}
+
+The \emph{Musical Times} added that Grieg ``had signified his intention to attend, but was unfortunately prevented by
+serious illness from carrying out his resolve'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}), and Stanford that he
+``had, through illness, to postpone his visit to the following year'' (\nmcite{stanford1914}{Stanford, 1914},
+p.~278). Saint-Saëns, writing seven years later, counted Grieg among the five Doctors of Music of the day
+(\nmcite{saintsaens1900}{Saint-Saëns, 1900}). When Grieg was presented, on 10 May 1894, Sandys's speech began with
+the year before (\nmcite{sandys1910}{Sandys, 1910}, no.~223):
+
+\begin{pbox}{Sandys, 10 May 1894, presenting Grieg}
+``Artis musicae antistitem insignem, anno proximo desideratum, Scandinaviae ab litore hodie salvum sospitemque
+advenisse vehementer laetamur.''
+
+\smallskip
+We rejoice greatly that a distinguished high priest of the art of music, whom we missed last year, has come to us
+today safe and sound from the shore of Scandinavia. (Translated here.)
+\end{pbox}
+
+\nmsub{Did Verdi suggest Boito?}
+One question about the invitations stays open: whether Verdi, in declining, suggested Boito in his place. The sources
+read here neither confirm it nor rule it out.
+
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+\item The \emph{Musical Times} states the substitution but not who proposed it: ``Failing Verdi, an admirable substitute
+  was found in his gifted collaborator, Signor Boito'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}).
+\item Stanford presents the five as the Society's own choice, ``one leading representative of each nation''
+  (\nmcite{stanford1914}{Stanford, 1914}, p.~278).
+\item Stanford knew both men. In April 1893 he wrote that to Boito ``is to be traced the force which impelled Verdi to
+  start afresh upon operatic work'' (\nmcite{stanford1893}{Stanford, 1893}, p.~450), and it was Boito who invited him
+  to \emph{Falstaff} and took him to Verdi the next morning. When the invitations went out in 1892, though, that visit
+  was still to come.
+\end{itemize}
+
+Four sources may settle it: Verdi's letter to Peile of 1892 (\nmcite{culverdi}{Cambridge University Library, n.d.});
+the correspondence of Verdi and Boito (\nmcite{medici1978}{Medici and Conati, 1978}; in English,
+\nmcite{weaver1994}{Weaver, 1994}); the letters of Boito, some 1,500, gathered in \nmcite{bosio2010}{Bosio (2010)};
+and the minute books of the Society, in Cambridge University Library. Until they are read, the substitution is a fact
+and the suggestion a hypothesis. Chapter~3 turns to what the five chose, as it was played on 12 June.
+
+\nmsub{The lab: Kalbeck's Fraktur, read by machine}
+Lab~2, \fn{labs/02\_invitations.ipynb}, reads Kalbeck's p.~266 again with Seshat.jl: Kraken's default segmentation model
+finds its lines, and two models made for Fraktur read them, NewsEye Austrian, a PyLaia model of Austrian newspapers of
+the nineteenth century, and Tesseract's model for German in Fraktur, \texttt{deu\_latf}. Each reading, and the scan's own
+text, is measured against a transcription of the page made for the lab by the character error rate (CER) and the word
+error rate (WER). It runs in about fifteen seconds once Seshat is loaded, and longer the first time, when the models and
+the page are downloaded.
+
+\begin{valuetable}{@{}P{30mm} L P{52mm}@{}}
+\textbf{Section} & \textbf{What it computes} & \textbf{What it finds}\\ \midrule
+1 The page & The scan of p.~266, 3,616 by 5,132 pixels, and its transcription & 38 lines, the page number and 4
+  lines of footnotes among them; 2,217 characters, 329 words\\
+2 The scan's own text & Its CER and WER & CER 0.3825, WER 0.8419; it has no page number and stops after the first
+  footnote\\
+3 Two models for Fraktur & The lines of the page, read by each model & 38 lines found; read in 3.1 and 1.9 seconds\\
+4 The error rates & CER and WER of the three readings, on the page and on its 33 lines of text & NewsEye Austrian
+  0.0090 and 0.0578, Tesseract 0.0162 and 0.0790; on the 33 lines 0.0086 and 0.0544, 0.0161 and 0.0748, the scan's text
+  0.3174 and 0.8333\\
+5 Hyphens and footnote marks & NewsEye Austrian's = and ¬ made hyphens & CER 0.0032, 7 characters: a space, a long s
+  read as f, the J of Fuller-Maitland read as I, and the footnote marks\\
+6 The four names & Stanford, Hubert, Parry and Grove in each reading & None in the scan's text; all four in both
+  models' readings\\
+\end{valuetable}
+
+Both models read Joachim's line as Kalbeck printed it, ``wie alle Guten: Stanford, Hubert, Parry, Grove usw.\ usw.'', so
+that a search of their text finds the four names the scan's text hides.
+
+\nmpart{The Two Days}
+
+\nmsection{The Concert}\label{sec:concert}
+
+\nmsub{The programme}
+The Jubilee Concert was given in the Guildhall on the afternoon of Monday 12 June 1893, at two o'clock
+(\nmcite{tchaikovsky4952}{Tchaikovsky, letter 4952}). Three witnesses give its programme, and they agree on the order:
+the \emph{Musical Times}, \emph{The Athenaeum}, and Saint-Saëns, who printed it in his book with the opus numbers
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}; \nmcite{athenaeum1893c}{\emph{Athenaeum}, 1893c};
+\nmcite{saintsaens1900}{Saint-Saëns, 1900}).
+
+\begin{longtable}{@{}P{5mm}P{0.36\linewidth}P{0.23\linewidth}P{0.29\linewidth}@{}}
+\toprule
+& \textbf{Work} & \textbf{At the desk or keyboard} & \textbf{Soloists and chorus}\\ \midrule
+\endhead
+& The National Anthem & & \\
+1 & Max Bruch, \emph{Odysseus}, Op.~41: the banquet with the Phaeacians & Bruch conducting & Mr and Mrs Henschel,
+  Miss Marie Brema, Mr Plunket Greene; the Society's chorus\\
+2 & Camille Saint-Saëns, \emph{Africa}, fantasia for piano and orchestra & Saint-Saëns at the piano, Stanford
+  conducting & \\
+3 & Arrigo Boito, \emph{Mefistofele}: the Prologue & Boito conducting & Mr Henschel as Mefistofele; the chorus\\
+4 & Peter Tchaikovsky, \emph{Francesca da Rimini}, symphonic poem, Op.~32 & Tchaikovsky conducting & \\
+5 & Edvard Grieg, \emph{Peer Gynt}, the first Suite & Stanford conducting, Grieg absent & \\
+6 & Charles Villiers Stanford, \emph{East to West}, ode for chorus and orchestra, Op.~52, words by Swinburne & Stanford
+  conducting & The chorus\\
+\bottomrule
+\end{longtable}
+
+The reports name the four soloists of the \emph{Odysseus} scene but not the parts each sang, and \emph{The Athenaeum}
+says only that they ``were all excellent in the music for solo voices''. Saint-Saëns gives the \emph{Peer Gynt}
+suite as Op.~45 and calls Swinburne ``le poète américain'': the poem was an American ode, written for Chicago, by
+an English poet. \emph{Francesca da Rimini} had its first performance in England
+(\nmcite{tchaikovsky4949}{Tchaikovsky, letter 4949}, note), and \emph{East to West} had been sung in London only a month
+before, by the Royal Choral Society on 10 May
+(\nmcite{mt1893a}{\emph{Musical Times}, 1893a}).
+
+\nmsub{The hall, the players and the audience}
+The orchestra had rehearsed in London and once more in Cambridge on the morning of the concert. Saint-Saëns remembered
+``une belle salle de dimensions moyennes'', a fine hall of middling size, and an audience favourably disposed, and he
+added drily that the concert had, needless to say, an enormous success, ``quand on invite les gens, ce n'est pas pour
+leur faire affront'': when one invites people, it is not to affront them (\nmcite{saintsaens1900}{Saint-Saëns, 1900};
+translated here). The \emph{Musical Times} found the hall crowded, with ``many distinguished leaders of the profession''
+among the audience, and praised ``a fine orchestra, and the excellent choir of the Cambridge University Musical
+Society'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}). The orchestra had been enlarged for one work at least:
+Tchaikovsky had asked Stanford in March for a cor anglais, a fourth trumpet and a tam-tam beyond the players on
+Stanford's list (\nmcite{tchaikovsky4870}{Tchaikovsky, letter 4870}).
+
+\emph{The Athenaeum} called the concert ``a marked artistic success'', adding that ``the enthusiasm with which the
+distinguished visitors were greeted must have convinced them of the esteem in which they are held in England''
+(\nmcite{athenaeum1893c}{\emph{Athenaeum}, 1893c}). Stanford, as Chapter~1 told, remembered the applause as so even
+``that it might have been timed by a watch'' (\nmcite{stanford1914}{Stanford, 1914}, p.~280).
+
+\nmsub{Bruch: the banquet with the Phaeacians}
+Bruch's \emph{Odysseus} is a concert work for soloists, chorus and orchestra on scenes from the \emph{Odyssey}; the
+scene he chose is the banquet at which the bard Demodocus sings before the Phaeacians and Odysseus, still unknown to
+his hosts, weeps for home. The \emph{Musical Times} found ``scholarly and interesting music'' and ``an admirable
+interpretation''; \emph{The Athenaeum} called the scene ``certainly the most impressive section of his `Odysseus'\,''
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}; \nmcite{athenaeum1893c}{\emph{Athenaeum}, 1893c}). Saint-Saëns wrote
+the longest notice, and it is a defence of a manner unlike his own (\nmcite{saintsaens1900}{Saint-Saëns, 1900}):
+
+\begin{pbox}{Saint-Saëns, \emph{Portraits et souvenirs}, 1900}
+«Le \emph{Banquet des Phæaciens}, avec le chant des Rhapsodes accompagné par les harpes, les plaintes d'Ulysse
+soupirant après sa patrie, ont plein de charme; les chœurs y sonnent magnifiquement \dots\ On trouverait peut-être chez
+nous qu'elle n'est pas assez pimentée; on va un peu au concert comme au feu d'artifice, avec l'espoir d'être surpris
+et ébloui; or M. Max Bruch ne tire jamais de fusées, n'allume pas de soleils tournants \dots»
+
+\smallskip
+The \emph{Banquet of the Phaeacians}, with the song of the Rhapsodes accompanied by the harps and the laments of Ulysses
+sighing for his homeland, is full of charm; the choruses sound magnificent \dots\ In France it might perhaps be found
+not spicy enough; we go to a concert rather as to a firework display, hoping to be surprised and dazzled; but
+M. Max Bruch never lets off rockets, never lights Catherine wheels \dots\ (Translated here.)
+\end{pbox}
+
+He added that in Germany, ``where everyone knows the craft'', to write music that is truly good is rare, ``and that is
+the privilege of M. Max Bruch, who has the right to be proud of it''. The next day, in the Senate House, Sandys
+presented Bruch with the lines of the \emph{Odyssey} spoken at that banquet, in which Odysseus honours Demodocus: ``for
+among all men upon the earth bards have their share of honour and reverence, because the Muse has taught them the
+paths of song'' (\nmcite{sandys1910}{Sandys, 1910}, no.~216; translated here).
+
+\nmsub{Saint-Saëns: \emph{Africa}}
+Saint-Saëns played the solo part of his fantasia \emph{Africa}, and Stanford conducted. \emph{The Athenaeum} gave the
+work's background and its form (\nmcite{athenaeum1893c}{\emph{Athenaeum}, 1893c}):
+
+\begin{pbox}{\emph{The Athenaeum}, 17 June 1893}
+``M. Saint-Saëns was represented by a recently composed fantasia for pianoforte and orchestra entitled `Africa,' the
+outcome, it is said, of a visit to Algiers. The work has no pretensions to classical form, unless such a term may be
+applied to a consistently developed rhapsody; but it is rich in melodious subject-matter, including an adaptation of a
+traditional song of Tunis, and the pianoforte part is written with remarkable brilliancy and general knowledge of
+effect. It is needless to add that it was superbly interpreted by the composer.''
+\end{pbox}
+
+The \emph{Musical Times} heard a work ``brilliantly written for the solo instrument, and admirably scored for the
+orchestra'', ``a masterly account of the pianoforte part'' and ``the heartiest enthusiasm'' at the close
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}). Of his own work Saint-Saëns says only why it was there: his psalm
+\emph{Cœli enarrant}, proposed first, was too long, and a piece he could play himself took its place (Chapter~2). A
+week before, on 1 June, London had heard him at the Philharmonic in his Second Piano Concerto, whose rendering by its
+composer \emph{The Athenaeum} found ``too well known to need further description''
+(\nmcite{athenaeum1893b}{\emph{Athenaeum}, 1893b}).
+
+\nmsub{Boito: the Prologue in the concert room}
+The Prologue in Heaven of \emph{Mefistofele}, Boito's opera after Goethe's \emph{Faust}, sets the wager between God
+and Mefistofele, with the heavenly hosts as chorus. Boito had written it for the stage, and Stanford says he ``had
+never conducted it before, and had never heard the prologue given except upon the stage''
+(\nmcite{stanford1914}{Stanford, 1914}, p.~280). The question the witnesses ask of it is the same: what does it lose,
+or gain, without the theatre? They do not answer it alike.
+
+\begin{valuetable}{@{}P{30mm} L@{}}
+\textbf{Witness} & \textbf{The Prologue in a concert hall}\\ \midrule
+\emph{The Musical Times} & ``the weird romanticism of which loses not a little by the absence of scenic accessories.
+  Still, the impression created was very remarkable''; ``the splendid Finale evoked tumultuous applause''\\
+\emph{The Athenaeum} & ``as effective in the concert-room as it has ever done in an opera-house''\\
+Stanford & Boito ``was highly delighted with the effect it produced in the concert-room, where no subtle detail of his
+  intricate score was lost, and the sonority of the choral writing was enhanced tenfold''\\
+Saint-Saëns & ``beaucoup mieux à sa place en dehors'' du théâtre: much better in its place outside the theatre\\
+\end{valuetable}
+
+Saint-Saëns had long wished French concert societies would take it up (\nmcite{saintsaens1900}{Saint-Saëns, 1900}):
+
+\begin{pbox}{Saint-Saëns, \emph{Portraits et souvenirs}, 1900}
+«Représenter à la scène une nébuleuse derrière laquelle se dissimulent les phalanges célestes, y faire entendre les
+sept trompettes et les sept tonnerres de l'Apocalypse, n'est-ce pas excéder ses ressources? Seule, l'imagination peut
+se donner à elle-même de tels spectacles; de plus, on arrive au concert à des effets de sonorité que le théâtre ne
+saurait rendre.»
+
+\smallskip
+To put on the stage a nebula behind which the heavenly phalanxes are hidden, to make heard there the seven trumpets and
+the seven thunders of the Apocalypse: is that not to go beyond its means? Only the imagination can give itself such
+spectacles; and in the concert hall one reaches effects of sonority that the theatre cannot give. (Translated here.)
+\end{pbox}
+
+He called the Prologue, for its originality, its daring and its happy inspiration, ``un des miracles de la musique
+moderne''. The solo part was sung by Henschel, whose singing Stanford thought ``a tribute alike to the composer,
+to the work, and to his own artistic conception'' (\nmcite{stanford1914}{Stanford, 1914}, p.~280); the \emph{Musical
+Times} found it ``a most incisive rendering''. The same report found in Boito a ``modest, yet distinguished bearing''
+that ``commends him to a British audience''.
+
+\nmsub{Tchaikovsky: \emph{Francesca da Rimini}}
+Tchaikovsky conducted the work he had proposed in February, his symphonic poem on the fifth canto of Dante's
+\emph{Inferno}, in which Francesca and Paolo, lovers in life, are driven for ever by the winds of the second circle.
+\emph{The Athenaeum} did not describe it again: it had done so the week before, in its report of a festival at
+Munich, where Leopold Auer had conducted it, ``and with the opinions then expressed we fully agree''
+(\nmcite{athenaeum1893c}{\emph{Athenaeum}, 1893c}). Those opinions were mixed (\nmcite{athenaeum1893b}{\emph{Athenaeum},
+1893b}):
+
+\begin{pbox}{\emph{The Athenaeum}, 10 June 1893}
+``This is based upon an episode in Dante's `Inferno,' and certainly presents the ne plus ultra of `programme'
+music, for in its realism it goes far beyond the `Orgy of Brigands' in Berlioz's `Harold.' \dots\ Music here has become
+more than a language: the thing itself. As a piece of orchestral scoring it is enormously clever, but one listened to
+it with feelings of wonderment as to how it is done rather than with satisfaction.''
+\end{pbox}
+
+The \emph{Musical Times} heard ``a very remarkable and masterly attempt to depict in sound the fate of the ill-starred
+lovers'', in which ``the `cruel winds' with which Francesca and her lover are perpetually buffeted form the basis of a
+tone-picture of remarkable power and ingenuity'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}). Saint-Saëns,
+comparing it with Liszt's \emph{Dante} Symphony, wrote the warmest notice (\nmcite{saintsaens1900}{Saint-Saëns, 1900}):
+
+\begin{pbox}{Saint-Saëns, \emph{Portraits et souvenirs}, 1900}
+«Ni les saveurs pimentées, ni les soleils d'artifice ne font défaut à la \emph{Francesca da Rimini} de Tchaïkovsky,
+hérissée de difficultés, ne reculant devant aucune violence; le plus doux et le plus affable des hommes a déchaîné là
+une terrible tempête, et n'a pas eu plus de pitié pour ses exécutants et ses auditeurs que Satan pour les damnés.
+Tel est le talent, l'habileté suprême de l'auteur, qu'on prend plaisir à cette damnation et à cette torture.»
+
+\smallskip
+Neither spicy flavours nor Catherine wheels are lacking in Tchaikovsky's \emph{Francesca da Rimini}, bristling with
+difficulties and shrinking from no violence; the gentlest and most affable of men has unleashed a terrible storm there,
+and has had no more pity on his players and listeners than Satan on the damned. Such is the talent, the supreme skill
+of the author, that one takes pleasure in this damnation and this torture. (Translated here.)
+\end{pbox}
+
+Liszt's Francesca, he went on, is more touching and more Italian; Tchaikovsky's art is more refined, its drawing
+tighter, and ``au point de vue purement musical, l'œuvre est supérieure'', from the purely musical point of view the
+work is superior; and as for noise, ``elles n'ont rien à se reprocher'', neither has anything to reproach the other
+with. Tchaikovsky himself wrote three days later that the Cambridge concert was ``no less successful'' than his
+Fourth Symphony in London, and that \emph{Francesca} ``went well and received a large ovation''
+(\nmcite{tchaikovsky4949}{Tchaikovsky, letter 4949}; \nmcite{tchaikovsky4952}{Tchaikovsky, letter 4952}).
+
+\nmsub{Grieg in his absence, and Stanford's ode}
+Stanford conducted the first \emph{Peer Gynt} Suite, Grieg's music for Ibsen's play. \emph{The Athenaeum} reported ``a
+fine performance'', the \emph{Musical Times} a suite ``admirably played under Dr.\ Stanford's guidance''. Saint-Saëns
+heard it differently: it ``a causé une impression de tristesse, due à l'absence de l'auteur retenu chez lui par le
+mauvais état de sa santé'', left an impression of sadness because of the absence of its author, kept at home by his
+poor health; the music itself ``est toute de grâce et de fraîcheur'', all grace and freshness, ``comme sont d'ordinaire
+les œuvres de son auteur'' (\nmcite{saintsaens1900}{Saint-Saëns, 1900}; translated here).
+
+Stanford's \emph{East to West} closed the concert: an ode for chorus and orchestra to Swinburne's poem for the
+Chicago Exposition of 1893; the work, Saint-Saëns says, was dedicated to the President and people of the United States.
+\emph{The Athenaeum} called it ``the Cambridge conductor's Chicago ode'', which ``brought the concert to an effective
+conclusion''; Saint-Saëns found it ``peu développée, mais brillante et écrite de main de maître; c'est tout ce qu'on est
+en droit d'exiger d'une œuvre de circonstance'': not much developed, but brilliant and written by a master's hand,
+which is all one has the right to ask of an occasional work. When the Royal Choral Society had sung it in London in May,
+the \emph{Musical Times} doubted the poem more than the music (\nmcite{mt1893a}{\emph{Musical Times}, 1893a}):
+
+\begin{pbox}{\emph{The Musical Times}, 1 June 1893}
+``It cannot be said that the words of this poem directly invite musical treatment. \dots\ It says much therefore for
+the talent and skill of the composer that he has produced a little work at once bright, broad, and dignified, the
+music increasing in interest until the impressive climax, where the voices are divided into eight parts at the words:
+`And the sons of the lords of the world-wide seas be one till the world's life die.'\,''
+\end{pbox}
+
+At the close of the concert Stanford, who was giving up the conductorship after twenty years, ``was most heartily
+cheered'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}).
+
+\needspace{8\baselineskip}
+\nmsub{What the critics heard}
+Set side by side, the three notices written by listeners show what each listened for. The \emph{Musical Times} reports
+the performance and the applause; \emph{The Athenaeum}, which had reviewed \emph{Francesca} a week before, judges the
+works; Saint-Saëns, a composer writing of his colleagues seven years later, compares them, with each other and with
+French taste, and says nothing of his own.
+
+\begin{longtable}{@{}P{0.13\linewidth}P{0.26\linewidth}P{0.26\linewidth}P{0.26\linewidth}@{}}
+\toprule
+\textbf{Work} & \textbf{\emph{Musical Times}} & \textbf{\emph{Athenaeum}} & \textbf{Saint-Saëns}\\ \midrule
+\endhead
+\emph{Odysseus} & ``scholarly and interesting music'' & ``the most impressive section'' & Full of charm, never lets off
+  rockets\\
+\emph{Africa} & ``brilliantly written for the solo instrument'' & ``rich in melodious subject-matter'' & ---\\
+The Prologue & Loses ``not a little'' without the stage & As effective as in the opera-house & Better outside the
+  theatre; ``un des miracles de la musique moderne''\\
+\emph{Francesca} & ``remarkable power and ingenuity'' & Wonderment rather than satisfaction & A terrible storm;
+  superior to Liszt's, musically\\
+\emph{Peer Gynt} & ``admirably played'' & ``a fine performance'' & Sadness at Grieg's absence; grace and freshness\\
+\emph{East to West} & (not judged) & ``an effective conclusion'' & Brilliant, ``écrite de main de maître''\\
+\bottomrule
+\end{longtable}
+
+All three agree on the performances; they differ on the Prologue without the stage and on \emph{Francesca}. On the
+Prologue, Stanford's memory of Boito's own delight sides with \emph{The Athenaeum} and Saint-Saëns. On \emph{Francesca}
+the question was the one the \emph{Athenaeum}'s critic put: whether music that is ``the thing itself'' is still music
+to be enjoyed. Saint-Saëns answered that it was, ``qu'on prend plaisir à cette damnation''.
+
+\nmsub{The lab: the programme as data}
+Lab~3, \fn{labs/03\_concert.ipynb}, sets the programme down as data, computes the composers' ages on 12 June 1893 to
+check the order of Stanford's toasts, draws the joke he made of the works they chose, and sets out which witness judged
+which work; PollisECharts.jl draws the charts. It runs in a few seconds. Tchaikovsky's birth date is that of
+Tchaikovsky Research, 25 April/7 May 1840 (\nmcite{tchresearchvotkinsk}{Tchaikovsky Research, n.d.k}); Newmarch's
+English edition of Modest's life gives 28 April (10 May) (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, p.~4), and
+the age is the same by either.
+
+\begin{valuetable}{@{}P{30mm} L P{52mm}@{}}
+\textbf{Section} & \textbf{What it computes} & \textbf{What it finds}\\ \midrule
+1 The programme & The six works, their composers and who conducted & Five played or conducted by their
+  composers; Stanford at the desk for three\\
+2 The ages & Each composer's age on 12 June 1893, from his birth date & Saint-Saëns 57, Bruch 55, Tchaikovsky 53, Boito
+  51, Grieg 49, Stanford 40; Sandys's order, nos.~215--218, is the order of age; Grieg's fiftieth birthday on 15 June,
+  three days after the concert\\
+3 Stanford's joke & The composers' countries and the places their works are set, as a graph & France to Africa,
+  Germany to Greece, Russia to Hell by way of Italy, Italy to Heaven by way of Germany\\
+4 Which witness judged which work & Six works and four witnesses, from the notices of this chapter & The
+  \emph{Athenaeum} judged all six, the \emph{Musical Times} and Saint-Saëns five, Stanford one; the Prologue judged by
+  all four\\
+\end{valuetable}
+
+\nmsection{The Senate House}\label{sec:senatehouse}
+
+\nmsub{The Public Orator}
+On Tuesday 13 June the nine honorands walked in procession to the Senate House, sat on a raised platform, and stood
+forward one by one while the Public Orator spoke of them in Latin (Chapter~1). The Orator was John Edwin Sandys,
+who in 1910 printed the speeches he had made in the office since 1876,
+with notes on their allusions, as \emph{Orationes et epistolae Cantabrigienses (1876--1909)}. The speeches of
+13 June 1893 are numbers 210 to 218 (\nmcite{sandys1910}{Sandys, 1910}, pp.~105--108).
+
+Each speech follows the same form. It names its subject only at the end, after a portrait of him built from his
+country, his work and an apt quotation, and it closes with the formula by which the Orator led him forward to the
+Vice-Chancellor: \emph{Duco ad vos}, ``I present to you''. Tchaikovsky described the moment to Vladimir Nápravník: ``a
+public orator (as the gentlemen who specialises in delivering addresses at these ceremonies is known)'' spoke in Latin,
+``extolling our accomplishments in science and the arts'', and then ``takes the doctor by the hand'' to the chancellor
+(\nmcite{tchaikovsky4949}{Tchaikovsky, letter 4949}). The \emph{Musical Times} gave English summaries of the four musicians'
+speeches, with a few phrases translated; Saint-Saëns printed his own speech in Latin, ``à titre de curiosité''
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}; \nmcite{saintsaens1900}{Saint-Saëns, 1900}).
+
+The translations below were made for this Companion and stay close to the Latin; Sandys's notes are cited as his.
+
+\nmsub{Five Doctors of Law}
+The day's first five honorands were presented as Doctors of Law, and each speech found its man in a single image.
+
+\begin{longtable}{@{}P{0.20\linewidth}P{0.37\linewidth}P{0.37\linewidth}@{}}
+\toprule
+\textbf{No.\ and honorand} & \textbf{The Latin} & \textbf{In English}\\ \midrule
+\endhead
+210, the Maharaja of Bhavnagar & ``non modo viarum quasi catenis ferreis cum imperio nostro Indico coniuncta'' & His
+  land is ``joined to our Indian Empire by railways, chains as it were of iron''. The speech ends with ``one of his
+  countrymen, distinguished in the game of the field'', among Cambridge's alumni: Prince Ranjitsinhji, in Sandys's
+  note\\
+211, Lord Herschell & ``lex perlata est, qua iuventus nostra faeneratorum ab insidiis melius defensa est'' & The Lord
+  Chancellor, by whose labours ``a law was passed \dots\ by which our young men are better defended against the snares
+  of moneylenders'': the Act of 1892, in Sandys's note\\
+212, Lord Roberts of Kandahar & ``Unus homo nobis \emph{properando} restituit rem'' & ``One man by hastening restored
+  the state for us'': Ennius's line on Fabius, who saved Rome by delaying, \emph{cunctando}, with one word changed for
+  the march from Kabul to Kandahar in 1880\\
+213, Julius Zupitza & ``carminum antiquorum Teutonicorum maximum ab eo accuratissime exscriptum'' & ``The greatest of
+  the ancient Teutonic poems, transcribed by him with the utmost exactness'': \emph{Beowulf}, in Sandys's note\\
+214, Standish Hayes O'Grady & ``si nunc se nobis ille aureus arbore ramus / ostendant nemore in tanto'' & The editor
+  of \emph{Silva Gadelica}, a ``forest'' of old Irish literature, who never prayed, as Aeneas did in Virgil's forest,
+  ``if now that golden bough on the tree would show itself to us in so great a wood''\\
+\bottomrule
+\end{longtable}
+
+Two of the speeches were topical. Herschell's spoke of a ``temple'' lately dedicated by the Queen in the capital, which
+Sandys's note names as the Imperial Institute; Roberts had returned from his command in India in 1893, and Sandys's note
+dates his seven years there from November 1885 to March 1893. O'Grady's began with the tercentenary of Trinity College,
+Dublin, in 1892, and with the harp of Brian Boru shown in its library that year
+(\nmcite{sandys1910}{Sandys, 1910}, nos.~210--214).
+
+\nmsub{Saint-Saëns: the Muses, daughters of Memory}
+The four musicians followed in the order of their ages, the eldest first. Saint-Saëns's speech opened with the day
+before, and with Stanford (\nmcite{sandys1910}{Sandys, 1910}, no.~215):
+
+\begin{pbox}{Sandys, presenting Saint-Saëns}
+``Die hesterno societas quaedam arti musicae inter nosmet ipsos colendae dedicata annos quinquaginta ab origine sua
+prospere actos auspiciis optimis celebravit. Aderat dux et signifer ipse, qui Musarum in choro velut Apollinis
+Musagetae vicem tam diu, tam feliciter gessit. \dots\ Ceteris autem et aetate et experientia excellit vir gentis vicinae
+inter lumina numeratus, qui memoria prope incredibili praeditus, Musas Mnemosynes fuisse filias suo exemplo luculenter
+comprobavit. Musicae sacrae interpres quam doctus, artis musicae existimator quam subtilis exstitit! Quot terras ipse
+peragravit! \dots\ Laetamur eum, qui olim ignis caelestis datorem Promethea celebravit, ipsum inter tot gentes artis
+musicae munera caelestia totiens tam feliciter dispersisse. Laetamur etiam Samsonis scriptorem celeberrimum, Phrynes
+ex fabula laudis suae coronae flores novos nuper intexuisse.''
+
+\smallskip
+Yesterday a society devoted to the art of music among ourselves celebrated, under the best of auspices, the fifty
+years happily passed since its foundation. Its leader and standard-bearer himself was there, who for so long and with
+such success has played Apollo, leader of the Muses, in the Muses' choir. \dots\ Above the rest in age and in
+experience stands a man counted among the lights of a neighbouring nation. Gifted with an almost incredible memory, he
+has proved splendidly by his own example that the Muses were the daughters of Memory. How learned an interpreter of
+sacred music, how subtle a judge of the art of music he has shown himself! How many lands he has travelled! \dots\ We
+rejoice that he who once celebrated Prometheus, the giver of heavenly fire, has himself so often and so happily
+scattered the heavenly gifts of music among so many nations. We rejoice too that the famous author of \emph{Samson}
+has lately woven new flowers into the crown of his praise from the story of Phryne. (Translated here.)
+\end{pbox}
+
+Sandys's notes gloss each allusion: the ``leader and standard-bearer'' is Stanford; the interpreter of sacred music,
+the organist of the Madeleine from 1857 to 1877; Prometheus, the cantata \emph{Les Noces de Prométhée} of 1867;
+\emph{Samson} and \emph{Phryné}, the operas of 1890 and 1893. The Muses' mother, Mnemosyne, is Memory, and the
+\emph{Musical Times} turned the line for its readers: ``the son of a neighbouring race, who, endowed with an almost
+incredible memory, had given striking proof in his own person that the Muses were the daughters of Mnemosyne''
+(\nmcite{mt1893b}{\emph{Musical Times}, 1893b}).
+
+\nmsub{Bruch: Homer and Schiller}
+Bruch's speech moved from the Rhine to Greece (\nmcite{sandys1910}{Sandys, 1910}, no.~216):
+
+\begin{pbox}{Sandys, presenting Bruch}
+``Sequitur deinceps fluminis Rheni alumnus insignis, qui amnis paterni nympham fatalem olim egregie cecinit. \dots\ sive
+Graeciam denique repetens, aut Salaminis pugnam aut Ulixis errores denuo nobis praesentes reddit, vatem ubique magnum
+libenter agnoscimus. Talium virorum in laude et Graeciae et Germaniae poëtae velut uno ore conspirant. Quid Homerus
+olim cecinit?
+
+\smallskip
+πᾶσι γὰρ ἀνθρώποισιν ἐπιχθονίοισιν ἀοιδοὶ\\
+τιμῆς ἔμμοροί εἰσι καὶ αἰδοῦς, οὕνεκ᾽ ἄρα σφέας\\
+οἴμας Μοῦσ᾽ ἐδίδαξε, φίλησε δὲ φῦλον ἀοιδῶν.
+
+\smallskip
+Quid autem Schillerus?
+
+\smallskip
+`vita sit in statuis; spirare poëmata possint;\\
+ipsum animum callet Musica sola loqui'.''
+
+\smallskip
+Next follows a distinguished son of the Rhine, who once finely sang the fatal nymph of his native river. \dots\ Or,
+turning lastly to Greece, he may bring before us once more the battle of Salamis or the wanderings of Ulysses.
+Everywhere we gladly recognise a great bard. In the praise of such men the poets of Greece and of Germany agree as with
+one voice. What did Homer once sing? ``For among all men upon the earth bards have their share of honour and
+reverence, because the Muse has taught them the paths of song, and loves the tribe of bards.'' And what Schiller?
+``Let there be life in statues; let poems breathe; Music alone knows how to speak the soul itself.'' (Translated
+here.)
+\end{pbox}
+
+The ``fatal nymph'' is the Lorelei of Bruch's early opera, and the works between are, in Sandys's note,
+\emph{Arminius}, Schiller's \emph{Lied von der Glocke}, \emph{Frithjofsaga}, \emph{Normannenzug}, \emph{Salamis} and
+\emph{Odysseus}. The Homer is \emph{Odyssey} viii 479--481, the words in which Odysseus honours the bard Demodocus at the
+banquet of the Phaeacians, the scene Bruch had conducted in the Guildhall the afternoon before. The Schiller is in
+Latin: Sandys quotes B. H. Kennedy's Latin couplet, from \emph{Between Whiles}, after Schiller's epigram
+\emph{Tonkunst}, ``Leben athme die bildende Kunst, Geist fordr' ich vom Dichter; / Aber die Seele spricht nur Polyhymnia
+aus''. Saint-Saëns noticed the pair: ``on cite Homère et Schiller à propos de M. Max Bruch''
+(\nmcite{saintsaens1900}{Saint-Saëns, 1900}).
+
+\nmsub{Tchaikovsky: Propertius and the ivy}
+For Tchaikovsky Sandys drew his praise of the music from the article on Tchaikovsky in the first edition of Grove's
+\emph{Dictionary}, by Dannreuther (``Dannreuter'' in his note), and his image from Propertius
+(\nmcite{sandys1910}{Sandys, 1910}, no.~217):
+
+\begin{pbox}{Sandys, presenting Tchaikovsky}
+``Russorum ex imperio immenso hodie ad nos delatus est viri illustris, Rubinsteinii, discipulus insignis, qui neque
+Italiam neque Helvetiam inexploratam reliquit, sed patriae carmina popularia ante omnia dilexit. Ingenii Slavonici et
+ardorem fervidum et languorem subtristem quam feliciter interpretatur! \dots\ Talium virorum animo grato admiramur
+ingenium illud facile et promptum, quod, velut ipsa rerum natura, nulla necessitate coactum sed quasi sua sponte
+pulcherrimum quidque in luminis oras quotannis submittit. Audiamus Propertium:
+
+\smallskip
+`auspice quot submittit humus formosa colores:\\
+et veniunt hederae sponte sua melius'.
+
+\smallskip
+Etiam nosmet ipsi hodie fronti tam felici hederae nostrae corollam sponte imponimus.''
+
+\smallskip
+From the boundless empire of the Russians there has come to us today a distinguished pupil of an illustrious man,
+Rubinstein. He has left neither Italy nor Switzerland unexplored, but has loved above all the folk songs of his own
+country. How happily he interprets both the fervent ardour and the half-sad languor of the Slavonic genius! \dots\ In
+such men we admire, with grateful hearts, that easy and ready genius which, like Nature herself, under no compulsion but
+as if of its own accord, sends up every year all that is most beautiful into the light. Let us hear Propertius: ``see
+how many colours the lovely earth sends up, and ivy comes better of its own accord''. We too today, of our own accord,
+set the little crown of our ivy on so happy a brow. (Translated here.)
+\end{pbox}
+
+The usual text of Propertius (i~2, 9) begins \emph{aspice}, ``see''; Sandys prints \emph{auspice}. In the poem the
+lines praise beauty without art, and Sandys turned them to a genius that works ``sua sponte'', of its own accord. The
+\emph{Musical Times} summed up the speech as a portrait of ``the Slavonic temperament with all its fiery exaltation
+resting on a basis of languid melancholy'', and noted that Sandys had named Tchaikovsky's visits to Switzerland and
+Italy: ``he might have added America'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}).
+
+\nmsub{Boito: Juvenal, Goethe and the number of the Muses}
+Boito was the youngest, and his speech closed the day (\nmcite{sandys1910}{Sandys, 1910}, no.~218):
+
+\begin{pbox}{Sandys, presenting Boito}
+``Italiae inter decora libenter nominamus vatem eximium, qui Musarum munere duplici donatus, non modo in arte musica sed
+etiam in carminibus condendis famam insignem est adeptus. Qui pro patria olim fortiter pugnavit, idem musica in arte
+etiam exterarum gentium ingenia conspicua ea qua par est reverentia respicit. Quod ad opera praeclara ab ipso conscripta
+attinet, fatebitur fortasse nimium diu in scriniis suis inclusum tenuisse Neronem; est etiam, ni fallor, `scriptus',
+`necdum finitus Orestes': quantam autem ex utroque laudem aliquando adepturus sit, operum priorum ex omine licet
+confidenter augurari. Argumenta vero, a poëta tam eximio de Hamleto, de Othello, de Falstafio denique conscripta,
+numeris musicis ab aliis egregie consociata sunt. \dots\ Nemo certe poëtae maximi Germanici, Mephistophelis scriptoris
+celeberrimi, monito illi melius obtemperavit:
+
+\smallskip
+`ipsum pectore prodeat necessest,\\
+quidquid pectora permovere sumet'.''
+
+\smallskip
+Among the glories of Italy we gladly name an exceptional bard who, gifted with the double boon of the Muses, has won a
+distinguished name not only in music but also in the making of verse. He who once fought bravely for his country also
+regards the conspicuous genius of foreign nations in the art of music with the reverence it deserves. As for the
+splendid works he has written, he will perhaps admit that he has kept \emph{Nero} shut up too long in his desk. There is
+also, if I am not mistaken, an \emph{Orestes}, ``written'' but ``not yet finished''. How much praise he will one day win
+from both we may confidently foretell from the omen of his earlier works. The subjects that so exceptional a poet wrote
+on Hamlet, on Othello and lastly on Falstaff have been finely joined to music by others. \dots\ Surely no one has better
+obeyed that counsel of the greatest German poet, the famous author of Mephistopheles: ``it must come forth from the
+heart itself, whatever would move hearts''. (Translated here.)
+\end{pbox}
+
+Sandys's notes identify the ``others'' who set Boito's librettos: Franco Faccio for \emph{Amleto}, and Verdi for
+\emph{Otello} and \emph{Falstaff}, the last given four months before. The foreign masters Boito revered are, in the
+note, ``Bach, and esp.\ Beethoven, Mendelssohn, and Wagner''. The \emph{Musical Times} added what the Latin leaves
+unsaid, that Boito had fought ``with Garibaldi'', and translated the jest on the unfinished operas: ``He will, I have no
+doubt, admit that he has kept his `Nero' locked up too long in his desk'' (\nmcite{mt1893b}{\emph{Musical Times},
+1893b}). The \emph{Orestes} is Juvenal's (i~6), the endless epic ``written on the back too, and not yet finished''; the
+Goethe is \emph{Faust}, Part II, ``Denn es muß von Herzen gehen, / Was auf Herzen wirken soll'', in the Latin of
+H. A. J. Munro. The speech ended, as Chapter~1 told, with ``hodie Musarum numero contenti'': content today with the
+number of the Muses, nine.
+
+\nmsub{The authors Sandys quotes}
+Five of the nine speeches quote an author, and Grieg's of 1894 two more; Sandys's notes give each source. Three he
+altered, or printed in a form that differs from the usual text.
+
+\begin{longtable}{@{}P{0.17\linewidth}P{0.30\linewidth}P{0.45\linewidth}@{}}
+\toprule
+\textbf{Honorand} & \textbf{Author and place} & \textbf{As Sandys uses it}\\ \midrule
+\endhead
+Lord Roberts & Ennius, as quoted by Virgil, \emph{Aeneid} vi 846 & \emph{cunctando}, ``by delaying'', changed to
+  \emph{properando}, ``by hastening'', as Sandys says himself: ``verbo uno tantum mutato''\\
+O'Grady & Virgil, \emph{Aeneid} vi 186 f. & The golden bough, with ``ostendant'' where the usual text has
+  ``ostendat''\\
+Bruch & Homer, \emph{Odyssey} viii 479--481 & The banquet of the Phaeacians, the scene of the concert\\
+Bruch & Schiller, \emph{Tonkunst}, in B. H. Kennedy's Latin & German verse, quoted in Latin\\
+Tchaikovsky & Propertius i 2, 9 f. & ``auspice'' where the usual text has ``aspice''\\
+Boito & Juvenal i 6 & The ``unfinished Orestes'', for Boito's \emph{Orestiade}\\
+Boito & Goethe, \emph{Faust}, Part II, in H. A. J. Munro's Latin & German verse, quoted in Latin\\
+Grieg (1894) & Pindar, \emph{Pythian} x 37--40; Horace, \emph{Odes} i 4 & Apollo among the Hyperboreans; the end of
+  winter\\
+\bottomrule
+\end{longtable}
+
+Roberts's change is the only one Sandys announces. Whether ``ostendant'' and ``auspice'' are Sandys's readings, his
+editions' or his printer's, his notes do not say.
+
+\nmsub{Three texts of one speech}
+Saint-Saëns's speech survives in three forms: Sandys's text of 1910, the copy Saint-Saëns printed in 1900, and the
+\emph{Musical Times}'s English of 1893. Set beside Sandys, Saint-Saëns's copy, as Project Gutenberg transcribes it,
+differs in these places (\nmcite{saintsaens1900}{Saint-Saëns, 1900}; \nmcite{sandys1910}{Sandys, 1910}):
+
+\begin{valuetable}{@{}P{38mm} P{38mm} L@{}}
+\textbf{Sandys, 1910} & \textbf{Saint-Saëns, 1900} & \textbf{Kind}\\ \midrule
+Die hesterno societas & Die hesterno, societas & Punctuation\\
+nosmet ipsos & nosmet-ipsos & A hyphen\\
+quinquaginta & quinquagenta & A misprint\\
+sua & suâ & Spelling: a circumflex marking the ablative\\
+Aderat & Adera & A misprint\\
+ipse, qui & ipse qui & Punctuation\\
+iucundae, eius & jucundæ, ejus & Spelling: \emph{j} for consonantal \emph{i}\\
+e gentibus & o gentibus & A misprint\\
+Mnemosynes fuisse & Mnemosynes, fuisse & Punctuation\\
+exstitit & existitit & A misprint\\
+fama eius pervenit & fama ejus exivit & A different word: ``reached'' or ``went out''\\
+caelestis, caelestia & cœlestis, cœlestia & Spelling: \emph{oe} for \emph{ae}\\
+munera & numera & A misprint for ``munera'', gifts\\
+totiens & toties & Spelling\\
+celeberrimum, Phrynes & celeberrimum Phrynes & Punctuation\\
+\end{valuetable}
+
+All but one are misprints, spellings or punctuation; the transcription also prints \emph{æ} for Sandys's \emph{ae} in
+fifteen other words. The one real difference is \emph{pervenit} against \emph{exivit}, a verb, and either
+Sandys revised the speech for his book or Saint-Saëns's copy was made from a draft. Neither book says which.
+
+\nmsub{The lab: the Latin of the orations}
+Lab~4, \fn{labs/04\_orations.ipynb}, counts the words of the ten speeches, draws the words of the composers' five in a
+cloud, sets four of Sandys's Latin quotations beside the texts of The Latin Library (\nmcite{latinlibrary}{The Latin
+Library, n.d.}), and collates the two printed texts of Saint-Saëns's speech word by word, by the longest common
+subsequence of their words; PollisECharts.jl draws the charts. It runs in a few seconds.
+
+\begin{valuetable}{@{}P{30mm} L P{52mm}@{}}
+\textbf{Section} & \textbf{What it computes} & \textbf{What it finds}\\ \midrule
+1 Ten speeches & The words of each speech & From 114, Zupitza's, to 176, Boito's; the Doctors of Law 728
+  words, 145.6 a speech, the Doctors of Music 735, 147.0\\
+2 The composers' words & A word cloud of nos.~215--218 and 223, without the commonest Latin words & 451 different
+  words; \emph{musicae} 6 times, \emph{artis} 5, \emph{virorum}, \emph{Musarum}, \emph{olim} and \emph{ubique} 4\\
+3 Four quotations & Sandys's text against the authors', word by word & Ennius, \emph{properando} for
+  \emph{cunctando}; Virgil, \emph{ostendant} for \emph{ostendat}; Juvenal, ``et in tergo'' left out; Propertius, three
+  places\\
+4 Two texts of one speech & Sandys against Saint-Saëns's copy & The seventeen places of the table above, in fifteen
+  rows, and fifteen more words with \emph{æ}\\
+\end{valuetable}
+
+Propertius differs in more than \emph{auspice}: The Latin Library's text of the couplet reads \emph{aspice quos
+summittat humus non fossa colores, ut veniant hederae}, where Sandys has \emph{quot submittit}, \emph{formosa} and
+\emph{et veniunt}, so that Sandys's text of Propertius was another edition's.
+
+\nmsection{The Guests}\label{sec:guests}
+
+\nmsub{London before Cambridge}
+The four composers came to Cambridge from London, where the season was at its height. On Thursday 1 June the
+Philharmonic Society gave a concert at which Tchaikovsky conducted his Fourth Symphony and Saint-Saëns played his
+Second Piano Concerto (Chapter~3), and the next evening its directors gave a dinner for the two of them at the
+Westminster Club. Tchaikovsky wrote to his brother Modest (\nmcite{tchaikovsky4940}{Tchaikovsky, letter 4940}):
+
+\begin{pbox}{Tchaikovsky, to Modest Tchaikovsky, London, 3 June 1893}
+``The concert went off brilliantly, i.e. by unanimous opinion I had a real triumph, such that Saint-Saëns, who appeared
+after me, suffered somewhat as a consequence of my extraordinary success. This is certainly pleasant, but, then again,
+how punishing life is here during the season! \dots\ Yesterday the Directorate gave a dinner for me and Saint-Saëns at
+the Westminster Club. It was incredibly chic and luxurious, but, having been seated at 7, we rose at 11.30 (without
+exaggeration).'' (Translated by Yuliya White, Tchaikovsky Research.)
+\end{pbox}
+
+To his publisher, Pyotr Jurgenson, he complained of being ``particularly beset by lunches and dinners; all formal, long
+and tedious to the point of nausea'' (\nmcite{tchaikovsky4942}{Tchaikovsky, letter 4942}). On 9 June he sat for five
+photographs in a London studio (\nmcite{barraud1893}{Barraud, 1893}), and he called on George Henschel, who would sing
+in the Cambridge concert, and his wife Lilian, an American soprano, who would sing there too; afterwards he asked
+Henschel for her portrait, ``I am altogether in love with her'' (\nmcite{tchaikovsky4951b}{Tchaikovsky, letter 4951b},
+and the notes there). By 10 June, he told Modest, ``all the future doctors, except the poorly Grieg, have gathered''
+(\nmcite{tchaikovsky4945}{Tchaikovsky, letter 4945}).
+
+\nmsub{What they thought of each other}
+The four had met before Cambridge, in London, and two of them left a word on the others. Tchaikovsky's, in the same
+letter of 10 June to his brother, is private and blunt (\nmcite{tchaikovsky4945}{Tchaikovsky, letter 4945}):
+
+\begin{pbox}{Tchaikovsky, to Modest Tchaikovsky, London, 10 June 1893}
+``Of them all, besides Saint-Saëns, I found Boïto sympathetic. Then again, Bruch is a repulsive, pompous figure.''
+(Translated by Yuliya White, Tchaikovsky Research.)
+\end{pbox}
+
+Saint-Saëns's, written for print seven years later, is generous to all three: Bruch, whose music never ``lets off
+rockets'' but is ``truly good''; Boito's Prologue, ``un des miracles de la musique moderne''; and Tchaikovsky, ``le plus
+doux et le plus affable des hommes'', who had loosed a terrible storm in \emph{Francesca} (Chapter~3;
+\nmcite{saintsaens1900}{Saint-Saëns, 1900}). At the banquet of 12 June it fell to Saint-Saëns, the eldest, to answer
+Stanford's toast for them all. Stanford had taken them in the order of their ages, and said so, and the reply was
+remembered (\nmcite{stanford1914}{Stanford, 1914}, pp.~279--280):
+
+\begin{pbox}{Stanford, \emph{Pages from an Unwritten Diary}, 1914}
+``\dots\ Saint-Saëns in his reply most wittily thanked me for comparing four weather-beaten composers to `quatre jolies
+femmes.' He was equally quick in appreciating a suggestion that the international difficulties were enhanced by the
+music which they had chosen to represent them, the Frenchman having invaded Africa, the German Greece, the Russian
+Hell, (by way of Italy), and the Italian Heaven, (by way of Germany).''
+\end{pbox}
+
+The ``jolies femmes'' were the four ballerinas of Lumley's \emph{pas de quatre}, whose solos, Stanford had explained,
+Lumley ordered by age to keep the peace. Saint-Saëns, who dreaded speaking in public, wrote that he said that evening
+``tout ce qui me passait par la tête'', everything that came into his head, ``mêlant le grave au doux, le plaisant au
+sévère'', and that his fellow doctors declared themselves satisfied (\nmcite{saintsaens1900}{Saint-Saëns, 1900};
+translated here).
+
+\nmsub{Tchaikovsky and the Maitlands}
+Tchaikovsky's invitation to stay in Cambridge reached him late, forwarded from Moscow, and he answered it in French
+(\nmcite{tchaikovsky4941}{Tchaikovsky, letter 4941}):
+
+\begin{pbox}{Tchaikovsky, to Frederic Maitland, London, 5 June 1893}
+``I beg your pardon for answering in French, but unfortunately I neither speak nor write in English, and am much
+afraid, dear Sir, that you will find it disagreeable to host a man who does not speak your language.'' (Translated by Brett Langston, Tchaikovsky Research.)
+\end{pbox}
+
+His host was Frederic William Maitland, Downing Professor of the Laws of England, who lived with his wife Florence
+at the West Lodge of Downing College (\nmcite{tchresearchmaitland}{Tchaikovsky Research, n.d.e};
+\nmcite{tchresearchcambridge}{Tchaikovsky Research, n.d.b}). Tchaikovsky
+travelled down from London on the morning of 12 June, and in the train he met the critic Herman Klein, who left an
+account of their hour together (\nmcite{klein1903}{Klein, 1903}, pp.~343--348). Tchaikovsky spoke of the growth of
+music in Russia, which he put down to ``the intense musical feeling of the people'', the national melodies and the
+conservatories of St Petersburg and Moscow; he asked how the Royal Academy and the Royal College were run; and he
+asked why his \emph{Yevgeny Onegin} had failed in London the autumn before.
+
+\begin{pbox}{Klein, \emph{Thirty Years of Musical Life in London}, 1903}
+`` `I don't know,' he added, `whether to consider England an ``unmusical'' nation or not. Sometimes I think one thing,
+sometimes another. But it is certain that you have audiences for music of every class, and it appears to me probable
+that before long the larger section of your public will support the best class only.' ''
+\end{pbox}
+
+At Cambridge, Klein writes, he saw Tchaikovsky to his college in a fly, by ``a slightly circuitous route'', pointing
+out the sights. Three days later Tchaikovsky wrote of his hosts to Nikolay Konradi
+(\nmcite{tchaikovsky4948}{Tchaikovsky, letter 4948}):
+
+\begin{pbox}{Tchaikovsky, to Nikolay Konradi, Paris, 15 June 1893}
+``I stayed in Cambridge with Professor Maitland. This would have been terribly awkward for me, had he and his wife not
+turned out to have been the most especially charming and pleasant people that I have ever met, and furthermore were
+russophiles, that great rarity in England.'' (Translated by Brett Langston, Tchaikovsky Research.)
+\end{pbox}
+
+Maitland, for his part, spoke to Stanford ``with enthusiasm of his culture and grasp of extra-musical subjects''.
+Stanford adds his own portrait: Tchaikovsky reminded him of Turgenev, ``had none of the Northern roughness, was as
+polished as a Frenchman in his manner, and had something of the Italian in his temperament'', and ``for all the belief
+which he had in himself, he was to all appearances the acme of modesty'' (\nmcite{stanford1914}{Stanford, 1914},
+p.~280). On the morning of the ceremony Florence Maitland photographed him in his robes; Tchaikovsky told Modest she
+would send him the photograph (\nmcite{maitland1893}{Maitland, 1893}; \nmcite{tchresearchcambridge}{Tchaikovsky Research, n.d.b}; \nmcite{tchaikovsky4956}{Tchaikovsky, letter
+4956}).
+
+Stanford also tells of ``a very curious conversation'' in the train to Cambridge between Tchaikovsky ``and a musical
+friend of mine'', in which Tchaikovsky spoke of his new symphony, the \emph{Pathétique}, not yet performed: that he had
+added a tragic slow movement at the end, and ``that perhaps it was prophetic'' (\nmcite{stanford1914}{Stanford, 1914},
+p.~281). The friend appears to be Klein, the only person known to have shared the journey; but Klein's own account of
+the conversation does not mention the symphony, as Tchaikovsky Research points out
+(\nmcite{tchresearchstanford}{Tchaikovsky Research, n.d.h}). Either Klein left it out of his book, or the story grew in
+Stanford's memory over twenty years.
+
+\nmsub{Saint-Saëns at King's}
+Saint-Saëns stayed with the President of the Society, the Provost of King's College. He had at first declined, as he
+usually did, and accepted only when the committee wrote that ``il entre tellement dans les mœurs anglaises de recevoir
+sous son propre toit les hôtes les plus honorés'' that the members would reproach it for leaving the representative of
+France to a hotel (\nmcite{saintsaens1900}{Saint-Saëns, 1900}). He did not regret it:
+
+\begin{pbox}{Saint-Saëns, \emph{Portraits et souvenirs}, 1900}
+«Tout a été dit sur l'hospitalité anglaise, et vraiment on n'en saurait trop dire; jamais obséquieuse, elle vous
+entoure de soins sans vous imposer aucune gêne, aucune corvée plus ou moins déguisée; et dans ces vastes demeures,
+pourvues en abondance de tout le confort imaginable, on a conscience de n'être pas soi-même un embarras.»
+
+\smallskip
+Everything has been said about English hospitality, and truly one could not say too much; never obsequious, it
+surrounds you with care without imposing any constraint on you, any chore more or less disguised; and in these vast
+houses, provided in abundance with every comfort imaginable, one is conscious of not being oneself a burden.
+(Translated here.)
+\end{pbox}
+
+He described Cambridge as ``nid d'ogives dans la verdure'', a nest of pointed arches in the greenery, its colleges
+``vastes constructions gothiques ou Renaissance'' with great courts, lawns and old trees, where ``le visiteur novice
+s'égare facilement'', the new visitor easily loses his way. He heard the services in the college chapels, sung by
+students in surplices, and wrote that the English religion was ``si peu gênante''. On the afternoon of the 13th, while
+his fellow doctors rested in the garden after the luncheon, he went to play the organ of Trinity Chapel, ``pleine de
+curieux'', full of the curious, and that evening he left for London. His essay ends with a judgement: he came back
+``confirmé, une fois de plus, dans l'idée que les Anglais aiment et comprennent la musique, et que l'opinion contraire
+est un préjugé'', confirmed once more in the idea that the English love and understand music, and that the contrary
+opinion is a prejudice (\nmcite{saintsaens1900}{Saint-Saëns, 1900}; translated here).
+
+\nmsub{Bruch and Boito}
+Of Bruch and Boito, neither of whom wrote of Cambridge in a source read here, the glimpses are other people's.
+Stanford remembered an evening in the garden of his house in London, at which the Magpie Minstrels, conducted by their
+founder Lionel Benson, sang English madrigals and part-songs to ``this European quartet''
+(\nmcite{stanford1914}{Stanford, 1914}, p.~281):
+
+\begin{pbox}{Stanford, \emph{Pages from an Unwritten Diary}, 1914}
+``The evening was none too cold for any of the performers, but even so was rather trying to the draught-fearing Bruch,
+who looked like an Arctic explorer, having armed himself with goloshes, a waterproof wideawake and a thick mackintosh
+to combat the rigours of an English June.''
+\end{pbox}
+
+Stanford gives no date. As Tchaikovsky left England the morning after the ceremony, the evening was presumably before
+it, when all four were in London. Bruch stayed on: on 15 June he conducted his G minor Violin Concerto and three
+movements of his \emph{Achilleus}, not yet heard in London, at the last Philharmonic concert of the season. \emph{The
+Athenaeum} introduced him as ``one of the group who received an honorary diploma at Cambridge last week''
+(\nmcite{athenaeum1893d}{\emph{Athenaeum}, 1893d}). Boito was at that concert too, in Klein's company. ``A night or two
+later'', Klein writes, he met Boito at a reception in his honour given by Albert Visetti, ``and the
+renowned librettist-composer did me the pleasure of accompanying me to the last Philharmonic concert of the season, at
+which Max Bruch conducted a couple of works and Paderewski played his concerto in A minor''
+(\nmcite{klein1903}{Klein, 1903}, p.~349). The \emph{Musical Times} had found in Boito a ``modest, yet distinguished
+bearing'' (\nmcite{mt1893b}{\emph{Musical Times}, 1893b}). His own letters of these weeks are among the some 1,500
+gathered by \nmcite{bosio2010}{Bosio (2010)}, not yet read for this Companion.
+
+\nmsub{Leaving}
+Tchaikovsky left first. ``By 4 o'clock I was free and left for London'', he wrote; that evening he gave a dinner for
+some new London friends, and at eight the next morning he left for Paris (\nmcite{tchaikovsky4952}{Tchaikovsky,
+letter 4952}). He declined an invitation to stay longer in England: ``from Cambridge I must leave directly for
+Russia'' (\nmcite{tchaikovsky4947a}{Tchaikovsky, letter 4947a}). In his haste he left the orchestral parts of
+\emph{Francesca} behind, and from Paris on 15 June he asked a friend to recover them and send them to Jurgenson in
+Moscow (\nmcite{tchaikovsky4951}{Tchaikovsky, letter 4951}). The same day he wrote to Jurgenson of Cambridge itself (\nmcite{tchaikovsky4954}{Tchaikovsky, letter 4954}):
+
+\begin{pbox}{Tchaikovsky, to Pyotr Jurgenson, Paris, 15 June 1893}
+``But in general, Cambridge, with its colleges resembling monasteries, its peculiarities of manners and customs (many of
+which date from medieval times), its buildings reminiscent of times long past, made a very favourable impression. It is
+pleasant to think of this now, but at the time it was very arduous and exhausting.'' (Translated by Brett Langston, Tchaikovsky Research.)
+\end{pbox}
+
+To Aleksey Sofronov he had written from Cambridge, on the day of the ceremony, that he had ``vowed never to
+go for a musical tour abroad again'' (\nmcite{tchaikovsky4947}{Tchaikovsky, letter 4947}). Saint-Saëns left Cambridge
+the same evening; the festivities, he wrote, left him ``un des meilleurs souvenirs de ma carrière d'artiste'', one of
+the best memories of his career as an artist (\nmcite{saintsaens1900}{Saint-Saëns, 1900}; translated here).
+
+\nmsub{Where the witnesses disagree}
+The accounts of the guests, set side by side, disagree on several facts, and the Companion follows the earliest witness
+or the one nearest the fact.
+
+\begin{longtable}{@{}P{0.19\linewidth}P{0.24\linewidth}P{0.24\linewidth}P{0.24\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{One account} & \textbf{Another account} & \textbf{Followed here}\\ \midrule
+\endhead
+Tchaikovsky's host & Maitland (Tchaikovsky, letters 4945, 4948; Stanford, 1914) & ``the Master of Merton'' (Klein, 1903), an Oxford
+  college & Maitland, from Tchaikovsky's own letters\\
+Where \emph{Africa} was written & ``the outcome, it is said, of a visit to Algiers'' (\emph{Athenaeum}, 1893c) & ``lately
+  written at Cairo'' (Klein, 1903) & Neither: both are reports\\
+The \emph{Pathétique} on the train & Tchaikovsky spoke of it (Stanford, 1914, from a friend) & Not in the account of
+  the man who was there (Klein, 1903) & Klein, the witness\\
+Grieg among the doctors & Counted among the five Doctors of Music of the day (Saint-Saëns, 1900) & Absent, degree in
+  1894 (\emph{Athenaeum}, 1893a; Sandys, 1910) & Absent\\
+Bruch's scene & ``the Phoenicians'' (Stanford, 1914) & ``the Phaeacians'' (\emph{Musical Times}, 1893b; Sandys, 1910)
+  & The Phaeacians, as in the \emph{Odyssey}\\
+Tchaikovsky's death & ``the following year'' (Stanford, 1914) & November 1893 (M. Tchaikovsky, 1906) & November 1893\\
+\bottomrule
+\end{longtable}
+
+Most of the slips are in the memoirs written long after; the letters of the week itself are the surest witnesses, and
+the reason Tchaikovsky's letters, written within three days, carry the most weight in this chapter.
+
+\nmsub{The lab: the letters of the journey}
+Lab~5, \fn{labs/05\_guests.ipynb}, sets Tchaikovsky's letters 4931 to 4956 down as data, from their pages at
+Tchaikovsky Research, checks their two calendars against each other, counts them by day, place, language and person,
+draws the journey on a map, and sets out the disagreements of this chapter and of Chapter~6 with the years of their
+witnesses; PollisECharts.jl draws the charts. It runs in a few seconds.
+
+\begin{valuetable}{@{}P{30mm} L P{52mm}@{}}
+\textbf{Section} & \textbf{What it computes} & \textbf{What it finds}\\ \midrule
+1 The letters & 31 letters, with date, person, place and language & Berlin 4, London 15, Cambridge 1, Paris
+  11\\
+2 Two calendars & The Old and New Style dates of each & 30 dated to the day, each twelve days apart; 4946a without a
+  day\\
+3 Day by day & Letters by day, place, language and person & Eight on 15 June, in Paris; Russian 21, French 5, German 4,
+  French and Russian 1; Modest Tchaikovsky 4, Anatoly Tchaikovsky and Hartvigson 3 each\\
+4 The journey & Berlin, London, Cambridge, London and Paris on a map & ---\\
+5 The disagreements & Twelve questions of Chapters~5 and~6 and the years of their witnesses & Nine decided; the
+  earliest witness followed in eight, all but Oudin's death\\
+\end{valuetable}
+
+\nmpart{After}
+
+\nmsection{After June 1893}\label{sec:after}
+
+\nmsub{The symphony Tchaikovsky took to England}
+Tchaikovsky came to England with a symphony in his notebooks. He had sketched its first movement between 4 and
+9 February 1893, and after the sketches of the second movement he wrote, ``Today 24 March finished the rough sketches
+completely!!!'' (\nmcite{tchresearchsymphony6}{Tchaikovsky Research, n.d.i}). The dates are those of the Russian
+calendar, twelve days behind the English one; this chapter gives both where the event was in Russia, as 16/28 October.
+On the morning he reached London, 17/29 May, he wrote to his nephew Vladimir Davydov
+(\nmcite{tchaikovsky4935}{Tchaikovsky, letter 4935}):
+
+\begin{pbox}{Tchaikovsky, to Vladimir Davydov, London, 29 May 1893}
+``I'm suffering not only from an anguish which cannot be expressed in words (in my new symphony there is a place which I
+think expresses it very well), but also from a hatred of strangers, some vague anxiety, and God knows what else.''
+(Translated by Brett Langston, Tchaikovsky Research.)
+\end{pbox}
+
+From Paris on 18 June he wrote that he was going to Menter's the next day, and in about five days to Grankino
+(\nmcite{tchaikovsky4956}{Tchaikovsky, letter 4956}), where Davydov was; from Grankino he went to his brother Nikolay at
+Ukolovo (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, p.~713). On 19/31 July he told Davydov, ``The day
+after to-morrow I start upon the Symphony again'', and on 22 July/3 August he wrote to Modest, ``I am up to my eyes in the
+Symphony'' (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, p.~714). The orchestration was finished on 12/24 August, and
+the full score, by the date on the manuscript, on 19/31 August (\nmcite{tchresearchsymphony6}{Tchaikovsky Research,
+n.d.i}). To Jurgenson he wrote (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, p.~715):
+
+\begin{pbox}{Tchaikovsky, to Pyotr Jurgenson, Klin, 24 August 1893}
+``On my word of honour, I have never felt such self-satisfaction, such pride, such happiness, as in the consciousness
+that I am really the creator of this beautiful work.'' (Translated by Rosa Newmarch.)
+\end{pbox}
+
+\nmsub{Cambridge, told in Moscow}
+On 9/21 October, on his way to St Petersburg for the first performance, Tchaikovsky had supper in Moscow with his
+friend Nikolay Kashkin (\nmcite{tchresearchoudin}{Tchaikovsky Research, n.d.f}). Kashkin's account of the evening,
+which Modest prints, is the last mention of Cambridge in Modest's book (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906},
+p.~718):
+
+\begin{pbox}{Kashkin, quoted by Modest Tchaikovsky}
+``After the others had gone, and Peter Ilich and I were left to ourselves, he told me all about Cambridge, and spoke very
+warmly of the Professor in whose house he had stayed, and of one of the other recipients of the honorary degree --- Arrigo
+Boïto, who had charmed him with his intellect and culture.'' (Translated by Rosa Newmarch.)
+\end{pbox}
+
+The Professor was Maitland, with whom he had stayed (Chapter~5). Kashkin adds that Tchaikovsky had no doubt of the first
+three movements of the new symphony, ``but the last was still a problem'', and that he might replace the Finale after the
+performance; and that he wished to introduce Oudin, the singer, to the musical circle in Moscow
+(\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, p.~718).
+
+\nmsub{The first performance}
+Tchaikovsky conducted the symphony in St Petersburg on 16/28 October 1893, at the first symphony concert of the Russian
+Musical Society (\nmcite{tchresearchsymphony6}{Tchaikovsky Research, n.d.i}). ``The work fell rather flat'', Modest
+writes: ``It was applauded and the composer was recalled; but the enthusiasm did not surpass what was usually shown for
+one of Tchaikovsky's new works'' (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, pp.~719--720). Tchaikovsky wrote to
+Jurgenson (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, p.~722):
+
+\begin{pbox}{Tchaikovsky, to Pyotr Jurgenson, 30 October 1893}
+``It is very strange about this Symphony. It was not exactly a failure, but was received with some hesitation. As far as
+I am concerned, I am prouder of it than of any of my previous works.'' (Translated by Rosa Newmarch.)
+\end{pbox}
+
+The title has two accounts. Modest writes that on the morning after the concert his brother could not decide on one,
+that Modest suggested ``tragic'', then ``pathetic'', and that Tchaikovsky wrote it on the score in his presence
+(\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, pp.~720--721). Tchaikovsky Research notes two letters of Jurgenson, kept
+at Klin, that speak of the title before and after: on 20 September/2 October the publisher asked ``What is to be done
+with pathétique and W. Davidoff or Dawidow?'', and on 19/31 October he proposed ``Symphony No.~6, `Pathétique'\,''
+(\nmcite{tchresearchsymphony6}{Tchaikovsky Research, n.d.i}). The symphony is dedicated to Davydov.
+
+\nmsub{The last days}
+On Thursday 21 October/2 November Tchaikovsky felt unwell, and at lunch he drank a glass of water that had not been
+boiled. That evening the brothers Bertenson, ``the two leading physicians in Petersburg'', pronounced it cholera. He
+died at three in the morning of 25 October/6 November, with his brothers Nikolay and Modest, his nephews, among them
+Davydov, the three doctors and his servant Aleksey Sofronov beside him (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, pp.~723--725).
+
+Oudin, whom Tchaikovsky had met in London on the evening of the ceremony and invited to Russia (Chapter~5), had gone on
+to Moscow for his debut there. Klein, who had brought them together, printed the letter he wrote from St Petersburg
+(\nmcite{klein1903}{Klein, 1903}, pp.~349--350):
+
+\begin{pbox}{Eugène Oudin, to Herman Klein, St Petersburg, 8 November 1893}
+``You have, of course, read and commented on the terribly sudden demise of Tschaikowsky. You can imagine its effect on
+me! I missed him in Petersburg on my way to Moscow, and there received his message that he would not fail to be present
+at my debut in the latter city. Instead came a telegram of sudden sickness, danger passed, and hope. This was on Saturday
+last. On Monday morning a telegram came to speak of --- death!''
+\end{pbox}
+
+The concert that was to have been Oudin's debut in St Petersburg was put off a week and given to Tchaikovsky's works
+(\nmcite{klein1903}{Klein, 1903}, p.~350). On 6/18 November Oudin sang in the memorial concert
+(\nmcite{tchresearchoudin}{Tchaikovsky Research, n.d.f}), and on the same day, under Nápravník, the symphony made what
+Modest calls ``that powerful and thrilling impression'' it had not made at first (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906},
+p.~720). Oudin died in London on 4 November 1894 (\nmcite{tchresearchoudin}{Tchaikovsky Research, n.d.f}); Klein, who
+stood beside his bier, wrote that his death ``is always associated in my mind with that of Tschaikowsky''
+(\nmcite{klein1903}{Klein, 1903}, pp.~342--343).
+
+The symphony was first played in Moscow on 4/16 December 1893, under Safonov, and in London at the Queen's Hall on
+16/28 February 1894, under Alexander Mackenzie (\nmcite{tchresearchsymphony6}{Tchaikovsky Research, n.d.i}), himself an
+honorary Doctor of Music of Cambridge since 1888 (\nmcite{sandys1910}{Sandys, 1910}). Twenty years on, Stanford wrote
+that Tchaikovsky ``died the following year, and the cause of his death is to this day as mysterious as his prophesy''
+(\nmcite{stanford1914}{Stanford, 1914}, p.~281); the prophecy is the
+conversation in the train that Chapter~5 sets beside Klein's account.
+
+\nmsub{Grieg in Cambridge, May 1894}
+Grieg came the next year. He was presented on 10 May 1894, with Charles William Stubbs, Dean of Ely, and Professor Karl
+Theodor von Inama-Sternegg of Vienna, and his was the last of the three speeches (\nmcite{sandys1910}{Sandys,
+1910}, nos.~221--223). Chapter~2 gave its first sentence, the welcome to the man ``whom we missed last year''. The rest
+is about the North (\nmcite{sandys1910}{Sandys, 1910}, no.~223, p.~110):
+
+\begin{pbox}{Sandys, 10 May 1894, presenting Grieg}
+``Ipsum Apollinem, Musarum magistrum, Hyperboreorum gentem mitem et innocuam quotannis libenter invisisse dicitur; ibi
+Pindarus testatur non abesse Musam, sed ubique puellarum choros cum lyrarum et tibiarum concentu celebrari, laurus
+denique aureae crines epulantium fronde coronari. Apollinis autem ministri huiusce auxilio trans regionem Boreae flatibus
+vexatam, trans Scandinaviae tractus remotos nivibus obrutos, carminum exaudimus varietatem suavissimam, atque inter
+saltantium choros, etiam absentes, velut ipsi interesse videmur. \dots\ Ergo Apollinis ministrum Borealem laurea nostra
+hodie merito coronamus.''
+
+\smallskip
+Apollo himself, the master of the Muses, is said to have visited every year, and gladly, the gentle and harmless people of
+the Hyperboreans; there, Pindar bears witness, the Muse is not absent, but everywhere choirs of maidens are held with the
+music of lyres and pipes, and the hair of the feasters is crowned with leaves of golden laurel. By the help of this
+minister of Apollo, across a land troubled by the blasts of the North Wind, across the far tracts of Scandinavia buried
+in snow, we hear a most sweet variety of songs, and among the choirs of dancers we seem, though absent, to be there
+ourselves. \dots\ Therefore today we rightly crown the northern minister of Apollo with our laurel. (Translated here.)
+\end{pbox}
+
+Between the two halves Sandys quotes Horace's ode on the end of winter, ``solvitur acris hiems'', with two more of its
+lines (\nmcite{sandys1910}{Sandys, 1910}, p.~110; Chapter~4). His note to the speech names three of Grieg's collections of
+songs and dances and refers the reader to the \emph{Musical Times} of February and the \emph{Century} of March 1894.
+
+\nmsub{Stanford after the Jubilee}
+Venn gives Stanford as the conductor of the Society from 1872 to 1893 (\nmcite{venn1940}{Venn, 1940--1954}); Grove has
+him appointed in 1873 (\nmcite{grove1908}{Fuller Maitland, 1908}, p.~672). Six weeks after the Jubilee, on 26 July 1893, his first opera,
+\emph{The Veiled Prophet of Khorassan}, produced at Hanover in 1881, was given at Covent Garden, its only performance in
+England (\nmcite{grove1908}{Fuller Maitland, 1908}, p.~672). His opera \emph{Shamus O'Brien} followed at the
+Opera-Comique in London on 2 March 1896 and ran, Grove says, ``for many weeks'' (\nmcite{grove1908}{Fuller Maitland,
+1908}, pp.~672--673). He stayed Professor of Music at Cambridge until 1924, directed the Bach Choir until 1902 and
+taught composition at the Royal College of Music from 1883 to 1924 (\nmcite{venn1940}{Venn, 1940--1954}). He conducted
+the Leeds Festival from 1901 and was knighted (\nmcite{grove1908}{Fuller Maitland, 1908}, p.~672). He died in London on
+29 March 1924 (\nmcite{tchresearchstanford}{Tchaikovsky Research, n.d.h}). His memoirs of 1914 give the Jubilee four
+pages (\nmcite{stanford1914}{Stanford, 1914}, pp.~278--281), the account Chapters~2 to~5 have used.
+
+\nmsub{The later lives}
+Of the four new doctors, Tchaikovsky died within five months of the ceremony; the other three, and Grieg, lived into the
+new century.
+
+\begin{longtable}{@{}P{0.20\linewidth}P{0.18\linewidth}P{0.24\linewidth}P{0.30\linewidth}@{}}
+\toprule
+\textbf{Name} & \textbf{Died} & \textbf{Where} & \textbf{Source}\\ \midrule
+\endhead
+Tchaikovsky & 25 Oct./6 Nov. 1893 & St Petersburg & \nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}, p.~724\\
+Eugène Oudin & 4 Nov. 1894 & London & \nmcite{tchresearchoudin}{Tchaikovsky Research, n.d.f}\\
+Brahms & 3 Apr. 1897 & Vienna & \nmcite{tchresearchbrahms}{Tchaikovsky Research, n.d.a}\\
+Verdi & 27 Jan. 1901 & Milan & \nmcite{tchresearchverdi}{Tchaikovsky Research, n.d.j}\\
+Frederic Maitland & 19 Dec. 1906 & Las Palmas, Canary Islands & \nmcite{tchresearchmaitland}{Tchaikovsky Research, n.d.e}\\
+Grieg & 4 Sept. 1907 & Bergen & \nmcite{tchresearchgrieg}{Tchaikovsky Research, n.d.d}\\
+Boito & 10 June 1918 & Milan, in a clinic & \nmcite{giachery1969}{Giachery, 1969}\\
+Bruch & 2 Oct. 1920 & Berlin-Friedenau & \nmcite{ott1955}{Ott, 1955}\\
+Saint-Saëns & 16 Dec. 1921 & Algiers & \nmcite{tchresearchsaintsaens}{Tchaikovsky Research, n.d.g}\\
+Stanford & 29 Mar. 1924 & London & \nmcite{tchresearchstanford}{Tchaikovsky Research, n.d.h}\\
+\bottomrule
+\end{longtable}
+
+Sandys's speech for Boito had said that he kept his \emph{Nero} shut up too long in his desk (Chapter~4). The
+\emph{Dizionario Biografico degli Italiani} tells the end of that story: Boito worked on \emph{Nerone} for more than fifty
+years and left it unfinished, and it was performed after his death, at La Scala on 1 May 1924, conducted by Arturo
+Toscanini, who had completed the score with Vincenzo Tommasini and Antonio Smareglia from Boito's notes
+(\nmcite{giachery1969}{Giachery, 1969}). Saint-Saëns published his account of the two days in 1900, in
+\emph{Portraits et souvenirs} (\nmcite{saintsaens1900}{Saint-Saëns, 1900}).
+
+\nmsub{What remains open}
+Several sources named in these chapters have not been read for this Companion, and the questions they may answer, above
+all whether Verdi suggested Boito (Chapter~2), stay open:
+
+\begin{itemize}
+\item Verdi's letter to John Peile, the Vice-Chancellor, of 1892 (\nmcite{culverdi}{Cambridge University Library,
+  n.d.}), and Brahms's letter, on a page of Kalbeck's \emph{Brahms} that is blank in the scan found
+  (\nmcite{kalbeck1914}{Kalbeck, 1914--1915}, volume~4, p.~267) (Chapter~2).
+\item The correspondence of Verdi and Boito (\nmcite{medici1978}{Medici and Conati, 1978}; \nmcite{weaver1994}{Weaver,
+  1994}), and Boito's letters of 1893, among those gathered by \nmcite{bosio2010}{Bosio (2010)} (Chapters~2 and~5).
+\item The six letters of Stanford to Tchaikovsky, of 1892 and 1893, kept at Klin
+  (\nmcite{tchresearchstanford}{Tchaikovsky Research, n.d.h}); only Tchaikovsky's two answers are in English.
+\item The minute books of the Cambridge University Musical Society, in Cambridge University Library.
+\end{itemize}
+
+\needspace{24\baselineskip}
+\nmsub{Where the witnesses disagree, again}
+The later sources add their own disagreements to those of Chapter~5.
+
+\begin{longtable}{@{}P{0.19\linewidth}P{0.24\linewidth}P{0.24\linewidth}P{0.24\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{One account} & \textbf{Another account} & \textbf{Followed here}\\ \midrule
+\endhead
+Bruch's degree & 13 June 1893 (Sandys, 1910) & ``Dr.\ h.\ c.\ Cambridge 1894'' (Ott, 1955) & 1893, with Sandys, who
+  presented him\\
+Who named the \emph{Pathétique} & Modest, the morning after the first performance (M. Tchaikovsky, 1906) & The title
+  discussed with Jurgenson before it (Tchaikovsky Research, n.d.i) & Both are given\\
+The cause of Tchaikovsky's death & Cholera (M. Tchaikovsky, 1906; Oudin, in Klein, 1903) & ``as mysterious as his
+  prophesy'' (Stanford, 1914) & Modest, who was there\\
+Oudin's death & ``only eighteen months later'' than October 1893 (Klein, 1903) & 4 November 1894 (Tchaikovsky
+  Research, n.d.f) & 4 November 1894\\
+Stanford leaves the organ of Trinity & 1892 (Fuller Maitland, 1908; Tchaikovsky Research, n.d.h) & ``College Organist, 1874--93'' (Venn,
+  1940--1954) & 1892, with Grove (Chapter~2)\\
+Stanford's knighthood & 1901 (Fuller Maitland, 1908) & 1902 (Venn, 1940--1954; Tchaikovsky Research, n.d.h) & Both are
+  given\\
+\bottomrule
+\end{longtable}
+
+\nmsub{The lab: calendars, weekdays and lives}
+Lab~6, \fn{labs/06\_after.ipynb}, converts every Old Style date of this chapter to the New Style through the Julian day
+number, from the rules of the two calendars, checks the weekdays the witnesses name, and draws the lives of the
+composers and of the others these chapters follow; PollisECharts.jl draws the charts. It runs in a few seconds.
+
+\begin{valuetable}{@{}P{30mm} L P{52mm}@{}}
+\textbf{Section} & \textbf{What it computes} & \textbf{What it finds}\\ \midrule
+1 From the Old Style to the New & Fifteen dates given in both styles, Tchaikovsky's birth among them & All
+  fifteen as given; the gap twelve days in 1840 and in 1893\\
+2 The weekdays & Six weekdays the witnesses name & All six agree: Monday 12 and Tuesday 13 June 1893, Monday 28 March
+  1892, Thursday 2 November, and Oudin's Saturday 4 and Monday 6 November 1893\\
+3 How long after & Days between the degrees and the two deaths & Tchaikovsky's death 146 days after the degrees, 4.8
+  months; Oudin's 363 days after Tchaikovsky's, 11.9 months against Klein's eighteen\\
+4 The lives & Ten lives, from birth to death, with 13 June 1893 & Verdi 79 at the Jubilee; Brahms and Tchaikovsky both
+  born on 7 May; Stanford the last to die, 30.8 years after it\\
+\end{valuetable}
+
+\nmappendix
+
+\nmsection{Sources}\label{sec:sources}
+This appendix says where each source of this Companion can be read, which copy of it was used, and from which text
+each quotation was taken. It ends with the sources that have not been read, and why.
+
+\nmsub{Written in 1893}
+The witnesses who wrote within weeks of the Jubilee are the newspapers, Tchaikovsky in his letters, and the
+photographers. The weeklies are read in archive.org's scans of whole issues, one item to an issue; Tchaikovsky's
+letters at Tchaikovsky Research, which gives each in Russian with an English translation, the date in both
+calendars, the place of the autograph and where the letter was first published.
+
+{\footnotesize
+\begin{longtable}{@{}P{0.32\linewidth}P{0.40\linewidth}P{0.18\linewidth}@{}}
+\toprule
+\textbf{Source} & \textbf{What was used} & \textbf{Chapters}\\ \midrule
+\endhead
+Stanford, ``Verdi's \emph{Falstaff}'', \emph{The Fortnightly Review}, 1 April 1893 & The scan of the issue
+  (\nmcite{stanford1893}{Stanford, 1893}) & 2\\
+\emph{The Musical Times}, 1 June and 1 July 1893 & The scans of the two issues (\nmcite{mt1893a}{\emph{Musical
+  Times}, 1893a}; \nmcite{mt1893b}{1893b}; \nmcite{mt1893c}{1893c}); the issue of 1 June has no notice of the
+  Jubilee & 1 to 5\\
+\emph{The Athenaeum}, nos.~3423 to 3426, 3 to 24 June 1893, ``Music'' & The scans of the four issues
+  (\nmcite{athenaeum1893a}{\emph{Athenaeum}, 1893a--d}); the report of the concert is in that of 17 June & 1 to 3, 5\\
+Tchaikovsky's letters, February to June 1893 & Sixteen letters, from 4855 to Stanford to 4956 to Modest, in the English
+  of Brett Langston, Yuliya White and L. Sundkvist & 1 to 6\\
+Photographs, 9 and 13 June 1893 & Barraud's five portraits in London and Florence Maitland's photograph in
+  the robes, at Tchaikovsky Research (\nmcite{barraud1893}{Barraud, 1893}; \nmcite{maitland1893}{Maitland, 1893}) &
+  1, 5\\
+Eugène Oudin's letter to Klein, 8 November 1893 & As Klein prints it (\nmcite{klein1903}{Klein, 1903},
+  pp.~349--350) & 6\\
+\bottomrule
+\end{longtable}}
+
+On 3 June Tchaikovsky wrote to Modest, ``I shall keep a detailed diary in Cambridge''
+(\nmcite{tchaikovsky4940}{Tchaikovsky, letter 4940}). Tchaikovsky Research lists what survives of his diaries: entries of
+1873 and eleven diaries of 1881 to 1891 (\nmcite{tchresearchdiaries}{Tchaikovsky Research, n.d.c}); none covers 1893.
+
+\nmsub{Memoirs, lives and the orations}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Saint-Saëns's ``Docteur à Cambridge (1893)'', in \emph{Portraits et souvenirs} (1900), pp.~133--147, is read in
+  Project Gutenberg's transcription, eBook 32963, which archive.org also holds (\nmcite{saintsaens1900}{Saint-Saëns,
+  1900}). The transcription keeps no page numbers, so the essay is cited as a whole.
+\item Klein's \emph{Thirty Years of Musical Life in London} (1903) is read in the scan of a Cornell University
+  copy (\nmcite{klein1903}{Klein, 1903}). Pages 345 and 346 are a plate, so the text runs from p.~344 to p.~347: the
+  train to Cambridge is on pp.~343--348, Boito's evening on p.~349.
+\item Stanford's \emph{Pages from an Unwritten Diary} (1914), also from a Cornell copy, gives the Jubilee on
+  pp.~278--281 (\nmcite{stanford1914}{Stanford, 1914}).
+\item Modest Tchaikovsky's life of his brother appeared first in Russian, its third volume in 1902
+  (\nmcite{tchresearchsymphony6}{Tchaikovsky Research, n.d.i}); Rosa Newmarch's English, ``edited from the Russian'',
+  appeared in 1906 (\nmcite{tchaikovsky1906}{M. Tchaikovsky, 1906}). Its pages are those of the Google scan; its words
+  are checked against Project Gutenberg's transcription, eBook 45259, since the scan loses letters at the margins.
+\item Kalbeck's \emph{Johannes Brahms}, volume~4 (1914--1915), is read in a Google scan
+  (\nmcite{kalbeck1914}{Kalbeck, 1914--1915}). It is set in Fraktur, and the text recognised from the scan garbles
+  the names on p.~266 (Chapter~2); p.~267, which should hold Brahms's letter, is blank in the scan.
+\item Sandys's \emph{Orationes et epistolae Cantabrigienses} (1910) is read in the scan of a University of Toronto copy
+  (\nmcite{sandys1910}{Sandys, 1910}). The speeches of 13 June 1893 are nos.~210 to 218, pp.~105--108, and Grieg's of
+  10 May 1894 is no.~223, p.~110; the Latin quoted here was checked against the page images.
+  Sandys's preface, on the statute of 1882 and the list of the music doctors, is used in Chapter~1.
+\end{itemize}
+
+\nmsub{Reference works}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \emph{Grove's Dictionary of Music and Musicians}, second edition, volume~4 (1908), edited by J. A. Fuller
+  Maitland, for Stanford's life and works (\nmcite{grove1908}{Fuller Maitland, 1908}, pp.~671--674).
+\item Venn's \emph{Alumni Cantabrigienses}, in A Cambridge Alumni Database, for Stanford's offices in Cambridge
+  (\nmcite{venn1940}{Venn, 1940--1954}).
+\item The \emph{Dizionario Biografico degli Italiani} for Boito (\nmcite{giachery1969}{Giachery, 1969}) and the
+  \emph{Neue Deutsche Biographie} for Bruch (\nmcite{ott1955}{Ott, 1955}), both online.
+\item Tchaikovsky Research's pages on Cambridge, the people of these chapters, the Sixth Symphony and the diaries,
+  each with its own notes and sources (Tchaikovsky Research, n.d.a to n.d.j).
+\end{itemize}
+
+\nmsub{The texts quoted here}
+The quotations keep the spelling of the text they come from: Klein's ``Tschaikowsky'', Newmarch's ``Boïto'', the
+Latin of Sandys and the French of Saint-Saëns as printed. Translations from French, Latin, German and Greek are this
+Companion's own, marked ``Translated here''; the Russian is given in the English of the translators named.
+
+{\footnotesize
+\begin{longtable}{@{}P{0.20\linewidth}P{0.42\linewidth}P{0.30\linewidth}@{}}
+\toprule
+\textbf{Chapter} & \textbf{Passages} & \textbf{Text used}\\ \midrule
+\endhead
+1 Two Days in June & \emph{Musical Times}, 1 July; \emph{Athenaeum}, 17 June; Sandys on Boito; Tchaikovsky to
+  Nápravník; Saint-Saëns & The scans; Sandys, no.~218; letter 4949, Langston; eBook 32963\\
+2 The Invitations & Saint-Saëns; Stanford, 1914 and 1893; Kalbeck's contents; \emph{Musical Times}, 1 June;
+  Tchaikovsky to Stanford; \emph{Athenaeum}, 3 June; Sandys on Grieg & eBook 32963; the Cornell scan and the
+  \emph{Fortnightly}; the Google scan; letter 4855, Langston; Sandys, no.~223\\
+3 The Concert & Saint-Saëns on the works; \emph{Athenaeum}, 10 and 17 June; \emph{Musical Times}, 1 June & eBook
+  32963; the scans\\
+4 The Senate House & Sandys on Saint-Saëns, Bruch, Tchaikovsky and Boito, with Homer, Schiller and Propertius as he
+  quotes them; Saint-Saëns's copy of his speech & Sandys, nos.~215 to 218; eBook 32963\\
+5 The Guests & Tchaikovsky to Modest, to Maitland, to Konradi and to Jurgenson; Stanford; Klein; Saint-Saëns & Letters
+  4940 and 4945, White; 4941, 4948 and 4954, Langston; the Cornell scans; eBook 32963\\
+6 After June 1893 & Tchaikovsky to Davydov and to Jurgenson; Kashkin; Oudin to Klein; Sandys on Grieg & Letter
+  4935, Langston; Newmarch, checked against eBook 45259; Klein; Sandys, no.~223\\
+\bottomrule
+\end{longtable}}
+
+\nmsub{Sources not read}
+These sources bear on the Jubilee and have not been read for this Companion.
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item By subscription: the two modern accounts, \nmcite{vlasto1968}{Vlasto (1968)} and chapter~7 of
+  \nmcite{dibble2024}{Dibble (2024)}; \emph{The Times} of 13 and 14 June 1893; the \emph{Cambridge Chronicle} and the
+  \emph{Cambridge Independent Press}.
+\item Not online: Plunket Greene's life of Stanford (1935), by the singer of the \emph{Odysseus} scene; the Verdi--Boito correspondence (\nmcite{medici1978}{Medici and Conati, 1978}; \nmcite{weaver1994}{Weaver,
+  1994}).
+\item Online behind a browser check: Boito's letters, \nmcite{bosio2010}{Bosio (2010)}.
+\item In archives: Verdi's letter to Peile (\nmcite{culverdi}{Cambridge University Library, n.d.}), the minute books
+  of the Society, its printed programme and the \emph{Cambridge University Reporter} of June 1893, in Cambridge; the
+  six letters of Stanford to Tchaikovsky, at Klin (\nmcite{tchresearchstanford}{Tchaikovsky Research, n.d.h}).
+\item Not yet looked for: \emph{Musical News} and \emph{The Graphic} of June 1893; and the article ``Stanford, the
+  Cambridge Jubilee, and Tchaikovsky'' (1980), in the bibliography of Tchaikovsky Research's page on Stanford
+  (\nmcite{tchresearchstanford}{Tchaikovsky Research, n.d.h}).
+\item Not found online: the \emph{Cambridge Review} for 1892--93; archive.org has other volumes, but not this one.
+\end{itemize}
+
+\nmbackmatter
+\nmbacksection{References}
+{\footnotesize\raggedright\setlength{\parskip}{1pt}
+\nmref{athenaeum1893a}{\emph{The Athenaeum} (1893a). Music. No.~3423, 3 June 1893. \url{https://archive.org/details/sim_athenaeum-uk_1893-06-03_3423}}
+\nmref{athenaeum1893b}{\emph{The Athenaeum} (1893b). Music. No.~3424, 10 June 1893. \url{https://archive.org/details/sim_athenaeum-uk_1893-06-10_3424}}
+\nmref{athenaeum1893c}{\emph{The Athenaeum} (1893c). Music. No.~3425, 17 June 1893. \url{https://archive.org/details/sim_athenaeum-uk_1893-06-17_3425}}
+\nmref{athenaeum1893d}{\emph{The Athenaeum} (1893d). Music. No.~3426, 24 June 1893. \url{https://archive.org/details/sim_athenaeum-uk_1893-06-24_3426}}
+\nmref{barraud1893}{Barraud, P. (1893). Tchaikovsky, aged 53. Five photographs, London, 9 June 1893. Tchaikovsky Research, Photo120--Photo124. \url{https://en.tchaikovsky-research.net/pages/Photographs}}
+\nmref{bosio2010}{Bosio, E. (2010). \emph{L'epistolario di Arrigo Boito}. Doctoral thesis, 2 volumes, Università degli Studi di Padova. \url{https://www.research.unipd.it/retrieve/e14fb26f-a09a-3de1-e053-1705fe0ac030/L\%27epistolario_di_Arrigo_Boito_Tomo_I.pdf}}
+\nmref{culverdi}{Cambridge University Library (n.d.). ArchiveSearch: Verdi, Giuseppe. Letter to John Peile, 1892. \url{https://archivesearch.lib.cam.ac.uk/agents/people/6393}}
+\nmref{dibble2024}{Dibble, J. (2024). \emph{Charles Villiers Stanford: Man and Musician}, revised and expanded edition. Boydell, Woodbridge. Chapter~7, Removal from Cambridge, the CUMS Jubilee and the focus of London (1892--5), 284--320. \nmdoi{10.1017/9781805432449.008}}
+\nmref{giachery1969}{Giachery, E. (1969). Boito, Arrigo. In \emph{Dizionario Biografico degli Italiani}, volume~11. Istituto della Enciclopedia Italiana, Rome. \url{https://www.treccani.it/enciclopedia/arrigo-boito_(Dizionario-Biografico)/}}
+\nmref{grove1908}{Fuller Maitland, J. A., ed. (1908). \emph{Grove's Dictionary of Music and Musicians}, second edition, volume 4. Macmillan, London. Stanford, 671--674.}
+\nmref{kalbeck1914}{Kalbeck, M. (1914--1915). \emph{Johannes Brahms}, volume 4, in two halves. Deutsche Brahms-Gesellschaft, Berlin. \url{https://archive.org/details/johannesbrahms00unkngoog}}
+\nmref{klein1903}{Klein, H. (1903). \emph{Thirty Years of Musical Life in London, 1870--1900}. The Century Co., New York. \url{https://archive.org/details/cu31924022332302}}
+\nmref{latinlibrary}{The Latin Library (n.d.). Cicero, \emph{Cato Maior de Senectute}; Virgil, \emph{Aeneid}~VI; Propertius, \emph{Elegiae}~I; Juvenal, \emph{Satura}~I. \url{https://www.thelatinlibrary.com}}
+\nmref{maitland1893}{Maitland, F. (1893). Tchaikovsky at Cambridge University, wearing his doctoral robes. Photograph, 13 June 1893. Tchaikovsky Research, File:Photo126. \url{https://en.tchaikovsky-research.net/pages/File:Photo126.jpg}}
+\nmref{medici1978}{Medici, M. and Conati, M., eds. (1978). \emph{Carteggio Verdi--Boito}. 2 volumes. Istituto di studi verdiani, Parma.}
+\nmref{mt1893a}{\emph{The Musical Times} (1893a). Vol.~34, no.~604, 1 June 1893: a note on Brahms's sixtieth birthday, 340; Royal Choral Society. \url{https://archive.org/details/sim_musical-times_1893-06-01_34_604}}
+\nmref{mt1893b}{\emph{The Musical Times} (1893b). The new doctors at Cambridge. Vol.~34, no.~605, 1 July 1893, 408. \url{https://archive.org/details/sim_musical-times_1893-07-01_34_605}}
+\nmref{mt1893c}{\emph{The Musical Times} (1893c). A note on the first concert of the Cambridge University Musical Society, 1 May 1844. Vol.~34, no.~605, 1 July 1893. \url{https://archive.org/details/sim_musical-times_1893-07-01_34_605}}
+\nmref{ott1955}{Ott, A. (1955). Bruch, Max Karl August. In \emph{Neue Deutsche Biographie}, volume~2, 641--642. Duncker \& Humblot, Berlin. \url{https://www.deutsche-biographie.de/gnd118674501.html}}
+\nmref{saintsaens1900}{Saint-Saëns, C. (1900). Docteur à Cambridge (1893). In \emph{Portraits et souvenirs}, 133--147. Société d'édition artistique, Paris. \url{https://archive.org/details/portraitsetsouve32963gut}}
+\nmref{sandys1910}{Sandys, J. E. (1910). \emph{Orationes et epistolae Cantabrigienses (1876--1909)}. Macmillan, London. \url{https://archive.org/details/orationesetepist00sanduoft}}
+\nmref{stanford1893}{Stanford, C. V. (1893). Verdi's \emph{Falstaff}. \emph{The Fortnightly Review} 53 (new series), no.~316, 1 April 1893, 445--453. \url{https://archive.org/details/sim_fortnightly_1893-04-01_53_316}}
+\nmref{stanford1914}{Stanford, C. V. (1914). \emph{Pages from an Unwritten Diary}. Edward Arnold, London. \url{https://archive.org/details/cu31924022195832}}
+\nmref{tchaikovsky1906}{Tchaikovsky, M. (1906). \emph{The Life and Letters of Peter Ilich Tchaikovsky}, edited from the Russian by R. Newmarch. John Lane, London and New York. \url{https://archive.org/details/lifeletterspete00chagoog}; text also at Project Gutenberg, eBook 45259. \url{https://www.gutenberg.org/ebooks/45259}}
+\nmref{tchaikovsky4855}{Tchaikovsky, P. I. (1893). Letter 4855 to Charles Villiers Stanford, Klin, 3/15--4/16 February 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4855}}
+\nmref{tchaikovsky4870}{Tchaikovsky, P. I. (1893). Letter 4870 to Charles Villiers Stanford, Klin, 20 February/4 March 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4870}}
+\nmref{tchaikovsky4935}{Tchaikovsky, P. I. (1893). Letter 4935 to Vladimir Davydov, London, 17/29 May 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4935}}
+\nmref{tchaikovsky4940}{Tchaikovsky, P. I. (1893). Letter 4940 to Modest Tchaikovsky, London, 22 May/3 June 1893. English translation by Y. White. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4940}}
+\nmref{tchaikovsky4941}{Tchaikovsky, P. I. (1893). Letter 4941 to Frederic Maitland, London, 24 May/5 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4941}}
+\nmref{tchaikovsky4942}{Tchaikovsky, P. I. (1893). Letter 4942 to Pyotr Jurgenson, London, 24 May/5 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4942}}
+\nmref{tchaikovsky4945}{Tchaikovsky, P. I. (1893). Letter 4945 to Modest Tchaikovsky, London, 29 May/10 June 1893. English translation by Y. White. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4945}}
+\nmref{tchaikovsky4947}{Tchaikovsky, P. I. (1893). Letter 4947 to Aleksey Sofronov, Cambridge, 1/13 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4947}}
+\nmref{tchaikovsky4947a}{Tchaikovsky, P. I. (1893). Letter 4947a to George Henry Robinson, 2/14 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4947a}}
+\nmref{tchaikovsky4948}{Tchaikovsky, P. I. (1893). Letter 4948 to Nikolay Konradi, Paris, 3/15 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4948}}
+\nmref{tchaikovsky4949}{Tchaikovsky, P. I. (1893). Letter 4949 to Vladimir Nápravník, Paris, 3/15 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4949}}
+\nmref{tchaikovsky4951}{Tchaikovsky, P. I. (1893). Letter 4951 to Emile Hatzfeld, Paris, 3/15 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4951}}
+\nmref{tchaikovsky4951b}{Tchaikovsky, P. I. (1893). Letter 4951b to George Henschel, 3/15 June 1893, an extract. English translation by L. Sundkvist. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4951b}}
+\nmref{tchaikovsky4952}{Tchaikovsky, P. I. (1893). Letter 4952 to Anatoly Tchaikovsky, Paris, 3/15 June 1893. English translation by Y. White. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4952}}
+\nmref{tchaikovsky4954}{Tchaikovsky, P. I. (1893). Letter 4954 to Pyotr Jurgenson, Paris, 3/15 June 1893. English translation by B. Langston. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4954}}
+\nmref{tchaikovsky4956}{Tchaikovsky, P. I. (1893). Letter 4956 to Modest Tchaikovsky, Paris, 6/18 June 1893. English translation by Y. White. Tchaikovsky Research. \url{https://en.tchaikovsky-research.net/pages/Letter_4956}}
+\nmref{tchresearchbrahms}{Tchaikovsky Research (n.d.a). Johannes Brahms. \url{https://en.tchaikovsky-research.net/pages/Johannes_Brahms}}
+\nmref{tchresearchcambridge}{Tchaikovsky Research (n.d.b). Cambridge. \url{https://en.tchaikovsky-research.net/pages/Cambridge}}
+\nmref{tchresearchdiaries}{Tchaikovsky Research (n.d.c). Diaries. \url{https://en.tchaikovsky-research.net/pages/Diaries}}
+\nmref{tchresearchgrieg}{Tchaikovsky Research (n.d.d). Edvard Grieg. \url{https://en.tchaikovsky-research.net/pages/Edvard_Grieg}}
+\nmref{tchresearchmaitland}{Tchaikovsky Research (n.d.e). Frederic Maitland. \url{https://en.tchaikovsky-research.net/pages/Frederic_Maitland}}
+\nmref{tchresearchoudin}{Tchaikovsky Research (n.d.f). Eugène Oudin. \url{https://en.tchaikovsky-research.net/pages/Eugène_Oudin}}
+\nmref{tchresearchsaintsaens}{Tchaikovsky Research (n.d.g). Camille Saint-Saëns. \url{https://en.tchaikovsky-research.net/pages/Camille_Saint-Saëns}}
+\nmref{tchresearchstanford}{Tchaikovsky Research (n.d.h). Charles Villiers Stanford. \url{https://en.tchaikovsky-research.net/pages/Charles_Villiers_Stanford}}
+\nmref{tchresearchsymphony6}{Tchaikovsky Research (n.d.i). Symphony No.~6. \url{https://en.tchaikovsky-research.net/pages/Symphony_No._6}}
+\nmref{tchresearchverdi}{Tchaikovsky Research (n.d.j). Giuseppe Verdi. \url{https://en.tchaikovsky-research.net/pages/Giuseppe_Verdi}}
+\nmref{tchresearchvotkinsk}{Tchaikovsky Research (n.d.k). Votkinsk. \url{https://en.tchaikovsky-research.net/pages/Votkinsk}}
+\nmref{venn1940}{Venn, J. A. (1940--1954). \emph{Alumni Cantabrigienses}, Part II, 1752--1900, 6 volumes. Cambridge University Press, Cambridge. Stanford, Charles Villiers. Online in A Cambridge Alumni Database. \url{https://venn.lib.cam.ac.uk}}
+\nmref{vlasto1968}{Vlasto, J. (1968). A Cambridge occasion. \emph{The Musical Times} 109, 616. \nmdoi{10.2307/952665}}
+\nmref{weaver1994}{Weaver, W., trans. (1994). \emph{The Verdi--Boito Correspondence}, edited by M. Medici and M. Conati. University of Chicago Press, Chicago.}
+}
+
+\nmcredit
+\end{document}
