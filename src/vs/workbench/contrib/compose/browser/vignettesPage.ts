@@ -419,7 +419,7 @@ function pageHtml(kind: VignettesKind, text: ReturnType<typeof pageTexts>, rows:
 		heading('title', text.vignette, 'name'),
 		...(method ? [heading('citation', text.article, 'article')] : []),
 		heading('topic', text.topic, 'topic'),
-		heading('package', text.package),
+		heading('package', text.package, 'package'),
 		...(method ? [] : [heading('location', text.location, 'location')]),
 	].join('');
 	return buildWebviewHtml({
@@ -445,6 +445,9 @@ ${sortHeadingsCss}
 	/* The article is a link, which a button centres: its heading and the dash of no article too */
 	th.article, td.article { text-align: center; }
 	.location { width: 12%; }
+	/* Domain Package Vignettes, without the Article column: the vignette wider, the package narrower */
+	table.domain .name { width: 56%; }
+	table.domain .package { width: 20%; }
 	.error { color: var(--vscode-errorForeground); }
 }`,
 		bodyHtml: `<div class="libraryPage">
@@ -457,7 +460,7 @@ ${sortHeadingsCss}
 	<p class="hint" id="registryNote">${text.loading}</p>
 	<p class="hint" id="note" hidden></p>
 	<div class="pager" id="pagerTop" hidden></div>
-	<table id="table" class="stickyHead" hidden>
+	<table id="table" class="stickyHead${method ? '' : ' domain'}" hidden>
 		<thead><tr>${headings}</tr></thead>
 		<tbody id="vignettes"></tbody>
 	</table>
@@ -538,7 +541,7 @@ ${sortHeadingsCss}
 			article.appendChild(citation);
 		}
 		cell(row, 'topic').appendChild(element('div', 'small', vignette.topic));
-		const packageCell = cell(row);
+		const packageCell = cell(row, 'package');
 		packageCell.appendChild(element('div', 'file', vignette.package + '.jl' + (vignette.version ? ' ' + vignette.version : '')));
 		if (vignette.author) {
 			packageCell.appendChild(element('div', 'small', TEXT.by.replace('{0}', vignette.author)));
