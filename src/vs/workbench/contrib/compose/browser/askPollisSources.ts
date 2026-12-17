@@ -32,7 +32,7 @@ import { installedVignettes, isVignetteCompiled, IVignette, registryVignettes, v
 
 // Ask Pollis: what it reads. The Julia extension asks for this list when the REPL starts, after the documents are
 // compiled, and ask_index.jl cuts each file into the passages of PollisDocuments.duckdb. The package vignettes are
-// those of Help > Documentation > Package Vignettes, of the packages on this computer and of the others in the
+// those of Help > Documentation > Domain Package Vignettes and Method Package Vignettes, of the packages on this computer and of the others in the
 // registry: a vignette not compiled yet, or changed since in a package developed, comes with what to compile it from,
 // and the Julia extension compiles it before the index is made. So does a Toolbox Vignette not compiled yet. When the
 // registry cannot be read, its vignettes are those it listed last. The Key Points of each panel, built in or of a

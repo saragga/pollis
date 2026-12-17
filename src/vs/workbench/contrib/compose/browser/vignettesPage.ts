@@ -31,7 +31,8 @@ import { vignettesIndex } from './newMethods.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
-import { PACKAGEVIGNETTES_METADATA } from '../../model/browser/webviews/packageVignettes.data.js';
+import { DOMAINVIGNETTES_METADATA } from '../../model/browser/webviews/domainVignettes.data.js';
+import { METHODVIGNETTES_METADATA } from '../../model/browser/webviews/methodVignettes.data.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
@@ -39,8 +40,10 @@ import { INotebookKernelService } from '../../notebook/common/notebookKernelServ
 import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { openPdfInViewer } from '../../../common/pdfViewer.js';
 
-// Help > Documentation > Package Vignettes, the Package Vignettes page: a vignette belongs to its package, as in R. One list:
-// the vignettes of the Pollis registry, in Vignettes.toml at its root, which Package and Publish adds to on
+// Help > Documentation > Domain Package Vignettes and Method Package Vignettes, two pages of one list: a vignette belongs
+// to its package, as in R. A method package is the method of an article, written in Julia to replicate it, and its
+// vignette cites the article; a domain package covers a field with many methods, and its vignette cites none. The list
+// holds the vignettes of the Pollis registry, in Vignettes.toml at its root, which Package and Publish adds to on
 // registration, and those of the Julia packages on this computer, read without an Internet
 // connection: installed (~/.julia/packages/NAME/SLUG/vignette/Vignette.toml, which Package and Publish
 // (media/methods/package.jl) writes into every package with a vignette) or developed (~/.julia/dev/NAME/vignette).
@@ -50,10 +53,15 @@ import { openPdfInViewer } from '../../../common/pdfViewer.js';
 // from the installed package's vignette/ folder, or from the package's repository on GitHub for one in the registry,
 // into ~/.pollis/documents/vignettes/NAME-VERSION.pdf, and opens it in the integrated browser; a package developed
 // compiles again when its vignette has changed since. A vignette published before, with a PDF and no sources, opens
-// its PDF. The Location column says which is which. Ask Pollis reads them all, those of the registry and those on this
-// computer, compiled in the background for it (askPollisSources.ts).
+// its PDF. On Domain Package Vignettes the Location column says which is which; Method Package Vignettes has the
+// Article column in its place. Ask Pollis reads them all, those of the registry and those on this computer, compiled
+// in the background for it (askPollisSources.ts).
 
-export const VIGNETTES_COMMAND_ID = 'pollis.documentation.vignettes';
+/** The pages of vignettes: of domain packages, whose vignettes cite no article, and of method packages, whose vignettes do. */
+type VignettesKind = 'domain' | 'method';
+
+const DOMAIN_VIGNETTES_COMMAND_ID = 'pollis.documentation.domainVignettes';
+const METHOD_VIGNETTES_COMMAND_ID = 'pollis.documentation.methodVignettes';
 
 const COMPILE_VIGNETTE_COMMAND_ID = 'language-julia.pollisCompileVignette';
 
@@ -241,11 +249,11 @@ export async function isVignetteCompiled(fileService: IFileService, entry: IVign
 	}
 }
 
-/** The open page, so a second request shows it again. */
-let openPage: WebviewInput | undefined;
+/** The open pages, so a second request shows one again. */
+const openPages = new Map<VignettesKind, WebviewInput>();
 
-/** Opens the Vignettes page, or shows it again when it is open. */
-async function openVignettesPage(accessor: ServicesAccessor): Promise<void> {
+/** Opens the page of the vignettes of domain or method packages, or shows it again when it is open. */
+async function openVignettesPage(accessor: ServicesAccessor, kind: VignettesKind): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const fileService = accessor.get(IFileService);
 	const pathService = accessor.get(IPathService);
@@ -260,33 +268,36 @@ async function openVignettesPage(accessor: ServicesAccessor): Promise<void> {
 	const notebookEditorModelResolverService = accessor.get(INotebookEditorModelResolverService);
 	const notebookKernelService = accessor.get(INotebookKernelService);
 
+	const openPage = openPages.get(kind);
 	if (openPage && !openPage.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
 		return;
 	}
-	const title = localize('vignettes.title', "Package Vignettes");
+	const text = pageTexts(kind);
+	const id = `${kind}Vignettes`;
 	const webviewInput = webviewWorkbenchService.openWebview(
 		{
-			title,
+			title: text.title,
 			options: { retainContextWhenHidden: true },
 			contentOptions: { allowScripts: true, localResourceRoots: [] },
 			extension: undefined,
 		},
-		'pollis.vignettes',
-		title,
+		`pollis.${id}`,
+		text.title,
 		undefined,
 		{ group: undefined, preserveFocus: false }
 	);
-	webviewInput.webview.setHtml(pageHtml(storedRows(storageService, 'vignettes', 40)));
-	openPage = webviewInput;
+	webviewInput.webview.setHtml(pageHtml(kind, text, storedRows(storageService, id, 40)));
+	openPages.set(kind, webviewInput);
 
 	const disposables = new DisposableStore();
 	disposables.add(webviewInput.webview.onDidDispose(() => {
-		openPage = undefined;
+		openPages.delete(kind);
 		disposables.dispose();
 	}));
 	// Ask Pollis, Powered by and Learn More, as on every page of the scaffold
-	disposables.add(registerScaffoldPageHandlers(webviewInput, 'packageVignettes', title, PACKAGEVIGNETTES_METADATA.packageVignettes, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	const metadata = kind === 'domain' ? DOMAINVIGNETTES_METADATA.domainVignettes : METHODVIGNETTES_METADATA.methodVignettes;
+	disposables.add(registerScaffoldPageHandlers(webviewInput, id, text.title, metadata, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
 
 	// The installed vignettes, read again when the page gets the focus back (a package installed since)
 	let installed: IVignette[] = [];
@@ -351,22 +362,25 @@ async function openVignettesPage(accessor: ServicesAccessor): Promise<void> {
 				openVignette(entry);
 			}
 		} else if (message.command === 'rows') {
-			storeRows(storageService, 'vignettes', message.rows);
+			storeRows(storageService, id, message.rows);
 		} else if (message.command === 'link' && known.some(entry => entry.repository === message.url || entry.article === message.url) && /^https?:\/\//.test(message.url)) {
 			commandService.executeCommand(OPEN_LINK_COMMAND_ID, message.url);
 		}
 	}));
 }
 
-/**
- * The page: its texts come from here, the vignettes from the `installed` and `registry` messages. One table, sorted by
- * its headings as the other lists of Pollis, `rows` at a time.
- */
-function pageHtml(rows: number): string {
-	const text = {
-		title: localize('vignettes.title', "Package Vignettes"),
-		intro: localize('vignettes.intro', "A vignette is a package's documentation: the article its method follows, how to call it in Julia, and its results printed beside the published ones. Click a title to read it."),
-		listIntro: localize('vignettes.listIntro', "The vignettes of the packages on this computer, which open without an Internet connection, and those of the other packages in the Pollis registry on GitHub, whose sources are fetched from there: Location says which. Pollis compiles a vignette from its LaTeX sources, with PollisTeX, the first time it is opened. Ask Pollis reads them all."),
+/** The texts of a page of vignettes, those of its kind and those both share. */
+function pageTexts(kind: VignettesKind) {
+	return {
+		...(kind === 'domain' ? {
+			title: localize('vignettes.domainTitle', "Domain Package Vignettes"),
+			intro: localize('vignettes.domainIntro', "A domain package covers a field with many methods. Its vignette says what the package does for the field and how to call it in Julia. Click a title to read it."),
+			listIntro: localize('vignettes.domainListIntro', "The vignettes of the packages on this computer, which open without an Internet connection, and those of the other packages in the Pollis registry on GitHub, whose sources are fetched from there: Location says which. Pollis compiles a vignette from its LaTeX sources, with PollisTeX, the first time it is opened. Ask Pollis reads them all."),
+		} : {
+			title: localize('vignettes.methodTitle', "Method Package Vignettes"),
+			intro: localize('vignettes.methodIntro', "A method package is the method of an article, written in Julia to replicate it. Its vignette says what the method does, how to call it in Julia, and its results printed beside the published ones. Click a title to read it."),
+			listIntro: localize('vignettes.methodListIntro', "The vignettes of the packages on this computer, which open without an Internet connection, and those of the other packages in the Pollis registry on GitHub, whose sources are fetched from there. Pollis compiles a vignette from its LaTeX sources, with PollisTeX, the first time it is opened. Ask Pollis reads them all."),
+		}),
 		search: localize('vignettes.search', "Search vignettes"),
 		allTopics: localize('vignettes.allTopics', "All topics"),
 		installedHere: localize('vignettes.installedHere', "Locally Installed"),
@@ -390,6 +404,24 @@ function pageHtml(rows: number): string {
 		page: localize('vignettes.page', "Page {0} of {1}"),
 		sortHint: sortHint(),
 	};
+}
+
+/**
+ * A page of vignettes: its texts come from `text`, the vignettes from the `installed` and `registry` messages, of which
+ * it shows those of its kind, the vignettes that cite an article on the page of method packages and the others on
+ * the page of domain packages. One table, sorted by its headings as the other lists of Pollis, `rows` at a time: on
+ * the page of domain packages without the Article column, on the page of method packages without the Location column.
+ */
+function pageHtml(kind: VignettesKind, text: ReturnType<typeof pageTexts>, rows: number): string {
+	const method = kind === 'method';
+	const heading = (column: string, label: string, className?: string) => `<th class="${className ? className + ' ' : ''}sortable" data-sort="${column}" title="${text.sortHint}">${label}</th>`;
+	const headings = [
+		heading('title', text.vignette, 'name'),
+		...(method ? [heading('citation', text.article, 'article')] : []),
+		heading('topic', text.topic, 'topic'),
+		heading('package', text.package),
+		...(method ? [] : [heading('location', text.location, 'location')]),
+	].join('');
 	return buildWebviewHtml({
 		title: text.title,
 		introHtml: text.intro,
@@ -426,13 +458,15 @@ ${sortHeadingsCss}
 	<p class="hint" id="note" hidden></p>
 	<div class="pager" id="pagerTop" hidden></div>
 	<table id="table" class="stickyHead" hidden>
-		<thead><tr><th class="name sortable" data-sort="title" title="${text.sortHint}">${text.vignette}</th><th class="article sortable" data-sort="citation" title="${text.sortHint}">${text.article}</th><th class="topic sortable" data-sort="topic" title="${text.sortHint}">${text.topic}</th><th class="sortable" data-sort="package" title="${text.sortHint}">${text.package}</th><th class="location sortable" data-sort="location" title="${text.sortHint}">${text.location}</th></tr></thead>
+		<thead><tr>${headings}</tr></thead>
 		<tbody id="vignettes"></tbody>
 	</table>
 	<div class="pager" id="pager" hidden></div>
 </div>`,
 		pageScriptJs: `
 	const TEXT = ${JSON.stringify(text)};
+	// The page of method packages, whose vignettes cite an article, or of domain packages
+	const METHOD = ${method};
 	${LIBRARY_PAGE_HELPERS}
 	${rowsChoiceScript()}
 	${stickyHeadScript()}
@@ -448,17 +482,22 @@ ${sortHeadingsCss}
 	const search = document.getElementById('search');
 	const topics = document.getElementById('topics');
 
+	// A vignette of this page: one that cites an article on the page of method packages, one that cites none on the other
+	function ofThisPage(vignette) {
+		return METHOD === !!vignette.citation;
+	}
+
 	function matches(vignette) {
 		const query = search.value.trim().toLowerCase();
-		const fields = [vignette.title, vignette.method, vignette.description, vignette.citation, vignette.topic, vignette.package, vignette.author, vignette.license, locationOf(vignette)];
+		const fields = [vignette.title, vignette.method, vignette.description, vignette.topic, vignette.package, vignette.author, vignette.license, METHOD ? vignette.citation : locationOf(vignette)];
 		return (!topics.value || vignette.topic === topics.value)
 			&& (!query || fields.some(field => (field || '').toLowerCase().includes(query)));
 	}
 
-	// The topics of both lists, keeping the one chosen
+	// The topics of this page's vignettes in both lists, keeping the one chosen
 	function fillTopics() {
 		const chosen = topics.value;
-		const all = [...new Set([...(installed || []), ...(registry && registry.vignettes || [])].map(vignette => vignette.topic).filter(topic => topic))].sort();
+		const all = [...new Set([...(installed || []), ...(registry && registry.vignettes || [])].filter(ofThisPage).map(vignette => vignette.topic).filter(topic => topic))].sort();
 		while (topics.options.length > 1) {
 			topics.remove(1);
 		}
@@ -473,8 +512,8 @@ ${sortHeadingsCss}
 		return vignette.installed ? TEXT.installedHere : TEXT.inRegistry;
 	}
 
-	// (a) the vignette and its description, (b) the article, (c) the topic, (d) the package, its author, repository and
-	// license, (e) its location
+	// (a) the vignette and its description, (b) the article, on the page of method packages, (c) the topic, (d) the
+	// package, its author, repository and license, (e) its location, on the page of domain packages
 	function row(vignette) {
 		const row = element('tr');
 		const name = cell(row, 'name');
@@ -487,17 +526,14 @@ ${sortHeadingsCss}
 		if (vignette.description) {
 			name.appendChild(element('p', 'description clamped', vignette.description));
 		}
-		// The article as Authors (year), its full citation on hover
-		const article = cell(row, 'article');
-		const shown = vignette.authorYear || vignette.citation;
-		if (vignette.article && vignette.citation) {
-			const citation = element('p', 'citation small');
-			citation.appendChild(link(shown, () => vscode.postMessage({ command: 'link', url: vignette.article })));
-			citation.title = vignette.citation;
-			article.appendChild(citation);
-		} else {
-			// A dash when the vignette follows no article
-			const citation = element('p', 'citation small', shown || '-');
+		// The article as Authors (year), its full citation on hover; a link when the vignette's entry gives one
+		if (METHOD) {
+			const article = cell(row, 'article');
+			const shown = vignette.authorYear || vignette.citation;
+			const citation = element('p', 'citation small', vignette.article ? '' : shown);
+			if (vignette.article) {
+				citation.appendChild(link(shown, () => vscode.postMessage({ command: 'link', url: vignette.article })));
+			}
 			citation.title = vignette.citation;
 			article.appendChild(citation);
 		}
@@ -515,7 +551,9 @@ ${sortHeadingsCss}
 			links.appendChild(link(TEXT.repository, () => vscode.postMessage({ command: 'link', url: vignette.repository })));
 			packageCell.appendChild(links);
 		}
-		cell(row, 'location').appendChild(element('div', 'small', locationOf(vignette)));
+		if (!METHOD) {
+			cell(row, 'location').appendChild(element('div', 'small', locationOf(vignette)));
+		}
 		return row;
 	}
 
@@ -572,14 +610,14 @@ ${sortHeadingsCss}
 		}
 	}
 
-	// One list: the vignettes on this computer and those of the registry for the other packages
+	// One list: the vignettes on this computer and those of the registry for the other packages, of this page's kind
 	function render() {
 		const local = installed || [];
 		const listed = registry && !registry.error ? registry.vignettes : [];
 		const all = [
 			...local.map(vignette => ({ ...vignette, installed: true })),
 			...listed.filter(vignette => !local.some(other => other.package === vignette.package)).map(vignette => ({ ...vignette, installed: false })),
-		];
+		].filter(ofThisPage);
 		const shown = all.filter(matches).sort(compare);
 		const size = rowsPerPage(rows, shown.length);
 		const pages = Math.max(1, Math.ceil(shown.length / size));
@@ -633,21 +671,40 @@ ${sortHeadingsCss}
 	});
 }
 
+// Help > Documentation > Domain Package Vignettes and Method Package Vignettes, the menu defined in
+// workbench/browser/actions/helpActions.ts, below a separator after the Drill-down documents
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
-			id: VIGNETTES_COMMAND_ID,
+			id: DOMAIN_VIGNETTES_COMMAND_ID,
 			title: {
-				...localize2('vignettes.action', "Package Vignettes"),
-				mnemonicTitle: localize({ key: 'miVignettes', comment: ['&& denotes a mnemonic'] }, "Package &&Vignettes"),
+				...localize2('vignettes.domainAction', "Domain Package Vignettes"),
+				mnemonicTitle: localize({ key: 'miDomainVignettes', comment: ['&& denotes a mnemonic'] }, "&&Domain Package Vignettes"),
 			},
 			category: Categories.Help,
 			f1: true,
-			// Help > Documentation > Package Vignettes, defined in workbench/browser/actions/helpActions.ts, below a separator after the Drill-down documents
 			menu: { id: MenuId.for('MenubarHelpDocumentationMenu'), group: '1_packages', order: 1 },
 		});
 	}
 	run(accessor: ServicesAccessor): Promise<void> {
-		return openVignettesPage(accessor);
+		return openVignettesPage(accessor, 'domain');
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
+			id: METHOD_VIGNETTES_COMMAND_ID,
+			title: {
+				...localize2('vignettes.methodAction', "Method Package Vignettes"),
+				mnemonicTitle: localize({ key: 'miMethodVignettes', comment: ['&& denotes a mnemonic'] }, "&&Method Package Vignettes"),
+			},
+			category: Categories.Help,
+			f1: true,
+			menu: { id: MenuId.for('MenubarHelpDocumentationMenu'), group: '1_packages', order: 1.5 },
+		});
+	}
+	run(accessor: ServicesAccessor): Promise<void> {
+		return openVignettesPage(accessor, 'method');
 	}
 });

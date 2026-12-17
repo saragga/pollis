@@ -1,0 +1,38 @@
+# Domain Package Vignettes Webview Configuration
+# A page in the Minimal style of the scaffold, not a panel: Powered by and Learn More. `pageCommand` is the command
+# that opens it (Help > Documentation > Domain Package Vignettes, vignettesPage.ts). The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/domainVignettes.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Domain Package Vignettes"
+viewType = "pollis.domainVignettes"
+pageCommand = "pollis.documentation.domainVignettes"
+
+[[packages]]
+name = "PollisTeX.jl"
+github = "https://github.com/Trumpingtons/PollisTeX.jl"
+
+[[wikis]]
+name = "Factsheet"
+file = "domainVignettes/factsheet.md"
+bundled = true
+description = "What Domain Package Vignettes lists, its columns and filters, and where the compiled vignettes go"
+
+[[wikis]]
+name = "Overview"
+file = "domainVignettes/overview.md"
+bundled = true
+description = "What a domain package and its vignette are, how to read the table, find a vignette and open it"
+
+[[wikis]]
+name = "Writing a Vignette"
+file = "domainVignettes/writing-a-vignette.md"
+bundled = true
+description = "What the vignette of a domain package holds, where it lives in the package, and how it reaches the registry"
+
+[[wikis]]
+name = "Installed or Registry"
+file = "domainVignettes/installed-or-registry.md"
+bundled = true
+description = "Where each vignette comes from, which version is shown, what the Location column says, and when a vignette is compiled again"

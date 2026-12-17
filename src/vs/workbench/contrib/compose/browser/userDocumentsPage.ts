@@ -497,7 +497,7 @@ registerAction2(class extends Action2 {
 			},
 			category: Categories.Help,
 			f1: true,
-			// Help > Documentation, defined in workbench/browser/actions/helpActions.ts, after Package Vignettes, Toolbox Vignettes and Panel Wikis
+			// Help > Documentation, defined in workbench/browser/actions/helpActions.ts, after Domain Package Vignettes, Method Package Vignettes, Toolbox Vignettes and Panel Wikis
 			menu: { id: MenuId.for('MenubarHelpDocumentationMenu'), group: '1_packages', order: 4 },
 		});
 	}

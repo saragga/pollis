@@ -5,7 +5,7 @@
 
 import { IScaffoldPanelData } from './model.types.js';
 
-/** Help > Documentation > Package Vignettes, a page in the Minimal style of the scaffold (vignettesPage.ts). */
-export interface IPackageVignettesMetadata {
-	readonly packageVignettes: IScaffoldPanelData;
+/** Help > Documentation > Domain Package Vignettes, a page in the Minimal style of the scaffold (vignettesPage.ts). */
+export interface IDomainVignettesMetadata {
+	readonly domainVignettes: IScaffoldPanelData;
 }

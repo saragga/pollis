@@ -22,7 +22,7 @@ The article and the input data of a Pollis method stay where they are published.
 
 ## Step 3: Write a Vignette
 
-**Write a Vignette** produces the method's documentation, a LaTeX file with its PDF: the problem, the method, the values tested and what is still open. Its **Instructions** are saved in `VIGNETTE.md`: the look, the sections, and the other vignettes to refer to. **Write Vignette** asks the coding agent for it once the method's tests pass, and PollisTeX compiles it. **Edit Vignette** and **Open PDF** appear when it exists, and once the package is registered or installed the vignette shows in Help > Documentation > Package Vignettes.
+**Write a Vignette** produces the method's documentation, a LaTeX file with its PDF: the problem, the method, the values tested and what is still open. Its **Instructions** are saved in `VIGNETTE.md`: the look, the sections, and the other vignettes to refer to. **Write Vignette** asks the coding agent for it once the method's tests pass, and PollisTeX compiles it. **Edit Vignette** and **Open PDF** appear when it exists, and once the package is registered or installed the vignette shows in Help > Documentation > Method Package Vignettes.
 
 ## Step 4: Prepare for Registration
 

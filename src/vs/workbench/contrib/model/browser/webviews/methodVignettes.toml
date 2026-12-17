@@ -1,0 +1,38 @@
+# Method Package Vignettes Webview Configuration
+# A page in the Minimal style of the scaffold, not a panel: Powered by and Learn More. `pageCommand` is the command
+# that opens it (Help > Documentation > Method Package Vignettes, vignettesPage.ts). The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/methodVignettes.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Method Package Vignettes"
+viewType = "pollis.methodVignettes"
+pageCommand = "pollis.documentation.methodVignettes"
+
+[[packages]]
+name = "PollisTeX.jl"
+github = "https://github.com/Trumpingtons/PollisTeX.jl"
+
+[[wikis]]
+name = "Factsheet"
+file = "methodVignettes/factsheet.md"
+bundled = true
+description = "What Method Package Vignettes lists, its columns and filters, and where the compiled vignettes go"
+
+[[wikis]]
+name = "Overview"
+file = "methodVignettes/overview.md"
+bundled = true
+description = "What a method package and its vignette are, how to read the table, find a vignette and open it"
+
+[[wikis]]
+name = "Writing a Vignette"
+file = "methodVignettes/writing-a-vignette.md"
+bundled = true
+description = "What a vignette holds, how a method gets one, and how Package and Publish ships it with the package and the registry"
+
+[[wikis]]
+name = "Installed or Registry"
+file = "methodVignettes/installed-or-registry.md"
+bundled = true
+description = "Where each vignette comes from, which version is shown, and when a vignette is compiled again"

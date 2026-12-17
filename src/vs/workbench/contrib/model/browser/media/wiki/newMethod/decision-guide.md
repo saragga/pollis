@@ -26,7 +26,7 @@
 |---|---|
 | The method is for your own use, or still changing | **Package and Test** |
 | Others should be able to read and install it | **Package, Test and Push to GitHub** |
-| Others should find it by name and in Package Vignettes | **Package, Test, Push and Register** |
+| Others should find it by name and in Method Package Vignettes | **Package, Test, Push and Register** |
 | A printed value cannot be reproduced | Publish only with the value and the reason in the vignette |
 
 ## The Order of Work on a Pollis Method

@@ -39,8 +39,8 @@ import { installedVignettes, isVignetteCompiled, IVignette, registryVignettes, v
 
 // Help > Documentation > Collate Documents...: joins documents of Help > Documentation into one PDF, in the order the
 // user gives them: the Tours, the Guides and the Drill-downs (~/.pollis/documents, compiled when the Julia REPL starts,
-// or now with the Julia extension's command language-julia.pollisCompileDocuments), the Package Vignettes (installed or
-// in the Pollis registry, vignettesPage.ts) and the Toolbox Vignettes (toolboxDocumentsPage.ts), each compiled first
+// or now with the Julia extension's command language-julia.pollisCompileDocuments), the vignettes of Domain Package Vignettes and
+// Method Package Vignettes (installed or in the Pollis registry, vignettesPage.ts) and the Toolbox Vignettes (toolboxDocumentsPage.ts), each compiled first
 // when it is not yet. The PDFs are copied into ~/.pollis/documents/collate/build/resources, beside NAME.tex, NAME the
 // PDF's own name, which joins them with the LaTeX package pdfpages, after a title page and a contents page, a part for
 // each category and a bookmark for each document. The Julia extension compiles it with PollisTeX
