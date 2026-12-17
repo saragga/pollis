@@ -12,7 +12,8 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 | **PP-OCRv6_medium_rec** ([Zhang et al. (2026)](#ref-ZWLZD...2026a)) | The network of PP-OCRv6 [Medium], a line image in colour 48 pixels high, 18,709 characters | Those of PP-OCRv6 [Medium] |
 | **TRIDIS v2** ([Torres Aguilar (2024)](#ref-Tor2024a)), **TrOCR Medieval Base**, **ru-trocr-1700s**, **cyrillic-htr-model** | TrOCR ([Li et al. (2023)](#ref-LLCCL...2023a)): a Vision Transformer encoder of the line image, 384 by 384 pixels, and a Transformer decoder that writes pieces of words | Those of transformers' Trainer: AdamW, a learning rate of 5e-5 falling linearly, 10 epochs at most in batches of 8 lines |
 | **cyrillic-large-handwritten** | A DINOv2 encoder and a RoBERTa decoder, trained as a TrOCR model | Those of transformers' Trainer |
-| **Load** | A `.safetensors` or `.mlmodel` recognition model in Kraken's format, or a TrOCR model's folder, by its `config.json` | Those of its kind of network |
+| **PaddleOCR-VL-1.8** ([Cui et al. (2026)](#ref-CLZWZ...2026a)) | A vision-language model of 0.9 billion weights: a vision encoder of the image at its own size, a projector, and a decoder that writes tokens | PaddleFormers' with LoRA: AdamW, a learning rate of 5e-4 falling along a cosine to 5e-5, adapters of rank 8, 10 epochs at most in batches of 8 lines |
+| **Load** | A `.safetensors` or `.mlmodel` recognition model in Kraken's format, or a TrOCR or PaddleOCR-VL model's folder, by its `config.json` | Those of its kind of network |
 
 ## The Files of a Training Run in Fine-Tune a Recognition Model
 
@@ -45,14 +46,16 @@ Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231
 | `model_path(name)`, `load_base_recogniser(path; name)` | The file of a published model, downloaded the first time, and the recognition model read from a file, any other kind of model refused, for Step 2.1 |
 | `write_model_summary(path, model; name, source)` | A model's tensors and its row of the table of models, for Steps 2.2 and 6 |
 | `missing_characters(model, pages)` | The characters of the training texts the model has no label for, for Step 2.3 |
-| `start_training(folder, base, lines; validation, ...)` | The training of Step 4.1, in a Julia process of its own: `fine_tune` with `training_progress(folder)`, which writes `progress.json` after each epoch and `best.safetensors` after each best one, a folder `best` for a TrOCR model, and `best-adapter` for one trained with LoRA; the settings kept to those of the kind of model by `training_keywords` |
-| `fine_tune(model, lines; lora, lora_alpha, lora_targets, encoder, ...)` | The training of Step 4.1, with low-rank adapters (LoRA, [Hu et al. (2022)](#ref-HSWAL...2022a)) of rank `lora` or without (Step 3.5), and of a TrOCR model its encoder with its decoder or not (Step 3.4) |
-| `save_adapter(folder, lora)`, `load_adapter(model, folder)` | A model's LoRA adapter saved as peft saves one, and an adapter merged into its base model again, of a TrOCR model one of peft's too |
+| `start_training(folder, base, lines; validation, ...)` | The training of Step 4.1, in a Julia process of its own: `fine_tune` with `training_progress(folder)`, which writes `progress.json` after each epoch and `best.safetensors` after each best one, a folder `best` for a TrOCR or PaddleOCR-VL model, and `best-adapter` for one trained with LoRA; the settings kept to those of the kind of model by `training_keywords` |
+| `fine_tune(model, lines; lora, lora_alpha, lora_targets, encoder, ...)` | The training of Step 4.1, with low-rank adapters (LoRA, [Hu et al. (2022)](#ref-HSWAL...2022a)) of rank `lora` or without (Step 3.5), and of a TrOCR or PaddleOCR-VL model its encoder with its decoder or not (Step 3.4) |
+| `save_adapter(folder, lora)`, `load_adapter(model, folder)` | A model's LoRA adapter saved as peft saves one, and an adapter merged into its base model again, of a TrOCR or PaddleOCR-VL model one of peft's too |
 | `show_training(folder)`, `stop_training(folder)` | The last lines the training has printed, and the training stopped at its next step, for Steps 4.2 and 4.3 |
 | `compare_recognition_models(base, tuned, held_out; names, output)` | The two models on the held-out lines, for Step 5: their error rates, printed and written for Error Rates by System, and the lines read better and worse |
-| `best_model_path(run_folder)`, `save_best_model(run_folder, folder, name)` | The model of the best epoch, for Step 5, and saved for Step 6, as `name.safetensors`, for PaddlePaddle's `name/model.safetensors`, and for a TrOCR model the folder `name`; a name taken is refused |
+| `best_model_path(run_folder)`, `save_best_model(run_folder, folder, name)` | The model of the best epoch, for Step 5, and saved for Step 6, as `name.safetensors`, for PaddlePaddle's `name/model.safetensors`, and for a TrOCR or PaddleOCR-VL model the folder `name`; a name taken is refused |
 
 ## References
+
+<a id="ref-CLZWZ...2026a"></a>Cui, C., Liu, Z., Zhang, Y., Wang, M., Zhuang, J., Huang, Y., Zhou, C., Fu, Y., Xie, Q., Ma, X., Zhang, H., Yang, Y. and Jia, L. (2026). PaddleOCR-VL-1.8: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing. arXiv. [doi:10.48550/arXiv.2612.04209](https://doi.org/10.48550/arXiv.2612.04209)
 
 <a id="ref-GCR2023a"></a>Gabay, S., Clérice, T. and Reul, C. (2023). OCR17: Ground Truth and Models for 17th c. French Prints (and hopefully more). *Journal of Data Mining and Digital Humanities*, 2023(Dataset). [doi:10.46298/jdmdh.6492](https://doi.org/10.46298/jdmdh.6492)
 
