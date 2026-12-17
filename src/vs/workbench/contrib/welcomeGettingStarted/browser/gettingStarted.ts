@@ -1562,12 +1562,16 @@ export class GettingStartedPage extends EditorPane {
 	 * link that opens it. The arrows and dots change the slide. Pictures start still: the Run button in the top-left
 	 * corner of the picture plays the animated version (from the start), and once it has played the next slide
 	 * plays, all the slides in turn and again, until Stop is pressed. With reduced motion the slides do not advance.
-	 * One slide is a globe in place of a picture: the reader can turn it, and Run draws a descent on it.
+	 * One slide is a globe in place of a picture: the reader can turn it, Run draws a descent on it, and the button beside
+	 * Run puts a magnifying glass on it.
 	 */
 	private buildDiscoverSection(): HTMLElement {
 		const entries = discoverPollisEntries;
 		const media = $<HTMLImageElement>('img.pollis-discover-media');
-		const globe = this.categoriesSlideDisposables.add(new DiscoverGlobe(() => this.accessibilityService.isMotionReduced()));
+		const globe = this.categoriesSlideDisposables.add(new DiscoverGlobe(
+			() => this.accessibilityService.isMotionReduced(),
+			async () => (await this.fileService.readFile(FileAccess.asFileUri('vs/workbench/contrib/welcomeGettingStarted/common/media/discover/globe50m.json'))).value.toString(),
+		));
 		const menuPath = $('span.pollis-discover-path');
 		const title = $('span.pollis-discover-title');
 		const description = $('span.pollis-discover-description');
@@ -1578,6 +1582,9 @@ export class GettingStartedPage extends EditorPane {
 		const runIcon = $('span.codicon');
 		const run = $<HTMLButtonElement>('button.pollis-discover-arrow.pollis-discover-run', {}, runIcon);
 		const runHover = this.categoriesSlideDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), run, ''));
+		const lensLabel = localize('pollis.discoverLens', "Magnifying Glass");
+		const lens = $<HTMLButtonElement>('button.pollis-discover-arrow.pollis-discover-lens', { 'aria-label': lensLabel, 'aria-pressed': 'false' }, $(`span.codicon${ThemeIcon.asCSSSelector(Codicon.search)}`));
+		this.categoriesSlideDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), lens, lensLabel));
 
 		let index = 0;
 		let playing = false;
@@ -1605,6 +1612,7 @@ export class GettingStartedPage extends EditorPane {
 			}
 			media.style.display = entry.globe ? 'none' : '';
 			globe.setShown(!!entry.globe);
+			lens.style.display = entry.globe ? '' : 'none';
 			globe.setRunning(!!entry.globe && playing);
 			menuPath.textContent = entry.menuPath;
 			title.textContent = entry.title;
@@ -1627,6 +1635,11 @@ export class GettingStartedPage extends EditorPane {
 			playing = !playing;
 			show(index);
 		}));
+		this.categoriesSlideDisposables.add(addDisposableListener(lens, 'click', () => {
+			globe.setLens(!globe.lens);
+			lens.setAttribute('aria-pressed', String(globe.lens));
+			lens.classList.toggle('active', globe.lens);
+		}));
 		this.categoriesSlideDisposables.add(addDisposableListener(previous, 'click', () => show(index - 1)));
 		this.categoriesSlideDisposables.add(addDisposableListener(next, 'click', () => show(index + 1)));
 		dots.forEach((dot, j) => this.categoriesSlideDisposables.add(addDisposableListener(dot, 'click', () => show(j))));
@@ -1636,7 +1649,7 @@ export class GettingStartedPage extends EditorPane {
 		}));
 
 		this.discoverCard = $('.pollis-discover-card', {},
-			$('.pollis-discover-frame', {}, media, globe.element, run),
+			$('.pollis-discover-frame', {}, media, globe.element, run, lens),
 			$('.pollis-discover-body', { 'aria-live': 'polite' }, menuPath, title, description),
 			$('.pollis-discover-footer', {},
 				action,

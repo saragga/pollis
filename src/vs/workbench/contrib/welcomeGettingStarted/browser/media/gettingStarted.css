@@ -1465,6 +1465,18 @@
 	background: color-mix(in srgb, var(--vscode-welcomePage-tileBackground) 80%, transparent);
 }
 
+.monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-discover-frame > .pollis-discover-lens {
+	position: absolute;
+	top: 2px;
+	left: 32px;
+	background: color-mix(in srgb, var(--vscode-welcomePage-tileBackground) 80%, transparent);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-discover-frame > .pollis-discover-lens.active {
+	background: var(--vscode-toolbar-activeBackground);
+	color: var(--vscode-textLink-foreground);
+}
+
 .monaco-workbench .part.editor > .content .gettingStartedContainer .pollis-discover-run > .codicon {
 	position: relative;
 	top: -1px;

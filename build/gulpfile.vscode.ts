@@ -99,6 +99,7 @@ const vscodeResourceIncludes = [
 
 	// Welcome
 	'out-build/vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.{svg,png}',
+	'out-build/vs/workbench/contrib/welcomeGettingStarted/common/media/discover/globe50m.json',
 	'out-build/vs/workbench/contrib/welcomeOnboarding/browser/media/*.svg',
 
 	// Pollis app documents (Release Notes, License, Notice); those of Help > Documentation are compiled on the user's computer from docs/

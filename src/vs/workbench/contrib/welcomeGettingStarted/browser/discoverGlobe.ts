@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { addDisposableListener, EventType, getWindow } from '../../../../base/browser/dom.js';
+import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { localize } from '../../../../nls.js';
 import { globeBorders, globeCities, globeCoastlines, IGlobeCity } from './discoverGlobeData.js';
@@ -24,6 +25,23 @@ const HOLD_SECONDS = 3;
 /** Where the descent starts: south of Australia, far from the mean, so that its first steps cross the globe. */
 const START = { latitude: -45, longitude: 150 };
 const AMBER = '#e8a33d';
+/** How much the magnifying glass enlarges. */
+const ZOOM = 3;
+
+/** The finer lines the magnifying glass draws, from Natural Earth's 1:50m maps, in the data file's encoding. */
+interface IGlobeDetail {
+	/** The points' coordinates are in degrees times `scale`. */
+	readonly scale: number;
+	readonly coastlines: string;
+	readonly borders: string;
+}
+
+/** Where the globe is drawn: its centre and radius on the canvas, in CSS pixels. */
+interface IGlobeView {
+	readonly centreX: number;
+	readonly centreY: number;
+	readonly radius: number;
+}
 
 function dot(a: Vector, b: Vector): number {
 	return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -144,8 +162,8 @@ function frechetDescent(points: readonly Vector[], start: Vector, tolerance = 1e
 	return iterates;
 }
 
-/** The lines of the data file, each a list of points of the sphere. */
-function decode(text: string): Vector[][] {
+/** The lines of a data file, each a list of points of the sphere, whose coordinates are in degrees times `perDegree`. */
+function decode(text: string, perDegree = 10): Vector[][] {
 	return text.split(';').map(line => {
 		const numbers = line.split(',').map(Number);
 		const points: Vector[] = [];
@@ -154,7 +172,7 @@ function decode(text: string): Vector[][] {
 		for (let i = 0; i < numbers.length; i += 2) {
 			longitude += numbers[i];
 			latitude += numbers[i + 1];
-			points.push(pointAt(latitude / 10, longitude / 10));
+			points.push(pointAt(latitude / perDegree, longitude / perDegree));
 		}
 		return points;
 	});
@@ -196,7 +214,8 @@ function facing(latitude: number, longitude: number): Matrix {
  * dots, named when the pointer is over them. Run draws Riemannian gradient descent for their Frechet mean, step by
  * step: from the current iterate, the great circles to each city, whose mean tangent vector is the step, then the step
  * itself, along a great circle, while the globe turns to keep the iterate in view. With reduced motion the globe does not
- * turn by itself and the descent is drawn whole at once.
+ * turn by itself and the descent is drawn whole at once. A magnifying glass, when on, follows the pointer and shows the
+ * globe three times larger, from finer maps loaded the first time it is used, with the names of the cities in it.
  */
 export class DiscoverGlobe extends Disposable {
 
@@ -204,6 +223,12 @@ export class DiscoverGlobe extends Disposable {
 
 	private readonly coastlines = decode(globeCoastlines);
 	private readonly borders = decode(globeBorders);
+	/** The finer lines of the magnifying glass, once loaded. */
+	private detail: { coastlines: Vector[][]; borders: Vector[][] } | undefined;
+	private detailRequested = false;
+	private lensOn = false;
+	/** Where the pointer is on the canvas, in CSS pixels, while it is over it. */
+	private pointer: { x: number; y: number } | undefined;
 	private readonly graticule = graticule();
 	private readonly cities = globeCities.map(city => ({ city, point: pointAt(city.latitude, city.longitude) }));
 	private readonly descent = frechetDescent(this.cities.map(c => c.point), pointAt(START.latitude, START.longitude));
@@ -222,7 +247,11 @@ export class DiscoverGlobe extends Disposable {
 	private animationFrame: number | undefined;
 	private lastFrame: number | undefined;
 
-	constructor(private readonly isMotionReduced: () => boolean) {
+	/**
+	 * @param isMotionReduced whether the reader asked for reduced motion.
+	 * @param loadDetail reads the data file of the magnifying glass's finer maps.
+	 */
+	constructor(private readonly isMotionReduced: () => boolean, private readonly loadDetail: () => Promise<string>) {
 		super();
 		this.element = document.createElement('canvas');
 		this.element.className = 'pollis-discover-globe';
@@ -236,8 +265,9 @@ export class DiscoverGlobe extends Disposable {
 		this._register(addDisposableListener(this.element, EventType.POINTER_UP, e => this.onPointerUp(e)));
 		this._register(addDisposableListener(this.element, 'pointercancel', e => this.onPointerUp(e)));
 		this._register(addDisposableListener(this.element, EventType.POINTER_LEAVE, () => {
-			if (!this.drag && this.hovered) {
+			if (!this.drag) {
 				this.hovered = undefined;
+				this.pointer = undefined;
 				this.requestFrame();
 			}
 		}));
@@ -264,6 +294,25 @@ export class DiscoverGlobe extends Disposable {
 		this.element.style.display = shown ? '' : 'none';
 		if (!shown) {
 			this.setRunning(false);
+		}
+		this.requestFrame();
+	}
+
+	/** Whether the magnifying glass is on. */
+	get lens(): boolean {
+		return this.lensOn;
+	}
+
+	/** Turns the magnifying glass on or off; the first time it is on, its finer maps are loaded. */
+	setLens(on: boolean): void {
+		this.lensOn = on;
+		if (on && !this.detailRequested) {
+			this.detailRequested = true;
+			this.loadDetail().then(text => {
+				const detail: IGlobeDetail = JSON.parse(text);
+				this.detail = { coastlines: decode(detail.coastlines, detail.scale), borders: decode(detail.borders, detail.scale) };
+				this.requestFrame();
+			}, onUnexpectedError);
 		}
 		this.requestFrame();
 	}
@@ -381,6 +430,11 @@ export class DiscoverGlobe extends Disposable {
 	}
 
 	private onPointerMove(e: PointerEvent): void {
+		const rect = this.element.getBoundingClientRect();
+		this.pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+		if (this.lensOn) {
+			this.requestFrame();
+		}
 		if (!this.drag) {
 			this.hover(e);
 			return;
@@ -463,6 +517,7 @@ export class DiscoverGlobe extends Disposable {
 	private draw(time: number): void {
 		const canvas = this.element;
 		const { width, height, centreX, centreY, radius } = this.geometry();
+		const view: IGlobeView = { centreX, centreY, radius };
 		const ratio = getWindow(canvas).devicePixelRatio || 1;
 		if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
 			canvas.width = Math.round(width * ratio);
@@ -479,7 +534,46 @@ export class DiscoverGlobe extends Disposable {
 		context.clearRect(0, 0, width, height);
 		context.lineJoin = 'round';
 		context.lineCap = 'round';
+		const lens = this.lensOn && this.pointer;
+		this.drawScene(context, time, view, this.coastlines, this.borders, ink, link, lens ? undefined : this.hovered);
 
+		// The magnifying glass: the globe enlarged about the point under the pointer, which stays where it is
+		if (lens) {
+			const { x, y } = lens;
+			const lensRadius = Math.max(50, Math.min(110, Math.min(width, height) * 0.2));
+			context.save();
+			context.beginPath();
+			context.arc(x, y, lensRadius, 0, 2 * Math.PI);
+			context.clip();
+			context.globalAlpha = 1;
+			context.fillStyle = style.getPropertyValue('--vscode-sideBar-background').trim() || 'transparent';
+			context.fill();
+			const enlarged: IGlobeView = { centreX: x + (centreX - x) * ZOOM, centreY: y + (centreY - y) * ZOOM, radius: radius * ZOOM };
+			this.drawScene(context, time, enlarged, this.detail?.coastlines ?? this.coastlines, this.detail?.borders ?? this.borders, ink, link, 'all');
+			context.restore();
+			context.beginPath();
+			context.arc(x, y, lensRadius, 0, 2 * Math.PI);
+			context.globalAlpha = 0.7;
+			context.strokeStyle = ink;
+			context.lineWidth = 2;
+			context.stroke();
+			// Its handle
+			const along = Math.SQRT1_2;
+			context.beginPath();
+			context.moveTo(x + (lensRadius + 1) * along, y + (lensRadius + 1) * along);
+			context.lineTo(x + lensRadius * 1.45 * along, y + lensRadius * 1.45 * along);
+			context.lineWidth = 6;
+			context.stroke();
+			context.globalAlpha = 1;
+		}
+	}
+
+	/**
+	 * Draws the globe in `view`: the sphere, its graticule, `borders` and `coastlines`, the descent while Run is on, and the
+	 * cities, with the name of `labels` beside it, or of all of them.
+	 */
+	private drawScene(context: CanvasRenderingContext2D, time: number, view: IGlobeView, coastlines: readonly (readonly Vector[])[], borders: readonly (readonly Vector[])[], ink: string, link: string, labels: IGlobeCity | 'all' | undefined): void {
+		const { centreX, centreY, radius } = view;
 		const project = (point: Vector): [number, number, number] => {
 			const seen = apply(this.orientation, point);
 			return [centreX + seen[0] * radius, centreY - seen[1] * radius, seen[2]];
@@ -522,8 +616,8 @@ export class DiscoverGlobe extends Disposable {
 		context.setLineDash([2, 3]);
 		strokeLines(this.graticule, ink, 0.22, 0.6);
 		context.setLineDash([]);
-		strokeLines(this.borders, ink, 0.35, 0.6);
-		strokeLines(this.coastlines, ink, 0.8, 0.9);
+		strokeLines(borders, ink, 0.35, 0.6);
+		strokeLines(coastlines, ink, 0.8, 0.9);
 
 		// The descent: the great circles from the iterate to each city, the steps walked, and the iterates
 		const progress = this.progress(time);
@@ -591,7 +685,7 @@ export class DiscoverGlobe extends Disposable {
 			context.beginPath();
 			context.arc(x, y, 3, 0, 2 * Math.PI);
 			context.fill();
-			if (city === this.hovered) {
+			if (labels === 'all' || city === labels) {
 				this.label(context, city.name, x, y, ink);
 			}
 		}
