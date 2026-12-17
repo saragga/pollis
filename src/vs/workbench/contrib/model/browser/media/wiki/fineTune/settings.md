@@ -64,9 +64,9 @@ LoRA spares AdamW's two averages of the weights it adapts, 8 bytes for each weig
 | PP-OCRv6_medium_rec | 33.1 million | 529 MB | 272 MB |
 | TrOCR Medieval Base | 385 million | 6.2 GB | 1.6 GB |
 | cyrillic-large-handwritten | 611 million | 9.8 GB | 2.6 GB |
-| PaddleOCR-VL-1.8 | 906 million | 14.5 GB | 4.7 GB |
+| PaddleOCR-VL-1.8 | 800 million | 12.8 GB | 2.9 GB |
 
-Kraken's, PyLaia's, Tesseract's and the PP-OCR models are trained in full in at most about half a gigabyte, and LoRA spares them little beside the values a batch of lines keeps, while restricting each layer's change to the rank chosen. A TrOCR model needs 6 to 10 GB to train every weight: on a computer of 16 GB, LoRA is what makes it trainable beside other work. PaddleOCR-VL-1.8 keeps its weights in bfloat16, 2 bytes each, and holds those adapted in Float32 too; with the decoder alone adapted, 2.9 GB.
+Kraken's, PyLaia's, Tesseract's and the PP-OCR models are trained in full in at most about half a gigabyte, and LoRA spares them little beside the values a batch of lines keeps, while restricting each layer's change to the rank chosen. A TrOCR model needs 6 to 10 GB to train every weight: on a computer of 16 GB, LoRA is what makes it trainable beside other work. PaddleOCR-VL-1.8 counts the 800 million weights trained in full, all but the tokens' embeddings, and with LoRA the weights adapted, held in Float32 beside its own in bfloat16, 1.8 GB, which both read: 14.6 GB in all to train every weight, 4.7 GB with LoRA, and 2.9 GB with the decoder alone adapted.
 
 ## References
 
