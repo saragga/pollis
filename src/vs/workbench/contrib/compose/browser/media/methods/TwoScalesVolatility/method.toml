@@ -15,9 +15,9 @@ description = "The two-scales realized volatility of Zhang, Mykland and Aït-Sah
 # LICENSE file here. Without a license nobody may reuse the package, so others cannot build on it.
 topic = "High-Frequency Volatility"
 license = "MIT"
-version = "0.1.1"
+version = "0.1.2"
 data = "Simulated"
-updated = "2026-11-11"
+updated = "2026-12-17"
 repository = "https://github.com/Trumpingtons/TwoScalesVolatility.jl"
 
 # The article whose tables are the targets. article is a link to read it (its PDF or its web page):

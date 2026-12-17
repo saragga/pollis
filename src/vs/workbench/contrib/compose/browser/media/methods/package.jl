@@ -9,12 +9,14 @@
 # (LocalRegistry.jl). The rules are checked, and reported, every time. A registered package with a vignette
 # (vignette/NAME.tex) also gets an entry in Vignettes.toml at the registry's root, the list that
 # Help > Documentation > Package Vignettes shows. With --no-tests, the tests are written but not run, to push or
-# register packages already tested and unchanged since. A package with a vignette also carries
+# register packages already tested and unchanged since. With --no-checks, the registry rules are not checked, which
+# loads the package (and compiles its dependencies), to publish a new version of a package that met them and whose
+# exports are unchanged since. A package with a vignette also carries
 # vignette/Vignette.toml, its entry, which Help > Documentation > Package Vignettes reads once the package is installed.
 # A vignette is its LaTeX sources (.tex, .bib) and its resources/ folder (images and the like), with no PDF: Pollis
 # compiles it, with PollisTeX, on the computer where it is read.
 #
-#   julia package.jl PACKAGES_FOLDER METHOD_FOLDER... [--no-tests] [--push OWNER [--register REGISTRY_URL]]
+#   julia package.jl PACKAGES_FOLDER METHOD_FOLDER... [--no-tests] [--no-checks] [--push OWNER [--register REGISTRY_URL]]
 #
 # A method folder holds method.toml (name, title, author, description, topic, license (optional: MIT, written as
 # the package's LICENSE, or another whose text is the method folder's LICENSE; none when empty), citation, version,
@@ -57,8 +59,9 @@ function arguments(args)
 	owner, args = option(args, "--push")
 	registry, args = option(args, "--register")
 	skip = "--no-tests" in args
-	args = filter(!=("--no-tests"), args)
-	return args[1], args[2:end], owner, registry, skip
+	unchecked = "--no-checks" in args
+	args = filter(arg -> !(arg in ("--no-tests", "--no-checks")), args)
+	return args[1], args[2:end], owner, registry, skip, unchecked
 end
 
 const MINIMUM_NAME = 5
@@ -431,7 +434,7 @@ function set_published(folder, repository)
 end
 
 function main(args)
-	packages, folders, owner, registry, skip = arguments(args)
+	packages, folders, owner, registry, skip, unchecked = arguments(args)
 	failed = String[]
 	for folder in folders
 		try
@@ -443,8 +446,10 @@ function main(args)
 				Pkg.test(; julia_args = ["--threads=auto"])
 				println("\n$name: all tests pass.")
 			end
-			problems = registry_problems(root, name, method)
-			if isempty(problems)
+			problems = unchecked ? String[] : registry_problems(root, name, method)
+			if unchecked
+				println("$name: registry rules not checked (--no-checks).")
+			elseif isempty(problems)
 				println("$name meets the Pollis registry rules.")
 			else
 				println("$name does not meet the Pollis registry rules yet:\n", join("  - " .* problems, "\n"))
