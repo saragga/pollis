@@ -125,14 +125,14 @@ function corpora(): ICorpus[] {
 	const fraktur = localize('trainingCorpora.frakturScript', "Fraktur");
 	const simplifiedChinese = localize('trainingCorpora.simplifiedChineseScript', "Simplified Chinese");
 	const arabic = localize('trainingCorpora.arabicScript', "Arabic");
-	const modernStaff = localize('trainingCorpora.modernStaffNotation', "Modern Staff Notation");
+	const modernStaff = localize('trainingCorpora.modernStaffNotation', "Modern Stave Notation");
 	const noLanguage = localize('trainingCorpora.noLanguage', "Music notation, without text");
 	// PrIMuS and Camera-PrIMuS, from the page of the University of Alicante's GRFIA; the numbers of tokens of their two
 	// encodings are those of the vocabularies its authors published with their model (calvozaragoza/tf-deep-omr)
-	const primusTranscription = localize('trainingCorpora.primusTranscription', "Each staff as tokens separated by tabs, in two encodings: semantic, what each symbol means, as note-Bb4_eighth (1,781 tokens), and agnostic, each symbol's shape and its place on the staff, as note.eighth-L4 (758 tokens); and in MEI and Plaine & Easie code");
+	const primusTranscription = localize('trainingCorpora.primusTranscription', "Each stave as tokens separated by tabs, in two encodings: semantic, what each symbol means, as note-Bb4_eighth (1,781 tokens), and agnostic, each symbol's shape and its place on the stave, as note.eighth-L4 (758 tokens); and in MEI and Plaine & Easie code");
 	// GUATEMALA and SEILS share one repository on GitHub, of 449,405 KB
 	const mensuralRepository = 'https://github.com/martha-thomae/mensural-omr-dataset';
-	const mensuralTranscription = localize('trainingCorpora.mensuralTranscription', "Each staff in Humdrum **mens, one token to a line; for training, each **mens token is split into smaller ones, a ligature's start, the note's shape, its colour, its pitch and its accidental each a token of its own");
+	const mensuralTranscription = localize('trainingCorpora.mensuralTranscription', "Each stave in Humdrum **mens, one token to a line; for training, each **mens token is split into smaller ones, a ligature's start, the note's shape, its colour, its pitch and its accidental each a token of its own");
 	const mensuralSizeHint = localize('trainingCorpora.mensuralSizeHint', "The size of the repository on GitHub, which holds GUATEMALA and SEILS together, with a model trained on them");
 	// A Wikisource's validated pages, proofread by one contributor and validated by another, counted in its category of
 	// validated pages on 14 December 2026: the category it names for the fourth level of quality of ProofreadPage
@@ -638,7 +638,7 @@ function corpora(): ICorpus[] {
 			name: 'PrIMuS',
 			url: 'https://grfia.dlsi.ua.es/primus/',
 			where: localize('trainingCorpora.alicante', "University of Alicante"),
-			holds: localize('trainingCorpora.primusHolds', "87,678 incipits of real music from RISM, the first notes of a work on one staff, each engraved by Verovio in one of three fonts, as an image with its encodings"),
+			holds: localize('trainingCorpora.primusHolds', "87,678 incipits of real music from RISM, the first notes of a work on one stave, each engraved by Verovio in one of three fonts, as an image with its encodings"),
 			languages: [],
 			notation: true,
 			languagesHint: noLanguage,
@@ -712,7 +712,7 @@ function corpora(): ICorpus[] {
 			name: localize('trainingCorpora.seilsName', "SEILS (Il Lauro Secco)"),
 			url: mensuralRepository,
 			where: 'GitHub',
-			holds: localize('trainingCorpora.seilsHolds', "1,136 staves of Il Lauro Secco, an anthology of Italian madrigals of the 16th century for five voices, printed in white mensural notation, each staff's image with its encoding"),
+			holds: localize('trainingCorpora.seilsHolds', "1,136 staves of Il Lauro Secco, an anthology of Italian madrigals of the 16th century for five voices, printed in white mensural notation, each stave's image with its encoding"),
 			languages: [],
 			notation: true,
 			languagesHint: noLanguage,
@@ -731,7 +731,7 @@ function corpora(): ICorpus[] {
 			name: localize('trainingCorpora.guatemalaName', "GUATEMALA (GCA-Gaha 1)"),
 			url: mensuralRepository,
 			where: 'GitHub',
-			holds: localize('trainingCorpora.guatemalaHolds', "3,260 staves of the Guatemalan choirbook GCA-Gaha 1, a manuscript of 27 pieces in mensural notation, 12 masses and 15 short polyphonic pieces, each staff's image with its encoding"),
+			holds: localize('trainingCorpora.guatemalaHolds', "3,260 staves of the Guatemalan choirbook GCA-Gaha 1, a manuscript of 27 pieces in mensural notation, 12 masses and 15 short polyphonic pieces, each stave's image with its encoding"),
 			languages: [],
 			notation: true,
 			languagesHint: noLanguage,
@@ -860,7 +860,7 @@ function pageHtml(rows: number): string {
 			{ id: 'holds', label: localize('trainingCorpora.holds', "What It Holds"), hint: localize('trainingCorpora.holdsHint', "Its documents, their period, and what it gives with them") },
 			{ id: 'languages', label: localize('trainingCorpora.languages', "Languages"), hint: localize('trainingCorpora.languagesHint', "The languages of its documents; a language clicked filters by it"), filter: true },
 			{ id: 'scripts', label: localize('trainingCorpora.scripts', "Scripts"), hint: localize('trainingCorpora.scriptsColumnHint', "The scripts of its lines; for HTR-United, a catalogue, the number of its datasets in each") },
-			{ id: 'transcription', label: localize('trainingCorpora.transcription', "Transcription"), hint: localize('trainingCorpora.transcriptionHint', "How its lines are transcribed: graphematic, abbreviations as written; semi-diplomatic, abbreviations expanded; diplomatic, letter forms as printed; synthetic, a text rendered as lines, whose text is exact; music encoding, the symbols of a staff as tokens; or the layout alone, without text. Expand says it in full"), filter: true },
+			{ id: 'transcription', label: localize('trainingCorpora.transcription', "Transcription"), hint: localize('trainingCorpora.transcriptionHint', "How its lines are transcribed: graphematic, abbreviations as written; semi-diplomatic, abbreviations expanded; diplomatic, letter forms as printed; synthetic, a text rendered as lines, whose text is exact; music encoding, the symbols of a stave as tokens; or the layout alone, without text. Expand says it in full"), filter: true },
 			{ id: 'size', label: localize('trainingCorpora.size', "Size"), hint: localize('trainingCorpora.sizeHint', "The size of its download"), kind: 'number' },
 			{ id: 'licence', label: localize('trainingCorpora.licence', "Licence"), hint: localize('trainingCorpora.licenceHint', "The licence it is published under"), filter: true },
 			{ id: 'describedIn', label: localize('trainingCorpora.describedIn', "Described In"), hint: localize('trainingCorpora.describedInHint', "The work that describes it, a link to its PDF or to the page where it is published") },
