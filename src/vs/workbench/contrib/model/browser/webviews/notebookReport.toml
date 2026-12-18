@@ -1,0 +1,26 @@
+# Export Notebook as LaTeX Webview Configuration
+# A page in the Minimal style of the scaffold, not a panel: Powered by and Learn More. `pageCommand` is the command
+# that opens it (Compose > Reports > Export Notebook as LaTeX, notebookReportsPage.ts). The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/notebookReport.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Export Notebook as LaTeX"
+viewType = "pollis.notebookReport"
+pageCommand = "pollis.reports.notebookLatex"
+
+[[packages]]
+name = "PollisTeX.jl"
+github = "https://github.com/Trumpingtons/PollisTeX.jl"
+
+[[wikis]]
+name = "Factsheet"
+file = "notebookReport/factsheet.md"
+bundled = true
+description = "What Export Notebook as LaTeX writes, from which notebooks, where it goes, and what it needs"
+
+[[wikis]]
+name = "Overview"
+file = "notebookReport/overview.md"
+bundled = true
+description = "How to export a notebook as a LaTeX report, choose its style, and export it again after a change"

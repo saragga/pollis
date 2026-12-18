@@ -14,14 +14,15 @@ import { AGENT_BADGE_CSS, AGENT_ICON } from './agentBadge.js';
 import { EXPORT_NOTEBOOK_LATEX_COMMAND_ID, MAKE_NOTEBOOK_SLIDES_COMMAND_ID, POLISH_REPORT_COMMAND_ID } from './reports.js';
 import { voiceButtonsCss, voiceButtonsHtml, voiceButtonsScript } from '../../model/browser/webviews/webviewScaffold.js';
 
-// Compose > Workflows > Browse Operational Workflows: the workflows that do a job on the user's own work
-// (a notebook made into a report, say), where a replication (Compose > Article Replication) reproduces an analysis. Each one is
-// a Pollis command; the page says what it does and runs it.
+// Compose > Reports > Report Workflows: the workflows that do a job on the user's own work (a notebook made into a
+// report, say), where a replication (Compose > Article Replication) reproduces an analysis. Each one is a Pollis command;
+// the page says what it does and runs it, which for a notebook's report or slides opens its page (notebookReportsPage.ts).
+// The command keeps the id it had as Browse Operational Workflows, in Compose > Workflows.
 
-export const BROWSE_OPERATIONAL_WORKFLOWS_COMMAND_ID = 'pollis.workflows.browseOperational';
+export const REPORT_WORKFLOWS_COMMAND_ID = 'pollis.workflows.browseOperational';
 
-/** An operational workflow: a command, what it works on and what it gives. */
-interface IOperationalWorkflow {
+/** A report workflow: a command, what it works on and what it gives. */
+interface IReportWorkflow {
 	readonly command: string;
 	readonly title: string;
 	readonly description: string;
@@ -31,40 +32,40 @@ interface IOperationalWorkflow {
 	readonly agent?: boolean;
 }
 
-const OPERATIONAL_WORKFLOWS: readonly IOperationalWorkflow[] = [
+const REPORT_WORKFLOWS: readonly IReportWorkflow[] = [
 	{
 		command: EXPORT_NOTEBOOK_LATEX_COMMAND_ID,
-		title: localize('operationalWorkflows.latex', "Export Notebook as LaTeX"),
-		description: localize('operationalWorkflows.latexDescription', "Runs the notebook in the Julia REPL and writes a LaTeX report of its text, printed outputs and figures, or the workflow's own report when it has a LaTeX template, then compiles it. Exporting again refreshes the numbers and keeps your edits."),
-		input: localize('operationalWorkflows.notebook', "The notebook in the editor, or one you choose"),
-		output: localize('operationalWorkflows.latexOutput', "reports/NAME/report.tex and its PDF, in the Pollis Cabinet"),
+		title: localize('reportWorkflows.latex', "Export Notebook as LaTeX"),
+		description: localize('reportWorkflows.latexDescription', "Runs the notebook in the Julia REPL and writes a LaTeX report of its text, printed outputs and figures, or the workflow's own report when it has a LaTeX template, then compiles it. Exporting again refreshes the numbers and keeps your edits."),
+		input: localize('reportWorkflows.notebook', "The notebook in the editor, or one you choose"),
+		output: localize('reportWorkflows.latexOutput', "reports/NAME/report.tex and its PDF, in the Pollis Cabinet"),
 	},
 	{
 		command: MAKE_NOTEBOOK_SLIDES_COMMAND_ID,
-		title: localize('operationalWorkflows.slides', "Make Slides from a Notebook"),
-		description: localize('operationalWorkflows.slidesDescription', "The same as Export Notebook as LaTeX, as beamer slides: a frame for each heading's text, and one for each output and each figure."),
-		input: localize('operationalWorkflows.notebook', "The notebook in the editor, or one you choose"),
-		output: localize('operationalWorkflows.slidesOutput', "reports/NAME/slides.tex and its PDF, in the Pollis Cabinet"),
+		title: localize('reportWorkflows.slides', "Make Slides from a Notebook"),
+		description: localize('reportWorkflows.slidesDescription', "The same as Export Notebook as LaTeX, as beamer slides: a frame for each heading's text, and one for each output and each figure."),
+		input: localize('reportWorkflows.notebook', "The notebook in the editor, or one you choose"),
+		output: localize('reportWorkflows.slidesOutput', "reports/NAME/slides.tex and its PDF, in the Pollis Cabinet"),
 	},
 	{
 		command: POLISH_REPORT_COMMAND_ID,
-		title: localize('operationalWorkflows.polish', "Polish with Agent"),
-		description: localize('operationalWorkflows.polishDescription', "Hands a report or slides that Pollis wrote to your coding agent, to turn the draft into a finished document: sections, tables, captions and citations, from the numbers already computed. A cheaper model can be set for it in Compose > Orchestration > Model Tasks and Routing."),
-		input: localize('operationalWorkflows.tex', "The .tex in the editor"),
-		output: localize('operationalWorkflows.polishOutput', "The same .tex, rewritten and compiled"),
+		title: localize('reportWorkflows.polish', "Polish with Agent"),
+		description: localize('reportWorkflows.polishDescription', "Hands a report or slides that Pollis wrote to your coding agent, to turn the draft into a finished document: sections, tables, captions and citations, from the numbers already computed. A cheaper model can be set for it in Compose > Orchestration > Model Tasks and Routing."),
+		input: localize('reportWorkflows.tex', "The .tex in the editor"),
+		output: localize('reportWorkflows.polishOutput', "The same .tex, rewritten and compiled"),
 		agent: true,
 	},
 ];
 
-type OperationalMessage =
+type ReportWorkflowsMessage =
 	| { readonly command: 'ready' }
 	| { readonly command: 'run'; readonly id: string };
 
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
 
-/** Opens the page of the operational workflows, or shows it again when it is open. */
-function openOperationalWorkflowsPage(accessor: ServicesAccessor): void {
+/** Opens the page of the report workflows, or shows it again when it is open. */
+function openReportWorkflowsPage(accessor: ServicesAccessor): void {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const commandService = accessor.get(ICommandService);
 
@@ -72,7 +73,7 @@ function openOperationalWorkflowsPage(accessor: ServicesAccessor): void {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
 		return;
 	}
-	const title = localize('operationalWorkflows.title', "Operational Workflows");
+	const title = localize('reportWorkflows.title', "Report Workflows");
 	const webviewInput = webviewWorkbenchService.openWebview(
 		{
 			title,
@@ -80,7 +81,7 @@ function openOperationalWorkflowsPage(accessor: ServicesAccessor): void {
 			contentOptions: { allowScripts: true, localResourceRoots: [] },
 			extension: undefined,
 		},
-		'pollis.operationalWorkflows',
+		'pollis.reportWorkflows',
 		title,
 		undefined,
 		{ group: undefined, preserveFocus: false }
@@ -93,11 +94,11 @@ function openOperationalWorkflowsPage(accessor: ServicesAccessor): void {
 		openPage = undefined;
 		disposables.dispose();
 	}));
-	disposables.add(webviewInput.webview.onMessage((e: { message: OperationalMessage }) => {
+	disposables.add(webviewInput.webview.onMessage((e: { message: ReportWorkflowsMessage }) => {
 		const message = e.message;
 		if (message.command === 'ready') {
-			webviewInput.webview.postMessage({ command: 'workflows', workflows: OPERATIONAL_WORKFLOWS });
-		} else if (message.command === 'run' && OPERATIONAL_WORKFLOWS.some(workflow => workflow.command === message.id)) {
+			webviewInput.webview.postMessage({ command: 'workflows', workflows: REPORT_WORKFLOWS });
+		} else if (message.command === 'run' && REPORT_WORKFLOWS.some(workflow => workflow.command === message.id)) {
 			commandService.executeCommand(message.id);
 		}
 	}));
@@ -106,13 +107,13 @@ function openOperationalWorkflowsPage(accessor: ServicesAccessor): void {
 /** The page: its texts come from here, the workflows from the `workflows` message. */
 function pageHtml(): string {
 	const text = {
-		title: localize('operationalWorkflows.title', "Operational Workflows"),
-		intro: localize('operationalWorkflows.intro', "Each workflow does a job on your own work, where a replication reproduces a published analysis. Those marked Agent are done by your coding agent and cost tokens; the others run in Pollis's Julia REPL."),
-		workflow: localize('operationalWorkflows.workflow', "Workflow"),
-		input: localize('operationalWorkflows.input', "Works On"),
-		output: localize('operationalWorkflows.output', "Gives"),
-		agent: localize('operationalWorkflows.agent', "Agent"),
-		run: localize('operationalWorkflows.run', "Run"),
+		title: localize('reportWorkflows.title', "Report Workflows"),
+		intro: localize('reportWorkflows.intro', "Each workflow does a job on your own work, where a replication reproduces a published analysis. Those marked Agent are done by your coding agent and cost tokens; the others run in Pollis's Julia REPL."),
+		workflow: localize('reportWorkflows.workflow', "Workflow"),
+		input: localize('reportWorkflows.input', "Works On"),
+		output: localize('reportWorkflows.output', "Gives"),
+		agent: localize('reportWorkflows.agent', "Agent"),
+		run: localize('reportWorkflows.run', "Run"),
 	};
 	return `<!DOCTYPE html>
 <html lang="en">
@@ -210,13 +211,13 @@ ${AGENT_BADGE_CSS}
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
-			id: BROWSE_OPERATIONAL_WORKFLOWS_COMMAND_ID,
-			title: localize2('operationalWorkflows.open', "Browse Operational Workflows..."),
-			category: localize2('workflows.category', "Workflows"),
+			id: REPORT_WORKFLOWS_COMMAND_ID,
+			title: localize2('reportWorkflows.open', "Report Workflows"),
+			category: localize2('reports.category', "Reports"),
 			f1: true,
 		});
 	}
 	run(accessor: ServicesAccessor): void {
-		openOperationalWorkflowsPage(accessor);
+		openReportWorkflowsPage(accessor);
 	}
 });

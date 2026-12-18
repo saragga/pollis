@@ -1073,9 +1073,9 @@ Add from Article and the three \ui{with Agent} buttons run your coding agent, on
 \end{trouble}
 
 \begin{note}{Not available yet}
-\ui{Browse Workflows...}, \ui{Extract a Workflow...}, \ui{Combine Workflows...}, \ui{Create Operational Workflow...} and
-\ui{Automations...}, in \ui{Compose > Workflows}, are in the menu but not built yet, nor is \ui{Extract a
-Workflow...} in a replication's \ui{Record and Share}.
+\ui{Browse Workflows...}, \ui{Extract a Workflow...}, \ui{Combine Workflows...} and \ui{Automations...}, in
+\ui{Compose > Workflows}, and \ui{Create Report Workflow...}, in \ui{Compose > Reports}, are in the menu but not
+built yet, nor is \ui{Extract a Workflow...} in a replication's \ui{Record and Share}.
 \end{note}
 
 \seealso{Reports, \pg{Reports}.\quad Article Methods, \pg{Article Methods}.\quad Data and Databases, \pg{Data and Databases}.\quad Orchestration, \pg{Orchestration}.}
@@ -1365,13 +1365,13 @@ folder as \texttt{ENV["POLLIS\_WORKSPACE"]}, and the panels' code names a file i
 \subhead{Make a report or slides}
 \begin{enumerate}[label=\arabic*.]
   \item Open the notebook, for example your copy of a replication (\pg{Replication}).
-  \item Choose \ui{Compose > Reports > Export Notebook as LaTeX...} for a report, or \ui{Make Slides from
-    a Notebook...} for slides. The notebook's own toolbar has the same two in its \ui{Export} button:
-    \ui{LaTeX Report...} and \ui{Beamer Slides...}. With no notebook open, Pollis asks you to choose one,
-    starting in \texttt{\textasciitilde/.pollis/workflows}.
-  \item Choose the style of the document (Pollis, Tufte, Classic or Discreet) and the style of its citations and
-    references. Pollis remembers both, the same for reports and slides. A workflow with a LaTeX template has its own,
-    and so has a \texttt{.tex} written before, which an export keeps.
+  \item Choose \ui{Compose > Reports > Export Notebook as LaTeX} for a report, or \ui{Make Slides from
+    a Notebook} for slides. Each opens a page with the notebook of the editor on its \ui{Notebook} line;
+    \ui{Choose...} picks another, starting in \texttt{\textasciitilde/.pollis/workflows}. The notebook's own
+    toolbar opens the same two pages from its \ui{Export} button: \ui{LaTeX Report} and \ui{Beamer Slides}.
+  \item Choose the \ui{Style} of the document (Pollis, Tufte, Classic or Discreet) and the \ui{Citation Style},
+    then click \ui{Export} or \ui{Make Slides}. Pollis remembers both, the same for reports and slides. A workflow
+    with a LaTeX template has its own, and so has a \texttt{.tex} written before, which an export keeps.
   \item The Julia REPL installs PollisTeX if it is missing, runs the notebook's code cells in order and
     compiles the document.
   \item The \texttt{.tex} opens in the editor, and the PDF beside it, in the PDF Viewer.

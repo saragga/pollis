@@ -38,7 +38,7 @@ import { debugIconStartForeground } from '../../debug/browser/debugColors.js';
 import { CUSTOM_COPY_KINDS, resolveCustomCopy } from '../../model/browser/common/customCopyFileSystem.js';
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
 import { ITimeArrowDeck, MAKE_PANEL_SLIDES_COMMAND_ID } from '../../model/browser/handlers/timeArrowSlides.js';
-import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
+import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { IAskPollisService } from '../common/askPollis.js';
 import { askModels } from './askPollisPage.js';
 import { EXPORT_COLAB_NOTEBOOK_COMMAND_ID } from './notebookPanels.js';
@@ -47,7 +47,8 @@ import { shortenDeck } from './slidesShorten.js';
 
 // Compose > Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or
 // as slides, in reports/NAME of the open Pollis Cabinet, written by Pollis in its Julia REPL with
-// no coding agent (media/reports/reports.jl). It runs the notebook, saves each cell's printed output and
+// no coding agent (media/reports/reports.jl). The pages Export Notebook as LaTeX and Make Slides from a Notebook
+// (notebookReportsPage.ts) choose the notebook and the styles, and call writeReport. It runs the notebook, saves each cell's printed output and
 // figure, and writes a draft .tex of the markdown cells with them, in the style and citation style of
 // PollisTeX the user chooses (\documentclass{pollis}, or {pollisslides} for slides); when the workflow has a LaTeX template
 // (a latex/ folder beside the notebook, or beside the shipped workflow), it copies the template instead
@@ -110,18 +111,18 @@ function juliaPath(resource: URI): string {
 }
 
 /** The two kinds of document: a report (\documentclass{pollis}) or slides ({pollisslides}). */
-interface IReportKind {
+export interface IReportKind {
 	/** The document's file name, without `.tex`. */
 	readonly file: string;
 	readonly title: string;
 	readonly kind: string;
 }
 
-const REPORT: IReportKind = { file: 'report', title: localize('reports.reportTitle', "Report"), kind: localize('reports.reportKind', "a report") };
-const SLIDES: IReportKind = { file: 'slides', title: localize('reports.slidesTitle', "Slides"), kind: localize('reports.slidesKind', "slides") };
+export const REPORT: IReportKind = { file: 'report', title: localize('reports.reportTitle', "Report"), kind: localize('reports.reportKind', "a report") };
+export const SLIDES: IReportKind = { file: 'slides', title: localize('reports.slidesTitle', "Slides"), kind: localize('reports.slidesKind', "slides") };
 
 /** The first file of an editor with this extension: the active one, else a visible one (a page of Pollis may be active). */
-function editorFile(editorService: IEditorService, extension: string): URI | undefined {
+export function editorFile(editorService: IEditorService, extension: string): URI | undefined {
 	const active = editorService.activeEditor?.resource;
 	if (active && extname(active) === extension) {
 		return active;
@@ -129,12 +130,8 @@ function editorFile(editorService: IEditorService, extension: string): URI | und
 	return editorService.visibleEditors.map(editor => editor.resource).find(resource => resource && extname(resource) === extension);
 }
 
-/** The notebook in an editor, else one the user picks, starting in ~/.pollis/workflows. */
-async function pickNotebook(editorService: IEditorService, fileDialogService: IFileDialogService, fileService: IFileService, pathService: IPathService): Promise<URI | undefined> {
-	const open = editorFile(editorService, '.ipynb');
-	if (open) {
-		return open;
-	}
+/** A notebook the user picks, starting in ~/.pollis/workflows. */
+export async function chooseNotebook(fileDialogService: IFileDialogService, fileService: IFileService, pathService: IPathService): Promise<URI | undefined> {
 	const workflows = joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', 'workflows');
 	const picked = await fileDialogService.showOpenDialog({
 		title: localize('reports.pickNotebook', "Choose a Notebook"),
@@ -148,7 +145,7 @@ async function pickNotebook(editorService: IEditorService, fileDialogService: IF
 }
 
 /** Opens the PDF in the PDF Viewer beside the editor, or shows it there: the viewer reloads it when it changes. */
-function showPdf(editorService: IEditorService, pdf: URI): Promise<unknown> {
+export function showPdf(editorService: IEditorService, pdf: URI): Promise<unknown> {
 	return editorService.openEditor({ resource: pdf, options: { pinned: true, preserveFocus: true, revealIfOpened: true } }, SIDE_GROUP);
 }
 
@@ -184,65 +181,78 @@ async function findTemplate(fileService: IFileService, pathService: IPathService
 	return undefined;
 }
 
-/** Writes a notebook's report or slides in the Julia REPL, then opens the .tex and the PDF. */
-async function makeReport(accessor: ServicesAccessor, kind: IReportKind): Promise<void> {
-	const editorService = accessor.get(IEditorService);
-	const fileDialogService = accessor.get(IFileDialogService);
-	const fileService = accessor.get(IFileService);
-	const pathService = accessor.get(IPathService);
-	const contextService = accessor.get(IWorkspaceContextService);
-	const configurationService = accessor.get(IConfigurationService);
-	const notificationService = accessor.get(INotificationService);
-	const commandService = accessor.get(ICommandService);
-	const quickInputService = accessor.get(IQuickInputService);
-	const storageService = accessor.get(IStorageService);
+/** The notebook behind a Notebook Tutorial, which opens under its own scheme: the user's copy or the original. */
+export async function notebookFile(fileService: IFileService, pathService: IPathService, notebook: URI): Promise<URI | undefined> {
+	return notebook.scheme === CUSTOM_COPY_KINDS.notebook.scheme ? resolveCustomCopy(fileService, pathService, 'notebook', notebook) : notebook;
+}
 
-	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
-	if (!workspace) {
-		notificationService.prompt(Severity.Info, localize('reports.noCabinet', "Reports are written in the reports folder of a Pollis Cabinet: open one or make a new one first."), [
-			{ label: localize('reports.newCabinet', "Create a Pollis Cabinet..."), run: () => commandService.executeCommand(NEW_POLLIS_CABINET_COMMAND_ID) },
-		]);
-		return;
-	}
-	const picked = await pickNotebook(editorService, fileDialogService, fileService, pathService);
-	// A Notebook Tutorial opens under its own scheme: the Julia REPL runs the file behind it, the user's copy or the original
-	const notebook = picked?.scheme === CUSTOM_COPY_KINDS.notebook.scheme ? await resolveCustomCopy(fileService, pathService, 'notebook', picked) : picked;
-	if (!notebook) {
-		return;
-	}
+/** Where a notebook's report or slides go, reports/NAME of the Pollis Cabinet, and what decides their style. */
+export interface IReportPlan {
+	/** reports/NAME, which may not be made yet. */
+	readonly folder: URI;
+	readonly tex: URI;
+	readonly pdf: URI;
+	/** The notebook's LaTeX template, whose own style the document has. */
+	readonly template: URI | undefined;
+	/** Whether the .tex is written already: writing it again refreshes its numbers and keeps its style and the user's edits. */
+	readonly written: boolean;
+}
+
+/** The plan of a notebook's report or slides in the Pollis Cabinet `workspace`, without making any folder. */
+export async function reportPlan(fileService: IFileService, pathService: IPathService, workspace: URI, notebook: URI, kind: IReportKind): Promise<IReportPlan> {
 	const name = basenameOrAuthority(notebook).replace(/\.ipynb$/, '');
-	const folder = joinPath(await pollisCabinetFolder(fileService, workspace, 'reports'), name);
-	await fileService.createFolder(folder);
+	const folder = joinPath(await pollisCabinetFolderPath(fileService, workspace, 'reports'), name);
 	const tex = joinPath(folder, `${kind.file}.tex`);
-	const pdf = joinPath(folder, `${kind.file}.pdf`);
-	const template = await findTemplate(fileService, pathService, notebook, kind);
-	// A draft's style and citation style; a template has its own, and a .tex already written keeps the one it names
-	let styles: { readonly style: string; readonly citations: string } | undefined;
-	if (!template && !await fileService.exists(tex)) {
-		styles = await pickStyles(quickInputService, storageService, kind === SLIDES ? localize('reports.pickSlidesStyle', "The style of the slides") : localize('reports.pickReportStyle', "The style of the report"));
-		if (!styles) {
-			return;
-		}
-	}
+	return {
+		folder,
+		tex,
+		pdf: joinPath(folder, `${kind.file}.pdf`),
+		template: await findTemplate(fileService, pathService, notebook, kind),
+		written: await fileService.exists(tex),
+	};
+}
 
-	// The first PDF opens the .tex beside the notebook and the PDF beside it; a failed run shows its errors in the REPL
-	const disposables = watchPdf(fileService, pdf, async () => {
+/** A style of PollisTeX and a citation style, by their ids. */
+export interface IReportStyles {
+	readonly style: string;
+	readonly citations: string;
+}
+
+/**
+ * Writes a notebook's report or slides in the Julia REPL, as `plan` says, in `styles` when it is a draft (a template
+ * has its own style, and a .tex already written keeps the one it names), then opens the .tex and the PDF beside it.
+ * `done` is called with true when the PDF is written, with false when none came in time; a failed run shows its
+ * errors in the REPL. False when the REPL could not take the code.
+ */
+export async function writeReport(editorService: IEditorService, fileService: IFileService, commandService: ICommandService, workspace: URI, notebook: URI, kind: IReportKind, plan: IReportPlan, styles: IReportStyles, done: (written: boolean) => void): Promise<boolean> {
+	await pollisCabinetFolder(fileService, workspace, 'reports');
+	await fileService.createFolder(plan.folder);
+	const draft = !plan.template && !await fileService.exists(plan.tex);
+
+	// The first PDF opens the .tex beside the notebook and the PDF beside it
+	const disposables = watchPdf(fileService, plan.pdf, async () => {
 		disposables.dispose();
-		await editorService.openEditor({ resource: tex, options: { pinned: true, preserveFocus: true } });
-		await showPdf(editorService, pdf);
+		done(true);
+		await editorService.openEditor({ resource: plan.tex, options: { pinned: true, preserveFocus: true } });
+		await showPdf(editorService, plan.pdf);
 	});
-	disposables.add(new RunOnceScheduler(() => disposables.dispose(), EXPORT_TIMEOUT)).schedule();
+	disposables.add(new RunOnceScheduler(() => {
+		disposables.dispose();
+		done(false);
+	}, EXPORT_TIMEOUT)).schedule();
 
-	const make = `PollisReports.make(${juliaPath(notebook)}, ${juliaPath(folder)}, :${kind.file}${template ? `; template = ${juliaPath(template)}` : ''}, library = ${juliaPath(FileAccess.asFileUri(LIBRARY))}${styles ? `, style = "${styles.style}", citations = "${styles.citations}"` : ''})`;
+	const make = `PollisReports.make(${juliaPath(notebook)}, ${juliaPath(plan.folder)}, :${kind.file}${plan.template ? `; template = ${juliaPath(plan.template)}` : ''}, library = ${juliaPath(FileAccess.asFileUri(LIBRARY))}${draft ? `, style = "${styles.style}", citations = "${styles.citations}"` : ''})`;
 	// A PollisReports included before the styles (with no front_matter) is included again
 	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) && isdefined(PollisReports, :front_matter) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
 	if (!await sendToJuliaRepl(code, commandService)) {
 		disposables.dispose();
+		return false;
 	}
+	return true;
 }
 
 /** A style of PollisTeX, or a citation style, as PollisTeX.styles() and PollisTeX.citations() list them. */
-interface IStyleChoice extends IQuickPickItem {
+export interface IStyleChoice extends IQuickPickItem {
 	readonly id: string;
 }
 
@@ -250,7 +260,7 @@ interface IStyleChoice extends IQuickPickItem {
  * The styles of PollisTeX, of its documents (\documentclass{pollis}) and of its slides ({pollisslides}) alike, so
  * that a deck can match its report.
  */
-const STYLES: readonly IStyleChoice[] = [
+export const STYLES: readonly IStyleChoice[] = [
 	{ id: 'pollis', label: localize('reports.stylePollis', "Pollis"), description: localize('reports.stylePollisDescription', "Source Sans Pro, titles in navy, amber accents") },
 	{ id: 'tufte', label: localize('reports.styleTufte', "Tufte"), description: localize('reports.styleTufteDescription', "TeX Gyre Pagella, titles in italics, a wide margin on the right, one dark red") },
 	{ id: 'classic', label: localize('reports.styleClassic', "Classic"), description: localize('reports.styleClassicDescription', "Latin Modern, as the classic LaTeX textbook, titles in bold") },
@@ -258,7 +268,7 @@ const STYLES: readonly IStyleChoice[] = [
 ];
 
 /** The citation styles of PollisTeX. */
-const CITATION_STYLES: readonly IStyleChoice[] = [
+export const CITATION_STYLES: readonly IStyleChoice[] = [
 	{ id: 'pollis', label: localize('reports.citationsPollis', "Pollis") },
 	{ id: 'econometrica', label: localize('reports.citationsEconometrica', "Econometrica") },
 	{ id: 'jf', label: localize('reports.citationsJf', "The Journal of Finance") },
@@ -269,8 +279,8 @@ const CITATION_STYLES: readonly IStyleChoice[] = [
 	{ id: 'ieee', label: localize('reports.citationsIeee', "IEEE, numbered") },
 ];
 
-const STYLE_KEY = 'pollis.reports.style';
-const CITATIONS_KEY = 'pollis.reports.citations';
+export const STYLE_KEY = 'pollis.reports.style';
+export const CITATIONS_KEY = 'pollis.reports.citations';
 const SLIDES_TEXT_KEY = 'pollis.reports.slidesText';
 
 /** The deck written before in `json`, if there is one: what the model shortened then is not sent to it again. */
@@ -432,7 +442,7 @@ async function polishReport(accessor: ServicesAccessor, resource?: URI): Promise
 
 	const tex = resource ?? editorFile(editorService, '.tex');
 	if (!tex || extname(tex) !== '.tex') {
-		notificationService.info(localize('reports.openTex', "Open the .tex file of a report or of slides (Export Notebook as LaTeX... or Make Slides from a Notebook... write one), then choose Polish with Agent... again."));
+		notificationService.info(localize('reports.openTex', "Open the .tex file of a report or of slides (Export Notebook as LaTeX or Make Slides from a Notebook, in Compose > Reports, write one), then choose Polish with Agent... again."));
 		return;
 	}
 	await textFileService.save(tex);
@@ -480,35 +490,8 @@ async function compileLatex(accessor: ServicesAccessor, resource?: URI): Promise
 	}
 }
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: EXPORT_NOTEBOOK_LATEX_COMMAND_ID,
-			title: localize2('reports.notebookLatex', "Export Notebook as LaTeX..."),
-			category: localize2('reports.category', "Reports"),
-			f1: true,
-		});
-	}
-	run(accessor: ServicesAccessor): Promise<void> {
-		return makeReport(accessor, REPORT);
-	}
-});
-
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: MAKE_NOTEBOOK_SLIDES_COMMAND_ID,
-			title: localize2('reports.notebookSlides', "Make Slides from a Notebook..."),
-			category: localize2('reports.category', "Reports"),
-			f1: true,
-		});
-	}
-	run(accessor: ServicesAccessor): Promise<void> {
-		return makeReport(accessor, SLIDES);
-	}
-});
-
-// The notebook's own toolbar: an Export button with its exports (a LaTeX report, Beamer slides, a notebook for Colab), where a notebook's user looks for them
+// The notebook's own toolbar: an Export button with its exports (a LaTeX report, Beamer slides, a notebook for Colab), where a notebook's user looks for them;
+// the first two open their pages (notebookReportsPage.ts) with the notebook chosen
 const NotebookExportMenu = new MenuId('pollisNotebookExport');
 MenuRegistry.appendMenuItem(MenuId.NotebookToolbar, {
 	submenu: NotebookExportMenu,
@@ -518,8 +501,8 @@ MenuRegistry.appendMenuItem(MenuId.NotebookToolbar, {
 	order: 0,
 	when: ContextKeyExpr.equals('notebookType', 'jupyter-notebook'),
 });
-MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: EXPORT_NOTEBOOK_LATEX_COMMAND_ID, title: localize('reports.exportReport', "LaTeX Report...") }, order: 1 });
-MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: MAKE_NOTEBOOK_SLIDES_COMMAND_ID, title: localize('reports.exportSlides', "Beamer Slides...") }, order: 2 });
+MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: EXPORT_NOTEBOOK_LATEX_COMMAND_ID, title: localize('reports.exportReport', "LaTeX Report") }, order: 1 });
+MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: MAKE_NOTEBOOK_SLIDES_COMMAND_ID, title: localize('reports.exportSlides', "Beamer Slides") }, order: 2 });
 MenuRegistry.appendMenuItem(NotebookExportMenu, { command: { id: EXPORT_COLAB_NOTEBOOK_COMMAND_ID, title: localize('reports.exportColab', "Colab Notebook...") }, order: 3 });
 
 registerAction2(class extends Action2 {

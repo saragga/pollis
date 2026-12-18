@@ -1,0 +1,26 @@
+# Make Slides from a Notebook Webview Configuration
+# A page in the Minimal style of the scaffold, not a panel: Powered by and Learn More. `pageCommand` is the command
+# that opens it (Compose > Reports > Make Slides from a Notebook, notebookReportsPage.ts). The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/notebookSlides.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Make Slides from a Notebook"
+viewType = "pollis.notebookSlides"
+pageCommand = "pollis.reports.notebookSlides"
+
+[[packages]]
+name = "PollisTeX.jl"
+github = "https://github.com/Trumpingtons/PollisTeX.jl"
+
+[[wikis]]
+name = "Factsheet"
+file = "notebookSlides/factsheet.md"
+bundled = true
+description = "What Make Slides from a Notebook writes, from which notebooks, where it goes, and what it needs"
+
+[[wikis]]
+name = "Overview"
+file = "notebookSlides/overview.md"
+bundled = true
+description = "How to make Beamer slides from a notebook, what each frame holds, and how to make them again after a change"

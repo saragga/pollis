@@ -41,6 +41,7 @@ import './pollisContent.js';
 import './pollisUpdate.js';
 import './pollisDataPackages.js';
 import './vignettesPage.js';
+import './notebookReportsPage.js';
 import './toolboxDocumentsPage.js';
 import './coursesAndGuides.js';
 import './userDocumentsPage.js';
@@ -52,7 +53,7 @@ import './modelProvidersPage.js';
 import './mcpServersPage.js';
 import { MCP_SERVERS_COMMAND_ID } from '../common/mcpServers.js';
 import { MODEL_ROUTING_COMMAND_ID } from './modelRouting.js';
-import { BROWSE_OPERATIONAL_WORKFLOWS_COMMAND_ID } from './operationalWorkflows.js';
+import { REPORT_WORKFLOWS_COMMAND_ID } from './reportWorkflows.js';
 import { EXPORT_NOTEBOOK_LATEX_COMMAND_ID, MAKE_NOTEBOOK_SLIDES_COMMAND_ID, POLISH_REPORT_COMMAND_ID } from './reports.js';
 // Practise a Topic and Write an Exercise: in the Command Palette only, the menus are now the Self-Study: Learn and Practise toolbox
 import './practice.js';
@@ -105,7 +106,7 @@ const WorkflowsMenu = new MenuId('menubarWorkflowsMenu');
 const BROWSE_WORKFLOWS_COMMAND_ID = 'pollis.workflows.browse';
 const EXTRACT_WORKFLOW_COMMAND_ID = 'pollis.workflows.extract';
 const COMBINE_WORKFLOWS_COMMAND_ID = 'pollis.workflows.combine';
-const CREATE_OPERATIONAL_WORKFLOW_COMMAND_ID = 'pollis.workflows.createOperational';
+const CREATE_REPORT_WORKFLOW_COMMAND_ID = 'pollis.reports.createWorkflow';
 const AUTOMATIONS_COMMAND_ID = 'pollis.workflows.automations';
 const ODS_COMMAND_ID = 'pollis.spreadsheets.ods';
 const GSHEETS_COMMAND_ID = 'pollis.spreadsheets.gsheets';
@@ -660,7 +661,6 @@ MenuRegistry.appendMenuItem(ReplicationMenu, {
 
 // A workflow is a flat set of procedures, each with its inputs, its outputs and what it runs: extracted from
 // a replication or a notebook, and combined with others, the independent ones run side by side. Not built yet.
-// Operational workflows do a job on the user's own work, such as a notebook made into a report (operationalWorkflows.ts)
 MenuRegistry.appendMenuItem(WorkflowsMenu, {
 	group: '1_build',
 	command: { id: BROWSE_WORKFLOWS_COMMAND_ID, title: localize('workflows.browse', "Browse Workflows..."), precondition: NOT_YET_AVAILABLE },
@@ -679,18 +679,6 @@ MenuRegistry.appendMenuItem(WorkflowsMenu, {
 	order: 3,
 });
 
-MenuRegistry.appendMenuItem(WorkflowsMenu, {
-	group: '2_operational',
-	command: { id: BROWSE_OPERATIONAL_WORKFLOWS_COMMAND_ID, title: localize('operationalWorkflows.browse', "Browse Operational Workflows...") },
-	order: 1,
-});
-
-MenuRegistry.appendMenuItem(WorkflowsMenu, {
-	group: '2_operational',
-	command: { id: CREATE_OPERATIONAL_WORKFLOW_COMMAND_ID, title: localize('operationalWorkflows.create', "Create Operational Workflow..."), precondition: NOT_YET_AVAILABLE },
-	order: 2,
-});
-// Not built yet
 
 // Agent sessions run on a schedule, as in the Automations page of VS Code's Agents window. Not in
 // Code - OSS 1.117.0: it comes with the rebase
@@ -938,15 +926,16 @@ MenuRegistry.appendMenuItem(ExcelLabMenu, {
 	order: 3,
 });  // PollisSpreadsheets.jl
 
-// Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or as slides, see reports.ts
+// Reports: a notebook (a workflow, a notebook tutorial or the user's own) as a LaTeX report or as slides, each on its
+// page (notebookReportsPage.ts), see reports.ts
 MenuRegistry.appendMenuItem(ReportsMenu, {
 	group: '1_notebook',
-	command: { id: EXPORT_NOTEBOOK_LATEX_COMMAND_ID, title: localize('reports.notebookLatex', "Export Notebook as LaTeX...") },
+	command: { id: EXPORT_NOTEBOOK_LATEX_COMMAND_ID, title: localize('reports.notebookLatex', "Export Notebook as LaTeX") },
 	order: 1,
 });
 MenuRegistry.appendMenuItem(ReportsMenu, {
 	group: '1_notebook',
-	command: { id: MAKE_NOTEBOOK_SLIDES_COMMAND_ID, title: localize('reports.notebookSlides', "Make Slides from a Notebook...") },
+	command: { id: MAKE_NOTEBOOK_SLIDES_COMMAND_ID, title: localize('reports.notebookSlides', "Make Slides from a Notebook") },
 	order: 2,
 });
 MenuRegistry.appendMenuItem(ReportsMenu, {
@@ -954,6 +943,20 @@ MenuRegistry.appendMenuItem(ReportsMenu, {
 	command: { id: POLISH_REPORT_COMMAND_ID, title: localize('reports.polish', "Polish with Agent...") },
 	order: 1,
 });
+
+// Report workflows do a job on the user's own work, such as a notebook made into a report (reportWorkflows.ts)
+MenuRegistry.appendMenuItem(ReportsMenu, {
+	group: '3_workflows',
+	command: { id: REPORT_WORKFLOWS_COMMAND_ID, title: localize('reportWorkflows.menu', "Report Workflows") },
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(ReportsMenu, {
+	group: '3_workflows',
+	command: { id: CREATE_REPORT_WORKFLOW_COMMAND_ID, title: localize('reportWorkflows.create', "Create Report Workflow..."), precondition: NOT_YET_AVAILABLE },
+	order: 2,
+});
+// Not built yet
 
 
 
