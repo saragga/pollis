@@ -26,6 +26,7 @@ The LaTeX sources of the documents in Help > Documentation. Pollis ships these s
 | `workflows/workflow_riemannian_geometry.tex` | `pollis-drilldown-riemannian-geometry.pdf` (Drill-down: Riemannian Geometry) |
 | `companions/riemann/riemann.tex` | `pollis-companion-riemann.pdf` (The Shape of Space: A Companion to Bernhard Riemann) |
 | `companions/cambridge1893/cambridge1893.tex` | `pollis-companion-cambridge1893.pdf` (The Number of the Muses: A Companion to the Cambridge Jubilee of 1893) |
+| `companions/nightingale/nightingale.tex` | `pollis-companion-nightingale.pdf` (The Song of the Nightingale: From Boccaccio to Shakespeare) |
 
 `fonts/` holds the fonts the documents load by file that Tectonic's TeX bundle does not have, each with its licence: `Junicode-Regular.otf` (Junicode 2.226, SIL Open Font License), for the characters of medieval manuscripts in the Automatic Transcription drill-down, loaded with `\newfontfamily\junicode{Junicode-Regular.otf}[Path={../fonts/}]`; and `PollisMedievalSupplement-Regular.otf` (SIL Open Font License), the characters of CATMuS Medieval's alphabet that Junicode lacks, built from Junicode's outlines. Pollis ships them with the sources. `fonts/source/pollis_medieval_supplement.py` builds the supplement with FontForge (`fontforge -lang=py -script docs/fonts/source/pollis_medieval_supplement.py`), both its `.otf` here and its `.woff2` for the Transcription page.
 
@@ -35,7 +36,7 @@ The LaTeX sources of the documents in Help > Documentation. Pollis ships these s
 
 ## Companions
 
-`companions/` holds the Companions of Help > Documentation > Companions: books on one subject of several topics, or on one episode, each idea followed from its sources to the present, with a Julia lab for each chapter. Each is in a folder of its own, `companions/<name>/`, set in `companion_style.tex`, with its labs, Jupyter notebooks, in `labs/`. The Shape of Space: A Companion to Bernhard Riemann has Chapters 1 to 7, an Appendix of sources and the labs of Chapters 2 to 7. The Number of the Muses: A Companion to the Cambridge Jubilee of 1893, on the two days of June 1893 when Cambridge made four composers Doctors of Music, has Chapters 1 to 6, an Appendix of sources and the labs of Chapters 1 to 6.
+`companions/` holds the Companions of Help > Documentation > Companions: books on one subject of several topics, or on one episode, each idea followed from its sources to the present, with a Julia lab for each chapter. Each is in a folder of its own, `companions/<name>/`, set in `companion_style.tex`, with its labs, Jupyter notebooks, in `labs/`. The Shape of Space: A Companion to Bernhard Riemann has Chapters 1 to 7, an Appendix of sources and the labs of Chapters 2 to 7. The Number of the Muses: A Companion to the Cambridge Jubilee of 1893, on the two days of June 1893 when Cambridge made four composers Doctors of Music, has Chapters 1 to 6, an Appendix of sources and the labs of Chapters 1 to 6. The Song of the Nightingale: From Boccaccio to Shakespeare, on the nightingale's song as the lovers' alibi in Boccaccio's Decameron V.4 and as the sign of their parting in Romeo and Juliet 3.5, has its Introduction, the outline of its eight chapters and the alba, the dawn song, in Chapters 2 and 7.
 
 ## Package vignettes
 
