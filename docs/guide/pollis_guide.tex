@@ -956,8 +956,7 @@ replication, it runs on your own data; combined with others, its independent pro
 
 \vspace{6pt}
 \begin{note}{Not available yet}
-\ui{Extract a Workflow...}, in a replication's last step, and \ui{Browse Workflows...}, \ui{Extract a
-Workflow...} and \ui{Combine Workflows...} in \ui{Compose > Workflows}.
+\ui{Extract a Workflow...}, in a replication's last step.
 \end{note}
 
 \vfill
@@ -1073,9 +1072,7 @@ Add from Article and the three \ui{with Agent} buttons run your coding agent, on
 \end{trouble}
 
 \begin{note}{Not available yet}
-\ui{Browse Workflows...}, \ui{Extract a Workflow...}, \ui{Combine Workflows...} and \ui{Automations...}, in
-\ui{Compose > Workflows}, and \ui{Create Report Workflow...}, in \ui{Compose > Reports}, are in the menu but not
-built yet, nor is \ui{Extract a Workflow...} in a replication's \ui{Record and Share}.
+\ui{Create Report Workflow...}, in \ui{Compose > Reports}, is in the menu but not built yet, nor is \ui{Extract a Workflow...} in a replication's \ui{Record and Share}.
 \end{note}
 
 \seealso{Reports, \pg{Reports}.\quad Article Methods, \pg{Article Methods}.\quad Data and Databases, \pg{Data and Databases}.\quad Orchestration, \pg{Orchestration}.}
@@ -1369,8 +1366,9 @@ folder as \texttt{ENV["POLLIS\_WORKSPACE"]}, and the panels' code names a file i
     a Notebook} for slides. Each opens a page with the notebook of the editor on its \ui{Notebook} line;
     \ui{Choose...} picks another, starting in \texttt{\textasciitilde/.pollis/workflows}. The notebook's own
     toolbar opens the same two pages from its \ui{Export} button: \ui{LaTeX Report} and \ui{Beamer Slides}.
-  \item Choose the \ui{Style} of the document (Pollis, Tufte, Classic or Discreet) and the \ui{Citation Style},
-    then click \ui{Export} or \ui{Make Slides}. Pollis remembers both, the same for reports and slides. A workflow
+  \item Choose the \ui{Style} of the document (Pollis, Tufte, Classic or Discreet) and the \ui{Citation Style}
+    on their cards: each Style card shows the top of the first page of PollisTeX's example document in that style (a frame
+    of its example slides, for slides), and each Citation Style card the same citation and references; the magnifying glass on a card shows it larger. Then click \ui{Export} or \ui{Make Slides}. Pollis remembers both, the same for reports and slides. A workflow
     with a LaTeX template has its own, and so has a \texttt{.tex} written before, which an export keeps.
   \item The Julia REPL installs PollisTeX if it is missing, runs the notebook's code cells in order and
     compiles the document.

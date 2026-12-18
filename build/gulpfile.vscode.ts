@@ -129,6 +129,8 @@ const vscodeResourceIncludes = [
 	'out-build/vs/workbench/contrib/explore/browser/media/famousDocuments/*.jpg',
 	'out-build/vs/workbench/contrib/compose/browser/media/correctness/**/*.{ipynb,jl,dat}',
 	'out-build/vs/workbench/contrib/compose/browser/media/reports/*.{md,jl}',
+	// The pictures of the cards of Style and Citation Style of Export Notebook as LaTeX and Make Slides from a Notebook
+	'out-build/vs/workbench/contrib/compose/browser/media/reports/styles/*.png',
 	'out-build/vs/workbench/contrib/compose/browser/media/practice/**/*.{toml,jl}',
 	'out-build/vs/workbench/contrib/compose/browser/media/games/**/*.{jl,toml,md}',
 	// The reviewed test set of Evaluate Models

@@ -102,12 +102,7 @@ const LocalModelsMenu = new MenuId('menubarAMRSubmenu');
 const KnowledgeMenu = new MenuId('menubarKnowledgeMenu');
 const ReportsMenu = new MenuId('menubarReportsMenu');
 const ReplicationMenu = new MenuId('menubarReplicationMenu');
-const WorkflowsMenu = new MenuId('menubarWorkflowsMenu');
-const BROWSE_WORKFLOWS_COMMAND_ID = 'pollis.workflows.browse';
-const EXTRACT_WORKFLOW_COMMAND_ID = 'pollis.workflows.extract';
-const COMBINE_WORKFLOWS_COMMAND_ID = 'pollis.workflows.combine';
 const CREATE_REPORT_WORKFLOW_COMMAND_ID = 'pollis.reports.createWorkflow';
-const AUTOMATIONS_COMMAND_ID = 'pollis.workflows.automations';
 const ODS_COMMAND_ID = 'pollis.spreadsheets.ods';
 const GSHEETS_COMMAND_ID = 'pollis.spreadsheets.gsheets';
 const CorrectnessMenu = new MenuId('menubarCorrectnessMenu');
@@ -281,13 +276,6 @@ MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
 	submenu: ReportsMenu,
 	title: localize('pollisReports.menu', "Reports"),
 	order: 4,
-});
-
-MenuRegistry.appendMenuItem(MenuId.MenubarComposeMenu, {
-	group: '2_compose',
-	submenu: WorkflowsMenu,
-	title: localize('pollisWorkflows.menu', 'Workflows'),
-	order: 6,
 });
 
 
@@ -654,41 +642,6 @@ MenuRegistry.appendMenuItem(ReplicationMenu, {
 	command: { id: BROWSE_METHODS_COMMAND_ID, title: localize('newMethods.library', "Browse Article Methods...") },
 	order: 2,
 });
-
-// ==============================================================
-// SUBMENU: Workflows
-// ==============================================================
-
-// A workflow is a flat set of procedures, each with its inputs, its outputs and what it runs: extracted from
-// a replication or a notebook, and combined with others, the independent ones run side by side. Not built yet.
-MenuRegistry.appendMenuItem(WorkflowsMenu, {
-	group: '1_build',
-	command: { id: BROWSE_WORKFLOWS_COMMAND_ID, title: localize('workflows.browse', "Browse Workflows..."), precondition: NOT_YET_AVAILABLE },
-	order: 1,
-});
-
-MenuRegistry.appendMenuItem(WorkflowsMenu, {
-	group: '1_build',
-	command: { id: EXTRACT_WORKFLOW_COMMAND_ID, title: localize('workflows.extract', "Extract a Workflow..."), precondition: NOT_YET_AVAILABLE },
-	order: 2,
-});
-
-MenuRegistry.appendMenuItem(WorkflowsMenu, {
-	group: '1_build',
-	command: { id: COMBINE_WORKFLOWS_COMMAND_ID, title: localize('workflows.combine', "Combine Workflows..."), precondition: NOT_YET_AVAILABLE },
-	order: 3,
-});
-
-
-// Agent sessions run on a schedule, as in the Automations page of VS Code's Agents window. Not in
-// Code - OSS 1.117.0: it comes with the rebase
-MenuRegistry.appendMenuItem(WorkflowsMenu, {
-	group: '3_automations',
-	command: { id: AUTOMATIONS_COMMAND_ID, title: localize('workflows.automations', "Automations..."), precondition: NOT_YET_AVAILABLE },
-	order: 1,
-});
-
-
 
 // ==============================================================
 // SUBMENU: Correctness Tests, in two groups: against known values (Published Benchmarks, Compare with Saved Results) and against properties (Check a Property, Check a Convergence Order)
