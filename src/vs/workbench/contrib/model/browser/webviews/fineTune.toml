@@ -112,17 +112,47 @@ intro = "The pages the model learns from: page images with a transcription made 
 [[steps.substeps]]
 id = "pages"
 title = "Transcribed Pages"
-intro = "A folder of ALTO or PAGE files, or one of them, each beside or one folder below its page image. Left empty, the example: seven pages of Leipzig, Universitätsbibliothek, Ms 758, transcribed by the CREMMA project. The run keeps its files in the folder `fine-tuning` beside the pages."
+intro = "ALTO or PAGE files, each beside or one folder below its page image, or the proofread pages of a book on a Wikisource, each scan's lines given their part of the page's text. Left empty, the example: seven pages of Leipzig, Universitätsbibliothek, Ms 758, transcribed by the CREMMA project. The run keeps its files in the folder `fine-tuning` beside the pages."
 code = '''
-pages_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
-{{?pages=@default}}example_document(:leipzig_ms758, dirname(pages_path));  # the example's pages and their transcription, downloaded the first time
-# The page files, and the folder fine-tuning beside them, where this run keeps its files
-page_xml, run_folder = line_pages(pages_path);
+{{?source=files}}pages_path = expanduser(raw"{{pages}}");  # a folder of ALTO or PAGE files, or one of them
+{{?source=files}}{{?pages=@default}}example_document(:leipzig_ms758, dirname(pages_path));  # the example's pages and their transcription, downloaded the first time
+{{?source=files}}# The page files, and the folder fine-tuning beside them, where this run keeps its files
+{{?source=files}}page_xml, run_folder = line_pages(pages_path);
+{{?source=wikisource}}# The book's pages proofread on the Wikisource, in its order, each at its latest revision
+{{?source=wikisource}}{{?proofreading=proofread}}book_pages = proofread_pages(raw"{{wikisourceHost}}", raw"{{wikisourceIndex}}"; levels = 3:4);  # proofread or validated
+{{?source=wikisource}}{{?proofreading=validated}}book_pages = proofread_pages(raw"{{wikisourceHost}}", raw"{{wikisourceIndex}}"; levels = 4:4);  # validated
+{{?source=wikisource}}pages_wanted = raw"{{wikisourcePages}}";  # pages of the scanned file, as 30-39, or all
+{{?source=wikisource}}pages_wanted == "all" || (bounds = parse.(Int, split(pages_wanted, '-')); filter!(p -> first(bounds) <= p.number <= last(bounds), book_pages));
+{{?source=wikisource}}isempty(book_pages) && error("No page of $pages_wanted of the book is proofread: choose other pages, or Proofread or Validated")
+{{?source=wikisource}}{{?aligner=catmusPrint}}reading_model = load_model(model_path(:catmus_print_large));  # reads each line, to cut the page's text into its lines
+{{?source=wikisource}}{{?aligner=catmus}}reading_model = load_model(model_path(:catmus_medieval));  # reads each line, to cut the page's text into its lines
+{{?source=wikisource}}{{?aligner=ppocr}}reading_model = load_model(model_path(:ppocr_medium));  # reads each line, to cut the page's text into its lines
+{{?source=wikisource}}wikisource_folder = expanduser(raw"{{wikisourceFolder}}");
+{{?source=wikisource}}# Each scan downloaded, its lines found and given their part of the page's text, in an ALTO file beside it; wikisource.toml records each page's revision
+{{?source=wikisource}}page_xml = align_wikisource(load_segmenter(:default_segmentation), reading_model, book_pages, wikisource_folder);
+{{?source=wikisource}}run_folder = mkpath(joinpath(wikisource_folder, "fine-tuning"));  # where this run keeps its files
 '''
+
+[[steps.substeps.inputs]]
+id = "source"
+label = "Pages"
+kind = "radio"
+tooltip = "ALTO or PAGE Files: pages transcribed by hand, on this computer. Wikisource: the proofread pages of a book on a Wikisource, their scans downloaded and each line given its part of the page's text, as Seshat.jl's align_wikisource does; a line whose part differs from the reading of the model for the alignment by more than 15% of its characters, or that the text does not have, as a running head, is left out."
+default = "files"
+
+[[steps.substeps.inputs.options]]
+value = "files"
+label = "ALTO or PAGE Files"
+
+[[steps.substeps.inputs.options]]
+value = "wikisource"
+label = "Wikisource"
 
 [[steps.substeps.inputs]]
 id = "pages"
 label = "Transcribed Pages"
+when = "source=files"
+newRow = true
 tooltip = "ALTO or PAGE files, each giving the lines of a page and their text, in a folder, or one file. The image of each page is found beside its file, or in the folder above. Left empty, the example: seven pages of Leipzig, Ms 758, transcribed by the CREMMA project."
 default = "leipzig_ms758/ground_truth"
 defaultFolder = "data/examples"
@@ -134,6 +164,75 @@ fileTypes = ["xml"]
 folders = true
 chooseFolderLabel = "Choose a Folder..."
 
+[[steps.substeps.inputs]]
+id = "wikisourceHost"
+label = "Wikisource"
+tooltip = "The Wikisource of the book's language, by its address: en.wikisource.org, fr.wikisource.org, de.wikisource.org, la.wikisource.org, and so on."
+default = "en.wikisource.org"
+when = "source=wikisource"
+newRow = true
+
+[[steps.substeps.inputs]]
+id = "wikisourceIndex"
+label = "Index"
+tooltip = "The title of the book's index page on the Wikisource, which lists its pages: it begins Index:, or Livre: on the French Wikisource. Left empty, the example: Mary Shelley's Frankenstein, in its revised edition of 1831."
+default = "Index:Frankenstein, or the Modern Prometheus (Revised Edition, 1831).djvu"
+when = "source=wikisource"
+
+[[steps.substeps.inputs]]
+id = "wikisourcePages"
+label = "Pages of the Scan"
+tooltip = "The pages of the scanned file, as 30-39, or one page, as 30, or all: those proofread among them are taken. Each takes some seconds to download, find its lines and read them."
+default = "30-39"
+when = "source=wikisource"
+
+[[steps.substeps.inputs]]
+id = "proofreading"
+label = "Proofreading"
+kind = "radio"
+tooltip = "Proofread or Validated: the pages one editor has proofread, and those a second has validated. Validated: those alone."
+default = "proofread"
+when = "source=wikisource"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "proofread"
+label = "Proofread or Validated"
+
+[[steps.substeps.inputs.options]]
+value = "validated"
+label = "Validated"
+
+[[steps.substeps.inputs]]
+id = "aligner"
+label = "Model for the Alignment"
+kind = "radio"
+tooltip = "The model that reads each line, so that the page's text can be cut into its lines: CATMuS-Print [Large] for printed books, the Default Recognition Model for medieval manuscripts, PP-OCRv6 [Medium] for the 44 languages it reads. It need not be the base model of Step 2.1."
+default = "catmusPrint"
+when = "source=wikisource"
+newRow = true
+
+[[steps.substeps.inputs.options]]
+value = "catmusPrint"
+label = "CATMuS-Print [Large]"
+
+[[steps.substeps.inputs.options]]
+value = "catmus"
+label = "Default Recognition Model"
+
+[[steps.substeps.inputs.options]]
+value = "ppocr"
+label = "PP-OCRv6 [Medium]"
+
+[[steps.substeps.inputs]]
+id = "wikisourceFolder"
+label = "Folder"
+tooltip = "Where the scans, their ALTO files and wikisource.toml, the record of each page's revision, are written, and the run's files in fine-tuning within it: data/manuscripts/wikisource of the open Pollis Cabinet, otherwise in Pollis's own folder. A folder for each book keeps their pages and runs apart."
+default = "~/.pollis/data/manuscripts/wikisource"
+folder = "data/manuscripts/wikisource"
+when = "source=wikisource"
+newRow = true
+
 [[steps.substeps]]
 id = "split"
 title = "Training, Validation and Held-Out Lines"
@@ -141,11 +240,13 @@ intro = "The transcribed lines of the pages, drawn at random or chosen by hand. 
 code = '''
 # Each line a pair of its page file and its number on the page, among the lines with a transcription; the sets written to lines.json in run_folder and printed
 {{?splitBy=random}}drawn_lines = draw_lines(page_xml; validation = {{validationShare}} / 100, held_out = {{heldOutShare}} / 100, seed = {{seed}}, output = run_folder);
-{{?splitBy=hand}}{{?validationLines=@default}}{{?pages=@default}}validation_entries = "UBL_Ms758_230r";
-{{?splitBy=hand}}{{?validationLines=@default}}{{?pages!=@default}}error("Chosen by Hand: name the validation pages or lines under Validation")
+{{?splitBy=hand}}{{?validationLines=@default}}{{?source=files}}{{?pages=@default}}validation_entries = "UBL_Ms758_230r";
+{{?splitBy=hand}}{{?validationLines=@default}}{{?source=files}}{{?pages!=@default}}error("Chosen by Hand: name the validation pages or lines under Validation")
+{{?splitBy=hand}}{{?validationLines=@default}}{{?source=wikisource}}error("Chosen by Hand: name the validation pages or lines under Validation")
 {{?splitBy=hand}}{{?validationLines!=@default}}validation_entries = raw"{{validationLines}}";
-{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages=@default}}held_out_entries = "UBL_Ms758_230v, UBL_Ms758_231r";
-{{?splitBy=hand}}{{?heldOutLines=@default}}{{?pages!=@default}}held_out_entries = "";
+{{?splitBy=hand}}{{?heldOutLines=@default}}{{?source=files}}{{?pages=@default}}held_out_entries = "UBL_Ms758_230v, UBL_Ms758_231r";
+{{?splitBy=hand}}{{?heldOutLines=@default}}{{?source=files}}{{?pages!=@default}}held_out_entries = "";
+{{?splitBy=hand}}{{?heldOutLines=@default}}{{?source=wikisource}}held_out_entries = "";
 {{?splitBy=hand}}{{?heldOutLines!=@default}}held_out_entries = raw"{{heldOutLines}}";
 {{?splitBy=hand}}{{?trainingLines=@default}}training_entries = nothing;  # the lines in no other set
 {{?splitBy=hand}}{{?trainingLines!=@default}}training_entries = raw"{{trainingLines}}";
@@ -330,7 +431,15 @@ write_model_summary(joinpath(run_folder, "base.weights.json"), base_model; name 
 [[steps.substeps.views]]
 kind = "weights"
 title = "Model Metadata"
+when = "source=files"
 file = "{{pages:dir}}/fine-tuning/base.weights.json"
+empty = "The base model's row shows here once this step has run."
+
+[[steps.substeps.views]]
+kind = "weights"
+title = "Model Metadata"
+when = "source=wikisource"
+file = "{{wikisourceFolder}}/fine-tuning/base.weights.json"
 empty = "The base model's row shows here once this step has run."
 
 [[steps.substeps]]
@@ -705,7 +814,14 @@ show_training(run_folder)  # the last lines the training has printed, and whethe
 
 [[steps.substeps.views]]
 kind = "training"
+when = "source=files"
 file = "{{pages:dir}}/fine-tuning/progress.json"
+empty = "The epochs show here once the first has ended."
+
+[[steps.substeps.views]]
+kind = "training"
+when = "source=wikisource"
+file = "{{wikisourceFolder}}/fine-tuning/progress.json"
 empty = "The epochs show here once the first has ended."
 
 [[steps.substeps]]
@@ -737,7 +853,14 @@ compare_recognition_models(base_model, tuned_model, drawn_lines.held_out; names 
 
 [[steps.views]]
 kind = "systems"
+when = "source=files"
 file = "{{pages:dir}}/fine-tuning/test.systems.json"
+empty = "The error rates show here once this step has run."
+
+[[steps.views]]
+kind = "systems"
+when = "source=wikisource"
+file = "{{wikisourceFolder}}/fine-tuning/test.systems.json"
 empty = "The error rates show here once this step has run."
 
 [[steps]]
@@ -795,5 +918,13 @@ default = "~/.pollis/models/atr"
 [[steps.views]]
 kind = "weights"
 title = "Model Metadata"
+when = "source=files"
 file = "{{pages:dir}}/fine-tuning/tuned.weights.json"
+empty = "The model's row shows here once this step has run."
+
+[[steps.views]]
+kind = "weights"
+title = "Model Metadata"
+when = "source=wikisource"
+file = "{{wikisourceFolder}}/fine-tuning/tuned.weights.json"
 empty = "The model's row shows here once this step has run."

@@ -20,7 +20,8 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 | File | Written by | Content |
 |---|---|---|
 | **Transcribed pages** (`.xml`), or a folder of them | Read by Step 1.1 | ALTO or PAGE files, each giving the lines of a page with their outlines and text; the page image beside the file or in the folder above |
-| **Folder** `fine-tuning` | Step 1.1 | Beside the transcribed pages: the files of the run below |
+| **Wikisource pages** | Step 1.1, with Pages set to Wikisource | In the Folder of Step 1.1: each page's scan, its ALTO file, and `wikisource.toml`, the record of each page's wiki, title, revision, level of proofreading and scanned file, and of the lines kept and left out |
+| **Folder** `fine-tuning` | Step 1.1 | Beside the transcribed pages, or in the Folder of the Wikisource pages: the files of the run below |
 | `base.weights.json` | Step 2.2 | The base model's tensors and its row of the table of models |
 | `lines.json` | Step 1.2 | The seed (none for lines chosen by hand), and each line of the sets: its page, its number on the page and its set (training, validation or held out) |
 | `training.jls` | Step 4.1 | The base model's file, the training and validation lines and the settings, for the training process |
@@ -36,12 +37,18 @@ Fine-Tune a Recognition Model trains recognition models with `Seshat.jl`, a Juli
 
 Left empty, Transcribed Pages takes the example: seven pages, folios 228r to 231r, of Leipzig, Universitätsbibliothek, Ms 758, Latin sermons of the 14th century, with their transcription made in eScriptorium by the CREMMA project, from the CREMMA Medieval LAT corpus (CC BY 4.0). The images and the transcription are downloaded to `data/examples/leipzig_ms758` of the Pollis Cabinet the first time, as for the Transcribe a Document panel. Step 1.2 draws the lines of the seven pages together, or, with Chosen by Hand and the boxes left empty, sets folio 230r for validation and folios 230v and 231r apart for the test.
 
+## The Wikisource Example of Fine-Tune a Recognition Model
+
+With Pages set to Wikisource and the boxes left empty, Step 1.1 takes pages 30 to 39 of the scan of Mary Shelley's *Frankenstein, or the Modern Prometheus*, in its revised edition of 1831, on the English Wikisource, those proofread or validated, aligned with CATMuS-Print [Large], into `data/manuscripts/wikisource` of the Pollis Cabinet.
+
 ## Key Functions of Seshat.jl in Fine-Tune a Recognition Model
 
 | Function | Task |
 |---|---|
 | `example_document(:leipzig_ms758, folder)` | The example's pages and transcription, downloaded the first time |
 | `line_pages(path)` | The ALTO or PAGE files of a folder, in page order, and the folder `fine-tuning` beside them, for Step 1.1 |
+| `proofread_pages(host, index; levels)` | The pages of a book on a Wikisource, in the book's order, those of the levels of proofreading given, each with its revision, text and scan, for Step 1.1 |
+| `align_wikisource(segmenter, model, pages, folder)` | Each page's scan downloaded, its lines found and given their part of the page's text, in ALTO files, with `wikisource.toml`, for Step 1.1 |
 | `draw_lines(pages; validation, held_out, seed, output)`, `choose_lines(pages; validation, held_out, training, output)` | The transcribed lines drawn at random or chosen by hand, the names as typed, each set written to `lines.json`, for Step 1.2 |
 | `model_path(name)`, `load_base_recogniser(path; name)` | The file of a published model, downloaded the first time, and the recognition model read from a file, any other kind of model refused, for Step 2.1 |
 | `write_model_summary(path, model; name, source)` | A model's tensors and its row of the table of models, for Steps 2.2 and 6 |
