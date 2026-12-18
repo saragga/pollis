@@ -247,11 +247,11 @@ id = "run"
 part = "Run"
 title = "Run the Cases"
 runFirst = false
-intro = "Runs each case ticked in a Julia process of its own, on the threads given, so that its peak memory and its time to the first result are its own, and adds a row for it to `results.csv`. A case that fails is named at the end and the others still run."
+intro = "Runs each case ticked in a Julia process of its own, on the threads and the device given, so that its peak memory and its time to the first result are its own, and adds a row for it to `results.csv`. A case that fails is named at the end and the others still run."
 code = '''
 profiling_results = mkpath(expanduser(raw"{{resultsFolder}}"));
 run(addenv(`$(Base.julia_cmd()) --startup-file=no --project=$profiling_folder --threads={{threads}} $(joinpath(profiling_folder, "run.jl")) $profiling_cases`,
-	"SESHAT_BENCHMARK_DATA" => profiling_data, "SESHAT_BENCHMARK_RESULTS" => profiling_results));
+	"SESHAT_BENCHMARK_DATA" => profiling_data, "SESHAT_BENCHMARK_RESULTS" => profiling_results, "SESHAT_BENCHMARK_DEVICE" => "{{device}}"));
 '''
 
 [[steps.inputs]]
@@ -259,6 +259,41 @@ id = "threads"
 label = "Threads"
 tooltip = "The Julia threads of each case: auto, as many as the computer's cores, or a number, to measure fewer."
 default = "auto"
+
+[[steps.inputs]]
+id = "device"
+label = "Device"
+kind = "select"
+tooltip = "The device each case reads and trains on: the CPU, or a GPU or Reactant's XLA through its Julia package, installed in Julia's default environment (CUDA.jl, AMDGPU.jl, oneAPI.jl, Metal.jl, OpenCL.jl or Reactant.jl). A case whose models Seshat.jl reads or trains only on the CPU stops with an error that says so and is named at the end."
+default = "cpu"
+
+[[steps.inputs.options]]
+value = "cpu"
+label = "CPU"
+
+[[steps.inputs.options]]
+value = "cuda"
+label = "NVIDIA GPU (CUDA.jl)"
+
+[[steps.inputs.options]]
+value = "rocm"
+label = "AMD GPU (AMDGPU.jl)"
+
+[[steps.inputs.options]]
+value = "oneapi"
+label = "Intel GPU (oneAPI.jl)"
+
+[[steps.inputs.options]]
+value = "metal"
+label = "Apple GPU (Metal.jl)"
+
+[[steps.inputs.options]]
+value = "opencl"
+label = "OpenCL Device (OpenCL.jl)"
+
+[[steps.inputs.options]]
+value = "reactant"
+label = "XLA (Reactant.jl)"
 
 [[steps.inputs]]
 id = "resultsFolder"
