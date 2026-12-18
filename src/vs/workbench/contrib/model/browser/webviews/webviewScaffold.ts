@@ -1142,7 +1142,8 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.julia-env-label { margin: 0; padding: 0; border: none; background: none; font: inherit; white-space: nowrap; color: var(--vscode-descriptionForeground); cursor: pointer; }
 		.julia-env-label:hover, .julia-env-label.on { color: var(--vscode-foreground); }
 		/* A link for the whole panel after the switch, with its icon; at the start of the line when the panel has no switch */
-		.panel-line-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 28px; }
+		.panel-line-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 28px; padding: 0; font: inherit; color: var(--vscode-textLink-foreground); background: none; border: none; cursor: pointer; }
+		.panel-line-link:hover { text-decoration: underline; }
 		.panel-line-link svg { width: 14px; height: 14px; flex-shrink: 0; }
 		#julia-environment-choices:empty ~ .panel-line-link { margin-left: 0; }
 		#julia-environment-choices ~ .panel-line-link + .panel-line-link { margin-left: 20px; }
