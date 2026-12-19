@@ -201,44 +201,54 @@ type IndexAnswer = { passages?: number; embedded?: number; error?: string; log?:
 /** The index processes this window has started, which are never stopped as left behind. */
 const g_indexProcesses = new Set<number>()
 
+/** Whether the process `pid` is running. */
+function isRunning(pid: number): boolean {
+    try {
+        process.kill(pid, 0)
+        return true
+    } catch {
+        return false
+    }
+}
+
 /**
  * Stops the index run that `pidFile` names when it was left behind: still running, though the window that started it
  * is gone (a Pollis that quit, or extensions restarted while it ran), as it holds the files of the index and stops any
- * new run from opening them. Only a process of this boot, of ask_index.jl where the system can say, is stopped.
+ * new run from opening them. Only a process of this boot, of ask_index.jl where the system can say, is stopped. A run
+ * of another window still open, whose extension host is running, is left to finish: answers true then, as the index is
+ * being brought up to date already.
  */
-async function stopLeftBehind(pidFile: string): Promise<void> {
+async function stopLeftBehind(pidFile: string): Promise<boolean> {
     let pid: number
+    let host: number | undefined
     try {
-        const written = JSON.parse(await fs.promises.readFile(pidFile, 'utf8')) as { pid: unknown; started: unknown }
+        const written = JSON.parse(await fs.promises.readFile(pidFile, 'utf8')) as { pid: unknown; host: unknown; started: unknown }
         if (typeof written.pid !== 'number' || typeof written.started !== 'number' || written.started < Date.now() - os.uptime() * 1000) {
-            return
-        }
-        pid = written.pid
-    } catch {
-        return
-    }
-    const alive = () => {
-        try {
-            process.kill(pid, 0)
-            return true
-        } catch {
             return false
         }
+        pid = written.pid
+        host = typeof written.host === 'number' ? written.host : undefined
+    } catch {
+        return false
     }
+    const alive = () => isRunning(pid)
     if (g_indexProcesses.has(pid) || !alive()) {
-        return
+        return false
     }
     if (process.platform !== 'win32') {
         const command = await new Promise<string>((resolve) => child_process.execFile('ps', ['-o', 'command=', '-p', String(pid)], (error, stdout) => resolve(error ? '' : stdout)))
         if (!command.includes('ask_index.jl')) {
-            return
+            return false
         }
+    }
+    if (host !== undefined && host !== process.pid && isRunning(host)) {
+        return true
     }
     console.warn(`[pollis] stopping the index run ${pid} left behind by an earlier window`)
     try {
         process.kill(pid)
     } catch {
-        return
+        return false
     }
     // A run stuck in the database may not quit when asked
     for (let i = 0; i < 50 && alive(); i++) {
@@ -251,13 +261,15 @@ async function stopLeftBehind(pidFile: string): Promise<void> {
             // It has quit
         }
     }
+    return false
 }
 
 /**
  * Runs ask_index.jl in a hidden process of low priority, with the status bar's item `title`, when there is one, and
  * `onProgress` told how far it has come; the embedding server started when it asks for it. What the script writes on
  * stderr goes to a log beside the index, ~/.pollis/documents/index.log for PollisDocuments, NAME.log for a collection,
- * and a script that quits without publishing or saying why answers the error "failed".
+ * and a script that quits without publishing or saying why answers the error "failed". While another window open
+ * brings the same index up to date, nothing is run, and the answer is the error "busy".
  */
 async function runIndex(
     context: vscode.ExtensionContext,
@@ -273,7 +285,9 @@ async function runIndex(
     const collection = args.database ? [args.database, String(args.words ?? 250)] : []
     // The process of the run, beside its log, so that a run left behind by an earlier window can be stopped
     const pidFile = log.replace(/\.log$/, '.pid')
-    await stopLeftBehind(pidFile)
+    if (await stopLeftBehind(pidFile)) {
+        return { ...answer, error: 'busy' }
+    }
     let logFile: number | undefined
     try {
         await fs.promises.mkdir(path.dirname(log), { recursive: true })
@@ -303,7 +317,8 @@ async function runIndex(
     const pid = julia.pid
     if (pid !== undefined) {
         g_indexProcesses.add(pid)
-        fs.promises.writeFile(pidFile, JSON.stringify({ pid, started: Date.now() })).catch(() => undefined)
+        // With the extension host that started it, so that another window can tell whether its window is still open
+        fs.promises.writeFile(pidFile, JSON.stringify({ pid, host: process.pid, started: Date.now() })).catch(() => undefined)
         julia.on('close', () => {
             g_indexProcesses.delete(pid)
             fs.promises.readFile(pidFile, 'utf8').then(
