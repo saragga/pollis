@@ -1,5 +1,5 @@
 # Parse a Document Webview Configuration
-# A Time Arrow panel of Explore > Transcription, beside Transcribe a Document, in five steps: the pages, the layout
+# A Time Arrow panel of Explore > Automatic Text Transcription, beside Transcribe a Document, in five steps: the pages, the layout
 # phase (PP-DocLayoutV4 with PaddleOCR-VL-1.8's settings, its weights, metadata, checks and regions), the recognition
 # model (PaddleOCR-VL-1.8, its weights, metadata and checks), the regions read whole, as PaddleX 3.8 reads them, and
 # the document saved as Markdown, plain text and tables. `pageCommand` is the command that opens it. The build script

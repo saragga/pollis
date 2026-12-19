@@ -40,7 +40,7 @@ import { IZenodoSearch, KRAKEN_MODELS_COMMUNITY, ZENODO_REPOSITORY_COMMAND_ID } 
 import { atrModelCards } from './atrModelCards.js';
 import { scriptFamilies, scriptsOverview, scriptsOverviewRows } from './atrScripts.js';
 
-// Scripts and ATR Models, from Explore > Transcription > Browse Scripts and ATR Models... (explore.contribution.ts), in the Catalogue style of
+// Text Recognition Models by Script Type, from Explore > Automatic Text Transcription > Browse Text Recognition Models by Script Type... (explore.contribution.ts), in the Catalogue style of
 // the scaffold (scaffoldCatalogue.ts): the models of automatic text recognition on this computer, segmentation models,
 // which find the lines of a page, and recognition models, which read them. A row for each model the Transcribe a Document panel
 // loaded or Zenodo Repository downloaded, which PollisATR keeps (the command ATR_MODELS_COMMAND_ID); and for each of
@@ -54,7 +54,7 @@ import { scriptFamilies, scriptsOverview, scriptsOverviewRows } from './atrScrip
 // VGSL specification and kind, near its start. The link of
 // the introduction opens Zenodo Repository on Kraken's community of models.
 
-/** The command that opens the page, from Explore > Transcription > Browse Scripts and ATR Models... */
+/** The command that opens the page, from Explore > Automatic Text Transcription > Browse Text Recognition Models by Script Type... */
 export const ATR_MODELS_PAGE_COMMAND_ID = 'pollis.transcription.atrModels';
 
 /**
@@ -902,7 +902,7 @@ function knownModels(): IKnownModel[] {
 				characterHint: localize('atrModels.ppocrv5GreekCharacters', "The letters of monotonic Greek, without breathings or the accents of polytonic Greek, with Latin letters, digits and symbols; neither the Greek numeral sign (΄) nor the opening guillemet («)"),
 				accuracy: 0.9944,
 				wordAccuracy: 0.9685,
-				accuracyHint: localize('atrModels.ppocrv5GreekAccuracy', "As Seshat.jl measured them, on the {0} lines of the body of pages 1370 to 1392 of the Government Gazette of the Hellenic Republic of 13 April 2020, each cut from its box in the gazette's PDF, whose text is their authoritative transcription: a CER of 0.56% and a WER of 3.15%, at least 286 of its 657 errors of characters being the Greek numeral sign (΄) and the opening guillemet («), which it cannot write. Its model card gives a line accuracy of 89.28%, a line error rate of 10.72%, a line counted wrong when any of its characters is", '2,532'),
+				accuracyHint: localize('atrModels.ppocrv5GreekAccuracy', "As Seshat.jl measured them, on the {0} lines of the body of pages 1370 to 1392 of the Government Gazette of the Hellenic Republic of 13 April 2020, each cut from its box in the gazette's PDF, whose text is their authoritative transcription: a character error rate of 0.56% and a word error rate of 3.15%, at least 286 of its 657 errors of characters being the Greek numeral sign (΄) and the opening guillemet («), which it cannot write. Its model card gives a line accuracy of 89.28%, a line error rate of 10.72%, a line counted wrong when any of its characters is", '2,532'),
 			} : {}),
 		})),
 		{
@@ -935,7 +935,7 @@ function knownModels(): IKnownModel[] {
 			weights: 20315555,
 			// Its model card's, on 1,000 lines of high-school notes set aside from its training
 			accuracy: 0.954,
-			accuracyHint: localize('atrModels.kohandAccuracy', "As its model card gives it, on 1,000 lines of high-school notes of AI Hub set aside from its training: a CER of 4.6%, against 31.4% for korean_PP-OCRv5_mobile_rec; Seshat.jl reads the same text as PaddleOCR 3.8.0 on each of them, a CER of 4.44% when each line is read alone, the card's 4.6% being PaddleOCR's in batches of 64 lines"),
+			accuracyHint: localize('atrModels.kohandAccuracy', "As its model card gives it, on 1,000 lines of high-school notes of AI Hub set aside from its training: a character error rate of 4.6%, against 31.4% for korean_PP-OCRv5_mobile_rec; Seshat.jl reads the same text as PaddleOCR 3.8.0 on each of them, a character error rate of 4.44% when each line is read alone, the card's 4.6% being PaddleOCR's in batches of 64 lines"),
 			trained: localize('atrModels.kohandTrained', "By gaebalja626, from PP-OCRv5_server_rec, its characters replaced by PP-OCRv5's 11,945 Korean characters, with PaddleOCR, in Python with PaddlePaddle, then published in PaddlePaddle's own format"),
 			portedHint: localize('atrModels.kohandPorted', "Seshat.jl reads its folder, in PaddlePaddle's own format, without PaddlePaddle, and computes its network in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			year: 2026,
@@ -970,11 +970,11 @@ function knownModels(): IKnownModel[] {
 			// Its characters, those of inference.yml with the space, the blank left out, and the initializers of its ONNX file
 			characters: 11948,
 			weights: 3677457,
-			// Its model card's: the share of 20,000 handwritten words set aside from its training read exactly right, and its CER
+			// Its model card's: the share of 20,000 handwritten words set aside from its training read exactly right, and its character error rate
 			// without spaces on 1,300 cursive sentences
 			accuracy: 0.937,
 			wordAccuracy: 0.959,
-			accuracyHint: localize('atrModels.koreanHandwritingAccuracy', "As its model card gives them: a WER of 4.1% on 20,000 handwritten words set aside from its training, each read alone, against 32.8% for korean_PP-OCRv5_mobile_rec; and a CER of 6.3% on 1,300 cursive sentences, spaces left out, against 30.0%. It was trained on words, and writes almost no spaces in a whole line"),
+			accuracyHint: localize('atrModels.koreanHandwritingAccuracy', "As its model card gives them: a word error rate of 4.1% on 20,000 handwritten words set aside from its training, each read alone, against 32.8% for korean_PP-OCRv5_mobile_rec; and a character error rate of 6.3% on 1,300 cursive sentences, spaces left out, against 30.0%. It was trained on words, and writes almost no spaces in a whole line"),
 			trained: localize('atrModels.koreanHandwritingTrained', "By VerifiedIdiot, from korean_PP-OCRv5_mobile_rec converted to PyTorch, in four stages, its characters extended by the won sign and the ditto mark, then exported to ONNX"),
 			portedHint: localize('atrModels.koreanHandwritingPorted', "Seshat.jl reads its ONNX file without ONNX Runtime and computes its network in Julia, its probabilities checked against those of ONNX Runtime"),
 			year: 2026,
@@ -1020,7 +1020,7 @@ function knownModels(): IKnownModel[] {
 			// the share of words read right
 			accuracy: 0.944979,
 			wordAccuracy: 0.8349,
-			accuracyHint: localize('atrModels.ppocrv6CyrillicAccuracy', "As Metrika Labs' benchmark ru-ocr-benchmark-hard gives them, on 3,182 lines cut from Russian pages with distortions, printing defects and low quality: a CER of 5.5%, as a normalised edit distance, and a WER of 16.51%, against 34.1% and 60.65% for Tesseract 5 Best; on its 145 whole pages, its lines found by PP-OCRv6_medium_det, 2.6% and 5.89%"),
+			accuracyHint: localize('atrModels.ppocrv6CyrillicAccuracy', "As Metrika Labs' benchmark ru-ocr-benchmark-hard gives them, on 3,182 lines cut from Russian pages with distortions, printing defects and low quality: a character error rate of 5.5%, as a normalised edit distance, and a word error rate of 16.51%, against 34.1% and 60.65% for Tesseract 5 Best; on its 145 whole pages, its lines found by PP-OCRv6_medium_det, 2.6% and 5.89%"),
 			trained: localize('atrModels.ppocrv6CyrillicTrained', "By Metrika Labs, on PaddlePaddle's PP-OCRv6, with 851 characters of Cyrillic, Latin and Greek letters, digits and signs, then published in PaddlePaddle's own format, as ONNX and as safetensors"),
 			portedHint: localize('atrModels.ppocrv6CyrillicPorted', "Seshat.jl reads its folder, in PaddlePaddle's own format, without PaddlePaddle, and computes its network in Julia, its texts checked against those of ONNX Runtime running its ONNX file"),
 			year: 2026,
@@ -1166,10 +1166,10 @@ function knownModels(): IKnownModel[] {
 			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),
 			// The weights its network computes with, counted by Seshat.jl; it writes pieces of words, not characters
 			weights: 333331200,
-			// Its model card: a CER of 1.69% and a WER of 5.75%
+			// Its model card: a character error rate of 1.69% and a word error rate of 5.75%
 			accuracy: 0.9831,
 			wordAccuracy: 0.9425,
-			accuracyHint: localize('atrModels.ruTrocrAccuracy', "As its model card gives them: a CER of 1.69% and a WER of 5.75%. On 14 pages of 18th-century books whose lines Maria Levchenko transcribed (llm-ocr), each line cut to the box of its outline, Seshat.jl measures a CER of 2.33% and a WER of 13.64%"),
+			accuracyHint: localize('atrModels.ruTrocrAccuracy', "As its model card gives them: a character error rate of 1.69% and a word error rate of 5.75%. On 14 pages of 18th-century books whose lines Maria Levchenko transcribed (llm-ocr), each line cut to the box of its outline, Seshat.jl measures a character error rate of 2.33% and a word error rate of 13.64%"),
 			trained: localize('atrModels.ruTrocrTrained', "By Maria Levchenko, from raxtemur's trocr-base-ru, on 18th-century books of the National Library of Russia, for 3 epochs, as its model card says"),
 			// Its weights, uploaded on 31 December 2024
 			year: 2024,
@@ -1209,9 +1209,9 @@ function knownModels(): IKnownModel[] {
 			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),
 			// The weights its network computes with, counted by Seshat.jl; it writes pieces of words, not characters
 			weights: 608793600,
-			// Its model card: a CER of 8, without a unit; no WER
+			// Its model card: a character error rate of 8, without a unit; no word error rate
 			accuracy: 0.92,
-			accuracyHint: localize('atrModels.cyrillicHtrAccuracy', "As its model card gives it, on about 33,400 lines: a CER of 8, without a unit, here 8%; it gives no WER. Seshat.jl measures a CER of 58.02% and a WER of 97.08% on 10 test pages of Digital Peter, Peter the Great's manuscripts of the early 18th century, and 25.41% and 70.38% on 7 of school_notebooks_RU, each line cut to the box of its outline"),
+			accuracyHint: localize('atrModels.cyrillicHtrAccuracy', "As its model card gives it, on about 33,400 lines: a character error rate of 8, without a unit, here 8%; it gives no word error rate. Seshat.jl measures a character error rate of 58.02% and a word error rate of 97.08% on 10 test pages of Digital Peter, Peter the Great's manuscripts of the early 18th century, and 25.41% and 70.38% on 7 of school_notebooks_RU, each line cut to the box of its outline"),
 			trained: localize('atrModels.cyrillicHtrTrained', "By the National Archives of Finland, from Microsoft's trocr-large-handwritten, on more than 30,000 lines of 740 pages of handwriting of the 17th to the 20th century, as its model card says"),
 			// Its weights, uploaded on 18 June 2025
 			year: 2025,
@@ -1250,10 +1250,10 @@ function knownModels(): IKnownModel[] {
 			lexiconHint: localize('atrModels.tridisLexicon', "It writes pieces of words of its own vocabulary, with no list of words"),
 			// The weights its network computes with, counted by Seshat.jl; it writes pieces of words, not characters
 			weights: 610502745,
-			// Its model card: a CER of 4.05% and a WER of 16.08%
+			// Its model card: a character error rate of 4.05% and a word error rate of 16.08%
 			accuracy: 0.9595,
 			wordAccuracy: 0.8392,
-			accuracyHint: localize('atrModels.cyrillicLargeAccuracy', "As its model card gives them, on 13,950 test lines of the same archives: a CER of 4.05% and a WER of 16.08%. Seshat.jl measures a CER of 64.05% and a WER of 95.30% on 10 test pages of Digital Peter, Peter the Great's manuscripts of the early 18th century, and 25.77% and 61.46% on 10 of school_notebooks_RU, each line cut to the box of its outline"),
+			accuracyHint: localize('atrModels.cyrillicLargeAccuracy', "As its model card gives them, on 13,950 test lines of the same archives: a character error rate of 4.05% and a word error rate of 16.08%. Seshat.jl measures a character error rate of 64.05% and a word error rate of 95.30% on 10 test pages of Digital Peter, Peter the Great's manuscripts of the early 18th century, and 25.77% and 61.46% on 10 of school_notebooks_RU, each line cut to the box of its outline"),
 			trained: localize('atrModels.cyrillicLargeTrained', "By the National Archives of Finland, from their cyrillic-large-stage1, on 121,956 lines of the National Archives of Estonia, Finland and Latvia, for 400 epochs, as its model card says"),
 			// Its weights, uploaded on 16 November 2026
 			year: 2026,
@@ -1426,7 +1426,7 @@ function knownModels(): IKnownModel[] {
 			// Its record's, on its Greek pages held out
 			accuracy: 0.9607,
 			wordAccuracy: 0.7837,
-			accuracyHint: localize('atrModels.cllgAccuracy', "As its record gives them, after NFKD: a CER of 3.93% and a WER of 21.63% on pages of Greek held out; 1.41% and 9.08% on the development set of ICDAR; 2.57% and 16.20% on five volumes of the Patrologia Graeca. On {0} lines of Pogretra, up to 100 of each of its 19 volumes, Seshat.jl measures a CER of 3.11% and a WER of 15.29% after NFKD; Pogretra's pages come from scans of the Internet Archive, as some of the books it was trained on do", '1,750'),
+			accuracyHint: localize('atrModels.cllgAccuracy', "As its record gives them, after NFKD: a character error rate of 3.93% and a word error rate of 21.63% on pages of Greek held out; 1.41% and 9.08% on the development set of ICDAR; 2.57% and 16.20% on five volumes of the Patrologia Graeca. On {0} lines of Pogretra, up to 100 of each of its 19 volumes, Seshat.jl measures a character error rate of 3.11% and a word error rate of 15.29% after NFKD; Pogretra's pages come from scans of the Internet Archive, as some of the books it was trained on do", '1,750'),
 			trained: localize('atrModels.cllgTrained', "With Kraken, on lines aligned with digital editions and corrected by recognition models, with lines of CATMuS Print and CATMuS Gothic Print; then one more epoch on 30,000 synthetic lines and the training lines of ICDAR"),
 			// Version 26.11, published on 6 November 2026
 			year: 2026,
@@ -1460,7 +1460,7 @@ function knownModels(): IKnownModel[] {
 			weights: 5038670,
 			// Its metadata's accuracy, 94.9956%
 			accuracy: 0.949956,
-			accuracyHint: localize('atrModels.greekMinusculeAccuracy', "As its metadata gives it: 5.0% of characters wrong. On the {0} lines of pages 143 to 215 of the Palatine Anthology (Heidelberg, Cod. Pal. gr. 23, 10th century), a manuscript it was not trained on, Seshat.jl measures a CER of 21.39% and a WER of 76.66%; 15.66% and 61.68% with final sigma written σ and punctuation and marks left out in both texts, as their transcription writes them otherwise; 12.96% and 56.32% on the letters alone", '3,345'),
+			accuracyHint: localize('atrModels.greekMinusculeAccuracy', "As its metadata gives it: 5.0% of characters wrong. On the {0} lines of pages 143 to 215 of the Palatine Anthology (Heidelberg, Cod. Pal. gr. 23, 10th century), a manuscript it was not trained on, Seshat.jl measures a character error rate of 21.39% and a word error rate of 76.66%; 15.66% and 61.68% with final sigma written σ and punctuation and marks left out in both texts, as their transcription writes them otherwise; 12.96% and 56.32% on the letters alone", '3,345'),
 			trained: localize('atrModels.greekMinusculeTrained', "By Annette von Stockhausen, with Kraken, for 57 epochs, on lines normalised to Unicode NFC; its record calls it a preview. Under CC BY-SA 4.0, what is made from it is to be shared under the same licence"),
 			year: 2025,
 			yearHint: localize('atrModels.greekMinusculeYear', "Published on Zenodo on 8 July 2025, the version Seshat.jl downloads and is checked against"),
@@ -2291,7 +2291,7 @@ function rowTexts() {
 		recognitionTask: localize('atrModels.recognitionTask', "Recognition"),
 		kraken: localize('atrModels.krakenVersion', "Kraken {0}", KRAKEN_NEWEST.version),
 		tesseract: localize('atrModels.tesseractVersion', "Tesseract {0}", TESSERACT_NEWEST.version),
-		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019): {0}, of {1}, its newest version. Seshat.jl ports Kraken 7.2, which Step 2.1 of the Compare ATR Systems panel runs", KRAKEN_NEWEST.version, KRAKEN_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })),
+		krakenEngine: localize('atrModels.krakenEngine', "Run by Kraken, the engine of automatic text recognition in Python (Kiessling, 2019): {0}, of {1}, its newest version. Seshat.jl ports Kraken 7.2, which Step 2.1 of the Compare Text Recognition Systems panel runs", KRAKEN_NEWEST.version, KRAKEN_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })),
 		tesseractEngine: localize('atrModels.tesseractEngine', "Tesseract, the engine of optical character recognition in C++ (Smith, 2007): {0}, of {1}, its newest version. Pollis runs Tesseract {2}, through Tesseract_jll", TESSERACT_NEWEST.version, TESSERACT_NEWEST.date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), TESSERACT_RUN.version),
 		ndlocrEngine: localize('atrModels.ndlocrEngine', "No engine: NDLOCR-Lite, the National Diet Library's own application in Python, runs its ONNX files with ONNX Runtime. Seshat.jl reads the same ONNX files and computes their networks in Julia, its results checked against ONNX Runtime's"),
 		ndlkotenEngine: localize('atrModels.ndlkotenEngine', "No engine: NDLkotenOCR-Lite, the National Diet Library's own application in Python for classical books, runs its ONNX files with ONNX Runtime and puts the lines in reading order. Seshat.jl reads the same ONNX files and computes their networks and the reading order in Julia, its lines and texts checked against NDLkotenOCR-Lite's"),
@@ -2661,7 +2661,7 @@ const OTHER_SECTION = 'others';
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
 
-/** Opens Scripts and ATR Models, or shows it again when it is open. */
+/** Opens Text Recognition Models by Script Type, or shows it again when it is open. */
 async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const fileService = accessor.get(IFileService);
@@ -2681,7 +2681,7 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
 		return;
 	}
-	const title = localize('atrModels.title', "Scripts and ATR Models");
+	const title = localize('atrModels.title', "Text Recognition Models by Script Type");
 	const webviewInput = webviewWorkbenchService.openWebview(
 		{
 			title,
@@ -2788,7 +2788,7 @@ function pageHtml(rows: number): string {
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcribe a Document panel reads");
 	return buildCatalogueHtml({
-		title: localize('atrModels.title', "Scripts and ATR Models"),
+		title: localize('atrModels.title', "Text Recognition Models by Script Type"),
 		omitPoweredBy: !ATRMODELS_METADATA.atrModels.packages.length,
 		introHtml: `${intro} <button class="link findMore" data-url="${ZENODO_LINK}" title="${htmlEsc(moreHint)}">${htmlEsc(more)}</button>`,
 		extraCss: `${compareCss}
@@ -2856,7 +2856,7 @@ function pageHtml(rows: number): string {
 
 registerAction2(class extends Action2 {
 	constructor() {
-		super({ id: ATR_MODELS_PAGE_COMMAND_ID, title: localize2('atrModels.action', "Browse Scripts and ATR Models"), category: localize2('atrModels.category', "Explore"), f1: true });
+		super({ id: ATR_MODELS_PAGE_COMMAND_ID, title: localize2('atrModels.action', "Browse Text Recognition Models by Script Type"), category: localize2('atrModels.category', "Explore"), f1: true });
 	}
 	run(accessor: ServicesAccessor): Promise<void> {
 		return openAtrModelsPage(accessor);

@@ -80,7 +80,7 @@ export const MODEL_EVALUATIONS_DATABASE_ID = 'pollismodelevaluations';
 
 /**
  * The id of the PollisATR database, of the activity of Pollis: the models of automatic text recognition loaded in
- * Explore > Transcription, read from the copy of ~/.pollis/atr/PollisATR.duckdb that Pollis makes in ~/.pollis/databases
+ * Explore > Automatic Text Transcription, read from the copy of ~/.pollis/atr/PollisATR.duckdb that Pollis makes in ~/.pollis/databases
  * after each change.
  */
 export const ATR_DATABASE_ID = 'pollisatr';
@@ -377,7 +377,7 @@ export function generateConnectionCode(profile: IDatabaseConnectionProfile): str
  * over the archive of the RSS feeds, when missing; PollisJournals, from the journals of PollisJournals.jl; PollisBritannica, from the index of PollisBritannica.jl; PollisLarousse, from the index of PollisLarousse.jl; PollisReferences,
  * from the references of Pollis; PollisBenchmarks, from the benchmarks of PollisBenchmarks.jl; PollisCompetitions, from the catalogue of PollisCompetitions.jl, its built-in datasets and those downloaded). PollisDocuments is made when the Julia REPL starts, after the documents are compiled,
  * and needs nothing here; nor do ModelEvaluations, the copy of the runs of the Evaluate and Benchmark pages, and PollisATR, the copy of the
- * models loaded in Explore > Transcription, which need only to be there.
+ * models loaded in Explore > Automatic Text Transcription, which need only to be there.
  */
 export function generateSessionConnectCode(profile: IDatabaseConnectionProfile, connected: boolean): string {
 	const id = juliaString(profile.id);
@@ -385,7 +385,7 @@ export function generateSessionConnectCode(profile: IDatabaseConnectionProfile, 
 		...(connected ? [`PollisDB.disconnect(${id})`] : []),
 		...(profile.driver === 'duckdb' ? ['PollisDB.install()'] : []),
 		...(profile.builtin && profile.id === MODEL_EVALUATIONS_DATABASE_ID ? [`isfile(${juliaString(stringValue(profile, 'path'))}) || error(${juliaString(localize('modelEvaluations.noCopy', "ModelEvaluations has no runs yet: Pollis makes it when an Evaluate or Benchmark page first opens."))})`] : []),
-		...(profile.builtin && profile.id === ATR_DATABASE_ID ? [`isfile(${juliaString(stringValue(profile, 'path'))}) || error(${juliaString(localize('pollisAtr.noCopy', "PollisATR has no models yet: Pollis makes it when Explore > Transcription first loads the weights of a model."))})`] : []),
+		...(profile.builtin && profile.id === ATR_DATABASE_ID ? [`isfile(${juliaString(stringValue(profile, 'path'))}) || error(${juliaString(localize('pollisAtr.noCopy', "PollisATR has no models yet: Pollis makes it when Explore > Automatic Text Transcription first loads the weights of a model."))})`] : []),
 		...(profile.builtin && profile.id !== DOCUMENTS_DATABASE_ID && profile.id !== MODEL_EVALUATIONS_DATABASE_ID && profile.id !== ATR_DATABASE_ID ? [profile.id === RSS_DATABASE_ID ? 'PollisDB.build_rss()' : profile.id === JOURNALS_DATABASE_ID ? 'PollisDB.build_journals()' : profile.id === BRITANNICA_DATABASE_ID ? 'PollisDB.build_britannica()' : profile.id === LAROUSSE_DATABASE_ID ? 'PollisDB.build_larousse()' : profile.id === REFERENCES_DATABASE_ID ? 'PollisDB.build_references()' : profile.id === BENCHMARKS_DATABASE_ID ? 'PollisDB.build_benchmarks()' : profile.id === COMPETITIONS_DATABASE_ID ? 'PollisDB.build_competitions()' : 'PollisDB.build()'] : []),
 		generateConnectionCode(profile),
 		`PollisDB.register(${id}, ${profile.variable}; name = ${juliaString(profile.name)})`,

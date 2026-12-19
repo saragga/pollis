@@ -1,6 +1,6 @@
 % Pollis drill-down: Automatic Transcription, reading manuscripts and early printed books with a model: the phases of a
 % transcription, from the page image to the text and its evaluation, the models and methods behind each, the corpora
-% they are trained on, what Explore > Transcription does in Pollis, and Seshat.jl (30 November 2026).
+% they are trained on, what Explore > Automatic Text Transcription does in Pollis, and Seshat.jl (30 November 2026).
 % Compile with: julia -e 'using PollisTeX; compile("workflow_transcription.tex")' (PollisTeX 0.4.4 or newer)
 \documentclass{pollis}
 \input{workflow_style}
@@ -58,15 +58,15 @@
 
 \begin{nbox}{Drill-down}
 Automatic transcription means letting a computer read the text of a handwritten manuscript or an early printed book
-from photographs of its pages. It is also called handwritten text recognition (HTR) or automatic text recognition
-(ATR). It works in several steps. The page is photographed. The computer finds the lines of writing on it. It cuts
+from photographs of its pages. It is also called handwritten text recognition, or automatic text recognition,
+which takes in printed text too. It works in several steps. The page is photographed. The computer finds the lines of writing on it. It cuts
 out each line and reads it with a model, a program that has learnt to read from many examples. Finally, the text it
 read can be combined with what other models read, tidied up, and compared with a transcription made by hand to count
 the mistakes.
 
 This drill-down explains each step and how it is done (\S\ref{sec:glance} to \S\ref{sec:evaluation}); the
 collections of transcribed pages that models learn from (\S\ref{sec:training}); what the Transcription page does in
-Pollis, under \ui{Explore}\gt\ui{Transcription} (\S\ref{sec:pollis}); Seshat.jl, the Julia package that does the
+Pollis, under \ui{Explore}\gt\ui{Automatic Text Transcription} (\S\ref{sec:pollis}); Seshat.jl, the Julia package that does the
 work, and which can also train a model further on new pages (\S\ref{sec:historicalatr}); and an example with a
 printed book, Newton's Principia (\S\ref{sec:print}); and the fields Seshat.jl reads, from medieval
 manuscripts to Leonardo da Vinci's codices (\S\ref{sec:fields}).
@@ -212,10 +212,10 @@ steps 6.2 to 6.4, which download a model or are paid for by the line. A sub-step
 with \ui{Reference Implementation} \ui{Not Used} and no other system, is left out.
 Under each step the page lists its sub-steps, each ticked once it has run without an error, with the time it took; a step's box turns green
 once all its sub-steps have run, and End red when a step stopped. Not every step is needed. Validation Against Transcription Benchmark (step 5) and Comparison
-among ATR Systems (step 6) each need a transcription benchmark, which most documents do not have: they are on the
+among Text Recognition Systems (step 6) each need a transcription benchmark, which most documents do not have: they are on the
 page only when the choice at the top of step 1 says the pages have one, and greyed in the page's flowchart otherwise,
 where a line then goes over them from the Recognition Phase to the end. Comparison
-among ATR Systems is optional as well: its box is dashed, and a line goes around it. So is the Layout Phase (step 2), left
+among Text Recognition Systems is optional as well: its box is dashed, and a line goes around it. So is the Layout Phase (step 2), left
 out unless a layout analysis model is chosen in it (\S\ref{step:layout}). The lines of the benchmark, taken in step 4.7,
 make the Segmentation Phase (step 3) unneeded, as the line over it shows, Loading the Lines of the Benchmark, whose name
 opens step 4.7; so does a lines file of your own.
@@ -231,7 +231,7 @@ opens step 4.7; so does a lines file of your own.
   around/.style={arrow, rounded corners=4pt},
   part/.style={font=\scriptsize\bfseries, text=soft}]
   \foreach \i/\t/\o in {1/Document/0, 2/Layout\\Phase/1, 3/Segmentation\\Phase/0, 4/Recognition\\Phase/0,
-      5/Validation\\Against\\Transcription\\Benchmark/0, 6/Comparison\\among ATR\\Systems/1} {
+      5/Validation\\Against\\Transcription\\Benchmark/0, 6/Comparison\\among Text\\Recognition\\Systems/1} {
     \pgfmathsetmacro{\x}{(\i-1)*3.05}
     \ifnum\o=1 \node[optbox] (b\i) at (\x,0) {}; \node[optnum] at (\x-0.98,0) {\i};
     \else \node[box] (b\i) at (\x,0) {}; \node[num] at (\x-0.98,0) {\i}; \fi
@@ -456,7 +456,7 @@ scripts, and gives for each the direction its lines are read in and what there i
   Slavonic (\texttt{Cyrs}) and the Estrangelo, Western and Eastern forms of Syriac (\texttt{Syre}, \texttt{Syrj},
   \texttt{Syrn}) have codes of their own, as variants of Latin, Arabic, Cyrillic and Syriac. A dash means the registry
   has no code: Zapotec, Aztec and Olmec.
-\item \textbf{Models}: the published models that \ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Scripts and ATR Models...} lists
+\item \textbf{Models}: the published models that \ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Browse Text Recognition Models by Script Type...} lists
   trained on lines in the script, the models you train or download from Zenodo aside; \textbf{Ported}, those of them
   that Seshat.jl runs in Julia (\S\ref{sec:historicalatr}).
 \item \textbf{Tesseract Lexicons}: the languages of Tesseract's models of tessdata\_best in the script, each model
@@ -466,7 +466,7 @@ scripts, and gives for each the direction its lines are read in and what there i
   rendered as lines in many fonts (\dcite{TO2018a}{Tesseract OCR, 2018}): those of the models, and Akkadian, Bihari, Kurdish and
   Tagalog, which have no model there.
 \item \textbf{HTR-United}: the datasets in the script that HTR-United lists, a shared catalogue of transcribed
-  pages, which ATR models are trained on or measured against as transcription benchmarks (\dcite{CCR2021a}{Chagué, Clérice and Romary, 2021}). It holds
+  pages, which text recognition models are trained on or measured against as transcription benchmarks (\dcite{CCR2021a}{Chagué, Clérice and Romary, 2021}). It holds
   descriptions only: the datasets stay where their projects published them, mostly on GitHub or Zenodo. A dash means it
   lists none, though datasets may be published elsewhere.
 \end{itemize}
@@ -852,7 +852,7 @@ A model is tested on lines it did not learn from, by comparing what it read with
 \begin{itemize}
   \item The \textbf{character error rate} (CER) is the smallest number of characters that must be added, removed or
     changed to turn the text read into the authoritative transcription (a count known as the Levenshtein distance), divided by the
-    number of characters in the authoritative transcription. A CER of 5\% means about one character wrong in twenty.
+    number of characters in the authoritative transcription. A character error rate of 5\% means about one character wrong in twenty.
   \item The \textbf{word error rate} (WER) is the same, counted in words.
 \end{itemize}
 Both can be computed over all the test lines together, or for each language and then averaged. The two texts must
@@ -1002,14 +1002,14 @@ same lines.
 \begin{lstlisting}
 ---
 name: transcribe-lines
-description: "Transcribe the line images of a folder on your own, as one of the systems a Pollis comparison of automatic text recognition measures: read each image yourself, follow the instructions of TASK.md exactly, and write readings.json with the text of every line, with no questions to anyone. Triggers include 'transcribe the line images of TASK.md', 'transcribe these lines', 'Comparison among ATR Systems', 'Frontier Vision-Language Models'."
+description: "Transcribe the line images of a folder on your own, as one of the systems a Pollis comparison of automatic text recognition measures: read each image yourself, follow the instructions of TASK.md exactly, and write readings.json with the text of every line, with no questions to anyone. Triggers include 'transcribe the line images of TASK.md', 'transcribe these lines', 'Comparison among Text Recognition Systems', 'Frontier Vision-Language Models'."
 metadata:
   updated: "2026-12-03"
 ---
 
 # Transcribe Lines
 
-You are one of the systems compared by the Transcription panel of Pollis (**Explore > Transcription > Transcribe a Document...**, Step 6, Comparison among ATR Systems). Pollis cut lines of writing out of the pages of a document into images, and the same images, with the same instructions, go to the other systems: models trained for text recognition and vision-language models run on this computer. Pollis then measures every system's text against a transcription made by hand, which you do not have, by its character and word error rates.
+You are one of the systems compared by the Transcription panel of Pollis (**Explore > Automatic Text Transcription > Transcribe a Document...**, Step 6, Comparison among Text Recognition Systems). Pollis cut lines of writing out of the pages of a document into images, and the same images, with the same instructions, go to the other systems: models trained for text recognition and vision-language models run on this computer. Pollis then measures every system's text against a transcription made by hand, which you do not have, by its character and word error rates.
 
 Nobody will answer questions while you work: decide for yourself.
 
@@ -1082,7 +1082,7 @@ MEDUSA's artificial lines & Images of lines made by computer from plain texts in
 \end{tabularx}
 \end{center}
 
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} lists the first five, with McCATMuS, with their languages, how
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Browse Training Corpora...} lists the first five, with McCATMuS, with their languages, how
 they are transcribed, their size and their licence, each opening at its source.
 
 \subsection{Training a model, and training it further}
@@ -1095,7 +1095,7 @@ random, or making artificial lines, adds variety. Seshat.jl can train a reading 
 line-finding model (\S\ref{sec:finetune-layout}) further in Julia.
 
 \section{Automatic transcription in Pollis}\label{sec:pollis}
-The Transcription panel, in \ui{Explore}\gt\ui{Transcription}\gt\ui{Transcribe a Document...}, carries out steps 3 to 6 of
+The Transcription panel, in \ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Transcribe a Document...}, carries out steps 3 to 6 of
 the diagram, and then compares the text read with an authoritative transcription (\S\ref{sec:evaluation}). It finds the lines of a
 page with a line-finding model (a \emph{segmentation model}), or takes them from an ALTO or PAGE file you already
 have. It then reads each line with a reading model (a \emph{recognition model}). All of this is done by Seshat.jl, a
@@ -1109,7 +1109,7 @@ Layout Phase, optional and left out by default, finds the regions of each page; 
 architecture, what it takes and gives, its weights, what is known of it, the tests of its weights, then its run); steps
 5 and 6 measure the result. A flowchart of the steps, the one of \S\ref{sec:flow}, comes before them; a click on one of
 its boxes opens that step. Running a step first runs the earlier steps that have not run as they are, except Document
-Character Set (step 1.3), Trained ATR Models (step 6.1) and the vision-language models (steps 6.3 and 6.4), which run only
+Character Set (step 1.3), Trained Text Recognition Models (step 6.1) and the vision-language models (steps 6.3 and 6.4), which run only
 when you run them. Each step has smaller steps,
 numbered 1.1, 1.2 and so on. A click on a step's title, its number or the arrow before them takes it from one of three
 states to the next: closed, the arrow pointing right; only its code boxes, folded, the arrow pointing down; and all of
@@ -1169,7 +1169,7 @@ Below the code are the usual buttons of every code box in Pollis: \ui{Edit} and 
         The code lists the pages (\texttt{page\_files}) and writes the description to \file{document.toml} beside them;
         step 4.10 saves it with the transcription.
       \item[1.2] \textbf{Transcription Benchmark}, shown when the pages have one: a transcription of
-        the pages taken as correct, the \emph{authoritative transcription}, made by hand or read by an ATR system and corrected (\S\ref{sec:evaluation}). \ui{Benchmark Transcription}
+        the pages taken as correct, the \emph{authoritative transcription}, made by hand or read by a text recognition system and corrected (\S\ref{sec:evaluation}). \ui{Benchmark Transcription}
         takes ALTO or PAGE files with the transcription of each line, which also give the lines, or text files named
         after the page images, one file or a folder of them. \texttt{transcribed\_pages} reads the lines of each page,
         matched to the pages read by the names of their images. Left empty, the example's authoritative transcription, made by the
@@ -1250,7 +1250,7 @@ of \emph{layers}, each transforming the image a little, until the last one gives
     if the box is left empty, the code stops with an error asking for a file. Seshat.jl's \texttt{model\_specification}
     reads the model's file without loading its weights.
 
-    A model Seshat.jl ports to Julia (the Ported column of Scripts and ATR Models) has been checked against Kraken's results, so
+    A model Seshat.jl ports to Julia (the Ported column of Text Recognition Models by Script Type) has been checked against Kraken's results, so
     steps 3.2 and 3.3, or 4.2 and 4.3, only describe it: they are optional, and \ui{Run} leaves them out unless they are
     chosen. A model loaded with \ui{Load} has not been checked, so they run before its weights are loaded in step 3.4 or
     4.4. PP-OCRv6 [Medium] has no VGSL code, its network being of another kind, so step 4.2 is left out for it.
@@ -1521,11 +1521,11 @@ of \emph{layers}, each transforming the image a little, until the last one gives
         \texttt{show\_confusions} prints the \ui{Mistakes Shown} (30 by default), each character with its Unicode code
         and a mark on a dotted circle. They show what training the model further should fix.
     \end{enumerate}
-  \item \textbf{Comparison among ATR Systems}, on the page with a benchmark, as step 5, and optional: other automatic text recognition (ATR) systems on the same
-    pages, all measured against the same benchmark, beside the readings of step 5.3: trained ATR models, and
+  \item \textbf{Comparison among Text Recognition Systems}, on the page with a benchmark, as step 5, and optional: other automatic text recognition systems on the same
+    pages, all measured against the same benchmark, beside the readings of step 5.3: trained text recognition models, and
     vision-language models, which read a line from its image and a written instruction.
     \begin{enumerate}
-      \item[6.1] \textbf{Trained ATR Models}, optional, run only when you run it, or by Run. \ui{Reference Implementation}, by
+      \item[6.1] \textbf{Trained Text Recognition Models}, optional, run only when you run it, or by Run. \ui{Reference Implementation}, by
         default \ui{Kraken 7.2 (Kiessling, 2019)}, runs Kraken 7.2 (\dcite{Kie2019a}{Kiessling (2019)}), the engine
         Seshat.jl ports, on the processor, in a Python environment of your own with PyTorch
         (\texttt{pip install kraken==7.2}), whose \texttt{kraken} is given in \ui{Kraken Program}, or else is on the
@@ -1847,11 +1847,11 @@ An authoritative transcription, \file{.xml} or \file{.txt} & ALTO or PAGE files 
 \end{center}
 
 \subsection{Learn More}
-The page's \ui{Learn More} has five pages, which the Training Corpora and ATR Benchmarks pages share: the \textbf{Overview}, what the
+The page's \ui{Learn More} has five pages, which the Training Corpora and Text Recognition Benchmarks pages share: the \textbf{Overview}, what the
 page does in each of its parts, the files it reads, how a line is read from its image, how the default line-finding
 model finds the lines of a page, and what the error rates measure; the \textbf{Factsheet}, the models, the files the
 page reads and writes, and the Seshat.jl functions it uses; \textbf{Training Corpora}, the collections of transcribed
-manuscripts that reading models are trained and tested on; \textbf{ATR Benchmarks}, the benchmarks on which models are scored
+manuscripts that reading models are trained and tested on; \textbf{Text Recognition Benchmarks}, the benchmarks on which models are scored
 for line detection, recognition, document parsing and map text, their measures and leaderboards; and \textbf{Beyond CATMuS Medieval}, the words in red ink
 and those crossed out in red and how they are found, and how a model's character set is checked.
 
@@ -1864,10 +1864,10 @@ ordinary pictures, the idea behind training a model further.
 \toprule
 \textbf{Where} & \textbf{What it offers} \\
 \midrule
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & The collections of \S\ref{sec:training} (CATMuS
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Browse Training Corpora...} & The collections of \S\ref{sec:training} (CATMuS
   Medieval, the test pages of the ICDAR 2026 competition, TRIDIS and the PERO layout collection), with their
   languages, how they are transcribed, their size and licence, each opening at its source \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Benchmarks...} & The leaderboards, grouped by task, then the
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Browse Text Recognition Benchmarks...} & The leaderboards, grouped by task, then the
   benchmarks: cBAD 2019 for line detection; READ 2016, CMMHWR26 and METATR for recognition; OmniDocBench and PureDocBench for
   document parsing, OmniDocBench with layout detection; MapText 2025 for map text; with their languages, test pages,
   annotations, scoring, size and licence, each opening at its source \\
@@ -1947,7 +1947,7 @@ The first time they are used & TRIDIS v2 (2.3 GB, published in two parts that Se
 \texttt{Seshat.install\_model} installs one from its archive, copied from another computer, on a computer that cannot
 reach GitHub. A model that an earlier version of Seshat.jl downloaded into \file{models/atr} of the Pollis Cabinet is
 not downloaded again: Seshat.jl checks it and installs it as the artifact, after which the copy in \file{models/atr} is
-no longer needed, and Scripts and ATR Models offers to move it to the Trash. The models fine-tuned in Pollis, and those downloaded from Zenodo, are not artifacts: they stay in
+no longer needed, and Text Recognition Models by Script Type offers to move it to the Trash. The models fine-tuned in Pollis, and those downloaded from Zenodo, are not artifacts: they stay in
 \file{models/atr}, or in any folder they are saved to, and are loaded from there.
 
 \subsection{The default line-finding model}\label{sec:segmenter}
@@ -2266,12 +2266,12 @@ NDLkotenOCR-Lite reads Kou Zhun at 10.8\% and the \emph{Shiji} at 32.8\%, PP-OCR
 PaddleOCR-VL-1.6 at 3.8\% and 5.7\%. PP-OCRv6's errors on the \emph{Shiji} are mostly of order: it reads the small
 columns of the commentary in another order, and, counted without their order, its characters agree with Wikisource's at
 an F1 of 0.952, against 0.964 for PaddleOCR-VL-1.6 and 0.867 for NDLkotenOCR-Lite. PP-OCRv6 [Medium], the model of
-Kraken in Scripts and ATR Models, has 1,622 characters and no Chinese one. Four books are a small sample of Chinese print.
+Kraken in Text Recognition Models by Script Type, has 1,622 characters and no Chinese one. Four books are a small sample of Chinese print.
 
 \subsection{PP-OCRv6 as PaddlePaddle publishes it}\label{sec:paddleocr}
 PP-OCRv6 (\dcite{ZWLZD...2026a}{Zhang et al. (2026)}) is PaddleOCR's system of optical character recognition. Its two
 medium models, published by PaddlePaddle on Hugging Face as safetensors files with the names of their port to
-Transformers, are in Scripts and ATR Models with the engine PaddleOCR, the first of Task Line Detection, whose Lines As column
+Transformers, are in Text Recognition Models by Script Type with the engine PaddleOCR, the first of Task Line Detection, whose Lines As column
 says it gives Boxes where BLLA gives Baselines, the second of Task Recognition; steps 3.1 and 4.1 offer them. PP-OCRv6\_medium\_det finds the
 lines: a backbone of convolutions, PP-LCNetV4, at four scales, a neck that joins them, and the head of Differentiable
 Binarization (DB, \dcite{LWYCB2020a}{Liao et al. (2020)}), which marks every point of the page, kept at its size, its
@@ -2312,7 +2312,7 @@ weights), and takes the regions from it as PaddleX does, a port of its code, wit
 PaddleOCR-VL-1.8. On nine pages (a page of a manuscript, three of Chinese Wikisource, four of an article in English and
 one of Seshat.jl's vignette), it finds the same regions as PaddleOCR 3.8.0, of the same kinds, in the same order and with
 the same boxes to the pixel, with both settings; with nine other settings, the same regions as PaddleX in all 81
-cases. A page takes about 1~s on 4 threads of an Apple M4. Scripts and ATR Models lists it with the engine PaddleOCR and the Task
+cases. A page takes about 1~s on 4 threads of an Apple M4. Text Recognition Models by Script Type lists it with the engine PaddleOCR and the Task
 Layout Analysis, its Lines As a dash, as it finds regions, not lines; step 2 of the Transcription page runs it.
 
 Splitting a formula of several rows into one region a row, as PaddleX does, and cutting the regions out of the page, as
@@ -2563,7 +2563,7 @@ in \ui{Model Metadata Table}.
 \subsection{Fine-tuning a line detection model}\label{sec:finetune-layout}
 The line-finding model (\S\ref{sec:segmenter}), a \emph{line detection model}, can be trained further too, on pages whose
 lines and regions are marked in ALTO or PAGE files, as Kraken 7.2's \texttt{ketos segtrain -i} trains it:
-\texttt{fine\_tune(segmenter, pages; validation)} in Seshat, and the page \ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune
+\texttt{fine\_tune(segmenter, pages; validation)} in Seshat, and the page \ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Fine-Tune
 a Line Detection Model...} in Pollis. It helps where the model misses lines or cuts them badly in a manuscript of its own kind:
 lines in the margin, headings, large initials, lines written close together. The model looks at a whole page, so it is
 trained on whole pages, not on lines:
@@ -2943,22 +2943,22 @@ reading order to keep them apart.
 \toprule
 \textbf{Item} & \textbf{What it does} \\
 \midrule
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Transcribe a Document...} & Opens the Transcription page, with its six steps
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Transcribe a Document...} & Opens the Transcription page, with its six steps
   (\S\ref{sec:pollis}) \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune a Line Detection Model...} & Opens Fine-Tune a Line Detection Model: a line detection
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Fine-Tune a Line Detection Model...} & Opens Fine-Tune a Line Detection Model: a line detection
   model trained further on pages with their lines and regions, in a Julia process of its own, followed epoch by epoch,
   tested on held-out pages and saved where Transcription's Step 3.1 offers it \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Fine-Tune a Recognition Model...} & Opens Fine-Tune a Recognition Model: a recognition model trained
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Fine-Tune a Recognition Model...} & Opens Fine-Tune a Recognition Model: a recognition model trained
   further on transcribed pages, in a Julia process of its own, followed epoch by epoch, tested on held-out lines and
   saved where Transcription's Step 4.1 offers it \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Scripts and ATR Models...} & Opens the Scripts and ATR Models page: the line detection and
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Browse Text Recognition Models by Script Type...} & Opens the Text Recognition Models by Script Type page: the line detection and
   recognition models on this computer, the published models Seshat.jl runs read from their artifacts, and those not
   installed yet, in a table to search, filter and sort; it offers to move to the Trash the copies of the published
   models that earlier versions of Seshat.jl downloaded into \file{models/atr} or its scratch space, once their artifacts
   are installed (\S\ref{sec:models-kept}) \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse Training Corpora...} & Opens the Training Corpora page: the collections
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Browse Training Corpora...} & Opens the Training Corpora page: the collections
   of transcribed pages of \S\ref{sec:training}, each opening at its source \\
-\ui{Explore}\gt\ui{Transcription}\gt\ui{Browse ATR Benchmarks...} & Opens the ATR Benchmarks page: the
+\ui{Explore}\gt\ui{Automatic Text Transcription}\gt\ui{Browse Text Recognition Benchmarks...} & Opens the Text Recognition Benchmarks page: the
   benchmarks on which models are scored, and their leaderboards and measures, read from the PollisATR database, each
   opening at its source \\
 \ui{Help}\gt\ui{Documentation}\gt\ui{Drill-downs}\gt\ui{Automatic Transcription} & Opens this drill-down \\
@@ -2975,7 +2975,7 @@ reading order to keep them apart.
 \item[Architecture] The design of a neural network: its layers, their kinds, sizes and order, before any training. A model's file writes it in VGSL. Two models with the same architecture differ only in their weights.
 \item[Authoritative transcription] The transcription of a page's lines, checked by people, on which a model is trained or against which it is measured; usually in ALTO or PAGE files, with the baseline and outline of each line.
 \item[Automatic differentiation] Working out a gradient by computer, directly from the code that calculates the function. Enzyme and Mooncake do it in Julia (\dcite{MC2020a}{Moses and Churavy (2020)}); by default, Seshat.jl uses a backward pass written by hand for each of its layers instead.
-\item[Automatic text recognition (ATR)] Reading the text in images by computer. Optical character recognition (OCR) is the older name, first used for printed text, and handwritten text recognition (HTR) the name for handwriting; ATR covers both.
+\item[Automatic text recognition] Reading the text in images by computer. Optical character recognition (OCR) is the older name, first used for printed text, and handwritten text recognition the name for handwriting; automatic text recognition covers both.
 \item[Baseline] The line the letters of a line of text sit on; only the tails of letters such as p and q go below it. It is given as a few points on the page image.
 \item[Baseline layout analysis] Finding each line of text by its baseline first, and then its outline (\dcite{Kie2020a}{Kiessling (2020)}). The file of the default line-finding model, \texttt{blla.mlmodel}, is named after it.
 \item[Batch] The group of lines on which fine-tuning measures the mistakes and their gradient before each change to the weights.

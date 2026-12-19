@@ -6,7 +6,7 @@
 import { COMPAREATRSYSTEMS_METADATA } from './compareAtrSystems.data.js';
 import { buildScaffoldHtml } from './scaffoldParts.js';
 
-/** The page of Compare ATR Systems, from its TOML. */
+/** The page of Compare Text Recognition Systems, from its TOML. */
 export function getCompareAtrSystemsHtml(): string {
-	return buildScaffoldHtml('compareAtrSystems', COMPAREATRSYSTEMS_METADATA.compareAtrSystems, { title: 'Compare ATR Systems', defaultModel: '' });
+	return buildScaffoldHtml('compareAtrSystems', COMPAREATRSYSTEMS_METADATA.compareAtrSystems, { title: 'Compare Text Recognition Systems', defaultModel: '' });
 }

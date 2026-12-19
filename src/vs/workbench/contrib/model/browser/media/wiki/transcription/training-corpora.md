@@ -1,6 +1,6 @@
 # Training Corpora
 
-The Training Corpora page, in Explore > Transcription > Browse Training Corpora..., lists corpora of manuscripts and printed books with their transcriptions made by hand, and corpora of music with their encodings, on which models of automatic transcription are trained and tested. Each corpus opens at its source, from which it is downloaded.
+The Training Corpora page, in Explore > Automatic Text Transcription > Browse Training Corpora..., lists corpora of manuscripts and printed books with their transcriptions made by hand, and corpora of music with their encodings, on which models of automatic transcription are trained and tested. Each corpus opens at its source, from which it is downloaded.
 
 ## What a Training Corpus for Automatic Transcription Holds
 
@@ -87,7 +87,7 @@ Wikisource transcribes scanned books page by page, with the ProofreadPage extens
 
 ## HTR-United, a Catalogue of Authoritative Transcriptions for Text Recognition
 
-HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test ATR models ([Chagué, Clérice and Romary (2021)](#ref-CCR2021a)). It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo, and each is downloaded from there. Each description gives the dataset's languages, its scripts by their ISO 15924 codes, whether it is handwritten, printed or both, its dates, its size in lines or pages, its format, such as ALTO or PAGE XML, its transcription guidelines and its licence. Projects add their datasets by sending a description to the catalogue's repository on GitHub, under CC0 1.0. On 10 December 2026 it listed 138 datasets, by script: Latin 119, Greek 12, Arabic 5, Fraktur 4, Devanagari 2, Syriac 2, Malayalam 1, Traditional Chinese 1 and Hebrew 1. A script it does not list may still have datasets published elsewhere: it lists none in the scripts of Japanese, of which the NDL Public Domain OCR Dataset is one.
+HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test text recognition models ([Chagué, Clérice and Romary (2021)](#ref-CCR2021a)). It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo, and each is downloaded from there. Each description gives the dataset's languages, its scripts by their ISO 15924 codes, whether it is handwritten, printed or both, its dates, its size in lines or pages, its format, such as ALTO or PAGE XML, its transcription guidelines and its licence. Projects add their datasets by sending a description to the catalogue's repository on GitHub, under CC0 1.0. On 10 December 2026 it listed 138 datasets, by script: Latin 119, Greek 12, Arabic 5, Fraktur 4, Devanagari 2, Syriac 2, Malayalam 1, Traditional Chinese 1 and Hebrew 1. A script it does not list may still have datasets published elsewhere: it lists none in the scripts of Japanese, of which the NDL Public Domain OCR Dataset is one.
 
 ## langdata_lstm, the Texts of Tesseract's Models
 

@@ -1,5 +1,5 @@
 # Fine-Tune a Line Detection Model Webview Configuration
-# A Time Arrow panel of Explore > Transcription, in six steps: the pages with their lines and regions split into
+# A Time Arrow panel of Explore > Automatic Text Transcription, in six steps: the pages with their lines and regions split into
 # training, validation and held-out pages, the base model and the kinds of lines and regions put in its classes, the
 # settings, the training (in a Julia process of its own, followed live), the test on the pages held out, and the model
 # saved where Transcription finds it. `pageCommand` is the command that opens it. The build script generates:
@@ -616,8 +616,8 @@ runFirst = false
 intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Step 3.1 of Transcribe a Document and Step 2.1 of this page offer it."
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors
-# The model's name, which Scripts and ATR Models and Transcribe a Document show, and its file's: the name in lower case
-# without accents, its words joined by hyphens; and its code, if given, which Scripts and ATR Models shows after its name
+# The model's name, which Text Recognition Models by Script Type and Transcribe a Document show, and its file's: the name in lower case
+# without accents, its words joined by hyphens; and its code, if given, which Text Recognition Models by Script Type shows after its name
 model_name = raw"{{modelName}}";
 model_code = strip(raw"{{modelCode}}");
 file_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripmark = true)), r"[^a-z0-9.]+" => "-"), ['-', '.']);
@@ -633,13 +633,13 @@ println("Saved ", tuned_file)
 [[steps.inputs]]
 id = "modelName"
 label = "Model Name"
-tooltip = "The name of the model, which Scripts and ATR Models and Transcribe a Document show, and, in lower case with hyphens, of its file: Ibn Qutayba, say, saved as ibn-qutayba."
+tooltip = "The name of the model, which Text Recognition Models by Script Type and Transcribe a Document show, and, in lower case with hyphens, of its file: Ibn Qutayba, say, saved as ibn-qutayba."
 default = "Fine-Tuned Line Detection Model"
 
 [[steps.inputs]]
 id = "modelCode"
 label = "Model Code"
-tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name and in its List of Scripts: IBNQ, say. Left empty, the model has no code."
+tooltip = "A short code of the model's own, which Text Recognition Models by Script Type shows after its name and in its List of Scripts: IBNQ, say. Left empty, the model has no code."
 default = ""
 
 [[steps.inputs]]

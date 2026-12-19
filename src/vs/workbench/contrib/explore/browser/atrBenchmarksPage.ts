@@ -31,15 +31,15 @@ import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { paperLine } from './atrModelsPage.js';
 
-// ATR Benchmarks, from Explore > Transcription > Browse ATR Benchmarks... (explore.contribution.ts). A page of the
-// scaffold in the Catalogue style, as Scripts and ATR Models (atrModelsPage.ts): the leaderboards, grouped by task, in a pane that
+// Text Recognition Benchmarks, from Explore > Automatic Text Transcription > Browse Text Recognition Benchmarks... (explore.contribution.ts). A page of the
+// scaffold in the Catalogue style, as Text Recognition Models by Script Type (atrModelsPage.ts): the leaderboards, grouped by task, in a pane that
 // closes, then the benchmarks of automatic text recognition on which models are scored, for line detection,
 // recognition, layout, document parsing and map text, to search, filter and sort, each opening at its source and its
 // details under Expand. Everything it shows comes from the tables benchmarks, leaderboards and metrics of PollisATR
 // (the command ATR_BENCHMARKS_COMMAND_ID), which atrBenchmarks.ts writes. It shares the Learn More of the Transcription
-// page (transcription.toml), whose ATR Benchmarks wiki describes them.
+// page (transcription.toml), whose Text Recognition Benchmarks wiki describes them.
 
-/** The command that opens the page, from Explore > Transcription > Browse ATR Benchmarks... */
+/** The command that opens the page, from Explore > Automatic Text Transcription > Browse Text Recognition Benchmarks... */
 export const ATR_BENCHMARKS_PAGE_COMMAND_ID = 'pollis.transcription.atrBenchmarks';
 
 /** The key under which the rows per page chosen are kept. */
@@ -230,7 +230,7 @@ function leaderboardRows(tables: IAtrBenchmarkTables, metrics: ReadonlyMap<strin
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
 
-/** Opens ATR Benchmarks, or shows it again when it is open. */
+/** Opens Text Recognition Benchmarks, or shows it again when it is open. */
 async function openAtrBenchmarksPage(accessor: ServicesAccessor): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const commandService = accessor.get(ICommandService);
@@ -247,7 +247,7 @@ async function openAtrBenchmarksPage(accessor: ServicesAccessor): Promise<void> 
 		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
 		return;
 	}
-	const title = localize('atrBenchmarks.title', "ATR Benchmarks");
+	const title = localize('atrBenchmarks.title', "Text Recognition Benchmarks");
 	const webviewInput = webviewWorkbenchService.openWebview(
 		{
 			title,
@@ -310,13 +310,13 @@ async function openAtrBenchmarksPage(accessor: ServicesAccessor): Promise<void> 
 function pageHtml(rows: number): string {
 	const intro = localize('atrBenchmarks.intro', "Benchmarks on which models of automatic text recognition are scored, for line detection, recognition, document parsing and map text, and their leaderboards. A name opens its source; Expand shows its data, leaderboards and papers.");
 	return buildCatalogueHtml({
-		title: localize('atrBenchmarks.title', "ATR Benchmarks"),
+		title: localize('atrBenchmarks.title', "Text Recognition Benchmarks"),
 		omitPoweredBy: true,
 		introHtml: htmlEsc(intro),
 		extraCss: `
 		.container { max-width: none; }
 		div.catalogue { margin-bottom: 32px; }
-		/* The benchmarks centred in their columns, as the models of Scripts and ATR Models; headings and tags on one line */
+		/* The benchmarks centred in their columns, as the models of Text Recognition Models by Script Type; headings and tags on one line */
 		.catalogue table:not(.overview) thead th, .catalogue table:not(.overview) thead th.number, .catalogue tr.catalogueRow td, .catalogue tr.catalogueRow td.number { text-align: center; }
 		.catalogue th, .catalogue button.tag { white-space: nowrap; }`,
 		rows,
@@ -342,7 +342,7 @@ function pageHtml(rows: number): string {
 			{ id: 'tasks', label: localize('atrBenchmarks.tasks', "Task"), hint: localize('atrBenchmarks.tasksHint', "What it scores: Line Detection, finding the lines of a page; Recognition, reading them; Document Parsing, reading a whole page, from the regions found on it, their kinds and reading order, to its text, formulas and tables; Map Text, finding and reading the words of maps"), filter: true },
 			{ id: 'material', label: localize('atrBenchmarks.material', "Material"), hint: localize('atrBenchmarks.materialHint', "Handwritten, Printed, Born-Digital (pages made by computer) or Maps"), filter: true },
 			{ id: 'languages', label: localize('atrBenchmarks.languages', "Languages"), hint: localize('atrBenchmarks.languagesHint', "The languages of its pages; a dash where its sources do not name them"), filter: true },
-			{ id: 'scripts', label: localize('atrBenchmarks.scripts', "Scripts"), hint: localize('atrBenchmarks.scriptsHint', "The scripts of its pages, by the names of the List of Scripts of Scripts and ATR Models; a dash where its sources do not name them"), filter: true },
+			{ id: 'scripts', label: localize('atrBenchmarks.scripts', "Scripts"), hint: localize('atrBenchmarks.scriptsHint', "The scripts of its pages, by the names of the List of Scripts of Text Recognition Models by Script Type; a dash where its sources do not name them"), filter: true },
 			{ id: 'period', label: localize('atrBenchmarks.period', "Period"), hint: localize('atrBenchmarks.periodHint', "The years its documents come from, where its sources give them") },
 			{ id: 'pages', label: localize('atrBenchmarks.pages', "Pages"), hint: localize('atrBenchmarks.pagesHint', "Its pages, of all its sets; for maps, its map sheets"), kind: 'number' },
 			{ id: 'testPages', label: localize('atrBenchmarks.testPages', "Test Pages"), hint: localize('atrBenchmarks.testPagesHint', "The pages of its test set, on which models are scored"), kind: 'number' },
@@ -369,7 +369,7 @@ registerAction2(class extends Action2 {
 	constructor() {
 		super({
 			id: ATR_BENCHMARKS_PAGE_COMMAND_ID,
-			title: localize2('atrBenchmarks.action', "Browse ATR Benchmarks"),
+			title: localize2('atrBenchmarks.action', "Browse Text Recognition Benchmarks"),
 			category: localize2('atrBenchmarks.category', "Explore"),
 			f1: true,
 		});

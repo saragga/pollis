@@ -19,10 +19,10 @@ import { runningPanelEnvironments } from '../handlers/juliaEnvironments.js';
 import { TRANSCRIPTION_METADATA } from '../webviews/transcription.data.js';
 import { getTranscriptionHtml } from '../webviews/transcription.template.js';
 
-/** The command that opens Transcription, from Explore > Transcription > Transcribe a Document..., with some of its inputs set, by their ids, when given. */
+/** The command that opens Transcription, from Explore > Automatic Text Transcription > Transcribe a Document..., with some of its inputs set, by their ids, when given. */
 export const TRANSCRIPTION_COMMAND_ID = 'pollis.transcription';
 
-/** Transcribe a Document, from Explore > Transcription: a page read line by line, with Seshat.jl in the Julia REPL. */
+/** Transcribe a Document, from Explore > Automatic Text Transcription: a page read line by line, with Seshat.jl in the Julia REPL. */
 export const TRANSCRIPTION_PANEL: IScaffoldPanel = {
 	id: 'transcription',
 	viewType: 'pollis.transcription',

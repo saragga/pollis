@@ -1075,7 +1075,7 @@ export interface IAskPollisIndex {
 	/** The runs of Benchmark Answering Models in ModelEvaluations.duckdb, the latest first. */
 	benchmarkRuns(): Promise<readonly IBenchmarkRun[]>;
 	/**
-	 * Keeps `record`, a model of automatic text recognition loaded in Explore > Transcription, in PollisATR.duckdb, its row
+	 * Keeps `record`, a model of automatic text recognition loaded in Explore > Automatic Text Transcription, in PollisATR.duckdb, its row
 	 * replaced when the same weights (by the SHA-256 checksum of their file) were kept before, and gives every model kept
 	 * of its kind, the one loaded last first. A record without a checksum is not kept.
 	 */

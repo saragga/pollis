@@ -7,14 +7,14 @@ import { IScaffoldPanel } from './scaffold.command.js';
 import { COMPAREATRSYSTEMS_METADATA } from '../webviews/compareAtrSystems.data.js';
 import { getCompareAtrSystemsHtml } from '../webviews/compareAtrSystems.template.js';
 
-/** The command that opens Compare ATR Systems, from Explore > Transcription and the Next Steps of Transcribe a Document. */
+/** The command that opens Compare Text Recognition Systems, from Explore > Automatic Text Transcription and the Next Steps of Transcribe a Document. */
 export const COMPARE_ATR_SYSTEMS_COMMAND_ID = 'pollis.compareAtrSystems';
 
-/** Compare ATR Systems, from Explore > Transcription: other ATR systems measured on the pages Transcribe a Document read. */
+/** Compare Text Recognition Systems, from Explore > Automatic Text Transcription: other text recognition systems measured on the pages Transcribe a Document read. */
 export const COMPARE_ATR_SYSTEMS_PANEL: IScaffoldPanel = {
 	id: 'compareAtrSystems',
 	viewType: 'pollis.compareAtrSystems',
-	title: 'Compare ATR Systems',
+	title: 'Compare Text Recognition Systems',
 	data: COMPAREATRSYSTEMS_METADATA.compareAtrSystems,
 	html: getCompareAtrSystemsHtml,
 };

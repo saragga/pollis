@@ -16,7 +16,7 @@ import { createFloatBarWiring } from './floatBar.js';
 
 /**
  * A submenu or a toolbox whose panels share a Julia environment: the key of its folder, its name, as `Transcription`, which
- * the status bar shows, and its path in the menus, as `Explore > Transcription`, which it shows on hover.
+ * the status bar shows, and its path in the menus, as `Explore > Automatic Text Transcription`, which it shows on hover.
  */
 export interface IEnvironmentGroup {
 	readonly key: string;
@@ -37,7 +37,7 @@ export interface IPanelEnvironments {
 /** What separates the names of a path in the menus. */
 const MENU_PATH_SEPARATOR = ' \u203a ';
 
-/** The names of a path in the menus, joined as `Explore > Transcription`. */
+/** The names of a path in the menus, joined as `Explore > Automatic Text Transcription`. */
 export function menuPath(...names: readonly string[]): string {
 	return names.filter(name => name).join(MENU_PATH_SEPARATOR);
 }

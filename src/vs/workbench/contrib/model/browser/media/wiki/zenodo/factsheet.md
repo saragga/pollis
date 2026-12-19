@@ -47,11 +47,11 @@ Expand, under the tick of a row of Zenodo Repository, shows the details of a rec
 
 | Records | Folder |
 |---|---|
-| ATR models: `.mlmodel` or `.safetensors` files with their metadata, each also kept in PollisATR | `models/atr/<model name>` in the Pollis Cabinet, as `models/atr/catmus-print-large`; with the record number after the name when two records picked have the same title |
+| text recognition models: `.mlmodel` or `.safetensors` files with their metadata, each also kept in PollisATR | `models/atr/<model name>` in the Pollis Cabinet, as `models/atr/catmus-print-large`; with the record number after the name when two records picked have the same title |
 | Any other record | `zenodo/<record number>` in the data folder of the Pollis Cabinet, or in a folder chosen when there is no Pollis Cabinet |
 
 The pointer on the count of records, above the table, gives the address of the search on Zenodo's REST API.
 
 ## See Also
 - [Overview](overview.md)
-- [Scripts and ATR Models: Factsheet](../atrModels/factsheet.md)
+- [Text Recognition Models by Script Type: Factsheet](../atrModels/factsheet.md)

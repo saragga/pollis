@@ -148,7 +148,7 @@ export interface IModelAction {
 	readonly desc: string;
 	readonly code: string;
 	/**
-	 * A command of Pollis the card runs in place of code, as one that opens another panel: Compare ATR Systems from
+	 * A command of Pollis the card runs in place of code, as one that opens another panel: Compare Text Recognition Systems from
 	 * Transcribe a Document. Only a command an action of the panel names is run.
 	 */
 	readonly command?: string;
@@ -187,7 +187,7 @@ export interface IModelInputOption {
 	readonly citeAsLabel?: boolean;
 }
 
-/** A button beside a file input that runs a command of Pollis, as Browse Scripts and ATR Models... beside the model file of Transcription. */
+/** A button beside a file input that runs a command of Pollis, as Browse Text Recognition Models by Script Type... beside the model file of Transcription. */
 export interface IModelInputButton {
 	readonly label: string;
 	/** The id of the command it runs. */
@@ -341,7 +341,7 @@ export interface IModelStepView {
 	 * finds, in a table.
 	 * `tensors`: the tensors of a model's weights, from the description `write_model_summary` writes, in a table of their
 	 * names, shapes, types and numbers.
-	 * `systems`: the character and word error rates of the ATR systems compared, a JSON file of `pages` and `lines` (each
+	 * `systems`: the character and word error rates of the text recognition systems compared, a JSON file of `pages` and `lines` (each
 	 * a row of `name`, `count`, `cer` and `wer`: over the pages each shares with the benchmark, and over a sample of the
 	 * benchmark's lines) and `sample` (each line of the sample with its `truth` and the `readings` of the rows of `lines`),
 	 * in two tables and a table of the lines.

@@ -9,10 +9,10 @@ import { openWithPortedModels } from './transcription.command.js';
 import { PARSEDOCUMENT_METADATA } from '../webviews/parseDocument.data.js';
 import { getParseDocumentHtml } from '../webviews/parseDocument.template.js';
 
-/** The command that opens Parse a Document, from Explore > Transcription > Parse a Document.... */
+/** The command that opens Parse a Document, from Explore > Automatic Text Transcription > Parse a Document.... */
 export const PARSE_DOCUMENT_COMMAND_ID = 'pollis.parseDocument';
 
-/** Parse a Document, from Explore > Transcription: pages read region by region and written as Markdown, with Seshat.jl in the Julia REPL. */
+/** Parse a Document, from Explore > Automatic Text Transcription: pages read region by region and written as Markdown, with Seshat.jl in the Julia REPL. */
 const PARSE_DOCUMENT_PANEL: IScaffoldPanel = {
 	id: 'parseDocument',
 	viewType: 'pollis.parseDocument',

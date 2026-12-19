@@ -75,7 +75,7 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 		// Of the activity of Pollis, what it records as you work: PollisRSS, and ModelEvaluations, the runs of the Evaluate and
 		// Benchmark pages, a copy that Pollis makes after each change of ~/.pollis/ask/ModelEvaluations.duckdb, which it writes,
 		// so that a connection to the copy never keeps Pollis from saving a run; and PollisATR, the models of automatic text
-		// recognition loaded in Explore > Transcription, a copy Pollis makes in the same way of ~/.pollis/atr/PollisATR.duckdb.
+		// recognition loaded in Explore > Automatic Text Transcription, a copy Pollis makes in the same way of ~/.pollis/atr/PollisATR.duckdb.
 		this.builtins = [{
 			id: BUILTIN_DATABASE_ID,
 			name: 'PollisDatasets',

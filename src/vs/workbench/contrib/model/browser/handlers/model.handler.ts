@@ -164,7 +164,7 @@ export interface IJuliaEnvironmentRequest {
 	readonly label?: string;
 	/** What the status bar shows on hover: the environment's path in the menus, and what it is. */
 	readonly tooltip?: string;
-	/** The path in the menus of what the environment belongs to, as `Transcription > Transcribe a Document`: the panel, the submenu or the toolbox. */
+	/** The path in the menus of what the environment belongs to, as `Automatic Text Transcription > Transcribe a Document`: the panel, the submenu or the toolbox. */
 	readonly path?: string;
 	/** Of a submenu or a toolbox: the ids of its panels opened on this computer, whose environments it takes the packages of. */
 	readonly members?: readonly string[];

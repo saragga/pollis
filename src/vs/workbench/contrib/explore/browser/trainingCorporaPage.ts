@@ -27,13 +27,13 @@ import { INotebookKernelService } from '../../notebook/common/notebookKernelServ
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
-// Training Corpora, from Explore > Transcription > Browse Training Corpora... (explore.contribution.ts). A page of the
-// scaffold in the Catalogue style, as Scripts and ATR Models (atrModelsPage.ts): a table of the corpora of manuscripts and printed
+// Training Corpora, from Explore > Automatic Text Transcription > Browse Training Corpora... (explore.contribution.ts). A page of the
+// scaffold in the Catalogue style, as Text Recognition Models by Script Type (atrModelsPage.ts): a table of the corpora of manuscripts and printed
 // books with their transcriptions on which models of automatic transcription are trained and tested, to search, filter
 // and sort, each opening at its source and its details under Expand. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Training Corpora wiki describes them.
 
-/** The command that opens the page, from Explore > Transcription > Browse Training Corpora... */
+/** The command that opens the page, from Explore > Automatic Text Transcription > Browse Training Corpora... */
 export const TRAINING_CORPORA_PAGE_COMMAND_ID = 'pollis.transcription.trainingCorpora';
 
 /** The key under which the rows per page chosen are kept. */
@@ -53,7 +53,7 @@ interface ICorpus {
 	readonly languagesHint?: string;
 	/** A corpus of music notation, whose lines are staves: it has no language, and its Languages cell is a dash. */
 	readonly notation?: boolean;
-	/** The scripts of its lines, by their common names, as Scripts and ATR Models names them; for a catalogue, with the number of its datasets in each. */
+	/** The scripts of its lines, by their common names, as Text Recognition Models by Script Type names them; for a catalogue, with the number of its datasets in each. */
 	readonly scripts: string;
 	/** Said of its scripts, when the list alone does not say it all. */
 	readonly scriptsHint?: string;
@@ -583,7 +583,7 @@ function corpora(): ICorpus[] {
 			languages: [],
 			languagesHint: localize('trainingCorpora.htrUnitedLanguages', "Those of its datasets, which the catalogue gives for each"),
 			scripts: localize('trainingCorpora.htrUnitedScripts', "Latin (119), Greek (12), Arabic (5), Fraktur (4), Devanagari (2), Syriac (2), Malayalam (1), Traditional Chinese (1), Hebrew (1)"),
-			scriptsHint: localize('trainingCorpora.htrUnitedScriptsHint', "HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test ATR models. It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo. In brackets, the number of its datasets in each script, on 10 December 2026"),
+			scriptsHint: localize('trainingCorpora.htrUnitedScriptsHint', "HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test text recognition models. It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo. In brackets, the number of its datasets in each script, on 10 December 2026"),
 			transcriptionKind: kind.various,
 			transcription: localize('trainingCorpora.htrUnitedTranscription', "Those of its datasets, each under the guidelines the catalogue names"),
 			size: '\u2013',

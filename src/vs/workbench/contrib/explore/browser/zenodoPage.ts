@@ -44,8 +44,8 @@ import { atrModelsFolder, IModelOrigin, keepModelFile, modelFolderName } from '.
 // style of the scaffold (scaffoldCatalogue.ts), with a search form above it: the records of Zenodo that a search finds,
 // by words, resource type and community, read from Zenodo's REST API 100 at a time (four requests of 25, the most it
 // answers without a key), with More Results for the next 100. Download Files saves the files of the records picked: those
-// of a record of ATR models in models/atr of the Pollis Cabinet, each model kept in PollisATR as it is saved, which
-// Browse Scripts and ATR Models lists, the others in the data folder of the Pollis Cabinet.
+// of a record of text recognition models in models/atr of the Pollis Cabinet, each model kept in PollisATR as it is saved, which
+// Browse Text Recognition Models by Script Type lists, the others in the data folder of the Pollis Cabinet.
 
 /** The name of the page for the rows the user chose (webviewPager.ts). */
 const ROWS_PAGE = 'zenodo';
@@ -237,7 +237,7 @@ function zenodoRow(record: IZenodoRecord, rank: number, text: ReturnType<typeof 
 	};
 }
 
-/** Whether a record's files are those of an ATR model: one `.mlmodel` or `.safetensors` file at least, as PP-OCRv6's `medium.safetensors`, beside only its metadata. */
+/** Whether a record's files are those of a text recognition model: one `.mlmodel` or `.safetensors` file at least, as PP-OCRv6's `medium.safetensors`, beside only its metadata. */
 function isKrakenModel(record: IZenodoRecord): boolean {
 	const files = record.files ?? [];
 	return files.some(file => /\.(?:mlmodel|safetensors)$/i.test(file.key)) && files.every(file => /\.(?:mlmodel|safetensors|json|md|txt)$/i.test(file.key));
@@ -331,7 +331,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 			notificationService.info(localize('zenodo.nothingToDownload', "None of the records picked has open files to download."));
 			return;
 		}
-		// ATR models go in models/atr of the Pollis Cabinet, the other records in zenodo/ of its data folder; a
+		// text recognition models go in models/atr of the Pollis Cabinet, the other records in zenodo/ of its data folder; a
 		// folder is asked for only when one of them is needed and there is no Pollis Cabinet
 		const needsModels = open.some(isKrakenModel);
 		const needsData = open.some(record => !isKrakenModel(record));
@@ -390,7 +390,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 				}
 				done++;
 			}
-			// Each ATR model whose files are all saved kept in PollisATR, with its record's authors, licence and page,
+			// Each text recognition model whose files are all saved kept in PollisATR, with its record's authors, licence and page,
 			// once its metadata.json, which says more of it, is saved beside it
 			for (const record of open.filter(isKrakenModel)) {
 				const recordFiles = files.filter(file => file.record === record);
@@ -422,7 +422,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 		}
 		const folder = folderOf(open[0]);
 		const message = kept
-			? localize('zenodo.downloadedModels', "{0} files downloaded from Zenodo, and {1} models kept in PollisATR, which Browse Scripts and ATR Models lists.", saved, kept)
+			? localize('zenodo.downloadedModels', "{0} files downloaded from Zenodo, and {1} models kept in PollisATR, which Browse Text Recognition Models by Script Type lists.", saved, kept)
 			: localize('zenodo.downloaded', "{0} files downloaded from Zenodo.", saved);
 		notificationService.prompt(Severity.Info, message, [{
 			label: localize('zenodo.openFolder', "Open Folder"),
@@ -530,7 +530,7 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 	return buildCatalogueHtml({
 		title: localize('zenodo.title', "Zenodo Repository"),
 		omitPoweredBy: !ZENODO_METADATA.zenodo.packages.length,
-		introHtml: htmlEsc(localize('zenodo.intro', "Zenodo Repository searches Zenodo, the open repository of CERN, for datasets, trained models, software and publications, by their words, resource type and community. Download Files saves the open files of the records picked in the Pollis Cabinet: an ATR model in models/atr, where Browse Scripts and ATR Models lists it, the others in the data folder.")),
+		introHtml: htmlEsc(localize('zenodo.intro', "Zenodo Repository searches Zenodo, the open repository of CERN, for datasets, trained models, software and publications, by their words, resource type and community. Download Files saves the open files of the records picked in the Pollis Cabinet: a text recognition model in models/atr, where Browse Text Recognition Models by Script Type lists it, the others in the data folder.")),
 		extraCss: `${compareCss}
 		.container { max-width: 1300px; }
 		.catalogue .zenodoSearch { margin-bottom: 8px; }
@@ -557,7 +557,7 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 			{ id: 'downloads', label: localize('zenodo.downloads', "Downloads"), hint: localize('zenodo.downloadsHint', "How many times the record's files were downloaded"), kind: 'number' },
 		],
 		actions: [
-			{ id: 'download', label: localize('zenodo.downloadFiles', "Download Files"), hint: localize('zenodo.downloadFilesHint', "Save the open files of the records picked, each record in a folder of its own: an ATR model in models/atr of the Pollis Cabinet, kept in PollisATR for Browse Scripts and ATR Models, the others in the data folder") },
+			{ id: 'download', label: localize('zenodo.downloadFiles', "Download Files"), hint: localize('zenodo.downloadFilesHint', "Save the open files of the records picked, each record in a folder of its own: a text recognition model in models/atr of the Pollis Cabinet, kept in PollisATR for Browse Text Recognition Models by Script Type, the others in the data folder") },
 			{ id: 'open', label: localize('zenodo.openOnZenodo', "Open on Zenodo"), hint: localize('zenodo.openOnZenodoHint', "Open the page of each record picked on Zenodo") },
 		],
 		text: {

@@ -84,6 +84,7 @@
 			"menubarSDMSubmenu",
 			"menubarSFSubmenu",
 			"menubarSGMSubmenu",
+			"menubarScoreTranscriptionSubmenu",
 			"menubarTSSSubmenu",
 			"menubarTopicModelsSubmenu",
 			"menubarTranscriptionSubmenu",
@@ -1921,7 +1922,7 @@
 				{
 					"id": "pollis.compareAtrSystems",
 					"menuTitles": [
-						"Compare ATR Systems..."
+						"Compare Text Recognition Systems..."
 					]
 				}
 			],

@@ -9,10 +9,10 @@ import { openWithPortedModels } from './transcription.command.js';
 import { FINETUNE_METADATA } from '../webviews/fineTune.data.js';
 import { getFineTuneHtml } from '../webviews/fineTune.template.js';
 
-/** The command that opens Fine-Tune a Recognition Model, from Explore > Transcription > Fine-Tune a Recognition Model.... */
+/** The command that opens Fine-Tune a Recognition Model, from Explore > Automatic Text Transcription > Fine-Tune a Recognition Model.... */
 export const FINE_TUNE_COMMAND_ID = 'pollis.fineTune';
 
-/** Fine-Tune a Recognition Model, from Explore > Transcription: a reading model trained further on transcribed pages, with Seshat.jl in a Julia process of its own. */
+/** Fine-Tune a Recognition Model, from Explore > Automatic Text Transcription: a reading model trained further on transcribed pages, with Seshat.jl in a Julia process of its own. */
 const FINE_TUNE_PANEL: IScaffoldPanel = {
 	id: 'fineTune',
 	viewType: 'pollis.fineTune',

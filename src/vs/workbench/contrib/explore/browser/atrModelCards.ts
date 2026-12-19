@@ -7,7 +7,7 @@ import { localize } from '../../../../nls.js';
 import { ICatalogueCardSection } from '../../model/browser/webviews/scaffoldCatalogue.js';
 
 /*
- * The codes and cards of the models Scripts and ATR Models knows. A code is of 3 to 6 capitals and digits, starting
+ * The codes and cards of the models Text Recognition Models by Script Type knows. A code is of 3 to 6 capitals and digits, starting
  * with a letter: a shortening of the published name, never invented; the digits of a version, size or variant at the end,
  * only when the page has more than one; a language model of characters has the code of its recognition model and 6G.
  * A code once given stays: a new release gets a new code, and no code is used twice. Models fine-tuned and published by
@@ -299,7 +299,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.ppo5koPoint1', "PaddlePaddle's mobile recognition model of PP-OCRv5 for Korean, with English and digits"),
 				localize('atrModelCards.ppo5koPoint2', "Writes 11,945 characters: all 11,172 Hangul syllables, 332 jamo, 156 Latin letters, 49 Greek, digits and signs; no Hanja"),
-				localize('atrModelCards.ppo5koPoint3', "A line error rate of 12.0%, the share of its test lines not read exactly right, as PaddleOCR's documentation gives it, on test lines it does not publish; a CER of 31.4% on 1,000 lines of high-school notes, as KoHandOCR's model card gives it"),
+				localize('atrModelCards.ppo5koPoint3', "A line error rate of 12.0%, the share of its test lines not read exactly right, as PaddleOCR's documentation gives it, on test lines it does not publish; a character error rate of 31.4% on 1,000 lines of high-school notes, as KoHandOCR's model card gives it"),
 				localize('atrModelCards.ppo5koPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			],
 			model: ppo5Model,
@@ -325,7 +325,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.kohandPoint1', "PP-OCRv5_server_rec fine-tuned by gaebalja626 for Korean handwriting, English handwriting and handwritten formulas"),
 				localize('atrModelCards.kohandPoint2', "Writes 11,945 characters: all 11,172 Hangul syllables, 332 jamo, 156 Latin letters, 49 Greek, digits and signs; no Hanja"),
-				localize('atrModelCards.kohandPoint3', "A CER of 4.6% on 1,000 lines of high-school notes set aside from its training, as its model card gives it, against 31.4% for korean_PP-OCRv5_mobile_rec"),
+				localize('atrModelCards.kohandPoint3', "A character error rate of 4.6% on 1,000 lines of high-school notes set aside from its training, as its model card gives it, against 31.4% for korean_PP-OCRv5_mobile_rec"),
 				localize('atrModelCards.kohandPoint4', "Downloaded by Seshat.jl the first time, which reads PaddlePaddle's own format and runs it in Julia, its texts checked against those of PaddleOCR 3.8.0"),
 			],
 			model: localize('atrModelCards.kohandModel', "PP-OCRv5's server recognition model: a convolutional backbone, PP-HGNetV2, whose stages shrink a line four times down its height and once along it, its last map averaged over three rows and two columns; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head of 11,947 outputs that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high. Fine-tuned by gaebalja626 with PaddleOCR, in Python with PaddlePaddle, on 1,992,366 lines, after PP-OCRv5_server_rec's characters were replaced by PP-OCRv5's Korean ones, then published in PaddlePaddle's own format."),
@@ -338,7 +338,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.kohwrPoint1', "korean_PP-OCRv5_mobile_rec fine-tuned by VerifiedIdiot for Korean handwriting, single words above all, and the printed words of government forms"),
 				localize('atrModelCards.kohwrPoint2', "Writes 11,947 characters: those of korean_PP-OCRv5_mobile_rec, with the won sign and the ditto mark"),
-				localize('atrModelCards.kohwrPoint3', "A WER of 4.1% on 20,000 handwritten words set aside from its training, against 32.8% for korean_PP-OCRv5_mobile_rec, as its model card gives it"),
+				localize('atrModelCards.kohwrPoint3', "A word error rate of 4.1% on 20,000 handwritten words set aside from its training, against 32.8% for korean_PP-OCRv5_mobile_rec, as its model card gives it"),
 				localize('atrModelCards.kohwrPoint4', "Downloaded by Seshat.jl the first time, which reads its ONNX file and runs it in Julia, its probabilities checked against those of ONNX Runtime"),
 			],
 			model: localize('atrModelCards.kohwrModel', "A mobile recognition model of PP-OCRv5: a convolutional backbone, PP-LCNetV3, of depthwise separable convolutions, each already one convolution with a bias, as PaddleOCR prepares a model for reading; a neck of two SVTR blocks, multi-head self-attention along the line, between convolutions along it; and a CTC head of 11,949 outputs that reads the line character by character. Each line is straightened from its four corners and scaled to 48 pixels high. Fine-tuned by VerifiedIdiot from korean_PP-OCRv5_mobile_rec converted to PyTorch, in four stages: 3.86 million handwritten words; printed and handwritten words of government forms; lines of handwritten amounts, dates and telephone numbers, and students' handwritten words; and lines of handwritten signs, for which its head grew by two outputs. Then exported to ONNX."),
@@ -352,7 +352,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.ppo6cyPoint1', "PaddlePaddle's PP-OCRv6 of medium size (Zhang et al., 2026), trained by Metrika Labs for printed and handwritten Cyrillic in 18 languages, its handwriting Russian alone"),
 				localize('atrModelCards.ppo6cyPoint2', "Writes 851 characters: 409 Cyrillic, among them ѣ, і, ѳ and ѵ of Russian before 1918, 118 Latin letters, Greek letters, digits and signs"),
-				localize('atrModelCards.ppo6cyPoint3', "A CER of 5.5% and a WER of 16.51% on 3,182 Russian lines of Metrika Labs' benchmark ru-ocr-benchmark-hard, as the benchmark gives them, against 34.1% and 60.65% for Tesseract 5 Best"),
+				localize('atrModelCards.ppo6cyPoint3', "A character error rate of 5.5% and a word error rate of 16.51% on 3,182 Russian lines of Metrika Labs' benchmark ru-ocr-benchmark-hard, as the benchmark gives them, against 34.1% and 60.65% for Tesseract 5 Best"),
 				localize('atrModelCards.ppo6cyPoint4', "Downloaded by Seshat.jl the first time, which reads PaddlePaddle's own format and runs it in Julia, its texts checked against those of ONNX Runtime"),
 			],
 			model: localize('atrModelCards.ppo6cyModel', "A convolutional backbone, PP-LCNetV4; a neck of SVTR blocks, multi-head self-attention along the line; and a CTC head of 852 outputs that reads the line character by character. Each line is straightened from its four corners, scaled to 48 pixels high, keeping its proportions, and set on a canvas at least 640 pixels wide and half as wide again as the line, at most 3,200, as its model card prepares it. Trained by Metrika Labs on 27 million lines, from scans of documents and synthetic images, then published in PaddlePaddle's own format, as ONNX and as safetensors; its safetensors file gives no reading, its values not those of a trained network, and Seshat.jl reads its PaddlePaddle format."),
@@ -401,7 +401,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.rutr18Point1', "A TrOCR model of Russian printed in the civil type of the 18th century, by Maria Levchenko"),
 				localize('atrModelCards.rutr18Point2', "Writes the letters ѣ, і, ѳ and ѵ of Russian spelling before 1918, in pieces of words of its own vocabulary, with 333 million weights"),
-				localize('atrModelCards.rutr18Point3', "A CER of 1.69% and a WER of 5.75%, as its model card gives them"),
+				localize('atrModelCards.rutr18Point3', "A character error rate of 1.69% and a word error rate of 5.75%, as its model card gives them"),
 				localize('atrModelCards.rutr18Point4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of Transformers 5.8.1"),
 			],
 			model: localize('atrModelCards.rutr18Model', "TrOCR-base (Li et al., 2023): a Vision Transformer of 12 blocks encodes the line, scaled to 384 by 384 pixels, and a Transformer decoder of 12 layers writes its text from RoBERTa's 50,265 pieces of bytes, its output layer its input embeddings, by a beam search of 4 texts, 256 tokens at most, as its generation configuration sets it. Fine-tuned by Maria Levchenko from raxtemur's trocr-base-ru, a TrOCR-base for Russian, for 3 epochs, as its model card says."),
@@ -415,7 +415,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.cyrhtrPoint1', "A TrOCR model of Russian handwriting of the 17th to the 20th century, by the National Archives of Finland (Kansallisarkisto)"),
 				localize('atrModelCards.cyrhtrPoint2', "Writes pieces of words of RoBERTa's vocabulary and 71 Cyrillic letters and signs it adds, among them ѣ and і, with 609 million weights"),
-				localize('atrModelCards.cyrhtrPoint3', "A CER of 8 on about 33,400 lines, as its model card gives it, without a unit"),
+				localize('atrModelCards.cyrhtrPoint3', "A character error rate of 8 on about 33,400 lines, as its model card gives it, without a unit"),
 				localize('atrModelCards.cyrhtrPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of Transformers 5.8.1"),
 			],
 			model: localize('atrModelCards.cyrhtrModel', "TrOCR-large (Li et al., 2023): a Vision Transformer of 24 blocks, 1,024 wide, encodes the line, scaled to 384 by 384 pixels, in patches of 16 pixels, and a Transformer decoder of 12 layers writes its text from RoBERTa's 50,265 pieces of bytes and the 71 Cyrillic letters and signs it adds, by a beam search of 4 texts, 128 tokens at most, as its generation configuration sets it. Fine-tuned by the National Archives of Finland from Microsoft's trocr-large-handwritten, as its model card says."),
@@ -429,7 +429,7 @@ function makeCards(): ReadonlyMap<string, IAtrModelCard> {
 			keyPoints: [
 				localize('atrModelCards.cyrlhwPoint1', "A model of Russian handwriting by the National Archives of Finland (Kansallisarkisto), of a DINOv2 encoder and a RoBERTa decoder"),
 				localize('atrModelCards.cyrlhwPoint2', "Writes pieces of words of its own vocabulary of Russian, with 611 million weights; its transcriptions write ѣ as е and і as и"),
-				localize('atrModelCards.cyrlhwPoint3', "A CER of 4.05% and a WER of 16.08% on 13,950 lines, as its model card gives them"),
+				localize('atrModelCards.cyrlhwPoint3', "A character error rate of 4.05% and a word error rate of 16.08% on 13,950 lines, as its model card gives them"),
 				localize('atrModelCards.cyrlhwPoint4', "Downloaded by Seshat.jl the first time, which runs it in Julia, its texts checked against those of Transformers 5.8.1"),
 			],
 			model: localize('atrModelCards.cyrlhwModel', "An encoder and a decoder, as in TrOCR (Li et al., 2023): a DINOv2 of 24 blocks, 1,024 wide, encodes the line, scaled to 182 by 1,022 pixels, in patches of 14 pixels, and a RoBERTa decoder of 12 layers writes its text from 50,265 pieces of bytes of a vocabulary of its own, by a greedy search, 128 tokens at most, as its generation configuration sets it. Fine-tuned by the National Archives of Finland from their cyrillic-large-stage1 for 400 epochs, its decoder frozen in the first epochs, as its model card says."),

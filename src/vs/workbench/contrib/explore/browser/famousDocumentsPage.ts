@@ -45,8 +45,8 @@ import { openPageViewer } from './famousDocumentViewer.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 
-// Famous Documents, from Explore > Transcription > Browse Famous Documents... (explore.contribution.ts). A page of the
-// scaffold in the Catalogue style, as ATR Benchmarks (atrBenchmarksPage.ts): famous documents to transcribe, from the
+// Famous Documents, from Explore > Automatic Text Transcription > Browse Famous Documents... (explore.contribution.ts). A page of the
+// scaffold in the Catalogue style, as Text Recognition Benchmarks (atrBenchmarksPage.ts): famous documents to transcribe, from the
 // Guodian Laozi to Newton's Principia, with where they are, what they are written on, their scripts and languages, where
 // their images and an authoritative transcription are, and what the models Seshat.jl ports read on them; Transcribe a
 // Document copies the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
@@ -58,7 +58,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // FAMOUS_DOCUMENTS_COMMAND_ID), which famousDocuments.ts writes. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Famous Documents wiki describes it.
 
-/** The command that opens the page, from Explore > Transcription > Browse Famous Documents... */
+/** The command that opens the page, from Explore > Automatic Text Transcription > Browse Famous Documents... */
 export const FAMOUS_DOCUMENTS_PAGE_COMMAND_ID = 'pollis.transcription.famousDocuments';
 
 /** The key under which the rows per page chosen are kept. */
@@ -423,7 +423,7 @@ function pageHtml(rows: number): string {
 		extraCss: `${compareCss}
 		.container { max-width: none; }
 		div.catalogue { margin-bottom: 32px; }
-		/* The documents centred in their columns, as the benchmarks of ATR Benchmarks; headings and tags on one line */
+		/* The documents centred in their columns, as the benchmarks of Text Recognition Benchmarks; headings and tags on one line */
 		.catalogue thead th, .catalogue thead th.number, .catalogue tr.catalogueRow td, .catalogue tr.catalogueRow td.number { text-align: center; }
 		.catalogue th, .catalogue button.tag { white-space: nowrap; }`,
 		rows,
@@ -435,7 +435,7 @@ function pageHtml(rows: number): string {
 			{ id: 'heldBy', label: localize('famousDocuments.heldBy', "Held By"), hint: localize('famousDocuments.heldByHint', "The library, museum or archive that holds it; Expand gives its shelfmark") },
 			{ id: 'material', label: localize('famousDocuments.material', "Material"), hint: localize('famousDocuments.materialHint', "What it is written on"), filter: true },
 			{ id: 'writing', label: localize('famousDocuments.writing', "Writing"), hint: localize('famousDocuments.writingHint', "Carved, Handwritten or Printed"), filter: true },
-			{ id: 'scripts', label: localize('famousDocuments.scripts', "Scripts"), hint: localize('famousDocuments.scriptsHint', "Its scripts, by the names of the List of Scripts of Scripts and ATR Models where it has them"), filter: true },
+			{ id: 'scripts', label: localize('famousDocuments.scripts', "Scripts"), hint: localize('famousDocuments.scriptsHint', "Its scripts, by the names of the List of Scripts of Text Recognition Models by Script Type where it has them"), filter: true },
 			{ id: 'languages', label: localize('famousDocuments.languages', "Languages"), hint: localize('famousDocuments.languagesHint', "The languages of its text"), filter: true },
 			{ id: 'images', label: localize('famousDocuments.images', "Images"), hint: localize('famousDocuments.imagesHint', "Where its images can be seen or downloaded; a dash where none are open to all, the pointer on it saying where they are") },
 			{ id: 'complete', label: localize('famousDocuments.complete', "Complete Document"), hint: localize('famousDocuments.completeHint', "Where the whole document can be perused, page after page, at its holder or in a complete facsimile; a dash where none was found") },

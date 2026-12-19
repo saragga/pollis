@@ -6,7 +6,7 @@
 import { localize } from '../../../../nls.js';
 import { ICatalogueCell, ICatalogueOverview, ICatalogueOverviewRow, ICatalogueRow } from '../../model/browser/webviews/scaffoldCatalogue.js';
 
-// The overview of Scripts and ATR Models (atrModelsPage.ts): the scripts of the world, grouped by the kind of their writing system,
+// The overview of Text Recognition Models by Script Type (atrModelsPage.ts): the scripts of the world, grouped by the kind of their writing system,
 // each with the codes of the models of the table trained on lines in it, filled for those Seshat.jl ports, the number of the languages
 // of Tesseract's models and of langdata_lstm's texts in it, and of the datasets of HTR-United in it; under Latin, its script families, as Derolez (2003) names the Gothic ones, Fraktur and Gaelic;
 // under Arabic, the scripts of Arabic manuscripts, as Gacek (2009) names them; under Hiragana, the Hentaigana, and under Kanji,
@@ -126,7 +126,7 @@ export function scriptsOverview(): ICatalogueOverview {
 			{ id: 'models', label: localize('atrScripts.models', "Models"), hint: localize('atrScripts.modelCodesHint', "The codes of the models of the table below trained on lines in this script, filled for those Seshat.jl runs in Julia; a code clicked opens the model's card") },
 			{ id: 'tesseract', label: localize('atrScripts.tesseract', "Tesseract Lexicons"), hint: localize('atrScripts.tesseractHint', "The languages of tessdata_best in this script, and Tagalog, of tessdata, each model with a lexicon, a list of the words of its language that its reading prefers; the pointer on the number names them. The script models of tessdata_best hold lexicons too, of the words of the languages of their script"), kind: 'number' },
 			{ id: 'langdata', label: localize('atrScripts.langdata', "langdata_lstm Texts"), hint: localize('atrScripts.langdataHint', "The languages of langdata_lstm in this script, the texts Tesseract's models were trained on, each with a training text rendered as lines and a word list: those of the models of tessdata_best, and Akkadian, Bihari, Kurdish and Tagalog, which have none there; the pointer on the number names them"), kind: 'number' },
-			{ id: 'htrUnited', label: 'HTR-United', hint: localize('atrScripts.htrUnitedHint', "HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test ATR models. It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo. The number of its datasets in this script, on 10 December 2026; a dash where it lists none, though datasets may be published elsewhere"), kind: 'number' },
+			{ id: 'htrUnited', label: 'HTR-United', hint: localize('atrScripts.htrUnitedHint', "HTR-United is a shared catalogue of authoritative transcriptions for text recognition: line images paired with the text of each line, the data used to train and test text recognition models. It is a list of descriptions only. The datasets themselves stay where their projects published them, mostly on GitHub or Zenodo. The number of its datasets in this script, on 10 December 2026; a dash where it lists none, though datasets may be published elsewhere"), kind: 'number' },
 		],
 		filterHint: localize('atrScripts.filterHint', "Show these models in the table below"),
 		openHint: localize('atrScripts.openHint', "Show the rows under it"),

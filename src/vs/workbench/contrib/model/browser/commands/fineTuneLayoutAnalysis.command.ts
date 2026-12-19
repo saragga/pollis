@@ -9,10 +9,10 @@ import { openWithPortedModels } from './transcription.command.js';
 import { FINETUNELAYOUTANALYSIS_METADATA } from '../webviews/fineTuneLayoutAnalysis.data.js';
 import { getFineTuneLayoutAnalysisHtml } from '../webviews/fineTuneLayoutAnalysis.template.js';
 
-/** The command that opens Fine-Tune a Layout Analysis Model, from Explore > Transcription > Fine-Tune a Layout Analysis Model.... */
+/** The command that opens Fine-Tune a Layout Analysis Model, from Explore > Automatic Text Transcription > Fine-Tune a Layout Analysis Model.... */
 export const FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID = 'pollis.fineTuneLayoutAnalysis';
 
-/** Fine-Tune a Layout Analysis Model, from Explore > Transcription: PP-DocLayoutV4 trained further on pages with their regions, with Seshat.jl in a Julia process of its own. */
+/** Fine-Tune a Layout Analysis Model, from Explore > Automatic Text Transcription: PP-DocLayoutV4 trained further on pages with their regions, with Seshat.jl in a Julia process of its own. */
 const FINE_TUNE_LAYOUT_ANALYSIS_PANEL: IScaffoldPanel = {
 	id: 'fineTuneLayoutAnalysis',
 	viewType: 'pollis.fineTuneLayoutAnalysis',

@@ -18,10 +18,10 @@ import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
  * and a row of buttons acts on those picked; with `ticks`, the tick boxes are there without buttons. Expand is in the first column, under the tick when there is one, so that
  * a table wider than the page keeps it in sight, as Manage Competition Datasets does. The page's handler reads its data and sends it as rows of cells
  * (`ICatalogueState`); the page draws them, the same on every catalogue. With `overview`, a second table comes first,
- * as Scripts and ATR Models has its scripts over its models: each in a pane that closes, rows of the overview under headings and
+ * as Text Recognition Models by Script Type has its scripts over its models: each in a pane that closes, rows of the overview under headings and
  * under other rows, which they are shown under once those are opened, and a cell that shows the rows of the table with
  * a value when clicked. With `sections` in the state, the rows of the table come in sections, each under a heading
- * across the table that closes it, as Scripts and ATR Models puts the models the user fine-tuned first: Search, Filter by and the
+ * across the table that closes it, as Text Recognition Models by Script Type puts the models the user fine-tuned first: Search, Filter by and the
  * sort work within each, and a section with no row left is not shown.
  */
 

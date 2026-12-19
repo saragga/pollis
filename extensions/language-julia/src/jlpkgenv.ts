@@ -26,7 +26,7 @@ let g_pollis_environment: PollisEnvironment | undefined = undefined
 
 /**
  * A Julia environment of Pollis: its folder, the short name the status bar gives it, such as `Transcribe a Document`, and
- * what it shows on hover, its path in the menus, such as `Explore > Transcription > Transcribe a Document`.
+ * what it shows on hover, its path in the menus, such as `Explore > Automatic Text Transcription > Transcribe a Document`.
  */
 export interface PollisEnvironment {
     path: string

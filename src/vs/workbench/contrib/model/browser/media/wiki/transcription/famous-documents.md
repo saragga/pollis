@@ -1,6 +1,6 @@
 # Famous Documents
 
-The Famous Documents page, in Explore > Transcription > Browse Famous Documents..., lists famous documents to transcribe, carved, handwritten or printed, from the Guodian Laozi of about 300 BCE to Newton's own copy of the Principia of 1687. For each it gives its date, holder, material, scripts and languages, where its images and an authoritative transcription are, and what the models Seshat.jl ports read on it. Pollis keeps them in two tables of the PollisATR database: famous_documents and document_readings.
+The Famous Documents page, in Explore > Automatic Text Transcription > Browse Famous Documents..., lists famous documents to transcribe, carved, handwritten or printed, from the Guodian Laozi of about 300 BCE to Newton's own copy of the Principia of 1687. For each it gives its date, holder, material, scripts and languages, where its images and an authoritative transcription are, and what the models Seshat.jl ports read on it. Pollis keeps them in two tables of the PollisATR database: famous_documents and document_readings.
 
 ## What the Famous Documents Page Shows
 
@@ -16,7 +16,7 @@ A reading on the Famous Documents page is one image of a document, its lines fou
 
 ## Documents in Scripts No Model Reads
 
-Several famous documents are written in scripts for which no model of automatic text recognition is published. The Rosetta Stone carries the same decree in Egyptian Hieroglyphs, Egyptian Demotic and Greek: the section List of Scripts of Scripts and ATR Models lists no model for the first two. The Guodian Laozi is written in the script of the state of Chu, before the Chinese script was unified; the Gandharan Buddhist Scrolls in Kharosthi; the Bakhshali Manuscript in Sharada. A model for such a script must first be trained, on lines of images paired with their transcriptions, before such a document can be read.
+Several famous documents are written in scripts for which no model of automatic text recognition is published. The Rosetta Stone carries the same decree in Egyptian Hieroglyphs, Egyptian Demotic and Greek: the section List of Scripts of Text Recognition Models by Script Type lists no model for the first two. The Guodian Laozi is written in the script of the state of Chu, before the Chinese script was unified; the Gandharan Buddhist Scrolls in Kharosthi; the Bakhshali Manuscript in Sharada. A model for such a script must first be trained, on lines of images paired with their transcriptions, before such a document can be read.
 
 ## Carved Letters, Palimpsests and Mirror Writing
 
@@ -54,6 +54,6 @@ Some famous documents are hard to read for reasons other than their script. Lett
 
 ## See Also
 
-- [ATR Benchmarks](atr-benchmarks.md): the benchmarks on which models of automatic text recognition are scored
+- [Text Recognition Benchmarks](atr-benchmarks.md): the benchmarks on which models of automatic text recognition are scored
 - [Training Corpora](training-corpora.md): collections of pages with transcriptions made by hand, on which models are trained
 - [Beyond CATMuS Medieval](beyond-catmus.md): reading mirror writing, and words in red ink

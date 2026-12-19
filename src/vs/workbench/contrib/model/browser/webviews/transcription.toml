@@ -3,8 +3,8 @@
 # Transcription (the layout phase, chosen with a layout model, then the segmentation and recognition phases, each with its
 # model, architecture, rules, weights, metadata, checks and run, the optional language context phase, a lexicon or a
 # language model of characters, and the transcription saved) and Validation (against the benchmark). Its Next Steps
-# open Compare ATR Systems and the three Fine-Tune panels.
-# The Training Corpora page (trainingCorporaPage.ts), the ATR Benchmarks page (atrBenchmarksPage.ts) and the Famous
+# open Compare Text Recognition Systems and the three Fine-Tune panels.
+# The Training Corpora page (trainingCorporaPage.ts), the Text Recognition Benchmarks page (atrBenchmarksPage.ts) and the Famous
 # Documents page (famousDocumentsPage.ts) share its Learn More.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/transcription.data.ts
@@ -67,7 +67,7 @@ bundled = true
 description = "Collections of manuscript pages with transcriptions made by hand, on which reading models are trained and tested"
 
 [[wikis]]
-name = "ATR Benchmarks"
+name = "Text Recognition Benchmarks"
 file = "transcription/atr-benchmarks.md"
 bundled = true
 description = "cBAD 2019, READ 2016, CMMHWR26, METATR, MapText 2025, OmniDocBench and PureDocBench, on which models of automatic text recognition are scored, their measures and leaderboards"
@@ -307,7 +307,7 @@ when = "benchmark=no"
 id = "benchmark"
 label = "Transcription Benchmark"
 kind = "radio"
-tooltip = "The transcription the text read is measured against: an authoritative transcription, checked and taken as correct however it was made (by hand, or read by an ATR system and corrected), such as a collection publishes with its images or an edition of the text gives, or another system's reading. With one, Step 1.2 takes it, Step 7 measures the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
+tooltip = "The transcription the text read is measured against: an authoritative transcription, checked and taken as correct however it was made (by hand, or read by a text recognition system and corrected), such as a collection publishes with its images or an edition of the text gives, or another system's reading. With one, Step 1.2 takes it, Step 7 measures the text read against it, and Step 4.7 can read its lines. Without one, those steps are left off the page, and no later step runs their code."
 default = "yes"
 
 [[steps.inputs.options]]
@@ -2153,7 +2153,7 @@ id = "comparison"
 part = "Validation"
 title = "Validation Against Transcription Benchmark"
 when = "benchmark=yes"
-intro = "Measures the text read against the transcription benchmark of Step 1.2: side by side, as error rates, for the reading model alone, for the finding of the lines alone, character by character, and by the measures of three ATR benchmarks."
+intro = "Measures the text read against the transcription benchmark of Step 1.2: side by side, as error rates, for the reading model alone, for the finding of the lines alone, character by character, and by the measures of three text recognition benchmarks."
 
 [[steps.substeps]]
 id = "truth"
@@ -2297,7 +2297,7 @@ default = "0.5"
 
 [[steps.substeps]]
 id = "errorRateMean"
-title = "Mean of WER and CER"
+title = "Mean of Word and Character Error Rates"
 intro = "The word and character error rates of Step 7.2 weighed half each, by which READ 2016 ranks the systems it compares: for each page, and for all the pages together. Lower is better."
 cite = "SRTV2016a"
 code = '''
@@ -2314,8 +2314,8 @@ label = "Compare"
 
 [[actionGroups.actions]]
 id = "compareSystems"
-label = "Compare ATR Systems"
-desc = "Opens Compare ATR Systems: Kraken, other programs' transcriptions, other recognition models and vision-language models on the pages of this document, measured against its benchmark."
+label = "Compare Text Recognition Systems"
+desc = "Opens Compare Text Recognition Systems: Kraken, other programs' transcriptions, other recognition models and vision-language models on the pages of this document, measured against its benchmark."
 command = "pollis.compareAtrSystems"
 code = ""
 

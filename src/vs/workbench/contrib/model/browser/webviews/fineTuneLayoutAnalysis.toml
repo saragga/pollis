@@ -1,5 +1,5 @@
 # Fine-Tune a Layout Analysis Model Webview Configuration
-# A Time Arrow panel of Explore > Transcription, in six steps: the pages with their regions split into training,
+# A Time Arrow panel of Explore > Automatic Text Transcription, in six steps: the pages with their regions split into training,
 # validation and held-out pages, the base model (PP-DocLayoutV4) and the kinds of region put in its kinds, the settings,
 # the training (in a Julia process of its own, followed live), the test on the pages held out, and the model saved where
 # this page finds it. `pageCommand` is the command that opens it. The build script generates:
@@ -496,8 +496,8 @@ title = "Save the Model"
 runFirst = false
 intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, as a folder as PaddlePaddle publishes PP-DocLayoutV4, and adds its row to PollisATR, so that Step 2.1 of this page offers it."
 code = '''
-# The model's name, which Scripts and ATR Models shows, and its folder's: the name in lower case without accents, its
-# words joined by hyphens; and its code, if given, which Scripts and ATR Models shows after its name
+# The model's name, which Text Recognition Models by Script Type shows, and its folder's: the name in lower case without accents, its
+# words joined by hyphens; and its code, if given, which Text Recognition Models by Script Type shows after its name
 model_name = raw"{{modelName}}";
 model_code = strip(raw"{{modelCode}}");
 folder_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripmark = true)), r"[^a-z0-9.]+" => "-"), ['-', '.']);
@@ -514,13 +514,13 @@ println("Saved ", tuned_folder)
 [[steps.inputs]]
 id = "modelName"
 label = "Model Name"
-tooltip = "The name of the model, which Scripts and ATR Models shows, and, in lower case with hyphens, of its folder: Arabic Print Layout, say, saved as arabic-print-layout."
+tooltip = "The name of the model, which Text Recognition Models by Script Type shows, and, in lower case with hyphens, of its folder: Arabic Print Layout, say, saved as arabic-print-layout."
 default = "Fine-Tuned Layout Analysis Model"
 
 [[steps.inputs]]
 id = "modelCode"
 label = "Model Code"
-tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name: ARPL, say. Left empty, the model has no code."
+tooltip = "A short code of the model's own, which Text Recognition Models by Script Type shows after its name: ARPL, say. Left empty, the model has no code."
 default = ""
 
 [[steps.inputs]]

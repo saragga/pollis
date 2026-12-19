@@ -205,7 +205,7 @@ function rulesViewHtml(): string {
 }
 
 /**
- * The ATR systems compared, in two windows: their character and word error rates, over the pages each shares with the
+ * The text recognition systems compared, in two windows: their character and word error rates, over the pages each shares with the
  * benchmark and over the sample of the benchmark's lines, and the lines of the sample, each with what every system read.
  */
 function systemsViewHtml(): string {
@@ -828,7 +828,7 @@ export function stepViewJs(): string {
 			finished: localize('scaffoldViews.trainingFinished', "Finished: {0} epochs, the best {1}, on {2} training lines and {3} validation lines"),
 			failed: localize('scaffoldViews.trainingFailed', "Stopped by an error after {0} epochs: {1}"),
 			stopped: localize('scaffoldViews.trainingStopped', "Stopped after {0} epochs, the best {1}, on {2} training lines and {3} validation lines"),
-			best: localize('scaffoldViews.trainingBest', "The highlighted epoch is the best so far, the lowest CER on the validation lines: its model is the one kept."),
+			best: localize('scaffoldViews.trainingBest', "The highlighted epoch is the best so far, the lowest character error rate on the validation lines: its model is the one kept."),
 			skipped: localize('scaffoldViews.trainingSkipped', "{0} lines left out, without text or too wide for the model."),
 			added: localize('scaffoldViews.trainingAdded', "Characters added to the model: {0}"),
 			removed: localize('scaffoldViews.trainingRemoved', "Characters removed from the model: {0}"),
@@ -1892,7 +1892,7 @@ export function stepViewJs(): string {
 			body.hidden = false;
 			view.querySelectorAll('.lens-window').forEach(contentLensFill);
 		}
-		// The ATR systems compared: a table of their error rates over the pages, another over the same lines of the
+		// The text recognition systems compared: a table of their error rates over the pages, another over the same lines of the
 		// benchmark when the vision-language models have read them, and those lines, each with what every system read
 		function renderSystemsView(view, msg) {
 			var status = view.querySelector('.step-view-status');

@@ -73,6 +73,9 @@ export const POLISH_REPORT_COMMAND_ID = 'pollis.reports.polish';
 export const REPORTS_AGENT_COMMAND_SETTING = 'pollis.reports.agentCommand';
 
 const SCRIPT = 'vs/workbench/contrib/compose/browser/media/reports/reports.jl';
+// The oldest PollisTeX with every style and citation style that the pages offer (STYLES, CITATION_STYLES), its
+// documents' and its slides': an older one in the environment is upgraded before a report or slides are written
+const POLLISTEX_MINIMUM = '"PollisTeX" => "0.4.4"';
 // The folder of pollis.bib, every reference in Pollis, which Tectonic searches for \bibliography{pollis}
 const LIBRARY = 'vs/workbench/contrib/model/browser/media/references';
 const WORKFLOWS = 'vs/workbench/contrib/compose/browser/media/workflows';
@@ -243,7 +246,7 @@ export async function writeReport(editorService: IEditorService, fileService: IF
 
 	const make = `PollisReports.make(${juliaPath(notebook)}, ${juliaPath(plan.folder)}, :${kind.file}${plan.template ? `; template = ${juliaPath(plan.template)}` : ''}, library = ${juliaPath(FileAccess.asFileUri(LIBRARY))}${draft ? `, style = "${styles.style}", citations = "${styles.citations}"` : ''})`;
 	// A PollisReports included before the styles (with no front_matter) is included again
-	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) && isdefined(PollisReports, :front_matter) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
+	const code = `Pollis.packages("PollisTeX", "JSON"; minimum = (${POLLISTEX_MINIMUM},)); isdefined(Main, :PollisReports) && isdefined(PollisReports, :front_matter) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
 	if (!await sendToJuliaRepl(code, commandService)) {
 		disposables.dispose();
 		return false;
@@ -426,7 +429,7 @@ async function makePanelSlides(accessor: ServicesAccessor, deck: ITimeArrowDeck)
 
 	// A PollisReports included before panel_slides was written is included again
 	const make = `PollisReports.panel_slides(${juliaPath(json)}, ${juliaPath(folder)}; library = ${juliaPath(FileAccess.asFileUri(LIBRARY))})`;
-	const code = `Pollis.packages("PollisTeX", "JSON"); isdefined(Main, :PollisReports) && isdefined(PollisReports, :front_matter) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
+	const code = `Pollis.packages("PollisTeX", "JSON"; minimum = (${POLLISTEX_MINIMUM},)); isdefined(Main, :PollisReports) && isdefined(PollisReports, :front_matter) || include(${juliaPath(FileAccess.asFileUri(SCRIPT))}); display(${make})`;
 	if (!await sendToJuliaRepl(code, commandService)) {
 		disposables.dispose();
 	}
@@ -485,7 +488,7 @@ async function compileLatex(accessor: ServicesAccessor, resource?: URI): Promise
 
 	// A PollisTeX older than its searchpath keyword compiles without pollis.bib
 	const library = `hasmethod(PollisTeX.compile, Tuple{String}, (:searchpath,)) ? (; searchpath = [${juliaPath(FileAccess.asFileUri(LIBRARY))}]) : (;)`;
-	if (!await sendToJuliaRepl(`Pollis.packages("PollisTeX"); import PollisTeX; display(PollisTeX.compile(${juliaPath(tex)}; (${library})...))`, commandService)) {
+	if (!await sendToJuliaRepl(`Pollis.packages("PollisTeX"; minimum = (${POLLISTEX_MINIMUM},)); import PollisTeX; display(PollisTeX.compile(${juliaPath(tex)}; (${library})...))`, commandService)) {
 		disposables.dispose();
 	}
 }

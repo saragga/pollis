@@ -1,8 +1,8 @@
-# Scripts and ATR Models: Factsheet
+# Text Recognition Models by Script Type: Factsheet
 
-The columns, the filters and the details of the Scripts and ATR Models page, and the folders and database it reads, at a glance.
+The columns, the filters and the details of the Text Recognition Models by Script Type page, and the folders and database it reads, at a glance.
 
-## What Columns Does the Scripts and ATR Models Page Show?
+## What Columns Does the Text Recognition Models by Script Type Page Show?
 
 The headings of the columns stand under those of their groups: Model, Training and Accuracy. Source, in no group, stands alone.
 
@@ -37,9 +37,9 @@ Tesseract Layout Analysis, rules never trained and with no file, shows a dash in
 
 Filter by offers Engine, Task, Recognition Model, Lines As, Architecture, Lexicon, Year, Programming Language, Framework, Format, Corpus, Material, Scripts and Source. Search finds the models by their name, file, corpus and languages, so that Castilian, typed in Search, shows the models trained on Castilian lines. Expand, in the first column of a row, shows its details, and Restore Size closes them.
 
-## What the Details of a Model on the Scripts and ATR Models Page Show
+## What the Details of a Model on the Text Recognition Models by Script Type Page Show
 
-Expand, in the first column of a row of the Scripts and ATR Models page, shows the details of a model:
+Expand, in the first column of a row of the Text Recognition Models by Script Type page, shows the details of a model:
 
 | Detail | What it gives |
 |---|---|
@@ -61,7 +61,7 @@ Expand, in the first column of a row of the Scripts and ATR Models page, shows t
 
 What PollisATR does not keep, for a model the Transcribe a Document panel has not loaded, comes from the models Pollis knows, from the `metadata.json` a model is published with on Zenodo, and from the start of the model's file.
 
-## The Folders and Database the Scripts and ATR Models Page Reads
+## The Folders and Database the Text Recognition Models by Script Type Page Reads
 
 | Place | What it holds |
 |---|---|

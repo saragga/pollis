@@ -1,6 +1,6 @@
-# Compare ATR Systems Webview Configuration
-# A Time Arrow panel of Explore > Transcription, in four steps: the readings of Transcribe a Document, which it continues
-# in the same Julia REPL; trained ATR models, Kraken 7.2 among them, other programs' transcriptions and other recognition
+# Compare Text Recognition Systems Webview Configuration
+# A Time Arrow panel of Explore > Automatic Text Transcription, in four steps: the readings of Transcribe a Document, which it continues
+# in the same Julia REPL; trained text recognition models, Kraken 7.2 among them, other programs' transcriptions and other recognition
 # models; vision-language models, on this computer or through a coding agent; and all the systems side by side, measured
 # against the same transcription benchmark. Its Julia functions are Pollis's (Pollis.atr_systems), the rest Seshat.jl's.
 # `pageCommand` is the command that opens it. The build script generates:
@@ -8,12 +8,12 @@
 # Run: npm run gulp compile-toml
 
 [meta]
-title = "Compare ATR Systems"
+title = "Compare Text Recognition Systems"
 viewType = "pollis.compareAtrSystems"
 pageCommand = "pollis.compareAtrSystems"
 style = "timeArrow"
 flowchart = true
-intro = "Other automatic text recognition (ATR) systems on the pages Transcribe a Document has read, all measured against the same transcription benchmark: Kraken 7.2, the engine `Seshat.jl` ports, other programs' transcriptions, other recognition models, and vision-language models, which read a line from its image and a written instruction. It continues Transcribe a Document in the same Julia REPL. Steps 2.1, 3.2 and 3.3 run only when you run them, or with Run when their step is chosen."
+intro = "Other automatic text recognition systems on the pages Transcribe a Document has read, all measured against the same transcription benchmark: Kraken 7.2, the engine `Seshat.jl` ports, other programs' transcriptions, other recognition models, and vision-language models, which read a line from its image and a written instruction. It continues Transcribe a Document in the same Julia REPL. Steps 2.1, 3.2 and 3.3 run only when you run them, or with Run when their step is chosen."
 
 [[packages]]
 name = "Seshat.jl"
@@ -24,7 +24,7 @@ minimum = "0.1.49"
 name = "Overview"
 file = "compareAtrSystems/overview.md"
 bundled = true
-description = "What Compare ATR Systems does, step by step: Kraken 7.2, other systems, vision-language models and the table of all systems"
+description = "What Compare Text Recognition Systems does, step by step: Kraken 7.2, other systems, vision-language models and the table of all systems"
 
 [[wikis]]
 name = "Factsheet"
@@ -86,12 +86,12 @@ println("Readings: ", join(first.(systems), "; "))
 [[steps]]
 id = "trainedSystems"
 part = "Systems"
-title = "Trained ATR Models"
+title = "Trained Text Recognition Models"
 intro = "Kraken 7.2, the engine `Seshat.jl` ports, with the models of its table, another program's transcription of the same pages, and another recognition model, each measured against the benchmark beside the readings of Transcribe a Document."
 
 [[steps.substeps]]
 id = "trained"
-title = "Trained ATR Models"
+title = "Trained Text Recognition Models"
 optional = true
 optionalNote = "Optional: Kraken 7.2 runs in a Python environment of your own, with PyTorch (pip install kraken==7.2). A later step never runs it first; Run runs it, with Step 2 chosen."
 runFirst = false

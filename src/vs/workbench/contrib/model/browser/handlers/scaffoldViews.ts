@@ -460,7 +460,7 @@ export function createStepFilesWiring(
 				const unknown = (Array.isArray(record.unknown) ? record.unknown : []).filter((op): op is string => typeof op === 'string');
 				post({ found: true, networks, operators, unknown, modelName: textOf(record.name), architecture: textOf(record.architecture) });
 			} else if (kind === 'systems') {
-				// The error rates of the ATR systems compared, over the pages and over the sample of lines, with the lines read
+				// The error rates of the text recognition systems compared, over the pages and over the sample of lines, with the lines read
 				const json: unknown = JSON.parse(text);
 				const record = typeof json === 'object' && json !== null ? json as Record<string, unknown> : {};
 				const rate = (value: unknown) => typeof value === 'number' ? value : null;

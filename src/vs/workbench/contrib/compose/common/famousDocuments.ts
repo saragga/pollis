@@ -50,7 +50,7 @@ export interface IFamousDocument {
 	readonly material: string | null;
 	/** Carved, Handwritten or Printed. */
 	readonly writing: readonly string[];
-	/** Its scripts, by the names of the List of Scripts of Scripts and ATR Models where it has them. */
+	/** Its scripts, by the names of the List of Scripts of Text Recognition Models by Script Type where it has them. */
 	readonly scripts: readonly string[];
 	readonly languages: readonly string[];
 	/** Where its images can be seen or downloaded. */
@@ -182,7 +182,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		notes: {
 			date: 'The tomb was closed before 278 BCE, when Qin took the region from Chu',
 			held_by: 'Wikipedia gives the Hubei Provincial Museum',
-			scripts: 'The script of the state of Chu in the Warring States period, before the Chinese script was unified; not in the List of Scripts of Scripts and ATR Models',
+			scripts: 'The script of the state of Chu in the Warring States period, before the Chinese script was unified; not in the List of Scripts of Text Recognition Models by Script Type',
 			images_url: 'A photograph of a few slips, 500 by 826 pixels, first published by the Harvard Gazette in 2001',
 			transcription: 'The text of the slips of the three bundles, written in the characters of today; the Chinese Text Project (ctext.org) shows it beside the received text',
 		},
@@ -239,7 +239,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_%281st_C%29%2C_part_31_-_BL_Or._14915.jpg/250px-Fragmentary_Buddhist_text_-_Gandhara_birchbark_scrolls_%281st_C%29%2C_part_31_-_BL_Or._14915.jpg',
 		notes: {
 			images_url: 'A fragment photographed by the British Library, on Wikimedia Commons; the Early Buddhist Manuscripts Project of the British Library and the University of Washington photographed them all, copyright reserved',
-			scripts: 'Not in the List of Scripts of Scripts and ATR Models',
+			scripts: 'Not in the List of Scripts of Text Recognition Models by Script Type',
 			transcription_url: 'The dictionary and catalogue of Gandhari texts of Baums and Glass',
 		},
 	},
@@ -254,7 +254,7 @@ export const FAMOUS_DOCUMENTS: readonly IFamousDocument[] = [
 		thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Bakhshali_manuscript.jpg/250px-Bakhshali_manuscript.jpg',
 		notes: {
 			date: 'The radiocarbon dates of its leaves fall in at least three periods, from the 3rd to the 10th century; Plofker et al. (2017) take the latest to date the writing',
-			scripts: 'Not in the List of Scripts of Scripts and ATR Models',
+			scripts: 'Not in the List of Scripts of Text Recognition Models by Script Type',
 			images_url: 'A photograph of a leaf, published by National Geographic, on Wikimedia Commons',
 			transcription: 'Printed editions, with no text of them online',
 		},

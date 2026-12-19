@@ -1058,7 +1058,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	order: 4,
 });
 
-// Explore > Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
+// Explore > Automatic Text Transcription, below OCR Files and Snippets (compose.contribution.ts, order 6): a manuscript page read line by
 // line by automatic text recognition, with Seshat.jl in the Julia REPL (the Time Arrow panel transcription.toml); pages of
 // print read region by region and written as Markdown (the Time Arrow panel parseDocument.toml); a layout analysis
 // model trained further on pages with their regions (the Time Arrow panel fineTuneLayoutAnalysis.toml), a line
@@ -1074,8 +1074,19 @@ const TranscriptionSubmenuId = new MenuId('menubarTranscriptionSubmenu');
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	group: '1_files',
 	submenu: TranscriptionSubmenuId,
-	title: localize('showExplore.transcription', "Transcription"),
+	title: localize('showExplore.textTranscription', "Automatic Text Transcription"),
 	order: 7,
+});
+
+// Explore > Automatic Score Transcription, below Automatic Text Transcription: musical scores read by Hathor.jl, built
+// on Seshat.jl, with the same groups as Automatic Text Transcription; shown once a command is in it
+const ScoreTranscriptionSubmenuId = new MenuId('menubarScoreTranscriptionSubmenu');
+
+MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
+	group: '1_files',
+	submenu: ScoreTranscriptionSubmenuId,
+	title: localize('showExplore.scoreTranscription', "Automatic Score Transcription"),
+	order: 8,
 });
 
 // Four groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model
@@ -1095,7 +1106,7 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcribe',
-	command: { id: COMPARE_ATR_SYSTEMS_COMMAND_ID, title: localize('showExplore.compareAtrSystems', "Compare ATR Systems...") },
+	command: { id: COMPARE_ATR_SYSTEMS_COMMAND_ID, title: localize('showExplore.compareAtrSystems', "Compare Text Recognition Systems...") },
 	order: 3,
 });
 
@@ -1131,7 +1142,7 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '4_browse',
-	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse Scripts and ATR Models...") },
+	command: { id: ATR_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.atrModels', "Browse Text Recognition Models by Script Type...") },
 	order: 1,
 });
 
@@ -1143,7 +1154,7 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '4_browse',
-	command: { id: ATR_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.atrBenchmarks', "Browse ATR Benchmarks...") },
+	command: { id: ATR_BENCHMARKS_PAGE_COMMAND_ID, title: localize('showExplore.atrBenchmarks', "Browse Text Recognition Benchmarks...") },
 	order: 3,
 });
 

@@ -1,5 +1,5 @@
 # Fine-Tune a Recognition Model Webview Configuration
-# A Time Arrow panel of Explore > Transcription, in six steps: the transcribed pages and their lines drawn at random for
+# A Time Arrow panel of Explore > Automatic Text Transcription, in six steps: the transcribed pages and their lines drawn at random for
 # training, validation and testing, the base model and the characters it lacks, the settings, the training (in a Julia
 # process of its own, followed live), the test on the lines held out, and the model saved where Transcription finds it.
 # `pageCommand` is the command that opens it. The build script generates:
@@ -867,19 +867,19 @@ empty = "The error rates show here once this step has run."
 id = "save"
 title = "Save the Model"
 runFirst = false
-intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcribe a Document offers it in Step 4.1, and this page in Step 2.1. The error rates of Step 5 go beside it, which Scripts and ATR Models shows under Held-Out CER. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads; a TrOCR or PaddleOCR-VL model as a folder, as transformers saves one, PaddleOCR-VL's weights in bfloat16 as it was published. A model trained with LoRA, when Save the LoRA Adapter Too is checked, has its adapter saved too, as peft saves one: in the folder `lora-adapter` within the model's folder, or beside its file as `name-lora-adapter`."
+intro = "Saves the model of the best epoch in the folder of models of the Pollis Cabinet, and adds its row to PollisATR, so that Transcribe a Document offers it in Step 4.1, and this page in Step 2.1. The error rates of Step 5 go beside it, which Text Recognition Models by Script Type shows under Held-Out CER. A model of Kraken's is saved as one `.safetensors` file; one fine-tuned from PP-OCRv6_medium_rec in PaddlePaddle's format, a folder of the model's name holding `model.safetensors`, `config.json` and `preprocessor_config.json`, which PaddleOCR's port to Transformers also reads; a TrOCR or PaddleOCR-VL model as a folder, as transformers saves one, PaddleOCR-VL's weights in bfloat16 as it was published. A model trained with LoRA, when Save the LoRA Adapter Too is checked, has its adapter saved too, as peft saves one: in the folder `lora-adapter` within the model's folder, or beside its file as `name-lora-adapter`."
 code = '''
 # The model of the best epoch, kept by Step 4, saved as name.safetensors; a model of PaddlePaddle's in a folder of its own,
 # name/model.safetensors with its two configuration files
-# The model's name, which Scripts and ATR Models and Transcribe a Document show, and its file's: the name in lower case
-# without accents, its words joined by hyphens; and its code, if given, which Scripts and ATR Models shows after its name
+# The model's name, which Text Recognition Models by Script Type and Transcribe a Document show, and its file's: the name in lower case
+# without accents, its words joined by hyphens; and its code, if given, which Text Recognition Models by Script Type shows after its name
 model_name = raw"{{modelName}}";
 model_code = strip(raw"{{modelCode}}");
 file_name = strip(replace(lowercase(Base.Unicode.normalize(model_name; stripmark = true)), r"[^a-z0-9.]+" => "-"), ['-', '.']);
 tuned_file = save_best_model(run_folder, raw"{{saveFolder}}", file_name);
 # Its row of the table of models, added to PollisATR, shown under this code
 write_model_summary(joinpath(run_folder, "tuned.weights.json"), load_model(tuned_file); name = model_name, code = model_code, source = tuned_file);
-# The error rates of Step 5 beside the model, which Scripts and ATR Models shows: name.test.systems.json, or test.systems.json in its folder
+# The error rates of Step 5 beside the model, which Text Recognition Models by Script Type shows: name.test.systems.json, or test.systems.json in its folder
 rates_file = basename(tuned_file) == "model.safetensors" ? joinpath(dirname(tuned_file), "test.systems.json") : string(splitext(tuned_file)[1], ".test.systems.json");
 isfile(joinpath(run_folder, "test.systems.json")) && cp(joinpath(run_folder, "test.systems.json"), rates_file; force = true);
 # A model trained with LoRA: its adapter of the best epoch, as peft saves one, in the folder lora-adapter within the model's
@@ -892,13 +892,13 @@ println("Saved ", tuned_file)
 [[steps.inputs]]
 id = "modelName"
 label = "Model Name"
-tooltip = "The name of the model, which Scripts and ATR Models and Transcribe a Document show, and, in lower case with hyphens, of its file (for a model of PaddlePaddle's, a TrOCR or a PaddleOCR-VL model, of its folder): Ibn Qutayba, say, saved as ibn-qutayba."
+tooltip = "The name of the model, which Text Recognition Models by Script Type and Transcribe a Document show, and, in lower case with hyphens, of its file (for a model of PaddlePaddle's, a TrOCR or a PaddleOCR-VL model, of its folder): Ibn Qutayba, say, saved as ibn-qutayba."
 default = "Fine-Tuned Model"
 
 [[steps.inputs]]
 id = "modelCode"
 label = "Model Code"
-tooltip = "A short code of the model's own, which Scripts and ATR Models shows after its name and in its List of Scripts: IBNQ, say. Left empty, the model has no code."
+tooltip = "A short code of the model's own, which Text Recognition Models by Script Type shows after its name and in its List of Scripts: IBNQ, say. Left empty, the model has no code."
 default = ""
 
 [[steps.inputs]]

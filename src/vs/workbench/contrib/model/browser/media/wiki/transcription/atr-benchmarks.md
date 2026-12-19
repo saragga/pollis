@@ -1,12 +1,12 @@
-# ATR Benchmarks
+# Text Recognition Benchmarks
 
-The ATR Benchmarks page, in Explore > Transcription > Browse ATR Benchmarks..., lists the benchmarks on which models of automatic text recognition (ATR) are scored, for line detection, recognition, document parsing and map text, and the leaderboards that rank models on them. Pollis keeps them in three tables of the PollisATR database: benchmarks, leaderboards and metrics.
+The Text Recognition Benchmarks page, in Explore > Automatic Text Transcription > Browse Text Recognition Benchmarks..., lists the benchmarks on which models of automatic text recognition are scored, for line detection, recognition, document parsing and map text, and the leaderboards that rank models on them. Pollis keeps them in three tables of the PollisATR database: benchmarks, leaderboards and metrics.
 
-## What an ATR Benchmark Measures
+## What a Text Recognition Benchmark Measures
 
-An ATR benchmark is a test set of page images, each with an authoritative transcription or marks made by hand, and a way of scoring a model's output against them. A line detection benchmark marks the baseline of each line, the line its letters stand on, and scores the baselines a model finds. A recognition benchmark gives the text of each line or page and scores the text a model reads, by its character and word error rates. A document parsing benchmark scores how a model reads a whole page: the regions it finds and their kinds, and its text, formulas, tables and reading order. A map text benchmark marks each word of a map by a polygon, with its text, and the words that form a phrase. A benchmark's test pages are kept apart from the pages a model is trained on.
+A text recognition benchmark is a test set of page images, each with an authoritative transcription or marks made by hand, and a way of scoring a model's output against them. A line detection benchmark marks the baseline of each line, the line its letters stand on, and scores the baselines a model finds. A recognition benchmark gives the text of each line or page and scores the text a model reads, by its character and word error rates. A document parsing benchmark scores how a model reads a whole page: the regions it finds and their kinds, and its text, formulas, tables and reading order. A map text benchmark marks each word of a map by a polygon, with its text, and the words that form a phrase. A benchmark's test pages are kept apart from the pages a model is trained on.
 
-## The Benchmarks on the ATR Benchmarks Page
+## The Benchmarks on the Text Recognition Benchmarks Page
 
 | Benchmark | Task | Material | Test pages | Scored |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ The ICDAR 2026 Competition on Multilingual Medieval Handwriting Recognition (CMM
 
 ## METATR: A Multilingual Benchmark That Grows
 
-METATR is a benchmark of automatic text recognition across languages, scripts and centuries, meant to grow with new datasets and models ([Boillet, Tarride and Kermorvant (2026)](#ref-BTK2026a)). Its version 1.0 holds 453 images of full pages, double pages and paragraphs, chosen from the test sets of 17 datasets, among them READ-2016, IAM, RIMES, RASM and Churro, in 29 languages, printed and handwritten, from the 9th century to today. It scores each system by its character error rate on each dataset and each language, on texts lowercased, their line breaks made spaces. The article says its data and evaluation code will be made public; until they are, the ATR Benchmarks page shows a dash for its data.
+METATR is a benchmark of automatic text recognition across languages, scripts and centuries, meant to grow with new datasets and models ([Boillet, Tarride and Kermorvant (2026)](#ref-BTK2026a)). Its version 1.0 holds 453 images of full pages, double pages and paragraphs, chosen from the test sets of 17 datasets, among them READ-2016, IAM, RIMES, RASM and Churro, in 29 languages, printed and handwritten, from the 9th century to today. It scores each system by its character error rate on each dataset and each language, on texts lowercased, their line breaks made spaces. The article says its data and evaluation code will be made public; until they are, the Text Recognition Benchmarks page shows a dash for its data.
 
 ## MapText 2025: Words and Phrases on Historical Maps
 
@@ -62,13 +62,13 @@ PureDocBench and OmniDocBench rank models by the same Overall score: the mean of
 
 READ 2016, CMMHWR26 and METATR score the text a model reads by its character error rate (CER): the number of characters to insert, delete or replace to turn the text read into the authoritative transcription, divided by the number of characters of the authoritative transcription. The word error rate (WER) is the same count in words. A lower rate is better, and a rate can pass 100% when the text read is much longer than the authoritative one. Two error rates are compared only when they were computed on the same pages under the same rules: whether case, punctuation and line breaks count, and how abbreviations are written in the authoritative transcription.
 
-## The Leaderboards on the ATR Benchmarks Page
+## The Leaderboards on the Text Recognition Benchmarks Page
 
-The Leaderboards pane of the ATR Benchmarks page groups the leaderboards by task, each with the benchmark it ranks models on, where it is, the measures it gives and the one it ranks by. Measures are written by their names, except those as well known as the character error rate (CER), the word error rate (WER) and the mean average precision (mAP), whose abbreviations are explained under the table. A leaderboard is Live when it is kept up to date or open to new entries, as those of OmniDocBench and PureDocBench and the Robust Reading Competition's for MapText 2025. It is Closed when it gives the final results of a competition, as that of CMMHWR26. It is a Published Table when it is a table of an article, as those of cBAD 2019, READ 2016 and METATR; [Rabaev and Litvak (2025)](#ref-RL2025a) gather in one table the results of cBAD 2019's entries and of later studies scored in the same way. A benchmark whose test marks are published is scored locally, with its evaluation code; one whose test marks are withheld is scored only by submission.
+The Leaderboards pane of the Text Recognition Benchmarks page groups the leaderboards by task, each with the benchmark it ranks models on, where it is, the measures it gives and the one it ranks by. Measures are written by their names, except those as well known as the character error rate (CER), the word error rate (WER) and the mean average precision (mAP), whose abbreviations are explained under the table. A leaderboard is Live when it is kept up to date or open to new entries, as those of OmniDocBench and PureDocBench and the Robust Reading Competition's for MapText 2025. It is Closed when it gives the final results of a competition, as that of CMMHWR26. It is a Published Table when it is a table of an article, as those of cBAD 2019, READ 2016 and METATR; [Rabaev and Litvak (2025)](#ref-RL2025a) gather in one table the results of cBAD 2019's entries and of later studies scored in the same way. A benchmark whose test marks are published is scored locally, with its evaluation code; one whose test marks are withheld is scored only by submission.
 
-## ATR Benchmarks and Training Corpora for Transcription
+## Text Recognition Benchmarks and Training Corpora for Transcription
 
-The benchmarks on the ATR Benchmarks page and the corpora on the Training Corpora page serve different purposes. A training corpus holds lines of manuscripts and printed books transcribed by hand, with their baselines, on which a model learns to read a hand or a typeface. A benchmark is a test set, kept apart from a model's training, with a fixed way of scoring and results that others can compare with. Some collections are both: CMMHWR26 tests models trained on the CATMuS Medieval corpus, and the test pages of READ 2016 are among those METATR draws on.
+The benchmarks on the Text Recognition Benchmarks page and the corpora on the Training Corpora page serve different purposes. A training corpus holds lines of manuscripts and printed books transcribed by hand, with their baselines, on which a model learns to read a hand or a typeface. A benchmark is a test set, kept apart from a model's training, with a fixed way of scoring and results that others can compare with. Some collections are both: CMMHWR26 tests models trained on the CATMuS Medieval corpus, and the test pages of READ 2016 are among those METATR draws on.
 
 ## References
 

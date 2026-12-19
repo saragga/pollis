@@ -26,7 +26,7 @@ A model of Kraken's for lines, such as BLLA, has some 1.3 million weights: train
 
 ## Label and Languages of a Fine-Tuned Line Detection Model
 
-The Label of Step 3.4 is a short name of the training, written in the fine-tuned model's metadata after the base model's own label and a colon, as `default-segmentation:fine-tuned`. Languages are the languages of the training pages, as ISO 639 codes separated by commas, such as `la` for Latin. PollisATR lists the saved model by them, and Scripts and ATR Models shows them in its columns.
+The Label of Step 3.4 is a short name of the training, written in the fine-tuned model's metadata after the base model's own label and a colon, as `default-segmentation:fine-tuned`. Languages are the languages of the training pages, as ISO 639 codes separated by commas, such as `la` for Latin. PollisATR lists the saved model by them, and Text Recognition Models by Script Type shows them in its columns.
 
 ## References
 

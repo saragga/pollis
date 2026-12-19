@@ -1,5 +1,5 @@
 # Fine-Tune a Character Language Model Webview Configuration
-# A Time Arrow panel of Explore > Transcription, in four steps: the lines of text the model learns from and those set
+# A Time Arrow panel of Explore > Automatic Text Transcription, in four steps: the lines of text the model learns from and those set
 # aside to measure it, a new model or the one fine-tuned, the estimation with its perplexities, and the model saved in
 # models/atr/language-models of the Pollis Cabinet, where Step 5.2 of Transcribe a Document finds it.
 # `pageCommand` is the command that opens it. The build script generates:

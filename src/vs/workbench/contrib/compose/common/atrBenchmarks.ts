@@ -5,7 +5,7 @@
 
 // The benchmarks of automatic text recognition, their leaderboards and the metrics these rank by: the rows of the tables
 // benchmarks, leaderboards and metrics of PollisATR.duckdb, which Pollis writes again each time it opens the database
-// (askPollisMain.ts) and the ATR Benchmarks page (atrBenchmarksPage.ts) reads. Every value comes from the work or the
+// (askPollisMain.ts) and the Text Recognition Benchmarks page (atrBenchmarksPage.ts) reads. Every value comes from the work or the
 // page its comment names, read on 10 December 2026; a value no source gives is null, shown as a dash.
 
 /** The command that gives the tables of benchmarks, leaderboards and metrics of PollisATR (`IAskPollisService.atrBenchmarks`). */
@@ -25,7 +25,7 @@ export interface IAtrBenchmark {
 	/** Handwritten, Printed, Born-Digital or Maps. */
 	readonly material: readonly string[];
 	readonly languages: readonly string[] | null;
-	/** Its scripts, by the names of the List of Scripts of Scripts and ATR Models. */
+	/** Its scripts, by the names of the List of Scripts of Text Recognition Models by Script Type. */
 	readonly scripts: readonly string[] | null;
 	readonly period: string | null;
 	/** Its pages, or for maps its map sheets, of all its sets. */
@@ -90,7 +90,7 @@ export interface IAtrMetric {
 	readonly reference: string | null;
 }
 
-/** The three tables, as the ATR Benchmarks page reads them. */
+/** The three tables, as the Text Recognition Benchmarks page reads them. */
 export interface IAtrBenchmarkTables {
 	readonly benchmarks: readonly IAtrBenchmark[];
 	readonly leaderboards: readonly IAtrLeaderboard[];
@@ -247,7 +247,7 @@ export const ATR_LEADERBOARDS: readonly IAtrLeaderboard[] = [
 	{
 		id: 'cmmhwr26-task1', benchmark: 'cmmhwr26', task: 'Recognition', track: 'Task 1: Multilingual Recognition', url: 'https://cmmhwr26.inria.fr/results/', host: 'Competition Site',
 		metrics: ['cer', 'wer'], ranked_by: 'cer', status: 'Closed', reference: 'CK2026a',
-		note: 'Each team\'s best entry, its CER and WER averaged over French, Latin and Spanish; the organisers\' baseline is CATMuS Medieval 1.6 run by Kraken',
+		note: 'Each team\'s best entry, its character and word error rates averaged over French, Latin and Spanish; the organisers\' baseline is CATMuS Medieval 1.6 run by Kraken',
 	},
 	{
 		id: 'cmmhwr26-task2', benchmark: 'cmmhwr26', task: 'Recognition', track: 'Task 2: Intra-Language Family Generalization (Occitan)', url: 'https://cmmhwr26.inria.fr/results/', host: 'Competition Site',
@@ -280,7 +280,7 @@ export const ATR_LEADERBOARDS: readonly IAtrLeaderboard[] = [
 	{
 		id: 'metatr-v1', benchmark: 'metatr', task: 'Recognition', track: 'Version 1.0, by dataset and by language', url: 'https://doi.org/10.1007/978-3-032-36039-7_2', host: 'Article',
 		metrics: ['cer'], ranked_by: 'cer', status: 'Published Table', reference: 'BTK2026a',
-		note: 'Tables 2 and 3: the CER of each system on each dataset and each language, the texts lowercased and their line breaks made spaces, and the rank of each system',
+		note: 'Tables 2 and 3: the character error rate of each system on each dataset and each language, the texts lowercased and their line breaks made spaces, and the rank of each system',
 	},
 	{
 		id: 'omnidocbench-end-to-end', benchmark: 'omnidocbench', task: 'Document Parsing', track: 'End to End', url: 'https://github.com/opendatalab/OmniDocBench#end-to-end-evaluation', host: 'GitHub',
@@ -323,7 +323,7 @@ export const ATR_METRICS: readonly IAtrMetric[] = [
 	{ id: 'cer', name: 'Character Error Rate', abbreviation: 'CER', description: 'The characters to insert, delete or replace to turn the text read into the authoritative transcription, divided by the number of its characters', better: 'Lower', well_known: true, reference: null },
 	{ id: 'wer', name: 'Word Error Rate', abbreviation: 'WER', description: 'The character error rate counted in words', better: 'Lower', well_known: true, reference: null },
 	{ id: 'accuracy', name: 'Accuracy', abbreviation: 'Accuracy', description: 'One minus the character error rate, in percent, as Kraken gives it on the test lines', better: 'Higher', well_known: false, reference: 'SBJLK...2021a' },
-	{ id: 'wer_cer', name: 'Mean of WER and CER', abbreviation: 'WER+CER', description: 'The word and character error rates weighed equally, half each', better: 'Lower', well_known: false, reference: 'SRTV2016a' },
+	{ id: 'wer_cer', name: 'Mean of Word and Character Error Rates', abbreviation: 'WER+CER', description: 'The word and character error rates weighed equally, half each', better: 'Lower', well_known: false, reference: 'SRTV2016a' },
 	{ id: 'word_p', name: 'Word Detection Precision', abbreviation: 'P', description: 'The share of the words found that match a word of the authoritative transcription, their polygons overlapping by more than half of their union', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
 	{ id: 'word_r', name: 'Word Detection Recall', abbreviation: 'R', description: 'The share of the words of the authoritative transcription matched by a word found', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },
 	{ id: 'tightness', name: 'Tightness', abbreviation: 'T', description: 'The mean overlap (intersection over union) of the polygons of the words matched', better: 'Higher', well_known: false, reference: 'LTLJC...2025a' },

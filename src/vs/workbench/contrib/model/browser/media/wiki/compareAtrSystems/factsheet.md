@@ -1,8 +1,8 @@
 # Factsheet
 
-The files Compare ATR Systems reads and writes, and the Julia functions it runs: Pollis's own, which run other systems, and those of `Seshat.jl`, which measure them.
+The files Compare Text Recognition Systems reads and writes, and the Julia functions it runs: Pollis's own, which run other systems, and those of `Seshat.jl`, which measure them.
 
-## The Files Compare ATR Systems Reads and Writes
+## The Files Compare Text Recognition Systems Reads and Writes
 
 | File | Read or Written | Content |
 |---|---|---|
@@ -13,7 +13,7 @@ The files Compare ATR Systems reads and writes, and the Julia functions it runs:
 | **Readings of the vision-language models** (`readings.<model>.json`, `readings.json`) | Written | In the folder `vision`: by Step 3.2 for each local model, and by the coding agent of Step 3.3 |
 | **The agent's instructions** (`agent-instructions.md`) | Written | In the folder `vision`, by Pollis when the coding agent of Step 3.3 starts: its first message and the skill Transcribe Lines, word for word, shown in The Agent's Instructions |
 
-## Julia Functions of Pollis in Compare ATR Systems
+## Julia Functions of Pollis in Compare Text Recognition Systems
 
 `Pollis.atr_systems()` loads the module `ATRSystems`, with the functions that run systems other than `Seshat.jl`: Kraken 7.2 in Python, and vision-language models on this computer or through a coding agent. `using .ATRSystems` then makes them available by name. They need `Seshat.jl`, loaded first.
 
@@ -29,7 +29,7 @@ The files Compare ATR Systems reads and writes, and the Julia functions it runs:
 | `line_readings(folder, file)` | The readings of the line images of a folder by page and line, written by a coding agent or by `vision_read`, for Steps 3.2 and 3.3 |
 | `show_line_readings(readings, lines, truth)` | The first line images, each with its reading and the benchmark's text, printed, for Steps 3.2 and 3.3 |
 
-## Julia Functions of Seshat.jl in Compare ATR Systems
+## Julia Functions of Seshat.jl in Compare Text Recognition Systems
 
 | Function | What It Gives |
 |---|---|

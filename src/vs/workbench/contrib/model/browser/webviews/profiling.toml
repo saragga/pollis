@@ -1,5 +1,5 @@
 # Profiling Webview Configuration
-# A Time Arrow panel of Explore > Transcription, in four steps: Seshat.jl's benchmark script copied from the package into
+# A Time Arrow panel of Explore > Automatic Text Transcription, in four steps: Seshat.jl's benchmark script copied from the package into
 # the Pollis Cabinet with the pages it reads and the models it runs, the cases chosen, each case run in a Julia process
 # of its own, and the results, each case's latest run beside an earlier one of another version of Seshat.jl.
 # `pageCommand` is the command that opens it. The build script generates:

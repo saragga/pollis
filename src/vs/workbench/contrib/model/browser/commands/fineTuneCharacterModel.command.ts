@@ -13,10 +13,10 @@ import { ownLanguageModels, withChoicesBeforeLoad } from './transcription.comman
 import { FINETUNECHARACTERMODEL_METADATA } from '../webviews/fineTuneCharacterModel.data.js';
 import { getFineTuneCharacterModelHtml } from '../webviews/fineTuneCharacterModel.template.js';
 
-/** The command that opens Fine-Tune a Character Language Model, from Explore > Transcription and from Step 5.2 of Transcribe a Document. */
+/** The command that opens Fine-Tune a Character Language Model, from Explore > Automatic Text Transcription and from Step 5.2 of Transcribe a Document. */
 export const FINE_TUNE_CHARACTER_MODEL_COMMAND_ID = 'pollis.fineTuneCharacterModel';
 
-/** Fine-Tune a Character Language Model, from Explore > Transcription: a language model of characters made or fine-tuned with Seshat.jl in the Julia REPL. */
+/** Fine-Tune a Character Language Model, from Explore > Automatic Text Transcription: a language model of characters made or fine-tuned with Seshat.jl in the Julia REPL. */
 const FINE_TUNE_CHARACTER_MODEL_PANEL: IScaffoldPanel = {
 	id: 'fineTuneCharacterModel',
 	viewType: 'pollis.fineTuneCharacterModel',

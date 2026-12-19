@@ -4,7 +4,7 @@
 
 ## What Profiling Does
 
-Profiling, in Explore > Transcription, has four steps in four parts. **Data**: Script and Pages (Step 1). **Cases**: Cases (Step 2). **Run**: Run the Cases (Step 3). **Results**: Results (Step 4). Its Julia files are those of the benchmark of `Seshat.jl`, in the folder `benchmark` of the package, copied into the Pollis Cabinet; every step but Cases runs them in a separate Julia process, so the Julia REPL keeps its own memory and packages. The pages are fixed, each to a revision of its source or to a checksum, so the error rates change only when `Seshat.jl` reads differently, and the times and the memory change only with `Seshat.jl`, Julia or the computer. Run the Cases (Step 3) runs only when it is run itself, as it takes minutes.
+Profiling, in Explore > Automatic Text Transcription, has four steps in four parts. **Data**: Script and Pages (Step 1). **Cases**: Cases (Step 2). **Run**: Run the Cases (Step 3). **Results**: Results (Step 4). Its Julia files are those of the benchmark of `Seshat.jl`, in the folder `benchmark` of the package, copied into the Pollis Cabinet; every step but Cases runs them in a separate Julia process, so the Julia REPL keeps its own memory and packages. The pages are fixed, each to a revision of its source or to a checksum, so the error rates change only when `Seshat.jl` reads differently, and the times and the memory change only with `Seshat.jl`, Julia or the computer. Run the Cases (Step 3) runs only when it is run itself, as it takes minutes.
 
 ## Script and Pages in Profiling
 
