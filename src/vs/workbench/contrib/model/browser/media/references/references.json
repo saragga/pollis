@@ -27099,6 +27099,40 @@
 			"open_access": true
 		},
 		{
+			"key": "Goo2001b",
+			"type": "incollection",
+			"title": "MusicXML for Notation and Analysis",
+			"authors": [
+				"Good, Michael"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2001,
+			"booktitle": "The Virtual Score: Representation, Retrieval, Restoration",
+			"editors": [
+				"Hewlett, Walter B.",
+				"Selfridge-Field, Eleanor"
+			],
+			"publisher": "MIT Press",
+			"address": "Cambridge, MA",
+			"volume": "12",
+			"pages": "113-124",
+			"isbn": "0262582090",
+			"url": "https://esf.ccarh.org/CM_Archive11-15/V12_TheVirtualScore_2001/08_Good_MusicXML-Notation-Analysis_9780262316187_cai.pdf",
+			"keywords": [
+				"musicxml",
+				"music notation",
+				"xml",
+				"music analysis"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true,
+			"series": "Computing in Musicology 12"
+		},
+		{
 			"key": "Goo2021a",
 			"type": "article",
 			"title": "Difference-in-differences with variation in treatment timing",
@@ -45956,6 +45990,31 @@
 			"open_access": true
 		},
 		{
+			"key": "MNCG2021a",
+			"type": "misc",
+			"title": "MusicXML Version 4.0: Final Community Group Report",
+			"authors": [
+				"Music Notation Community Group"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2021,
+			"publisher": "World Wide Web Consortium (W3C)",
+			"url": "https://www.w3.org/2021/06/musicxml40/",
+			"keywords": [
+				"musicxml",
+				"music notation",
+				"xml schema",
+				"w3c"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true,
+			"note": "Edited by Michael Good; 1 June 2021"
+		},
+		{
 			"key": "MNLDR...2002a",
 			"type": "article",
 			"title": "Estimating Site Occupancy Rates When Detection Probabilities Are Less Than One",
@@ -64415,6 +64474,31 @@
 			"open_access": false
 		},
 		{
+			"key": "Ste2026a",
+			"type": "misc",
+			"title": "duckdb_webbed: XML and HTML processing extension for DuckDB",
+			"authors": [
+				"Sterling, Teague"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2026,
+			"url": "https://github.com/teaguesterling/duckdb_webbed",
+			"abstract": "A comprehensive XML and HTML processing extension for DuckDB that enables SQL-native analysis of structured documents with intelligent schema inference and powerful XPath-based data extraction.",
+			"abstract_source": "github",
+			"keywords": [
+				"duckdb",
+				"xml",
+				"html",
+				"xpath"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "Sto2002a",
 			"type": "inproceedings",
 			"title": "SRILM - an extensible language modeling toolkit",
@@ -64674,6 +64758,34 @@
 			"source": "manual",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "TBMM2004a",
+			"type": "techreport",
+			"title": "XML Schema Part 1: Structures Second Edition",
+			"authors": [
+				"Thompson, Henry S.",
+				"Beech, David",
+				"Maloney, Murray",
+				"Mendelsohn, Noah"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2004,
+			"publisher": "World Wide Web Consortium (W3C)",
+			"institution": "W3C Recommendation, 28 October 2004",
+			"url": "https://www.w3.org/TR/2004/REC-xmlschema-1-20041028/",
+			"keywords": [
+				"xml schema",
+				"xsd",
+				"validation",
+				"w3c"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "TCFC2002a",
@@ -92501,6 +92613,24 @@
 				"Par2003a",
 				"Las2001a",
 				"Lau2009a"
+			]
+		},
+		{
+			"id": "musicxml",
+			"title": "MusicXML Files",
+			"description": "Read · Write · Check Schema",
+			"commands": [
+				"chiara.explore.conn.musicxml"
+			],
+			"keys": [
+				"RM2026a",
+				"Ste2026a",
+				"Sat2026a",
+				"Qui2023c",
+				"Goo2001b",
+				"RM2019a",
+				"MNCG2021a",
+				"TBMM2004a"
 			]
 		},
 		{

@@ -7821,6 +7821,39 @@
 			]
 		},
 		{
+			"id": "musicxml",
+			"title": "MusicXML Files",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.explore.conn.musicxml",
+					"menuTitles": [
+						"MusicXML Files"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "read",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/musicxml.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"musicxml/check-schema.md",
+				"musicxml/decision-guide.md",
+				"musicxml/factsheet.md",
+				"musicxml/file-format.md",
+				"musicxml/overview.md",
+				"musicxml/read.md",
+				"musicxml/write.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"Hathor.jl",
+				"DuckDB.jl",
+				"EzXML.jl"
+			]
+		},
+		{
 			"id": "naturalishistoria",
 			"title": "Naturalis Historia by Pliny the Elder",
 			"source": "toolbox:pollis-toolbox-historical-geography",

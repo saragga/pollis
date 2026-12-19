@@ -1,0 +1,369 @@
+# MusicXML Files Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/musicxml.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "MusicXML Files"
+viewType = "pollis.musicxml"
+defaultModel = "read"
+
+[[packages]]
+name = "Hathor.jl"
+github = "https://github.com/Trumpingtons/Hathor.jl"
+
+[[packages]]
+name = "DuckDB.jl"
+github = "https://github.com/duckdb/DuckDB.jl"
+
+[[packages]]
+name = "EzXML.jl"
+github = "https://github.com/JuliaIO/EzXML.jl"
+
+# Further packages the examples use: checked by the install indicator, not listed on the Powered-by line
+[requires]
+packages = ["Tables.jl", "PollisECharts.jl"]
+
+[[wikis]]
+name = "Factsheet"
+file = "musicxml/factsheet.md"
+bundled = true
+
+[[wikis]]
+name = "Overview"
+file = "musicxml/overview.md"
+bundled = true
+
+[[wikis]]
+name = "File Format"
+file = "musicxml/file-format.md"
+bundled = true
+
+[[wikis]]
+name = "Decision Guide"
+file = "musicxml/decision-guide.md"
+bundled = true
+
+[[wikis]]
+separator = true
+label = "Methods"
+
+[[wikis]]
+name = "Read"
+file = "musicxml/read.md"
+bundled = true
+
+[[wikis]]
+name = "Write"
+file = "musicxml/write.md"
+bundled = true
+
+[[wikis]]
+name = "Check Schema"
+file = "musicxml/check-schema.md"
+bundled = true
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "RM2026a"
+
+[[references]]
+key = "Ste2026a"
+
+[[references]]
+key = "Sat2026a"
+
+[[references]]
+key = "Qui2023c"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "Goo2001b"
+
+[[references]]
+key = "RM2019a"
+
+[[references]]
+separator = true
+label = "Standards"
+
+[[references]]
+key = "MNCG2021a"
+
+[[references]]
+key = "TBMM2004a"
+
+[[models]]
+id = "read"
+label = "Read"
+
+[[models]]
+id = "write"
+label = "Write"
+
+[[models]]
+id = "schema"
+label = "Check Schema"
+
+[[bullets]]
+text = "Read"
+detail = "<code>music_xml_timeline</code> places every element of the score in time, and DuckDB reads pitches, beams, slurs, dynamics and lyrics from the file with XPath: the file stays as it is"
+
+[[bullets]]
+text = "Write"
+detail = "EzXML builds a score element by element, in the order the MusicXML schema asks for, and saves it as a <code>.musicxml</code> file"
+
+[[bullets]]
+text = "Check Schema"
+detail = "<code>validate_music_xml</code> checks a file against the MusicXML 4.0 schema and gives each error with its line"
+
+[[decisionRows]]
+task = "Read"
+context = "Notes in time"
+purpose = "When each note sounds, with its pitch, voice, stave, beams, slurs, articulations, dynamics and lyrics, for analysis in Julia or SQL"
+
+[[decisionRows]]
+task = "Write"
+context = "A new score"
+purpose = "A score made in Julia, for MuseScore, Finale, Sibelius, Dorico or any other program that reads MusicXML"
+
+[[decisionRows]]
+task = "Check Schema"
+context = "Before sharing"
+purpose = "Whether a file follows the MusicXML 4.0 schema, and where it does not"
+
+[[inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Folder of the files: data/examples of the open Pollis Cabinet, otherwise in Pollis's own folder. Choose... picks another. A file given by an absolute path is read where it is."
+default = "~/.pollis/data/examples"
+folder = "data/examples"
+
+[[inputs]]
+id = "path"
+label = "File"
+tooltip = "The MusicXML score, in the folder above, or an absolute path: a .musicxml or .xml file. With the default, the example downloads the opening of Fauré's Après un rêve from the W3C's MusicXML tutorial, unless the folder has it already. A compressed .mxl score must be unzipped first."
+default = "tutorial-apres-un-reve.musicxml"
+models = ["read", "schema"]
+
+[[inputs]]
+id = "output"
+label = "Write To"
+tooltip = "The file Write saves the score to, in the folder above, or an absolute path. A file of that name is replaced."
+default = "scale.musicxml"
+models = ["write"]
+
+[[inputs]]
+id = "title"
+label = "Title"
+tooltip = "The title of the score Write makes, shown above its first system by programs that read MusicXML."
+default = "C Major Scale"
+models = ["write"]
+
+[[codeBranches]]
+model = "read"
+code = '''
+using Hathor, DuckDB, Downloads, Tables
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{path}}")  # an absolute path is kept as it is
+{{?path=tutorial-apres-un-reve.musicxml}} # Example score: the opening of Fauré's Après un rêve for voice and piano, from the W3C's MusicXML tutorial, downloaded to the folder unless it is there already. Replace "tutorial-apres-un-reve.musicxml" with your own score.
+{{?path=tutorial-apres-un-reve.musicxml}} isfile(path) || Downloads.download("https://raw.githubusercontent.com/w3c/musicxml/7464ab1405a945f4f418a4119a82c2c826752e8b/docs/src/data/examples/musicxml/tutorial-apres-un-reve.musicxml", path)
+
+timeline = music_xml_timeline(path)  # when each element of the bars happens, in crotchets: the file stays as it is
+con = DBInterface.connect(DuckDB.DB)
+DBInterface.execute(con, "INSTALL webbed FROM community")  # XML in SQL, with XPath
+DBInterface.execute(con, "LOAD webbed")
+# One row for each element of the bars, in the order of the timeline: each XPath is read from the element
+sql = """
+SELECT
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'voice')) AS voice,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'staff')) AS staff,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'pitch/step')) AS step,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'pitch/alter')) AS alter,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'pitch/octave')) AS octave,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'type')) AS type,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'beam[@number=1]')) AS beam,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'notations/slur/@type')) AS slur,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'notations/tied/@type')) AS tie,
+	nullif(unnest(xml_extract_text_each(content, '//part/measure/*', 'local-name(notations/articulations/*)')), '') AS articulation,
+	nullif(unnest(xml_extract_text_each(content, '//part/measure/*', 'local-name(direction-type/dynamics/*)')), '') AS dynamics,
+	unnest(xml_extract_text_each(content, '//part/measure/*', 'lyric/text')) AS lyric
+FROM read_text('$(path)')
+"""
+fields = Tables.columntable(DBInterface.execute(con, sql))
+score = (; timeline..., fields...)  # every element: its time, and what the file says of it
+notes = map(column -> column[score.kind .== "note"], score)
+println(length(notes.element), " notes in ", length(unique(zip(score.part, score.measure))), " bars of ", length(unique(score.part)), " parts")
+for i in 1:min(8, length(notes.element))
+	println(join(rpad.(string.((notes.part[i], notes.measure[i], notes.onset[i], coalesce(notes.step[i], "rest"), coalesce(notes.octave[i], ""), notes.voice[i], coalesce(notes.lyric[i], ""))), 8)))
+end
+'''
+
+[[codeBranches]]
+model = "write"
+code = '''
+using EzXML, Hathor
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{output}}")  # an absolute path is kept as it is
+add(parent, name, text = nothing) = text === nothing ? addelement!(parent, name) : addelement!(parent, name, string(text))
+doc = XMLDocument()
+score = ElementNode("score-partwise")
+setroot!(doc, score)
+score["version"] = "4.0"
+add(add(score, "work"), "work-title", "{{title}}")
+part_list = add(score, "part-list")
+score_part = add(part_list, "score-part")
+score_part["id"] = "P1"
+add(score_part, "part-name", "Piano")
+part = add(score, "part")
+part["id"] = "P1"
+# A scale of crotchets, four to a bar, from middle C to the C above it; each element in the order of the schema
+pitches = [("C", 4), ("D", 4), ("E", 4), ("F", 4), ("G", 4), ("A", 4), ("B", 4), ("C", 5)]
+for (k, bar) in enumerate(Iterators.partition(pitches, 4))
+	measure = add(part, "measure")
+	measure["number"] = string(k)
+	if k == 1
+		attributes = add(measure, "attributes")
+		add(attributes, "divisions", 1)  # durations in crotchets
+		add(add(attributes, "key"), "fifths", 0)  # no sharps or flats
+		meter = add(attributes, "time")
+		add(meter, "beats", 4)
+		add(meter, "beat-type", 4)
+		clef = add(attributes, "clef")
+		add(clef, "sign", "G")  # treble clef
+		add(clef, "line", 2)
+	end
+	for (step, octave) in bar
+		note = add(measure, "note")
+		pitch = add(note, "pitch")
+		add(pitch, "step", step)
+		add(pitch, "octave", octave)
+		add(note, "duration", 1)
+		add(note, "type", "quarter")
+	end
+end
+open(io -> prettyprint(io, doc), path, "w")
+errors = validate_music_xml(path)  # checked against the MusicXML 4.0 schema
+println("Wrote ", path, " (", filesize(path), " bytes): ", isempty(errors) ? "valid MusicXML 4.0" : "$(length(errors)) schema errors")
+foreach(println, errors)
+'''
+
+[[codeBranches]]
+model = "schema"
+code = '''
+using Hathor, Downloads
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{path}}")  # an absolute path is kept as it is
+{{?path=tutorial-apres-un-reve.musicxml}} # Example score: the opening of Fauré's Après un rêve for voice and piano, from the W3C's MusicXML tutorial, downloaded to the folder unless it is there already. Replace "tutorial-apres-un-reve.musicxml" with your own score.
+{{?path=tutorial-apres-un-reve.musicxml}} isfile(path) || Downloads.download("https://raw.githubusercontent.com/w3c/musicxml/7464ab1405a945f4f418a4119a82c2c826752e8b/docs/src/data/examples/musicxml/tutorial-apres-un-reve.musicxml", path)
+
+errors = validate_music_xml(path)  # the MusicXML 4.0 schema, downloaded once from the W3C's repository and checked by its SHA-256
+println(basename(path), ": ", isempty(errors) ? "valid MusicXML 4.0" : "$(length(errors)) places break the MusicXML 4.0 schema")
+foreach(println, errors)
+{{?path=tutorial-apres-un-reve.musicxml}} # The same score with one mistake, made in a copy: a note named H, a step MusicXML does not have
+{{?path=tutorial-apres-un-reve.musicxml}} broken = joinpath(mktempdir(), "with-a-mistake.musicxml")
+{{?path=tutorial-apres-un-reve.musicxml}} write(broken, replace(read(path, String), "<step>G</step>" => "<step>H</step>"; count = 1))
+{{?path=tutorial-apres-un-reve.musicxml}} println(basename(broken), ":")
+{{?path=tutorial-apres-un-reve.musicxml}} foreach(println, validate_music_xml(broken))
+'''
+
+# Next Steps action groups: each uses the notes and elements the Read tab makes
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "piano-roll"
+label = "Piano Roll"
+desc = "Each note a stroke from its onset to its end, at the height of its pitch, one colour for each part"
+models = ["read"]
+code = '''
+using PollisECharts
+
+semitone = Dict("C" => 0, "D" => 2, "E" => 4, "F" => 5, "G" => 7, "A" => 9, "B" => 11)
+pitched = findall(!ismissing, notes.step)  # rests and unpitched notes left out
+midi(i) = 12 * (parse(Int, notes.octave[i]) + 1) + semitone[notes.step[i]] + parse(Float64, coalesce(notes.alter[i], "0"))
+roll = echart(height = 420)
+for p in unique(notes.part[pitched])
+	mine = filter(i -> notes.part[i] == p, pitched)
+	# each note from its onset to its end, NaN between notes leaving a gap
+	xs = reduce(vcat, [[Float64(notes.onset[i]), Float64(notes.onset[i] + notes.duration[i]), NaN] for i in mine])
+	ys = reduce(vcat, [[midi(i), midi(i), NaN] for i in mine])
+	line!(roll, xs, ys; name = p, showSymbol = false, lineStyle = (width = 6,))
+end
+title!(roll, basename(path))
+xaxis!(roll; name = "Crotchets from the start")
+yaxis!(roll; name = "MIDI note number", min = "dataMin", max = "dataMax")
+roll
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "bar-lengths"
+label = "Bar Lengths"
+desc = "The length of each part's bars in crotchets, and the bars whose length differs from the rest, such as an upbeat"
+models = ["read"]
+code = '''
+for p in unique(score.part)
+	timed = findall(i -> score.part[i] == p && score.kind[i] in ("note", "forward"), eachindex(score.part))
+	measures = unique(score.measure[timed])
+	lengths = [(r = timed[score.measure[timed] .== m]; maximum(score.onset[r] .+ score.duration[r]) - minimum(score.onset[r])) for m in measures]
+	usual = argmax(l -> count(==(l), lengths), lengths)
+	odd = [string("bar ", m, " (", Float64(l), ")") for (m, l) in zip(measures, lengths) if l != usual]
+	println("Part ", p, ": ", length(measures), " bars of ", Float64(usual), " crotchets", isempty(odd) ? "" : ", except " * join(odd, ", "))
+end
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "dynamics-in-time"
+label = "Dynamics in Time"
+desc = "Every dynamic mark of the score, pp to ff, with its part, bar, stave and the crotchet where it stands"
+models = ["read"]
+code = '''
+marks = findall(!ismissing, score.dynamics)
+isempty(marks) && println("No dynamics in ", basename(path))
+for i in marks
+	println(rpad(score.dynamics[i], 6), "part ", score.part[i], ", bar ", score.measure[i], ", crotchet ", Float64(score.onset[i]), ismissing(score.staff[i]) ? "" : ", stave " * score.staff[i])
+end
+'''
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "save-notes-csv"
+label = "Save Notes as CSV"
+desc = "Write the notes, one row each with their time, pitch, voice, stave, beams, slurs and lyrics, to a .csv file next to the score"
+models = ["read"]
+code = '''
+out = first(splitext(path)) * "-notes.csv"
+cell(x) = (s = ismissing(x) ? "" : x isa Rational ? string(Float64(x)) : string(x); occursin(r"[\",\n]", s) ? "\"" * replace(s, "\"" => "\"\"") * "\"" : s)
+if isfile(out)
+	println(out, " is there already: rename or move it first")
+else
+	open(out, "w") do io
+		println(io, join(keys(notes), ","))
+		for i in eachindex(notes.element)
+			println(io, join((cell(column[i]) for column in values(notes)), ","))
+		end
+	end
+	println("Wrote ", length(notes.element), " notes to ", out)
+end
+'''

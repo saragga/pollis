@@ -46,6 +46,7 @@ import { openHfmWebview } from '../../model/browser/commands/hfm.command.js';
 import { openKgmWebview } from '../../model/browser/commands/kgm.command.js';
 import { XLSX_PANEL } from '../../model/browser/commands/xlsx.command.js';
 import { PARQUET_PANEL } from '../../model/browser/commands/parquet.command.js';
+import { MUSICXML_PANEL } from '../../model/browser/commands/musicxml.command.js';
 import { JSON_PANEL } from '../../model/browser/commands/json.command.js';
 import { YFIN_PANEL } from '../../model/browser/commands/yfin.command.js';
 import { ALPV_PANEL } from '../../model/browser/commands/alpv.command.js';
@@ -96,6 +97,7 @@ const SQL_ID = 'chiara.explore.conn.sql';
 const XLSX_ID = 'chiara.explore.conn.xlsx';
 const CSV_ID = 'chiara.explore.conn.csv';
 const PARQUET_ID = 'chiara.explore.conn.parquet';
+const MUSICXML_ID = 'chiara.explore.conn.musicxml';
 const JSON_ID = 'chiara.explore.conn.json';
 const YFIN_ID = 'chiara.explore.adr.yfin';
 const ALPV_ID = 'chiara.explore.adr.alpv';
@@ -221,6 +223,7 @@ CommandsRegistry.registerCommand(ASK_POLLIS_OPEN_PDF_COMMAND_ID, (accessor: Serv
 // Its menu item is in Compose > Spreadsheets Lab (compose.contribution.ts)
 CommandsRegistry.registerCommand(XLSX_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, XLSX_PANEL));
 CommandsRegistry.registerCommand(PARQUET_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PARQUET_PANEL));
+CommandsRegistry.registerCommand(MUSICXML_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, MUSICXML_PANEL));
 CommandsRegistry.registerCommand(JSON_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, JSON_PANEL));
 
 CommandsRegistry.registerCommand(YFIN_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, YFIN_PANEL));
@@ -1483,6 +1486,12 @@ MenuRegistry.appendMenuItem(CONNSubmenuId, {
 	order: 1,
 });
 
+MenuRegistry.appendMenuItem(AudioMusicSpeechSubmenuId, {
+	group: '2_music',
+	command: { id: MUSICXML_ID, title: localize('conn.musicxml', 'MusicXML Files') },
+	order: 1,
+});  // Hathor.jl + DuckDB.jl + EzXML.jl
+
 // Access Data Files > Life Sciences: a few of the most common formats of each family, the rest to come with the toolboxes
 // of their fields, which can add theirs to this submenu
 const LifeSciencesSubmenuId = new MenuId('menubarLifeSciencesSubmenu');
@@ -1506,9 +1515,8 @@ const FORMATS_TO_COME: readonly { readonly menu: MenuId; readonly group: string;
 	},
 	{
 		// Music: scores, written notes rather than recorded sound
-		menu: AudioMusicSpeechSubmenuId, group: '2_music', first: 1, items: [
+		menu: AudioMusicSpeechSubmenuId, group: '2_music', first: 2, items: [
 			{ id: 'chiara.explore.conn.midi', title: localize('conn.midi', 'MIDI Files') },
-			{ id: 'chiara.explore.conn.musicxml', title: localize('conn.musicxml', 'MusicXML Files') },
 		]
 	},
 	{
