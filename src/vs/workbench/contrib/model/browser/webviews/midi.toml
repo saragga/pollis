@@ -1,0 +1,337 @@
+# MIDI Files Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/midi.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "MIDI Files"
+viewType = "pollis.midi"
+defaultModel = "read"
+
+[[packages]]
+name = "MIDI.jl"
+github = "https://github.com/JuliaMusic/MIDI.jl"
+
+[[packages]]
+name = "Hathor.jl"
+github = "https://github.com/Trumpingtons/Hathor.jl"
+
+# Further packages the examples use: checked by the install indicator, not listed on the Powered-by line
+[requires]
+packages = ["PollisECharts.jl"]
+
+[[wikis]]
+name = "Factsheet"
+file = "midi/factsheet.md"
+bundled = true
+
+[[wikis]]
+name = "Overview"
+file = "midi/overview.md"
+bundled = true
+
+[[wikis]]
+name = "File Format"
+file = "midi/file-format.md"
+bundled = true
+
+[[wikis]]
+name = "Decision Guide"
+file = "midi/decision-guide.md"
+bundled = true
+
+[[wikis]]
+separator = true
+label = "Methods"
+
+[[wikis]]
+name = "Read"
+file = "midi/read.md"
+bundled = true
+
+[[wikis]]
+name = "Write"
+file = "midi/write.md"
+bundled = true
+
+[[wikis]]
+name = "From MusicXML"
+file = "midi/from-musicxml.md"
+bundled = true
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "DH2019a"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "Goo2001b"
+
+[[references]]
+separator = true
+label = "Standards"
+
+[[references]]
+key = "MMA1996a"
+
+[[references]]
+key = "MMA1996b"
+
+[[references]]
+key = "MNCG2021a"
+
+[[models]]
+id = "read"
+label = "Read"
+
+[[models]]
+id = "write"
+label = "Write"
+
+[[models]]
+id = "musicxml"
+label = "From MusicXML"
+
+[[bullets]]
+text = "Read"
+detail = "MIDI.jl reads the tracks, tempos and notes of a file: each note's pitch, velocity and channel, and when it starts and stops, in ticks, crotchets and seconds"
+
+[[bullets]]
+text = "Write"
+detail = "MIDI.jl builds a file track by track, with a tempo, a time signature and notes, and saves it as a <code>.mid</code> file"
+
+[[bullets]]
+text = "From MusicXML"
+detail = "<code>music_xml_midi</code> plays a MusicXML score into a MIDI file: tied notes as one, with the tempos, dynamics, channels and instruments the score gives"
+
+[[decisionRows]]
+task = "Read"
+context = "A performance"
+purpose = "When each note was played, for how long and how hard, for analysis of timing and touch in Julia"
+
+[[decisionRows]]
+task = "Write"
+context = "Notes from Julia"
+purpose = "A file made in Julia that any sequencer, synthesiser or notation program plays or opens"
+
+[[decisionRows]]
+task = "From MusicXML"
+context = "A score to hear"
+purpose = "A written score turned into notes in time, to play, to compare with a performance, or to give to programs that read MIDI only"
+
+[[inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Folder of the files: data/examples of the open Pollis Cabinet, otherwise in Pollis's own folder. Choose... picks another. A file given by an absolute path is read where it is."
+default = "~/.pollis/data/examples"
+folder = "data/examples"
+
+[[inputs]]
+id = "path"
+label = "File"
+tooltip = "The MIDI file, in the folder above, or an absolute path: a .mid or .midi file. With the default, the example reads doxy.mid, which comes with MIDI.jl: a drum track, a bass track and a third track whose notes MIDI.jl describes as played by hand on a piano."
+default = "doxy.mid"
+models = ["read"]
+
+[[inputs]]
+id = "output"
+label = "Write To"
+tooltip = "The file Write saves to, in the folder above, or an absolute path. A file of that name is replaced."
+default = "scale.mid"
+models = ["write"]
+
+[[inputs]]
+id = "title"
+label = "Title"
+tooltip = "The name of the first track of the file Write makes, which sequencers show as the name of the piece."
+default = "C Major Scale"
+models = ["write"]
+
+[[inputs]]
+id = "tempo"
+label = "Tempo"
+tooltip = "The tempo of the file Write makes, in crotchets a minute."
+default = "100"
+models = ["write"]
+
+[[inputs]]
+id = "score"
+label = "Score"
+tooltip = "The MusicXML score, in the folder above, or an absolute path: a .musicxml, .xml or compressed .mxl file. The MIDI file is written next to it, with the same name and .mid. With the default, the example downloads the opening of Fauré's Après un rêve from the W3C's MusicXML tutorial, unless the folder has it already."
+default = "tutorial-apres-un-reve.musicxml"
+models = ["musicxml"]
+
+[[codeBranches]]
+model = "read"
+code = '''
+using MIDI
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{path}}")  # an absolute path is kept as it is
+{{?path=doxy.mid}} # Example file: doxy.mid, which comes with MIDI.jl: drums, bass and a track of notes played by hand on a piano. Replace "doxy.mid" with your own file.
+{{?path=doxy.mid}} path = testmidi()
+
+midi = readMIDIFile(path)
+tempos = tempochanges(midi)  # the tick and the crotchets a minute of each tempo, from the first track
+println(basename(path), ": format ", midi.format, ", ", length(midi.tracks), " tracks, ", midi.tpq, " ticks to the crotchet, ", round(last(first(tempos)); digits = 1), " crotchets a minute at the start, ", length(tempos) - 1, " changes of tempo")
+# Every note of every track, one row each, in a Tables.jl table
+played = [(k, n) for (k, track) in enumerate(midi.tracks) for n in getnotes(track, midi.tpq)]
+notes = (
+	track = [k for (k, n) in played],
+	name = [trackname(midi.tracks[k]) for (k, n) in played],
+	pitch = [Int(n.pitch) for (k, n) in played],  # 60 is middle C
+	note = [pitch_to_name(n.pitch) for (k, n) in played],
+	velocity = [Int(n.velocity) for (k, n) in played],  # how hard the key was struck, from 1 to 127
+	channel = [Int(n.channel) + 1 for (k, n) in played],  # from 1 to 16, as programs number them
+	onset = [Int(n.position) // midi.tpq for (k, n) in played],  # in crotchets from the start
+	duration = [Int(n.duration) // midi.tpq for (k, n) in played],
+	time = [metric_time(midi, n) / 1000 for (k, n) in played],  # in seconds from the start, following every tempo
+	held = [duration_metric_time(midi, n) / 1000 for (k, n) in played],  # in seconds
+)
+println(length(notes.pitch), " notes in ", length(unique(notes.track)), " tracks: ", join(unique(notes.name), ", "))
+for i in 1:min(8, length(notes.pitch))
+	println(rpad(notes.note[i], 5), "velocity ", rpad(notes.velocity[i], 4), "channel ", rpad(notes.channel[i], 3), "at ", round(notes.time[i]; digits = 3), " s for ", round(notes.held[i]; digits = 3), " s")
+end
+'''
+
+[[codeBranches]]
+model = "write"
+code = '''
+using MIDI
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{output}}")  # an absolute path is kept as it is
+ticks = 960  # ticks to the crotchet
+conductor = MIDITrack()  # the first track: the name of the piece, its time signature and tempo
+addtrackname!(conductor, "{{title}}")
+addevent!(conductor, 0, MIDI.TimeSignatureEvent(0, 4, 4, 24, 8))  # 4/4, a click every 24 MIDI clocks, 8 demisemiquavers to the crotchet
+addevent!(conductor, 0, MIDI.SetTempoEvent(0, div(60_000_000, {{tempo}})))  # microseconds to the crotchet
+piano = MIDITrack()  # the second track: the notes
+addtrackname!(piano, "Piano")
+# A scale of crotchets from middle C to the C above it, struck at velocity 80 of 127
+scale = ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"]
+addnotes!(piano, [Note(name; position = (k - 1) * ticks, velocity = 80, duration = ticks) for (k, name) in enumerate(scale)])
+writeMIDIFile(path, MIDIFile(1, ticks, [conductor, piano]))
+back = readMIDIFile(path)  # read back, as any other program would
+println("Wrote ", path, " (", filesize(path), " bytes): ", length(getnotes(back.tracks[2], back.tpq)), " notes, ", round(qpm(back); digits = 1), " crotchets a minute")
+'''
+
+[[codeBranches]]
+model = "musicxml"
+code = '''
+using Hathor, MIDI, Downloads
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+score = joinpath(folder, "{{score}}")  # an absolute path is kept as it is
+{{?score=tutorial-apres-un-reve.musicxml}} # Example score: the opening of Fauré's Après un rêve for voice and piano, from the W3C's MusicXML tutorial, downloaded to the folder unless it is there already. Replace "tutorial-apres-un-reve.musicxml" with your own score.
+{{?score=tutorial-apres-un-reve.musicxml}} isfile(score) || Downloads.download("https://raw.githubusercontent.com/w3c/musicxml/7464ab1405a945f4f418a4119a82c2c826752e8b/docs/src/data/examples/musicxml/tutorial-apres-un-reve.musicxml", score)
+
+midi = music_xml_midi(score)  # the times of music_xml_timeline, tied notes as one, and the tempos, dynamics, channels and instruments the score gives
+path = first(splitext(score)) * ".mid"  # next to the score; a file of that name is replaced
+writeMIDIFile(path, midi)
+println("Wrote ", path, " (", filesize(path), " bytes), ", midi.tpq, " ticks to the crotchet, ", round(qpm(midi); digits = 1), " crotchets a minute")
+for track in midi.tracks[2:end]  # the first track holds the title, metre, key and tempos
+	part = getnotes(track, midi.tpq)
+	println(rpad(trackname(track), 12), length(part), " notes", isempty(part) ? "" : string(", channel ", Int(first(part).channel) + 1))
+end
+'''
+
+# Next Steps action groups: each uses the notes the Read tab makes
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "piano-roll"
+label = "Piano Roll"
+desc = "Each note a stroke from when it was struck to when it was let go, in seconds, at the height of its pitch, one colour for each track"
+models = ["read"]
+code = '''
+using PollisECharts
+
+roll = echart(height = 420)
+for k in unique(notes.track)
+	mine = findall(==(k), notes.track)
+	# each note from its start to its end, NaN between notes leaving a gap
+	xs = reduce(vcat, [[notes.time[i], notes.time[i] + notes.held[i], NaN] for i in mine])
+	ys = reduce(vcat, [[notes.pitch[i], notes.pitch[i], NaN] for i in mine])
+	line!(roll, xs, ys; name = string(k, " ", notes.name[first(mine)]), showSymbol = false, lineStyle = (width = 6,))
+end
+title!(roll, basename(path))
+xaxis!(roll; name = "Seconds from the start")
+yaxis!(roll; name = "MIDI note number", min = "dataMin", max = "dataMax")
+roll
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "timing"
+label = "Timing of the Performance"
+desc = "How far each note starts from the nearest semiquaver of the beat, in milliseconds: none for a file a program wrote, some for one played by hand"
+models = ["read"]
+code = '''
+using Statistics
+
+grid = div(midi.tpq, 4)  # a semiquaver, in ticks
+starts = [Int(onset * midi.tpq) for onset in notes.onset]
+off = [(t - grid * round(Int, t / grid)) * ms_per_tick(midi) for t in starts]  # milliseconds from the nearest semiquaver, at the first tempo
+println("From the nearest semiquaver: median ", round(median(abs.(off)); digits = 1), " ms, largest ", round(maximum(abs.(off)); digits = 1), " ms; ", round(100 * count(x -> abs(x) <= 10, off) / length(off); digits = 1), "% of the notes within 10 ms")
+println(all(iszero, off) ? "Every note on a semiquaver: a file written by a program, or one whose times were rounded" : "Notes off the semiquavers: played by hand, or in triplets or with swing")
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "velocities-in-time"
+label = "Velocities in Time"
+desc = "How hard each note was struck, from 1 to 127, against when it was played, one colour for each track: the dynamics of the performance"
+models = ["read"]
+code = '''
+using PollisECharts
+
+touch = echart(height = 360)
+for k in unique(notes.track)
+	mine = findall(==(k), notes.track)
+	scatter!(touch, notes.time[mine], notes.velocity[mine]; name = string(k, " ", notes.name[first(mine)]), symbolSize = 4)
+end
+title!(touch, "How hard each note was struck")
+xaxis!(touch; name = "Seconds from the start")
+yaxis!(touch; name = "Velocity", min = 0, max = 127)
+touch
+'''
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "save-notes-csv"
+label = "Save Notes as CSV"
+desc = "Write the notes, one row each with their track, pitch, velocity, channel and times, to a .csv file in the folder of the files"
+models = ["read"]
+code = '''
+out = joinpath(folder, first(splitext(basename(path))) * "-notes.csv")
+cell(x) = (s = x isa Rational ? string(Float64(x)) : string(x); occursin(r"[\",\n]", s) ? "\"" * replace(s, "\"" => "\"\"") * "\"" : s)
+if isfile(out)
+	println(out, " is there already: rename or move it first")
+else
+	open(out, "w") do io
+		println(io, join(keys(notes), ","))
+		for i in eachindex(notes.pitch)
+			println(io, join((cell(column[i]) for column in values(notes)), ","))
+		end
+	end
+	println("Wrote ", length(notes.pitch), " notes to ", out)
+end
+'''

@@ -16150,6 +16150,36 @@
 			"open_access": true
 		},
 		{
+			"key": "DH2019a",
+			"type": "article",
+			"title": "MIDI.jl: Simple and intuitive handling of MIDI data",
+			"authors": [
+				"Datseris, George",
+				"Hobson, Joel"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2019,
+			"journal": "Journal of Open Source Software",
+			"volume": "4",
+			"number": "35",
+			"pages": "1166",
+			"issn": "2475-9066",
+			"doi": "10.21105/joss.01166",
+			"oa_url": "https://joss.theoj.org/papers/10.21105/joss.01166.pdf",
+			"keywords": [
+				"midi",
+				"julia",
+				"music",
+				"software"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "DH2025a",
 			"type": "article",
 			"title": "ComplexityMeasures.jl: Scalable software to unify and accelerate entropy and complexity timeseries analysis",
@@ -45728,6 +45758,55 @@
 			"retrieved": "2026-10-23",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "MMA1996a",
+			"type": "misc",
+			"title": "MIDI 1.0 Detailed Specification",
+			"authors": [
+				"MIDI Manufacturers Association"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 1996,
+			"publisher": "The MIDI Association",
+			"url": "https://midi.org/midi-1-0-detailed-specification",
+			"keywords": [
+				"midi",
+				"music",
+				"standard"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true,
+			"note": "The 1996 revision, document version 96.1"
+		},
+		{
+			"key": "MMA1996b",
+			"type": "misc",
+			"title": "Standard MIDI Files Specification",
+			"authors": [
+				"MIDI Manufacturers Association"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 1996,
+			"publisher": "The MIDI Association",
+			"url": "https://midi.org/standard-midi-files-specification",
+			"keywords": [
+				"midi",
+				"standard midi files",
+				"music",
+				"standard"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": false,
+			"note": "Recommended Practice RP-001, version 1.0, document version 96.1"
 		},
 		{
 			"key": "MMFSG...2024a",
@@ -92249,6 +92328,21 @@
 			"keys": [
 				"FP2009a",
 				"Tet2007a"
+			]
+		},
+		{
+			"id": "midi",
+			"title": "MIDI Files",
+			"description": "Read · Write · From MusicXML",
+			"commands": [
+				"chiara.explore.conn.midi"
+			],
+			"keys": [
+				"DH2019a",
+				"Goo2001b",
+				"MMA1996a",
+				"MMA1996b",
+				"MNCG2021a"
 			]
 		},
 		{

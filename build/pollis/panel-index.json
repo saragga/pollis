@@ -7172,6 +7172,38 @@
 			]
 		},
 		{
+			"id": "midi",
+			"title": "MIDI Files",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.explore.conn.midi",
+					"menuTitles": [
+						"MIDI Files"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "read",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/midi.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"midi/decision-guide.md",
+				"midi/factsheet.md",
+				"midi/file-format.md",
+				"midi/from-musicxml.md",
+				"midi/overview.md",
+				"midi/read.md",
+				"midi/write.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"MIDI.jl",
+				"Hathor.jl"
+			]
+		},
+		{
 			"id": "mixCompiled",
 			"title": "Mix Julia with Compiled Code",
 			"source": "pollis",
