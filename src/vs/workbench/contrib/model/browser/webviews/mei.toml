@@ -1,0 +1,376 @@
+# MEI Files Webview Configuration
+# This is the declarative source for the webview. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/mei.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "MEI Files"
+viewType = "pollis.mei"
+defaultModel = "read"
+
+[[packages]]
+name = "Hathor.jl"
+github = "https://github.com/Trumpingtons/Hathor.jl"
+minimum = "0.1.2"
+
+[[packages]]
+name = "DuckDB.jl"
+github = "https://github.com/duckdb/DuckDB.jl"
+
+[[packages]]
+name = "EzXML.jl"
+github = "https://github.com/JuliaIO/EzXML.jl"
+
+# Further packages the examples use: checked by the install indicator, not listed on the Powered-by line
+[requires]
+packages = ["Tables.jl", "PollisECharts.jl"]
+
+[[wikis]]
+name = "Factsheet"
+file = "mei/factsheet.md"
+bundled = true
+
+[[wikis]]
+name = "Overview"
+file = "mei/overview.md"
+bundled = true
+
+[[wikis]]
+name = "File Format"
+file = "mei/file-format.md"
+bundled = true
+
+[[wikis]]
+name = "Decision Guide"
+file = "mei/decision-guide.md"
+bundled = true
+
+[[wikis]]
+separator = true
+label = "Methods"
+
+[[wikis]]
+name = "Read"
+file = "mei/read.md"
+bundled = true
+
+[[wikis]]
+name = "Write"
+file = "mei/write.md"
+bundled = true
+
+[[wikis]]
+name = "Check Schema"
+file = "mei/check-schema.md"
+bundled = true
+
+[[references]]
+separator = true
+label = "Software"
+
+[[references]]
+key = "RM2026a"
+
+[[references]]
+key = "Ste2026a"
+
+[[references]]
+key = "Sat2026a"
+
+[[references]]
+key = "Qui2023c"
+
+[[references]]
+separator = true
+label = "Original Papers"
+
+[[references]]
+key = "HRF2011a"
+
+[[references]]
+key = "RHP2014a"
+
+[[references]]
+key = "CL2016a"
+
+[[references]]
+key = "RM2019a"
+
+[[references]]
+separator = true
+label = "Standards"
+
+[[references]]
+key = "MEI2025a"
+
+[[references]]
+key = "CM2001a"
+
+[[models]]
+id = "read"
+label = "Read"
+
+[[models]]
+id = "write"
+label = "Write"
+
+[[models]]
+id = "schema"
+label = "Check Schema"
+
+[[bullets]]
+text = "Read"
+detail = "<code>mei_timeline</code> places every note, chord and rest of the score in time, and DuckDB reads pitches, accidentals, ties, slurs and syllables from the file with XPath: the file stays as it is"
+
+[[bullets]]
+text = "Write"
+detail = "EzXML builds a score element by element, from its header to the notes of each layer, and saves it as an <code>.mei</code> file"
+
+[[bullets]]
+text = "Check Schema"
+detail = "<code>validate_mei</code> checks a file against the MEI 5.1 schema and gives each error with its line"
+
+[[decisionRows]]
+task = "Read"
+context = "Notes in time"
+purpose = "When each note sounds, with its pitch, stave, layer, accidental, tie, slur and syllable, for analysis in Julia or SQL"
+
+[[decisionRows]]
+task = "Write"
+context = "A new score"
+purpose = "A score made in Julia, for Verovio, an edition of the Music Encoding Initiative or any other program that reads MEI"
+
+[[decisionRows]]
+task = "Check Schema"
+context = "Before sharing"
+purpose = "Whether a file follows the MEI 5.1 schema, and where it does not"
+
+[[inputs]]
+id = "folder"
+label = "Folder"
+tooltip = "Folder of the files: data/examples of the open Pollis Cabinet, otherwise in Pollis's own folder. Choose... picks another. A file given by an absolute path is read where it is."
+default = "~/.pollis/data/examples"
+folder = "data/examples"
+
+[[inputs]]
+id = "path"
+label = "File"
+tooltip = "The MEI file, in the folder above, or an absolute path: a .mei or .xml file. With the default, the example downloads Mozart's song Das Veilchen, K. 476, from the Music Encoding Initiative's sample encodings, unless the folder has it already."
+default = "das-veilchen-k476.mei"
+models = ["read", "schema"]
+
+[[inputs]]
+id = "output"
+label = "Write To"
+tooltip = "The file Write saves the score to, in the folder above, or an absolute path. A file of that name is replaced."
+default = "scale.mei"
+models = ["write"]
+
+[[inputs]]
+id = "title"
+label = "Title"
+tooltip = "The title of the score Write makes, in the header of the file."
+default = "C Major Scale"
+models = ["write"]
+
+[[codeBranches]]
+model = "read"
+code = '''
+using Hathor, DuckDB, Downloads, Tables
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{path}}")  # an absolute path is kept as it is
+{{?path=das-veilchen-k476.mei}} # Example score: Mozart's song Das Veilchen (K. 476), for voice and piano, encoded in MEI 5.1 by Maja Hartwig and Kristina Richts and in the public domain, from the Music Encoding Initiative's sample encodings, downloaded to the folder unless it is there already. Replace "das-veilchen-k476.mei" with your own file.
+{{?path=das-veilchen-k476.mei}} isfile(path) || Downloads.download("https://raw.githubusercontent.com/music-encoding/sample-encodings/f3f1baba02e32279b25dad660b82c834bac034b4/MEI_5.1/Music/Complete_examples/Mozart_Das_Veilchen_KV476.mei", path)
+
+timeline = mei_timeline(path)  # when each note, chord and rest happens, in crotchets: the file stays as it is
+con = DBInterface.connect(DuckDB.DB)
+DBInterface.execute(con, "INSTALL webbed FROM community")  # XML in SQL, with XPath
+DBInterface.execute(con, "LOAD webbed")
+# One row for each event, in the order of the timeline: each XPath is read from the event, as MEI_EVENTS finds them
+sql = """
+SELECT
+	unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', '@pname')) AS pname,
+	unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', '@oct')) AS oct,
+	nullif(unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', 'concat(@accid, *[local-name()="accid"]/@accid)')), '') AS accid,
+	nullif(unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', 'concat(@accid.ges, *[local-name()="accid"]/@accid.ges)')), '') AS sounding,
+	unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', '@dur')) AS dur,
+	unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', '@dots')) AS dots,
+	unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', '@tie')) AS tie,
+	unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', '@slur')) AS slur,
+	nullif(unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', 'concat(@artic, *[local-name()="artic"]/@artic)')), '') AS artic,
+	unnest(xml_extract_text_each(content, '$(MEI_EVENTS)', '*[local-name()="verse"]/*[local-name()="syl"]')) AS syllable
+FROM read_text('$(path)')
+"""
+fields = Tables.columntable(DBInterface.execute(con, sql))
+score = (; timeline..., fields...)  # every event: its time, and what the file says of it
+notes = map(column -> column[score.kind .== "note"], score)
+println(length(notes.element), " notes in ", length(unique(zip(score.movement, score.measure))), " bars on ", length(unique(score.staff)), " staves")
+for i in 1:min(8, length(notes.element))
+	println(join(rpad.(string.((notes.measure[i], notes.staff[i], notes.onset[i], notes.pname[i], notes.oct[i], coalesce(notes.accid[i], ""), coalesce(notes.syllable[i], ""))), 8)))
+end
+'''
+
+[[codeBranches]]
+model = "write"
+code = '''
+using EzXML, Hathor
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{output}}")  # an absolute path is kept as it is
+# An element added to `parent`, with its attributes and its text
+function add(parent, name, attributes::Pair...; text = nothing)
+	e = text === nothing ? addelement!(parent, name) : addelement!(parent, name, text)
+	for (key, value) in attributes
+		e[key] = string(value)
+	end
+	e
+end
+doc = XMLDocument()
+mei = ElementNode("mei")
+setroot!(doc, mei)
+mei["xmlns"] = "http://www.music-encoding.org/ns/mei"
+mei["meiversion"] = "5.1"
+file_desc = add(add(mei, "meiHead"), "fileDesc")
+add(add(file_desc, "titleStmt"), "title"; text = "{{title}}")
+add(file_desc, "pubStmt")
+score = add(add(add(add(mei, "music"), "body"), "mdiv"), "score")
+# The score's definition: four crotchets to the bar, no sharps or flats, one stave of five lines with a treble clef
+score_def = add(score, "scoreDef", "meter.count" => 4, "meter.unit" => 4, "keysig" => "0")
+add(add(score_def, "staffGrp"), "staffDef", "n" => 1, "lines" => 5, "clef.shape" => "G", "clef.line" => 2)
+section = add(score, "section")
+# A scale of crotchets, four to a bar, from middle C to the C above it: each bar a stave, each stave a layer of notes
+pitches = [("c", 4), ("d", 4), ("e", 4), ("f", 4), ("g", 4), ("a", 4), ("b", 4), ("c", 5)]
+for (k, bar) in enumerate(Iterators.partition(pitches, 4))
+	layer = add(add(add(section, "measure", "n" => k), "staff", "n" => 1), "layer", "n" => 1)
+	for (pname, oct) in bar
+		add(layer, "note", "pname" => pname, "oct" => oct, "dur" => 4)
+	end
+end
+open(io -> prettyprint(io, doc), path, "w")
+errors = validate_mei(path)  # checked against the MEI 5.1 schema
+println("Wrote ", path, " (", filesize(path), " bytes): ", isempty(errors) ? "valid MEI 5.1" : "$(length(errors)) schema errors")
+foreach(println, errors)
+'''
+
+[[codeBranches]]
+model = "schema"
+code = '''
+using Hathor, Downloads
+
+folder = mkpath(expanduser(raw"{{folder}}"))  # the folder of the files: Choose... picks another
+path = joinpath(folder, "{{path}}")  # an absolute path is kept as it is
+{{?path=das-veilchen-k476.mei}} # Example score: Mozart's song Das Veilchen (K. 476), for voice and piano, encoded in MEI 5.1 by Maja Hartwig and Kristina Richts and in the public domain, from the Music Encoding Initiative's sample encodings, downloaded to the folder unless it is there already. Replace "das-veilchen-k476.mei" with your own file.
+{{?path=das-veilchen-k476.mei}} isfile(path) || Downloads.download("https://raw.githubusercontent.com/music-encoding/sample-encodings/f3f1baba02e32279b25dad660b82c834bac034b4/MEI_5.1/Music/Complete_examples/Mozart_Das_Veilchen_KV476.mei", path)
+
+errors = validate_mei(path)  # the MEI 5.1 schema in RELAX NG, downloaded once from the Music Encoding Initiative's repository and checked by its SHA-256
+println(basename(path), ": ", isempty(errors) ? "valid MEI 5.1" : "$(length(errors)) places break the MEI 5.1 schema")
+foreach(println, errors)
+{{?path=das-veilchen-k476.mei}} # The same score with one mistake, made in a copy: a note named h, a pitch name MEI does not have
+{{?path=das-veilchen-k476.mei}} broken = joinpath(mktempdir(), "with-a-mistake.mei")
+{{?path=das-veilchen-k476.mei}} write(broken, replace(read(path, String), r"(<note [^>]*pname=)\"g\"" => s"\1\"h\""; count = 1))  # the first note named g
+{{?path=das-veilchen-k476.mei}} println(basename(broken), ":")
+{{?path=das-veilchen-k476.mei}} foreach(println, validate_mei(broken))
+'''
+
+# Next Steps action groups: each uses the notes and events the Read tab makes
+[[actionGroups]]
+id = "visualise"
+label = "Visualise"
+
+[[actionGroups.actions]]
+id = "piano-roll"
+label = "Piano Roll"
+desc = "Each note a stroke from its onset to its end, at the height of its pitch, one colour for each stave"
+models = ["read"]
+code = '''
+using PollisECharts
+
+semitone = Dict("c" => 0, "d" => 2, "e" => 4, "f" => 5, "g" => 7, "a" => 9, "b" => 11)
+alter = Dict("s" => 1, "f" => -1, "ss" => 2, "x" => 2, "ff" => -2, "n" => 0)
+pitched = findall(i -> !ismissing(notes.pname[i]) && !ismissing(notes.oct[i]), eachindex(notes.element))
+# the pitch that sounds: the accidental the file says sounds (accid.ges), else the one written, else none
+midi(i) = 12 * (parse(Int, notes.oct[i]) + 1) + semitone[notes.pname[i]] + get(alter, coalesce(notes.sounding[i], notes.accid[i], "n"), 0)
+roll = echart(height = 420)
+for s in unique(notes.staff[pitched])
+	mine = filter(i -> notes.staff[i] == s, pitched)
+	# each note from its onset to its end, NaN between notes leaving a gap
+	xs = reduce(vcat, [[Float64(notes.onset[i]), Float64(notes.onset[i] + notes.duration[i]), NaN] for i in mine])
+	ys = reduce(vcat, [[midi(i), midi(i), NaN] for i in mine])
+	line!(roll, xs, ys; name = "Stave " * s, showSymbol = false, lineStyle = (width = 6,))
+end
+title!(roll, basename(path))
+xaxis!(roll; name = "Crotchets from the start")
+yaxis!(roll; name = "MIDI note number", min = "dataMin", max = "dataMax")
+roll
+'''
+
+[[actionGroups]]
+id = "diagnose"
+label = "Diagnose"
+
+[[actionGroups.actions]]
+id = "bar-lengths"
+label = "Bar Lengths"
+desc = "The length of each score's bars in crotchets, and the bars whose length differs from the rest, such as an upbeat"
+models = ["read"]
+code = '''
+for m in unique(score.movement)
+	rows = findall(==(m), score.movement)
+	bars = unique(score.measure[rows])
+	lengths = [(r = rows[score.measure[rows] .== b]; maximum(score.onset[r] .+ score.duration[r]) - minimum(score.onset[r])) for b in bars]
+	usual = argmax(l -> count(==(l), lengths), lengths)
+	odd = [string("bar ", b, " (", Float64(l), ")") for (b, l) in zip(bars, lengths) if l != usual]
+	println("Score ", m, ": ", length(bars), " bars of ", Float64(usual), " crotchets", isempty(odd) ? "" : ", except " * join(odd, ", "))
+end
+'''
+
+[[actionGroups]]
+id = "interpret"
+label = "Interpret"
+
+[[actionGroups.actions]]
+id = "dynamics-in-time"
+label = "Dynamics in Time"
+desc = "Every dynamic mark of the score, pp to ff, with its bar, stave and the beat where it stands (@tstamp)"
+models = ["read"]
+code = '''
+# Dynamics are control events of their bar, apart from the notes: each gives its stave and the beat it stands on
+dynamics = Tables.columntable(DBInterface.execute(con, """
+SELECT
+	unnest(xml_extract_text_each(content, '//*[local-name()="music"]//*[local-name()="dynam"]', 'ancestor::*[local-name()="measure"][1]/@n')) AS measure,
+	unnest(xml_extract_text_each(content, '//*[local-name()="music"]//*[local-name()="dynam"]', '@staff')) AS staff,
+	unnest(xml_extract_text_each(content, '//*[local-name()="music"]//*[local-name()="dynam"]', '@tstamp')) AS beat,
+	unnest(xml_extract_text_each(content, '//*[local-name()="music"]//*[local-name()="dynam"]', 'normalize-space(.)')) AS mark
+FROM read_text('$(path)')
+"""))
+isempty(dynamics.mark) && println("No dynamics in ", basename(path))
+for i in eachindex(dynamics.mark)
+	println(rpad(dynamics.mark[i], 6), "bar ", coalesce(dynamics.measure[i], "?"), ", stave ", coalesce(dynamics.staff[i], "?"), ", beat ", coalesce(dynamics.beat[i], "?"))
+end
+'''
+
+[[actionGroups]]
+id = "export"
+label = "Export"
+
+[[actionGroups.actions]]
+id = "save-notes-csv"
+label = "Save Notes as CSV"
+desc = "Write the notes, one row each with their time, pitch, stave, layer, accidental, tie, slur and syllable, to a .csv file next to the score"
+models = ["read"]
+code = '''
+out = first(splitext(path)) * "-notes.csv"
+cell(x) = (s = ismissing(x) ? "" : x isa Rational ? string(Float64(x)) : string(x); occursin(r"[\",\n]", s) ? "\"" * replace(s, "\"" => "\"\"") * "\"" : s)
+if isfile(out)
+	println(out, " is there already: rename or move it first")
+else
+	open(out, "w") do io
+		println(io, join(keys(notes), ","))
+		for i in eachindex(notes.element)
+			println(io, join((cell(column[i]) for column in values(notes)), ","))
+		end
+	end
+	println("Wrote ", length(notes.element), " notes to ", out)
+end
+'''

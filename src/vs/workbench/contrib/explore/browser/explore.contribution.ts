@@ -47,6 +47,7 @@ import { openKgmWebview } from '../../model/browser/commands/kgm.command.js';
 import { XLSX_PANEL } from '../../model/browser/commands/xlsx.command.js';
 import { PARQUET_PANEL } from '../../model/browser/commands/parquet.command.js';
 import { MUSICXML_PANEL } from '../../model/browser/commands/musicxml.command.js';
+import { MEI_PANEL } from '../../model/browser/commands/mei.command.js';
 import { JSON_PANEL } from '../../model/browser/commands/json.command.js';
 import { YFIN_PANEL } from '../../model/browser/commands/yfin.command.js';
 import { ALPV_PANEL } from '../../model/browser/commands/alpv.command.js';
@@ -100,6 +101,7 @@ const XLSX_ID = 'chiara.explore.conn.xlsx';
 const CSV_ID = 'chiara.explore.conn.csv';
 const PARQUET_ID = 'chiara.explore.conn.parquet';
 const MUSICXML_ID = 'chiara.explore.conn.musicxml';
+const MEI_ID = 'chiara.explore.conn.mei';
 const JSON_ID = 'chiara.explore.conn.json';
 const YFIN_ID = 'chiara.explore.adr.yfin';
 const ALPV_ID = 'chiara.explore.adr.alpv';
@@ -226,6 +228,7 @@ CommandsRegistry.registerCommand(ASK_POLLIS_OPEN_PDF_COMMAND_ID, (accessor: Serv
 CommandsRegistry.registerCommand(XLSX_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, XLSX_PANEL));
 CommandsRegistry.registerCommand(PARQUET_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PARQUET_PANEL));
 CommandsRegistry.registerCommand(MUSICXML_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, MUSICXML_PANEL));
+CommandsRegistry.registerCommand(MEI_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, MEI_PANEL));
 CommandsRegistry.registerCommand(JSON_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, JSON_PANEL));
 
 CommandsRegistry.registerCommand(YFIN_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, YFIN_PANEL));
@@ -1511,6 +1514,12 @@ MenuRegistry.appendMenuItem(AudioMusicSpeechSubmenuId, {
 	group: '2_music',
 	command: { id: MUSICXML_ID, title: localize('conn.musicxml', 'MusicXML Files') },
 	order: 1,
+});  // Hathor.jl + DuckDB.jl + EzXML.jl
+
+MenuRegistry.appendMenuItem(AudioMusicSpeechSubmenuId, {
+	group: '2_music',
+	command: { id: MEI_ID, title: localize('conn.mei', 'MEI Files') },
+	order: 1.5,
 });  // Hathor.jl + DuckDB.jl + EzXML.jl
 
 // Access Data Files > Life Sciences: a few of the most common formats of each family, the rest to come with the toolboxes

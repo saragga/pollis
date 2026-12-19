@@ -7117,6 +7117,39 @@
 			]
 		},
 		{
+			"id": "mei",
+			"title": "MEI Files",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "chiara.explore.conn.mei",
+					"menuTitles": [
+						"MEI Files"
+					]
+				}
+			],
+			"portable": true,
+			"defaultModel": "read",
+			"toml": "src/vs/workbench/contrib/model/browser/webviews/mei.toml",
+			"wikiRoot": "src/vs/workbench/contrib/model/browser/media/wiki",
+			"notebookRoot": "src/vs/workbench/contrib/model/browser/media/notebooks",
+			"wikis": [
+				"mei/check-schema.md",
+				"mei/decision-guide.md",
+				"mei/factsheet.md",
+				"mei/file-format.md",
+				"mei/overview.md",
+				"mei/read.md",
+				"mei/write.md"
+			],
+			"notebooks": [],
+			"packages": [
+				"Hathor.jl",
+				"DuckDB.jl",
+				"EzXML.jl"
+			]
+		},
+		{
 			"id": "meyers",
 			"title": "Meyers Konversations-Lexikon",
 			"source": "toolbox:pollis-toolbox-historical-geography",
