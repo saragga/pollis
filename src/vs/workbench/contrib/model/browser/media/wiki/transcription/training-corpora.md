@@ -1,6 +1,6 @@
 # Training Corpora
 
-The Training Corpora page, in Explore > Automatic Text Transcription > Browse Training Corpora..., lists corpora of manuscripts and printed books with their transcriptions made by hand, and corpora of music with their encodings, on which models of automatic transcription are trained and tested. Each corpus opens at its source, from which it is downloaded.
+The Training Corpora page, in Explore > Automatic Text Transcription > Browse Training Corpora..., lists corpora of manuscripts and printed books with their transcriptions made by hand, on which models of automatic text recognition are trained and tested. The Training Corpora of Scores page, in Explore > Automatic Score Transcription > Browse Training Corpora..., lists the corpora of scores with their encodings, by their Score Type, how they were Written (engraved by computer, printed or handwritten), what Each Image holds and their Encodings. Each corpus opens at its source, from which it is downloaded. Both lists are tables of PollisATR, `text_corpora` and `score_corpora`, which can be queried in SQL.
 
 ## What a Training Corpus for Automatic Transcription Holds
 
@@ -116,6 +116,10 @@ SEILS and GUATEMALA, two corpora of early music in mensural notation, share one 
 ## Which Transcription Guidelines a Model Learns from Its Corpus
 
 A model writes text as its training corpus was transcribed. Trained on CATMuS Medieval, whose transcriptions are graphematic, it keeps abbreviations as written, each mark of abbreviation a character of its own ([Clérice et al. (2024)](#ref-CPVCC...2024a)). Trained on TRIDIS, whose transcriptions are semi-diplomatic, it expands abbreviations and normalises letter forms. Corpora under different guidelines are therefore not simply added together: their transcriptions are first brought to the same guidelines, or the model is trained on them in stages, the corpus under the guidelines wanted coming last, as MEDUSA is trained ([Moins et al. (2026)](#ref-MHCCC...2026a)). A model is compared with another only on a test set transcribed under the guidelines both follow.
+
+## Querying the Corpora, Models and Compositions in SQL or Julia
+
+Under the table of the Training Corpora page, the Training Corpora of Scores page, the Music Recognition Models by Score Type page and the Famous Compositions page, the pane Query the Table holds the searches and filters most asked of that table, one tab each. Each tab is a query of the database PollisATR, in which the tables are `text_corpora`, `score_corpora`, `score_models` and `famous_compositions`. SQL, the first of its two languages, runs the query in the duckdb> terminal, where PollisATR is attached by its name. Julia runs the same query in the Julia REPL through DuckDB.jl: a session of DuckDB, made once, attaches the copy of PollisATR in `~/.pollis/databases` read-only, and each row is printed on a line. Editor opens the code in a new file, to change it before running it. The tab Medieval Sources reads four tables at once: the corpora of medieval manuscripts, the corpora of scores in mensural notation, and the famous documents and compositions of 500 to 1500, in one list.
 
 ## References
 

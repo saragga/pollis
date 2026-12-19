@@ -33,6 +33,9 @@ import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTy
 import { AskOptionalSource, AskPollisSource, AskTopic, AtrValue, ASK_ARTICLES, ASK_NEAREST_SHARE, ASK_OPTIONAL_SOURCES, ASK_PACKAGE_APIS, ASK_PASSAGES, ASK_SOURCE_COLLECTION, askShares, IAskPollisChatEnd, IAskPollisMessage, ICompareRun, ICompareRunSummary, IAskPollisChatRequest, IAskPollisChatText, IAskPollisEvalItem, IAskPollisFound, IAskPollisIndex, IAskPollisIndexedDocument, IAskPollisIndexRequest, IAskPollisIndexStatus, IAskPollisPanel, IAskPollisPanelShare, IAskPollisPassage, IAskPassageMatch, IAskPollisReranked, IAskEndpointModels, IAskPollisSearchResult, IAskPollisTimings, IAskTopicCounts, IAtrModelRecord, IBenchmarkAnswer, PORTED_MODELS, IBenchmarkRun, IEmbeddingDone, IEmbeddingEvaluated, IEmbeddingEvaluation, IEmbeddingFound, IEmbeddingProgress, IEmbeddingRequest, IEmbeddingRun, IEmbeddingRunSummary, IRerankRun, IRerankRunSummary, IRetrievalEmbeddingRequest, IRetrievalEvaluation, IRetrievalQuery, IRetrievalRerankDone, IRetrievalRerankRequest, IRetrievalReranked, IRetrievalScore, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT } from '../common/askPollis.js';
 import { ATR_BENCHMARK_COLUMNS, ATR_BENCHMARK_COMMENTS, ATR_BENCHMARKS, ATR_LEADERBOARDS, ATR_METRICS, IAtrBenchmark, IAtrBenchmarkTables, IAtrLeaderboard, IAtrMetric } from '../common/atrBenchmarks.js';
 import { DOCUMENT_READINGS, FAMOUS_DOCUMENT_COLUMNS, FAMOUS_DOCUMENT_COMMENTS, FAMOUS_DOCUMENTS, IDocumentReading, IFamousDocument, IFamousDocumentTables } from '../common/famousDocuments.js';
+import { FAMOUS_COMPOSITION_COLUMNS, FAMOUS_COMPOSITION_COMMENT, famousCompositionTable } from '../common/famousCompositions.js';
+import { SCORE_MODEL_COLUMNS, SCORE_MODEL_COMMENT, scoreModelTable } from '../common/scoreModels.js';
+import { TRAINING_CORPUS_COLUMNS, TRAINING_CORPUS_COMMENTS, trainingCorpusTables } from '../common/trainingCorpora.js';
 import { DUCKDB_FUNCTION_FORMS_SQL, duckdbFunctionKinds, IDuckDBFunctionForm, IDuckDBFunctionKind } from '../../databases/common/duckdbHelp.js';
 
 const DATABASE = join(os.homedir(), '.pollis', 'documents', 'PollisDocuments.duckdb');
@@ -563,13 +566,20 @@ function atrTableStatements(table: string, columns: Readonly<Record<string, stri
 	];
 }
 
-/** The tables of benchmarks, leaderboards and metrics (atrBenchmarks.ts), and of famous documents and their readings (famousDocuments.ts). */
+/** The rows of the tables of corpora of texts and of scores (trainingCorpora.ts). */
+const CORPUS_TABLES = trainingCorpusTables();
+
+/** The tables of benchmarks, leaderboards and metrics (atrBenchmarks.ts), of famous documents and their readings (famousDocuments.ts), of the corpora of texts and of scores (trainingCorpora.ts), of the models of music recognition (scoreModels.ts), and of famous compositions in their manuscripts (famousCompositions.ts). */
 const ATR_CATALOGUE_TABLES: readonly string[] = [
 	...atrTableStatements('benchmarks', ATR_BENCHMARK_COLUMNS.benchmarks, ATR_BENCHMARKS, ATR_BENCHMARK_COMMENTS.benchmarks),
 	...atrTableStatements('leaderboards', ATR_BENCHMARK_COLUMNS.leaderboards, ATR_LEADERBOARDS, ATR_BENCHMARK_COMMENTS.leaderboards),
 	...atrTableStatements('metrics', ATR_BENCHMARK_COLUMNS.metrics, ATR_METRICS, ATR_BENCHMARK_COMMENTS.metrics),
 	...atrTableStatements('famous_documents', FAMOUS_DOCUMENT_COLUMNS.famous_documents, FAMOUS_DOCUMENTS, FAMOUS_DOCUMENT_COMMENTS.famous_documents),
 	...atrTableStatements('document_readings', FAMOUS_DOCUMENT_COLUMNS.document_readings, DOCUMENT_READINGS, FAMOUS_DOCUMENT_COMMENTS.document_readings),
+	...atrTableStatements('text_corpora', TRAINING_CORPUS_COLUMNS.text_corpora, CORPUS_TABLES.text_corpora, TRAINING_CORPUS_COMMENTS.text_corpora),
+	...atrTableStatements('score_corpora', TRAINING_CORPUS_COLUMNS.score_corpora, CORPUS_TABLES.score_corpora, TRAINING_CORPUS_COMMENTS.score_corpora),
+	...atrTableStatements('score_models', SCORE_MODEL_COLUMNS, scoreModelTable(), SCORE_MODEL_COMMENT),
+	...atrTableStatements('famous_compositions', FAMOUS_COMPOSITION_COLUMNS, famousCompositionTable(), FAMOUS_COMPOSITION_COMMENT),
 ];
 
 const POLLIS_ATR_DATABASE: IActivityDatabase = {

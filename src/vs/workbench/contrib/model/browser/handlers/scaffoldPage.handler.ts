@@ -18,7 +18,7 @@ import { INotebookKernelService } from '../../../notebook/common/notebookKernelS
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
 import { panelCitedKeys } from '../common/tomlPanelData.js';
-import { createReplRunsWiring, createCustomCopyWiring, createReferenceWiring, createSqlStepsWiring, createVideoWiring, IApiKeyWiring, openCellsInSqlNotebook, openInBrowser, openNotebookByFile, openWikiByFile } from './model.handler.js';
+import { createReplRunsWiring, createCustomCopyWiring, createReferenceWiring, createSqlStepsWiring, createVideoWiring, IApiKeyWiring, openCellsInSqlNotebook, openInBrowser, openNotebookByFile, openWikiByFile, sendToJuliaRepl } from './model.handler.js';
 import { catalogueNotebookCells, ICatalogueNotebookRequest } from './catalogueNotebook.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { postLearnMoreData } from './scaffold.handler.js';
@@ -34,7 +34,9 @@ type ScaffoldPageMessage =
 	| { command: 'voiceWriteIn'; value: string }
 	| { command: 'setApiKey'; field?: number }
 	| { command: 'clearApiKey'; field?: number }
-	| ({ command: 'openCatalogueAsNotebook' } & Partial<ICatalogueNotebookRequest>);
+	| ({ command: 'openCatalogueAsNotebook' } & Partial<ICatalogueNotebookRequest>)
+	| { command: 'runCatalogueQuery'; target: 'juliaRepl' | 'newFile'; code: string }
+	| { command: 'colorize'; language?: string; code: string; target?: string };
 
 /**
  * What a page in the Time Arrow style of the scaffold has of a panel's handler: its Ask Pollis, Powered by, Learn
@@ -108,6 +110,26 @@ export function registerScaffoldPageHandlers(
 				break;
 			case 'clearApiKey':
 				await apiKey?.handleClear(typeof msg.field === 'number' ? msg.field : undefined);
+				break;
+			case 'runCatalogueQuery':
+				// A query of Query the Table, under a catalogue's table, in Julia: run in the Julia REPL, or opened in a new file
+				if (typeof msg.code !== 'string') {
+					break;
+				}
+				if (msg.target === 'juliaRepl') {
+					await sendToJuliaRepl(msg.code, commandService);
+				} else if (msg.target === 'newFile') {
+					await editorService.openEditor({ resource: undefined, contents: msg.code, languageId: 'julia' });
+				}
+				break;
+			case 'colorize':
+				// The Julia code of Query the Table in the theme's colours; its SQL is coloured by createSqlStepsWiring
+				if (msg.language === 'julia' && msg.target === 'catalogueQuery' && typeof msg.code === 'string') {
+					const colorized = await commandService.executeCommand<{ readonly html: string; readonly css: string }>('_pollis.webview.colorizeCode', msg.code, 'julia');
+					if (colorized) {
+						webviewInput.webview.postMessage({ command: 'colorizedCode', html: colorized.html, css: colorized.css, target: msg.target });
+					}
+				}
 				break;
 			case 'openCatalogueAsNotebook': {
 				// Open as Notebook of a Catalogue page: its table and the rows it shows, as SQL cells for DuckDB SQL (Pollis)

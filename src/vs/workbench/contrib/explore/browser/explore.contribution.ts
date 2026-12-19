@@ -69,7 +69,9 @@ import { PDF_VIEWER_OPEN_COMMAND_ID } from '../../../common/pdfViewer.js';
 import { ATR_MODELS_PAGE_COMMAND_ID } from './atrModelsPage.js';
 import './zenodoPage.js';
 import { ZENODO_REPOSITORY_COMMAND_ID } from '../common/zenodo.js';
-import { TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
+import { SCORE_CORPORA_PAGE_COMMAND_ID, TRAINING_CORPORA_PAGE_COMMAND_ID } from './trainingCorporaPage.js';
+import { SCORE_MODELS_PAGE_COMMAND_ID } from './scoreModelsPage.js';
+import { FAMOUS_COMPOSITIONS_PAGE_COMMAND_ID } from './famousCompositionsPage.js';
 import { ATR_BENCHMARKS_PAGE_COMMAND_ID } from './atrBenchmarksPage.js';
 import { FAMOUS_DOCUMENTS_PAGE_COMMAND_ID } from './famousDocumentsPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
@@ -1090,6 +1092,25 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	submenu: ScoreTranscriptionSubmenuId,
 	title: localize('showExplore.scoreTranscription', "Automatic Score Transcription"),
 	order: 8,
+});
+
+// The catalogues of Automatic Score Transcription, as those of Automatic Text Transcription: the models first, then the corpora of scores they are trained on, then famous compositions in their manuscripts to read
+MenuRegistry.appendMenuItem(ScoreTranscriptionSubmenuId, {
+	group: '4_browse',
+	command: { id: SCORE_MODELS_PAGE_COMMAND_ID, title: localize('showExplore.scoreModels', "Browse Music Recognition Models by Score Type...") },
+	order: 1,
+});
+
+MenuRegistry.appendMenuItem(ScoreTranscriptionSubmenuId, {
+	group: '4_browse',
+	command: { id: SCORE_CORPORA_PAGE_COMMAND_ID, title: localize('showExplore.scoreCorpora', "Browse Training Corpora...") },
+	order: 2,
+});
+
+MenuRegistry.appendMenuItem(ScoreTranscriptionSubmenuId, {
+	group: '4_browse',
+	command: { id: FAMOUS_COMPOSITIONS_PAGE_COMMAND_ID, title: localize('showExplore.famousCompositions', "Browse Famous Compositions...") },
+	order: 3,
 });
 
 // Four groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model

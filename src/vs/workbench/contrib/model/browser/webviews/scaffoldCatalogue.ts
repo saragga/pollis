@@ -7,7 +7,7 @@ import { localize } from '../../../../../nls.js';
 import { collapsiblePaneCss } from '../../../compose/browser/compareShared.js';
 import { htmlEsc, openAsNotebookHtml } from './scaffoldParts.js';
 import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript } from './webviewPager.js';
-import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from './webviewScaffold.js';
+import { buildWebviewHtml, codeHeadHtml, codeRunTitle, ONE_BLUE_BUTTON_JS, queryRunTitle } from './webviewScaffold.js';
 
 /*
  * The Catalogue style of the scaffold: a page whose middle is a table of things to browse, filter and pick from, as
@@ -225,6 +225,135 @@ export type CatalogueMessage =
 	| { readonly command: 'link'; readonly url: string }
 	| { readonly command: 'action'; readonly action: string; readonly ids: readonly string[]; readonly index?: number };
 
+/** A query of Query the Table, under a catalogue's table: its tab, of at most 20 characters, what it finds, and its SQL. */
+export interface ICatalogueQuery {
+	readonly id: string;
+	readonly label: string;
+	readonly desc: string;
+	readonly sql: string;
+}
+
+/**
+ * Query the Table, a pane under a catalogue's table: a code box with a tab for each of the searches and filters most
+ * asked of the table, each a query of the database the table is a table of, in SQL, run in the duckdb> terminal, or in
+ * Julia, which attaches the database's copy read-only in a session of DuckDB.jl and prints its rows in the Julia REPL.
+ */
+export interface ICatalogueQueries {
+	/** The database, by the name the duckdb> terminal attaches it by, as PollisATR. */
+	readonly database: string;
+	/** The copy of it the duckdb> terminal reads, from the home folder, which the Julia code attaches. */
+	readonly file: string;
+	readonly queries: readonly ICatalogueQuery[];
+}
+
+/**
+ * The Julia code of a query of Query the Table: a session of DuckDB.jl, made once, with `database` attached read-only
+ * from `file`, as the duckdb> terminal has it, and the query's rows printed one a line, a list's values joined by commas
+ * and a missing value as a dash.
+ */
+function catalogueJuliaCode(database: string, file: string, sql: string): string {
+	const session = database.toLowerCase();
+	return `using DuckDB
+
+if !isdefined(Main, :${session})  # connect once: a session of DuckDB with ${database} attached, read-only, as the duckdb> terminal has it
+	${session} = DBInterface.connect(DuckDB.DB, ":memory:")
+	DBInterface.execute(${session}, "ATTACH '$(expanduser("${file}"))' AS ${database} (READ_ONLY)")
+end
+
+sql = raw"""
+${sql}
+"""
+for row in DBInterface.execute(${session}, sql)  # one line a row; a list's values joined by commas, a missing value a dash
+	println(join((ismissing(value) ? "-" : value isa AbstractVector ? join(skipmissing(value), ", ") : string(value) for value in values(row)), " | "))
+end`;
+}
+
+/** `value` as a literal of a page's script, with no `<` to end the script early. */
+function scriptLiteral(value: object): string {
+	return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
+/** The pane Query the Table, and its script; none without queries. */
+function catalogueQueriesParts(queries: ICatalogueQueries | undefined): { readonly html: string; readonly js: string } {
+	if (!queries?.queries.length) {
+		return { html: '', js: '' };
+	}
+	const text = {
+		heading: localize('catalogue.queryTable', "Query the Table"),
+		intro: localize('catalogue.queryTableIntro', "The table is the table {0} of {1}, which these queries search and filter: in SQL, run in the duckdb> terminal, where {1} is attached by its name, or in Julia, through DuckDB.jl, in the Julia REPL. A tab picks a query; Editor opens it in a new file, to change it before running it.", '{0}', queries.database),
+		language: localize('catalogue.queryLanguage', "Language of the Query"),
+		sqlHint: localize('catalogue.querySqlHint', "The query in SQL, for the duckdb> terminal"),
+		juliaHint: localize('catalogue.queryJuliaHint', "The query in Julia, through DuckDB.jl, for the Julia REPL"),
+		editor: localize('catalogue.queryEditor', "Editor"),
+		editorHint: localize('catalogue.queryEditorHint', "Open the code in a new file of the editor, to change it before running it"),
+		runSql: queryRunTitle(),
+		runJulia: codeRunTitle(),
+	};
+	const items = queries.queries.map(query => ({ id: query.id, label: query.label, desc: query.desc, sql: query.sql, julia: catalogueJuliaCode(queries.database, queries.file, query.sql) }));
+	const tables = [...new Set(queries.queries.flatMap(query => [...query.sql.matchAll(new RegExp(`${queries.database}\\.(?<table>\\w+)`, 'g'))].map(match => match.groups?.table ?? '')))].filter(table => table);
+	const html = `
+	<div class="illus-section catalogueQueries" id="querySection">
+		<button class="illus-toggle" data-pane="querySection"><span class="illus-chevron">${CHEVRON_SVG}</span>${htmlEsc(text.heading)}</button>
+		<div class="illus-body">
+			<p class="pane-intro" id="queryIntro"></p>
+			<div class="queryTabs">
+				<div class="model-toggle" id="queryTabs">${items.map((item, index) => `<button class="toggle-btn${index ? '' : ' active'}" data-query="${htmlEsc(item.id)}">${htmlEsc(item.label)}</button>`).join('')}</div>
+				<span class="queryLanguages" role="group" aria-label="${htmlEsc(text.language)}"><button class="code-action-btn" data-query-language="sql" aria-pressed="true" title="${htmlEsc(text.sqlHint)}">SQL</button><button class="code-action-btn" data-query-language="julia" aria-pressed="false" title="${htmlEsc(text.juliaHint)}">Julia</button></span>
+			</div>
+			<p class="queryDesc" id="queryDesc"></p>
+			<div class="code-preview-wrapper" id="queryBox">
+				${codeHeadHtml('', 'id="queryRun"', text.runSql)}
+				<div class="code-preview" id="code-preview"></div>
+				<div class="code-btn-bar code-btn-bar-bottom code-btn-bar-split">
+					<span class="code-btn-group"></span>
+					<span class="code-btn-group"><button class="code-action-btn" id="queryEditor" title="${htmlEsc(text.editorHint)}">${htmlEsc(text.editor)}</button></span>
+				</div>
+			</div>
+		</div>
+	</div>`;
+	const js = `
+	(function() {
+		const QUERIES = ${scriptLiteral(items)};
+		const QUERY_TEXT = ${scriptLiteral({ ...text, tables })};
+		let query = QUERIES[0];
+		let language = 'sql';
+		const box = document.getElementById('code-preview');
+		const run = document.getElementById('queryRun');
+		const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+		const code = () => language === 'sql' ? query.sql : query.julia;
+		// The tables the queries read, named in the introduction
+		document.getElementById('queryIntro').textContent = QUERY_TEXT.intro.replace('{0}', QUERY_TEXT.tables.join(', '));
+		function show() {
+			document.querySelectorAll('#queryTabs [data-query]').forEach(tab => tab.classList.toggle('active', tab.dataset.query === query.id));
+			document.querySelectorAll('[data-query-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.queryLanguage === language)));
+			document.getElementById('queryDesc').textContent = query.desc;
+			document.querySelector('#queryBox .code-title-text').textContent = query.label;
+			const runTitle = language === 'sql' ? QUERY_TEXT.runSql : QUERY_TEXT.runJulia;
+			run.title = runTitle;
+			run.setAttribute('aria-label', runTitle);
+			run.dataset.runTitle = runTitle;
+			box.dataset.language = language;
+			// Plain lines at once, then the same in the theme's colours, which the page's handler sends back
+			box.innerHTML = code().split('\\n').map(line => line ? '<div class="code-line">' + escape(line) + '</div>' : '<div class="code-blank"></div>').join('');
+			vscode.postMessage({ command: 'colorize', code: code(), target: 'catalogueQuery', language: language });
+		}
+		document.getElementById('queryTabs').addEventListener('click', event => {
+			const tab = event.target.closest('[data-query]');
+			const picked = tab && QUERIES.find(item => item.id === tab.dataset.query);
+			if (picked) { query = picked; show(); }
+		});
+		document.querySelectorAll('[data-query-language]').forEach(button => button.addEventListener('click', () => { language = button.dataset.queryLanguage; show(); }));
+		run.addEventListener('click', () => vscode.postMessage(language === 'sql'
+			? { command: 'runCode', language: 'sql', target: 'duckdbRepl', code: code() }
+			: { command: 'runCatalogueQuery', target: 'juliaRepl', code: code() }));
+		document.getElementById('queryEditor').addEventListener('click', () => vscode.postMessage(language === 'sql'
+			? { command: 'runCode', language: 'sql', target: 'newFile', code: code() }
+			: { command: 'runCatalogueQuery', target: 'newFile', code: code() }));
+		show();
+	})();`;
+	return { html, js };
+}
+
 /** A catalogue page: its texts, columns and buttons, made with `localize` by the page. */
 export interface ICataloguePage {
 	readonly title: string;
@@ -263,6 +392,8 @@ export interface ICataloguePage {
 	readonly tableHeading?: string;
 	/** The heading of a row's cells on its card: "In the List of Models", say; by default "In the Table". */
 	readonly cardRowHeading?: string;
+	/** Query the Table, under the table: queries of the database it is a table of, in SQL and in Julia. */
+	readonly queries?: ICatalogueQueries;
 	readonly text: {
 		/** "{0} of {1} models". */
 		readonly count: string;
@@ -276,6 +407,11 @@ export interface ICataloguePage {
 
 /** The style of a catalogue, with that of its panes, the overview's and the table's, when it has an overview. */
 const CATALOGUE_CSS = `${collapsiblePaneCss}
+		.catalogueQueries { margin-top: 24px; }
+		.queryTabs { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+		.queryLanguages { display: inline-flex; gap: 4px; margin-bottom: 4px; }
+		.queryLanguages button[aria-pressed="true"] { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); border-color: var(--vscode-focusBorder); }
+		.queryDesc { margin: 10px 0 8px; font-size: 12px; line-height: 1.5; color: var(--vscode-descriptionForeground); }
 		.catalogue button.link, .pager button.link { color: var(--vscode-textLink-foreground); cursor: pointer; background: none; border: none; padding: 0; font: inherit; text-align: inherit; }
 		.catalogue button.link:hover, .pager button.link:hover { text-decoration: underline; }
 		.pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); }
@@ -1259,11 +1395,10 @@ export function buildCatalogueHtml(page: ICataloguePage): string {
 		overview: page.overview ?? null,
 		cardRowHeading: page.cardRowHeading ?? localize('catalogue.cardRowHeading', "In the Table"),
 	};
+	const queryParts = catalogueQueriesParts(page.queries);
 	const actionsHtml = page.actions?.length
 		? `\n\t\t<div class="row bar actionsBar">${page.actions.map((action, index) => `<button class="action${index === 0 ? ' current' : ''}" data-action="${htmlEsc(action.id)}" title="${htmlEsc(action.hint)}">${htmlEsc(action.label)}</button>`).join('')}<span class="picked" id="picked"></span></div>`
 		: '';
-	// Safe inside the page's script: no "</script>" can close it early
-	const literal = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c');
 	return buildWebviewHtml({
 		title: page.title,
 		omitPoweredBy: page.omitPoweredBy,
@@ -1312,17 +1447,18 @@ ${page.headHtml ?? ''}
 		</div>
 	</div>` : ''}
 	<div class="cardLayer" id="cardLayer" hidden><div class="cardBox" id="cardBox" role="dialog" aria-modal="true" aria-labelledby="cardTitle"></div></div>
-</div>
+</div>${queryParts.html}
 `,
 		pageScriptJs: `
-	const TEXT = ${literal(text)};
-	const TABLE = ${literal(table)};
+	const TEXT = ${scriptLiteral(text)};
+	const TABLE = ${scriptLiteral(table)};
 	${rowsChoiceScript()}
 	${stickyHeadScript()}
 	${sortHeadingsScript()}
 	${page.actions?.length ? ONE_BLUE_BUTTON_JS : ''}
 	${CATALOGUE_JS}
 	${CATALOGUE_NOTEBOOK_JS}
-	${page.extraJs ?? ''}`,
+	${page.extraJs ?? ''}
+	${queryParts.js}`,
 	});
 }
