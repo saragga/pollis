@@ -218,7 +218,7 @@ function python_runner(job::Job, results::AbstractString; offline::AbstractStrin
 	environment = merge(job.environment, Dict("POLLIS_RESULTS" => results, "JULIA_NUM_THREADS" => "auto"))
 	"""
 	# Pollis, Remote Computing: installs Julia with juliaup and runs the Julia job $(job.title), its results in $results
-	import base64, os, shutil, subprocess, sys, urllib.request
+	import base64, glob, os, shutil, subprocess, sys, urllib.request
 	job = base64.b64decode("$(base64encode(job.script))").decode()
 	with open("/tmp/job.jl", "w") as file:
 	    file.write(job)
@@ -230,9 +230,15 @@ function python_runner(job::Job, results::AbstractString; offline::AbstractStrin
 	    sys.exit("This notebook has no internet, which installing Julia needs (" + str(error) + "). $offline")
 	subprocess.run(["sh", "-s", "--", "--yes"], input = installer, check = True)
 	environment = dict(os.environ, **$(JSON3.write(environment)))
-	# Julia's packages bring their own libraries: those of the image (its CUDA, for PyTorch) would be loaded in their place
-	for name in ("LD_LIBRARY_PATH", "LD_PRELOAD"):
-	    environment.pop(name, None)
+	# Julia's packages bring their own libraries: of the image's folders of libraries (its CUDA, for PyTorch, would be loaded
+	# in place of CUDA.jl's), only those of the GPU's driver are kept, which CUDA.jl takes from the system
+	environment.pop("LD_PRELOAD", None)
+	drivers = [folder for folder in os.environ.get("LD_LIBRARY_PATH", "").split(":") if folder and glob.glob(os.path.join(folder, "libcuda.so*"))]
+	print("Folders of libraries kept:", drivers)
+	if drivers:
+	    environment["LD_LIBRARY_PATH"] = ":".join(drivers)
+	else:
+	    environment.pop("LD_LIBRARY_PATH", None)
 	julia = os.path.expanduser("~/.juliaup/bin/julia")
 	result = subprocess.run([julia, "--startup-file=no", "/tmp/job.jl"], env = environment)
 	if result.returncode != 0:

@@ -38,6 +38,8 @@ end
 using Seshat, JSON, Statistics
 using Seshat: TextLine, read_image
 
+# CUDA.jl says why it finds no GPU, where Seshat would only say that there is none
+isdefined(Main, :CUDA) && !Main.CUDA.functional() && Main.CUDA.functional(true)
 const DEVICE = Seshat.seshat_device(:gpu)
 const FOUND = Seshat.devices()[2]
 const KIND = FOUND.device
