@@ -250,7 +250,7 @@ async function openCollateDocumentsPage(accessor: ServicesAccessor): Promise<voi
 		const from = installed ? localize('collateDocuments.fromInstalled', "{0}, on this computer", `${entry.package}.jl`) : localize('collateDocuments.fromRegistry', "{0}, in the Pollis registry", `${entry.package}.jl`);
 		// A vignette published with a PDF and no sources: the PDF itself, on this computer or downloaded
 		if (!entry.source) {
-			const downloaded = joinPath(documentsFolder, 'vignettes', `${entry.package}-${entry.version || 'latest'}.pdf`);
+			const downloaded = joinPath(documentsFolder, 'vignettes', `${vignetteName(entry)}_${entry.version || 'latest'}.pdf`);
 			const local = entry.pdf.startsWith('file:') ? URI.parse(entry.pdf) : undefined;
 			const ready = async () => local ?? (await fileService.exists(downloaded) ? downloaded : undefined);
 			return {

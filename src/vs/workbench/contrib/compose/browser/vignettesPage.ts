@@ -52,7 +52,7 @@ import { openPdfInViewer } from '../../../common/pdfViewer.js';
 // A package carries its vignette's LaTeX sources, not a PDF: Pollis compiles the vignette with PollisTeX the first time it is opened
 // (the Julia extension's command language-julia.pollisCompileVignette, scripts/terminalserver/compile_vignette.jl),
 // from the installed package's vignette/ folder, or from the package's repository on GitHub for one in the registry,
-// into ~/.pollis/documents/vignettes/NAME-VERSION.pdf, and opens it in the integrated browser; a package developed
+// into ~/.pollis/documents/vignettes/FILE_VERSION.pdf, FILE.tex its main file, and opens it in the integrated browser; a package developed
 // compiles again when its vignette has changed since. A vignette published before, with a PDF and no sources, opens
 // its PDF. On Domain Package Vignettes the Location column says which is which; Method Package Vignettes has the
 // Article column in its place. Ask Pollis reads them all, those of the registry and those on this computer, compiled
@@ -230,15 +230,15 @@ export async function registryVignettes(requestService: IRequestService, configu
 	}
 }
 
-/** A vignette's name among the documents of its package: the package's, NAME, or NAME-FILE for one whose main file, FILE.tex, is not NAME.tex. */
+/** A vignette's name among the documents of its package: that of its main file, FILE for FILE.tex (NAME.tex, NAME_vign.tex, NAME_comp.tex), NAME_FILE for one not starting with the package's name, NAME, or NAME for one published as a PDF. */
 export function vignetteName(entry: IVignette): string {
 	const file = entry.source.replace(/\.tex$/, '');
-	return !file || file === entry.package ? entry.package : `${entry.package}-${file}`;
+	return !file ? entry.package : file.startsWith(entry.package) ? file : `${entry.package}_${file}`;
 }
 
-/** Where a vignette compiled from its sources goes: ~/.pollis/documents/vignettes/NAME-VERSION.pdf, or NAME-FILE-VERSION.pdf (vignetteName). */
+/** Where a vignette goes, compiled from its sources or downloaded: ~/.pollis/documents/vignettes/FILE_VERSION.pdf (vignetteName). */
 export function vignettePdf(userHome: URI, entry: IVignette): URI {
-	return joinPath(userHome, '.pollis', 'documents', 'vignettes', `${vignetteName(entry)}-${entry.version || 'latest'}.pdf`);
+	return joinPath(userHome, '.pollis', 'documents', 'vignettes', `${vignetteName(entry)}_${entry.version || 'latest'}.pdf`);
 }
 
 /** What the Julia extension compiles a vignette from: its vignette/ folder on this computer, else its repository on GitHub, and its main file. */
