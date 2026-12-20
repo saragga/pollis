@@ -8,6 +8,7 @@
 // order, each with its text and its code as its box shows it, then the Next Steps the page offers, Learn More (its
 // wikis, notebooks and questions) and its references.
 
+import { hasKey } from '../../../../../base/common/types.js';
 import { localize } from '../../../../../nls.js';
 import { IModelPaper, IScaffoldPanelData } from '../common/model.types.js';
 import { ITimeArrowShownStep, paneSteps, stepText } from './timeArrowNotebook.js';
@@ -129,7 +130,7 @@ export function timeArrowSlidesDeck(title: string, data: IScaffoldPanelData, sho
 		},
 		steps,
 		nextSteps,
-		wikis: data.wikis.flatMap(wiki => 'separator' in wiki ? [] : [{ name: wiki.name, description: wiki.description ?? '' }]),
+		wikis: data.wikis.flatMap(wiki => hasKey(wiki, { separator: true }) ? [] : [{ name: wiki.name, description: wiki.description ?? '' }]),
 		notebooks: [...data.notebooks, ...data.notebookSections.flatMap(section => section.notebooks)].map(notebook => ({ name: notebook.name, description: notebook.description })),
 		questions: (data.faq ?? []).filter(item => !item.hidden).map(item => ({ question: item.question, answer: item.answer })),
 		references: {

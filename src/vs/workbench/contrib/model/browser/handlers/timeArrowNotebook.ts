@@ -7,6 +7,7 @@
 // with its number, title and text, followed by a cell of its code as its box shows it, with the inputs chosen and the
 // user's own version where there is one; the panel's title and introduction first, its references last.
 
+import { hasKey } from '../../../../../base/common/types.js';
 import { localize } from '../../../../../nls.js';
 import { IModelInput, IModelStep, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
@@ -159,7 +160,7 @@ export function withFormFields(template: string, code: string, inputs: ReadonlyM
 /** The panel's references as a Markdown list, under their heading, or nothing when it has none. */
 export function referencesText(data: IScaffoldPanelData): string {
 	const items = data.references.flatMap(reference => {
-		if ('separator' in reference) {
+		if (hasKey(reference, { separator: true })) {
 			return [];
 		}
 		const link = reference.doi ? `https://doi.org/${reference.doi}` : reference.url;
