@@ -328,7 +328,7 @@ export function scoreModels(): IScoreModel[] {
 			eachImage: image.fragment,
 			writes: [localize('scoreModels.symbolClasses', "Classes of Symbols")],
 			hathor: 'yes',
-			hathorHint: localize('scoreModels.ricordiHathor', "Hathor.jl runs the six classifiers in Julia (load_ricordi, classify_blob), each blob prepared as the authors prepare it; their weights are read from the Zenodo archive by their bytes alone, without the rest of its 8 GB, and checked by their SHA-256. The removal of staff lines and the cutting of pages into blobs are not part of Hathor"),
+			hathorHint: localize('scoreModels.ricordiHathor', "Hathor.jl reads whole pages in Julia: the staff lines removed by Gallego and Calvo-Zaragoza's model, as the authors remove them (remove_staff_lines), the page cut into blobs as they cut it (ricordi_blobs), and each blob classified by any of the six classifiers (load_ricordi, classify_blob). The classifiers' weights are read from the Zenodo archive by their bytes alone, without the rest of its 8 GB, and checked by their SHA-256"),
 			where: 'Zenodo',
 			gated: false,
 			licences: ['CC BY-SA 4.0'],
