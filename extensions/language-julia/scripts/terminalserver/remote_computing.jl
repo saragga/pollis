@@ -3,11 +3,11 @@
 
 # The functions of Explore > Remote Computing, loaded into Main as the module RemoteComputing by Pollis.remote_computing():
 # a Julia job sent to another computer, your own by SSH (a rented cloud GPU among them), Kaggle's by its API, or Google
-# Colab's as a notebook you upload, run there, and its results brought back to the folder remote of the Pollis Cabinet.
+# Colab's as a notebook of Julia you upload, run there, and its results brought back to the folder remote of the Pollis Cabinet.
 # A job is a Julia file that writes its results to the folder POLLIS_RESULTS names, results.toml among them.
 module RemoteComputing
 
-using HTTP, JSON3, TOML, Base64, Dates
+using HTTP, JSON3, TOML, Base64, Dates, Tar
 
 export ssh_machine, install_julia, kaggle_account, colab, seshat_settings_job, julia_job
 export start, status, wait_for, stop, fetch_results, import_results, open_run, show_results
@@ -211,8 +211,8 @@ end
 slug(title) = strip(replace(lowercase(title), r"[^a-z0-9]+" => "-"), '-')
 
 """
-The Python script of a notebook that installs Julia and runs `job`, its results in `results` (Kaggle's and Colab's notebooks
-are Python); `offline` is what it says when the notebook has no internet, which juliaup and the job need.
+The Python script of the notebook that installs Julia and runs `job` on Kaggle, its results in `results`, as Kaggle runs
+notebooks of Python alone; `offline` is what it says when the notebook has no internet, which juliaup and the job need.
 """
 function python_runner(job::Job, results::AbstractString; offline::AbstractString = "")
 	environment = merge(job.environment, Dict("POLLIS_RESULTS" => results, "JULIA_NUM_THREADS" => "auto"))
@@ -299,24 +299,38 @@ colab() = ColabNotebook()
 function start(::ColabNotebook, job::Job)
 	folder = new_folder(job)
 	write(joinpath(folder, "job.jl"), job.script)
-	cell(source) = Dict("cell_type" => "code", "execution_count" => nothing, "metadata" => Dict(), "outputs" => [],
-		"source" => split(source, r"(?<=\n)"))
+	cell(kind, source) = Dict{String, Any}("cell_type" => kind, "metadata" => Dict(), "source" => split(source, r"(?<=\n)"))
+	code(source) = merge(cell("code", source), Dict("execution_count" => nothing, "outputs" => []))
+	settings = join(("ENV[$(repr(name))] = $(repr(value))" for (name, value) in sort!(collect(merge(job.environment,
+		Dict("POLLIS_RESULTS" => "/content/results"))))), "\n")
 	notebook = Dict("nbformat" => 4, "nbformat_minor" => 5,
-		"metadata" => Dict("accelerator" => "GPU", "colab" => Dict("gpuType" => "T4"), "kernelspec" => Dict("name" => "python3", "display_name" => "Python 3")),
-		"cells" => [cell(python_runner(job, "/content/results"; offline = "Connect the runtime again, in Runtime, and run the cell again.")),
-			cell("import shutil\nfrom google.colab import files\nfiles.download(shutil.make_archive(\"/content/results\", \"zip\", \"/content/results\"))\n")])
+		"metadata" => Dict("accelerator" => "GPU", "colab" => Dict("gpuType" => "T4"),
+			"kernelspec" => Dict("name" => "julia", "display_name" => "Julia", "language" => "julia"),
+			"language_info" => Dict("name" => "julia")),
+		"cells" => [
+			cell("markdown", "# $(job.title)\n\nWritten by Pollis, Explore > Remote Computing, for Colab's Julia runtime: Runtime, " *
+				"Change Runtime Type, Julia and a GPU; then Runtime, Run All. The last cell packs the results in `/content/results.tar`, " *
+				"to download from the Files pane, on the left, and import in Step 5 of Remote Computing.\n"),
+			code("# The settings of the job, and the GPU of this runtime\n$settings\n" *
+				"Sys.which(\"nvidia-smi\") === nothing ? println(\"No NVIDIA GPU: Runtime, Change Runtime Type, a GPU.\") :\n" *
+				"\trun(`nvidia-smi --query-gpu=name,memory.total --format=csv,noheader`)\n"),
+			code(job.script),
+			code("# The results in one file, to download from the Files pane, on the left\nimport Tar\n" *
+				"rm(\"/content/results.tar\"; force = true)\nTar.create(\"/content/results\", \"/content/results.tar\")\n" *
+				"println(\"Download /content/results.tar from the Files pane, on the left.\")\n")])
 	path = joinpath(folder, slug(job.title) * ".ipynb")
 	write(path, JSON3.write(notebook))
 	println("""
 		The notebook: $path
-		In colab.research.google.com: File, Upload Notebook, this file; Runtime, Change Runtime Type, a GPU; Runtime, Run All.
-		The second cell downloads results.zip: bring it back with Step 5, its Results From Colab.""")
+		In colab.research.google.com: File, Upload Notebook, this file; Runtime, Change Runtime Type, Julia and a GPU;
+		Runtime, Run All. Download /content/results.tar from the Files pane when it ends, and import it with Step 5,
+		its Results From Colab.""")
 	saved(Run(ColabNotebook(), job.name, folder, "", 0, "https://colab.research.google.com", now()))
 end
 
-status(::Run, ::ColabNotebook) = (state = :manual, message = "runs in Colab: bring results.zip back with Step 5")
+status(::Run, ::ColabNotebook) = (state = :manual, message = "runs in Colab: bring results.tar back with Step 5")
 stop(::Run, ::ColabNotebook) = println("Stop the run in Colab, with Runtime, Interrupt Execution.")
-fetch_files(::Run, ::ColabNotebook) = error("Colab's results come back by import_results, from the results.zip it downloads.")
+fetch_files(::Run, ::ColabNotebook) = error("Colab's results come back by import_results, from the results.tar of its last cell.")
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Jobs
@@ -417,23 +431,20 @@ function read_results(folder)
 end
 
 """
-    import_results(zip_or_folder)
+    import_results(tar_or_folder)
 
-The results of a run you ran by hand, in Colab: results.zip as Colab downloads it, or the folder it unpacks to; kept in a
-folder of its own of the runs.
+The results of a run you ran by hand, in Colab: results.tar, as the notebook's last cell packs them, or a folder of them;
+kept in a folder of its own of the runs.
 """
 function import_results(source::AbstractString)
 	source = expanduser(strip(source))
-	ispath(source) || error("Choose results.zip, as Colab downloaded it, in Step 5: $source is not there.")
-	folder = joinpath(runs_folder(), Dates.format(now(), "yyyy-mm-dd-HHMMSS") * "-imported", "results")
-	mkpath(folder)
-	if isdir(source)
-		cp(source, folder; force = true)
-	else
-		Base.run(`unzip -q -o $source -d $folder`)
-	end
+	ispath(source) || error("Choose results.tar, as Colab's notebook packed it, in Step 5: $source is not there.")
+	run_folder = joinpath(runs_folder(), Dates.format(now(), "yyyy-mm-dd-HHMMSS") * "-imported")
+	mkpath(run_folder)
+	folder = joinpath(run_folder, "results")
+	isdir(source) ? cp(source, folder) : Tar.extract(source, folder)
 	println("The results: ", folder)
-	read_results(dirname(folder))
+	read_results(run_folder)
 end
 
 """

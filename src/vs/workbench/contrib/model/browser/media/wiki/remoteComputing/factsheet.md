@@ -10,7 +10,7 @@ The steps, functions, files and limits of Remote Computing at a glance.
 | **Connect** | `ssh_machine(host)` checks the SSH sign-in and prints the machine's system, GPUs and Julia; `kaggle_account()` checks the Kaggle credentials; `colab()` for Google Colab; **Install Julia on the Machine** runs `install_julia(machine)` |
 | **Choose the Job** | `seshat_settings_job(; rounds, families)`, or `julia_job(file)` for a Julia file of yours |
 | **Run** | `start(machine, job)` then `wait_for(run)`; **Check the Run**, **Wait Again** and **Stop the Run** for the latest run |
-| **Bring Back the Results** | `fetch_results(run)`, or `import_results(zip)` for Colab, then `show_results(results)` for Seshat's GPU Settings |
+| **Bring Back the Results** | `fetch_results(run)`, or `import_results(tar)` for Colab, then `show_results(results)` for Seshat's GPU Settings |
 
 ## Functions of RemoteComputing
 
@@ -34,7 +34,7 @@ The steps, functions, files and limits of Remote Computing at a glance.
 |---|---|
 | `job.jl` | The Julia code of the job |
 | `run.toml` | The service, the job and what identifies the run there |
-| `kaggle.py`, or a `.ipynb` notebook | The Python script of Kaggle, or the notebook for Colab |
+| `kaggle.py`, or a `.ipynb` notebook | The Python script that installs Julia and starts the job on Kaggle, which runs notebooks of Python alone; or the notebook of Julia for Colab |
 | `results/results.toml` | The job's results |
 | `results/environment` | The Julia environment of Seshat's GPU Settings, its `Manifest.toml` among them |
 | `log.txt` | What the job printed |
@@ -45,4 +45,4 @@ The steps, functions, files and limits of Remote Computing at a glance.
 |---|---|
 | SSH and Paid Cloud GPUs | A Linux or macOS machine with a POSIX shell, `curl` for juliaup, and a key that signs in without a password |
 | Kaggle | A verified phone number for GPUs and the internet; a weekly quota of GPU hours; a limit on the length of a session |
-| Google Colab | Run by hand in the browser; Colab ends a runtime left idle |
+| Google Colab | Run by hand in the browser, in Colab's Julia runtime; Colab ends a runtime left idle |

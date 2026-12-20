@@ -13,11 +13,11 @@ Remote Computing sends a Julia job to another computer, starts Julia there, wait
 | Your Own Machine by SSH | `ssh` and `scp`, signed in by a key | Nothing beyond the machine |
 | Paid Cloud GPUs | The same, on a machine rented and started at a provider such as RunPod, Lambda or Vast.ai | The provider's hourly price, from start to end of the machine |
 | Kaggle | Kaggle's API: a private notebook pushed and run on a GPU | Free, within Kaggle's weekly quota of GPU hours |
-| Google Colab | A notebook written for you to upload and run in Colab | Free, or Colab's paid plans |
+| Google Colab | A notebook of Julia written for you to upload and run in Colab's Julia runtime | Free, or Colab's paid plans |
 
 ## How a Remote Job Runs and Comes Back
 
-By SSH, the job file is copied to `~/pollis-remote/<run>` on the machine and started there with `nohup`, so the job goes on when the connection ends; its output goes to `log.txt` there. On Kaggle, the job is wrapped in a short Python script, since Kaggle's notebooks are Python, which installs Julia with juliaup and runs the job; Kaggle keeps the notebook's output files and its log. In Colab, the same script is the first cell of a notebook, and the second cell downloads the results as `results.zip`. Run waits and asks how the job goes every minute; Bring Back the Results copies the results and the log into the run's folder.
+By SSH, the job file is copied to `~/pollis-remote/<run>` on the machine and started there with `nohup`, so the job goes on when the connection ends; its output goes to `log.txt` there. On Kaggle, the job is wrapped in a short Python script, since Kaggle's notebooks are Python, which installs Julia with juliaup and runs the job; Kaggle keeps the notebook's output files and its log. For Colab, the notebook is Julia throughout, for Colab's Julia runtime: a cell of the job's settings, a cell of the job itself, and a last cell that packs the results in `/content/results.tar`, downloaded from Colab's Files pane. Run waits and asks how the job goes every minute; Bring Back the Results copies the results and the log into the run's folder.
 
 ## Where the Runs Are Kept
 

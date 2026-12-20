@@ -52,7 +52,7 @@ description = "What the job times, the settings it tries, how to read its table,
 [[steps]]
 id = "service"
 title = "Choose a Service"
-intro = "Your Own Machine by SSH runs the job on a computer you can sign in to with an SSH key, a workstation or a server, where it goes on when the connection ends. Paid Cloud GPUs are machines rented by the hour, as at RunPod, Lambda or Vast.ai, reached the same way once started with your key. Kaggle runs it as a private notebook on a GPU T4 ×2, free within a weekly quota of GPU hours. Google Colab offers no way to start a notebook from another program: the job comes as a notebook to upload there, and its results are imported in Step 5."
+intro = "Your Own Machine by SSH runs the job on a computer you can sign in to with an SSH key, a workstation or a server, where it goes on when the connection ends. Paid Cloud GPUs are machines rented by the hour, as at RunPod, Lambda or Vast.ai, reached the same way once started with your key. Kaggle runs it as a private notebook on a GPU T4 ×2, free within a weekly quota of GPU hours. Google Colab offers no way to start a notebook from another program: the job comes as a notebook of Julia to upload there and run in Colab's Julia runtime, and its results are imported in Step 5."
 code = '''
 Pollis.remote_computing(); using .RemoteComputing  # installs HTTP.jl and JSON3.jl if this Julia lacks them
 '''
@@ -164,7 +164,7 @@ fileTypes = ["jl"]
 [[steps]]
 id = "run"
 title = "Run"
-intro = "Starts the job and waits for it, saying how it goes every minute, then brings back its results. By SSH, Julia runs on the machine in `~/pollis-remote`, its output in `log.txt` there; on Kaggle, a private notebook named after the job runs on the GPU chosen; for Colab, the notebook is written, with what to do in Colab. Ctrl-C in the Julia REPL stops the waiting, not the job: Check the Run asks again. The files of each run are kept in a folder of its own in `remote` of the Pollis Cabinet."
+intro = "Starts the job and waits for it, saying how it goes every minute, then brings back its results. By SSH, Julia runs on the machine in `~/pollis-remote`, its output in `log.txt` there; on Kaggle, a private notebook named after the job runs on the GPU chosen; for Colab, a notebook of Julia is written, with what to do in Colab. Ctrl-C in the Julia REPL stops the waiting, not the job: Check the Run asks again. The files of each run are kept in a folder of its own in `remote` of the Pollis Cabinet."
 runFirst = false
 code = '''
 {{?service=kaggle}}remote_run = start(machine, job; accelerator = "{{accelerator}}")
@@ -218,7 +218,7 @@ stop(remote_run)
 [[steps]]
 id = "results"
 title = "Bring Back the Results"
-intro = "Brings the results of the latest run into its folder in `remote` of the Pollis Cabinet, with its log, or imports the `results.zip` that Colab downloaded. For Seshat's GPU Settings, a table follows: each family's seconds on the CPU and on the GPU under each setting, how many times as fast, and whether it read as the CPU did; then the settings faster than the defaults over all families, with the call of `Seshat.set_device_tuning!` that keeps them on that computer."
+intro = "Brings the results of the latest run into its folder in `remote` of the Pollis Cabinet, with its log, or imports the `results.tar` that the last cell of Colab's notebook packed. For Seshat's GPU Settings, a table follows: each family's seconds on the CPU and on the GPU under each setting, how many times as fast, and whether it read as the CPU did; then the settings faster than the defaults over all families, with the call of `Seshat.set_device_tuning!` that keeps them on that computer."
 needs = ["service"]
 code = '''
 {{?source=run}}remote_run = @isdefined(remote_run) ? remote_run : open_run()  # the latest run
@@ -231,7 +231,7 @@ code = '''
 id = "source"
 label = "Results"
 kind = "radio"
-tooltip = "The Latest Run: those of the run of Step 4, brought from the machine or from Kaggle. From Colab: the results.zip Colab downloaded."
+tooltip = "The Latest Run: those of the run of Step 4, brought from the machine or from Kaggle. From Colab: the results.tar of the notebook's last cell, downloaded from Colab's Files pane."
 default = "run"
 
 [[steps.inputs.options]]
@@ -245,11 +245,11 @@ label = "From Colab"
 [[steps.inputs]]
 id = "resultsFile"
 label = "Results File"
-tooltip = "results.zip, as the notebook's second cell downloaded it from Colab."
-default = "~/Downloads/results.zip"
+tooltip = "results.tar, as the notebook's last cell packed it, downloaded from the Files pane of Colab."
+default = "~/Downloads/results.tar"
 when = "source=import"
 newRow = true
-fileTypes = ["zip"]
+fileTypes = ["tar"]
 
 [[steps.actions]]
 id = "openFolder"
