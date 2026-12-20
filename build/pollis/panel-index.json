@@ -9969,6 +9969,20 @@
 			]
 		},
 		{
+			"id": "remoteComputing",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.remoteComputing",
+					"menuTitles": [
+						"Remote Computing..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "the panel remoteComputing asks for an API key (apiKey in src/vs/workbench/contrib/model/browser/commands/remoteComputing.command.ts), which a data-only extension cannot ask for"
+		},
+		{
 			"id": "rl",
 			"title": "Recurrent Layers",
 			"source": "pollis",

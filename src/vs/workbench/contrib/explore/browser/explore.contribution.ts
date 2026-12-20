@@ -85,6 +85,7 @@ import { FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, openFineTuneLayoutAnalysis } from
 import { openParseDocument, PARSE_DOCUMENT_COMMAND_ID } from '../../model/browser/commands/parseDocument.command.js';
 import { FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, openFineTuneCharacterModel } from '../../model/browser/commands/fineTuneCharacterModel.command.js';
 import { WRDS_PANEL } from '../../model/browser/commands/wrds.command.js';
+import { REMOTECOMPUTING_PANEL } from '../../model/browser/commands/remoteComputing.command.js';
 
 export const EXPL_COMMAND_ID = 'workbench.action.showExplore';
 const DSTATS_ID = 'chiara.explore.dstats';
@@ -168,6 +169,7 @@ CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_COMMAND_ID, (accessor: Service
 CommandsRegistry.registerCommand(PARSE_DOCUMENT_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openParseDocument(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_CHARACTER_MODEL_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneCharacterModel(accessor, inputs));
 CommandsRegistry.registerCommand(WRDS_PAGE_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, WRDS_PANEL));
+CommandsRegistry.registerCommand('pollis.remoteComputing', (accessor: ServicesAccessor) => openScaffoldWebview(accessor, REMOTECOMPUTING_PANEL));
 
 CommandsRegistry.registerCommand(NOD_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, NOD_PANEL));
 
@@ -1204,6 +1206,14 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 	submenu: ADBSubmenuId,
 	title: localize('showExplore.databases', "Access Databases"),
 	order: 3,
+});
+
+// Explore > Remote Computing..., right below Access Databases: a Julia job run on another computer, by SSH, on Kaggle or
+// in Google Colab, and its results brought back to the Pollis Cabinet
+MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
+	group: '1_explore',
+	command: { id: 'pollis.remoteComputing', title: localize('showExplore.remoteComputing', "Remote Computing...") },
+	order: 3.5,
 });
 
 MenuRegistry.appendMenuItem(ADBSubmenuId, {

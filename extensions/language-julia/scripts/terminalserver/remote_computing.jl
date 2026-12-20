@@ -1,0 +1,503 @@
+# Copyright (c) 2026 Antonio Saragga Seabra
+# SPDX-License-Identifier: MIT
+
+# The functions of Explore > Remote Computing, loaded into Main as the module RemoteComputing by Pollis.remote_computing():
+# a Julia job sent to another computer, your own by SSH (a rented cloud GPU among them), Kaggle's by its API, or Google
+# Colab's as a notebook you upload, run there, and its results brought back to the folder remote of the Pollis Cabinet.
+# A job is a Julia file that writes its results to the folder POLLIS_RESULTS names, results.toml among them.
+module RemoteComputing
+
+using HTTP, JSON3, TOML, Base64, Dates
+
+export ssh_machine, install_julia, kaggle_account, colab, seshat_settings_job, julia_job
+export start, status, wait_for, stop, fetch_results, import_results, open_run, show_results
+
+"""Where the runs are kept: the folder remote of the Pollis Cabinet, else of ~/.pollis."""
+runs_folder() = joinpath(get(ENV, "POLLIS_CABINET", joinpath(homedir(), ".pollis")), "remote")
+
+"""The command that installs Julia, by juliaup, for the user who runs it, on Linux and macOS."""
+const INSTALL_JULIA = "curl -fsSL https://install.julialang.org | sh -s -- --yes"
+
+abstract type Service end
+
+"""A computer reached by SSH, `host` as `ssh` takes it (`user@address`, or a name of ~/.ssh/config), with Julia at `julia`."""
+struct SSHMachine <: Service
+	host::String
+	julia::String
+end
+
+"""A Kaggle account, `user`, whose notebooks run the jobs on Kaggle's GPUs."""
+struct KaggleAccount <: Service
+	user::String
+end
+
+"""Google Colab: a notebook written for you to upload and run there, its results brought back by import_results."""
+struct ColabNotebook <: Service end
+
+Base.show(io::IO, m::SSHMachine) = print(io, "SSHMachine(", m.host, ")")
+Base.show(io::IO, k::KaggleAccount) = print(io, "KaggleAccount(", k.user, ")")
+
+"""A job: its name (for folders), its title, the Julia code it runs and the environment variables it is given."""
+struct Job
+	name::String
+	title::String
+	script::String
+	environment::Dict{String, String}
+end
+
+"""A run of a job on a service, with the folder of its files here, saved there as run.toml."""
+struct Run
+	service::Service
+	job::String
+	folder::String
+	remote::String
+	process::Int
+	url::String
+	started::DateTime
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# SSH
+
+shell_quote(s::AbstractString) = "'" * replace(s, "'" => "'\\''") * "'"
+
+ssh_command(host, command) = `ssh -o BatchMode=yes -o ConnectTimeout=20 $host $command`
+
+"""Runs `command` in the shell of `host`, and gives whether it succeeded, its exit code and what it printed."""
+function remote_output(host::AbstractString, command::AbstractString)
+	out, err = IOBuffer(), IOBuffer()
+	process = run(pipeline(ignorestatus(ssh_command(host, command)); stdout = out, stderr = err))
+	(success = process.exitcode == 0, code = process.exitcode, out = String(take!(out)), err = String(take!(err)))
+end
+
+function check_ssh()
+	Sys.which("ssh") === nothing && error("Remote Computing needs ssh, which this computer does not have: install OpenSSH's client.")
+end
+
+function connection_error(host, result)
+	error("SSH could not sign in to $host without a password ($(strip(result.err))). Make a key with `ssh-keygen -t ed25519` " *
+		"and copy it there with `ssh-copy-id $host`, in a terminal, and try again: Remote Computing signs in by keys alone.")
+end
+
+"""
+    ssh_machine(host; julia = "julia")
+
+The computer `host` (`user@address`, or a name of ~/.ssh/config), reached by SSH with a key: checks that it answers
+without a password, and prints its system, its GPUs and its Julia. Julia is `julia` on its path, else juliaup's in
+~/.juliaup/bin; install_julia installs it there when there is none.
+"""
+function ssh_machine(host::AbstractString; julia::AbstractString = "julia")
+	check_ssh()
+	host = strip(host)
+	isempty(host) && error("Type the address of the machine in Step 2, as user@address or a name of ~/.ssh/config.")
+	about = remote_output(host, "uname -sm; command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi --query-gpu=name,memory.total " *
+		"--format=csv,noheader; command -v rocminfo >/dev/null 2>&1 && rocminfo | grep -m 2 -i 'marketing name'; " *
+		"[ \"\$(uname)\" = Darwin ] && sysctl -n machdep.cpu.brand_string; true")
+	about.code == 255 && connection_error(host, about)
+	println("$host: ", join(split(strip(about.out), '\n'), "; "))
+	found = julia_at(host, julia)
+	found === nothing ? println("$host has no Julia: install it with the action Install Julia on the Machine.") :
+		println("Julia: ", found.version, " (", found.path, ")")
+	SSHMachine(host, found === nothing ? julia : found.path)
+end
+
+"""The path and version of Julia on `host`: `julia`, or juliaup's when `julia` is not found; nothing when there is none."""
+function julia_at(host, julia)
+	for path in unique([julia, "\$HOME/.juliaup/bin/julia"])
+		result = remote_output(host, "$path --version")
+		result.success && return (path = path, version = strip(result.out))
+	end
+	nothing
+end
+
+"""
+    install_julia(machine)
+
+Installs Julia on `machine`, by juliaup, in ~/.juliaup of its user, and gives the machine with that Julia.
+"""
+function install_julia(machine::SSHMachine)
+	println("Installing Julia on $(machine.host) with juliaup...")
+	result = remote_output(machine.host, INSTALL_JULIA)
+	print(result.out)
+	result.success || error("juliaup could not install Julia on $(machine.host): $(strip(result.err))")
+	found = julia_at(machine.host, "\$HOME/.juliaup/bin/julia")
+	found === nothing && error("Julia was installed on $(machine.host), but \$HOME/.juliaup/bin/julia does not run there.")
+	println("Julia: ", found.version)
+	SSHMachine(machine.host, found.path)
+end
+
+"""
+    start(service, job)
+    start(kaggle_account, job; accelerator = "NvidiaTeslaT4")
+
+Starts `job` on `service` and gives its run, whose files are kept in a folder of its own of the folder remote of the Pollis
+Cabinet: by SSH, Julia started on the machine in ~/pollis-remote, where it goes on when the connection ends; on Kaggle,
+a private notebook run on the GPU `accelerator`, NvidiaTeslaT4 (T4 ×2) or NvidiaL4 (L4); for Colab, the notebook to upload.
+"""
+function start end
+
+function start(machine::SSHMachine, job::Job)
+	check_ssh()
+	folder = new_folder(job)
+	remote = "pollis-remote/" * basename(folder)
+	write(joinpath(folder, "job.jl"), job.script)
+	made = remote_output(machine.host, "mkdir -p $(shell_quote(remote))/results")
+	made.code == 255 && connection_error(machine.host, made)
+	made.success || error("Could not make $remote on $(machine.host): $(strip(made.err))")
+	run(`scp -q -o BatchMode=yes $(joinpath(folder, "job.jl")) $(machine.host):$remote/job.jl`)
+	environment = join(("$name=$(shell_quote(value))" for (name, value) in job.environment), " ")
+	launched = remote_output(machine.host, "cd $(shell_quote(remote)) && POLLIS_RESULTS=\"\$PWD/results\" JULIA_NUM_THREADS=auto " *
+		"$environment nohup $(machine.julia) --startup-file=no job.jl > log.txt 2>&1 < /dev/null & echo \$!")
+	launched.success || error("The job did not start on $(machine.host): $(strip(launched.err))")
+	saved(Run(machine, job.name, folder, remote, parse(Int, strip(launched.out)), "", now()))
+end
+
+function status(run::Run, machine::SSHMachine)
+	result = remote_output(machine.host, "cd $(shell_quote(run.remote)) && if kill -0 $(run.process) 2>/dev/null; then echo running; " *
+		"elif [ -f results/results.toml ]; then echo complete; else echo error; fi; tail -n 3 log.txt")
+	result.code == 255 && connection_error(machine.host, result)
+	lines = split(strip(result.out), '\n')
+	first(lines) in ("running", "complete", "error") || return (state = :error, message = "no run in $(run.remote) on $(machine.host)")
+	(state = Symbol(first(lines)), message = join(lines[2:end], "\n"))
+end
+
+function stop(run::Run, machine::SSHMachine)
+	remote_output(machine.host, "kill $(run.process) 2>/dev/null")
+	println("Stopped the job on $(machine.host).")
+end
+
+function fetch_files(run::Run, machine::SSHMachine)
+	Base.run(ignorestatus(`scp -q -r -o BatchMode=yes $(machine.host):$(run.remote)/results $(run.folder)`))
+	Base.run(ignorestatus(`scp -q -o BatchMode=yes $(machine.host):$(run.remote)/log.txt $(run.folder)`))
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Kaggle
+
+const KAGGLE = "https://api.kaggle.com/v1/kernels.KernelsApiService/"
+
+function kaggle_headers()
+	token = get(ENV, "KAGGLE_API_TOKEN", "")
+	authorisation = isempty(token) ? "Basic " * base64encode(ENV["KAGGLE_USERNAME"] * ":" * ENV["KAGGLE_KEY"]) : "Bearer " * token
+	["Authorization" => authorisation, "Content-Type" => "application/json", "User-Agent" => "Pollis"]
+end
+
+"""Calls the method `method` of Kaggle's notebook API with `request`, and gives its answer."""
+function kaggle_call(method::AbstractString, request)
+	response = HTTP.post(KAGGLE * method, kaggle_headers(), JSON3.write(request); status_exception = false, readtimeout = 120)
+	body = String(response.body)
+	response.status == 401 && error("Kaggle refused the credentials: set them again on the Credentials line, with a key from " *
+		"kaggle.com, Settings, API, Create New Token.")
+	response.status == 200 || error("Kaggle answered $(response.status) to $method: $(first(body, 400))")
+	JSON3.read(isempty(body) ? "{}" : body)
+end
+
+"""
+    kaggle_account()
+
+The Kaggle account of the credentials set on the Credentials line (KAGGLE_USERNAME and KAGGLE_KEY): checks that Kaggle
+takes them. Kaggle runs a notebook on a GPU, with the internet a job needs to install Julia, only for an account whose
+phone number is verified.
+"""
+function kaggle_account()
+	user = strip(get(ENV, "KAGGLE_USERNAME", ""))
+	(isempty(user) || isempty(get(ENV, "KAGGLE_KEY", "")) && isempty(get(ENV, "KAGGLE_API_TOKEN", ""))) &&
+		error("Set your Kaggle credentials on the Credentials line, below Powered by: your username and a key from kaggle.com, Settings, API.")
+	kaggle_call("ListKernels", (user = user, pageSize = 1))
+	println("Kaggle: signed in as $user. GPUs and the internet need a verified phone number, in kaggle.com, Settings.")
+	KaggleAccount(user)
+end
+
+slug(title) = strip(replace(lowercase(title), r"[^a-z0-9]+" => "-"), '-')
+
+"""The Python script of a notebook that installs Julia and runs `job`, its results in `results` (Kaggle's notebooks are Python)."""
+function python_runner(job::Job, results::AbstractString)
+	environment = merge(job.environment, Dict("POLLIS_RESULTS" => results, "JULIA_NUM_THREADS" => "auto"))
+	"""
+	# Pollis, Remote Computing: installs Julia with juliaup and runs the Julia job $(job.title), its results in $results
+	import base64, os, subprocess, sys
+	job = base64.b64decode("$(base64encode(job.script))").decode()
+	with open("/tmp/job.jl", "w") as file:
+	    file.write(job)
+	subprocess.run("$INSTALL_JULIA", shell = True, check = True)
+	environment = dict(os.environ, **$(JSON3.write(environment)))
+	julia = os.path.expanduser("~/.juliaup/bin/julia")
+	result = subprocess.run([julia, "--startup-file=no", "/tmp/job.jl"], env = environment)
+	if result.returncode != 0:
+	    sys.exit(result.returncode)
+	"""
+end
+
+function start(account::KaggleAccount, job::Job; accelerator::AbstractString = "NvidiaTeslaT4")
+	folder = new_folder(job)
+	title = "Pollis " * job.title
+	reference = account.user * "/" * slug(title)
+	text = python_runner(job, "/kaggle/working/results")
+	write(joinpath(folder, "job.jl"), job.script)
+	write(joinpath(folder, "kaggle.py"), text)
+	answer = kaggle_call("SaveKernel", (slug = reference, newTitle = title, text = text, language = "python", kernelType = "script",
+		isPrivate = true, enableGpu = true, enableInternet = true, machineShape = accelerator, datasetDataSources = String[],
+		competitionDataSources = String[], kernelDataSources = String[], modelDataSources = String[], categoryIds = String[]))
+	refused = something(get(answer, :error, nothing), "")
+	isempty(refused) || error("Kaggle did not take the notebook: $refused")
+	url = string(get(answer, :url, "https://www.kaggle.com/code/$reference"))
+	println("Kaggle runs $title, version $(get(answer, :versionNumber, 1)): $url")
+	saved(Run(account, job.name, folder, reference, 0, url, now()))
+end
+
+function status(run::Run, account::KaggleAccount)
+	user, kernel = split(run.remote, '/')
+	answer = kaggle_call("GetKernelSessionStatus", (userName = user, kernelSlug = kernel))
+	state = string(something(get(answer, :status, nothing), "QUEUED"))
+	failure = string(something(get(answer, :failureMessage, nothing), ""))
+	(state = state == "COMPLETE" ? :complete : state in ("QUEUED", "RUNNING", "NEW_SCRIPT") ? :running : :error,
+		message = state == "QUEUED" ? "waiting for a GPU" : lowercase(replace(state, '_' => ' ')) * (isempty(failure) ? "" : ": " * failure))
+end
+
+stop(run::Run, ::KaggleAccount) =
+	println("Stop the run on Kaggle, at $(run.url), with Stop Session: Kaggle's API stops only sessions it started itself.")
+
+function fetch_files(run::Run, account::KaggleAccount)
+	user, kernel = split(run.remote, '/')
+	answer = kaggle_call("ListKernelSessionOutput", (userName = user, kernelSlug = kernel, pageSize = 200))
+	haskey(answer, :log) && write(joinpath(run.folder, "log.txt"), kaggle_log(string(answer.log)))
+	for file in get(answer, :files, [])
+		name = replace(string(file.fileName), r"^/?(kaggle/working/)?" => "")
+		path = joinpath(run.folder, name)
+		mkpath(dirname(path))
+		response = HTTP.get(string(file.url); status_exception = false)
+		response.status == 200 || (response = HTTP.get(string(file.url), kaggle_headers(); status_exception = false))
+		response.status == 200 ? write(path, response.body) : @warn "Kaggle did not give $name ($(response.status))."
+	end
+end
+
+"""The text of Kaggle's log, which is JSON, a list of what each stream printed."""
+function kaggle_log(log::AbstractString)
+	try
+		join((string(get(entry, :data, "")) for entry in JSON3.read(log)), "")
+	catch
+		log
+	end
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Google Colab
+
+"""Google Colab, which has no interface for running a notebook from another program: start writes the notebook to upload."""
+colab() = ColabNotebook()
+
+function start(::ColabNotebook, job::Job)
+	folder = new_folder(job)
+	write(joinpath(folder, "job.jl"), job.script)
+	cell(source) = Dict("cell_type" => "code", "execution_count" => nothing, "metadata" => Dict(), "outputs" => [],
+		"source" => split(source, r"(?<=\n)"))
+	notebook = Dict("nbformat" => 4, "nbformat_minor" => 5,
+		"metadata" => Dict("accelerator" => "GPU", "colab" => Dict("gpuType" => "T4"), "kernelspec" => Dict("name" => "python3", "display_name" => "Python 3")),
+		"cells" => [cell(python_runner(job, "/content/results")),
+			cell("import shutil\nfrom google.colab import files\nfiles.download(shutil.make_archive(\"/content/results\", \"zip\", \"/content/results\"))\n")])
+	path = joinpath(folder, slug(job.title) * ".ipynb")
+	write(path, JSON3.write(notebook))
+	println("""
+		The notebook: $path
+		In colab.research.google.com: File, Upload Notebook, this file; Runtime, Change Runtime Type, a GPU; Runtime, Run All.
+		The second cell downloads results.zip: bring it back with Step 5, its Results From Colab.""")
+	saved(Run(ColabNotebook(), job.name, folder, "", 0, "https://colab.research.google.com", now()))
+end
+
+status(::Run, ::ColabNotebook) = (state = :manual, message = "runs in Colab: bring results.zip back with Step 5")
+stop(::Run, ::ColabNotebook) = println("Stop the run in Colab, with Runtime, Interrupt Execution.")
+fetch_files(::Run, ::ColabNotebook) = error("Colab's results come back by import_results, from the results.zip it downloads.")
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Jobs
+
+"""
+    seshat_settings_job(; rounds = 5, families = "", revision = "main")
+
+Seshat's GPU Settings: every model family of Seshat.jl timed on the CPU and the GPU of the computer, the GPU with the
+defaults of its kind of device and with each other choice of one setting, each checked to read as the CPU does. Seshat.jl
+is installed from GitHub at `revision`; `rounds` runs after a first one give each median; `families`, separated by commas,
+times those alone.
+"""
+function seshat_settings_job(; rounds::Integer = 5, families::AbstractString = "", revision::AbstractString = "main")
+	rounds >= 1 || error("Rounds is a whole number of at least 1.")
+	Job("seshat-settings", "Seshat GPU Settings", read(joinpath(@__DIR__, "remote_seshat_settings.jl"), String),
+		Dict("SESHAT_ROUNDS" => string(rounds), "SESHAT_FAMILIES" => strip(families), "SESHAT_REVISION" => strip(revision)))
+end
+
+"""
+    julia_job(file)
+
+A Julia file of yours as a job: it installs the packages it uses, with Pkg, and writes its results to the folder the
+environment variable POLLIS_RESULTS names.
+"""
+function julia_job(file::AbstractString)
+	file = expanduser(strip(file))
+	isfile(file) || error("Choose the Julia file of the job in Step 3: $file is not a file.")
+	name = slug(splitext(basename(file))[1])
+	Job(name, splitext(basename(file))[1], read(file, String), Dict{String, String}())
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Runs
+
+function new_folder(job::Job)
+	folder = joinpath(runs_folder(), Dates.format(now(), "yyyy-mm-dd-HHMMSS") * "-" * job.name)
+	mkpath(folder)
+end
+
+function saved(run::Run)
+	service = run.service isa SSHMachine ? Dict("kind" => "ssh", "host" => run.service.host, "julia" => run.service.julia) :
+		run.service isa KaggleAccount ? Dict("kind" => "kaggle", "user" => run.service.user) : Dict("kind" => "colab")
+	open(joinpath(run.folder, "run.toml"), "w") do io
+		TOML.print(io, Dict("service" => service, "job" => run.job, "remote" => run.remote, "process" => run.process,
+			"url" => run.url, "started" => string(run.started)))
+	end
+	println("The run's files: ", run.folder)
+	run
+end
+
+"""
+    open_run(folder = latest)
+
+The run whose files are in `folder`, as start saved it in run.toml: the latest run when no folder is given.
+"""
+function open_run(folder::AbstractString = latest_run())
+	record = TOML.parsefile(joinpath(folder, "run.toml"))
+	about = record["service"]
+	service = about["kind"] == "ssh" ? SSHMachine(about["host"], about["julia"]) :
+		about["kind"] == "kaggle" ? KaggleAccount(about["user"]) : ColabNotebook()
+	Run(service, record["job"], folder, record["remote"], record["process"], record["url"], DateTime(record["started"]))
+end
+
+function latest_run()
+	folders = isdir(runs_folder()) ? filter(f -> isfile(joinpath(f, "run.toml")), readdir(runs_folder(); join = true)) : String[]
+	isempty(folders) && error("No run yet in $(runs_folder()): start one with Step 4.")
+	last(sort(folders))
+end
+
+"""
+    status(run)
+
+Whether `run` is `:running`, `:complete` or ended in an `:error`, with what it printed last; `:manual` for Colab.
+"""
+status(run::Run) = status(run, run.service)
+
+"""
+    stop(run)
+
+Stops `run`: on a machine by SSH, its Julia; on Kaggle and Colab, it says where to stop it.
+"""
+stop(run::Run) = stop(run, run.service)
+
+"""
+    fetch_results(run)
+
+Brings back the results of `run` and its log into its folder, and gives results.toml read, when there is one.
+"""
+function fetch_results(run::Run)
+	fetch_files(run, run.service)
+	read_results(run.folder)
+end
+
+function read_results(folder)
+	path = joinpath(folder, "results", "results.toml")
+	isfile(path) || error("The run left no results.toml in $(dirname(path)): its log is $(joinpath(folder, "log.txt")).")
+	TOML.parsefile(path)
+end
+
+"""
+    import_results(zip_or_folder)
+
+The results of a run you ran by hand, in Colab: results.zip as Colab downloads it, or the folder it unpacks to; kept in a
+folder of its own of the runs.
+"""
+function import_results(source::AbstractString)
+	source = expanduser(strip(source))
+	ispath(source) || error("Choose results.zip, as Colab downloaded it, in Step 5: $source is not there.")
+	folder = joinpath(runs_folder(), Dates.format(now(), "yyyy-mm-dd-HHMMSS") * "-imported", "results")
+	mkpath(folder)
+	if isdir(source)
+		cp(source, folder; force = true)
+	else
+		Base.run(`unzip -q -o $source -d $folder`)
+	end
+	println("The results: ", folder)
+	read_results(dirname(folder))
+end
+
+"""
+    wait_for(run; every = 60)
+
+Waits for `run` to end, saying how it goes every `every` seconds, then brings back its results with fetch_results and
+gives them. Interrupted (Ctrl-C), the run goes on there: status(run), or Step 4's Check the Run, asks again.
+"""
+function wait_for(run::Run; every::Real = 60)
+	run.service isa ColabNotebook && return println(status(run).message)
+	said = ""
+	try
+		while true
+			latest = status(run)
+			news = string(latest.state, ": ", latest.message)
+			news == said || println(Dates.format(now(), "HH:MM"), "  ", news)
+			said = news
+			latest.state === :complete && return fetch_results(run)
+			if latest.state === :error
+				try
+					fetch_files(run, run.service)
+				catch
+				end
+				error("The run ended in an error: its log is $(joinpath(run.folder, "log.txt")).")
+			end
+			sleep(every)
+		end
+	catch e
+		e isa InterruptException || rethrow()
+		println("\nThe run goes on there: Check the Run, in Step 4, asks again, and Step 5 brings back its results.")
+		nothing
+	end
+end
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Results
+
+"""
+    show_results(results)
+
+The results of Seshat's GPU Settings as a table: each family's seconds on the CPU and the GPU under each setting, how many
+times as fast, and whether it read as the CPU did; then, for each setting, the GPU's seconds of the families that every
+setting read as the CPU, against the defaults', and the call that keeps those settings that are faster.
+"""
+function show_results(results::AbstractDict)
+	machine = results["machine"]
+	println(machine["gpu"], " (", machine["device"], "), against ", machine["cpu"], ", ", machine["threads"], " threads; Seshat ",
+		machine["seshat"], " (", machine["revision"], "), Julia ", machine["julia"], ", the median of ", machine["rounds"], " runs\n")
+	rows = results["results"]
+	println(rpad("Family", 28), rpad("Setting", 32), lpad("CPU s", 9), lpad("GPU s", 9), lpad("×", 7), "  Same Output")
+	for row in rows
+		print(rpad(row["family"], 28), rpad(row["setting"], 32))
+		haskey(row, "error") ? println("error: ", row["error"]) :
+			println(lpad(round(row["cpu_seconds"]; digits = 3), 9), lpad(round(row["gpu_seconds"]; digits = 3), 9),
+				lpad(round(row["speedup"]; digits = 2), 7), "  ", row["same_output"] ? "yes" : "no")
+	end
+	settings = unique(row["setting"] for row in rows)
+	good(row) = !haskey(row, "error") && row["same_output"]
+	families = [f for f in unique(row["family"] for row in rows) if count(r -> r["family"] == f && good(r), rows) == length(settings)]
+	isempty(families) && return println("\nNo family read as the CPU under every setting: nothing to compare.")
+	total(setting) = sum(r["gpu_seconds"] for r in rows if r["setting"] == setting && r["family"] in families)
+	base = total("default")
+	println("\nThe GPU's seconds of the $(length(families)) families read as the CPU under every setting:")
+	faster = String[]
+	for setting in settings
+		println("  ", rpad(setting, 32), lpad(round(total(setting); digits = 3), 9), "  ", round(total(setting) / base; digits = 3), " of the defaults'")
+		setting != "default" && total(setting) < 0.97 * base && push!(faster, setting)
+	end
+	isempty(faster) ? println("\nNo setting is 3 % faster than the defaults on this GPU.") :
+		println("\nTo keep those faster by 3 % or more, on this computer:\n  Seshat.set_device_tuning!(:", machine["device"], "; save = true, ",
+			join(faster, ", "), ")\nTwo settings faster alone may not be faster together: run the job again with them set.")
+	nothing
+end
+
+show_results(run::Run) = show_results(read_results(run.folder))
+
+end

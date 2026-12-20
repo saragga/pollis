@@ -361,6 +361,25 @@ function atr_systems()
 end
 
 """
+    Pollis.remote_computing()
+
+The functions of Explore > Remote Computing (`remote_computing.jl`), which run a Julia job on another computer, your own
+by SSH, Kaggle's or Google Colab's, and bring back its results, loaded into `Main` as the module `RemoteComputing` the
+first time, after HTTP.jl and JSON3.jl, which it installs when this Julia does not have them; gives the module.
+
+```julia
+Pollis.remote_computing(); using .RemoteComputing
+```
+"""
+function remote_computing()
+	if !isdefined(Main, :RemoteComputing)
+		packages("HTTP", "JSON3")
+		Base.include(Main, joinpath(@__DIR__, "remote_computing.jl"))
+	end
+	return Base.invokelatest(getfield, Main, :RemoteComputing)
+end
+
+"""
     Pollis.agent(skill, folder; title = skill)
 
 Starts the coding agent chosen in Compose > Coding Agents, in a terminal of Pollis, to follow the skill `skill` of the
