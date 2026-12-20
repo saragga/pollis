@@ -512,8 +512,10 @@ end
     show_results(results)
 
 The results of Seshat's GPU Settings as a table: each family's seconds on the CPU and the GPU under each setting, how many
-times as fast, and whether it read as the CPU did; then, for each setting, the GPU's seconds of the families that every
-setting read as the CPU, against the defaults', and the call that keeps those settings that are faster.
+times as fast, and whether it read as the CPU did. Then each setting judged family by family, by its seconds against the
+defaults' in each family that read as the CPU under both: their geometric mean, and the families 5 % or more faster and
+slower. The defaults timed a second time, `default, again`, show how far two timings of the same settings differ; a
+setting faster than the defaults by 3 % more than that is put in the call of `Seshat.set_device_tuning!` that keeps it.
 """
 function show_results(results::AbstractDict)
 	machine = results["machine"]
@@ -523,25 +525,36 @@ function show_results(results::AbstractDict)
 	println(rpad("Family", 28), rpad("Setting", 32), lpad("CPU s", 9), lpad("GPU s", 9), lpad("×", 7), "  Same Output")
 	for row in rows
 		print(rpad(row["family"], 28), rpad(row["setting"], 32))
-		haskey(row, "error") ? println("error: ", row["error"]) :
+		haskey(row, "error") ? println("error: ", first(split(row["error"], '\n'))) :
 			println(lpad(round(row["cpu_seconds"]; digits = 3), 9), lpad(round(row["gpu_seconds"]; digits = 3), 9),
 				lpad(round(row["speedup"]; digits = 2), 7), "  ", row["same_output"] ? "yes" : "no")
 	end
-	settings = unique(row["setting"] for row in rows)
 	good(row) = !haskey(row, "error") && row["same_output"]
-	families = [f for f in unique(row["family"] for row in rows) if count(r -> r["family"] == f && good(r), rows) == length(settings)]
-	isempty(families) && return println("\nNo family read as the CPU under every setting: nothing to compare.")
-	total(setting) = sum(r["gpu_seconds"] for r in rows if r["setting"] == setting && r["family"] in families)
-	base = total("default")
-	println("\nThe GPU's seconds of the $(length(families)) families read as the CPU under every setting:")
-	faster = String[]
+	seconds = Dict((row["family"], row["setting"]) => row["gpu_seconds"] for row in rows if good(row))
+	families = unique(row["family"] for row in rows)
+	settings = filter(!=("default"), unique(row["setting"] for row in rows))
+	# each setting's seconds against the defaults', in each family where both read as the CPU
+	ratios(setting) = [(f, seconds[(f, setting)] / seconds[(f, "default")]) for f in families
+		if haskey(seconds, (f, setting)) && haskey(seconds, (f, "default"))]
+	geometric(r) = isempty(r) ? NaN : exp(sum(log(last(x)) for x in r) / length(r))
+	println("\nEach setting against the defaults, family by family (the geometric mean of its seconds over the defaults'):")
+	means = Dict{String, Float64}()
 	for setting in settings
-		println("  ", rpad(setting, 32), lpad(round(total(setting); digits = 3), 9), "  ", round(total(setting) / base; digits = 3), " of the defaults'")
-		setting != "default" && total(setting) < 0.97 * base && push!(faster, setting)
+		r = ratios(setting)
+		means[setting] = geometric(r)
+		faster = join(("$f $(round(x; digits = 2))" for (f, x) in r if x <= 0.95), ", ")
+		slower = join(("$f $(round(x; digits = 2))" for (f, x) in r if x >= 1.05), ", ")
+		println("  ", rpad(setting, 32), round(means[setting]; digits = 3))
+		println("      5 % or more faster: ", isempty(faster) ? "none" : faster)
+		println("      5 % or more slower: ", isempty(slower) ? "none" : slower)
 	end
-	isempty(faster) ? println("\nNo setting is 3 % faster than the defaults on this GPU.") :
-		println("\nTo keep those faster by 3 % or more, on this computer:\n  Seshat.set_device_tuning!(:", machine["device"], "; save = true, ",
-			join(faster, ", "), ")\nTwo settings faster alone may not be faster together: run the job again with them set.")
+	spread = haskey(means, "default, again") && !isnan(means["default, again"]) ? abs(1 - means["default, again"]) : 0.0
+	haskey(means, "default, again") && println("\nThe defaults timed twice differ by ", round(100 * spread; digits = 1),
+		" % on the geometric mean: a setting is suggested when it is faster than the defaults by 3 % more than that.")
+	chosen = [s for s in settings if s != "default, again" && !isnan(means[s]) && means[s] < 1 - spread - 0.03]
+	isempty(chosen) ? println("\nNo setting is faster than the defaults beyond the spread of the timings on this GPU.") :
+		println("\nTo keep them, on this computer:\n  Seshat.set_device_tuning!(:", machine["device"], "; save = true, ",
+			join(chosen, ", "), ")\nTwo settings faster alone may not be faster together: run the job again with them set.")
 	nothing
 end
 

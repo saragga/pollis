@@ -218,7 +218,7 @@ stop(remote_run)
 [[steps]]
 id = "results"
 title = "Bring Back the Results"
-intro = "Brings the results of the latest run into its folder in `remote` of the Pollis Cabinet, with its log, or imports the `results.tar` that the last cell of Colab's notebook packed. For Seshat's GPU Settings, a table follows: each family's seconds on the CPU and on the GPU under each setting, how many times as fast, and whether it read as the CPU did; then the settings faster than the defaults over all families, with the call of `Seshat.set_device_tuning!` that keeps them on that computer."
+intro = "Brings the results of the latest run into its folder in `remote` of the Pollis Cabinet, with its log, or imports the `results.tar` that the last cell of Colab's notebook packed. For Seshat's GPU Settings, a table follows: each family's seconds on the CPU and on the GPU under each setting, how many times as fast, and whether it read as the CPU did; then each setting judged family by family against the defaults, which are timed twice to show how far two timings of the same settings differ, and the call of `Seshat.set_device_tuning!` that keeps the settings faster beyond that."
 needs = ["service"]
 code = '''
 {{?source=run}}remote_run = @isdefined(remote_run) ? remote_run : open_run()  # the latest run

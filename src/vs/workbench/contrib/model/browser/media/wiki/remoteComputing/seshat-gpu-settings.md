@@ -20,7 +20,11 @@ Seshat.jl computes on a GPU with choices kept per kind of device, `DeviceTuning`
 
 ## Reading the Table of Seshat's GPU Settings
 
-Each row gives a family, a setting, the median seconds on the CPU and on the GPU, how many times as fast the GPU is, and whether its output was the CPU's. A setting that does not touch a family gives about the defaults' time, within the spread of the runs. Then come the GPU's seconds over all the families that read as the CPU under every setting, for each setting, as a share of the defaults'. A setting 3 % or more faster than the defaults is put in a call of `Seshat.set_device_tuning!` with `save = true`, which keeps it in `LocalPreferences.toml` for that computer's kind of device.
+Each row gives a family, a setting, the median seconds on the CPU and on the GPU, how many times as fast the GPU is, and whether its output was the CPU's. A setting that does not touch a family gives about the defaults' time, within the spread of the runs. The defaults are timed twice, the second time as `default, again`, and the gap between the two shows that spread.
+
+## How Seshat's GPU Settings Judges Each Setting
+
+Each setting is judged family by family: its seconds over the defaults' in each family that read as the CPU under both, their geometric mean, and the families 5 % or more faster or slower. Judged by ratios, a large gain on a quick family, such as PyLaia, counts as much as one on a slow family, such as BLLA, which a sum of seconds would hide. A setting whose geometric mean is below the defaults' by 3 % more than the gap between the two timings of the defaults is put in a call of `Seshat.set_device_tuning!` with `save = true`, which keeps it in `LocalPreferences.toml` for that computer's kind of device.
 
 ## Settings Faster Alone and Together
 

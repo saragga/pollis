@@ -49,7 +49,7 @@ const DATA = joinpath(pkgdir(Seshat), "test", "data")
 println("Seshat ", pkgversion(Seshat), " on ", FOUND.name, " (", KIND, ") against ", Seshat.device_name(Seshat.cpu_device()))
 
 # %% The settings tried
-# Every setting of DeviceTuning but the defaults, one changed at a time
+# The defaults, then every other choice of one setting of DeviceTuning, the others at their defaults
 const SETTINGS = [
 	"default" => (;),
 	"vendor_convolution = false" => (vendor_convolution = false,),
@@ -59,6 +59,8 @@ const SETTINGS = [
 	"decoder_room = 128" => (decoder_room = 128,),
 	"decoder_growth = 4" => (decoder_growth = 4,),
 	"lstm_step = :fused" => (lstm_step = :fused,),
+	# the defaults again, timed last in the first round: how far two timings of the same settings differ
+	"default, again" => (;),
 ]
 
 # %% How each family is timed: on the CPU, then on the GPU under each setting
