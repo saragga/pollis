@@ -8,8 +8,9 @@
 # GitHub (SESHAT_REVISION, main by default) and the package of the GPU (SESHAT_GPU: cuda, rocm, oneapi or metal, found
 # from the computer when not given). SESHAT_ROUNDS gives the timed runs of each measurement after a first one, whose
 # median is kept (5 by default), the GPU's settings timed in rounds of one run each; SESHAT_FAMILIES, families to time
-# alone, separated by commas (all by default).
+# alone, separated by commas (all by default). Its cells, marked by # %%, are those of the notebook Pollis writes for Colab.
 
+# %% Install Seshat.jl and the package of the GPU
 import Pkg, TOML, Dates
 
 const RESULTS = abspath(get(ENV, "POLLIS_RESULTS", joinpath(pwd(), "results")))
@@ -38,13 +39,16 @@ end
 using Seshat, JSON, Statistics
 using Seshat: TextLine, read_image
 
+# %% The GPU
 # CUDA.jl says why it finds no GPU, where Seshat would only say that there is none
 isdefined(Main, :CUDA) && !Main.CUDA.functional() && Main.CUDA.functional(true)
 const DEVICE = Seshat.seshat_device(:gpu)
 const FOUND = Seshat.devices()[2]
 const KIND = FOUND.device
 const DATA = joinpath(pkgdir(Seshat), "test", "data")
+println("Seshat ", pkgversion(Seshat), " on ", FOUND.name, " (", KIND, ") against ", Seshat.device_name(Seshat.cpu_device()))
 
+# %% The settings tried
 # Every setting of DeviceTuning but the defaults, one changed at a time
 const SETTINGS = [
 	"default" => (;),
@@ -57,6 +61,7 @@ const SETTINGS = [
 	"lstm_step = :fused" => (lstm_step = :fused,),
 ]
 
+# %% How each family is timed: on the CPU, then on the GPU under each setting
 points(v) = [(Int(p[1]), Int(p[2])) for p in v]
 whole_line(image, id = "l1") = (h = size(image, 3); w = size(image, 2);
 	TextLine(id, [(0, h ÷ 2), (w - 1, h ÷ 2)], [(0, 0), (w - 1, 0), (w - 1, h - 1), (0, h - 1)], ""))
@@ -125,6 +130,7 @@ function bench(read, family, load, work)
 	write_results()
 end
 
+# %% How the results are written, to results.toml
 function write_results()
 	machine = Dict{String, Any}("gpu" => FOUND.name, "device" => string(KIND), "packages" => join(PACKAGES, ", "),
 		"cpu" => Seshat.device_name(Seshat.cpu_device()), "threads" => Threads.nthreads(), "julia" => string(VERSION),
@@ -136,33 +142,59 @@ function write_results()
 	end
 end
 
-println("Seshat ", pkgversion(Seshat), " on ", FOUND.name, " (", KIND, ") against ", Seshat.device_name(Seshat.cpu_device()),
-	", the median of ", ROUNDS, " runs after one")
+# %% The pages and lines of Seshat's tests that the families read
 oldcyr = JSON.parsefile(joinpath(DATA, "oldcyr_kraken.json"))
 page_oc = read_image(joinpath(DATA, oldcyr["image"]))
 lines_oc = [TextLine("line_$(i)", points(l["baseline"]), points(l["boundary"]), "") for (i, l) in enumerate(oldcyr["lines"])]
 trocr_image = read_image(joinpath(DATA, "trocr_line.png"))
 trocr_lines = [whole_line(trocr_image, "l$i") for i in 1:8]
-bench(m -> segment(m, page_oc), "BLLA", () -> load_segmenter(:default_segmentation), "page")
-bench(m -> recognise(m, page_oc, lines_oc), "Kraken (Old Cyrillic)", () -> load_model(:generic_old_cyrillic), "3 lines")
-bench(m -> recognise(m, trocr_image, trocr_lines), "PyLaia (Himanis)", () -> load_model(:himanis), "8 lines")
-bench(m -> recognise(m, trocr_image, trocr_lines), "TrOCR (TRIDIS v2)", () -> load_model(:tridis_v2), "8 lines")
 bangla = read_image(joinpath(DATA, "paddleocrvl_bangla.png"))
-bench(m -> recognise(m, bangla, [whole_line(bangla)]), "PaddleOCR-VL (Bangla)", () -> load_model(:paddleocr_vl_bangla), "3 lines as one")
 paddle = read_image(joinpath(DATA, "paddleocr_page.jpg"))
+greek = read_image(joinpath(DATA, "greek_modern.png"))
+parseq = read_image(joinpath(DATA, "parseq_50.png"))
+koten = read_image(joinpath(DATA, "ndlkotenocr_page.jpg"))
+doc = read_image(joinpath(DATA, "doclayout_page.jpg"))
+println("The median of ", ROUNDS, " runs after one, for each family and setting")
+
+# %% BLLA
+bench(m -> segment(m, page_oc), "BLLA", () -> load_segmenter(:default_segmentation), "page")
+
+# %% Kraken
+bench(m -> recognise(m, page_oc, lines_oc), "Kraken (Old Cyrillic)", () -> load_model(:generic_old_cyrillic), "3 lines")
+
+# %% PyLaia
+bench(m -> recognise(m, trocr_image, trocr_lines), "PyLaia (Himanis)", () -> load_model(:himanis), "8 lines")
+
+# %% TrOCR
+bench(m -> recognise(m, trocr_image, trocr_lines), "TrOCR (TRIDIS v2)", () -> load_model(:tridis_v2), "8 lines")
+
+# %% PaddleOCR-VL
+bench(m -> recognise(m, bangla, [whole_line(bangla)]), "PaddleOCR-VL (Bangla)", () -> load_model(:paddleocr_vl_bangla), "3 lines as one")
+
+# %% PP-OCRv6 detection
 bench(m -> segment(m, paddle), "PP-OCRv6 detection", () -> load_segmenter(:pp_ocrv6_medium_det), "page")
+
+# %% PP-OCRv6 recognition
 paddle_lines = segment(load_segmenter(:pp_ocrv6_medium_det), paddle).lines
 bench(m -> recognise(m, paddle, paddle_lines), "PP-OCRv6 recognition", () -> load_model(:pp_ocrv6_medium_rec), "$(length(paddle_lines)) lines")
-greek = read_image(joinpath(DATA, "greek_modern.png"))
+
+# %% PP-OCRv5 (Greek)
 greek_lines = segment(load_segmenter(:pp_ocrv6_medium_det), greek).lines
 bench(m -> recognise(m, greek, greek_lines), "PP-OCRv5 (Greek)", () -> load_model(:ppocrv5_greek), "$(length(greek_lines)) lines")
-parseq = read_image(joinpath(DATA, "parseq_50.png"))
+
+# %% PARSeq (NDLOCR-Lite)
 bench(m -> recognise(m, parseq, [whole_line(parseq)]), "PARSeq (NDLOCR-Lite)", () -> load_model(:ndlocr_lite), "1 line")
-koten = read_image(joinpath(DATA, "ndlkotenocr_page.jpg"))
+
+# %% RTMDet
 bench(m -> segment(m, koten; text_direction = "vertical-rl"), "RTMDet (NDLkotenOCR-Lite)", () -> load_segmenter(:ndlkotenocr_lite_layout), "page")
+
+# %% PARSeq (NDLkotenOCR-Lite)
 koten_lines = segment(load_segmenter(:ndlkotenocr_lite_layout), koten; text_direction = "vertical-rl").lines
 bench(m -> recognise(m, koten, koten_lines), "PARSeq (NDLkotenOCR-Lite)", () -> load_model(:ndlkotenocr_lite), "$(length(koten_lines)) lines")
-doc = read_image(joinpath(DATA, "doclayout_page.jpg"))
+
+# %% PP-DocLayoutV4
 bench(m -> segment(m, doc), "PP-DocLayoutV4", () -> load_segmenter(:pp_doclayoutv4), "page")
+
+# %% The results
 write_results()
 println("\nDone: ", joinpath(RESULTS, "results.toml"))

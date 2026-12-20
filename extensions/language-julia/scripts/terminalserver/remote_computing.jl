@@ -323,7 +323,7 @@ function start(::ColabNotebook, job::Job)
 			code("# The settings of the job, and the GPU of this runtime\n$settings\n" *
 				"Sys.which(\"nvidia-smi\") === nothing ? println(\"No NVIDIA GPU: Runtime, Change Runtime Type, a GPU.\") :\n" *
 				"\trun(`nvidia-smi --query-gpu=name,memory.total --format=csv,noheader`)\n"),
-			code(job.script),
+			job_cells(job.script, cell, code)...,
 			code("# The results in one file, to download from the Files pane, on the left\nimport Tar\n" *
 				"rm(\"/content/results.tar\"; force = true)\nTar.create(\"/content/results\", \"/content/results.tar\")\n" *
 				"println(\"Download /content/results.tar from the Files pane, on the left.\")\n")])
@@ -335,6 +335,23 @@ function start(::ColabNotebook, job::Job)
 		Runtime, Run All. Download /content/results.tar from the Files pane when it ends, and import it with Step 5,
 		its Results From Colab.""")
 	saved(Run(ColabNotebook(), job.name, folder, "", 0, "https://colab.research.google.com", now()))
+end
+
+"""
+The cells of a job's code: each part that a line `# %% Title` starts, as VS Code and Jupyter mark cells, a heading of
+the title and a cell of its code; the lines before the first mark go at the start of the first cell. A job without marks
+is one cell.
+"""
+function job_cells(script::AbstractString, cell, code)
+	parts = split(script, r"^# %%"m)
+	length(parts) == 1 && return [code(script)]
+	preamble, cells = strip(first(parts)), Dict{String, Any}[]
+	for (i, part) in enumerate(parts[2:end])
+		title, body = strip(first(split(part, '\n'))), join(split(part, '\n')[2:end], '\n')
+		isempty(title) || push!(cells, cell("markdown", "## $title\n"))
+		push!(cells, code(string(i == 1 && !isempty(preamble) ? preamble * "\n\n" : "", strip(body), "\n")))
+	end
+	cells
 end
 
 status(::Run, ::ColabNotebook) = (state = :manual, message = "runs in Colab: bring results.tar back with Step 5")
