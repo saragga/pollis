@@ -230,6 +230,9 @@ function python_runner(job::Job, results::AbstractString; offline::AbstractStrin
 	    sys.exit("This notebook has no internet, which installing Julia needs (" + str(error) + "). $offline")
 	subprocess.run(["sh", "-s", "--", "--yes"], input = installer, check = True)
 	environment = dict(os.environ, **$(JSON3.write(environment)))
+	# Julia's packages bring their own libraries: those of the image (its CUDA, for PyTorch) would be loaded in their place
+	for name in ("LD_LIBRARY_PATH", "LD_PRELOAD"):
+	    environment.pop(name, None)
 	julia = os.path.expanduser("~/.juliaup/bin/julia")
 	result = subprocess.run([julia, "--startup-file=no", "/tmp/job.jl"], env = environment)
 	if result.returncode != 0:
