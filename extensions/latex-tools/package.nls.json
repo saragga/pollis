@@ -1,0 +1,11 @@
+{
+	"displayName": "LaTeX Tools",
+	"description": "Pollis' tools for LaTeX documents: build a document with PollisTeX (Tectonic), view its PDF in the PDF Viewer, and the structure of its chapters, sections, figures and tables",
+	"container.title": "LaTeX",
+	"view.commands": "Commands",
+	"view.structure": "Structure",
+	"command.build": "Build LaTeX Project",
+	"command.viewPdf": "View LaTeX PDF",
+	"command.refreshStructure": "Refresh the Structure",
+	"command.reveal": "Go to This Place in the Source"
+}

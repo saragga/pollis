@@ -1,0 +1,107 @@
+{
+  "name": "latex-tools",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "version": "10.0.0",
+  "publisher": "vscode",
+  "license": "AGPL-3.0",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "main": "./out/extension",
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:latex"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pollis-latex",
+          "title": "%container.title%",
+          "icon": "images/tex.svg"
+        }
+      ]
+    },
+    "views": {
+      "pollis-latex": [
+        {
+          "id": "pollis.latex.commands",
+          "name": "%view.commands%",
+          "when": "pollis.latex.active"
+        },
+        {
+          "id": "pollis.latex.structure",
+          "name": "%view.structure%",
+          "when": "pollis.latex.active"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "pollis.latex.build",
+        "title": "%command.build%",
+        "category": "LaTeX",
+        "icon": "$(play)"
+      },
+      {
+        "command": "pollis.latex.viewPdf",
+        "title": "%command.viewPdf%",
+        "category": "LaTeX",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "pollis.latex.refreshStructure",
+        "title": "%command.refreshStructure%",
+        "category": "LaTeX",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "pollis.latex.reveal",
+        "title": "%command.reveal%",
+        "category": "LaTeX"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "pollis.latex.reveal",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.refreshStructure",
+          "when": "pollis.latex.active"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "pollis.latex.refreshStructure",
+          "when": "view == pollis.latex.structure",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "gulp compile-extension:latex-tools",
+    "watch": "gulp watch-extension:latex-tools",
+    "vscode:prepublish": "npm run build-ext",
+    "build-ext": "node ../../node_modules/gulp/bin/gulp.js --gulpfile ../../build/gulpfile.extensions.mjs compile-extension:latex-tools ./tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/microsoft/vscode.git"
+  }
+}
