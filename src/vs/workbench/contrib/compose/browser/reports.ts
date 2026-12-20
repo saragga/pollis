@@ -75,7 +75,7 @@ export const REPORTS_AGENT_COMMAND_SETTING = 'pollis.reports.agentCommand';
 const SCRIPT = 'vs/workbench/contrib/compose/browser/media/reports/reports.jl';
 // The oldest PollisTeX with every style and citation style that the pages offer (STYLES, CITATION_STYLES), its
 // documents' and its slides': an older one in the environment is upgraded before a report or slides are written
-const POLLISTEX_MINIMUM = '"PollisTeX" => "0.4.4"';
+const POLLISTEX_MINIMUM = '"PollisTeX" => "0.4.9"';
 // The folder of pollis.bib, every reference in Pollis, which Tectonic searches for \bibliography{pollis}
 const LIBRARY = 'vs/workbench/contrib/model/browser/media/references';
 const WORKFLOWS = 'vs/workbench/contrib/compose/browser/media/workflows';
@@ -486,9 +486,11 @@ async function compileLatex(accessor: ServicesAccessor, resource?: URI): Promise
 	});
 	disposables.add(new RunOnceScheduler(() => disposables.dispose(), COMPILE_TIMEOUT)).schedule();
 
-	// A PollisTeX older than its searchpath keyword compiles without pollis.bib
+	// A PollisTeX older than its searchpath keyword compiles without pollis.bib, and one older than its synctex keyword
+	// without the SyncTeX file that LaTeX Tools' SyncTeX from Cursor reads
 	const library = `hasmethod(PollisTeX.compile, Tuple{String}, (:searchpath,)) ? (; searchpath = [${juliaPath(FileAccess.asFileUri(LIBRARY))}]) : (;)`;
-	if (!await sendToJuliaRepl(`Pollis.packages("PollisTeX"; minimum = (${POLLISTEX_MINIMUM},)); import PollisTeX; display(PollisTeX.compile(${juliaPath(tex)}; (${library})...))`, commandService)) {
+	const synctex = `hasmethod(PollisTeX.compile, Tuple{String}, (:synctex,)) ? (; synctex = true) : (;)`;
+	if (!await sendToJuliaRepl(`Pollis.packages("PollisTeX"; minimum = (${POLLISTEX_MINIMUM},)); import PollisTeX; display(PollisTeX.compile(${juliaPath(tex)}; (${library})..., (${synctex})...))`, commandService)) {
 		disposables.dispose();
 	}
 }

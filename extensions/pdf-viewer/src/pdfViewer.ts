@@ -42,7 +42,22 @@ type ViewerMessage =
 	| { readonly command: 'addTable'; readonly cells: readonly (readonly string[])[]; readonly page: number }
 	| { readonly command: 'normalise'; readonly token: number; readonly cells: readonly (readonly string[])[] }
 	| { readonly command: 'editRules' }
-	| { readonly command: 'source'; readonly source?: string };
+	| { readonly command: 'source'; readonly source?: string }
+	| { readonly command: 'synctex'; readonly page: number; readonly x: number; readonly y: number; readonly before: string; readonly after: string };
+
+/**
+ * A place of a page, for SyncTeX: its page (from 1) and a point of it, in points from the top left corner of the page.
+ * LaTeX Tools asks the viewer to show one (SyncTeX from Cursor), and the viewer gives one back when a page is clicked
+ * with Cmd (macOS) or Ctrl held.
+ */
+export interface ISyncPlace {
+	readonly page: number;
+	readonly x: number;
+	readonly y: number;
+}
+
+/** LaTeX Tools' command that opens the line of the source of a place of a PDF, from its SyncTeX file. */
+const SYNCTEX_TO_SOURCE_COMMAND_ID = 'pollis.latex.synctexToSource';
 
 /**
  * A button of the area's table that the workbench asked for: its label, and the command it runs with `args`, the
@@ -439,6 +454,8 @@ export class PdfViewerProvider implements vscode.CustomReadonlyEditorProvider<Pd
 	private readonly pendingPages = new Map<string, number>();
 	/** The mode to open a PDF in when its panel opens, by its URI. */
 	private readonly pendingModes = new Map<string, ViewerMode>();
+	/** The place of a page to show, and mark, when its panel opens, by its URI (SyncTeX from Cursor). */
+	private readonly pendingPlaces = new Map<string, ISyncPlace>();
 	/** The caption, such as `Table 2`, whose page to show a PDF at when its panel opens, by its URI. */
 	private readonly pendingCaptions = new Map<string, string>();
 	/** The button of the area's table that the workbench asked for, by the URI of the PDF. */
@@ -480,6 +497,18 @@ export class PdfViewerProvider implements vscode.CustomReadonlyEditorProvider<Pd
 			}
 		} else {
 			this.pendingPages.set(uri.toString(), page);
+		}
+	}
+
+	/** Shows a place of a PDF and marks it for a moment: in the panels that show it, else in the next one to open it. */
+	showPlace(uri: vscode.Uri, place: ISyncPlace): void {
+		const open = this.panels.get(uri.toString());
+		if (open?.size) {
+			for (const panel of open) {
+				panel.webview.postMessage({ command: 'place', place });
+			}
+		} else {
+			this.pendingPlaces.set(uri.toString(), place);
 		}
 	}
 
@@ -573,10 +602,12 @@ export class PdfViewerProvider implements vscode.CustomReadonlyEditorProvider<Pd
 				const page = reload ? undefined : this.pendingPages.get(key);
 				const mode = reload ? undefined : this.pendingModes.get(key);
 				const caption = reload ? undefined : this.pendingCaptions.get(key);
+				const place = reload ? undefined : this.pendingPlaces.get(key);
 				this.pendingPages.delete(key);
 				this.pendingModes.delete(key);
 				this.pendingCaptions.delete(key);
-				await post({ command: 'open', data, name: baseName(document.uri), reload, page, mode, caption, addLabel: this.addTables.get(key)?.label });
+				this.pendingPlaces.delete(key);
+				await post({ command: 'open', data, name: baseName(document.uri), reload, page, mode, caption, place, addLabel: this.addTables.get(key)?.label });
 			} catch (error) {
 				if (error instanceof vscode.FileSystemError && error.code === 'FileNotFound') {
 					await this.missing(document.uri, panel);
@@ -718,6 +749,13 @@ export class PdfViewerProvider implements vscode.CustomReadonlyEditorProvider<Pd
 					}
 					if (panel.active) {
 						showSource();
+					}
+					break;
+				case 'synctex':
+					// A page clicked with Cmd or Ctrl held: LaTeX Tools opens the line of the source, when the PDF has a SyncTeX file
+					if (document.uri.scheme === 'file') {
+						const place: ISyncPlace = { page: message.page, x: message.x, y: message.y };
+						await Promise.resolve(vscode.commands.executeCommand(SYNCTEX_TO_SOURCE_COMMAND_ID, document.uri, place, message.before, message.after)).catch(() => undefined);
 					}
 					break;
 				case 'editRules': {

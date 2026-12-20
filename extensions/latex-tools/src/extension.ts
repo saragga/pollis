@@ -3,15 +3,20 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// LaTeX Tools of Pollis: the LaTeX view of the activity bar, with Commands (Build LaTeX Project, which compiles with
-// PollisTeX, Tectonic, as Pollis' Compile LaTeX does, and View LaTeX PDF, in Pollis' PDF Viewer) and Structure (the
-// parts, chapters, sections, figures and tables of the document open, a click going to its line), and the same
-// structure in VS Code's Outline view and breadcrumbs.
+// LaTeX Tools of Pollis: the LaTeX view of the secondary side bar, with Commands (New LaTeX Document, from a template
+// of PollisTeX; Build LaTeX Project, which compiles with PollisTeX, Tectonic, as Pollis' Compile LaTeX does; View LaTeX
+// PDF, in Pollis' PDF Viewer; and SyncTeX from Cursor, which shows in the PDF the place of the line of the cursor),
+// Structure (the parts, chapters, sections, figures and tables of the document open, a click going to its line) and
+// Symbols (mathematics, historical and modern scripts, accents and phonetic symbols, music); the same structure in
+// VS Code's Outline view and breadcrumbs; and, from a Cmd or Ctrl click in the PDF, the line of its source.
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { newDocument } from './newDocument';
 import { documentStructure, IStructureEntry, rootFile, StructureKind } from './structure';
+import { SYMBOLS_VIEW_ID, SymbolsViewProvider } from './symbolsView';
+import { IPdfPlace, lineAndColumn, synctexFileOf, toPdf, toSource } from './synctex';
 
 /** Pollis' Compile LaTeX (compose/browser/reports.ts), which saves a .tex file and compiles it with PollisTeX. */
 const COMPILE_LATEX_COMMAND = 'pollis.reports.compileLatex';
@@ -70,13 +75,17 @@ function entryLabel(entry: IStructureEntry): string {
 	return entry.number ? `${entry.number} ${entry.title}` : entry.title;
 }
 
-/** The Commands view: Build LaTeX Project and View LaTeX PDF. */
+/** The Commands view: New LaTeX Document, Build LaTeX Project, View LaTeX PDF and SyncTeX from Cursor. */
 class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 	getTreeItem(item: vscode.TreeItem): vscode.TreeItem {
 		return item;
 	}
 
 	getChildren(): vscode.TreeItem[] {
+		const create = new vscode.TreeItem(vscode.l10n.t("New LaTeX Document..."));
+		create.iconPath = new vscode.ThemeIcon('new-file');
+		create.tooltip = vscode.l10n.t("Start an article or slides from a template of PollisTeX, in the style and citation style you choose");
+		create.command = { command: 'pollis.latex.newDocument', title: vscode.l10n.t("New LaTeX Document...") };
 		const build = new vscode.TreeItem(vscode.l10n.t("Build LaTeX Project"));
 		build.iconPath = new vscode.ThemeIcon('play');
 		build.tooltip = vscode.l10n.t("Compile the document with PollisTeX (Tectonic) in the Julia REPL, and show its PDF");
@@ -85,7 +94,11 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 		view.iconPath = new vscode.ThemeIcon('open-preview');
 		view.tooltip = vscode.l10n.t("Open the document's PDF in the PDF Viewer, beside the source");
 		view.command = { command: 'pollis.latex.viewPdf', title: vscode.l10n.t("View LaTeX PDF") };
-		return [build, view];
+		const sync = new vscode.TreeItem(vscode.l10n.t("SyncTeX from Cursor"));
+		sync.iconPath = new vscode.ThemeIcon('target');
+		sync.tooltip = vscode.l10n.t("Show in the PDF the place of the line of the cursor. A Cmd or Ctrl click in the PDF goes back to its line in the source.");
+		sync.command = { command: 'pollis.latex.synctexFromCursor', title: vscode.l10n.t("SyncTeX from Cursor") };
+		return [create, build, view, sync];
 	}
 }
 
@@ -148,6 +161,70 @@ function pdfOf(root: string): string {
 	return path.join(path.dirname(root), `${path.basename(root, path.extname(root))}.pdf`);
 }
 
+/** The editor of `document` to show a place of the source in: the one visible, else one in the first group. */
+async function showSource(document: vscode.TextDocument): Promise<vscode.TextEditor> {
+	const visible = vscode.window.visibleTextEditors.find(editor => editor.document === document);
+	return vscode.window.showTextDocument(document, { viewColumn: visible?.viewColumn ?? vscode.ViewColumn.One, preserveFocus: false });
+}
+
+/** SyncTeX from Cursor: the place in the PDF of the line of the cursor, shown in the PDF Viewer beside the source. */
+async function synctexFromCursor(): Promise<void> {
+	const editor = vscode.window.activeTextEditor;
+	if (!editor || editor.document.languageId !== 'latex' || editor.document.uri.scheme !== 'file') {
+		void vscode.window.showInformationMessage(vscode.l10n.t("Put the cursor in a LaTeX file (.tex) to find its place in the PDF."));
+		return;
+	}
+	const file = editor.document.uri.fsPath;
+	const root = rootFile(file, editor.document.getText());
+	const pdf = pdfOf(root);
+	if (!fs.existsSync(pdf)) {
+		void vscode.window.showInformationMessage(vscode.l10n.t("{0} has no PDF yet: build it first.", path.basename(root)));
+		return;
+	}
+	if (!synctexFileOf(pdf)) {
+		void vscode.window.showInformationMessage(vscode.l10n.t("{0} has no SyncTeX file: build it again with Build LaTeX Project, which writes one.", path.basename(pdf)));
+		return;
+	}
+	const line = editor.selection.active.line + 1;
+	const place = toPdf(file, line, pdf);
+	if (!place) {
+		void vscode.window.showInformationMessage(vscode.l10n.t("Line {0} of {1} has no place in {2}: build it again if the file has changed.", line, path.basename(file), path.basename(pdf)));
+		return;
+	}
+	await vscode.commands.executeCommand('pollis.pdfViewer.open', vscode.Uri.file(pdf), { toSide: true, place });
+	await vscode.window.showTextDocument(editor.document, { viewColumn: editor.viewColumn, preserveFocus: false });
+}
+
+/**
+ * The line of the source of a place of a PDF, which the PDF Viewer sends on a Cmd or Ctrl click: selected at the
+ * text clicked, which `before` and `after` surround, and marked for a moment.
+ */
+async function synctexToSource(mark: vscode.TextEditorDecorationType, pdfUri: vscode.Uri, place: IPdfPlace, before: string, after: string): Promise<void> {
+	const pdf = pdfUri.fsPath;
+	if (!synctexFileOf(pdf)) {
+		const tex = path.join(path.dirname(pdf), `${path.basename(pdf, path.extname(pdf))}.tex`);
+		if (fs.existsSync(tex)) {
+			void vscode.window.showInformationMessage(vscode.l10n.t("{0} has no SyncTeX file: build {1} again with Build LaTeX Project, which writes one.", path.basename(pdf), path.basename(tex)));
+		}
+		return;
+	}
+	const source = toSource(place, pdf);
+	if (!source) {
+		void vscode.window.showInformationMessage(vscode.l10n.t("This place of {0} has no line in its source.", path.basename(pdf)));
+		return;
+	}
+	const document = await vscode.workspace.openTextDocument(vscode.Uri.file(source.file));
+	const editor = await showSource(document);
+	const lines = document.getText().split(/\r?\n/);
+	const [row, column] = lineAndColumn(lines, Math.min(Math.max(source.line - 1, 0), document.lineCount - 1), before, after);
+	const position = new vscode.Position(row, column);
+	editor.selection = new vscode.Selection(position, position);
+	editor.revealRange(new vscode.Range(position, position), vscode.TextEditorRevealType.InCenter);
+	// LaTeX Workshop's animateToNotify: the line framed for half a second
+	editor.setDecorations(mark, [document.lineAt(row).range]);
+	setTimeout(() => editor.setDecorations(mark, []), 500);
+}
+
 export function activate(context: vscode.ExtensionContext): void {
 	void vscode.commands.executeCommand('setContext', ACTIVE_CONTEXT, true);
 	const current = new CurrentDocument();
@@ -156,6 +233,16 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.commands', new CommandsProvider()));
 	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.structure', structure));
 	context.subscriptions.push(vscode.languages.registerDocumentSymbolProvider({ language: 'latex', scheme: 'file' }, new LatexSymbolProvider()));
+	context.subscriptions.push(vscode.window.registerWebviewViewProvider(SYMBOLS_VIEW_ID, new SymbolsViewProvider(context.extensionUri)));
+
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.newDocument', () => newDocument()));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.synctexFromCursor', () => synctexFromCursor()));
+	const mark = vscode.window.createTextEditorDecorationType({
+		borderWidth: '1px', borderStyle: 'solid', borderColor: new vscode.ThemeColor('editor.findMatchBorder'), isWholeLine: true,
+	});
+	context.subscriptions.push(mark);
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.synctexToSource', (pdfUri: vscode.Uri, place: IPdfPlace, before: string, after: string) =>
+		synctexToSource(mark, pdfUri, place, before ?? '', after ?? '')));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.build', async () => {
 		const root = current.root();

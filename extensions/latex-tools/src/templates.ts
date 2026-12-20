@@ -1,0 +1,193 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Antonio Saragga Seabra
+ *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+// The templates of New LaTeX Document: an article or report and slides, each in a style of
+// PollisTeX and a citation style, written as a short worked example (a section, mathematics, a figure, a table, a
+// citation and the list of references) that compiles as it is with Build LaTeX Project.
+
+/** The kinds of document a template gives. */
+export type DocumentKind = 'article' | 'slides';
+
+/** What a template is made from: its kind, its style and citation style (PollisTeX's names), and the name of its files. */
+export interface ITemplateChoice {
+	readonly kind: DocumentKind;
+	readonly style: string;
+	readonly citations: string;
+	readonly name: string;
+}
+
+/** A file of a template: its path, relative to the folder chosen, and its text. */
+export interface ITemplateFile {
+	readonly path: string;
+	readonly text: string;
+}
+
+/** The styles of PollisTeX (styles/styles.toml) that the templates offer, whose names go in style=. */
+export const STYLES: readonly string[] = ['pollis', 'classic', 'discreet'];
+
+/** The citation styles of PollisTeX (styles/citations.toml), whose names go in citations=. */
+export const CITATION_STYLES: readonly string[] = ['pollis', 'aer', 'apa', 'chicago', 'econometrica', 'ieee', 'jf', 'jfe'];
+
+/** The work every template cites, copied from Pollis' library of references (pollis.bib), with its key there. */
+const REFERENCE = `@article{RM1951a,
+	author  = {Robbins, Herbert and Monro, Sutton},
+	title   = {A Stochastic Approximation Method},
+	journal = {Annals of Mathematical Statistics},
+	number  = {3},
+	volume  = {22},
+	pages   = {400-407},
+	year    = {1951},
+	doi     = {10.1214/aoms/1177729586}
+}
+`;
+
+/** The figure every template draws, in figures/curve.tex. */
+const CURVE = `% A figure drawn with TikZ, which the document reads with \\input{figures/curve}. A picture in this folder, such as
+% photo.jpg, goes in with \\includegraphics[width=\\linewidth]{photo}.
+\\begin{tikzpicture}[x=1cm, y=0.5cm]
+	\\draw[->] (-2.3, 0) -- (2.5, 0) node[right] {$x$};
+	\\draw[->] (0, -0.4) -- (0, 4.7) node[above] {$y$};
+	\\draw[thick, domain=-2:2, smooth, samples=60] plot (\\x, {\\x*\\x});
+\\end{tikzpicture}
+`;
+
+/** The lines that open every template: what it is, and how to build it and change its look. */
+function header(choice: ITemplateChoice, what: string): string {
+	return `% ${what}, typeset by PollisTeX. Build LaTeX Project, in the LaTeX view, compiles it and shows its PDF.
+% style= chooses how it looks and citations= how it cites (PollisTeX.styles() and PollisTeX.citations() list them).
+% The bibliography, ${choice.name}.bib, holds the works it cites; the folder figures holds its figures.
+`;
+}
+
+function article(choice: ITemplateChoice): string {
+	return `${header(choice, 'An article or report')}\\documentclass[style=${choice.style}, citations=${choice.citations}]{pollis}
+\\graphicspath{{figures/}}
+
+\\title{The Title of the Document}
+\\subtitle{A subtitle, which says in a line what the document is about}
+\\author{Your Name}
+\\date{\\today}
+
+\\begin{document}
+\\maketitle
+
+\\tableofcontents
+
+\\section{Introduction}
+This is the first section. Replace its text with your own. Paragraphs are separated by an empty line.
+
+A word in \\emph{italics} is emphasised, and a word in \\textbf{bold} stands out.\\footnote{A footnote goes at the foot
+of the page.}
+
+\\subsection{A subsection}
+Sections and subsections are numbered. The Structure of the LaTeX view lists them, and a click there goes to the line.
+
+\\section{Mathematics}
+Mathematics in a line of text goes between dollar signs, as $a^2 + b^2 = c^2$. An equation on a line of its own is
+numbered, and its label lets the text refer to it, as here to equation~(\\ref{eq:mean}):
+\\begin{equation}
+	\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i .
+	\\label{eq:mean}
+\\end{equation}
+The Symbols of the LaTeX view put Greek letters, operators, arrows and other symbols where the cursor is.
+
+\\section{A figure and a table}
+Figure~\\ref{fig:curve} is drawn by the file \\texttt{figures/curve.tex}, and Table~\\ref{tab:values} gives some of its
+values.
+
+\\begin{figure}[ht]
+	\\centering
+	\\input{figures/curve}
+	\\caption{The curve $y = x^2$ from $-2$ to $2$.}
+	\\label{fig:curve}
+\\end{figure}
+
+\\begin{table}[ht]
+	\\centering
+	\\begin{tabular}{rr}
+		\\toprule
+		$x$ & $y = x^2$\\\\
+		\\midrule
+		0 & 0\\\\
+		1 & 1\\\\
+		2 & 4\\\\
+		\\bottomrule
+	\\end{tabular}
+	\\caption{Values of $y = x^2$.}
+	\\label{tab:values}
+\\end{table}
+
+\\section{Citations}
+A citation names a work of the bibliography, \\texttt{${choice.name}.bib}, by its key: \\citet{RM1951a} proposed
+stochastic approximation, a way to find where a function is zero from noisy measurements of it
+\\citep{RM1951a}. The list of references at the end holds the works cited.
+
+\\bibliography{${choice.name}}
+
+\\end{document}
+`;
+}
+
+function slides(choice: ITemplateChoice): string {
+	return `${header(choice, 'Slides')}\\documentclass[style=${choice.style}, citations=${choice.citations}]{pollisslides}
+\\graphicspath{{figures/}}
+
+\\title{The Title of the Talk}
+\\subtitle{A subtitle, which says in a line what the talk is about}
+\\author{Your Name}
+\\date{\\today}
+
+\\begin{document}
+
+\\begin{frame}[plain,c]
+\\titlepage
+\\end{frame}
+
+\\begin{frame}{The First Slide}
+\\framesubtitle{Each slide is a frame}
+Replace this text with your own.
+\\begin{itemize}
+\\item A point of the slide.
+\\item Another point, with a word in \\emph{italics}.
+\\end{itemize}
+\\end{frame}
+
+\\begin{frame}[fragile]{Mathematics}
+Mathematics in a line of text goes between dollar signs, as $a^2 + b^2 = c^2$, and on a line of its own between
+\\verb|\\[| and \\verb|\\]|:
+\\[
+	\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i .
+\\]
+\\end{frame}
+
+\\begin{frame}{A Figure}
+\\begin{center}
+\\input{figures/curve}
+\\end{center}
+The curve $y = x^2$, drawn by the file \\texttt{figures/curve.tex}.
+\\end{frame}
+
+\\begin{frame}{A Citation}
+A citation names a work of the bibliography, \\texttt{${choice.name}.bib}, by its key: \\citet{RM1951a} proposed
+stochastic approximation \\citep{RM1951a}.
+\\end{frame}
+
+\\begin{frame}[allowframebreaks]{References}
+\\bibliography{${choice.name}}
+\\end{frame}
+
+\\end{document}
+`;
+}
+
+/** The files of a template: the document, its bibliography and the figure it draws. */
+export function templateFiles(choice: ITemplateChoice): ITemplateFile[] {
+	const document = choice.kind === 'slides' ? slides(choice) : article(choice);
+	return [
+		{ path: `${choice.name}.tex`, text: document },
+		{ path: `${choice.name}.bib`, text: REFERENCE },
+		{ path: 'figures/curve.tex', text: CURVE },
+	];
+}

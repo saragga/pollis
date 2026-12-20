@@ -7,7 +7,7 @@
 // PDF Files, the PDF... of the + of Ask Pollis).
 
 import * as vscode from 'vscode';
-import { datasetsFileInDepot, IAddTable, PDF_VIEWER_VIEW_TYPE, PdfViewerProvider, ViewerMode } from './pdfViewer';
+import { datasetsFileInDepot, IAddTable, ISyncPlace, PDF_VIEWER_VIEW_TYPE, PdfViewerProvider, ViewerMode } from './pdfViewer';
 
 /**
  * The command of the workbench that copies a document's LaTeX source into the documents folder of the Pollis Cabinet,
@@ -78,7 +78,8 @@ const VIEWER_MODES: readonly ViewerMode[] = ['read', 'extract', 'merge', 'crop',
 
 /**
  * What the workbench may ask of `pollis.pdfViewer.open`: the page to show (from 1), or the page of a caption such as
- * `Table 2`; an editor beside the active one; a mode; and a button that sends the table of an area back to it.
+ * `Table 2`; an editor beside the active one; a mode; a button that sends the table of an area back to it; and a place of
+ * a page to show and mark (LaTeX Tools' SyncTeX from Cursor).
  */
 interface IOpenOptions {
 	readonly page?: number;
@@ -86,6 +87,7 @@ interface IOpenOptions {
 	readonly caption?: string;
 	readonly mode?: string;
 	readonly addTable?: IAddTable;
+	readonly place?: ISyncPlace;
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -105,6 +107,9 @@ export function activate(context: vscode.ExtensionContext): void {
 				}
 				if (options?.caption) {
 					provider.showCaption(target, options.caption);
+				}
+				if (options?.place && options.place.page > 0) {
+					provider.showPlace(target, options.place);
 				}
 				const mode = VIEWER_MODES.find(known => known === options?.mode);
 				if (mode) {

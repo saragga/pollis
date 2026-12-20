@@ -3,3 +3,4 @@ tsconfig*.json
 esbuild*
 out/**
 cgmanifest.json
+scripts/**

@@ -1,0 +1,109 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) 2026 Antonio Saragga Seabra
+ *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/*
+ * The Symbols view (src/symbolsView.ts, media/symbols.js). The fonts of media/fonts are those of the packages hieroglf,
+ * linearA, linearb, cypriot, greek4cbc and greek6cbc, each glyph at U+E000 and its slot in the package's font.
+ */
+
+@font-face { font-family: 'pmhg'; src: url('fonts/pmhg.woff2') format('woff2'); }
+@font-face { font-family: 'LinearA'; src: url('fonts/LinearA.woff2') format('woff2'); }
+@font-face { font-family: 'LinearACmplxSigns'; src: url('fonts/LinearACmplxSigns.woff2') format('woff2'); }
+@font-face { font-family: 'linb10'; src: url('fonts/linb10.woff2') format('woff2'); }
+@font-face { font-family: 'cypr10'; src: url('fonts/cypr10.woff2') format('woff2'); }
+@font-face { font-family: 'givbc10'; src: url('fonts/givbc10.woff2') format('woff2'); }
+@font-face { font-family: 'gvibc10'; src: url('fonts/gvibc10.woff2') format('woff2'); }
+
+body {
+	padding: 0 8px 8px;
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+}
+
+#search {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 6px 0 8px;
+	padding: 3px 6px;
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+	border: 1px solid var(--vscode-input-border, transparent);
+	border-radius: 2px;
+	font: inherit;
+}
+
+#search:focus {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: -1px;
+}
+
+summary {
+	cursor: pointer;
+	padding: 3px 0;
+	user-select: none;
+}
+
+details.group > summary {
+	font-weight: 600;
+}
+
+details.section {
+	margin-left: 10px;
+}
+
+details.section > summary {
+	color: var(--vscode-descriptionForeground);
+}
+
+.tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+	gap: 3px;
+	margin: 2px 0 8px;
+}
+
+.tile {
+	height: 34px;
+	padding: 0;
+	overflow: hidden;
+	color: var(--vscode-foreground);
+	background: var(--vscode-editorWidget-background, transparent);
+	border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent));
+	border-radius: 3px;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.tile:hover {
+	background: var(--vscode-list-hoverBackground);
+}
+
+.tile:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: -1px;
+}
+
+.tile[hidden], details[hidden] {
+	display: none;
+}
+
+.font-math { font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', 'STIX Two Text', serif; }
+.font-text { font-family: 'Charis SIL', 'Noto Serif', 'Times New Roman', serif; }
+.font-ipa { font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Segoe UI', 'Noto Sans', sans-serif; }
+.font-music { font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Music', 'FreeSerif', serif; }
+.font-pmhg { font-family: 'pmhg'; }
+.font-LinearA { font-family: 'LinearA'; }
+.font-LinearACmplxSigns { font-family: 'LinearACmplxSigns'; font-size: 22px; }
+.font-linb10 { font-family: 'linb10'; }
+.font-cypr10 { font-family: 'cypr10'; }
+.font-givbc10 { font-family: 'givbc10'; }
+.font-gvibc10 { font-family: 'gvibc10'; }
+
+#none {
+	color: var(--vscode-descriptionForeground);
+}

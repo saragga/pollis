@@ -211,6 +211,9 @@ async function openDocument(message) {
 	if (message.page) {
 		viewer.eventBus.on('pagesinit', () => showPage(message.page), { once: true });
 	}
+	if (message.place) {
+		viewer.eventBus.on('pagesinit', () => showPlace(message.place), { once: true });
+	}
 	setAddLabel(message.addLabel);
 	try {
 		await viewer.open({ data: message.data, filename: message.name, isEvalSupported: false, useWorkerFetch: false });
@@ -312,6 +315,8 @@ window.addEventListener('message', event => {
 		openDocument(message);
 	} else if (message?.command === 'page') {
 		showPage(message.page);
+	} else if (message?.command === 'place') {
+		showPlace(message.place);
 	} else if (message?.command === 'mode') {
 		setMode(message.mode);
 	} else if (message?.command === 'caption') {
@@ -1077,3 +1082,58 @@ function table(rows, header, wrap = false) {
 }
 
 post({ command: 'ready' });
+
+// --- SyncTeX, as LaTeX Workshop's viewer has it: a place of a page shown and marked (SyncTeX from Cursor of LaTeX
+// Tools), and a page clicked with Cmd (macOS) or Ctrl held sent back, for LaTeX Tools to open the line of the source
+
+const syncMarker = element('div', 'pollisSyncMarker');
+
+/**
+ * Shows a place of a page, `{ page, x, y }` in points from the top left corner of the page, a little above the middle
+ * of the view, and marks it for a moment; once the pages are laid out, when the document is still opening.
+ */
+async function showPlace(place) {
+	const viewer = app();
+	if (!viewer.pagesCount) {
+		viewer.eventBus.on('pagesinit', () => showPlace(place), { once: true });
+		return;
+	}
+	const page = Math.min(Math.max(1, place.page), viewer.pagesCount);
+	const pdfPage = await viewer.pdfDocument.getPage(page);
+	const box = pdfPage.view;
+	viewer.pdfViewer.scrollPageIntoView({ pageNumber: page, destArray: [null, { name: 'XYZ' }, box[0], box[3] - place.y, null], allowNegativeOffset: true });
+	const container = viewer.pdfViewer.container;
+	container.scrollTop = Math.max(0, container.scrollTop - container.clientHeight * 0.4);
+	const view = pageView(page);
+	const viewport = pdfPage.getViewport({ scale: view.viewport.scale, rotation: view.viewport.rotation });
+	const [left, top] = viewport.convertToViewportPoint(box[0] + place.x, box[3] - place.y);
+	view.div.appendChild(syncMarker);
+	Object.assign(syncMarker.style, { left: `${left}px`, top: `${top}px` });
+	// The animation again, from its start
+	syncMarker.classList.remove('show');
+	void syncMarker.offsetWidth;
+	syncMarker.classList.add('show');
+}
+
+viewerContainer.addEventListener('click', event => {
+	if (selecting || event.button !== 0 || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) {
+		return;
+	}
+	const div = event.target.closest?.('.page');
+	const page = Number(div?.dataset.pageNumber);
+	const view = page ? pageView(page) : undefined;
+	if (!view?.pdfPage) {
+		return;
+	}
+	const [x, y] = toPoints(view, ...inPage(div, event));
+	// The text on both sides of the click, by which the column is found in the line SyncTeX gives
+	let before = '';
+	let after = '';
+	const selection = window.getSelection();
+	if (selection?.anchorNode?.nodeName === '#text') {
+		const text = selection.anchorNode.textContent ?? '';
+		before = text.substring(0, selection.anchorOffset);
+		after = text.substring(selection.anchorOffset);
+	}
+	post({ command: 'synctex', page, x, y, before, after });
+});

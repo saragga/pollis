@@ -27,7 +27,7 @@
   },
   "contributes": {
     "viewsContainers": {
-      "activitybar": [
+      "secondarySidebar": [
         {
           "id": "pollis-latex",
           "title": "%container.title%",
@@ -46,10 +46,22 @@
           "id": "pollis.latex.structure",
           "name": "%view.structure%",
           "when": "pollis.latex.active"
+        },
+        {
+          "type": "webview",
+          "id": "pollis.latex.symbols",
+          "name": "%view.symbols%",
+          "when": "pollis.latex.active"
         }
       ]
     },
     "commands": [
+      {
+        "command": "pollis.latex.newDocument",
+        "title": "%command.newDocument%",
+        "category": "LaTeX",
+        "icon": "$(new-file)"
+      },
       {
         "command": "pollis.latex.build",
         "title": "%command.build%",
@@ -63,6 +75,12 @@
         "icon": "$(open-preview)"
       },
       {
+        "command": "pollis.latex.synctexFromCursor",
+        "title": "%command.synctexFromCursor%",
+        "category": "LaTeX",
+        "icon": "$(target)"
+      },
+      {
         "command": "pollis.latex.refreshStructure",
         "title": "%command.refreshStructure%",
         "category": "LaTeX",
@@ -72,10 +90,23 @@
         "command": "pollis.latex.reveal",
         "title": "%command.reveal%",
         "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.synctexToSource",
+        "title": "%command.synctexToSource%",
+        "category": "LaTeX"
       }
     ],
     "menus": {
       "commandPalette": [
+        {
+          "command": "pollis.latex.synctexToSource",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.synctexFromCursor",
+          "when": "editorLangId == latex"
+        },
         {
           "command": "pollis.latex.reveal",
           "when": "false"
@@ -91,8 +122,29 @@
           "when": "view == pollis.latex.structure",
           "group": "navigation"
         }
+      ],
+      "editor/context": [
+        {
+          "command": "pollis.latex.synctexFromCursor",
+          "when": "editorLangId == latex && resourceScheme == file",
+          "group": "navigation@100"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "pollis.latex.newDocument",
+          "group": "file"
+        }
       ]
-    }
+    },
+    "keybindings": [
+      {
+        "command": "pollis.latex.synctexFromCursor",
+        "key": "ctrl+alt+j",
+        "mac": "cmd+alt+j",
+        "when": "editorTextFocus && editorLangId == latex"
+      }
+    ]
   },
   "scripts": {
     "compile": "gulp compile-extension:latex-tools",

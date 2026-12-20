@@ -1,11 +1,15 @@
 {
 	"displayName": "LaTeX Tools",
-	"description": "Pollis' tools for LaTeX documents: build a document with PollisTeX (Tectonic), view its PDF in the PDF Viewer, and the structure of its chapters, sections, figures and tables",
+	"description": "Pollis' tools for LaTeX documents: start one from a template of PollisTeX, build it with PollisTeX (Tectonic), view its PDF in the PDF Viewer and go between its lines and their places in the PDF with SyncTeX, see the structure of its chapters, sections, figures and tables, and put in symbols of mathematics, historical and modern scripts, phonetics and music",
 	"container.title": "LaTeX",
 	"view.commands": "Commands",
 	"view.structure": "Structure",
+	"view.symbols": "Symbols",
+	"command.newDocument": "New LaTeX Document...",
 	"command.build": "Build LaTeX Project",
 	"command.viewPdf": "View LaTeX PDF",
+	"command.synctexFromCursor": "SyncTeX from Cursor",
 	"command.refreshStructure": "Refresh the Structure",
-	"command.reveal": "Go to This Place in the Source"
+	"command.reveal": "Go to This Place in the Source",
+	"command.synctexToSource": "Go to the Source of This Place of the PDF"
 }
