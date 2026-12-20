@@ -210,16 +210,25 @@ end
 
 slug(title) = strip(replace(lowercase(title), r"[^a-z0-9]+" => "-"), '-')
 
-"""The Python script of a notebook that installs Julia and runs `job`, its results in `results` (Kaggle's notebooks are Python)."""
-function python_runner(job::Job, results::AbstractString)
+"""
+The Python script of a notebook that installs Julia and runs `job`, its results in `results` (Kaggle's and Colab's notebooks
+are Python); `offline` is what it says when the notebook has no internet, which juliaup and the job need.
+"""
+function python_runner(job::Job, results::AbstractString; offline::AbstractString = "")
 	environment = merge(job.environment, Dict("POLLIS_RESULTS" => results, "JULIA_NUM_THREADS" => "auto"))
 	"""
 	# Pollis, Remote Computing: installs Julia with juliaup and runs the Julia job $(job.title), its results in $results
-	import base64, os, subprocess, sys
+	import base64, os, shutil, subprocess, sys, urllib.request
 	job = base64.b64decode("$(base64encode(job.script))").decode()
 	with open("/tmp/job.jl", "w") as file:
 	    file.write(job)
-	subprocess.run("$INSTALL_JULIA", shell = True, check = True)
+	if shutil.which("nvidia-smi"):
+	    subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"])
+	try:
+	    installer = urllib.request.urlopen("https://install.julialang.org", timeout = 60).read()
+	except OSError as error:
+	    sys.exit("This notebook has no internet, which installing Julia needs (" + str(error) + "). $offline")
+	subprocess.run(["sh", "-s", "--", "--yes"], input = installer, check = True)
 	environment = dict(os.environ, **$(JSON3.write(environment)))
 	julia = os.path.expanduser("~/.juliaup/bin/julia")
 	result = subprocess.run([julia, "--startup-file=no", "/tmp/job.jl"], env = environment)
@@ -232,7 +241,8 @@ function start(account::KaggleAccount, job::Job; accelerator::AbstractString = "
 	folder = new_folder(job)
 	title = "Pollis " * job.title
 	reference = account.user * "/" * slug(title)
-	text = python_runner(job, "/kaggle/working/results")
+	text = python_runner(job, "/kaggle/working/results"; offline = "Kaggle gives the internet, and GPUs, only to an account " *
+		"whose phone number is verified: kaggle.com, Settings, Phone Verification.")
 	write(joinpath(folder, "job.jl"), job.script)
 	write(joinpath(folder, "kaggle.py"), text)
 	answer = kaggle_call("SaveKernel", (slug = reference, newTitle = title, text = text, language = "python", kernelType = "script",
@@ -293,7 +303,7 @@ function start(::ColabNotebook, job::Job)
 		"source" => split(source, r"(?<=\n)"))
 	notebook = Dict("nbformat" => 4, "nbformat_minor" => 5,
 		"metadata" => Dict("accelerator" => "GPU", "colab" => Dict("gpuType" => "T4"), "kernelspec" => Dict("name" => "python3", "display_name" => "Python 3")),
-		"cells" => [cell(python_runner(job, "/content/results")),
+		"cells" => [cell(python_runner(job, "/content/results"; offline = "Connect the runtime again, in Runtime, and run the cell again.")),
 			cell("import shutil\nfrom google.colab import files\nfiles.download(shutil.make_archive(\"/content/results\", \"zip\", \"/content/results\"))\n")])
 	path = joinpath(folder, slug(job.title) * ".ipynb")
 	write(path, JSON3.write(notebook))
