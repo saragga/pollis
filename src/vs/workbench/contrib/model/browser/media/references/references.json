@@ -12415,6 +12415,40 @@
 			"open_access": true
 		},
 		{
+			"key": "CL2016a",
+			"type": "article",
+			"title": "Review: Music Encoding Initiative",
+			"authors": [
+				"Crawford, Tim",
+				"Lewis, Richard"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2016,
+			"journal": "Journal of the American Musicological Society",
+			"volume": "69",
+			"number": "1",
+			"pages": "273-285",
+			"issn": "0003-0139",
+			"doi": "10.1525/jams.2016.69.1.273",
+			"openalex": "W2321639949",
+			"url": "https://doi.org/10.1525/jams.2016.69.1.273",
+			"oa_url": "https://research.gold.ac.uk/22464/1/JAMS6901_06_Digital_and_Multimedia.pdf",
+			"abstract": "It will not have escaped the notice of many readers of this Journal that a number of ambitious projects in historical musicology with a major IT component have received generous grant funding in recent years. Underpinning each of these projects is the music-encoding standard known as the Music Encoding Initiative (MEI). Examples include a pair of projects primarily devoted to opera. Freischütz Digital is an online critical edition involving all the significant textual and musical sources of Carl Maria von Weber's Der Freischütz (first performed in 1821),1 and forming part of a projected complete online Weber edition.2 With its bewildering variety of versions, translations, and adaptations, it proves a severe test for the notion of a definitive and fixed operatic \"work concept.\" Similar complexities plague the online critical editions of three operas by Giuseppe Sarti (1729–1802),3 which form the centerpiece of a musicological project dealing with a less familiar, and possibly unreasonably neglected, historical figure. In contrast to these opera editions, which use data from several different documents as the basis for an online edition of a work that may have existed in different states at various times, the task for Beethovens Werkstatt is to untangle the multilayered, sometimes barely legible, and often confused evidence of the music (and words) scrawled into Beethoven's sketchbooks in order to reconstruct the compositional process for a large number of different works (including several that the composer never took as far as a \"complete\" state).4 In a different corner of the historical-musicology forest, and dealing with another kind of incompleteness, the Lost Voices Project draws on an online edition of a coherent body of domestic vocal music from the sixteenth century—the sixteen books of Chansons nouvelles printed in Paris by Nicolas Du Chemin between 1549 and 1568.5 It also examines the compositional process of the time, but from a different perspective: how well can missing voices be reconstructed for the five of these books for which at least one partbook is lost, given what we (think we) know about Renaissance compositional procedure, or, perhaps, what we can glean by examining the music that survives complete? At the same time, the Library of Congress has included MEI as one of two explicitly named digital formats for the archiving of musical scores in its list of recommended formats \"which will best meet the needs of all concerned, maximizing the chances for survival and continued accessibility of creative content well into the future.\"6 Clearly MEI is here to stay. In this report we aim to give a sketch of its main features, which potentially enable new modes of music research, and a hint of its impact on the discipline of musicology. The beginnings, in the 1970s, of the field we now know as digital humanities were exclusively text-based, largely motivated—and to some extent funded—by early efforts in automatic machine translation,7 a technology whose initial hopes were not in fact to be realized for some decades. Some researchers turned to more scholarly applications in fields such as linguistic analysis, and over the following years many literary texts were digitized. By 1987 it had become clear that a standard format for the interchange of digital scholarly texts was needed. The Text Encoding Initiative (TEI) was formed in that year and issued its first set of guidelines;8 now in their fifth edition,9 the TEI Guidelines specify in meticulous detail how the structure and contents of textual documents may be captured digitally. The current TEI Guidelines stipulate that TEI-conformant texts should be encoded using XML (the eXtensible Markup Language). XML was standardized in 1998 by the World Wide Web Consortium as a data interchange format for the web.10 It formalizes the syntactic details of marking up a text by allowing any portion of text, however large or small, to be enclosed within tags to form an \"element\" (see Figure 1). The names of the tags indicate the nature of the elements, which may contain other elements, a syntax that enforces a hierarchical structuring of the document.11 XML documents, as well as being well formed syntactically, need to be validated according to a set of semantics encoded in a separate document called a schema; this specifies which tags are allowed and the permissible structural relations between them. Through publishing and sharing schemata the cause of successful interchange—preserving a document's structure and the extra descriptive information recorded in the tags as well as its basic textual content—is greatly advanced.12Among the most powerful features of TEI is the ability within a single document to incorporate variant readings from an indefinite number of textual \"witnesses,\" or sources. Using the tagging mechanism, these can be provided with a great variety of descriptive information, indicating, for example, the provenance of a given reading within a certain scholarly tradition, the status of the reading (perhaps it comes from an early draft, or is a canceled passage only partially legible in the source), details such as ink color or copying hand, or even the identity of the editor contributing an interpretation of a particular reading (see Figure 2). When a text encoded in this way is published online it is a relatively easy matter for a web programmer to offer the reader ways in which to hide or show the different readings at will. Alternatively, a scholar might prefer to present just a single editorial selection of readings, as in a conventional book. With some further processing it would not be hard to extract other information, such as that concerning the filial relationships among sources, especially when several texts have been encoded in this way from the same group of witnesses. By the first years of this century TEI had become well established in the digital humanities. At this time Perry Roland, a music librarian at the University of Virginia, saw the need for something equivalent to TEI for musical texts, something that would allow music scholars and libraries to publish and exchange digital music notation documents with the same level of detail and flexibility in the encoding as is provided by TEI. While numerous encodings for music notation existed at the time, none provided the flexibility necessary to accommodate the proliferation of diverse requirements that musicological scholarship places on music sources. Although from the outset Roland's MEI borrowed heavily from the well-established array of structural, text-critical and bibliographic tags employed in TEI, he used his extensive knowledge of existing music encoding schemes to build a comprehensive set of tags for encoding components of music notation,13 work that continues today as a cooperative effort by a growing community of MEI developers. This very active group works together on the development of the schema and guidelines through an e-mail mailing list, a web-based collaboration platform,14 and a series of annual Music Encoding Conferences, which began in 2013. In addition to software developers working on tools that use MEI in a variety of ways, the group includes musicologists who use MEI to publish their work, as well as librarians and archivists interested in employing MEI to enhance access to their collections.MEI is a public, open standard. As well as being extensively documented on its website,15 it is open to reuse and adaptation. Users can propose additions to the main body of the standard, which is maintained by an elected technical team and council. They can also join forces as informal user groups to deal with specialist requirements that are best discussed collaboratively; at present this includes groups looking at mensural notation and tablatures, among others. What follows is a brief sketch of some of the basic ideas behind the standard and its significance for the musicological community, and a glimpse of a few of the ways in which it is currently being used in practice. An MEI document captures a particular interpretation of a musical source or sources. This may be the product of the intellectual endeavor of an individual scholar or a group of researchers, or it might be generated by an automatic process, such as an optical music recognition system or a music analysis algorithm. The fact that MEI can capture such a variety of interpretations is due to its extensibility. But that extensibility is built on top of a rigorously designed core model for music representation. Figures 3a and 3b show a short MEI excerpt, which uses a few of the core elements that represent the fundamental components of music notation. In the MEI Guidelines these notation fundamentals are called the logical aspects of music, and they are complemented by visual, analytic, and gestural aspects. The visual aspect captures information about the way the notation appears on the page, such as stem direction or note-head shape, and can therefore be used, for example, to record minute details of the appearance of a source, or to specify how it should be rendered in a printing application. MEI's analytic aspects capture the low-level details—inferred, with varying degrees of subjectivity, from the musical surface—that a music analyst might work with, such as the relationships between notes, chords, and measures, or the harmonic function of chords, or the scale degree of notes. Gestural aspects deal with the way the music in a document might actually sound when performed, including specifying differences between notated and performed pitch, or between encoded and performed rhythm. The clear separation between these domains of representation is of huge benefit to music scholars. When preparing editions or music examples using mainstream notation editors, one is often forced to enter what effectively amounts to musical nonsense in order to achieve the correct appearance.16 Being able to capture the correct semantics in the logical domain and the desired presentation in the visual domain is far preferable to the abuse of a notation editor, and eliminates the risk of confusion when the edition or example is reused for another purpose. As an example of the way the visual, logical, and gestural domains may diverge, consider the excerpt from Mendelssohn's Songs without Words, op. 85, no. 1, shown in Figure 4a.17 The piece is in 2/4 time, with the left hand playing continuous triplet sixteenths; in measure 3, shown here, the second beat in the right hand comprises descending sixteenths. The two hands finish the measure on a unison F, which—if the rhythms were interpreted strictly—would be slightly offset in the two hands, the right hand's F preceding the one in the left hand. In this source (and in early manuscripts), however, the two Fs share a note head, strongly implying that they should sound simultaneously. In the encoding of this measure shown in Figure 4b we capture this interpretation by declaring that the left-hand F is synchronous with the right-hand F.Like TEI, MEI allows its users to extend its feature-set. Users can select from a dozen or so standard MEI modules for a particular project, make adjustments and additions to existing ones, and even create whole new modules. From the standard distribution, a core module provides for the basic backbone of notated music, including elements such as parts, staves, and pages, while a Common Western Notation module provides elements such as notes, rests, measures, and dynamic markings. Other modules provide things such as ornamentation markings, guitar chord symbols, mensural notation, and neumes. Also, largely as a consequence of its TEI roots, MEI is particularly well suited to capturing the information required for critical editions of music. Its critical apparatus module provides elements that allow variant readings from different sources to be encoded in a single document. Figures 5a and 5b show an example of this in use (compare with Figure 2). Similarly, its editorial markup module allows scribal interventions such as deletions and insertions to be encoded. Because a standard syntax (XML) and a public schema are used in MEI documents, the interpretations that they capture can be published and shared digitally. This is particularly helpful for data exchange between software systems, but it also makes MEI highly suitable for archiving musical documents, which can thus be easily accessed and processed en masse. To support this, the MEI schema provides a richly detailed collection of elements for encoding the metadata of a document. This might include information about any musical works that are represented by the document, the sources that may have been consulted or processed in the production of the document, the process by which the document was created, or the document's relationship to other MEI documents. The richness of MEI's metadata encoding can be exploited by information retrieval systems to allow very sophisticated searches for musical content in libraries and archives. It could, for example, be used to find musical works via the publication date or location of some specific edition, or to find works edited by a particular person or organization. This, of course, assumes that the metadata actually includes such information. Even without such metadata, it is possible to build systems that allow retrieval via the musical content of documents, such as searching for musical phrases or even harmonic progressions.18As hinted above, the interpretations encoded in an MEI document might be generated not by a human but by a software system that embeds the results of its processing within the document. For example, an optical music recognition (OMR) system may produce logical-domain notation data (which may contain errors as a result of poor image quality) but also complement it with details of the actual locations in the source image of each recognized note, rest, bar line, or other kind of marking. This may be used by a further system that overlays a rendering of the recognized notation on the original image, or by an application that allows correction of recognition errors.19MEI encoded scores are well placed to take advantage of the web. One of the underlying concepts of the web is hypermedia—documents that mix multiple types of media and allow readers to interact with them in meaningful ways. As mentioned above, MEI provides facilities for marking up text-critical and editorial information. This information, combined with hypermedia presentation methods, can be used to publish dynamic critical editions of music.20 For example, the user may be able to select between multiple readings of a particular passage, or show or hide editorial dynamic markings, effectively customizing an edition from all the information available in the source documents. All research on music using computers requires it to be encoded in machine-readable form. In the past the majority of such projects were undertaken by individual researchers working more or less in isolation, without any \"best practice\" standard to turn to, so it is not surprising that many different historical music encoding schemes exist.21 Since they are generally quite specific to a particular use-case, most of these tend to be quite narrow in their scope. For example, the Plaine & Easie code that was developed for use in the RISM catalog only attempts to capture monophonic incipits,22 the SCORE language was designed for music and a more recent format and a to interchange of notation between as its In each of these of the information that potentially be captured from a musical source is of the current musicological work using MEI is performed by to with the low-level detail of XML which is not for the the fact that most of the markup used in MEI is designed to be as TEI has over the a community of who technical and to produce digital editions to the most scholarly so an equivalent group of is to largely the Freischütz Digital and Werkstatt projects mentioned This is at this of MEI's the standard is and these projects are effectively as But for a of software tools that can be used by music and will be One fact that has to be is that the development of sophisticated tools to the process of encoding musical documents in the variety and to the level of detail that musicologists is never to be a For this most of the software that can musicologists who to work with MEI from research groups in which with in to a with suitable and in As as this kind of work is as research within the two at all something that can be for such development will but is for funding from One to this is in the of online the appearance and of a needs to be able to from one kind of to another from a or to a placed on a music or according to user in this field is who the MEI format on the that it content over allowing music to be with without for is need to rests, systems, or even is represented on its function and not its This of the fundamental of MEI encoding here the separation of the logical and visual is to about in music publishing in and in and will to new for had the of a up from grant funding by the and and which the MEI community to build on the established by Perry and to produce some But it continues to on the and of its growing community, which includes a number of with the right mix of technical and musical is available for specialist encoding and all of it is to and is in the form of software libraries without user but by or web developers to provide MEI facilities for specific whose should be is a developed by at University and for the music notation editor that has use in This to MEI a is that can which are used by a large number of music of various with user include an editor with the of variant from software the of This is being developed in with the Sarti opera project mentioned above, to the of source in opera of a single is represented in the of Carl published online in time for the by the for Music at the Library in In this as well as information about sources of the music, early documents, and the for each music that are being to the format of the RISM online In order to the metadata a work the developed a called which was used to enter the MEI data for the online This works within a standard web and is to be for many other such While at present the music in the catalog are provided as separate they could, of course, be encoded within In order to encoded music on a is one of the most of which is developed at the RISM by the of the mensural notation optical recognition in historical printed music notation, it is not surprising to that in its include support for mensural notation and tablatures, among other as musicology has in the past one might of various as they and sound one of them developed by in of its in other we are now with the of a technology that can discipline but that that to The research community is that and MEI now many significant research projects that are in of musicology and software from which we will all musical scholars are used to music examples or complete editions with music By their are with the further of into MEI they can be and in ways we have not In most of who will benefit from MEI in the will never need to a XML in is not to be by the as very few of users know what an or how it from other musicologists will be using MEI in a of may be some musicologists who would the discipline has quite for the best part of two using that the use of a or But for the of for most is that tools are to enable new modes of that will produce into historical this will to to some of the or one to its a of the is an open But it is certain that musicologists need to be well to the of the and MEI provides an component of the they will be",
+			"abstract_source": "openalex",
+			"keywords": [
+				"mei",
+				"music encoding",
+				"digital musicology",
+				"review"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "CL2018a",
 			"type": "misc",
 			"title": "Supplemental Materials to Bayesian Methods for Data Analysis, 3rd Edition",
@@ -12639,6 +12673,31 @@
 			"keywords_source": "openalex",
 			"source": "datacite",
 			"retrieved": "2026-12-09",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "CM2001a",
+			"type": "techreport",
+			"title": "RELAX NG Specification",
+			"authors": [
+				"Clark, James",
+				"Murata, Makoto"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2001,
+			"publisher": "Organization for the Advancement of Structured Information Standards (OASIS)",
+			"institution": "OASIS Committee Specification, 3 December 2001",
+			"url": "https://relaxng.org/spec-20011203.html",
+			"keywords": [
+				"relax ng",
+				"xml schema",
+				"validation"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
 			"checked": false,
 			"open_access": true
 		},
@@ -30166,6 +30225,39 @@
 			"open_access": false
 		},
 		{
+			"key": "HRF2011a",
+			"type": "inproceedings",
+			"title": "The Music Encoding Initiative as a Document-Encoding Framework",
+			"authors": [
+				"Hankinson, Andrew",
+				"Roland, Perry",
+				"Fujinaga, Ichiro"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2011,
+			"booktitle": "Proceedings of the 12th International Society for Music Information Retrieval Conference (ISMIR 2011)",
+			"address": "Miami",
+			"pages": "293-298",
+			"doi": "10.5281/zenodo.1417608",
+			"openalex": "W2294330161",
+			"url": "https://doi.org/10.5281/zenodo.1417608",
+			"oa_url": "https://zenodo.org/record/1417609/files/HankinsonRF11.pdf",
+			"abstract": "Recent changes in the Music Encoding Initiative (MEI) have transformed it into an extensible platform from which new notation encoding schemes can be produced. This paper introduces MEI as a document-encoding framework, and illustrates how it can be extended to encode new types of notation, eliminating the need for creating specialized and potentially incompatible notation encoding standards.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"mei",
+				"music encoding",
+				"music notation",
+				"document encoding"
+			],
+			"keywords_source": "manual",
+			"source": "openalex",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true
+		},
+		{
 			"key": "HRSTH...2017a",
 			"type": "inproceedings",
 			"title": "Bringing the Web up to Speed with WebAssembly",
@@ -44485,6 +44577,31 @@
 			"open_access": true
 		},
 		{
+			"key": "MEI2025a",
+			"type": "misc",
+			"title": "Music Encoding Initiative Guidelines, Version 5.1",
+			"authors": [
+				"Music Encoding Initiative"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2025,
+			"publisher": "Music Encoding Initiative",
+			"url": "https://music-encoding.org/guidelines/v5/content/",
+			"keywords": [
+				"mei",
+				"music encoding",
+				"music notation",
+				"xml"
+			],
+			"keywords_source": "manual",
+			"source": "manual",
+			"retrieved": "2026-12-19",
+			"checked": false,
+			"open_access": true,
+			"note": "Released 22 January 2025, with the MEI 5.1 schemas"
+		},
+		{
 			"key": "MEJ2020a",
 			"type": "article",
 			"title": "A comprehensive system of definitions of land surface (topographic) curvatures, with implications for their application in geoscience modelling and prediction",
@@ -55894,6 +56011,42 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-19",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "RHP2014a",
+			"type": "article",
+			"title": "Early music and the Music Encoding Initiative",
+			"authors": [
+				"Roland, Perry",
+				"Hankinson, Andrew",
+				"Pugin, Laurent"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"journal": "Early Music",
+			"volume": "42",
+			"number": "4",
+			"pages": "605-611",
+			"issn": "0306-1078",
+			"doi": "10.1093/em/cau098",
+			"openalex": "W2137505834",
+			"url": "https://doi.org/10.1093/em/cau098",
+			"oa_url": "https://boris.unibe.ch/153548/",
+			"abstract": "The Music Encoding Initiative (MEI) is a collaborative, open-source project focused on building a comprehensive framework for the creation of electronic formats that support encoding of symbolic music notation and other associated data and metadata. The MEI community strives to create scholarly standards for digital musical analysis, criticism and editorial work similar to those available for textual material. The community includes practitioners from a diverse range of related disciplines including musicology, music theory, music librarianship and music technology, each contributing to ongoing discussions and tools for building digital critical music editions. This article provides an introduction to music encoding and MEI in the context of early music.",
+			"abstract_source": "openalex",
+			"keywords": [
+				"mei",
+				"early music",
+				"mensural notation",
+				"neumes",
+				"music encoding"
+			],
+			"keywords_source": "manual",
+			"source": "crossref",
+			"retrieved": "2026-12-19",
 			"checked": false,
 			"open_access": true
 		},
@@ -76142,6 +76295,18 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "CL2016a",
+			"count": 20,
+			"source": "crossref",
+			"date": "2026-12-19"
+		},
+		{
+			"key": "CL2016a",
+			"count": 35,
+			"source": "openalex",
+			"date": "2026-12-19"
+		},
+		{
 			"key": "CL2022a",
 			"count": 39,
 			"source": "crossref",
@@ -80028,6 +80193,12 @@
 			"count": 719,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "HRF2011a",
+			"count": 121,
+			"source": "openalex",
+			"date": "2026-12-19"
 		},
 		{
 			"key": "HRSTH...2017a",
@@ -85752,6 +85923,18 @@
 			"count": 80902,
 			"source": "openalex",
 			"date": "2026-11-23"
+		},
+		{
+			"key": "RHP2014a",
+			"count": 7,
+			"source": "crossref",
+			"date": "2026-12-19"
+		},
+		{
+			"key": "RHP2014a",
+			"count": 26,
+			"source": "openalex",
+			"date": "2026-12-19"
 		},
 		{
 			"key": "RHSPP...2024a",
@@ -92328,6 +92511,26 @@
 			"keys": [
 				"FP2009a",
 				"Tet2007a"
+			]
+		},
+		{
+			"id": "mei",
+			"title": "MEI Files",
+			"description": "Read · Write · Check Schema",
+			"commands": [
+				"chiara.explore.conn.mei"
+			],
+			"keys": [
+				"RM2026a",
+				"Ste2026a",
+				"Sat2026a",
+				"Qui2023c",
+				"HRF2011a",
+				"RHP2014a",
+				"CL2016a",
+				"RM2019a",
+				"MEI2025a",
+				"CM2001a"
 			]
 		},
 		{

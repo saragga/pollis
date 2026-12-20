@@ -47,8 +47,9 @@ import { openPdfInViewer } from '../../../common/pdfViewer.js';
 // registration, and those of the Julia packages on this computer, read without an Internet
 // connection: installed (~/.julia/packages/NAME/SLUG/vignette/Vignette.toml, which Package and Publish
 // (media/methods/package.jl) writes into every package with a vignette) or developed (~/.julia/dev/NAME/vignette).
-// A package on this computer shows its own vignette, in place of the registry's. A package carries
-// its vignette's LaTeX sources, not a PDF: Pollis compiles the vignette with PollisTeX the first time it is opened
+// A package on this computer shows its own vignette, in place of the registry's. A package may have further documents,
+// a companion beside its vignette, say, in `documents` of its table, each a row of the list and a PDF of its own.
+// A package carries its vignette's LaTeX sources, not a PDF: Pollis compiles the vignette with PollisTeX the first time it is opened
 // (the Julia extension's command language-julia.pollisCompileVignette, scripts/terminalserver/compile_vignette.jl),
 // from the installed package's vignette/ folder, or from the package's repository on GitHub for one in the registry,
 // into ~/.pollis/documents/vignettes/NAME-VERSION.pdf, and opens it in the integrated browser; a package developed
@@ -91,7 +92,7 @@ export interface IVignette {
 
 type VignettesMessage =
 	| { readonly command: 'ready' | 'refresh' }
-	| { readonly command: 'open'; readonly package: string; readonly installed: boolean }
+	| { readonly command: 'open'; readonly package: string; readonly source: string; readonly installed: boolean }
 	| { readonly command: 'link'; readonly url: string }
 	| { readonly command: 'rows'; readonly rows: number };
 
@@ -109,6 +110,16 @@ function authorYear(citation: string): string {
 		const names = surnames.length > 1 ? `${surnames.slice(0, -1).join(', ')} and ${surnames[surnames.length - 1]}` : surnames[0];
 		return `${names} (${work.groups?.year})`;
 	}).join('; ');
+}
+
+/**
+ * The vignettes of a table of a Vignettes.toml or of a Vignette.toml: its own, then those of its `documents`, further
+ * documents of the package (a companion beside its vignette, say), each with its own title, description and source,
+ * and the table's other values. The PDFs as written in them.
+ */
+function vignettes(name: string, table: TomlValue): IVignette[] {
+	const documents = Array.isArray(table['documents']) ? (table['documents'] as unknown[]).filter(isTable) : [];
+	return [vignette(name, table), ...documents.map(document => vignette(name, { ...table, pdf: '', ...document }))];
 }
 
 /** A vignette from a table of a Vignettes.toml; the PDF as written in it. */
@@ -145,32 +156,34 @@ function byTitle(a: IVignette, b: IVignette): number {
 function parseRegistryVignettes(content: string): IVignette[] {
 	return Object.entries(parseToml(content))
 		.filter((entry): entry is [string, TomlValue] => isTable(entry[1]))
-		.map(([name, table]) => vignette(name, table))
+		.flatMap(([name, table]) => vignettes(name, table))
 		.filter(entry => entry.title && entry.repository.startsWith('https://github.com/') && (entry.source || entry.pdf.startsWith('https://github.com/')))
 		.sort(byTitle);
 }
 
 /**
- * The vignette of the package in `root`, when its vignette/Vignette.toml names its source beside it, or a PDF. A
+ * The vignettes of the package in `root`, those of its vignette/Vignette.toml whose source is beside it, or a PDF. A
  * Vignette.toml whose `package` is not the name in the package's Project.toml, a file copied from another package, is
  * left out.
  */
-async function packageVignette(fileService: IFileService, root: URI): Promise<IVignette | undefined> {
+async function packageVignettes(fileService: IFileService, root: URI): Promise<IVignette[]> {
 	try {
 		const table = parseToml((await fileService.readFile(joinPath(root, 'vignette', 'Vignette.toml'))).value.toString());
 		const name = await projectName(fileService, root);
-		const entry = vignette(name, table);
 		const folder = joinPath(root, 'vignette');
-		if (!entry.title || !name || entry.package !== name) {
-			return undefined;
-		}
-		if (entry.source && await fileService.exists(joinPath(folder, entry.source))) {
-			return { ...entry, folder: folder.toString(), pdf: '' };
-		}
-		const pdf = joinPath(folder, entry.pdf);
-		return entry.pdf && !entry.pdf.includes('/') && await fileService.exists(pdf) ? { ...entry, pdf: pdf.toString() } : undefined;
+		const found = await Promise.all(vignettes(name, table).map(async entry => {
+			if (!entry.title || !name || entry.package !== name) {
+				return undefined;
+			}
+			if (entry.source && await fileService.exists(joinPath(folder, entry.source))) {
+				return { ...entry, folder: folder.toString(), pdf: '' };
+			}
+			const pdf = joinPath(folder, entry.pdf);
+			return entry.pdf && !entry.pdf.includes('/') && await fileService.exists(pdf) ? { ...entry, pdf: pdf.toString() } : undefined;
+		}));
+		return found.filter((entry): entry is IVignette => !!entry);
 	} catch {
-		return undefined;
+		return [];
 	}
 }
 
@@ -181,19 +194,18 @@ async function packageVignette(fileService: IFileService, root: URI): Promise<IV
  */
 export async function installedVignettes(fileService: IFileService, pathService: IPathService): Promise<IVignette[]> {
 	const julia = joinPath(pathService.userHome({ preferLocal: true }), '.julia');
-	const developed = (await Promise.all((await subfolders(fileService, joinPath(julia, 'dev'))).map(root => packageVignette(fileService, root))))
-		.filter((entry): entry is IVignette => !!entry);
+	const developed = (await Promise.all((await subfolders(fileService, joinPath(julia, 'dev'))).map(root => packageVignettes(fileService, root)))).flat();
 	const used = await packagesInUse(fileService, julia);
 	const installed = await Promise.all((await subfolders(fileService, joinPath(julia, 'packages'))).map(async folder => {
 		const versions = await subfolders(fileService, folder);
 		const inUse = used ? (await Promise.all(versions.map(async version => used.has(`${basename(folder)}@${await projectVersion(fileService, version)}`) ? version : undefined)))
 			.filter((version): version is URI => !!version) : versions;
-		const entries = await Promise.all(inUse.map(version => packageVignette(fileService, version)));
-		return entries.filter((entry): entry is IVignette => !!entry).sort((a, b) => compareVersions(b.version, a.version))[0];
+		const entries = await Promise.all(inUse.map(version => packageVignettes(fileService, version)));
+		return entries.filter(found => found.length).sort((a, b) => compareVersions(b[0].version, a[0].version))[0] ?? [];
 	}));
 	return [
 		...developed,
-		...installed.filter((entry): entry is IVignette => !!entry && !developed.some(other => other.package === entry.package)),
+		...installed.flat().filter(entry => !developed.some(other => other.package === entry.package)),
 	].sort(byTitle);
 }
 
@@ -218,9 +230,15 @@ export async function registryVignettes(requestService: IRequestService, configu
 	}
 }
 
-/** Where a vignette compiled from its sources goes: ~/.pollis/documents/vignettes/NAME-VERSION.pdf. */
+/** A vignette's name among the documents of its package: the package's, NAME, or NAME-FILE for one whose main file, FILE.tex, is not NAME.tex. */
+export function vignetteName(entry: IVignette): string {
+	const file = entry.source.replace(/\.tex$/, '');
+	return !file || file === entry.package ? entry.package : `${entry.package}-${file}`;
+}
+
+/** Where a vignette compiled from its sources goes: ~/.pollis/documents/vignettes/NAME-VERSION.pdf, or NAME-FILE-VERSION.pdf (vignetteName). */
 export function vignettePdf(userHome: URI, entry: IVignette): URI {
-	return joinPath(userHome, '.pollis', 'documents', 'vignettes', `${entry.package}-${entry.version || 'latest'}.pdf`);
+	return joinPath(userHome, '.pollis', 'documents', 'vignettes', `${vignetteName(entry)}-${entry.version || 'latest'}.pdf`);
 }
 
 /** What the Julia extension compiles a vignette from: its vignette/ folder on this computer, else its repository on GitHub, and its main file. */
@@ -357,7 +375,7 @@ async function openVignettesPage(accessor: ServicesAccessor, kind: VignettesKind
 			sendInstalled();
 			sendRegistry();
 		} else if (message.command === 'open') {
-			const entry = (message.installed ? installed : registry).find(entry => entry.package === message.package);
+			const entry = (message.installed ? installed : registry).find(entry => entry.package === message.package && entry.source === message.source);
 			if (entry) {
 				openVignette(entry);
 			}
@@ -521,7 +539,7 @@ ${sortHeadingsCss}
 		const row = element('tr');
 		const name = cell(row, 'name');
 		const title = element('div', 'title', vignette.title);
-		title.addEventListener('click', () => vscode.postMessage({ command: 'open', package: vignette.package, installed: vignette.installed }));
+		title.addEventListener('click', () => vscode.postMessage({ command: 'open', package: vignette.package, source: vignette.source, installed: vignette.installed }));
 		name.appendChild(title);
 		if (vignette.method && vignette.method !== vignette.title) {
 			name.appendChild(element('p', 'description', vignette.method));

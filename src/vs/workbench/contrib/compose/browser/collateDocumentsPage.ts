@@ -35,7 +35,7 @@ import { IToolboxPanelsService } from '../common/toolboxPanels.js';
 import { toolboxDocumentPdf } from './toolboxDocumentsPage.js';
 import { userDocumentPdfOf } from './userDocumentsPage.js';
 import { bookLatex, chapterLatex, fileStem, IBookChapter, latexText, LatexChapter } from '../common/collateLatex.js';
-import { installedVignettes, isVignetteCompiled, IVignette, registryVignettes, vignettePdf, vignetteSources } from './vignettesPage.js';
+import { installedVignettes, isVignetteCompiled, IVignette, registryVignettes, vignetteName, vignettePdf, vignetteSources } from './vignettesPage.js';
 
 // Help > Documentation > Collate Documents...: joins documents of Help > Documentation into one PDF, in the order the
 // user gives them: the Tours, the Guides and the Drill-downs (~/.pollis/documents, compiled when the Julia REPL starts,
@@ -254,7 +254,7 @@ async function openCollateDocumentsPage(accessor: ServicesAccessor): Promise<voi
 			const local = entry.pdf.startsWith('file:') ? URI.parse(entry.pdf) : undefined;
 			const ready = async () => local ?? (await fileService.exists(downloaded) ? downloaded : undefined);
 			return {
-				key: `package:${entry.package}`, category: 'packageVignettes', title: entry.title, from, ready, hasSources: false,
+				key: `package:${vignetteName(entry)}`, category: 'packageVignettes', title: entry.title, from, ready, hasSources: false,
 				make: async () => {
 					if (local) {
 						return { pdf: local };
@@ -274,7 +274,7 @@ async function openCollateDocumentsPage(accessor: ServicesAccessor): Promise<voi
 		}
 		const pdf = vignettePdf(userHome, entry);
 		return {
-			key: `package:${entry.package}`, category: 'packageVignettes', title: entry.title, from, hasSources: true,
+			key: `package:${vignetteName(entry)}`, category: 'packageVignettes', title: entry.title, from, hasSources: true,
 			ready: async () => await isVignetteCompiled(fileService, entry, pdf) ? pdf : undefined,
 			make: () => {
 				const sources = vignetteSources(entry);
