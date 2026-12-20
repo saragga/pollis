@@ -81,6 +81,12 @@
         "icon": "$(target)"
       },
       {
+        "command": "pollis.latex.characterFoundry",
+        "title": "%command.characterFoundry%",
+        "category": "LaTeX",
+        "icon": "$(symbol-key)"
+      },
+      {
         "command": "pollis.latex.refreshStructure",
         "title": "%command.refreshStructure%",
         "category": "LaTeX",
@@ -105,6 +111,10 @@
         },
         {
           "command": "pollis.latex.synctexFromCursor",
+          "when": "editorLangId == latex"
+        },
+        {
+          "command": "pollis.latex.characterFoundry",
           "when": "editorLangId == latex"
         },
         {

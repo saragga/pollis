@@ -79,6 +79,11 @@ details.section > summary {
 	white-space: nowrap;
 }
 
+.tile.foundry {
+	color: var(--vscode-descriptionForeground);
+	border-style: dashed;
+}
+
 .tile:hover {
 	background: var(--vscode-list-hoverBackground);
 }

@@ -13,9 +13,10 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { characterFoundry } from './characterFoundry';
 import { newDocument } from './newDocument';
 import { documentStructure, IStructureEntry, rootFile, StructureKind } from './structure';
-import { SYMBOLS_VIEW_ID, SymbolsViewProvider } from './symbolsView';
+import { focusedLatexEditor, SYMBOLS_VIEW_ID, SymbolsViewProvider } from './symbolsView';
 import { IPdfPlace, lineAndColumn, synctexFileOf, toPdf, toSource } from './synctex';
 
 /** Pollis' Compile LaTeX (compose/browser/reports.ts), which saves a .tex file and compiles it with PollisTeX. */
@@ -98,7 +99,11 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 		sync.iconPath = new vscode.ThemeIcon('target');
 		sync.tooltip = vscode.l10n.t("Show in the PDF the place of the line of the cursor. A Cmd or Ctrl click in the PDF goes back to its line in the source.");
 		sync.command = { command: 'pollis.latex.synctexFromCursor', title: vscode.l10n.t("SyncTeX from Cursor") };
-		return [create, build, view, sync];
+		const foundry = new vscode.TreeItem(vscode.l10n.t("Character Foundry..."));
+		foundry.iconPath = new vscode.ThemeIcon('symbol-key');
+		foundry.tooltip = vscode.l10n.t("Set a character the document's font lacks, given as itself or by its Unicode code point, in a font of Tectonic that draws it");
+		foundry.command = { command: 'pollis.latex.characterFoundry', title: vscode.l10n.t("Character Foundry...") };
+		return [create, build, view, sync, foundry];
 	}
 }
 
@@ -233,7 +238,14 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.commands', new CommandsProvider()));
 	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.structure', structure));
 	context.subscriptions.push(vscode.languages.registerDocumentSymbolProvider({ language: 'latex', scheme: 'file' }, new LatexSymbolProvider()));
-	context.subscriptions.push(vscode.window.registerWebviewViewProvider(SYMBOLS_VIEW_ID, new SymbolsViewProvider(context.extensionUri)));
+	const symbols = new SymbolsViewProvider(context.extensionUri);
+	context.subscriptions.push(vscode.window.registerWebviewViewProvider(SYMBOLS_VIEW_ID, symbols));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.characterFoundry', async () => {
+		const target = await focusedLatexEditor();
+		if (target && await characterFoundry(target.editor, target.root)) {
+			symbols.refresh();
+		}
+	}));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.newDocument', () => newDocument()));
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.synctexFromCursor', () => synctexFromCursor()));
@@ -278,18 +290,22 @@ export function activate(context: vscode.ExtensionContext): void {
 		editor.revealRange(new vscode.Range(position, position), vscode.TextEditorRevealType.AtTop);
 	}));
 
-	// The structure follows the active editor and its edits, a moment after typing stops
+	// The structure and My Characters follow the active editor and its edits, a moment after typing stops
+	const refresh = () => {
+		structure.refresh();
+		symbols.refresh();
+	};
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const later = () => {
 		if (timer) {
 			clearTimeout(timer);
 		}
-		timer = setTimeout(() => structure.refresh(), 500);
+		timer = setTimeout(refresh, 500);
 	};
 	context.subscriptions.push({ dispose: () => timer && clearTimeout(timer) });
 	context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(editor => {
 		if (editor?.document.languageId === 'latex') {
-			structure.refresh();
+			refresh();
 		}
 	}));
 	context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(event => {
@@ -299,7 +315,7 @@ export function activate(context: vscode.ExtensionContext): void {
 	}));
 	context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(document => {
 		if (document.languageId === 'latex') {
-			structure.refresh();
+			refresh();
 		}
 	}));
 	structure.refresh();

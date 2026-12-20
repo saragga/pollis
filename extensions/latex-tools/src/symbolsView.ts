@@ -9,17 +9,25 @@
 
 import * as crypto from 'node:crypto';
 import * as vscode from 'vscode';
-import { insertSymbol } from './insert';
+import { codePointName, myCharacters } from './characterFoundry';
+import { insertSymbol, rootTextOf } from './insert';
 import { rootFile } from './structure';
-import { ISymbolGroup, symbolGroups } from './symbols';
+import { ISymbolGroup, ISymbolSection, symbolGroups } from './symbols';
 
 /** The id of the view, as package.json declares it. */
 export const SYMBOLS_VIEW_ID = 'pollis.latex.symbols';
 
+/** The Character Foundry's command, which the first tile of My Characters runs. */
+const CHARACTER_FOUNDRY_COMMAND = 'pollis.latex.characterFoundry';
+
+/** The section of My Characters. */
+const MY_CHARACTERS = 'mine.characters';
+
 /** What the view's script sends. */
 type SymbolsMessage =
 	| { readonly command: 'ready' }
-	| { readonly command: 'insert'; readonly section: string; readonly index: number };
+	| { readonly command: 'insert'; readonly section: string; readonly index: number }
+	| { readonly command: 'foundry' };
 
 /** A symbol as the view's script draws it. */
 interface ITile {
@@ -48,9 +56,30 @@ function targetEditor(): vscode.TextEditor | undefined {
 	return vscode.window.visibleTextEditors.find(editor => editor.document.languageId === 'latex');
 }
 
+/** The root file of the document of `editor`; the editor's own name for a document not saved yet. */
+function rootOf(editor: vscode.TextEditor): string {
+	const file = editor.document.uri.fsPath;
+	return editor.document.uri.scheme === 'file' ? rootFile(file, editor.document.getText()) : file;
+}
+
+/**
+ * The LaTeX editor the Symbols view and the Character Foundry work in, given the focus, with the root file of its
+ * document; undefined, with a message, when no LaTeX file is open.
+ */
+export async function focusedLatexEditor(): Promise<{ editor: vscode.TextEditor; root: string } | undefined> {
+	const target = targetEditor();
+	if (!target) {
+		void vscode.window.showInformationMessage(vscode.l10n.t("Open a LaTeX file (.tex) to put symbols in it."));
+		return undefined;
+	}
+	const editor = await vscode.window.showTextDocument(target.document, { viewColumn: target.viewColumn, preserveFocus: false });
+	return { editor, root: rootOf(editor) };
+}
+
 /** The Symbols view. */
 export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 	private groups: ISymbolGroup[] | undefined;
+	private view: vscode.WebviewView | undefined;
 
 	constructor(private readonly extensionUri: vscode.Uri) { }
 
@@ -58,19 +87,47 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		const media = vscode.Uri.joinPath(this.extensionUri, 'media');
 		view.webview.options = { enableScripts: true, localResourceRoots: [media] };
 		view.webview.html = this.html(view.webview, media);
+		this.view = view;
 		const listener = view.webview.onDidReceiveMessage((message: SymbolsMessage) => {
 			if (message.command === 'ready') {
-				void view.webview.postMessage({ command: 'groups', groups: this.tiles() });
+				this.refresh();
 			} else if (message.command === 'insert') {
 				void this.insert(message.section, message.index);
+			} else if (message.command === 'foundry') {
+				void vscode.commands.executeCommand(CHARACTER_FOUNDRY_COMMAND);
 			}
 		});
-		view.onDidDispose(() => listener.dispose());
+		view.onDidDispose(() => {
+			listener.dispose();
+			this.view = undefined;
+		});
 	}
 
+	/** Draws the groups again, with the My Characters of the document open now. */
+	refresh(): void {
+		void this.view?.webview.postMessage({ command: 'groups', groups: this.tiles() });
+	}
+
+	/** The section of My Characters: the characters the document's preamble sets in fonts of their own. */
+	private myCharacters(): ISymbolSection {
+		const editor = targetEditor();
+		const characters = editor ? myCharacters(rootTextOf(editor, rootOf(editor))) : [];
+		return {
+			id: MY_CHARACTERS,
+			title: vscode.l10n.t("This Document"),
+			font: 'text',
+			symbols: characters.map(c => ({
+				glyph: c.character,
+				insert: c.character,
+				name: c.family ? `${codePointName(c.code)}, ${c.family}` : codePointName(c.code),
+			})),
+		};
+	}
+
+	/** Every group: My Characters, then those of symbols.ts. */
 	private symbolGroups(): ISymbolGroup[] {
 		this.groups ??= symbolGroups();
-		return this.groups;
+		return [{ id: 'mine', title: vscode.l10n.t("My Characters"), sections: [this.myCharacters()] }, ...this.groups];
 	}
 
 	/** The groups as the view's script draws them. */
@@ -83,6 +140,7 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 				title: section.title,
 				font: section.font,
 				packages: section.packages ?? [],
+				foundry: section.id === MY_CHARACTERS,
 				symbols: section.symbols.map((symbol): ITile => ({
 					glyph: symbol.glyph,
 					name: symbol.name,
@@ -99,15 +157,10 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		if (!section || !symbol) {
 			return;
 		}
-		const target = targetEditor();
-		if (!target) {
-			void vscode.window.showInformationMessage(vscode.l10n.t("Open a LaTeX file (.tex) to put symbols in it."));
-			return;
+		const target = await focusedLatexEditor();
+		if (target) {
+			await insertSymbol(target.editor, target.root, section, symbol);
 		}
-		const editor = await vscode.window.showTextDocument(target.document, { viewColumn: target.viewColumn, preserveFocus: false });
-		const file = editor.document.uri.fsPath;
-		const root = editor.document.uri.scheme === 'file' ? rootFile(file, editor.document.getText()) : file;
-		await insertSymbol(editor, root, section, symbol);
 	}
 
 	private html(webview: vscode.Webview, media: vscode.Uri): string {
@@ -118,6 +171,7 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 			search: vscode.l10n.t("Search Symbols"),
 			none: vscode.l10n.t("No symbol matches."),
 			needs: vscode.l10n.t("Needs {0}"),
+			foundry: vscode.l10n.t("Character Foundry: a character the document's font lacks, set in a font that draws it"),
 		};
 		const csp = `default-src 'none'; font-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';`;
 		return `<!DOCTYPE html>

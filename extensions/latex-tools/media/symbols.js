@@ -44,7 +44,7 @@
 		return element;
 	};
 
-	/** @param {{ id: string; title: string; sections: { id: string; title: string; font: string; packages: string[]; symbols: { glyph: string; name: string; command: string }[] }[] }[]} groups */
+	/** @param {{ id: string; title: string; sections: { id: string; title: string; font: string; packages: string[]; foundry?: boolean; symbols: { glyph: string; name: string; command: string }[] }[] }[]} groups */
 	const draw = groups => {
 		container.textContent = '';
 		for (const group of groups) {
@@ -54,6 +54,17 @@
 				const tiles = document.createElement('div');
 				tiles.className = 'tiles';
 				const needs = section.packages.length ? TEXT.needs.replace('{0}', section.packages.join(', ')) : '';
+				if (section.foundry) {
+					// The first tile of My Characters opens the Character Foundry
+					const tile = document.createElement('button');
+					tile.className = 'tile foundry';
+					tile.textContent = '+';
+					tile.title = TEXT.foundry;
+					tile.setAttribute('aria-label', TEXT.foundry);
+					tile.dataset.search = TEXT.foundry.toLowerCase();
+					tile.addEventListener('click', () => vscode.postMessage({ command: 'foundry' }));
+					tiles.appendChild(tile);
+				}
 				section.symbols.forEach((symbol, index) => {
 					const tile = document.createElement('button');
 					tile.className = `tile font-${section.font}`;
