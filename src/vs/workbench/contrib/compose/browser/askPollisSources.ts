@@ -14,7 +14,8 @@ import { CommandsRegistry, ICommandService } from '../../../../platform/commands
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { IRequestService } from '../../../../platform/request/common/request.js';
+import { asJson, IRequestService, isSuccess } from '../../../../platform/request/common/request.js';
+import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { POLLIS_DOCUMENTS } from '../../../browser/actions/helpActions.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
@@ -23,9 +24,12 @@ import { IPathService } from '../../../services/path/common/pathService.js';
 import { customCopyOverlayUri, resolveCustomCopy } from '../../model/browser/common/customCopyFileSystem.js';
 import { IReference, ReferenceLibrary, referenceVenue } from '../../model/browser/common/referenceLibrary.js';
 import { panelKeyPoints, parseToml, tomlToPanelData } from '../../model/browser/common/tomlPanelData.js';
+import { API_PROVIDERS, ProviderRequests } from '../../model/browser/common/apiProviders.js';
 import { IPollisMenuNode, IPollisViewsService } from '../../pollisViews/common/pollisViews.js';
 import { ASK_ARTICLES } from '../common/askPollis.js';
 import { IToolboxPanelsService } from '../common/toolboxPanels.js';
+import { bracedFrom } from './latexSource.js';
+import { invertedText, IOpenAlexWork } from './literatureRadarPage.js';
 import { PANEL_WIKIS } from './panelWikis.data.js';
 import { toolboxDocumentPdf } from './toolboxDocumentsPage.js';
 import { installedVignettes, isVignetteCompiled, IVignette, registryVignettes, vignettePdf, vignetteSources } from './vignettesPage.js';
@@ -37,8 +41,11 @@ import { installedVignettes, isVignetteCompiled, IVignette, registryVignettes, v
 // and the Julia extension compiles it before the index is made. So does a Toolbox Vignette not compiled yet. When the
 // registry cannot be read, its vignettes are those it listed last. The Key Points of each panel, built in or of a
 // toolbox, are written to a file of their own in ~/.pollis/documents/key-points/, read as one of the panel's wikis.
-// The works of PollisReferences that have an abstract, the works the panels cite, are written each to a file of its
-// own in ~/.pollis/documents/articles/, named after its key, its reference and its abstract: the collection Articles.
+// The works of PollisReferences, the library the panels and the drill-downs cite from, that have an abstract are written
+// each to a file of its own in ~/.pollis/documents/articles/, named after its key, its reference and its abstract: the
+// collection Articles. So are the works the Companions and the vignettes cite, which keep their own References
+// (\nmref): read from the copy of the sources beside each compiled PDF, NAME.source/, by DOI, with the abstracts OpenAlex
+// has of them, asked once and kept in ~/.pollis/documents/cited-abstracts.json; a work of PollisReferences is written once.
 
 export const ASK_POLLIS_SOURCES_COMMAND_ID = 'pollis.askPollis.sources';
 
@@ -90,6 +97,7 @@ async function askPollisSources(accessor: ServicesAccessor): Promise<IAskPollisS
 	const requestService = accessor.get(IRequestService);
 	const configurationService = accessor.get(IConfigurationService);
 	const storageService = accessor.get(IStorageService);
+	const secretStorageService = accessor.get(ISecretStorageService);
 
 	const userHome = pathService.userHome({ preferLocal: true });
 	const paths = menuPaths(pollisViewsService.getMenuTree());
@@ -184,11 +192,6 @@ async function askPollisSources(accessor: ServicesAccessor): Promise<IAskPollisS
 			// Not written: the other works are indexed without it
 		}
 	}
-	for (const file of await resolveChildren(fileService, articlesFolder)) {
-		if (!file.isDirectory && !articles.has(file.resource.path)) {
-			await fileService.del(file.resource).catch(() => undefined);
-		}
-	}
 
 	// The vignettes of the packages on this computer, then those of the registry for the other packages
 	const installed = await installedVignettes(fileService, pathService);
@@ -215,7 +218,154 @@ async function askPollisSources(accessor: ServicesAccessor): Promise<IAskPollisS
 			sources.push({ kind: 'vignette', title, file: URI.parse(entry.pdf).fsPath, menu: '', toolbox: '' });
 		}
 	}
+
+	// The works the Companions and the vignettes cite, from the sources of those compiled, but those in Articles already
+	const known = new Set(references.filter(reference => reference.doi && articleText(reference)).map(reference => reference.doi!.toLowerCase()));
+	const cited = new Map<string, ICitedWork>();
+	for (const source of sources) {
+		if ((source.kind === 'document' || source.kind === 'vignette') && source.file.endsWith('.pdf')) {
+			for (const work of await citedWorks(fileService, URI.file(`${source.file.slice(0, -'.pdf'.length)}.source`))) {
+				if (!known.has(work.doi) && !cited.has(work.doi)) {
+					cited.set(work.doi, work);
+				}
+			}
+		}
+	}
+	const providers = new ProviderRequests(requestService, secretStorageService, CITED_CALL_SITE);
+	const abstracts = await citedAbstracts(fileService, providers, joinPath(userHome, '.pollis', 'documents', 'cited-abstracts.json'), [...cited.keys()]);
+	for (const work of cited.values()) {
+		const abstract = abstracts.get(work.doi);
+		if (!abstract) {
+			continue;
+		}
+		const file = joinPath(articlesFolder, `cited-${work.doi.replace(/[^a-z0-9.-]+/g, '_')}.md`);
+		const text = `${work.reference}\n\n${abstract}\n`;
+		try {
+			if (await readText(fileService, file) !== text) {
+				await fileService.writeFile(file, VSBuffer.fromString(text));
+			}
+			articles.add(file.path);
+			sources.push({ kind: 'article', title: work.title, file: file.fsPath, menu: '', toolbox: '', collection: ASK_ARTICLES });
+		} catch {
+			// Not written: the other works are indexed without it
+		}
+	}
+
+	// The works no longer cited, or whose abstract is gone
+	for (const file of await resolveChildren(fileService, articlesFolder)) {
+		if (!file.isDirectory && !articles.has(file.resource.path)) {
+			await fileService.del(file.resource).catch(() => undefined);
+		}
+	}
 	return sources;
+}
+
+/** A work a Companion or a vignette lists in its References, `\nmref{key}{...}`, with a DOI. */
+interface ICitedWork {
+	readonly doi: string;
+	/** Its reference as written, as text, its DOI as an address. */
+	readonly reference: string;
+	/** Its title, as the reference gives it after the year; the reference itself when it cannot be found. */
+	readonly title: string;
+}
+
+/** Who asks OpenAlex for the abstracts of the works cited. */
+const CITED_CALL_SITE = 'pollis.askPollis.citedWorks';
+
+/** How many works one request to OpenAlex asks for. */
+const OPENALEX_BATCH = 50;
+
+/** The combining mark of each accent LaTeX writes as a command, as `\'e` and `\c{c}`. */
+const LATEX_ACCENTS: Readonly<Record<string, string>> = {
+	'\'': '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308', '~': '\u0303', '=': '\u0304', '.': '\u0307',
+	'c': '\u0327', 'v': '\u030C', 'u': '\u0306', 'H': '\u030B',
+};
+
+/** A reference written in LaTeX as text: its accents as letters, a DOI as its address, its other commands and braces dropped. */
+function referenceText(latex: string): string {
+	return latex
+		.replace(/\\nmdoi\s*\{([^{}]*)\}/g, 'https://doi.org/$1')
+		.replace(/\\(?:url|nolinkurl)\s*\{([^{}]*)\}/g, '$1')
+		.replace(/\\href\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, '$1')
+		.replace(/\\(['`^"~=.])\s*\{?([A-Za-z])\}?/g, (_, accent: string, letter: string) => `${letter}${LATEX_ACCENTS[accent]}`.normalize('NFC'))
+		.replace(/\\([cvuH])\s*\{([A-Za-z])\}/g, (_, accent: string, letter: string) => `${letter}${LATEX_ACCENTS[accent]}`.normalize('NFC'))
+		.replace(/\\([%&#_$])/g, '$1')
+		.replace(/---/g, '\u2014')
+		.replace(/--/g, '\u2013')
+		.replace(/~|\\[,;: ]/g, ' ')
+		.replace(/\\[a-zA-Z]+\*?/g, '')
+		.replace(/[{}]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+/** The works with a DOI that the LaTeX sources in `folder`, and in the folders inside it, list in their References. */
+async function citedWorks(fileService: IFileService, folder: URI): Promise<ICitedWork[]> {
+	const works: ICitedWork[] = [];
+	for (const child of await resolveChildren(fileService, folder)) {
+		if (child.isDirectory) {
+			works.push(...await citedWorks(fileService, child.resource));
+			continue;
+		}
+		if (!child.name.endsWith('.tex')) {
+			continue;
+		}
+		const text = (await readText(fileService, child.resource))?.replace(/(?<!\\)%.*$/gm, '') ?? '';
+		for (const entry of text.matchAll(/\\nmref\s*\{[^{}]*\}\s*(?=\{)/g)) {
+			const latex = bracedFrom(text, entry.index + entry[0].length);
+			const groups = latex ? /\\nmdoi\s*\{(?<doi>[^{}]+)\}|doi\.org\/(?<address>[^\s{}]+)/.exec(latex)?.groups : undefined;
+			const found = (groups?.doi ?? groups?.address)?.trim().replace(/\\(?=[%&#_$])/g, '').replace(/[.,]+$/, '').toLowerCase();
+			// A DOI with | or , cannot be asked for among others
+			if (!latex || !found || /[|,]/.test(found)) {
+				continue;
+			}
+			const reference = referenceText(latex);
+			const title = /\(\d{4}[a-z]?\)\.\s+(?<title>.+?)\.(?:\s|$)/.exec(reference)?.groups?.title ?? reference;
+			works.push({ doi: found, reference, title });
+		}
+	}
+	return works;
+}
+
+/**
+ * The abstracts OpenAlex has of the works of `dois`, by DOI: asked only for those not asked before, and kept in `file`,
+ * `null` for a work it has no abstract of; one it could not be asked for is asked for the next time.
+ */
+async function citedAbstracts(fileService: IFileService, providers: ProviderRequests, file: URI, dois: readonly string[]): Promise<Map<string, string>> {
+	let kept: Record<string, string | null> = {};
+	try {
+		const parsed: unknown = JSON.parse(await readText(fileService, file) ?? '{}');
+		if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+			kept = parsed as Record<string, string | null>;
+		}
+	} catch {
+		// Not read: every work is asked for again
+	}
+	const missing = dois.filter(doi => kept[doi] === undefined);
+	let changed = false;
+	for (let start = 0; start < missing.length; start += OPENALEX_BATCH) {
+		const batch = missing.slice(start, start + OPENALEX_BATCH);
+		const filter = encodeURIComponent(`doi:${batch.join('|')}`);
+		const context = await providers.ask(API_PROVIDERS.openAlex, { url: `https://api.openalex.org/works?filter=${filter}&per_page=${OPENALEX_BATCH}&select=doi,abstract_inverted_index` });
+		const answer = context && isSuccess(context) ? await asJson<{ results?: Pick<IOpenAlexWork, 'doi' | 'abstract_inverted_index'>[] }>(context).catch(() => undefined) : undefined;
+		if (!answer?.results) {
+			// Not reached, or its budget used up: the rest is asked for the next time
+			break;
+		}
+		const found = new Map(answer.results.map(work => [(work.doi ?? '').replace(/^https?:\/\/doi\.org\//i, '').toLowerCase(), work.abstract_inverted_index]));
+		for (const doi of batch) {
+			const index = found.get(doi);
+			kept[doi] = index ? invertedText(index) : null;
+		}
+		changed = true;
+	}
+	if (changed) {
+		await fileService.writeFile(file, VSBuffer.fromString(JSON.stringify(kept))).catch(() => undefined);
+	}
+	return new Map(dois.flatMap(doi => {
+		const abstract = kept[doi];
+		return abstract ? [[doi, abstract] as const] : [];
+	}));
 }
 
 /** The authors as a reference names them: A; A and B; A, B and C. */

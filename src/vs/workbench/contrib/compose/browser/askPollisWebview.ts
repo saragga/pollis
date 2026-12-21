@@ -225,7 +225,7 @@ export function askAnswerScript(): string {
 		duckdbManualHint: localize('askPollis.duckdbManualHint', "The DuckDB Manual, from duckdb.org, of the DuckDB that Pollis carries"),
 		duckdbFunctionsHint: localize('askPollis.duckdbFunctionsHint', "The pages of DuckDB's functions, each function with its description and examples, of the DuckDB that Pollis carries"),
 		packageApisHint: localize('askPollis.packageApisHint', "The docstrings of the packages of the panels, from their documentation sites, at the version on this computer when the site has it. Searched only when ticked, or with All Sources"),
-		articlesHint: localize('askPollis.articlesHint', "The abstracts of the works the panels cite, from PollisReferences. A question asked in a panel searches those the panel cites; the others are searched only when ticked, or with All Sources"),
+		articlesHint: localize('askPollis.articlesHint', "The abstracts of the works the panels, the drill-downs, the Companions and the vignettes cite. A question asked in a panel searches those the panel cites; the others are searched only when ticked, or with All Sources"),
 		collectionHint: localize('askPollis.collectionHint', "Searched in its own index, built in Compose > Knowledge for AI Models. Searched only when ticked, or with All Sources"),
 		noneHint: localize('askPollis.noneHint', "Nothing is searched: the model answers from what it knows, without the documents, to see what they add"),
 	};

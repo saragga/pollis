@@ -178,6 +178,7 @@ Pollis itself and its toolboxes.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}r@{\enspace}l@{}}
 \contentsentry{Getting Started}\\
+\contentsentry{Pollis Documentation}\\
 \contentsentry{Inside a Panel}\\
 \contentsentry{Julia Packages and Environments}\\
 \contentsentry{Data and Databases}\\
@@ -315,6 +316,203 @@ A Mac build for Intel processors, and signed apps.
 \end{note}
 
 \seealso{Inside a Panel, \pg{Inside a Panel}.\quad Data and Databases, \pg{Data and Databases}.}
+
+% =====================================================================
+% POLLIS DOCUMENTATION
+% =====================================================================
+\topic{Pollis Documentation}{Help > Documentation · Help > Courses and Guides · Help > Video Tutorials}{The documents that explain Pollis, its packages and its toolboxes: what each kind is for, where to find it, and how Ask Pollis answers from them.}
+Pollis is explained by documents of several kinds, from a tour of a few pages to a book on one subject. All of
+them open from \ui{Help}: the PDFs in the PDF Viewer, the web pages in the internal browser.
+
+\subhead{The kinds of documents}
+{\small\renewcommand{\arraystretch}{1.25}%
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.3\linewidth}@{}}
+\textcolor{navy}{\bfseries Kind} & \textcolor{navy}{\bfseries What it is} & \textcolor{navy}{\bfseries Where, in Help} \\
+Tours & A first look at what Pollis does, and at what its models do in Pollis AI+. & \ui{Documentation} \\
+Guides & How to use each feature, one topic at a time: this Guide, and The Pollis AI+ Guide. & \ui{Documentation} \\
+Drill-downs & One feature in depth: every control, what happens underneath, and worked examples. & \ui{Documentation > Drill-downs} \\
+Companions & A book on one subject for a reader new to it, with its history and examples, some with labs in Julia. & \ui{Documentation > Companions}; a package's, beside its vignette \\
+Domain package vignettes & The technical documentation of a package that covers a field: its functions, its models and how they are checked. & \ui{Documentation > Domain Package Vignettes} \\
+Method package vignettes & Two pages on a package that implements the method of one article: the article, and its published values beside Julia's. & \ui{Documentation > Method Package Vignettes} \\
+Toolbox vignettes & What the menu items and panels of a toolbox you installed are for. & \ui{Documentation > Toolbox Vignettes} \\
+Panel wikis & The \ui{Learn More} of each panel: its Overview, its Factsheet and the other pages it needs. & \ui{Documentation > Panel Wikis}, and each panel \\
+Manuals & The documentation of Julia, of DuckDB and of Code - OSS, on their websites. & \ui{Documentation} \\
+Online courses and guides & Courses and guides by their authors, on their websites, under their licences; a toolbox can add those of its field. & \ui{Courses and Guides} \\
+Video tutorials & Talks and lessons on Julia, on YouTube. & \ui{Video Tutorials} \\
+Books & Openly licensed books a model can answer from, with articles on Julia and its packages. & \ui{Compose > Knowledge for AI Models > Knowledge Base} \\
+Your documents & Your own LaTeX documents, in the Pollis Cabinet (\pg{Reports}). & \ui{Documentation > User Documents} \\
+\end{tabularx}}
+
+\subhead{Where to start}
+New to Pollis: A Tour of Pollis, then Getting Started in this Guide (\pg{Getting Started}). To use a feature, read its
+topic here; to see how it works underneath, or to change how it behaves, its drill-down. For a panel, its \ui{Learn More};
+for the functions of a package, its vignette; for a subject, its Companion. For Julia itself, the Julia manual, and the
+courses Introduction to Computational Thinking and Modern Julia Workflows.
+
+\subhead{A vignette and a Companion}
+A vignette is technical. It is written for those who use the package, and says what each function does, which
+models it runs, how they are checked against their authors' code and results, and what is left out. A Companion is
+written for a reader who knows nothing of the subject: what it is, where it comes from and why it matters, with
+examples. A package can have both. Hathor has Hathor: reading music scores in Julia, its vignette, and Hathor's
+Sistrum, a Companion to reading music by computer; Seshat has its vignette and Seshat's Palette, a Companion to
+reading old writing by computer. A package's Companion is a row of \ui{Domain Package Vignettes}, after its vignette.
+
+\subhead{Compiled on your computer}
+Pollis carries the LaTeX sources of its documents, not their PDFs, and compiles them with PollisTeX when Julia starts;
+the status bar shows how far it has come, and a document not compiled yet says so when you open it.
+\ui{Help > Documentation > Compile the Documents Now} compiles them at once. A package's vignette, and a toolbox's, is
+compiled the first time you open it, from the package installed or from its repository on GitHub.
+\ui{Help > Documentation > Collate Documents...} joins documents of Help into one PDF.
+
+\subhead{A knowledge base for Ask Pollis}
+Together, these documents are a knowledge base, which Ask Pollis answers from (\pg{Ask Pollis}). When Julia starts,
+Pollis cuts each document into passages and embeds every passage with a model on your computer, in the database
+\file{~/.pollis/documents/PollisDocuments.duckdb}. A question is matched to passages by its words and by its meaning,
+and the answer is written from the passages found, each statement with its source: retrieval-augmented generation.
+The collection \ui{Pollis} holds the Tours, the Guides, the drill-downs, the Companions, the vignettes of the packages
+and of the toolboxes you installed, and the panel wikis that are written; the Julia manual and the DuckDB manual are
+collections of their own. The Code - OSS documentation, the online courses and the video tutorials are not read.
+
+\smallskip
+The works in PollisReferences, the library of references the panels and the drill-downs cite from, and the works the
+Companions and the vignettes cite, are kept with their abstracts, when they have one, each as a document of its own
+with its reference: the collection \ui{Articles}, a second knowledge base, of what
+the literature says rather than of what Pollis does. A question asked in a panel searches the abstracts of the works
+that panel cites; elsewhere, tick \ui{Articles} in \ui{Search In}.
+
+\smallskip
+A third is the Knowledge Base, in \ui{Compose > Knowledge for AI Models > Knowledge Base}: openly licensed books on
+machine learning, deep learning, language processing, optimisation, decision making and validation, articles on Julia
+and its packages, and the PDF, Markdown and text files you put in the \texttt{knowledge\_base} folder of the Pollis
+Cabinet. You switch on the texts you want and build its index; \ui{Search In} then searches it beside the others.
+
+\subhead{Every document}
+{\small\renewcommand{\arraystretch}{1.2}%
+\newcommand{\doclist}[1]{\par\smallskip{\color{deepamber}\bfseries #1}\par\nopagebreak}%
+\doclist{Tours and Guides}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+A Tour of Pollis & What Pollis does, menu by menu. \\
+A Tour of Pollis AI+ & What the models of Pollis AI+ do, and where. \\
+The Pollis Guide & This Guide: how to use each feature, one topic at a time. \\
+The Pollis AI+ Guide & How to use Pollis AI+, one topic at a time. \\
+\end{tabularx}
+
+\doclist{Drill-downs}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+Data Packages and Databases & PollisDatasets, PollisJournals, PollisReferences, PollisRSS and PollisBenchmarks: what each holds and how it becomes a database. \\
+Pollis REPL & SQL on the Shared Session and Julia on the same Julia, and how a table goes from one to the other. \\
+Literature Radar & Discover Literature, Import References, Browse References and Snowball Search Map, and what each asks of OpenAlex and Semantic Scholar. \\
+Ask Pollis & What Ask Pollis reads, how it finds the passages that answer a question, and how the answer is written. \\
+Orchestration & Which agent and which model run each task of the Compose menu, and the pages where several agents work together. \\
+Compilation Lab & How a Julia function becomes a library, a program, a DuckDB function or WebAssembly, checked against Julia. \\
+Simulation Games & How a class plays a case, team against team, round by round, and how the debrief is made. \\
+Prediction Challenges & How Pollis keeps a forecast apart from the values it is judged on: PollisCompetitions and its datasets, models and scores. \\
+Plotting & Which JavaScript library draws which chart or map, and which Julia package describes it. \\
+Customisation & Every setting of Pollis's own: what it does, its default, the alternatives and where to change it. \\
+OCR Files and Snippets & A record for each work, its pages beside their text, passages corrected, translated and read aloud. \\
+Localisation & What there is to translate, and how the menus, panels and wikis would follow the reader's language. \\
+Automatic Transcription & How a computer turns photographs of old pages into text, step by step, and the pages its models learn from. \\
+PollisTeX and Tectonic & The TeX engine of every document, what Pollis compiles with it, and how a document finds its fonts. \\
+Notebooks & A notebook made into a Time Arrow panel, a panel opened as a notebook, and a notebook for Google Colab. \\
+Riemannian Geometry & Which panel to open when the data are covariance matrices, trees, directions, rotations or angles. \\
+\end{tabularx}
+
+\doclist{Companions}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+The Shape of Space & A Companion to Bernhard Riemann: a chapter for each of his papers, the idea today, and a lab in Julia. \\
+The Number of the Muses & A Companion to the Cambridge Jubilee of 1893 and its honorary degrees in music, from what those who were there wrote. \\
+The Song of the Nightingale & From Boccaccio to Shakespeare: the lovers parted at daybreak, from the Decameron to Romeo and Juliet. \\
+Hathor's Sistrum & A Companion to reading music by computer, with Hathor's vignette. \\
+Seshat's Palette & A Companion to reading old writing by computer, with Seshat's vignette. \\
+\end{tabularx}
+
+\doclist{Domain package vignettes}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+ArchaeologicalDetection & Trained models for archaeological prospection. \\
+EDGAR & The filings of the Securities and Exchange Commission, and their numbers. \\
+EventStudies & Event studies: a filing's minutes, a law's years. \\
+HARE & Errors that change size, errors that remember. \\
+Hathor & Reading music scores. \\
+PiTables & Interactive pivot tables. \\
+PollisECharts & Charts of Apache ECharts from Julia. \\
+PollisSpreadsheets & Julia in Excel and Calc formulas, and Google Sheets. \\
+PollisTeX & LaTeX documents from Julia, in styles to choose from. \\
+RangeVol & Volatility from the day's high and low. \\
+RiemannianNetworks & Neural networks on Riemannian manifolds. \\
+Seshat & Reading historical manuscripts and printed books. \\
+SmartRegions & Open data of places. \\
+Spinther & A machine-learning framework built in Julia. \\
+StochasticVolatility & Heston, Bates and SABR. \\
+\end{tabularx}
+
+\doclist{Method package vignettes}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+ArcFS & Breiman's arc-fs: adaptive resampling with pruned trees. \\
+BreslowCox & The Cox model with Breslow's ties, and its predicted survival. \\
+ErrorComponents & Wallace--Hussain, Amemiya, Swamy--Arora and nested error components. \\
+ForestOOB & Out-of-bag error and variable importance for random forests. \\
+GLMExtras & Parametric bootstrap and delta-beta influence for binomial generalised linear models. \\
+LSTNet & Long- and short-term patterns in multivariate time series. \\
+MarkovRegimes & Markov switching: tests of one regime against two, estimation, and the dating of the regimes. \\
+PeriodicGARCH & Periodic GARCH: volatility with a calendar dummy. \\
+PropensityMatching & Propensity score matching: Dehejia and Wahba, and its replications. \\
+ThresholdAR & Threshold autoregression: SETAR models and limit cycles. \\
+TwoScalesVolatility & Two-scales realised volatility. \\
+\end{tabularx}
+
+\doclist{Toolbox vignettes}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+Core Mathematics Toolbox & Its menu items and panels. \\
+Economics Toolbox & Its menu items and panels. \\
+Epidemiology Toolbox & Its menu items and panels. \\
+Finance Toolbox & Its menu items and panels. \\
+Spatial Econometrics Toolbox & Its menu items and panels. \\
+Time-Series Forecasting Toolbox & Its menu items and panels. \\
+Self-Study: Learn and Practise & Its menu items and panels, and its Self-Study Guide, on studying with Pollis AI+. \\
+\end{tabularx}
+
+\doclist{Manuals}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+Julia Programming Language & The Julia manual and the documentation of its Base and standard library, at docs.julialang.org. \\
+DuckDB Database & The documentation of DuckDB, the database of Pollis: its SQL, its functions and its extensions, at duckdb.org. \\
+Code - OSS & The documentation of the editor Pollis is built on, at code.visualstudio.com. \\
+\end{tabularx}
+
+\doclist{Online courses and guides}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+Introduction to Computational Thinking & Course 18.S191 at MIT, with Julia, in Pluto notebooks. \\
+Modern Julia Workflows & Blog posts on good practice in Julia development. \\
+Spinther & A guide: a machine-learning framework built from nothing in Julia, one notebook a module, with tests after each exercise. \\
+Financial Risk Forecasting & With the Finance Toolbox. \\
+QuantEcon Julia Lectures & With the Economics Toolbox. \\
+\end{tabularx}
+
+\doclist{Books of the Knowledge Base}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+Probabilistic Machine Learning: An Introduction & Kevin P. Murphy. \\
+Probabilistic Machine Learning: Advanced Topics & Kevin P. Murphy. \\
+Introduction to Machine Learning Systems & Vijay Janapa Reddi. \\
+Scaling Machine Learning Systems & Vijay Janapa Reddi. \\
+Dive into Deep Learning & Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola. \\
+Understanding Deep Learning & Simon J. D. Prince. \\
+Natural Language Processing & Jacob Eisenstein. \\
+Speech and Language Processing & Daniel Jurafsky and James H. Martin. \\
+Algorithms for Optimization & Mykel J. Kochenderfer and Tim A. Wheeler, with code in Julia. \\
+Algorithms for Decision Making & Mykel J. Kochenderfer, Tim A. Wheeler and Kyle H. Wray, with code in Julia. \\
+Reinforcement Learning: An Introduction & Richard S. Sutton and Andrew G. Barto. \\
+Algorithms for Validation & Mykel J. Kochenderfer, Sydney M. Katz, Anthony L. Corso and Robert J. Moss, with code in Julia. \\
+\end{tabularx}
+
+\doclist{Video tutorials}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+Julia Programming Language & The Julia channel on YouTube, with the talks of JuliaCon. \\
+High Performance Computing in Julia & A playlist on high-performance computing with Julia. \\
+\end{tabularx}}
+
+\smallskip
+A package or toolbox you install, or a new release of the registry, adds its documents to these lists in \ui{Help}.
+
+\seealso{Ask Pollis, \pg{Ask Pollis}.\quad Pollis Packages, \pg{Pollis Packages}.\quad Toolboxes, \pg{Toolboxes}.\quad Reports, \pg{Reports}.}
 
 % =====================================================================
 % PAGES 4–5 — INSIDE A PANEL
@@ -2972,8 +3170,10 @@ takes about 40 minutes on a recent laptop, longer without a GPU; what is done is
 Search does not wait for them. The setting \texttt{pollis.ask.packageApis} turns them off.
 
 \subhead{Articles}
-\ui{Articles} are the abstracts of the works the panels cite, from PollisReferences, each with its authors, year,
-venue and address; a work without an abstract is left out. A question asked in a panel searches the abstracts of the
+\ui{Articles} are the abstracts of the works of PollisReferences, the library the panels and the drill-downs cite
+from, and of the works the Companions and the vignettes cite, each with its reference and address; a work without an
+abstract is left out. The Companions and the vignettes keep their own References: Pollis reads them in the documents
+compiled, and asks OpenAlex once, by DOI, for the abstracts of the works not in PollisReferences. A question asked in a panel searches the abstracts of the
 works that panel cites with its own wikis. Otherwise \ui{Auto} leaves them out: tick \ui{Articles} in \ui{Search In},
 or choose \ui{All Sources}, in Ask Pollis and in Evaluate Answering Models. \ui{Open} shows the reference and the abstract, with the link to the work.
 

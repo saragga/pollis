@@ -375,7 +375,7 @@ function pageHtml(rows: number): string {
 		also: localize('compareEmbeddings.also', "Embed and Search Too"),
 		alsoHint: localize('compareEmbeddings.alsoHint', "The collections that Auto of Ask Pollis leaves out, embedded with each model and searched for every question, beside those each question is routed to"),
 		articles: localize('compareEmbeddings.articles', "Articles"),
-		articlesHint: localize('compareEmbeddings.articlesHint', "The abstracts of the works the panels cite, from PollisReferences"),
+		articlesHint: localize('compareEmbeddings.articlesHint', "The abstracts of the works the panels, the drill-downs, the Companions and the vignettes cite"),
 		packageApis: localize('compareEmbeddings.packageApis', "Package APIs"),
 		packageApisHint: localize('compareEmbeddings.packageApisHint', "The docstrings of the packages of the panels: some twenty thousand passages, embedded with each model"),
 		runOption: localize('compareEmbeddings.runOption', "{0}: {1}, {2} questions", '{0}', '{1}', '{2}'),

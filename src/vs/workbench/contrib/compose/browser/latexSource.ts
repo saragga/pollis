@@ -104,7 +104,7 @@ export async function latexSourceOf(content: VSBuffer): Promise<string | undefin
 }
 
 /** The text between the brace that opens at `open` in `text` and the one that closes it; undefined when it is not closed. */
-function bracedFrom(text: string, open: number): string | undefined {
+export function bracedFrom(text: string, open: number): string | undefined {
 	let depth = 0;
 	for (let i = open; i < text.length; i++) {
 		if (text[i] === '\\') {

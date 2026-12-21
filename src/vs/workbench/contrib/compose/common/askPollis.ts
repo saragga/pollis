@@ -100,8 +100,9 @@ export interface IAskPollisPanel {
 }
 
 /**
- * The collection of the abstracts of the works the panels cite, from PollisReferences, one document a work, of kind
- * `article`, its file named after the work's key (askPollisSources.ts). Auto does not search it: a panel's question
+ * The collection of the abstracts of the works of PollisReferences, the library the panels and the drill-downs cite
+ * from, and of the works the Companions and the vignettes cite, one document a work, of kind `article`, its file named
+ * after the work's key, or `cited-` and its DOI (askPollisSources.ts). Auto does not search it: a panel's question
  * searches the works the panel cites, and Search In the rest.
  */
 export const ASK_ARTICLES = 'Articles';
@@ -547,7 +548,7 @@ export interface IAskPollisEvalItem {
 /**
  * The topic of a question of a test set, by the document of its passage: `pollis`, Pollis' own documents; `julia`, the
  * Julia Manual; `panels`, the wikis of the panels, and the vignettes of the toolboxes; `articles`, the abstracts of the
- * works the panels cite; `packageApis`, the docstrings of the Package APIs.
+ * works of PollisReferences and of those the Companions and the vignettes cite; `packageApis`, the docstrings of the Package APIs.
  */
 export type AskTopic = 'pollis' | 'julia' | 'panels' | 'articles' | 'packageApis';
 
