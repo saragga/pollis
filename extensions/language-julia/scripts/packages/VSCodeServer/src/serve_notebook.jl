@@ -168,6 +168,8 @@ function serve_notebook(pipename, debugger_pipename, outputchannel_logger; error
         msg_dispatcher[notebook_runcell_request_type] = notebook_runcell_request
         msg_dispatcher[repl_getvariables_request_type] = repl_getvariables_request
         msg_dispatcher[repl_getlazy_request_type] = repl_getlazy_request
+        msg_dispatcher[repl_getinfo_request_type] = repl_getinfo_request
+        msg_dispatcher[repl_getvalue_request_type] = repl_getvalue_request
         msg_dispatcher[repl_showingrid_notification_type] = repl_showingrid_notification
         msg_dispatcher[repl_gettabledata_request_type] = get_table_data_request
         msg_dispatcher[repl_clearlazytable_notification_type] = clear_lazy_table_notification

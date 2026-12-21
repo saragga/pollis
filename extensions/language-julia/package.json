@@ -262,13 +262,25 @@
             },
             {
                 "command": "language-julia.showInVSCode",
-                "title": "Open in VS Code",
+                "title": "Open in a Tab",
                 "icon": "$(preview)"
             },
             {
                 "command": "language-julia.workspaceGoToFile",
                 "title": "Go to definition",
                 "icon": "$(go-to-file)"
+            },
+            {
+                "command": "language-julia.workspaceCopyName",
+                "title": "Copy Name"
+            },
+            {
+                "command": "language-julia.workspaceCopyValue",
+                "title": "Copy Value"
+            },
+            {
+                "command": "language-julia.workspaceInsertAtCursor",
+                "title": "Insert at Cursor"
             },
             {
                 "command": "language-julia.clearAllInlineResults",
@@ -493,6 +505,21 @@
                     "group": "inline"
                 },
                 {
+                    "command": "language-julia.workspaceCopyName",
+                    "when": "view == REPLVariables && viewItem =~ /\\bnamed\\b/",
+                    "group": "1_copy@1"
+                },
+                {
+                    "command": "language-julia.workspaceCopyValue",
+                    "when": "view == REPLVariables && viewItem =~ /\\bvariable\\b/",
+                    "group": "1_copy@2"
+                },
+                {
+                    "command": "language-julia.workspaceInsertAtCursor",
+                    "when": "view == REPLVariables && viewItem =~ /\\bnamed\\b/",
+                    "group": "2_insert@1"
+                },
+                {
                     "command": "language-julia.stopKernel",
                     "when": "view == REPLVariables && viewItem == juliakernel",
                     "group": "inline"
@@ -591,6 +618,18 @@
                 }
             ],
             "commandPalette": [
+                {
+                    "command": "language-julia.workspaceCopyName",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.workspaceCopyValue",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.workspaceInsertAtCursor",
+                    "when": "false"
+                },
                 {
                     "command": "language-julia.runEditorContents",
                     "when": "false"

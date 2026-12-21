@@ -230,8 +230,12 @@ function treerender(x::Function)
 end
 
 function treerender(x::Method)
-    m = match(r"^(.+) in (.+) at (.+)$", string(x))
-    mstr = m === nothing ? "unknown" : strlimit(m[1]; limit=100)
+    # POLLIS: Julia 1.12 and later write a method as "add(x, y) @ Main REPL[3]:1", earlier ones as
+    # "add(x, y) in Main at REPL[3]:1"; anything else is shown as its first line
+    text = string(x)
+    m = match(r"^(.+) @ \S+ \S.*$", text)
+    m === nothing && (m = match(r"^(.+) in (.+) at (.+)$", text))
+    mstr = strlimit(m === nothing ? first(split(text, '\n')) : m[1]; limit=100)
 
     treerender(Leaf(mstr, wsicon(x), location(x)))
 end
@@ -290,16 +294,118 @@ function treerender(x::PackageItem)
         v = isdefined(Base, :pkgversion) ? (try Base.pkgversion(m) catch; nothing end) : nothing
         v === nothing ? "" : string(v)
     end
-    return ReplWorkspaceItem(string(nameof(m)), -1, false, false, "package", version, false, "Module", nothing)
+    item = ReplWorkspaceItem(string(nameof(m)), -1, false, false, "package", version, false, "Module", nothing)
+    item.name = item.head
+    return item
 end
 
-# POLLIS: the Workspace lists only the packages of the top level of the REPL (Base and Core among them), in a
-# Packages group first, and the variables that hold values, which open into their parts; not the functions and
-# types defined in the REPL, nor the packages the others load
+# POLLIS: a function of the top level of the REPL, opening into its methods, with its name for Copy Name
+struct FunctionItem
+    name::String
+    f::Function
+end
+
+function treerender(x::FunctionItem)
+    item = treerender(SubTree(x.name, wsicon(x.f), x.f))
+    item.name = x.name
+    return item
+end
+
+# POLLIS: an item made already, as a type's field or subtype
+treerender(x::ReplWorkspaceItem) = x
+
+# POLLIS: a type of the top level of the REPL in the Workspace: what it is and its supertype, opening into the fields
+# of a struct, with their types, or into the subtypes of an abstract type among `others`, the types beside it
+struct TypeItem
+    name::String
+    type::Type
+    others::Vector{Pair{String,Type}}
+end
+
+function typekind(T::Type)
+    U = Base.unwrap_unionall(T)
+    U isa DataType || return "type"
+    isabstracttype(U) && return "abstract type"
+    isprimitivetype(U) && return "primitive type"
+    ismutabletype(U) && return "mutable struct"
+    return "struct"
+end
+
+function treerender(x::TypeItem)
+    U = Base.unwrap_unionall(x.type)
+    kind = typekind(x.type)
+    # A name given to another type, as const IntOrString = Union{Int, String}, is an alias of it
+    if !(U isa DataType) || U.name.name !== Symbol(x.name)
+        item = ReplWorkspaceItem(x.name, -1, false, false, "symbol-structure", string("alias of ", sprintlimited(x.type; limit=100)), false, "", nothing)
+        item.name = x.name
+        return item
+    end
+    head = sprintlimited(U; limit=100)
+    value = string(kind, ", subtype of ", sprintlimited(supertype(U); limit=60))
+    children = if isabstracttype(U)
+        [ReplWorkspaceItem(name, -1, false, false, "symbol-structure", typekind(S), false, "", nothing)
+         for (name, S) in x.others
+         if (V = Base.unwrap_unionall(S)) isa DataType && V !== U && supertype(V).name === U.name]
+    elseif isstructtype(U)
+        [ReplWorkspaceItem(string(f), -1, false, false, "symbol-field", string(":: ", t isa TypeVar ? t.name : t), false, "", nothing)
+         for (f, t) in zip(fieldnames(U), U.types)]
+    else
+        ReplWorkspaceItem[]
+    end
+    item = treerender(LazyTree(head, "symbol-structure", isempty(children), () -> children, nothing))
+    item.value = value
+    item.name = x.name
+    return item
+end
+
+# POLLIS: what the Workspace compares from one run to the next to mark the variables a run made or changed: the
+# identity of a value, which an immutable value's content decides, and for one that can be changed in place, its
+# length and a hash of its elements or of its fields: of its memory for an array of numbers of up to 64 MiB, of 1000
+# elements evenly spaced in another array of more than 10000
+const MAX_MEMHASH_SIZE = 64 * 2^20
+
+function fingerprint(x)
+    try
+        ismutable(x) || return (objectid(x),)
+        if x isa Array && isbitstype(eltype(x)) && sizeof(x) <= MAX_MEMHASH_SIZE
+            h = GC.@preserve x hash(unsafe_wrap(Array, Ptr{UInt8}(pointer(x)), sizeof(x)), hash(size(x)))
+            return (objectid(x), h)
+        elseif x isa AbstractArray
+            n = length(x)
+            idx = n <= 10_000 ? (1:n) : unique(round.(Int, range(1, n, length = 1000)))
+            h = hash(size(x))
+            for i in idx
+                h = isassigned(x, i) ? hash(x[i], h) : hash(i, h)
+            end
+            return (objectid(x), h)
+        elseif x isa AbstractDict || x isa AbstractSet
+            n = length(x)
+            return (objectid(x), n, n <= 10_000 ? hash(x) : UInt(0))
+        elseif x isa AbstractString
+            return (objectid(x), hash(x))
+        else
+            return (objectid(x), map(f -> objectid(getfield_safe(x, f)), fieldnames(typeof(x))))
+        end
+    catch
+        return (objectid(x),)
+    end
+end
+
+# POLLIS: the fingerprints of the variables at the last listing, nothing before the first
+const FINGERPRINTS = Ref{Union{Nothing,Dict{String,Any}}}(nothing)
+
+# POLLIS: the Workspace lists the packages of the top level of the REPL (Base and Core among them) in a Packages
+# group, the functions in a Functions group, each opening into its methods, the types in a Types group, each opening
+# into its fields or subtypes, and then the variables that hold values, which open into their parts; not the packages
+# the others load
 function getvariables(show_modules)
     M = Main
     variables = ReplWorkspaceItem[]
     packages = Module[]
+    functions = Pair{String,Function}[]
+    types = Pair{String,Type}[]
+    previous = FINGERPRINTS[]
+    fingerprints = Dict{String,Any}()
     clear_lazy()
 
     for n in names(M, all = true, imported = true)
@@ -320,13 +426,26 @@ function getvariables(show_modules)
             show_modules && push!(packages, x)
             continue
         end
-        (x isa Function || x isa Type) && continue
-
         s = string(n)
         startswith(s, "#") && continue
+        if x isa Type
+            push!(types, s => x)
+            continue
+        end
+        if x isa Function
+            push!(functions, s => x)
+            continue
+        end
         try
             tree = treerender(SubTree(s, wsicon(x), x))
             tree.canshow = can_display(x)
+            tree.name = s
+            tree.variable = true
+            fp = fingerprint(x)
+            fingerprints[s] = fp
+            if previous !== nothing
+                tree.changed = !haskey(previous, s) ? "new" : isequal(previous[s], fp) ? "" : "changed"
+            end
             push!(variables, tree)
         catch err
             # FIXME: This should end up in the tree view as an "error child".
@@ -338,6 +457,20 @@ function getvariables(show_modules)
         end
     end
 
+    if !isempty(types)
+        sort!(types, by = t -> lowercase(first(t)))
+        group = treerender(LazyTree("Types", "symbol-structure", () -> [TypeItem(name, T, types) for (name, T) in types]))
+        group.value = pluralize(length(types), "type", "types")
+        pushfirst!(variables, group)
+    end
+
+    if !isempty(functions)
+        sort!(functions, by = f -> lowercase(first(f)))
+        group = treerender(LazyTree("Functions", "symbol-function", () -> [FunctionItem(name, f) for (name, f) in functions]))
+        group.value = pluralize(length(functions), "function", "functions")
+        pushfirst!(variables, group)
+    end
+
     if !isempty(packages)
         unique!(packages)
         sort!(packages, by = m -> lowercase(string(nameof(m))))
@@ -346,7 +479,46 @@ function getvariables(show_modules)
         pushfirst!(variables, group)
     end
 
+    FINGERPRINTS[] = fingerprints
     return variables
+end
+
+# POLLIS: the type of a variable of the top level of the REPL and the memory it takes, asked for on hover
+function repl_getinfo_request(conn, params::NamedTuple{(:name,),Tuple{String}}, @nospecialize(token))
+    return Base.invokelatest(getinfo, params.name)
+end
+
+function getinfo(name::String)
+    s = Symbol(name)
+    isdefined(Main, s) || return ReplVariableInfo("", "")
+    x = getfield(Main, s)
+    size = try
+        Base.format_bytes(Base.summarysize(x))
+    catch
+        ""
+    end
+    return ReplVariableInfo(sprintlimited(typeof(x); limit = 200), size)
+end
+
+# POLLIS: the value of a variable of the top level of the REPL as Julia code, for Copy Value, unless it takes more
+# than MAX_COPY_SIZE bytes
+const MAX_COPY_SIZE = 1_000_000
+
+function repl_getvalue_request(conn, params::NamedTuple{(:name,),Tuple{String}}, @nospecialize(token))
+    return Base.invokelatest(getvalue, params.name)
+end
+
+function getvalue(name::String)
+    s = Symbol(name)
+    isdefined(Main, s) || return ReplVariableValue("", "")
+    x = getfield(Main, s)
+    bytes = try
+        Base.summarysize(x)
+    catch
+        0
+    end
+    bytes > MAX_COPY_SIZE && return ReplVariableValue("", Base.format_bytes(bytes))
+    return ReplVariableValue(repr(x), "")
 end
 
 function clear_lazy(ids = [])

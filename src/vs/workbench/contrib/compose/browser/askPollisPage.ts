@@ -8,7 +8,7 @@ import { CancellationTokenSource } from '../../../../base/common/cancellation.js
 import { Codicon } from '../../../../base/common/codicons.js';
 import { Event } from '../../../../base/common/event.js';
 import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../base/common/htmlContent.js';
-import { escape } from '../../../../base/common/strings.js';
+import { escape, splitLines } from '../../../../base/common/strings.js';
 import { isDark } from '../../../../platform/theme/common/theme.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { TokenizationRegistry } from '../../../../editor/common/languages.js';
@@ -373,7 +373,7 @@ class AskPollisView extends Disposable implements IWorkbenchContribution {
 			if (!this.languageService.isRegisteredLanguageId(language)) {
 				return;
 			}
-			const html = await tokenizeToString(this.languageService, code, language);
+			const html = await colorizeWithPrompts(this.languageService, code, language);
 			const colorMap = TokenizationRegistry.getColorMap();
 			post({ command: 'colorized', language, code, html, css: colorMap ? generateTokensCSSForColorMap(colorMap) : '' });
 		};
@@ -814,6 +814,36 @@ class AskPollisModelStatus extends Disposable implements IWorkbenchContribution 
 
 
 /** The pane: its texts come from here, the answers from the messages of each question. */
+/** The prompts of the REPLs set apart in the code of the answers: julia> in Julia code, duckdb> in SQL. */
+const REPL_PROMPTS: { readonly [language: string]: { readonly pattern: RegExp; readonly html: string } } = {
+	julia: { pattern: /^julia> ?/, html: '<span class="repl-prompt julia">julia&gt;</span>' },
+	sql: { pattern: /^duckdb> ?/, html: '<span class="repl-prompt duckdb">duckdb&gt;</span>' },
+};
+
+/**
+ * Code coloured as the editor colours it, its REPL prompts, as the REPL shows them, set apart in the REPL's colour:
+ * julia> in the green of the Julia REPL, duckdb> in the orange of DuckDB's shell. The code is coloured without them,
+ * and each line given back its own.
+ */
+async function colorizeWithPrompts(languageService: ILanguageService, code: string, language: string): Promise<string> {
+	const prompt = REPL_PROMPTS[language];
+	const lines = splitLines(code);
+	const prompts = lines.map(line => prompt?.pattern.exec(line)?.[0] ?? '');
+	if (!prompt || prompts.every(p => !p)) {
+		return tokenizeToString(languageService, code, language);
+	}
+	const html = await tokenizeToString(languageService, lines.map((line, i) => line.slice(prompts[i].length)).join('\n'), language);
+	const open = '<div class="monaco-tokenized-source">';
+	if (!html.startsWith(open) || !html.endsWith('</div>')) {
+		return html;
+	}
+	const htmlLines = html.slice(open.length, -'</div>'.length).split('<br/>');
+	if (htmlLines.length !== lines.length) {
+		return html;
+	}
+	return open + htmlLines.map((line, i) => prompts[i] ? `${prompt.html}${prompts[i].endsWith(' ') ? ' ' : ''}${line}` : line).join('<br/>') + '</div>';
+}
+
 function pageHtml(language: string, writeIn: string): string {
 	const text = {
 		intro: localize('askPollis.intro', "Ask in your own words about Pollis, Julia, or the methods behind them: how to fit a model, what a setting does, what NUTS is."),
@@ -857,6 +887,10 @@ function pageHtml(language: string, writeIn: string): string {
 		${composerVoiceCss}
 		${lineNumbersCss}
 		* { box-sizing: border-box; }
+		.repl-prompt { font-weight: bold; }
+		.repl-prompt.julia { color: var(--vscode-terminal-ansiBrightGreen); }
+		.repl-prompt.duckdb { color: #ff8700; }
+		body.vscode-light .repl-prompt.duckdb { color: #d75f00; }
 		body { font-family: var(--vscode-font-family); font-size: 13px; margin: 0; padding: 0; color: var(--vscode-foreground); }
 		/* The conversation scrolls above the question, which stays at the bottom of the pane */
 		.container { display: flex; flex-direction: column; height: 100vh; padding: 8px 12px 10px 12px; }

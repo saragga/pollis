@@ -22,6 +22,21 @@ interface WorkspaceVariable {
     canshow: boolean
     icon: string
     location?: Location
+    // Pollis: the name of a variable, function, type or package of the top level, whether it is a variable, and
+    // 'new' or 'changed' when the last run made or changed the variable
+    name?: string
+    variable?: boolean
+    changed?: string
+}
+
+interface VariableInfo {
+    type: string
+    size: string
+}
+
+interface VariableValue {
+    text: string
+    size: string
 }
 
 const requestTypeGetVariables = new rpc.RequestType<{ modules: boolean }, WorkspaceVariable[], void>(
@@ -29,6 +44,10 @@ const requestTypeGetVariables = new rpc.RequestType<{ modules: boolean }, Worksp
 )
 
 const requestTypeGetLazy = new rpc.RequestType<{ id: number }, WorkspaceVariable[], void>('repl/getlazy')
+
+const requestTypeGetInfo = new rpc.RequestType<{ name: string }, VariableInfo, void>('repl/getinfo')
+
+const requestTypeGetValue = new rpc.RequestType<{ name: string }, VariableValue, void>('repl/getvalue')
 
 // Different node types
 
@@ -162,6 +181,32 @@ class VariableNode extends AbstractWorkspaceNode {
         }
     }
 
+    /** The type of a variable and the memory it takes, asked for when the pointer rests on it. */
+    public async getInfo(): Promise<VariableInfo | undefined> {
+        const conn = this.parentREPL.getConnection()
+        if (!conn || !this.workspaceVariable.variable) {
+            return undefined
+        }
+        try {
+            return await conn.sendRequest(requestTypeGetInfo, { name: this.workspaceVariable.name })
+        } catch {
+            return undefined
+        }
+    }
+
+    /** The value of a variable as Julia code, or its size when it is too large to copy. */
+    public async getValue(): Promise<VariableValue | undefined> {
+        const conn = this.parentREPL.getConnection()
+        if (!conn || !this.workspaceVariable.variable) {
+            return undefined
+        }
+        try {
+            return await conn.sendRequest(requestTypeGetValue, { name: this.workspaceVariable.name })
+        } catch {
+            return undefined
+        }
+    }
+
     public async showInVSCode() {
         const conn = this.parentREPL.getConnection()
         if (!conn) {
@@ -193,6 +238,12 @@ export class WorkspaceFeature {
             registerCommand(
                 'language-julia.workspaceGoToFile',
                 async (node: VariableNode) => await this.openLocation(node)
+            ),
+            registerCommand('language-julia.workspaceCopyName', async (node: VariableNode) => await this.copyName(node)),
+            registerCommand('language-julia.workspaceCopyValue', async (node: VariableNode) => await this.copyValue(node)),
+            registerCommand(
+                'language-julia.workspaceInsertAtCursor',
+                async (node: VariableNode) => await this.insertAtCursor(node)
             )
         )
     }
@@ -213,6 +264,44 @@ export class WorkspaceFeature {
 
     async openLocation(node: VariableNode) {
         openFile(node.workspaceVariable.location.file, node.workspaceVariable.location.line)
+    }
+
+    async copyName(node: VariableNode) {
+        if (node?.workspaceVariable.name) {
+            await vscode.env.clipboard.writeText(node.workspaceVariable.name)
+        }
+    }
+
+    async copyValue(node: VariableNode) {
+        const value = await node?.getValue()
+        if (!value) {
+            vscode.window.showWarningMessage(vscode.l10n.t('The value of {0} could not be read.', node?.workspaceVariable.name ?? ''))
+        } else if (value.size) {
+            vscode.window.showWarningMessage(
+                vscode.l10n.t('{0} takes {1}, too much to copy as text.', node.workspaceVariable.name, value.size)
+            )
+        } else {
+            await vscode.env.clipboard.writeText(value.text)
+        }
+    }
+
+    /** Puts the name at the cursors of the active editor, or of the first editor shown. */
+    async insertAtCursor(node: VariableNode) {
+        const name = node?.workspaceVariable.name
+        if (!name) {
+            return
+        }
+        const editor = vscode.window.activeTextEditor ?? vscode.window.visibleTextEditors[0]
+        if (editor) {
+            await editor.edit((builder) => {
+                for (const selection of editor.selections) {
+                    builder.replace(selection, name)
+                }
+            })
+            await vscode.window.showTextDocument(editor.document, editor.viewColumn)
+        } else {
+            vscode.window.showInformationMessage(vscode.l10n.t('Open an editor to insert {0} at its cursor.', name))
+        }
     }
 
     public dispose() {
@@ -261,19 +350,51 @@ export class REPLTreeDataProvider implements vscode.TreeDataProvider<AbstractWor
         }
     }
 
+    async resolveTreeItem(item: vscode.TreeItem, node: AbstractWorkspaceNode): Promise<vscode.TreeItem> {
+        if (node instanceof VariableNode && node.workspaceVariable.variable) {
+            const info = await node.getInfo()
+            const lines: string[] = []
+            if (info?.type) {
+                lines.push(info.type)
+            }
+            if (info?.size) {
+                lines.push(vscode.l10n.t('Memory: {0}', info.size))
+            }
+            if (node.workspaceVariable.changed === 'new') {
+                lines.push(vscode.l10n.t('Made by the last run'))
+            } else if (node.workspaceVariable.changed === 'changed') {
+                lines.push(vscode.l10n.t('Changed by the last run'))
+            }
+            item.tooltip = lines.join('\n')
+        }
+        return item
+    }
+
     getTreeItem(node: AbstractWorkspaceNode): vscode.TreeItem {
         if (node instanceof VariableNode) {
             const treeItem = new vscode.TreeItem(node.workspaceVariable.head)
             treeItem.description = node.workspaceVariable.value
-            treeItem.tooltip = node.workspaceVariable.type
+            // A variable's tooltip, its type and memory, is asked for when the pointer rests on it, in resolveTreeItem
+            treeItem.tooltip = node.workspaceVariable.variable ? undefined : node.workspaceVariable.type
             treeItem.contextValue =
                 (node.workspaceVariable.canshow ? 'globalvariable' : '') +
-                (node.workspaceVariable.location ? ' haslocation' : '')
+                (node.workspaceVariable.location ? ' haslocation' : '') +
+                (node.workspaceVariable.name ? ' named' : '') +
+                (node.workspaceVariable.variable ? ' variable' : '')
             treeItem.collapsibleState = node.workspaceVariable.haschildren
                 ? vscode.TreeItemCollapsibleState.Collapsed
                 : vscode.TreeItemCollapsibleState.None
             if (node.workspaceVariable.icon && node.workspaceVariable.icon.length > 0) {
-                treeItem.iconPath = new vscode.ThemeIcon(node.workspaceVariable.icon)
+                // A variable the last run made is drawn in the colour of added files, one it changed in that of
+                // modified files
+                const changed = node.workspaceVariable.changed
+                const color =
+                    changed === 'new'
+                        ? new vscode.ThemeColor('gitDecoration.addedResourceForeground')
+                        : changed === 'changed'
+                          ? new vscode.ThemeColor('gitDecoration.modifiedResourceForeground')
+                          : undefined
+                treeItem.iconPath = new vscode.ThemeIcon(node.workspaceVariable.icon, color)
             }
             return treeItem
         } else if (node instanceof REPLNode) {
