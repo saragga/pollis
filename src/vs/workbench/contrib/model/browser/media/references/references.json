@@ -5168,6 +5168,31 @@
 			"open_access": true
 		},
 		{
+			"key": "BHBR1998a",
+			"type": "article",
+			"title": "The phylogeny of The Canterbury Tales",
+			"authors": [
+				"Barbrook, Adrian C.",
+				"Howe, Christopher J.",
+				"Blake, Norman",
+				"Robinson, Peter"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1998,
+			"journal": "Nature",
+			"volume": "394",
+			"number": "6696",
+			"pages": "839",
+			"issn": "0028-0836",
+			"doi": "10.1038/29667",
+			"openalex": "W1666289648",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "BHH1959a",
 			"type": "article",
 			"title": "The shortest path through many points",
@@ -9624,6 +9649,30 @@
 			"checked": false,
 			"open_access": true,
 			"note": "R package version 2.9.0"
+		},
+		{
+			"key": "Bur2002a",
+			"type": "article",
+			"title": "'Delta': a Measure of Stylistic Difference and a Guide to Likely Authorship",
+			"authors": [
+				"Burrows, J."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2002,
+			"journal": "Literary and Linguistic Computing",
+			"volume": "17",
+			"number": "3",
+			"pages": "267-287",
+			"issn": "0268-1145",
+			"doi": "10.1093/llc/17.3.267",
+			"openalex": "W2107317033",
+			"abstract": "This paper is a companion to my ‘Questions of authorship: attribution and beyond’, in which I sketched a new way of using the relative frequencies of the very common words for comparing written texts and testing their likely authorship. The main emphasis of that paper was not on the new procedure but on the broader consequences of our increasing sophistication in making such comparisons and the increasing (although never absolute) reliability of our inferences about authorship. My present objects, accordingly, are to give a more complete account of the procedure itself; to report the outcome of an extensive set of trials; and to consider the strengths and limitations of the new procedure. The procedure offers a simple but comparatively accurate addition to our current methods of distinguishing the most likely author of texts exceeding about 1,500 words in length. It is of even greater value as a method of reducing the field of likely candidates for texts of as little as 100 words in length. Not unexpectedly, it works least well with texts of a genre uncharacteristic of their author and, in one case, with texts far separated in time across a long literary career. Its possible use for other classificatory tasks has not yet been investigated.",
+			"abstract_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "Bur2015a",
@@ -19361,6 +19410,34 @@
 			"retrieved": "2026-12-03",
 			"checked": false,
 			"open_access": false
+		},
+		{
+			"key": "EHPRD2023a",
+			"type": "article",
+			"title": "Named Entity Recognition and Classification in Historical Documents: A Survey",
+			"authors": [
+				"Ehrmann, Maud",
+				"Hamdi, Ahmed",
+				"Pontes, Elvys Linhares",
+				"Romanello, Matteo",
+				"Doucet, Antoine"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2023,
+			"journal": "ACM Computing Surveys",
+			"volume": "56",
+			"number": "2",
+			"pages": "1-47",
+			"issn": "0360-0300",
+			"doi": "10.1145/3604931",
+			"openalex": "W3199662997",
+			"abstract": "After decades of massive digitisation, an unprecedented number of historical documents are available in digital format, along with their machine-readable texts. While this represents a major step forward with respect to preservation and accessibility, it also opens up new opportunities in terms of content mining and the next fundamental challenge is to develop appropriate technologies to efficiently search, retrieve, and explore information from this ‘big data of the past’. Among semantic indexing opportunities, the recognition and classification of named entities are in great demand among humanities scholars. Yet, named entity recognition (NER) systems are heavily challenged with diverse, historical, and noisy inputs. In this survey, we present the array of challenges posed by historical documents to NER, inventory existing resources, describe the main approaches deployed so far, and identify key priorities for future developments.",
+			"abstract_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
+			"checked": false,
+			"open_access": true
 		},
 		{
 			"key": "EI2016a",
@@ -35283,6 +35360,28 @@
 			"open_access": false
 		},
 		{
+			"key": "Jon2017a",
+			"type": "book",
+			"title": "The Textual Tradition of Plato's Timaeus and Critias",
+			"authors": [
+				"Jonkers, Gijsbert"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2017,
+			"publisher": "Brill",
+			"isbn": "9789004325913",
+			"doi": "10.1163/9789004335202",
+			"openalex": "W2578616595",
+			"url": "https://doi.org/10.1163/9789004335202",
+			"abstract": "In The Textual Tradition of Plato's Timaeus and Critias, Gijsbert Jonkers provides new insights into the extant ancient and medieval evidence for the text of both Platonic dialogues. The discussions are set in the broader context of examinations in recent decades of the textual traditions of other individual Platonic works. Particularly the vast collection of testimonia of the Timaeus, one of Plato's most read, interpreted and discussed dialogues of all times, will be of interest for students of ancient philosophy, science and philology.",
+			"abstract_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "Jor1967a",
 			"type": "article",
 			"title": "Some Contributions to Maximum Likelihood Factor Analysis",
@@ -47459,6 +47558,31 @@
 			"open_access": false
 		},
 		{
+			"key": "MW1963a",
+			"type": "article",
+			"title": "Inference in an Authorship Problem",
+			"authors": [
+				"Mosteller, Frederick",
+				"Wallace, David L."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1963,
+			"journal": "Journal of the American Statistical Association",
+			"volume": "58",
+			"number": "302",
+			"pages": "275-309",
+			"issn": "0162-1459",
+			"doi": "10.1080/01621459.1963.10500849",
+			"openalex": "W2076333420",
+			"abstract": "This study has four purposes: to provide a comparison of discrimination methods; to explore the problems presented by techniques based strongly on Bayes' theorem when they are used in a data analysis of large scale; to solve the authorship question of The Federalist papers; and to propose routine methods for solving other authorship problems. Word counts are the variables used for discrimination. Since the topic written about heavily influences the rate with which a word is used, care in selection of words is necessary. The filler words of the language such as an, of, and upon, and, more generally, articles, prepositions, and conjunctions provide fairly stable rates, whereas more meaningful words like war, executive, and legislature do not. After an investigation of the distribution of these counts, the authors execute an analysis employing the usual discriminant function and an analysis based on Bayesian methods. The conclusions about the authorship problem are that Madison rather than Hamilton wrote all 12 of the disputed papers. The findings about methods are presented in the closing section on conclusions. This report, summarizing and abbreviating a forthcoming monograph [8], gives some of the results but very little of their empirical and theoretical foundation. It treats two of the four main studies presented in the monograph, and none of the side studies.",
+			"abstract_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
+			"checked": false,
+			"open_access": false
+		},
+		{
 			"key": "MW1997a",
 			"type": "article",
 			"title": "Growing degree-days: one equation, two interpretations",
@@ -55254,6 +55378,28 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-27",
+			"checked": false,
+			"open_access": false
+		},
+		{
+			"key": "Pur2015a",
+			"type": "book",
+			"title": "Shakespeare and Manuscript Drama: Canon, Collaboration and Text",
+			"authors": [
+				"Purkis, James"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2015,
+			"publisher": "Cambridge University Press",
+			"isbn": "9781107119680",
+			"doi": "10.1017/cbo9781316344835",
+			"openalex": "W4241469186",
+			"url": "https://doi.org/10.1017/cbo9781316344835",
+			"abstract": "How did Shakespeare write his plays and how were they revised during their passage to the stage? James Purkis answers these questions through a fresh examination of often overlooked evidence provided by manuscripts used in early modern playhouses. Considering collaboration and theatre practice, this book explores manuscript plays by Anthony Munday, Thomas Middleton, and Thomas Heywood to establish new accounts of theatrical revision that challenge formerly dominant ideas in Shakespearean textual studies. The volume also reappraises Shakespeare's supposed part in the Sir Thomas More manuscript by analysing the palaeographic, orthographic, and stylistic arguments for Shakespeare's authorship of three of the document's pages. Offering a new account of manuscript writing that avoids conventional narrative forms, Purkis argues for a Shakespeare fully participant in a manuscript's collaborative process, demanding a reconsideration of his dramatic canon. The book will greatly interest researchers and advanced students of Shakespeare studies, textual history, authorship studies and theatre historians.",
+			"abstract_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
 			"checked": false,
 			"open_access": false
 		},
@@ -65078,6 +65224,28 @@
 			"open_access": true
 		},
 		{
+			"key": "TEI2026a",
+			"type": "misc",
+			"title": "TEI P5: Guidelines for Electronic Text Encoding and Interchange",
+			"authors": [
+				"TEI Consortium"
+			],
+			"author_kind": "organisation",
+			"authors_complete": true,
+			"year": 2026,
+			"publisher": "Zenodo",
+			"doi": "10.5281/zenodo.22046453",
+			"url": "https://doi.org/10.5281/zenodo.22046453",
+			"abstract": "The Guidelines of the Text Encoding Initiative, P5, in their release 4.12.0, codenamed 'The Igor Release', which introduces new encoding for theatrical performance data and includes other revisions to the TEI Guidelines, resolving a number of issues reported by the TEI community.",
+			"abstract_source": "zenodo",
+			"source": "zenodo",
+			"retrieved": "2026-12-21",
+			"checked": false,
+			"open_access": true,
+			"version": "4.12.0",
+			"note": "Version 4.12.0, released 28 July 2026; the concept DOI 10.5281/zenodo.3413524 always leads to the latest version"
+		},
+		{
 			"key": "TELGF1992a",
 			"type": "article",
 			"title": "Testing for nonlinearity in time series: the method of surrogate data",
@@ -67924,6 +68092,31 @@
 			"keywords_source": "openalex",
 			"source": "crossref",
 			"retrieved": "2026-11-20",
+			"checked": false,
+			"open_access": true
+		},
+		{
+			"key": "VK2014a",
+			"type": "article",
+			"title": "Wikidata",
+			"authors": [
+				"Vrandečić, Denny",
+				"Krötzsch, Markus"
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 2014,
+			"journal": "Communications of the ACM",
+			"volume": "57",
+			"number": "10",
+			"pages": "78-85",
+			"issn": "0001-0782",
+			"doi": "10.1145/2629489",
+			"openalex": "W2080133951",
+			"abstract": "This collaboratively edited knowledgebase provides a common source of data for Wikipedia, and everyone else.",
+			"abstract_source": "openalex",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
 			"checked": false,
 			"open_access": true
 		},
@@ -70831,6 +71024,28 @@
 			"retrieved": "2026-11-22",
 			"checked": false,
 			"open_access": true
+		},
+		{
+			"key": "Wil1927a",
+			"type": "article",
+			"title": "Probable Inference, the Law of Succession, and Statistical Inference",
+			"authors": [
+				"Wilson, Edwin B."
+			],
+			"author_kind": "persons",
+			"authors_complete": true,
+			"year": 1927,
+			"journal": "Journal of the American Statistical Association",
+			"volume": "22",
+			"number": "158",
+			"pages": "209-212",
+			"issn": "0162-1459",
+			"doi": "10.1080/01621459.1927.10502953",
+			"openalex": "W2020018978",
+			"source": "crossref",
+			"retrieved": "2026-12-21",
+			"checked": false,
+			"open_access": false
 		},
 		{
 			"key": "Wil1945a",
@@ -74573,6 +74788,12 @@
 			"date": "2026-11-18"
 		},
 		{
+			"key": "BHBR1998a",
+			"count": 203,
+			"source": "openalex",
+			"date": "2026-12-21"
+		},
+		{
 			"key": "BHH1959a",
 			"count": 658,
 			"source": "crossref",
@@ -75771,6 +75992,12 @@
 			"count": 2878,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "Bur2002a",
+			"count": 1072,
+			"source": "openalex",
+			"date": "2026-12-21"
 		},
 		{
 			"key": "Bur2020a",
@@ -77805,6 +78032,12 @@
 			"count": 1519,
 			"source": "openalex",
 			"date": "2026-11-18"
+		},
+		{
+			"key": "EHPRD2023a",
+			"count": 489,
+			"source": "openalex",
+			"date": "2026-12-21"
 		},
 		{
 			"key": "EIV2007a",
@@ -81323,6 +81556,12 @@
 			"date": "2026-10-23"
 		},
 		{
+			"key": "Jon2017a",
+			"count": 7,
+			"source": "openalex",
+			"date": "2026-12-21"
+		},
+		{
 			"key": "Jor1967a",
 			"count": 634,
 			"source": "crossref",
@@ -84167,6 +84406,12 @@
 			"date": "2026-10-30"
 		},
 		{
+			"key": "MW1963a",
+			"count": 682,
+			"source": "openalex",
+			"date": "2026-12-21"
+		},
+		{
 			"key": "MW2009a",
 			"count": 486,
 			"source": "crossref",
@@ -85761,6 +86006,12 @@
 			"count": 450,
 			"source": "openalex",
 			"date": "2026-11-27"
+		},
+		{
+			"key": "Pur2015a",
+			"count": 11,
+			"source": "openalex",
+			"date": "2026-12-21"
 		},
 		{
 			"key": "Put2005a",
@@ -88829,6 +89080,12 @@
 			"date": "2026-10-31"
 		},
 		{
+			"key": "VK2014a",
+			"count": 5825,
+			"source": "openalex",
+			"date": "2026-12-21"
+		},
+		{
 			"key": "VL2009a",
 			"count": 145,
 			"source": "crossref",
@@ -89475,6 +89732,12 @@
 			"count": 4535,
 			"source": "openalex",
 			"date": "2026-10-23"
+		},
+		{
+			"key": "Wil1927a",
+			"count": 7938,
+			"source": "openalex",
+			"date": "2026-12-21"
 		},
 		{
 			"key": "Wil1945a",
