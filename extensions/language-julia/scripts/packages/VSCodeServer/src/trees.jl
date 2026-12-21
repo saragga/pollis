@@ -277,9 +277,29 @@ function repl_getvariables_request(conn, params::NamedTuple{(:modules,),Tuple{Bo
     return Base.invokelatest(getvariables, params.modules)
 end
 
+# POLLIS: a package of the top level of the REPL in the Workspace, by its name and version, not opened into its names
+struct PackageItem
+    mod::Module
+end
+
+function treerender(x::PackageItem)
+    m = x.mod
+    version = if m === Base || m === Core
+        string("Julia ", VERSION)
+    else
+        v = isdefined(Base, :pkgversion) ? (try Base.pkgversion(m) catch; nothing end) : nothing
+        v === nothing ? "" : string(v)
+    end
+    return ReplWorkspaceItem(string(nameof(m)), -1, false, false, "package", version, false, "Module", nothing)
+end
+
+# POLLIS: the Workspace lists only the packages of the top level of the REPL (Base and Core among them), in a
+# Packages group first, and the variables that hold values, which open into their parts; not the functions and
+# types defined in the REPL, nor the packages the others load
 function getvariables(show_modules)
     M = Main
     variables = ReplWorkspaceItem[]
+    packages = Module[]
     clear_lazy()
 
     for n in names(M, all = true, imported = true)
@@ -296,7 +316,11 @@ function getvariables(show_modules)
            continue
         end
 
-        !show_modules && x isa Module && continue
+        if x isa Module
+            show_modules && push!(packages, x)
+            continue
+        end
+        (x isa Function || x isa Type) && continue
 
         s = string(n)
         startswith(s, "#") && continue
@@ -312,6 +336,14 @@ function getvariables(show_modules)
             # Base.display_error(err, catch_backtrace())
             @debug "failed to render tree item '$s'" exception=(err, catch_backtrace())
         end
+    end
+
+    if !isempty(packages)
+        unique!(packages)
+        sort!(packages, by = m -> lowercase(string(nameof(m))))
+        group = treerender(LazyTree("Packages", "package", () -> [PackageItem(m) for m in packages]))
+        group.value = pluralize(length(packages), "package", "packages")
+        pushfirst!(variables, group)
     end
 
     return variables

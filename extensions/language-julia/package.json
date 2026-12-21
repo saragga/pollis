@@ -34,9 +34,8 @@
         "onLanguage:julia",
         "onLanguage:juliamarkdown",
         "onNotebook:jupyter-notebook",
-        "onView:julia-explorer.REPLVariables",
-        "onView:julia-explorer.julia-documentation",
-        "onView:julia-explorer.julia-plot-navigator",
+        "onView:REPLVariables",
+        "onView:julia-plot-navigator",
         "workspaceContains:Project.toml"
     ],
     "main": "./dist/extension",
@@ -176,26 +175,8 @@
                 "enablement": "julia.isEvaluating"
             },
             {
-                "command": "language-julia.show-documentation",
-                "title": "Julia: Show Documentation"
-            },
-            {
-                "command": "language-julia.show-documentation-pane",
-                "title": "Julia: Show Documentation Pane"
-            },
-            {
                 "command": "language-julia.show-plot-navigator",
-                "title": "Plots: Show Plot Navigator"
-            },
-            {
-                "command": "language-julia.browse-back-documentation",
-                "title": "Julia: Browse Back Documentation",
-                "icon": "$(arrow-left)"
-            },
-            {
-                "command": "language-julia.browse-forward-documentation",
-                "title": "Julia: Browse Forward Documentation",
-                "icon": "$(arrow-right)"
+                "title": "Plots: Show Plots"
             },
             {
                 "command": "language-julia.show-plotpane",
@@ -449,16 +430,6 @@
                     "group": "navigation@-3"
                 },
                 {
-                    "command": "language-julia.browse-back-documentation",
-                    "when": "juliaDocumentationPaneActive",
-                    "group": "navigation@-2"
-                },
-                {
-                    "command": "language-julia.browse-forward-documentation",
-                    "when": "juliaDocumentationPaneActive",
-                    "group": "navigation@-1"
-                },
-                {
                     "when": "julia.plotpaneFocus",
                     "command": "language-julia.plotpane-delete",
                     "group": "navigation@0"
@@ -564,16 +535,6 @@
             ],
             "view/title": [
                 {
-                    "command": "language-julia.browse-back-documentation",
-                    "when": "view == julia-documentation",
-                    "group": "navigation"
-                },
-                {
-                    "command": "language-julia.browse-forward-documentation",
-                    "when": "view == julia-documentation",
-                    "group": "navigation"
-                },
-                {
                     "command": "language-julia.apply-compiled-defaults",
                     "when": "view == debugger-compiled",
                     "group": "menu"
@@ -608,11 +569,6 @@
                 {
                     "command": "language-julia.executeCodeBlockOrSelection",
                     "when": "activeEditor != workbench.editor.notebook && editorLangId in julia.supportedLanguageIds",
-                    "group": "z_commands"
-                },
-                {
-                    "command": "language-julia.show-documentation",
-                    "when": "editorLangId in julia.supportedLanguageIds",
                     "group": "z_commands"
                 }
             ],
@@ -756,11 +712,6 @@
                 "when": "editorTextFocus && activeEditor != workbench.editor.notebook && editorLangId in julia.supportedLanguageIds"
             },
             {
-                "command": "language-julia.show-documentation",
-                "key": "Alt+J Alt+D",
-                "when": "editorTextFocus && activeEditor != workbench.editor.notebook && editorLangId in julia.supportedLanguageIds"
-            },
-            {
                 "key": "Alt+J Alt+P",
                 "command": "language-julia.show-plotpane"
             },
@@ -772,16 +723,6 @@
                 "key": "Ctrl+Shift+C",
                 "command": "language-julia.interrupt",
                 "when": "julia.isEvaluating"
-            },
-            {
-                "command": "language-julia.browse-back-documentation",
-                "key": "left",
-                "when": "juliaDocumentationPaneActive"
-            },
-            {
-                "command": "language-julia.browse-forward-documentation",
-                "key": "right",
-                "when": "juliaDocumentationPaneActive"
             },
             {
                 "command": "language-julia.plotpane-previous",
@@ -843,7 +784,7 @@
                         "External Viewer"
                     ],
                     "enumDescriptions": [
-                        "Each chart in the Plots tab, which draws one chart at a time and keeps the others, with the Plot Navigator and the commands to page through them and save them.",
+                        "Each chart in the Plots tab, which draws one chart at a time and keeps the others, with the Plots pane and the commands to page through them and save them.",
                         "The Plots tab in a window of its own, which can go on another screen.",
                         "Each chart on a page of its own in Pollis' browser, so that charts can be side by side. Heavier on memory, and without the Plots tab's commands.",
                         "Each chart on a page of its own in the program of Plots: External Viewer, a web browser. Without the Plots tab's commands; a chart is saved from the browser."
@@ -1203,31 +1144,33 @@
         "viewsContainers": {
             "secondarySidebar": [
                 {
-                    "id": "julia-explorer",
-                    "title": "Julia",
-                    "icon": "images/julia-dots-outline.svg",
+                    "id": "julia-workspace",
+                    "title": "Workspace",
+                    "icon": "$(symbol-variable)",
+                    "when": "julia.isActive"
+                },
+                {
+                    "id": "julia-plots",
+                    "title": "Plots",
+                    "icon": "$(graph)",
                     "when": "julia.isActive"
                 }
             ]
         },
         "views": {
-            "julia-explorer": [
+            "julia-workspace": [
                 {
                     "type": "tree",
                     "id": "REPLVariables",
                     "name": "Workspace",
                     "when": "julia.isActive"
-                },
-                {
-                    "type": "webview",
-                    "id": "julia-documentation",
-                    "name": "Documentation",
-                    "when": "julia.isActive"
-                },
+                }
+            ],
+            "julia-plots": [
                 {
                     "type": "webview",
                     "id": "julia-plot-navigator",
-                    "name": "Plot Navigator",
+                    "name": "Plots",
                     "when": "julia.isActive"
                 }
             ],
