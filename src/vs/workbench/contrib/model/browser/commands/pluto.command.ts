@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { MenuRegistry, MenuId } from '../../../../../platform/actions/common/actions.js';
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
@@ -274,15 +273,5 @@ export function registerPlutoCommands(): void {
 		const server = await ensurePlutoServer(fileService, environmentService, commandService, notificationService, progressService);
 		if (!server) { return; }
 		await openInPlutoBrowser(commandService, server.base, server.secret, '/new');
-	});
-
-	MenuRegistry.appendMenuItem(MenuId.NewFile, {
-		// 'notebook' group sits below the separator, with Jupyter Notebook, in alphabetical order
-		group: 'notebook',
-		command: {
-			id: 'pollis.action.newPlutoNotebook',
-			title: localize('newPlutoNotebook', "Pluto Notebook"),
-		},
-		order: 1,
 	});
 }

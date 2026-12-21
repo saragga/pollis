@@ -23,19 +23,29 @@ body {
 	font-size: var(--vscode-font-size);
 }
 
-#search {
+.search, .sections {
 	box-sizing: border-box;
+	display: block;
 	width: 100%;
-	margin: 6px 0 8px;
+	margin: 4px 0;
 	padding: 3px 6px;
-	color: var(--vscode-input-foreground);
-	background: var(--vscode-input-background);
-	border: 1px solid var(--vscode-input-border, transparent);
 	border-radius: 2px;
 	font: inherit;
 }
 
-#search:focus {
+.search {
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+	border: 1px solid var(--vscode-input-border, transparent);
+}
+
+.sections {
+	color: var(--vscode-dropdown-foreground);
+	background: var(--vscode-dropdown-background);
+	border: 1px solid var(--vscode-dropdown-border, transparent);
+}
+
+.search:focus, .sections:focus {
 	outline: 1px solid var(--vscode-focusBorder);
 	outline-offset: -1px;
 }
@@ -48,14 +58,6 @@ summary {
 
 details.group > summary {
 	font-weight: 600;
-}
-
-details.section {
-	margin-left: 10px;
-}
-
-details.section > summary {
-	color: var(--vscode-descriptionForeground);
 }
 
 .tiles {
@@ -93,7 +95,7 @@ details.section > summary {
 	outline-offset: -1px;
 }
 
-.tile[hidden], details[hidden] {
+.tile[hidden], .sections[hidden], .none[hidden] {
 	display: none;
 }
 
@@ -109,6 +111,7 @@ details.section > summary {
 .font-givbc10 { font-family: 'givbc10'; }
 .font-gvibc10 { font-family: 'gvibc10'; }
 
-#none {
+.none {
+	margin: 2px 0 8px;
 	color: var(--vscode-descriptionForeground);
 }

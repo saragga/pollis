@@ -24,15 +24,15 @@ const MAX_WIDTH = 40;
 
 const dim = (text: string) => `\x1b[2m${text}\x1b[0m`;
 const red = (text: string) => `\x1b[31m${text}\x1b[0m`;
-/** Bold orange, as DuckDB's own shell writes its prompt: its dark orange, colour 208 of the terminal's 256. */
-const orange = (text: string) => `\x1b[1;38;5;208m${text}\x1b[0m`;
+/** Bold ochre, a muted amber, colour 179 of the terminal's 256 (#d7af5f): set apart from red and from julia>'s green. */
+const ochre = (text: string) => `\x1b[1;38;5;179m${text}\x1b[0m`;
 
 /** Bold yellow, as the Julia REPL writes help?>: the terminal theme's yellow. */
 const yellow = (text: string) => `\x1b[1;33m${text}\x1b[0m`;
 const bold = (text: string) => `\x1b[1m${text}\x1b[0m`;
 
-const PROMPT = `${orange('duckdb>')} `;
-const CONTINUATION = `${orange('   ...>')} `;
+const PROMPT = `${ochre('duckdb>')} `;
+const CONTINUATION = `${ochre('   ...>')} `;
 /** The prompt of help mode, which `?` at the start of an empty line enters, as at julia>. */
 const HELP_PROMPT = `${yellow('help?>')} `;
 /** The names of the kinds of function of duckdb_functions(). */

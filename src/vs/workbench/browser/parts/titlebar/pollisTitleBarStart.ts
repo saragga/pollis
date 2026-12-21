@@ -93,7 +93,7 @@ export class PollisTitleBarStart extends Disposable {
 		});
 	}
 
-	/** The kinds of file of File > New File... (MenuId.NewFile), in its groups, by their short titles: Jupyter Notebook, not New Jupyter Notebook. */
+	/** The kinds of file of New File... (MenuId.NewFile), the same as the File menu's, in its groups, by their short titles: Julia Script, not New Julia Script, and LaTeX Document opening into its kinds. */
 	private newActions(): IAction[] {
 		return getFlatContextMenuActions(this.menuService.getMenuActions(MenuId.NewFile, this.contextKeyService, { renderShortTitle: true }));
 	}

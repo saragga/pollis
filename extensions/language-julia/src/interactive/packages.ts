@@ -58,7 +58,7 @@ type Node = PackageNode | GroupNode
 
 /**
  * The order of the packages: first those code asked for that are not installed (red), then those code brought in
- * (green), then those only loaded (grey), then the others (empty circle); each set by name.
+ * (green), then those only loaded (a filled circle in the colour of the icons), then the others (empty circle); each set by name.
  */
 function rank(p: Package): number {
     return p.missing ? 0 : p.used ? 1 : p.loaded ? 2 : 3
@@ -310,14 +310,15 @@ export class PackagesFeature implements vscode.TreeDataProvider<Node> {
             marks.push(vscode.l10n.t('{0} in the registry', p.newest))
         }
         item.description = marks.join(' · ')
-        // Red for a package code asked for that is not installed, green for one code brought in, grey for one only loaded,
-        // by other packages or by Pollis, and an empty circle for one not loaded, as Positron marks them
+        // Red for a package code asked for that is not installed, green for one code brought in, a filled circle in the
+        // colour of the icons (white in a dark theme) for one only loaded, by other packages or by Pollis, and an empty
+        // circle in the same colour for one not loaded
         item.iconPath = p.missing
             ? new vscode.ThemeIcon('circle-filled', new vscode.ThemeColor('testing.iconFailed'))
             : p.used
               ? new vscode.ThemeIcon('circle-filled', new vscode.ThemeColor('testing.iconPassed'))
               : p.loaded
-                ? new vscode.ThemeIcon('circle-filled', new vscode.ThemeColor('disabledForeground'))
+                ? new vscode.ThemeIcon('circle-filled')
                 : new vscode.ThemeIcon('circle-outline')
 
         const lines = [node.builtIn ? `${p.name} · Julia ${p.version}` : `${p.name} ${p.version}`.trim()]

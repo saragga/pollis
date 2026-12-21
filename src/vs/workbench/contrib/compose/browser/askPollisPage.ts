@@ -822,7 +822,7 @@ const REPL_PROMPTS: { readonly [language: string]: { readonly pattern: RegExp; r
 
 /**
  * Code coloured as the editor colours it, its REPL prompts, as the REPL shows them, set apart in the REPL's colour:
- * julia> in the green of the Julia REPL, duckdb> in the orange of DuckDB's shell. The code is coloured without them,
+ * julia> in the green of the Julia REPL, duckdb> in the ochre of Pollis' duckdb> shell. The code is coloured without them,
  * and each line given back its own.
  */
 async function colorizeWithPrompts(languageService: ILanguageService, code: string, language: string): Promise<string> {
@@ -889,8 +889,8 @@ function pageHtml(language: string, writeIn: string): string {
 		* { box-sizing: border-box; }
 		.repl-prompt { font-weight: bold; }
 		.repl-prompt.julia { color: var(--vscode-terminal-ansiBrightGreen); }
-		.repl-prompt.duckdb { color: #ff8700; }
-		body.vscode-light .repl-prompt.duckdb { color: #d75f00; }
+		.repl-prompt.duckdb { color: #d7af5f; }
+		body.vscode-light .repl-prompt.duckdb { color: #875f00; }
 		body { font-family: var(--vscode-font-family); font-size: 13px; margin: 0; padding: 0; color: var(--vscode-foreground); }
 		/* The conversation scrolls above the question, which stays at the bottom of the pane */
 		.container { display: flex; flex-direction: column; height: 100vh; padding: 8px 12px 10px 12px; }

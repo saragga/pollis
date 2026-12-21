@@ -106,12 +106,6 @@
       }
     ],
     "menus": {
-      "file/newFile": [
-        {
-          "command": "ipynb.newUntitledIpynb",
-          "group": "notebook"
-        }
-      ],
       "commandPalette": [
         {
           "command": "ipynb.newUntitledIpynb"

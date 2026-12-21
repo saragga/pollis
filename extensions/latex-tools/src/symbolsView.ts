@@ -3,7 +3,8 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// The Symbols view of the LaTeX view: the groups of symbols.ts as tiles, with a search box; a click on a tile puts its
+// The Symbols view of the LaTeX view: the groups of symbols.ts, each with a search box and a list of its sections,
+// as LaTeX Workshop draws its Math Symbols, and the tiles of the section chosen; a click on a tile puts its
 // symbol in the LaTeX editor, with what it needs in the preamble (insert.ts). The historical scripts are drawn with
 // the fonts of their own packages (media/fonts, made by scripts/historical_scripts.py).
 
@@ -40,11 +41,6 @@ interface ITile {
 /** A snippet's text without its places of the cursor: ${1:text} becomes text, $1 nothing. */
 function plainOf(snippet: string): string {
 	return snippet.replace(/\$\{\d+:(?<text>[^}]*)\}/g, '$<text>').replace(/\$\d+/g, '');
-}
-
-/** A text for an attribute or the body of the page. */
-function escapeHtml(text: string): string {
-	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 /** The LaTeX editor a symbol goes in: the active editor when it is one, else the first LaTeX editor visible. */
@@ -124,10 +120,10 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		};
 	}
 
-	/** Every group: My Characters, then those of symbols.ts. */
+	/** Every group: those of symbols.ts, then My Characters. */
 	private symbolGroups(): ISymbolGroup[] {
 		this.groups ??= symbolGroups();
-		return [{ id: 'mine', title: vscode.l10n.t("My Characters"), sections: [this.myCharacters()] }, ...this.groups];
+		return [...this.groups, { id: 'mine', title: vscode.l10n.t("My Characters"), sections: [this.myCharacters()] }];
 	}
 
 	/** The groups as the view's script draws them. */
@@ -170,6 +166,7 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		const text = {
 			search: vscode.l10n.t("Search Symbols"),
 			none: vscode.l10n.t("No symbol matches."),
+			sections: vscode.l10n.t("Sections"),
 			needs: vscode.l10n.t("Needs {0}"),
 			foundry: vscode.l10n.t("Character Foundry: a character the document's font lacks, set in a font that draws it"),
 		};
@@ -183,9 +180,7 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 <link rel="stylesheet" href="${style}">
 </head>
 <body>
-<input id="search" type="search" spellcheck="false" placeholder="${escapeHtml(text.search)}" aria-label="${escapeHtml(text.search)}">
 <div id="groups"></div>
-<p id="none" hidden>${escapeHtml(text.none)}</p>
 <script nonce="${nonce}">const TEXT = ${JSON.stringify(text).replace(/</g, '\\u003c')};</script>
 <script nonce="${nonce}" src="${script}"></script>
 </body>

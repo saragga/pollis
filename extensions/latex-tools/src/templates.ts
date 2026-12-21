@@ -3,12 +3,16 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// The templates of New LaTeX Document: an article or report and slides, each in a style of
-// PollisTeX and a citation style, written as a short worked example (a section, mathematics, a figure, a table, a
-// citation and the list of references) that compiles as it is with Build LaTeX Project.
+// The templates of New LaTeX Document: an article, a report, a book, a thesis and slides, each in a style of
+// PollisTeX and a citation style, written as a short worked example (headings, mathematics, a figure, a table, a
+// citation and the list of references) that compiles as it is with Build LaTeX Project. A report, a book and a thesis
+// are in chapters (PollisTeX's kind=).
 
-/** The kinds of document a template gives. */
-export type DocumentKind = 'article' | 'slides';
+/** The kinds of document a template gives, in the order New LaTeX Document lists them. */
+export const DOCUMENT_KINDS = ['article', 'report', 'book', 'thesis', 'slides'] as const;
+
+/** A kind of document a template gives. */
+export type DocumentKind = typeof DOCUMENT_KINDS[number];
 
 /** What a template is made from: its kind, its style and citation style (PollisTeX's names), and the name of its files. */
 export interface ITemplateChoice {
@@ -61,30 +65,22 @@ function header(choice: ITemplateChoice, what: string): string {
 `;
 }
 
-function article(choice: ITemplateChoice): string {
-	return `${header(choice, 'An article or report')}\\documentclass[style=${choice.style}, citations=${choice.citations}]{pollis}
-\\graphicspath{{figures/}}
-
-\\title{The Title of the Document}
-\\subtitle{A subtitle, which says in a line what the document is about}
-\\author{Your Name}
-\\date{\\today}
-
-\\begin{document}
-\\maketitle
-
-\\tableofcontents
-
-\\section{Introduction}
-This is the first section. Replace its text with your own. Paragraphs are separated by an empty line.
+/**
+ * The worked example every document but the slides holds: headings, mathematics, a figure, a table and a citation.
+ * An article has them as sections, with subsections; a report, a book and a thesis as chapters, with sections.
+ */
+function body(choice: ITemplateChoice, chapters: boolean): string {
+	const [top, sub] = chapters ? ['chapter', 'section'] : ['section', 'subsection'];
+	return `\\${top}{Introduction}
+This is the first ${top}. Replace its text with your own. Paragraphs are separated by an empty line.
 
 A word in \\emph{italics} is emphasised, and a word in \\textbf{bold} stands out.\\footnote{A footnote goes at the foot
 of the page.}
 
-\\subsection{A subsection}
-Sections and subsections are numbered. The Structure of the LaTeX view lists them, and a click there goes to the line.
+\\${sub}{A ${sub}}
+${chapters ? 'Chapters' : 'Sections'} and ${sub}s are numbered. The Structure of the LaTeX view lists them, and a click there goes to the line.
 
-\\section{Mathematics}
+\\${top}{Mathematics}
 Mathematics in a line of text goes between dollar signs, as $a^2 + b^2 = c^2$. An equation on a line of its own is
 numbered, and its label lets the text refer to it, as here to equation~(\\ref{eq:mean}):
 \\begin{equation}
@@ -93,7 +89,7 @@ numbered, and its label lets the text refer to it, as here to equation~(\\ref{eq
 \\end{equation}
 The Symbols of the LaTeX view put Greek letters, operators, arrows and other symbols where the cursor is.
 
-\\section{A figure and a table}
+\\${top}{A Figure and a Table}
 Figure~\\ref{fig:curve} is drawn by the file \\texttt{figures/curve.tex}, and Table~\\ref{tab:values} gives some of its
 values.
 
@@ -119,11 +115,128 @@ values.
 	\\label{tab:values}
 \\end{table}
 
-\\section{Citations}
+\\${top}{Citations}
 A citation names a work of the bibliography, \\texttt{${choice.name}.bib}, by its key: \\citet{RM1951a} proposed
 stochastic approximation, a way to find where a function is zero from noisy measurements of it
 \\citep{RM1951a}. The list of references at the end holds the works cited.
+`;
+}
 
+/** The title, subtitle, author and date every document gives. */
+function titles(what: string): string {
+	return `\\title{The Title of the ${what}}
+\\subtitle{A subtitle, which says in a line what the ${what.toLowerCase()} is about}
+\\author{Your Name}
+\\date{\\today}
+`;
+}
+
+/** The appendix of a report, a book and a thesis: a chapter lettered A. */
+const APPENDIX = `\\appendix
+\\chapter{Further Material}
+An appendix holds what the reader may skip: proofs, data, further tables. Its chapters are lettered A, B, C.
+`;
+
+function article(choice: ITemplateChoice): string {
+	return `${header(choice, 'An article')}\\documentclass[style=${choice.style}, citations=${choice.citations}]{pollis}
+\\graphicspath{{figures/}}
+
+${titles('Document')}
+\\begin{document}
+\\maketitle
+
+\\tableofcontents
+
+${body(choice, false)}
+\\bibliography{${choice.name}}
+
+\\end{document}
+`;
+}
+
+function report(choice: ITemplateChoice): string {
+	return `${header(choice, 'A report, in chapters')}\\documentclass[style=${choice.style}, kind=report, citations=${choice.citations}]{pollis}
+\\graphicspath{{figures/}}
+
+${titles('Report')}
+\\begin{document}
+\\maketitle
+
+\\begin{abstract}
+The abstract says in a paragraph what the report finds. Replace it with your own.
+\\end{abstract}
+
+\\tableofcontents
+
+${body(choice, true)}
+${APPENDIX}
+\\bibliography{${choice.name}}
+
+\\end{document}
+`;
+}
+
+function book(choice: ITemplateChoice): string {
+	return `${header(choice, 'A book, in parts and chapters')}\\documentclass[style=${choice.style}, kind=book, citations=${choice.citations}]{pollis}
+\\graphicspath{{figures/}}
+
+${titles('Book')}
+\\begin{document}
+\\maketitle
+
+% The front matter, numbered i, ii, iii, has no chapter numbers; the main matter starts again at page 1.
+\\frontmatter
+\\tableofcontents
+
+\\mainmatter
+\\part{The First Part}
+
+${body(choice, true)}
+${APPENDIX}
+\\backmatter
+\\bibliography{${choice.name}}
+
+\\end{document}
+`;
+}
+
+function thesis(choice: ITemplateChoice): string {
+	return `${header(choice, 'A thesis')}\\documentclass[style=${choice.style}, kind=thesis, citations=${choice.citations}]{pollis}
+\\graphicspath{{figures/}}
+
+${titles('Thesis')}\\degree{Doctor of Philosophy}
+\\department{The Department}
+\\institution{The University}
+\\supervisor{The Name of the Supervisor}
+
+\\begin{document}
+% The title page gives the title, the author, the degree, the department, the institution, the supervisor and the date.
+\\maketitle
+
+\\begin{dedication}
+To those the thesis is dedicated to.
+\\end{dedication}
+
+% The front matter, numbered i, ii, iii, has no chapter numbers; the main matter starts again at page 1.
+\\frontmatter
+\\begin{declaration}
+This thesis is the result of my own work. Replace this text with the declaration your institution asks for.
+\\end{declaration}
+
+\\begin{abstract}
+The abstract says in a paragraph what the thesis finds. Replace it with your own.
+\\end{abstract}
+
+\\begin{acknowledgements}
+The acknowledgements thank those who helped.
+\\end{acknowledgements}
+
+\\tableofcontents
+
+\\mainmatter
+${body(choice, true)}
+${APPENDIX}
+\\backmatter
 \\bibliography{${choice.name}}
 
 \\end{document}
@@ -184,7 +297,8 @@ stochastic approximation \\citep{RM1951a}.
 
 /** The files of a template: the document, its bibliography and the figure it draws. */
 export function templateFiles(choice: ITemplateChoice): ITemplateFile[] {
-	const document = choice.kind === 'slides' ? slides(choice) : article(choice);
+	const make: Record<DocumentKind, (choice: ITemplateChoice) => string> = { article, report, book, thesis, slides };
+	const document = make[choice.kind](choice);
 	return [
 		{ path: `${choice.name}.tex`, text: document },
 		{ path: `${choice.name}.bib`, text: REFERENCE },

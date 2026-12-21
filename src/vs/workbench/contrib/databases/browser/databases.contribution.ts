@@ -95,16 +95,11 @@ viewsRegistry.registerViews([{
 	order: 4,
 }], databasesViewContainer);
 
-// --- New File > SQL File: an untitled editor in SQL, offered the .sql suffix when first saved
+// --- New SQL Script: an untitled editor in SQL, offered the .sql suffix when first saved; its menu items are in the
+// list of new files of newFile.contribution.ts
 
 CommandsRegistry.registerCommand('pollis.action.newSqlFile', async accessor => {
 	await accessor.get(IEditorService).openEditor({ resource: undefined, languageId: 'sql' });
-});
-
-MenuRegistry.appendMenuItem(MenuId.NewFile, {
-	group: 'file',
-	command: { id: 'pollis.action.newSqlFile', title: localize('newSqlFile', "SQL File") },
-	order: 26,
 });
 
 // --- Commands

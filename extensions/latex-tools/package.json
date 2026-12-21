@@ -63,6 +63,31 @@
         "icon": "$(new-file)"
       },
       {
+        "command": "pollis.latex.newArticle",
+        "title": "%command.newArticle%",
+        "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.newReport",
+        "title": "%command.newReport%",
+        "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.newBook",
+        "title": "%command.newBook%",
+        "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.newThesis",
+        "title": "%command.newThesis%",
+        "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.newSlides",
+        "title": "%command.newSlides%",
+        "category": "LaTeX"
+      },
+      {
         "command": "pollis.latex.build",
         "title": "%command.build%",
         "category": "LaTeX",
@@ -138,12 +163,6 @@
           "command": "pollis.latex.synctexFromCursor",
           "when": "editorLangId == latex && resourceScheme == file",
           "group": "navigation@100"
-        }
-      ],
-      "file/newFile": [
-        {
-          "command": "pollis.latex.newDocument",
-          "group": "file"
         }
       ]
     },

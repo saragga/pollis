@@ -14,7 +14,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { characterFoundry } from './characterFoundry';
-import { newDocument } from './newDocument';
+import { newDocument, newDocumentChoices } from './newDocument';
+import { DOCUMENT_KINDS } from './templates';
 import { documentStructure, IStructureEntry, rootFile, StructureKind } from './structure';
 import { focusedLatexEditor, SYMBOLS_VIEW_ID, SymbolsViewProvider } from './symbolsView';
 import { IPdfPlace, lineAndColumn, synctexFileOf, toPdf, toSource } from './synctex';
@@ -76,19 +77,32 @@ function entryLabel(entry: IStructureEntry): string {
 	return entry.number ? `${entry.number} ${entry.title}` : entry.title;
 }
 
-/** The Commands view: New LaTeX Document, Build LaTeX Project, View LaTeX PDF and SyncTeX from Cursor. */
+/** The Commands view: New LaTeX Document, opening into its kinds, as File > New LaTeX Document has them, Build LaTeX Project, View LaTeX PDF, SyncTeX from Cursor and Character Foundry. */
 class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
+	private readonly create = new vscode.TreeItem(vscode.l10n.t("New LaTeX Document"), vscode.TreeItemCollapsibleState.Collapsed);
+
 	getTreeItem(item: vscode.TreeItem): vscode.TreeItem {
 		return item;
 	}
 
-	getChildren(): vscode.TreeItem[] {
-		const create = new vscode.TreeItem(vscode.l10n.t("New LaTeX Document..."));
+	getChildren(element?: vscode.TreeItem): vscode.TreeItem[] {
+		if (element === this.create) {
+			return newDocumentChoices().map(choice => {
+				const item = new vscode.TreeItem(choice.label);
+				item.tooltip = choice.detail;
+				item.command = { command: choice.command, title: choice.label };
+				return item;
+			});
+		}
+		if (element) {
+			return [];
+		}
+		const create = this.create;
 		create.iconPath = new vscode.ThemeIcon('new-file');
-		create.tooltip = vscode.l10n.t("Start an article or slides from a template of PollisTeX, in the style and citation style you choose");
-		create.command = { command: 'pollis.latex.newDocument', title: vscode.l10n.t("New LaTeX Document...") };
+		create.tooltip = vscode.l10n.t("Start an empty document, or an article, report, book, thesis or slides from a template of PollisTeX, in the style and citation style you choose");
 		const build = new vscode.TreeItem(vscode.l10n.t("Build LaTeX Project"));
-		build.iconPath = new vscode.ThemeIcon('play');
+		// The green of the run triangles, as the editor's Run and Debug start buttons draw them
+		build.iconPath = new vscode.ThemeIcon('play', new vscode.ThemeColor('debugIcon.startForeground'));
 		build.tooltip = vscode.l10n.t("Compile the document with PollisTeX (Tectonic) in the Julia REPL, and show its PDF");
 		build.command = { command: 'pollis.latex.build', title: vscode.l10n.t("Build LaTeX Project") };
 		const view = new vscode.TreeItem(vscode.l10n.t("View LaTeX PDF"));
@@ -248,6 +262,10 @@ export function activate(context: vscode.ExtensionContext): void {
 	}));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.newDocument', () => newDocument()));
+	// New LaTeX Document's kinds, each a command of its own for File > New LaTeX Document: pollis.latex.newArticle...
+	for (const kind of DOCUMENT_KINDS) {
+		context.subscriptions.push(vscode.commands.registerCommand(`pollis.latex.new${kind[0].toUpperCase()}${kind.slice(1)}`, () => newDocument(kind)));
+	}
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.synctexFromCursor', () => synctexFromCursor()));
 	const mark = vscode.window.createTextEditorDecorationType({
 		borderWidth: '1px', borderStyle: 'solid', borderColor: new vscode.ThemeColor('editor.findMatchBorder'), isWholeLine: true,

@@ -3,115 +3,149 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// The script of the Symbols view (src/symbolsView.ts): draws the groups of symbols as tiles, filters them by the
-// search box, keeps which groups and sections are open, and sends the symbol clicked to the extension.
+// The script of the Symbols view (src/symbolsView.ts): draws each group of symbols, which opens and closes, with a
+// search box and a list of its sections, and the tiles of the section chosen, or, while the search box has words, the
+// tiles of every section of the group that have them all; keeps which groups are open, the section chosen and the
+// search of each group, and sends the symbol clicked to the extension.
 
 // @ts-check
 /* global acquireVsCodeApi, TEXT */
 
 (() => {
 	const vscode = acquireVsCodeApi();
-	/** @type {{ open?: Record<string, boolean>; search?: string }} */
+	/** @type {{ open?: Record<string, boolean>; chosen?: Record<string, string>; searches?: Record<string, string> }} */
 	const state = vscode.getState() ?? {};
 	const open = state.open ?? {};
-	const search = /** @type {HTMLInputElement} */ (document.getElementById('search'));
+	const chosen = state.chosen ?? {};
+	const searches = state.searches ?? {};
 	const container = /** @type {HTMLElement} */ (document.getElementById('groups'));
-	const none = /** @type {HTMLElement} */ (document.getElementById('none'));
 
-	const save = () => vscode.setState({ open, search: search.value });
+	const save = () => vscode.setState({ open, chosen, searches });
 
 	/**
-	 * A collapsible group or section, open as it was left: groups closed at first, sections open.
-	 * @param {string} id
-	 * @param {string} title
-	 * @param {string} className
-	 * @param {boolean} openAtFirst
+	 * The tiles of a group: those of the section chosen, or, while the search has words, those of every section that
+	 * have every word in their name, command or section; the line No symbol matches when none does.
+	 * @param {HTMLElement} tiles
+	 * @param {HTMLElement} none
+	 * @param {string} section
+	 * @param {string} search
 	 */
-	const details = (id, title, className, openAtFirst) => {
-		const element = document.createElement('details');
-		element.className = className;
-		element.dataset.id = id;
-		element.open = open[id] ?? openAtFirst;
-		const summary = document.createElement('summary');
-		summary.textContent = title;
-		element.appendChild(summary);
-		element.addEventListener('toggle', () => {
-			if (!search.value.trim()) {
-				open[id] = element.open;
-				save();
-			}
-		});
-		return element;
-	};
-
-	/** @param {{ id: string; title: string; sections: { id: string; title: string; font: string; packages: string[]; foundry?: boolean; symbols: { glyph: string; name: string; command: string }[] }[] }[]} groups */
-	const draw = groups => {
-		container.textContent = '';
-		for (const group of groups) {
-			const groupElement = details(group.id, group.title, 'group', false);
-			for (const section of group.sections) {
-				const sectionElement = details(section.id, section.title, 'section', true);
-				const tiles = document.createElement('div');
-				tiles.className = 'tiles';
-				const needs = section.packages.length ? TEXT.needs.replace('{0}', section.packages.join(', ')) : '';
-				if (section.foundry) {
-					// The first tile of My Characters opens the Character Foundry
-					const tile = document.createElement('button');
-					tile.className = 'tile foundry';
-					tile.textContent = '+';
-					tile.title = TEXT.foundry;
-					tile.setAttribute('aria-label', TEXT.foundry);
-					tile.dataset.search = TEXT.foundry.toLowerCase();
-					tile.addEventListener('click', () => vscode.postMessage({ command: 'foundry' }));
-					tiles.appendChild(tile);
-				}
-				section.symbols.forEach((symbol, index) => {
-					const tile = document.createElement('button');
-					tile.className = `tile font-${section.font}`;
-					tile.textContent = symbol.glyph;
-					tile.title = [symbol.command, symbol.name, needs].filter(line => line).join('\n');
-					tile.setAttribute('aria-label', `${symbol.name}: ${symbol.command}`);
-					tile.dataset.search = `${symbol.name} ${symbol.command} ${section.title}`.toLowerCase();
-					tile.addEventListener('click', () => vscode.postMessage({ command: 'insert', section: section.id, index }));
-					tiles.appendChild(tile);
-				});
-				sectionElement.appendChild(tiles);
-				groupElement.appendChild(sectionElement);
-			}
-			container.appendChild(groupElement);
-		}
-		filter();
-	};
-
-	/** Shows only the tiles whose name, command or section has every word of the search, opening what holds them. */
-	const filter = () => {
-		const words = search.value.toLowerCase().split(/\s+/).filter(word => word);
+	const filter = (tiles, none, section, search) => {
+		const words = search.toLowerCase().split(/\s+/).filter(word => word);
 		let shown = 0;
-		for (const groupElement of /** @type {NodeListOf<HTMLDetailsElement>} */ (container.querySelectorAll('details.group'))) {
-			let inGroup = 0;
-			for (const sectionElement of /** @type {NodeListOf<HTMLDetailsElement>} */ (groupElement.querySelectorAll('details.section'))) {
-				let inSection = 0;
-				for (const tile of /** @type {NodeListOf<HTMLElement>} */ (sectionElement.querySelectorAll('.tile'))) {
-					const match = words.every(word => (tile.dataset.search ?? '').includes(word));
-					tile.hidden = !match;
-					inSection += match ? 1 : 0;
-				}
-				sectionElement.hidden = inSection === 0;
-				sectionElement.open = words.length ? inSection > 0 : open[sectionElement.dataset.id ?? ''] ?? true;
-				inGroup += inSection;
-			}
-			groupElement.hidden = inGroup === 0;
-			groupElement.open = words.length ? inGroup > 0 : open[groupElement.dataset.id ?? ''] ?? false;
-			shown += inGroup;
+		for (const tile of /** @type {NodeListOf<HTMLElement>} */ (tiles.querySelectorAll('.tile'))) {
+			const match = words.length
+				? words.every(word => (tile.dataset.search ?? '').includes(word))
+				: tile.dataset.section === section;
+			tile.hidden = !match;
+			shown += match ? 1 : 0;
 		}
 		none.hidden = shown > 0;
 	};
 
-	search.value = state.search ?? '';
-	search.addEventListener('input', () => {
-		filter();
-		save();
-	});
+	/** @typedef {{ id: string; title: string; font: string; packages: string[]; foundry?: boolean; symbols: { glyph: string; name: string; command: string }[] }} Section */
+
+	/**
+	 * A group: its title, which opens and closes it (closed at first), its search box, the list of its sections when
+	 * it has more than one, and its tiles.
+	 * @param {{ id: string; title: string; sections: Section[] }} group
+	 */
+	const drawGroup = group => {
+		const element = document.createElement('details');
+		element.className = 'group';
+		element.open = open[group.id] ?? false;
+		const summary = document.createElement('summary');
+		summary.textContent = group.title;
+		element.appendChild(summary);
+		element.addEventListener('toggle', () => {
+			open[group.id] = element.open;
+			save();
+		});
+
+		const search = document.createElement('input');
+		search.type = 'search';
+		search.className = 'search';
+		search.spellcheck = false;
+		search.placeholder = TEXT.search;
+		search.setAttribute('aria-label', `${TEXT.search}: ${group.title}`);
+		search.value = searches[group.id] ?? '';
+		element.appendChild(search);
+
+		const ids = group.sections.map(section => section.id);
+		let section = ids.includes(chosen[group.id]) ? chosen[group.id] : ids[0];
+		const select = document.createElement('select');
+		select.className = 'sections';
+		select.setAttribute('aria-label', `${TEXT.sections}: ${group.title}`);
+		for (const each of group.sections) {
+			const option = document.createElement('option');
+			option.value = each.id;
+			option.textContent = each.title;
+			select.appendChild(option);
+		}
+		select.value = section;
+		select.hidden = group.sections.length < 2;
+		element.appendChild(select);
+
+		const tiles = document.createElement('div');
+		tiles.className = 'tiles';
+		for (const each of group.sections) {
+			const needs = each.packages.length ? TEXT.needs.replace('{0}', each.packages.join(', ')) : '';
+			if (each.foundry) {
+				// The first tile of My Characters opens the Character Foundry
+				const tile = document.createElement('button');
+				tile.className = 'tile foundry';
+				tile.textContent = '+';
+				tile.title = TEXT.foundry;
+				tile.setAttribute('aria-label', TEXT.foundry);
+				tile.dataset.section = each.id;
+				tile.dataset.search = TEXT.foundry.toLowerCase();
+				tile.addEventListener('click', () => vscode.postMessage({ command: 'foundry' }));
+				tiles.appendChild(tile);
+			}
+			each.symbols.forEach((symbol, index) => {
+				const tile = document.createElement('button');
+				tile.className = `tile font-${each.font}`;
+				tile.textContent = symbol.glyph;
+				tile.title = [symbol.command, symbol.name, needs].filter(line => line).join('\n');
+				tile.setAttribute('aria-label', `${symbol.name}: ${symbol.command}`);
+				tile.dataset.section = each.id;
+				tile.dataset.search = `${symbol.name} ${symbol.command} ${each.title}`.toLowerCase();
+				tile.addEventListener('click', () => vscode.postMessage({ command: 'insert', section: each.id, index }));
+				tiles.appendChild(tile);
+			});
+		}
+		element.appendChild(tiles);
+
+		const none = document.createElement('p');
+		none.className = 'none';
+		none.textContent = TEXT.none;
+		element.appendChild(none);
+
+		search.addEventListener('input', () => {
+			searches[group.id] = search.value;
+			filter(tiles, none, section, search.value);
+			save();
+		});
+		select.addEventListener('change', () => {
+			section = select.value;
+			chosen[group.id] = section;
+			// A section chosen shows its tiles, so the search that hid them is cleared
+			search.value = '';
+			searches[group.id] = '';
+			filter(tiles, none, section, '');
+			save();
+		});
+		filter(tiles, none, section, search.value);
+		return element;
+	};
+
+	/** @param {{ id: string; title: string; sections: Section[] }[]} groups */
+	const draw = groups => {
+		container.textContent = '';
+		for (const group of groups) {
+			container.appendChild(drawGroup(group));
+		}
+	};
 
 	window.addEventListener('message', event => {
 		const message = event.data;
