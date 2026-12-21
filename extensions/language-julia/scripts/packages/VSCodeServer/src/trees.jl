@@ -281,24 +281,6 @@ function repl_getvariables_request(conn, params::NamedTuple{(:modules,),Tuple{Bo
     return Base.invokelatest(getvariables, params.modules)
 end
 
-# POLLIS: a package of the top level of the REPL in the Workspace, by its name and version, not opened into its names
-struct PackageItem
-    mod::Module
-end
-
-function treerender(x::PackageItem)
-    m = x.mod
-    version = if m === Base || m === Core
-        string("Julia ", VERSION)
-    else
-        v = isdefined(Base, :pkgversion) ? (try Base.pkgversion(m) catch; nothing end) : nothing
-        v === nothing ? "" : string(v)
-    end
-    item = ReplWorkspaceItem(string(nameof(m)), -1, false, false, "package", version, false, "Module", nothing)
-    item.name = item.head
-    return item
-end
-
 # POLLIS: a function of the top level of the REPL, opening into its methods, with its name for Copy Name
 struct FunctionItem
     name::String
@@ -394,14 +376,12 @@ end
 # POLLIS: the fingerprints of the variables at the last listing, nothing before the first
 const FINGERPRINTS = Ref{Union{Nothing,Dict{String,Any}}}(nothing)
 
-# POLLIS: the Workspace lists the packages of the top level of the REPL (Base and Core among them) in a Packages
-# group, the functions in a Functions group, each opening into its methods, the types in a Types group, each opening
-# into its fields or subtypes, and then the variables that hold values, which open into their parts; not the packages
-# the others load
+# POLLIS: the Workspace lists the functions of the top level of the REPL in a Functions group, each opening into its
+# methods, the types in a Types group, each opening into its fields or subtypes, and then the variables that hold
+# values, which open into their parts; not the modules, which the Packages section of the Julia pane lists
 function getvariables(show_modules)
     M = Main
     variables = ReplWorkspaceItem[]
-    packages = Module[]
     functions = Pair{String,Function}[]
     types = Pair{String,Type}[]
     previous = FINGERPRINTS[]
@@ -422,10 +402,7 @@ function getvariables(show_modules)
            continue
         end
 
-        if x isa Module
-            show_modules && push!(packages, x)
-            continue
-        end
+        x isa Module && continue
         s = string(n)
         startswith(s, "#") && continue
         if x isa Type
@@ -468,14 +445,6 @@ function getvariables(show_modules)
         sort!(functions, by = f -> lowercase(first(f)))
         group = treerender(LazyTree("Functions", "symbol-function", () -> [FunctionItem(name, f) for (name, f) in functions]))
         group.value = pluralize(length(functions), "function", "functions")
-        pushfirst!(variables, group)
-    end
-
-    if !isempty(packages)
-        unique!(packages)
-        sort!(packages, by = m -> lowercase(string(nameof(m))))
-        group = treerender(LazyTree("Packages", "package", () -> [PackageItem(m) for m in packages]))
-        group.value = pluralize(length(packages), "package", "packages")
         pushfirst!(variables, group)
     end
 

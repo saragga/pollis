@@ -291,6 +291,7 @@ end
 
 # don't inline this so we can find it in the stacktrace
 @noinline function inlineeval(m, code, code_line, code_column, file; softscope = false)
+    note_packages(code)
     code = string('\n'^code_line, ' '^code_column, code)
     args = softscope && VERSION >= v"1.5" ? (REPL.softscope, m, code, file) : (m, code, file)
     return Base.invokelatest(include_string, args...)

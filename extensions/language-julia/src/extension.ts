@@ -8,6 +8,7 @@ import { JuliaDebugFeature } from './debugger/debugFeature'
 import * as documentation from './docbrowser/documentation'
 import { CodeCellFeature } from './interactive/codecells'
 import * as repl from './interactive/repl'
+import { PackagesFeature } from './interactive/packages'
 import { WorkspaceFeature } from './interactive/workspace'
 import * as jlpkgenv from './jlpkgenv'
 import { ExecutableFeature } from './executables'
@@ -147,6 +148,11 @@ export async function activate(context: vscode.ExtensionContext) {
         const workspaceFeature = new WorkspaceFeature(context)
         context.subscriptions.push(workspaceFeature)
         console.debug(`[julia activation] WorkspaceFeature: ${(performance.now() - t).toFixed(1)}ms`)
+
+        t = performance.now()
+        const packagesFeature = new PackagesFeature(context)
+        context.subscriptions.push(packagesFeature)
+        console.debug(`[julia activation] PackagesFeature: ${(performance.now() - t).toFixed(1)}ms`)
 
         t = performance.now()
         const notebookFeature = new JuliaNotebookFeature(context, executableFeature, workspaceFeature, compiledProvider)

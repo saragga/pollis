@@ -286,11 +286,13 @@ end
 
 # don't inline this so we can find it in the stacktrace
 @noinline function repleval(m, code::String, file)
+    note_packages(code)
     args = VERSION >= v"1.5" ? (REPL.softscope, m, code, file) : (m, code, file)
     return include_string(args...)
 end
 
 @noinline function repleval(m, code, _)
+    note_packages(code)
     return Base.eval(m, code)
 end
 

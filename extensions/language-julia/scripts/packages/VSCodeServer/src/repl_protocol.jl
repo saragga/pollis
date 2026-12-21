@@ -61,6 +61,35 @@ JSONRPC.@dict_readable struct ReplVariableInfo <: JSONRPC.Outbound
     size::String
 end
 
+# POLLIS: a package of the environment the REPL runs in, for the Packages section of the Julia pane
+JSONRPC.@dict_readable struct ReplPackage <: JSONRPC.Outbound
+    name::String
+    uuid::String
+    version::String
+    direct::Bool
+    loaded::Bool
+    repo::String
+    newest::String
+    registry::String
+    pinned::Bool
+    developed::Bool
+    path::String
+    description::String
+    # Brought in by code run in the REPL, with using or import; loaded from an environment other than the REPL's;
+    # asked for by code run but not installed, and then whether it is in the folder of downloaded packages
+    used::Bool
+    other::Bool
+    missing::Bool
+    downloaded::Bool
+end
+
+# POLLIS: the environment the REPL runs in, by its project file, the version of Julia, and its packages
+JSONRPC.@dict_readable struct ReplPackages <: JSONRPC.Outbound
+    project::String
+    julia::String
+    packages::Vector{ReplPackage}
+end
+
 # POLLIS: a variable's value as Julia code, for Copy Value; `size` is set in its place when the value is too large
 JSONRPC.@dict_readable struct ReplVariableValue <: JSONRPC.Outbound
     text::String
@@ -135,6 +164,7 @@ const repl_getvariables_request_type = JSONRPC.RequestType("repl/getvariables", 
 const repl_getlazy_request_type = JSONRPC.RequestType("repl/getlazy", NamedTuple{(:id,),Tuple{Int}}, Vector{ReplWorkspaceItem})
 const repl_getinfo_request_type = JSONRPC.RequestType("repl/getinfo", NamedTuple{(:name,),Tuple{String}}, ReplVariableInfo)
 const repl_getvalue_request_type = JSONRPC.RequestType("repl/getvalue", NamedTuple{(:name,),Tuple{String}}, ReplVariableValue)
+const repl_getpackages_request_type = JSONRPC.RequestType("repl/getpackages", Nothing, ReplPackages)
 const repl_showingrid_notification_type = JSONRPC.NotificationType("repl/showingrid", NamedTuple{(:code,),Tuple{String}})
 const repl_loadedModules_request_type = JSONRPC.RequestType("repl/loadedModules", Nothing, Vector{String})
 const repl_isModuleLoaded_request_type = JSONRPC.RequestType("repl/isModuleLoaded", NamedTuple{(:mod,),Tuple{String}}, Bool)

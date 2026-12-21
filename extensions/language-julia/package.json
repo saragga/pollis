@@ -36,6 +36,7 @@
         "onNotebook:jupyter-notebook",
         "onView:REPLVariables",
         "onView:julia-plot-navigator",
+        "onView:julia-packages",
         "workspaceContains:Project.toml"
     ],
     "main": "./dist/extension",
@@ -275,6 +276,55 @@
                 "title": "Copy Name"
             },
             {
+                "command": "language-julia.packagesRefresh",
+                "title": "Refresh",
+                "icon": "$(refresh)"
+            },
+            {
+                "command": "language-julia.packagesFilter",
+                "title": "Filter Packages...",
+                "icon": "$(filter)"
+            },
+            {
+                "command": "language-julia.packagesClearFilter",
+                "title": "Clear Filter",
+                "icon": "$(clear-all)"
+            },
+            {
+                "command": "language-julia.packagesOpenRepository",
+                "title": "Open Repository",
+                "icon": "$(repo)"
+            },
+            {
+                "command": "language-julia.packagesLoad",
+                "title": "Load in REPL",
+                "icon": "$(play)"
+            },
+            {
+                "command": "language-julia.packagesCopyName",
+                "title": "Copy Name"
+            },
+            {
+                "command": "language-julia.packagesShowInUse",
+                "title": "Show Only Packages in Use",
+                "icon": "$(circle-filled)"
+            },
+            {
+                "command": "language-julia.packagesShowAll",
+                "title": "Show All Packages",
+                "icon": "$(list-flat)"
+            },
+            {
+                "command": "language-julia.packagesAdd",
+                "title": "Add to Environment",
+                "icon": "$(desktop-download)"
+            },
+            {
+                "command": "language-julia.packagesAddDownloaded",
+                "title": "Add to Environment",
+                "icon": "$(arrow-right)"
+            },
+            {
                 "command": "language-julia.workspaceCopyValue",
                 "title": "Copy Value"
             },
@@ -510,6 +560,51 @@
                     "group": "1_copy@1"
                 },
                 {
+                    "command": "language-julia.packagesAdd",
+                    "when": "view == julia-packages && viewItem =~ /\\binstallable\\b/",
+                    "group": "inline@0"
+                },
+                {
+                    "command": "language-julia.packagesAddDownloaded",
+                    "when": "view == julia-packages && viewItem =~ /\\bdownloaded\\b/",
+                    "group": "inline@0"
+                },
+                {
+                    "command": "language-julia.packagesAdd",
+                    "when": "view == julia-packages && viewItem =~ /\\binstallable\\b/",
+                    "group": "1_package@0"
+                },
+                {
+                    "command": "language-julia.packagesAddDownloaded",
+                    "when": "view == julia-packages && viewItem =~ /\\bdownloaded\\b/",
+                    "group": "1_package@0"
+                },
+                {
+                    "command": "language-julia.packagesLoad",
+                    "when": "view == julia-packages && viewItem =~ /\\bunloaded\\b/",
+                    "group": "inline@1"
+                },
+                {
+                    "command": "language-julia.packagesOpenRepository",
+                    "when": "view == julia-packages && viewItem =~ /\\brepo\\b/",
+                    "group": "inline@2"
+                },
+                {
+                    "command": "language-julia.packagesLoad",
+                    "when": "view == julia-packages && viewItem =~ /\\bunloaded\\b/",
+                    "group": "1_package@1"
+                },
+                {
+                    "command": "language-julia.packagesOpenRepository",
+                    "when": "view == julia-packages && viewItem =~ /\\brepo\\b/",
+                    "group": "1_package@2"
+                },
+                {
+                    "command": "language-julia.packagesCopyName",
+                    "when": "view == julia-packages && viewItem =~ /\\bpackage\\b/",
+                    "group": "2_copy@1"
+                },
+                {
                     "command": "language-julia.workspaceCopyValue",
                     "when": "view == REPLVariables && viewItem =~ /\\bvariable\\b/",
                     "group": "1_copy@2"
@@ -561,6 +656,31 @@
                 }
             ],
             "view/title": [
+                {
+                    "command": "language-julia.packagesFilter",
+                    "when": "view == julia-packages",
+                    "group": "navigation@1"
+                },
+                {
+                    "command": "language-julia.packagesClearFilter",
+                    "when": "view == julia-packages && julia.packagesFiltered",
+                    "group": "navigation@2"
+                },
+                {
+                    "command": "language-julia.packagesShowInUse",
+                    "when": "view == julia-packages && !julia.packagesInUseOnly",
+                    "group": "navigation@3"
+                },
+                {
+                    "command": "language-julia.packagesShowAll",
+                    "when": "view == julia-packages && julia.packagesInUseOnly",
+                    "group": "navigation@3"
+                },
+                {
+                    "command": "language-julia.packagesRefresh",
+                    "when": "view == julia-packages",
+                    "group": "navigation@4"
+                },
                 {
                     "command": "language-julia.apply-compiled-defaults",
                     "when": "view == debugger-compiled",
@@ -618,6 +738,46 @@
                 }
             ],
             "commandPalette": [
+                {
+                    "command": "language-julia.packagesRefresh",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesFilter",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesClearFilter",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesOpenRepository",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesLoad",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesCopyName",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesShowInUse",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesShowAll",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesAdd",
+                    "when": "false"
+                },
+                {
+                    "command": "language-julia.packagesAddDownloaded",
+                    "when": "false"
+                },
                 {
                     "command": "language-julia.workspaceCopyName",
                     "when": "false"
@@ -1183,34 +1343,33 @@
         "viewsContainers": {
             "secondarySidebar": [
                 {
-                    "id": "julia-workspace",
-                    "title": "Workspace",
-                    "icon": "$(symbol-variable)",
-                    "when": "julia.isActive"
-                },
-                {
-                    "id": "julia-plots",
-                    "title": "Plots",
-                    "icon": "$(graph)",
+                    "id": "julia-explorer",
+                    "title": "Julia",
+                    "icon": "images/julia-dots-outline.svg",
                     "when": "julia.isActive"
                 }
             ]
         },
         "views": {
-            "julia-workspace": [
+            "julia-explorer": [
                 {
                     "type": "tree",
                     "id": "REPLVariables",
                     "name": "Workspace",
                     "when": "julia.isActive"
-                }
-            ],
-            "julia-plots": [
+                },
                 {
                     "type": "webview",
                     "id": "julia-plot-navigator",
                     "name": "Plots",
                     "when": "julia.isActive"
+                },
+                {
+                    "type": "tree",
+                    "id": "julia-packages",
+                    "name": "Packages",
+                    "when": "julia.isActive",
+                    "visibility": "collapsed"
                 }
             ],
             "debug": [
