@@ -25,24 +25,6 @@ file = "nlmm/tutorial-01-nonlinear-curves.ipynb"
 bundled = true
 description = "A decay curve with a random effect per subject, from table to diagnostics"
 
-[[notebookSections.notebooks]]
-name = "ODE Dynamics"
-file = "nlmm/tutorial-02-ode-dynamics.ipynb"
-bundled = true
-description = "A compartmental model with dosing events and subject-level parameters"
-
-[[notebookSections.notebooks]]
-name = "Markov Models"
-file = "nlmm/tutorial-03-markov-models.ipynb"
-bundled = true
-description = "A continuous-time hidden Markov model with a random effect on a transition rate"
-
-[[notebookSections.notebooks]]
-name = "Neural Components"
-file = "nlmm/tutorial-04-neural-components.ipynb"
-bundled = true
-description = "A small network that learns how a covariate shifts a rate inside the model"
-
 [[wikis]]
 name = "Overview"
 file = "nlmm/overview.md"
