@@ -30,8 +30,11 @@ const ENVIRONMENT = joinpath(OUTPUT, "julia", "v$(VERSION.major).$(VERSION.minor
 """What the documents hold besides their sources, in the stamp: a change compiles them again (2: their source copies)."""
 const FORMAT = "2"
 
-"""A document: its source, relative to docs/, and the name of its PDF in ~/.pollis/documents ("" for a figure)."""
-const GROUPS = [
+"""
+A document: its source, relative to docs/, and the name of its PDF in ~/.pollis/documents ("" for a figure). Only those
+whose source is in docs/ are compiled: a document written outside Pollis until it is ready keeps its place here.
+"""
+const GROUPS = filter(!isempty, [filter(((source, _),) -> isfile(joinpath(SOURCES, source)), group) for group in [
 	[("workflows/replication_flowchart.tex", "")],
 	[("tour/pollis_tour.tex", "pollis-tour.pdf"), ("guide/pollis_guide.tex", "pollis-guide.pdf")],
 	[
@@ -57,7 +60,7 @@ const GROUPS = [
 		("companions/cambridge1893/cambridge1893.tex", "pollis-companion-cambridge1893.pdf"),
 		("companions/nightingale/nightingale.tex", "pollis-companion-nightingale.pdf"),
 	],
-]
+]])
 const DOCUMENTS = [name for group in GROUPS for (_, name) in group if !isempty(name)]
 
 say(line) = (println(line); flush(stdout))

@@ -1,2 +1,5 @@
 # Pollis compiles each vignette from its LaTeX sources on the computer where it is read: no PDFs here
 */vignette/*.pdf
+
+# The vignettes of the methods are written outside Pollis until they are ready
+*/vignette/

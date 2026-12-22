@@ -3,7 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// OCR Files and Snippets, a page in the Time Arrow style of the scaffold (docs/workflows/workflow_ocr_files.tex): a
+// OCR Files and Snippets, a page in the Time Arrow style of the scaffold: a
 // scanned work read page by page beside its text, passages cut out and corrected as snippets, translated by a local
 // model, in six steps, and read aloud, from Next Steps. A work is a folder, ~/.pollis/works/<id>/ (../common/ocrFiles.ts): the page
 // reads and writes its record and snippets, and the process of ../node/ocrFiles.ts downloads its source and checks its

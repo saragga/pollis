@@ -67,7 +67,7 @@ export const PACKAGE_METHOD_COMMAND_ID = 'pollis.newMethods.package';
 export const BROWSE_METHODS_COMMAND_ID = 'pollis.compose.createMethod';
 
 const GITHUB_OWNER_SETTING = 'pollis.newMethods.githubOwner';
-const REGISTRY_SETTING = 'pollis.newMethods.registry';
+export const REGISTRY_SETTING = 'pollis.newMethods.registry';
 const DEFAULT_REGISTRY = 'https://github.com/Trumpingtons/PollisRegistry';
 const PACKAGE_SCRIPT = 'vs/workbench/contrib/compose/browser/media/methods/package.jl';
 const INSTRUCTIONS_FILE = 'INSTRUCTIONS.md';

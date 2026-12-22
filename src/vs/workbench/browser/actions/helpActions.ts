@@ -552,8 +552,8 @@ function registerHelpLink(link: IHelpLink): void {
 	});
 }
 
-/** The documents of Help > Documentation, by their PDFs in ~/.pollis/documents, with their titles; Ask Pollis reads them too. */
-export const POLLIS_DOCUMENTS: Readonly<Record<string, string>> = {
+/** The documents of Help > Documentation, by their PDFs in ~/.pollis/documents, with their titles. */
+const DOCUMENT_TITLES: Readonly<Record<string, string>> = {
 	'pollis-tour.pdf': localize('openTourOfPollis', "A Tour of Pollis"),
 	'pollis-guide.pdf': localize('openPollisGuide', "The Pollis Guide"),
 	'pollis-ai-brochure.pdf': localize('openTourOfPollisAIPlus', "A Tour of Pollis AI+"),
@@ -580,6 +580,21 @@ export const POLLIS_DOCUMENTS: Readonly<Record<string, string>> = {
 };
 
 /**
+ * The documents Pollis ships, whose sources are in its docs/ folder. The others are written outside Pollis until they
+ * are ready: their commands are kept, shown in no menu and not in the Command Palette, so that a submenu left with no
+ * document is hidden. A document goes back by its name here and its source in docs/ (compile_documents.jl).
+ */
+const SHIPPED_DOCUMENTS: ReadonlySet<string> = new Set(['pollis-tour.pdf', 'pollis-guide.pdf']);
+
+/** The documents of Help > Documentation that Pollis ships, with their titles; Ask Pollis and Collate Documents read them too. */
+export const POLLIS_DOCUMENTS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(DOCUMENT_TITLES).filter(([file]) => SHIPPED_DOCUMENTS.has(file)));
+
+/** Where the command of the document `file` shows: in `menu` and the Command Palette when Pollis ships it, nowhere when not. */
+function documentPlacement(file: string, menu: { readonly id: MenuId; readonly group: string; readonly order: number }): { readonly f1: boolean; readonly menu?: typeof menu } {
+	return SHIPPED_DOCUMENTS.has(file) ? { f1: true, menu } : { f1: false };
+}
+
+/**
  * Opens a document of Help > Documentation, `file` in ~/.pollis/documents. Pollis compiles the documents there from
  * their LaTeX sources, its docs/ folder, when the Julia REPL starts (compile_documents.jl of the Julia extension).
  */
@@ -591,7 +606,7 @@ async function openDocument(accessor: ServicesAccessor, file: string): Promise<v
 	if (await fileService.exists(uri)) {
 		openPdfInViewer(commandService, uri);
 	} else {
-		notificationService.info(localize('documentNotCompiled', "{0} is not compiled yet. Pollis compiles its documentation from the LaTeX sources when Julia starts, and the status bar shows how far it has come.", POLLIS_DOCUMENTS[file]));
+		notificationService.info(localize('documentNotCompiled', "{0} is not compiled yet. Pollis compiles its documentation from the LaTeX sources when Julia starts, and the status bar shows how far it has come.", DOCUMENT_TITLES[file]));
 	}
 }
 
@@ -604,8 +619,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miTourOfPollis', comment: ['&& denotes a mnemonic'] }, "A &&Tour of Pollis"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 1 }
+			...documentPlacement('pollis-tour.pdf', { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 1 })
 		});
 	}
 
@@ -623,8 +637,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miPollisGuide', comment: ['&& denotes a mnemonic'] }, "The Pollis &&Guide"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 2 }
+			...documentPlacement('pollis-guide.pdf', { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 2 })
 		});
 	}
 
@@ -642,8 +655,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miTourOfPollisAIPlus', comment: ['&& denotes a mnemonic'] }, "A Tour of Pollis &&AI+"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 3 }
+			...documentPlacement('pollis-ai-brochure.pdf', { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 3 })
 		});
 	}
 
@@ -661,8 +673,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miPollisAIPlusGuide', comment: ['&& denotes a mnemonic'] }, "The Pollis AI&&+ Guide"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 4 }
+			...documentPlacement('pollis-ai-guide.pdf', { id: MenubarHelpDocumentationMenu, group: '0_pollis', order: 4 })
 		});
 	}
 
@@ -680,8 +691,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownDataPackages', comment: ['&& denotes a mnemonic'] }, "&&Data Packages"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 1 }
+			...documentPlacement('pollis-drilldown-data-packages.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 1 })
 		});
 	}
 
@@ -699,8 +709,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownPollisRepl', comment: ['&& denotes a mnemonic'] }, "Pollis &&REPL"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 2 }
+			...documentPlacement('pollis-drilldown-pollis-repl.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 2 })
 		});
 	}
 
@@ -718,8 +727,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownLiteratureRadar', comment: ['&& denotes a mnemonic'] }, "&&Literature Radar"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 3 }
+			...documentPlacement('pollis-drilldown-literature-radar.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 3 })
 		});
 	}
 
@@ -737,8 +745,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownAskPollis', comment: ['&& denotes a mnemonic'] }, "Ask &&Pollis"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 4 }
+			...documentPlacement('pollis-drilldown-ask-pollis.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 4 })
 		});
 	}
 
@@ -756,8 +763,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownOrchestration', comment: ['&& denotes a mnemonic'] }, "&&Orchestration"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 5 }
+			...documentPlacement('pollis-drilldown-orchestration.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 5 })
 		});
 	}
 
@@ -775,8 +781,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownCompilationLab', comment: ['&& denotes a mnemonic'] }, "&&Compilation Lab"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 6 }
+			...documentPlacement('pollis-drilldown-compilation-lab.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 6 })
 		});
 	}
 
@@ -794,8 +799,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownSimulationGames', comment: ['&& denotes a mnemonic'] }, "&&Simulation Games"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 7 }
+			...documentPlacement('pollis-drilldown-simulation-games.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 7 })
 		});
 	}
 
@@ -813,8 +817,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownPredictionCompetitions', comment: ['&& denotes a mnemonic'] }, "&&Prediction Challenges"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 8 }
+			...documentPlacement('pollis-drilldown-prediction-challenges.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 8 })
 		});
 	}
 
@@ -832,8 +835,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownPlotting', comment: ['&& denotes a mnemonic'] }, "Plo&&tting"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 9 }
+			...documentPlacement('pollis-drilldown-plotting.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 9 })
 		});
 	}
 
@@ -851,8 +853,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownCustomisation', comment: ['&& denotes a mnemonic'] }, "C&&ustomisation"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 10 }
+			...documentPlacement('pollis-drilldown-customisation.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 10 })
 		});
 	}
 
@@ -870,8 +871,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownOcrFiles', comment: ['&& denotes a mnemonic'] }, "OC&&R Files and Snippets"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 11 }
+			...documentPlacement('pollis-drilldown-ocr-files.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 11 })
 		});
 	}
 
@@ -889,8 +889,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownLocalisation', comment: ['&& denotes a mnemonic'] }, "Loc&&alisation"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 12 }
+			...documentPlacement('pollis-drilldown-localisation.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 12 })
 		});
 	}
 
@@ -908,8 +907,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownTranscription', comment: ['&& denotes a mnemonic'] }, "Automatic Transcr&&iption"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 13 }
+			...documentPlacement('pollis-drilldown-transcription.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 13 })
 		});
 	}
 
@@ -927,8 +925,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownPollisTeX', comment: ['&& denotes a mnemonic'] }, "PollisTe&&X and Tectonic"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 14 }
+			...documentPlacement('pollis-drilldown-pollistex.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 14 })
 		});
 	}
 
@@ -946,8 +943,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownNotebooks', comment: ['&& denotes a mnemonic'] }, "&&Notebooks"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 15 }
+			...documentPlacement('pollis-drilldown-notebooks.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 15 })
 		});
 	}
 
@@ -965,8 +961,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miDrillDownRiemannianGeometry', comment: ['&& denotes a mnemonic'] }, "&&Riemannian Geometry"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 16 }
+			...documentPlacement('pollis-drilldown-riemannian-geometry.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 16 })
 		});
 	}
 
@@ -984,8 +979,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miCompanionRiemann', comment: ['&& denotes a mnemonic'] }, "The &&Shape of Space: A Companion to Bernhard Riemann"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 1 }
+			...documentPlacement('pollis-companion-riemann.pdf', { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 1 })
 		});
 	}
 
@@ -1003,8 +997,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miCompanionCambridge1893', comment: ['&& denotes a mnemonic'] }, "The &&Number of the Muses: A Companion to the Cambridge Jubilee of 1893"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 2 }
+			...documentPlacement('pollis-companion-cambridge1893.pdf', { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 2 })
 		});
 	}
 
@@ -1022,8 +1015,7 @@ registerAction2(class extends Action2 {
 				mnemonicTitle: localize({ key: 'miCompanionNightingale', comment: ['&& denotes a mnemonic'] }, "The Song of the &&Nightingale: From Boccaccio to Shakespeare"),
 			},
 			category: Categories.Help,
-			f1: true,
-			menu: { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 3 }
+			...documentPlacement('pollis-companion-nightingale.pdf', { id: MenubarHelpCompanionsMenu, group: '1_companions', order: 3 })
 		});
 	}
 

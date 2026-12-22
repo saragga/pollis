@@ -6,7 +6,7 @@
 import { RunOnceScheduler } from '../../../../base/common/async.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { toErrorMessage } from '../../../../base/common/errorMessage.js';
-import { DisposableStore } from '../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { basename, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize, localize2 } from '../../../../nls.js';
@@ -15,6 +15,7 @@ import { Categories } from '../../../../platform/action/common/actionCommonCateg
 import { BrowserViewCommandId } from '../../../../platform/browserView/common/browserView.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
@@ -22,12 +23,13 @@ import { IProgressService, ProgressLocation } from '../../../../platform/progres
 import { asText, IRequestService, isSuccess } from '../../../../platform/request/common/request.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
+import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { parseToml, TomlValue } from '../../model/browser/common/tomlPanelData.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareVersions, packagesInUse, projectName, projectVersion, subfolders } from './juliaPackages.js';
 import { LIBRARY_PAGE_HELPERS, LIBRARY_PAGE_MINIMAL_STYLE } from './libraryPage.js';
-import { vignettesIndex } from './newMethods.js';
+import { REGISTRY_SETTING, vignettesIndex } from './newMethods.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
@@ -63,6 +65,10 @@ type VignettesKind = 'domain' | 'method';
 
 const DOMAIN_VIGNETTES_COMMAND_ID = 'pollis.documentation.domainVignettes';
 const METHOD_VIGNETTES_COMMAND_ID = 'pollis.documentation.methodVignettes';
+
+/** Whether Domain Package Vignettes and Method Package Vignettes have a vignette to list, greyed out when not; until it is known, they have. */
+const HAS_DOMAIN_VIGNETTES = new RawContextKey<boolean>('pollis.hasDomainVignettes', true);
+const HAS_METHOD_VIGNETTES = new RawContextKey<boolean>('pollis.hasMethodVignettes', true);
 
 const COMPILE_VIGNETTE_COMMAND_ID = 'language-julia.pollisCompileVignette';
 
@@ -704,6 +710,7 @@ registerAction2(class extends Action2 {
 			},
 			category: Categories.Help,
 			f1: true,
+			precondition: HAS_DOMAIN_VIGNETTES,
 			menu: { id: MenuId.for('MenubarHelpDocumentationMenu'), group: '1_packages', order: 1 },
 		});
 	}
@@ -722,6 +729,7 @@ registerAction2(class extends Action2 {
 			},
 			category: Categories.Help,
 			f1: true,
+			precondition: HAS_METHOD_VIGNETTES,
 			menu: { id: MenuId.for('MenubarHelpDocumentationMenu'), group: '1_packages', order: 1.5 },
 		});
 	}
@@ -729,3 +737,52 @@ registerAction2(class extends Action2 {
 		return openVignettesPage(accessor, 'method');
 	}
 });
+
+/**
+ * Sets whether Domain Package Vignettes and Method Package Vignettes have a vignette to list, from the packages on this
+ * computer and the registry's Vignettes.toml, as the pages list them: at the start, when a package is developed or
+ * installed, and when the setting of the registry changes. When the registry cannot be read, and nothing on this
+ * computer has a vignette, it is not known, and the two are left as they are.
+ */
+class VignettesAvailability extends Disposable implements IWorkbenchContribution {
+	static readonly ID = 'workbench.contrib.pollisVignettesAvailability';
+
+	private readonly domain: IContextKey<boolean>;
+	private readonly method: IContextKey<boolean>;
+
+	constructor(
+		@IContextKeyService contextKeyService: IContextKeyService,
+		@IFileService private readonly fileService: IFileService,
+		@IPathService private readonly pathService: IPathService,
+		@IRequestService private readonly requestService: IRequestService,
+		@IConfigurationService private readonly configurationService: IConfigurationService,
+	) {
+		super();
+		this.domain = HAS_DOMAIN_VIGNETTES.bindTo(contextKeyService);
+		this.method = HAS_METHOD_VIGNETTES.bindTo(contextKeyService);
+		const update = this._register(new RunOnceScheduler(() => this.update(), 1000));
+		this._register(configurationService.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration(REGISTRY_SETTING)) {
+				update.schedule();
+			}
+		}));
+		const julia = joinPath(pathService.userHome({ preferLocal: true }), '.julia');
+		for (const folder of [joinPath(julia, 'dev'), joinPath(julia, 'packages')]) {
+			const watcher = this._register(fileService.createWatcher(folder, { recursive: false, excludes: [] }));
+			this._register(watcher.onDidChange(() => update.schedule()));
+		}
+		update.schedule(0);
+	}
+
+	private async update(): Promise<void> {
+		const [installed, registry] = await Promise.all([installedVignettes(this.fileService, this.pathService), registryVignettes(this.requestService, this.configurationService)]);
+		const vignettes = [...installed, ...registry.vignettes];
+		if (registry.error && !vignettes.length) {
+			return;
+		}
+		this.domain.set(vignettes.some(entry => !entry.citation));
+		this.method.set(vignettes.some(entry => !!entry.citation));
+	}
+}
+
+registerWorkbenchContribution2(VignettesAvailability.ID, VignettesAvailability, WorkbenchPhase.AfterRestored);

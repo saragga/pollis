@@ -8,7 +8,7 @@ import { Event } from '../../../../base/common/event.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 
 // OCR Files and Snippets (../browser/ocrFilesPage.ts): scanned works read page by page beside their text, passages cut
-// out and corrected as snippets, translated by a local model and read aloud (docs/workflows/workflow_ocr_files.tex).
+// out and corrected as snippets, translated by a local model and read aloud.
 // A work is a folder, ~/.pollis/works/<id>/, with its record, work.toml, its snippets, snippets/*.toml, and the copy of
 // its source, source/: the scan's text, the words of each page with their boxes, and the page images. The page reads
 // and writes the record and the snippets; a utility process (../node/ocrFiles.ts) downloads the sources, reads their
