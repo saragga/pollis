@@ -825,7 +825,8 @@ function notebookActionsJs(data: IScaffoldPanelData): string {
 
 /**
  * The script of Open as Notebook on a Classical panel: the tab chosen, its Example Code as its box shows it (the user's
- * version where there is one), the inputs' values, and the Next Steps the tab and inputs offer.
+ * version where there is one), the inputs' values, the Next Steps the tab and inputs offer, and the headings of the
+ * Decision Table and the texts above and below it.
  */
 function classicalNotebookJs(data: IScaffoldPanelData): string {
 	return `${notebookActionsJs(data)}
@@ -833,7 +834,12 @@ function classicalNotebookJs(data: IScaffoldPanelData): string {
 			var link = document.getElementById('open-as-notebook');
 			if (!link) { return; }
 			link.addEventListener('click', function() {
-				vscode.postMessage({ command: 'openClassicalAsNotebook', model: currentModel, code: extractCode(), values: notebookValues(), actions: notebookActions() });
+				// The Decision Table's headings and the texts above and below it, as the page shows them; its rows come from the panel
+				var table = document.getElementById('sec-table');
+				var headers = table ? Array.from(table.querySelectorAll('thead th')).map(function(th) { return th.textContent.trim(); }) : [];
+				var intro = table ? table.querySelector('.pane-intro') : null;
+				var footnote = table ? table.querySelector('.pane-note') : null;
+				vscode.postMessage({ command: 'openClassicalAsNotebook', model: currentModel, code: extractCode(), values: notebookValues(), actions: notebookActions(), decisionHeaders: headers, decisionIntro: intro ? intro.innerHTML : '', decisionFootnote: footnote ? footnote.innerHTML : '' });
 			});
 		})();
 `;

@@ -41,6 +41,7 @@ import './juliaEnvironments.contribution.js';
 import './customCopyFileSystem.contribution.js';
 import './userReferences.contribution.js';
 import './replRuns.contribution.js';
+import './floatBarTerminal.contribution.js';
 import { CNN_PANEL } from './commands/cnn.command.js';
 import { GNN_PANEL } from './commands/gnn.command.js';
 import { TRANSFORMER_PANEL } from './commands/transformer.command.js';

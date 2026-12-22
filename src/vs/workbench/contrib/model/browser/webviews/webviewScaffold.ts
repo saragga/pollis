@@ -100,18 +100,27 @@ const RESTORE_CODE_SVG = '<svg class="icon-restore" viewBox="0 0 16 16" width="1
 const RUN_CODE_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.25 3l1.166-.624 8 5.333v1.248l-8 5.334-1.166-.624V3z"/></svg>';
 
 /**
- * A bar on the right edge of the page, shown once the Julia Environment line has scrolled out of view, with an icon for
- * each of that line's features the page has: the Julia environment its code runs in, whose icon opens a pop-up with the
- * choices of the line and, while the Julia REPL runs elsewhere, its Restart; then one for each link of the line, in its
- * order (Open as Notebook, Open as Slides), which clicks that link, so that each page keeps its own script for it. Its
- * grip moves it up and down the edge; a double-click on the grip puts it back.
+ * A bar on the right edge of the page, always in view, with an icon for each of these the page has: the Julia
+ * environment its code runs in, as the Julia Environment line has it, whose icon opens a pop-up with the choices of the
+ * line and, while the Julia REPL runs elsewhere, its Restart; the terminal, which shows the Julia REPL or hides the
+ * terminal while it is shown, highlighted then, with Pollis's spinner on it while code sent from Pollis runs in the
+ * Julia REPL; one for each link of the line, in its order (Open as Notebook, Open as Slides), which clicks that link, so
+ * that each page keeps its own script for it; and Ask Pollis, which brings the page's Ask Pollis into view and puts the
+ * cursor in it. Its grip moves it up and down the edge; a double-click on the grip puts it back.
  */
 function panelFloatBarHtml(): string {
 	const grip = localize('scaffold.floatBar.grip', "Drag to move. Double-click to reset the position.");
+	const text = {
+		showTerminal: localize('scaffold.floatBar.showTerminal', "Show the Julia REPL"),
+		hideTerminal: localize('scaffold.floatBar.hideTerminal', "Hide the Terminal"),
+		running: localize('scaffold.floatBar.running', "Code sent from Pollis is running in the Julia REPL."),
+		ask: localize('scaffold.floatBar.ask', "Ask Pollis"),
+	};
 	return `
 	<div class="panel-float-bar" id="panel-float-bar" hidden>
 		<div class="panel-float-grip" id="panel-float-grip" title="${grip}"><svg viewBox="0 0 12 6" fill="currentColor" aria-hidden="true"><circle cx="2" cy="1" r="1"/><circle cx="6" cy="1" r="1"/><circle cx="10" cy="1" r="1"/><circle cx="2" cy="5" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="10" cy="5" r="1"/></svg></div>
 		<button class="panel-float-button" id="panel-float-environment" aria-haspopup="menu" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 1.5 5 8 8.5 14.5 5z"/><path d="M1.5 8 8 11.5 14.5 8"/><path d="M1.5 11 8 14.5 14.5 11"/></svg><span class="panel-float-badge" id="panel-float-badge"></span><span class="panel-float-dot" id="panel-float-dot" hidden></span></button>
+		<button class="panel-float-button" id="panel-float-terminal" aria-pressed="false" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 3.5l.5-.5h13l.5.5v9l-.5.5h-13l-.5-.5v-9zM14 4H2v8h12V4zm-3.5 6h-4v1h4v-1zM3.854 5.146l2 2v.708l-2 2-.708-.708L4.793 7.5 3.146 5.854l.708-.708z"/></svg><span class="panel-float-running" id="panel-float-running" hidden>${spinnerSvg}</span></button>
 	</div>
 	<div class="scaffold-dropdown panel-float-popup" id="panel-float-popup" role="menu" hidden></div>
 	<script>
@@ -122,13 +131,17 @@ function panelFloatBarHtml(): string {
 			var badge = document.getElementById('panel-float-badge');
 			var dot = document.getElementById('panel-float-dot');
 			var popup = document.getElementById('panel-float-popup');
+			var terminalButton = document.getElementById('panel-float-terminal');
+			var running = document.getElementById('panel-float-running');
 			var line = document.getElementById('julia-environment-line');
-			if (!bar || !grip || !envButton || !badge || !dot || !popup || !line) { return; }
+			var askBox = document.getElementById('panel-ask-question');
+			var TEXT = ${JSON.stringify(text)};
+			if (!bar || !grip || !envButton || !badge || !dot || !popup || !terminalButton || !running) { return; }
 			// Only when it changes: the page watches the hidden attribute, which an assignment sets even to the same value
 			var setHidden = function(el, hidden) { if (el.hidden !== hidden) { el.hidden = hidden; } };
 			// The links of the line, Open as Notebook and Open as Slides: each with its icon and tooltip, which say what it
 			// makes on this page
-			var links = Array.from(line.querySelectorAll('.panel-line-link')).map(function(link) {
+			var links = Array.from(line ? line.querySelectorAll('.panel-line-link') : []).map(function(link) {
 				var button = document.createElement('button');
 				button.className = 'panel-float-button';
 				button.hidden = true;
@@ -141,6 +154,30 @@ function panelFloatBarHtml(): string {
 				bar.appendChild(button);
 				return { link: link, button: button };
 			});
+			// Ask Pollis, beside the title: brought into view, with the cursor in it
+			var askButton = document.createElement('button');
+			askButton.className = 'panel-float-button';
+			askButton.hidden = true;
+			askButton.title = TEXT.ask;
+			askButton.setAttribute('aria-label', TEXT.ask);
+			askButton.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.5 2h-13l-.5.5v9l.5.5H4v2.5l.854.354L7.707 12H14.5l.5-.5v-9l-.5-.5zm-.5 9H7.5l-.354.146L5 13.293V11.5l-.5-.5H2V3h12v8z"/></svg>');
+			askButton.addEventListener('click', function() {
+				askBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+				askBox.focus({ preventScroll: true });
+			});
+			bar.appendChild(askButton);
+			// The terminal: shown by Pollis or not, and whether code sent from Pollis runs in the Julia REPL; the icon is
+			// there once Pollis says which, on the pages it follows the terminal for
+			var terminalShown = null;
+			var juliaRunning = false;
+			var drawTerminal = function() {
+				terminalButton.setAttribute('aria-pressed', String(!!terminalShown));
+				setHidden(running, !juliaRunning);
+				var title = terminalShown ? TEXT.hideTerminal : TEXT.showTerminal;
+				terminalButton.title = title + (juliaRunning ? '\\n' + TEXT.running : '');
+				terminalButton.setAttribute('aria-label', title);
+			};
+			terminalButton.addEventListener('click', function() { vscode.postMessage({ command: 'toggleFloatBarTerminal' }); });
 			// The Julia environment, as the line's switch has it: its choices and the one chosen, and where the REPL runs
 			var env = null;
 			var envState = null;
@@ -239,22 +276,18 @@ function panelFloatBarHtml(): string {
 				if (!popup.contains(e.target) && !envButton.contains(e.target)) { closePopup(false); }
 			}, true);
 			window.addEventListener('blur', function() { closePopup(false); });
-			// Shown while the line is above the view, with the icons of the features the line has
-			var lineAbove = false;
+			// Always in view, with the icons of the features the page has
 			var update = function() {
 				setHidden(envButton, !(env && env.choices && env.choices.length >= 2));
+				setHidden(terminalButton, terminalShown === null);
 				links.forEach(function(entry) { setHidden(entry.button, !!entry.link.closest('[hidden]')); });
-				var hidden = !lineAbove || (envButton.hidden && links.every(function(entry) { return entry.button.hidden; }));
+				setHidden(askButton, !askBox || !!askBox.closest('[hidden]'));
+				var hidden = [envButton, terminalButton, askButton].concat(links.map(function(entry) { return entry.button; })).every(function(button) { return button.hidden; });
 				if (bar.hidden !== hidden) {
 					bar.hidden = hidden;
 					if (hidden) { closePopup(false); } else { place(); }
 				}
 			};
-			new IntersectionObserver(function(entries) {
-				var entry = entries[entries.length - 1];
-				lineAbove = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-				update();
-			}).observe(line);
 			new MutationObserver(update).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 			// Up and down the right edge, kept inside the view; where it was last moved to, on any page, comes from Pollis,
 			// which keeps where it is moved to
@@ -303,8 +336,18 @@ function panelFloatBarHtml(): string {
 					envState = msg;
 					drawEnvironment();
 				}
+				if (msg.command === 'floatBarTerminal' && typeof msg.shown === 'boolean') {
+					terminalShown = msg.shown;
+					drawTerminal();
+					update();
+				}
+				if (msg.command === 'replRuns' && Array.isArray(msg.ran)) {
+					juliaRunning = msg.ran.some(function(run) { return run && run.repl === 'julia' && (run.state === 'running' || run.state === 'waiting'); });
+					drawTerminal();
+				}
 			});
 			window.addEventListener('resize', function() { closePopup(false); if (!bar.hidden) { place(); } });
+			update();
 		})();
 	</script>`;
 }
@@ -1159,6 +1202,11 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.panel-float-button svg { width: 16px; height: 16px; }
 		.panel-float-button { position: relative; }
 		.panel-float-button[hidden] { display: none; }
+		.panel-float-button[aria-pressed="true"] { color: var(--vscode-inputOption-activeForeground); background: var(--vscode-inputOption-activeBackground); outline: 1px solid var(--vscode-inputOption-activeBorder, transparent); outline-offset: -1px; }
+		.panel-float-running { position: absolute; right: 0; bottom: 0; display: flex; padding: 1px; border-radius: 50%; color: var(--vscode-testing-runAction, #73c991); background: var(--vscode-editorWidget-background); pointer-events: none; }
+		.panel-float-running[hidden] { display: none; }
+		.panel-float-button .panel-float-running svg { width: 9px; height: 9px; margin: 0; animation: panel-float-spin 1.2s linear infinite; }
+		@keyframes panel-float-spin { to { transform: rotate(360deg); } }
 		/* On the environment's icon: the first letter of the one chosen, and an orange dot while the Julia REPL runs elsewhere */
 		.panel-float-badge { position: absolute; right: 0; bottom: 0; padding: 0 1px; border-radius: 3px; font-size: 8px; font-weight: 700; line-height: 9px; background: var(--vscode-editorWidget-background); pointer-events: none; }
 		.panel-float-dot { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--vscode-editorWarning-foreground, var(--vscode-charts-orange)); pointer-events: none; }

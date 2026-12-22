@@ -67,7 +67,7 @@ export function registerScaffoldPageHandlers(
 	createCodeHoverWiring(webviewInput.webview, disposables, commandService);
 	createSqlStepsWiring(webviewInput.webview, disposables, commandService, editorService);
 	createReplRunsWiring(webviewInput.webview, disposables, commandService);
-	createFloatBarWiring(webviewInput.webview, disposables, storageService);
+	createFloatBarWiring(webviewInput.webview, disposables, storageService, commandService);
 
 	setTimeout(() => {
 		postLearnMoreData(webviewInput.webview, data);

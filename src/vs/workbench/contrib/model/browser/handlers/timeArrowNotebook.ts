@@ -122,17 +122,24 @@ function formField(input: IModelInput, form: 'raw' | 'string' | 'boolean'): stri
  * The code of a step with the inputs' Colab form fields: each line of its TOML code that gives a variable an input's
  * value and nothing else (`n = {{n}}`, `name = "{{name}}"`, or the two lines of a tick box, `{{?ok=yes}}ok = true` and
  * `{{?ok=no}}ok = false`), after the guards that show it, is found in the code as the page shows it, with the value chosen, and the input's
- * `#@param` is written after it, so that Import a Notebook as a Panel makes the input again. A line the user has
- * changed is left as it is.
+ * `#@param` is written after it, so that Import a Notebook as a Panel makes the input again, and its tooltip in a
+ * comment above it. A line the user has changed is left as it is.
  */
 export function withFormFields(template: string, code: string, inputs: ReadonlyMap<string, IModelInput>, values: ReadonlyMap<string, string>): string {
 	const lines = code.split('\n');
 	const marked = new Set<number>();
-	const mark = (expected: string, field: string | undefined) => {
+	// The tooltip of each input marked, as a comment above its line
+	const tooltips = new Map<number, string>();
+	const mark = (expected: string, field: string | undefined, input: IModelInput) => {
 		const index = lines.findIndex((line, at) => !marked.has(at) && line.trimEnd() === expected);
 		if (index >= 0 && field) {
 			lines[index] = `${expected} #@param ${field}`;
 			marked.add(index);
+			const tooltip = input.tooltip?.replace(/\s+/g, ' ').trim();
+			if (tooltip) {
+				const indent = /^\s*/.exec(expected)?.[0] ?? '';
+				tooltips.set(index, `${indent}# ${input.label ? `${input.label}: ` : ''}${tooltip}`);
+			}
 		}
 	};
 	for (const line of template.split('\n')) {
@@ -147,14 +154,14 @@ export function withFormFields(template: string, code: string, inputs: ReadonlyM
 			continue;
 		}
 		if (ticked) {
-			mark(`${found.indent}${found.name} = ${value === 'yes'}`, formField(input, 'boolean'));
+			mark(`${found.indent}${found.name} = ${value === 'yes'}`, formField(input, 'boolean'), input);
 		} else if (found.open === found.close) {
 			const form = found.open ? 'string' : 'raw';
 			// In quotes, the value as the panel writes it, its backslashes, quotes and dollar signs escaped
-			mark(`${found.indent}${found.name} = ${form === 'string' ? quoted(value) : value}`, formField(input, form));
+			mark(`${found.indent}${found.name} = ${form === 'string' ? quoted(value) : value}`, formField(input, form), input);
 		}
 	}
-	return lines.join('\n');
+	return lines.flatMap((line, index) => tooltips.has(index) ? [tooltips.get(index)!, line] : [line]).join('\n');
 }
 
 /** The panel's references as a Markdown list, under their heading, or nothing when it has none. */

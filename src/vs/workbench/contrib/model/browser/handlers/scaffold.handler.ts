@@ -49,7 +49,7 @@ import { IRequestService } from '../../../../../platform/request/common/request.
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 import { ITimeArrowShownStep, timeArrowNotebookCells } from './timeArrowNotebook.js';
 import { ITimeArrowShownAction, MAKE_PANEL_SLIDES_COMMAND_ID, timeArrowSlidesDeck } from './timeArrowSlides.js';
-import { classicalNotebookCells, IClassicalShownAction } from './classicalNotebook.js';
+import { classicalNotebookCells, IClassicalShownAction, readNotebookTutorials } from './classicalNotebook.js';
 import { IMinimalShownRow, minimalNotebookCells } from './minimalNotebook.js';
 
 /** The folder a path written in a folder input names: `~` is the home folder, as Julia's expanduser reads it. */
@@ -112,7 +112,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'restartJuliaEnvironment' }
 	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[]; values?: Record<string, string> }
 	| { command: 'openAsSlides'; steps: ITimeArrowShownStep[]; actions?: ITimeArrowShownAction[] }
-	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string> }
+	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string>; decisionHeaders?: string[]; decisionIntro?: string; decisionFootnote?: string }
 	| { command: 'openMinimalAsNotebook'; rows?: IMinimalShownRow[]; actions?: IClassicalShownAction[]; values?: Record<string, string> }
 	| StepFilesMessage;
 
@@ -241,7 +241,7 @@ export function registerScaffoldWebviewHandlers(
 	}));
 	// The Julia environment the panel's code runs in, chosen on the Julia Environment line, whose packages Powered by checks
 	const juliaEnvironment = createJuliaEnvironmentWiring(webviewInput.webview, disposables, panelId, panelTitle, environments, storageService, commandService, () => void pkgStatus.postStatus());
-	createFloatBarWiring(webviewInput.webview, disposables, storageService);
+	createFloatBarWiring(webviewInput.webview, disposables, storageService, commandService, juliaEnvironment.request);
 	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages, data.requires ?? [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, panelId, fileService, pathService, notificationService);
 	createReplRunsWiring(webviewInput.webview, disposables, commandService);
@@ -392,7 +392,14 @@ export function registerScaffoldWebviewHandlers(
 				}
 				const actions = shownActions(msg.actions);
 				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', [msg.code, ...juliaActionCode(actions)].join('\n'));
-				await openCellsInJuliaNotebook(classicalNotebookCells(panelTitle, data, msg.model, msg.code, actions, packageCheck, inputValues(msg.values)), notebookEditorModelResolverService, editorService, notebookKernelService);
+				const decision = {
+					headers: (Array.isArray(msg.decisionHeaders) ? msg.decisionHeaders : []).filter((header): header is string => typeof header === 'string'),
+					intro: typeof msg.decisionIntro === 'string' ? msg.decisionIntro : '',
+					footnote: typeof msg.decisionFootnote === 'string' ? msg.decisionFootnote : '',
+				};
+				// The Notebook tutorials of Learn More, the user's own versions where there are
+				const tutorials = await readNotebookTutorials(data, fileService, pathService);
+				await openCellsInJuliaNotebook(classicalNotebookCells(panelTitle, data, msg.model, msg.code, actions, packageCheck, inputValues(msg.values), { decision, tutorials }), notebookEditorModelResolverService, editorService, notebookKernelService);
 				break;
 			}
 			case 'openMinimalAsNotebook': {

@@ -329,7 +329,7 @@ export function createOwnJuliaEnvironment(
 	onChange: () => void = () => { },
 ): IJuliaEnvironmentWiring {
 	const wiring = createJuliaEnvironmentWiring(webview, disposables, panelId, panelTitle, runningPanelEnvironments(panelTitle), storageService, commandService, onChange);
-	createFloatBarWiring(webview, disposables, storageService);
+	createFloatBarWiring(webview, disposables, storageService, commandService, wiring.request);
 	disposables.add(disposableTimeout(() => wiring.post(), 0));
 	disposables.add(webview.onMessage(({ message }) => {
 		if (isEnvironmentMessage(message) && message.command === 'chooseJuliaEnvironment') {
