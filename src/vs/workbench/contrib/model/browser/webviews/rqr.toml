@@ -13,7 +13,7 @@ name = "RobustModels.jl"
 github = "https://github.com/getzze/RobustModels.jl"
 
 [requires]
-packages = ["RobustModels.jl", "Plots.jl"]
+packages = ["RobustModels.jl", "PollisDatasets.jl", "Plots.jl"]
 
 [[notebookSections]]
 label = ""
@@ -106,40 +106,40 @@ detail = ""
 id = "formula"
 label = "Formula (replace example with your own)"
 tooltip = "Julia formula using the @formula macro. Response goes left of ~, predictors right.\ny ~ x1 + x2 — additive effects\ny ~ x1 * x2 — includes interaction x1:x2\ny ~ x1 + x2 + x3 — multivariate"
-default = "y ~ x1 + x2"
+default = "lwage ~ educ + exper"
 
 [[inputs]]
 id = "data"
-label = "Data variable"
-tooltip = "Name of a Tables.jl table (for example a NamedTuple of column vectors or a CSV.File) containing all variables referenced in the formula. Column names must match formula symbols exactly."
-default = "df"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset holding the formula's columns, one row per observation; column names must match the formula's names exactly. The default is Card (1995) from PollisDatasets: hourly wages, schooling and work experience of 3,010 young men in 1976."
+default = "card"
 
 [[inputs]]
 id = "estimator"
 label = "M-estimator"
 tooltip = "M-estimator loss function controlling outlier resistance.\nHuber — moderate resistance, efficient near normality (recommended default)\nTukey bisquare — strong resistance, fully rejects large outliers\nHampel — three-part redescending loss\nWelsch — smooth redescending\nL1 (LAD) — median regression, maximum resistance"
 kind = "select"
-default = "MEstimator{HuberLoss}()"
+default = "HuberLoss"
 models = ["robust"]
 
 [[inputs.options]]
-value = "MEstimator{HuberLoss}()"
+value = "HuberLoss"
 label = "Huber"
 
 [[inputs.options]]
-value = "MEstimator{TukeyLoss}()"
+value = "TukeyLoss"
 label = "Tukey bisquare"
 
 [[inputs.options]]
-value = "MEstimator{HampelLoss}()"
+value = "HampelLoss"
 label = "Hampel"
 
 [[inputs.options]]
-value = "MEstimator{WelschLoss}()"
+value = "WelschLoss"
 label = "Welsch"
 
 [[inputs.options]]
-value = "MEstimator{L1Loss}()"
+value = "L1Loss"
 label = "L1 (LAD)"
 
 [[inputs]]
@@ -177,9 +177,15 @@ models = ["robust"]
 [[codeBranches]]
 model = "robust"
 code = '''
-using RobustModels
-{{?penalty=none}} model = rlm(@formula({{formula}}), {{data}}, {{estimator}})  # fit robust model
-{{?penalty=l2}} model = rlm(@formula({{formula}}), {{data}}, {{estimator}}; ridgeλ = {{lambda}})  # robust ridge
+using RobustModels, PollisDatasets
+
+{{?data=card}}# Example data: Card (1995), hourly wages (lwage, their logarithm), years of schooling and of work experience of 3,010 young men in 1976. Replace it with your own dataset in Data and your own Formula.
+data = dataset("{{data}}")  # one row per observation; datasetinfo("{{data}}") describes the columns
+{{?estimator=TukeyLoss|HampelLoss|WelschLoss}}start = coef(rlm(@formula({{formula}}), data, MEstimator{HuberLoss}()))  # a redescending loss needs a robust start: the Huber fit
+{{?estimator=HuberLoss|L1Loss}}{{?penalty=none}}model = rlm(@formula({{formula}}), data, MEstimator{{{estimator}}}())  # fit robust model
+{{?estimator=HuberLoss|L1Loss}}{{?penalty=l2}}model = rlm(@formula({{formula}}), data, MEstimator{{{estimator}}}(); ridgeλ = {{lambda}})  # robust ridge (RobustModels accepts only this Greek name)
+{{?estimator=TukeyLoss|HampelLoss|WelschLoss}}{{?penalty=none}}model = rlm(@formula({{formula}}), data, MEstimator{{{estimator}}}(); initial_coef = start)  # fit robust model
+{{?estimator=TukeyLoss|HampelLoss|WelschLoss}}{{?penalty=l2}}model = rlm(@formula({{formula}}), data, MEstimator{{{estimator}}}(); initial_coef = start, ridgeλ = {{lambda}})  # robust ridge (RobustModels accepts only this Greek name)
 println(coef(model))
 println(stderror(model))
 '''
@@ -187,8 +193,11 @@ println(stderror(model))
 [[codeBranches]]
 model = "quantile"
 code = '''
-using RobustModels
-model = quantreg(@formula({{formula}}), {{data}}; quantile={{tau}})  # fit tau-quantile model
+using RobustModels, PollisDatasets
+
+{{?data=card}}# Example data: Card (1995), hourly wages (lwage, their logarithm), years of schooling and of work experience of 3,010 young men in 1976. Replace it with your own dataset in Data and your own Formula.
+data = dataset("{{data}}")  # one row per observation; datasetinfo("{{data}}") describes the columns
+model = quantreg(@formula({{formula}}), data; quantile={{tau}})  # fit tau-quantile model
 println(coef(model))
 println(stderror(model))
 '''
@@ -214,9 +223,9 @@ desc = "Each coefficient re-estimated at quantiles 0.1 to 0.9 against the least-
 code = '''
 using RobustModels, Plots
 taus = 0.1:0.1:0.9
-fits = [quantreg(@formula({{formula}}), {{data}}; quantile=t) for t in taus]
+fits = [quantreg(@formula({{formula}}), data; quantile=t) for t in taus]
 B = reduce(hcat, coef.(fits)); nm = coefnames(fits[1])
-ols = coef(rlm(@formula({{formula}}), {{data}}, MEstimator{L2Loss}()))  # least squares
+ols = coef(rlm(@formula({{formula}}), data, MEstimator{L2Loss}()))  # least squares
 plot([begin
     plot(taus, B[j, :], marker=:circle, label="quantile", title=nm[j], xlabel="tau")
     hline!([ols[j]], c=:red, ls=:dash, label="OLS")
@@ -251,7 +260,7 @@ label = "Leverage Points"
 desc = "Hat values of the design: robust M-estimators and quantile regression protect against outlying responses, not against high-leverage covariate values"
 code = '''
 using RobustModels, LinearAlgebra, Plots
-X = modelmatrix(model); h = diag(X * ((X' * X) \ X'))  # hat values
+X = modelmatrix(model); h = diag(X * ((transpose(X) * X) \ transpose(X)))  # hat values
 cut = 2 * size(X, 2) / size(X, 1)
 println(count(>(cut), h), " observations with leverage above 2p/n = ", round(cut, digits=4))
 scatter(h, abs.(residuals(model)), ms=2, msw=0, label=false, xlabel="Leverage", ylabel="|Residual|", title="Leverage vs residual size")
@@ -299,7 +308,7 @@ label = "Against OLS"
 desc = "Coefficients of this fit beside ordinary least squares: large gaps mean outliers or skew are pulling the OLS estimates"
 code = '''
 using RobustModels
-ols = rlm(@formula({{formula}}), {{data}}, MEstimator{L2Loss}())  # least squares
+ols = rlm(@formula({{formula}}), data, MEstimator{L2Loss}())  # least squares
 foreach((n, a, b) -> println(rpad(n, 20), " this fit = ", round(a, digits=4), "   OLS = ", round(b, digits=4)), coefnames(model), coef(model), coef(ols))
 '''
 
@@ -310,8 +319,9 @@ desc = "Robust: refits with Huber, Tukey, Cauchy, Welsch and Hampel losses. Quan
 code = '''
 using RobustModels
 {{?model=robust}} alts = ["Huber" => MEstimator{HuberLoss}(), "Tukey" => MEstimator{TukeyLoss}(), "Cauchy" => MEstimator{CauchyLoss}(), "Welsch" => MEstimator{WelschLoss}(), "Hampel" => MEstimator{HampelLoss}()]
-{{?model=robust}} fits = [a.first => rlm(@formula({{formula}}), {{data}}, a.second) for a in alts]
-{{?model=quantile}} fits = ["tau = $t" => quantreg(@formula({{formula}}), {{data}}; quantile=t) for t in (0.25, 0.5, 0.75)]
+{{?model=robust}} start = coef(rlm(@formula({{formula}}), data, MEstimator{HuberLoss}()))  # the redescending losses (Tukey, Welsch, Hampel) need a robust start: the Huber fit
+{{?model=robust}} fits = [a.first => rlm(@formula({{formula}}), data, a.second; initial_coef = start) for a in alts]
+{{?model=quantile}} fits = ["tau = $t" => quantreg(@formula({{formula}}), data; quantile=t) for t in (0.25, 0.5, 0.75)]
 println(rpad("", 12), join(rpad.(coefnames(model), 14)))
 foreach(f -> println(rpad(f.first, 12), join(rpad.(round.(coef(f.second), digits=4), 14))), fits)
 '''
