@@ -1,6 +1,6 @@
 # Time-Series Forecasting — Overview
 
-**Data variable** is the series, a vector of Float64, and **Horizon** the number of steps to forecast, 12 by default.
+**Data** is a dataset of PollisDatasets, or a table of your own, with one row per period, oldest first; **Column** is the column holding the series; and **Horizon** is the number of steps to forecast, 12 by default.
 
 ## The Models
 - **LOESS**: locally weighted regression on time, with **Span**, the share of the data in each local fit, and **Degree**, linear or quadratic. Its forecast extrapolates the last local slope: an exploratory tool, not a forecasting model.
@@ -14,7 +14,7 @@ Every model but LOESS is fitted by maximum likelihood through the Kalman filter 
 
 ## Common Workflow
 
-1. Set the **Data variable** and the **Horizon**; explore with **LOESS**.
+1. Set the **Data**, the **Column** and the **Horizon**; explore with **LOESS**.
 2. Choose a model and its settings; fit.
 3. Look at the **Fitted Values** and the **Components**.
 4. Run the **Residual Analysis** and the **Ljung-Box and ACF**.

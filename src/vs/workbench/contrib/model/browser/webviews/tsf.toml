@@ -17,7 +17,7 @@ name = "StateSpaceModels.jl"
 github = "https://github.com/LAMPSPUC/StateSpaceModels.jl"
 
 [requires]
-packages = ["Plots.jl", "HypothesisTests.jl", "StatsBase.jl"]
+packages = ["PollisDatasets.jl", "Plots.jl", "HypothesisTests.jl", "StatsBase.jl"]
 
 [[notebookSections]]
 label = ""
@@ -190,10 +190,16 @@ context = "When trend, seasonal and cycle should be estimated and read as separa
 purpose = "Harvey's structural model: choose a trend type and stochastic or deterministic seasonality, all estimated jointly"
 
 [[inputs]]
-id = "yvar"
-label = "Data variable"
-tooltip = "Your univariate time series (Vector of Float64), oldest observation first."
-default = "y"
+id = "data"
+label = "Data"
+tooltip = "Name of a PollisDatasets dataset holding the series, one row per period, oldest first. The default is Box and Jenkins (1976) from PollisDatasets: monthly international airline passengers, 1949-1960."
+default = "airpassengers"
+
+[[inputs]]
+id = "column"
+label = "Column"
+tooltip = "The column of Data with the series. The default is passengers, in thousands; with Airline Passengers the example code takes its logarithm, as the seasonal swings grow with the level."
+default = "passengers"
 
 [[inputs]]
 id = "h"
@@ -327,9 +333,12 @@ when = "ucseas!=no"
 [[codeBranches]]
 model = "loess"
 code = '''
-using Loess
+using Loess, PollisDatasets
 
-y = Float64.({{yvar}})
+{{?data=airpassengers}}# Example data: Box and Jenkins (1976), monthly international airline passengers (thousands), 1949-1960. Replace it with your own dataset and column in Data and Column.
+data = dataset("{{data}}")  # one row per period, oldest first; datasetinfo("{{data}}") describes the columns
+{{?data=airpassengers}}y = log.(Float64.(data.{{column}}))  # in logs: the seasonal swings grow with the level
+{{?data!=airpassengers}}y = Float64.(data.{{column}})
 t = collect(1.0:length(y))  # time index
 build(y) = loess(collect(1.0:length(y)), y; span={{span}}, degree={{degree}})
 model = build(y)  # local polynomial regression on time
@@ -341,9 +350,12 @@ fc = predict(model, [Float64(length(y))])[1] .+ (trend[end] - trend[end-1]) .* (
 [[codeBranches]]
 model = "local"
 code = '''
-using StateSpaceModels
+using StateSpaceModels, PollisDatasets
 
-y = Float64.({{yvar}})
+{{?data=airpassengers}}# Example data: Box and Jenkins (1976), monthly international airline passengers (thousands), 1949-1960. Replace it with your own dataset and column in Data and Column.
+data = dataset("{{data}}")  # one row per period, oldest first; datasetinfo("{{data}}") describes the columns
+{{?data=airpassengers}}y = log.(Float64.(data.{{column}}))  # in logs: the seasonal swings grow with the level
+{{?data!=airpassengers}}y = Float64.(data.{{column}})
 build(y) = {{ltype}}(y)
 model = build(y)
 fit!(model)  # maximum likelihood via the Kalman filter
@@ -353,9 +365,12 @@ print_results(model)
 [[codeBranches]]
 model = "seasonal"
 code = '''
-using StateSpaceModels
+using StateSpaceModels, PollisDatasets
 
-y = Float64.({{yvar}})
+{{?data=airpassengers}}# Example data: Box and Jenkins (1976), monthly international airline passengers (thousands), 1949-1960. Replace it with your own dataset and column in Data and Column.
+data = dataset("{{data}}")  # one row per period, oldest first; datasetinfo("{{data}}") describes the columns
+{{?data=airpassengers}}y = log.(Float64.(data.{{column}}))  # in logs: the seasonal swings grow with the level
+{{?data!=airpassengers}}y = Float64.(data.{{column}})
 build(y) = BasicStructural(y, {{period}})  # level + slope + seasonal({{period}})
 model = build(y)
 fit!(model)  # maximum likelihood via the Kalman filter
@@ -365,9 +380,12 @@ print_results(model)
 [[codeBranches]]
 model = "ets"
 code = '''
-using StateSpaceModels
+using StateSpaceModels, PollisDatasets
 
-y = Float64.({{yvar}})
+{{?data=airpassengers}}# Example data: Box and Jenkins (1976), monthly international airline passengers (thousands), 1949-1960. Replace it with your own dataset and column in Data and Column.
+data = dataset("{{data}}")  # one row per period, oldest first; datasetinfo("{{data}}") describes the columns
+{{?data=airpassengers}}y = log.(Float64.(data.{{column}}))  # in logs: the seasonal swings grow with the level
+{{?data!=airpassengers}}y = Float64.(data.{{column}})
 {{?etstrend=none}} build(y) = ExponentialSmoothing(y; seasonal={{period}})  # level only, plus a seasonal component of period {{period}} (0: simple exponential smoothing)
 {{?etstrend=additive}} build(y) = ExponentialSmoothing(y; trend=true, seasonal={{period}})  # Holt's linear trend, plus seasonal period {{period}} (0: none)
 {{?etstrend=damped}} build(y) = ExponentialSmoothing(y; trend=true, damped_trend=true, seasonal={{period}})  # damped trend, plus seasonal period {{period}} (0: none)
@@ -379,9 +397,12 @@ print_results(model)
 [[codeBranches]]
 model = "arima"
 code = '''
-using StateSpaceModels
+using StateSpaceModels, PollisDatasets
 
-y = Float64.({{yvar}})
+{{?data=airpassengers}}# Example data: Box and Jenkins (1976), monthly international airline passengers (thousands), 1949-1960. Replace it with your own dataset and column in Data and Column.
+data = dataset("{{data}}")  # one row per period, oldest first; datasetinfo("{{data}}") describes the columns
+{{?data=airpassengers}}y = log.(Float64.(data.{{column}}))  # in logs: the seasonal swings grow with the level
+{{?data!=airpassengers}}y = Float64.(data.{{column}})
 build(y) = SARIMA(y; order={{order}})
 model = build(y)  # ARIMA{{order}}
 fit!(model)  # maximum likelihood via the Kalman filter
@@ -391,9 +412,12 @@ print_results(model)
 [[codeBranches]]
 model = "ucm"
 code = '''
-using StateSpaceModels
+using StateSpaceModels, PollisDatasets
 
-y = Float64.({{yvar}})
+{{?data=airpassengers}}# Example data: Box and Jenkins (1976), monthly international airline passengers (thousands), 1949-1960. Replace it with your own dataset and column in Data and Column.
+data = dataset("{{data}}")  # one row per period, oldest first; datasetinfo("{{data}}") describes the columns
+{{?data=airpassengers}}y = log.(Float64.(data.{{column}}))  # in logs: the seasonal swings grow with the level
+{{?data!=airpassengers}}y = Float64.(data.{{column}})
 {{?ucseas!=no}} build(y) = UnobservedComponents(y; trend="{{uctrend}}", seasonal="{{ucseas}} {{period}}")
 {{?ucseas=no}} build(y) = UnobservedComponents(y; trend="{{uctrend}}")
 model = build(y)
