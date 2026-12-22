@@ -9,11 +9,15 @@ viewType = "pollis.tsf"
 defaultModel = "loess"
 
 [[packages]]
+name = "Loess.jl"
+github = "https://github.com/JuliaStats/Loess.jl"
+
+[[packages]]
 name = "StateSpaceModels.jl"
 github = "https://github.com/LAMPSPUC/StateSpaceModels.jl"
 
 [requires]
-packages = ["Loess.jl", "Plots.jl", "HypothesisTests.jl", "StatsBase.jl"]
+packages = ["Plots.jl", "HypothesisTests.jl", "StatsBase.jl"]
 
 [[notebookSections]]
 label = ""

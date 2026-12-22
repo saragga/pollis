@@ -15,6 +15,7 @@
 			"DatabaseItemInline",
 			"DatabasesNewConnection",
 			"OpenProfile",
+			"PollisNewLatexDocument",
 			"Profiles",
 			"SCMChangesSettings",
 			"SCMRepositories",
@@ -12205,6 +12206,7 @@
 				"tsf/tutorial-06-ucm.ipynb"
 			],
 			"packages": [
+				"Loess.jl",
 				"StateSpaceModels.jl"
 			]
 		},
