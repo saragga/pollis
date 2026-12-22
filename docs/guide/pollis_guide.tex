@@ -3425,10 +3425,10 @@ The work on Pollis also goes back to Julia's open-source packages. What Pollis n
 written as a package of its own, public and with the MIT licence, which anyone can use without Pollis
 (Pollis Packages, \pg{Pollis Packages}). Bugs found in other authors' packages were fixed and the fixes sent to them as
 pull requests; until a fix is merged and released, Pollis installs a fork of the package with the fix.
-The packages are as of 26 November 2026, the pull requests as of 28 October 2026.
+The packages and the pull requests are as of 22 December 2026.
 
 \subhead{Packages created}
-Thirty-two packages, each with the date its repository was created on GitHub. Twenty-two are in the
+Forty-one packages, each with the date its repository was created on GitHub. Thirty are in the
 Pollis registry, created on 13 October 2026; the others are installed from GitHub.
 
 \smallskip
@@ -3451,12 +3451,6 @@ PropensityMatching & 15 Oct 2026 & Propensity score matching: Dehejia and Wahba,
 ThresholdAR & 15 Oct 2026 & Threshold autoregression: SETAR models and limit cycles & Pollis \\
 PollisJournals & 20 Oct 2026 & The journals of OpenAlex, for the PollisJournals database & --- \\
 EventStudies & 21 Oct 2026 & Intraday event studies of SEC filings & Pollis \\
-\end{tabularx}}
-
-\newpage
-{\small\renewcommand{\arraystretch}{1.2}%
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.1\linewidth}@{}}
-\textcolor{navy}{\bfseries Package} & \textcolor{navy}{\bfseries Created} & \textcolor{navy}{\bfseries What it does} & \textcolor{navy}{\bfseries Registry} \\
 PollisRSS & 25 Oct 2026 & The feeds of \ui{Explore > RSS > RSS Feeds}, by topic & --- \\
 PollisReferences & 25 Oct 2026 & The works Pollis cites, with their citation counts & --- \\
 StochasticVolatility & 2 Nov 2026 & Stochastic volatility: simulation and European and American pricing under Heston, Bates and SABR & Pollis \\
@@ -3466,6 +3460,12 @@ MarkovRegimes & 6 Nov 2026 & Markov switching models of any series of growth rat
 PollisBenchmarks & 7 Nov 2026 & The published benchmarks Pollis runs on the chat models of a computer, and their grading & --- \\
 TwoScalesVolatility & 11 Nov 2026 & Two-scales realized volatility from prices observed with market microstructure noise & Pollis \\
 PollisKnowledge & 12 Nov 2026 & Openly licensed texts that Pollis searches as its Knowledge Base, each with its licence & --- \\
+\end{tabularx}}
+
+\newpage
+{\small\renewcommand{\arraystretch}{1.2}%
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.1\linewidth}@{}}
+\textcolor{navy}{\bfseries Package} & \textcolor{navy}{\bfseries Created} & \textcolor{navy}{\bfseries What it does} & \textcolor{navy}{\bfseries Registry} \\
 ForecastM4Benchmark & 14 Nov 2026 & The eight statistical benchmarks of the M4 forecasting competition, computed as its organisers did & --- \\
 PollisCompetitions & 14 Nov 2026 & The data of the M forecasting competitions, as their organisers gave them & Pollis \\
 ModelZoo & 21 Nov 2026 & Models of Pollis's competitions and benchmarks that no registered package has, and the measures that score them & Pollis \\
@@ -3474,6 +3474,14 @@ SmartRegions & 22 Nov 2026 & Open data of places for smart cities and regions: O
 HistoricalGeography & 23 Nov 2026 & The borders of states over the centuries, historical texts and the places they name & Pollis \\
 PollisBritannica & 24 Nov 2026 & An index of the articles of the Encyclopaedia Britannica from 1771 to 1929 & --- \\
 PollisLarousse & 26 Nov 2026 & An index of the articles of the encyclopaedic dictionaries of Larousse from 1866 to 1930 & --- \\
+Seshat & 27 Nov 2026 & Text recognition of historical documents: Kraken's segmenter and recognition models, such as CATMuS Medieval, with fine-tuning & Pollis \\
+PollisSpreadsheets & 6 Dec 2026 & Julia functions in spreadsheet formulas, in Excel for Mac through the add-in Pollis in Excel & Pollis \\
+PiTables & 15 Dec 2026 & Interactive pivot tables from any Tables.jl table, in a standalone page that works offline & Pollis \\
+RiemannianNetworks & 15 Dec 2026 & Neural networks on Riemannian manifolds for Lux.jl: symmetric positive definite, orthonormal and hyperbolic layers & Pollis \\
+PollisECharts & 16 Dec 2026 & Charts of Apache ECharts from Julia, with nothing but JSON.jl and Tables.jl & Pollis \\
+Spinther & 16 Dec 2026 & A machine-learning framework built from nothing, one notebook a module: a port of TinyTorch & Pollis \\
+Hathor & 19 Dec 2026 & Reading music scores with published models, and MusicXML read, written and checked against its schema & Pollis \\
+Verovio & 20 Dec 2026 & Julia interface to Verovio, the music engraving library of the RISM Digital Center & Pollis \\
 \end{tabularx}}
 
 \subhead{Pull requests accepted}
@@ -3485,11 +3493,14 @@ Each with the date it was opened, approved by a maintainer of the package and me
 \textcolor{navy}{\bfseries Package} & \textcolor{navy}{\bfseries Pull request} & \textcolor{navy}{\bfseries Opened} & \textcolor{navy}{\bfseries Approved} & \textcolor{navy}{\bfseries Merged} \\
 \textbf{LimitOrderBook.jl}\newline p-casgrain & \#9: fix sell-side crossing, cancel of missing orders, and the AVLTrees 0.4 install failure & 1 Oct 2026 & --- & 17 Oct 2026 \\
 \textbf{LLMTextAnalysis.jl}\newline svilupp & \#25: allow PromptingTools up to 0.95 & 27 Oct 2026 & 27 Oct 2026 & not yet \\
-\textbf{PromptingTools.jl}\newline svilupp & \#335: fix \texttt{aiembed} returning a one-column matrix for a single embedding on Julia 1.13 & 27 Oct 2026 & 27 Oct 2026 & not yet \\
+\textbf{PromptingTools.jl}\newline svilupp & \#335: fix \texttt{aiembed} returning a one-column matrix for a single embedding on Julia 1.13 & 27 Oct 2026 & 27 Oct 2026 & 5 Dec 2026 \\
+\textbf{RAGTools.jl}\newline JuliaGenAI & \#32: fix \texttt{find\_closest} with a single query embedding on Julia 1.13; allow PromptingTools 0.95 & 27 Oct 2026 & 28 Oct 2026 & 28 Oct 2026 \\
+\textbf{Pathogen.jl}\newline jangevaare & \#41: allow StatsBase 0.34 & 31 Oct 2026 & --- & 15 Dec 2026 \\
+\textbf{Yggdrasil}\newline JuliaPackaging & \#15981: update Tesseract to 5.5.5 & 5 Dec 2026 & --- & 21 Dec 2026 \\
 \end{tabularx}}
 
 \smallskip
-LimitOrderBook.jl's was merged without a separate approval.
+LimitOrderBook.jl's, Pathogen.jl's and Yggdrasil's were merged without a separate approval.
 
 \seealso{Pollis Packages, \pg{Pollis Packages}.\quad Article Methods, \pg{Article Methods}.}
 
