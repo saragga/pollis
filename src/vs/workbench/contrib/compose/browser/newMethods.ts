@@ -106,6 +106,8 @@ interface IMethod extends IArticleDataRecord {
 	/** The vignette's LaTeX file and PDF, `vignette/NAME.tex` and `.pdf`, when they exist. */
 	readonly vignette?: string;
 	readonly vignettePdf?: string;
+	/** Whether Package and Publish publishes the vignette with the package (publish_vignette, true unless false). */
+	readonly publishVignette: boolean;
 }
 
 function methodsFolder(pathService: IPathService): URI {
@@ -140,6 +142,7 @@ async function readMethod(fileService: IFileService, folder: URI): Promise<IMeth
 		vignetteInstructions: await readText(joinPath(folder, VIGNETTE_INSTRUCTIONS_FILE)),
 		vignette: await existing(`vignette/${name}.tex`),
 		vignettePdf: await existing(`vignette/${name}.pdf`),
+		publishVignette: toml.publish_vignette !== false,
 	};
 }
 
@@ -172,6 +175,7 @@ function methodToml(name: string, title: string, article: string): string {
 		`name = "${name}"`,
 		`title = ${tomlString(title)}`,
 		'vignette_title = ""',
+		'publish_vignette = true',
 		'author = ""',
 		'description = ""',
 		'# The topic, e.g. "Survival Analysis", and the license: choose one, e.g. MIT, or another whose text is in a',
@@ -375,6 +379,7 @@ type MethodMessage =
 	| { readonly command: 'writeMethod' | 'writeVignette' | 'prepareRegistration' }
 	| { readonly command: 'setTitle' | 'setVignetteTitle'; readonly title: string }
 	| { readonly command: 'setName'; readonly name: string }
+	| { readonly command: 'setPublishVignette'; readonly publish: boolean }
 	| { readonly command: 'package'; readonly action: PublishAction; readonly owner: string }
 	| { readonly command: 'open'; readonly file: string }
 	| { readonly command: 'instructions' | 'vignetteInstructions'; readonly text: string };
@@ -477,7 +482,7 @@ async function openMethodPage(accessor: ServicesAccessor, existing?: URI, step?:
 	}
 	// Until it is made, a new method is only in memory, its folder where it would go
 	let folder = existing ?? joinPath(root, 'NewMethod');
-	const initial = created ? await readMethod(fileService, folder) : { folder, name: basename(folder), title: draftTitle, inputs: [], targets: [], instructions: '', vignetteTitle: draftTitle, vignetteInstructions: '' };
+	const initial = created ? await readMethod(fileService, folder) : { folder, name: basename(folder), title: draftTitle, inputs: [], targets: [], instructions: '', vignetteTitle: draftTitle, vignetteInstructions: '', publishVignette: true };
 	if (!initial) {
 		return;
 	}
@@ -548,7 +553,7 @@ async function openMethodPage(accessor: ServicesAccessor, existing?: URI, step?:
 		switch (message.command) {
 			case 'setTitle': return !!message.title.trim();
 			case 'instructions': case 'vignetteInstructions': return !!message.text.trim();
-			case 'setVignetteTitle': case 'writeMethod': case 'writeVignette': case 'prepareRegistration': case 'open': return true;
+			case 'setVignetteTitle': case 'setPublishVignette': case 'writeMethod': case 'writeVignette': case 'prepareRegistration': case 'open': return true;
 			default: return false;
 		}
 	};
@@ -616,6 +621,12 @@ async function openMethodPage(accessor: ServicesAccessor, existing?: URI, step?:
 		} else if (message.command === 'setVignetteTitle') {
 			submit('vignetteTitle', async () => {
 				await setTomlValue(fileService, joinPath(folder, 'method.toml'), undefined, 'vignette_title', message.title.trim());
+				method = await readMethod(fileService, folder) ?? method;
+				post();
+			});
+		} else if (message.command === 'setPublishVignette') {
+			run(async () => {
+				await setTomlValue(fileService, joinPath(folder, 'method.toml'), undefined, 'publish_vignette', message.publish);
 				method = await readMethod(fileService, folder) ?? method;
 				post();
 			});
@@ -733,6 +744,8 @@ function pageHtml(): string {
 		packagePushDetail: localize('newMethods.package.publishDetail', "Then pushes the package, if its tests all pass, to its own public repository"),
 		packageRegister: localize('newMethods.package.register', "Package, Test, Push and Register"),
 		packageRegisterDetail: localize('newMethods.package.registerDetail', "Then registers the pushed package if it meets the Pollis registry rules"),
+		publishVignette: localize('newMethods.package.publishVignette', "Publish the Vignette"),
+		publishVignetteHint: localize('newMethods.package.publishVignetteHint', "Ticked, the package carries the vignette, its README links to it and registering lists it in Help > Documentation. Unticked, the package is published without it, and registering takes it out of that list; the vignette stays in the method's folder, to publish when it is ready. Saved in method.toml as publish_vignette."),
 		owner: localize('newMethods.owner.title', "GitHub Owner"),
 		ownerHint: localize('newMethods.owner.prompt', "The GitHub user or organization the two Push buttons push to. Pushing uses the GitHub CLI (gh), signed in."),
 		edit: localize('newMethods.page.edit', "Edit"),
@@ -818,6 +831,10 @@ function pageHtml(): string {
 			<label>${text.owner}<input id="owner" spellcheck="false"></label>
 			<p class="small hint">${text.ownerHint}</p>
 		</div>
+		<div class="field">
+			<label><input type="checkbox" id="publishVignette"> ${text.publishVignette}</label>
+			<p class="small hint">${withPaths(text.publishVignetteHint)}</p>
+		</div>
 		<div class="publish">
 			<div class="row"><button class="action current" data-publish="test">${text.packageTest}</button><span class="small">${text.packageTestDetail}</span></div>
 			<div class="row"><button class="action" data-publish="push">${text.packagePush}</button><span class="small">${text.packagePushDetail}</span></div>
@@ -840,6 +857,7 @@ function pageHtml(): string {
 		vignetteTitle: { send: () => ({ command: 'setVignetteTitle', title: value('vignetteTitle') }) },
 		name: { send: () => ({ command: 'setName', name: value('packageName') }) },
 	});
+	document.getElementById('publishVignette').addEventListener('change', event => vscode.postMessage({ command: 'setPublishVignette', publish: event.target.checked }));
 	document.querySelectorAll('button[data-publish]').forEach(button => button.addEventListener('click', () => {
 		document.getElementById('error-package').textContent = '';
 		vscode.postMessage({ command: 'package', action: button.dataset.publish, owner: value('owner') });
@@ -903,6 +921,7 @@ function pageHtml(): string {
 		refresh('packageName', draft ? '' : method.name);
 		suggestName();
 		// 5. Package and Publish
+		document.getElementById('publishVignette').checked = method.publishVignette;
 		const owner = document.getElementById('owner');
 		if (document.activeElement !== owner && !owner.value) {
 			owner.value = message.owner;

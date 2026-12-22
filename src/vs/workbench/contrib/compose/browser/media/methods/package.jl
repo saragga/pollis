@@ -14,7 +14,9 @@
 # exports are unchanged since. A package with a vignette also carries
 # vignette/Vignette.toml, its entry, which Help > Documentation > Method Package Vignettes reads once the package is installed.
 # A vignette is its LaTeX sources (.tex, .bib) and its resources/ folder (images and the like), with no PDF: Pollis
-# compiles it, with PollisTeX, on the computer where it is read.
+# compiles it, with PollisTeX, on the computer where it is read. With publish_vignette = false in method.toml (Publish the
+# Vignette unticked on the method's page), the package is made without its vignette, which stays in the method folder:
+# no vignette/ (git-ignored), no Vignette section in the README, and registering takes its entry out of Vignettes.toml.
 #
 #   julia package.jl PACKAGES_FOLDER METHOD_FOLDER... [--no-tests] [--no-checks] [--push OWNER [--register REGISTRY_URL]]
 #
@@ -172,6 +174,9 @@ SOFTWARE.
 articles(method) = [Dict{String, Any}(key => get(article, key, "") for key in ("key", "citation", "doi", "article"))
 	for article in [method; get(method, "articles", Dict{String, Any}[])]]
 
+"Whether the package carries the method's vignette: unless method.toml says publish_vignette = false."
+publishes_vignette(method) = get(method, "publish_vignette", true) !== false
+
 vignette_title(method) = let title = get(method, "vignette_title", ""); isempty(title) ? get(method, "title", method["name"]) : title end
 
 function readme(name, method)
@@ -194,7 +199,7 @@ function readme(name, method)
 	usage = strip(get(method, "usage", ""))
 	isempty(usage) || push!(lines, "## Usage", "", "```julia", usage, "```", "")
 	tex = joinpath(method["folder"], "vignette", "$name.tex")
-	isfile(tex) && push!(lines, "## Vignette", "", "[$(vignette_title(method))](vignette/$name.tex), its LaTeX source: Pollis compiles it in Help > Documentation > Method Package Vignettes.", "")
+	isfile(tex) && publishes_vignette(method) && push!(lines, "## Vignette", "", "[$(vignette_title(method))](vignette/$name.tex), its LaTeX source: Pollis compiles it in Help > Documentation > Method Package Vignettes.", "")
 	license = get(method, "license", "")
 	isempty(license) || push!(lines, "## License", "", "$license (see [LICENSE](LICENSE)).", "")
 	push!(lines, "## Tests", "", "The tests compute the published tables below from their data and check every printed value, rounded to the digits printed:", "")
@@ -298,8 +303,10 @@ function package(packages, folder, owner)
 		mkpath(dirname(target))
 		cp(joinpath(folder, path), target; force = true)
 	end
-	# The vignette: its LaTeX sources and resources, not its PDF or LaTeX's working files
-	if isfile(joinpath(folder, "vignette", "$name.tex"))
+	# The vignette: its LaTeX sources and resources, not its PDF or LaTeX's working files; none with publish_vignette = false
+	if isfile(joinpath(folder, "vignette", "$name.tex")) && !publishes_vignette(method)
+		println("$name: packaged without its vignette (publish_vignette = false in method.toml).")
+	elseif isfile(joinpath(folder, "vignette", "$name.tex"))
 		mkpath(joinpath(root, "vignette"))
 		for file in readdir(joinpath(folder, "vignette"))
 			splitext(file)[2] in (".tex", ".bib") && cp(joinpath(folder, "vignette", file), joinpath(root, "vignette", file))
@@ -329,7 +336,7 @@ function package(packages, folder, owner)
 	end
 	write(joinpath(root, "test", "runtests.jl"), runtests(name, method))
 	write(joinpath(root, "README.md"), readme(name, method))
-	write(joinpath(root, ".gitignore"), "Manifest.toml\n")
+	write(joinpath(root, ".gitignore"), publishes_vignette(method) ? "Manifest.toml\n" : "Manifest.toml\nvignette/\n")
 
 	Pkg.activate(root)
 	dependencies = get(method, "packages", String[])
@@ -373,12 +380,22 @@ Adds or updates the package's entry in Vignettes.toml at the root of the registr
 the list of published vignettes that Help > Documentation > Domain Package Vignettes and Method Package Vignettes show.
 """
 function list_vignette(registry, name, method, owner)
+	edit_vignettes(vignettes -> (vignettes[name] = vignette_entry(name, method, "https://github.com/$owner/$name.jl")), registry, "Vignette of $name")
+	println("Listed the vignette of $name in $registry (Vignettes.toml).")
+end
+
+"Takes the package's entry, if it has one, out of Vignettes.toml at the root of the registry at a URL, and pushes it."
+unlist_vignette(registry, name) =
+	edit_vignettes(vignettes -> delete!(vignettes, name), registry, "No vignette of $name") &&
+		println("Took the vignette of $name out of $registry (Vignettes.toml): it is published without it (publish_vignette = false).")
+
+"Changes Vignettes.toml of the registry at a URL with `change`, in a clone, and pushes it; returns whether it changed."
+function edit_vignettes(change, registry, message)
 	mktempdir() do clone
 		run(`git clone --quiet --depth 1 $registry $clone`)
 		file = joinpath(clone, "Vignettes.toml")
 		vignettes = isfile(file) ? TOML.parsefile(file) : Dict{String, Any}()
-		repository = "https://github.com/$owner/$name.jl"
-		vignettes[name] = vignette_entry(name, method, repository)
+		change(vignettes)
 		open(file, "w") do io
 			println(io, "# The vignettes of the packages in this registry, one table per package, written by Pollis")
 			println(io, "# (Package and Publish, on the page of an article method) and shown in Help > Documentation >")
@@ -387,12 +404,12 @@ function list_vignette(registry, name, method, owner)
 		end
 		cd(clone) do
 			run(`git add Vignettes.toml`)
-			success(`git diff --cached --quiet`) && return
-			run(`git commit --quiet -m "Vignette of $name"`)
+			success(`git diff --cached --quiet`) && return false
+			run(`git commit --quiet -m $message`)
 			run(`git push --quiet`)
+			return true
 		end
 	end
-	println("Listed the vignette of $name in $registry (Vignettes.toml).")
 end
 
 "Commits the package, saying it was tested when its tests ran, and pushes it to github.com/OWNER/NAME.jl; returns whether it was pushed."
@@ -460,7 +477,11 @@ function main(args)
 			if registry !== nothing
 				if isempty(problems)
 					register(root, registry)
-					isfile(joinpath(root, "vignette", "$name.tex")) && list_vignette(registry, name, method, owner)
+					if isfile(joinpath(root, "vignette", "$name.tex"))
+						list_vignette(registry, name, method, owner)
+					elseif !publishes_vignette(method)
+						unlist_vignette(registry, name)
+					end
 				else
 					println("$name: not registered.")
 				end
