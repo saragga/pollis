@@ -13,8 +13,28 @@ decisionFirstColumn = "Choice"
 name = "NoLimits.jl"
 github = "https://github.com/manuhuth/NoLimits.jl"
 
+[[packages]]
+name = "Distributions.jl"
+github = "https://github.com/JuliaStats/Distributions.jl"
+
+[[packages]]
+name = "OrdinaryDiffEq.jl"
+github = "https://github.com/SciML/OrdinaryDiffEq.jl"
+
+[[packages]]
+name = "Turing.jl"
+github = "https://github.com/TuringLang/Turing.jl"
+
+[[packages]]
+name = "CairoMakie.jl"
+github = "https://github.com/MakieOrg/Makie.jl"
+
+[[packages]]
+name = "AlgebraOfGraphics.jl"
+github = "https://github.com/MakieOrg/AlgebraOfGraphics.jl"
+
 [requires]
-packages = ["NoLimits.jl", "Distributions.jl", "CairoMakie.jl", "OrdinaryDiffEq.jl", "Turing.jl"]
+packages = ["NoLimits.jl", "Distributions.jl", "CairoMakie.jl", "AlgebraOfGraphics.jl", "OrdinaryDiffEq.jl", "Turing.jl"]
 
 [[notebookSections]]
 label = ""
@@ -500,7 +520,7 @@ id = "observed"
 label = "Observed Trajectories"
 desc = "The raw measurements of the first eight subjects, one panel each, before any model is judged"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 plot_data(dm; individuals_idx=1:8, ncols=4)
 '''
 
@@ -509,7 +529,7 @@ id = "fits"
 label = "Fitted Trajectories"
 desc = "The model's trajectory against the data for the first eight subjects: the first check of the structural model"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 plot_fits(res; individuals_idx=1:8, ncols=4)
 '''
 
@@ -519,7 +539,7 @@ label = "Hidden State Probabilities"
 desc = "The filtered probability of each hidden state over time for the first eight subjects"
 models = ["markov"]
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 plot_hidden_states(res; individuals_idx=1:8, ncols=4)
 '''
 
@@ -530,7 +550,7 @@ desc = "The rate the network has learned at each value of the covariate, against
 models = ["neural"]
 when = "estimator!=MCMC"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 grid = collect(-1.0:0.02:1.0)
 weights = get_params(res; scale=:untransformed).w
 network = get_model_funs(model).NN
@@ -549,7 +569,7 @@ id = "vpc"
 label = "Visual Predictive Check"
 desc = "Simulates from the fitted model and sets percentile bands against the same percentiles of the data: bands that miss the data point to a wrong structure or wrong variability"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 plot_vpc(res; n_simulations=100, percentiles=[5, 50, 95])
 '''
 
@@ -559,7 +579,7 @@ label = "Residual Q-Q Plot"
 desc = "Quantile residuals against the standard normal: points off the line mean the residual distribution or the mean curve is wrong"
 models = ["curves", "ode", "neural"]
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 plot_residual_qq(res; residual=:quantile)
 '''
 
@@ -568,7 +588,7 @@ id = "re-density"
 label = "Random-Effects Density"
 desc = "The estimated random effects against the density the model assumes: skew or several modes suggest a missing covariate or the wrong distribution"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 plot_random_effects_pdf(res)
 '''
 
@@ -578,7 +598,7 @@ label = "Shrinkage of the Random Effects"
 desc = "One minus the spread of the estimated random effects over their fitted spread: above about 0.3, a subject's estimate says little about that subject, and plots of them mislead"
 when = "estimator!=MCMC"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 display(compute_shrinkage(res))
 plot_shrinkage(res)
 '''
@@ -589,7 +609,7 @@ label = "Estimator Trajectories"
 desc = "Refits and shows each parameter over the EM iterations: a trace that still drifts at the end has not settled"
 when = "estimator=SAEM|MCEM"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 traced = fit_model(dm, NoLimits.{{estimator}}(; store_diagnostics=true))
 plot_em_trajectories(traced)
 '''
@@ -605,7 +625,7 @@ desc = "The typical subject's prediction, with random effects at their mean, aga
 models = ["curves", "ode", "neural"]
 when = "estimator!=MCMC"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 population = predict(res, data; re_mode=:population).prediction  # the typical subject
 individual = predict(res, data; re_mode=:ebe).prediction  # each subject's own
 fig = Figure(); ax = Axis(fig[1, 1], xlabel="Population prediction", ylabel="Individual prediction")
@@ -696,7 +716,7 @@ id = "uncertainty"
 label = "Uncertainty Intervals"
 desc = "Intervals for the fixed effects, from the curvature of the likelihood or, after MCMC, from the posterior draws, with a density for each parameter"
 code = '''
-using CairoMakie
+using CairoMakie, AlgebraOfGraphics  # NoLimits draws its plots with both loaded
 uq = compute_uq(res)
 display(NoLimits.summarize(uq))
 plot_uq_distributions(uq; scale=:natural, plot_type=:density)

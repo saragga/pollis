@@ -8302,9 +8302,16 @@
 				"nlmm/overview.md",
 				"nlmm/uncertainty-quantification.md"
 			],
-			"notebooks": [],
+			"notebooks": [
+				"nlmm/tutorial-01-nonlinear-curves.ipynb"
+			],
 			"packages": [
-				"NoLimits.jl"
+				"NoLimits.jl",
+				"Distributions.jl",
+				"OrdinaryDiffEq.jl",
+				"Turing.jl",
+				"CairoMakie.jl",
+				"AlgebraOfGraphics.jl"
 			]
 		},
 		{
