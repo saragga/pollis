@@ -25,7 +25,7 @@
 \newcommand{\todo}[1]{\textcolor{orange}{\textbf{[#1]}}}
 \newcommand{\downloadlink}{\href{https://github.com/saragga/pollis/releases/latest}{github.com/saragga/pollis/releases/latest}}
 \newcommand{\contactemail}{\href{mailto:contact@pollis.org}{contact@pollis.org}}
-\newcommand{\tourdate}{15 October 2026}
+\newcommand{\tourdate}{22 December 2026}
 \newcommand{\sourcelink}{github.com/saragga/pollis}
 
 % ---------------------------------------------------------------- colours
@@ -161,10 +161,13 @@ Research moves back and forth between four activities: exploring, understanding,
 with each sending you back to the others. Pollis is a free, open-source desktop environment whose menus are
 their technical form: \textbf{Explore} the data and the literature, \textbf{Model} to understand,
 \textbf{Simulate} to experiment, \textbf{Optimise} to improve, from your first click to your own code.
+
+\smallskip
+\textit{There are 343 panels (the built-in ones plus those in the toolboxes), with 1,051 default Example Code snippets (one per tab) and 12,754 more for their Next Steps, and they use 353 different Julia packages. In all, 249,118 lines of Julia were written for Pollis, counted on 22 December 2026.}
 \end{minipage}
 
 \vspace{5mm}
-{\centering\shot[0.92\linewidth]{welcome_cover.jpg}\par}
+{\centering\shot[0.88\linewidth]{welcome_cover.jpg}\par}
 
 \vspace{5mm}
 \begin{tcbraster}[raster columns=4, raster equal height, raster column skip=3mm,
@@ -177,7 +180,7 @@ their technical form: \textbf{Explore} the data and the literature, \textbf{Mode
 \begin{tcolorbox}{\color{deepamber}\Large\faGraduationCap}\par\smallskip
   {\color{navy}\bfseries Learn good practice}\par Which method, how to check it, where to read more.\end{tcolorbox}
 \begin{tcolorbox}{\color{deepamber}\Large\faLayerGroup}\par\smallskip
-  {\color{navy}\bfseries All in one place}\par 656 procedures in 203 panels, from statistics to optimal control.\end{tcolorbox}
+  {\color{navy}\bfseries All in one place}\par 680 procedures in 219 panels, from statistics to optimal control.\end{tcolorbox}
 \end{tcbraster}
 
 \vfill
@@ -202,7 +205,7 @@ You do not need to program to start.
 \end{minipage}
 
 \vspace{2mm}
-Behind the menus are the Julia language and 289 open-source Julia packages.
+Behind the menus are the Julia language and 287 open-source Julia packages.
 Pollis looks and works like a familiar code editor, with five extra, curated menus:
 \textbf{Explore}, \textbf{Model}, \textbf{Simulate}, \textbf{Optimise} and \textbf{Compose}.
 
@@ -238,8 +241,8 @@ Pollis looks and works like a familiar code editor, with five extra, curated men
 % Numbers strip
 \newcommand{\bignum}[2]{\begin{minipage}[t]{0.24\linewidth}\centering
   {\color{navy}\fontsize{22}{24}\selectfont\bfseries #1}\par\vspace{1pt}{\footnotesize\color{soft}#2}\end{minipage}}
-\noindent\bignum{5}{curated menus}\hfill\bignum{203}{method panels}%
-\hfill\bignum{656}{procedures}\hfill\bignum{289}{open-source Julia packages}
+\noindent\bignum{5}{curated menus}\hfill\bignum{219}{method panels}%
+\hfill\bignum{680}{procedures}\hfill\bignum{287}{open-source Julia packages}
 
 \vspace{2mm}
 \begin{minipage}[t]{0.56\linewidth}\vspace{0pt}
@@ -291,7 +294,7 @@ Many more are on the way. Creating a new toolbox is quick and easy: just package
 % PAGE 3 — ANATOMY OF A PANEL  (message 1)
 % =====================================================================
 \pageheading{Inside a panel}{Start by clicking, end with code you own.}
-  {Each of the 203 panels brings together one or more methods and their procedures, with everything you need around them.}
+  {Each of the 219 panels brings together one or more methods and their procedures, with everything you need around them.}
 
 \begin{minipage}[t]{0.60\linewidth}\vspace{0pt}
 \begin{tikzpicture}
@@ -1057,8 +1060,8 @@ its title, with the same \textbf{+}.
 
 \begin{minipage}[t]{0.485\linewidth}\vspace{0pt}
 \begin{itemize}[itemsep=3pt]
-  \item[\color{deepamber}\faLockOpen] \textbf{Free and open source.} Pollis is licensed under the AGPL 3.0, and its Julia code and notebooks under MIT, so the code you copy from a panel is yours to use. The Julia packages it uses are open source too, most of them (259 of 289) under the permissive MIT licence; the others use BSD, Apache, Mozilla, GPL or AGPL licences.
-  \item[\color{deepamber}\faFileCode] \textbf{Written for Pollis.} About 2.3 million words of Pollis's own text, besides VS Code's interface, counted in the sources on 26 November 2026, and some 140,000 lines of TypeScript and JavaScript and 134,000 of Julia.
+  \item[\color{deepamber}\faLockOpen] \textbf{Free and open source.} Pollis is licensed under the AGPL 3.0, and its Julia code and notebooks under MIT, so the code you copy from a panel is yours to use. The Julia packages it uses are open source too, most of them under the permissive MIT licence; the others use BSD, Apache, Mozilla, GPL or AGPL licences.
+  \item[\color{deepamber}\faFileCode] \textbf{Written for Pollis.} About 2.3 million words of Pollis's own text, besides VS Code's interface, counted in the sources on 26 November 2026, and, counted on 22 December 2026, 177,183 lines of TypeScript and JavaScript and 249,118 of Julia, 158,377 of them in its 41 Julia packages.
   \item[\color{deepamber}\faDesktop] \textbf{Runs everywhere.} Windows, macOS and Linux.
   \item[\color{deepamber}\faCode] \textbf{A familiar editor.} Pollis is built on Code - OSS, the open-source core of VS Code, so it looks and works like a code editor many people already know.
   \item[\color{deepamber}\faPuzzlePiece] \textbf{Extensible.} It runs VS Code extensions and themes, from the Open VSX Registry or your own, and extensions can add new menus and panels (page 6). Extensions may use any licence.
@@ -1137,7 +1140,7 @@ intertwined in a code that turns knowledge into action.
 \vfill
 \begin{minipage}[b]{0.70\linewidth}\small\color{soft}
 \textbf{Thanks.} Pollis stands on the work of the Julia language, Code - OSS and the authors
-of 289 open-source Julia packages.
+of 287 open-source Julia packages.
 \end{minipage}\hfill
 \begin{minipage}[b]{0.26\linewidth}\raggedleft\small
 \pollislogo{9mm}\par\vspace{2pt}
@@ -1178,7 +1181,7 @@ of 289 open-source Julia packages.
 \newsavebox{\everyhead}
 \sbox{\everyhead}{\begin{minipage}[c]{0.84\linewidth}
   {\color{white}\fontsize{30}{34}\selectfont\bfseries Everything in Pollis}\par\vspace{4pt}
-  {\color{amber}\normalsize 5 curated menus\enspace·\enspace 203 method panels\enspace·\enspace 656 procedures\enspace·\enspace 289 open-source Julia packages}
+  {\color{amber}\normalsize 5 curated menus\enspace·\enspace 219 method panels\enspace·\enspace 680 procedures\enspace·\enspace 287 open-source Julia packages}
 \end{minipage}}
 \newlength{\everyheadh}\setlength{\everyheadh}{\dimexpr\ht\everyhead+\dp\everyhead\relax}
 \noindent\begin{tikzpicture}[x=\everyheadh/512,y=-\everyheadh/512,baseline=(current bounding box.center)]
