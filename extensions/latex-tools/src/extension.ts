@@ -15,6 +15,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { characterFoundry } from './characterFoundry';
 import { newDocument, newDocumentChoices } from './newDocument';
+import { References } from './references';
 import { DOCUMENT_KINDS } from './templates';
 import { documentStructure, IStructureEntry, rootFile, StructureKind } from './structure';
 import { focusedLatexEditor, SYMBOLS_VIEW_ID, SymbolsViewProvider } from './symbolsView';
@@ -251,6 +252,21 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(structure);
 	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.commands', new CommandsProvider()));
 	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.structure', structure));
+	// The References: the view, the keys suggested in a citation, a work on hover, Add from Library on a missing key
+	const references = new References(() => current.root(), readText);
+	context.subscriptions.push(references);
+	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.references', references));
+	context.subscriptions.push(vscode.languages.registerCompletionItemProvider({ language: 'latex', scheme: 'file' }, references, '{', ','));
+	context.subscriptions.push(vscode.languages.registerHoverProvider({ language: 'latex', scheme: 'file' }, references));
+	context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ language: 'latex', scheme: 'file' }, references, { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.addFromLibrary', () => references.addFromLibrary()));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.addLibraryWork', (argument: unknown) => references.addWork(argument)));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.refreshReferences', () => references.refresh(true)));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.insertCitet', (argument: unknown) => references.insertCitation(argument, 'citet')));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.insertCitep', (argument: unknown) => references.insertCitation(argument, 'citep')));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.copyKey', (argument: unknown) => references.copyKey(argument)));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.goToCitations', (argument: unknown) => references.goToCitations(argument)));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.removeFromBib', (argument: unknown) => references.removeFromBib(argument)));
 	context.subscriptions.push(vscode.languages.registerDocumentSymbolProvider({ language: 'latex', scheme: 'file' }, new LatexSymbolProvider()));
 	const symbols = new SymbolsViewProvider(context.extensionUri);
 	context.subscriptions.push(vscode.window.registerWebviewViewProvider(SYMBOLS_VIEW_ID, symbols));
@@ -308,9 +324,11 @@ export function activate(context: vscode.ExtensionContext): void {
 		editor.revealRange(new vscode.Range(position, position), vscode.TextEditorRevealType.AtTop);
 	}));
 
-	// The structure and My Characters follow the active editor and its edits, a moment after typing stops
+	// The structure, the References and My Characters follow the active editor and its edits, a moment after typing
+	// stops; the References also the edits of a .bib file
 	const refresh = () => {
 		structure.refresh();
+		references.refresh();
 		symbols.refresh();
 	};
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -327,16 +345,17 @@ export function activate(context: vscode.ExtensionContext): void {
 		}
 	}));
 	context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(event => {
-		if (event.document.languageId === 'latex' && event.contentChanges.length) {
+		if ((event.document.languageId === 'latex' || event.document.languageId === 'bibtex') && event.contentChanges.length) {
 			later();
 		}
 	}));
 	context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(document => {
-		if (document.languageId === 'latex') {
+		if (document.languageId === 'latex' || document.languageId === 'bibtex') {
 			refresh();
 		}
 	}));
 	structure.refresh();
+	references.refresh();
 }
 
 export function deactivate(): void { }

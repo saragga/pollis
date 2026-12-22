@@ -48,6 +48,11 @@
           "when": "pollis.latex.active"
         },
         {
+          "id": "pollis.latex.references",
+          "name": "%view.references%",
+          "when": "pollis.latex.active"
+        },
+        {
           "type": "webview",
           "id": "pollis.latex.symbols",
           "name": "%view.symbols%",
@@ -86,6 +91,51 @@
         "command": "pollis.latex.newSlides",
         "title": "%command.newSlides%",
         "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.addFromLibrary",
+        "title": "%command.addFromLibrary%",
+        "category": "LaTeX",
+        "icon": "$(add)"
+      },
+      {
+        "command": "pollis.latex.refreshReferences",
+        "title": "%command.refreshReferences%",
+        "category": "LaTeX",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "pollis.latex.insertCitet",
+        "title": "%command.insertCitet%",
+        "category": "LaTeX",
+        "icon": "$(quote)"
+      },
+      {
+        "command": "pollis.latex.insertCitep",
+        "title": "%command.insertCitep%",
+        "category": "LaTeX",
+        "icon": "$(bracket)"
+      },
+      {
+        "command": "pollis.latex.copyKey",
+        "title": "%command.copyKey%",
+        "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.goToCitations",
+        "title": "%command.goToCitations%",
+        "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.removeFromBib",
+        "title": "%command.removeFromBib%",
+        "category": "LaTeX"
+      },
+      {
+        "command": "pollis.latex.addLibraryWork",
+        "title": "%command.addLibraryWork%",
+        "category": "LaTeX",
+        "icon": "$(add)"
       },
       {
         "command": "pollis.latex.build",
@@ -131,6 +181,34 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "pollis.latex.insertCitet",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.insertCitep",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.copyKey",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.goToCitations",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.removeFromBib",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.addLibraryWork",
+          "when": "false"
+        },
+        {
+          "command": "pollis.latex.addFromLibrary",
+          "when": "pollis.latex.active"
+        },
+        {
           "command": "pollis.latex.synctexToSource",
           "when": "false"
         },
@@ -156,6 +234,63 @@
           "command": "pollis.latex.refreshStructure",
           "when": "view == pollis.latex.structure",
           "group": "navigation"
+        },
+        {
+          "command": "pollis.latex.addFromLibrary",
+          "when": "view == pollis.latex.references",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pollis.latex.refreshReferences",
+          "when": "view == pollis.latex.references",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "pollis.latex.addLibraryWork",
+          "when": "view == pollis.latex.references && viewItem == missingInLibrary",
+          "group": "inline@1"
+        },
+        {
+          "command": "pollis.latex.insertCitet",
+          "when": "view == pollis.latex.references && viewItem =~ /^(cited|notCited)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "pollis.latex.insertCitep",
+          "when": "view == pollis.latex.references && viewItem =~ /^(cited|notCited)$/",
+          "group": "inline@3"
+        },
+        {
+          "command": "pollis.latex.addLibraryWork",
+          "when": "view == pollis.latex.references && viewItem == missingInLibrary",
+          "group": "1_cite@1"
+        },
+        {
+          "command": "pollis.latex.insertCitet",
+          "when": "view == pollis.latex.references && viewItem =~ /^(cited|notCited)$/",
+          "group": "1_cite@2"
+        },
+        {
+          "command": "pollis.latex.insertCitep",
+          "when": "view == pollis.latex.references && viewItem =~ /^(cited|notCited)$/",
+          "group": "1_cite@3"
+        },
+        {
+          "command": "pollis.latex.goToCitations",
+          "when": "view == pollis.latex.references && viewItem =~ /^(cited|missing|missingInLibrary)$/",
+          "group": "2_go@1"
+        },
+        {
+          "command": "pollis.latex.copyKey",
+          "when": "view == pollis.latex.references && viewItem =~ /^(cited|notCited|missing|missingInLibrary)$/",
+          "group": "3_copy@1"
+        },
+        {
+          "command": "pollis.latex.removeFromBib",
+          "when": "view == pollis.latex.references && viewItem == notCited",
+          "group": "4_remove@1"
         }
       ],
       "editor/context": [

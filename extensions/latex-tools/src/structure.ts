@@ -41,7 +41,7 @@ const COMMAND = /\\(?<command>part|chapter|section|subsection|subsubsection|para
 const MAXIMUM_DEPTH = 10;
 
 /** A line's text with its comment taken out: from an unescaped % to the end of the line. */
-function withoutComment(line: string): string {
+export function withoutComment(line: string): string {
 	for (let i = 0; i < line.length; i++) {
 		if (line[i] === '\\') {
 			i++;
@@ -309,6 +309,30 @@ export function documentStructure(root: string, read: ReadText): IStructureEntry
 
 	readFile(root, rootText, 0);
 	return top;
+}
+
+/** The files of the document whose root file is `root`: the root, then each file it brings in with \\input, \\include or \\subfile, in order. */
+export function documentFiles(root: string, read: ReadText): string[] {
+	const files: string[] = [];
+	const rootFolder = path.dirname(root);
+	const visit = (file: string, depth: number) => {
+		const text = read(file);
+		if (text === undefined || files.includes(file)) {
+			return;
+		}
+		files.push(file);
+		const joined = text.split(/\r?\n/).map(withoutComment).join('\n');
+		const pattern = /\\(?:input|include|subfile)\b/g;
+		let match: RegExpExecArray | null;
+		while ((match = pattern.exec(joined)) !== null) {
+			const group = braced(joined, skipOptional(joined, match.index + match[0].length));
+			if (group && depth < MAXIMUM_DEPTH) {
+				visit(includedFile(group.content, rootFolder), depth + 1);
+			}
+		}
+	};
+	visit(root, 0);
+	return files;
 }
 
 /** The root file of the document that `file` belongs to: the file a `% !TEX root = ...` line on its first lines names, or the file itself. */

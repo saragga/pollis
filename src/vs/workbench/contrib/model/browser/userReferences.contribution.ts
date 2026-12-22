@@ -15,7 +15,7 @@ import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { VSBuffer } from '../../../../base/common/buffer.js';
 import { localize } from '../../../../nls.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
@@ -25,7 +25,7 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { findPollisCabinet, OPEN_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
-import { referencesFolderOf, setCabinetReferences, USER_REFERENCE_FILES, CABINET_POINTER } from './common/referenceLibrary.js';
+import { citedAuthors, ReferenceLibrary, referenceBibTeX, referencesFolderOf, referenceVenue, setCabinetReferences, USER_REFERENCE_FILES, CABINET_POINTER } from './common/referenceLibrary.js';
 
 /** The command of the Julia extension that builds the PollisReferences database again. */
 const BUILD_REFERENCES_COMMAND_ID = 'language-julia.pollisBuildReferences';
@@ -149,3 +149,22 @@ class PollisUserReferences extends Disposable implements IWorkbenchContribution 
 }
 
 registerWorkbenchContribution2(PollisUserReferences.ID, PollisUserReferences, WorkbenchPhase.BlockRestore);
+
+/**
+ * For LaTeX Tools' References view, its completions and Add from Library: every work of the library once, those of
+ * Pollis (as the user corrected them) and the user's own, each with what the view shows of it and its BibTeX entry, as
+ * pollis.bib has the works of Pollis.
+ */
+CommandsRegistry.registerCommand('pollis.references.library', async accessor => {
+	const library = new ReferenceLibrary(accessor.get(IFileService), accessor.get(IPathService).userHome({ preferLocal: true }));
+	return (await library.allReferences()).map(reference => ({
+		key: reference.key,
+		origin: reference.origin,
+		authors: citedAuthors(reference),
+		year: reference.year,
+		title: reference.title,
+		venue: referenceVenue(reference),
+		doi: reference.doi,
+		bibtex: referenceBibTeX(reference),
+	}));
+});
