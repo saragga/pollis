@@ -362,7 +362,9 @@ const IPA_DIACRITICS: readonly ISymbol[] = [
 	diacritic('\u031A', 'no audible release'),
 ];
 
-// --- G. Musical Symbols: musicography for accidentals, notes and metres; harmony for rests and harmonic functions
+// --- G. Musical Symbols: musicography for accidentals, notes and metres; harmony for rests and harmonic functions;
+// Unicode's Musical Symbols in FreeSerif for clefs, dynamics, ornaments, bar lines, mensural notation and chant. Its
+// articulations (accent, staccato...) are left out: they are combining marks, which FreeSerif cannot place on a note
 
 const ACCIDENTALS: readonly ISymbol[] = [
 	s('♭', '\\musFlat', 'flat'), s('𝄫', '\\musDoubleFlat', 'double flat'), s('♯', '\\musSharp', 'sharp'),
@@ -389,6 +391,62 @@ const HARMONY: readonly ISymbol[] = [
 	s('𝄾', '\\AcPa', 'quaver rest'), s('𝄿', '\\SePa', 'semiquaver rest'), s('𝅀', '\\ZwPa', 'demisemiquaver rest'),
 	s('D̸', '\\Dohne', 'dominant without its root'), s('DD', '\\DD', 'double dominant'),
 	s('³⁄₄', '\\Takt{${1:3}}{${2:4}}', 'time signature'),
+];
+
+// The signs of Unicode's Musical Symbols that musicography and harmony lack, set by \musictext{...} in FreeSerif, a font
+// of Tectonic's bundle that draws them
+
+/** A sign of Unicode's Musical Symbols: what its tile shows and what goes in \musictext{...} are the same. */
+function u(glyph: string, name: string): ISymbol {
+	return s(glyph, glyph, name);
+}
+
+const MUSIC_SETUP: ISetup = { command: '\\musictext', lines: ['% Musical symbols, set by \\musictext{...} in FreeSerif', '\\newfontfamily\\musicfont{FreeSerif.otf}', '\\newcommand{\\musictext}[1]{{\\musicfont #1}}'] };
+
+const CLEFS: readonly ISymbol[] = [
+	u('𝄞', 'treble clef (G clef)'), u('𝄟', 'G clef, an octave higher'), u('𝄠', 'G clef, an octave lower'),
+	u('𝄡', 'C clef (alto or tenor clef)'), u('𝄢', 'bass clef (F clef)'), u('𝄣', 'F clef, an octave higher'),
+	u('𝄤', 'F clef, an octave lower'), u('𝄥', 'percussion clef'),
+];
+
+const DYNAMICS: readonly ISymbol[] = [
+	u('𝆏𝆏𝆏', 'pianississimo'), u('𝆏𝆏', 'pianissimo'), u('𝆏', 'piano'), u('𝆐𝆏', 'mezzo piano'),
+	u('𝆐𝆑', 'mezzo forte'), u('𝆑', 'forte'), u('𝆑𝆑', 'fortissimo'), u('𝆑𝆑𝆑', 'fortississimo'),
+	u('𝆑𝆏', 'fortepiano'), u('𝆍𝆑', 'sforzando'), u('𝆍𝆑𝆎', 'sforzato'), u('𝆌𝆑𝆎', 'rinforzando'),
+	u('𝆒', 'crescendo hairpin'), u('𝆓', 'diminuendo hairpin'),
+];
+
+const ORNAMENTS: readonly ISymbol[] = [
+	u('𝆖', 'trill'), u('𝆗', 'turn'), u('𝆘', 'inverted turn'), u('𝆙', 'turn with a stroke'),
+	u('𝄐', 'pause (fermata)'), u('𝄑', 'pause below'), u('𝄒', 'breath mark'), u('𝄓', 'caesura'),
+	u('𝆃', 'arpeggio, upwards'), u('𝆄', 'arpeggio, downwards'), u('𝆔', 'acciaccatura stroke'),
+	u('𝄶', 'ottava (8va)'), u('𝄷', 'ottava bassa (8vb)'), u('𝄸', 'quindicesima (15ma)'), u('𝄹', 'quindicesima bassa (15mb)'),
+	u('𝆮', 'pedal'), u('𝆯', 'pedal release'), u('𝆰', 'half pedal'), u('𝄺', 'multi-bar rest'),
+];
+
+const BAR_LINES: readonly ISymbol[] = [
+	u('𝄀', 'bar line'), u('𝄁', 'double bar line'), u('𝄂', 'final bar line'), u('𝄃', 'reverse final bar line'),
+	u('𝄄', 'dashed bar line'), u('𝄅', 'short bar line'), u('𝄆', 'start repeat'), u('𝄇', 'end repeat'),
+	u('𝄈', 'repeat dots'), u('𝄋', 'segno'), u('𝄌', 'coda'), u('𝄉', 'dal segno'), u('𝄊', 'da capo'),
+];
+
+const MENSURAL: readonly ISymbol[] = [
+	u('𝆶', 'maxima'), u('𝆷', 'longa'), u('𝆸', 'brevis'), u('𝆹', 'semibrevis'), u('𝆺', 'semibrevis, coloured'),
+	u('𝆹𝅥', 'minima'), u('𝆺𝅥', 'minima, coloured'), u('𝆹𝅥𝅮', 'semiminima'), u('𝆺𝅥𝅮', 'semiminima, coloured'),
+	u('𝆹𝅥𝅯', 'fusa'), u('𝆺𝅥𝅯', 'fusa, coloured'),
+	u('𝇁', 'longa rest, perfect'), u('𝇂', 'longa rest, imperfect'), u('𝇃', 'brevis rest'), u('𝇄', 'semibrevis rest'),
+	u('𝇅', 'minima rest'), u('𝇆', 'semiminima rest'),
+	u('𝇇', 'tempus perfectum cum prolatione perfecta'), u('𝇈', 'tempus perfectum cum prolatione imperfecta'),
+	u('𝇉', 'tempus perfectum cum prolatione perfecta, diminished'), u('𝇊', 'tempus imperfectum cum prolatione perfecta'),
+	u('𝇋', 'tempus imperfectum cum prolatione imperfecta'), u('𝇌', 'tempus imperfectum cum prolatione imperfecta, diminished'),
+	u('𝇏', 'signum congruentiae (croix)'),
+];
+
+const GREGORIAN: readonly ISymbol[] = [
+	u('𝇐', 'do clef (C clef)'), u('𝇑', 'fa clef (F clef)'), u('𝇒', 'square b (flat)'), u('𝇓', 'virga'),
+	u('𝇔', 'podatus (pes)'), u('𝇕', 'clivis'), u('𝇖', 'scandicus'), u('𝇗', 'climacus'), u('𝇘', 'torculus'),
+	u('𝇙', 'porrectus'), u('𝇚', 'porrectus flexus'), u('𝇛', 'scandicus flexus'), u('𝇜', 'torculus resupinus'),
+	u('𝇝', 'pes subpunctis'),
 ];
 
 /** A section of the Historical Scripts, from the table written from the packages' .sty files. */
@@ -456,10 +514,16 @@ export function symbolGroups(): ISymbolGroup[] {
 		},
 		{
 			id: 'music', title: vscode.l10n.t("Musical Symbols"), sections: [
-				{ id: 'music.accidentals', title: vscode.l10n.t("Accidentals (musicography)"), font: 'music', symbols: ACCIDENTALS, packages: ['musicography'] },
+				{ id: 'music.clefs', title: vscode.l10n.t("Clefs"), font: 'music', symbols: CLEFS, wrapper: '\\musictext', setup: MUSIC_SETUP },
 				{ id: 'music.notes', title: vscode.l10n.t("Notes (musicography)"), font: 'music', symbols: NOTES, packages: ['musicography'] },
-				{ id: 'music.metres', title: vscode.l10n.t("Metres and Signs (musicography)"), font: 'music', symbols: METRES, packages: ['musicography'] },
+				{ id: 'music.accidentals', title: vscode.l10n.t("Accidentals (musicography)"), font: 'music', symbols: ACCIDENTALS, packages: ['musicography'] },
 				{ id: 'music.harmony', title: vscode.l10n.t("Rests and Harmony (harmony)"), font: 'music', symbols: HARMONY, packages: ['harmony'] },
+				{ id: 'music.metres', title: vscode.l10n.t("Metres and Signs (musicography)"), font: 'music', symbols: METRES, packages: ['musicography'] },
+				{ id: 'music.dynamics', title: vscode.l10n.t("Dynamics"), font: 'music', symbols: DYNAMICS, wrapper: '\\musictext', setup: MUSIC_SETUP },
+				{ id: 'music.ornaments', title: vscode.l10n.t("Ornaments and Signs"), font: 'music', symbols: ORNAMENTS, wrapper: '\\musictext', setup: MUSIC_SETUP },
+				{ id: 'music.bars', title: vscode.l10n.t("Bar Lines and Repeats"), font: 'music', symbols: BAR_LINES, wrapper: '\\musictext', setup: MUSIC_SETUP },
+				{ id: 'music.mensural', title: vscode.l10n.t("Mensural Notation"), font: 'music', symbols: MENSURAL, wrapper: '\\musictext', setup: MUSIC_SETUP },
+				{ id: 'music.gregorian', title: vscode.l10n.t("Gregorian Chant"), font: 'music', symbols: GREGORIAN, wrapper: '\\musictext', setup: MUSIC_SETUP },
 			],
 		},
 	];
