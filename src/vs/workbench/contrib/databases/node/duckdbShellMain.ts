@@ -14,6 +14,7 @@ import * as readline from 'readline';
 import { join } from '../../../../base/common/path.js';
 import { DUCKDB_FUNCTION_FORMS_SQL, DUCKDB_KEYWORD_SQL, DUCKDB_NEAR_NAMES_SQL, duckdbFunctionKinds, IDuckDBFunctionForm } from '../common/duckdbHelp.js';
 import { blankSql, sqlPieces } from '../common/duckdbSql.js';
+import { ShellState } from './duckdbShellState.js';
 import { CHANGES, DUCKDB_OPTIONS, SHARED_DATABASE, SharedSessionAttachment, logQuery, POLLIS_HOME, preparePollisConnection, QUIET, readShownRows, sqlString, trimQueryLog, withHint } from './duckdbPollis.js';
 
 const HISTORY = join(POLLIS_HOME, 'duckdb', 'shell_history');
@@ -323,6 +324,10 @@ async function main(): Promise<void> {
 	for (const note of await shell.prepare()) {
 		console.log(note);
 	}
+	// What the shell holds, for the DuckDB REPL and Extensions views of the Databases pane: written now and after each command
+	const state = new ShellState(connection, process.argv[2] || '');
+	await state.update();
+	process.on('exit', () => state.remove());
 
 	/** The lines of a query not yet ended with ";". */
 	let buffer = '';
@@ -439,6 +444,7 @@ async function main(): Promise<void> {
 				finished(outcome.succeeded ? 'succeeded' : 'failed');
 			}
 		}
+		await state.update();
 		working = false;
 		prompt();
 	}

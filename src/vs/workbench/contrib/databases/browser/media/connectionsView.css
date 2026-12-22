@@ -164,3 +164,14 @@
 .database-hover-attached {
 	margin-top: 6px;
 }
+
+/* The DuckDB REPL view: the tables and views the last command of duckdb> made, in green, and changed, in amber, as the Explorer colours files git adds and modifies */
+.database-item.made .icon,
+.database-item.made .name {
+	color: var(--vscode-gitDecoration-addedResourceForeground);
+}
+
+.database-item.changed .icon,
+.database-item.changed .name {
+	color: var(--vscode-gitDecoration-modifiedResourceForeground);
+}

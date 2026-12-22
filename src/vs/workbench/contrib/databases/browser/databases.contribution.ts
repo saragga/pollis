@@ -40,12 +40,14 @@ import { JournalMetricsReader, readCsv, readXlsx, yearOfFileName } from './journ
 import './journalMetricsPage.js';
 import './britannicaPage.js';
 import './laroussePage.js';
+import { DuckDBExtensionsView, DuckDBReplView } from './duckdbReplView.js';
 import { QueryHistoryView } from './queryHistoryView.js';
 import { ActivityDatabasesView, BuiltinDatabasesView, CONNECT_DATABASE_COMMAND_ID, DATABASES_VIEW_CONTAINER_ID, DatabaseConnectionContextMenu, DatabaseConnectionsView, DatabasesViewPaneContainer, databasesViewIdOf, UserDatabasesView, DatabaseItemConnected, DatabaseItemExpanded, DatabaseItemId, DatabaseItemInlineMenu, DatabaseItemBuiltin, DatabaseItemKind, DatabaseItemSaved, DatabaseItemWritable, DatabasesNewConnectionMenu, DISCONNECT_DATABASE_COMMAND_ID, IDatabaseItemArg, BROWSE_TABLE_COMMAND_ID, PREVIEW_TABLE_COMMAND_ID, REFRESH_DATABASE_COMMAND_ID } from './connectionsView.js';
 
 registerSingleton(IDatabaseConnectionsService, DatabaseConnectionsService, InstantiationType.Delayed);
 
-// --- Databases container (secondary side bar) and its Pollis Built-In, Pollis Activity, User and History views
+// --- Databases container (secondary side bar) and its DuckDB REPL, Pollis Built-In, Pollis Activity, User, Extensions
+// and History views
 
 const databasesViewIcon = registerIcon('databases-view-icon', Codicon.database, localize('databasesViewIcon', "View icon of the Databases view."));
 
@@ -60,8 +62,16 @@ const databasesViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensio
 }, ViewContainerLocation.AuxiliaryBar);
 
 const viewsRegistry = Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry);
-// All four always shown, so the container has no Views menu to hide them
+// All always shown, so the container has no Views menu to hide them
 viewsRegistry.registerViews([{
+	id: DuckDBReplView.ID,
+	name: localize2('databases.duckdbRepl', "DuckDB REPL"),
+	containerIcon: databasesViewIcon,
+	ctorDescriptor: new SyncDescriptor(DuckDBReplView),
+	canToggleVisibility: false,
+	canMoveView: true,
+	order: 0,
+}, {
 	id: BuiltinDatabasesView.ID,
 	name: localize2('databases.builtin', "Pollis Built-In"),
 	containerIcon: databasesViewIcon,
@@ -86,13 +96,21 @@ viewsRegistry.registerViews([{
 	canMoveView: true,
 	order: 3,
 }, {
+	id: DuckDBExtensionsView.ID,
+	name: localize2('databases.duckdbExtensions', "Extensions"),
+	containerIcon: databasesViewIcon,
+	ctorDescriptor: new SyncDescriptor(DuckDBExtensionsView),
+	canToggleVisibility: false,
+	canMoveView: true,
+	order: 4,
+}, {
 	id: QueryHistoryView.ID,
 	name: localize2('databases.history', "History"),
 	containerIcon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(QueryHistoryView),
 	canToggleVisibility: false,
 	canMoveView: true,
-	order: 4,
+	order: 5,
 }], databasesViewContainer);
 
 // --- New SQL Script: an untitled editor in SQL, offered the .sql suffix when first saved; its menu items are in the
