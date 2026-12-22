@@ -6,11 +6,12 @@
 import { Event } from '../../../../base/common/event.js';
 import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
 import { localize } from '../../../../nls.js';
+import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IActivityService, NumberBadge } from '../../../services/activity/common/activity.js';
 import { IExtensionsWorkbenchService, VIEWLET_ID } from '../common/extensions.js';
 import { IPollisToolboxIndexService } from './pollisToolboxIndex.js';
-import { installedToolbox, toolboxHasUpdate } from './pollisToolboxesView.js';
+import { installedToolbox, PollisToolboxUpdatesContext, toolboxHasUpdate } from './pollisToolboxesView.js';
 
 /**
  * The number of installed toolboxes that have an update, on the Extensions icon of the activity bar. The toolboxes come
@@ -23,13 +24,16 @@ class PollisToolboxesBadge extends Disposable implements IWorkbenchContribution 
 	static readonly ID = 'workbench.contrib.pollisToolboxesBadge';
 
 	private readonly badge = this._register(new MutableDisposable());
+	private readonly hasUpdates: IContextKey<boolean>;
 
 	constructor(
 		@IActivityService private readonly activityService: IActivityService,
 		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
 		@IPollisToolboxIndexService private readonly toolboxIndexService: IPollisToolboxIndexService,
+		@IContextKeyService contextKeyService: IContextKeyService,
 	) {
 		super();
+		this.hasUpdates = PollisToolboxUpdatesContext.bindTo(contextKeyService);
 		this._register(Event.debounce(extensionsWorkbenchService.onChange, () => undefined, 100, undefined, undefined, undefined, this._store)(() => this.update()));
 		this._register(toolboxIndexService.onDidChange(() => this.update()));
 		this.update();
@@ -38,6 +42,7 @@ class PollisToolboxesBadge extends Disposable implements IWorkbenchContribution 
 	private update(): void {
 		const count = (this.toolboxIndexService.toolboxes ?? []).filter(toolbox => toolboxHasUpdate(toolbox, installedToolbox(this.extensionsWorkbenchService, toolbox))).length;
 		this.badge.clear();
+		this.hasUpdates.set(count > 0);
 		if (count) {
 			const message = count === 1
 				? localize('pollisToolboxesBadge.one', "1 toolbox update")

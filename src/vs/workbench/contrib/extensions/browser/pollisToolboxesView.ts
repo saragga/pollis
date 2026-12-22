@@ -23,7 +23,7 @@ import { generateUuid } from '../../../../base/common/uuid.js';
 import { localize } from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
 import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
@@ -50,6 +50,9 @@ const TOOLBOX_ICON = FileAccess.asBrowserUri('vs/workbench/contrib/extensions/br
 
 /** The context key the Extensions viewlet sets to the search text (ExtensionsSearchValueContext). */
 const SEARCH_VALUE_CONTEXT_KEY = 'extensionsSearchValue';
+
+/** Whether an installed toolbox has an update, which the Toolboxes section then shows with no search (pollisToolboxesBadge.ts). */
+export const PollisToolboxUpdatesContext = new RawContextKey<boolean>('pollisToolboxUpdates', false);
 
 /** What the page of a toolbox of Simulation Games cases says below its title, with its publisher: Pollis Online Simulation, say. */
 export function onlineSimulationLabel(publisher: string | undefined): string {
@@ -89,6 +92,11 @@ export function toolboxesSearchText(query: string): string {
 	return query.replace(/@\S+/g, ' ').trim().toLowerCase();
 }
 
+/** The words of a text, in lower case: letters and digits. */
+function searchWords(text: string): string[] {
+	return text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
 /** A toolbox's name as listed in the Toolboxes section, without the trailing "Toolbox" the section already says. */
 function toolboxLabel(name: string): string {
 	return name.replace(/\s+Toolbox$/, '') || name;
@@ -100,9 +108,10 @@ function toolboxLabel(name: string): string {
  * ones that have an update, with a button to update them. An installed toolbox is in the Installed
  * section, with its Edit button (extensionsActions.ts), and is uninstalled from its Manage menu like
  * any extension. A click on a toolbox opens its details: the extension page when it is installed,
- * else its README. A search in
- * the Extensions search box shows only the toolboxes whose name or description contains its text;
- * `@toolboxes` shows them all.
+ * else its README. With no search it is shown only when an installed toolbox has an update, and lists only those: the
+ * other toolboxes are found by searching. A search in the Extensions search box shows only the toolboxes with a word of
+ * their name starting with each word searched, as the Open VSX list (extensionsViews.ts); `@toolboxes` shows them all,
+ * and `@sim` the Simulation Games cases, both also with words.
  */
 export class PollisToolboxesView extends ViewPane {
 
@@ -234,10 +243,17 @@ export class PollisToolboxesView extends ViewPane {
 			return;
 		}
 
-		const text = toolboxesSearchText(this.contextKeyService.getContextKeyValue<string>(SEARCH_VALUE_CONTEXT_KEY) ?? '');
-		// An installed toolbox that is up to date is in the Installed section only
-		const available = (published ?? []).filter(toolbox => this.busy.has(toolbox.id) || this.getAction(toolbox, this.getInstalled(toolbox)) !== ToolboxAction.None);
-		const toolboxes = available.filter(toolbox => !text || toolbox.name.toLowerCase().includes(text) || (toolbox.description ?? '').toLowerCase().includes(text));
+		const query = this.contextKeyService.getContextKeyValue<string>(SEARCH_VALUE_CONTEXT_KEY) ?? '';
+		const text = toolboxesSearchText(query);
+		// An installed toolbox that is up to date is in the Installed section only; with no search, only the updates
+		const simulations = /@sim\b/i.test(query);
+		const searched = !!text || simulations || /@toolboxes\b/i.test(query);
+		const available = (published ?? []).filter(toolbox => {
+			const action = this.getAction(toolbox, this.getInstalled(toolbox));
+			return this.busy.has(toolbox.id) || (searched ? action !== ToolboxAction.None : action === ToolboxAction.Update);
+		});
+		const words = searchWords(text);
+		const toolboxes = available.filter(toolbox => (!simulations || toolbox.games) && words.every(word => searchWords(toolbox.name).some(name => name.startsWith(word))));
 		if (!toolboxes.length) {
 			this.message.textContent = available.length
 				? localize('pollisToolboxes.noMatch', "No toolbox matches the search.")

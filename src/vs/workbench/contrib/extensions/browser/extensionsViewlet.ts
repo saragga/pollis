@@ -67,7 +67,7 @@ import { KeyCode } from '../../../../base/common/keyCodes.js';
 import { IExtensionGalleryManifest, IExtensionGalleryManifestService, ExtensionGalleryManifestStatus } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
 import { URI } from '../../../../base/common/uri.js';
 import { DEFAULT_ACCOUNT_SIGN_IN_COMMAND } from '../../../services/accounts/browser/defaultAccount.js';
-import { PollisToolboxesView, toolboxesSearchText } from './pollisToolboxesView.js';
+import { PollisToolboxesView, PollisToolboxUpdatesContext, toolboxesSearchText } from './pollisToolboxesView.js';
 import './pollisToolboxesBadge.js';
 import { PollisMcpServersView } from './pollisMcpServersView.js';
 
@@ -90,7 +90,7 @@ const SearchRestartRequiredExtensionsContext = new RawContextKey<boolean>('searc
 export const RecommendedExtensionsContext = new RawContextKey<boolean>('recommendedExtensions', false);
 const SortByUpdateDateContext = new RawContextKey<boolean>('sortByUpdateDate', false);
 export const ExtensionsSearchValueContext = new RawContextKey<string>('extensionsSearchValue', '');
-/** Pollis: the search shows the Toolboxes section (`@toolboxes`, or a search of the marketplace with text). */
+/** Pollis: the search shows the Toolboxes section (`@toolboxes`, `@sim`, or a search of the marketplace with text). */
 const SearchPollisToolboxesContext = new RawContextKey<boolean>('searchPollisToolboxes', false);
 
 const REMOTE_CATEGORY: ILocalizedString = localize2({ key: 'remote', comment: ['Remote as in remote machine'] }, "Remote");
@@ -135,12 +135,12 @@ export class ExtensionsViewletViewsContribution extends Disposable implements IW
 		/* Other Local Filtered extensions views */
 		viewDescriptors.push(...this.createOtherLocalFilteredExtensionsViewDescriptors());
 
-		/* Pollis: the toolbox extensions published on GitHub, with the default views and above the search results */
+		/* Pollis: the toolbox extensions published on GitHub, above the search results; with the default views only for the updates of installed toolboxes */
 		viewDescriptors.push({
 			id: PollisToolboxesView.ID,
 			name: localize2('pollisToolboxes', "Toolboxes"),
 			ctorDescriptor: new SyncDescriptor(PollisToolboxesView),
-			when: ContextKeyExpr.or(DefaultViewsContext, SearchPollisToolboxesContext),
+			when: ContextKeyExpr.or(ContextKeyExpr.and(DefaultViewsContext, PollisToolboxUpdatesContext), SearchPollisToolboxesContext),
 			weight: 30,
 			order: 0,
 			canToggleVisibility: true
@@ -286,7 +286,7 @@ export class ExtensionsViewletViewsContribution extends Disposable implements IW
 			id: 'workbench.views.extensions.popular',
 			name: localize2('popularExtensions', "Popular"),
 			ctorDescriptor: new SyncDescriptor(DefaultPopularExtensionsView, [{ hideBadge: true }]),
-			// Pollis: never shown, so a new user sees the Toolboxes, Installed and Recommended sections only
+			// Pollis: never shown, so a new user sees the Installed and Recommended sections only
 			when: ContextKeyExpr.false(),
 			weight: 60,
 			order: 2,
@@ -892,7 +892,7 @@ export class ExtensionsViewPaneContainer extends ViewPaneContainer<IExtensionsVi
 		const value = this.normalizedQuery();
 		this.contextKeyService.bufferChangeEvents(() => {
 			const isRecommendedExtensionsQuery = ExtensionsListView.isRecommendedExtensionsQuery(value);
-			const isPollisToolboxesQuery = /@toolboxes\b/i.test(value);
+			const isPollisToolboxesQuery = /@(toolboxes|sim)\b/i.test(value);
 			this.searchHasTextContextKey.set(value.trim() !== '');
 			this.extensionsSearchValueContextKey.set(value);
 			this.installedExtensionsContextKey.set(ExtensionsListView.isInstalledExtensionsQuery(value));

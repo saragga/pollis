@@ -116,6 +116,31 @@ export abstract class AbstractExtensionsListView<T> extends ViewPane {
 	abstract show(query: string, refresh?: boolean): Promise<IPagedModel<T>>;
 }
 
+/**
+ * Pollis: the gallery's search matches the words searched anywhere in an extension's name, description and tags; the
+ * list keeps only the extensions with a word of their name (display name or identifier) starting with each word
+ * searched, read from the first NAME_SEARCH_PAGES pages of the gallery's results, which come at the same time.
+ */
+const NAME_SEARCH_PAGES = 5;
+
+/** The words of a search, in lower case: letters and digits, without its @ filters. */
+function nameSearchWords(text: string): string[] {
+	return text.replace(/@\S+/g, ' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
+/** Whether a word of the extension's display name or identifier starts with each of `words`. */
+function nameStartsWith(extension: IExtension, words: readonly string[]): boolean {
+	const names = nameSearchWords(`${extension.displayName} ${extension.name}`);
+	return words.every(word => names.some(name => name.startsWith(word)));
+}
+
+/** The extensions of the gallery's results whose names start with `words`, in the gallery's order. */
+async function namesStartingWith(pager: IPager<IExtension>, words: readonly string[], token: CancellationToken): Promise<IExtension[]> {
+	const pages = Math.min(Math.ceil(pager.total / pager.pageSize), NAME_SEARCH_PAGES);
+	const rest = await Promise.all(range(1, pages).map(page => pager.getPage(page, token)));
+	return [pager.firstPage, ...rest].flat().filter(extension => nameStartsWith(extension, words));
+}
+
 export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
 
 	private static RECENT_UPDATE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -765,9 +790,16 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
 		options.text = text.substring(0, 350);
 		options.source = 'searchText';
 
-		if (hasUserDefinedSortOrder || /\b(category|tag):([^\s]+)\b/gi.test(text) || /\bfeatured(\s+|\b|$)/gi.test(text)) {
+		if (/\b(category|tag):([^\s]+)\b/gi.test(text) || /\bfeatured(\s+|\b|$)/gi.test(text)) {
 			const pager = await this.extensionsWorkbenchService.queryGallery(options, token);
 			return { model: new PagedModel(pager), disposables: new DisposableStore() };
+		}
+
+		// Pollis: only the extensions with a word of their name starting with each word searched
+		const words = nameSearchWords(options.text);
+		if (hasUserDefinedSortOrder) {
+			const pager = await this.extensionsWorkbenchService.queryGallery(options, token);
+			return { model: words.length ? new PagedModel(await namesStartingWith(pager, words, token)) : new PagedModel(pager), disposables: new DisposableStore() };
 		}
 
 		try {
@@ -776,6 +808,10 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
 				this.getPreferredExtensions(options.text.toLowerCase(), token).catch(() => [])
 			]);
 
+			if (words.length) {
+				const found = [...preferredExtensions.filter(extension => nameStartsWith(extension, words)), ...await namesStartingWith(pager, words, token)];
+				return { model: new PagedModel(distinct(found, extension => extension.identifier.id.toLowerCase())), disposables: new DisposableStore() };
+			}
 			const model = preferredExtensions.length ? new PreferredExtensionsPagedModel(preferredExtensions, pager) : new PagedModel(pager);
 			return { model, disposables: new DisposableStore() };
 		} catch (error) {
