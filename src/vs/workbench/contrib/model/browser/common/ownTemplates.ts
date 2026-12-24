@@ -5,14 +5,15 @@
 
 // The user's own templates of panels: each starts from a template of Pollis, Standard Wild or Time Arrow
 // (panelTemplates.ts), and changes what each level of headings becomes, what is open when the panel opens, whether code
-// comes before its text, the parts of the page shown, and the skin of the page. A template is a TOML file of the templates folder of the Pollis
-// Cabinet, made and changed in Compose > New Panels > Panel Templates (compose/browser/panelTemplatesPage.ts), whose
+// comes before its text, the parts of the page shown, and the skin of the page, of Pollis or of the user's
+// (ownSkins.ts). A template is a TOML file of the templates folder of the Pollis Cabinet, made and changed in Compose > New Panels > Panel Templates (compose/browser/panelTemplatesPage.ts), whose
 // name without .toml is its id. This file reads and writes that TOML, describes the template, draws its picture and
 // makes its panels; compose/browser/ownTemplateFiles.ts keeps the files.
 
 import { localize } from '../../../../../nls.js';
-import type { IPanelLayout, PanelPart, PanelSkin } from './model.types.js';
+import type { IPanelLayout, PanelPart } from './model.types.js';
 import { ITemplateChanges, notebookToPanel } from './notebookPanel.js';
+import { layoutSkinWords, POLLIS_SKIN_LOOKS } from './ownSkins.js';
 import { IPanelTemplate, panelTemplates } from './panelTemplates.js';
 import { panelTomlText } from './panelToml.js';
 import { panelLayout, parseToml, type TomlValue } from './tomlPanelData.js';
@@ -131,16 +132,6 @@ export function panelPartName(part: PanelPart): string {
 	}
 }
 
-/** The name of a skin, and what it is for; without one, the look of the pages of Pollis. */
-export function panelSkinWords(skin: PanelSkin | undefined): { readonly name: string; readonly about: string } {
-	switch (skin) {
-		case undefined: return { name: localize('ownTemplates.skinPollis', "Pollis"), about: localize('ownTemplates.skinPollisAbout', "The look of every page of Pollis") };
-		case 'classic': return { name: localize('ownTemplates.skinClassic', "Classic"), about: localize('ownTemplates.skinClassicAbout', "As a textbook: the letters of the formulas, bold titles, tables and code between rules") };
-		case 'discreet': return { name: localize('ownTemplates.skinDiscreet', "Discreet"), about: localize('ownTemplates.skinDiscreetAbout', "For long reading: a serif text under light titles, soft greys, code on a pale ground") };
-		case 'lectureHall': return { name: localize('ownTemplates.skinLectureHall', "Lecture Hall"), about: localize('ownTemplates.skinLectureHallAbout', "For projecting: large text and code, strong contrast, the width of the screen") };
-	}
-}
-
 /** A template that changes nothing of `base` yet, for the user to change and name. */
 export function newOwnTemplate(base: TemplateBase): IOwnTemplate {
 	return { id: '', name: '', base, suits: '', headings: base === 'timeArrow' ? ['step', 'substep', 'text'] : ['section', 'group', 'card'], flowchart: false, layout: {} };
@@ -232,6 +223,7 @@ export function ownPanelTemplate(template: IOwnTemplate): IPanelTemplate {
 	const base = panelTemplates().find(candidate => candidate.id === template.base)!;
 	const [first, second, third] = template.headings.map(headingRoleWords);
 	const codeFirst = template.layout.code === 'first';
+	const skin = layoutSkinWords(template.layout);
 	const changes: ITemplateChanges = { name: template.name, headings: template.headings, flowchart: template.flowchart, ...(Object.keys(template.layout).length ? { layout: template.layout } : {}) };
 	return {
 		id: template.id,
@@ -256,7 +248,7 @@ export function ownPanelTemplate(template: IOwnTemplate): IPanelTemplate {
 				}
 			}),
 			{ id: 'page', label: localize('ownTemplates.page', "Page"), text: pageWords(template) },
-			...(template.layout.skin ? [{ id: 'skin', label: localize('ownTemplates.skin', "Skin"), text: localize('ownTemplates.skinIs', "{0}. {1}", panelSkinWords(template.layout.skin).name, panelSkinWords(template.layout.skin).about) }] : []),
+			...(template.layout.skin || template.layout.ownSkin ? [{ id: 'skin', label: localize('ownTemplates.skin', "Skin"), text: localize('ownTemplates.skinIs', "{0}. {1}", skin.name, skin.about) }] : []),
 			{ id: 'startsFrom', label: localize('ownTemplates.startsFrom', "Starts From"), text: base.name },
 		],
 		own: template,
@@ -277,7 +269,8 @@ export function templateDrawing(template: IOwnTemplate): string {
 	const height = 220;
 	const shapes: string[] = [];
 	const { headings, layout } = template;
-	const { skin } = layout;
+	const { skin, ownSkin } = layout;
+	const codeLook = ownSkin?.code ?? POLLIS_SKIN_LOOKS[skin ?? 'pollis'].code;
 	const hidden = new Set(layout.hidden);
 	const wild = template.base === 'standardWild';
 	let y = 12;
@@ -291,9 +284,9 @@ export function templateDrawing(template: IOwnTemplate): string {
 		y += 13;
 	};
 	const code = (x: number) => {
-		const box = skin === 'classic' ? `<path d="M${x} ${y} H296 M${x} ${y + 22} H296" stroke="${GREY}" stroke-width="1.2"/>`
-			: skin === 'discreet' ? `<rect x="${x}" y="${y}" width="${296 - x}" height="22" rx="3" fill="${GREY}" fill-opacity="0.2"/>`
-				: `<rect x="${x}" y="${y}" width="${296 - x}" height="22" rx="3" fill="${GREY}" fill-opacity="0.14" stroke="${GREY}" stroke-opacity="${skin ? 1 : 0.55}" stroke-width="${skin ? 2 : 1}"/>`;
+		const box = codeLook === 'rules' ? `<path d="M${x} ${y} H296 M${x} ${y + 22} H296" stroke="${GREY}" stroke-width="1.2"/>`
+			: codeLook === 'ground' ? `<rect x="${x}" y="${y}" width="${296 - x}" height="22" rx="3" fill="${GREY}" fill-opacity="0.2"/>`
+				: `<rect x="${x}" y="${y}" width="${296 - x}" height="22" rx="3" fill="${GREY}" fill-opacity="0.14" stroke="${GREY}" stroke-opacity="${skin === 'lectureHall' ? 1 : 0.55}" stroke-width="${skin === 'lectureHall' ? 2 : 1}"/>`;
 		shapes.push(`${box}<path d="M283 ${y + 4} l6 4 l-6 4 z" fill="${BLUE}"/>`);
 		y += 6;
 		bar(x + 8, 100, 4, 0.6);
@@ -303,7 +296,8 @@ export function templateDrawing(template: IOwnTemplate): string {
 	};
 	const both = (x: number) => layout.code === 'first' ? (code(x), text(x)) : (text(x), code(x));
 	const chevron = (x: number, open: boolean) => shapes.push(`<path d="${open ? `M${x} ${y + 1} l4 4 l4 -4` : `M${x + 2} ${y - 1} l4 4 l-4 4`}" fill="none" stroke="${GREY}" stroke-width="1.8"/>`);
-	const numbers = skin === 'classic' || skin === 'discreet' ? GREY : BLUE;
+	const accent = ownSkin?.accent ?? BLUE;
+	const numbers = skin === 'classic' || skin === 'discreet' ? GREY : accent;
 	const circle = (x: number, radius: number, label: string) => shapes.push(`${skin === 'classic' ? '' : `<circle cx="${x}" cy="${y + 3.5}" r="${radius}" fill="none" stroke="${numbers}" stroke-width="${skin === 'discreet' ? 1 : 1.6}"/>`}<text x="${x}" y="${y + 6.8}" font-family="Helvetica, Arial, sans-serif" font-size="${radius + 1.5}" text-anchor="middle" fill="${numbers}">${label}</text>`);
 
 	const [titleWidth, titleHeight] = skin === 'discreet' ? [128, 5] : skin === 'lectureHall' ? [170, 13] : skin === 'classic' ? [130, 11] : [120, 9];
@@ -327,7 +321,7 @@ export function templateDrawing(template: IOwnTemplate): string {
 	y += 4;
 	const inner = (label: string, open: boolean, x: number, width: number) => {
 		if (wild) {
-			shapes.push(`<circle cx="${x + 7}" cy="${y + 3}" r="4.5" fill="${BLUE}"/>`);
+			shapes.push(`<circle cx="${x + 7}" cy="${y + 3}" r="4.5" fill="${accent}"/>`);
 		} else {
 			circle(x + 7, 7, label);
 		}

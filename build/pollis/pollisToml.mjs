@@ -697,13 +697,51 @@ export const PANEL_PARTS                       = ['poweredBy', 'juliaEnvironment
 /** The skins a panel's layout can name. */
 export const PANEL_SKINS                       = ['classic', 'discreet', 'lectureHall'];
 
+/** The values a field of a skin of the user's can have. */
+export const SKIN_FONTS                      = ['interface', 'newComputerModern', 'libertinus', 'sourceSans'];
+export const SKIN_WIDTHS                                            = ['narrow', 'medium', 'wide', 'full'];
+export const SKIN_TABLES                                             = ['grid', 'rules', 'lines'];
+export const SKIN_CODE                                           = ['box', 'rules', 'ground'];
+
+/** The least and the greatest size of the text of a skin of the user's, in pixels. */
+export const SKIN_TEXT_SIZES                            = [11, 32];
+
+/** What a skin of the user's changes, from the table that says it; none without a name, and a field with a value it cannot have is left out. */
+export function ownSkin(value         )                       {
+	const table = asTable(value);
+	const name = asText(table.name).replace(/\s+/g, ' ').trim();
+	if (!name) {
+		return undefined;
+	}
+	const titleFont = SKIN_FONTS.find(font => font === table.titleFont);
+	const textFont = SKIN_FONTS.find(font => font === table.textFont);
+	const { textSize } = table;
+	const accent = asText(table.accent).toLowerCase();
+	const width = SKIN_WIDTHS.find(name => name === table.width);
+	const tables = SKIN_TABLES.find(name => name === table.tables);
+	const code = SKIN_CODE.find(name => name === table.code);
+	return {
+		name,
+		...(titleFont ? { titleFont } : {}),
+		...(textFont ? { textFont } : {}),
+		...(typeof textSize === 'number' && textSize >= SKIN_TEXT_SIZES[0] && textSize <= SKIN_TEXT_SIZES[1] ? { textSize } : {}),
+		// Written in the styles of the page, so nothing but a colour
+		...(/^#[0-9a-f]{6}$/.test(accent) ? { accent } : {}),
+		...(width ? { width } : {}),
+		...(tables ? { tables } : {}),
+		...(code ? { code } : {}),
+	};
+}
+
 /** The `[layout]` of a Wild or Time Arrow panel, or of a template of the user's; none when it changes nothing. */
 export function panelLayout(value         )                                     {
 	const table = asTable(value);
 	const hidden = PANEL_PARTS.filter(part => asTexts(table.hidden).includes(part));
 	const skin = PANEL_SKINS.find(name => name === table.skin);
+	const own = ownSkin(table.ownSkin);
 	const layout               = {
 		...(skin ? { skin } : {}),
+		...(own ? { ownSkin: own } : {}),
 		...(table.open === 'first' || table.open === 'none' ? { open: table.open } : {}),
 		...(table.groups === 'open' || table.groups === 'closed' ? { groups: table.groups } : {}),
 		...(table.code === 'first' ? { code: 'first' } : {}),

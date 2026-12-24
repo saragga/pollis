@@ -691,7 +691,7 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds, data.layout), closed: startsClosed(data.layout, index), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}), ...(step.badges?.length ? { headHtml: stepBadgesHtml(step) } : {}) })),
 		openingInputs: openingInputValues(data),
 		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
-		skinCss: panelSkinCss(data.layout?.skin),
+		skinCss: panelSkinCss(data.layout),
 		...(hasCode ? {
 			stepSetupJs,
 			inputsChangedJs: '\t\t\trefreshStepCode();\n\t\t\trefreshStepViews();\n',

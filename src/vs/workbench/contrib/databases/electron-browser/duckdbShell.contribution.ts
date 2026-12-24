@@ -99,7 +99,7 @@ registerAction2(class extends Action2 {
 	constructor() {
 		super({
 			id: 'pollis.databases.newDuckDBTerminal',
-			title: localize2('databases.newDuckDBTerminal', "New DuckDB Terminal"),
+			title: localize2('databases.newDuckDBTerminal', "New SQL REPL"),
 			category: localize2('databases.category', "Databases"),
 			icon: Codicon.terminal,
 			f1: true,
@@ -197,7 +197,7 @@ class DuckDBReplStatus extends Disposable implements IWorkbenchContribution {
 	}
 
 	/**
-	 * Runs `sql` in the DuckDB terminal used last, opened on an in-memory database when there is none; the focus stays where it is.
+	 * Runs `sql` in the SQL REPL used last, opened on an in-memory database when there is none; the focus stays where it is.
 	 * Returns the id of the terminal, by which a page follows whether it is still open.
 	 */
 	private async runSql(sql: string | undefined): Promise<number | undefined> {
@@ -251,13 +251,13 @@ registerWorkbenchContribution2(DuckDBReplStatus.ID, DuckDBReplStatus, WorkbenchP
 const onSqlEditor = ContextKeyExpr.and(ContextKeyExpr.equals('editorLangId', 'sql'), ContextKeyExpr.equals('activeEditor', 'workbench.editor.notebook').negate());
 
 MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
-	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in DuckDB Terminal"), category: localize2('databases.category', "Databases") },
+	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in SQL REPL"), category: localize2('databases.category', "Databases") },
 	when: onSqlEditor,
 });
 
 // The run button of an SQL file, as Julia files have theirs
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in DuckDB Terminal"), icon: Codicon.play },
+	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in SQL REPL"), icon: Codicon.play },
 	when: onSqlEditor,
 	group: 'navigation',
 	order: 1,

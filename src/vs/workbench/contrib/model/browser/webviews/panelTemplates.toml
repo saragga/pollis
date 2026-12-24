@@ -17,10 +17,10 @@ bundled = true
 description = "What a panel template is, how to make a panel of a notebook in one, which notebooks can be made into panels, how the code of each language runs, and how to keep the panel"
 
 [[wikis]]
-name = "Templates of Your Own"
+name = "Templates and Skins of Your Own"
 file = "panelTemplates/own-templates.md"
 bundled = true
-description = "How to make a panel template of your own, what it can change, what becomes of the parts of the page it hides, how to edit and share it, and the fields of its TOML file"
+description = "How to make a panel template of your own and what it can change, how to make a skin of your own, with your fonts, sizes and colours, what becomes of the parts of the page a template hides, how to edit and share both, and the fields of their TOML files"
 
 [[wikis]]
 name = "Factsheet"

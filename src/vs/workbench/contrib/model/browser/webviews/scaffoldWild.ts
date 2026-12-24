@@ -24,8 +24,8 @@ import { buildWebviewHtml, codiconSvg } from './webviewScaffold.js';
 import { WildTexts } from './wildLatex.js';
 import { wildMarkdownHtml, wildTitleHtml } from './wildMarkdown.js';
 
-/** The styles of a Wild panel: its text as a notebook shows it, its formulas, and the lines of its groups and cards. */
-const WILD_CSS = `
+/** The styles of the text of a Wild panel, as a notebook shows it, with its formulas and theorems, and of the lines of its groups and cards. */
+export const wildTextCss = `
 		.wild-text { line-height: 1.55; max-width: 780px; }
 		.wild-text p { margin: 6px 0 10px 0; }
 		.wild-text h4, .wild-text h5, .wild-text h6 { font-size: 13px; font-weight: 600; margin: 14px 0 4px 0; }
@@ -61,14 +61,16 @@ const WILD_CSS = `
 		.wild-labelled-shown { animation: wildLabelled 1.6s ease-out; }
 		@keyframes wildLabelled { from { background: var(--vscode-editor-findMatchHighlightBackground); } }
 		.wild-math-source { background: none; color: var(--vscode-terminal-ansiMagenta); }
-		/* The sections are not numbered: a notebook's headings are not steps */
-		.step-pane .step-number { display: none; }
-		.step-pane .step-code { margin-top: 8px; }
 		/* A group or card: its line, and under it, in line with its title, what it opens */
 		.wild-groups { margin: 12px 0 4px 0; }
 		.wild-group { margin: 4px 0; }
 		.wild-group > .list-btn { width: auto; white-space: normal; }
 		.wild-group-body { padding: 4px 0 10px 22px; }
+`;
+
+/** The styles of a Wild panel: those of its text, and its sections, which are not numbered, as a notebook's headings are not steps. */
+const WILD_CSS = `${wildTextCss}		.step-pane .step-number { display: none; }
+		.step-pane .step-code { margin-top: 8px; }
 `;
 
 /** The blocks of a section, group or card with the code cells that follow a text put before it. */
@@ -226,7 +228,7 @@ ${hasCode ? stepCodeJs(true, true) : ''}
 		imgSrc: 'https:',
 		openingInputs: openingInputValues(data),
 		extraCss: WILD_CSS + (hasCode ? stepCodeCss : ''),
-		skinCss: panelSkinCss(layout?.skin),
+		skinCss: panelSkinCss(layout),
 		...(hasCode ? { inputsChangedJs: '\t\t\trefreshStepCode();\n' } : {}),
 		extraJs: scriptJs,
 		pageScriptJs: '',

@@ -491,6 +491,28 @@ export type PanelPart = 'introduction' | 'poweredBy' | 'juliaEnvironment' | 'lea
 /** How the page of a Wild or Time Arrow panel looks, in place of the look of the pages of Pollis (webviews/panelSkins.ts). */
 export type PanelSkin = 'classic' | 'discreet' | 'lectureHall';
 
+/** A font that a skin of the user's can have: that of the interface, or one of the fonts of the skins of Pollis. */
+export type SkinFont = 'interface' | 'newComputerModern' | 'libertinus' | 'sourceSans';
+
+/**
+ * What a skin of the user's changes in the skin it starts from, the `skin` of its layout (common/ownSkins.ts). Each field
+ * but the name is there only when it changes it.
+ */
+export interface IOwnSkin {
+	readonly name: string;
+	readonly titleFont?: SkinFont;
+	readonly textFont?: SkinFont;
+	/** The size of the text, in pixels; titles, tables and formulas grow and shrink with it, and code grows. */
+	readonly textSize?: number;
+	/** The colour of links and of the lines that open something, `#rrggbb`, made lighter or darker where the theme needs it. */
+	readonly accent?: string;
+	readonly width?: 'narrow' | 'medium' | 'wide' | 'full';
+	/** Tables with a border around every cell, three rules, or a thin line under each row. */
+	readonly tables?: 'grid' | 'rules' | 'lines';
+	/** Code in boxes, between rules, or on a pale ground. */
+	readonly code?: 'box' | 'rules' | 'ground';
+}
+
 /**
  * How the page of a Wild or Time Arrow panel looks and opens, and what it leaves out. Each field is there only when it
  * changes what the style does by itself.
@@ -498,6 +520,8 @@ export type PanelSkin = 'classic' | 'discreet' | 'lectureHall';
 export interface IPanelLayout {
 	/** The skin of the page. Default: the look of the pages of Pollis. */
 	readonly skin?: PanelSkin;
+	/** A skin of the user's, which starts from `skin`: held whole, so that the panel looks the same on another computer. */
+	readonly ownSkin?: IOwnSkin;
 	/** The sections, or steps, open when the page opens: the first alone, or none. Default: all. */
 	readonly open?: 'first' | 'none';
 	/** Whether the groups and cards, or the sub-steps, are open when the page opens. Default: `closed` in Wild, `open` in Time Arrow. */

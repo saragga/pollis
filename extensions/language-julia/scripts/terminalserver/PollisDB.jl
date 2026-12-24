@@ -1602,7 +1602,7 @@ end
 
 Copy `table`, a Tables.jl table such as a named tuple of vectors, into the table `name` of the Shared Session, and
 bind the Julia variable `name` to it, as `name = publish(table, "name")` does; `@share name` copies again the table
-that `name` holds, after a change to it. SQL then takes it by its name: the Pollis REPL terminal, `sql`, and the duckdb> terminal and the notebooks of the window as `SharedSession.name`.
+that `name` holds, after a change to it. SQL then takes it by its name: the Pollis REPL terminal, `sql`, and the SQL> terminal and the notebooks of the window as `SharedSession.name`.
 
 ```julia
 @share stock_returns = (ticker = ["AAPL", "MSFT"], returns = [0.12, 0.08])

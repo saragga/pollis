@@ -4,7 +4,7 @@ Panel Templates lists the templates in which Pollis makes a panel of a notebook,
 
 ## What Is a Panel Template?
 
-A panel template is the structure a notebook takes when Pollis makes a panel of it: what the notebook's headings become, how its text is shown, and where its code goes. The same notebook can be made into a panel in each template, and the notebook itself is not changed. Panel Templates has a row for each template, with a drawing of the panels it makes, what becomes of headings and text in it, and the notebooks it suits. **Expand** shows what becomes of each part of a notebook. **Make My Own** makes a template of your own from one of Pollis's, described in [Templates of Your Own](own-templates.md).
+A panel template is the structure a notebook takes when Pollis makes a panel of it: what the notebook's headings become, how its text is shown, and where its code goes. The same notebook can be made into a panel in each template, and the notebook itself is not changed. Panel Templates has a row for each template, with a drawing of the panels it makes, what becomes of headings and text in it, and the notebooks it suits. **Expand** shows what becomes of each part of a notebook. **Make My Own** makes a template of your own from one of Pollis's, in which the panels can have a skin of your own too, as described in [Templates and Skins of Your Own](own-templates.md).
 
 ## How Do I Make a Panel From a Notebook?
 
@@ -66,5 +66,5 @@ Yes. A panel saved with **Save Panel As** opens with the values its inputs had w
 
 ## See Also
 
-- [Templates of Your Own](own-templates.md)
+- [Templates and Skins of Your Own](own-templates.md)
 - [Factsheet](factsheet.md)

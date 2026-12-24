@@ -24,7 +24,7 @@
 
 % ---------------------------------------------------------------- placeholders
 \newcommand{\todo}[1]{\textcolor{orange}{\textbf{[#1]}}}
-\newcommand{\guidedate}{22 December 2026}
+\newcommand{\guidedate}{24 December 2026}
 \newcommand{\downloadlink}{\href{https://github.com/saragga/pollis/releases/latest}{github.com/saragga/pollis/releases/latest}}
 \newcommand{\contactemail}{\href{mailto:contact@pollis.org}{contact@pollis.org}}
 
@@ -265,8 +265,8 @@ give the path of the Julia program in the setting \setting{julia.executablePath}
 \newpage
 \subhead{The first start of the Julia REPL}
 When Pollis opens, the Julia REPL starts in the panel at the bottom. The first time, it installs
-DuckDB, PollisDatasets and PollisKnowledge, whose texts are downloaded only when switched on in the Knowledge Base, makes the databases of Pollis, the built-in PollisDatasets, PollisJournals, PollisReferences
-and PollisBenchmarks, and PollisRSS, of its activity, empty until feeds are read (Pollis Databases, \pg{Pollis Databases}), and says \emph{This happens only once}. They go into an environment of Pollis's own,
+DuckDB, PollisDatasets and PollisKnowledge, whose texts are downloaded only when switched on in the Knowledge Base, makes the databases of Pollis, the built-in PollisDatasets, PollisJournals, PollisReferences,
+PollisBenchmarks and PollisCompetitions, and PollisRSS, of its activity, empty until feeds are read (Pollis Databases, \pg{Pollis Databases}), and says \emph{This happens only once}. They go into an environment of Pollis's own,
 \texttt{\textasciitilde/.pollis/julia/environments}, which comes after yours: your own versions of these packages are used
 first. At later starts, PollisDatasets, PollisJournals, PollisReferences, PollisRSS, PollisBenchmarks and PollisKnowledge are updated from
 GitHub when there is a newer version; offline, the installed copies are kept. \ui{Check for Data Package
@@ -402,7 +402,7 @@ The Pollis AI+ Guide & How to use Pollis AI+, one topic at a time. \\
 
 \doclist{Drill-downs}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
-Data Packages and Databases & PollisDatasets, PollisJournals, PollisReferences, PollisRSS and PollisBenchmarks: what each holds and how it becomes a database. \\
+Data Packages and Databases & PollisDatasets, PollisJournals, PollisReferences, PollisRSS, PollisBenchmarks and PollisCompetitions: what each holds and how it becomes a database. \\
 Pollis REPL & SQL on the Shared Session and Julia on the same Julia, and how a table goes from one to the other. \\
 Literature Radar & Discover Literature, Import References, Browse References and Snowball Search Map, and what each asks of OpenAlex and Semantic Scholar. \\
 Ask Pollis & What Ask Pollis reads, how it finds the passages that answer a question, and how the answer is written. \\
@@ -530,7 +530,7 @@ Each item of the \ui{Explore}, \ui{Model}, \ui{Simulate} and \ui{Optimise} menus
 a page about one method, with an example you can run as it is, with simulated data or a dataset from
 PollisDatasets, and then make your own.
 
-\begin{center}\includegraphics[width=0.62\linewidth]{glm.png}\end{center}
+\begin{center}\includegraphics[width=0.54\linewidth]{glm.png}\end{center}
 
 \subhead{From top to bottom}
 \begin{itemize}
@@ -551,7 +551,7 @@ Click a section's name to open or close it.
 \subhead{Run the example}
 The bar on top of every code box reads \ui{Code:}, then the box's title, if it has one, starting where the code starts.
 The triangle at its left, over the line number 1, runs the code in the Julia REPL,
-starting it if needed; a query of Query in SQL runs in the DuckDB REPL. Its charts open in the \ui{Plots} tab, which
+starting it if needed; a query of Query in SQL runs in the SQL REPL. Its charts open in the \ui{Plots} tab, which
 keeps the latest 50, and its maps on pages of Pollis's browser. The triangle also says how the code, as it is now, last
 ran in this session: an outline in green until it is sent, the Pollis spinner while it runs, filled in green when it
 ran without an error, an outline in red when it did not, its tooltip saying which and when. The triangle stays in the
@@ -758,7 +758,7 @@ DuckDB, SQLite, PostgreSQL and SQL Server databases, Azure SQL Database among th
 what is there and writes the code to reach it.
 
 \subhead{PollisDatasets}
-65 real and 2 simulated datasets, such as \texttt{mroz}, \texttt{airpassengers}, \texttt{iris},
+84 real and 2 simulated datasets, such as \texttt{mroz}, \texttt{airpassengers}, \texttt{iris},
 and \texttt{challenger}, each with its source and licence. In Julia:
 \begin{itemize}
   \item \texttt{datasets()} lists them;
@@ -789,7 +789,7 @@ Then query it in the Julia REPL with SQL:
     \ui{Pollis Activity}, those Pollis records as you work; \ui{User}, your own databases and those shown from the
     Julia REPL (Pollis Databases, \pg{Pollis Databases}); and \ui{DuckDB Extensions}, the extensions of DuckDB
     installed, those each \texttt{SQL>} terminal has loaded first. \ui{New}, \ui{Refresh Schemas},
-    \ui{Learn More} and \ui{New DuckDB Terminal} are at the top of the view.
+    \ui{Learn More} and \ui{New SQL REPL} are at the top of the view.
   \item Click a connection to connect it in the Julia REPL; \ui{Disconnect} closes it.
   \item A database whose data package Pollis has updated from GitHub shows \ui{Updated} and the date after its
     name, with \ui{What Changed} in its hover, until you open it or for seven days.
@@ -808,14 +808,14 @@ Then query it in the Julia REPL with SQL:
 SQL should be at hand wherever you are working, without a second database program: all four use the
 same DuckDB engine, with its full-text search extension, \emph{fts}, and attach the databases of Pollis, built in and of its activity, read-only.
 \begin{itemize}
-  \item \textbf{The \texttt{duckdb>} terminal}, for SQL alone, without starting Julia: \ui{New DuckDB
-    Terminal}, at the top of the Databases view (or \ui{Databases: New DuckDB Terminal} in the Command
+  \item \textbf{The SQL REPL}, the \texttt{SQL>} terminal, for SQL alone, without starting Julia: \ui{New SQL
+    REPL}, at the top of the Databases view (or \ui{Databases: New SQL REPL} in the Command
     Palette). It opens an empty database in memory; \texttt{.help} lists its commands, such as
     \texttt{.tables}, and Ctrl+C stops a long query. \texttt{?} at the start of an empty line turns the prompt into
     \texttt{help?>}, as at \texttt{julia>}: the name of a DuckDB function there shows its forms, its description and
-    its examples, as \texttt{.help name} does. \ui{DuckDB REPL}, in the status bar and in the
+    its examples, as \texttt{.help name} does. \ui{SQL REPL}, in the status bar and in the
     terminal's + menu, starts it too, and once it runs names its database in its tooltip and offers \ui{Show REPL}, \ui{Restart REPL} and \ui{Stop REPL}.
-    An SQL file (\ui{New}, then \ui{SQL File}) runs there: Ctrl+Enter, or \ui{Run in DuckDB Terminal} in its
+    An SQL file (\ui{New}, then \ui{SQL File}) runs there: Ctrl+Enter, or \ui{Run in SQL REPL} in its
     title bar, runs the selection or the statement at the cursor.
   \item \textbf{A notebook}, for queries kept with their results: the SQL cells of a Jupyter notebook
     (\texttt{.ipynb}), those whose language, at the cell's bottom right, is SQL. Each result is a table, with the
@@ -850,7 +850,7 @@ A Julia table goes the other way with the macro \texttt{@share}: \texttt{@share 
 returns = [0.12])} binds \texttt{stock\_returns}, as \texttt{=} would, and copies it into the database of
 \texttt{sql}, where SQL reads it by its name; \texttt{@share stock\_returns} copies it again after a change, and
 \texttt{publish(table, "stock\_returns")} does the same as a function. The Julia REPL's database is \ui{Shared Session}, under \ui{User} in the Databases view. While the REPL
-runs, the \texttt{duckdb>} terminal, the notebooks of \ui{DuckDB SQL (Pollis)} and the SQL cells of Julia notebooks
+runs, the \texttt{SQL>} terminal, the notebooks of \ui{DuckDB SQL (Pollis)} and the SQL cells of Julia notebooks
 attach it as \texttt{SharedSession}: \texttt{SELECT * FROM SharedSession.stock\_returns}, and \texttt{.tables} lists its tables.
 
 \newpage
@@ -1507,7 +1507,7 @@ of those you installed.
 {\small\renewcommand{\arraystretch}{1.25}%
 \begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
 \textcolor{navy}{\bfseries Package} & \textcolor{navy}{\bfseries What it does} & \textcolor{navy}{\bfseries Where Pollis uses it} \\
-PollisDatasets & 69 small, well-known datasets for examples and teaching, as Tables.jl column tables &
+PollisDatasets & 86 small, well-known datasets for examples and teaching, as Tables.jl column tables &
   The built-in database (Data and Databases, \pg{Data and Databases}), \ui{Add from PollisDatasets} in Article Methods, and the
   examples of panels and replications \\
 PollisTeX & Typesets LaTeX from Julia with Tectonic, downloaded on first use &
@@ -1772,6 +1772,7 @@ Press releases from PR Newswire, and what the news said around an event: Media C
 \textbf{A YouTube channel shows no videos} & YouTube's feeds are sometimes unavailable for a while: the items come at a later reading. \\
 \end{trouble}
 
+\enlargethispage{3\baselineskip}
 \seealso{Data and Databases, \pg{Data and Databases}.\quad Alerts, \pg{Alerts}.}
 
 % =====================================================================
@@ -2939,7 +2940,7 @@ Pollis records as you work: the items of your feeds and the runs of the Evaluate
 made again, so they are the ones to back up. \ui{User} are your own. The databases of Pollis, of both groups, are
 read-only for you, in \texttt{\textasciitilde/.pollis/databases}, and PollisDocuments in
 \texttt{\textasciitilde/.pollis/documents}; your own tables go in a database of your own. Clicking one connects it in
-the Julia REPL; the \texttt{duckdb>} terminal, the Pollis REPL and \texttt{PollisDB.connect()} attach them all
+the Julia REPL; the \texttt{SQL>} terminal, the Pollis REPL and \texttt{PollisDB.connect()} attach them all
 (Data and Databases, \pg{Data and Databases}).
 
 \begin{center}\small
@@ -2947,7 +2948,7 @@ the Julia REPL; the \texttt{duckdb>} terminal, the Pollis REPL and \texttt{Polli
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}X@{}}
 \textbf{Database} & \textbf{In Julia} & \textbf{What it holds}\\
 \multicolumn{3}{@{}l}{\textbf{Pollis Built-In}}\\
-PollisDatasets & \texttt{pollis} & The 69 datasets of PollisDatasets, a table each, with their descriptions.\\
+PollisDatasets & \texttt{pollis} & The 86 datasets of PollisDatasets, a table each, with their descriptions.\\
 PollisJournals & \texttt{journals} & About 250,000 journals, conferences and book series, from OpenAlex; the Norwegian register's levels; and the journal metrics you import.\\
 PollisReferences & \texttt{references} & Every work Pollis cites, and those you save from Literature Radar (\pg{Literature Radar}) or add to a panel's \ui{Explore References}, with abstracts, keywords and dated citation counts.\\
 PollisBenchmarks & \texttt{benchmarks} & The published benchmarks of Pollis: their catalogue, with their sources, revisions and licences, and the questions of those built in.\\
@@ -3477,7 +3478,7 @@ PollisKnowledge & 12 Nov 2026 & Openly licensed texts that Pollis searches as it
 \begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.1\linewidth}@{}}
 \textcolor{navy}{\bfseries Package} & \textcolor{navy}{\bfseries Created} & \textcolor{navy}{\bfseries What it does} & \textcolor{navy}{\bfseries Registry} \\
 ForecastM4Benchmark & 14 Nov 2026 & The eight statistical benchmarks of the M4 forecasting competition, computed as its organisers did & --- \\
-PollisCompetitions & 14 Nov 2026 & The data of the M forecasting competitions, as their organisers gave them & Pollis \\
+PollisCompetitions & 14 Nov 2026 & The datasets of forecasting competitions and of tabular benchmarks, the models scored on them and their published scores & Pollis \\
 ModelZoo & 21 Nov 2026 & Models of Pollis's competitions and benchmarks that no registered package has, and the measures that score them & Pollis \\
 ArchaeologicalDetection & 22 Nov 2026 & Trained neural networks that detect archaeological features in lidar terrain models & Pollis \\
 SmartRegions & 22 Nov 2026 & Open data of places for smart cities and regions: Overture Maps, the OpenSky Network and Google's maps & Pollis \\

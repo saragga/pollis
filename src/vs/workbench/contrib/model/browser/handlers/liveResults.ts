@@ -63,7 +63,7 @@ function chartScripts(json: string): string[] {
 /** The folders of Pollis that the page of a panel may load files from: the fonts of its skin, and, where its code can be live, the scripts of its charts. */
 export function pollisResourceRoots(data: IScaffoldPanelData): URI[] {
 	return [
-		...(data.layout?.skin ? [FileAccess.asFileUri(PANEL_FONTS)] : []),
+		...(data.layout?.skin || data.layout?.ownSkin ? [FileAccess.asFileUri(PANEL_FONTS)] : []),
 		...(data.style === 'wild' || data.style === 'timeArrow' ? [chartsFolder()] : []),
 	];
 }

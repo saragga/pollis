@@ -20,12 +20,14 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IJupyterNotebook } from '../../model/browser/common/notebookPanel.js';
-import { newOwnTemplate, ownTemplate, templateDrawing } from '../../model/browser/common/ownTemplates.js';
+import { layoutSkinWords, ownSkinFile, skinLayout } from '../../model/browser/common/ownSkins.js';
+import { IOwnTemplate, newOwnTemplate, ownTemplate, templateDrawing } from '../../model/browser/common/ownTemplates.js';
 import { INotebookSource, IPanelTemplate, panelTemplates } from '../../model/browser/common/panelTemplates.js';
 import type { TomlValue } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
+import { PANEL_FONTS } from '../../model/browser/webviews/panelSkins.js';
 import { PANELTEMPLATES_METADATA } from '../../model/browser/webviews/panelTemplates.data.js';
 import { buildCatalogueHtml, CatalogueMessage, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
@@ -36,7 +38,8 @@ import { asWebviewUri } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
-import { deleteOwnTemplate, onDidChangeOwnTemplates, ownTemplateFile, readPanelTemplates, saveOwnTemplate, templateServices, watchOwnTemplates } from './ownTemplateFiles.js';
+import { deleteOwnSkin, deleteOwnTemplate, onDidChangeOwnTemplates, ownSkinFileOf, ownTemplateFile, readPanelTemplates, saveOwnSkin, saveOwnTemplate, templateServices, watchOwnTemplates } from './ownTemplateFiles.js';
+import { skinSampleCss } from './panelSkinForm.js';
 import { templateFormCss, templateFormHtml, templateFormJs } from './panelTemplateForm.js';
 
 // Compose > New Panels > Panel Templates..., in the Catalogue style of the scaffold (scaffoldCatalogue.ts): the templates a
@@ -45,7 +48,8 @@ import { templateFormCss, templateFormHtml, templateFormJs } from './panelTempla
 // the page names above the table; Make Panel, on a template's row, makes the panel in it. The page stays open with its
 // notebook, so that another template can be tried on it. Beside the templates of Pollis are the user's own
 // (ownTemplates.ts, ownTemplateFiles.ts): Make My Own..., on a template of Pollis, opens a form above the table with what
-// a template of one's own changes, drawn beside it as it is chosen, and Edit..., on one of the user's, opens it again.
+// a template of one's own changes, drawn beside it as it is chosen, and Edit..., on one of the user's, opens it again. Its
+// skin may be one of the user's own too (ownSkins.ts), made and changed in a form of its own (panelSkinForm.ts).
 
 /** The command a saved copy of the page runs for Make Panel, with the template's id; notebookPanels.ts registers it. */
 export const MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID = 'pollis.panels.makeFromTemplate';
@@ -75,11 +79,11 @@ export interface INotebookActions {
 	readonly make: (template: IPanelTemplate, notebook: IChosenNotebook) => Promise<void>;
 }
 
-/** What the page sends: a catalogue's messages, Choose Notebook, and those of the form of a template, whose fields are the tables of its TOML. */
+/** What the page sends: a catalogue's messages, Choose Notebook, and those of the forms of a template and of a skin, whose fields are the tables of its TOML. */
 type PageMessage = CatalogueMessage
 	| { readonly command: 'chooseNotebook' }
-	| { readonly command: 'drawTemplate' | 'saveTemplate'; readonly id: string; readonly fields: TomlValue }
-	| { readonly command: 'deleteTemplate' | 'showTemplate'; readonly id: string };
+	| { readonly command: 'drawTemplate' | 'saveTemplate' | 'drawSkin' | 'saveSkin'; readonly id: string; readonly fields: TomlValue }
+	| { readonly command: 'deleteTemplate' | 'showTemplate' | 'deleteSkin' | 'showSkin'; readonly id: string };
 
 /** The open page, so that a second request shows it again, on its notebook or with the form of a template. */
 let openPage: { readonly input: WebviewInput; readonly setNotebook: (notebook: IChosenNotebook) => void; readonly edit: (template: string) => Promise<void> } | undefined;
@@ -87,6 +91,23 @@ let openPage: { readonly input: WebviewInput; readonly setNotebook: (notebook: I
 /** The address of an SVG, as the source of an image. */
 function svgAddress(svg: string): string {
 	return `data:image/svg+xml;base64,${encodeBase64(VSBuffer.fromString(svg))}`;
+}
+
+/** What the form of a template is filled with: the template, its drawing, and its skin in words. */
+function formMessage(command: 'templateForm' | 'templateChanged', template: IOwnTemplate): object {
+	return { command, template, drawing: svgAddress(templateDrawing(template)), skinAbout: layoutSkinWords(template.layout).about };
+}
+
+/** A template of the user's as its form would be filled, its skin by name alone: a skin changed is not a change of the templates that have it. */
+function templateText(own: IOwnTemplate | undefined): string {
+	const { ownSkin, skin, ...layout } = own?.layout ?? {};
+	return JSON.stringify({ ...own, layout: { ...layout, skin: ownSkin ? { own: ownSkin.name } : skin } });
+}
+
+/** The table a form sends, with a name where it has none yet, so that what is chosen is drawn, named or not. */
+function namedTable(fields: TomlValue, key: 'template' | 'skin'): TomlValue {
+	const table = fields[key] as TomlValue;
+	return { ...fields, [key]: { ...table, name: String(table.name ?? '').trim() || '-' } };
 }
 
 /** A template as a row of the catalogue. */
@@ -144,7 +165,7 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 		{
 			title,
 			options: { retainContextWhenHidden: true },
-			contentOptions: { allowScripts: true, localResourceRoots: [FileAccess.asFileUri(PICTURES)] },
+			contentOptions: { allowScripts: true, localResourceRoots: [FileAccess.asFileUri(PICTURES), FileAccess.asFileUri(PANEL_FONTS)] },
 			extension: undefined,
 		},
 		'pollis.panelTemplates',
@@ -169,16 +190,20 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 	let templates: readonly IPanelTemplate[] = panelTemplates();
 	let state: ICatalogueState = { command: 'state', rows: templates.map(templateRow) };
 	const toldProblems = new Set<string>();
+	// While a skin is saved, whose new name its templates get, the form of a template keeps what was chosen in it
+	let savingSkin = false;
 	const sendTemplates = async () => {
+		const quiet = savingSkin;
 		const read = await readPanelTemplates(templateFiles);
-		const before = new Map(templates.map(({ id, own }) => [id, JSON.stringify(own)]));
+		const before = new Map(templates.map(({ id, own }) => [id, templateText(own)]));
 		templates = read.templates;
 		state = { command: 'state', rows: templates.map(templateRow) };
 		webviewInput.webview.postMessage(state);
+		webviewInput.webview.postMessage({ command: 'skins', skins: read.skins.map(file => ({ id: file.id, about: layoutSkinWords(skinLayout(file)).about, file })) });
 		// A template whose file was changed by hand: its form, when it is open, says what the file says
 		for (const { own } of templates) {
-			if (own && before.has(own.id) && before.get(own.id) !== JSON.stringify(own)) {
-				webviewInput.webview.postMessage({ command: 'templateChanged', template: own, drawing: svgAddress(templateDrawing(own)) });
+			if (!quiet && own && before.has(own.id) && before.get(own.id) !== templateText(own)) {
+				webviewInput.webview.postMessage(formMessage('templateChanged', own));
 			}
 		}
 		for (const problem of read.problems.filter(problem => !toldProblems.has(problem))) {
@@ -191,7 +216,7 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 		const template = templates.find(candidate => candidate.id === id);
 		if (template) {
 			const own = template.own ?? newOwnTemplate(template.id === 'timeArrow' ? 'timeArrow' : 'standardWild');
-			webviewInput.webview.postMessage({ command: 'templateForm', template: own, drawing: svgAddress(templateDrawing(own)) });
+			webviewInput.webview.postMessage(formMessage('templateForm', own));
 		}
 	};
 	openPage = { input: webviewInput, setNotebook, edit };
@@ -217,9 +242,35 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 					setNotebook(next);
 				}
 			} else if (message.command === 'drawTemplate' && hasKey(message, { fields: true })) {
-				// Drawn as it is chosen, named or not
-				const table = message.fields.template as TomlValue;
-				webviewInput.webview.postMessage({ command: 'templateDrawing', drawing: svgAddress(templateDrawing(ownTemplate(message.id, { ...message.fields, template: { ...table, name: table.name || '-' } }))) });
+				webviewInput.webview.postMessage({ command: 'templateDrawing', drawing: svgAddress(templateDrawing(ownTemplate(message.id, namedTable(message.fields, 'template')))) });
+			} else if (message.command === 'drawSkin' && hasKey(message, { fields: true })) {
+				webviewInput.webview.postMessage({ command: 'skinSample', css: skinSampleCss(skinLayout(ownSkinFile(message.id, namedTable(message.fields, 'skin')))) });
+			} else if (message.command === 'saveSkin' && hasKey(message, { fields: true })) {
+				savingSkin = true;
+				try {
+					const id = await saveOwnSkin(templateFiles, ownSkinFile(message.id, message.fields));
+					// The list of the skins has it before it is chosen there
+					await sendTemplates();
+					webviewInput.webview.postMessage({ command: 'skinSaved', chosen: `own:${id}` });
+				} catch (error) {
+					webviewInput.webview.postMessage({ command: 'skinProblem', text: toErrorMessage(error) });
+				} finally {
+					savingSkin = false;
+				}
+			} else if (message.command === 'deleteSkin' && hasKey(message, { id: true })) {
+				const file = (await readPanelTemplates(templateFiles)).skins.find(({ id }) => id === message.id);
+				const { confirmed } = file ? await dialogService.confirm({
+					message: localize('panelTemplates.deleteSkinConfirm', "Delete the skin {0}?", file.skin.name),
+					detail: localize('panelTemplates.deleteSkinDetail', "Its file goes to the Trash. The templates and panels that have the skin keep it."),
+					primaryButton: localize('panelTemplates.deleteButton', "Delete"),
+				}) : { confirmed: false };
+				if (file && confirmed) {
+					await deleteOwnSkin(templateFiles, file.id);
+					await sendTemplates();
+					webviewInput.webview.postMessage({ command: 'skinSaved', chosen: file.base ?? '' });
+				}
+			} else if (message.command === 'showSkin' && hasKey(message, { id: true })) {
+				await editorService.openEditor({ resource: await ownSkinFileOf(templateFiles, message.id) });
 			} else if (message.command === 'saveTemplate' && hasKey(message, { fields: true })) {
 				try {
 					await saveOwnTemplate(templateFiles, ownTemplate(message.id, message.fields));

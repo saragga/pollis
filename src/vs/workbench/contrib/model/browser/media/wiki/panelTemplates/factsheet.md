@@ -123,4 +123,4 @@ The size of a matrix input is fixed by the panel.
 ## See Also
 
 - [Overview](overview.md)
-- [Templates of Your Own](own-templates.md)
+- [Templates and Skins of Your Own](own-templates.md)
