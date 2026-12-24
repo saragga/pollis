@@ -276,6 +276,9 @@ export function panelDataToml(data: IScaffoldPanelData, meta: IPanelTomlMeta, co
 			...(meta.decisionFirstColumn ? { decisionFirstColumn: meta.decisionFirstColumn } : {}),
 		},
 	};
+	if (data.layout) {
+		tree.layout = data.layout as unknown as TomlValue;
+	}
 	if (data.requires?.length) {
 		tree.requires = { packages: data.requires };
 	}

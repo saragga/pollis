@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // No runtime imports: the build (build/lib/toml-to-ts.ts) runs this file directly under Node.
-import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelInputButton, IModelStep, IModelStepTable, IModelStepView, IModelWiki, IScaffoldPanelData, IWildBlock, IWildCard, IWildGroup, IWildSection } from './model.types.js';
+import type { IModelAction, IModelFaq, IModelFaqItem, IModelInput, IModelInputButton, IModelStep, IModelStepTable, IModelStepView, IModelWiki, IPanelLayout, IScaffoldPanelData, IWildBlock, IWildCard, IWildGroup, IWildSection, PanelPart, PanelSkin } from './model.types.js';
 
 /** A table of a parsed TOML file. */
 export interface TomlValue {
@@ -536,15 +536,17 @@ function asName(value: unknown): string {
 /** The `[[steps.inputs]]` of a step, those without a name left out. */
 function stepInputs(value: unknown): IModelInput[] {
 	return asTables(value).filter(input => asName(input.id)).map(input => {
-		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'slider' || input.kind === 'number' || input.kind === 'multiple' || input.kind === 'date' || input.kind === 'time' || input.kind === 'color' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
+		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'slider' || input.kind === 'range' || input.kind === 'number' || input.kind === 'multiple' || input.kind === 'tags' || input.kind === 'matrix' || input.kind === 'date' || input.kind === 'time' || input.kind === 'color' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
 		const initial = ['string', 'number', 'boolean'].includes(typeof input.default) ? String(input.default) : undefined;
 		return {
 			id: asName(input.id),
 			label: asText(input.label),
 			...(asText(input.tooltip) ? { tooltip: asText(input.tooltip) } : {}),
 			...(kind ? { kind } : {}),
-			...(initial === undefined ? {} : { default: initial }),
-			...(kind === 'select' || kind === 'radio' || kind === 'multiple' ? {
+			...(kind === 'range' ? { default: rangeDefault(input, initial) } : kind === 'matrix' ? { default: matrixDefault(initial, inputBounds(input).increment) } : initial === undefined ? {} : { default: initial }),
+			// The value it opens with, when Save Panel As kept one that is not its default
+			...(['string', 'number', 'boolean'].includes(typeof input.value) ? { value: String(input.value) } : {}),
+			...(kind === 'select' || kind === 'radio' || kind === 'multiple' || kind === 'tags' ? {
 				options: asTables(input.options).map(option => ({
 					value: asText(option.value),
 					label: asText(option.label),
@@ -555,8 +557,11 @@ function stepInputs(value: unknown): IModelInput[] {
 					...(kind === 'radio' && option.citeAsLabel === true ? { citeAsLabel: true } : {}),
 				})),
 			} : {}),
-			// A slider's or a number field's least and greatest values and increment
-			...(kind === 'slider' || kind === 'number' ? inputBounds(input) : {}),
+			// The least and greatest values and the increment of a slider, of one or two ends, a number field or the numbers of a matrix
+			...(kind === 'slider' || kind === 'range' || kind === 'number' || kind === 'matrix' ? inputBounds(input) : {}),
+			// How its Play button moves a slider
+			...(kind === 'slider' && typeof input.playInterval === 'number' && input.playInterval >= 0 ? { playInterval: input.playInterval } : {}),
+			...(kind === 'slider' && input.playRepeat === true ? { playRepeat: true } : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
 			...(input.newRow === true ? { newRow: true } : {}),
 			...(input.separator === true ? { separator: true } : {}),
@@ -590,14 +595,71 @@ function stepInputs(value: unknown): IModelInput[] {
 	});
 }
 
-/** The `min`, `max` and `increment` of a slider or a number field that are numbers; a slider without them goes from 0 to 100 by 1. */
+/** The range of Julia from `low` to `high` by `increment`, as the value of a `range` input is written: `1990:2020`, or `0:0.5:3`. */
+export function rangeText(low: number, high: number, increment: number): string {
+	return `${low}:${increment === 1 ? '' : `${increment}:`}${high}`;
+}
+
+/** The default of a `range` input, within its bounds and by its increment: all of it when `text` is no range. */
+function rangeDefault(input: TomlValue, text: string | undefined): string {
+	const { min = 0, max = 100, increment = 1 } = inputBounds(input);
+	const parts = (text ?? '').split(':').map(part => part.trim() ? Number(part) : NaN);
+	const within = parts.length > 1 && parts.every(Number.isFinite) ? [parts[0], parts[parts.length - 1]].map(end => Math.min(max, Math.max(min, end))).sort((a, b) => a - b) : [min, max];
+	return rangeText(within[0], within[1], increment);
+}
+
+/** The `min`, `max` and `increment` of a slider, a number field or a matrix that are numbers; a slider without them goes from 0 to 100 by 1. */
 function inputBounds(input: TomlValue): Pick<IModelInput, 'min' | 'max' | 'increment'> {
 	const number = (value: unknown) => typeof value === 'number' ? value : typeof value === 'string' && value.trim() && Number.isFinite(Number(value)) ? Number(value) : undefined;
-	const slider = input.kind === 'slider';
+	const slider = input.kind === 'slider' || input.kind === 'range';
 	const min = number(input.min) ?? (slider ? 0 : undefined);
 	const max = number(input.max) ?? (slider ? 100 : undefined);
 	const increment = number(input.increment) ?? (slider ? 1 : undefined);
 	return { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}), ...(increment !== undefined && increment > 0 ? { increment } : {}) };
+}
+
+/** A number of a `matrix` input, as the source of a regular expression: an integer, a decimal, a fraction (`1/3`) or a rational (`1//3`). */
+export const MATRIX_NUMBER = '[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?(?://?\\d+)?';
+
+/** The numbers of a `matrix` input, by rows, as they are written; those of a vector in a column. */
+export interface IPanelMatrix {
+	readonly rows: readonly (readonly string[])[];
+	readonly vector: boolean;
+	/** Its numbers are decimals (Float64), so that one without a fraction is written with `.0`, and the matrix keeps its type. */
+	readonly decimal: boolean;
+}
+
+/**
+ * The matrix or vector of numbers that `text` writes as Julia does, `[1 2; 3 4]`, `[1, 2]`, or a row on each line; undefined
+ * when it is none. `increment` is that of its input: by one with a fraction, the numbers are decimals.
+ */
+export function matrixOf(text: string, increment = 1): IPanelMatrix | undefined {
+	const written = /^\s*(?<type>Float64)?\[(?<numbers>[^[\]]*)\]\s*$/.exec(text)?.groups;
+	if (!written) {
+		return undefined;
+	}
+	const listed = written.numbers.includes(',');
+	const cells = written.numbers.split(listed ? ',' : /[;\n]/).map(row => row.trim()).filter(Boolean).map(row => listed ? [row] : row.split(/\s+/));
+	const number = new RegExp(`^${MATRIX_NUMBER}$`);
+	if (!cells.length || cells.some(row => row.length !== cells[0].length || row.some(cell => !number.test(cell)))) {
+		return undefined;
+	}
+	const decimal = !!written.type || !Number.isInteger(increment) || cells.some(row => row.some(cell => /[.eE]|(?<!\/)\/(?!\/)/.test(cell)));
+	const rows = cells.map(row => row.map(cell => {
+		const plain = cell.replace(/^\+/, '').replace(/^(?<sign>-?)\./, '$<sign>0.').replace(/\.(?!\d)/, '.0');
+		return decimal && /^-?\d+$/.test(plain) ? `${plain}.0` : plain;
+	}));
+	return { rows, vector: rows[0].length === 1, decimal };
+}
+
+/** A matrix as the value of a `matrix` input is written: `[1 2; 3 4]`, or `[1, 2]` for a vector. */
+export function matrixText(matrix: IPanelMatrix): string {
+	return `[${matrix.rows.map(row => row.join(' ')).join(matrix.vector ? ', ' : '; ')}]`;
+}
+
+/** The default of a `matrix` input as its value is written: two rows and two columns of zeros when `text` is no matrix. */
+function matrixDefault(text: string | undefined, increment: number | undefined): string {
+	return matrixText(matrixOf(text ?? '', increment) ?? matrixOf('[0 0; 0 0]', increment)!);
 }
 
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
@@ -632,7 +694,29 @@ function stepActions(value: unknown): IModelAction[] {
 		code: asText(action.code),
 		...(typeof action.codeTitle === 'string' ? { codeTitle: action.codeTitle } : {}),
 		...(asText(action.when) ? { when: asText(action.when) } : {}),
+		...(action.live === true ? { live: true } : {}),
 	}));
+}
+
+/** The parts of a panel's page that its layout can leave out, in the order of the page. */
+export const PANEL_PARTS: readonly PanelPart[] = ['poweredBy', 'juliaEnvironment', 'introduction', 'learnMore'];
+
+/** The skins a panel's layout can name. */
+export const PANEL_SKINS: readonly PanelSkin[] = ['classic', 'discreet', 'lectureHall'];
+
+/** The `[layout]` of a Wild or Time Arrow panel, or of a template of the user's; none when it changes nothing. */
+export function panelLayout(value: unknown): { readonly layout?: IPanelLayout } {
+	const table = asTable(value);
+	const hidden = PANEL_PARTS.filter(part => asTexts(table.hidden).includes(part));
+	const skin = PANEL_SKINS.find(name => name === table.skin);
+	const layout: IPanelLayout = {
+		...(skin ? { skin } : {}),
+		...(table.open === 'first' || table.open === 'none' ? { open: table.open } : {}),
+		...(table.groups === 'open' || table.groups === 'closed' ? { groups: table.groups } : {}),
+		...(table.code === 'first' ? { code: 'first' } : {}),
+		...(hidden.length ? { hidden } : {}),
+	};
+	return Object.keys(layout).length ? { layout } : {};
 }
 
 /**
@@ -640,7 +724,7 @@ function stepActions(value: unknown): IModelAction[] {
  * `[[steps]]`, each with its sections, inputs, code and actions, and the `[timings]` of its flowchart. A TOML read while
  * Pollis runs can be anyone's, so a value of another type is empty.
  */
-function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'matrix' | 'steps' | 'flowchart' | 'timings'> | undefined {
+function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'layout' | 'matrix' | 'steps' | 'flowchart' | 'timings'> | undefined {
 	const meta = asTable(data.meta);
 	if (meta.style !== 'timeArrow') {
 		return undefined;
@@ -652,6 +736,7 @@ function timeArrowData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'int
 		intro: asText(meta.intro),
 		matrix: { columns: asTexts(matrix.columns), rows: asTables(matrix.rows).map(row => asTexts(row.cells)) },
 		steps: modelSteps(data.steps),
+		...panelLayout(data.layout),
 		...(meta.flowchart === true ? { flowchart: true } : {}),
 		...(meta.flowchart === true && asText(timings.file).trim() && asText(timings.code).trim() ? { timings: { file: asText(timings.file).trim(), code: asText(timings.code) } } : {}),
 	};
@@ -696,9 +781,12 @@ function modelSteps(value: unknown, nested = false): IModelStep[] {
 		})),
 		id: asName(step.id) || String(index + 1),
 		inputs: stepInputs(step.inputs),
+		...(tomlCodeLanguage(step.language) ? { language: tomlCodeLanguage(step.language) } : {}),
 		code: asText(step.code),
 		...(typeof step.codeTitle === 'string' ? { codeTitle: step.codeTitle } : {}),
 		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
+		...runOrderOf(step),
+		...(step.live === true ? { live: true } : {}),
 		actions: stepActions(step.actions),
 		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
 		...(asTexts(step.tableColumns).length ? { table: stepTable(step) } : {}),
@@ -731,14 +819,32 @@ function stepTable(step: TomlValue): IModelStepTable {
 	};
 }
 
-/** The `[[blocks]]` of a section, group or card of a Wild panel: each a text or code, the code with its inputs and the title of its box; empty ones left out. */
+/** The language of code as a panel's TOML gives it (`language = "python"`): undefined for Julia, or for what is not a language's id. */
+function tomlCodeLanguage(value: unknown): string | undefined {
+	return typeof value === 'string' && value !== 'julia' && /^[a-z][a-z0-9+#-]*$/.test(value) ? value : undefined;
+}
+
+/** Whether a panel has code in Julia, or none at all: false when all the code of its steps or sections is in other languages. */
+export function hasJuliaCode(data: IScaffoldPanelData): boolean {
+	const blocks = (data.sections ?? []).flatMap(section => [section, ...section.groups.flatMap(group => [group, ...group.cards])]).flatMap(part => part.blocks).filter(block => block.code);
+	const steps = panelSteps(data).filter(step => step.code.trim() || step.actions.length);
+	return !(blocks.length || steps.length) || blocks.some(block => !block.language) || steps.some(step => !step.language || step.actions.length > 0);
+}
+
+/** The place of the code of a step or block in the order in which the panel's code runs (`runOrder`), a whole number from 1, where it has one. */
+function runOrderOf(table: TomlValue): { readonly runOrder?: number } {
+	return typeof table.runOrder === 'number' && Number.isInteger(table.runOrder) && table.runOrder >= 1 ? { runOrder: table.runOrder } : {};
+}
+
+/** The `[[blocks]]` of a section, group or card of a Wild panel: each a text or code, the code with its language, its inputs and the title of its box; empty ones left out. */
 function wildBlocks(value: unknown): IWildBlock[] {
 	return asTables(value).flatMap((block): IWildBlock[] => {
 		const text = asText(block.text);
 		const code = asText(block.code);
 		if (code.trim()) {
 			const inputs = stepInputs(block.inputs);
-			return [{ code, ...(inputs.length ? { inputs } : {}), ...(typeof block.codeTitle === 'string' ? { codeTitle: block.codeTitle } : {}) }];
+			const language = tomlCodeLanguage(block.language);
+			return [{ ...(language ? { language } : {}), code, ...(inputs.length ? { inputs } : {}), ...(typeof block.codeTitle === 'string' ? { codeTitle: block.codeTitle } : {}), ...runOrderOf(block), ...(block.live === true ? { live: true } : {}) }];
 		}
 		return text.trim() ? [{ text }] : [];
 	});
@@ -749,7 +855,7 @@ function wildBlocks(value: unknown): IWildBlock[] {
  * `[[sections.blocks]]` and `[[sections.groups]]`, and each group with its blocks and `[[sections.groups.cards]]`. A
  * section, group or card without an id is given its place.
  */
-function wildData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'template' | 'sections'> | undefined {
+function wildData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' | 'template' | 'layout' | 'sections'> | undefined {
 	const meta = asTable(data.meta);
 	if (meta.style !== 'wild') {
 		return undefined;
@@ -758,6 +864,7 @@ function wildData(data: TomlValue): Pick<IScaffoldPanelData, 'style' | 'intro' |
 		style: 'wild',
 		intro: asText(meta.intro),
 		template: asName(meta.template) || 'standard',
+		...panelLayout(data.layout),
 		sections: asTables(data.sections).map((section, index): IWildSection => ({
 			id: asName(section.id) || `s${index + 1}`,
 			title: asText(section.title),

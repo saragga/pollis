@@ -237,7 +237,7 @@ const toolboxesExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IToolb
 							order: { type: 'number', description: localize('pollisToolboxes.panel.order', "The order in that group.") },
 							submenu: { type: 'string', description: localize('pollisToolboxes.panel.submenu', "The id of the submenu of the toolbox's menu the panel is in. Default: straight in the toolbox's menu.") },
 							data: { type: 'string', description: localize('pollisToolboxes.panel.data', "The panel's TOML, relative to the extension folder.") },
-							defaultModel: { type: 'string', description: localize('pollisToolboxes.panel.defaultModel', "The model toggle shown first, of a Classical panel. A panel whose TOML says style = \"timeArrow\" or style = \"minimal\" in its [meta] has no models.") },
+							defaultModel: { type: 'string', description: localize('pollisToolboxes.panel.defaultModel', "The model toggle shown first, of a Classical panel. A panel whose TOML says style = \"timeArrow\", \"minimal\" or \"wild\" in its [meta] has no models.") },
 							decisionFirstColumn: { type: 'string', description: localize('pollisToolboxes.panel.decisionFirstColumn', "The first column header of the decision table.") },
 							tabs: {
 								type: 'array',
@@ -577,7 +577,7 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 						const parsed = parseToml((await this.fileService.readFile(toml)).value.toString());
 						const data = tomlToPanelData(parsed);
 						if (!data.style && !contribution.defaultModel) {
-							extension.collector.error(localize('pollisToolboxes.noDefaultModel', "Panel {0} needs defaultModel, the model toggle shown first, unless its TOML says style = \"timeArrow\" or style = \"minimal\" in its [meta].", contribution.id));
+							extension.collector.error(localize('pollisToolboxes.noDefaultModel', "Panel {0} needs defaultModel, the model toggle shown first, unless its TOML says style = \"timeArrow\", \"minimal\" or \"wild\" in its [meta].", contribution.id));
 						}
 						const tabs = (contribution.tabs ?? []).filter(tab => {
 							const known = data.models?.some(model => model.id === tab.model) ?? false;

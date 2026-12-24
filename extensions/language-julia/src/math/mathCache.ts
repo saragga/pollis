@@ -11,34 +11,38 @@ import * as vscode from 'vscode'
 /** The folder of the SVG of each formula typeset. */
 const CACHE = path.join(os.homedir(), '.pollis', 'math', 'svg')
 /** Changed when the way a formula is typeset changes, so that the SVGs made before are not used. */
-const STYLE = '1'
+const STYLE = '2'
 /** How long to wait before asking again while the tools are installed, and how many times: about five minutes. */
 const RETRY_MS = 10_000
 const ATTEMPTS = 30
+/** The most formulas the hidden process typesets at once. */
+const MOST_AT_ONCE = 200
 
 /** A formula to typeset. */
 export interface Formula {
     readonly key: string
     readonly tex: string
     readonly display: boolean
+    /** Whether its equations show no numbers, and its SVG says at what heights they go: those of a panel, which writes them. */
+    readonly marks?: boolean
 }
 
 /** The formulas that could not be typeset in this session, not asked for again. */
 const failed = new Set<string>()
 
-export function formulaOf(tex: string, display: boolean): Formula {
+export function formulaOf(tex: string, display: boolean, marks = false): Formula {
     const key = crypto
         .createHash('sha256')
-        .update(`${STYLE}\0${display ? 'display' : 'inline'}\0${tex}`)
+        .update(`${STYLE}\0${display ? 'display' : 'inline'}\0${marks ? 'marks\0' : ''}${tex}`)
         .digest('hex')
         .slice(0, 32)
-    return { key, tex, display }
+    return marks ? { key, tex, display, marks } : { key, tex, display }
 }
 
-/** The SVG of `formula` when it has been typeset. */
+/** The SVG of `formula` when it has been typeset, without the line break after it, which a page would show as a space. */
 export function svgOf(formula: Formula): string | undefined {
     try {
-        return fs.readFileSync(path.join(CACHE, `${formula.key}.svg`), 'utf8')
+        return fs.readFileSync(path.join(CACHE, `${formula.key}.svg`), 'utf8').trim()
     } catch {
         return undefined
     }
@@ -61,7 +65,8 @@ export async function typeset(formulas: readonly Formula[], stillWanted: () => b
     const unique = [...new Map(formulas.map((formula) => [formula.key, formula])).values()]
     const fresh = unique.filter((formula) => !pending.has(formula.key))
     if (fresh.length) {
-        const run = request(fresh, stillWanted)
+        const parts = Array.from({ length: Math.ceil(fresh.length / MOST_AT_ONCE) }, (_, part) => fresh.slice(part * MOST_AT_ONCE, (part + 1) * MOST_AT_ONCE))
+        const run = Promise.all(parts.map((part) => request(part, stillWanted))).then((keys) => keys.flat())
         for (const formula of fresh) {
             pending.set(formula.key, run.then((keys) => keys.includes(formula.key)))
         }

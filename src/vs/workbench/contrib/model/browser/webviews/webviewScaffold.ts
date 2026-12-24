@@ -8,6 +8,7 @@ import { askAddHtml, askAttachCss, askAttachmentsHtml, askAttachScript } from '.
 import { composerVoiceCss, composerVoiceHtml, composerVoiceScript } from '../../../compose/browser/composerVoice.js';
 import { customTagCss, escJs, learnMoreCss, learnMoreMessagesJs, learnMorePanelsJs, learnMoreSectionHtml, learnMoreStateJs, learnMoreWiringJs, nextStepsSectionHtml, packageLinksMessageJs, pageBaseCss, poweredByCss, sectionCss, sectionDotsCss, sectionToggleJs, stepsCss, stepsHtml, IScaffoldStep } from './scaffoldShared.js';
 import { codeHoverCss, codeHoverJs } from './scaffoldCodeHover.js';
+import { MATRIX_NUMBER } from '../common/tomlPanelData.js';
 
 /** Codicon SVGs used by Next Steps groups, keyed by codicon name (16px, theme-coloured via currentColor). */
 const NEXT_STEP_CODICONS: Readonly<Record<string, string>> = {
@@ -454,10 +455,11 @@ export function codeHeadKindHtml(): string {
  * The bar on top of a code box, as that of a window of the page: the triangle that runs its code (`codeHeadRunHtml`,
  * with `runAttributes` and `runTitle`), centred over the line number 1, and Code: with its title, if it has one, after it
  * (`titleHtml`, escaped by the caller), Code: starting where the code does,
- * with the field that edits it and `tagHtml` (the Customised tag) after it, Minimise Code on the right.
+ * with the field that edits it and `tagHtml` (the Customised tag) after it, Minimise Code on the right. Without
+ * `runAttributes`, for code that does not run from the page, it has no triangle.
  */
 export function codeHeadHtml(titleHtml: string, runAttributes: string, runTitle: string, tagHtml = ''): string {
-	return `<div class="code-head">${codeHeadRunHtml(runAttributes, runTitle)}${codeRunStateHtml()}<span class="code-head-title">${codeHeadKindHtml()}<span class="code-title-text">${titleHtml}</span>${codeTitleEditHtml()}${tagHtml}</span>${codeHeadActionsHtml()}</div>`;
+	return `<div class="code-head">${runAttributes ? codeHeadRunHtml(runAttributes, runTitle) + codeRunStateHtml() : ''}<span class="code-head-title">${codeHeadKindHtml()}<span class="code-title-text">${titleHtml}</span>${codeTitleEditHtml()}${tagHtml}</span>${codeHeadActionsHtml()}</div>`;
 }
 
 /** The icon SVG of a Next Steps group, or '' when its id has none. */
@@ -652,6 +654,10 @@ export interface WebviewParts {
 	readonly title: string;
 	/** Leave Powered by out, for a page that no Julia package powers. Default: shown. */
 	readonly omitPoweredBy?: boolean;
+	/** Show Powered by only while a package is missing, with its offer to add it. Default: always shown. */
+	readonly poweredByWhenMissing?: boolean;
+	/** Leave the switch of the Julia Environment line out, its links alone on it. Default: shown. */
+	readonly omitJuliaEnvironment?: boolean;
 	/** Leave Next Steps out, for a Time Arrow or Minimal page whose last step is its end, Learn More alone below it. Default: shown. */
 	readonly omitNextSteps?: boolean;
 	/** Leave Learn More out, for a Minimal page without wikis, notebooks, references or questions. Default: shown. */
@@ -704,10 +710,14 @@ export interface WebviewParts {
 	readonly inputsHtml?: string;
 	/** The `tabs` inputs, shown as a row of tabs just above the code box. */
 	readonly subtabsHtml?: string;
+	/** The values the inputs open with that are not their defaults, by the inputs' ids. */
+	readonly openingInputs?: Readonly<Record<string, string>>;
 	/** Optional CSS rule for this webview's (legacy) hidden param rows. Default: none. */
 	readonly hiddenRowCss?: string;
 	/** Extra CSS appended to the style block (e.g. sfviz's interactive-checkbox styling). */
 	readonly extraCss?: string;
+	/** The CSS of the panel's skin (panelSkins.ts), after every other style of the page. Default: none, the look of the pages of Pollis. */
+	readonly skinCss?: string;
 	/** If set, the bottom button bar becomes a split bar with this label on the left (sfviz's Interactive toggle). */
 	readonly interactiveLabelHtml?: string;
 	/** JS injected near the top of the script, after the var declarations (e.g. `var interactive = true;`). */
@@ -1196,6 +1206,8 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 	const noExampleCode = parts.steps !== undefined || parts.bodyHtml !== undefined;
 	// Query in SQL takes the place of the item saying Next Steps are not written yet
 	const sqlSteps = parts.sqlSteps?.length ? parts.sqlSteps : undefined;
+	// A paragraph cannot hold a fold-out box
+	const introTag = parts.introHtml?.includes('<details') ? 'div' : 'p';
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1368,6 +1380,8 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.code-head { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px; padding: 2px 4px 2px var(--code-text-left, 48px); box-sizing: border-box; background: var(--vscode-editorWidget-background); border: 1px solid var(--vscode-widget-border); border-bottom: none; border-radius: 6px 6px 0 0; }
 		.code-head-title { flex: 0 1 auto; min-width: 0; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 		.code-head-title .code-custom-tag { margin-left: 8px; }
+		/* The language of a box whose code is not Julia */
+		.code-language-tag { margin-left: 8px; font-size: 11px; font-weight: 500; color: var(--vscode-descriptionForeground); }
 		.code-head-kind { margin-right: 0.35em; color: var(--vscode-descriptionForeground); }
 		.code-run-icon, .code-run-state { position: absolute; top: 50%; left: calc(var(--code-run-centre, 24px) - 13px); transform: translateY(-50%); }
 		.code-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; margin-left: auto; }
@@ -1455,12 +1469,62 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		/* A slider with its value beside it, and a field of numbers */
 		.slider-input { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 		.slider-input input[type=range] { flex: 1; min-width: 120px; margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		/* Dragged with the mouse, a slider has no outline: only one reached with the keyboard */
+		.slider-input input[type=range]:focus:not(:focus-visible) { outline: none; }
 		.slider-value { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
 		.form-input.number-input { max-width: 140px; }
+		/* A slider with two ends: two sliders, one on the other, of which only the handles show and take the pointer, over a
+		   track as that of a slider with one, filled between them */
+		.range-input { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+		.range-track { position: relative; flex: 1; min-width: 120px; height: 18px; cursor: pointer; touch-action: none; }
+		.range-track::before { content: ''; position: absolute; box-sizing: border-box; left: 0; right: 0; top: 5px; height: 8px; border: 1px solid #b2b2b2; border-radius: 4px; background: #efefef; }
+		.range-chosen { position: absolute; top: 0; height: 18px; cursor: grab; }
+		.range-chosen:active { cursor: grabbing; }
+		.range-chosen::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 8px; background: var(--vscode-focusBorder); }
+		.range-track input[type=range] { -webkit-appearance: none; appearance: none; position: absolute; left: 0; top: 0; width: 100%; height: 18px; margin: 0; background: none; pointer-events: none; }
+		.range-track input[type=range]:focus { outline: none; }
+		.range-track input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border: none; border-radius: 50%; background: var(--vscode-focusBorder); pointer-events: auto; cursor: pointer; }
+		.range-track input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: var(--vscode-focusBorder); pointer-events: auto; cursor: pointer; }
+		.range-track input[type=range]:focus-visible::-webkit-slider-thumb { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
 		/* Tick boxes of several choices, in a row that wraps; the browser's date, time and colour fields */
 		.multiple-input { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 26px; align-items: center; }
 		.multiple-input .checkbox-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 		.multiple-input input[type=checkbox] { margin: 0; accent-color: var(--vscode-focusBorder); cursor: pointer; }
+		/* Choices of a long list: a tag for each one picked, and a field that finds the others, in one box */
+		.tags-input { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; box-sizing: border-box; width: 100%; min-height: 34px; max-height: 150px; overflow-y: auto; padding: 5px 8px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 4px; cursor: text; }
+		.tags-input:focus-within { border-color: var(--vscode-focusBorder); outline: 1px solid var(--vscode-focusBorder); }
+		.tags-tag { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; box-sizing: border-box; min-height: 22px; padding: 0 2px 0 8px; font-size: 12px; border: 1px solid color-mix(in srgb, var(--vscode-foreground) 30%, transparent); border-radius: 11px; background: var(--vscode-textCodeBlock-background); cursor: default; }
+		.tags-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.tags-tag button { flex: none; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; color: inherit; background: none; border: none; border-radius: 9px; cursor: pointer; }
+		.tags-tag button:hover { background: var(--vscode-toolbar-hoverBackground); }
+		.tags-input .tags-search { flex: 1; min-width: 130px; height: 22px; padding: 0 2px; color: inherit; background: none; border: none; font: inherit; font-size: 13px; }
+		.tags-input .tags-search:focus { outline: none; }
+		.tags-input .tags-search::placeholder { color: var(--vscode-input-placeholderForeground); }
+		.scaffold-dropdown .tags-note { padding: 3px 10px 3px 24px; line-height: 18px; color: var(--vscode-descriptionForeground); cursor: default; }
+		/* A matrix: a field for each of its numbers, between two brackets; one not being typed in is dragged */
+		.matrix-input { max-width: 100%; overflow-x: auto; }
+		/* In a row of inputs, a matrix is as wide as it is, and the labels are at the top */
+		.scaffold-inputs .form-row:has(> .scaffold-input > .matrix-input) { flex-wrap: wrap; column-gap: 32px; align-items: flex-start; }
+		.scaffold-inputs .form-row > .scaffold-input:has(> .matrix-input) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+		.matrix-cells { position: relative; display: inline-grid; gap: 4px; padding: 6px 10px; }
+		.matrix-cells::before, .matrix-cells::after { content: ''; position: absolute; top: 0; bottom: 0; width: 5px; border: 1.5px solid var(--vscode-foreground); }
+		.matrix-cells::before { left: 0; border-right: none; }
+		.matrix-cells::after { right: 0; border-left: none; }
+		.matrix-cell { field-sizing: content; justify-self: stretch; box-sizing: border-box; min-width: 6ch; height: 26px; padding: 0 8px; text-align: right; font-family: var(--vscode-editor-font-family); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid color-mix(in srgb, var(--vscode-foreground) 25%, transparent); border-radius: 3px; cursor: ew-resize; touch-action: pan-y; }
+		.matrix-cell:hover { border-color: var(--vscode-focusBorder); }
+		.matrix-cell:focus { cursor: text; border-color: var(--vscode-focusBorder); outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.matrix-cell[aria-invalid=true] { border-color: var(--vscode-inputValidation-errorBorder, #be1100); outline-color: var(--vscode-inputValidation-errorBorder, #be1100); }
+		/* A fold-out box in a text: a line, its title, that opens the text under it */
+		details.fold-out, .wild-text details, .live-markdown details { margin: 8px 0 12px 0; max-width: 780px; box-sizing: border-box; border: 1px solid var(--vscode-widget-border); border-radius: 6px; line-height: 1.55; padding: 0 12px; }
+		details.fold-out[open], .wild-text details[open], .live-markdown details[open] { padding-bottom: 6px; }
+		.fold-out > summary, .wild-text summary, .live-markdown summary { position: relative; margin: 0 -12px; padding: 5px 12px 5px 30px; font-weight: 600; cursor: pointer; list-style: none; border-radius: 5px; background: var(--vscode-editorWidget-background); }
+		.fold-out > summary::-webkit-details-marker, .wild-text summary::-webkit-details-marker, .live-markdown summary::-webkit-details-marker { display: none; }
+		.fold-out > summary::before, .wild-text summary::before, .live-markdown summary::before { content: ''; position: absolute; left: 8px; top: calc(5px + 0.775em - 8px); width: 16px; height: 16px; background-color: currentColor; transform: rotate(-90deg); transition: transform 0.15s; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z'/%3E%3C/svg%3E") center / 16px no-repeat; }
+		.fold-out[open] > summary::before, .wild-text details[open] > summary::before, .live-markdown details[open] > summary::before { transform: none; }
+		.fold-out[open] > summary, .wild-text details[open] > summary, .live-markdown details[open] > summary { margin-bottom: 8px; border-radius: 5px 5px 0 0; border-bottom: 1px solid var(--vscode-widget-border); }
+		.wild-text details h1, .wild-text details h2, .wild-text details h3 { font-size: 14px; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
+		.wild-text summary :is(h1, h2, h3, h4, h5, h6, p), .live-markdown summary :is(h1, h2, h3, h4, h5, h6, p) { display: inline; margin: 0; font-size: inherit; }
+		.fold-out pre { padding: 8px 10px; overflow-x: auto; border-radius: 4px; background: var(--vscode-textCodeBlock-background); font-family: var(--vscode-editor-font-family); font-size: 12px; }
 		.form-input.date-input, .form-input.time-input { max-width: 170px; color-scheme: light dark; }
 		.form-input.color-input { width: 52px; height: 26px; padding: 1px 2px; cursor: pointer; }
 		/* The work that introduced what a choice names, after its label, in the grey of hints; its link opens it */
@@ -1518,7 +1582,10 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 ${parts.extraCss ?? ''}${noExampleCode ? `		${stepsCss}
 		${panelAskCss}
 ` : ''}${parts.steps ? `		${sectionDotsCss}
-` : ''}	</style>
+` : ''}	</style>${parts.skinCss ? `
+	<style id="panel-skin">
+		${parts.skinCss}
+	</style>` : ''}
 	<style id="mtk-theme"></style>
 </head>
 <body>
@@ -1527,13 +1594,13 @@ ${parts.extraCss ?? ''}${noExampleCode ? `		${stepsCss}
 		<div class="title-row">
 			<div class="title-column">
 				<h1>${parts.title}</h1>
-				<div class="powered-by"${parts.omitPoweredBy ? ' style="display: none;"' : ''}>Powered by:&nbsp;<span id="package-links"></span><span class="package-status" id="package-status"></span></div>
+				<div class="powered-by"${parts.poweredByWhenMissing ? ' data-when-missing' : ''}${parts.omitPoweredBy || parts.poweredByWhenMissing ? ' style="display: none;"' : ''}>Powered by:&nbsp;<span id="package-links"></span><span class="package-status" id="package-status"></span></div>
 				<div class="credentials" id="credentials-line" hidden>Credentials:&nbsp;<span id="api-key-status"></span></div>
-				<div class="credentials julia-environment" id="julia-environment-line"${parts.panelLinkHtml ? '' : ' hidden'}><span id="julia-environment-label"></span><span id="julia-environment-choices"></span><span class="julia-env-state" id="julia-environment-state" hidden></span>${parts.panelLinkHtml ?? ''}</div>
+				<div class="credentials julia-environment" id="julia-environment-line"${parts.omitJuliaEnvironment ? ' data-no-switch' : ''}${parts.panelLinkHtml ? '' : ' hidden'}><span id="julia-environment-label"></span><span id="julia-environment-choices"></span><span class="julia-env-state" id="julia-environment-state" hidden></span>${parts.panelLinkHtml ?? ''}</div>
 			</div>
 			${panelAskHtml()}
 		</div>
-${parts.bullets === undefined ? `		<p class="subtitle">${parts.introHtml ?? ''}</p>
+${parts.bullets === undefined ? `		<${introTag} class="subtitle">${parts.introHtml ?? ''}</${introTag}>
 ` : `		<div class="section" id="sec-points">
 			<button class="section-toggle"><span class="illus-chevron"><svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M7.976 10.072l-4.054-4.014-.92.92 4.49 4.45.978.01 4.525-4.46-.918-.92-4.101 4.014z"/></svg></span>Key Points</button>
 			<div class="section-body subtitle">${parts.keyPointsIntro ? `\n\t\t\t\t<p class="pane-intro">${parts.keyPointsIntro}</p>` : ''}
@@ -1644,6 +1711,56 @@ ${parts.headScriptJs ?? ''}
 		function sel(id, fb) { var el = document.getElementById(id); return esc((el && el.value) || fb); }
 
 		// ── Parameter inputs ─────────────────────────────────────────────────
+		var TAGS_TEXT = ${JSON.stringify({
+			none: localize('scaffold.tags.none', "No choice matches"),
+			more: localize('scaffold.tags.more', "The first {0} of {1}: type to find the others"),
+			remove: localize('scaffold.tags.remove', "Remove {0}"),
+		}).replace(/</g, '\\u003c')};
+		// The values the panel opens with that are not its inputs' defaults (value in the TOML), those of them that wait for
+		// the choices of an input filled from a connection, and the inputs whose values Save Panel As writes: these, and
+		// those the user changes
+		var openingInputs = ${JSON.stringify(parts.openingInputs ?? {}).replace(/</g, '\\u003c')};
+		var waitingChoices = {};
+		var chosenIds = {};
+		Object.keys(openingInputs).forEach(function(id) { chosenIds[id] = true; });
+		// The user chose the value of the input \`element\` is in; a field Pollis remembers is not written in the panel's TOML
+		function noteChosen(element) {
+			var group = element && element.closest('.scaffold-input');
+			var field = group && group.querySelector('[id^="in-"]');
+			if (field && !field.hasAttribute('data-remember')) { chosenIds[field.id.slice(3)] = true; }
+		}
+		// The value of an input as its field has it, null for a field left empty, which has its default
+		function chosenValue(id) {
+			if (id in waitingChoices) { return waitingChoices[id]; }
+			var field = document.getElementById('in-' + id);
+			if (!field) { return null; }
+			return field.tagName === 'SELECT' ? field.value : field.value.trim() || ('default' in field.dataset ? null : '');
+		}
+		// Tells the handler the values chosen and the tab shown, for Save Panel As, once the page has its opening values
+		var chosenSent = null;
+		function postChosenInputs() {
+			var values = {};
+			Object.keys(chosenIds).forEach(function(id) { values[id] = chosenValue(id); });
+			var sent = JSON.stringify([lastBuiltInModel, values]);
+			if (chosenSent === null || sent === chosenSent) { return; }
+			chosenSent = sent;
+			vscode.postMessage({ command: 'chosenInputs', model: lastBuiltInModel, values: values });
+		}
+		// Gives the inputs their opening values, a choice only when its input still has it
+		function openInputs() {
+			Object.keys(openingInputs).forEach(function(id) {
+				var field = document.getElementById('in-' + id);
+				var value = String(openingInputs[id]);
+				if (!field || document.querySelector('[data-connection-input="' + id + '"]')) { return; }
+				if (field.tagName !== 'SELECT' || Array.prototype.some.call(field.options, function(o) { return o.value === value && !o.hasAttribute('data-disabled'); })) { field.value = value; }
+				var ticks = field.closest('.multiple-input') ? Array.prototype.slice.call(field.parentElement.querySelectorAll('input[type=checkbox]')) : [];
+				var ticked = valuesIn(ticks.map(function(tick) { return tick.dataset.value; }), value);
+				ticks.forEach(function(tick) { tick.checked = ticked.indexOf(tick.dataset.value) >= 0; });
+			});
+			if (Object.keys(openingInputs).length) { onInputsChanged(); }
+			chosenSent = '';
+			postChosenInputs();
+		}
 		// The raw value of input <id>: a select's choice, or a text input's value (its default when empty).
 		function inputRaw(id) {
 			if (id === 'model') { return currentModel; }
@@ -1705,6 +1822,8 @@ ${parts.headScriptJs ?? ''}
 			// A multi-line value (a textarea) becomes one code line per line.
 			return s.replace(/[{][{]([\\w-]+)[}][}]/g, function(_, id) { return inputRaw(id); }).split('\\n').map(function(l) { return l ? line(esc(l)) : blank(); }).join('');
 		}
+		// A line of code in another language than Julia, as it is written
+		function writtenLine(s) { return s ? line(esc(s)) : blank(); }
 		function availableFor(el) { return !el.dataset.models || el.dataset.models.split(' ').indexOf(currentModel) >= 0; }
 		// A \`when\` condition may join several conditions with &, all of which must hold.
 		function whenHolds(el) {
@@ -1757,6 +1876,9 @@ ${parts.headScriptJs ?? ''}
 			document.querySelectorAll('.slider-input').forEach(function(group) {
 				group.querySelector('output').textContent = group.querySelector('input').value;
 			});
+			document.querySelectorAll('.range-input').forEach(drawRange);
+			document.querySelectorAll('.tags-input').forEach(drawTags);
+			document.querySelectorAll('.matrix-input').forEach(drawMatrix);
 			// Second-level tabs mirror their hidden select: the available choices, and the chosen one
 			document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {
 				var select = strip.querySelector('select');
@@ -2070,6 +2192,7 @@ ${parts.setModelExtraJs ?? ''}			document.querySelectorAll('#model-group .toggle
 			});
 			updateCodePreview();
 			refreshActionList();
+			postChosenInputs();
 		}
 
 ${noExampleCode ? '' : `		document.getElementById('model-group').addEventListener('click', function(e) {
@@ -2086,6 +2209,7 @@ ${noExampleCode ? '' : `		document.getElementById('model-group').addEventListene
 ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.getElementById('panel-code') && actionShown(panelAction)) { renderRightCode(panelAction, panelNav.actions, panelNav.title); }
 			refreshActionList();
 			refreshSettingsSummariesSoon();
+			postChosenInputs();
 		}
 		// A radio button chosen sets its hidden select before the box below hears of it
 		document.querySelectorAll('.radio-group').forEach(function(group) {
@@ -2107,12 +2231,211 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 					.map(function(tick) { return tick.dataset.value; }).join(', ');
 			});
 		});
+		// A slider with two ends: its hidden field holds the range between them, whichever of the two is the lower, as one
+		// may be dragged past the other
+		function rangeEnds(group) { return Array.prototype.slice.call(group.querySelectorAll('input[type=range]')); }
+		function rangeSorted(group) { return rangeEnds(group).map(function(end) { return Number(end.value); }).sort(function(a, b) { return a - b; }); }
+		function rangeValue(group) {
+			var ends = rangeSorted(group);
+			return ends[0] + ':' + (Number(group.dataset.step) === 1 ? '' : group.dataset.step + ':') + ends[1];
+		}
+		function drawRange(group) {
+			var field = group.querySelector('input[type=hidden]');
+			var ends = rangeEnds(group);
+			// Another value given to the field: the ends go to it
+			if (field.value !== rangeValue(group)) {
+				var given = (field.value || field.dataset.default).split(':').map(Number);
+				if (given.length > 1 && given.every(isFinite)) {
+					ends[0].value = given[0];
+					ends[1].value = given[given.length - 1];
+				}
+			}
+			var values = rangeSorted(group);
+			var min = Number(ends[0].min);
+			var span = Number(ends[0].max) - min || 1;
+			var chosen = group.querySelector('.range-chosen');
+			// From the middle of one handle, 16 pixels wide, to that of the other
+			chosen.style.left = 'calc(8px + (100% - 16px) * ' + (values[0] - min) / span + ')';
+			chosen.style.width = 'calc((100% - 16px) * ' + (values[1] - values[0]) / span + ')';
+			group.querySelector('output').textContent = values[0] + ' \u2013 ' + values[1];
+		}
+		document.querySelectorAll('.range-input').forEach(function(group) {
+			var track = group.querySelector('.range-track');
+			var ends = rangeEnds(group);
+			var min = Number(ends[0].min);
+			var max = Number(ends[0].max);
+			var step = Number(group.dataset.step);
+			// What a drag of the track moves, from where: both ends, or the one nearer to where it was pressed
+			var drag = null;
+			function stepsAt(event) {
+				var box = track.getBoundingClientRect();
+				return Math.round((event.clientX - box.left - 8) / (box.width - 16) * (max - min) / step);
+			}
+			function moveEnds(moved, values) {
+				var before = rangeValue(group);
+				moved.forEach(function(end, index) { end.value = String(Number(values[index].toPrecision(12))); });
+				if (rangeValue(group) !== before) { ends[0].dispatchEvent(new Event('input', { bubbles: true })); }
+			}
+			group.addEventListener('input', function(e) {
+				if (e.target.type === 'range') { group.querySelector('input[type=hidden]').value = rangeValue(group); }
+			});
+			track.addEventListener('pointerdown', function(e) {
+				// A handle is dragged as that of any slider
+				if (e.button || e.target.type === 'range') { return; }
+				e.preventDefault();
+				track.setPointerCapture(e.pointerId);
+				var at = min + stepsAt(e) * step;
+				var near = Math.abs(Number(ends[0].value) - at) <= Math.abs(Number(ends[1].value) - at) ? ends[0] : ends[1];
+				var both = e.target.classList.contains('range-chosen');
+				drag = { ends: both ? ends : [near], from: both ? ends.map(function(end) { return Number(end.value); }) : null, at: stepsAt(e) };
+				near.focus({ focusVisible: false });
+				if (!both) { moveEnds([near], [at]); }
+			});
+			track.addEventListener('pointermove', function(e) {
+				if (!drag) { return; }
+				if (!drag.from) { moveEnds(drag.ends, [min + stepsAt(e) * step]); return; }
+				// Both by as much, as far as the first of them can go
+				var by = Math.min((max - Math.max.apply(null, drag.from)) / step, Math.max((min - Math.min.apply(null, drag.from)) / step, stepsAt(e) - drag.at));
+				moveEnds(drag.ends, drag.from.map(function(value) { return value + Math.trunc(by + (by < 0 ? -1e-9 : 1e-9)) * step; }));
+			});
+			['pointerup', 'pointercancel'].forEach(function(name) { track.addEventListener(name, function() { drag = null; }); });
+		});
+		// A matrix: its hidden field holds it as Julia writes it, [1 2; 3 4], or [1, 2] for a vector; each cell keeps in
+		// data-value its last number, while another is typed in it
+		var MATRIX_NUMBER = new RegExp(${JSON.stringify(`^${MATRIX_NUMBER}$`)});
+		// What is typed in a cell as Julia writes it, a decimal comma as a point, with .0 in a matrix of decimals; '' when it is no number
+		function matrixNumber(group, typed) {
+			var text = typed.trim().replace(/\u2212/g, '-').replace(',', '.').replace(/^[+]/, '');
+			if (!MATRIX_NUMBER.test(text)) { return ''; }
+			text = text.replace(/^(-?)[.]/, '$10.').replace(/[.](?![0-9])/, '.0');
+			if (group.hasAttribute('data-decimal') && /^-?[0-9]+$/.test(text)) { text += '.0'; }
+			return isFinite(numberOf(text)) ? text : '';
+		}
+		// The number a cell's text stands for, that of a fraction too
+		function numberOf(text) {
+			var parts = text.split(/[/]+/).map(Number);
+			return parts.length > 1 ? parts[0] / parts[1] : parts[0];
+		}
+		function withinMatrix(group, number) {
+			var min = group.hasAttribute('data-min') ? Number(group.dataset.min) : -Infinity;
+			var max = group.hasAttribute('data-max') ? Number(group.dataset.max) : Infinity;
+			return Math.min(max, Math.max(min, number));
+		}
+		function matrixCells(group) { return Array.prototype.slice.call(group.querySelectorAll('.matrix-cell')); }
+		function matrixValue(group) {
+			var columns = Number(group.dataset.columns);
+			return '[' + matrixCells(group).map(function(cell, index) {
+				return (!index ? '' : group.hasAttribute('data-vector') ? ', ' : index % columns ? ' ' : '; ') + cell.dataset.value;
+			}).join('') + ']';
+		}
+		function drawMatrix(group) {
+			var field = group.querySelector('input[type=hidden]');
+			if (field.value === matrixValue(group)) { return; }
+			// Another matrix given to the field: its numbers go to the cells, when it is of their size
+			var given = (field.value || field.dataset.default).replace(/[\\[\\],;]/g, ' ').trim().split(/\\s+/).map(function(text) { return matrixNumber(group, text); });
+			var cells = matrixCells(group);
+			if (given.length === cells.length && given.every(Boolean)) {
+				cells.forEach(function(cell, index) { cell.value = cell.dataset.value = given[index]; });
+			}
+			field.value = matrixValue(group);
+		}
+		document.querySelectorAll('.matrix-input').forEach(function(group) {
+			var step = Number(group.dataset.step);
+			var columns = Number(group.dataset.columns);
+			// The cell pressed, from where and from which number, until the button is let go
+			var drag = null;
+			function put(cell, text) {
+				if (cell.value === text) { return; }
+				cell.value = text;
+				cell.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+			function putNumber(cell, number) { put(cell, matrixNumber(group, String(Number(withinMatrix(group, number).toPrecision(12))))); }
+			// What is typed is taken once it is a number within the bounds; until then the matrix keeps the last one
+			group.addEventListener('input', function(e) {
+				var cell = e.target;
+				if (!cell.classList.contains('matrix-cell')) { return; }
+				var text = matrixNumber(group, cell.value);
+				var taken = text !== '' && withinMatrix(group, numberOf(text)) === numberOf(text);
+				if (taken) { cell.removeAttribute('aria-invalid'); } else { cell.setAttribute('aria-invalid', 'true'); e.stopPropagation(); return; }
+				cell.dataset.value = text;
+				group.querySelector('input[type=hidden]').value = matrixValue(group);
+			});
+			group.addEventListener('focusin', function(e) { if (e.target.classList.contains('matrix-cell')) { e.target.matrixBefore = e.target.dataset.value; } });
+			// Left, a cell shows its number as the code has it: a number out of the bounds goes to the nearer one, and
+			// what is none is given up for the number there was before
+			group.addEventListener('focusout', function(e) {
+				var cell = e.target;
+				if (!cell.classList.contains('matrix-cell')) { return; }
+				var text = matrixNumber(group, cell.value);
+				if (cell.hasAttribute('aria-invalid')) { if (text !== '') { putNumber(cell, numberOf(text)); } else { put(cell, cell.matrixBefore); } }
+				cell.removeAttribute('aria-invalid');
+				cell.value = cell.dataset.value;
+			});
+			group.addEventListener('keydown', function(e) {
+				var cell = e.target;
+				if (!cell.classList.contains('matrix-cell') || e.isComposing) { return; }
+				if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+					e.preventDefault();
+					putNumber(cell, numberOf(cell.dataset.value) + (e.key === 'ArrowUp' ? step : -step));
+				} else if (e.key === 'Enter') {
+					// The number is taken, and the one under it is next
+					e.preventDefault();
+					var cells = matrixCells(group);
+					var next = cells[cells.indexOf(cell) + columns];
+					cell.blur();
+					if (next) { next.focus(); next.select(); }
+				} else if (e.key === 'Escape') {
+					e.preventDefault();
+					put(cell, cell.matrixBefore);
+					cell.select();
+				}
+			});
+			// Several numbers pasted, as cells copied from a spreadsheet or a matrix of Julia, go to this cell and those to its right and under it
+			group.addEventListener('paste', function(e) {
+				var cells = matrixCells(group);
+				var at = cells.indexOf(e.target);
+				var rows = e.clipboardData.getData('text/plain').replace(/[\\[\\]]/g, ' ').split(/[\\r\\n;]+/).map(function(row) { return row.trim(); }).filter(Boolean)
+					.map(function(row) { return row.split(row.indexOf('\\t') >= 0 ? /\\t/ : /,?\\s+/); });
+				if (at < 0 || !rows.length || (rows.length === 1 && rows[0].length === 1)) { return; }
+				e.preventDefault();
+				if (group.hasAttribute('data-vector') && rows.length === 1) { rows = rows[0].map(function(number) { return [number]; }); }
+				rows.forEach(function(row, down) {
+					row.forEach(function(number, right) {
+						var cell = at % columns + right < columns ? cells[at + down * columns + right] : null;
+						var text = cell ? matrixNumber(group, number) : '';
+						if (text !== '' && withinMatrix(group, numberOf(text)) === numberOf(text)) { cell.value = cell.dataset.value = text; }
+					});
+				});
+				e.target.value = e.target.dataset.value;
+				e.target.dispatchEvent(new Event('input', { bubbles: true }));
+			});
+			// A cell not being typed in is dragged to the right for more and to the left for less, or clicked to type in it
+			group.addEventListener('mousedown', function(e) { if (e.target.classList.contains('matrix-cell') && e.target !== document.activeElement) { e.preventDefault(); } });
+			group.addEventListener('pointerdown', function(e) {
+				var cell = e.target;
+				if (e.button || !cell.classList.contains('matrix-cell') || cell === document.activeElement) { return; }
+				if (document.activeElement) { document.activeElement.blur(); }
+				cell.setPointerCapture(e.pointerId);
+				drag = { cell: cell, x: e.clientX, from: numberOf(cell.dataset.value), moved: false };
+			});
+			group.addEventListener('pointermove', function(e) {
+				if (!drag) { return; }
+				var steps = Math.trunc((e.clientX - drag.x) / 8);
+				drag.moved = drag.moved || steps !== 0;
+				if (drag.moved) { putNumber(drag.cell, drag.from + steps * step); }
+			});
+			group.addEventListener('pointerup', function() {
+				if (drag && !drag.moved) { drag.cell.focus(); drag.cell.select(); }
+				drag = null;
+			});
+			group.addEventListener('pointercancel', function() { drag = null; });
+		});
 		// One box of inputs, or one for each step that has some; fires for text inputs, selects radio buttons and tick boxes
-		document.querySelectorAll('.scaffold-inputs').forEach(function(box) { box.addEventListener('input', onInputsChanged); });
+		document.querySelectorAll('.scaffold-inputs').forEach(function(box) { box.addEventListener('input', function(e) { noteChosen(e.target); onInputsChanged(); }); });
 		document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {
 			strip.addEventListener('click', function(e) {
 				var btn = e.target.closest('.subtab-btn');
-				if (btn) { strip.querySelector('select').value = btn.dataset.value; onInputsChanged(); }
+				if (btn) { strip.querySelector('select').value = btn.dataset.value; noteChosen(btn); onInputsChanged(); }
 			});
 		});
 
@@ -2142,6 +2465,30 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				select.dispatchEvent(new Event('change', { bubbles: true }));
 			}
 		}
+		// Whether the pointer itself moved: a list drawn or scrolled under a pointer at rest sends a mousemove too, which
+		// must not take the highlight from the choice typed or reached with the arrows
+		function pointerMoved(e) { return e.movementX !== 0 || e.movementY !== 0; }
+		// Shows a list at a field, of its width at least, below it, or above it when there is more room there
+		function placeList(list, field, most) {
+			var r = field.getBoundingClientRect();
+			list.style.left = r.left + 'px';
+			list.style.minWidth = r.width + 'px';
+			list.style.maxHeight = most === Infinity ? '' : most + 'px';
+			list.hidden = false;
+			var below = window.innerHeight - r.bottom - 8, above = r.top - 8;
+			var up = below < list.offsetHeight && above > below;
+			list.style.maxHeight = Math.min(most, Math.max(up ? above : below, 120)) + 'px';
+			list.style.top = (up ? r.top - Math.min(list.offsetHeight, above) - 2 : r.bottom + 2) + 'px';
+		}
+		// The page scrolled, by the wheel or to bring into view the field just clicked: its list stays at it, and closes
+		// once the field is out of the window
+		function followField(list, field, most, close) {
+			var r = field.getBoundingClientRect();
+			if (r.bottom < 0 || r.top > window.innerHeight) { close(); return; }
+			var scrolled = list.scrollTop;
+			placeList(list, field, most);
+			list.scrollTop = scrolled;
+		}
 		function openDropdown(select) {
 			dropdownSelect = select;
 			dropdown.textContent = '';
@@ -2155,15 +2502,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				item.textContent = o.textContent;
 				dropdown.appendChild(item);
 			});
-			var r = select.getBoundingClientRect();
-			dropdown.style.left = r.left + 'px';
-			dropdown.style.minWidth = r.width + 'px';
-			dropdown.hidden = false;
-			// Below the field, or above it when there is more room there
-			var below = window.innerHeight - r.bottom - 8, above = r.top - 8;
-			var up = below < dropdown.offsetHeight && above > below;
-			dropdown.style.maxHeight = Math.max(up ? above : below, 120) + 'px';
-			dropdown.style.top = (up ? r.top - Math.min(dropdown.offsetHeight, above) - 2 : r.bottom + 2) + 'px';
+			placeList(dropdown, select, Infinity);
 			highlightDropdownItem(dropdown.querySelector('.selected'));
 		}
 		// Alert Me... beside a symbol or series input: Add Alert opens with the value typed, else the default one,
@@ -2223,10 +2562,197 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 		});
 		dropdown.addEventListener('mousemove', function(e) {
 			var item = e.target.closest('.dropdown-item:not(.disabled)');
-			if (item && !item.classList.contains('focused')) { highlightDropdownItem(item); }
+			if (item && pointerMoved(e) && !item.classList.contains('focused')) { highlightDropdownItem(item); }
 		});
 		window.addEventListener('resize', function() { closeDropdown(false); });
-		document.addEventListener('scroll', function(e) { if (e.target !== dropdown) { closeDropdown(false); } }, true);
+		document.addEventListener('scroll', function(e) { if (dropdownSelect && e.target !== dropdown) { followField(dropdown, dropdownSelect, Infinity, function() { closeDropdown(false); }); } }, true);
+
+		// ── Tags ─────────────────────────────────────────────────────────────
+		// An input whose choices are found by typing: its hidden field holds the values picked, joined by commas, in the
+		// order picked, and each is a tag before the field. The list stays open, so that several are picked one after
+		// another; one already picked has a tick in it, and a click takes it away.
+		var tagsList = document.createElement('div');
+		tagsList.className = 'scaffold-dropdown';
+		tagsList.id = 'tags-list';
+		tagsList.setAttribute('role', 'listbox');
+		tagsList.setAttribute('aria-multiselectable', 'true');
+		tagsList.hidden = true;
+		document.body.appendChild(tagsList);
+		var tagsOpen = null;
+		var MOST_TAGS_LISTED = 200;
+		// The most the list is high, in pixels
+		var TAGS_LIST_HEIGHT = 320;
+		// Words are found whatever their case and their accents
+		function plainWords(text) { return text.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); }
+		function listedTags(group, text) {
+			var typed = plainWords(text).trim();
+			var words = typed.split(/\\s+/);
+			if (!typed) { return group.tagsChoices; }
+			// Those that start with what is typed, then those with a word that does, then the others that have it
+			return group.tagsChoices.filter(function(choice) { return words.every(function(word) { return choice.plain.indexOf(word) >= 0; }); })
+				.map(function(choice) { return { choice: choice, rank: choice.plain.indexOf(typed) === 0 ? 0 : (' ' + choice.plain).indexOf(' ' + typed) >= 0 ? 1 : 2 }; })
+				.sort(function(a, b) { return a.rank - b.rank; }).map(function(found) { return found.choice; });
+		}
+		function closeTags() {
+			if (!tagsOpen) { return; }
+			tagsOpen.tagsSearch.setAttribute('aria-expanded', 'false');
+			tagsOpen.tagsSearch.removeAttribute('aria-activedescendant');
+			tagsList.hidden = true;
+			tagsOpen = null;
+		}
+		function focusTag(item) {
+			tagsList.querySelectorAll('.dropdown-item').forEach(function(i) { i.classList.toggle('focused', i === item); });
+			if (item) {
+				item.scrollIntoView({ block: 'nearest' });
+				tagsOpen.tagsSearch.setAttribute('aria-activedescendant', item.id);
+			} else {
+				tagsOpen.tagsSearch.removeAttribute('aria-activedescendant');
+			}
+		}
+		// The list for what is typed, the choice of value \`at\` under the highlight, else the first when something is typed
+		function openTags(group, at) {
+			if (tagsOpen && tagsOpen !== group) { closeTags(); }
+			var scrolled = tagsOpen && at !== undefined ? tagsList.scrollTop : 0;
+			tagsOpen = group;
+			var text = group.tagsSearch.value;
+			var found = listedTags(group, text);
+			tagsList.textContent = '';
+			found.slice(0, MOST_TAGS_LISTED).forEach(function(choice, index) {
+				var item = document.createElement('div');
+				var picked = group.tagsPicked.indexOf(choice.value) >= 0;
+				item.className = 'dropdown-item' + (picked ? ' selected' : '');
+				item.id = 'tags-choice-' + index;
+				item.setAttribute('role', 'option');
+				item.setAttribute('aria-selected', String(picked));
+				item.dataset.value = choice.value;
+				item.textContent = choice.label;
+				tagsList.appendChild(item);
+			});
+			if (!found.length || found.length > MOST_TAGS_LISTED) {
+				var note = document.createElement('div');
+				note.className = 'tags-note';
+				note.textContent = found.length ? TAGS_TEXT.more.replace('{0}', MOST_TAGS_LISTED.toLocaleString('en')).replace('{1}', found.length.toLocaleString('en')) : TAGS_TEXT.none;
+				tagsList.appendChild(note);
+			}
+			group.tagsSearch.setAttribute('aria-expanded', 'true');
+			placeList(tagsList, group, TAGS_LIST_HEIGHT);
+			tagsList.scrollTop = scrolled;
+			var items = Array.prototype.slice.call(tagsList.querySelectorAll('.dropdown-item'));
+			focusTag(items.find(function(item) { return item.dataset.value === at; }) || (text.trim() ? items[0] : null) || null);
+		}
+		// The values of \`choices\` a text lists, the longest at each place, as a choice may have a comma in it
+		function valuesIn(choices, text) {
+			var values = choices.slice().sort(function(a, b) { return b.length - a.length; });
+			var picked = [];
+			for (text = text.trim(); text;) {
+				var value = values.find(function(v) { return text.indexOf(v) === 0 && /^\\s*(,|$)/.test(text.slice(v.length)); });
+				if (value !== undefined && picked.indexOf(value) < 0) { picked.push(value); }
+				text = text.slice(value === undefined ? 0 : value.length).replace(/^[^,]*,?\\s*/, '');
+			}
+			return picked;
+		}
+		function drawTags(group) {
+			var field = group.querySelector('input[type=hidden]');
+			if (!group.tagsChoices) {
+				group.tagsChoices = JSON.parse(group.dataset.choices).map(function(choice) { return { value: choice[0], label: choice[1], plain: plainWords(choice[1] === choice[0] ? choice[1] : choice[1] + ' ' + choice[0]) }; });
+				group.tagsSearch = group.querySelector('.tags-search');
+			}
+			if (group.tagsShown === field.value) { return; }
+			group.tagsPicked = valuesIn(group.tagsChoices.map(function(choice) { return choice.value; }), field.value);
+			group.tagsShown = field.value;
+			group.querySelectorAll('.tags-tag').forEach(function(tag) { tag.remove(); });
+			group.tagsPicked.forEach(function(value) {
+				var label = group.tagsChoices.find(function(choice) { return choice.value === value; }).label;
+				var tag = document.createElement('span');
+				tag.className = 'tags-tag';
+				tag.dataset.value = value;
+				var name = document.createElement('span');
+				name.textContent = label;
+				name.title = label;
+				var remove = document.createElement('button');
+				remove.type = 'button';
+				// Not in the way of Tab: Backspace takes the last away, and the list any of them
+				remove.tabIndex = -1;
+				remove.title = TAGS_TEXT.remove.replace('{0}', label);
+				remove.setAttribute('aria-label', remove.title);
+				remove.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg>';
+				tag.append(name, remove);
+				group.insertBefore(tag, group.tagsSearch);
+			});
+		}
+		// Picks a choice, or takes it away when it is picked
+		function pickTag(group, value) {
+			var picked = group.tagsPicked.indexOf(value) >= 0 ? group.tagsPicked.filter(function(other) { return other !== value; }) : group.tagsPicked.concat([value]);
+			var field = group.querySelector('input[type=hidden]');
+			field.value = picked.join(', ');
+			drawTags(group);
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		document.querySelectorAll('.tags-input').forEach(function(group) {
+			drawTags(group);
+			var search = group.tagsSearch;
+			// What is typed to find a choice is no change of the input
+			search.addEventListener('input', function(e) { e.stopPropagation(); openTags(group); });
+			group.addEventListener('mousedown', function(e) {
+				var remove = e.target.closest('.tags-tag button');
+				if (e.target !== search) { e.preventDefault(); }
+				search.focus();
+				if (remove) {
+					closeTags();
+					pickTag(group, remove.parentElement.dataset.value);
+				} else if (!e.target.closest('.tags-tag')) {
+					if (tagsOpen === group && e.target !== search) { closeTags(); } else if (tagsOpen !== group) { openTags(group); }
+				}
+			});
+			search.addEventListener('keydown', function(e) {
+				if (e.isComposing) { return; }
+				if (e.key === 'Backspace' && !search.value && group.tagsPicked.length) {
+					e.preventDefault();
+					pickTag(group, group.tagsPicked[group.tagsPicked.length - 1]);
+					if (tagsOpen === group) { openTags(group); }
+					return;
+				}
+				if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+					e.preventDefault();
+					if (tagsOpen !== group) { openTags(group); }
+					var items = Array.prototype.slice.call(tagsList.querySelectorAll('.dropdown-item'));
+					var i = items.indexOf(tagsList.querySelector('.focused'));
+					if (items.length) { focusTag(items[Math.max(0, Math.min(items.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]); }
+				} else if (e.key === 'Enter') {
+					e.preventDefault();
+					var item = tagsOpen === group && tagsList.querySelector('.focused');
+					if (item) { chooseTag(item); } else if (tagsOpen !== group) { openTags(group); }
+				} else if (e.key === 'Escape' && tagsOpen === group) {
+					e.preventDefault();
+					e.stopPropagation();
+					closeTags();
+				}
+			});
+			search.addEventListener('blur', function() {
+				closeTags();
+				search.value = '';
+			});
+		});
+		// A choice of the list picked: what was typed to find it goes, and the list stays for the next one
+		function chooseTag(item) {
+			var group = tagsOpen;
+			var value = item.dataset.value;
+			var typed = group.tagsSearch.value;
+			group.tagsSearch.value = '';
+			pickTag(group, value);
+			openTags(group, typed ? undefined : value);
+		}
+		tagsList.addEventListener('mousedown', function(e) {
+			e.preventDefault();
+			var item = e.target.closest('.dropdown-item');
+			if (item) { chooseTag(item); }
+		});
+		tagsList.addEventListener('mousemove', function(e) {
+			var item = e.target.closest('.dropdown-item');
+			if (item && pointerMoved(e) && !item.classList.contains('focused')) { focusTag(item); }
+		});
+		window.addEventListener('resize', closeTags);
+		document.addEventListener('scroll', function(e) { if (tagsOpen && e.target !== tagsList && !tagsOpen.contains(e.target)) { followField(tagsList, tagsOpen, TAGS_LIST_HEIGHT, closeTags); } }, true);
 
 		document.querySelector('.subtitle').addEventListener('click', function(e) {
 			var link = e.target.closest('.plot-link');
@@ -2600,6 +3126,12 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 					add(label, Array.prototype.map.call(multiple.querySelectorAll('input[type=checkbox]:checked'), function(t) { return settingText(t.closest('label')); }).join(', '));
 					return;
 				}
+				// Tags by their labels
+				var tags = group.querySelector('.tags-input');
+				if (tags) { add(label, Array.prototype.map.call(tags.querySelectorAll('.tags-tag span'), function(t) { return t.textContent; }).join(', ')); return; }
+				// A slider with two ends by what is written beside it
+				var range = group.querySelector('.range-input output');
+				if (range) { add(label, range.textContent); return; }
 				var field = group.querySelector('[id^="in-"]');
 				if (field && field.type !== 'password') { add(label, settingValue(field)); }
 			});
@@ -2688,8 +3220,9 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			function(wrapper) { return wrapper === mainCodeWrapper() ? extractCode() : undefined; },
 			function(wrapper) { return wrapper === panelCodeWrapper() ? extractCode('panel-code') : undefined; },
 		];
-		// The REPL of a box: the DuckDB REPL for a query of Query in SQL, else the Julia REPL
+		// The REPL of a box: the DuckDB REPL for a query of Query in SQL or of a panel's own code, else the Julia REPL
 		function replOfBox(wrapper) {
+			if (wrapper.dataset.repl) { return wrapper.dataset.repl; }
 			return wrapper === panelCodeWrapper() && panelAction && panelAction.language === 'sql' ? 'duckdb' : 'julia';
 		}
 		var replRan = { julia: {}, duckdb: {} };
@@ -2945,6 +3478,9 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			if (!el) { return; }
 			if (!statuses.length) { el.innerHTML = ''; return; }
 			var missing = statuses.filter(function(s) { return !s.installed; });
+			// A Powered by the panel leaves out is there while a package is missing, for its button that adds it
+			var poweredBy = el.closest('.powered-by[data-when-missing]');
+			if (poweredBy) { poweredBy.style.display = missing.length ? '' : 'none'; }
 			if (missing.length === 0) {
 				el.innerHTML = '<span class="pkg-check">&#10003;</span>';
 				el.firstChild.title = env ? 'All packages declared in ' + env : 'All packages installed';
@@ -3017,6 +3553,9 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			if (!el) { return; }
 			el.textContent = '';
 			el.hidden = !msg.elsewhere;
+			// A line without its switch or links is there only for this
+			var line = el.closest('#julia-environment-line[data-no-switch]');
+			if (line) { line.hidden = !msg.elsewhere && !line.querySelector('.panel-line-link'); }
 			if (!msg.elsewhere) { return; }
 			el.title = msg.tooltip || '';
 			el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M7.56 1h.88l6.54 12.26-.44.74H1.44L1 13.26 7.56 1zM8 2.28 2.28 13H13.7L8 2.28zM8.63 12h-1.2v-1.2h1.2V12zm-1.2-2.4V5.6h1.2v4h-1.2z"/></svg>');
@@ -3039,7 +3578,7 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			var line = document.getElementById('julia-environment-line');
 			var label = document.getElementById('julia-environment-label');
 			var el = document.getElementById('julia-environment-choices');
-			if (!line || !label || !el || !msg.choices || msg.choices.length < 2) { return; }
+			if (!line || !label || !el || !msg.choices || msg.choices.length < 2 || line.hasAttribute('data-no-switch')) { return; }
 			label.textContent = msg.label || '';
 			label.title = msg.tooltip || '';
 			var choices = msg.choices;
@@ -3147,7 +3686,7 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 			if (msg.command === 'codeWrap') { setCodeWrap(msg.value === true); }
 			if (msg.command === 'setInputValue') {
 				var field = document.getElementById('in-' + msg.input);
-				if (field) { field.value = msg.value; onInputsChanged(); }
+				if (field) { field.value = msg.value; noteChosen(field); onInputsChanged(); }
 			}
 			// A default known only once the panel is open, as the folder of the open Pollis Cabinet; a file input keeps
 			// the name of its default in grey (placeholder) and reads the file's path
@@ -3172,7 +3711,9 @@ ${noExampleCode ? '' : `		document.getElementById('btn-new-file').addEventListen
 		renderExplore();
 		setModel('${parts.defaultModel ?? ''}');
 ${parts.tailScriptJs ?? ''}
-${parts.extraJs ?? ''}${noExampleCode ? '})();\n' : ''}	</script>${noExampleCode ? `
+${parts.extraJs ?? ''}
+		openInputs();
+${noExampleCode ? '})();\n' : ''}	</script>${noExampleCode ? `
 	<script>${parts.pageScriptJs ?? ''}</script>` : ''}${panelFloatBarHtml()}
 </body>
 </html>`;

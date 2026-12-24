@@ -10,7 +10,9 @@
 import { stringHash } from '../../../../../base/common/hash.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { localize } from '../../../../../nls.js';
+import { foldTitle } from '../common/foldOuts.js';
 import { IModelInput, IModelStep, IScaffoldPanelData } from '../common/model.types.js';
+import { inRunOrder } from '../common/runOrder.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 import { substepNumbers } from '../webviews/stepsFlowchart.js';
 
@@ -27,10 +29,14 @@ type JupyterSlideType = 'slide' | 'subslide' | '-' | 'skip';
 export interface INotebookCellText {
 	readonly kind: 'markdown' | 'code';
 	readonly source: string;
+	/** The language of its code, when it is not Julia. */
+	readonly language?: string;
 	readonly slide?: JupyterSlideType;
 	readonly part?: string;
 	/** The tab under which the cell is, in a notebook of every tab of a Classical panel (Whole Panel). */
 	readonly tab?: string;
+	/** The place of its code in the order in which the panel's code runs, when it says one. */
+	readonly runOrder?: number;
 }
 
 /**
@@ -75,14 +81,19 @@ export function paneSteps(steps: readonly IModelStep[]): Map<string, IPaneStep> 
 	return panes;
 }
 
+/** A text of the panel as a notebook shows it: Markdown is not read in the title of a fold-out box, whose names in backticks are code in HTML. */
+function notebookText(text: string): string {
+	return text.replace(/(?<=<summary>)[^\n]*?(?=<\/summary>)/g, title => foldTitle(title));
+}
+
 /** The text of a step as Markdown: its introduction with its citation, whether it may be skipped, its dataset, sections and buttons. */
 export function stepText(step: IModelStep): string {
 	const parts: string[] = [];
-	const paragraphs = step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+	const paragraphs = notebookText(step.intro).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
 	if (step.citation && paragraphs.length) {
 		const cited = step.citation.url ? `[${step.citation.text}](${step.citation.url})` : step.citation.text;
 		const last = paragraphs[paragraphs.length - 1];
-		paragraphs[paragraphs.length - 1] = last.endsWith('.') ? `${last.slice(0, -1)} ${cited}.` : `${last} ${cited}`;
+		paragraphs[paragraphs.length - 1] = last.endsWith('</details>') ? `${last}\n\n${cited}` : last.endsWith('.') ? `${last.slice(0, -1)} ${cited}.` : `${last} ${cited}`;
 	}
 	parts.push(...paragraphs);
 	if (step.optional) {
@@ -133,6 +144,8 @@ function formField(input: IModelInput, form: 'raw' | 'string' | 'boolean'): stri
 		}
 		case 'date':
 			return form === 'string' ? '{type:"date"}' : undefined;
+		case 'matrix':
+			return form === 'raw' ? '{type:"raw"}' : undefined;
 		case undefined:
 		case 'text':
 			return form === 'string' ? '{type:"string"}' : '{type:"raw"}';
@@ -277,7 +290,7 @@ export function timeArrowNotebookCells(title: string, data: IScaffoldPanelData, 
 	const steps = data.steps ?? [];
 	const panes = paneSteps(steps);
 	const inputs = new Map(panelSteps(data).flatMap(step => step.inputs).map(input => [input.id, input]));
-	const cells: INotebookCellText[] = [{ kind: 'markdown', source: data.intro ? `# ${title}\n\n${data.intro}` : `# ${title}`, slide: 'slide' }];
+	const cells: INotebookCellText[] = [{ kind: 'markdown', source: data.intro ? `# ${title}\n\n${notebookText(data.intro)}` : `# ${title}`, slide: 'slide' }];
 	if (packageCheck.trim()) {
 		cells.push({ kind: 'code', source: packageCheck.trim(), slide: 'skip' });
 	}
@@ -293,12 +306,16 @@ export function timeArrowNotebookCells(title: string, data: IScaffoldPanelData, 
 		const text = stepText(step);
 		cells.push({ kind: 'markdown', source: `${part}${heading}${text ? `\n\n${text}` : ''}`, slide: substep ? 'subslide' : 'slide' });
 		if (code?.trim()) {
-			cells.push({ kind: 'code', source: withFormFields(step.code, code, inputs, values).trim(), slide: '-' });
+			const runOrder = step.runOrder ? { runOrder: step.runOrder } : {};
+			cells.push(step.language
+				? { kind: 'code', source: code.trimEnd(), language: step.language, slide: '-', ...runOrder }
+				: { kind: 'code', source: withFormFields(step.code, code, inputs, values).trim(), slide: '-', ...runOrder });
 		}
 	}
 	const references = referencesText(data);
 	if (references) {
 		cells.push({ kind: 'markdown', source: references, slide: 'slide' });
 	}
-	return cells;
+	// A notebook runs from top to bottom: code that runs before code shown above it goes above it
+	return inRunOrder(cells, cell => cell.kind === 'code', cell => cell.runOrder);
 }

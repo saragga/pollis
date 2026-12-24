@@ -79,11 +79,11 @@ function askedFormulas(message: unknown): AskedFormula[] {
         : []
 }
 
-/** The formulas a panel of Pollis asks for, `{ tex, display }` each, in its order; one of another shape is none. */
+/** The formulas a panel of Pollis asks for, `{ tex, display, marks }` each, in its order; one of another shape is none. */
 function panelFormulas(value: unknown): (Formula | undefined)[] {
     return Array.isArray(value)
         ? value.map((item) =>
-              typeof item?.tex === 'string' && typeof item?.display === 'boolean' ? formulaOf(item.tex, item.display) : undefined
+              typeof item?.tex === 'string' && typeof item?.display === 'boolean' ? formulaOf(item.tex, item.display, item.marks === true) : undefined
           )
         : []
 }

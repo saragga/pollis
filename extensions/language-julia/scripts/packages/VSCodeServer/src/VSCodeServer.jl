@@ -96,6 +96,7 @@ include("documentation.jl")
 include("repl.jl")
 include("./tables/tableviewer.jl")
 include("display.jl")
+include("live.jl")
 include("profiler.jl")
 include("debugger.jl")
 include("notebookdisplay.jl")
@@ -174,6 +175,7 @@ function serve(conn_pipename, debug_pipename; is_dev=false, error_handler=nothin
         msg_dispatcher = JSONRPC.MsgDispatcher()
 
         msg_dispatcher[repl_runcode_request_type] = repl_runcode_request
+        msg_dispatcher[pollis_runlive_request_type] = pollis_runlive_request
         msg_dispatcher[repl_interrupt_notification_type] = repl_interrupt_notification
         msg_dispatcher[repl_getvariables_request_type] = repl_getvariables_request
         msg_dispatcher[repl_getlazy_request_type] = repl_getlazy_request
@@ -206,7 +208,7 @@ function serve(conn_pipename, debug_pipename; is_dev=false, error_handler=nothin
             msg = JSONRPC.get_next_message(conn_endpoint[])
             @debug "message: $(msg.method)" time=round(Int, time()*10)
 
-            if msg.method == repl_runcode_request_type.method
+            if msg.method == repl_runcode_request_type.method || msg.method == pollis_runlive_request_type.method
                 @async try
                     dispatch_msg(conn_endpoint, msg_dispatcher, msg, is_dev)
                 catch err
@@ -261,6 +263,7 @@ function _precompile_()
     # and then precompile all of the request handlers
     E = typeof(e)
     precompile(repl_runcode_request, (E, ReplRunCodeRequestParams, Nothing))
+    precompile(pollis_runlive_request, (E, RunLiveRequestParams, Nothing))
     precompile(repl_getvariables_request, (E, NamedTuple{(:modules,),Tuple{Bool}}, Nothing))
     precompile(repl_getlazy_request, (E, NamedTuple{(:id,),Tuple{Int}}, Nothing))
     precompile(repl_loadedModules_request, (E, Nothing, Nothing))

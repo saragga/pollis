@@ -23,6 +23,7 @@ import { COMPARE_MODELS_COMMAND_ID } from './compareModelsPage.js';
 import './askPollisStrategiesService.js';
 import './askPollisSources.js';
 import { BROWSE_SKILLS_COMMAND_ID, CHOOSE_AGENT_COMMAND_ID, CREATE_PANEL_COMMAND_ID, CREATE_PANELS_FROM_REQUEST_COMMAND_ID, PACKAGE_TOOLBOX_COMMAND_ID } from './pollisAgents.js';
+import { NOTEBOOK_COURSE_COMMAND_ID } from './notebookCoursePage.js';
 import { IMPORT_NOTEBOOK_PANEL_COMMAND_ID, PANEL_TEMPLATES_COMMAND_ID } from './notebookPanels.js';
 import { OPEN_PANEL_FILE_COMMAND_ID } from '../../model/browser/handlers/scaffold.handler.js';
 import { BROWSE_METHODS_COMMAND_ID, CREATE_METHOD_COMMAND_ID } from './newMethods.js';
@@ -507,7 +508,8 @@ MenuRegistry.appendMenuItem(NewPanelsMenu, {
 	order: 2,
 });
 
-// A panel made from a Julia notebook, the templates it is made in, and a panel opened from its TOML (notebookPanels.ts)
+// A panel made from a notebook, the templates it is made in, a course made from a set of notebooks (notebookCoursePage.ts),
+// and a panel opened from its TOML (notebookPanels.ts)
 MenuRegistry.appendMenuItem(NewPanelsMenu, {
 	group: '2_notebooks',
 	command: { id: IMPORT_NOTEBOOK_PANEL_COMMAND_ID, title: localize('notebookPanels.importMenu', "Import a Notebook as a Panel...") },
@@ -518,6 +520,12 @@ MenuRegistry.appendMenuItem(NewPanelsMenu, {
 	group: '2_notebooks',
 	command: { id: PANEL_TEMPLATES_COMMAND_ID, title: localize('notebookPanels.templatesMenu', "Panel Templates...") },
 	order: 2,
+});
+
+MenuRegistry.appendMenuItem(NewPanelsMenu, {
+	group: '2_notebooks',
+	command: { id: NOTEBOOK_COURSE_COMMAND_ID, title: localize('notebookCourse.menu', "Course from Notebooks...") },
+	order: 2.5,
 });
 
 MenuRegistry.appendMenuItem(NewPanelsMenu, {

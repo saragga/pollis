@@ -9,11 +9,17 @@ import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffol
 import { commandButtonHtml, fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
 import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, settingsBoxHtml, WebviewParts } from './webviewScaffold.js';
-import { codeLinesJs, htmlEsc, jsEscape, stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
-import { buildWildHtml } from './scaffoldWild.js';
+import { codeLinesJs, htmlEsc, jsEscape, stepChevronHtml, stepNumberHtml, writtenLinesJs } from './scaffoldShared.js';
+import { buildWildHtml, startsClosed } from './scaffoldWild.js';
+import { panelSkinCss } from './panelSkins.js';
+import { sliderPlayHtml } from './liveResults.js';
 import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs, substepNumbers } from './stepsFlowchart.js';
-import { IModelInput, IModelInputOption, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
-import { panelSteps } from '../common/tomlPanelData.js';
+import { IModelInput, IModelInputOption, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IPanelLayout, IScaffoldPanelData } from '../common/model.types.js';
+import { codeFollowsJs, ICodePiece } from '../common/codeFollows.js';
+import { foldParts } from '../common/foldOuts.js';
+import { openingInputValues } from '../common/panelUserCode.js';
+import { runPlaces } from '../common/runOrder.js';
+import { matrixOf, matrixText, panelSteps, rangeText } from '../common/tomlPanelData.js';
 
 /**
  * The parts of a scaffold panel that are not in its TOML data: at least the title and the
@@ -154,7 +160,7 @@ function checkboxInputHtml(input: IModelInput, tooltip: string): string {
 
 /**
  * A `slider` input, with its value beside it, or a `number` input, a field of numbers, each from `min` to `max` by
- * `increment`, its default in it.
+ * `increment`, its default in it. The slider's Play button is shown where the code of the page can be live.
  */
 function numberInputHtml(input: IModelInput): string {
 	const bounds = `${input.min !== undefined ? ` min="${input.min}"` : ''}${input.max !== undefined ? ` max="${input.max}"` : ''}${input.increment !== undefined ? ` step="${input.increment}"` : ' step="any"'}`;
@@ -162,7 +168,66 @@ function numberInputHtml(input: IModelInput): string {
 	if (input.kind === 'number') {
 		return `<input type="number" id="in-${input.id}" class="form-input number-input"${bounds} value="${value}" data-default="${value}">`;
 	}
-	return `<div class="slider-input"><input type="range" id="in-${input.id}"${bounds} value="${value}" data-default="${value}"><output class="slider-value" for="in-${input.id}">${value}</output></div>`;
+	const play = `${input.playInterval !== undefined ? ` data-play-interval="${input.playInterval}"` : ''}${input.playRepeat ? ' data-play-repeat' : ''}`;
+	return `<div class="slider-input">${sliderPlayHtml()}<input type="range" id="in-${input.id}"${bounds}${play} value="${value}" data-default="${value}"><output class="slider-value" for="in-${input.id}">${value}</output></div>`;
+}
+
+/**
+ * A `range` input: a slider with two ends, `default` between them at first, over a hidden field that holds the range of
+ * Julia from one to the other, so that the input is read as any other. Its value is beside it, in a place as wide as the
+ * longest, so that the slider keeps its length.
+ */
+function rangeInputHtml(input: IModelInput): string {
+	const { min = 0, max = 100, increment = 1 } = input;
+	const value = input.default ?? rangeText(min, max, increment);
+	const ends = value.split(':');
+	const end = (at: string, label: string) => `<input type="range" min="${min}" max="${max}" step="${increment}" value="${htmlEsc(at)}" aria-label="${htmlEsc(label)}">`;
+	const digits = Math.max(...[min, max, min + increment].map(number => String(Number(number.toPrecision(12))).length));
+	return `<div class="range-input" data-step="${increment}"><input type="hidden" id="in-${input.id}" value="${htmlEsc(value)}" data-default="${htmlEsc(value)}"><div class="range-track"><span class="range-chosen" title="${htmlEsc(localize('scaffoldParts.rangeChosen', "Drag to Move Both Ends"))}"></span>${end(ends[0], localize('scaffoldParts.rangeOneEnd', "{0}, One End", input.label))}${end(ends[ends.length - 1], localize('scaffoldParts.rangeOtherEnd', "{0}, the Other End", input.label))}</div><output class="slider-value" style="min-width: ${2 * digits + 3}ch"></output></div>`;
+}
+
+/**
+ * A `matrix` input: a field for each of its numbers, between the brackets of a matrix, over a hidden field that holds the
+ * matrix as Julia writes it. Without an `increment`, a drag or an arrow changes a whole number by 1 and a decimal by
+ * 0.1, or by 0.01 when one of them has two decimals or more, or is a fraction.
+ */
+function matrixInputHtml(input: IModelInput): string {
+	const matrix = matrixOf(input.default ?? '', input.increment) ?? matrixOf('[0 0; 0 0]', input.increment)!;
+	const { rows, vector, decimal } = matrix;
+	const increment = input.increment ?? (!decimal ? 1 : rows.some(row => row.some(number => /\.\d\d|[eE/]/.test(number))) ? 0.01 : 0.1);
+	const value = htmlEsc(matrixText(matrix));
+	const hint = htmlEsc(localize('scaffoldParts.matrixHint', "Drag to Change, Click to Type"));
+	const place = (row: number, column: number) => vector
+		? localize('scaffoldParts.vectorPlace', "{0}, Element {1}", input.label, row + 1)
+		: localize('scaffoldParts.matrixPlace', "{0}, Row {1}, Column {2}", input.label, row + 1, column + 1);
+	const cells = rows.map((row, rowIndex) => row.map((number, column) =>
+		`<input type="text" class="matrix-cell" value="${htmlEsc(number)}" data-value="${htmlEsc(number)}" aria-label="${htmlEsc(place(rowIndex, column))}" title="${hint}" spellcheck="false" autocomplete="off">`).join('')).join('');
+	return `<div class="matrix-input" role="group" aria-label="${htmlEsc(input.label)}" data-columns="${rows[0].length}" data-step="${increment}"${input.min !== undefined ? ` data-min="${input.min}"` : ''}${input.max !== undefined ? ` data-max="${input.max}"` : ''}${decimal ? ' data-decimal' : ''}${vector ? ' data-vector' : ''}><input type="hidden" id="in-${input.id}" value="${value}" data-default="${value}"><div class="matrix-cells" style="grid-template-columns: repeat(${rows[0].length}, auto)">${cells}</div></div>`;
+}
+
+/** The values `default` lists of a `multiple` or `tags` input, joined by commas: the longest choice at each place, as a choice may have a comma in it. */
+function pickedValues(input: IModelInput): string[] {
+	const values = (input.options ?? []).filter(option => !option.disabled && option.value).map(option => option.value).sort((a, b) => b.length - a.length);
+	const picked: string[] = [];
+	for (let text = (input.default ?? '').trim(); text;) {
+		const value = values.find(value => text.startsWith(value) && /^\s*(?:,|$)/.test(text.slice(value.length)));
+		if (value !== undefined && !picked.includes(value)) {
+			picked.push(value);
+		}
+		text = text.slice(value?.length ?? 0).replace(/^[^,]*,?\s*/, '');
+	}
+	return picked;
+}
+
+/**
+ * A `tags` input: the choices picked, each a tag that can be taken away, then a field that finds the others as one types,
+ * in a list under it, over a hidden field that holds the values picked, joined by `, `, as that of a `multiple` input.
+ */
+function tagsInputHtml(input: IModelInput): string {
+	const options = (input.options ?? []).filter(option => !option.disabled && option.value);
+	const value = htmlEsc(pickedValues(input).join(', '));
+	const search = localize('scaffoldParts.searchChoices', "Search {0} Choices", options.length.toLocaleString('en'));
+	return `<div class="tags-input" data-choices="${htmlEsc(JSON.stringify(options.map(option => [option.value, option.label || option.value])))}"><input type="hidden" id="in-${input.id}" value="${value}"><input type="text" class="tags-search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="tags-list" aria-label="${htmlEsc(`${input.label}: ${search}`)}" placeholder="${htmlEsc(search)}" spellcheck="false" autocomplete="off"></div>`;
 }
 
 /**
@@ -170,7 +235,7 @@ function numberInputHtml(input: IModelInput): string {
  * joined by `, `, so that the input is read as any other; `default` lists those ticked first, the same way.
  */
 function multipleInputHtml(input: IModelInput): string {
-	const ticked = (input.default ?? '').split(/,\s*/).filter(value => value);
+	const ticked = pickedValues(input);
 	const options = (input.options ?? []).filter(option => !option.disabled);
 	const value = options.filter(option => ticked.includes(option.value)).map(option => option.value).join(', ');
 	return `<div class="multiple-input"><input type="hidden" id="in-${input.id}" value="${htmlEsc(value)}">${options.map(option =>
@@ -185,6 +250,18 @@ function inputsBesideChoices(inputs: readonly IModelInput[]): Set<string> {
 /** A choice's label or a paragraph of a step's introduction, each name of a file, format or package written in backticks shown in their yellow. */
 export function namesLabelHtml(label: string): string {
 	return htmlEsc(label).replace(/`(?<name>[^`]+)`/g, '<span class="label-name">$<name></span>');
+}
+
+/**
+ * The text of a panel as HTML, its fold-out boxes, written as <details> and <summary>, opened by their titles, and the
+ * rest drawn by `textHtml`. In a box, a paragraph for each part between blank lines, and its fenced code as written.
+ */
+function foldedTextHtml(text: string, textHtml: (text: string, index: number) => string): string {
+	const insideHtml = (inside: string): string => foldedTextHtml(inside, written => written.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m).map((part, index) => index % 2
+		? `<pre><code>${htmlEsc(part.trim().replace(/^```[^\n]*\n|\n?[ \t]*```$/g, ''))}</code></pre>`
+		: part.split(/\n\s*\n/).map(paragraph => paragraph.trim()).filter(Boolean).map(paragraph => `<p class="hint">${namesLabelHtml(paragraph)}</p>`).join('\n')).join('\n'));
+	return foldParts(text).map((part, index) => part.kind === 'text' ? textHtml(part.text, index)
+		: `<details class="fold-out"${part.open ? ' open' : ''}><summary>${namesLabelHtml(part.title.replace(/<\/?code>/gi, '`'))}</summary>${insideHtml(part.text)}</details>`).join('\n');
 }
 
 /** An input with its label above it, or, `withLabel` false, beside a choice of a `radio` input, which names it. */
@@ -206,6 +283,12 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		? radioGroupHtml(input, inputs, previewBeside)
 		: input.kind === 'slider' || input.kind === 'number'
 		? numberInputHtml(input)
+		: input.kind === 'range'
+		? rangeInputHtml(input)
+		: input.kind === 'tags'
+		? tagsInputHtml(input)
+		: input.kind === 'matrix'
+		? matrixInputHtml(input)
 		: input.kind === 'multiple'
 		? multipleInputHtml(input)
 		: input.kind === 'date' || input.kind === 'time' || input.kind === 'color'
@@ -348,28 +431,32 @@ function citationHtml(citation: { readonly text: string; readonly url?: string }
 
 /**
  * The introduction of a step, from its TOML: a paragraph for each part between blank lines, the names in backticks in
- * their yellow, and the work it cites (`cite`) at the end of its last sentence. A Time Arrow page made in TypeScript
+ * their yellow, its fold-out boxes, and the work it cites (`cite`) at the end of its last sentence. A Time Arrow page made in TypeScript
  * puts it before the controls of its step.
  */
 export function stepIntroHtml(step: IModelStep): string {
-	const paragraphs = step.intro.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-	return paragraphs.map((paragraph, index) => {
-		let html = namesLabelHtml(paragraph);
-		if (step.citation && index === paragraphs.length - 1) {
-			const cited = citationHtml(step.citation);
-			html = html.endsWith('.') ? `${html.slice(0, -1)} ${cited}.` : `${html} ${cited}`;
-		}
-		return `<p class="hint">${html}</p>`;
-	}).join('\n');
+	const lastText = foldParts(step.intro).map(part => part.kind).lastIndexOf('text');
+	return foldedTextHtml(step.intro, (text, part) => {
+		const paragraphs = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+		return paragraphs.map((paragraph, index) => {
+			let html = namesLabelHtml(paragraph);
+			if (step.citation && part === lastText && index === paragraphs.length - 1) {
+				const cited = citationHtml(step.citation);
+				html = html.endsWith('.') ? `${html.slice(0, -1)} ${cited}.` : `${html} ${cited}`;
+			}
+			return `<p class="hint">${html}</p>`;
+		}).join('\n');
+	});
 }
 
 /**
  * The body of step `number` (3, or 2.1 of a sub-step): its text, its dataset, its sections, its inputs, its code (in the
- * box `key`), views and actions, then its sub-steps.
+ * box `key`), views and actions, then its sub-steps. With a `layout` that puts the code first, its text is under its code.
  */
-function buildStepBodyHtml(step: IModelStep, number: number | string, key = stepKey(step), inputIds: ReadonlySet<string> = new Set()): string {
+function buildStepBodyHtml(step: IModelStep, number: number | string, key = stepKey(step), inputIds: ReadonlySet<string> = new Set(), layout?: IPanelLayout): string {
 	const parts: string[] = [];
-	if (step.intro) {
+	const textBelow = layout?.code === 'first' && !!step.code.trim();
+	if (step.intro && !textBelow) {
 		parts.push(stepIntroHtml(step));
 	}
 	if (step.buttons?.length) {
@@ -416,7 +503,10 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 	const aboveCode = (view: IModelStepView) => view.kind === 'architecture' || view.kind === 'alphabet';
 	views.filter(({ view }) => !view.beside && aboveCode(view)).forEach(({ html }) => parts.push(html));
 	if (step.code.trim()) {
-		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle ?? localize('scaffold.timeArrow.code', "Step {0}", number)), ''));
+		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle ?? localize('scaffold.timeArrow.code', "Step {0}", number)), '', step.language));
+	}
+	if (step.intro && textBelow) {
+		parts.push(stepIntroHtml(step));
 	}
 	// The files the step's code writes, drawn under it
 	views.filter(({ view }) => !view.beside && !aboveCode(view)).forEach(({ html }) => parts.push(html));
@@ -424,7 +514,7 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.codeTitle ?? action.label), htmlEsc(action.desc)));
 	}
 	if (step.substeps?.length) {
-		parts.push(routeInputsHtml(step.substeps, inputIds), substepsHtml(step.substeps, number, key));
+		parts.push(routeInputsHtml(step.substeps, inputIds), substepsHtml(step.substeps, number, key, layout));
 	}
 	return parts.join('\n');
 }
@@ -462,16 +552,16 @@ function substepKey(key: string, substep: IModelStep): string {
 }
 
 /** The sub-steps of step `number`, numbered 2.1, 2.2... inside its pane, which open and close as the steps do. */
-function substepsHtml(substeps: readonly IModelStep[], number: number | string, key: string): string {
+function substepsHtml(substeps: readonly IModelStep[], number: number | string, key: string, layout?: IPanelLayout): string {
 	const numbers = substepNumbers(substeps);
 	return substeps.map((substep, index) => {
 		const label = `${number}.${numbers[index]}`;
 		const id = substepKey(key, substep);
-		return `<div class="section step-pane substep-pane" id="${htmlEsc(id)}"${substep.when ? ` data-step-when="${htmlEsc(substep.when)}"` : ''}>
+		return `<div class="section step-pane substep-pane${layout?.groups === 'closed' ? ' collapsed' : ''}" id="${htmlEsc(id)}"${substep.when ? ` data-step-when="${htmlEsc(substep.when)}"` : ''}>
 			<div class="step-head">
 				<button class="section-toggle">${stepChevronHtml}${stepNumberHtml(label, substep.optional ? optionalStepTitle(substep) : undefined)}<span class="step-title">${htmlEsc(substep.title)}</span></button>
 			</div>
-			<div class="section-body">${buildStepBodyHtml(substep, label, id)}</div>
+			<div class="section-body">${buildStepBodyHtml(substep, label, id, undefined, layout)}</div>
 		</div>`;
 	}).join('\n');
 }
@@ -483,9 +573,10 @@ function stepKey(step: IModelStep): string {
 
 /**
  * The entries of `STEP_CODE` of the steps, as `stepCodeJs` reads them: those of a Time Arrow panel, or those of a row of
- * a Minimal panel, whose `group` is the row's id and whose code boxes have `keyOf` their keys.
+ * a Minimal panel, whose `group` is the row's id and whose code boxes have `keyOf` their keys. The code of each is added
+ * to `pieces`.
  */
-function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step: IModelStep) => string = stepKey): string[] {
+function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step: IModelStep) => string = stepKey, pieces: ICodePiece[] = []): string[] {
 	// Each step followed by its sub-steps, in the order of the page: `order` places them, `label` names them (3, 2.1)
 	// `shown`: the conditions under which the step is on the page, its step's and its own
 	const conditions = (...whens: (string | undefined)[]) => whens.filter(Boolean).join('&');
@@ -493,10 +584,12 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 		{ step, label: String(index + 1), key: keyOf(step), shown: conditions(step.when), optional: !!step.optional },
 		...(step.substeps ?? []).map((substep, subIndex) => ({ step: substep, label: `${index + 1}.${substepNumbers(step.substeps ?? [])[subIndex]}`, key: substepKey(keyOf(step), substep), shown: conditions(step.when, substep.when), optional: !!(step.optional || substep.optional) })),
 	]);
+	// The places in which their code runs, those of the page unless the steps say otherwise (runOrder)
+	const places = runPlaces(flat.map(({ step }) => step.runOrder));
 	return flat.flatMap(({ step, label, key, shown, optional }, index) => {
 		const order = index + 1;
 		// The places of the steps it needs, when it names them; its actions need it too
-		const needed = step.needs?.map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > 0 && number <= index);
+		const needed = step.needs?.map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > 0 && places[number - 1] < places[index]);
 		const needs = (own: boolean) => needed ? `[${(own ? needed : [...needed, order]).join(', ')}]` : 'null';
 		// The places of the later steps that run it first, though it runs alone
 		const firstFor = `[${(step.runFirstFor ?? []).map(id => flat.findIndex(other => other.step.id === id) + 1).filter(number => number > order).join(', ')}]`;
@@ -504,18 +597,21 @@ function stepCodeEntries(steps: readonly IModelStep[], group = '', keyOf: (step:
 		// unless `always`; `runWhen`, conditions one of which must hold for it to run first; `with`, the name of the switch
 		// it needs
 		const runAll = `optional: ${optional}, always: ${step.runAllAlways === true}, runWhen: ${JSON.stringify(step.runWhen ?? []).replace(/</g, '\\u003c')}, with: '${jsEscape(step.runAllWith ?? '')}'`;
-		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '') =>
-			`\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, firstFor: ${firstFor}, ${runAll}, code: function() { return ${codeLinesJs(code)}; } }`;
+		const entry = (entryKey: string, own: boolean, name: string, code: string, when = '', language?: string, live?: boolean) => {
+			pieces.push({ key: entryKey, code, language, order: places[index], own });
+			return `\t\t\t{ key: '${jsEscape(entryKey)}', step: ${order}, order: ${places[index]}, label: '${jsEscape(label)}', own: ${own}, group: '${jsEscape(group)}', needs: ${needs(own)}, name: '${jsEscape(name)}', when: '${jsEscape(when)}', sets: '${jsEscape(step.sets ?? '')}', alone: ${step.runFirst === false}, firstFor: ${firstFor}, ${runAll},${live ? ' live: true,' : ''}${language ? ` language: '${jsEscape(language)}',` : ''} code: function() { return ${language ? writtenLinesJs(code) : codeLinesJs(code)}; } }`;
+		};
 		return [
-			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code, shown)] : []),
-			...step.actions.map(action => entry(action.id, false, action.label, action.code, conditions(shown, action.when))),
+			...(step.code.trim() ? [entry(key, true, `Step ${label}`, step.code, shown, step.language, step.live)] : []),
+			...step.actions.map(action => entry(action.id, false, action.label, action.code, conditions(shown, action.when), undefined, action.live)),
 		];
 	});
 }
 
 /** `STEP_CODE`, the code boxes of the steps as `stepCodeJs` reads them. */
 function buildStepCodeJs(steps: readonly IModelStep[]): string {
-	return `\t\tvar STEP_CODE = [\n${stepCodeEntries(steps).join(',\n')}\n\t\t];`;
+	const pieces: ICodePiece[] = [];
+	return `\t\tvar STEP_CODE = [\n${stepCodeEntries(steps, '', stepKey, pieces).join(',\n')}\n\t\t];\n${codeFollowsJs(pieces)}`;
 }
 
 /** The codicon notebook, as VS Code shows notebooks. */
@@ -581,19 +677,25 @@ function buildTimeArrowHtml(panelId: string, data: IScaffoldPanelData, title: st
 	const hasCode = hasNextSteps || panelSteps(data).some(step => step.inputs.length || step.code.trim() || step.actions.length);
 	// Open as Notebook only when a step or sub-step has code of its own to put in it
 	const hasStepCode = panelSteps(data).some(step => step.code.trim());
+	const hidden = new Set(data.layout?.hidden);
 	return buildWebviewHtml({
 		title: htmlEsc(title),
 		omitPoweredBy: !data.packages.length,
+		poweredByWhenMissing: hidden.has('poweredBy'),
+		omitJuliaEnvironment: hidden.has('juliaEnvironment'),
+		omitLearnMore: hidden.has('learnMore'),
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
-		introHtml: namesLabelHtml(data.intro ?? ''),
+		introHtml: hidden.has('introduction') ? '' : foldedTextHtml(data.intro ?? '', namesLabelHtml),
 		beforeStepsHtml: buildMatrixHtml(data.matrix) + (data.flowchart ? stepsFlowchartHtml(steps, { step: stepKey, substep: (step, substep) => substepKey(stepKey(step), substep) }, hasCode, !!data.timings) : ''),
 		...(hasStepCode ? { panelLinkHtml: openAsNotebookHtml() + openAsSlidesHtml() } : {}),
-		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}), ...(step.badges?.length ? { headHtml: stepBadgesHtml(step) } : {}) })),
+		steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: htmlEsc(step.title), bodyHtml: buildStepBodyHtml(step, index + 1, stepKey(step), inputIds, data.layout), closed: startsClosed(data.layout, index), ...(step.part ? { partHtml: htmlEsc(step.part) } : {}), ...(step.optional ? { optionalTitle: optionalStepTitle(step) } : {}), ...(step.when ? { when: htmlEsc(step.when) } : {}), ...(step.badges?.length ? { headHtml: stepBadgesHtml(step) } : {}) })),
+		openingInputs: openingInputValues(data),
 		extraCss: (hasCode ? TIME_ARROW_CSS + stepCodeCss + stepViewCss + connectionInputCss : TIME_ARROW_CSS) + (data.flowchart ? stepsFlowchartCss : ''),
+		skinCss: panelSkinCss(data.layout?.skin),
 		...(hasCode ? {
 			stepSetupJs,
 			inputsChangedJs: '\t\t\trefreshStepCode();\n\t\t\trefreshStepViews();\n',
-			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs()}\n${stepViewJs()}\n${connectionInputJs()}${hasNextSteps ? slidesActionsJs(data) : ''}`,
+			extraJs: `${buildStepCodeJs(steps)}\n${stepCodeJs(false, true)}\n${stepViewJs()}\n${connectionInputJs()}${hasNextSteps ? slidesActionsJs(data) : ''}`,
 		} : {}),
 		pageScriptJs: TIME_ARROW_JS + (data.flowchart ? stepsFlowchartJs : ''),
 	});
@@ -772,16 +874,17 @@ function buildMinimalHtml(panelId: string, data: IScaffoldPanelData, title: stri
 	// A row's code, or its steps, which run the row's steps before them first
 	const entries = rows.flatMap(row => row.steps.length
 		? stepCodeEntries(row.steps, row.id, step => rowStepKey(row, step))
-		: [`\t\t\t{ key: '${jsEscape(rowKey(row))}', step: 0, own: false, group: '${jsEscape(row.id)}', name: '${jsEscape(row.title)}', when: '', code: function() { return ${codeLinesJs(row.code)}; } }`]);
+		: [`\t\t\t{ key: '${jsEscape(rowKey(row))}', step: 0, order: 0, own: false, group: '${jsEscape(row.id)}', name: '${jsEscape(row.title)}', when: '', code: function() { return ${codeLinesJs(row.code)}; } }`]);
 	return buildWebviewHtml({
 		title: htmlEsc(title),
 		omitPoweredBy: !data.packages.length,
 		...(hasNextSteps ? { actionsJs: buildActionsJs(data), ...buildNextSteps(panelId, data) } : { omitNextSteps: true }),
 		omitLearnMore: !hasLearnMore,
-		introHtml: namesLabelHtml(data.intro ?? ''),
+		introHtml: foldedTextHtml(data.intro ?? '', namesLabelHtml),
 		bodyHtml: buildRowsHtml(data) + buildSeeAlsoHtml(data),
 		// Open as Notebook only when a row has code to put in it
 		...(rows.length ? { panelLinkHtml: openAsNotebookHtml('minimal') } : {}),
+		openingInputs: openingInputValues(data),
 		extraCss: hasCode ? MINIMAL_CSS + stepCodeCss : MINIMAL_CSS,
 		...(hasCode ? {
 			stepSetupJs,
@@ -943,6 +1046,7 @@ export function buildScaffoldHtml(panelId: string, data: IScaffoldPanelData, opt
 		actionsJs: buildActionsJs(data),
 		inputsHtml: buildInputsHtml(data.inputs ?? []),
 		subtabsHtml: buildSubtabsHtml(data),
+		openingInputs: openingInputValues(data),
 		...buildNextSteps(panelId, data),
 		panelLinkHtml: openAsNotebookHtml('classical'),
 		...options,

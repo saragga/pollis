@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 // The user's own code of a panel's boxes, as the page saves it in ~/.pollis/examples/<id>, put in the panel's data or
-// TOML tree, under the keys the page gives its boxes: what Save Panel As writes, so that the panel saved shows the
-// user's code and titles as the panel did. No runtime imports, as panelToml.ts.
+// TOML tree, under the keys the page gives its boxes, and the values chosen in its inputs: what Save Panel As writes, so
+// that the panel saved shows the user's code, titles and values as the panel did. No runtime imports, as panelToml.ts.
 
 import type { IModelAction, IModelCodeBranch, IModelToggle, IScaffoldPanelData } from './model.types.js';
 import type { TomlValue } from './tomlPanelData.js';
@@ -19,8 +19,53 @@ export interface IUserCode {
 	readonly tabs: ReadonlyMap<string, string>;
 	/** The code of each Next Step, step of a Time Arrow panel and other code box, by its key. */
 	readonly boxes: ReadonlyMap<string, string>;
+	/** The code boxes of a Wild or Time Arrow panel whose Live they turned on or off, by their keys. */
+	readonly live?: ReadonlyMap<string, boolean>;
 	/** The tabs the user added, in the order they were made. */
 	readonly added: readonly { readonly name: string; readonly code: string }[];
+}
+
+/** The values chosen in the inputs of a page, by the inputs' ids, null for a field left empty, which has its default; and the tab shown. */
+export interface IChosenInputs {
+	/** Of a Classical panel: the tab shown, or, for one the user added, the panel's own tab shown last. */
+	readonly model?: string;
+	readonly values: ReadonlyMap<string, string | null>;
+}
+
+/** The input `input` of a TOML with `chosen` as the value it opens with (`value`): none when it is its default. */
+function withChosenValue(input: TomlValue, chosen: string | null): TomlValue {
+	const { value: _value, ...rest } = input;
+	return chosen === null || (rest.default !== undefined && String(rest.default) === chosen) ? rest : { ...rest, value: chosen };
+}
+
+/** The panel's TOML tree or data `tree`, of any style, with the values `values` in its inputs, wherever they are: in the panel, its steps or its blocks. */
+export function treeWithChosenInputs(tree: TomlValue, values: IChosenInputs['values']): TomlValue {
+	const within = (value: unknown): unknown => Array.isArray(value) ? value.map(within) : isTable(value) ? treeWithChosenInputs(value, values) : value;
+	return Object.fromEntries(Object.entries(tree).map(([key, value]) => [key, key === 'inputs'
+		? Array.isArray(value) ? value.map(input => {
+			const chosen = isTable(input) && typeof input.id === 'string' ? values.get(input.id) : undefined;
+			return isTable(input) && chosen !== undefined ? withChosenValue(input, chosen) : input;
+		}) : value
+		: within(value)])) as TomlValue;
+}
+
+/** The values the inputs of the panel data `data`, of any style, open with that are not their defaults, by the inputs' ids. */
+export function openingInputValues(data: IScaffoldPanelData): Record<string, string> {
+	const values: Record<string, string> = {};
+	const read = (value: unknown): void => {
+		if (Array.isArray(value)) {
+			value.forEach(read);
+		} else if (isTable(value)) {
+			for (const input of tables(value.inputs)) {
+				if (typeof input.id === 'string' && input.value !== undefined) {
+					values[input.id] = String(input.value);
+				}
+			}
+			Object.entries(value).filter(([key]) => key !== 'inputs').forEach(([, item]) => read(item));
+		}
+	};
+	read(data);
+	return values;
 }
 
 /** A saved version of a code box: its title, when the user gave one, and its code. */
@@ -86,10 +131,13 @@ export function tables(value: unknown): TomlValue[] {
 }
 
 /**
- * The table `table` of a code box with the user's code of the box `key` in it, and the title they gave the box under
- * `codeTitle`; `used` gets the key when there is such code.
+ * The table `box` of a code box with the user's code of the box `key` in it, and the title they gave the box under
+ * `codeTitle`, and Live as they left it; `used` gets the key when there is such code.
  */
-function withBoxCode(table: TomlValue, key: string, code: IUserCode, used: Set<string>): TomlValue {
+function withBoxCode(box: TomlValue, key: string, code: IUserCode, used: Set<string>): TomlValue {
+	const live = code.live?.get(key);
+	const { live: _live, ...rest } = box;
+	const table: TomlValue = live === undefined ? box : live ? { ...rest, live } : rest;
 	const text = code.boxes.get(key);
 	if (text === undefined) {
 		return table;

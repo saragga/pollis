@@ -3,7 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// Panels made from notebooks: Open as Panel, on the toolbar of a Julia notebook, and Compose > New Panels > Import a
+// Panels made from notebooks: Open as Panel, on the toolbar of a Jupyter notebook, and Compose > New Panels > Import a
 // Notebook as a Panel..., which make the Classical panel again that Open as Notebook made the notebook from
 // (classicalNotebookPanel.ts), or else open Panel Templates (panelTemplatesPage.ts) on the notebook, where the user
 // chooses the template its panel is made in; Compose > New Panels > Panel Templates..., the same page with no notebook
@@ -11,7 +11,6 @@
 // Notebook..., which saves a Julia notebook for Google Colab's Julia runtime (colabNotebook.ts).
 
 import { VSBuffer } from '../../../../base/common/buffer.js';
-import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { basename, dirname, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -25,7 +24,7 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { asText, IRequestService, isSuccess } from '../../../../platform/request/common/request.js';
+import { IRequestService } from '../../../../platform/request/common/request.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { TitleBarOpenMenu } from '../../../browser/parts/titlebar/pollisTitleBarStart.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
@@ -35,17 +34,15 @@ import { colabNotebook } from '../../model/browser/common/colabNotebook.js';
 import { classicalNotebookPanel } from '../../model/browser/handlers/classicalNotebookPanel.js';
 import { allowCatalogueCommand, catalogueActionArguments } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { OPEN_PANEL_FILE_COMMAND_ID } from '../../model/browser/handlers/scaffold.handler.js';
-import { INotebookPanel, IJupyterNotebook, isPanelLanguage, notebookLanguage } from '../../model/browser/common/notebookPanel.js';
-import { literateNotebook } from '../../model/browser/common/literateNotebook.js';
-import { INotebookSource, panelTemplates } from '../../model/browser/common/panelTemplates.js';
-import { isPlutoNotebook, plutoNotebook } from '../../model/browser/common/plutoNotebook.js';
-import { quartoNotebook } from '../../model/browser/common/quartoNotebook.js';
+import { IJupyterCell, IJupyterNotebook, INotebookPanel } from '../../model/browser/common/notebookPanel.js';
 import { getNotebookEditorFromEditorPane } from '../../notebook/browser/notebookBrowser.js';
 import { NotebookTextModel } from '../../notebook/common/model/notebookTextModel.js';
 import { CellKind } from '../../notebook/common/notebookCommon.js';
 import { INotebookService } from '../../notebook/common/notebookService.js';
 import { findPollisCabinet, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
-import { IChosenNotebook, INotebookActions, MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID, openPanelTemplatesPage } from './panelTemplatesPage.js';
+import { INotebookRead, languageProblem, notebookFilters, notebookWithImages, readNotebook, registryLinks } from './notebookFiles.js';
+import { readPanelTemplates, templateServices } from './ownTemplateFiles.js';
+import { EDIT_PANEL_TEMPLATE_COMMAND_ID, IChosenNotebook, INotebookActions, MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID, openPanelTemplatesPage } from './panelTemplatesPage.js';
 
 export const OPEN_NOTEBOOK_AS_PANEL_COMMAND_ID = 'pollis.panels.openNotebookAsPanel';
 export const IMPORT_NOTEBOOK_PANEL_COMMAND_ID = 'pollis.panels.importNotebook';
@@ -82,27 +79,6 @@ function panelServices(accessor: ServicesAccessor): IPanelServices {
 		requestService: accessor.get(IRequestService),
 		notebookService: accessor.get(INotebookService),
 	};
-}
-
-/**
- * The repositories of packages in the General registry of Julia, for Powered by: each read from the package's
- * Package.toml there, by its name alone. A package the registry does not have, or that cannot be read, has none.
- */
-async function registryLinks(requestService: IRequestService, names: readonly string[]): Promise<Map<string, string>> {
-	const links = new Map<string, string>();
-	await Promise.all(names.map(async name => {
-		try {
-			const context = await requestService.request({ type: 'GET', url: `https://raw.githubusercontent.com/JuliaRegistries/General/master/${name[0].toUpperCase()}/${name}/Package.toml`, timeout: 10000, callSite: 'notebookPanels.registryLinks' }, CancellationToken.None);
-			const text = isSuccess(context) ? await asText(context) : null;
-			const repo = text ? /^repo\s*=\s*"(?<repo>https:\/\/[^"]+)"/m.exec(text)?.groups?.repo : undefined;
-			if (repo) {
-				links.set(name, repo.replace(/\.git$/, ''));
-			}
-		} catch {
-			// Offline, or the registry cannot be read: the package is left out of Powered by
-		}
-	}));
-	return links;
 }
 
 /**
@@ -144,54 +120,23 @@ function openMadePanel(services: IPanelServices, made: INotebookPanel): void {
 	services.notificationService.notify({ severity: made.notes.length ? Severity.Warning : Severity.Info, message });
 }
 
-/** A notebook read, and what it gives besides its cells. */
-interface INotebookRead {
-	readonly notebook: IJupyterNotebook;
-	readonly from: INotebookSource;
-}
-
-/** Whether Pollis makes panels of notebooks in the language of `notebook`; says so when it does not. */
+/** Whether Pollis makes panels of notebooks in the language of `notebook`, or of any of its cells; says so when it does not. */
 function hasPanelLanguage(services: IPanelServices, notebook: IJupyterNotebook): boolean {
-	const language = notebookLanguage(notebook);
-	if (isPanelLanguage(language)) {
-		return true;
+	const problem = languageProblem(notebook);
+	if (problem) {
+		services.notificationService.info(problem);
 	}
-	services.notificationService.info(localize('notebookPanels.language', "Pollis makes panels from Julia notebooks. This notebook is in {0}.", language ?? ''));
-	return false;
+	return !problem;
 }
 
-/**
- * The notebook of a file: as Jupyter, Colab and VS Code save it (.ipynb), a Pluto notebook or a Literate.jl script
- * (.jl), or a Quarto document (.qmd); undefined, once it is said why, when Pollis can make no panel of it.
- */
+/** The notebook of a file, as readNotebook reads it; undefined, once it is said why, when Pollis can make no panel of it. */
 async function readNotebookFile(services: IPanelServices, file: URI): Promise<INotebookRead | undefined> {
-	const text = (await services.fileService.readFile(file)).value.toString();
-	if (/\.jl$/i.test(file.path)) {
-		if (isPlutoNotebook(text)) {
-			const { notebook, packages, labels, notes } = plutoNotebook(text);
-			return { notebook, from: { packages, labels, notes } };
-		}
-		// Another Julia file is read as Literate.jl reads it, its text in the lines that start with `# `
-		const literate = literateNotebook(text, basename(file));
-		if (!literate.cells?.some(cell => cell.cell_type === 'markdown')) {
-			services.notificationService.info(localize('notebookPanels.noText', "{0} is neither a Pluto notebook nor a Literate.jl script: it has no lines of text, which start with # and a space.", basename(file)));
-			return undefined;
-		}
-		return { notebook: literate, from: {} };
+	const read = await readNotebook(services.fileService, file);
+	if (typeof read === 'string') {
+		services.notificationService.info(read);
+		return undefined;
 	}
-	let read: INotebookRead;
-	if (/\.qmd$/i.test(file.path)) {
-		const { notebook, notes } = quartoNotebook(text);
-		read = { notebook, from: { notes } };
-	} else {
-		try {
-			read = { notebook: JSON.parse(text), from: {} };
-		} catch {
-			services.notificationService.error(localize('notebookPanels.unreadable', "{0} cannot be read as a Jupyter notebook.", basename(file)));
-			return undefined;
-		}
-	}
-	return hasPanelLanguage(services, read.notebook) ? read : undefined;
+	return read;
 }
 
 /** The file of a notebook, as the user chooses it; undefined when the user chooses none. */
@@ -204,12 +149,7 @@ async function pickNotebookFile(services: IPanelServices): Promise<URI | undefin
 			canSelectFolders: false,
 			canSelectMany: false,
 			defaultUri: folder,
-			filters: [
-				{ name: localize('notebookPanels.allNotebooks', "Jupyter, Pluto, Literate.jl and Quarto Notebooks"), extensions: ['ipynb', 'jl', 'qmd'] },
-				{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] },
-				{ name: localize('notebookPanels.plutoNotebooks', "Pluto and Literate.jl Notebooks"), extensions: ['jl'] },
-				{ name: localize('notebookPanels.quartoNotebooks', "Quarto Documents"), extensions: ['qmd'] },
-			],
+			filters: notebookFilters(),
 		});
 		const file = picked?.[0];
 		// A folder whose name ends in .jl, as a Julia package's does, can be picked as a file on macOS: the dialog opens
@@ -223,7 +163,7 @@ async function pickNotebookFile(services: IPanelServices): Promise<URI | undefin
 
 /** The notebook of a file for Panel Templates, read again each time a panel is made of it. */
 function notebookOfFile(services: IPanelServices, file: URI): IChosenNotebook {
-	return { name: basename(file), read: () => readNotebookFile(services, file) };
+	return { name: basename(file), folder: dirname(file), read: () => readNotebookFile(services, file) };
 }
 
 /** What Panel Templates does with notebooks: asks for a file, and makes the panel of a notebook in the template chosen. */
@@ -236,7 +176,8 @@ function notebookActions(services: IPanelServices): INotebookActions {
 		make: async (template, chosen) => {
 			const read = await chosen.read();
 			if (read) {
-				openMadePanel(services, await withRegistryLinks(services, registry => template.make(read.notebook, chosen.name, { ...read.from, registry })));
+				const { notebook, notes } = await notebookWithImages(services.fileService, read.notebook, chosen.folder);
+				openMadePanel(services, await withRegistryLinks(services, registry => template.make(notebook, chosen.name, { ...read.from, notes: [...read.from.notes ?? [], ...notes], registry })));
 			}
 		},
 	};
@@ -255,10 +196,16 @@ function panelOfNotebook(services: IPanelServices, notebook: IJupyterNotebook, c
 	services.instantiationService.invokeFunction(accessor => openPanelTemplatesPage(accessor, notebookActions(services), chosen));
 }
 
-/** The notebook of an editor, as the editor has it, saved or not: its Jupyter metadata and its cells', as its file keeps them, under `metadata`. */
+/**
+ * The notebook of an editor, as the editor has it, saved or not: its Jupyter metadata and its cells', as its file keeps
+ * them, under `metadata`, with the language each cell has in the editor.
+ */
 function notebookOfModel(model: NotebookTextModel): IJupyterNotebook {
 	return {
-		cells: model.cells.map(cell => ({ cell_type: cell.cellKind === CellKind.Markup ? 'markdown' : 'code', source: cell.getValue(), metadata: jupyterMetadata(cell.metadata) })),
+		cells: model.cells.map(cell => {
+			const cellType = cell.cellKind === CellKind.Markup ? 'markdown' : cell.language === 'raw' ? 'raw' : 'code';
+			return { cell_type: cellType, source: cell.getValue(), attachments: cell.metadata.attachments as IJupyterCell['attachments'], metadata: { ...jupyterMetadata(cell.metadata), ...(cellType === 'code' ? { vscode: { languageId: cell.language } } : {}) } };
+		}),
 		metadata: { ...jupyterMetadata(model.metadata), language_info: { name: model.cells.find(cell => cell.cellKind === CellKind.Code)?.language } },
 	};
 }
@@ -269,7 +216,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: OPEN_NOTEBOOK_AS_PANEL_COMMAND_ID,
 			title: localize2('notebookPanels.openAsPanel', "Open as Panel"),
-			tooltip: localize('notebookPanels.openAsPanelTip', "The panel of this Julia notebook: the panel Open as Notebook made it from, with the changes made in the notebook, or else a panel in the template you choose in Panel Templates; its @bind widgets and Colab form fields become the inputs"),
+			tooltip: localize('notebookPanels.openAsPanelTip', "The panel of this notebook: the panel Open as Notebook made it from, with the changes made in the notebook, or else a panel in the template you choose in Panel Templates; the @bind widgets and Colab form fields of its Julia code become the inputs"),
 			icon: Codicon.listOrdered,
 			f1: true,
 			menu: { id: MenuId.NotebookToolbar, group: 'navigation/export', order: -1, when: ContextKeyExpr.equals('notebookType', 'jupyter-notebook') },
@@ -290,6 +237,7 @@ registerAction2(class extends Action2 {
 		const uri = model.uri;
 		panelOfNotebook(services, notebook, {
 			name: basename(uri),
+			folder: uri.scheme === 'untitled' ? undefined : dirname(uri),
 			// As its editor has it when the panel is made; once the editor is closed, as it was last read
 			read: async () => {
 				const open = services.notebookService.getNotebookTextModel(uri);
@@ -301,7 +249,7 @@ registerAction2(class extends Action2 {
 });
 
 // Compose > New Panels > Import a Notebook as a Panel...: the panel of a notebook file, as Jupyter, Colab and VS Code save
-// it (.ipynb), or of a Pluto notebook (.jl)
+// it (.ipynb), of a Pluto notebook (.jl), or of a Quarto or R Markdown document (.qmd, .Rmd)
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
@@ -332,15 +280,28 @@ registerAction2(class extends Action2 {
 
 // Make Panel on a copy of Panel Templates saved by Save Panel As...: asks for the notebook, and makes its panel
 CommandsRegistry.registerCommand(MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID, async (accessor, args: unknown) => {
-	const actions = notebookActions(panelServices(accessor));
+	const services = panelServices(accessor);
+	const files = templateServices(accessor);
+	const actions = notebookActions(services);
 	const { ids } = catalogueActionArguments(args);
-	const template = panelTemplates().find(candidate => candidate.id === ids[0]);
-	const notebook = template && await actions.choose();
-	if (template && notebook) {
+	const { templates } = await readPanelTemplates(files);
+	const template = templates.find(candidate => candidate.id === ids[0]);
+	if (!template) {
+		services.notificationService.info(localize('notebookPanels.noTemplate', "This template is not among those of Panel Templates any more."));
+		return;
+	}
+	const notebook = await actions.choose();
+	if (notebook) {
 		await actions.make(template, notebook);
 	}
 });
 allowCatalogueCommand(MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID);
+
+// Make My Own... and Edit... on such a copy: Panel Templates, with the form of the template
+CommandsRegistry.registerCommand(EDIT_PANEL_TEMPLATE_COMMAND_ID, (accessor, args: unknown) => {
+	openPanelTemplatesPage(accessor, notebookActions(panelServices(accessor)), undefined, catalogueActionArguments(args).ids[0]);
+});
+allowCatalogueCommand(EDIT_PANEL_TEMPLATE_COMMAND_ID);
 
 // File > Open Panel from File..., in Compose > New Panels and in Open on the title bar too: a panel from its TOML, as Save Panel As... saves it; of the
 // file given, without asking, as the notification of Save Panel As... does

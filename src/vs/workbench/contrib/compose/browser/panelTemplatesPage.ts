@@ -3,12 +3,15 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { encodeBase64, VSBuffer } from '../../../../base/common/buffer.js';
 import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { FileAccess } from '../../../../base/common/network.js';
 import { hasKey } from '../../../../base/common/types.js';
+import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
@@ -17,7 +20,9 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IJupyterNotebook } from '../../model/browser/common/notebookPanel.js';
+import { newOwnTemplate, ownTemplate, templateDrawing } from '../../model/browser/common/ownTemplates.js';
 import { INotebookSource, IPanelTemplate, panelTemplates } from '../../model/browser/common/panelTemplates.js';
+import type { TomlValue } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
@@ -31,15 +36,22 @@ import { asWebviewUri } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
+import { deleteOwnTemplate, onDidChangeOwnTemplates, ownTemplateFile, readPanelTemplates, saveOwnTemplate, templateServices } from './ownTemplateFiles.js';
+import { templateFormCss, templateFormHtml, templateFormJs } from './panelTemplateForm.js';
 
 // Compose > New Panels > Panel Templates..., in the Catalogue style of the scaffold (scaffoldCatalogue.ts): the templates a
 // notebook is made into a panel in (panelTemplates.ts), a row for each, with a drawing of its panels and what it makes
 // of a notebook. Open as Panel and Import a Notebook as a Panel... (notebookPanels.ts) open it on their notebook, which
 // the page names above the table; Make Panel, on a template's row, makes the panel in it. The page stays open with its
-// notebook, so that another template can be tried on it.
+// notebook, so that another template can be tried on it. Beside the templates of Pollis are the user's own
+// (ownTemplates.ts, ownTemplateFiles.ts): Make My Own..., on a template of Pollis, opens a form above the table with what
+// a template of one's own changes, drawn beside it as it is chosen, and Edit..., on one of the user's, opens it again.
 
 /** The command a saved copy of the page runs for Make Panel, with the template's id; notebookPanels.ts registers it. */
 export const MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID = 'pollis.panels.makeFromTemplate';
+
+/** The command a saved copy of the page runs for Make My Own... and Edit..., with the template's id; notebookPanels.ts registers it. */
+export const EDIT_PANEL_TEMPLATE_COMMAND_ID = 'pollis.panels.editTemplate';
 
 /** The key under which the rows per page chosen are kept. */
 const ROWS_PAGE = 'panelTemplates';
@@ -50,6 +62,8 @@ const PICTURES = 'vs/workbench/contrib/compose/browser/media/panelTemplates';
 /** The notebook the page makes panels of: its file's name, and what reads it as it is when a panel is made, undefined when it cannot be read, which is then said. */
 export interface IChosenNotebook {
 	readonly name: string;
+	/** The folder its file is in, where the images its text names are; none for a notebook with no file yet. */
+	readonly folder?: URI;
 	readonly read: () => Promise<{ readonly notebook: IJupyterNotebook; readonly from: INotebookSource } | undefined>;
 }
 
@@ -61,11 +75,19 @@ export interface INotebookActions {
 	readonly make: (template: IPanelTemplate, notebook: IChosenNotebook) => Promise<void>;
 }
 
-/** What the page sends: a catalogue's messages, and Choose Notebook. */
-type PageMessage = CatalogueMessage | { readonly command: 'chooseNotebook' };
+/** What the page sends: a catalogue's messages, Choose Notebook, and those of the form of a template, whose fields are the tables of its TOML. */
+type PageMessage = CatalogueMessage
+	| { readonly command: 'chooseNotebook' }
+	| { readonly command: 'drawTemplate' | 'saveTemplate'; readonly id: string; readonly fields: TomlValue }
+	| { readonly command: 'deleteTemplate' | 'showTemplate'; readonly id: string };
 
-/** The open page, so that a second request shows it again, on its notebook. */
-let openPage: { readonly input: WebviewInput; readonly setNotebook: (notebook: IChosenNotebook) => void } | undefined;
+/** The open page, so that a second request shows it again, on its notebook or with the form of a template. */
+let openPage: { readonly input: WebviewInput; readonly setNotebook: (notebook: IChosenNotebook) => void; readonly edit: (template: string) => Promise<void> } | undefined;
+
+/** The address of an SVG, as the source of an image. */
+function svgAddress(svg: string): string {
+	return `data:image/svg+xml;base64,${encodeBase64(VSBuffer.fromString(svg))}`;
+}
 
 /** A template as a row of the catalogue. */
 function templateRow(template: IPanelTemplate): ICatalogueRow {
@@ -74,20 +96,26 @@ function templateRow(template: IPanelTemplate): ICatalogueRow {
 		id: template.id,
 		search: [template.name, template.style, template.headings, template.text, template.suits].join(' '),
 		cells: {
-			picture: { image: asWebviewUri(FileAccess.asFileUri(`${PICTURES}/${template.picture}`)).toString(true), text: template.name, hint: make, action: 'make' },
+			picture: { image: template.own ? svgAddress(template.picture) : asWebviewUri(FileAccess.asFileUri(`${PICTURES}/${template.picture}`)).toString(true), text: template.name, hint: make, action: 'make' },
 			name: { text: template.name },
 			style: { tags: [{ value: template.style }] },
 			headings: { text: template.headings },
 			text: { text: template.text },
 			suits: { text: template.suits },
 			make: { text: localize('panelTemplates.makePanel', "Make Panel"), hint: make, action: 'make' },
+			edit: template.own
+				? { text: localize('panelTemplates.edit', "Edit..."), hint: localize('panelTemplates.editHint', "Change the template {0}, or delete it", template.name), action: 'edit' }
+				: { text: localize('panelTemplates.makeOwn', "Make My Own..."), hint: localize('panelTemplates.makeOwnHint', "Make a template of your own that starts from {0}", template.name), action: 'edit' },
 		},
-		details: [{ heading: localize('panelTemplates.whatBecomes', "What Becomes of the Notebook"), lines: template.parts }],
+		details: [{ heading: localize('panelTemplates.whatBecomes', "What Becomes of the Notebook"), lines: template.parts.map(({ label, text }) => ({ label, text })) }],
 	};
 }
 
-/** Opens Panel Templates, or shows it again when it is open, on `notebook` when one is given. */
-export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INotebookActions, notebook?: IChosenNotebook): void {
+/**
+ * Opens Panel Templates, or shows it again when it is open, on `notebook` when one is given, and with the form of the
+ * template `edited`, or of a new one that starts from it when it is one of Pollis, when its id is given.
+ */
+export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INotebookActions, notebook?: IChosenNotebook, edited?: string): void {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const fileService = accessor.get(IFileService);
 	const editorService = accessor.get(IEditorService);
@@ -98,10 +126,15 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 	const notebookKernelService = accessor.get(INotebookKernelService);
 	const pathService = accessor.get(IPathService);
 	const storageService = accessor.get(IStorageService);
+	const dialogService = accessor.get(IDialogService);
+	const templateFiles = templateServices(accessor);
 
 	if (openPage && !openPage.input.isDisposed()) {
 		if (notebook) {
 			openPage.setNotebook(notebook);
+		}
+		if (edited) {
+			openPage.edit(edited);
 		}
 		webviewWorkbenchService.revealWebview(openPage.input, openPage.input.group ?? -1, false);
 		return;
@@ -126,7 +159,6 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 		chosen = next;
 		sendNotebook();
 	};
-	openPage = { input: webviewInput, setNotebook };
 	webviewInput.webview.setHtml(buildCatalogueHtml(pageOptions(storedRows(storageService, ROWS_PAGE, 40))));
 	disposables.add(webviewInput.webview.onDidDispose(() => {
 		openPage = undefined;
@@ -134,15 +166,39 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 	}));
 	const data = PANELTEMPLATES_METADATA.panelTemplates;
 	disposables.add(registerScaffoldPageHandlers(webviewInput, 'panelTemplates', title, data, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
-	const templates = panelTemplates();
-	const state: ICatalogueState = { command: 'state', rows: templates.map(templateRow) };
+	let templates: readonly IPanelTemplate[] = panelTemplates();
+	let state: ICatalogueState = { command: 'state', rows: templates.map(templateRow) };
+	const toldProblems = new Set<string>();
+	const sendTemplates = async () => {
+		const read = await readPanelTemplates(templateFiles);
+		templates = read.templates;
+		state = { command: 'state', rows: templates.map(templateRow) };
+		webviewInput.webview.postMessage(state);
+		for (const problem of read.problems.filter(problem => !toldProblems.has(problem))) {
+			toldProblems.add(problem);
+			notificationService.warn(problem);
+		}
+	};
+	// The form of a template of the user's, or of a new one that starts from a template of Pollis
+	const edit = async (id: string) => {
+		const template = templates.find(candidate => candidate.id === id);
+		if (template) {
+			const own = template.own ?? newOwnTemplate(template.id === 'timeArrow' ? 'timeArrow' : 'standardWild');
+			webviewInput.webview.postMessage({ command: 'templateForm', template: own, drawing: svgAddress(templateDrawing(own)) });
+		}
+	};
+	openPage = { input: webviewInput, setNotebook, edit };
+	disposables.add(onDidChangeOwnTemplates(() => sendTemplates()));
 	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'panelTemplates', title, data, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => state));
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: PageMessage }) => {
 		const message = e.message;
 		try {
 			if (message.command === 'ready') {
-				webviewInput.webview.postMessage(state);
+				await sendTemplates();
 				sendNotebook();
+				if (edited) {
+					await edit(edited);
+				}
 			} else if (message.command === 'rows' && hasKey(message, { rows: true })) {
 				storeRows(storageService, ROWS_PAGE, message.rows);
 			} else if (message.command === 'link' && hasKey(message, { url: true }) && typeof message.url === 'string' && /^https?:\/\//.test(message.url)) {
@@ -152,6 +208,35 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 				if (next) {
 					setNotebook(next);
 				}
+			} else if (message.command === 'drawTemplate' && hasKey(message, { fields: true })) {
+				// Drawn as it is chosen, named or not
+				const table = message.fields.template as TomlValue;
+				webviewInput.webview.postMessage({ command: 'templateDrawing', drawing: svgAddress(templateDrawing(ownTemplate(message.id, { ...message.fields, template: { ...table, name: table.name || '-' } }))) });
+			} else if (message.command === 'saveTemplate' && hasKey(message, { fields: true })) {
+				try {
+					await saveOwnTemplate(templateFiles, ownTemplate(message.id, message.fields));
+					webviewInput.webview.postMessage({ command: 'templateSaved' });
+				} catch (error) {
+					webviewInput.webview.postMessage({ command: 'templateProblem', text: toErrorMessage(error) });
+				}
+			} else if (message.command === 'deleteTemplate' && hasKey(message, { id: true })) {
+				const template = templates.find(candidate => candidate.id === message.id && candidate.own);
+				const { confirmed } = template ? await dialogService.confirm({
+					message: localize('panelTemplates.deleteConfirm', "Delete the template {0}?", template.name),
+					detail: localize('panelTemplates.deleteDetail', "Its file goes to the Trash. The panels made in it stay as they are; a course that uses it needs another template."),
+					primaryButton: localize('panelTemplates.deleteButton', "Delete"),
+				}) : { confirmed: false };
+				if (confirmed) {
+					await deleteOwnTemplate(templateFiles, message.id);
+					webviewInput.webview.postMessage({ command: 'templateSaved' });
+				}
+			} else if (message.command === 'showTemplate' && hasKey(message, { id: true })) {
+				const file = await ownTemplateFile(templateFiles, message.id);
+				if (file) {
+					await editorService.openEditor({ resource: file });
+				}
+			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true }) && message.action === 'edit') {
+				await edit(message.ids[0]);
 			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true }) && message.action === 'make') {
 				const template = templates.find(candidate => candidate.id === message.ids[0]);
 				const source = chosen ?? await actions.choose();
@@ -175,7 +260,7 @@ function pageOptions(rows: number): ICataloguePage {
 		omitPoweredBy: true,
 		// The pictures of the templates, as the page's webview reads them
 		imgSrc: 'https:',
-		introHtml: htmlEsc(localize('panelTemplates.intro', "The templates in which Pollis makes a panel of a Julia notebook: what the notebook's headings, text and code become in each. Make Panel makes the panel of the notebook chosen, and Expand shows what becomes of each part of it.")),
+		introHtml: htmlEsc(localize('panelTemplates.intro', "The templates in which Pollis makes a panel of a notebook: what the notebook's headings, text and code become in each. Make Panel makes the panel of the notebook chosen, Expand shows what becomes of each part of it, and Make My Own... makes a template of your own, which starts from one of these.")),
 		extraCss: `${compareCss}
 		.container { max-width: 1300px; }
 		.notebookBar { margin: 0 0 8px 0; font-size: 12px; }
@@ -188,16 +273,16 @@ function pageOptions(rows: number): ICataloguePage {
 		.catalogue tr.catalogueRow td.titleCell { min-width: 90px; }
 		.catalogue tr.catalogueRow button.tag { white-space: nowrap; }
 		.catalogue tr.catalogueRow td { vertical-align: middle; }
-		/* Make Panel, in the last column, as a button */
-		.catalogue tr.catalogueRow td:last-child button.cellText { padding: 4px 10px; font-size: 11px; white-space: nowrap; border-radius: 4px; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); box-shadow: inset 0 0 0 1px var(--vscode-button-background); }
-		.catalogue tr.catalogueRow td:last-child button.cellText:hover, .catalogue tr.catalogueRow td:last-child button.cellText:focus-visible { text-decoration: none; color: var(--vscode-button-foreground); background: var(--vscode-button-background); }`,
+		/* Make Panel, and Make My Own... or Edit..., in the last two columns, as buttons */
+		.catalogue tr.catalogueRow td:nth-last-child(-n+2) button.cellText { padding: 4px 10px; font-size: 11px; white-space: nowrap; border-radius: 4px; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); box-shadow: inset 0 0 0 1px var(--vscode-button-background); }
+		.catalogue tr.catalogueRow td:nth-last-child(-n+2) button.cellText:hover, .catalogue tr.catalogueRow td:nth-last-child(-n+2) button.cellText:focus-visible { text-decoration: none; color: var(--vscode-button-foreground); background: var(--vscode-button-background); }${templateFormCss}`,
 		rows,
 		headHtml: `
 		<div class="bar notebookBar">
 			<span>${htmlEsc(localize('panelTemplates.notebook', "Notebook:"))}</span>
 			<span class="name none" id="notebookName"></span>
 			<button class="action" id="chooseNotebook" title="${htmlEsc(localize('panelTemplates.chooseHint', "Choose the file of a notebook: Jupyter, Pluto, Literate.jl or Quarto"))}">${htmlEsc(localize('panelTemplates.choose', "Choose Notebook..."))}</button>
-		</div>`,
+		</div>${templateFormHtml()}`,
 		extraJs: `
 	const NO_NOTEBOOK = ${JSON.stringify(localize('panelTemplates.none', "None chosen: Make Panel asks for one"))};
 	document.getElementById('chooseNotebook').addEventListener('click', () => vscode.postMessage({ command: 'chooseNotebook' }));
@@ -206,7 +291,7 @@ function pageOptions(rows: number): ICataloguePage {
 		const name = document.getElementById('notebookName');
 		name.textContent = event.data.name || NO_NOTEBOOK;
 		name.classList.toggle('none', !event.data.name);
-	});`,
+	});${templateFormJs()}`,
 		columns: [
 			{ id: 'picture', label: localize('panelTemplates.picture', "Panel"), hint: localize('panelTemplates.pictureHint', "A drawing of the panels the template makes; a click on it makes the panel, as Make Panel does") },
 			{ id: 'name', label: localize('panelTemplates.template', "Template"), hint: localize('panelTemplates.templateHint', "The name of the template"), kind: 'title' },
@@ -215,9 +300,10 @@ function pageOptions(rows: number): ICataloguePage {
 			{ id: 'text', label: localize('panelTemplates.text', "Text"), hint: localize('panelTemplates.textHint', "How the text of the notebook is shown") },
 			{ id: 'suits', label: localize('panelTemplates.suits', "Suits"), hint: localize('panelTemplates.suitsHint', "The notebooks it suits") },
 			{ id: 'make', label: localize('panelTemplates.make', "Make"), hint: localize('panelTemplates.makeColumnHint', "Make the panel of the notebook chosen in the template") },
+			{ id: 'edit', label: localize('panelTemplates.own', "My Own"), hint: localize('panelTemplates.ownHint', "Make a template of your own that starts from this one, or change one of yours") },
 		],
-		// What a copy saved by Save Panel As runs for Make Panel and for a drawing clicked
-		commands: { make: MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID },
+		// What a copy saved by Save Panel As runs for Make Panel, for a drawing clicked, and for Make My Own... and Edit...
+		commands: { make: MAKE_PANEL_FROM_TEMPLATE_COMMAND_ID, edit: EDIT_PANEL_TEMPLATE_COMMAND_ID },
 		text: {
 			count: localize('panelTemplates.count', "{0} of {1} templates"),
 			searchHint: localize('panelTemplates.searchHint', "The templates whose name, style or description hold these words"),

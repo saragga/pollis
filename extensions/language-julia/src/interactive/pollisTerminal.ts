@@ -13,14 +13,14 @@ import * as vscode from 'vscode'
 import { IPollisAnswer, PollisReplConnection, pollisReplFile, readServed } from '../pollisReplConnection'
 import { POLLIS_WINDOW } from '../pollisWindow'
 
-/** Bold green, as julia> and duckdb> are. */
-const green = (text: string) => `\x1b[1;32m${text}\x1b[0m`
+/** Bold, in the lighter blue of the Pollis wordmark (#5C93C2), its navy being too dark on a dark terminal: set apart from julia>'s green and duckdb>'s ochre. */
+const blue = (text: string) => `\x1b[1;38;2;92;147;194m${text}\x1b[0m`
 const red = (text: string) => `\x1b[31m${text}\x1b[0m`
 const dim = (text: string) => `\x1b[2m${text}\x1b[0m`
 const bold = (text: string) => `\x1b[1m${text}\x1b[0m`
 const cyan = (text: string) => `\x1b[36m${text}\x1b[0m`
-const PROMPT = `${green('pollis>')} `
-const CONTINUATION = `${green('    ...>')} `
+const PROMPT = `${blue('pollis>')} `
+const CONTINUATION = `${blue('    ...>')} `
 const HISTORY = path.join(os.homedir(), '.pollis', 'duckdb', 'pollis_history')
 const HISTORY_SIZE = 1000
 /** How long the Julia REPL has to start and serve the terminal. */

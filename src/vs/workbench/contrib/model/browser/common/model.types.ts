@@ -38,6 +38,8 @@ export interface IModelPackage {
 	readonly papers: IModelPaper[];
 	readonly videos?: IModelVideo[];
 	readonly license?: string;
+	/** A program, as DuckDB, not a Julia package: named in Powered by, but neither looked for in Julia nor installed. */
+	readonly program?: boolean;
 }
 
 export type IModelNotebook =
@@ -151,6 +153,8 @@ export interface IModelAction {
 	readonly code: string;
 	/** The title of its code box, in the bar on top of the box; empty, the box has none. Default: its label. */
 	readonly codeTitle?: string;
+	/** Of an action of a step: Live is on when the panel opens, as of a step (`IModelStep.live`). */
+	readonly live?: boolean;
 	/**
 	 * A command of Pollis the card runs in place of code, as one that opens another panel: Compare Text Recognition Systems from
 	 * Transcribe a Document. Only a command an action of the panel names is run.
@@ -212,12 +216,15 @@ export interface IModelInput {
 	readonly id: string;
 	readonly label: string;
 	readonly tooltip?: string;
-	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. `checkbox` is a tick box with its label beside it, whose value is `yes` when ticked and `no` when not; `default` is `yes` or `no`. `slider` is a slider with its value beside it, `number` a field of numbers, each from `min` to `max` by `increment`. `multiple` is a tick box for each of its `options`, its value the values of those ticked joined by `, `, as the elements of a Julia vector (`[{{id}}]`); `default` lists those ticked first, the same way. `date`, `time` and `color` are the browser's own fields, their values as `2026-12-16`, `14:30` and `#3b78b5`. */
-	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio' | 'checkbox' | 'slider' | 'number' | 'multiple' | 'date' | 'time' | 'color' | 'library' | 'table' | 'columns' | 'column';
-	/** Of a `slider` or `number` input (a slider with its value beside it, or a number field): its least and greatest values and its increment. */
+	/** Default: `text`. A `textarea` holds several lines, e.g. a SQL query; a code line that uses it becomes one line per line of the value. `tabs` is a select shown as a row of tabs just above the code box. `radio` is a select shown as its choices in a row, each with a radio button before it. `checkbox` is a tick box with its label beside it, whose value is `yes` when ticked and `no` when not; `default` is `yes` or `no`. `slider` is a slider with its value beside it, `number` a field of numbers, each from `min` to `max` by `increment`. `range` is a slider with two ends, its value the Julia range between them, `1990:2020`, or `0:0.5:3` when `increment` is not 1; `default` is written the same way, all of it when there is none. `multiple` is a tick box for each of its `options`, its value the values of those ticked joined by `, `, as the elements of a Julia vector (`[{{id}}]`); `default` lists those ticked first, the same way. `tags` is the same for a long list of `options`: a field that finds them as one types, each one picked a tag that can be taken away, its value those picked in the order picked. `matrix` is a matrix of numbers, a field for each, dragged or typed in, from `min` to `max` by `increment` where they are given: its value the matrix as Julia writes it, `[1 2; 3 4]`, or `[1, 2]` for a vector, and `default`, written the same way, its numbers at first and its size. `date`, `time` and `color` are the browser's own fields, their values as `2026-12-16`, `14:30` and `#3b78b5`. */
+	readonly kind?: 'text' | 'select' | 'textarea' | 'tabs' | 'radio' | 'checkbox' | 'slider' | 'range' | 'number' | 'multiple' | 'tags' | 'matrix' | 'date' | 'time' | 'color' | 'library' | 'table' | 'columns' | 'column';
+	/** Of a `slider`, `range`, `number` or `matrix` input: its least and greatest values and its increment. */
 	readonly min?: number;
 	readonly max?: number;
 	readonly increment?: number;
+	/** Of a `slider` input, for its Play button: the seconds between one value and the next, else at the pace Play chooses, and whether it starts again after the last. */
+	readonly playInterval?: number;
+	readonly playRepeat?: boolean;
 	/**
 	 * Of a `library` input: the name of the connection of the Databases view whose libraries (schemas) are its choices,
 	 * as the code of a step shows it (`PollisDB.show(con; name = "WRDS")`). A `table` input's choices are the tables of
@@ -233,6 +240,11 @@ export interface IModelInput {
 	readonly columnTypes?: string;
 	/** Placeholder and fallback value of a text input, the initial content of a textarea, or the initially selected choice of a select. */
 	readonly default?: string;
+	/**
+	 * The value the input opens with when it is not its default, as Save Panel As writes the one chosen on the page. The
+	 * default stays what the code and the conditions of the panel know as `@default`, and what an emptied field goes back to.
+	 */
+	readonly value?: string;
 	/** The choices of a select input; `default`, else the first one available for the model, is chosen initially. */
 	readonly options?: IModelInputOption[];
 	/** Show the input only for these model toggles. Default: all. */
@@ -451,6 +463,8 @@ export interface IScaffoldPanelData {
 	readonly intro?: string;
 	/** Wild: the template its `[meta]` names, which says what each level of the notebook's headings becomes on the page. */
 	readonly template?: string;
+	/** Wild and Time Arrow: how its page looks and opens, and what it leaves out (`[layout]`), as a template of the user's gives it. */
+	readonly layout?: IPanelLayout;
 	/** Wild: the sections of the notebook, its headings a level below its title, each a pane opened and closed by its title. */
 	readonly sections?: IWildSection[];
 	/** Minimal: the heading of the table's first column, that of the rows' titles. */
@@ -471,6 +485,29 @@ export interface IScaffoldPanelData {
 	readonly timings?: IModelTimings;
 }
 
+/** A part of a panel's page that its layout can leave out. */
+export type PanelPart = 'introduction' | 'poweredBy' | 'juliaEnvironment' | 'learnMore';
+
+/** How the page of a Wild or Time Arrow panel looks, in place of the look of the pages of Pollis (webviews/panelSkins.ts). */
+export type PanelSkin = 'classic' | 'discreet' | 'lectureHall';
+
+/**
+ * How the page of a Wild or Time Arrow panel looks and opens, and what it leaves out. Each field is there only when it
+ * changes what the style does by itself.
+ */
+export interface IPanelLayout {
+	/** The skin of the page. Default: the look of the pages of Pollis. */
+	readonly skin?: PanelSkin;
+	/** The sections, or steps, open when the page opens: the first alone, or none. Default: all. */
+	readonly open?: 'first' | 'none';
+	/** Whether the groups and cards, or the sub-steps, are open when the page opens. Default: `closed` in Wild, `open` in Time Arrow. */
+	readonly groups?: 'open' | 'closed';
+	/** With `first`, the code comes before the text above it in the notebook. Default: after it. */
+	readonly code?: 'first';
+	/** The parts of the page not shown; Powered by is shown all the same while a package is missing. */
+	readonly hidden?: readonly PanelPart[];
+}
+
 /**
  * A piece of a Wild panel, in the order of the notebook: a text, in Markdown, or code, with the inputs that its
  * `{{id}}` placeholders read, made from Colab's form fields and Pluto's widgets.
@@ -478,9 +515,18 @@ export interface IScaffoldPanelData {
 export interface IWildBlock {
 	readonly text?: string;
 	readonly code?: string;
+	/**
+	 * The language of the code, as the editor's id, when it is not Julia: `sql`, which runs in the DuckDB REPL, or
+	 * another, as `python`, whose code is kept as it is written, to copy or to open elsewhere.
+	 */
+	readonly language?: string;
 	readonly inputs?: IModelInput[];
 	/** The title of the code's box, in the bar on top of the box; empty, the box has none. Default: none. */
 	readonly codeTitle?: string;
+	/** The place of the code in the order in which that of the panel runs, as a step's (`IModelStep.runOrder`). */
+	readonly runOrder?: number;
+	/** Live is on when the panel opens, as of a step (`IModelStep.live`). */
+	readonly live?: boolean;
 }
 
 /** A card of a group of a Wild panel: a heading two levels below the sections', a line of its group that opens its text and code under it. */
@@ -609,6 +655,7 @@ export interface IModelStep {
 	 * holds (`id=a|b`, several joined by `&`): a state of the step that the inputs decide, as With a Benchmark.
 	 */
 	readonly badges?: readonly IModelStepBadge[];
+	/** Its text, with a paragraph for each part between blank lines; <details> with a <summary> is a fold-out box (foldOuts.ts). */
 	readonly intro: string;
 	/**
 	 * Buttons under the introduction (`[[steps.buttons]]`), each running a command of Pollis, the first in blue: as Edit
@@ -633,6 +680,8 @@ export interface IModelStep {
 	 * it, unless the Julia REPL has run it as it is now.
 	 */
 	readonly code: string;
+	/** The language of its code, when it is not Julia, as that of a block of a Wild panel (`IWildBlock.language`). */
+	readonly language?: string;
 	/** The title of its code box, in the bar on top of the box; empty, the box has none. Default: Code of Step {number}. */
 	readonly codeTitle?: string;
 	/**
@@ -640,6 +689,17 @@ export interface IModelStep {
 	 * step that saves what an earlier one found does not first run the one that shows it.
 	 */
 	readonly needs?: readonly string[];
+	/**
+	 * The place of the step's code in the order in which the panel's code runs, when that is not the order of the page, as
+	 * in a panel made from a Pluto notebook: the code with a lower number runs before it, wherever it is shown. Without
+	 * one, right after the code shown before it.
+	 */
+	readonly runOrder?: number;
+	/**
+	 * Live is on in the step's code box when the panel opens: once its triangle is clicked, the result of its code is
+	 * shown under it, and made again when an input changes. Nothing runs before that click.
+	 */
+	readonly live?: boolean;
 	/** Further code of the step, as looking at or saving its results: no later step runs it. */
 	readonly actions: readonly IModelAction[];
 	/** The files the step's code writes, drawn on their page image under its code. */

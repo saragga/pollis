@@ -23,6 +23,7 @@ import { CellEditType, CellKind, NotebookCellMetadata, NotebookDocumentMetadata 
 import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
 import { INotebookKernelService, INotebookTextModelLike } from '../../../notebook/common/notebookKernelService.js';
+import { languageId } from '../common/codeLanguages.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
 import { FileSystemProviderCapabilities, IFileService } from '../../../../../platform/files/common/files.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
@@ -40,9 +41,12 @@ export async function openInJuliaNotebook(code: string, notebookEditorModelResol
 	await openCellsInJuliaNotebook([{ kind: 'code', source: code }], notebookEditorModelResolverService, editorService, notebookKernelService);
 }
 
-/** Opens `cells`, Markdown and Julia code, as a new Jupyter notebook, with the Julia kernel selected. */
+/**
+ * Opens `cells`, Markdown and Julia code, as a new Jupyter notebook, with the Julia kernel selected, and with `pollis` in
+ * its metadata when given: what Open as Panel needs to make the panel again.
+ */
 export async function openCellsInJuliaNotebook(cells: readonly INotebookCellText[], notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService, pollis?: NotebookDocumentMetadata): Promise<void> {
-	const notebook = await openCellsInNotebook(cells, 'julia', notebookEditorModelResolverService, editorService, pollis);
+	const notebook = await openCellsInNotebook(cells, 'julia', notebookEditorModelResolverService, editorService, pollis ? { pollis } : undefined);
 	autoSelectJuliaKernel(notebook, notebookKernelService);
 }
 
@@ -58,20 +62,57 @@ export async function openCellsInSqlNotebook(cells: readonly INotebookCellText[]
 	}
 }
 
-/** The Jupyter metadata of a cell: how its slideshows show it, and its label, the part of the panel it is. */
+/** The names Jupyter's kernels give their languages, where they are not the editor's ids. */
+const JUPYTER_LANGUAGES: Readonly<Record<string, string>> = { r: 'R', cpp: 'c++' };
+
+/** How many notebooks in another language than Julia are being made: a notebook added meanwhile is given no Julia kernel. */
+let openingWithoutJulia = 0;
+
+/** Whether `notebook` is left without the Julia kernel that Pollis gives the notebooks opened: its metadata names another language, or it is being made in one. */
+export function isInAnotherLanguage(notebook: INotebookTextModelLike & { readonly metadata: NotebookDocumentMetadata }): boolean {
+	const jupyter = notebook.metadata.metadata as { readonly language_info?: { readonly name?: unknown }; readonly kernelspec?: { readonly language?: unknown } } | undefined;
+	const named = jupyter?.language_info?.name ?? jupyter?.kernelspec?.language;
+	const language = typeof named === 'string' ? languageId(named) : undefined;
+	return openingWithoutJulia > 0 || (!!language && language !== 'julia' && language !== 'sql');
+}
+
+/**
+ * Opens `cells`, Markdown and code each in its language, as a new Jupyter notebook: with the Julia kernel, which runs SQL
+ * too, when any of the code is Julia; with DuckDB SQL (Pollis) when it is all SQL; otherwise as a notebook in the
+ * language of its code, whose kernel the user chooses.
+ */
+export async function openCellsInTheirNotebook(cells: readonly INotebookCellText[], notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
+	const code = cells.filter(cell => cell.kind === 'code');
+	const language = code.find(cell => cell.language && cell.language !== 'sql')?.language;
+	if (!code.length || code.some(cell => !cell.language)) {
+		await openCellsInJuliaNotebook(cells, notebookEditorModelResolverService, editorService, notebookKernelService);
+	} else if (!language) {
+		await openCellsInSqlNotebook(cells, notebookEditorModelResolverService, editorService, notebookKernelService);
+	} else {
+		openingWithoutJulia++;
+		try {
+			await openCellsInNotebook(cells, language, notebookEditorModelResolverService, editorService, { language_info: { name: JUPYTER_LANGUAGES[language] ?? language } });
+		} finally {
+			openingWithoutJulia--;
+		}
+	}
+}
+
+/** The Jupyter metadata of a cell: how its slideshows show it, its label, the part of the panel it is, and its language, when it is one no kernel of Pollis runs. */
 function cellMetadata(cell: INotebookCellText): NotebookCellMetadata {
 	const metadata = {
 		...(cell.slide ? { slideshow: { slide_type: cell.slide } } : {}),
+		...(cell.language && cell.language !== 'sql' ? { pollis: { language: cell.language } } : {}),
 		...(cell.part ? { pollis: { part: cell.part, hash: notebookCellHash(cell.source), ...(cell.tab ? { tab: cell.tab } : {}) } satisfies INotebookCellLabel } : {}),
 	};
 	return Object.keys(metadata).length ? { metadata } : {};
 }
 
 /**
- * Opens `cells`, Markdown and code in `language`, as a new Jupyter notebook in the editor, with `pollis` in its Jupyter
- * metadata when given: what Open as Panel needs to make the panel again.
+ * Opens `cells`, Markdown and code, the code in its own language or else in `language`, as a new Jupyter notebook in the
+ * editor, with `jupyter` in its Jupyter metadata when given.
  */
-async function openCellsInNotebook(cells: readonly INotebookCellText[], language: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, pollis?: NotebookDocumentMetadata): Promise<INotebookTextModelLike> {
+async function openCellsInNotebook(cells: readonly INotebookCellText[], language: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, jupyter?: NotebookDocumentMetadata): Promise<INotebookTextModelLike> {
 	const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
 	const notebook = ref.object.notebook;
 	notebook.applyEdits([{
@@ -81,16 +122,16 @@ async function openCellsInNotebook(cells: readonly INotebookCellText[], language
 		cells: cells.map(cell => ({
 			cellKind: cell.kind === 'code' ? CellKind.Code : CellKind.Markup,
 			source: cell.source,
-			language: cell.kind === 'code' ? language : 'markdown',
+			language: cell.kind === 'code' ? cell.language ?? language : 'markdown',
 			mime: undefined,
 			outputs: [],
 			// Jupyter's cell metadata, as the notebook's file keeps it
 			metadata: cellMetadata(cell),
 		})),
-	}, ...(pollis ? [{
+	}, ...(jupyter ? [{
 		// Jupyter's metadata of the notebook, as the notebook's file keeps it, under `metadata`
 		editType: CellEditType.DocumentMetadata as const,
-		metadata: { ...notebook.metadata, metadata: { ...(notebook.metadata.metadata ?? {}), pollis } },
+		metadata: { ...notebook.metadata, metadata: { ...(notebook.metadata.metadata ?? {}), ...jupyter } },
 	}] : [])], true, undefined, () => undefined, undefined, false);
 	Event.once(notebook.onWillDispose)(() => ref.dispose());
 	await editorService.openEditor({ resource: notebook.uri, options: { override: 'jupyter-notebook' } });
@@ -448,7 +489,7 @@ interface IReplBatch {
  * the code of the steps each Time Arrow panel has run, and the code of every box sent to it (`ran`), which the code
  * boxes mark; `version` counts its changes.
  */
-let replExamples = { session: 0, codes: new Set<string>(), steps: new Map<string, readonly string[]>(), ran: new Map<string, IReplRun>(), version: 0 };
+let replExamples = { session: 0, codes: new Set<string>(), steps: new Map<string, readonly (string | undefined)[]>(), ran: new Map<string, IReplRun>(), version: 0 };
 
 /** The queries sent to the DuckDB REPL, kept while the duckdb> terminal they went to is open; a restart of the Julia REPL leaves them. */
 const duckdbRuns = new Map<string, IReplRun>();
@@ -459,6 +500,9 @@ let batchCount = 0;
 
 /** What posts the marks to each open page. */
 const replRunsPages = new Set<() => void>();
+
+/** The place of the live runs of the panels, which go to no terminal, among the terminals of the batches. */
+const LIVE_RUN = -1;
 
 const trimmedCode = (code: string) => code.replace(/\s+$/, '');
 const plainText = (text: string) => text.replace(/\r\n?/g, '\n');
@@ -545,7 +589,11 @@ export function noteTerminalCommand(terminal: number, commandLine: string, exitC
 		return;
 	}
 	const batches = pendingBatches.filter(b => b.text !== undefined && (b.terminal === undefined || b.terminal === terminal));
-	const index = batches.findIndex(b => commandText(b.text!).indexOf(line, b.cursor) >= 0);
+	// Queries sent together, as the duckdb> terminal opens, are on the screen one under the other before the first runs:
+	// its command line may be given with those of the others after it
+	const rest = (b: IReplBatch) => commandText(b.text!).slice(b.cursor).trim();
+	const withOthers = (b: IReplBatch) => b.repl === 'duckdb' && line.startsWith(`${rest(b)} `);
+	const index = batches.findIndex(b => commandText(b.text!).indexOf(line, b.cursor) >= 0 || withOthers(b));
 	if (index < 0) {
 		for (const b of batches) {
 			if (b.terminal === terminal && b.time < started) {
@@ -561,7 +609,7 @@ export function noteTerminalCommand(terminal: number, commandLine: string, exitC
 		}
 	}
 	const text = commandText(batch.text!);
-	batch.cursor = text.indexOf(line, batch.cursor) + line.length;
+	batch.cursor = withOthers(batch) ? text.length : text.indexOf(line, batch.cursor) + line.length;
 	if (exitCode) {
 		if (batch.repl === 'julia' && line.startsWith('Pollis.run_first(') && exitCode <= batch.codes.length) {
 			batch.failedPart = exitCode - 1;
@@ -588,7 +636,7 @@ export const REPL_RUN_PART_COMMAND_ID = '_pollis.model.replRunPart';
  * order sent.
  */
 export function noteRunPart(part: number, total: number): void {
-	const batch = pendingBatches.find(b => b.repl === 'julia' && b.text !== undefined && b.codes.length === total);
+	const batch = pendingBatches.find(b => b.repl === 'julia' && b.text !== undefined && b.terminal !== LIVE_RUN && b.codes.length === total);
 	if (!batch || part < 1 || part > total + 1) {
 		return;
 	}
@@ -755,6 +803,110 @@ export interface IStepsRunMessage {
 	readonly name: string;
 	/** The box it was sent from, to say under it which steps go first. */
 	readonly box: string;
+	/** Whether the panel's code runs in another order than that of the page, so that the steps before this one are counted, not named from one to another. */
+	readonly scattered?: boolean;
+}
+
+/** The steps before a step from the first that the Julia REPL has not run as it is now, recorded as run by it, with the step itself, in the session it is in. */
+function stepsNotRun(msg: Pick<IStepsRunMessage, 'code' | 'before' | 'stepCode'>, panelId: string): IStepsRunMessage['before'] {
+	const ran = replExamples.steps.get(panelId) ?? [];
+	const changed = msg.before.findIndex((before, index) => ran[index] !== before.code);
+	const first = changed < 0 ? msg.before.length : changed;
+	if (first < msg.before.length || msg.stepCode) {
+		replExamples.steps.set(panelId, [...msg.before.map(before => before.code), ...(msg.stepCode ? [msg.code] : [])]);
+	}
+	return msg.before.slice(first);
+}
+
+/** A step beside a live box: `follows`, the places of the pieces before it whose change changes its result, counted from 0 through the steps before the box, the box when its code is a step's own, and the steps after it. */
+interface ILiveStep {
+	readonly step: number | string;
+	readonly code: string;
+	readonly follows: readonly number[];
+}
+
+/** What a live box runs, with the steps before it and after it. */
+export interface ILiveStepsMessage {
+	readonly code: string;
+	readonly box: string;
+	readonly stepCode: boolean;
+	readonly before: readonly ILiveStep[];
+	readonly after: readonly ILiveStep[];
+}
+
+/**
+ * The steps before a live box to run first: those that the Julia REPL has not run as they are now, and those that follow
+ * one that runs again. The others stay as they ran, a slow one that has no use for the input that changed too; and the
+ * steps after them that follow what runs are to run again when they are next needed.
+ */
+function liveStepsNotRun(msg: ILiveStepsMessage, panelId: string): readonly ILiveStep[] {
+	const ran = replExamples.steps.get(panelId) ?? [];
+	// The places of what runs now, or is made old by it
+	const changed = new Set<number>();
+	const before = msg.before.filter((step, place) => {
+		const runs = ran[place] !== step.code || step.follows.some(other => changed.has(other));
+		if (runs) {
+			changed.add(place);
+		}
+		return runs;
+	});
+	const steps: (string | undefined)[] = msg.before.map(step => step.code);
+	if (msg.stepCode) {
+		changed.add(steps.length);
+		steps.push(msg.code);
+	}
+	for (const step of msg.after) {
+		const place = steps.length;
+		if (step.follows.some(other => changed.has(other))) {
+			changed.add(place);
+		}
+		steps.push(changed.has(place) ? undefined : ran[place]);
+	}
+	replExamples.steps.set(panelId, steps);
+	return before;
+}
+
+/** A live run of a code box of a panel, which goes to no terminal: the code to run first, the REPL's session, and `end`, called with the piece that stopped with an error, 1 for the first, 0 for none, or nothing when the REPL stopped. */
+export interface ILiveRun {
+	readonly before: IStepsRunMessage['before'];
+	readonly session: number;
+	end(failed?: number): void;
+}
+
+/** The code the last live run of each box ran, by the panel and the box, whose marks go with the next one: the values a slider passes through leave none. */
+const liveCodes = new Map<string, readonly string[]>();
+
+/**
+ * Starts a live run of the code of a box, as `withStepsFirst` starts one in the terminal: the Julia REPL is started
+ * without taking the focus, and the steps before the box that have to run again go first. Undefined when no REPL runs.
+ */
+export async function startLiveRun(msg: ILiveStepsMessage, panelId: string, commandService: ICommandService): Promise<ILiveRun | undefined> {
+	if (!await commandService.executeCommand<boolean>('language-julia.pollisStartQuietly')) {
+		return undefined;
+	}
+	await followReplSession(commandService);
+	const before = liveStepsNotRun(msg, panelId);
+	const codes = [...before.map(step => step.code), msg.code];
+	const box = `${panelId}\n${msg.box}`;
+	const passed = liveCodes.get(box) ?? [];
+	liveCodes.set(box, [...msg.before.map(step => step.code), msg.code]);
+	const kept = new Set([...liveCodes.values()].flat().map(trimmedCode));
+	for (const code of passed) {
+		if (!kept.has(trimmedCode(code))) {
+			replExamples.ran.delete(trimmedCode(code));
+		}
+	}
+	const batch = recordReplRuns('julia', codes, msg.code);
+	batch.text = plainText(msg.code);
+	batch.terminal = LIVE_RUN;
+	return {
+		before,
+		session: replExamples.session,
+		end: failed => {
+			batch.failedPart = failed ? failed - 1 : undefined;
+			finishBatch(batch, failed === undefined ? 'unknown' : 'followed');
+		},
+	};
 }
 
 /** Where the Julia REPL finds the code of a run of several steps, written to a file: in `~/.pollis/repl`. */
@@ -772,18 +924,12 @@ export interface IRunFileTarget {
  */
 export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, webview: { postMessage(message: unknown): void }, commandService: ICommandService, runFile?: IRunFileTarget): Promise<string> {
 	const repl = msg.target === 'juliaRepl';
-	let first = 0;
+	let steps = msg.before;
 	if (repl) {
 		if (!await commandService.executeCommand<boolean>('language-julia.startREPL')) { return msg.code; }
 		await followReplSession(commandService);
-		const ran = replExamples.steps.get(panelId) ?? [];
-		const changed = msg.before.findIndex((before, index) => ran[index] !== before.code);
-		first = changed < 0 ? msg.before.length : changed;
-		if (first < msg.before.length || msg.stepCode) {
-			replExamples.steps.set(panelId, [...msg.before.map(before => before.code), ...(msg.stepCode ? [msg.code] : [])]);
-		}
+		steps = stepsNotRun(msg, panelId);
 	}
-	const steps = msg.before.slice(first);
 	if (!steps.length) {
 		if (repl) {
 			recordReplRuns('julia', [msg.code], msg.code);
@@ -792,12 +938,14 @@ export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, web
 	}
 	const from = steps[0].step;
 	const to = steps[steps.length - 1].step;
-	webview.postMessage({ command: 'stepsFirst', target: msg.target, box: msg.box, from, to });
+	webview.postMessage({ command: 'stepsFirst', target: msg.target, box: msg.box, from, to, count: steps.length });
 	const setup = steps.map(before => before.code).join('\n\n');
 	if (!repl) { return withoutRepeatedImports(`${setup}\n\n${msg.code}`); }
 	// A step is named by its number (3, 2.1), or, on a Wild panel, by the title of its section or card
 	const numbered = /^\d/.test(String(from));
-	const name = numbered ? (from === to ? `Step ${from}` : `Steps ${from} to ${to}`) : (from === to ? String(from) : `${from} to ${to}`);
+	// The section of this code too, when the code before it is there: then the pieces are counted
+	const own = !numbered && from === to && from === msg.name;
+	const name = (msg.scattered || own) && steps.length > 1 ? `${steps.length} other pieces of code` : own ? 'another piece of code' : numbered ? (from === to ? `Step ${from}` : `Steps ${from} to ${to}`) : (from === to ? String(from) : `${from} to ${to}`);
 	// Each step a piece of its own, so that the REPL says which one stopped with an error (Pollis.RunError)
 	const call = `Pollis.run_first([${steps.map(before => juliaRawString(before.code)).join(', ')}], ${juliaRawString(msg.code)}; first = ${juliaRawString(name)}, then = ${juliaRawString(msg.name)})`;
 	const code = runFile ? await runFirstFromFile(call, runFile) ?? call : call;
@@ -2058,15 +2206,51 @@ export async function openReferenceList(
 	await actionPick?.action();
 }
 
-/** A message of a query of the Next Steps (the action group `sql`, or `sqlSteps` of a page): colour it, or run it. */
+/**
+ * A message of a query of the Next Steps (the action group `sql`, or `sqlSteps` of a page), or of a panel's own code:
+ * colour it, or run it, after the queries `before` it, sent from the box `box`.
+ */
 type SqlStepMessage =
 	| { readonly command: 'colorize'; readonly language: 'sql'; readonly code: string; readonly target?: string }
-	| { readonly command: 'runCode'; readonly language: 'sql'; readonly target: 'duckdbRepl' | 'newFile'; readonly code: string };
+	| { readonly command: 'runCode'; readonly language: 'sql'; readonly target: 'duckdbRepl' | 'newFile' | 'notebook'; readonly code: string; readonly before?: IStepsRunMessage['before']; readonly box?: string };
+
+/** Runs a query in the duckdb> terminal, following what becomes of it for the marks of the pages' code boxes. */
+async function runQuery(code: string, commandService: ICommandService): Promise<void> {
+	// Followed in any terminal until the one it goes to is known, since a short query can end before
+	const sql = runnableSql(code);
+	const batch = sql ? recordReplRuns('duckdb', [code], sql) : undefined;
+	if (batch) {
+		batch.text = batch.expected;
+	}
+	const terminal = await commandService.executeCommand<number>(RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, code);
+	if (batch && typeof terminal === 'number') {
+		batch.terminal = terminal;
+		const run = duckdbRuns.get(trimmedCode(code));
+		if (run?.batch === batch.id) {
+			run.terminal = terminal;
+		}
+		if (pendingBatches.includes(batch) && !(await commandService.executeCommand<IReplTerminal>(REPL_TERMINAL_COMMAND_ID, terminal))?.reports) {
+			finishBatch(batch, 'untracked');
+		}
+	} else if (batch) {
+		finishBatch(batch, 'unknown');
+	}
+}
+
+/** Those of the queries `before` that the duckdb> terminal used last has not run as they are now, or that stopped with an error there. */
+async function queriesNotRun(before: IStepsRunMessage['before'], commandService: ICommandService): Promise<IStepsRunMessage['before']> {
+	await followDuckDBTerminals(commandService);
+	const terminal = (await commandService.executeCommand<number[]>(DUCKDB_TERMINALS_COMMAND_ID))?.at(-1);
+	return before.filter(({ code }) => {
+		const run = duckdbRuns.get(trimmedCode(code));
+		return !!runnableSql(code) && !(run && run.terminal === terminal && run.state !== 'failed' && run.state !== 'stopped');
+	});
+}
 
 /**
  * The queries of a page's Next Steps, in every style of the scaffold: colours a query as SQL, by the editor's
  * tokenizer in the theme's colours, runs it in the duckdb> terminal, where Pollis's databases are attached by their
- * names, or opens it in an untitled SQL file. Messages without `language: 'sql'` are left to the page's handler.
+ * names, after the panel's queries before it that have not run there, or opens it in an untitled SQL file. Messages without `language: 'sql'` are left to the page's handler.
  */
 export function createSqlStepsWiring(
 	webview: { postMessage(message: unknown): void; readonly onMessage: Event<{ readonly message: SqlStepMessage }> },
@@ -2085,27 +2269,17 @@ export function createSqlStepsWiring(
 				webview.postMessage({ command: 'colorizedCode', html: colorized.html, css: colorized.css, target: msg.target ?? '' });
 			}
 		} else if (msg.command === 'runCode' && msg.target === 'duckdbRepl') {
-			// Followed in any terminal until the one it goes to is known, since a short query can end before
-			const sql = runnableSql(msg.code);
-			const batch = sql ? recordReplRuns('duckdb', [msg.code], sql) : undefined;
-			if (batch) {
-				batch.text = batch.expected;
+			const first = msg.before?.length ? await queriesNotRun(msg.before, commandService) : [];
+			if (first.length) {
+				webview.postMessage({ command: 'stepsFirst', target: msg.target, box: msg.box, from: first[0].step, to: first[first.length - 1].step });
 			}
-			const terminal = await commandService.executeCommand<number>(RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, msg.code);
-			if (batch && typeof terminal === 'number') {
-				batch.terminal = terminal;
-				const run = duckdbRuns.get(trimmedCode(msg.code));
-				if (run?.batch === batch.id) {
-					run.terminal = terminal;
-				}
-				if (pendingBatches.includes(batch) && !(await commandService.executeCommand<IReplTerminal>(REPL_TERMINAL_COMMAND_ID, terminal))?.reports) {
-					finishBatch(batch, 'untracked');
-				}
-			} else if (batch) {
-				finishBatch(batch, 'unknown');
+			for (const query of [...first, msg]) {
+				await runQuery(query.code, commandService);
 			}
 		} else if (msg.command === 'runCode' && msg.target === 'newFile') {
-			await editorService.openEditor({ resource: undefined, contents: msg.code, languageId: 'sql' });
+			// Each query ended, so that the file runs as the queries do one by one
+			const contents = msg.before?.length ? [...msg.before, msg].map(query => runnableSql(query.code) ?? query.code).join('\n\n') : msg.code;
+			await editorService.openEditor({ resource: undefined, contents, languageId: 'sql' });
 		}
 	}));
 }

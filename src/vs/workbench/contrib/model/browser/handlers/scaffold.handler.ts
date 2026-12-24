@@ -17,7 +17,7 @@ import { INotificationService, Severity } from '../../../../../platform/notifica
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
-import { panelCitedKeys, panelSteps } from '../common/tomlPanelData.js';
+import { hasJuliaCode, panelCitedKeys, panelSteps } from '../common/tomlPanelData.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { IWebviewService } from '../../../webview/browser/webview.js';
@@ -29,9 +29,11 @@ import { tokenizeToString } from '../../../../../editor/common/languages/textToH
 import { TokenizationRegistry } from '../../../../../editor/common/languages.js';
 import { generateTokensCSSForColorMap } from '../../../../../editor/common/languages/supports/tokenization.js';
 import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
-import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook, openCellsInJuliaNotebook } from './model.handler.js';
+import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook, openCellsInJuliaNotebook, openCellsInTheirNotebook } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { createJuliaEnvironmentWiring, IPanelEnvironments } from './juliaEnvironments.js';
+import { IChosenInputsMessage, keepChosenInputs } from './chosenInputs.js';
+import { createLiveResultsWiring, LiveMessage } from './liveResults.js';
 import { createFloatBarWiring } from './floatBar.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { ADD_ALERT_COMMAND_ID } from '../../../monitor/browser/alertsPage.js';
@@ -47,7 +49,7 @@ import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, PollisCabinetFolder, 
 import { juliaString } from '../../../databases/common/databaseDrivers.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
-import { ITimeArrowShownStep, timeArrowNotebookCells } from './timeArrowNotebook.js';
+import { ITimeArrowShownStep, paneSteps, timeArrowNotebookCells } from './timeArrowNotebook.js';
 import { ITimeArrowShownAction, MAKE_PANEL_SLIDES_COMMAND_ID, timeArrowSlidesDeck } from './timeArrowSlides.js';
 import { CLASSICAL_NOTEBOOK_FORMAT, classicalNotebookCells, classicalPanelNotebookCells, IClassicalNotebookMetadata, IClassicalShownAction, IClassicalShownTab, readNotebookTutorials } from './classicalNotebook.js';
 import { IMinimalShownRow, minimalNotebookCells } from './minimalNotebook.js';
@@ -99,9 +101,9 @@ type ScaffoldWebviewMessage =
 	| { command: 'openSeeAlso'; target: string }
 	| { command: 'openActionCommand'; target: string }
 	| { command: 'openDataset'; id: string }
-	| { command: 'runCode'; target: 'newFile' | 'juliaRepl' | 'notebook' | 'pluto' | 'duckdbRepl'; code: string; setup?: string; language?: 'sql'; before?: IStepsRunMessage['before']; stepCode?: boolean; name?: string; box?: string }
-	| { command: 'colorize'; code: string; target?: string; language?: 'sql' }
-	| { command: 'typesetMath'; formulas?: { tex?: unknown; display?: unknown }[] }
+	| { command: 'runCode'; target: 'newFile' | 'juliaRepl' | 'notebook' | 'pluto' | 'duckdbRepl'; code: string; setup?: string; language?: string; before?: IStepsRunMessage['before']; stepCode?: boolean; name?: string; box?: string; scattered?: boolean }
+	| { command: 'colorize'; code: string; target?: string; language?: string }
+	| { command: 'typesetMath'; formulas?: { tex?: unknown; display?: unknown; marks?: unknown }[] }
 	| { command: 'installPackages' }
 	| { command: 'addAlert'; symbol: string; kind: 'quote' | 'filings' | 'fred' | 'ecb' | 'imf' | 'worldBank' }
 	| { command: 'chooseModelFile'; input: string; kind: 'chat' | 'embedding'; value: string }
@@ -113,6 +115,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'voiceWriteIn'; value: string }
 	| { command: 'codeWrap'; value: boolean }
 	| { command: 'rememberInput'; input: string; value: string }
+	| IChosenInputsMessage
 	| { command: 'connectionInputs'; values?: unknown }
 	| { command: 'clearTimings'; time: number }
 	| { command: 'saveTimings'; times: unknown; run: string }
@@ -122,6 +125,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'openAsSlides'; steps: ITimeArrowShownStep[]; actions?: ITimeArrowShownAction[] }
 	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string>; tabs?: { model?: string; code?: string; values?: Record<string, string>; actions?: IClassicalShownAction[] }[]; decisionHeaders?: string[]; decisionIntro?: string; decisionFootnote?: string; meta?: { defaultModel?: string; decisionFirstColumn?: string } }
 	| { command: 'openMinimalAsNotebook'; rows?: IMinimalShownRow[]; actions?: IClassicalShownAction[]; values?: Record<string, string> }
+	| LiveMessage
 	| StepFilesMessage;
 
 /** The Next Steps a page sends for its notebook, those well formed. */
@@ -243,21 +247,21 @@ export function registerScaffoldWebviewHandlers(
 	environments: IPanelEnvironments,
 ): DisposableStore {
 	const disposables = new DisposableStore();
-	const lastCode: { [target: string]: string } = {};
-	const postColorized = async (code: string, target: string): Promise<void> => {
-		lastCode[target] = code;
-		const html = await tokenizeToString(languageService, code, 'julia');
+	const lastCode: { [target: string]: { readonly code: string; readonly language: string } } = {};
+	const postColorized = async (code: string, target: string, language = 'julia'): Promise<void> => {
+		lastCode[target] = { code, language };
+		const html = await tokenizeToString(languageService, code, language);
 		const colorMap = TokenizationRegistry.getColorMap();
 		const css = colorMap ? generateTokensCSSForColorMap(colorMap) : '';
 		webviewInput.webview.postMessage({ command: 'colorizedCode', html, css, target });
 	};
 	disposables.add(themeService.onDidColorThemeChange(() => {
-		for (const t of Object.keys(lastCode)) { void postColorized(lastCode[t], t); }
+		for (const t of Object.keys(lastCode)) { void postColorized(lastCode[t].code, t, lastCode[t].language); }
 	}));
 	// The Julia environment the panel's code runs in, chosen on the Julia Environment line, whose packages Powered by checks
 	const juliaEnvironment = createJuliaEnvironmentWiring(webviewInput.webview, disposables, panelId, panelTitle, environments, storageService, commandService, () => void pkgStatus.postStatus());
 	createFloatBarWiring(webviewInput.webview, disposables, storageService, commandService, juliaEnvironment.request);
-	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages, data.requires ?? [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
+	const pkgStatus = createPackageStatusWiring(webviewInput.webview, disposables, data.packages.filter(pkg => !pkg.program), data.requires ?? [], fileService, pathService, commandService, workspaceContextService, juliaEnvironment.request);
 	createExampleCodeWiring(webviewInput.webview, disposables, panelId, fileService, pathService, notificationService);
 	createReplRunsWiring(webviewInput.webview, disposables, commandService);
 	createCustomCopyWiring(webviewInput.webview, disposables, data.wikis, data.notebooks, fileService, pathService, editorService, commandService, notificationService);
@@ -292,6 +296,14 @@ export function registerScaffoldWebviewHandlers(
 	const connectionInputs = createConnectionInputsWiring(webviewInput.webview, disposables, data, databaseConnectionsService, commandService);
 	const stepFiles = createStepFilesWiring(webviewInput.webview, disposables, data, fileService, pathService, workspaceContextService, configurationService, fileDialogService, requestService, commandService);
 
+	// Live, on the code boxes of a Wild or Time Arrow panel: their code run in the REPL's session, its results on the page
+	const liveResults = createLiveResultsWiring(webviewInput.webview, disposables, {
+		panelId,
+		environment: () => juliaEnvironment.request(),
+		credentials: async () => apiKey ? apiKey.replPrefix('juliaRepl') : '',
+		packages: runs => pkgStatus.withPackageCheck('', 'juliaRepl', runs),
+	}, storageService, commandService);
+
 	setTimeout(() => {
 		postLearnMoreData(webviewInput.webview, data);
 		if (initialModel) {
@@ -313,7 +325,10 @@ export function registerScaffoldWebviewHandlers(
 		webviewInput.webview.postMessage({ command: 'codeWrap', value: storageService.getBoolean(CODE_WRAP_KEY, StorageScope.PROFILE, false) });
 		// Every panel of the scaffold can be saved, as a folder: the icon of Save Panel As... on the bar on the right edge
 		webviewInput.webview.postMessage({ command: 'floatBarSavable' });
-		juliaEnvironment.post();
+		liveResults.postBoxes();
+		if (hasJuliaCode(data)) {
+			juliaEnvironment.post();
+		}
 		void pkgStatus.postStatus();
 		void apiKey?.postStatus();
 		void postPollisCabinet();
@@ -359,13 +374,22 @@ export function registerScaffoldWebviewHandlers(
 				await openWikiByFile(msg.target, data.wikis, openerService, editorService, commandService);
 				break;
 			case 'runCode': {
-				// A query of the action group sql: createSqlStepsWiring runs it
-				if (msg.language === 'sql') {
+				// Code in another language than Julia: a query runs in the DuckDB REPL (createSqlStepsWiring); any other opens, after
+				// the code before it, in a file or a notebook of its language
+				if (msg.language) {
+					const { language } = msg;
+					const codes = [...msg.before ?? [], msg].map(piece => piece.code);
+					if (msg.target === 'notebook') {
+						await openCellsInTheirNotebook(codes.map(source => ({ kind: 'code' as const, source, language })), notebookEditorModelResolverService, editorService, notebookKernelService);
+					} else if (msg.target === 'newFile' && language !== 'sql') {
+						const file: IUntitledTextResourceEditorInput = { resource: undefined, contents: codes.join('\n\n'), languageId: language };
+						await editorService.openEditor(file);
+					}
 					break;
 				}
 				// A step of a Time Arrow panel goes after the steps before it; a Next Step of a Classical one after its Code Example
 				const ordered = msg.before
-					? await withStepsFirst({ code: msg.code, target: msg.target, before: msg.before, stepCode: msg.stepCode, name: msg.name ?? '', box: msg.box ?? '' }, panelId, webviewInput.webview, commandService, { fileService, pathService })
+					? await withStepsFirst({ code: msg.code, target: msg.target, before: msg.before, stepCode: msg.stepCode, name: msg.name ?? '', box: msg.box ?? '', scattered: msg.scattered === true }, panelId, webviewInput.webview, commandService, { fileService, pathService })
 					: await withExampleFirst(msg, webviewInput.webview, commandService);
 				// Steps sent together are read by the REPL from a file (Pollis.run_first): whether they load packages is in their code
 				const runs = msg.before && ordered.startsWith('Pollis.run_first(') ? [...msg.before.map(before => before.code), msg.code].join('\n') : ordered;
@@ -391,11 +415,12 @@ export function registerScaffoldWebviewHandlers(
 			case 'openAsNotebook': {
 				// Open as Notebook of a Time Arrow panel: the steps the page shows, each with its code as its box shows it
 				const shown = (Array.isArray(msg.steps) ? msg.steps : []).filter(step => typeof step?.pane === 'string' && (step.code === null || typeof step.code === 'string'));
-				const allCode = shown.map(step => step.code ?? '').join('\n');
+				const panes = paneSteps(data.steps ?? []);
+				const allCode = shown.map(step => panes.get(step.pane)?.step.language ? '' : step.code ?? '').join('\n');
 				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', allCode);
 				// The inputs' values, as the page has them
 				const values = new Map(Object.entries(typeof msg.values === 'object' && msg.values !== null ? msg.values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
-				await openCellsInJuliaNotebook(timeArrowNotebookCells(panelTitle, data, shown, packageCheck, values), notebookEditorModelResolverService, editorService, notebookKernelService);
+				await openCellsInTheirNotebook(timeArrowNotebookCells(panelTitle, data, shown, packageCheck, values), notebookEditorModelResolverService, editorService, notebookKernelService);
 				break;
 			}
 			case 'openAsSlides': {
@@ -462,10 +487,15 @@ export function registerScaffoldWebviewHandlers(
 				await openCellsInJuliaNotebook(minimalNotebookCells(panelTitle, data, rows, actions, packageCheck, inputValues(msg.values)), notebookEditorModelResolverService, editorService, notebookKernelService);
 				break;
 			}
+			case 'runLive':
+			case 'stopLive':
+			case 'live':
+				await liveResults.handle(msg);
+				break;
 			case 'typesetMath': {
 				// The formulas of a Wild panel's text, typeset by Tectonic in the Julia extension (math/): at once those typeset
 				// before, then the others once typeset; one that cannot be stays as its source
-				const formulas = (Array.isArray(msg.formulas) ? msg.formulas : []).map(formula => ({ tex: typeof formula?.tex === 'string' ? formula.tex : '', display: formula?.display === true }));
+				const formulas = (Array.isArray(msg.formulas) ? msg.formulas : []).map(formula => ({ tex: typeof formula?.tex === 'string' ? formula.tex : '', display: formula?.display === true, marks: formula?.marks === true }));
 				const post = (svgs: unknown) => {
 					const results = (Array.isArray(svgs) ? svgs : []).flatMap((svg, id) => typeof svg === 'string' ? [{ id, svg }] : []);
 					if (results.length) {
@@ -488,7 +518,7 @@ export function registerScaffoldWebviewHandlers(
 					// A query, which createSqlStepsWiring colours: a change of theme must not colour the box again as Julia
 					delete lastCode[msg.target || ''];
 				} else if (msg.code) {
-					await postColorized(msg.code, msg.target || '');
+					await postColorized(msg.code, msg.target || '', msg.language);
 				}
 				break;
 			case 'openUrl':
@@ -567,6 +597,9 @@ export function registerScaffoldWebviewHandlers(
 				break;
 			case 'codeWrap':
 				storageService.store(CODE_WRAP_KEY, msg.value === true, StorageScope.PROFILE, StorageTarget.USER);
+				break;
+			case 'chosenInputs':
+				keepChosenInputs(webviewInput, msg);
 				break;
 			case 'rememberInput':
 				if (typeof msg.input === 'string' && typeof msg.value === 'string') {

@@ -32,6 +32,7 @@ import { ILifecycleService } from '../../../../services/lifecycle/common/lifecyc
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { IDatabaseConnectionsService } from '../../../databases/common/databaseConnections.js';
+import { pollisResourceRoots } from '../handlers/liveResults.js';
 import { registerScaffoldWebviewHandlers } from '../handlers/scaffold.handler.js';
 import { registerSavedCatalogueHandlers, savedCatalogueOpeningHtml } from '../handlers/savedCatalogue.handler.js';
 import { IApiKeyProvider } from '../handlers/model.handler.js';
@@ -117,7 +118,7 @@ export function markScaffoldPanelSaved(storageService: IStorageService, input: W
 	const saved: IScaffoldPanel = { ...panel, file, toml, unsaved: false };
 	openPanels.set(input, saved);
 	input.setWebviewTitle(tabTitle(saved));
-	recordRevivable(storageService, saved);
+	recordRevivable(storageService, input.viewType, saved);
 }
 
 /**
@@ -131,7 +132,7 @@ export interface IRevivablePanel {
 	readonly file?: string;
 }
 
-/** The workspace's record of the panels to make again after a reload, by view type. */
+/** The workspace's record of the panels to make again after a reload, by the view type of their tabs (tabViewType). */
 const REVIVABLE_PANELS_KEY = 'pollis.scaffold.revivablePanels';
 
 function revivablePanels(storageService: IStorageService): Record<string, IRevivablePanel> {
@@ -156,21 +157,38 @@ function isRevivable(panel: IScaffoldPanel): boolean {
 	return panel.file !== undefined || (panel.unsaved === true && panel.toml !== undefined);
 }
 
-/** Records how to make `panel` again after a reload, when it is not built into Pollis. */
-function recordRevivable(storageService: IStorageService, panel: IScaffoldPanel): void {
+/**
+ * The view type of a new tab for `panel`: the panel's, or, for one not built into Pollis when an open tab has that one,
+ * as the panels of one notebook in two templates do, the same with a number after it. So each open tab has its own
+ * record of the panel to make again after a reload.
+ */
+function tabViewType(editorService: IEditorService, panel: IScaffoldPanel): string {
+	if (!isRevivable(panel)) {
+		return panel.viewType;
+	}
+	const taken = new Set(editorService.editors.flatMap(editor => editor instanceof WebviewInput ? [editor.viewType] : []));
+	let viewType = panel.viewType;
+	for (let n = 2; taken.has(viewType); n++) {
+		viewType = `${panel.viewType}-${n}`;
+	}
+	return viewType;
+}
+
+/** Records how to make `panel`, in the tab of `viewType`, again after a reload, when it is not built into Pollis. */
+function recordRevivable(storageService: IStorageService, viewType: string, panel: IScaffoldPanel): void {
 	if (!isRevivable(panel)) {
 		return;
 	}
 	const panels = revivablePanels(storageService);
-	panels[panel.viewType] = panel.file
+	panels[viewType] = panel.file
 		? { name: panel.id, file: panel.file.toString() }
 		: { name: panel.id, toml: panel.toml };
 	storeRevivablePanels(storageService, panels);
 }
 
-/** Forgets how to make again the panel of `viewType`, closed by the user, unless another open tab shows it. */
+/** Forgets how to make again the panel in the tab of `viewType`, closed by the user, unless another open tab has it. */
 export function forgetRevivable(storageService: IStorageService, viewType: string): void {
-	if ([...openPanels.values()].some(panel => panel.viewType === viewType && isRevivable(panel))) {
+	if ([...openPanels].some(([input, panel]) => input.viewType === viewType && isRevivable(panel))) {
 		return;
 	}
 	const panels = revivablePanels(storageService);
@@ -180,7 +198,7 @@ export function forgetRevivable(storageService: IStorageService, viewType: strin
 	}
 }
 
-/** How to make again, after a reload, the panel of `viewType`, when the workspace recorded it. */
+/** How to make again, after a reload, the panel in the tab of `viewType`, when the workspace recorded it. */
 export function revivablePanelOf(storageService: IStorageService, viewType: string): IRevivablePanel | undefined {
 	return revivablePanels(storageService)[viewType];
 }
@@ -214,7 +232,7 @@ export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffold
 			contentOptions: { allowScripts: true, localResourceRoots: [] },
 			extension: undefined,
 		},
-		panel.viewType,
+		tabViewType(accessor.get(IEditorService), panel),
 		tabTitle(panel),
 		undefined,
 		{ group: undefined, preserveFocus: false }
@@ -235,17 +253,21 @@ export function attachScaffoldPanel(accessor: ServicesAccessor, webviewInput: We
 	if (panel.data.catalogue && panel.file) {
 		webviewInput.webview.contentOptions = { ...webviewInput.webview.contentOptions, localResourceRoots: [dirname(panel.file)] };
 	}
+	// The files of Pollis its page loads: the fonts of its skin, the scripts of its live charts
+	const roots = pollisResourceRoots(panel.data);
+	if (roots.length) {
+		webviewInput.webview.contentOptions = { ...webviewInput.webview.contentOptions, localResourceRoots: roots };
+	}
 	webviewInput.webview.setHtml(panel.data.catalogue ? savedCatalogueOpeningHtml(panel, storageService) : panel.html());
 	lastOpened.set(panel.id, webviewInput);
 	openPanels.set(webviewInput, panel);
-	recordRevivable(storageService, panel);
+	recordRevivable(storageService, webviewInput.viewType, panel);
 	openPanelsChanged.fire();
 	webviewInput.webview.onDidDispose(() => {
-		const shown = openPanels.get(webviewInput) ?? panel;
 		openPanels.delete(webviewInput);
 		// Closed by the user, not by the window closing or reloading, which keeps it to make again
 		if (!lifecycleService.willShutdown) {
-			forgetRevivable(storageService, shown.viewType);
+			forgetRevivable(storageService, webviewInput.viewType);
 		}
 		openPanelsChanged.fire();
 		if (lastOpened.get(panel.id) === webviewInput) {

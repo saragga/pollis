@@ -10,15 +10,17 @@ import { INotebookService } from '../../notebook/common/notebookService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { NotebookTextModel } from '../../notebook/common/model/notebookTextModel.js';
 import { CellKind, CellEditType, ICellEditOperation } from '../../notebook/common/notebookCommon.js';
-import { autoSelectJuliaKernel } from './handlers/model.handler.js';
+import { autoSelectJuliaKernel, isInAnotherLanguage } from './handlers/model.handler.js';
 import { IModelService } from '../../../../editor/common/services/model.js';
 import { ILanguageService } from '../../../../editor/common/languages/language.js';
 
 /**
  * Makes Julia the default kernel for Jupyter notebooks in Pollis: whenever a notebook opens
  * with no kernel already selected, auto-select the Julia kernel (same helper used by the
- * webview "Notebook" action). An explicit prior selection is left untouched. The code cells of an untitled notebook
- * become Julia with a kernel that runs Julia, but those in SQL, which such a kernel runs too; with any other kernel, as
+ * webview "Notebook" action), but for a notebook whose metadata names another language, as Python, which Julia cannot
+ * run. An explicit prior selection is left untouched. The code cells of an untitled notebook
+ * become Julia with a kernel that runs Julia, but those in SQL, which such a kernel runs too, and those of a panel's code
+ * in another language, which their metadata names (`pollis.language`); with any other kernel, as
  * DuckDB SQL (Pollis), they stay as they are.
  */
 class JuliaDefaultNotebookKernel extends Disposable implements IWorkbenchContribution {
@@ -40,7 +42,7 @@ class JuliaDefaultNotebookKernel extends Disposable implements IWorkbenchContrib
 			const juliaLanguageSelection = languageService.createById('julia');
 			const edits: ICellEditOperation[] = [];
 			notebook.cells.forEach((cell, index) => {
-				if (cell.cellKind === CellKind.Code && cell.language !== 'julia' && cell.language !== 'sql') {
+				if (cell.cellKind === CellKind.Code && cell.language !== 'julia' && cell.language !== 'sql' && !(cell.metadata.metadata as { readonly pollis?: { readonly language?: unknown } } | undefined)?.pollis?.language) {
 					edits.push({ editType: CellEditType.CellLanguage, index, language: 'julia' });
 					// Also update the open text model so the editor reflects the change immediately.
 					const textModel = modelService.getModel(cell.uri);
@@ -59,7 +61,9 @@ class JuliaDefaultNotebookKernel extends Disposable implements IWorkbenchContrib
 				setCellsToJulia(notebook);
 				return;
 			}
-			autoSelectJuliaKernel(notebook, notebookKernelService);
+			if (!isInAnotherLanguage(notebook)) {
+				autoSelectJuliaKernel(notebook, notebookKernelService);
+			}
 		};
 
 		// After kernel selection, switch untitled notebook cells to Julia.

@@ -1,27 +1,29 @@
 # Copyright (c) 2026 Antonio Saragga Seabra
 # Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
 #
-# Writes the Historical Scripts of LaTeX Tools' Symbols view from the LaTeX packages that typeset them, as TeX Live
-# has them: hieroglf, linearb, cypriot, greek4cbc and greek6cbc (the archaic bundle) and linearA.
+# Writes the Historical Scripts of LaTeX Tools' Symbols view from the LaTeX packages that typeset them, as the
+# bundle of Tectonic has them: hieroglf, linearb, cypriot, greek4cbc, greek6cbc and linearA.
 #
 #   - src/historicalScripts.ts: each package's commands, read from its .sty file, with the slot of its font each
 #     gives, and its reading: the transliteration the package itself defines (linearb, cypriot), the Gardiner code
 #     and description of the hieroglf documentation's tables, the letter's name (greek4cbc, greek6cbc), the sign's
 #     number (linearA).
 #   - media/fonts/NAME.woff2: each package's Type 1 font, its glyph at each slot moved to U+E000 + slot, so that the
-#     view draws the glyph LaTeX prints. The fonts are those of TeX Live, under the LaTeX Project Public License.
+#     view draws the glyph LaTeX prints. The fonts are under the LaTeX Project Public License.
 #
 # Run with FontForge, from the folder of the extension:
 #
-#   fontforge -lang=py -script scripts/historical_scripts.py ARCHAIC LINEARA HIEROGLF
+#   fontforge -lang=py -script scripts/historical_scripts.py TECTONIC HIEROGLF
 #
-# ARCHAIC and LINEARA are TeX Live's archaic and lineara packages unpacked (archaic.tar.xz and lineara.tar.xz of
-# systems/texlive/tlnet/archive on CTAN); HIEROGLF is the text of the hieroglf documentation
-# (doc/fonts/archaic/hieroglf.pdf of archaic.doc.tar.xz), as `pdftotext -layout` writes it.
+# TECTONIC is the program of Tectonic that Pollis typesets with (PollisTeX.tectonic() gives its path), which gives the
+# packages' files; HIEROGLF is the text of the hieroglf documentation (fonts/archaic/hieroglf/hieroglf.pdf on CTAN), as
+# `pdftotext -layout` writes it.
 
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 import fontforge
 
@@ -120,18 +122,24 @@ def ts_string(text):
 
 
 def main():
-	archaic, lineara, hieroglf_text = sys.argv[1:4]
+	tectonic, hieroglf_text = sys.argv[1:3]
 	here = os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[0])))
 	fonts_dir = os.path.join(here, 'media', 'fonts')
 	os.makedirs(fonts_dir, exist_ok=True)
 
-	def sty(folder, package, name):
-		with open(os.path.join(folder, 'tex', 'latex', package, name + '.sty'), encoding='latin-1') as f:
-			return f.read()
+	def bundled(name):
+		"""The file `name` of Tectonic's bundle."""
+		return subprocess.run([tectonic, '-X', 'bundle', 'cat', name], check=True, stdout=subprocess.PIPE).stdout
 
-	def font(folder, package, name):
-		pfb = os.path.join(folder, 'fonts', 'type1', 'public', package, name + '.pfb')
-		return convert(pfb, os.path.join(fonts_dir, name + '.woff2'))
+	def sty(name):
+		return bundled(name + '.sty').decode('latin-1')
+
+	def font(name):
+		with tempfile.TemporaryDirectory() as folder:
+			pfb = os.path.join(folder, name + '.pfb')
+			with open(pfb, 'wb') as f:
+				f.write(bundled(name + '.pfb'))
+			return convert(pfb, os.path.join(fonts_dir, name + '.woff2'))
 
 	sections = []
 
@@ -143,8 +151,8 @@ def main():
 		sections.append((id_, font_name, kept))
 
 	# Egyptian hieroglyphs: hieroglf
-	text = sty(archaic, 'archaic', 'hieroglf')
-	glyphs = font(archaic, 'archaic', 'pmhg')
+	text = sty('hieroglf')
+	glyphs = font('pmhg')
 	with open(hieroglf_text, encoding='utf-8') as f:
 		table = hieroglf_table(f.read())
 	defs = chardefs(text)
@@ -163,9 +171,9 @@ def main():
 	section('hieroglf.numbers', 'pmhg', glyphs, [(slot, '\\' + name, numbers[name]) for name, slot, _ in defs if name in numbers])
 
 	# Linear A: linearA, whose commands select the font themselves
-	text = sty(lineara, 'lineara', 'linearA')
-	first = font(lineara, 'lineara', 'LinearA')
-	second = font(lineara, 'lineara', 'LinearACmplxSigns')
+	text = sty('linearA')
+	first = font('LinearA')
+	second = font('LinearACmplxSigns')
 	signs = {'LinearAI': [], 'LinearAII': []}
 	for m in re.finditer(r'\\def\\(?P<name>LinearA[IVXLCDM]+)\{\{\\(?P<family>LinearAII?)family\\char' + CODE + r'\}\\xspace\}', text):
 		number = roman(m.group('name')[len('LinearA'):])
@@ -174,8 +182,8 @@ def main():
 	section('lineara.complex', 'LinearACmplxSigns', second, signs['LinearAII'])
 
 	# Linear B: linearb
-	text = sty(archaic, 'archaic', 'linearb')
-	glyphs = font(archaic, 'archaic', 'linb10')
+	text = sty('linearb')
+	glyphs = font('linb10')
 	readings = transliterations(text, 'B')
 	defs = [(slot, '\\' + name, readings.get(name, '')) for name, slot, _ in chardefs(text)]
 	section('linearb.syllables', 'linb10', glyphs, [d for d in defs if re.match(r'^\\B[a-z]', d[1])])
@@ -184,15 +192,15 @@ def main():
 	section('linearb.undeciphered', 'linb10', glyphs, [d for d in defs if d[1].startswith('\\BU')])
 
 	# Cypriot: cypriot
-	text = sty(archaic, 'archaic', 'cypriot')
-	glyphs = font(archaic, 'archaic', 'cypr10')
+	text = sty('cypriot')
+	glyphs = font('cypr10')
 	readings = transliterations(text, 'C')
 	section('cypriot.syllables', 'cypr10', glyphs, [(slot, '\\' + name, readings.get(name, name[1:])) for name, slot, _ in chardefs(text)])
 
 	# Archaic Greek: greek4cbc and greek6cbc, each letter in a smooth form (\Aalpha) and a rough one (\ARalpha)
 	for package, font_name in (('greek4cbc', 'givbc10'), ('greek6cbc', 'gvibc10')):
-		text = sty(archaic, 'archaic', package)
-		glyphs = font(archaic, 'archaic', font_name)
+		text = sty(package)
+		glyphs = font(font_name)
 		defs = chardefs(text)
 		section(f'{package}.smooth', font_name, glyphs, [(slot, '\\' + name, name[1:]) for name, slot, _ in defs if re.match(r'^A[a-z]', name)])
 		section(f'{package}.rough', font_name, glyphs, [(slot, '\\' + name, name[2:]) for name, slot, _ in defs if name.startswith('AR')])

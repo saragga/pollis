@@ -347,6 +347,9 @@ async function main(): Promise<void> {
 		},
 	});
 	rl.on('history', history => writeHistory(history));
+	/** The lines entered and not yet taken by the loop below, as when several queries are sent at once. */
+	const entered: string[] = [];
+	rl.on('line', line => entered.push(line));
 
 	/**
 	 * The prompt of a new command, between the marks of its start and end, written apart from the prompt itself so
@@ -358,9 +361,15 @@ async function main(): Promise<void> {
 		rl.setPrompt(PROMPT);
 		rl.prompt();
 		process.stdout.write(shellIntegration('B'));
+		// A line entered before its prompt was there was shown above it: shown again after it, so that its result is on lines of its own
+		if (entered.length) {
+			process.stdout.write(`${entered[0]}\n`);
+		}
 	};
+	/** What tells the terminal that a command line is the shell's own report (openDuckDBTerminal). */
+	const nonce = process.env.VSCODE_NONCE;
 	/** The command `commandLine` begins to run: its line, then the mark of its output. */
-	const started = (commandLine: string) => process.stdout.write(shellIntegration(`E;${escapedCommandLine(commandLine)}`) + shellIntegration('C'));
+	const started = (commandLine: string) => process.stdout.write(shellIntegration(`E;${escapedCommandLine(commandLine)}${nonce ? `;${nonce}` : ''}`) + shellIntegration('C'));
 	/** The command has ended: succeeded or failed, or with no status for an empty line or one dropped. */
 	const finished = (end?: CommandEnd) => process.stdout.write(shellIntegration(end ? `D;${end === 'failed' ? 1 : 0}` : 'D'));
 
@@ -411,6 +420,7 @@ async function main(): Promise<void> {
 	process.stdout.write(shellIntegration('P;HasRichCommandDetection=True'));
 	prompt();
 	for await (const line of rl) {
+		entered.shift();
 		working = true;
 		if (helpMode) {
 			started(`?${line.trim()}`);
@@ -427,8 +437,13 @@ async function main(): Promise<void> {
 			buffer += (buffer ? '\n' : '') + line;
 			if (!complete(buffer)) {
 				working = false;
-				rl.setPrompt(CONTINUATION);
-				rl.prompt();
+				if (entered.length) {
+					// The next line is there already, and is shown as the first was
+					process.stdout.write(`${entered[0]}\n`);
+				} else {
+					rl.setPrompt(CONTINUATION);
+					rl.prompt();
+				}
 				continue;
 			}
 			const sql = buffer;

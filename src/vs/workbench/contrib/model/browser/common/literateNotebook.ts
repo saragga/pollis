@@ -3,6 +3,7 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { foldOut } from './foldOuts.js';
 import { IJupyterCell, IJupyterNotebook } from './notebookPanel.js';
 
 /**
@@ -34,11 +35,14 @@ export function literateNotebook(text: string, name: string): IJupyterNotebook {
 	for (const [pattern, replacement] of replacements) {
 		content = content.replace(pattern, replacement);
 	}
-	// Documenter's admonitions, `# !!! note "Title"` and the lines indented under it, as quotes
-	content = content.replace(/^# !!! \w+(?: ".+")?(?:\n#     .*)+/gm, admonition => {
+	// Documenter's admonitions, `# !!! note "Title"` and the lines indented under it, as quotes, `details` as a fold-out box
+	content = content.replace(/^# !!! \w+(?: ".+")?(?:\n#(?:     .*|[ \t]*(?=\n#     )))+/gm, admonition => {
 		const head = /^# !!! (?<type>\w+)(?: "(?<title>.+)")?/.exec(admonition)?.groups;
 		const heading = head?.title ?? `${head?.type.charAt(0).toUpperCase() ?? ''}${head?.type.slice(1) ?? ''}`;
-		return `# > **${heading}**\n# >${admonition.slice(admonition.indexOf('\n')).replace(/\n#     /g, '\n# > ')}`;
+		if (head?.type === 'details') {
+			return foldOut(heading, admonition.slice(admonition.indexOf('\n') + 1).replace(/^# {5}|^#[ \t]*$/gm, '')).split('\n').map(line => `# ${line}`.trimEnd()).join('\n');
+		}
+		return `# > **${heading}**\n# >${admonition.slice(admonition.indexOf('\n')).replace(/\n#     /g, '\n# > ').replace(/\n#[ \t]*(?=\n)/g, '\n# >')}`;
 	});
 
 	// The chunks of Markdown and code, as Literate's parser makes them

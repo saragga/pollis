@@ -56,6 +56,11 @@ export function connectionInputJs(): string {
 	return `
 		var CONNECTION_TEXT = ${text};
 		var connectionBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-connection-input]'));
+		// The values the panel opens with wait for the choices of their inputs
+		connectionBoxes.forEach(function(box) {
+			var id = box.dataset.connectionInput;
+			if (openingInputs[id]) { waitingChoices[id] = String(openingInputs[id]); }
+		});
 		// What is chosen in each input, for the handler to send the choices of the inputs that read it
 		function postConnectionInputs() {
 			if (!connectionBoxes.length) { return; }
@@ -73,6 +78,8 @@ export function connectionInputJs(): string {
 		function fillConnectionInput(box, choice) {
 			var id = box.dataset.connectionInput;
 			var before = inputRaw(id);
+			var waiting = waitingChoices[id];
+			if ((choice.options || []).length) { delete waitingChoices[id]; }
 			var status = document.querySelector('[data-connection-status="' + id + '"]');
 			if (status) {
 				status.textContent = choice.status || (box.dataset.connectionKind === 'columns' && (choice.options || []).length ? CONNECTION_TEXT.all : '');
@@ -81,6 +88,8 @@ export function connectionInputJs(): string {
 			if (box.dataset.connectionKind === 'columns') {
 				var ticked = {};
 				Array.prototype.forEach.call(box.querySelectorAll('input:checked'), function(tick) { ticked[tick.value] = true; });
+				// The names a value lists, a quoted one with its quotes
+				((waiting || '').match(/"(?:[^"]|"")*"|[^,\\s]+/g) || []).forEach(function(name) { ticked[name] = true; });
 				box.textContent = '';
 				(choice.options || []).forEach(function(option) {
 					var label = document.createElement('label');
@@ -88,7 +97,7 @@ export function connectionInputJs(): string {
 					var tick = document.createElement('input');
 					tick.type = 'checkbox';
 					tick.value = option.value;
-					tick.checked = !!ticked[option.value];
+					tick.checked = !!ticked[option.value] || (!!waiting && !!ticked[sqlColumnName(option.value)]);
 					var type = document.createElement('span');
 					type.className = 'column-type';
 					type.textContent = option.detail || '';
@@ -97,7 +106,7 @@ export function connectionInputJs(): string {
 				});
 				columnsValue(box);
 			} else {
-				var current = box.value;
+				var current = box.value || waiting;
 				box.textContent = '';
 				var placeholder = document.createElement('option');
 				placeholder.value = '';

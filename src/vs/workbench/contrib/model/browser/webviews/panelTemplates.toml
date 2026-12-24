@@ -1,6 +1,6 @@
 # Panel Templates Webview Configuration
 # A page of Compose in the Catalogue style of the scaffold, not a panel: only its Learn More.
-# Its templates are those of common/panelTemplates.ts, and its page compose/browser/panelTemplatesPage.ts.
+# Its templates are those of common/panelTemplates.ts and the user's own (common/ownTemplates.ts), and its page compose/browser/panelTemplatesPage.ts.
 # `pageCommand` is the command that opens it. The build script generates:
 # - src/vs/workbench/contrib/model/browser/webviews/panelTemplates.data.ts
 # Run: npm run gulp compile-toml
@@ -14,10 +14,16 @@ pageCommand = "pollis.panels.templates"
 name = "Overview"
 file = "panelTemplates/overview.md"
 bundled = true
-description = "What a panel template is, how to make a panel of a notebook in one, which notebooks can be made into panels, and how to keep the panel"
+description = "What a panel template is, how to make a panel of a notebook in one, which notebooks can be made into panels, how the code of each language runs, and how to keep the panel"
+
+[[wikis]]
+name = "Templates of Your Own"
+file = "panelTemplates/own-templates.md"
+bundled = true
+description = "How to make a panel template of your own, what it can change, what becomes of the parts of the page it hides, how to edit and share it, and the fields of its TOML file"
 
 [[wikis]]
 name = "Factsheet"
 file = "panelTemplates/factsheet.md"
 bundled = true
-description = "The templates side by side, the notebooks read, what becomes of each part of a notebook, and the columns of the page"
+description = "The templates side by side, the notebooks read, what can be done with the code of each language, what becomes of each part of a notebook, and the columns of the page"

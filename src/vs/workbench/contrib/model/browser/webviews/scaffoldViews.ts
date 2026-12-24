@@ -2887,7 +2887,7 @@ export function stepViewJs(): string {
 				filePreview(msg.input, msg.error ? '' : msg.image);
 				if (!msg.error && msg.fill) {
 					var field = document.getElementById('in-' + msg.input);
-					if (field) { field.value = msg.path; }
+					if (field) { field.value = msg.path; noteChosen(field); }
 				}
 				// The pages taken, the first shown; under the field, how many a folder has, its name in yellow
 				delete filePages[msg.input];

@@ -36,6 +36,7 @@ import { activatePollisEnvironments } from '../pollisEnvironments'
 import { answerBrowseRequests } from '../pollisBrowse'
 import { answerAgentRequests } from '../pollisAgent'
 import { answerRunPartNotifications } from '../pollisRunParts'
+import { activatePollisLiveRun } from '../pollisLiveRun'
 import { answerNotifyNotifications } from '../pollisNotify'
 import { answerLlamaServerRequests } from '../pollisLlamaServer'
 import { POLLIS_WINDOW, pollisCabinetEnv, pollisEChartsEnv } from '../pollisWindow'
@@ -1414,6 +1415,8 @@ export function activate(
 
     // POLLIS: the environment of a panel, of its submenu or of its toolbox, which its code runs in
     activatePollisEnvironments(context, ExecutableFeature, { isConnected, whenConnected, stop: () => stopREPL(), start: () => startREPL(true, true), onDidStart: onInit, onDidStop: onExit, onDidStartEval: onStartEval })
+    // POLLIS: the live results of the panels, whose code runs with nothing written in the terminal
+    activatePollisLiveRun(context, { start: async () => isConnected() || await startREPL(true, true) && (await whenConnected(), isConnected()), connection: () => g_connection })
 
     context.subscriptions.push(
         // listeners

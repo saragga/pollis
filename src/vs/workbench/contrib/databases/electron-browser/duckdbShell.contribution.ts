@@ -7,6 +7,7 @@ import { Codicon } from '../../../../base/common/codicons.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
 import { Disposable, DisposableMap } from '../../../../base/common/lifecycle.js';
 import { FileAccess } from '../../../../base/common/network.js';
+import { generateUuid } from '../../../../base/common/uuid.js';
 import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
@@ -34,12 +35,15 @@ const DUCKDB_REPL_ACTIONS_COMMAND_ID = 'pollis.databases.duckdbReplActions';
  */
 async function openDuckDBTerminal(terminalService: ITerminalService, environmentService: INativeWorkbenchEnvironmentService, contextKeyService: IContextKeyService, file: string | undefined, focus = true): Promise<ITerminalInstance> {
 	const window = contextKeyService.getContextKeyValue<string>(JULIA_POLLIS_WINDOW_KEY);
+	// With it, the terminal takes the command lines the shell reports as they are: without, it reads them from the screen, where a query sent as the shell starts is not found
+	const nonce = generateUuid();
 	const instance = await terminalService.createTerminal({
 		config: {
 			name: localize('databases.duckdbRepl', "DuckDB REPL"),
 			executable: environmentService.execPath,
 			args: [FileAccess.asFileUri('bootstrap-fork.js').fsPath, ...(file ? [file] : [])],
-			env: { ELECTRON_RUN_AS_NODE: '1', VSCODE_ESM_ENTRYPOINT: DUCKDB_SHELL_ENTRYPOINT, ...(window ? { POLLIS_WINDOW: window } : {}) },
+			env: { ELECTRON_RUN_AS_NODE: '1', VSCODE_ESM_ENTRYPOINT: DUCKDB_SHELL_ENTRYPOINT, VSCODE_NONCE: nonce, ...(window ? { POLLIS_WINDOW: window } : {}) },
+			shellIntegrationNonce: nonce,
 			// The icon of the button that opens it, as the Julia REPL has
 			icon: Codicon.terminal,
 			// Owned as the Julia REPL is, by the feature that opens it: the terminal shows no hint of its own

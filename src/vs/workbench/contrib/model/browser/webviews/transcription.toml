@@ -2043,7 +2043,7 @@ id = "saveTex"
 label = "LaTeX (`.tex`)"
 kind = "checkbox"
 default = "yes"
-tooltip = "The text read, for XeLaTeX or Tectonic, to print in a medieval font with the words in red ink in red and those struck through struck through."
+tooltip = "The text read, for Tectonic, to print in a medieval font with the words in red ink in red and those struck through struck through."
 
 [[steps.substeps.inputs]]
 id = "saveHocr"

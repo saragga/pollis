@@ -59,7 +59,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 });
 
 /** The kinds of file a Pollis Cabinet has a folder for. */
-export type PollisCabinetFolder = 'data' | 'knowledge_base' | 'reports' | 'methods' | 'workflows' | 'panels' | 'toolboxes' | 'programs' | 'orchestration' | 'games' | 'works' | 'documents' | 'models' | 'excel' | 'calc' | 'changes';
+export type PollisCabinetFolder = 'data' | 'knowledge_base' | 'reports' | 'methods' | 'workflows' | 'panels' | 'templates' | 'toolboxes' | 'programs' | 'orchestration' | 'games' | 'works' | 'documents' | 'models' | 'excel' | 'calc' | 'changes';
 
 /** The folder of each kind, as a new workspace names it, what its README says it holds, and its subfolders. */
 const FOLDERS: Readonly<Record<PollisCabinetFolder, { readonly name: string; readonly readme: string; readonly subfolders?: readonly string[] }>> = {
@@ -69,7 +69,8 @@ const FOLDERS: Readonly<Record<PollisCabinetFolder, { readonly name: string; rea
 	methods: { name: 'methods', readme: 'Your methods, one folder each.' },
 	workflows: { name: 'workflows', readme: 'Your workflows.' },
 	panels: { name: 'panels', readme: 'Your panels, which Compose > New Panels writes with your coding agent, each its TOML with its wiki and notebook folders.' },
-	toolboxes: { name: 'toolboxes', readme: 'The toolboxes you make to share your panels, for a course say, which Compose > Package a Toolbox... builds with your coding agent, one folder each: its spec, toolbox.toml, which menu entries it holds and in what order, the sources of its vignette, its README, and the .vsix files built from it, in dist/. The toolboxes you install stay in Pollis.' },
+	templates: { name: 'templates', readme: 'Your templates of panels, which Compose > New Panels > Panel Templates... makes, one TOML file each: what the headings of a notebook become, what is open when the panel opens, whether code comes before its text, and the parts of the page shown. A template that someone sends you is listed there once its file is in this folder.' },
+	toolboxes: { name: 'toolboxes', readme: 'The toolboxes you make to share your panels, for a course say, which Compose > Package a Toolbox... builds with your coding agent, one folder each: its spec, toolbox.toml, which menu entries it holds and in what order, the sources of its vignette, its README, and the .vsix files built from it, in dist/. A course made by Compose > New Panels > Course from Notebooks... has a folder here too: its course.toml, which names its notebooks, and its .vsix files in dist/. The toolboxes you install stay in Pollis.' },
 	programs: { name: 'programs', readme: 'The programs and libraries compiled from your Julia code on the pages of Compose > Compilation Lab: executables in executables/ and shared libraries in shared_libraries/, one folder for each tool that compiled them, Rust crates in rust/, DuckDB extensions in duckdb_extensions/, and WebAssembly modules in webassembly/.', subfolders: ['executables', 'shared_libraries', 'rust', 'duckdb_extensions', 'webassembly'] },
 	orchestration: { name: 'orchestration', readme: 'The studies of Compose > Orchestration, where coding agents work on research together, one folder each: those of Many Analysts in many-analysts/, each with its question, its data, a folder for each analyst and the results.', subfolders: ['many-analysts'] },
 	games: { name: 'games', readme: 'The games of Compose > Simulation Games that you ran as facilitator, by case and then one folder each: game.toml with its teams and seed, and a folder for each round with the teams\' decisions, the state of the model and the results; and, in cases, the cases you write with Compose > Simulation Games > Create a Simulation Game...' },
@@ -335,7 +336,7 @@ registerAction2(class extends Action2 {
 		if (!await fileService.exists(joinPath(folder, MARKER_FILE))) {
 			const { confirmed } = await dialogService.confirm({
 				message: localize('pollisCabinet.makeIt', "Make {0} a Pollis Cabinet?", basename(folder)),
-				detail: localize('pollisCabinet.makeItDetail', "A Pollis Cabinet is the filing cabinet of your work. Pollis adds pollis.toml and its folders, data, knowledge_base, reports, methods, workflows, panels, toolboxes, programs, orchestration, games and changes, each with a README, and keeps everything the folder has."),
+				detail: localize('pollisCabinet.makeItDetail', "A Pollis Cabinet is the filing cabinet of your work. Pollis adds pollis.toml and its folders, data, knowledge_base, reports, methods, workflows, panels, templates, toolboxes, programs, orchestration, games and changes, each with a README, and keeps everything the folder has."),
 				primaryButton: localize({ key: 'pollisCabinet.makeItButton', comment: ['&& denotes a mnemonic'] }, "&&Make It a Pollis Cabinet"),
 			});
 			if (!confirmed) {

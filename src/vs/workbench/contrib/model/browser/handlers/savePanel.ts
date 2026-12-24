@@ -5,9 +5,10 @@
 
 // Save Panel As...: the panel of the active tab saved as a folder, by the icon of the bar on the right edge of the panel,
 // by File > Save Panel As... or by Cmd+Shift+S while a panel is the active tab. The folder holds the panel's TOML, with the
-// user's own Example Code, tabs and Next Steps in it (the Julia files of ~/.pollis/examples/<id>), and its wikis and
-// notebooks, the user's own versions where there are, in wiki/ and notebooks/ beside it, which the TOML names by paths
-// relative to it: the folder can be moved or shared, and Open Panel from File... opens it with its Learn More. A Classical
+// user's own Example Code, tabs and Next Steps (the Julia files of ~/.pollis/examples/<id>) and the values chosen in its
+// inputs (chosenInputs.ts) in it, and its wikis and notebooks, the user's own versions where there are, in wiki/ and
+// notebooks/ beside it, which the TOML names by paths relative to it: the folder can be moved or shared, and Open Panel
+// from File... opens it with its Learn More. A Classical
 // panel is written from its data (classicalPanelToml), built in or not; a panel of another style from the TOML it was
 // made from (a notebook's, or a file's), or, built into Pollis, from its data (panelDataToml), with the user's code of
 // its steps in it.
@@ -38,11 +39,13 @@ import { IScaffoldPanel, isScaffoldPanelInput, markScaffoldPanelSaved, onDidChan
 import { customCopyOverlayUri } from '../common/customCopyFileSystem.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
 import { classicalPanelToml, panelDataToml, panelTomlText } from '../common/panelToml.js';
-import { classicalWithUserCode, isTable, IUserCode, treeWithUserCode } from '../common/panelUserCode.js';
+import { classicalWithUserCode, IChosenInputs, isTable, IUserCode, treeWithChosenInputs, treeWithUserCode } from '../common/panelUserCode.js';
 import { parseToml, TomlValue } from '../common/tomlPanelData.js';
 import { ISavedCatalogue, savedCatalogueImages, savedCatalogueWithImages } from '../webviews/scaffoldCatalogue.js';
 import { scaffoldPageOptions } from '../webviews/scaffoldParts.js';
 import { webviewRootResourceAuthority } from '../../../webview/common/webview.js';
+import { chosenInputsOf } from './chosenInputs.js';
+import { liveBoxes } from './liveResults.js';
 import { OPEN_PANEL_FILE_COMMAND_ID, SAVE_PANEL_AS_COMMAND_ID } from './scaffold.handler.js';
 
 /** Whether the active tab is a panel of the scaffold, which Save Panel As saves. */
@@ -63,12 +66,13 @@ async function juliaFiles(fileService: IFileService, folder: URI): Promise<{ rea
 }
 
 /** The user's own code of the panel `panelId`. */
-async function userCode(fileService: IFileService, pathService: IPathService, panelId: string): Promise<IUserCode> {
+async function userCode(fileService: IFileService, pathService: IPathService, storageService: IStorageService, panelId: string): Promise<IUserCode> {
 	const folder = joinPath(await pathService.userHome({ preferLocal: true }), '.pollis', 'examples', panelId);
 	return {
 		tabs: new Map((await juliaFiles(fileService, folder)).map(file => [file.name, file.code])),
 		boxes: new Map((await juliaFiles(fileService, joinPath(folder, 'next-steps'))).map(file => [file.name, file.code])),
 		added: await juliaFiles(fileService, joinPath(folder, 'added')),
+		live: new Map(Object.entries(liveBoxes(storageService, panelId))),
 	};
 }
 
@@ -176,14 +180,16 @@ function isClassical(data: IScaffoldPanelData): boolean {
 }
 
 /**
- * The TOML of `panel` saved in `folder`, with the user's code in it and its wikis and notebooks copied there: written
+ * The TOML of `panel` saved in `folder`, with the user's code and the values `chosen` in its inputs in it, a Classical
+ * panel opening on the tab they were seen on, and its wikis and notebooks copied there: written
  * from its data for a panel built into Pollis, from its own TOML for one made from a notebook or opened from a file.
  * `used` gets the keys of the user's code taken, `missing` the documents that could not be read. Throws when the data
  * holds a value TOML cannot write.
  */
-async function savedToml(fileService: IFileService, panel: IScaffoldPanel, folder: URI, code: IUserCode, used: Set<string>, missing: string[]): Promise<string> {
+async function savedToml(fileService: IFileService, panel: IScaffoldPanel, folder: URI, code: IUserCode, chosen: IChosenInputs | undefined, used: Set<string>, missing: string[]): Promise<string> {
+	const withChosen = (tree: TomlValue) => chosen ? treeWithChosenInputs(tree, chosen.values) : tree;
 	if (isClassical(panel.data)) {
-		const data = classicalWithUserCode(panel.data, code, used);
+		const data = withChosen(classicalWithUserCode(panel.data, code, used) as unknown as TomlValue) as unknown as IScaffoldPanelData;
 		const wikis = await copiedDocuments(fileService, folder, 'wiki', [...data.wikis], missing);
 		const notebookSections = await copiedNotebookSections(fileService, folder, [...data.notebookSections ?? []], missing);
 		const options = scaffoldPageOptions(panel.id);
@@ -191,7 +197,7 @@ async function savedToml(fileService: IFileService, panel: IScaffoldPanel, folde
 		return classicalPanelToml(saved, {
 			title: panel.title,
 			viewType: panel.viewType,
-			defaultModel: options?.defaultModel || data.models?.[0]?.id,
+			defaultModel: data.models?.find(model => model.id === chosen?.model)?.id ?? (options?.defaultModel || data.models?.[0]?.id),
 			...(options?.decisionFirstColumn ? { decisionFirstColumn: options.decisionFirstColumn } : {}),
 		});
 	}
@@ -200,7 +206,7 @@ async function savedToml(fileService: IFileService, panel: IScaffoldPanel, folde
 	const toml = catalogue
 		? panelDataToml({ ...panel.data, catalogue }, { title: panel.title, viewType: panel.viewType })
 		: panel.toml ?? panelDataToml(panel.data, { title: panel.title, viewType: panel.viewType });
-	const tree = treeWithUserCode(parseToml(toml), code, used);
+	const tree = withChosen(treeWithUserCode(parseToml(toml), code, used));
 	const wikis = await copiedDocuments(fileService, folder, 'wiki', Array.isArray(tree.wikis) ? tree.wikis : [], missing);
 	const notebookSections = await copiedNotebookSections(fileService, folder, Array.isArray(tree.notebookSections) ? tree.notebookSections : [], missing);
 	return panelTomlText({
@@ -264,12 +270,13 @@ async function savePanelAs(accessor: ServicesAccessor): Promise<void> {
 			return;
 		}
 	}
-	const code = await userCode(fileService, pathService, panel.id);
+	const code = await userCode(fileService, pathService, storageService, panel.id);
+	const chosenInputs = chosenInputsOf(input);
 	const used = new Set<string>();
 	const missing: string[] = [];
 	let toml: string;
 	try {
-		toml = await savedToml(fileService, panel, folder, code, used, missing);
+		toml = await savedToml(fileService, panel, folder, code, chosenInputs, used, missing);
 	} catch (error) {
 		notificationService.error(localize('savePanel.failed', "Could not save the panel {0}: {1}", panel.title, error instanceof Error ? error.message : String(error)));
 		return;

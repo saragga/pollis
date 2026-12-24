@@ -1,0 +1,46 @@
+# Course from Notebooks Webview Configuration
+# A page of Compose in the Time Arrow style of the scaffold: its introduction, its four steps' titles and introductions,
+# and its Learn More are here; the controls of each step are made by compose/browser/notebookCoursePage.ts and put in the
+# step of the same id. `pageCommand` is the command that opens it. Names in backticks are shown in yellow. The build
+# script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/notebookCourse.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Course from Notebooks"
+viewType = "pollis.notebookCourse"
+pageCommand = "pollis.panels.courseFromNotebooks"
+style = "timeArrow"
+intro = "A set of notebooks becomes a course: a toolbox with a panel for each notebook, in a menu of its own at the end of Extend. It is one file, which you install, or give to students. The notebooks are the source of the course: change them there, and make the course again."
+
+[[steps]]
+id = "notebooks"
+title = "Notebooks"
+intro = "The notebooks of the course, in the order of its menu: Jupyter, Quarto, R Markdown, Pluto and Literate.jl. They stay where they are. A part is a submenu, with the notebooks that name it; the subfolders of a folder give the parts. A notebook left unticked stays in this list, and out of the course."
+
+[[steps]]
+id = "template"
+title = "Template"
+intro = "The template the panels are made in, and that of a notebook which suits another."
+
+[[steps]]
+id = "description"
+title = "Description"
+intro = "What the course says of itself in the Extensions pane. Each time the course is made, its version goes up by one for the next; write another here to choose it."
+
+[[steps]]
+id = "make"
+title = "Make the Course"
+intro = "The notebooks are read as they are now, and the course is written as one `.vsix` file. Others install it in Pollis with Extensions: Install from VSIX..., in the Command Palette; a new version takes the place of the one before."
+
+[[wikis]]
+name = "Overview"
+file = "notebookCourse/overview.md"
+bundled = true
+description = "What a course made from notebooks is, how to make one, how to change it and make it again, and how students install it"
+
+[[wikis]]
+name = "Factsheet"
+file = "notebookCourse/factsheet.md"
+bundled = true
+description = "The notebooks a course takes, how titles, order and parts are found, the fields of a course, the files it writes and where, and what stays the same between versions"

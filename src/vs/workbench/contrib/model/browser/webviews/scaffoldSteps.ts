@@ -4,12 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../nls.js';
+import { languageName } from '../common/codeLanguages.js';
+import { liveButtonHtml, liveResultHtml, liveResultsCss, liveResultsJs } from './liveResults.js';
 import { codeHeadHtml } from './webviewScaffold.js';
 
 /**
  * The inputs and code of the steps of a Time Arrow panel. A step's code is what the later steps need, and its actions
  * are further code of it. Each is a code box as that of Example Code, which its triangle (the Julia REPL), Editor, Jupyter and
- * Pluto send with the code of the steps before it, as `before` (see `withStepsFirst` in model.handler.ts).
+ * Pluto send with the code of the steps before it, as `before` (see `withStepsFirst` in model.handler.ts). Code in
+ * another language than Julia, of a panel made from a notebook, has before it only the code in its own language.
+ * Julia code can be live (liveResults.ts): its result shown under it, made again when an input changes.
  */
 export const stepCodeCss = `
 		.step-code { margin-top: 12px; }
@@ -26,10 +30,60 @@ export const stepCodeCss = `
 		.step-badge { font-size: 11px; font-weight: 600; padding: 1px 9px; border-radius: 10px; color: #e8a33d; box-shadow: inset 0 0 0 1px #e8a33d; white-space: nowrap; }
 		body.vscode-light .step-badge { color: #a8650d; box-shadow: inset 0 0 0 1px #a8650d; }
 		.step-badge[hidden] { display: none; }
-`;
+${liveResultsCss}`;
 
-/** The HTML of a code box of a step. `key`, `titleHtml` and `descHtml` are escaped by the caller. */
-export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string): string {
+/** A text as the value of an attribute. */
+function attribute(text: string): string {
+	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+}
+
+/** What the box of code in a language does with it: its triangle, when it runs from the page, and its buttons on the right. */
+interface ICodeBoxActions {
+	readonly run?: { readonly act: string; readonly tip: string };
+	readonly buttons: readonly { readonly act: string; readonly label: string; readonly tip: string }[];
+}
+
+/**
+ * The actions of a box of code: Julia runs in the Julia REPL and SQL in the DuckDB REPL, each after the code before it
+ * in its language that has not run there; code in another language is copied, or opened in its language.
+ */
+function codeBoxActions(language: string | undefined): ICodeBoxActions {
+	const editor = localize('scaffoldSteps.editor', "Editor");
+	const notebook = localize('scaffoldSteps.notebook', "Jupyter");
+	if (!language) {
+		return {
+			run: { act: 'juliaRepl', tip: localize('scaffoldSteps.replTip', "Run the code in the Julia REPL, after the steps before it that have not run there as they are now") },
+			buttons: [
+				{ act: 'newFile', label: editor, tip: localize('scaffoldSteps.editorTip', "Send the code to a new file in the editor, after that of the steps before it") },
+				{ act: 'notebook', label: notebook, tip: localize('scaffoldSteps.notebookTip', "Send the code to a Jupyter notebook, after that of the steps before it") },
+				{ act: 'pluto', label: localize('scaffoldSteps.pluto', "Pluto"), tip: localize('scaffoldSteps.plutoTip', "Send the code to a Pluto notebook, after that of the steps before it") },
+			],
+		};
+	}
+	if (language === 'sql') {
+		return {
+			run: { act: 'duckdbRepl', tip: localize('scaffoldSteps.duckdbTip', "Run the query in the DuckDB REPL, after the queries before it that have not run there as they are now") },
+			buttons: [
+				{ act: 'newFile', label: editor, tip: localize('scaffoldSteps.sqlEditorTip', "Open the query in a new SQL file, after the queries before it") },
+				{ act: 'notebook', label: notebook, tip: localize('scaffoldSteps.sqlNotebookTip', "Open the query in a notebook run by DuckDB SQL (Pollis), after the queries before it") },
+			],
+		};
+	}
+	const name = languageName(language);
+	return {
+		buttons: [
+			{ act: 'copy', label: localize('scaffoldSteps.copy', "Copy"), tip: localize('scaffoldSteps.copyTip', "Copy the code") },
+			{ act: 'newFile', label: editor, tip: localize('scaffoldSteps.languageEditorTip', "Open the code in a new {0} file, after the {0} code before it", name) },
+			{ act: 'notebook', label: notebook, tip: localize('scaffoldSteps.languageNotebookTip', "Open the code in a new {0} notebook, after the {0} code before it; running it needs a kernel of {0} on this computer", name) },
+		],
+	};
+}
+
+/**
+ * The HTML of a code box of a step, its code in `language`, when that is not Julia. `key`, `titleHtml` and `descHtml`
+ * are escaped by the caller.
+ */
+export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string, language?: string): string {
 	const text = {
 		customised: localize('scaffoldSteps.customised', "Customised"),
 		customisedTip: localize('scaffoldSteps.customisedTip', "Your saved version of this code. Restore Default brings back the original."),
@@ -42,18 +96,14 @@ export function stepCodeBoxHtml(key: string, titleHtml: string, descHtml: string
 		restoreTip: localize('scaffoldSteps.restoreTip', "Move your version to the Trash and bring back the original code"),
 		save: localize('scaffoldSteps.save', "Save"),
 		cancel: localize('scaffoldSteps.cancel', "Cancel"),
-		replTip: localize('scaffoldSteps.replTip', "Run the code in the Julia REPL, after the steps before it that have not run there as they are now").replace(/"/g, '&quot;'),
-		editor: localize('scaffoldSteps.editor', "Editor"),
-		editorTip: localize('scaffoldSteps.editorTip', "Send the code to a new file in the editor, after that of the steps before it"),
-		notebook: localize('scaffoldSteps.notebook', "Jupyter"),
-		notebookTip: localize('scaffoldSteps.notebookTip', "Send the code to a Jupyter notebook, after that of the steps before it"),
-		pluto: localize('scaffoldSteps.pluto', "Pluto"),
-		plutoTip: localize('scaffoldSteps.plutoTip', "Send the code to a Pluto notebook, after that of the steps before it"),
 	};
+	const { run, buttons } = codeBoxActions(language);
+	const languageTag = language ? `<span class="code-language-tag">${attribute(languageName(language))}</span>` : '';
+	const customisedTag = `<span class="code-custom-tag" title="${text.customisedTip}">${text.customised}</span>`;
 	return `<div class="step-code" data-step-code="${key}">
-${descHtml ? `\t\t\t<p class="hint">${descHtml}</p>\n` : ''}			<div class="code-preview-wrapper">
-				${codeHeadHtml(titleHtml, 'data-step-act="juliaRepl"', text.replTip, `<span class="code-custom-tag" title="${text.customisedTip}">${text.customised}</span>`)}
-				<div class="code-preview"></div>
+${descHtml ? `\t\t\t<p class="hint">${descHtml}</p>\n` : ''}			<div class="code-preview-wrapper"${language === 'sql' ? ' data-repl="duckdb"' : ''}>
+				${codeHeadHtml(titleHtml, run ? `data-step-act="${run.act}"` : '', run ? attribute(run.tip) : '', languageTag + customisedTag)}
+				<div class="code-preview"${language ? ` data-language="${attribute(language)}"` : ''}></div>
 				<div class="code-edit-wrap">
 					<textarea class="code-edit" id="step-edit-${key}" spellcheck="false" aria-label="${text.edit}"></textarea>
 					<span class="code-edit-label">${text.editing}</span>
@@ -62,18 +112,16 @@ ${descHtml ? `\t\t\t<p class="hint">${descHtml}</p>\n` : ''}			<div class="code-
 					<span class="code-btn-group">
 						<button class="code-action-btn" data-step-act="edit" title="${text.editTip}">${text.edit}</button>
 						<button class="code-action-btn wrap-btn" data-step-act="wrap" aria-pressed="false" title="${text.wrapTip}">${text.wrap}</button>
-						<button class="code-action-btn" data-step-act="restore" title="${text.restoreTip}" hidden>${text.restore}</button>
+${language ? '' : `\t\t\t\t\t\t${liveButtonHtml()}\n`}						<button class="code-action-btn" data-step-act="restore" title="${text.restoreTip}" hidden>${text.restore}</button>
 						<button class="code-action-btn" data-step-act="save" hidden>${text.save}</button>
 						<button class="code-action-btn" data-step-act="cancel" hidden>${text.cancel}</button>
 					</span>
 					<span class="code-btn-group">
-						<button class="code-action-btn" data-step-act="newFile" title="${text.editorTip}">${text.editor}</button>
-						<button class="code-action-btn" data-step-act="notebook" title="${text.notebookTip}">${text.notebook}</button>
-						<button class="code-action-btn" data-step-act="pluto" title="${text.plutoTip}">${text.pluto}</button>
+${buttons.map(button => `\t\t\t\t\t\t<button class="code-action-btn" data-step-act="${button.act}" title="${attribute(button.tip)}">${button.label}</button>`).join('\n')}
 					</span>
 				</div>
 			</div>
-			<div class="panel-run-note" hidden></div>
+			<div class="panel-run-note" hidden></div>${language ? '' : `\n\t\t\t${liveResultHtml()}`}
 		</div>`;
 }
 
@@ -89,11 +137,13 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
  * when it is run, never first for a later one), `firstFor` (the places of the later steps that run it first all the
  * same), `optional` (not run by the flowchart's Run when its step is not chosen, unless `always`, as later steps
  * need it), `runWhen` (conditions, one of which must hold for it to run first or with Run; none, always), `with` (the
- * choice it needs, a switch under its step in the flowchart, or empty) and `code`, a function that gives its lines as
+ * choice it needs, a switch under its step in the flowchart, or empty), `language` (that of its code, when it is not
+ * Julia) and `code`, a function that gives its lines as
  * the scaffold's `codeLine` does. With `named`, the notes name the steps by their labels, the titles of a
- * Wild panel's sections and cards, not by numbers.
+ * Wild panel's sections and cards, not by numbers. With `live`, the boxes of Julia code have the button Live, on when
+ * the page opens for those whose entry says `live`.
  */
-export function stepCodeJs(named = false): string {
+export function stepCodeJs(named = false, live = false): string {
 	// `</` cannot end the script element from inside a JSON text
 	const text = JSON.stringify({
 		restore: localize('scaffoldSteps.restore', "Restore Default"),
@@ -109,6 +159,15 @@ export function stepCodeJs(named = false): string {
 			oneFirst: localize('scaffoldSteps.oneFirst', "Step {0} comes first, so that this code can use its results."),
 			manyFirst: localize('scaffoldSteps.manyFirst', "Steps {0} to {1} come first, so that this code can use their results."),
 		}),
+		queriesRun: localize('scaffoldSteps.queriesRun', "Running the queries before it that have not run first, so that this query can use their results."),
+		queriesFirst: localize('scaffoldSteps.queriesFirst', "The queries before it come first, so that this query can use their results."),
+		scatteredRun: localize('scaffoldSteps.scatteredRun', "Running {0} other pieces of code first, so that this code can use their results."),
+		scatteredFirst: localize('scaffoldSteps.scatteredFirst', "{0} other pieces of code come first, so that this code can use their results."),
+		otherRun: localize('scaffoldSteps.otherRun', "Running another piece of code first, so that this code can use its results."),
+		otherFirst: localize('scaffoldSteps.otherFirst', "Another piece of code comes first, so that this code can use its results."),
+		languageFirst: localize('scaffoldSteps.languageFirst', "The code before it in its language comes first, so that this code can use its results."),
+		copy: localize('scaffoldSteps.copy', "Copy"),
+		copied: localize('scaffoldSteps.copied', "Copied"),
 	}).replace(/</g, '\\u003c');
 	return `
 		var STEP_TEXT = ${text};
@@ -117,6 +176,8 @@ export function stepCodeJs(named = false): string {
 			var title = root && root.querySelector('.code-title-text');
 			return { entry: entry, root: root, wrapper: root && root.querySelector('.code-preview-wrapper'), title: title ? title.textContent : '', shown: null, original: '', editing: false, timer: null };
 		}).filter(function(box) { return box.root; });
+		// Whether the code runs in another order than that of the page, as in a panel made from a Pluto notebook
+		var codeScattered = STEP_CODE.some(function(entry) { return entry.order !== entry.step; });
 		// The code of a step's box, as its triangle sends it, for the mark of code run
 		codeBoxSources.push(function(wrapper) {
 			var box = stepBoxes.find(function(b) { return b.wrapper === wrapper; });
@@ -135,21 +196,22 @@ export function stepCodeJs(named = false): string {
 			var custom = customSteps[entry.key];
 			return typeof custom === 'string' ? custom : plainCode(entry.code());
 		}
-		// The code of the steps before the step at place step, in their order: those of the panel, or of a row of a Minimal
-		// panel; only the steps placed in needs, for a step that names those it needs; of sub-steps that are alternatives,
+		// The code of the steps that run before the place order, in the order in which they run, that of the page unless the
+		// steps say otherwise (runOrder): those of the panel, or of a row of a Minimal panel; only the steps placed in needs, for a step that names those it needs; of sub-steps that are alternatives,
 		// only those of the route chosen; never a step that runs alone, only when it is run (an optional step most skip),
-		// unless it runs first for the step whose box is run, owner; nor one that has nothing to work on yet (runWhen)
+		// unless it runs first for the step whose box is run, owner; nor one that has nothing to work on yet (runWhen); and
+		// only those in its language, Julia unless one is given
 		function runsNow(entry) {
 			return !entry.runWhen.length || entry.runWhen.some(function(when) { return whenHolds({ dataset: { when: when } }); });
 		}
-		function stepsBefore(step, group, needs, owner) {
+		function entriesBefore(order, group, needs, owner, language) {
 			return STEP_CODE.filter(function(entry) {
-				return entry.own && (!entry.alone || entry.firstFor.indexOf(owner) >= 0) && runsNow(entry) && entry.step < step && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
+				return entry.own && (entry.language || '') === (language || '') && (!entry.alone || entry.firstFor.indexOf(owner) >= 0) && runsNow(entry) && entry.order < order && (entry.group || '') === (group || '') && (!needs || needs.indexOf(entry.step) >= 0)
 					&& (!entry.sets || whenHolds({ dataset: { when: entry.sets } })) && (!entry.when || whenHolds({ dataset: { when: entry.when } }));
-			}).map(function(entry) {
-				return { step: entry.label || entry.step, code: currentStepCode(entry) };
-			});
+			}).sort(function(a, b) { return a.order - b.order; });
 		}
+		function stepOf(entry) { return { step: entry.label || entry.step, code: currentStepCode(entry) }; }
+		function stepsBefore(order, group, needs, owner, language) { return entriesBefore(order, group, needs, owner, language).map(stepOf); }
 		// Running a sub-step of a route chooses the route, for the steps after it and their views
 		function chooseRoute(entry) {
 			var m = entry.sets && /^([\w-]+)=(.*)$/.exec(entry.sets);
@@ -167,7 +229,10 @@ export function stepCodeJs(named = false): string {
 			['edit', 'wrap'].forEach(function(act) { stepButton(box, act).hidden = box.editing; });
 			['save', 'cancel'].forEach(function(act) { stepButton(box, act).hidden = !box.editing; });
 			stepButton(box, 'restore').hidden = box.editing || !(custom || typeof customStepTitles[box.entry.key] === 'string');
-			['juliaRepl', 'newFile', 'notebook', 'pluto'].forEach(function(act) { stepButton(box, act).disabled = box.editing; });
+			['live', 'juliaRepl', 'duckdbRepl', 'copy', 'newFile', 'notebook', 'pluto'].forEach(function(act) {
+				var button = stepButton(box, act);
+				if (button) { button.disabled = box.editing; }
+			});
 		}
 		// The steps and sub-steps the inputs leave off the page hidden, their boxes in the flowchart greyed, and the heading
 		// of a part hidden when none of its steps is shown
@@ -215,9 +280,9 @@ export function stepCodeJs(named = false): string {
 				if (code === box.shown) { return; }
 				box.shown = code;
 				box.root.querySelector('.code-preview').innerHTML = code.split('\\n').map(function(l) { return l ? line(esc(l)) : blank(); }).join('');
-				vscode.postMessage({ command: 'colorize', code: code, target: 'step:' + box.entry.key });
+				vscode.postMessage({ command: 'colorize', code: code, target: 'step:' + box.entry.key, language: box.entry.language });
 			});
-		}
+${live ? '\t\t\trefreshLiveSoon();\n' : ''}		}
 		function resetStepRestore(box) {
 			clearTimeout(box.timer);
 			box.timer = null;
@@ -269,12 +334,21 @@ export function stepCodeJs(named = false): string {
 					restoreStep(box);
 				} else if (act === 'wrap') {
 					setCodeWrap(!wrapCode, true);
+${live ? `				} else if (act === 'live') {
+					setLive(box, !box.live, true);
+				} else if (act === 'juliaRepl' && box.live) {
+					runLiveNow(box);
+` : ''}				} else if (act === 'copy') {
+					navigator.clipboard.writeText(box.shown || '').then(function() {
+						button.textContent = STEP_TEXT.copied;
+						setTimeout(function() { button.textContent = STEP_TEXT.copy; }, 1500);
+					});
 				} else {
 					chooseRoute(box.entry);
 					vscode.postMessage({
 						command: 'runCode', target: act, code: box.shown, box: box.entry.key, stepCode: box.entry.own,
 						// An action uses the code of its own step too
-						before: stepsBefore(box.entry.own ? box.entry.step : box.entry.step + 1, box.entry.group, box.entry.needs, box.entry.step), name: box.entry.name,
+						before: stepsBefore(box.entry.own ? box.entry.order : box.entry.order + 1, box.entry.group, box.entry.needs, box.entry.step, box.entry.language), name: box.entry.name, language: box.entry.language, scattered: codeScattered,
 					});
 				}
 			});
@@ -286,7 +360,12 @@ export function stepCodeJs(named = false): string {
 			var one = msg.from === msg.to;
 			var runs = msg.target === 'juliaRepl';
 			var template = runs ? (one ? STEP_TEXT.oneRuns : STEP_TEXT.manyRun) : (one ? STEP_TEXT.oneFirst : STEP_TEXT.manyFirst);
-			note.textContent = template.replace('{0}', msg.from).replace('{1}', msg.to);
+			var language = box && box.entry.language;
+			// Pieces of code are counted, not named, when they run in another order than that of the page, or are in the section of this one
+			var counted = (codeScattered && msg.count > 1) || (one && !!box && msg.from === box.entry.name);
+			if (counted) { template = msg.count > 1 ? (runs ? STEP_TEXT.scatteredRun : STEP_TEXT.scatteredFirst) : (runs ? STEP_TEXT.otherRun : STEP_TEXT.otherFirst); }
+			if (language) { template = language !== 'sql' ? STEP_TEXT.languageFirst : msg.target === 'duckdbRepl' ? STEP_TEXT.queriesRun : STEP_TEXT.queriesFirst; }
+			note.textContent = template.replace('{0}', counted ? msg.count : msg.from).replace('{1}', msg.to);
 			note.hidden = false;
 			clearTimeout(note.hideTimer);
 			note.hideTimer = setTimeout(function() { note.hidden = true; }, 6000);
@@ -302,6 +381,7 @@ export function stepCodeJs(named = false): string {
 			}
 			if (!box || box.editing) { return; }
 			field.value = value;
+			noteChosen(field);
 			onInputsChanged();
 			stepButton(box, 'juliaRepl').click();
 		}
@@ -318,14 +398,14 @@ export function stepCodeJs(named = false): string {
 			return Math.max.apply(null, [0].concat(Object.keys(chosenSteps).filter(function(number) { return chosenSteps[number]; }).map(Number)));
 		}
 		function runAllTakes(entry, last, chosen) {
-			if (!runsNow(entry)) { return false; }
+			if (!runsNow(entry) || entry.language) { return false; }
 			if (chosen) { return !entry.with || !!switchedOn[entry.with]; }
 			return stepNumberOf(entry) < last && !entry.with && (!entry.optional || entry.always);
 		}
 		function stepBoxesOnPage() {
 			return stepBoxes.filter(function(b) {
 				return b.entry.own && !b.entry.group && !b.root.hidden && (!b.entry.sets || whenHolds({ dataset: { when: b.entry.sets } }));
-			});
+			}).sort(function(a, b) { return a.entry.order - b.entry.order; });
 		}
 		function runAllBoxes() {
 			var last = lastChosen();
@@ -337,7 +417,7 @@ export function stepCodeJs(named = false): string {
 			if (!last || last.editing) { return; }
 			chooseRoute(last.entry);
 			var before = boxes.map(function(b) { return { step: b.entry.label || b.entry.step, code: currentStepCode(b.entry) }; });
-			vscode.postMessage({ command: 'runCode', target: 'juliaRepl', code: last.shown, box: last.entry.key, stepCode: true, before: before, name: last.entry.name });
+			vscode.postMessage({ command: 'runCode', target: 'juliaRepl', code: last.shown, box: last.entry.key, stepCode: true, before: before, name: last.entry.name, scattered: codeScattered });
 		}
 		// A click on a step's box chooses it for Run, or leaves it out: outlined in blue while chosen, and its switch shown
 		function chooseStep(flowBox) {
@@ -600,7 +680,7 @@ export function stepCodeJs(named = false): string {
 				}
 			}
 		});
-		applyInputsForModel();
+${live ? liveResultsJs() : ''}		applyInputsForModel();
 		refreshStepCode();
 		refreshRunAll();
 `;

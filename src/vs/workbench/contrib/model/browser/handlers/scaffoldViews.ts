@@ -29,15 +29,17 @@ import { IWebview } from '../../../webview/browser/webview.js';
 import { IModelInput, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
 import { AtrValue, ATR_MODELS_COMMAND_ID, IAtrModelRecord } from '../../../compose/common/askPollis.js';
-import { FileAccess } from '../../../../../base/common/network.js';
+import { AppResourcePath, FileAccess } from '../../../../../base/common/network.js';
+import { PANEL_FONTS } from '../webviews/panelSkins.js';
+import { pollisResourceRoots } from './liveResults.js';
 
 /** Junicode 2 (SIL Open Font License, media/fonts/Junicode-OFL.txt), for the text read and the character set of a model. */
-const JUNICODE = 'vs/workbench/contrib/model/browser/media/fonts/JunicodeVF-Roman.woff2';
+const JUNICODE: AppResourcePath = `${PANEL_FONTS}/JunicodeVF-Roman.woff2`;
 /**
  * Pollis Medieval Supplement (SIL Open Font License, media/fonts/PollisMedievalSupplement-OFL.txt), the characters of
  * CATMuS Medieval's character set that Junicode lacks, built from its outlines (docs/fonts/source/pollis_medieval_supplement.py).
  */
-const SUPPLEMENT = 'vs/workbench/contrib/model/browser/media/fonts/PollisMedievalSupplement-Regular.woff2';
+const SUPPLEMENT: AppResourcePath = `${PANEL_FONTS}/PollisMedievalSupplement-Regular.woff2`;
 
 /**
  * The file inputs and the views of the steps of a Time Arrow panel (webviews/scaffoldViews.ts): the default file of a
@@ -262,6 +264,10 @@ export function createStepFilesWiring(
 
 	/** The folders whose images the page shows: a new one is added to the roots, which changes nothing else of the page. */
 	const roots = new Map<string, URI>();
+	// The files of Pollis the page may load at any time: the fonts of its skin, the scripts of its live charts
+	for (const root of pollisResourceRoots(data)) {
+		roots.set(root.toString(), root);
+	}
 	/** The address under which the page loads `file`, an image or the font, its folder added to the roots the page may read. */
 	const pageUri = (file: URI): string => {
 		const folder = dirname(file);
