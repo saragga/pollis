@@ -31,11 +31,18 @@ struct KaggleAccount <: Service
 	user::String
 end
 
-"""Google Colab: a notebook written for you to upload and run there, its results brought back by import_results."""
-struct ColabNotebook <: Service end
+"""
+Google Colab: a notebook written for you to upload and run there. Its results come back by Google Drive (`results` is
+`"drive"`), written there by the notebook and brought to this computer by Google Drive for desktop, or by download
+(`"download"`), from Colab's Files pane to Downloads.
+"""
+struct ColabNotebook <: Service
+	results::String
+end
 
 Base.show(io::IO, m::SSHMachine) = print(io, "SSHMachine(", m.host, ")")
 Base.show(io::IO, k::KaggleAccount) = print(io, "KaggleAccount(", k.user, ")")
+Base.show(io::IO, c::ColabNotebook) = print(io, "ColabNotebook(results by ", c.results == "drive" ? "Google Drive" : "download", ")")
 
 """A job: its name (for folders), its title, the Julia code it runs and the environment variables it is given."""
 struct Job
@@ -302,39 +309,114 @@ end
 # ---------------------------------------------------------------------------------------------------------------------
 # Google Colab
 
-"""Google Colab, which has no interface for running a notebook from another program: start writes the notebook to upload."""
-colab() = ColabNotebook()
+"""
+    colab(; results = "drive")
 
-function start(::ColabNotebook, job::Job)
+Google Colab, which has no interface for running a notebook from another program: start writes the notebook to upload.
+Its results come back by Google Drive (`results = "drive"`), which needs Google Drive for desktop on this computer, or
+by download (`results = "download"`).
+"""
+function colab(; results::AbstractString = "drive")
+	results in ("drive", "download") || error("Colab's results come back by \"drive\" or \"download\", not $(repr(results)).")
+	if results == "drive"
+		drive = google_drive()
+		drive === nothing && error("Google Drive for desktop is not on this computer, so Pollis cannot see your Google Drive: " *
+			"install it from Google, or choose By Download in Step 2.")
+		println("Your Google Drive, as Google Drive for desktop shows it here: ", drive)
+	end
+	ColabNotebook(results)
+end
+
+"""
+The folder My Drive of Google Drive for desktop on this computer: that of POLLIS_GOOGLE_DRIVE when it is set, else the
+one Drive for desktop makes, in ~/Library/CloudStorage on macOS, on a drive letter on Windows; nothing when there is none.
+"""
+function google_drive()
+	named = get(ENV, "POLLIS_GOOGLE_DRIVE", "")
+	isempty(named) || return isdir(named) ? named : nothing
+	if Sys.isapple()
+		storage = joinpath(homedir(), "Library", "CloudStorage")
+		isdir(storage) || return nothing
+		for entry in readdir(storage)
+			startswith(entry, "GoogleDrive-") && isdir(joinpath(storage, entry, "My Drive")) && return joinpath(storage, entry, "My Drive")
+		end
+	elseif Sys.iswindows()
+		for letter in 'D':'Z'
+			isdir("$(letter):\\My Drive") && return "$(letter):\\My Drive"
+		end
+	end
+	nothing
+end
+
+# The places a Colab run's results come back to, here: by Google Drive, its folder Pollis/<run>, where the notebook writes
+# results.tar and then done; by download, <run>.tar in Downloads
+drive_results(run::Run) = (drive = google_drive(); drive === nothing ? nothing : joinpath(drive, "Pollis", basename(run.folder)))
+downloaded_results(run::Run) = joinpath(homedir(), "Downloads", basename(run.folder) * ".tar")
+
+"""The results.tar of a Colab run, once it has come back by Google Drive or by download; nothing until then."""
+function colab_results(run::Run)
+	folder = drive_results(run)
+	folder !== nothing && isfile(joinpath(folder, "done")) && isfile(joinpath(folder, "results.tar")) && return joinpath(folder, "results.tar")
+	isfile(downloaded_results(run)) ? downloaded_results(run) : nothing
+end
+
+# The cell that mounts Google Drive, Python and Julia at once: under Python it mounts Drive, and under Julia it is a
+# comment, as #= opens a comment of Julia that =# closes, and Python reads the first and last lines as comments
+const MOUNT_DRIVE = """
+	#= Run this cell alone, under Python, before Run All under Julia: see the first cell. Under Julia it is a comment.
+	from google.colab import drive; drive.mount("/content/drive")
+	# =#
+	"""
+
+function start(colab::ColabNotebook, job::Job)
 	folder = new_folder(job)
+	run_name = basename(folder)
 	write(joinpath(folder, "job.jl"), job.script)
 	cell(kind, source) = Dict{String, Any}("cell_type" => kind, "metadata" => Dict(), "source" => split(source, r"(?<=\n)"))
 	code(source) = merge(cell("code", source), Dict("execution_count" => nothing, "outputs" => []))
 	settings = join(("ENV[$(repr(name))] = $(repr(value))" for (name, value) in sort!(collect(merge(job.environment,
 		Dict("POLLIS_RESULTS" => "/content/results"))))), "\n")
+	by_drive = colab.results == "drive"
+	introduction = by_drive ?
+		"# $(job.title)\n\nWritten by Pollis, Explore > Remote Computing, for Colab's Julia runtime. Its results come back to Pollis " *
+		"by your Google Drive, which this notebook mounts first:\n\n1. Runtime, Change Runtime Type: Python 3 and a GPU.\n" *
+		"2. Run the next cell alone, and allow Colab to reach your Google Drive.\n3. Runtime, Change Runtime Type: Julia, " *
+		"the same GPU.\n4. Runtime, Run All.\n\nThe last cell writes `results.tar` to `Pollis/$run_name` in your Google Drive, " *
+		"which Google Drive for desktop brings to your computer, where Step 5 of Remote Computing finds it. Without Google " *
+		"Drive mounted, it packs `/content/$run_name.tar`, to download from the Files pane, on the left.\n" :
+		"# $(job.title)\n\nWritten by Pollis, Explore > Remote Computing, for Colab's Julia runtime: Runtime, Change Runtime " *
+		"Type, Julia and a GPU; then Runtime, Run All. The last cell packs the results in `/content/$run_name.tar`: download " *
+		"it from the Files pane, on the left, to Downloads, where Step 5 of Remote Computing finds it.\n"
 	notebook = Dict("nbformat" => 4, "nbformat_minor" => 5,
 		"metadata" => Dict("accelerator" => "GPU", "colab" => Dict("gpuType" => "T4"),
 			"kernelspec" => Dict("name" => "julia", "display_name" => "Julia", "language" => "julia"),
 			"language_info" => Dict("name" => "julia")),
 		"cells" => [
-			cell("markdown", "# $(job.title)\n\nWritten by Pollis, Explore > Remote Computing, for Colab's Julia runtime: Runtime, " *
-				"Change Runtime Type, Julia and a GPU; then Runtime, Run All. The last cell packs the results in `/content/results.tar`, " *
-				"to download from the Files pane, on the left, and import in Step 5 of Remote Computing.\n"),
+			cell("markdown", introduction),
+			(by_drive ? [code(MOUNT_DRIVE)] : [])...,
 			code("# The settings of the job, and the GPU of this runtime\n$settings\n" *
 				"Sys.which(\"nvidia-smi\") === nothing ? println(\"No NVIDIA GPU: Runtime, Change Runtime Type, a GPU.\") :\n" *
-				"\trun(`nvidia-smi --query-gpu=name,memory.total --format=csv,noheader`)\n"),
+				"\trun(`nvidia-smi --query-gpu=name,memory.total --format=csv,noheader`)\n" *
+				(by_drive ? "isdir(\"/content/drive/MyDrive\") || println(\"Google Drive is not mounted: the results will be " *
+					"packed for you to download, as the first cell says.\")\n" : "")),
 			job_cells(job.script, cell, code)...,
-			code("# The results in one file, to download from the Files pane, on the left\nimport Tar\n" *
-				"rm(\"/content/results.tar\"; force = true)\nTar.create(\"/content/results\", \"/content/results.tar\")\n" *
-				"println(\"Download /content/results.tar from the Files pane, on the left.\")\n")])
+			code("# The results: to your Google Drive when it is mounted, where Pollis finds them, else packed to download\n" *
+				"import Tar\npacked = \"/content/$run_name.tar\"\nrm(packed; force = true)\nTar.create(\"/content/results\", packed)\n" *
+				"if isdir(\"/content/drive/MyDrive\")\n\tfolder = \"/content/drive/MyDrive/Pollis/$run_name\"\n\tmkpath(folder)\n" *
+				"\tcp(packed, joinpath(folder, \"results.tar\"); force = true)\n\t# written last: Pollis reads results.tar once done is there\n" *
+				"\twrite(joinpath(folder, \"done\"), \"\")\n\tprintln(\"The results are in your Google Drive, in Pollis/$run_name: " *
+				"Pollis brings them back by itself.\")\nelse\n\tprintln(\"Download \", packed, \" from the Files pane, on the left, to " *
+				"Downloads: Pollis brings it back from there.\")\nend\n")])
 	path = joinpath(folder, slug(job.title) * ".ipynb")
 	write(path, JSON3.write(notebook))
-	println("""
-		The notebook: $path
+	println("The notebook: $path")
+	println(by_drive ? """
+		In colab.research.google.com: File, Upload Notebook, this file; then follow its first cell, which mounts your Google
+		Drive under Python and runs the job under Julia. Step 5 waits for results.tar in your Google Drive, in Pollis/$run_name.""" :
+		"""
 		In colab.research.google.com: File, Upload Notebook, this file; Runtime, Change Runtime Type, Julia and a GPU;
-		Runtime, Run All. Download /content/results.tar from the Files pane when it ends, and import it with Step 5,
-		its Results From Colab.""")
-	saved(Run(ColabNotebook(), job.name, folder, "", 0, "https://colab.research.google.com", now()))
+		Runtime, Run All. Download /content/$run_name.tar from the Files pane when it ends: Step 5 waits for it in Downloads.""")
+	saved(Run(colab, job.name, folder, "", 0, "https://colab.research.google.com", now()))
 end
 
 """
@@ -354,9 +436,15 @@ function job_cells(script::AbstractString, cell, code)
 	cells
 end
 
-status(::Run, ::ColabNotebook) = (state = :manual, message = "runs in Colab: bring results.tar back with Step 5")
+status(run::Run, ::ColabNotebook) = colab_results(run) === nothing ?
+	(state = :manual, message = "runs in Colab, by hand: its results have not come back yet") :
+	(state = :complete, message = "its results have come back from Colab")
 stop(::Run, ::ColabNotebook) = println("Stop the run in Colab, with Runtime, Interrupt Execution.")
-fetch_files(::Run, ::ColabNotebook) = error("Colab's results come back by import_results, from the results.tar of its last cell.")
+function fetch_files(run::Run, ::ColabNotebook)
+	source = colab_results(run)
+	source === nothing && error("The results of the run in Colab have not come back yet: Step 5 waits for them.")
+	unpack_results(source, run.folder)
+end
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Jobs
@@ -367,10 +455,11 @@ fetch_files(::Run, ::ColabNotebook) = error("Colab's results come back by import
 Seshat's GPU Settings: every model family of Seshat.jl timed on the CPU and the GPU of the computer, the GPU with the
 defaults of its kind of device and with each other choice of one setting, each checked to read as the CPU does. Seshat.jl
 is installed from GitHub at `revision`; `rounds` runs after a first one give each median; `families`, separated by commas,
-times those alone.
+times those alone, and `All`, or nothing, times every family.
 """
 function seshat_settings_job(; rounds::Integer = 5, families::AbstractString = "", revision::AbstractString = "main")
 	rounds >= 1 || error("Rounds is a whole number of at least 1.")
+	families = lowercase(strip(families)) == "all" ? "" : families
 	Job("seshat-settings", "Seshat GPU Settings", read(joinpath(@__DIR__, "remote_seshat_settings.jl"), String),
 		Dict("SESHAT_ROUNDS" => string(rounds), "SESHAT_FAMILIES" => strip(families), "SESHAT_REVISION" => strip(revision)))
 end
@@ -398,7 +487,8 @@ end
 
 function saved(run::Run)
 	service = run.service isa SSHMachine ? Dict("kind" => "ssh", "host" => run.service.host, "julia" => run.service.julia) :
-		run.service isa KaggleAccount ? Dict("kind" => "kaggle", "user" => run.service.user) : Dict("kind" => "colab")
+		run.service isa KaggleAccount ? Dict("kind" => "kaggle", "user" => run.service.user) :
+		Dict("kind" => "colab", "results" => run.service.results)
 	open(joinpath(run.folder, "run.toml"), "w") do io
 		TOML.print(io, Dict("service" => service, "job" => run.job, "remote" => run.remote, "process" => run.process,
 			"url" => run.url, "started" => string(run.started)))
@@ -416,7 +506,7 @@ function open_run(folder::AbstractString = latest_run())
 	record = TOML.parsefile(joinpath(folder, "run.toml"))
 	about = record["service"]
 	service = about["kind"] == "ssh" ? SSHMachine(about["host"], about["julia"]) :
-		about["kind"] == "kaggle" ? KaggleAccount(about["user"]) : ColabNotebook()
+		about["kind"] == "kaggle" ? KaggleAccount(about["user"]) : ColabNotebook(get(about, "results", "download"))
 	Run(service, record["job"], folder, record["remote"], record["process"], record["url"], DateTime(record["started"]))
 end
 
@@ -460,27 +550,39 @@ end
     import_results(tar_or_folder)
 
 The results of a run you ran by hand, in Colab: results.tar, as the notebook's last cell packs them, or a folder of them;
-kept in a folder of its own of the runs.
+kept in a folder of its own of the runs. Nothing, with what to do, while there is no results.tar yet.
 """
 function import_results(source::AbstractString)
 	source = expanduser(strip(source))
-	ispath(source) || error("Choose results.tar, as Colab's notebook packed it, in Step 5: $source is not there.")
+	if !ispath(source)
+		println("""
+			There is no results.tar at $source yet. Run the notebook in Colab (Runtime, Run All), download
+			/content/results.tar from its Files pane when the last cell has ended, and choose it in Results File, in Step 5.""")
+		return nothing
+	end
 	run_folder = joinpath(runs_folder(), Dates.format(now(), "yyyy-mm-dd-HHMMSS") * "-imported")
 	mkpath(run_folder)
+	unpack_results(source, run_folder)
+	read_results(run_folder)
+end
+
+"""Puts the results of `source`, a .tar or a folder, in `results` of `run_folder`, in place of any there."""
+function unpack_results(source::AbstractString, run_folder::AbstractString)
 	folder = joinpath(run_folder, "results")
+	rm(folder; force = true, recursive = true)
 	isdir(source) ? cp(source, folder) : Tar.extract(source, folder)
 	println("The results: ", folder)
-	read_results(run_folder)
+	folder
 end
 
 """
     wait_for(run; every = 60)
 
 Waits for `run` to end, saying how it goes every `every` seconds, then brings back its results with fetch_results and
-gives them. Interrupted (Ctrl-C), the run goes on there: status(run), or Step 4's Check the Run, asks again.
+gives them. Interrupted (Ctrl-C), the run goes on there: wait_for(run), or Step 5 run again, waits on.
 """
 function wait_for(run::Run; every::Real = 60)
-	run.service isa ColabNotebook && return println(status(run).message)
+	run.service isa ColabNotebook && return wait_for_colab(run; every)
 	said = ""
 	try
 		while true
@@ -488,21 +590,76 @@ function wait_for(run::Run; every::Real = 60)
 			news = string(latest.state, ": ", latest.message)
 			news == said || println(Dates.format(now(), "HH:MM"), "  ", news)
 			said = news
-			latest.state === :complete && return fetch_results(run)
+			if latest.state === :complete
+				results = fetch_results(run)
+				notify_pollis("Remote Computing: $(run.job) has ended, and its results are back.")
+				return results
+			end
 			if latest.state === :error
 				try
 					fetch_files(run, run.service)
 				catch
 				end
+				notify_pollis("Remote Computing: $(run.job) ended in an error.")
 				error("The run ended in an error: its log is $(joinpath(run.folder, "log.txt")).")
 			end
 			sleep(every)
 		end
 	catch e
 		e isa InterruptException || rethrow()
-		println("\nThe run goes on there: Check the Run, in Step 4, asks again, and Step 5 brings back its results.")
+		println("\nThe run goes on there: run Step 5 again to wait on and bring back its results.")
 		nothing
 	end
+end
+
+"""
+Waits for the results of `run` in Colab to come back, by Google Drive or by download, looking every 10 seconds and
+saying every `every` seconds how long it has waited; then brings them into the run's folder and gives them.
+"""
+function wait_for_colab(run::Run; every::Real = 60)
+	drive = drive_results(run)
+	places = run.service.results == "drive" && drive !== nothing ?
+		"in your Google Drive, $(joinpath("Pollis", basename(run.folder))), or as $(basename(downloaded_results(run))) in Downloads" :
+		"as $(basename(downloaded_results(run))) in Downloads"
+	began, said = now(), -every
+	try
+		while true
+			source = colab_results(run)
+			if source !== nothing
+				# Drive for desktop may still be bringing results.tar: read it again a little later when it is not whole yet
+				try
+					unpack_results(source, run.folder)
+				catch
+					sleep(10)
+					unpack_results(source, run.folder)
+				end
+				notify_pollis("Remote Computing: $(run.job) has ended in Colab, and its results are back.")
+				return read_results(run.folder)
+			end
+			waited = (now() - began).value / 1000
+			if waited - said >= every
+				println(Dates.format(now(), "HH:MM"), "  waiting for the results from Colab, ", round(Int, waited / 60), " min: ", places)
+				said = waited
+			end
+			sleep(10)
+		end
+	catch e
+		e isa InterruptException || rethrow()
+		println("\nThe run goes on in Colab: run Step 5 again to wait on for its results.")
+		nothing
+	end
+end
+
+"""Tells Pollis to show `message` as a notification, with the notification `pollis/notify`. Outside Pollis, nothing."""
+function notify_pollis(message::AbstractString)
+	server = isdefined(Main, :VSCodeServer) ? Main.VSCodeServer : nothing
+	(server === nothing || server.conn_endpoint[] === nothing) && return nothing
+	try
+		server.JSONRPC.send_notification(server.conn_endpoint[], "pollis/notify", Dict("message" => message))
+	catch
+		# A notification is not worth stopping for
+	end
+	nothing
 end
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -559,5 +716,6 @@ function show_results(results::AbstractDict)
 end
 
 show_results(run::Run) = show_results(read_results(run.folder))
+show_results(::Nothing) = nothing
 
 end

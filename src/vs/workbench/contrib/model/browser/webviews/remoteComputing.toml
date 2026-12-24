@@ -11,7 +11,7 @@ title = "Remote Computing"
 viewType = "pollis.remoteComputing"
 pageCommand = "pollis.remoteComputing"
 style = "timeArrow"
-intro = "Remote Computing runs a Julia job on another computer, with a GPU this one lacks, and brings its results back into the Pollis Cabinet: your own machine or a rented cloud GPU by SSH, a notebook on Kaggle, or a notebook you upload to Google Colab. The first job is Seshat's GPU Settings, which times every model family of `Seshat.jl` on the GPU there under each of its settings. A step first runs the steps before it that have not run in the Julia REPL as they are now; Run starts a job only when it is run itself."
+intro = "Remote Computing runs a Julia job on another computer, with a GPU this one lacks, and brings its results back into the Pollis Cabinet: a notebook you upload to Google Colab, a notebook on Kaggle, a cloud GPU rented by SSH, or your own machine by SSH. The first job is Seshat's GPU Settings, which times every model family of `Seshat.jl` on the GPU there under each of its settings. A step first runs the steps before it that have not run in the Julia REPL as they are now; Run starts a job only when it is run itself."
 
 [[packages]]
 name = "HTTP.jl"
@@ -52,7 +52,7 @@ description = "What the job times, the settings it tries, how to read its table,
 [[steps]]
 id = "service"
 title = "Choose a Service"
-intro = "Your Own Machine by SSH runs the job on a computer you can sign in to with an SSH key, a workstation or a server, where it goes on when the connection ends. Paid Cloud GPUs are machines rented by the hour, as at RunPod, Lambda or Vast.ai, reached the same way once started with your key. Kaggle runs it as a private notebook on a GPU T4 ×2, free within a weekly quota of GPU hours. Google Colab offers no way to start a notebook from another program: the job comes as a notebook of Julia to upload there and run in Colab's Julia runtime, and its results are imported in Step 5."
+intro = "Google Colab offers no way to start a notebook from another program: the job comes as a notebook of Julia to upload there and run in Colab's Julia runtime, and its results come back by your Google Drive or by download, as Step 2 shows. Kaggle runs it as a private notebook on a GPU T4 ×2, free within a weekly quota of GPU hours. Other Cloud GPUs are machines rented by the hour, as at RunPod, Lambda or Vast.ai, reached by SSH once started with your key. Your Own Machine by SSH runs the job on a computer you can sign in to with an SSH key, a workstation or a server, where it goes on when the connection ends."
 code = '''
 Pollis.remote_computing(); using .RemoteComputing  # installs HTTP.jl and JSON3.jl if this Julia lacks them
 '''
@@ -61,34 +61,64 @@ Pollis.remote_computing(); using .RemoteComputing  # installs HTTP.jl and JSON3.
 id = "service"
 label = "Service"
 kind = "radio"
-tooltip = "Where the job runs: a computer reached by SSH, yours or rented; a Kaggle notebook; or a Google Colab notebook you upload."
-default = "ssh"
+tooltip = "Where the job runs: a Google Colab notebook you upload; a Kaggle notebook; a computer rented from another cloud, reached by SSH; or your own computer reached by SSH."
+default = "colab"
 
 [[steps.inputs.options]]
-value = "ssh"
-label = "Your Own Machine by SSH"
-
-[[steps.inputs.options]]
-value = "cloud"
-label = "Paid Cloud GPUs"
+value = "colab"
+label = "Google Colab"
 
 [[steps.inputs.options]]
 value = "kaggle"
 label = "Kaggle"
 
 [[steps.inputs.options]]
-value = "colab"
-label = "Google Colab"
+value = "cloud"
+label = "Other Cloud GPUs"
+
+[[steps.inputs.options]]
+value = "ssh"
+label = "Your Own Machine by SSH"
 
 [[steps]]
 id = "connect"
 title = "Connect"
-intro = "By SSH, the machine must take your key without a password, as Remote Computing never types one: `ssh-copy-id` puts the key there. Its system, its GPUs and its Julia are printed; without Julia, Install Julia on the Machine installs it by juliaup. A rented machine is charged from its start to its end at the provider, whether a job runs or not. Kaggle takes the username and API key set on the Credentials line, below Powered by; its GPUs and the internet a job needs are given only to an account whose phone number is verified. Colab needs nothing here."
+intro = "By SSH, the machine must take your key without a password, as Remote Computing never types one: `ssh-copy-id` puts the key there. Its system, its GPUs and its Julia are printed; without Julia, Install Julia on the Machine installs it by juliaup. A rented machine is charged from its start to its end at the provider, whether a job runs or not. Kaggle takes the username and API key set on the Credentials line, below Powered by; its GPUs and the internet a job needs are given only to an account whose phone number is verified. For Colab, choose how its results come back: by your Google Drive, which needs Google Drive for desktop on this computer, or by download."
 code = '''
 {{?service=ssh|cloud}}machine = ssh_machine("{{host}}"; julia = "{{julia}}")
 {{?service=kaggle}}machine = kaggle_account()  # the Kaggle credentials of the Credentials line
-{{?service=colab}}machine = colab()
+{{?service=colab}}machine = colab(; results = "{{comesBack}}")
 '''
+
+[[steps.sections]]
+heading = "By Google Drive, with Google Drive for Desktop"
+when = "service=colab"
+flow = ["Colab ends the job", "results.tar in your Google Drive, in Pollis", "Google Drive for desktop, on this computer", "Step 5 finds it, brings it back and tells you"]
+arrows = ["writes", "syncs", "watches"]
+text = "Before Run All, the notebook mounts your Google Drive under Python, as its first cell says. Google Drive for desktop brings the file once it notices it in your Drive, after a delay of its own; Step 5 looks for it every 10 seconds."
+
+[[steps.sections]]
+heading = "By Download"
+when = "service=colab"
+flow = ["Colab ends the job", "<run>.tar in Colab's Files pane", "Downloads, on this computer", "Step 5 finds it, brings it back and tells you"]
+arrows = ["packs", "you download", "watches"]
+text = "When the notebook's last cell has ended, download the file from Colab's Files pane, on the left, to Downloads. Without Google Drive mounted in Colab, the results come this way too."
+
+[[steps.inputs]]
+id = "comesBack"
+label = "Results Come Back"
+kind = "radio"
+tooltip = "By Google Drive: the notebook writes its results to your Google Drive, and Google Drive for desktop brings them here by itself. By Download: you download them from Colab's Files pane."
+default = "drive"
+when = "service=colab"
+
+[[steps.inputs.options]]
+value = "drive"
+label = "By Google Drive"
+
+[[steps.inputs.options]]
+value = "download"
+label = "By Download"
 
 [[steps.inputs]]
 id = "host"
@@ -148,9 +178,62 @@ newRow = true
 [[steps.inputs]]
 id = "families"
 label = "Families"
-tooltip = "Families to time alone, separated by commas, as TrOCR, PP-OCRv6: empty for all twelve."
-default = ""
+kind = "select"
+tooltip = "The model families of Seshat.jl to time: all twelve, or one alone."
+default = "All"
 when = "job=seshat"
+
+[[steps.inputs.options]]
+value = "All"
+label = "All Twelve Families"
+
+[[steps.inputs.options]]
+value = "BLLA"
+label = "BLLA"
+
+[[steps.inputs.options]]
+value = "Kraken (Old Cyrillic)"
+label = "Kraken (Old Cyrillic)"
+
+[[steps.inputs.options]]
+value = "PyLaia (Himanis)"
+label = "PyLaia (Himanis)"
+
+[[steps.inputs.options]]
+value = "TrOCR (TRIDIS v2)"
+label = "TrOCR (TRIDIS v2)"
+
+[[steps.inputs.options]]
+value = "PaddleOCR-VL (Bangla)"
+label = "PaddleOCR-VL (Bangla)"
+
+[[steps.inputs.options]]
+value = "PP-OCRv6 detection"
+label = "PP-OCRv6 detection"
+
+[[steps.inputs.options]]
+value = "PP-OCRv6 recognition"
+label = "PP-OCRv6 recognition"
+
+[[steps.inputs.options]]
+value = "PP-OCRv5 (Greek)"
+label = "PP-OCRv5 (Greek)"
+
+[[steps.inputs.options]]
+value = "PARSeq (NDLOCR-Lite)"
+label = "PARSeq (NDLOCR-Lite)"
+
+[[steps.inputs.options]]
+value = "RTMDet (NDLkotenOCR-Lite)"
+label = "RTMDet (NDLkotenOCR-Lite)"
+
+[[steps.inputs.options]]
+value = "PARSeq (NDLkotenOCR-Lite)"
+label = "PARSeq (NDLkotenOCR-Lite)"
+
+[[steps.inputs.options]]
+value = "PP-DocLayoutV4"
+label = "PP-DocLayoutV4"
 
 [[steps.inputs]]
 id = "jobFile"
@@ -164,12 +247,11 @@ fileTypes = ["jl"]
 [[steps]]
 id = "run"
 title = "Run"
-intro = "Starts the job and waits for it, saying how it goes every minute, then brings back its results. By SSH, Julia runs on the machine in `~/pollis-remote`, its output in `log.txt` there; on Kaggle, a private notebook named after the job runs on the GPU chosen; for Colab, a notebook of Julia is written, with what to do in Colab. Ctrl-C in the Julia REPL stops the waiting, not the job: Check the Run asks again. The files of each run are kept in a folder of its own in `remote` of the Pollis Cabinet."
+intro = "Starts the job. By SSH, Julia runs on the machine in `~/pollis-remote`, its output in `log.txt` there; on Kaggle, a private notebook named after the job runs on the GPU chosen; for Colab, a notebook of Julia is written, with what to do in Colab. Step 5 waits for the job to end and brings back its results. The files of each run are kept in a folder of its own in `remote` of the Pollis Cabinet."
 runFirst = false
 code = '''
 {{?service=kaggle}}remote_run = start(machine, job; accelerator = "{{accelerator}}")
 {{?service!=kaggle}}remote_run = start(machine, job)
-results = wait_for(remote_run)  # Ctrl-C stops the waiting, not the job
 '''
 
 [[steps.inputs]]
@@ -189,27 +271,10 @@ value = "NvidiaL4"
 label = "GPU L4"
 
 [[steps.actions]]
-id = "checkRun"
-label = "Check the Run"
-desc = "Whether the latest run goes on, ended or failed, with what it printed last."
-code = '''
-remote_run = @isdefined(remote_run) ? remote_run : open_run()  # the latest run, after the Julia REPL restarted
-status(remote_run)
-'''
-
-[[steps.actions]]
-id = "waitAgain"
-label = "Wait Again"
-desc = "Waits for the latest run to end, then brings back its results."
-code = '''
-remote_run = @isdefined(remote_run) ? remote_run : open_run()
-results = wait_for(remote_run)
-'''
-
-[[steps.actions]]
 id = "stopRun"
 label = "Stop the Run"
-desc = "By SSH, stops Julia on the machine; on Kaggle and Colab, says where to stop it."
+desc = "Stops Julia on the machine, and with it the job."
+when = "service=ssh|cloud"
 code = '''
 remote_run = @isdefined(remote_run) ? remote_run : open_run()
 stop(remote_run)
@@ -218,44 +283,10 @@ stop(remote_run)
 [[steps]]
 id = "results"
 title = "Bring Back the Results"
-intro = "Brings the results of the latest run into its folder in `remote` of the Pollis Cabinet, with its log, or imports the `results.tar` that the last cell of Colab's notebook packed. For Seshat's GPU Settings, a table follows: each family's seconds on the CPU and on the GPU under each setting, how many times as fast, and whether it read as the CPU did; then each setting judged family by family against the defaults, which are timed twice to show how far two timings of the same settings differ, and the call of `Seshat.set_device_tuning!` that keeps the settings faster beyond that."
+intro = "Waits for the latest run to end, saying how it goes every minute, then brings its results into its folder in `remote` of the Pollis Cabinet, with a notification: by SSH and on Kaggle, with its log; for Colab, as soon as its results come back by your Google Drive or to Downloads. Ctrl-C in the Julia REPL stops the waiting, not the job, and Step 5 run again waits on. For Seshat's GPU Settings, a table follows: each family's seconds on the CPU and on the GPU under each setting, how many times as fast, and whether it read as the CPU did; then each setting judged family by family against the defaults, which are timed twice to show how far two timings of the same settings differ, and the call of `Seshat.set_device_tuning!` that keeps the settings faster beyond that."
 needs = ["service"]
 code = '''
-{{?source=run}}remote_run = @isdefined(remote_run) ? remote_run : open_run()  # the latest run
-{{?source=run}}results = fetch_results(remote_run)
-{{?source=import}}results = import_results(expanduser(raw"{{resultsFile}}"))
+remote_run = @isdefined(remote_run) ? remote_run : open_run()  # the latest run
+results = wait_for(remote_run)  # Ctrl-C stops the waiting, not the job
 {{?job=seshat}}show_results(results)
-'''
-
-[[steps.inputs]]
-id = "source"
-label = "Results"
-kind = "radio"
-tooltip = "The Latest Run: those of the run of Step 4, brought from the machine or from Kaggle. From Colab: the results.tar of the notebook's last cell, downloaded from Colab's Files pane."
-default = "run"
-
-[[steps.inputs.options]]
-value = "run"
-label = "The Latest Run"
-
-[[steps.inputs.options]]
-value = "import"
-label = "From Colab"
-
-[[steps.inputs]]
-id = "resultsFile"
-label = "Results File"
-tooltip = "results.tar, as the notebook's last cell packed it, downloaded from the Files pane of Colab."
-default = "~/Downloads/results.tar"
-when = "source=import"
-newRow = true
-fileTypes = ["tar"]
-
-[[steps.actions]]
-id = "openFolder"
-label = "Open the Folder of the Runs"
-desc = "Opens the folder remote of the Pollis Cabinet, where each run has a folder of its own."
-code = '''
-folder = RemoteComputing.runs_folder()
-run(Sys.isapple() ? `open $folder` : Sys.iswindows() ? `explorer $folder` : `xdg-open $folder`)
 '''

@@ -80,8 +80,11 @@ end
 
 const ROWS = Dict{String, Any}[]
 
+"""Whether `family` is timed: every family when SESHAT_FAMILIES is empty, otherwise those it names."""
+timed_family(family) = isempty(FAMILIES) || any(f -> occursin(lowercase(f), lowercase(family)), FAMILIES)
+
 function bench(read, family, load, work)
-	isempty(FAMILIES) || any(f -> occursin(lowercase(f), lowercase(family)), FAMILIES) || return
+	timed_family(family) || return
 	println("\n", family, ", ", work)
 	try
 		model = load()
@@ -177,11 +180,11 @@ bench(m -> recognise(m, bangla, [whole_line(bangla)]), "PaddleOCR-VL (Bangla)", 
 bench(m -> segment(m, paddle), "PP-OCRv6 detection", () -> load_segmenter(:pp_ocrv6_medium_det), "page")
 
 # %% PP-OCRv6 recognition
-paddle_lines = segment(load_segmenter(:pp_ocrv6_medium_det), paddle).lines
+paddle_lines = timed_family("PP-OCRv6 recognition") ? segment(load_segmenter(:pp_ocrv6_medium_det), paddle).lines : TextLine[]
 bench(m -> recognise(m, paddle, paddle_lines), "PP-OCRv6 recognition", () -> load_model(:pp_ocrv6_medium_rec), "$(length(paddle_lines)) lines")
 
 # %% PP-OCRv5 (Greek)
-greek_lines = segment(load_segmenter(:pp_ocrv6_medium_det), greek).lines
+greek_lines = timed_family("PP-OCRv5 (Greek)") ? segment(load_segmenter(:pp_ocrv6_medium_det), greek).lines : TextLine[]
 bench(m -> recognise(m, greek, greek_lines), "PP-OCRv5 (Greek)", () -> load_model(:ppocrv5_greek), "$(length(greek_lines)) lines")
 
 # %% PARSeq (NDLOCR-Lite)
@@ -191,7 +194,8 @@ bench(m -> recognise(m, parseq, [whole_line(parseq)]), "PARSeq (NDLOCR-Lite)", (
 bench(m -> segment(m, koten; text_direction = "vertical-rl"), "RTMDet (NDLkotenOCR-Lite)", () -> load_segmenter(:ndlkotenocr_lite_layout), "page")
 
 # %% PARSeq (NDLkotenOCR-Lite)
-koten_lines = segment(load_segmenter(:ndlkotenocr_lite_layout), koten; text_direction = "vertical-rl").lines
+koten_lines = timed_family("PARSeq (NDLkotenOCR-Lite)") ?
+	segment(load_segmenter(:ndlkotenocr_lite_layout), koten; text_direction = "vertical-rl").lines : TextLine[]
 bench(m -> recognise(m, koten, koten_lines), "PARSeq (NDLkotenOCR-Lite)", () -> load_model(:ndlkotenocr_lite), "$(length(koten_lines)) lines")
 
 # %% PP-DocLayoutV4

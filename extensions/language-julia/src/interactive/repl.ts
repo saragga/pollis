@@ -36,6 +36,7 @@ import { activatePollisEnvironments } from '../pollisEnvironments'
 import { answerBrowseRequests } from '../pollisBrowse'
 import { answerAgentRequests } from '../pollisAgent'
 import { answerRunPartNotifications } from '../pollisRunParts'
+import { answerNotifyNotifications } from '../pollisNotify'
 import { answerLlamaServerRequests } from '../pollisLlamaServer'
 import { POLLIS_WINDOW, pollisCabinetEnv, pollisEChartsEnv } from '../pollisWindow'
 import { activatePollisRepl } from './pollisTerminal'
@@ -1435,6 +1436,7 @@ export function activate(
                 answerBrowseRequests(connection)
                 answerAgentRequests(connection)
                 answerRunPartNotifications(connection)
+                answerNotifyNotifications(connection)
                 plots.answerMapRequests(connection)
                 setContext('julia.isEvaluating', false)
                 // POLLIS: the welcome page names the version in its "Julia is ready" announcement.
