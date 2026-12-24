@@ -31,7 +31,7 @@ import { compareVersions, packagesInUse, projectName, projectVersion, subfolders
 import { LIBRARY_PAGE_HELPERS, LIBRARY_PAGE_MINIMAL_STYLE } from './libraryPage.js';
 import { REGISTRY_SETTING, vignettesIndex } from './newMethods.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { DOMAINVIGNETTES_METADATA } from '../../model/browser/webviews/domainVignettes.data.js';
 import { METHODVIGNETTES_METADATA } from '../../model/browser/webviews/methodVignettes.data.js';
@@ -460,7 +460,10 @@ ${sortHeadingsCss}
 	.pager .link { font-size: 12px; }
 	.pager .link:disabled { color: var(--vscode-disabledForeground); cursor: default; text-decoration: none; }
 	.hint { color: var(--vscode-descriptionForeground); margin: 0 0 8px 0; line-height: 1.4; max-width: 900px; }
-	.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px 0; }
+	.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+	/* The search and the topic under the bar of their settings, closer to its edges than a panel's inputs */
+	#filters .settings-box { margin: 0 0 8px 0; }
+	#filters .settings-body { padding: 8px 12px; }
 	.filters .count { font-size: 12px; color: var(--vscode-descriptionForeground); }
 	.search, .topics { padding: 4px 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
 	.search { width: 100%; max-width: 420px; }
@@ -476,11 +479,11 @@ ${sortHeadingsCss}
 }`,
 		bodyHtml: `<div class="libraryPage">
 	<p class="hint">${text.listIntro} <button class="link" id="refresh">${text.refresh}</button></p>
-	<div class="filters stickyBand" id="filters">
+	<div class="stickyBand" id="filters">${settingsBoxHtml(`<div class="filters">
 		<input class="search" id="search" type="search" placeholder="${text.search}" aria-label="${text.search}">
 		<select class="topics" id="topics" aria-label="${text.topic}"><option value="">${text.allTopics}</option></select>
-		<span class="count" id="count"></span>
-	</div>
+		<span class="count" id="count" data-summary></span>
+	</div>`)}</div>
 	<p class="hint" id="registryNote">${text.loading}</p>
 	<p class="hint" id="note" hidden></p>
 	<div class="pager" id="pagerTop" hidden></div>

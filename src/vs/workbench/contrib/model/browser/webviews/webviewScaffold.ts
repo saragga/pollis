@@ -115,6 +115,8 @@ function panelFloatBarHtml(): string {
 		hideTerminal: localize('scaffold.floatBar.hideTerminal', "Hide the Terminal"),
 		running: localize('scaffold.floatBar.running', "Code sent from Pollis is running in the Julia REPL."),
 		ask: localize('scaffold.floatBar.ask', "Ask Pollis"),
+		saveAs: localize('scaffold.floatBar.saveAs', "Save Panel As..."),
+		saveAsTip: localize('scaffold.floatBar.saveAsTip', "A folder with the panel's TOML, your own Example Code and Next Steps in it, and its wikis and notebooks"),
 	};
 	return `
 	<div class="panel-float-bar" id="panel-float-bar" hidden>
@@ -166,6 +168,16 @@ function panelFloatBarHtml(): string {
 				askBox.focus({ preventScroll: true });
 			});
 			bar.appendChild(askButton);
+			// Save Panel As, on the panels Pollis can save, once it says so: the codicon save-as
+			var savable = false;
+			var saveButton = document.createElement('button');
+			saveButton.className = 'panel-float-button';
+			saveButton.hidden = true;
+			saveButton.title = TEXT.saveAs + '\n' + TEXT.saveAsTip;
+			saveButton.setAttribute('aria-label', TEXT.saveAs);
+			saveButton.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.85 2.65l-1.5-1.5L13 1H4.48l-.5.5V4H1.5l-.5.5v10l.5.5h10l.5-.5V12h2.5l.5-.5V3l-.15-.35zM11 14H2V5h1v3.07h6V5h.79L11 6.21V14zM6 7V5h2v2H6zm8 4h-2V6l-.15-.35-1.5-1.5L10 4H5V2h7.81l1.21 1.21V11h-.02z"/></svg>');
+			saveButton.addEventListener('click', function() { vscode.postMessage({ command: 'savePanelAs' }); });
+			bar.appendChild(saveButton);
 			// The terminal: shown by Pollis or not, and whether code sent from Pollis runs in the Julia REPL; the icon is
 			// there once Pollis says which, on the pages it follows the terminal for
 			var terminalShown = null;
@@ -282,7 +294,8 @@ function panelFloatBarHtml(): string {
 				setHidden(terminalButton, terminalShown === null);
 				links.forEach(function(entry) { setHidden(entry.button, !!entry.link.closest('[hidden]')); });
 				setHidden(askButton, !askBox || !!askBox.closest('[hidden]'));
-				var hidden = [envButton, terminalButton, askButton].concat(links.map(function(entry) { return entry.button; })).every(function(button) { return button.hidden; });
+				setHidden(saveButton, !savable);
+				var hidden = [envButton, terminalButton, askButton, saveButton].concat(links.map(function(entry) { return entry.button; })).every(function(button) { return button.hidden; });
 				if (bar.hidden !== hidden) {
 					bar.hidden = hidden;
 					if (hidden) { closePopup(false); } else { place(); }
@@ -335,6 +348,10 @@ function panelFloatBarHtml(): string {
 				if (msg.command === 'juliaEnvironmentState') {
 					envState = msg;
 					drawEnvironment();
+				}
+				if (msg.command === 'floatBarSavable') {
+					savable = true;
+					update();
 				}
 				if (msg.command === 'floatBarTerminal' && typeof msg.shown === 'boolean') {
 					terminalShown = msg.shown;
@@ -392,6 +409,32 @@ export function codeHeadActionsHtml(): string {
 	return `<span class="code-head-actions"><button class="code-min-icon" aria-pressed="false" title="${minimise}" aria-label="${minimise}" data-minimise-title="${minimise}" data-restore-title="${restore}">${MINIMISE_CODE_SVG}${RESTORE_CODE_SVG}</button></span>`;
 }
 
+/** What may be given to a box of settings: its title, Settings when none is, and the class and attributes of its box and of the box under its bar. */
+export interface ISettingsBoxOptions {
+	readonly title?: string;
+	readonly boxAttributes?: string;
+	readonly bodyClass?: string;
+	readonly bodyAttributes?: string;
+}
+
+/**
+ * A box of settings, the inputs of a panel, a step or a page, `bodyHtml`, under a bar like that of a code box: its
+ * title, and on the right Minimise Settings, which hides the settings and leaves the bar, with what they are set to
+ * written in it, each value after its label, and Restore Settings in its place, which shows them again. Every page
+ * of `buildWebviewHtml` has its style and its script; an element of the settings marked `data-summary` gives the bar
+ * its text, or that of the attribute, after `data-summary-label`, and one marked `data-summary-skip` gives it nothing.
+ */
+export function settingsBoxHtml(bodyHtml: string, options: ISettingsBoxOptions = {}): string {
+	const attribute = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	const title = attribute(options.title ?? localize('scaffold.settings', "Settings"));
+	const minimise = attribute(localize('scaffold.minimiseSettings', "Minimise Settings"));
+	const restore = attribute(localize('scaffold.restoreSettings', "Restore Settings"));
+	return `<div class="settings-box"${options.boxAttributes ? ` ${options.boxAttributes}` : ''}>
+	<div class="settings-head"><span class="settings-head-title">${title}</span><span class="settings-summary"></span><span class="code-head-actions"><button class="settings-min-icon" aria-pressed="false" aria-expanded="true" title="${minimise}" aria-label="${minimise}" data-minimise-title="${minimise}" data-restore-title="${restore}">${MINIMISE_CODE_SVG}${RESTORE_CODE_SVG}</button></span></div>
+	<div class="settings-body${options.bodyClass ? ` ${options.bodyClass}` : ''}"${options.bodyAttributes ? ` ${options.bodyAttributes}` : ''}>${bodyHtml}</div>
+</div>`;
+}
+
 /** The field that takes the place of a code box's title while Edit is on, so that the title is changed with the code. */
 export function codeTitleEditHtml(): string {
 	const label = localize('scaffold.codeTitle', "Title of the Script").replace(/"/g, '&quot;');
@@ -418,6 +461,11 @@ export function codeHeadHtml(titleHtml: string, runAttributes: string, runTitle:
 }
 
 /** The icon SVG of a Next Steps group, or '' when its id has none. */
+/** A codicon of those Next Steps use, by its name (`list-flat`), as an SVG; empty for one not among them. */
+export function codiconSvg(name: string): string {
+	return NEXT_STEP_CODICONS[name] ?? '';
+}
+
 export function nextStepIcon(groupId: string): string {
 	const codicon = NEXT_STEP_GROUP_CODICONS[groupId];
 	return codicon ? NEXT_STEP_CODICONS[codicon] : '';
@@ -1264,7 +1312,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.toggle-btn.add-tab:disabled { opacity: 0.4; cursor: default; }
 		.tab-name-input { align-self: center; margin: 0 6px; width: 160px; height: 24px; padding: 0 6px; font-size: 13px; font-family: var(--vscode-font-family); background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-focusBorder); border-radius: 2px; outline: none; }
 		.tab-name-input.invalid { border-color: var(--vscode-inputValidation-errorBorder, var(--vscode-errorForeground)); }
-		#sec-code.added-tab .scaffold-inputs, #sec-code.added-tab .scaffold-subtabs { display: none; }
+		#sec-code.added-tab .settings-box, #sec-code.added-tab .scaffold-subtabs { display: none; }
 		.code-added-tag { display: none; margin-left: 4px; font-size: 11px; font-weight: 500; line-height: 16px; color: var(--vscode-textLink-foreground); border: 1px solid var(--vscode-textLink-foreground); border-radius: 10px; padding: 0 8px; }
 		#sec-code.added-tab .code-added-tag { display: inline-block; }
 		.toggle-btn:not(.active):hover { background: var(--vscode-tab-hoverBackground, var(--vscode-list-hoverBackground)); color: var(--vscode-tab-hoverForeground, var(--vscode-tab-activeForeground)); }
@@ -1323,9 +1371,9 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.code-head-kind { margin-right: 0.35em; color: var(--vscode-descriptionForeground); }
 		.code-run-icon, .code-run-state { position: absolute; top: 50%; left: calc(var(--code-run-centre, 24px) - 13px); transform: translateY(-50%); }
 		.code-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; margin-left: auto; }
-		.code-min-icon { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; opacity: 0.8; }
-		.code-min-icon:hover { opacity: 1; background: var(--vscode-toolbar-hoverBackground); }
-		.code-min-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+		.code-min-icon, .settings-min-icon { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: var(--vscode-icon-foreground); background: none; border: none; border-radius: 5px; cursor: pointer; opacity: 0.8; }
+		.code-min-icon:hover, .settings-min-icon:hover { opacity: 1; background: var(--vscode-toolbar-hoverBackground); }
+		.code-min-icon:focus-visible, .settings-min-icon:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		/* What became of the code in its REPL's session, Julia's or, for a query, DuckDB's, shown by the triangle: an outline
 		   in green until the code is sent, Pollis's spinner in its place while it runs, filled in green when it ran without
 		   an error, an outline in red when it did not, stopped with an error, was stopped, was not run or ended unfollowed */
@@ -1334,8 +1382,8 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.code-run-state .spin { width: 14px; height: 14px; margin: 0; vertical-align: 0; }
 		${spinnerCss}
 		.code-head:has(.code-run-state.running) .code-run-icon { display: none; }
-		.code-min-icon .icon-restore, .code-min-icon[aria-pressed="true"] .icon-minimise { display: none; }
-		.code-min-icon[aria-pressed="true"] .icon-restore { display: block; }
+		.code-min-icon .icon-restore, .code-min-icon[aria-pressed="true"] .icon-minimise, .settings-min-icon .icon-restore, .settings-min-icon[aria-pressed="true"] .icon-minimise { display: none; }
+		.code-min-icon[aria-pressed="true"] .icon-restore, .settings-min-icon[aria-pressed="true"] .icon-restore { display: block; }
 		.code-head ~ .code-preview, .code-head ~ .code-edit-wrap .code-edit { border-top-left-radius: 0; border-top-right-radius: 0; }
 		.code-head ~ .code-preview { padding-right: 20px; }
 		.code-preview-wrapper.minimised .code-preview, .code-preview-wrapper.minimised .code-edit-wrap, .code-preview-wrapper.minimised .code-btn-bar { display: none !important; }
@@ -1377,7 +1425,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.code-edit-wrap { position: relative; display: none; }
 		#sec-code.editing .code-edit-wrap, #right-panel.editing .code-edit-wrap { display: block; }
 		#sec-code.editing #code-preview, #right-panel.editing #panel-code { display: none; }
-		#sec-code.editing .model-toggle, #sec-code.editing .scaffold-inputs, #sec-code.editing .scaffold-subtabs { pointer-events: none; opacity: 0.5; }
+		#sec-code.editing .model-toggle, #sec-code.editing .settings-box, #sec-code.editing .scaffold-subtabs { pointer-events: none; opacity: 0.5; }
 		/* Second-level tabs just above the code box (an input of kind tabs) */
 		.scaffold-subtabs { display: flex; gap: 4px; margin: 0 0 8px; border-bottom: 1px solid var(--vscode-widget-border); }
 		.subtab-btn { background: transparent; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--vscode-descriptionForeground); font-size: 12px; font-family: var(--vscode-font-family); cursor: pointer; padding: 6px 12px; }
@@ -1423,6 +1471,24 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		/* A name of a file, format or package in a choice's label, written in backticks in the TOML */
 		.label-name { color: #e8a33d; }
 		body.vscode-light .label-name { color: #a8650d; }
+		/* A box of settings: a bar like a code box's, its title, what the settings are set to while it is minimised, each
+		   value after its label in grey, and Minimise Settings on the right; the settings under it in a card */
+		.settings-box { margin: 0 0 12px 0; }
+		.settings-head { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 30px; padding: 2px 4px 2px 20px; box-sizing: border-box; background: var(--vscode-editorWidget-background); border: 1px solid var(--vscode-widget-border); border-bottom: none; border-radius: 6px 6px 0 0; }
+		.settings-head-title { flex: 0 0 auto; font-size: 12px; font-weight: 600; }
+		.settings-summary { display: none; flex: 1 1 auto; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.settings-box.minimised .settings-summary { display: block; }
+		.settings-summary .settings-label, .settings-summary .settings-separator { color: var(--vscode-descriptionForeground); }
+		.settings-summary .settings-separator { margin: 0 0.5em; }
+		.settings-body { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 0 0 6px 6px; padding: 16px 20px; }
+		.settings-box > .settings-body.scaffold-inputs { margin-bottom: 0; border-radius: 0 0 6px 6px; }
+		.settings-box.minimised > .settings-body { display: none !important; }
+		.settings-box.minimised > .settings-head { border-bottom: 1px solid var(--vscode-widget-border); border-radius: 6px; }
+		/* A box of inputs none of which shows, as those of another tab, shows nothing, not even its bar */
+		.settings-box:has(> .scaffold-inputs):not(:has(> .scaffold-inputs .form-row:not([hidden]))) { display: none; }
+		/* In Example Code, the bar continues the active tab */
+		#sec-code .settings-head { border-top-left-radius: 0; }
+		#sec-code .settings-box.minimised > .settings-head { border-top-left-radius: 0; }
 		/* The inputs sit in a card that continues the active tab, a little apart from the code below */
 		.scaffold-inputs { background: var(--vscode-textCodeBlock-background); border: 1px solid var(--vscode-widget-border); border-radius: 0 6px 6px 6px; padding: 16px 20px 4px; margin-bottom: 12px; }
 		.scaffold-inputs:not(:has(.form-row:not([hidden]))) { display: none; }
@@ -1512,7 +1578,7 @@ ${noExampleCode ? `		${parts.steps ? (parts.beforeStepsHtml ?? '') + stepsHtml(p
 ${parts.togglesJs ?? ''}
 			<button class="toggle-btn add-tab" id="btn-add-tab" title="Add a tab of your own">+</button>
 		</div>
-${parts.inputsHtml ? `\t\t<div class="scaffold-inputs" id="scaffold-inputs">\n${parts.inputsHtml}\n\t\t</div>\n` : ''}${parts.subtabsHtml ? `${parts.subtabsHtml}\n` : ''}
+${parts.inputsHtml ? `\t\t${settingsBoxHtml(`\n${parts.inputsHtml}\n\t\t`, { bodyClass: 'scaffold-inputs', bodyAttributes: 'id="scaffold-inputs"' })}\n` : ''}${parts.subtabsHtml ? `${parts.subtabsHtml}\n` : ''}
 		<div class="code-preview-wrapper">
 			${codeHeadHtml('', 'id="btn-julia-repl"', codeRunTitle())}
 			<div class="code-preview" id="code-preview"></div>
@@ -1708,6 +1774,14 @@ ${parts.headScriptJs ?? ''}
 ${parts.explore && !noExampleCode ? parts.explore.js : ''}		}
 
 		// ── Code preview ─────────────────────────────────────────────────────
+		// The Example Code of the current tab, as the panel's code makes it for the inputs chosen, as lines of HTML
+		function generatedCode() {
+			var c = '';
+
+			${parts.codeBranchesJs ?? ''}
+
+			return c;
+		}
 		function updateCodePreview() {
 			var box = document.getElementById('code-preview');
 			if (!box) { return; }   // no Example Code in Time Arrow and Minimal
@@ -1723,14 +1797,10 @@ ${parts.explore && !noExampleCode ? parts.explore.js : ''}		}
 				updateCustomState();
 				return;
 			}
-			var c = '';
-
-			${parts.codeBranchesJs ?? ''}
-
 			// Build with the local builder, then re-render the box via the core tokenizer
 			// (the user's theme), keeping the plain source for Copy / Send and colourising.
 			currentPlainCode = null;            // so extractCode reads the freshly-built DOM
-			box.innerHTML = c;
+			box.innerHTML = generatedCode();
 			currentDefaultCode = extractCode();
 			// A saved (customised) example replaces the generated one for this tab.
 			var custom = customExamples[currentModel];
@@ -2015,6 +2085,7 @@ ${noExampleCode ? '' : `		document.getElementById('model-group').addEventListene
 			if (!editingCode) { updateCodePreview(); }
 ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.getElementById('panel-code') && actionShown(panelAction)) { renderRightCode(panelAction, panelNav.actions, panelNav.title); }
 			refreshActionList();
+			refreshSettingsSummariesSoon();
 		}
 		// A radio button chosen sets its hidden select before the box below hears of it
 		document.querySelectorAll('.radio-group').forEach(function(group) {
@@ -2212,8 +2283,9 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				+ '<button class="panel-back" id="btn-panel-back">&#x2190; ' + esc(title) + '</button>'
 				+ '<button class="panel-close" id="btn-panel-close">&#xd7;</button>'
 				+ '</div>'
-				+ '<div class="panel-code-desc">' + esc(action.desc) + '</div>'
-				+ '<div class="code-preview-wrapper">'
+				// A card of a Wild panel brings its text as HTML, sanitised when the page was made
+				+ '<div class="panel-code-desc">' + (typeof action.descHtml === 'string' ? action.descHtml : esc(action.desc)) + '</div>'
+				+ '<div class="code-preview-wrapper"' + (action.textOnly ? ' style="display: none"' : '') + '>'
 				+ '<div class="code-head">' + (sql ? ${JSON.stringify(codeHeadRunHtml('data-act="duckdbRepl"', queryRunTitle()) + codeRunStateHtml())} : ${JSON.stringify(codeHeadRunHtml('data-act="juliaRepl"', codeRunTitle()) + codeRunStateHtml())}) + '<span class="code-head-title">' + ${JSON.stringify(codeHeadKindHtml())} + '<span class="code-title-text">' + esc(panelTitle(action)) + '</span>' + ${JSON.stringify(codeTitleEditHtml())} + '<span class="code-custom-tag" title="Your saved version of this example. Restore Default brings back the original.">Customised</span></span>'
 				+ ${JSON.stringify(codeHeadActionsHtml())} + '</div>'
 				+ '<div class="code-preview" id="panel-code">' + action.code() + '</div>'
@@ -2256,6 +2328,8 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			vscode.postMessage({ command: 'colorize', code: currentPanelPlainCode, target: 'panel', language: sql ? 'sql' : undefined });
 			document.getElementById('btn-panel-back').addEventListener('click', function() { renderRightList(actions, title); });
 			document.getElementById('btn-panel-close').addEventListener('click', hideRightPanel);
+			// A page that fills in what the pane shows, as a Wild panel its formulas
+			if (typeof rightPanelDrawn === 'function') { rightPanelDrawn(); }
 			wireCodeEdit(document.getElementById('panel-edit'));
 			setCodeWrap(wrapCode);
 			document.getElementById('btn-panel-wrap').addEventListener('click', function() { setCodeWrap(!wrapCode, true); });
@@ -2263,7 +2337,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			document.getElementById('btn-panel-cancel').addEventListener('click', function() { setPanelEditing(false); });
 			document.getElementById('btn-panel-save').addEventListener('click', function() {
 				var code = document.getElementById('panel-edit').value.replace(/\\s+$/, '');
-				var title = editedCodeTitle(panelCodeWrapper(), action.label);
+				var title = editedCodeTitle(panelCodeWrapper(), defaultPanelTitle(action));
 				if (title === null) { delete customStepTitles[action.id]; } else { customStepTitles[action.id] = title; }
 				var ownCode = panelDefaultCode.replace(/\\s+$/, '');
 				var version = savedVersion(code, ownCode, title);
@@ -2319,9 +2393,12 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 		// Saved examples live in ~/.pollis/examples/<panel>/next-steps/<id>.jl (see createExampleCodeWiring).
 		var customSteps = {};          // action id -> saved source, sent by the host
 		var customStepTitles = {};     // action or step id -> the title the user gave its code
-		// The title of a Next Step's code: the user's, else its label
+		// The title of a Next Step's code: the user's, else the one the panel gives it, else its label
+		function defaultPanelTitle(action) {
+			return typeof action.codeTitle === 'string' ? action.codeTitle : action.label;
+		}
 		function panelTitle(action) {
-			return typeof customStepTitles[action.id] === 'string' ? customStepTitles[action.id] : action.label;
+			return typeof customStepTitles[action.id] === 'string' ? customStepTitles[action.id] : defaultPanelTitle(action);
 		}
 		function panelCodeWrapper() {
 			var box = document.getElementById('panel-code');
@@ -2413,10 +2490,169 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			var button = target ? target.closest('.code-min-icon') : null;
 			if (!button) { return; }
 			var wrapper = button.closest('.code-preview-wrapper');
-			// Minimised or restored by hand, the box is its own again, whatever its step's title did
-			delete wrapper.dataset.stepMinimised;
 			setCodeMinimised(wrapper, !wrapper.classList.contains('minimised'));
 		});
+		// ── A box of settings: Minimise Settings hides its settings and writes in its bar what they are set to, kept up to
+		// date while it stays minimised; Restore Settings shows them again ──
+		document.addEventListener('click', function(event) {
+			var button = event.target.closest ? event.target.closest('.settings-min-icon') : null;
+			if (!button) { return; }
+			var box = button.closest('.settings-box');
+			if (box) { setSettingsMinimised(box, !box.classList.contains('minimised')); }
+		});
+		var settingsObservers = new Map();
+		function setSettingsMinimised(box, minimised) {
+			box.classList.toggle('minimised', minimised);
+			var button = box.querySelector(':scope > .settings-head .settings-min-icon');
+			if (button) {
+				button.setAttribute('aria-pressed', String(minimised));
+				button.setAttribute('aria-expanded', String(!minimised));
+				button.title = minimised ? button.dataset.restoreTitle : button.dataset.minimiseTitle;
+				button.setAttribute('aria-label', button.title);
+			}
+			// Minimised, the box follows its settings, those shown and their values, as the page changes them
+			var body = box.querySelector(':scope > .settings-body');
+			var observer = settingsObservers.get(box);
+			if (minimised && !observer && body) {
+				observer = new MutationObserver(refreshSettingsSummariesSoon);
+				observer.observe(body, { subtree: true, childList: true, attributes: true, characterData: true });
+				settingsObservers.set(box, observer);
+			} else if (!minimised && observer) {
+				observer.disconnect();
+				settingsObservers.delete(box);
+			}
+			refreshSettingsSummary(box);
+		}
+		var settingsRefreshing = false;
+		function refreshSettingsSummariesSoon() {
+			if (settingsRefreshing) { return; }
+			settingsRefreshing = true;
+			requestAnimationFrame(function() {
+				settingsRefreshing = false;
+				document.querySelectorAll('.settings-box.minimised').forEach(refreshSettingsSummary);
+			});
+		}
+		document.addEventListener('input', refreshSettingsSummariesSoon);
+		document.addEventListener('change', refreshSettingsSummariesSoon);
+		// Whether an element of the settings shows when they do: neither it nor what holds it, up to root, is hidden
+		function settingShown(element, root) {
+			for (var e = element; e && e !== root; e = e.parentElement) {
+				if (e.hidden || getComputedStyle(e).display === 'none') { return false; }
+			}
+			return true;
+		}
+		// The text of a label, without its tooltip, its fields and its buttons, nor a colon at its end
+		function settingText(element) {
+			if (!element) { return ''; }
+			var copy = element.cloneNode(true);
+			copy.querySelectorAll('.tooltip-icon, .tooltip-text, input, select, textarea, button, [data-summary-skip]').forEach(function(n) { n.remove(); });
+			return copy.textContent.replace(/\\s+/g, ' ').trim().replace(/:$/, '');
+		}
+		// The value of a field as the bar says it: a choice by its label, a field by what is in it or its default in grey,
+		// a file or a folder by its name alone, nothing for code of more than one line
+		function settingValue(field) {
+			if (field.tagName === 'SELECT') {
+				var option = field.options[field.selectedIndex];
+				return option ? option.textContent.replace(/\\s+/g, ' ').trim() : '';
+			}
+			var value = (field.value || (field.dataset && field.dataset.default) || '').trim();
+			if (value.indexOf('\\n') >= 0) { return ''; }
+			if (/^([~/]|[A-Za-z]:[\\\\/])/.test(value)) { value = value.replace(/[\\\\/]+$/, '').split(/[\\\\/]/).pop() || value; }
+			return value;
+		}
+		// The label of a field of a page: its label, the one around it, its name for those who cannot see it, or else the
+		// text written just before it, up to 40 characters
+		function settingLabel(field) {
+			var label = field.id ? document.querySelector('label[for="' + CSS.escape(field.id) + '"]') : null;
+			var named = settingText(label || field.closest('label')) || field.getAttribute('aria-label') || '';
+			if (named) { return named; }
+			for (var before = field.previousElementSibling; before; before = before.previousElementSibling) {
+				if (before.matches('input, select, textarea, button')) { break; }
+				var words = settingText(before);
+				if (words) { return words.length <= 40 ? words : ''; }
+			}
+			return '';
+		}
+		// What a box's settings are set to, those that show: each a label and a value, either of which may be empty
+		function settingsItems(body) {
+			var items = [];
+			function add(label, value) { if (label || value) { items.push({ label: label, value: value }); } }
+			var groups = body.querySelectorAll('.scaffold-input:not(.radio-option-input)');
+			groups.forEach(function(group) {
+				if (!settingShown(group, body)) { return; }
+				var label = settingText(group.querySelector(':scope > .form-label'));
+				// A tick box by its label when ticked, else not at all
+				if (group.classList.contains('checkbox-input')) {
+					var tick = group.querySelector('input[type=checkbox]');
+					if (tick && tick.checked) { add(settingText(group.querySelector('.checkbox-label')), ''); }
+					return;
+				}
+				// A radio input by its choice, with the value of the field beside it
+				var radio = group.querySelector('.radio-group input[type=radio]:checked');
+				if (radio) {
+					var line = radio.closest('.radio-line') || radio.parentElement;
+					var choice = settingText(line.querySelector('.radio-label'));
+					var beside = line.querySelector('.radio-option-input [id^="in-"]');
+					var extra = beside ? settingValue(beside) : '';
+					add(label, extra ? choice + ' ' + extra : choice);
+					return;
+				}
+				// Tick boxes of one input by the labels of those ticked
+				var multiple = group.querySelector('.multiple-input');
+				if (multiple) {
+					add(label, Array.prototype.map.call(multiple.querySelectorAll('input[type=checkbox]:checked'), function(t) { return settingText(t.closest('label')); }).join(', '));
+					return;
+				}
+				var field = group.querySelector('[id^="in-"]');
+				if (field && field.type !== 'password') { add(label, settingValue(field)); }
+			});
+			// The fields of a page of its own, and what it marks for the bar
+			body.querySelectorAll('input, select, textarea, [data-summary]').forEach(function(field) {
+				if (field.closest('.scaffold-input, [data-summary-skip]') || !settingShown(field, body)) { return; }
+				if (field.hasAttribute('data-summary')) {
+					add(field.getAttribute('data-summary-label') || '', field.getAttribute('data-summary') || settingText(field));
+					return;
+				}
+				var type = (field.getAttribute('type') || '').toLowerCase();
+				// Never a password, nor what is not a value
+				if (['hidden', 'password', 'button', 'submit', 'reset', 'file', 'image'].indexOf(type) >= 0) { return; }
+				if (type === 'checkbox') {
+					if (field.checked) { add(settingLabel(field), ''); }
+					return;
+				}
+				if (type === 'radio') {
+					var group = field.closest('[role=radiogroup], fieldset');
+					var name = group ? group.getAttribute('aria-label') || settingText(group.querySelector('legend')) : '';
+					if (field.checked) { add(name, settingLabel(field)); }
+					return;
+				}
+				add(settingLabel(field), settingValue(field));
+			});
+			return items;
+		}
+		// The bar of a box minimised: what its settings are set to, each value cut at 40 characters, all of it in its tooltip
+		function refreshSettingsSummary(box) {
+			var summary = box.querySelector(':scope > .settings-head .settings-summary');
+			var body = box.querySelector(':scope > .settings-body');
+			if (!summary || !body) { return; }
+			summary.textContent = '';
+			summary.title = '';
+			if (!box.classList.contains('minimised')) { return; }
+			var items = settingsItems(body);
+			items.forEach(function(item, index) {
+				function span(className, text) {
+					var element = document.createElement('span');
+					element.className = className;
+					element.textContent = text;
+					summary.appendChild(element);
+				}
+				if (index) { span('settings-separator', '\\u00b7'); }
+				if (item.label) { span('settings-label', item.label); }
+				if (item.label && item.value) { summary.appendChild(document.createTextNode(' ')); }
+				if (item.value) { span('settings-value', item.value.length > 40 ? item.value.slice(0, 39) + '\\u2026' : item.value); }
+			});
+			summary.title = items.map(function(item) { return item.label && item.value ? item.label + ' ' + item.value : item.label || item.value; }).join(' \\u00b7 ');
+		}
 		// A code box minimised or restored, its button saying so
 		function setCodeMinimised(wrapper, minimised) {
 			var button = wrapper.querySelector('.code-min-icon');
@@ -2426,45 +2662,26 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 			button.title = minimised ? button.dataset.restoreTitle : button.dataset.minimiseTitle;
 			button.setAttribute('aria-label', button.title);
 		}
-		// ── A step of the Time Arrow style: closed, its code boxes alone, minimised, or all of it. Its head, chevron, number
-		// and title, goes from one to the next, closed, code boxes, all, closed, the chevron showing which (>, v and a
-		// double v). The code boxes it minimised are restored when all of the step shows, each as it was ──
+		// ── A step of the Time Arrow style, or a section of a Wild panel, opens and closes by a click on its head, its
+		// chevron, number or title (> closed, v open); its settings and code boxes are minimised each by its own bar ──
 		var STEP_TITLE_TEXT = ${JSON.stringify({
-			collapsed: localize('scaffold.stepShowCodes', "Show Only the Code Boxes"),
-			codes: localize('scaffold.stepShowAll', "Show All of the Step"),
-			open: localize('scaffold.stepClose', "Close the Step"),
+			collapsed: localize('scaffold.paneOpen', "Open"),
+			open: localize('scaffold.paneClose', "Close"),
 		}).replace(/</g, '\\u003c')};
 		function stepState(section) {
-			return section.classList.contains('collapsed') ? 'collapsed' : section.classList.contains('codes-only') ? 'codes' : 'open';
+			return section.classList.contains('collapsed') ? 'collapsed' : 'open';
 		}
 		function setStepState(section, state) {
 			section.classList.toggle('collapsed', state === 'collapsed');
-			section.classList.toggle('codes-only', state === 'codes');
-			section.querySelectorAll('.code-preview-wrapper').forEach(function(wrapper) {
-				if (state === 'codes' && !wrapper.classList.contains('minimised')) {
-					wrapper.dataset.stepMinimised = '1';
-					setCodeMinimised(wrapper, true);
-				} else if (state === 'open' && wrapper.dataset.stepMinimised) {
-					delete wrapper.dataset.stepMinimised;
-					setCodeMinimised(wrapper, false);
-				}
-			});
-			// All of a step shows all of each sub-step that showed its code boxes alone, whose boxes it has restored
-			if (state === 'open') {
-				section.querySelectorAll('.step-pane.codes-only').forEach(function(substep) {
-					substep.classList.remove('codes-only');
-					stepTitleTip(substep);
-				});
-			}
 			stepTitleTip(section);
 		}
 		function stepTitleClick(section) {
-			setStepState(section, { collapsed: 'codes', codes: 'open', open: 'collapsed' }[stepState(section)]);
+			setStepState(section, stepState(section) === 'collapsed' ? 'open' : 'collapsed');
 		}
 		// The head's tooltip says what its next click does
 		function stepTitleTip(section) {
 			var toggle = section.querySelector(':scope > .step-head .section-toggle');
-			if (toggle) { toggle.title = STEP_TITLE_TEXT[stepState(section)]; }
+			if (toggle) { toggle.title = STEP_TITLE_TEXT[stepState(section)] || ''; }
 		}
 		document.querySelectorAll('.step-pane').forEach(stepTitleTip);
 		// ── What became of the code of each box, as it is now, in its REPL's session, the Julia REPL or, for a query, the

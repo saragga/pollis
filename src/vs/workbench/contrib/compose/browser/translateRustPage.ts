@@ -31,7 +31,7 @@ import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnv
 import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { TRANSLATERUST_METADATA } from '../../model/browser/webviews/translateRust.data.js';
-import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
@@ -459,12 +459,14 @@ function pageHtml(): string {
 				id: 'step-function',
 				title: text.function,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row">
 			<span class="small">${text.functionName}</span> <input type="text" id="function" spellcheck="false">
 			<span class="small">${text.arguments}</span> <input type="text" id="arguments" spellcheck="false" placeholder="${text.argumentsPlaceholder}">
 		</div>
 		<div class="row choices" id="exampleChoice"><span class="small">${text.example}</span> ${exampleRadios}</div>
 		<p class="hint" id="functionHint"></p>
+		`)}
 		${codeBlock('defineCode', text.code, runButton('defineCode'))}
 `,
 			},
@@ -474,8 +476,8 @@ function pageHtml(): string {
 				bodyHtml: `
 		<p class="hint">${text.translateIntro}</p>
 		<ul class="rules hint">${text.rules.map(rule => `<li>${rule}</li>`).join('')}</ul>
-		<div class="row"><span class="small">${text.rustName}</span> <input type="text" id="rust" spellcheck="false"></div>
-		<p class="hint" id="translateHint"></p>
+		${settingsBoxHtml(`<div class="row"><span class="small">${text.rustName}</span> <input type="text" id="rust" spellcheck="false"></div>
+		<p class="hint" id="translateHint"></p>`)}
 		<p class="hint">${text.agentHint} <span id="agentExampleHint">${text.agentExampleHint}</span></p>
 		<div class="settings"><span class="bar"><button class="action" id="agent">${text.agent}</button></span></div>
 		<div id="exampleTranslation">
@@ -490,7 +492,7 @@ function pageHtml(): string {
 				title: text.build,
 				bodyHtml: `
 		<p class="hint" id="buildHint"></p>
-		<div class="row" id="folderRow"><span class="small" title="${text.folderTooltip}">${text.folder}</span> <input type="text" id="folder" spellcheck="false"> <button class="action" id="chooseFolder">${text.choose}</button></div>
+		${settingsBoxHtml(`<div class="row" id="folderRow"><span class="small" title="${text.folderTooltip}">${text.folder}</span> <input type="text" id="folder" spellcheck="false"> <button class="action" id="chooseFolder">${text.choose}</button></div>`)}
 		${codeBlock('buildCode', text.code, runButton('buildCode'))}
 `,
 			},

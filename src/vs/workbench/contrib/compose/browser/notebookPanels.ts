@@ -4,11 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 // Panels made from notebooks: Open as Panel, on the toolbar of a Julia notebook, and Compose > New Panels > Import a
-// Notebook as a Panel..., which make a Time Arrow panel of a notebook (notebookPanel.ts), save its TOML in the panels
+// Notebook as a Panel..., which make the Classical panel again that Open as Notebook made the notebook from
+// (classicalNotebookPanel.ts), or else, as the user chooses, a Wild panel of the notebook in the Standard Wild template
+// (wildNotebook.ts) or a Time Arrow panel of it (notebookPanel.ts), save its TOML in the panels
 // folder of the Pollis Cabinet and open it; Open a Panel File..., which opens a panel from its TOML; and Export > Colab
 // Notebook..., which saves a Julia notebook for Google Colab's Julia runtime (colabNotebook.ts).
 
 import { VSBuffer } from '../../../../base/common/buffer.js';
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { basename, dirname, joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -21,16 +24,19 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { asText, IRequestService, isSuccess } from '../../../../platform/request/common/request.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IScaffoldPanel, openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
+import { openScaffoldWebview } from '../../model/browser/commands/scaffold.command.js';
+import { ITomlPanelSource, panelFromToml } from '../../model/browser/commands/tomlPanel.js';
 import { colabNotebook } from '../../model/browser/common/colabNotebook.js';
+import { classicalNotebookPanel } from '../../model/browser/handlers/classicalNotebookPanel.js';
 import { INotebookPanel, IJupyterNotebook, isPanelLanguage, notebookLanguage, notebookToPanel } from '../../model/browser/common/notebookPanel.js';
 import { literateNotebook } from '../../model/browser/common/literateNotebook.js';
 import { isPlutoNotebook, plutoNotebook } from '../../model/browser/common/plutoNotebook.js';
 import { quartoNotebook } from '../../model/browser/common/quartoNotebook.js';
-import { parseToml, tomlToPanelData } from '../../model/browser/common/tomlPanelData.js';
-import { buildScaffoldHtml } from '../../model/browser/webviews/scaffoldParts.js';
+import { wildNotebookPanel } from '../../model/browser/common/wildNotebook.js';
 import { getNotebookEditorFromEditorPane } from '../../notebook/browser/notebookBrowser.js';
 import { CellKind } from '../../notebook/common/notebookCommon.js';
 import { findPollisCabinet, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
@@ -53,6 +59,8 @@ interface IPanelServices {
 	readonly contextService: IWorkspaceContextService;
 	readonly configurationService: IConfigurationService;
 	readonly instantiationService: IInstantiationService;
+	readonly quickInputService: IQuickInputService;
+	readonly requestService: IRequestService;
 }
 
 function panelServices(accessor: ServicesAccessor): IPanelServices {
@@ -65,80 +73,103 @@ function panelServices(accessor: ServicesAccessor): IPanelServices {
 		contextService: accessor.get(IWorkspaceContextService),
 		configurationService: accessor.get(IConfigurationService),
 		instantiationService: accessor.get(IInstantiationService),
+		quickInputService: accessor.get(IQuickInputService),
+		requestService: accessor.get(IRequestService),
 	};
 }
 
-/** Opens the panel of a TOML: a Time Arrow or Minimal panel, or a Classical one on its first tab unless its `[meta]` names one. */
-function openPanelToml(services: IPanelServices, toml: string, file: URI): void {
-	const parsed = parseToml(toml);
-	const data = tomlToPanelData(parsed);
-	const meta = (parsed.meta ?? {}) as Record<string, unknown>;
-	const title = typeof meta.title === 'string' && meta.title ? meta.title : basename(file).replace(/\.toml$/i, '');
-	const viewType = typeof meta.viewType === 'string' && /^pollis\.\w+$/.test(meta.viewType) ? meta.viewType : `pollis.${basename(file).replace(/\.toml$/i, '').replace(/\W/g, '')}`;
-	const id = viewType.slice('pollis.'.length);
-	const defaultModel = typeof meta.defaultModel === 'string' && meta.defaultModel ? meta.defaultModel : data.models?.[0]?.id ?? '';
-	const panel: IScaffoldPanel = {
-		id,
-		viewType,
-		title,
-		data,
-		// Its own Julia environment, named by its title, beside the shared one
-		environments: { menuItem: title },
-		html: () => buildScaffoldHtml(id, data, { title, defaultModel }),
-	};
+/**
+ * The repositories of packages in the General registry of Julia, for Powered by: each read from the package's
+ * Package.toml there, by its name alone. A package the registry does not have, or that cannot be read, has none.
+ */
+async function registryLinks(requestService: IRequestService, names: readonly string[]): Promise<Map<string, string>> {
+	const links = new Map<string, string>();
+	await Promise.all(names.map(async name => {
+		try {
+			const context = await requestService.request({ type: 'GET', url: `https://raw.githubusercontent.com/JuliaRegistries/General/master/${name[0].toUpperCase()}/${name}/Package.toml`, timeout: 10000, callSite: 'notebookPanels.registryLinks' }, CancellationToken.None);
+			const text = isSuccess(context) ? await asText(context) : null;
+			const repo = text ? /^repo\s*=\s*"(?<repo>https:\/\/[^"]+)"/m.exec(text)?.groups?.repo : undefined;
+			if (repo) {
+				links.set(name, repo.replace(/\.git$/, ''));
+			}
+		} catch {
+			// Offline, or the registry cannot be read: the package is left out of Powered by
+		}
+	}));
+	return links;
+}
+
+/**
+ * A panel made from a notebook by `make`, with Powered by listing the packages its code loads: made once, then again
+ * with the links the General registry gives for those that had none.
+ */
+async function withRegistryLinks(services: IPanelServices, make: (registry?: ReadonlyMap<string, string>) => INotebookPanel): Promise<INotebookPanel> {
+	const made = make();
+	if (!made.unlinked?.length) {
+		return made;
+	}
+	const registry = await registryLinks(services.requestService, made.unlinked);
+	return registry.size ? make(registry) : made;
+}
+
+/** The Jupyter metadata of a notebook or cell of the editor, which keeps it under `metadata`. */
+function jupyterMetadata(metadata: { readonly metadata?: unknown }): { readonly pollis?: unknown } {
+	return typeof metadata.metadata === 'object' && metadata.metadata !== null ? metadata.metadata : {};
+}
+
+/**
+ * Opens the panel of a TOML: a Time Arrow or Minimal panel, or a Classical one on its first tab unless its `[meta]`
+ * names one.
+ */
+function openPanelToml(services: IPanelServices, toml: string, source: ITomlPanelSource): void {
+	const panel = panelFromToml(toml, source);
 	services.instantiationService.invokeFunction(accessor => openScaffoldWebview(accessor, panel));
 }
 
 /**
- * Saves the panel made from the notebook `source` in the panels folder of the Pollis Cabinet, as panels/<id>/<id>.toml,
- * or, with no Pollis Cabinet open, where the user chooses; opens it; and says what the import changed or left out, with
- * a button that opens its TOML.
+ * Opens the panel made from a notebook, not saved: its tab says (Unsaved) until Save Panel As... saves it as a folder;
+ * and says what the import changed or left out.
  */
-async function saveAndOpenPanel(services: IPanelServices, made: INotebookPanel, source: URI): Promise<void> {
-	const workspace = await findPollisCabinet(services.contextService, services.fileService, services.configurationService);
-	let file: URI | undefined;
-	if (workspace) {
-		file = joinPath(await pollisCabinetFolder(services.fileService, workspace, 'panels'), made.id, `${made.id}.toml`);
-		if (await services.fileService.exists(file)) {
-			const { confirmed } = await services.dialogService.confirm({
-				message: localize('notebookPanels.replace', "Replace the panel {0}?", made.title),
-				detail: localize('notebookPanels.replaceDetail', "The panels folder of the Pollis Cabinet already has {0}. It is made again from the notebook.", `${made.id}/${made.id}.toml`),
-				primaryButton: localize({ key: 'notebookPanels.replaceButton', comment: ['&& denotes a mnemonic'] }, "&&Replace"),
-			});
-			if (!confirmed) {
-				return;
-			}
-		}
-	} else {
-		file = await services.fileDialogService.showSaveDialog({
-			title: localize('notebookPanels.saveTitle', "Save the Panel's TOML"),
-			defaultUri: source.scheme === 'file' ? joinPath(dirname(source), `${made.id}.toml`) : undefined,
-			filters: [{ name: localize('notebookPanels.tomlFiles', "Panel TOML"), extensions: ['toml'] }],
-		});
-		if (!file) {
-			return;
-		}
-	}
-	await services.fileService.writeFile(file, VSBuffer.fromString(made.toml));
-	openPanelToml(services, made.toml, file);
-	const saved = file;
+function openMadePanel(services: IPanelServices, made: INotebookPanel): void {
+	openPanelToml(services, made.toml, { name: made.id, unsaved: true });
 	const message = made.notes.length
-		? localize('notebookPanels.madeWithNotes', "The panel {0} is made from the notebook, and saved as {1}. {2}", made.title, basename(saved), made.notes.join(' '))
-		: localize('notebookPanels.made', "The panel {0} is made from the notebook, and saved as {1}.", made.title, basename(saved));
-	services.notificationService.prompt(made.notes.length ? Severity.Warning : Severity.Info, message, [{
-		label: localize('notebookPanels.openToml', "Open Its TOML"),
-		run: () => services.editorService.openEditor({ resource: saved }),
-	}]);
+		? localize('notebookPanels.madeUnsavedWithNotes', "The panel {0} is made from the notebook, and not saved: Save Panel As..., on the bar on the right edge of the panel, keeps it. {1}", made.title, made.notes.join(' '))
+		: localize('notebookPanels.madeUnsaved', "The panel {0} is made from the notebook, and not saved: Save Panel As..., on the bar on the right edge of the panel, keeps it.", made.title);
+	services.notificationService.notify({ severity: made.notes.length ? Severity.Warning : Severity.Info, message });
 }
 
-/** Makes the panel of a notebook, unless it is in a language Pollis does not make panels of. */
+/**
+ * The template a notebook from elsewhere is made into a panel in, as the user chooses: Standard Wild, which keeps its
+ * structure, or Time Arrow, its headings numbered steps; undefined when the user chooses neither.
+ */
+async function chosenTemplate(services: IPanelServices): Promise<'wild' | 'timeArrow' | undefined> {
+	const wild: IQuickPickItem = { label: localize('notebookPanels.standardWild', "Standard Wild"), description: localize('notebookPanels.standardWildDesc', "The notebook as it is: its sections, a blue icon for each heading under them, its text with its formulas and its code in their order") };
+	const timeArrow: IQuickPickItem = { label: localize('notebookPanels.timeArrow', "Time Arrow"), description: localize('notebookPanels.timeArrowDesc', "Numbered steps, one for each heading, each with its text as plain text and its code") };
+	const picked = await services.quickInputService.pick([wild, timeArrow], { placeHolder: localize('notebookPanels.whichTemplate', "Make the notebook into a panel in which template?") });
+	return picked === wild ? 'wild' : picked === timeArrow ? 'timeArrow' : undefined;
+}
+
+/**
+ * Makes the panel of a notebook, unless it is in a language Pollis does not make panels of: the Classical panel Open as
+ * Notebook made it from, when its metadata keeps one, else a panel of its headings and cells in the template the user
+ * chooses, Standard Wild or Time Arrow.
+ */
 async function panelOfNotebook(services: IPanelServices, notebook: IJupyterNotebook, source: URI, notes?: readonly string[]): Promise<void> {
 	const language = notebookLanguage(notebook);
 	if (!isPanelLanguage(language)) {
 		services.notificationService.info(localize('notebookPanels.language', "Pollis makes panels from Julia notebooks. This notebook is in {0}.", language ?? ''));
 		return;
 	}
-	await saveAndOpenPanel(services, notebookToPanel(notebook, basename(source), { notes }), source);
+	const classical = classicalNotebookPanel(notebook, basename(source));
+	if (classical) {
+		openMadePanel(services, classical);
+		return;
+	}
+	const template = await chosenTemplate(services);
+	if (!template) {
+		return;
+	}
+	openMadePanel(services, await withRegistryLinks(services, registry => template === 'wild' ? wildNotebookPanel(notebook, basename(source), { notes, registry }) : notebookToPanel(notebook, basename(source), { notes, registry })));
 }
 
 // Open as Panel, on the toolbar of a Jupyter notebook: the panel of the notebook as the editor has it, saved or not
@@ -147,7 +178,7 @@ registerAction2(class extends Action2 {
 		super({
 			id: OPEN_NOTEBOOK_AS_PANEL_COMMAND_ID,
 			title: localize2('notebookPanels.openAsPanel', "Open as Panel"),
-			tooltip: localize('notebookPanels.openAsPanelTip', "A Time Arrow panel of this Julia notebook: its headings give the steps, the text under them the text of each step, its code the code, and its @bind widgets and Colab form fields the inputs"),
+			tooltip: localize('notebookPanels.openAsPanelTip', "The panel of this Julia notebook: the panel Open as Notebook made it from, with the changes made in the notebook, or else a panel in the template you choose: Standard Wild, which keeps the notebook's sections, headings, text, formulas and code as they are, or Time Arrow, whose steps its headings give; its @bind widgets and Colab form fields become the inputs"),
 			icon: Codicon.listOrdered,
 			f1: true,
 			menu: { id: MenuId.NotebookToolbar, group: 'navigation/export', order: -1, when: ContextKeyExpr.equals('notebookType', 'jupyter-notebook') },
@@ -162,9 +193,10 @@ registerAction2(class extends Action2 {
 			return;
 		}
 		const codeLanguage = model.cells.find(cell => cell.cellKind === CellKind.Code)?.language;
+		// The notebook's Jupyter metadata and its cells', as its file keeps them, under `metadata`
 		const notebook: IJupyterNotebook = {
-			cells: model.cells.map(cell => ({ cell_type: cell.cellKind === CellKind.Markup ? 'markdown' : 'code', source: cell.getValue() })),
-			metadata: { language_info: { name: codeLanguage } },
+			cells: model.cells.map(cell => ({ cell_type: cell.cellKind === CellKind.Markup ? 'markdown' : 'code', source: cell.getValue(), metadata: jupyterMetadata(cell.metadata) })),
+			metadata: { ...jupyterMetadata(model.metadata), language_info: { name: codeLanguage } },
 		};
 		await panelOfNotebook(services, notebook, model.uri);
 	}
@@ -182,27 +214,35 @@ registerAction2(class extends Action2 {
 	}
 	async run(accessor: ServicesAccessor): Promise<void> {
 		const services = panelServices(accessor);
-		const picked = await services.fileDialogService.showOpenDialog({
-			title: localize('notebookPanels.importTitle', "Import a Notebook as a Panel"),
-			canSelectFiles: true,
-			canSelectFolders: false,
-			canSelectMany: false,
-			filters: [
-				{ name: localize('notebookPanels.allNotebooks', "Jupyter, Pluto, Literate.jl and Quarto Notebooks"), extensions: ['ipynb', 'jl', 'qmd'] },
-				{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] },
-				{ name: localize('notebookPanels.plutoNotebooks', "Pluto and Literate.jl Notebooks"), extensions: ['jl'] },
-				{ name: localize('notebookPanels.quartoNotebooks', "Quarto Documents"), extensions: ['qmd'] },
-			],
-		});
-		const file = picked?.[0];
-		if (!file) {
-			return;
-		}
+		let file: URI | undefined;
+		let folder: URI | undefined;
+		do {
+			const picked = await services.fileDialogService.showOpenDialog({
+				title: localize('notebookPanels.importTitle', "Import a Notebook as a Panel"),
+				canSelectFiles: true,
+				canSelectFolders: false,
+				canSelectMany: false,
+				defaultUri: folder,
+				filters: [
+					{ name: localize('notebookPanels.allNotebooks', "Jupyter, Pluto, Literate.jl and Quarto Notebooks"), extensions: ['ipynb', 'jl', 'qmd'] },
+					{ name: localize('notebookPanels.notebooks', "Jupyter Notebooks"), extensions: ['ipynb'] },
+					{ name: localize('notebookPanels.plutoNotebooks', "Pluto and Literate.jl Notebooks"), extensions: ['jl'] },
+					{ name: localize('notebookPanels.quartoNotebooks', "Quarto Documents"), extensions: ['qmd'] },
+				],
+			});
+			file = picked?.[0];
+			if (!file) {
+				return;
+			}
+			// A folder whose name ends in .jl, as a Julia package's does, can be picked as a file on macOS: the dialog
+			// opens again inside it
+			folder = (await services.fileService.stat(file)).isDirectory ? file : undefined;
+		} while (folder);
 		const text = (await services.fileService.readFile(file)).value.toString();
 		if (/\.jl$/i.test(file.path)) {
 			if (isPlutoNotebook(text)) {
 				const pluto = plutoNotebook(text);
-				await saveAndOpenPanel(services, notebookToPanel(pluto.notebook, basename(file), { packages: pluto.packages, labels: pluto.labels, notes: pluto.notes }), file);
+				openMadePanel(services, await withRegistryLinks(services, registry => notebookToPanel(pluto.notebook, basename(file), { packages: pluto.packages, labels: pluto.labels, notes: pluto.notes, registry })));
 				return;
 			}
 			// Another Julia file is read as Literate.jl reads it, its text in the lines that start with `# `
@@ -211,7 +251,7 @@ registerAction2(class extends Action2 {
 				services.notificationService.info(localize('notebookPanels.noText', "{0} is neither a Pluto notebook nor a Literate.jl script: it has no lines of text, which start with # and a space.", basename(file)));
 				return;
 			}
-			await saveAndOpenPanel(services, notebookToPanel(literate, basename(file)), file);
+			openMadePanel(services, await withRegistryLinks(services, registry => notebookToPanel(literate, basename(file), { registry })));
 			return;
 		}
 		if (/\.qmd$/i.test(file.path)) {
@@ -255,7 +295,7 @@ registerAction2(class extends Action2 {
 			return;
 		}
 		try {
-			openPanelToml(services, (await services.fileService.readFile(file)).value.toString(), file);
+			openPanelToml(services, (await services.fileService.readFile(file)).value.toString(), { file, name: basename(file).replace(/\.toml$/i, '') });
 		} catch {
 			services.notificationService.error(localize('notebookPanels.unreadableToml', "{0} cannot be read as the TOML of a panel.", basename(file)));
 		}

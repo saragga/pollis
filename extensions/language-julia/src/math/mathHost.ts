@@ -5,6 +5,8 @@
 //   the new formulas are typeset, the previews are drawn again.
 // - Notebooks: the renderer pollisMathRenderer.mts asks for the SVGs of the formulas of a cell by message, and fills
 //   them in as they come: at once those typeset before, the others once typeset.
+// - The panels of Pollis: the command language-julia.pollisTypesetMath gives the SVGs of the formulas a panel's page
+//   shows, as the text of a Wild panel has them: those typeset before, or all of them, once typeset.
 // `markdown.math.enabled` turns both off: the formulas stay as their source.
 
 import type MarkdownIt from 'markdown-it'
@@ -77,9 +79,33 @@ function askedFormulas(message: unknown): AskedFormula[] {
         : []
 }
 
+/** The formulas a panel of Pollis asks for, `{ tex, display }` each, in its order; one of another shape is none. */
+function panelFormulas(value: unknown): (Formula | undefined)[] {
+    return Array.isArray(value)
+        ? value.map((item) =>
+              typeof item?.tex === 'string' && typeof item?.display === 'boolean' ? formulaOf(item.tex, item.display) : undefined
+          )
+        : []
+}
+
 export function activate(context: vscode.ExtensionContext) {
     const messaging = vscode.notebooks.createRendererMessaging(RENDERER_ID)
     context.subscriptions.push(
+        // The SVGs of the formulas of a panel's page, in their order, null for one not typeset: with `cachedOnly`
+        // those typeset before, at once; else each typeset first, when it can be
+        vscode.commands.registerCommand('language-julia.pollisTypesetMath', async (formulas: unknown, cachedOnly: unknown) => {
+            const asked = panelFormulas(formulas)
+            if (!enabled()) {
+                return asked.map(() => null)
+            }
+            if (cachedOnly !== true) {
+                const wanted = asked.filter((formula): formula is Formula => !!formula && toTypeset(formula))
+                if (wanted.length) {
+                    await typeset(wanted)
+                }
+            }
+            return asked.map((formula) => (formula ? svgOf(formula) ?? null : null))
+        }),
         vscode.workspace.onDidChangeConfiguration((event) => {
             if (event.affectsConfiguration('markdown.math')) {
                 vscode.commands.executeCommand('markdown.api.reloadPlugins')

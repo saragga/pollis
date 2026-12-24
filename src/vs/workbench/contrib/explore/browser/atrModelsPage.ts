@@ -26,9 +26,10 @@ import { compareCss } from '../../compose/browser/compareShared.js';
 import { ATR_MODELS_COMMAND_ID, AtrValue, IAtrModelRecord, PORTED_MODELS } from '../../compose/common/askPollis.js';
 import { citedAuthors, IReference, ReferenceLibrary, referenceVenue } from '../../model/browser/common/referenceLibrary.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { ATRMODELS_METADATA } from '../../model/browser/webviews/atrModels.data.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueCard, ICatalogueDetailLine, ICatalogueDetailSection, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueCard, ICatalogueDetailLine, ICatalogueDetailSection, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc, namesLabelHtml } from '../../model/browser/webviews/scaffoldParts.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
@@ -2703,7 +2704,13 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 	const library = new ReferenceLibrary(fileService, userHome);
 
 	let models: IAtrModel[] = [];
-	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return webviewInput.webview.postMessage(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'atrModels', title, ATRMODELS_METADATA.atrModels, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
 	/**
 	 * Asks, once while the page is open, and never again once the user keeps them, whether to move to the Trash the earlier
 	 * copies of Seshat.jl's published models, which their artifacts make unneeded; nothing is removed without the answer.
@@ -2783,11 +2790,11 @@ async function openAtrModelsPage(accessor: ServicesAccessor): Promise<void> {
 }
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(rows: number): string {
+function pageOptions(rows: number): ICataloguePage {
 	const intro = namesLabelHtml(localize('atrModels.introTasks', "The line detection, recognition and layout analysis models Pollis can run, and the language models of characters a recognition model can read with. A model's name opens the work that documents it; for a model you fine-tuned, the work that documents the lines it was fine-tuned on."));
 	const more = localize('atrModels.findMore', "Find More on Zenodo");
 	const moreHint = localize('atrModels.findMoreHint', "Open Zenodo Repository on the community ocr_models, of models that Kraken runs, whose files the Transcribe a Document panel reads");
-	return buildCatalogueHtml({
+	return {
 		title: localize('atrModels.title', "Text Recognition Models by Script Type"),
 		omitPoweredBy: !ATRMODELS_METADATA.atrModels.packages.length,
 		introHtml: `${intro} <button class="link findMore" data-url="${ZENODO_LINK}" title="${htmlEsc(moreHint)}">${htmlEsc(more)}</button>`,
@@ -2851,7 +2858,12 @@ function pageHtml(rows: number): string {
 			loading: localize('atrModels.loading', "Reading the models on this computer..."),
 			unreadable: localize('atrModels.unreadable', "The models could not be read: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(rows: number): string {
+	return buildCatalogueHtml(pageOptions(rows));
 }
 
 registerAction2(class extends Action2 {

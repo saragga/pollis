@@ -15,7 +15,7 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
-import { ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
+import { ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { ITerminalInstance, ITerminalInstanceService } from '../../terminal/browser/terminal.js';
 import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
 import { cellAvailable, CLOUD_PREFIX, cloudModels, IAgentCommand, ICellRun, cellRun, LOCAL_PREFIX, modelName } from './modelRouting.js';
@@ -304,9 +304,10 @@ export function studyStepText() {
 	};
 }
 
-/** Step 1 of an orchestration page: the study's name and folder, its data, the question and the estimate to report. */
+/** Step 1 of an orchestration page: the study's name and folder, its data, the question and the estimate to report, in a box of settings. */
 export function studyStepHtml(text: ReturnType<typeof studyStepText>): string {
 	return `
+		${settingsBoxHtml(`
 		<div class="row">
 			<span class="small" title="${text.studyTooltip}">${text.study}</span> <input type="text" id="name" spellcheck="false">
 			<select id="earlier"><option value="">${text.earlierNone}</option></select>
@@ -330,6 +331,7 @@ export function studyStepHtml(text: ReturnType<typeof studyStepText>): string {
 		<label class="small field-label" for="estimate">${text.estimate}</label>
 		<textarea id="estimate" class="ma-text" rows="2"></textarea>
 		<p class="hint">${text.estimateHint}</p>
+		`)}
 `;
 }
 

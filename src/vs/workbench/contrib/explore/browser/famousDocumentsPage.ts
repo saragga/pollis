@@ -14,7 +14,7 @@ import { URI } from '../../../../base/common/uri.js';
 import { hasKey } from '../../../../base/common/types.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
@@ -32,9 +32,10 @@ import { FAMOUS_DOCUMENT_PAGES, FAMOUS_DOCUMENTS_COMMAND_ID, IDocumentReading, I
 import { TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { panelSteps } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { allowCatalogueCommand, catalogueActionArguments, registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { pollisNamedFolder } from '../../model/browser/handlers/scaffoldViews.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueCell, ICatalogueDetailLine, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueCell, ICatalogueDetailLine, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
 import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcription.data.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
@@ -238,70 +239,42 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 	};
 }
 
-/** The open page, so a second request shows it again. */
-let openPage: WebviewInput | undefined;
+/** The services Transcribe a Document and the page viewer of the documents use. */
+interface IDocumentServices {
+	readonly webviewWorkbenchService: IWebviewWorkbenchService;
+	readonly commandService: ICommandService;
+	readonly notificationService: INotificationService;
+	readonly fileService: IFileService;
+	readonly pathService: IPathService;
+	readonly requestService: IRequestService;
+	readonly progressService: IProgressService;
+	readonly workspaceContextService: IWorkspaceContextService;
+	readonly configurationService: IConfigurationService;
+}
 
-/** Opens Famous Documents, or shows it again when it is open. */
-async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void> {
-	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
-	const commandService = accessor.get(ICommandService);
-	const openerService = accessor.get(IOpenerService);
-	const editorService = accessor.get(IEditorService);
-	const notificationService = accessor.get(INotificationService);
-	const notebookEditorModelResolverService = accessor.get(INotebookEditorModelResolverService);
-	const notebookKernelService = accessor.get(INotebookKernelService);
-	const fileService = accessor.get(IFileService);
-	const pathService = accessor.get(IPathService);
-	const storageService = accessor.get(IStorageService);
-	const requestService = accessor.get(IRequestService);
-	const progressService = accessor.get(IProgressService);
-	const workspaceContextService = accessor.get(IWorkspaceContextService);
-	const configurationService = accessor.get(IConfigurationService);
-
-	if (openPage && !openPage.isDisposed()) {
-		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
-		return;
-	}
-	const title = localize('famousDocuments.title', "Famous Documents");
-	const webviewInput = webviewWorkbenchService.openWebview(
-		{
-			title,
-			options: { retainContextWhenHidden: true },
-			contentOptions: { allowScripts: true, localResourceRoots: [FileAccess.asFileUri(SMALL_IMAGES)] },
-			extension: undefined,
-		},
-		'pollis.transcription.famousDocuments',
-		title,
-		undefined,
-		{ group: undefined, preserveFocus: false }
-	);
-	openPage = webviewInput;
-	webviewInput.webview.setHtml(pageHtml(storedRows(storageService, ROWS_PAGE, 40)));
-	const disposables = new DisposableStore();
-	disposables.add(registerScaffoldPageHandlers(webviewInput, 'transcription', title, TRANSCRIPTION_METADATA.transcription, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
-	disposables.add(webviewInput.webview.onDidDispose(() => {
-		openPage = undefined;
-		disposables.dispose();
-	}));
-	const userHome = pathService.userHome({ preferLocal: true });
-
-	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
-	/** The documents as last read, by their ids, for Transcribe a Document. */
-	let documents = new Map<string, IFamousDocument>();
-	const sendState = async () => {
-		const tables = await commandService.executeCommand<IFamousDocumentTables>(FAMOUS_DOCUMENTS_COMMAND_ID);
-		if (!tables) {
-			throw new Error(localize('famousDocuments.noTables', "PollisATR gave no documents"));
-		}
-		documents = new Map(tables.documents.map(document => [document.id, document] as const));
-		const text = rowTexts();
-		await send({
-			command: 'state',
-			rows: tables.documents.map(document => documentRow(document, tables.readings.filter(reading => reading.document === document.id), text)),
-			summary: localize('famousDocuments.summary', "{0} tried with Seshat.jl", new Set(tables.readings.map(reading => reading.document)).size),
-			countHint: joinPath(userHome, '.pollis', 'atr', 'PollisATR.duckdb').fsPath,
-		});
+/** The services of `accessor` that the actions on the documents use, taken while the command that needs them runs. */
+function documentServices(accessor: ServicesAccessor): IDocumentServices {
+	return {
+		webviewWorkbenchService: accessor.get(IWebviewWorkbenchService),
+		commandService: accessor.get(ICommandService),
+		notificationService: accessor.get(INotificationService),
+		fileService: accessor.get(IFileService),
+		pathService: accessor.get(IPathService),
+		requestService: accessor.get(IRequestService),
+		progressService: accessor.get(IProgressService),
+		workspaceContextService: accessor.get(IWorkspaceContextService),
+		configurationService: accessor.get(IConfigurationService),
 	};
+}
+
+/**
+ * The actions on the documents `documents` gives, by their ids: a document's pages at full size in the page viewer
+ * (`showPage`), and Transcribe a Document opened on a document ticked (`openInTranscription`), their pages downloaded
+ * the first time.
+ */
+function documentActions(services: IDocumentServices, documents: () => ReadonlyMap<string, IFamousDocument>) {
+	const { webviewWorkbenchService, commandService, notificationService, fileService, pathService, requestService, progressService, workspaceContextService, configurationService } = services;
+	const userHome = pathService.userHome({ preferLocal: true });
 	/** The folder in which the Transcribe a Document page's Page Image finds a name alone: data/examples of the Pollis Cabinet. */
 	const pageFolder = panelSteps(TRANSCRIPTION_METADATA.transcription).flatMap(step => step.inputs).find(input => input.id === 'page')?.defaultFolder ?? 'data/examples';
 	/** The artifacts folder of the Julia depot, where Seshat.jl's models are installed too. */
@@ -370,7 +343,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 	};
 	/** The pages of `id` at full size in the page viewer, on the page `index`, or the one its small image shows first. */
 	const showPage = async (id: string | undefined, index?: number) => {
-		const document = id ? documents.get(id) : undefined;
+		const document = id ? documents().get(id) : undefined;
 		if (!document?.example_pages?.length) {
 			return;
 		}
@@ -381,9 +354,9 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 	/** The Transcribe a Document page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */
 	const openInTranscription = async (ids: readonly string[]) => {
 		const opens = (candidate: IFamousDocument) => !!candidate.example_pages?.length && !!candidate.example_inputs?.page;
-		const document = ids.map(id => documents.get(id)).find((candidate): candidate is IFamousDocument => !!candidate && opens(candidate));
+		const document = ids.map(id => documents().get(id)).find((candidate): candidate is IFamousDocument => !!candidate && opens(candidate));
 		if (!document?.example_inputs) {
-			const examples = [...documents.values()].filter(opens).map(candidate => candidate.name);
+			const examples = [...documents().values()].filter(opens).map(candidate => candidate.name);
 			notificationService.info(localize('famousDocuments.noExample', "Tick a document that opens in Transcribe a Document: {0}.", examples.join(', ')));
 			return;
 		}
@@ -391,6 +364,105 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 		// The folder by its full path, as OK writes it in Page Image, so that Step 1's code reads it wherever Julia runs
 		await commandService.executeCommand(TRANSCRIPTION_COMMAND_ID, { ...document.example_inputs, page: folder.fsPath });
 	};
+	return { showPage, openInTranscription };
+}
+
+/** The documents of PollisATR, by their ids. */
+async function readDocuments(commandService: ICommandService): Promise<Map<string, IFamousDocument>> {
+	const tables = await commandService.executeCommand<IFamousDocumentTables>(FAMOUS_DOCUMENTS_COMMAND_ID);
+	if (!tables) {
+		throw new Error(localize('famousDocuments.noTables', "PollisATR gave no documents"));
+	}
+	return new Map(tables.documents.map(document => [document.id, document] as const));
+}
+
+/** The command a saved Famous Documents runs for Transcribe a Document, with the ids of the documents ticked. */
+const TRANSCRIBE_COMMAND_ID = 'pollis.famousDocuments.transcribe';
+/** The command a saved Famous Documents runs when a small image is clicked, with the document's id and the place of the image. */
+const SHOW_PAGE_COMMAND_ID = 'pollis.famousDocuments.showPage';
+
+CommandsRegistry.registerCommand(TRANSCRIBE_COMMAND_ID, async (accessor, args: unknown) => {
+	const services = documentServices(accessor);
+	const documents = await readDocuments(services.commandService);
+	await documentActions(services, () => documents).openInTranscription(catalogueActionArguments(args).ids);
+});
+CommandsRegistry.registerCommand(SHOW_PAGE_COMMAND_ID, async (accessor, args: unknown) => {
+	const services = documentServices(accessor);
+	const documents = await readDocuments(services.commandService);
+	const { ids, index } = catalogueActionArguments(args);
+	await documentActions(services, () => documents).showPage(ids[0], index);
+});
+allowCatalogueCommand(TRANSCRIBE_COMMAND_ID);
+allowCatalogueCommand(SHOW_PAGE_COMMAND_ID);
+
+/** The open page, so a second request shows it again. */
+let openPage: WebviewInput | undefined;
+
+/** Opens Famous Documents, or shows it again when it is open. */
+async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void> {
+	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
+	const commandService = accessor.get(ICommandService);
+	const openerService = accessor.get(IOpenerService);
+	const editorService = accessor.get(IEditorService);
+	const notificationService = accessor.get(INotificationService);
+	const notebookEditorModelResolverService = accessor.get(INotebookEditorModelResolverService);
+	const notebookKernelService = accessor.get(INotebookKernelService);
+	const fileService = accessor.get(IFileService);
+	const pathService = accessor.get(IPathService);
+	const storageService = accessor.get(IStorageService);
+	const services = documentServices(accessor);
+
+	if (openPage && !openPage.isDisposed()) {
+		webviewWorkbenchService.revealWebview(openPage, openPage.group ?? -1, false);
+		return;
+	}
+	const title = localize('famousDocuments.title', "Famous Documents");
+	const webviewInput = webviewWorkbenchService.openWebview(
+		{
+			title,
+			options: { retainContextWhenHidden: true },
+			contentOptions: { allowScripts: true, localResourceRoots: [FileAccess.asFileUri(SMALL_IMAGES)] },
+			extension: undefined,
+		},
+		'pollis.transcription.famousDocuments',
+		title,
+		undefined,
+		{ group: undefined, preserveFocus: false }
+	);
+	openPage = webviewInput;
+	webviewInput.webview.setHtml(pageHtml(storedRows(storageService, ROWS_PAGE, 40)));
+	const disposables = new DisposableStore();
+	disposables.add(registerScaffoldPageHandlers(webviewInput, 'transcription', title, TRANSCRIPTION_METADATA.transcription, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	disposables.add(webviewInput.webview.onDidDispose(() => {
+		openPage = undefined;
+		disposables.dispose();
+	}));
+	const userHome = pathService.userHome({ preferLocal: true });
+
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return webviewInput.webview.postMessage(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'famousDocuments', title, TRANSCRIPTION_METADATA.transcription, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
+	/** The documents as last read, by their ids, for Transcribe a Document. */
+	let documents = new Map<string, IFamousDocument>();
+	const sendState = async () => {
+		const tables = await commandService.executeCommand<IFamousDocumentTables>(FAMOUS_DOCUMENTS_COMMAND_ID);
+		if (!tables) {
+			throw new Error(localize('famousDocuments.noTables', "PollisATR gave no documents"));
+		}
+		documents = new Map(tables.documents.map(document => [document.id, document] as const));
+		const text = rowTexts();
+		await send({
+			command: 'state',
+			rows: tables.documents.map(document => documentRow(document, tables.readings.filter(reading => reading.document === document.id), text)),
+			summary: localize('famousDocuments.summary', "{0} tried with Seshat.jl", new Set(tables.readings.map(reading => reading.document)).size),
+			countHint: joinPath(userHome, '.pollis', 'atr', 'PollisATR.duckdb').fsPath,
+		});
+	};
+	const { showPage, openInTranscription } = documentActions(services, () => documents);
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: CatalogueMessage }) => {
 		const message = e.message;
 		try {
@@ -412,9 +484,9 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 }
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(rows: number): string {
+function pageOptions(rows: number): ICataloguePage {
 	const intro = localize('famousDocuments.intro', "Famous documents to transcribe, carved, handwritten or printed, from the Guodian Laozi to Newton's Principia, with where their images and an authoritative transcription are, and what the models Seshat.jl ports read on them. A name opens its page; Expand shows its details and readings; Transcribe a Document opens a document ticked on the Transcribe a Document page.");
-	return buildCatalogueHtml({
+	return {
 		title: localize('famousDocuments.title', "Famous Documents"),
 		omitPoweredBy: true,
 		// The small images of the pages read, from Wikimedia Commons and the libraries' image servers
@@ -455,6 +527,8 @@ function pageHtml(rows: number): string {
 		actions: [
 			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Transcribe a Document"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcribe a Document page on the document ticked, its pages and what is known of them filled in Step 1, downloaded into data/examples of the Pollis Cabinet the first time: the pointer on a document's name says whether it opens there") },
 		],
+		// What a copy saved by Save Panel As runs for the button and for a small image clicked
+		commands: { transcribe: TRANSCRIBE_COMMAND_ID, showPage: SHOW_PAGE_COMMAND_ID },
 		text: {
 			count: localize('famousDocuments.count', "{0} of {1} documents"),
 			searchHint: localize('famousDocuments.searchHint', "The documents whose name, holder, shelfmark, material, scripts, languages or description hold these words"),
@@ -462,7 +536,12 @@ function pageHtml(rows: number): string {
 			loading: localize('famousDocuments.loading', "Reading the documents..."),
 			unreadable: localize('famousDocuments.unreadable', "The documents could not be read: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(rows: number): string {
+	return buildCatalogueHtml(pageOptions(rows));
 }
 
 registerAction2(class extends Action2 {

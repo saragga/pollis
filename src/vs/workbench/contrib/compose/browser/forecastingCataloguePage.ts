@@ -30,7 +30,7 @@ import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { FORECASTINGCATALOGUE_METADATA } from '../../model/browser/webviews/forecastingCatalogue.data.js';
 import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
-import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { findPollisCabinet, NEW_POLLIS_CABINET_COMMAND_ID, OPEN_POLLIS_CABINET_COMMAND_ID, pollisCabinetFolder } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
@@ -724,6 +724,9 @@ ${sortHeadingsCss}
 		.catalogue button.link:hover, .pager button.link:hover { text-decoration: underline; }
 		.pager { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); }
 		.pager button.link:disabled { color: var(--vscode-disabledForeground); cursor: default; text-decoration: none; }
+		/* The view and the filters under the bar of their settings, closer to its edges than a panel's inputs */
+		.catalogue .settings-box { margin: 0; }
+		.catalogue .settings-body { padding: 8px 12px; }
 		.catalogue .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 		.catalogue .controls .count { margin-left: auto; color: var(--vscode-descriptionForeground); font-size: 12px; }
 		.catalogue input, .catalogue select { font-family: var(--vscode-font-family); font-size: 12px; padding: 4px 6px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
@@ -794,14 +797,14 @@ ${sortHeadingsCss}
 		<button class="toggle-btn" data-tab="collections">${text.collections}</button>
 	</div>
 	<div class="stickyBand" id="band">
-		<div class="controls">
+		${settingsBoxHtml(`<div class="controls">
 			<label id="viewLabel">${text.view} <select id="view"></select></label>
-			<label id="filterLabel">${text.filterBy} <select id="filterField"></select></label>
+			<label id="filterLabel" data-summary-skip>${text.filterBy} <select id="filterField"></select></label>
 			<button class="link" id="clearFilters" hidden>${text.clearFilters}</button>
-			<span class="count" id="count"></span>
+			<span class="count" id="count" data-summary></span>
 		</div>
-		<div class="filterValues" id="filterValues" hidden></div>
-		<div class="chips" id="chips"></div>
+		<div class="filterValues" id="filterValues" data-summary-skip hidden></div>
+		<div class="chips" id="chips"></div>`)}
 		<div class="scoreRow" id="scoreRow">
 			<div class="bar"><button class="action current" id="score">${text.scoreActive}</button><button class="action" id="saveActive">${text.saveActive}</button><button class="action" id="addDataset">${text.addDataset}</button></div>
 			<span class="hint" id="activeCount"></span>

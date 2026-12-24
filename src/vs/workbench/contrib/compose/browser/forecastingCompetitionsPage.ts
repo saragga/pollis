@@ -33,7 +33,7 @@ import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaff
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { FORECASTINGCOMPETITIONS_METADATA } from '../../model/browser/webviews/forecastingCompetitions.data.js';
 import { sortHeadingsCss, sortHeadingsScript, sortHint } from '../../model/browser/webviews/webviewPager.js';
-import { buildWebviewHtml, codeEditorCss, codeEditorHtml, codeEditorJs, colorizeBracketsJs, lineNumbersJs, ONE_BLUE_BUTTON_JS, pageNextSteps } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml, codeEditorCss, codeEditorHtml, codeEditorJs, colorizeBracketsJs, lineNumbersJs, ONE_BLUE_BUTTON_JS, pageNextSteps } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { findPollisCabinet } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
@@ -1388,6 +1388,7 @@ function pageHtml(): string {
 		</table>
 		<p class="hint" id="datasetsHint">${text.datasetsHint}</p>
 		<p class="hint" id="datasetsHintScored" hidden>${text.datasetsHintScored}</p>
+		${settingsBoxHtml(`
 		<div class="row" id="frequencyRow"><span class="small">${text.frequency}</span> <select id="frequency"></select></div>
 		<div class="row" id="sampleRow"><span class="small">${text.seriesToRun}</span>
 			<label><input type="radio" name="scope" value="all" checked> ${text.allSeries}</label>
@@ -1400,6 +1401,7 @@ function pageHtml(): string {
 			<label><input type="radio" name="splits" value="first"> ${text.firstRepeat}</label>
 		</div>
 		<p class="hint" id="splitsHint" hidden></p>
+		`)}
 `,
 			},
 			{

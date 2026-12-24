@@ -29,7 +29,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { RAG_METADATA } from '../../model/browser/webviews/rag.data.js';
 import { namesLabelHtml, stepIntroHtml } from '../../model/browser/webviews/scaffoldParts.js';
-import { buildWebviewHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { ASK_EMBEDDING_MODEL, ASK_PASSAGES, embeddingPrefixes, IAskPollisPassage, IAskPollisService } from '../common/askPollis.js';
@@ -585,8 +585,8 @@ function pageHtml(): string {
 		</table>
 `,
 		chunking: `
-		<div class="row"><span class="small">${text.passageLength}</span> <select id="words">${PASSAGE_WORDS.map(words => `<option value="${words}">${text.aboutWords.replace('{0}', String(words))}</option>`).join('')}</select></div>
-		<p class="hint" id="otherWords" hidden></p>
+		${settingsBoxHtml(`<div class="row"><span class="small">${text.passageLength}</span> <select id="words">${PASSAGE_WORDS.map(words => `<option value="${words}">${text.aboutWords.replace('{0}', String(words))}</option>`).join('')}</select></div>
+		<p class="hint" id="otherWords" hidden></p>`)}
 		<p class="hint" id="notCut" hidden>${text.notCut}</p>
 		<table id="chunks" hidden>
 			<thead><tr><th>${text.document}</th><th>${text.passages}</th><th></th></tr></thead>
@@ -599,39 +599,39 @@ function pageHtml(): string {
 `,
 		embedding: `
 		<p class="hint" id="noModels" hidden>${text.noModels}</p>
-		<div class="row"><span class="small">${text.embeddingModel}</span> <select id="model"></select></div>
-		<p class="hint" id="otherModel" hidden>${text.otherModel}</p>
+		${settingsBoxHtml(`<div class="row"><span class="small">${text.embeddingModel}</span> <select id="model"></select></div>
+		<p class="hint" id="otherModel" hidden>${text.otherModel}</p>`)}
 		<div class="settings"><span class="bar"><button class="action current" id="build" disabled>${text.build}</button></span></div>
 		<div class="small status" id="buildStatus"></div>
 `,
 		retrieval: `
-		<div class="row">
+		${settingsBoxHtml(`<div class="row">
 			<span class="small">${text.question}</span>
 			<input type="text" class="grow" id="question" placeholder="${text.questionPlaceholder}">
 			<span class="small">${text.passagesFound}</span>
 			<input type="number" id="passageCount" min="1" max="50" value="${ASK_PASSAGES}" style="width: 4em">
-			<span class="bar"><button class="action current" id="search" disabled>${text.search}</button></span>
-		</div>
+		</div>`)}
+		<div class="settings"><span class="bar"><button class="action current" id="search" disabled>${text.search}</button></span></div>
 		<div class="small status" id="searchStatus"></div>
 		<div id="foundPassages"></div>
 `,
 		reranking: `
 		<p class="hint" id="noRerankers" hidden>${text.noRerankers}</p>
-		<div class="row">
+		${settingsBoxHtml(`<div class="row">
 			<span class="small">${text.reranker}</span> <select id="reranker"></select>
 			<span class="small">${text.keep}</span>
 			<input type="number" id="keep" min="1" max="50" value="${KEPT_PASSAGES}" style="width: 4em">
-			<span class="bar"><button class="action current" id="rerank" disabled>${text.rerank}</button></span>
 		</div>
-		<div class="row"><label><input type="checkbox" id="rerankOn"> ${text.rerankOn}</label></div>
+		<div class="row"><label><input type="checkbox" id="rerankOn"> ${text.rerankOn}</label></div>`)}
+		<div class="settings"><span class="bar"><button class="action current" id="rerank" disabled>${text.rerank}</button></span></div>
 		<div class="small status" id="rerankStatus"></div>
 		<div id="rerankedPassages"></div>
 `,
 		generation: `
-		<div class="row">
+		${settingsBoxHtml(`<div class="row">
 			<span class="small">${text.answeringModel}</span> <select id="answerModel"></select>
-			<span class="bar"><button class="action current" id="answer" disabled>${text.answer}</button></span>
-		</div>
+		</div>`)}
+		<div class="settings"><span class="bar"><button class="action current" id="answer" disabled>${text.answer}</button></span></div>
 		<div class="small status" id="answerStatus"></div>
 		<div class="answering" id="answering">
 			<div class="answer" id="answerText"></div>

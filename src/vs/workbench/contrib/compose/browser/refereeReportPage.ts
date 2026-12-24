@@ -28,7 +28,7 @@ import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { REFEREEREPORT_METADATA } from '../../model/browser/webviews/refereeReport.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { ITerminalInstanceService, ITerminalService } from '../../terminal/browser/terminal.js';
@@ -945,6 +945,7 @@ function pageHtml(): string {
 				id: 'step-draft',
 				title: text.draftStep,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row">
 			<span class="small" title="${text.studyTooltip}">${text.study}</span> <input type="text" id="name" spellcheck="false">
 			<select id="earlier"><option value="">${text.earlierNone}</option></select>
@@ -956,6 +957,7 @@ function pageHtml(): string {
 		<div class="row"><span class="small">${text.field}</span> <input type="text" id="field" placeholder="${text.fieldPlaceholder}"> <span class="small">${text.journal}</span> <input type="text" id="journal" placeholder="${text.journalPlaceholder}"></div>
 		<div class="row"><span class="small">${text.code}</span> <input type="text" id="code" spellcheck="false" placeholder="${text.codePlaceholder}"> <button class="action" data-choose="code">${text.choose}</button></div>
 		<p class="hint">${text.codeHint}</p>
+		`)}
 		<div class="settings"><span class="bar"><button class="action current" id="prepare">${text.prepare}</button></span></div>
 		<div class="small status" id="prepareStatus"></div>
 		<div class="small status missing" id="prepareProblem"></div>
@@ -967,9 +969,11 @@ function pageHtml(): string {
 				bodyHtml: `
 		<p class="hint">${text.refereesHint}</p>
 		<p class="small ma-note">${text.roleHelp}</p>
+		${settingsBoxHtml(`
 		<div class="row"><span class="small">${text.howMany}</span> <select id="count">${Array.from({ length: MAX_REFEREES - MIN_REFEREES + 1 }, (_, i) => MIN_REFEREES + i).map(n => `<option value="${n}"${n === DEFAULT_REFEREES ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
 		<div class="rr-referees" id="referees"></div>
 		<p class="warning" id="noCells" hidden>${text.noCells}</p>
+		`)}
 		<div class="settings"><span class="bar"><button class="action" id="start">${text.start}</button></span></div>
 		<div class="small status missing" id="startProblem"></div>
 `,
@@ -991,7 +995,9 @@ function pageHtml(): string {
 				title: text.editorStep,
 				bodyHtml: `
 		<p class="hint">${text.editorHint}</p>
+		${settingsBoxHtml(`
 		<div class="rr-editor"><span class="small">${text.editorLabel}</span> <select id="editorCell"></select></div>
+		`)}
 		<div class="settings"><span class="bar"><button class="action" id="startEditor">${text.startEditor}</button></span></div>
 		<div class="small status missing" id="editorProblem"></div>
 		<table class="ma" id="editorTable" hidden>
@@ -1025,8 +1031,10 @@ function pageHtml(): string {
 				title: text.nextStep,
 				bodyHtml: `
 		<p class="hint">${text.nextHint}</p>
+		${settingsBoxHtml(`
 		<div class="row"><span class="small">${text.revised}</span> <input type="text" id="revised" spellcheck="false"> <button class="action" data-choose="revised">${text.choose}</button></div>
 		<div class="row"><span class="small">${text.response}</span> <input type="text" id="response" spellcheck="false" placeholder="${text.responsePlaceholder}"> <button class="action" data-choose="response">${text.choose}</button></div>
+		`)}
 		<div class="settings"><span class="bar"><button class="action" id="startNext">${text.startNext}</button></span></div>
 		<div class="small status" id="nextStatus"></div>
 		<div class="small status missing" id="nextProblem"></div>

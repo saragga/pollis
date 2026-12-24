@@ -18,8 +18,9 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { famousCompositions } from '../../compose/common/famousCompositions.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
 import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcription.data.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
@@ -123,7 +124,13 @@ async function openFamousCompositionsPage(accessor: ServicesAccessor): Promise<v
 		disposables.dispose();
 	}));
 
-	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return webviewInput.webview.postMessage(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'famousCompositions', title, TRANSCRIPTION_METADATA.transcription, () => pageOptions(title, storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: CatalogueMessage }) => {
 		const message = e.message;
 		try {
@@ -141,10 +148,10 @@ async function openFamousCompositionsPage(accessor: ServicesAccessor): Promise<v
 }
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(title: string, rows: number): string {
+function pageOptions(title: string, rows: number): ICataloguePage {
 	const intro = localize('famousCompositions.intro', "Famous compositions in their manuscript scores, from the neumes of the 12th century and the mensural notation of the Middle Ages to the autographs of Bach, Handel, Mozart, Beethoven, Schubert and Brahms. A composition's name opens its manuscript's page at its holder, View its images, IMSLP its editions and scans, and Encoding, where there is one, an encoding of it in the format of the Music Encoding Initiative.");
 	const hint = localize('famousCompositions.hint', "A manuscript is read by the models of its notation and its hand: an autograph by those trained on handwritten scores, a medieval codex by those adapted to mensural notation or neumes.");
-	return buildCatalogueHtml({
+	return {
 		title,
 		omitPoweredBy: true,
 		introHtml: `${htmlEsc(intro)} ${htmlEsc(hint)}`,
@@ -173,7 +180,12 @@ function pageHtml(title: string, rows: number): string {
 			loading: localize('famousCompositions.loading', "Reading the compositions..."),
 			unreadable: localize('famousCompositions.unreadable', "The compositions could not be read: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(title: string, rows: number): string {
+	return buildCatalogueHtml(pageOptions(title, rows));
 }
 
 registerAction2(class extends Action2 {

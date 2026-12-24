@@ -26,7 +26,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { FEWEST_ROWS, rowsChoiceScript, sortHeadingsScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { COMPAREEMBEDDINGS_METADATA } from '../../model/browser/webviews/compareEmbeddings.data.js';
-import { buildWebviewHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, spinnerSvg, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { ASK_EMBEDDING_MODEL, ASK_OPTIONAL_SOURCES, AskOptionalSource, askOptionalSources, ASK_PASSAGE_PREFIX, ASK_PASSAGES, ASK_QUERY_PREFIX, embeddingPrefixes, IAskPollisService, IEmbeddingRun, IEmbeddingRunModel } from '../common/askPollis.js';
 import { askAnswerCss, askAnswerScript } from './askPollisWebview.js';
 import { CompareEmbeddingsRunner, IEmbeddingEnd } from './compareEmbeddingsRun.js';
@@ -438,10 +438,10 @@ function pageHtml(rows: number): string {
 				title: text.runSection,
 				bodyHtml: `
 	<p class="hint">${text.runIntro}</p>
-	<div class="settings">
+	${settingsBoxHtml(`<div class="settings">
 		<div class="field" title="${text.alsoHint}"><span class="small">${text.also}</span><span class="ticks"><label title="${text.articlesHint}"><input type="checkbox" class="source" value="articles"> ${text.articles}</label><label title="${text.packageApisHint}"><input type="checkbox" class="source" value="packageApis"> ${text.packageApis}</label></span></div>
-		<span class="bar"><button class="action current" id="run" disabled>${text.run}</button></span>
-	</div>
+	</div>`)}
+	<div class="settings"><span class="bar"><button class="action current" id="run" disabled>${text.run}</button></span></div>
 	<div class="small status" id="runStatus"></div>
 	${compareChartsHtml(text)}
 `,

@@ -11,7 +11,7 @@ import { joinPath } from '../../../../base/common/resources.js';
 import { hasKey } from '../../../../base/common/types.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IChecksumService } from '../../../../platform/checksum/common/checksumService.js';
@@ -27,8 +27,9 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { compareCss } from '../../compose/browser/compareShared.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { allowCatalogueCommand, catalogueActionArguments, registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueDetailSection, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueDetailSection, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { ZENODO_METADATA } from '../../model/browser/webviews/zenodo.data.js';
@@ -243,6 +244,183 @@ function isKrakenModel(record: IZenodoRecord): boolean {
 	return files.some(file => /\.(?:mlmodel|safetensors)$/i.test(file.key)) && files.every(file => /\.(?:mlmodel|safetensors|json|md|txt)$/i.test(file.key));
 }
 
+/** The services Download Files of the records of Zenodo uses. */
+interface IZenodoServices {
+	readonly fileService: IFileService;
+	readonly checksumService: IChecksumService;
+	readonly commandService: ICommandService;
+	readonly notificationService: INotificationService;
+	readonly requestService: IRequestService;
+	readonly progressService: IProgressService;
+	readonly dialogService: IDialogService;
+	readonly fileDialogService: IFileDialogService;
+	readonly contextService: IWorkspaceContextService;
+	readonly configurationService: IConfigurationService;
+}
+
+/** The services of `accessor` that Download Files uses, taken while the command that needs them runs. */
+function zenodoServices(accessor: ServicesAccessor): IZenodoServices {
+	return {
+		fileService: accessor.get(IFileService),
+		checksumService: accessor.get(IChecksumService),
+		commandService: accessor.get(ICommandService),
+		notificationService: accessor.get(INotificationService),
+		requestService: accessor.get(IRequestService),
+		progressService: accessor.get(IProgressService),
+		dialogService: accessor.get(IDialogService),
+		fileDialogService: accessor.get(IFileDialogService),
+		contextService: accessor.get(IWorkspaceContextService),
+		configurationService: accessor.get(IConfigurationService),
+	};
+}
+
+/** Downloads the files of the records picked, once their number, size and folders are agreed. */
+async function downloadRecords(services: IZenodoServices, picked: readonly IZenodoRecord[]): Promise<void> {
+	const { fileService, checksumService, commandService, notificationService, requestService, progressService, dialogService, fileDialogService, contextService, configurationService } = services;
+	const open = picked.filter(record => record.metadata.access_right === 'open' && record.files?.length);
+	if (!open.length) {
+		notificationService.info(localize('zenodo.nothingToDownload', "None of the records picked has open files to download."));
+		return;
+	}
+	// text recognition models go in models/atr of the Pollis Cabinet, the other records in zenodo/ of its data folder; a
+	// folder is asked for only when one of them is needed and there is no Pollis Cabinet
+	const needsModels = open.some(isKrakenModel);
+	const needsData = open.some(record => !isKrakenModel(record));
+	let modelsFolder = needsModels ? await atrModelsFolder(contextService, fileService, configurationService, false) : undefined;
+	let dataFolder = needsData ? await defaultCopyFolder(contextService, fileService, configurationService) : undefined;
+	if ((needsModels && !modelsFolder) || (needsData && !dataFolder)) {
+		const chosen = await fileDialogService.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, title: localize('zenodo.chooseFolder', "Choose the Folder for the Files of Zenodo"), openLabel: localize('zenodo.chooseFolderLabel', "Choose") });
+		if (!chosen?.[0]) {
+			return;
+		}
+		modelsFolder ??= chosen[0];
+		dataFolder ??= chosen[0];
+	}
+	const zenodoFolder = dataFolder && joinPath(dataFolder, 'zenodo');
+	// A model in a folder named after it, its record's title, and with its number too when another record picked has
+	// that title; the files of another record in a folder named by its number
+	const modelNames = new Map<number, string>();
+	for (const record of open.filter(isKrakenModel)) {
+		const name = modelFolderName(record.metadata.title ?? '') || String(record.id);
+		modelNames.set(record.id, [...modelNames.values()].includes(name) ? `${name}-${record.id}` : name);
+	}
+	const folderOf = (record: IZenodoRecord) => isKrakenModel(record) ? joinPath(modelsFolder!, modelNames.get(record.id) ?? String(record.id)) : joinPath(zenodoFolder!, String(record.id));
+	const files = open.flatMap(record => (record.files ?? []).flatMap(file => file.links?.self ? [{ record, key: file.key, size: file.size ?? 0, url: file.links.self }] : []));
+	const bytes = files.reduce((sum, file) => sum + file.size, 0);
+	const folders = [...new Set(open.map(record => joinPath(folderOf(record), '..').fsPath))];
+	const { confirmed } = await dialogService.confirm({
+		message: localize('zenodo.confirm', "Download {0} files, {1} in all, of {2} records?", files.length, megabytes(bytes), open.length),
+		detail: localize('zenodo.confirmDetail', "Each record's files go in a folder of its own, named after the model for a model and by its number for any other record, in:\n{0}", folders.join('\n')),
+		primaryButton: localize({ key: 'zenodo.download', comment: ['&& denotes a mnemonic'] }, "&&Download"),
+	});
+	if (!confirmed) {
+		return;
+	}
+	// models/atr made, with the README of models, now that it is needed
+	if (needsModels) {
+		await atrModelsFolder(contextService, fileService, configurationService, true);
+	}
+	const cancellation = new CancellationTokenSource();
+	let kept = 0;
+	const saved = await progressService.withProgress({ location: ProgressLocation.Notification, title: localize('zenodo.downloading', "Downloading from Zenodo"), cancellable: true }, async progress => {
+		let done = 0;
+		for (const file of files) {
+			if (cancellation.token.isCancellationRequested) {
+				break;
+			}
+			const target = joinPath(folderOf(file.record), ...file.key.split('/').filter(part => part && part !== '..'));
+			progress.report({ message: localize('zenodo.downloadingFile', "{0} ({1} of {2})", file.key, done + 1, files.length), increment: 100 / files.length });
+			// A file already saved whole is not downloaded again
+			const existing = await fileService.stat(target).catch(() => undefined);
+			if (existing?.size !== file.size) {
+				const context = await requestService.request({ type: 'GET', url: file.url, callSite: 'zenodo.download' }, cancellation.token);
+				if (!isSuccess(context)) {
+					throw new Error(localize('zenodo.downloadFailed', "{0} could not be downloaded: Zenodo answered with the status {1}.", file.key, context.res.statusCode ?? 0));
+				}
+				await fileService.writeFile(target, context.stream);
+			}
+			done++;
+		}
+		// Each text recognition model whose files are all saved kept in PollisATR, with its record's authors, licence and page,
+		// once its metadata.json, which says more of it, is saved beside it
+		for (const record of open.filter(isKrakenModel)) {
+			const recordFiles = files.filter(file => file.record === record);
+			if (cancellation.token.isCancellationRequested || !(await Promise.all(recordFiles.map(file => fileService.exists(joinPath(folderOf(record), file.key))))).every(saved => saved)) {
+				continue;
+			}
+			const origin: IModelOrigin = {
+				authors: (record.metadata.creators ?? []).map(creator => creator.name ?? '').filter(name => name).join('; ') || undefined,
+				licence: licenceName(record.metadata.license?.id),
+				source: record.links?.self_html ?? `https://zenodo.org/records/${record.id}`,
+				title: record.metadata.title,
+			};
+			for (const file of recordFiles.filter(candidate => /\.(?:mlmodel|safetensors)$/i.test(candidate.key))) {
+				if (await keepModelFile(fileService, commandService, checksumService, joinPath(folderOf(record), file.key), Date.now(), origin)) {
+					kept++;
+				}
+			}
+		}
+		return done;
+	}, () => cancellation.cancel()).catch(error => {
+		// Cancel keeps the files saved so far
+		if (isCancellationError(error)) {
+			return undefined;
+		}
+		throw error;
+	}).finally(() => cancellation.dispose());
+	if (saved === undefined) {
+		return;
+	}
+	const folder = folderOf(open[0]);
+	const message = kept
+		? localize('zenodo.downloadedModels', "{0} files downloaded from Zenodo, and {1} models kept in PollisATR, which Browse Text Recognition Models by Script Type lists.", saved, kept)
+		: localize('zenodo.downloaded', "{0} files downloaded from Zenodo.", saved);
+	notificationService.prompt(Severity.Info, message, [{
+		label: localize('zenodo.openFolder', "Open Folder"),
+		run: () => commandService.executeCommand('revealFileInOS', folder),
+	}]);
+}
+
+/** Opens the page of each record picked on Zenodo, in Pollis's browser. */
+async function openRecords(commandService: ICommandService, picked: readonly IZenodoRecord[]): Promise<void> {
+	for (const record of picked) {
+		await openInBrowser(record.links?.self_html ?? `https://zenodo.org/records/${record.id}`, commandService);
+	}
+}
+
+/** The records of Zenodo of the ids `ids`, read again: those Zenodo does not give are left out. */
+async function readRecords(requestService: IRequestService, ids: readonly string[]): Promise<IZenodoRecord[]> {
+	const records: IZenodoRecord[] = [];
+	for (const id of ids.filter(candidate => /^\d+$/.test(candidate))) {
+		const context = await requestService.request({ type: 'GET', url: `${ZENODO_API}/${id}`, headers: { Accept: 'application/json' }, callSite: 'zenodo.record' }, CancellationToken.None);
+		const record = isSuccess(context) ? await asJson<IZenodoRecord>(context).catch(() => undefined) : undefined;
+		if (record) {
+			records.push(record);
+		}
+	}
+	return records;
+}
+
+/** The command a saved Zenodo Repository runs for Download Files, with the ids of the records picked. */
+const DOWNLOAD_COMMAND_ID = 'pollis.zenodo.downloadFiles';
+/** The command a saved Zenodo Repository runs for Open on Zenodo, with the ids of the records picked. */
+const OPEN_COMMAND_ID = 'pollis.zenodo.openRecords';
+
+CommandsRegistry.registerCommand(DOWNLOAD_COMMAND_ID, async (accessor, args: unknown) => {
+	const services = zenodoServices(accessor);
+	await downloadRecords(services, await readRecords(services.requestService, catalogueActionArguments(args).ids));
+});
+CommandsRegistry.registerCommand(OPEN_COMMAND_ID, async (accessor, args: unknown) => {
+	const commandService = accessor.get(ICommandService);
+	const ids = catalogueActionArguments(args).ids;
+	// The page of a record is known by its number: nothing to read again
+	for (const id of ids.filter(candidate => /^\d+$/.test(candidate))) {
+		await openInBrowser(`https://zenodo.org/records/${id}`, commandService);
+	}
+});
+allowCatalogueCommand(DOWNLOAD_COMMAND_ID);
+allowCatalogueCommand(OPEN_COMMAND_ID);
+
 /** The open page, so a second request shows it again. */
 let openPage: { readonly input: WebviewInput; readonly search: (search: IZenodoSearch) => void } | undefined;
 
@@ -250,7 +428,6 @@ let openPage: { readonly input: WebviewInput; readonly search: (search: IZenodoS
 async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch | undefined): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
 	const fileService = accessor.get(IFileService);
-	const checksumService = accessor.get(IChecksumService);
 	const editorService = accessor.get(IEditorService);
 	const commandService = accessor.get(ICommandService);
 	const openerService = accessor.get(IOpenerService);
@@ -260,11 +437,7 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 	const pathService = accessor.get(IPathService);
 	const storageService = accessor.get(IStorageService);
 	const requestService = accessor.get(IRequestService);
-	const progressService = accessor.get(IProgressService);
-	const dialogService = accessor.get(IDialogService);
-	const fileDialogService = accessor.get(IFileDialogService);
-	const contextService = accessor.get(IWorkspaceContextService);
-	const configurationService = accessor.get(IConfigurationService);
+	const services = zenodoServices(accessor);
 
 	if (openPage && !openPage.input.isDisposed()) {
 		webviewWorkbenchService.revealWebview(openPage.input, openPage.input.group ?? -1, false);
@@ -301,7 +474,13 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 	/** Counts the searches, so that the answer of one overtaken by another is dropped. */
 	let searches = 0;
 
-	const send = (state: ICatalogueState) => post(state);
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return post(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'zenodo', title, ZENODO_METADATA.zenodo, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40), search ?? {}), () => shownState));
 	const sendRecords = () => {
 		send({
 			command: 'state',
@@ -324,111 +503,6 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 	};
 	const searchOrSay = (more: boolean) => runSearch(more).catch(error => send({ command: 'state', error: toErrorMessage(error) }));
 
-	/** Downloads the files of the records picked, once their number, size and folders are agreed. */
-	const download = async (picked: readonly IZenodoRecord[]) => {
-		const open = picked.filter(record => record.metadata.access_right === 'open' && record.files?.length);
-		if (!open.length) {
-			notificationService.info(localize('zenodo.nothingToDownload', "None of the records picked has open files to download."));
-			return;
-		}
-		// text recognition models go in models/atr of the Pollis Cabinet, the other records in zenodo/ of its data folder; a
-		// folder is asked for only when one of them is needed and there is no Pollis Cabinet
-		const needsModels = open.some(isKrakenModel);
-		const needsData = open.some(record => !isKrakenModel(record));
-		let modelsFolder = needsModels ? await atrModelsFolder(contextService, fileService, configurationService, false) : undefined;
-		let dataFolder = needsData ? await defaultCopyFolder(contextService, fileService, configurationService) : undefined;
-		if ((needsModels && !modelsFolder) || (needsData && !dataFolder)) {
-			const chosen = await fileDialogService.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, title: localize('zenodo.chooseFolder', "Choose the Folder for the Files of Zenodo"), openLabel: localize('zenodo.chooseFolderLabel', "Choose") });
-			if (!chosen?.[0]) {
-				return;
-			}
-			modelsFolder ??= chosen[0];
-			dataFolder ??= chosen[0];
-		}
-		const zenodoFolder = dataFolder && joinPath(dataFolder, 'zenodo');
-		// A model in a folder named after it, its record's title, and with its number too when another record picked has
-		// that title; the files of another record in a folder named by its number
-		const modelNames = new Map<number, string>();
-		for (const record of open.filter(isKrakenModel)) {
-			const name = modelFolderName(record.metadata.title ?? '') || String(record.id);
-			modelNames.set(record.id, [...modelNames.values()].includes(name) ? `${name}-${record.id}` : name);
-		}
-		const folderOf = (record: IZenodoRecord) => isKrakenModel(record) ? joinPath(modelsFolder!, modelNames.get(record.id) ?? String(record.id)) : joinPath(zenodoFolder!, String(record.id));
-		const files = open.flatMap(record => (record.files ?? []).flatMap(file => file.links?.self ? [{ record, key: file.key, size: file.size ?? 0, url: file.links.self }] : []));
-		const bytes = files.reduce((sum, file) => sum + file.size, 0);
-		const folders = [...new Set(open.map(record => joinPath(folderOf(record), '..').fsPath))];
-		const { confirmed } = await dialogService.confirm({
-			message: localize('zenodo.confirm', "Download {0} files, {1} in all, of {2} records?", files.length, megabytes(bytes), open.length),
-			detail: localize('zenodo.confirmDetail', "Each record's files go in a folder of its own, named after the model for a model and by its number for any other record, in:\n{0}", folders.join('\n')),
-			primaryButton: localize({ key: 'zenodo.download', comment: ['&& denotes a mnemonic'] }, "&&Download"),
-		});
-		if (!confirmed) {
-			return;
-		}
-		// models/atr made, with the README of models, now that it is needed
-		if (needsModels) {
-			await atrModelsFolder(contextService, fileService, configurationService, true);
-		}
-		const cancellation = new CancellationTokenSource();
-		let kept = 0;
-		const saved = await progressService.withProgress({ location: ProgressLocation.Notification, title: localize('zenodo.downloading', "Downloading from Zenodo"), cancellable: true }, async progress => {
-			let done = 0;
-			for (const file of files) {
-				if (cancellation.token.isCancellationRequested) {
-					break;
-				}
-				const target = joinPath(folderOf(file.record), ...file.key.split('/').filter(part => part && part !== '..'));
-				progress.report({ message: localize('zenodo.downloadingFile', "{0} ({1} of {2})", file.key, done + 1, files.length), increment: 100 / files.length });
-				// A file already saved whole is not downloaded again
-				const existing = await fileService.stat(target).catch(() => undefined);
-				if (existing?.size !== file.size) {
-					const context = await requestService.request({ type: 'GET', url: file.url, callSite: 'zenodo.download' }, cancellation.token);
-					if (!isSuccess(context)) {
-						throw new Error(localize('zenodo.downloadFailed', "{0} could not be downloaded: Zenodo answered with the status {1}.", file.key, context.res.statusCode ?? 0));
-					}
-					await fileService.writeFile(target, context.stream);
-				}
-				done++;
-			}
-			// Each text recognition model whose files are all saved kept in PollisATR, with its record's authors, licence and page,
-			// once its metadata.json, which says more of it, is saved beside it
-			for (const record of open.filter(isKrakenModel)) {
-				const recordFiles = files.filter(file => file.record === record);
-				if (cancellation.token.isCancellationRequested || !(await Promise.all(recordFiles.map(file => fileService.exists(joinPath(folderOf(record), file.key))))).every(saved => saved)) {
-					continue;
-				}
-				const origin: IModelOrigin = {
-					authors: (record.metadata.creators ?? []).map(creator => creator.name ?? '').filter(name => name).join('; ') || undefined,
-					licence: licenceName(record.metadata.license?.id),
-					source: record.links?.self_html ?? `https://zenodo.org/records/${record.id}`,
-					title: record.metadata.title,
-				};
-				for (const file of recordFiles.filter(candidate => /\.(?:mlmodel|safetensors)$/i.test(candidate.key))) {
-					if (await keepModelFile(fileService, commandService, checksumService, joinPath(folderOf(record), file.key), Date.now(), origin)) {
-						kept++;
-					}
-				}
-			}
-			return done;
-		}, () => cancellation.cancel()).catch(error => {
-			// Cancel keeps the files saved so far
-			if (isCancellationError(error)) {
-				return undefined;
-			}
-			throw error;
-		}).finally(() => cancellation.dispose());
-		if (saved === undefined) {
-			return;
-		}
-		const folder = folderOf(open[0]);
-		const message = kept
-			? localize('zenodo.downloadedModels', "{0} files downloaded from Zenodo, and {1} models kept in PollisATR, which Browse Text Recognition Models by Script Type lists.", saved, kept)
-			: localize('zenodo.downloaded', "{0} files downloaded from Zenodo.", saved);
-		notificationService.prompt(Severity.Info, message, [{
-			label: localize('zenodo.openFolder', "Open Folder"),
-			run: () => commandService.executeCommand('revealFileInOS', folder),
-		}]);
-	};
 
 	disposables.add(webviewInput.webview.onDidDispose(() => {
 		openPage = undefined;
@@ -451,11 +525,9 @@ async function openZenodoPage(accessor: ServicesAccessor, search: IZenodoSearch 
 			} else if (message.command === 'action' && hasKey(message, { action: true, ids: true })) {
 				const picked = records.filter(record => message.ids.includes(String(record.id)));
 				if (message.action === 'download') {
-					await download(picked);
+					await downloadRecords(services, picked);
 				} else if (message.action === 'open') {
-					for (const record of picked) {
-						await openInBrowser(record.links?.self_html ?? `https://zenodo.org/records/${record.id}`, commandService);
-					}
+					await openRecords(commandService, picked);
 				}
 			}
 		} catch (error) {
@@ -526,8 +598,8 @@ const SEARCH_JS = `
 `;
 
 /** The page, showing `rows` rows at a time at first, with the search form filled with `search`: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(rows: number, search: IZenodoSearch): string {
-	return buildCatalogueHtml({
+function pageOptions(rows: number, search: IZenodoSearch): ICataloguePage {
+	return {
 		title: localize('zenodo.title', "Zenodo Repository"),
 		omitPoweredBy: !ZENODO_METADATA.zenodo.packages.length,
 		introHtml: htmlEsc(localize('zenodo.intro', "Zenodo Repository searches Zenodo, the open repository of CERN, for datasets, trained models, software and publications, by their words, resource type and community. Download Files saves the open files of the records picked in the Pollis Cabinet: a text recognition model in models/atr, where Browse Text Recognition Models by Script Type lists it, the others in the data folder.")),
@@ -560,6 +632,8 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 			{ id: 'download', label: localize('zenodo.downloadFiles', "Download Files"), hint: localize('zenodo.downloadFilesHint', "Save the open files of the records picked, each record in a folder of its own: a text recognition model in models/atr of the Pollis Cabinet, kept in PollisATR for Browse Text Recognition Models by Script Type, the others in the data folder") },
 			{ id: 'open', label: localize('zenodo.openOnZenodo', "Open on Zenodo"), hint: localize('zenodo.openOnZenodoHint', "Open the page of each record picked on Zenodo") },
 		],
+		// What a copy saved by Save Panel As runs for the buttons
+		commands: { download: DOWNLOAD_COMMAND_ID, open: OPEN_COMMAND_ID },
 		text: {
 			count: localize('zenodo.count', "{0} of {1} records"),
 			searchHint: '',
@@ -567,7 +641,12 @@ function pageHtml(rows: number, search: IZenodoSearch): string {
 			loading: localize('zenodo.loading', "Searching Zenodo..."),
 			unreadable: localize('zenodo.unreadable', "Zenodo could not be searched: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(rows: number, search: IZenodoSearch): string {
+	return buildCatalogueHtml(pageOptions(rows, search));
 }
 
 registerAction2(class extends Action2 {

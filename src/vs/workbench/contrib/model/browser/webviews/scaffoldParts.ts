@@ -8,8 +8,9 @@ import { compareCss } from '../../../compose/browser/compareShared.js';
 import { stepCodeBoxHtml, stepCodeCss, stepCodeJs, stepSetupJs } from './scaffoldSteps.js';
 import { commandButtonHtml, fileInputHtml, filePreviewHtml, runInputHtml, stepViewCss, stepViewHtml, stepViewJs, typedInputHtml } from './scaffoldViews.js';
 import { connectionInputCss, connectionInputHtml, connectionInputJs, isConnectionInput } from './scaffoldConnections.js';
-import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, WebviewParts } from './webviewScaffold.js';
-import { stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
+import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, settingsBoxHtml, WebviewParts } from './webviewScaffold.js';
+import { codeLinesJs, htmlEsc, jsEscape, stepChevronHtml, stepNumberHtml } from './scaffoldShared.js';
+import { buildWildHtml } from './scaffoldWild.js';
 import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs, substepNumbers } from './stepsFlowchart.js';
 import { IModelInput, IModelInputOption, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IScaffoldPanelData } from '../common/model.types.js';
 import { panelSteps } from '../common/tomlPanelData.js';
@@ -25,26 +26,12 @@ const STANDARD_GROUPS = ['visualise', 'diagnose', 'predict', 'compare', 'interpr
 /** The optional action group of queries, last among the groups: Query in SQL, with the database codicon. */
 const SQL_GROUP = 'sql';
 
-/**
- * Escape a string for safe embedding in a JS single-quoted string literal inside a page's `<script>`: `</` becomes
- * `<\/` and `<!--` becomes `<\!--`, so that code holding `</script>` or `<!--` cannot end or derail the script element.
- */
-function jsEscape(s: string): string {
-	return s.replace(/\\/g, '\\\\').replace(/'/g, '\\\'').replace(/\r?\n/g, '\\n').replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
-}
 
-/** Escape HTML special characters. */
-export function htmlEsc(s: string): string {
-	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+// Escape HTML special characters: in scaffoldShared.ts, which the builder of the Wild style shares, and kept here for the pages that import it from here
+export { htmlEsc };
 
 function actionsVar(groupId: string): string {
 	return groupId.toUpperCase().replace(/-/g, '_') + '_ACTIONS';
-}
-
-/** Declarative code as a JS expression: one `codeLine('...')` call per source line. */
-function codeLinesJs(code: string): string {
-	return code.trim().split('\n').map(l => `codeLine('${jsEscape(l.trimEnd())}')`).join(' + ');
 }
 
 function panelModels(data: IScaffoldPanelData): IModelToggle[] {
@@ -91,11 +78,13 @@ function buildActionsJs(data: IScaffoldPanelData): string {
 			const perModel = /\{\{\??!?model\b/.test(a.code) ? ', perModel: true' : '';
 			// The group sql holds queries of Pollis's databases, which the panel shows with DuckDB REPL in place of Julia REPL
 			const language = g.id === SQL_GROUP ? `, language: 'sql'` : '';
+			// The title of its code box, when not its label
+			const codeTitle = a.codeTitle !== undefined ? `, codeTitle: '${jsEscape(a.codeTitle)}'` : '';
 			// A card that runs a command of Pollis, as one opening another panel, has no code
 			if (a.command) {
 				return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}, command: '${jsEscape(a.command)}', code: function() { return ''; } }`;
 			}
-			return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}${perModel}${language}, code: function() { return ${codeLinesJs(a.code)}; } }`;
+			return `\t\t\t{ id: '${jsEscape(a.id)}', label: '${jsEscape(a.label)}', desc: '${jsEscape(a.desc)}'${models}${when}${perModel}${language}${codeTitle}, code: function() { return ${codeLinesJs(a.code)}; } }`;
 		}).join(',\n');
 		return `\t\tvar ${actionsVar(g.id)} = [\n${actions}\n\t\t];`;
 	}).join('\n');
@@ -294,6 +283,12 @@ ${buttons}
 	}).join('\n');
 }
 
+/** A flow of a step's section: its boxes from left to right, joined by arrows, each arrow with its word or two when there is one. */
+function stepFlowHtml(boxes: readonly string[], arrows: readonly string[]): string {
+	const arrow = (index: number) => `<span class="flow-chain-arrow">${arrows[index] ? `<span class="flow-chain-word">${htmlEsc(arrows[index])}</span>` : ''}<span class="flow-chain-line" aria-hidden="true"></span></span>`;
+	return `<div class="flow-chain">${boxes.map((box, index) => `${index ? arrow(index - 1) : ''}<span class="flow-chain-box">${htmlEsc(box)}</span>`).join('')}</div>`;
+}
+
 /** The CSS of a Time Arrow panel drawn from its TOML, beside the CSS the Time Arrow pages share. */
 const TIME_ARROW_CSS = `${compareCss}
 		table.matrix { border-collapse: collapse; margin: 4px 0 18px 0; font-size: 12px; }
@@ -304,6 +299,13 @@ const TIME_ARROW_CSS = `${compareCss}
 		.step-pane h4 { font-size: 13px; font-weight: 600; margin: 14px 0 4px 0; }
 		.step-pane ul { margin: 0; padding-left: 20px; }
 		.step-pane li { margin: 3px 0; line-height: 1.45; }
+		/* A section's flow: boxes joined by arrows, each arrow with its word or two above it */
+		.flow-chain { display: flex; align-items: stretch; flex-wrap: wrap; row-gap: 10px; margin: 8px 0 10px 0; }
+		.flow-chain-box { display: flex; align-items: center; max-width: 190px; padding: 8px 12px; font-size: 12px; line-height: 1.35; border: 1px solid var(--vscode-widget-border); border-radius: 6px; background: var(--vscode-textCodeBlock-background); }
+		.flow-chain-arrow { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 44px; padding: 0 4px; }
+		.flow-chain-word { font-size: 11px; color: var(--vscode-descriptionForeground); margin-bottom: 2px; white-space: nowrap; }
+		.flow-chain-line { position: relative; width: 100%; min-width: 36px; height: 1px; background: var(--vscode-descriptionForeground); }
+		.flow-chain-line::after { content: ''; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--vscode-descriptionForeground); border-right: 0; }
 		/* A sub-step inside its step's pane: a smaller title, its number (2.1) on the yellow of the steps */
 		.substep-pane { margin: 14px 0 0 0; }
 		.substep-pane > .step-head .section-toggle { font-size: 14px; }
@@ -381,13 +383,17 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 		parts.push(`<p class="dataset"><span class="label">${htmlEsc(localize('scaffold.timeArrow.dataset', "Dataset:"))}</span> ${link}</p>`);
 	}
 	for (const section of step.sections) {
-		parts.push(`<h4>${htmlEsc(section.heading)}</h4>`);
+		const html: string[] = [`<h4>${htmlEsc(section.heading)}</h4>`];
+		if (section.flow?.length) {
+			html.push(stepFlowHtml(section.flow, section.arrows ?? []));
+		}
 		if (section.text) {
-			parts.push(`<p>${htmlEsc(section.text)}</p>`);
+			html.push(`<p>${htmlEsc(section.text)}</p>`);
 		}
 		if (section.items.length) {
-			parts.push(`<ul>${section.items.map(item => `<li>${htmlEsc(item)}</li>`).join('')}</ul>`);
+			html.push(`<ul>${section.items.map(item => `<li>${htmlEsc(item)}</li>`).join('')}</ul>`);
 		}
+		parts.push(section.when ? `<div class="step-section" data-step-when="${htmlEsc(section.when)}">${html.join('')}</div>` : html.join(''));
 	}
 	// An image file input's preview, and the views shown beside the inputs, take the right half of the card, the inputs the left
 	const previewInput = step.inputs.find(input => input.preview && input.fileTypes?.length && !input.kind);
@@ -401,21 +407,21 @@ function buildStepBodyHtml(step: IModelStep, number: number | string, key = step
 		parts.push(table);
 	}
 	if (beside.length) {
-		parts.push(`<div class="scaffold-inputs with-preview">\n<div class="scaffold-inputs-fields">\n${buildInputsHtml(step.inputs, !!previewInput, after)}\n</div>\n<div class="scaffold-inputs-beside">\n${beside.join('\n')}\n</div>\n</div>`);
+		parts.push(settingsBoxHtml(`\n<div class="scaffold-inputs-fields">\n${buildInputsHtml(step.inputs, !!previewInput, after)}\n</div>\n<div class="scaffold-inputs-beside">\n${beside.join('\n')}\n</div>\n`, { bodyClass: 'scaffold-inputs with-preview' }));
 	} else if (step.inputs.length) {
-		parts.push(`<div class="scaffold-inputs">\n${buildInputsHtml(step.inputs, false, after)}\n</div>`);
+		parts.push(settingsBoxHtml(`\n${buildInputsHtml(step.inputs, false, after)}\n`, { bodyClass: 'scaffold-inputs' }));
 	}
 	// What the inputs give at once, between the inputs and the code: a network's layers from the VGSL written, the
 	// characters of a transcription counted
 	const aboveCode = (view: IModelStepView) => view.kind === 'architecture' || view.kind === 'alphabet';
 	views.filter(({ view }) => !view.beside && aboveCode(view)).forEach(({ html }) => parts.push(html));
 	if (step.code.trim()) {
-		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle || localize('scaffold.timeArrow.code', "Step {0}", number)), ''));
+		parts.push(stepCodeBoxHtml(htmlEsc(key), htmlEsc(step.codeTitle ?? localize('scaffold.timeArrow.code', "Step {0}", number)), ''));
 	}
 	// The files the step's code writes, drawn under it
 	views.filter(({ view }) => !view.beside && !aboveCode(view)).forEach(({ html }) => parts.push(html));
 	for (const action of step.actions) {
-		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.label), htmlEsc(action.desc)));
+		parts.push(stepCodeBoxHtml(htmlEsc(action.id), htmlEsc(action.codeTitle ?? action.label), htmlEsc(action.desc)));
 	}
 	if (step.substeps?.length) {
 		parts.push(routeInputsHtml(step.substeps, inputIds), substepsHtml(step.substeps, number, key));
@@ -611,7 +617,7 @@ const MINIMAL_CSS = `${compareCss}
 		.row-step-head .illus-chevron { color: var(--vscode-descriptionForeground); }
 		.row-step-head[aria-expanded="false"] .illus-chevron { transform: rotate(-90deg); }
 		.row-step-number { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 10px; font-size: 11px; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
-		.row-step .scaffold-inputs { margin: 4px 0 6px 0; }
+		.row-step .settings-box { margin: 4px 0 6px 0; }
 		.see-also { margin: 8px 0 20px 0; }
 		.see-also-title { font-size: 15px; font-weight: 500; margin: 0 0 8px 0; }
 `;
@@ -725,7 +731,7 @@ function buildRowsHtml(data: IScaffoldPanelData): string {
 			: `<span class="row-title">${htmlEsc(row.title)}</span>`;
 		const name = `<td>${title}${row.subtitle ? `<div class="row-sub">${htmlEsc(row.subtitle)}</div>` : ''}${row.description ? `<p class="row-desc">${htmlEsc(row.description)}</p>` : ''}</td>`;
 		const cells = row.cells.map(cell => `<td>${htmlEsc(cell)}</td>`).join('');
-		const inside = row.steps.length ? buildRowStepsHtml(row) : stepCodeBoxHtml(htmlEsc(rowKey(row)), htmlEsc(row.codeTitle || localize('scaffold.minimal.code', "Code")), '');
+		const inside = row.steps.length ? buildRowStepsHtml(row) : stepCodeBoxHtml(htmlEsc(rowKey(row)), htmlEsc(row.codeTitle ?? localize('scaffold.minimal.code', "Code")), '');
 		const details = opens
 			? `\n\t\t\t<tr class="row-details" data-details="${htmlEsc(row.id)}"${row.steps.length ? '' : ' hidden'}><td colspan="${columns.length + 1}">${inside}</td></tr>`
 			: '';
@@ -791,7 +797,8 @@ function buildMinimalHtml(panelId: string, data: IScaffoldPanelData, title: stri
  * key points, decision table, model toggles, parameter inputs, declarative code and Next Steps. Time Arrow
  * (`style = "timeArrow"`): introduction, table, numbered steps with their inputs and code, and Next Steps. Minimal
  * (`style = "minimal"`): introduction and a table of rows, each with its code, Next Steps and Learn More only when the
- * TOML has them. Time Arrow and Minimal use only the title of `options`.
+ * TOML has them. Wild (`style = "wild"`): a notebook's introduction and sections, each with its text, code and
+ * groups (scaffoldWild.ts). Time Arrow, Minimal and Wild use only the title of `options`.
  */
 /**
  * `notebookActions()`, in the script of a page with Open as Notebook: the Next Steps the tab and inputs offer, each
@@ -825,10 +832,12 @@ function notebookActionsJs(data: IScaffoldPanelData): string {
 
 /**
  * The script of Open as Notebook on a Classical panel: the tab chosen, its Example Code as its box shows it (the user's
- * version where there is one), the inputs' values, the Next Steps the tab and inputs offer, and the headings of the
- * Decision Table and the texts above and below it.
+ * version where there is one), the inputs' values, the Next Steps the tab and inputs offer, the headings of the
+ * Decision Table and the texts above and below it, and the panel's [meta].
  */
-function classicalNotebookJs(data: IScaffoldPanelData): string {
+function classicalNotebookJs(data: IScaffoldPanelData, options: ScaffoldPanelOptions): string {
+	// The tab the panel opens on and the Decision Table's first heading, as its [meta] gives them, for Open as Panel to make the same panel again
+	const meta = JSON.stringify({ defaultModel: options.defaultModel, decisionFirstColumn: options.decisionFirstColumn ?? '' }).replace(/</g, '\\u003c');
 	return `${notebookActionsJs(data)}
 		(function() {
 			var link = document.getElementById('open-as-notebook');
@@ -839,9 +848,43 @@ function classicalNotebookJs(data: IScaffoldPanelData): string {
 				var headers = table ? Array.from(table.querySelectorAll('thead th')).map(function(th) { return th.textContent.trim(); }) : [];
 				var intro = table ? table.querySelector('.pane-intro') : null;
 				var footnote = table ? table.querySelector('.pane-note') : null;
-				vscode.postMessage({ command: 'openClassicalAsNotebook', model: currentModel, code: extractCode(), values: notebookValues(), actions: notebookActions(), decisionHeaders: headers, decisionIntro: intro ? intro.innerHTML : '', decisionFootnote: footnote ? footnote.innerHTML : '' });
+				vscode.postMessage({ command: 'openClassicalAsNotebook', model: currentModel, code: extractCode(), values: notebookValues(), actions: notebookActions(), tabs: notebookTabs(), decisionHeaders: headers, decisionIntro: intro ? intro.innerHTML : '', decisionFootnote: footnote ? footnote.innerHTML : '', meta: ${meta} });
 			});
 		})();
+		// Every tab, the panel's and those the user added, as the page would show it when chosen, for Whole Panel: its
+		// Example Code (the user's version where there is one), the inputs' values and the Next Steps it offers; the
+		// tab shown as it is. The page is left as it was: its code box is not drawn again.
+		function notebookTabs() {
+			var shown = currentModel;
+			var fields = Array.from(document.querySelectorAll('[id^="in-"]')).map(function(field) { return [field, field.value]; });
+			function restore() { fields.forEach(function(field) { field[0].value = field[1]; }); }
+			var tabs = MODELS.concat(addedOrder.map(function(name) { return '+' + name; })).map(function(model) {
+				if (model === shown) { return { model: model, code: extractCode(), values: notebookValues(), actions: notebookActions() }; }
+				currentModel = model;
+				// As choosing the tab does: a choice that is its example (defaultFor) is chosen
+				document.querySelectorAll('.scaffold-input option[data-default-for]').forEach(function(o) {
+					if (o.dataset.defaultFor.split(' ').indexOf(model) >= 0) { o.selected = true; }
+				});
+				applyInputsForModel();
+				var code;
+				if (isAddedTab(model)) {
+					code = addedTabs[model.slice(1)] || '';
+				} else if (typeof customExamples[model] === 'string') {
+					code = customExamples[model];
+				} else {
+					var holder = document.createElement('div');
+					holder.innerHTML = generatedCode();
+					code = Array.from(holder.querySelectorAll('.code-line, .code-blank')).map(function(l) { return l.textContent || ''; }).join('\\n');
+				}
+				var tab = { model: model, code: code, values: notebookValues(), actions: notebookActions() };
+				restore();
+				return tab;
+			});
+			currentModel = shown;
+			restore();
+			applyInputsForModel();
+			return tabs;
+		}
 `;
 }
 
@@ -870,12 +913,24 @@ function minimalNotebookJs(data: IScaffoldPanelData): string {
 `;
 }
 
+/** The tab each Classical panel opens on and its Decision Table's first heading, as its page was last built: Save Panel As writes them in its `[meta]`. */
+const pageOptions = new Map<string, { readonly defaultModel: string; readonly decisionFirstColumn?: string }>();
+
+/** The tab the panel `panelId` opens on and its Decision Table's first heading, as its page was last built; undefined before. */
+export function scaffoldPageOptions(panelId: string): { readonly defaultModel: string; readonly decisionFirstColumn?: string } | undefined {
+	return pageOptions.get(panelId);
+}
+
 export function buildScaffoldHtml(panelId: string, data: IScaffoldPanelData, options: ScaffoldPanelOptions): string {
+	pageOptions.set(panelId, { defaultModel: options.defaultModel, ...(options.decisionFirstColumn ? { decisionFirstColumn: options.decisionFirstColumn } : {}) });
 	if (data.style === 'timeArrow') {
 		return buildTimeArrowHtml(panelId, data, options.title);
 	}
 	if (data.style === 'minimal') {
 		return buildMinimalHtml(panelId, data, options.title);
+	}
+	if (data.style === 'wild') {
+		return buildWildHtml(panelId, data, options.title, inputs => settingsBoxHtml(`\n${buildInputsHtml(inputs)}\n`, { bodyClass: 'scaffold-inputs' }));
 	}
 	const models = panelModels(data);
 	return buildWebviewHtml({
@@ -891,6 +946,6 @@ export function buildScaffoldHtml(panelId: string, data: IScaffoldPanelData, opt
 		...buildNextSteps(panelId, data),
 		panelLinkHtml: openAsNotebookHtml('classical'),
 		...options,
-		extraJs: (options.extraJs ?? '') + classicalNotebookJs(data),
+		extraJs: (options.extraJs ?? '') + classicalNotebookJs(data, options),
 	});
 }

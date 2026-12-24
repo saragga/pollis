@@ -207,9 +207,9 @@ function parseValue(str        )          {
 		return str.slice(3, -3);
 	}
 
-	// Double-quoted string
+	// Double-quoted string: its escapes read in one pass, so that an escaped backslash is never read with the letter after it
 	if (str.startsWith('"') && str.endsWith('"') && str.length >= 2) {
-		return str.slice(1, -1).replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+		return str.slice(1, -1).replace(/\\(?<escaped>.)/g, (whole, escaped        ) => escaped === 'n' ? '\n' : escaped === 't' ? '\t' : escaped === '"' || escaped === '\\' ? escaped : whole);
 	}
 
 	// Single-quoted string (literal — no escapes)
@@ -229,14 +229,21 @@ function parseValue(str        )          {
 	if (str.startsWith('[') && str.endsWith(']')) {
 		const inner = str.slice(1, -1).trim();
 		if (!inner) { return []; }
-		// Split respecting quoted strings
+		// Split respecting quoted strings, and the escapes of those in double quotes
 		const items            = [];
 		let current = '';
 		let inQuote                = null;
+		let escaped = false;
 		for (const ch of inner) {
 			if (inQuote) {
 				current += ch;
-				if (ch === inQuote) { inQuote = null; }
+				if (escaped) {
+					escaped = false;
+				} else if (ch === '\\' && inQuote === '"') {
+					escaped = true;
+				} else if (ch === inQuote) {
+					inQuote = null;
+				}
 			} else if (ch === '"' || ch === '\'') {
 				inQuote = ch;
 				current += ch;
@@ -469,7 +476,7 @@ export function tomlToPanelData(data           )                     {
 			panel[key] = value;
 		}
 	}
-	Object.assign(panel, timeArrowData(data) ?? minimalData(data));
+	Object.assign(panel, timeArrowData(data) ?? minimalData(data) ?? wildData(data) ?? catalogueData(data));
 	citeChoices(panel, asTables(panel.references));
 	return panel                                 ;
 }
@@ -528,7 +535,7 @@ function asName(value         )         {
 /** The `[[steps.inputs]]` of a step, those without a name left out. */
 function stepInputs(value         )                {
 	return asTables(value).filter(input => asName(input.id)).map(input => {
-		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
+		const kind = input.kind === 'select' || input.kind === 'radio' || input.kind === 'checkbox' || input.kind === 'slider' || input.kind === 'number' || input.kind === 'multiple' || input.kind === 'date' || input.kind === 'time' || input.kind === 'color' || input.kind === 'textarea' || input.kind === 'library' || input.kind === 'table' || input.kind === 'columns' || input.kind === 'column' ? input.kind : undefined;
 		const initial = ['string', 'number', 'boolean'].includes(typeof input.default) ? String(input.default) : undefined;
 		return {
 			id: asName(input.id),
@@ -536,7 +543,7 @@ function stepInputs(value         )                {
 			...(asText(input.tooltip) ? { tooltip: asText(input.tooltip) } : {}),
 			...(kind ? { kind } : {}),
 			...(initial === undefined ? {} : { default: initial }),
-			...(kind === 'select' || kind === 'radio' ? {
+			...(kind === 'select' || kind === 'radio' || kind === 'multiple' ? {
 				options: asTables(input.options).map(option => ({
 					value: asText(option.value),
 					label: asText(option.label),
@@ -547,6 +554,8 @@ function stepInputs(value         )                {
 					...(kind === 'radio' && option.citeAsLabel === true ? { citeAsLabel: true } : {}),
 				})),
 			} : {}),
+			// A slider's or a number field's least and greatest values and increment
+			...(kind === 'slider' || kind === 'number' ? inputBounds(input) : {}),
 			...(asText(input.when) ? { when: asText(input.when) } : {}),
 			...(input.newRow === true ? { newRow: true } : {}),
 			...(input.separator === true ? { separator: true } : {}),
@@ -580,6 +589,16 @@ function stepInputs(value         )                {
 	});
 }
 
+/** The `min`, `max` and `increment` of a slider or a number field that are numbers; a slider without them goes from 0 to 100 by 1. */
+function inputBounds(input           )                                                 {
+	const number = (value         ) => typeof value === 'number' ? value : typeof value === 'string' && value.trim() && Number.isFinite(Number(value)) ? Number(value) : undefined;
+	const slider = input.kind === 'slider';
+	const min = number(input.min) ?? (slider ? 0 : undefined);
+	const max = number(input.max) ?? (slider ? 100 : undefined);
+	const increment = number(input.increment) ?? (slider ? 1 : undefined);
+	return { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}), ...(increment !== undefined && increment > 0 ? { increment } : {}) };
+}
+
 /** The `[[steps.views]]` of a step, those of another kind or without a file left out. */
 function stepViews(value         )                   {
 	const kinds                                    = ['layout', 'lineText', 'model', 'textCompare', 'architecture', 'alphabet', 'weights', 'rules', 'tensors', 'systems', 'text', 'markdown', 'training', 'graph'];
@@ -610,6 +629,7 @@ function stepActions(value         )                 {
 		label: asText(action.label),
 		desc: asText(action.desc),
 		code: asText(action.code),
+		...(typeof action.codeTitle === 'string' ? { codeTitle: action.codeTitle } : {}),
 		...(asText(action.when) ? { when: asText(action.when) } : {}),
 	}));
 }
@@ -667,11 +687,16 @@ function modelSteps(value         , nested = false)               {
 		...(asText(step.cite) ? { cite: asText(step.cite) } : {}),
 		dataset: asText(step.dataset),
 		datasetText: asText(step.datasetText),
-		sections: asTables(step.sections).map(section => ({ heading: asText(section.heading), text: asText(section.text), items: asTexts(section.items) })),
+		sections: asTables(step.sections).map(section => ({
+			heading: asText(section.heading), text: asText(section.text), items: asTexts(section.items),
+			...(asTexts(section.flow).length ? { flow: asTexts(section.flow) } : {}),
+			...(asTexts(section.arrows).length ? { arrows: asTexts(section.arrows) } : {}),
+			...(asText(section.when) ? { when: asText(section.when) } : {}),
+		})),
 		id: asName(step.id) || String(index + 1),
 		inputs: stepInputs(step.inputs),
 		code: asText(step.code),
-		...(asText(step.codeTitle) ? { codeTitle: asText(step.codeTitle) } : {}),
+		...(typeof step.codeTitle === 'string' ? { codeTitle: step.codeTitle } : {}),
 		...(asTexts(step.needs).length ? { needs: asTexts(step.needs) } : {}),
 		actions: stepActions(step.actions),
 		...(stepViews(step.views).length ? { views: stepViews(step.views) } : {}),
@@ -705,6 +730,99 @@ function stepTable(step           )                  {
 	};
 }
 
+/** The `[[blocks]]` of a section, group or card of a Wild panel: each a text or code, the code with its inputs and the title of its box; empty ones left out. */
+function wildBlocks(value         )               {
+	return asTables(value).flatMap((block)               => {
+		const text = asText(block.text);
+		const code = asText(block.code);
+		if (code.trim()) {
+			const inputs = stepInputs(block.inputs);
+			return [{ code, ...(inputs.length ? { inputs } : {}), ...(typeof block.codeTitle === 'string' ? { codeTitle: block.codeTitle } : {}) }];
+		}
+		return text.trim() ? [{ text }] : [];
+	});
+}
+
+/**
+ * What a panel has when its `[meta]` says style = "wild": `intro` and `template`, and its `[[sections]]`, each with its
+ * `[[sections.blocks]]` and `[[sections.groups]]`, and each group with its blocks and `[[sections.groups.cards]]`. A
+ * section, group or card without an id is given its place.
+ */
+function wildData(data           )                                                                                    {
+	const meta = asTable(data.meta);
+	if (meta.style !== 'wild') {
+		return undefined;
+	}
+	return {
+		style: 'wild',
+		intro: asText(meta.intro),
+		template: asName(meta.template) || 'standard',
+		sections: asTables(data.sections).map((section, index)               => ({
+			id: asName(section.id) || `s${index + 1}`,
+			title: asText(section.title),
+			blocks: wildBlocks(section.blocks),
+			groups: asTables(section.groups).map((group, groupIndex)             => ({
+				id: asName(group.id) || `s${index + 1}g${groupIndex + 1}`,
+				title: asText(group.title),
+				blocks: wildBlocks(group.blocks),
+				cards: asTables(group.cards).map((card, cardIndex)            => ({
+					id: asName(card.id) || `s${index + 1}g${groupIndex + 1}c${cardIndex + 1}`,
+					title: asText(card.title),
+					blocks: wildBlocks(card.blocks),
+					...(typeof card.codeTitle === 'string' ? { codeTitle: card.codeTitle } : {}),
+				})),
+				...(typeof group.codeTitle === 'string' ? { codeTitle: group.codeTitle } : {}),
+			})),
+		})),
+	};
+}
+
+/** The tables of `value` that have an id, a name of letters, digits, `_` and `-`, as the columns and rows of a catalogue. */
+function namedTables(value         )              {
+	return asTables(value).filter(table => typeof table.id === 'string' && table.id !== '');
+}
+
+/** The rows of a catalogue's table or overview, each with its cells as tables; those without an id left out. */
+function catalogueRows(value         )              {
+	return namedTables(value).map(row => row.cells === undefined ? row : { ...row, cells: Object.fromEntries(Object.entries(asTable(row.cells)).map(([key, cell]) => [key, asTable(cell)])) });
+}
+
+/**
+ * What a panel has when its `[meta]` says style = "catalogue": `intro`, the page's introduction in HTML, and its
+ * `[catalogue]`, the page Save Panel As saved: its columns and texts, its overview and queries, and in
+ * `[catalogue.state]` the rows it showed. What the page's script reads is checked, the rest kept as written.
+ */
+function catalogueData(data           )                                                                        {
+	const meta = asTable(data.meta);
+	if (meta.style !== 'catalogue') {
+		return undefined;
+	}
+	const catalogue = asTable(data.catalogue);
+	const text = asTable(catalogue.text);
+	const state = asTable(catalogue.state);
+	const overview = catalogue.overview === undefined ? undefined : asTable(catalogue.overview);
+	const queries = catalogue.queries === undefined ? undefined : asTable(catalogue.queries);
+	const saved = {
+		...catalogue,
+		extraCss: asText(catalogue.extraCss),
+		columns: namedTables(catalogue.columns),
+		...(catalogue.groups === undefined ? {} : { groups: namedTables(catalogue.groups) }),
+		...(catalogue.filters === undefined ? {} : { filters: namedTables(catalogue.filters) }),
+		...(catalogue.actions === undefined ? {} : { actions: namedTables(catalogue.actions) }),
+		...(overview ? { overview: { ...overview, columns: namedTables(overview.columns) } } : {}),
+		...(queries ? { queries: { ...queries, database: asText(queries.database), file: asText(queries.file), queries: namedTables(queries.queries) } } : {}),
+		...(catalogue.commands === undefined ? {} : { commands: Object.fromEntries(Object.entries(asTable(catalogue.commands)).filter(([, command]) => typeof command === 'string')) }),
+		text: { count: asText(text.count), searchHint: asText(text.searchHint), noMatch: asText(text.noMatch), loading: asText(text.loading), unreadable: asText(text.unreadable) },
+		state: {
+			...state,
+			rows: catalogueRows(state.rows),
+			...(state.overview === undefined ? {} : { overview: catalogueRows(state.overview) }),
+			...(state.sections === undefined ? {} : { sections: namedTables(state.sections) }),
+		},
+	};
+	return { style: 'catalogue', intro: asText(meta.intro), catalogue: saved                                               };
+}
+
 /**
  * What a panel has when its `[meta]` says style = "minimal": `intro`, and in place of Example Code a table, whose first
  * column (`rowTitle`) holds the rows' titles and the others are its `[[columns]]`. Each of its `[[rows]]` gives its
@@ -729,7 +847,7 @@ function minimalData(data           )                                           
 			description: asText(row.description),
 			cells: columns.map(column => asText(row[column.id])),
 			code: asText(row.code).replace(/^\n+|\s+$/g, ''),
-			...(asText(row.codeTitle) ? { codeTitle: asText(row.codeTitle) } : {}),
+			...(typeof row.codeTitle === 'string' ? { codeTitle: row.codeTitle } : {}),
 			steps: modelSteps(row.steps),
 		})),
 	};

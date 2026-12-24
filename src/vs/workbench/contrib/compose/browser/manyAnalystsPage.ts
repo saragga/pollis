@@ -30,7 +30,7 @@ import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { MANYANALYSTS_METADATA } from '../../model/browser/webviews/manyAnalysts.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { ITerminalInstanceService, ITerminalService } from '../../terminal/browser/terminal.js';
@@ -757,8 +757,10 @@ function pageHtml(): string {
 				title: text.analysts,
 				bodyHtml: `
 		<p class="hint">${text.analystsHint}</p>
+		${settingsBoxHtml(`
 		<div class="row"><span class="small">${text.howMany}</span> <select id="count">${Array.from({ length: MAX_ANALYSTS - MIN_ANALYSTS + 1 }, (_, i) => MIN_ANALYSTS + i).map(n => `<option value="${n}"${n === DEFAULT_ANALYSTS ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
 		<div class="analysts" id="analysts"></div>
+		`)}
 		<p class="warning" id="repeated" hidden></p>
 		<p class="warning" id="noCells" hidden>${text.noCells}</p>
 `,

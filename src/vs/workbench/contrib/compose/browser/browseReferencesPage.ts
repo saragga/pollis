@@ -24,7 +24,7 @@ import { INotebookEditorModelResolverService } from '../../notebook/common/noteb
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { BROWSEREFERENCES_METADATA } from '../../model/browser/webviews/browseReferences.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 
 // Compose > Browse References, in the Minimal style of the scaffold: every work in PollisReferences (all_references), those of Pollis, those the user saved
 // from Discover Literature or added to a panel, and the user's corrections, with their versions, latest citation counts and
@@ -327,6 +327,10 @@ ${rowsChoiceCss}
 		.container { max-width: 1200px; }
 		.browseReferencesPage [hidden] { display: none !important; }
 		.browseReferencesPage .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+		/* The search and what to show under the bar of their settings, the buttons beside them */
+		.browseReferencesPage .toolbar > .settings-box { margin: 0; }
+		.browseReferencesPage .toolbar .settings-body { padding: 8px 12px; }
+		.browseReferencesPage .toolbarSettings { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 		.browseReferencesPage .toolbar .countNote { flex: 1; text-align: right; font-size: 12px; color: var(--vscode-descriptionForeground); }
 		.browseReferencesPage input[type="text"], .browseReferencesPage select { font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; padding: 4px 6px; }
 		.browseReferencesPage input:focus, .browseReferencesPage select:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
@@ -372,6 +376,7 @@ ${rowsChoiceCss}
 		bodyHtml: `
 		<div class="browseReferencesPage">
 	<div class="toolbar stickyBand" id="toolbar">
+		${settingsBoxHtml(`<div class="toolbarSettings">
 		<input type="text" id="search" placeholder="${text.searchHint}" aria-label="${text.search}" spellcheck="false" autocomplete="off">
 		<select id="origin" aria-label="${text.show}">
 			<option value="all">${text.all}</option>
@@ -379,6 +384,7 @@ ${rowsChoiceCss}
 			<option value="corrected">${text.corrected}</option>
 			<option value="pollis">${text.pollis}</option>
 		</select>
+		</div>`)}
 		<button class="action current" id="duplicates" title="${text.duplicatesHint}">${text.duplicates}</button>
 		<button class="action" id="merge" title="${text.mergeHint}">${text.merge}</button>
 		<span class="countNote" id="countNote"></span>

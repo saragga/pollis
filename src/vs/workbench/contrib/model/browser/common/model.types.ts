@@ -3,6 +3,8 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import type { ISavedCatalogue } from './catalogue.types.js';
+
 export interface IModelPaper {
 	/** The work's key in PollisReferences.jl, e.g. `FF1993a`. */
 	readonly key?: string;
@@ -147,6 +149,8 @@ export interface IModelAction {
 	readonly label: string;
 	readonly desc: string;
 	readonly code: string;
+	/** The title of its code box, in the bar on top of the box; empty, the box has none. Default: its label. */
+	readonly codeTitle?: string;
 	/**
 	 * A command of Pollis the card runs in place of code, as one that opens another panel: Compare Text Recognition Systems from
 	 * Transcribe a Document. Only a command an action of the panel names is run.
@@ -439,10 +443,16 @@ export interface IScaffoldPanelData {
 	readonly faq?: IModelFaq[];
 	/** Its curated collections, for a page that lists datasets. */
 	readonly collections?: IModelCollection[];
-	/** The style its `[meta]` names: Time Arrow or Minimal. Default: Classical. */
-	readonly style?: 'timeArrow' | 'minimal';
-	/** Time Arrow and Minimal: the text in place of Key Points. */
+	/** The style its `[meta]` names: Time Arrow, Minimal, Wild or Catalogue. Default: Classical. */
+	readonly style?: 'timeArrow' | 'minimal' | 'wild' | 'catalogue';
+	/** Catalogue: the page saved, its table and the rows it showed (`[catalogue]`). */
+	readonly catalogue?: ISavedCatalogue;
+	/** Time Arrow and Minimal: the text in place of Key Points. Wild: the notebook's text under its title, in Markdown. Catalogue: the page's introduction, in HTML. */
 	readonly intro?: string;
+	/** Wild: the template its `[meta]` names, which says what each level of the notebook's headings becomes on the page. */
+	readonly template?: string;
+	/** Wild: the sections of the notebook, its headings a level below its title, each a pane opened and closed by its title. */
+	readonly sections?: IWildSection[];
 	/** Minimal: the heading of the table's first column, that of the rows' titles. */
 	readonly rowTitle?: string;
 	/** Minimal: the table's other columns. */
@@ -459,6 +469,48 @@ export interface IScaffoldPanelData {
 	readonly flowchart?: boolean;
 	/** Time Arrow with a flowchart: the table Save Timings adds the times of the steps to (`[timings]`). */
 	readonly timings?: IModelTimings;
+}
+
+/**
+ * A piece of a Wild panel, in the order of the notebook: a text, in Markdown, or code, with the inputs that its
+ * `{{id}}` placeholders read, made from Colab's form fields and Pluto's widgets.
+ */
+export interface IWildBlock {
+	readonly text?: string;
+	readonly code?: string;
+	readonly inputs?: IModelInput[];
+	/** The title of the code's box, in the bar on top of the box; empty, the box has none. Default: none. */
+	readonly codeTitle?: string;
+}
+
+/** A card of a group of a Wild panel: a heading two levels below the sections', its text and code under it. */
+export interface IWildCard {
+	readonly id: string;
+	readonly title: string;
+	readonly blocks: IWildBlock[];
+	/** The title of its code's box in the pane on the right; empty, the box has none. Default: its title. */
+	readonly codeTitle?: string;
+}
+
+/**
+ * A group of a section of a Wild panel: a heading a level below the sections', a blue icon in its section that opens
+ * the pane on the right, as Next Steps do; its own text and code under it, and its cards.
+ */
+export interface IWildGroup {
+	readonly id: string;
+	readonly title: string;
+	readonly blocks: IWildBlock[];
+	readonly cards: IWildCard[];
+	/** The title of the box of its own code in the pane on the right; empty, the box has none. Default: its title. */
+	readonly codeTitle?: string;
+}
+
+/** A section of a Wild panel: a heading a level below the title, its text and code under it, and its groups. */
+export interface IWildSection {
+	readonly id: string;
+	readonly title: string;
+	readonly blocks: IWildBlock[];
+	readonly groups: IWildGroup[];
 }
 
 /**
@@ -502,7 +554,7 @@ export interface IModelRow {
 	/** Its value in each of the panel's columns, in their order. */
 	readonly cells: string[];
 	readonly code: string;
-	/** The title of its code box, in the bar on top of the box. Default: Code. */
+	/** The title of its code box, in the bar on top of the box; empty, the box has none. Default: Code. */
 	readonly codeTitle?: string;
 	/**
 	 * Its steps (`[[rows.steps]]`), in place of its code: numbered under the row as those of a Time Arrow panel, each
@@ -585,7 +637,7 @@ export interface IModelStep {
 	 * it, unless the Julia REPL has run it as it is now.
 	 */
 	readonly code: string;
-	/** The title of its code box, in the bar on top of the box. Default: Code of Step {number}. */
+	/** The title of its code box, in the bar on top of the box; empty, the box has none. Default: Code of Step {number}. */
 	readonly codeTitle?: string;
 	/**
 	 * The ids of the steps before it whose code its own uses, when not all of them: only those run before it, so that a
@@ -647,9 +699,18 @@ export interface IModelStepBadge {
 	readonly when: string;
 }
 
-/** A section of a step (`[[steps.sections]]`): a heading with a text or a list of items. */
+/**
+ * A section of a step (`[[steps.sections]]`): a heading with a text, a list of items, or a flow: boxes joined by
+ * arrows, read from left to right, each arrow with a word or two of its own when `arrows` gives one.
+ */
 interface IModelStepSection {
 	readonly heading: string;
 	readonly text: string;
 	readonly items: string[];
+	/** The boxes of the flow, in order. */
+	readonly flow?: readonly string[];
+	/** The word or two on each arrow, the arrow after box 1 first; an empty text leaves an arrow bare. */
+	readonly arrows?: readonly string[];
+	/** Show the section only while an input matches, as `id=a|b` or `id!=a|b`; join several conditions with `&`. */
+	readonly when?: string;
 }

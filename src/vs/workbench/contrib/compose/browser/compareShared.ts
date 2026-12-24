@@ -484,6 +484,8 @@ ${collapsiblePaneCss}
 		tr.model:hover td { background: var(--vscode-list-hoverBackground); }
 		tr.model.chosen td.name { font-weight: 600; }
 		.settings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; margin-top: 16px; }
+		/* Settings in their box: the box keeps them apart from what is above */
+		.settings-body > .settings:first-child { margin-top: 0; }
 		.field { display: flex; flex-direction: column; gap: 4px; }
 		.field select { width: 260px; }
 		.field select#repeats { width: 72px; }

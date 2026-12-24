@@ -27,7 +27,7 @@ import { INotebookEditorModelResolverService } from '../../notebook/common/noteb
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { SNOWBALLSEARCH_METADATA } from '../../model/browser/webviews/snowballSearch.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { FEWEST_ROWS, isRowsChoice, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { ISnowballArticle, ISnowballDatabaseService, ISnowballSeeds, SNOWBALL_SEARCH_COMMAND_ID, SnowballRow } from '../common/snowballSearch.js';
@@ -1396,6 +1396,10 @@ function pageHtml(askContexts: boolean, portrait: boolean, saturate: ISaturateSe
 		.snowballPage button:disabled, .snowballPage button:disabled:hover { opacity: 0.5; cursor: default; }
 		.snowballPage .actionBar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
 		.snowballPage .actionBar > .tick { margin-left: 12px; }
+		/* The settings of Saturate in their box, Saturate under it, which stays when they are minimised */
+		.snowballPage .saturatePart { margin: 16px 0; }
+		.snowballPage .settings-body > .actionBar { margin: 0; }
+		.snowballPage .saturatePart > .actionBar { margin: 8px 0 0 0; }
 		/* One action blue: the first at first, then the last enabled one the pointer was on */
 		.snowballPage .actionBar > button.action.current { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
 		.snowballPage .actionLabel { color: var(--vscode-descriptionForeground); }
@@ -1515,13 +1519,15 @@ function pageHtml(askContexts: boolean, portrait: boolean, saturate: ISaturateSe
 		<button class="action" id="related" title="${text.relatedHint}">${text.relatedAction}</button>
 		<label class="tick" title="${text.askContextsHint}"><input type="checkbox" id="askContexts"${askContexts ? ' checked' : ''}>${text.askContexts}</label>
 	</div>
-	<div class="actionBar" id="saturateBar" hidden>
-		<button class="action" id="saturate" title="${text.saturateHint}">${text.saturate}</button>
+	<div class="saturatePart" id="saturateBar" hidden>
+		${settingsBoxHtml(`<div class="actionBar">
 		<label class="number" title="${text.bestHint}">${text.bestLabel}<input type="number" id="best" min="1" max="${TOP}" value="${saturate.best}"></label>
 		<label class="number" title="${text.roundsHint}">${text.roundsLabel}<input type="number" id="rounds" min="1" max="${MOST_ROUNDS}" value="${saturate.rounds}"></label>
 		<span class="actionLabel">${text.followLabel}</span>
 		<label class="tick"><input type="checkbox" id="followCitedBy"${saturate.actions.includes('cited_by') ? ' checked' : ''}>${text.citedBy}</label>
 		<label class="tick"><input type="checkbox" id="followCites"${saturate.actions.includes('cites') ? ' checked' : ''}>${text.citesAction}</label>
+		</div>`)}
+		<div class="actionBar"><button class="action" id="saturate" title="${text.saturateHint}">${text.saturate}</button></div>
 	</div>
 	<div class="status" id="status" hidden></div>
 	<div class="finder">

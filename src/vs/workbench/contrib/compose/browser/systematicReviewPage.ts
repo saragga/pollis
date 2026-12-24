@@ -34,7 +34,7 @@ import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
 import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { SYSTEMATICREVIEW_METADATA } from '../../model/browser/webviews/systematicReview.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { parseCsv, writeCsv } from '../../monitor/browser/csv.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
@@ -1486,6 +1486,7 @@ function pageHtml(): string {
 				id: 'step-question',
 				title: text.questionStep,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row">
 			<span class="small" title="${text.studyTooltip}">${text.review}</span> <input type="text" id="name" spellcheck="false">
 			<select id="earlier"><option value="">${text.earlierNone}</option></select>
@@ -1501,6 +1502,7 @@ function pageHtml(): string {
 		<div class="row"><span class="small">${text.outcome}</span> <input type="text" id="outcome" placeholder="${text.outcomePlaceholder}"></div>
 		<div class="row"><span class="small">${text.measure}</span> <select id="measure">${MEASURES.map(measure => `<option value="${measure}">${measures[measure]}</option>`).join('')}</select></div>
 		<p class="hint">${text.measureHint}</p>
+		`)}
 		<div class="settings"><span class="bar"><button class="action current" id="save">${text.save}</button></span></div>
 		<div class="small status missing" id="questionProblem"></div>
 `,
@@ -1512,8 +1514,11 @@ function pageHtml(): string {
 		<p class="hint">${text.recordsHint}</p>
 		<div class="row"><span class="small">${text.file}</span> <input type="text" id="filePath" spellcheck="false" placeholder="${text.filePlaceholder}"> <button class="action" id="chooseFile">${text.choose}</button> <button class="action" id="addFile">${text.addFile}</button></div>
 		<div class="small status missing" id="fileProblem"></div>
+		${settingsBoxHtml(`
 		<div class="row"><span class="small">${text.searchLabel}</span> <input type="text" id="query" spellcheck="false" placeholder="${text.searchPlaceholder}"></div>
-		<div class="row"><span class="small">${text.from}</span> <input type="number" id="from" value="1900" min="1800" max="${year}"> <span class="small">${text.to}</span> <input type="number" id="to" value="${year}" min="1800" max="${year}"> <span class="small">${text.limit}</span> <input type="number" id="limit" value="${DEFAULT_SEARCH_LIMIT}" min="1" max="${MAX_SEARCH_LIMIT}"> <button class="action" id="search">${text.searchButton}</button></div>
+		<div class="row"><span class="small">${text.from}</span> <input type="number" id="from" value="1900" min="1800" max="${year}"> <span class="small">${text.to}</span> <input type="number" id="to" value="${year}" min="1800" max="${year}"> <span class="small">${text.limit}</span> <input type="number" id="limit" value="${DEFAULT_SEARCH_LIMIT}" min="1" max="${MAX_SEARCH_LIMIT}"></div>
+		`)}
+		<div class="settings"><span class="bar"><button class="action" id="search">${text.searchButton}</button></span></div>
 		<div class="small status" id="searchStatus"></div>
 		<div class="small status missing" id="searchProblem"></div>
 		<p class="small" id="recordsCount"></p>
@@ -1529,7 +1534,7 @@ function pageHtml(): string {
 				title: text.screeningStep,
 				bodyHtml: `
 		<p class="hint">${text.screeningHint}</p>
-		<div class="sr-cells" id="screenerCells"></div>
+		${settingsBoxHtml(`<div class="sr-cells" id="screenerCells"></div>`)}
 		<p class="warning" id="noCells" hidden>${text.noCells}</p>
 		<div class="settings"><span class="bar"><button class="action" id="startScreeners">${text.startScreeners}</button></span></div>
 		<div class="small status missing" id="screenProblem"></div>
@@ -1556,7 +1561,7 @@ function pageHtml(): string {
 			<p class="small" id="settledStatus"></p>
 			<div id="conflictBox">
 				<p class="hint">${text.conflictsHint}</p>
-				<div class="sr-cells"><span class="small">${text.adjudicatorLabel}</span> <select id="adjudicatorCell"></select></div>
+				${settingsBoxHtml(`<div class="sr-cells"><span class="small">${text.adjudicatorLabel}</span> <select id="adjudicatorCell"></select></div>`)}
 				<div class="settings"><span class="bar"><button class="action" id="settle">${text.settle}</button></span></div>
 				<div class="small status missing" id="settleProblem"></div>
 				<div class="sr-scroll">
@@ -1590,7 +1595,7 @@ function pageHtml(): string {
 				title: text.extractionStep,
 				bodyHtml: `
 		<p class="hint">${text.extractionHint}</p>
-		<div class="sr-cells" id="extractorCells"></div>
+		${settingsBoxHtml(`<div class="sr-cells" id="extractorCells"></div>`)}
 		<div class="settings"><span class="bar"><button class="action" id="startExtractors">${text.startExtractors}</button></span></div>
 		<div class="small status missing" id="extractProblem"></div>
 		<table class="ma" id="extractTable" hidden>

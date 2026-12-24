@@ -30,7 +30,7 @@ import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { SPECIFICATIONCURVE_METADATA } from '../../model/browser/webviews/specificationCurve.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { ITerminalInstanceService, ITerminalService } from '../../terminal/browser/terminal.js';
@@ -1293,6 +1293,7 @@ function pageHtml(): string {
 				id: 'step-choices',
 				title: text.theChoices,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row choices"><span class="small">${text.source}</span>
 			<label><input type="radio" name="source" value="agents" checked> ${text.fromAgents}</label>
 			<label><input type="radio" name="source" value="study"> ${text.fromStudy}</label>
@@ -1306,6 +1307,7 @@ function pageHtml(): string {
 		</div>
 		<p class="hint" id="studyHint" hidden>${text.studyHint}</p>
 		<p class="warning" id="noManyAnalysts" hidden>${text.noManyAnalysts}</p>
+		`)}
 		<div class="settings"><span class="bar"><button class="action current" id="propose">${text.propose}</button></span></div>
 		<div class="small status missing" id="proposeProblem"></div>
 		<table class="ma" id="proposerTable" hidden>
@@ -1330,7 +1332,9 @@ function pageHtml(): string {
 				title: text.theCode,
 				bodyHtml: `
 		<p class="hint">${text.codeHint}</p>
+		${settingsBoxHtml(`
 		<div class="analysts"><span class="small">${text.coder}</span><select id="coder"></select></div>
+		`)}
 		<div class="settings"><span class="bar"><button class="action" id="writeCode">${text.writeCode}</button></span></div>
 		<div class="small status missing" id="codeProblem"></div>
 		<table class="ma" id="coderTable" hidden>
@@ -1366,8 +1370,10 @@ function pageHtml(): string {
 				title: text.inference,
 				bodyHtml: `
 		<p class="hint">${text.inferenceHint}</p>
+		${settingsBoxHtml(`
 		<div class="row"><span class="small">${text.draws}</span> <select id="draws">${DRAWS.map(n => `<option value="${n}"${n === DEFAULT_DRAWS ? ' selected' : ''}>${n}</option>`).join('')}</select>
 			<span class="small">${text.seed}</span> <input type="text" id="seed" value="1" spellcheck="false"></div>
+		`)}
 		<div class="settings"><span class="bar"><button class="action" id="runNull">${text.runNull}</button></span></div>
 		<div class="small status" id="nullStatus"></div>
 		<div class="small status missing" id="nullProblem"></div>

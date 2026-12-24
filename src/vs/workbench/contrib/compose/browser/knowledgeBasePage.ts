@@ -37,7 +37,7 @@ import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaff
 import { KNOWLEDGEBASE_METADATA } from '../../model/browser/webviews/knowledgeBase.data.js';
 import { choiceSwitchCss, choiceSwitchHtml, choiceSwitchJs } from '../../model/browser/webviews/scaffoldShared.js';
 import { FEWEST_ROWS, isRowsChoice, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, stickyHeadScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
-import { buildWebviewHtml, spinnerCss, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml, spinnerCss, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
@@ -1315,7 +1315,10 @@ ${spinnerCss}
 	body.vscode-light .yellow { color: #a8650d; }
 	.libraryPage {
 	h2 { font-size: 18px; font-weight: 400; margin: 24px 0 4px 0; }
-	.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px 0; }
+	.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+	/* The search and the type of the texts under the bar of their settings, closer to its edges than a panel's inputs */
+	#filters .settings-box { margin: 0 0 8px 0; }
+	#filters .settings-body { padding: 8px 12px; }
 	.search { width: 100%; max-width: 420px; padding: 4px 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
 	.search:focus, .types:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 	.types { padding: 4px 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-widget-border)); border-radius: 2px; }
@@ -1361,12 +1364,12 @@ ${spinnerCss}
 		<p class="hint">${text.thanksIntro}</p>
 		<div id="books"></div>
 	</section>
-	<div class="filters stickyBand" id="filters">
+	<div class="stickyBand" id="filters">${settingsBoxHtml(`<div class="filters">
 		<input class="search" id="search" type="search" placeholder="${text.search}" aria-label="${text.search}">
 		<select class="types" id="types" aria-label="${text.type}"></select>
 		<span class="bulk"><button class="link" id="onShown" title="${text.switchOnShownHint}">${text.switchOnShown}</button><button class="link" id="offShown" title="${text.switchOffShownHint}">${text.switchOffShown}</button><button class="link" id="addTexts" hidden></button></span>
-		<span class="small" id="count"></span>
-	</div>
+		<span class="small" id="count" data-summary></span>
+	</div>`)}</div>
 	<p class="hint" id="note">${spinnerSvg}${text.reading}</p>
 	<div class="pager" id="pagerTop" hidden></div>
 	<table id="table" class="stickyHead" hidden>
@@ -1386,11 +1389,11 @@ ${spinnerCss}
 	<div class="pager" id="pager" hidden></div>
 	<h2>${text.index}</h2>
 	<p class="hint">${text.indexIntro}</p>
-	<div class="row"><span class="small">${text.embeddingModel}</span> <select id="model"></select></div>
+	${settingsBoxHtml(`<div class="row"><span class="small">${text.embeddingModel}</span> <select id="model"></select></div>
 	<p class="hint" id="noModels" hidden>${text.noModels}</p>
 	<p class="hint" id="otherModel" hidden>${text.otherModel}</p>
 	<div class="row"><span class="small">${text.passageLength}</span> <select id="words">${PASSAGE_WORDS.map(words => `<option value="${words}">${text.aboutWords.replace('{0}', String(words))}</option>`).join('')}</select></div>
-	<p class="hint" id="otherWords" hidden></p>
+	<p class="hint" id="otherWords" hidden></p>`)}
 	<div class="row bar"><button class="action current" id="build">${text.build}</button><span class="small" id="buildStatus"></span></div>
 	<p class="hint" id="stale" hidden>${text.stale}</p>
 		</div>

@@ -19,14 +19,21 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
+import { URI } from '../../../../../base/common/uri.js';
+import { Emitter, Event } from '../../../../../base/common/event.js';
+import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { dirname } from '../../../../../base/common/resources.js';
+import { localize } from '../../../../../nls.js';
 import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { IWebviewService } from '../../../webview/browser/webview.js';
-import { IStorageService } from '../../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
+import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IRequestService } from '../../../../../platform/request/common/request.js';
 import { IDatabaseConnectionsService } from '../../../databases/common/databaseConnections.js';
 import { registerScaffoldWebviewHandlers } from '../handlers/scaffold.handler.js';
+import { registerSavedCatalogueHandlers, savedCatalogueOpeningHtml } from '../handlers/savedCatalogue.handler.js';
 import { IApiKeyProvider } from '../handlers/model.handler.js';
 import { IPanelEnvironments, runningPanelEnvironments } from '../handlers/juliaEnvironments.js';
 
@@ -45,10 +52,144 @@ export interface IScaffoldPanel {
 	 * those of its submenu and its toolbox. Without them, those of the menu item that opens it, as the menus place it.
 	 */
 	readonly environments?: IPanelEnvironments;
+	/** The TOML the panel was made from, when it was: a panel made from a notebook, or opened from a file. */
+	readonly toml?: string;
+	/** The TOML file of the panel, when it was opened from one or saved. */
+	readonly file?: URI;
+	/** Made from a notebook and not saved yet: its tab says so until Save Panel As saves it. */
+	readonly unsaved?: boolean;
 }
 
 /** The panel of each id opened last and still open, which a request to set its inputs sets in place of opening another. */
 const lastOpened = new Map<string, WebviewInput>();
+
+/** The panel each open tab of the scaffold shows, as it was opened or last saved: Save Panel As saves it. */
+const openPanels = new Map<WebviewInput, IScaffoldPanel>();
+const openPanelsChanged = new Emitter<void>();
+
+/** Fires when a tab of a panel of the scaffold opens or closes, after it is recorded: whether the active tab is a panel may have changed. */
+export const onDidChangeOpenScaffoldPanels: Event<void> = openPanelsChanged.event;
+
+/** The pages that are not panels of the scaffold that Save Panel As saves as panels, as Catalogue pages: each tab's panel as it is now. */
+const savablePages = new Map<WebviewInput, () => IScaffoldPanel | undefined>();
+
+/**
+ * Lets Save Panel As save the page in the tab `input`, not a panel of the scaffold, as the panel `panel` gives, made
+ * when it is saved; until the disposable returned is disposed, or the tab closes.
+ */
+export function registerSavableScaffoldPage(input: WebviewInput, panel: () => IScaffoldPanel | undefined): IDisposable {
+	savablePages.set(input, panel);
+	openPanelsChanged.fire();
+	const forget = () => {
+		if (savablePages.get(input) === panel) {
+			savablePages.delete(input);
+			openPanelsChanged.fire();
+		}
+	};
+	const listener = input.webview.onDidDispose(forget);
+	return toDisposable(() => {
+		listener.dispose();
+		forget();
+	});
+}
+
+/** The panel the tab `input` shows, when it is a panel of the scaffold or a page Save Panel As saves as one. */
+export function scaffoldPanelOf(input: unknown): IScaffoldPanel | undefined {
+	return input instanceof WebviewInput ? openPanels.get(input) ?? savablePages.get(input)?.() : undefined;
+}
+
+/** Whether `input` is the tab of a panel of the scaffold, or of a page Save Panel As saves as one. */
+export function isScaffoldPanelInput(input: unknown): boolean {
+	return input instanceof WebviewInput && (openPanels.has(input) || savablePages.has(input));
+}
+
+/** The title of a panel's tab: with (Unsaved) after it while a panel made from a notebook is not saved. */
+function tabTitle(panel: IScaffoldPanel): string {
+	return panel.unsaved ? localize('scaffold.unsavedTitle', "{0} (Unsaved)", panel.title) : panel.title;
+}
+
+/** Records that the panel of the tab `input` is saved, as `toml` in `file`: its tab no longer says (Unsaved). */
+export function markScaffoldPanelSaved(storageService: IStorageService, input: WebviewInput, file: URI, toml: string): void {
+	const panel = openPanels.get(input);
+	if (!panel) {
+		return;
+	}
+	const saved: IScaffoldPanel = { ...panel, file, toml, unsaved: false };
+	openPanels.set(input, saved);
+	input.setWebviewTitle(tabTitle(saved));
+	recordRevivable(storageService, saved);
+}
+
+/**
+ * How to make again, after a reload of the window, a panel that Pollis does not build in: the TOML of one made from a
+ * notebook and not saved, or the file of one opened from a file or saved.
+ */
+export interface IRevivablePanel {
+	readonly name: string;
+	readonly toml?: string;
+	/** The TOML file, as a URI string. */
+	readonly file?: string;
+}
+
+/** The workspace's record of the panels to make again after a reload, by view type. */
+const REVIVABLE_PANELS_KEY = 'pollis.scaffold.revivablePanels';
+
+function revivablePanels(storageService: IStorageService): Record<string, IRevivablePanel> {
+	try {
+		const read = JSON.parse(storageService.get(REVIVABLE_PANELS_KEY, StorageScope.WORKSPACE, '{}'));
+		return typeof read === 'object' && read !== null ? read : {};
+	} catch {
+		return {};
+	}
+}
+
+function storeRevivablePanels(storageService: IStorageService, panels: Record<string, IRevivablePanel>): void {
+	if (Object.keys(panels).length) {
+		storageService.store(REVIVABLE_PANELS_KEY, JSON.stringify(panels), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+	} else {
+		storageService.remove(REVIVABLE_PANELS_KEY, StorageScope.WORKSPACE);
+	}
+}
+
+/** Whether a reload of the window makes `panel` again: one made from a TOML, not built into Pollis. */
+function isRevivable(panel: IScaffoldPanel): boolean {
+	return panel.file !== undefined || (panel.unsaved === true && panel.toml !== undefined);
+}
+
+/** Records how to make `panel` again after a reload, when it is not built into Pollis. */
+function recordRevivable(storageService: IStorageService, panel: IScaffoldPanel): void {
+	if (!isRevivable(panel)) {
+		return;
+	}
+	const panels = revivablePanels(storageService);
+	panels[panel.viewType] = panel.file
+		? { name: panel.id, file: panel.file.toString() }
+		: { name: panel.id, toml: panel.toml };
+	storeRevivablePanels(storageService, panels);
+}
+
+/** Forgets how to make again the panel of `viewType`, closed by the user, unless another open tab shows it. */
+export function forgetRevivable(storageService: IStorageService, viewType: string): void {
+	if ([...openPanels.values()].some(panel => panel.viewType === viewType && isRevivable(panel))) {
+		return;
+	}
+	const panels = revivablePanels(storageService);
+	if (panels[viewType]) {
+		delete panels[viewType];
+		storeRevivablePanels(storageService, panels);
+	}
+}
+
+/** How to make again, after a reload, the panel of `viewType`, when the workspace recorded it. */
+export function revivablePanelOf(storageService: IStorageService, viewType: string): IRevivablePanel | undefined {
+	return revivablePanels(storageService)[viewType];
+}
+
+/** Whether the open tab `input` shows a panel that a reload of the window makes again. */
+export function isRevivableScaffoldInput(input: WebviewInput): boolean {
+	const panel = openPanels.get(input);
+	return panel !== undefined && isRevivable(panel);
+}
 
 /**
  * Open a scaffold panel, optionally on a given model toggle and with some of its inputs set, by their ids. With inputs,
@@ -68,25 +209,64 @@ export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffold
 	}
 	const webviewInput = webviewWorkbenchService.openWebview(
 		{
-			title: panel.title,
+			title: tabTitle(panel),
 			options: { retainContextWhenHidden: true },
 			contentOptions: { allowScripts: true, localResourceRoots: [] },
 			extension: undefined,
 		},
 		panel.viewType,
-		panel.title,
+		tabTitle(panel),
 		undefined,
 		{ group: undefined, preserveFocus: false }
 	);
 
-	webviewInput.webview.setHtml(panel.html());
+	attachScaffoldPanel(accessor, webviewInput, panel, initialModel, initialInputs, environments);
+}
+
+/**
+ * Shows `panel` in the tab `webviewInput`, opened for it or made again after a reload of the window, and answers its
+ * messages.
+ */
+export function attachScaffoldPanel(accessor: ServicesAccessor, webviewInput: WebviewInput, panel: IScaffoldPanel, initialModel?: string, initialInputs?: Readonly<Record<string, string>>, environments?: IPanelEnvironments): void {
+	const storageService = accessor.get(IStorageService);
+	const lifecycleService = accessor.get(ILifecycleService);
+	webviewInput.setWebviewTitle(tabTitle(panel));
+	// A saved catalogue's images are files beside its TOML
+	if (panel.data.catalogue && panel.file) {
+		webviewInput.webview.contentOptions = { ...webviewInput.webview.contentOptions, localResourceRoots: [dirname(panel.file)] };
+	}
+	webviewInput.webview.setHtml(panel.data.catalogue ? savedCatalogueOpeningHtml(panel, storageService) : panel.html());
 	lastOpened.set(panel.id, webviewInput);
+	openPanels.set(webviewInput, panel);
+	recordRevivable(storageService, panel);
+	openPanelsChanged.fire();
 	webviewInput.webview.onDidDispose(() => {
+		const shown = openPanels.get(webviewInput) ?? panel;
+		openPanels.delete(webviewInput);
+		// Closed by the user, not by the window closing or reloading, which keeps it to make again
+		if (!lifecycleService.willShutdown) {
+			forgetRevivable(storageService, shown.viewType);
+		}
+		openPanelsChanged.fire();
 		if (lastOpened.get(panel.id) === webviewInput) {
 			lastOpened.delete(panel.id);
 		}
 	});
 
+	if (panel.data.catalogue) {
+		registerSavedCatalogueHandlers(webviewInput, panel, {
+			openerService: accessor.get(IOpenerService),
+			editorService: accessor.get(IEditorService),
+			commandService: accessor.get(ICommandService),
+			notificationService: accessor.get(INotificationService),
+			notebookEditorModelResolverService: accessor.get(INotebookEditorModelResolverService),
+			notebookKernelService: accessor.get(INotebookKernelService),
+			fileService: accessor.get(IFileService),
+			pathService: accessor.get(IPathService),
+			storageService,
+		});
+		return;
+	}
 	registerScaffoldWebviewHandlers(
 		webviewInput,
 		panel.id,
@@ -108,12 +288,12 @@ export function openScaffoldWebview(accessor: ServicesAccessor, panel: IScaffold
 		accessor.get(IQuickInputService),
 		accessor.get(ISecretStorageService),
 		accessor.get(IWebviewService),
-		accessor.get(IStorageService),
+		storageService,
 		accessor.get(IFileDialogService),
 		accessor.get(IRequestService),
 		accessor.get(IDatabaseConnectionsService),
 		panel.apiKey,
 		initialInputs,
-		environments,
+		environments ?? panel.environments ?? runningPanelEnvironments(panel.title),
 	);
 }

@@ -26,7 +26,7 @@ import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaff
 import { FEWEST_ROWS, rowsChoiceScript, sortHeadingsScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { RETRIEVALBENCHMARKS_METADATA } from '../../model/browser/webviews/retrievalBenchmarks.data.js';
 import { choiceSwitchCss, choiceSwitchHtml, choiceSwitchJs } from '../../model/browser/webviews/scaffoldShared.js';
-import { buildWebviewHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, spinnerSvg, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { ASK_EMBEDDING_MODEL, embeddingPrefixes, IAskPollisEvalItem, IAskPollisService, IEmbeddingRun, IEmbeddingRunModel, IRerankRun, IRerankRunModel, RETRIEVAL_BENCHMARKS, RETRIEVAL_CANDIDATES, RETRIEVAL_CUT, retrievalBenchmarkName } from '../common/askPollis.js';
 import { askAnswerCss, askAnswerScript } from './askPollisWebview.js';
 import { ICompareProgress } from './compareModelsRun.js';
@@ -587,6 +587,7 @@ function pageHtml(rows: number, entries: readonly IRetrievalEntry[]): string {
 		tr.benchmark.chosen td.name { font-weight: 600; }
 		td.name { white-space: nowrap; }
 		.sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; margin-top: 12px; }
+		.settings-body > .sizes:first-child { margin-top: 0; }
 		input.seed { width: 96px; }
 		.sample-line { margin-top: 10px; }
 		.choice-switch { margin: 0 0 8px 0; }
@@ -613,12 +614,13 @@ function pageHtml(rows: number, entries: readonly IRetrievalEntry[]): string {
 	<p class="hint">${text.sampleIntro}</p>
 	<p class="hint" id="sampleNeeds" hidden>${text.sampleNeeds}</p>
 	<div id="sampleForm" hidden>
-		<div class="sizes">
+		${settingsBoxHtml(`<div class="sizes">
 			<label class="field"><span class="small">${text.size}</span><input type="number" class="count" id="sampleSize" min="1"></label>
 			<button class="link" id="allQueries">${text.allQueries}</button>
 			<label class="field"><span class="small">${text.seed}</span><input type="number" class="count seed" id="seed" min="0"></label>
 			<button class="link" id="newSeed">${text.newSeed}</button>
 		</div>
+		`)}
 		<p class="small sample-line" id="sampleLine"></p>
 	</div>
 `,

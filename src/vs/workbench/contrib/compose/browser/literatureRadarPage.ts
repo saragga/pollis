@@ -36,7 +36,7 @@ import { INotebookKernelService } from '../../notebook/common/notebookKernelServ
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { DISCOVERLITERATURE_METADATA } from '../../model/browser/webviews/discoverLiterature.data.js';
 import { IMPORTREFERENCES_METADATA } from '../../model/browser/webviews/importReferences.data.js';
-import { spinnerCss, spinnerSvg, buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { spinnerCss, spinnerSvg, buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { FEWEST_ROWS, rowsChoiceCss, rowsChoiceScript, sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { describeJournal, IJournalScoresService } from '../../monitor/browser/journalScores.js';
 import { OPEN_LINK_COMMAND_ID } from '../../monitor/browser/openLink.js';
@@ -2025,7 +2025,8 @@ function pageHtml(mode: PageMode, rows: number): string {
 		inReferences: localize('import.inReferences', "In your references"),
 	};
 	const fields = [...FIELDS].sort((a, b) => a[1].localeCompare(b[1]));
-	const searchForm = `	<div class="pane">
+	const searchForm = `	<div class="formPane">
+		${settingsBoxHtml(`
 		<div class="formGrid">
 			<label for="sources">${text.sources}</label>
 			<div>
@@ -2075,9 +2076,9 @@ function pageHtml(mode: PageMode, rows: number): string {
 			<div class="hint" id="openAlexKey"></div>
 			<span>${text.semanticScholarKey}</span>
 			<div class="hint" id="semanticScholarKey"></div>
-			<span></span>
-			<div><button class="action primary" id="search" disabled>${text.search}</button></div>
 		</div>
+		`)}
+		<div class="formBar"><button class="action primary" id="search" disabled>${text.search}</button></div>
 		<div class="status" id="status" hidden></div>
 	</div>
 
@@ -2098,7 +2099,8 @@ function pageHtml(mode: PageMode, rows: number): string {
 		<div id="pagerUnder"></div>
 		<div class="empty" id="noResults" hidden>${text.noResults}</div>
 	</div>`;
-	const importForm = `	<div class="pane" id="importPane">
+	const importForm = `	<div class="formPane" id="importPane">
+		${settingsBoxHtml(`
 		<div class="formGrid">
 			<span>${text.files}</span>
 			<div><button class="action current" id="chooseFile">${text.chooseFile}</button><div class="hint">${text.filesHint}</div></div>
@@ -2113,9 +2115,9 @@ function pageHtml(mode: PageMode, rows: number): string {
 			<div class="hint" id="openAlexKey"></div>
 			<span>${text.semanticScholarKey}</span>
 			<div class="hint" id="semanticScholarKey"></div>
-			<span></span>
-			<div class="row"><button class="action" id="importPasted" disabled>${text.importPasted}</button></div>
 		</div>
+		`)}
+		<div class="row formBar"><button class="action" id="importPasted" disabled>${text.importPasted}</button></div>
 		<div class="status" id="status" hidden></div>
 	</div>`;
 	return buildWebviewHtml({
@@ -2132,6 +2134,9 @@ function pageHtml(mode: PageMode, rows: number): string {
 		.literaturePage .sectionHeader { display: flex; align-items: baseline; gap: 16px; margin: 24px 0 8px 0; }
 		.literaturePage .sectionHeader h2 { flex: 1; }
 		.literaturePage .pane { padding: 16px; border-radius: 4px; background: var(--vscode-welcomePage-tileBackground, var(--vscode-editorWidget-background)); }
+		/* A form under the bar of its settings, its button under it, which stays when the settings are minimised */
+		.literaturePage .formPane .settings-body { padding: 16px; }
+		.literaturePage .formBar { margin: 0 0 8px 0; }
 		.literaturePage .formGrid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 16px; align-items: baseline; }
 		.literaturePage .separator { grid-column: 1 / -1; border-top: 1px solid var(--vscode-textLink-foreground); }
 		/* The formats and extensions read, in the yellow of the menu paths of Add Feed and Journal Metrics */

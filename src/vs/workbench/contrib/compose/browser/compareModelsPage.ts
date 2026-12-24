@@ -28,7 +28,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { FEWEST_ROWS, rowsChoiceScript, sortHeadingsScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { COMPAREMODELS_METADATA } from '../../model/browser/webviews/compareModels.data.js';
-import { buildWebviewHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, spinnerSvg, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { ASK_CLOUD_MODELS, ASK_CLOUD_PROVIDERS, ASK_LOCAL_PREFIX, askCloudModel, askPassageLabel, AskTopic, IAskPollisEvalItem, IAskPollisNamedIndex, IAskPollisPassage, IAskPollisService, IAskTopicCounts, ICompareRun, ICompareRunModel } from '../common/askPollis.js';
 import { endpointModels, modelEndpoints } from '../common/modelProviders.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -771,15 +771,15 @@ function pageHtml(rows: number): string {
 				bodyHtml: `
 	<p class="hint">${text.runIntro}</p>
 	<div class="small warning" id="memory" hidden></div>
-	<div class="settings">
+	${settingsBoxHtml(`<div class="settings">
 		<label class="field"><span class="small">${text.judge}</span><select id="judge"></select></label>
 		<label class="field"><span class="small">${text.secondJudge}</span><select id="secondJudge"></select></label>
 		<label class="field" title="${text.passagesHint}"><span class="small">${text.passages}</span><select id="passages"><option value="library">${text.passagesLibrary}</option><option value="own">${text.passagesOwn}</option><option value="none">${text.passagesNone}</option></select></label>
 		<div class="field"><span class="small">${text.searchIn}</span><span class="anchor"><button class="picker" id="searchInButton" aria-haspopup="menu" aria-expanded="false" aria-label="${text.searchIn}"><span id="searchInLabel"></span>${ASK_CHEVRON}</button><div class="menu left" id="searchInMenu" role="menu" hidden></div></span></div>
 		<label class="field" title="${text.strategyHint}"><span class="small">${text.strategy}</span><select id="strategy"></select></label>
 		<label class="field" title="${text.repeatsHint}"><span class="small">${text.repeats}</span><select id="repeats">${REPEATS.map(count => `<option value="${count}">${count}</option>`).join('')}</select></label>
-		<span class="bar"><button class="action current" id="run" disabled>${text.run}</button></span>
-	</div>
+	</div>`)}
+	<div class="settings"><span class="bar"><button class="action current" id="run" disabled>${text.run}</button></span></div>
 	<div class="small status" id="runStatus"></div>
 	${compareChartsHtml(text, `<div class="card chart" id="tokensChart"><h3>${text.tokensChart}</h3><div class="now" id="tokensNow"></div><svg role="img" aria-label="${text.tokensChart}"></svg><div class="tip" hidden></div></div>`)}
 `,

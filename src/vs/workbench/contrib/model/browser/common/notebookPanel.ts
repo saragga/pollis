@@ -11,18 +11,23 @@
 
 import { localize } from '../../../../../nls.js';
 
-/** A cell of a Jupyter notebook, as nbformat 4 writes it. */
+/** A cell of a Jupyter notebook, as nbformat 4 writes it, and the label Open as Notebook gives it in its metadata (`pollis`). */
 export interface IJupyterCell {
 	readonly cell_type?: string;
 	readonly source?: string | readonly string[];
+	readonly metadata?: { readonly pollis?: unknown };
 }
 
-/** A Jupyter notebook, as nbformat 4 writes it: its cells, and the language of its kernel. */
+/**
+ * A Jupyter notebook, as nbformat 4 writes it: its cells, the language of its kernel, and the panel Open as Notebook
+ * made it from (`pollis`).
+ */
 export interface IJupyterNotebook {
 	readonly cells?: readonly IJupyterCell[];
 	readonly metadata?: {
 		readonly kernelspec?: { readonly language?: string; readonly name?: string };
 		readonly language_info?: { readonly name?: string };
+		readonly pollis?: unknown;
 	};
 }
 
@@ -32,6 +37,8 @@ export interface INotebookPanel {
 	readonly title: string;
 	readonly toml: string;
 	readonly notes: readonly string[];
+	/** The packages the code loads that Powered by has no link for, which the General registry may give. */
+	readonly unlinked?: readonly string[];
 }
 
 /**
@@ -53,17 +60,17 @@ export function isPanelLanguage(language: string | undefined): boolean {
 
 // ── The notebook as a sequence of headings, texts and code ──────────────────────────────────
 
-type NotebookBlock =
+export type NotebookBlock =
 	| { readonly kind: 'heading'; readonly level: number; readonly text: string }
 	| { readonly kind: 'text'; readonly text: string }
 	| { readonly kind: 'code'; readonly code: string; readonly title?: string; readonly markdown?: string };
 
-function cellSource(cell: IJupyterCell): string {
+export function cellSource(cell: IJupyterCell): string {
 	return (Array.isArray(cell.source) ? cell.source.join('') : typeof cell.source === 'string' ? cell.source : '').replace(/\r\n/g, '\n');
 }
 
 /** A Markdown cell as its headings and the texts between them; a `#` inside a fenced block of code is not a heading. */
-function markdownBlocks(source: string): NotebookBlock[] {
+export function markdownBlocks(source: string): NotebookBlock[] {
 	const blocks: NotebookBlock[] = [];
 	let text: string[] = [];
 	let fenced = false;
@@ -92,9 +99,9 @@ function markdownBlocks(source: string): NotebookBlock[] {
 
 /**
  * A code cell: its code, its title from Colab's `#@title`, and the text of its `#@markdown` lines, the text of its step;
- * the lines of IPython's magics (`%`) and shell (`!`) are left out, and counted in `dropped`.
+ * the lines of IPython's magics (`%`) and shell commands (`!ls`, `!pip install`) are left out, and counted in `dropped`.
  */
-function codeBlocks(source: string, dropped: { count: number }): NotebookBlock[] {
+export function codeBlocks(source: string, dropped: { count: number }): NotebookBlock[] {
 	let title: string | undefined;
 	const markdown: string[] = [];
 	const code: string[] = [];
@@ -105,7 +112,8 @@ function codeBlocks(source: string, dropped: { count: number }): NotebookBlock[]
 			title = titled.groups.title.replace(/^["']|["']$/g, '').trim() || undefined;
 		} else if (marked?.groups) {
 			markdown.push(marked.groups.text);
-		} else if (/^\s*[%!]/.test(line)) {
+		} else if (/^\s*%/.test(line) || /^\s*!\s*[A-Za-z][\w.-]*(?:\s|$)/.test(line)) {
+			// A magic, or a shell command (`!pip install`); a line of Julia may start with `!`, as `!isempty(x) && ...`
 			dropped.count++;
 		} else {
 			code.push(line);
@@ -120,7 +128,7 @@ function codeBlocks(source: string, dropped: { count: number }): NotebookBlock[]
  * Markdown as the plain text of a panel: paragraphs between blank lines, each item of a list a paragraph of its own;
  * names in backticks kept, which the panel shows in yellow; images and HTML tags left out, a link's text kept.
  */
-function plainText(markdown: string): string {
+export function plainText(markdown: string): string {
 	return markdown
 		.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
 		.replace(/\[(?<text>[^\]]+)\]\([^)]*\)/g, '$<text>')
@@ -156,7 +164,7 @@ function newStep(title: string, made = false): IGatheredStep {
 }
 
 /** A heading that names the references of the notebook, which become those of the panel rather than a step. */
-const REFERENCES_HEADING = /^(references|bibliography|works cited|literature)$/i;
+export const REFERENCES_HEADING = /^(references|bibliography|works cited|literature)$/i;
 
 /** The first comment of code, as `# Load the data`, which names a step that has no heading. */
 function firstComment(code: string): string | undefined {
@@ -167,7 +175,7 @@ function firstComment(code: string): string | undefined {
 // ── Inputs ──────────────────────────────────────────────────────────────────────────────────
 
 /** An input of a step, as the panel's TOML writes it. */
-interface IPanelInput {
+export interface IPanelInput {
 	readonly id: string;
 	readonly label: string;
 	readonly kind?: 'select' | 'radio' | 'checkbox' | 'slider' | 'number' | 'textarea' | 'multiple' | 'date' | 'time' | 'color';
@@ -280,7 +288,7 @@ function inputLabel(name: string): string {
 }
 
 /** The ids of the inputs of the panel, each unique; `model` is the panel's own placeholder, so no input has it. */
-class InputIds {
+export class InputIds {
 	private readonly used = new Set<string>(['model']);
 
 	take(name: string): string {
@@ -523,19 +531,60 @@ function paramInput(indent: string, name: string, value: string, spec: string, i
 // ── Packages ────────────────────────────────────────────────────────────────────────────────
 
 /** Julia's standard libraries, which come with Julia: never installed by a panel. */
-const JULIA_STANDARD_LIBRARIES = new Set(['Artifacts', 'Base', 'Base64', 'CRC32c', 'Core', 'Dates', 'DelimitedFiles', 'Distributed', 'Downloads', 'FileWatching', 'Future', 'InteractiveUtils', 'LazyArtifacts', 'LibCURL', 'LibGit2', 'Libdl', 'LinearAlgebra', 'Logging', 'Main', 'Markdown', 'Mmap', 'NetworkOptions', 'Pkg', 'Printf', 'Profile', 'REPL', 'Random', 'SHA', 'Serialization', 'SharedArrays', 'Sockets', 'SparseArrays', 'Statistics', 'StyledStrings', 'SuiteSparse', 'TOML', 'Tar', 'Test', 'UUIDs', 'Unicode']);
+const JULIA_STANDARD_LIBRARIES = new Set(['ArgTools', 'Artifacts', 'Base', 'Base64', 'CRC32c', 'Core', 'Dates', 'DelimitedFiles', 'Distributed', 'Downloads', 'FileWatching', 'Future', 'InteractiveUtils', 'JuliaSyntaxHighlighting', 'LazyArtifacts', 'LibCURL', 'LibGit2', 'Libdl', 'LinearAlgebra', 'Logging', 'Main', 'Markdown', 'Mmap', 'NetworkOptions', 'Pkg', 'Printf', 'Profile', 'REPL', 'Random', 'SHA', 'Serialization', 'SharedArrays', 'Sockets', 'SparseArrays', 'Statistics', 'StyledStrings', 'SuiteSparse', 'TOML', 'Tar', 'Test', 'UUIDs', 'Unicode']);
+
+/** The modules of Julia that are no packages: Powered by leaves them out. */
+const JULIA_MODULES = new Set(['Base', 'Core', 'Main']);
+
+/** The standard libraries Julia keeps in its own repository, in its folder stdlib. */
+const STANDARD_LIBRARIES_IN_JULIA = new Set(['Artifacts', 'Base64', 'CRC32c', 'Dates', 'FileWatching', 'Future', 'InteractiveUtils', 'LibGit2', 'Libdl', 'Logging', 'Markdown', 'Mmap', 'Printf', 'Profile', 'REPL', 'Random', 'Serialization', 'SharedArrays', 'Sockets', 'TOML', 'Test', 'UUIDs', 'Unicode']);
+
+/** The standard libraries Julia takes from repositories of their own, as its files stdlib/*.version name them. */
+const STANDARD_LIBRARY_REPOSITORIES: ReadonlyMap<string, string> = new Map([
+	['ArgTools', 'https://github.com/JuliaIO/ArgTools.jl'],
+	['DelimitedFiles', 'https://github.com/JuliaData/DelimitedFiles.jl'],
+	['Distributed', 'https://github.com/JuliaLang/Distributed.jl'],
+	['Downloads', 'https://github.com/JuliaLang/Downloads.jl'],
+	['JuliaSyntaxHighlighting', 'https://github.com/JuliaLang/JuliaSyntaxHighlighting.jl'],
+	['LazyArtifacts', 'https://github.com/JuliaPackaging/LazyArtifacts.jl'],
+	['LibCURL', 'https://github.com/JuliaWeb/LibCURL.jl'],
+	['LinearAlgebra', 'https://github.com/JuliaLang/LinearAlgebra.jl'],
+	['NetworkOptions', 'https://github.com/JuliaLang/NetworkOptions.jl'],
+	['Pkg', 'https://github.com/JuliaLang/Pkg.jl'],
+	['SHA', 'https://github.com/JuliaCrypto/SHA.jl'],
+	['SparseArrays', 'https://github.com/JuliaSparse/SparseArrays.jl'],
+	['Statistics', 'https://github.com/JuliaStats/Statistics.jl'],
+	['StyledStrings', 'https://github.com/JuliaLang/StyledStrings.jl'],
+	['SuiteSparse', 'https://github.com/JuliaSparse/SuiteSparse.jl'],
+	['Tar', 'https://github.com/JuliaIO/Tar.jl'],
+]);
+
+/** The link of a standard library, for Powered by. */
+function standardLibraryLink(name: string): string | undefined {
+	return STANDARD_LIBRARY_REPOSITORIES.get(name) ?? (STANDARD_LIBRARIES_IN_JULIA.has(name) ? `https://github.com/JuliaLang/julia/tree/master/stdlib/${name}` : undefined);
+}
 
 /** Packages whose widgets the panel's inputs replace: they leave the `using` lines. */
 const WIDGET_PACKAGES = new Set(['PlutoUI']);
 
-/** The packages the code loads or installs: by name, with the link of those Pollis.packages installs from GitHub. */
-class Packages {
+/**
+ * The packages the code loads or installs: by name, with the link of those Pollis.packages installs from GitHub; and
+ * the standard libraries it loads, which need no installing but which Powered by names.
+ */
+export class Packages {
 	readonly names: string[] = [];
 	readonly links = new Map<string, string>();
+	readonly standard: string[] = [];
 
 	add(name: string, link?: string): void {
 		const bare = name.replace(/\.jl$/, '');
-		if (!/^[A-Za-z]\w*$/.test(bare) || JULIA_STANDARD_LIBRARIES.has(bare) || WIDGET_PACKAGES.has(bare) || bare === 'Pollis') {
+		if (!/^[A-Za-z]\w*$/.test(bare) || WIDGET_PACKAGES.has(bare) || bare === 'Pollis') {
+			return;
+		}
+		if (JULIA_STANDARD_LIBRARIES.has(bare)) {
+			if (!JULIA_MODULES.has(bare) && !this.standard.includes(bare)) {
+				this.standard.push(bare);
+			}
 			return;
 		}
 		if (!this.names.includes(bare)) {
@@ -544,6 +593,22 @@ class Packages {
 		if (link && /^https:\/\//.test(link)) {
 			this.links.set(bare, link);
 		}
+	}
+
+	/**
+	 * The packages of Powered by, each with its link: one Pollis.packages installs from, one the General registry gives
+	 * (`registry`), or a standard library's; those with none are left out.
+	 */
+	powered(registry?: ReadonlyMap<string, string>): { readonly name: string; readonly github: string }[] {
+		return [...this.names, ...this.standard].flatMap(name => {
+			const github = this.links.get(name) ?? registry?.get(name) ?? standardLibraryLink(name);
+			return github ? [{ name, github }] : [];
+		});
+	}
+
+	/** The packages with no link yet, for the General registry to give (`registry`, those it gave already). */
+	unlinked(registry?: ReadonlyMap<string, string>): string[] {
+		return this.names.filter(name => !this.links.has(name) && !registry?.has(name));
 	}
 }
 
@@ -607,7 +672,7 @@ function installLine(line: string, packages: Packages): boolean {
  * added to `inputs`, the variables of widgets left as code to `unbound`, and those of buttons and clocks, given their
  * first value, to `triggers`.
  */
-function panelCode(code: string, ids: InputIds, packages: Packages, labels: ReadonlyMap<string, string>, inputs: IPanelInput[], unbound: string[], triggers: string[]): string {
+export function panelCode(code: string, ids: InputIds, packages: Packages, labels: ReadonlyMap<string, string>, inputs: IPanelInput[], unbound: string[], triggers: string[]): string {
 	const lines: string[] = [];
 	for (const line of code.split('\n')) {
 		if (installLine(line, packages)) {
@@ -659,7 +724,7 @@ function panelCode(code: string, ids: InputIds, packages: Packages, labels: Read
 
 // ── References ──────────────────────────────────────────────────────────────────────────────
 
-interface IPanelReference {
+export interface IPanelReference {
 	readonly authors: string;
 	readonly year: number;
 	readonly title: string;
@@ -672,7 +737,7 @@ interface IPanelReference {
  * A work of the notebook's references, an item of its list: as Open as Notebook writes it (`Authors (Year). Title.
  * *Journal*. link`), or else its year, its DOI or link, and the rest as its title. Without a year it is left out.
  */
-function reference(item: string): IPanelReference | undefined {
+export function reference(item: string): IPanelReference | undefined {
 	const text = item.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').trim();
 	const link = /https?:\/\/\S+/.exec(text)?.[0].replace(/[.,;]$/, '');
 	const doi = /\b10\.\d{4,9}\/[^\s"<>]+/.exec(text)?.[0].replace(/[.,;]$/, '');
@@ -743,7 +808,7 @@ function stepToml(step: IPanelStep, table: string): string[] {
 }
 
 /** The id of a panel from its title: its letters and digits, in lower case, as the panels of Pollis have them. */
-function panelId(title: string): string {
+export function panelId(title: string): string {
 	const id = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 40);
 	return /^[a-z]/.test(id) ? id : `notebook${id}`;
 }
@@ -755,9 +820,9 @@ function panelId(title: string): string {
  * but its title, its headings of the title's level are steps, or else each code cell, titled by Colab's `#@title` or its
  * first comment. A heading References ends the steps: the works listed under it are the panel's references. A Pluto
  * notebook, read by plutoNotebook.ts, gives `from` the packages of its environment, the labels of its widgets and what
- * was left out of it.
+ * was left out of it; `from.registry` gives the links of the packages that the General registry has.
  */
-export function notebookToPanel(notebook: IJupyterNotebook, fileName: string, from: { readonly packages?: readonly string[]; readonly labels?: ReadonlyMap<string, string>; readonly notes?: readonly string[] } = {}): INotebookPanel {
+export function notebookToPanel(notebook: IJupyterNotebook, fileName: string, from: { readonly packages?: readonly string[]; readonly labels?: ReadonlyMap<string, string>; readonly notes?: readonly string[]; readonly registry?: ReadonlyMap<string, string> } = {}): INotebookPanel {
 	const notes: string[] = [...from.notes ?? []];
 	const dropped = { count: 0 };
 	const blocks = (notebook.cells ?? []).flatMap((cell): NotebookBlock[] =>
@@ -910,7 +975,7 @@ export function notebookToPanel(notebook: IJupyterNotebook, fileName: string, fr
 
 	const id = panelId(title);
 	const intro = introTexts.join('\n\n').trim();
-	const powered = packages.names.filter(name => packages.links.has(name));
+	const powered = packages.powered(from.registry);
 	const toml = [
 		`# The panel of the notebook ${fileName}, made by Import a Notebook as a Panel.`,
 		...notes.map(note => `# ${note}`),
@@ -921,7 +986,7 @@ export function notebookToPanel(notebook: IJupyterNotebook, fileName: string, fr
 		'style = "timeArrow"',
 		...(intro ? tomlString('intro', intro) : []),
 		...(packages.names.length ? ['', '[requires]', `packages = [${packages.names.map(name => `"${name}"`).join(', ')}]`] : []),
-		...powered.flatMap(name => ['', '[[packages]]', ...tomlString('name', name), ...tomlString('github', packages.links.get(name)!)]),
+		...powered.flatMap(pkg => ['', '[[packages]]', ...tomlString('name', pkg.name), ...tomlString('github', pkg.github)]),
 		...panelSteps.flatMap(panelStep => stepToml(panelStep, 'steps')),
 		...references.flatMap(work => [
 			'',
@@ -936,5 +1001,5 @@ export function notebookToPanel(notebook: IJupyterNotebook, fileName: string, fr
 		]),
 		'',
 	].join('\n');
-	return { id, title, toml, notes };
+	return { id, title, toml, notes, unlinked: packages.unlinked(from.registry) };
 }

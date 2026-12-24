@@ -25,7 +25,7 @@ import { MODEL_ROUTING_COMMAND_ID } from './modelRouting.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { MODELSINSTALLED_METADATA } from '../../model/browser/webviews/modelsInstalled.data.js';
-import { buildWebviewHtml, nextStepIcon, spinnerCss, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, nextStepIcon, spinnerCss, spinnerSvg, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { sortHeadingsCss, sortHeadingsScript, sortHint } from '../../model/browser/webviews/webviewPager.js';
 import { ASK_EMBEDDING_MODEL, ASK_LOCAL_PREFIX, embeddingPrefixes, MODELS_INSTALLED_COMMAND_ID } from '../common/askPollis.js';
 import { askModels, chooseAskModel } from './askPollisPage.js';
@@ -391,7 +391,7 @@ function pageHtml(): string {
 				title: text.setModels,
 				bodyHtml: `
 		<div class="modelsPage">
-			<div class="setModels">
+			${settingsBoxHtml(`<div class="setModels">
 				<label for="answering">${text.answering}</label>
 				<select id="answering"></select>
 				<div class="about small">${text.answeringHint}</div>
@@ -401,7 +401,7 @@ function pageHtml(): string {
 				<label for="reranker">${text.reranker}</label>
 				<select id="reranker"></select>
 				<div class="about small"><span>${text.rerankerHint}</span> <span id="noRerankers">${text.noRerankers}</span></div>
-			</div>
+			</div>`)}
 		</div>
 `,
 			},

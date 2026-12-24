@@ -18,8 +18,9 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { scoreModels } from '../../compose/common/scoreModels.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueDetailLine, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueDetailLine, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
 import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcription.data.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
@@ -130,7 +131,13 @@ async function openScoreModelsPage(accessor: ServicesAccessor): Promise<void> {
 		disposables.dispose();
 	}));
 
-	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return webviewInput.webview.postMessage(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'scoreModels', title, TRANSCRIPTION_METADATA.transcription, () => pageOptions(title, storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: CatalogueMessage }) => {
 		const message = e.message;
 		try {
@@ -148,10 +155,10 @@ async function openScoreModelsPage(accessor: ServicesAccessor): Promise<void> {
 }
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(title: string, rows: number): string {
+function pageOptions(title: string, rows: number): ICataloguePage {
 	const intro = localize('scoreModels.intro', "The published models of music recognition whose weights can be downloaded, each reading the image of a score and writing its notes in an encoding: of printed scores, engraved by computer or scanned, and of handwritten ones. A model's name opens the page its weights are downloaded from.");
 	const hint = localize('scoreModels.hint', "A model reads best the scores of the music, notation and hand it was trained on, and each writes its own encoding. Hathor Reads says which of them Hathor.jl reads in Julia.");
-	return buildCatalogueHtml({
+	return {
 		title,
 		omitPoweredBy: true,
 		introHtml: `${htmlEsc(intro)} ${htmlEsc(hint)}`,
@@ -182,7 +189,12 @@ function pageHtml(title: string, rows: number): string {
 			loading: localize('scoreModels.loading', "Reading the models..."),
 			unreadable: localize('scoreModels.unreadable', "The models could not be read: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(title: string, rows: number): string {
+	return buildCatalogueHtml(pageOptions(title, rows));
 }
 
 registerAction2(class extends Action2 {

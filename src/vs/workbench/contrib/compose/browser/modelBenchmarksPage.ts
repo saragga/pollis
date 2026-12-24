@@ -29,7 +29,7 @@ import { createApiKeyWiring } from '../../model/browser/handlers/model.handler.j
 import { CREDENTIALS } from '../../model/browser/common/credentials.js';
 import { FEWEST_ROWS, rowsChoiceScript, sortHeadingsScript, storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { MODELBENCHMARKS_METADATA } from '../../model/browser/webviews/modelBenchmarks.data.js';
-import { buildWebviewHtml, spinnerSvg } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, spinnerSvg, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { IBenchmarkAnswer, IBenchmarkModel, IBenchmarkRun, IBenchmarkSettings } from '../common/askPollis.js';
 import { askAnswerScript } from './askPollisWebview.js';
 import { ICompareProgress } from './compareModelsRun.js';
@@ -650,6 +650,7 @@ function pageHtml(rows: number, entries: readonly IBenchmarkEntry[]): string {
 		tr.benchmark.chosen td.name { font-weight: 600; }
 		td.name { white-space: nowrap; }
 		.sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; margin-top: 12px; }
+		.settings-body > .sizes:first-child { margin-top: 0; }
 		input.seed { width: 96px; }
 		#strataTable { width: auto; min-width: 420px; margin-top: 12px; }
 		#strataTable tr.left-out td { color: var(--vscode-disabledForeground); }
@@ -687,7 +688,7 @@ function pageHtml(rows: number, entries: readonly IBenchmarkEntry[]): string {
 	<p class="hint" id="sampleIntro"></p>
 	<p class="hint" id="sampleNeeds" hidden>${text.sampleNeeds}</p>
 	<div id="sampleForm" hidden>
-		<div class="sizes">
+		${settingsBoxHtml(`<div class="sizes">
 			<label class="field"><span class="small">${text.size}</span><input type="number" class="count" id="sampleSize" min="1"></label>
 			<label class="field" id="allocationField"><span class="small">${text.allocation}</span><select id="allocation">
 				<option value="equal">${text.equal}</option>
@@ -696,6 +697,7 @@ function pageHtml(rows: number, entries: readonly IBenchmarkEntry[]): string {
 			<label class="field"><span class="small">${text.seed}</span><input type="number" class="count seed" id="seed" min="0"></label>
 			<button class="link" id="newSeed">${text.newSeed}</button>
 		</div>
+		`)}
 		<table id="strataTable">
 			<thead><tr><th class="check"><input type="checkbox" class="all" id="allStrata" title="${text.tickAllStrata}"></th><th id="stratumHead">${text.stratum}</th><th class="number">${text.population}</th><th class="number">${text.inSample}</th></tr></thead>
 			<tbody id="strataBody"></tbody>
@@ -710,7 +712,7 @@ function pageHtml(rows: number, entries: readonly IBenchmarkEntry[]): string {
 				headHtml: '<span class="small" id="chosenCount"></span>',
 				bodyHtml: `
 	<div class="models">${compareLocalCard(text)}</div>
-	<div class="settings">
+	${settingsBoxHtml(`<div class="settings">
 		<label class="field"><span class="small">${text.examples}</span><select id="shots">
 			<option value="0">${text.examplesNone}</option><option value="1">1</option><option value="3">3</option><option value="5">5</option>
 		</select></label>
@@ -724,6 +726,7 @@ function pageHtml(rows: number, entries: readonly IBenchmarkEntry[]): string {
 			<option value="${ANSWER_ONLY_TOKENS}" hidden>${ANSWER_ONLY_TOKENS}</option><option value="256">256</option><option value="512">512</option><option value="1024">1024</option><option value="2048">2048</option><option value="4096">4096</option>
 		</select></label>
 	</div>
+	`)}
 	<p class="small">${text.settingsHint} ${text.answerOnlyTokens}</p>
 `,
 			},

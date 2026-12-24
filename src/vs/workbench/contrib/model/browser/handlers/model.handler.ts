@@ -12,13 +12,14 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IQuickInputService, IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IModelPackage, IModelPaper, IModelNotebook, IModelWiki, IModelVideo, IModelReference } from '../common/model.types.js';
 import { URI } from '../../../../../base/common/uri.js';
+import { Schemas } from '../../../../../base/common/network.js';
 import { basename, joinPath } from '../../../../../base/common/resources.js';
 import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { disposableTimeout, IntervalTimer } from '../../../../../base/common/async.js';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { Event } from '../../../../../base/common/event.js';
-import { CellEditType, CellKind } from '../../../notebook/common/notebookCommon.js';
+import { CellEditType, CellKind, NotebookCellMetadata, NotebookDocumentMetadata } from '../../../notebook/common/notebookCommon.js';
 import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
 import { INotebookKernelService, INotebookTextModelLike } from '../../../notebook/common/notebookKernelService.js';
@@ -32,7 +33,7 @@ import { IWorkspaceContextService } from '../../../../../platform/workspace/comm
 import { IReference, NoPollisCabinetError, ReferenceLibrary, referenceBibTeX, referenceOfBibTeX, referencePaper, referencesFolderOf } from '../common/referenceLibrary.js';
 import { normaliseBibText, parseBibTeX } from '../common/referenceImport.js';
 import { DUCKDB_TERMINALS_COMMAND_ID, RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, runnableSql } from '../../../databases/common/duckdbSql.js';
-import { INotebookCellText } from './timeArrowNotebook.js';
+import { INotebookCellLabel, INotebookCellText, notebookCellHash } from './timeArrowNotebook.js';
 
 /** Opens `code` as the one code cell of a new Jupyter notebook, with the Julia kernel selected. */
 export async function openInJuliaNotebook(code: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
@@ -40,8 +41,8 @@ export async function openInJuliaNotebook(code: string, notebookEditorModelResol
 }
 
 /** Opens `cells`, Markdown and Julia code, as a new Jupyter notebook, with the Julia kernel selected. */
-export async function openCellsInJuliaNotebook(cells: readonly INotebookCellText[], notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService): Promise<void> {
-	const notebook = await openCellsInNotebook(cells, 'julia', notebookEditorModelResolverService, editorService);
+export async function openCellsInJuliaNotebook(cells: readonly INotebookCellText[], notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, notebookKernelService: INotebookKernelService, pollis?: NotebookDocumentMetadata): Promise<void> {
+	const notebook = await openCellsInNotebook(cells, 'julia', notebookEditorModelResolverService, editorService, pollis);
 	autoSelectJuliaKernel(notebook, notebookKernelService);
 }
 
@@ -57,8 +58,20 @@ export async function openCellsInSqlNotebook(cells: readonly INotebookCellText[]
 	}
 }
 
-/** Opens `cells`, Markdown and code in `language`, as a new Jupyter notebook in the editor. */
-async function openCellsInNotebook(cells: readonly INotebookCellText[], language: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService): Promise<INotebookTextModelLike> {
+/** The Jupyter metadata of a cell: how its slideshows show it, and its label, the part of the panel it is. */
+function cellMetadata(cell: INotebookCellText): NotebookCellMetadata {
+	const metadata = {
+		...(cell.slide ? { slideshow: { slide_type: cell.slide } } : {}),
+		...(cell.part ? { pollis: { part: cell.part, hash: notebookCellHash(cell.source), ...(cell.tab ? { tab: cell.tab } : {}) } satisfies INotebookCellLabel } : {}),
+	};
+	return Object.keys(metadata).length ? { metadata } : {};
+}
+
+/**
+ * Opens `cells`, Markdown and code in `language`, as a new Jupyter notebook in the editor, with `pollis` in its Jupyter
+ * metadata when given: what Open as Panel needs to make the panel again.
+ */
+async function openCellsInNotebook(cells: readonly INotebookCellText[], language: string, notebookEditorModelResolverService: INotebookEditorModelResolverService, editorService: IEditorService, pollis?: NotebookDocumentMetadata): Promise<INotebookTextModelLike> {
 	const ref = await notebookEditorModelResolverService.resolve({ untitledResource: undefined }, 'jupyter-notebook');
 	const notebook = ref.object.notebook;
 	notebook.applyEdits([{
@@ -71,10 +84,14 @@ async function openCellsInNotebook(cells: readonly INotebookCellText[], language
 			language: cell.kind === 'code' ? language : 'markdown',
 			mime: undefined,
 			outputs: [],
-			// Jupyter's cell metadata, as the notebook's file keeps it: how its slideshows show the cell
-			metadata: cell.slide ? { metadata: { slideshow: { slide_type: cell.slide } } } : {},
+			// Jupyter's cell metadata, as the notebook's file keeps it
+			metadata: cellMetadata(cell),
 		})),
-	}], true, undefined, () => undefined, undefined, false);
+	}, ...(pollis ? [{
+		// Jupyter's metadata of the notebook, as the notebook's file keeps it, under `metadata`
+		editType: CellEditType.DocumentMetadata as const,
+		metadata: { ...notebook.metadata, metadata: { ...(notebook.metadata.metadata ?? {}), pollis } },
+	}] : [])], true, undefined, () => undefined, undefined, false);
 	Event.once(notebook.onWillDispose)(() => ref.dispose());
 	await editorService.openEditor({ resource: notebook.uri, options: { override: 'jupyter-notebook' } });
 	return notebook;
@@ -730,7 +747,7 @@ async function followReplSession(commandService: ICommandService): Promise<void>
 export interface IStepsRunMessage {
 	readonly code: string;
 	readonly target: string;
-	/** The code of each step before this one, and of an action's own step, with the number of the step: 3, or 2.1 of a sub-step. */
+	/** The code of each step before this one, and of an action's own step, with the number of the step (3, or 2.1 of a sub-step), or the title of a Wild panel's section or card. */
 	readonly before: readonly { readonly step: number | string; readonly code: string }[];
 	/** Whether `code` is a step's own code, which the later steps need, rather than an action or a Next Step. */
 	readonly stepCode?: boolean;
@@ -778,7 +795,9 @@ export async function withStepsFirst(msg: IStepsRunMessage, panelId: string, web
 	webview.postMessage({ command: 'stepsFirst', target: msg.target, box: msg.box, from, to });
 	const setup = steps.map(before => before.code).join('\n\n');
 	if (!repl) { return withoutRepeatedImports(`${setup}\n\n${msg.code}`); }
-	const name = from === to ? `Step ${from}` : `Steps ${from} to ${to}`;
+	// A step is named by its number (3, 2.1), or, on a Wild panel, by the title of its section or card
+	const numbered = /^\d/.test(String(from));
+	const name = numbered ? (from === to ? `Step ${from}` : `Steps ${from} to ${to}`) : (from === to ? String(from) : `${from} to ${to}`);
 	// Each step a piece of its own, so that the REPL says which one stopped with an error (Pollis.RunError)
 	const call = `Pollis.run_first([${steps.map(before => juliaRawString(before.code)).join(', ')}], ${juliaRawString(msg.code)}; first = ${juliaRawString(name)}, then = ${juliaRawString(msg.name)})`;
 	const code = runFile ? await runFirstFromFile(call, runFile) ?? call : call;
@@ -1620,7 +1639,13 @@ async function openWikiItem(
 	commandService?: ICommandService,
 ): Promise<void> {
 	if (!item.bundled) {
-		await openerService.open(URI.parse(item.url));
+		const url = URI.parse(item.url);
+		// A wiki beside a panel saved as a folder (Save Panel As): its Markdown shown as the bundled wikis are
+		if (commandService && url.scheme === Schemas.file && /\.md$/i.test(url.path)) {
+			await commandService.executeCommand('markdown.showPreview', url);
+			return;
+		}
+		await openerService.open(url);
 		return;
 	}
 	// Through the overlay, so a customised copy (and the wikis it links to) are shown when they exist.

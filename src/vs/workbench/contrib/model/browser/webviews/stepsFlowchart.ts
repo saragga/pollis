@@ -387,7 +387,7 @@ export const stepsFlowchartJs = `
 		document.querySelectorAll('.steps-flow .flow-box:not(.flow-choosable), .steps-flow .flow-link, .steps-flow .flow-sub').forEach(function(box) {
 			function openPane(section) {
 				if (typeof setStepState === 'function') {
-					if (section.classList.contains('collapsed') || section.classList.contains('codes-only')) { setStepState(section, 'open'); }
+					if (section.classList.contains('collapsed')) { setStepState(section, 'open'); }
 				} else {
 					section.classList.remove('collapsed');
 				}

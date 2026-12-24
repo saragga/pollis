@@ -7,6 +7,7 @@
 // with its number, title and text, followed by a cell of its code as its box shows it, with the inputs chosen and the
 // user's own version where there is one; the panel's title and introduction first, its references last.
 
+import { stringHash } from '../../../../../base/common/hash.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { localize } from '../../../../../nls.js';
 import { IModelInput, IModelStep, IScaffoldPanelData } from '../common/model.types.js';
@@ -19,11 +20,33 @@ import { substepNumbers } from '../webviews/stepsFlowchart.js';
  */
 type JupyterSlideType = 'slide' | 'subslide' | '-' | 'skip';
 
-/** A cell of the notebook, and how a slideshow of the notebook shows it, when it says. */
+/**
+ * A cell of the notebook, how a slideshow of the notebook shows it, when it says, and the part of the panel it is
+ * (`part`), as Open as Panel reads it: `KeyPoints`, `DecisionTable`, `ExampleCode.<tab>`, `NextSteps.<group>.<step>`...
+ */
 export interface INotebookCellText {
 	readonly kind: 'markdown' | 'code';
 	readonly source: string;
 	readonly slide?: JupyterSlideType;
+	readonly part?: string;
+	/** The tab under which the cell is, in a notebook of every tab of a Classical panel (Whole Panel). */
+	readonly tab?: string;
+}
+
+/**
+ * The label of a cell of a notebook made by Open as Notebook, in its Jupyter metadata under `pollis`: the part of the
+ * panel it is, the hash of its text as written, by which Open as Panel knows whether the user has changed it, and, in a
+ * notebook of every tab (Whole Panel), the tab under which it is.
+ */
+export interface INotebookCellLabel {
+	readonly part: string;
+	readonly hash: number;
+	readonly tab?: string;
+}
+
+/** The hash of a cell's text, as its label keeps it. */
+export function notebookCellHash(source: string): number {
+	return stringHash(source, 0);
 }
 
 /** A step or sub-step the page shows: the id of its pane, and its code as its box shows it, or null when it has none. */
@@ -118,6 +141,76 @@ function formField(input: IModelInput, form: 'raw' | 'string' | 'boolean'): stri
 	}
 }
 
+/** The comment that withFormFields writes above the line of an input's form field: its label and tooltip, at `indent`; none without a tooltip. */
+function tooltipLine(input: IModelInput, indent: string): string | undefined {
+	const tooltip = input.tooltip?.replace(/\s+/g, ' ').trim();
+	return tooltip ? `${indent}# ${input.label ? `${input.label}: ` : ''}${tooltip}` : undefined;
+}
+
+/**
+ * A line of TOML code that gives a variable an input's value, as withFormFields finds it: the input, the variable and
+ * its indent, the quotes around the value, and whether it is the line of a ticked box.
+ */
+interface IInputLine {
+	readonly id: string;
+	readonly name: string;
+	readonly indent: string;
+	readonly open: string;
+	readonly close: string;
+	readonly ticked: boolean;
+}
+
+/** Whether a line of TOML code gives a variable an input's value and nothing else, after its guards: `n = {{n}}`, `name = "{{name}}"`, or the line of a ticked box, `{{?ok=yes}}ok = true`. */
+function inputLine(line: string): IInputLine | undefined {
+	const unguarded = line.replace(/^(?:\{\{\?[\w-]+!?=[^}]*\}\} ?)+/, '');
+	const assigned = /^(?<indent>\s*)(?<name>[A-Za-z_]\w*) = (?<open>"?)\{\{(?<id>[\w-]+)\}\}(?<close>"?)\s*$/.exec(unguarded);
+	if (assigned?.groups) {
+		const { indent, name, open, close, id } = assigned.groups;
+		return { id, name, indent, open, close, ticked: false };
+	}
+	const ticked = /^\{\{\?(?<id>[\w-]+)=yes\}\}(?<indent>\s*)(?<name>[A-Za-z_]\w*) = true\s*$/.exec(line);
+	return ticked?.groups ? { id: ticked.groups.id, name: ticked.groups.name, indent: ticked.groups.indent, open: '', close: '', ticked: true } : undefined;
+}
+
+/**
+ * The code of a cell that withFormFields wrote, as the user has changed it, made TOML code again: each line with an
+ * input's form field (`#@param`) that `template` has as a line giving its variable the input's value becomes that
+ * line again (both lines of a tick box), the comment of its tooltip above it left out; a form field `template`
+ * has no line for loses its `#@param`. Lines of `template` the cell did not show, for other choices of the inputs,
+ * are not in it.
+ */
+export function withoutFormFields(template: string, code: string, inputs: ReadonlyMap<string, IModelInput>): string {
+	const templateLines = template.split('\n');
+	const out: string[] = [];
+	for (const line of code.split('\n')) {
+		const field = /^(?<body>.*?) #@param\b.*$/.exec(line)?.groups?.body;
+		if (field === undefined) {
+			out.push(line);
+			continue;
+		}
+		const name = /^\s*(?<name>[A-Za-z_]\w*) = /.exec(field)?.groups?.name;
+		const index = name ? templateLines.findIndex(candidate => inputLine(candidate)?.name === name && inputs.has(inputLine(candidate)!.id)) : -1;
+		if (index < 0) {
+			out.push(field.trimEnd());
+			continue;
+		}
+		const found = inputLine(templateLines[index])!;
+		const input = inputs.get(found.id)!;
+		if (out.length && out[out.length - 1] === tooltipLine(input, /^\s*/.exec(field)?.[0] ?? '')) {
+			out.pop();
+		}
+		out.push(templateLines[index]);
+		if (found.ticked) {
+			// The other line of the tick box, which gives the variable false
+			const other = templateLines.find(candidate => new RegExp(`^\\{\\{\\?${found.id}=no\\}\\}\\s*${found.name} = false\\s*$`).test(candidate));
+			if (other !== undefined) {
+				out.push(other);
+			}
+		}
+	}
+	return out.join('\n');
+}
+
 /**
  * The code of a step with the inputs' Colab form fields: each line of its TOML code that gives a variable an input's
  * value and nothing else (`n = {{n}}`, `name = "{{name}}"`, or the two lines of a tick box, `{{?ok=yes}}ok = true` and
@@ -135,25 +228,21 @@ export function withFormFields(template: string, code: string, inputs: ReadonlyM
 		if (index >= 0 && field) {
 			lines[index] = `${expected} #@param ${field}`;
 			marked.add(index);
-			const tooltip = input.tooltip?.replace(/\s+/g, ' ').trim();
+			const tooltip = tooltipLine(input, /^\s*/.exec(expected)?.[0] ?? '');
 			if (tooltip) {
-				const indent = /^\s*/.exec(expected)?.[0] ?? '';
-				tooltips.set(index, `${indent}# ${input.label ? `${input.label}: ` : ''}${tooltip}`);
+				tooltips.set(index, tooltip);
 			}
 		}
 	};
 	for (const line of template.split('\n')) {
 		// A line shown only while its guards hold (`{{?dist=MvNormal}}mu = {{mu}}`) reads its input as any other
-		const unguarded = line.replace(/^(?:\{\{\?[\w-]+!?=[^}]*\}\} ?)+/, '');
-		const assigned = /^(?<indent>\s*)(?<name>[A-Za-z_]\w*) = (?<open>"?)\{\{(?<id>[\w-]+)\}\}(?<close>"?)\s*$/.exec(unguarded);
-		const ticked = /^\{\{\?(?<id>[\w-]+)=yes\}\}(?<indent>\s*)(?<name>[A-Za-z_]\w*) = true\s*$/.exec(line);
-		const found = assigned?.groups ?? ticked?.groups;
+		const found = inputLine(line);
 		const input = found && inputs.get(found.id);
 		const value = found && values.get(found.id);
 		if (!found || !input || value === undefined || value.includes('\n')) {
 			continue;
 		}
-		if (ticked) {
+		if (found.ticked) {
 			mark(`${found.indent}${found.name} = ${value === 'yes'}`, formField(input, 'boolean'), input);
 		} else if (found.open === found.close) {
 			const form = found.open ? 'string' : 'raw';

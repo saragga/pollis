@@ -20,8 +20,9 @@ import { IPathService } from '../../../services/path/common/pathService.js';
 import { ATR_BENCHMARKS_COMMAND_ID, ATR_TASKS, IAtrBenchmark, IAtrBenchmarkTables, IAtrLeaderboard, IAtrMetric } from '../../compose/common/atrBenchmarks.js';
 import { citedAuthors, IReference, ReferenceLibrary } from '../../model/browser/common/referenceLibrary.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueCell, ICatalogueDetailLine, ICatalogueOverviewRow, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueCell, ICatalogueDetailLine, ICatalogueOverviewRow, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
 import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcription.data.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
@@ -272,7 +273,13 @@ async function openAtrBenchmarksPage(accessor: ServicesAccessor): Promise<void> 
 	/** The works of PollisReferences, by their keys. */
 	const library = new ReferenceLibrary(fileService, userHome);
 
-	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return webviewInput.webview.postMessage(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'atrBenchmarks', title, TRANSCRIPTION_METADATA.transcription, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
 	const sendState = async () => {
 		const [tables, { references }] = await Promise.all([commandService.executeCommand<IAtrBenchmarkTables>(ATR_BENCHMARKS_COMMAND_ID), library.pollis()]);
 		if (!tables) {
@@ -307,9 +314,9 @@ async function openAtrBenchmarksPage(accessor: ServicesAccessor): Promise<void> 
 }
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(rows: number): string {
+function pageOptions(rows: number): ICataloguePage {
 	const intro = localize('atrBenchmarks.intro', "Benchmarks on which models of automatic text recognition are scored, for line detection, recognition, document parsing and map text, and their leaderboards. A name opens its source; Expand shows its data, leaderboards and papers.");
-	return buildCatalogueHtml({
+	return {
 		title: localize('atrBenchmarks.title', "Text Recognition Benchmarks"),
 		omitPoweredBy: true,
 		introHtml: htmlEsc(intro),
@@ -362,7 +369,12 @@ function pageHtml(rows: number): string {
 			loading: localize('atrBenchmarks.loading', "Reading the benchmarks..."),
 			unreadable: localize('atrBenchmarks.unreadable', "The benchmarks could not be read: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(rows: number): string {
+	return buildCatalogueHtml(pageOptions(rows));
 }
 
 registerAction2(class extends Action2 {

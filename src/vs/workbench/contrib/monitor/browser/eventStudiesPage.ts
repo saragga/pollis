@@ -26,7 +26,7 @@ import { IPathService } from '../../../services/path/common/pathService.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { EVENTSTUDIES_METADATA } from '../../model/browser/webviews/eventStudies.data.js';
-import { buildWebviewHtml, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { ADD_ALERT_COMMAND_ID } from './alertsPage.js';
 import { OPEN_LINK_COMMAND_ID } from './openLink.js';
 import { describeCondition, describeSubject, IAlertsService } from './alertsService.js';
@@ -1199,6 +1199,9 @@ function pageHtml(): string {
 		.eventStudiesPage .sectionHeader { display: flex; align-items: baseline; gap: 16px; margin: 24px 0 8px 0; }
 		.eventStudiesPage .sectionHeader h2 { flex: 1; }
 		.eventStudiesPage .pane { padding: 16px; border-radius: 4px; background: var(--vscode-welcomePage-tileBackground, var(--vscode-editorWidget-background)); }
+		/* The form under the bar of its settings, with Create under it, which stays when the settings are minimised */
+		.eventStudiesPage .settings-body { padding: 16px; }
+		.eventStudiesPage .createBar { margin: 0 0 8px 0; }
 		.eventStudiesPage .formGrid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 16px; align-items: baseline; }
 		.eventStudiesPage .hint { font-size: 12px; color: var(--vscode-descriptionForeground); margin-top: 4px; line-height: 1.4; }
 		.eventStudiesPage .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -1295,7 +1298,7 @@ function pageHtml(): string {
 		bodyHtml: `
 		<div class="eventStudiesPage">
 	<div class="sectionHeader"><h2>${text.newStudy}</h2></div>
-	<div class="pane">
+	${settingsBoxHtml(`
 		<div class="formGrid">
 			<label for="studyTitle">${text.studyTitle}</label>
 			<div><input type="text" id="studyTitle" spellcheck="false" autocomplete="off"></div>
@@ -1450,10 +1453,9 @@ function pageHtml(): string {
 				</select>
 				<div class="hint">${text.groupByHint}</div>
 			</div>
-			<span></span>
-			<div class="bar"><button class="action current" id="create" disabled>${text.create}</button></div>
 		</div>
-	</div>
+	`)}
+	<div class="bar createBar"><button class="action current" id="create" disabled>${text.create}</button></div>
 
 	<div class="sectionHeader"><h2>${text.yourStudies}</h2></div>
 	<div class="list" id="studies"></div>
@@ -2385,7 +2387,7 @@ function pageHtml(): string {
 			}
 		} else if (message.command === 'created') {
 			// The next study starts from the form's defaults, not the last study's choices
-			const form = createElement.closest('.formGrid');
+			const form = document.querySelector('.eventStudiesPage .formGrid');
 			form.querySelectorAll('input').forEach(input => {
 				input.checked = input.defaultChecked;
 				input.value = input.defaultValue;

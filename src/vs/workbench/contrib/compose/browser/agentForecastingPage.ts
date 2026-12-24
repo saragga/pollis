@@ -29,7 +29,7 @@ import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaff
 import { parseToml } from '../../model/browser/common/tomlPanelData.js';
 import { AGENTFORECASTING_METADATA } from '../../model/browser/webviews/agentForecasting.data.js';
 import { sortHeadingsCss, sortHeadingsScript, sortHint, stickyHeadCss } from '../../model/browser/webviews/webviewPager.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { ITerminalInstanceService, ITerminalService } from '../../terminal/browser/terminal.js';
@@ -813,6 +813,7 @@ function pageHtml(): string {
 				id: 'step-competition',
 				title: text.competitionStep,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row">
 			<span class="small" title="${text.studyTooltip}">${text.study}</span> <input type="text" id="name" spellcheck="false">
 			<select id="earlier"><option value="">${text.earlierNone}</option></select>
@@ -828,6 +829,7 @@ function pageHtml(): string {
 		<p class="small" id="facts"></p>
 		<p class="warning" id="notDownloaded" hidden></p>
 		<p class="hint">${text.sampleHint}</p>
+		`)}
 		<div class="settings"><span class="bar"><button class="action current" id="prepare">${text.prepare}</button></span></div>
 		<div class="small status" id="prepareStatus"></div>
 		<div class="small status missing" id="prepareProblem"></div>
@@ -838,9 +840,11 @@ function pageHtml(): string {
 				title: text.agentsStep,
 				bodyHtml: `
 		<p class="hint">${text.agentsHint}</p>
+		${settingsBoxHtml(`
 		<div class="row"><span class="small">${text.howMany}</span> <select id="count">${Array.from({ length: MAX_AGENTS - MIN_AGENTS + 1 }, (_, i) => MIN_AGENTS + i).map(n => `<option value="${n}"${n === DEFAULT_AGENTS ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
 		<div class="analysts" id="agents"></div>
 		<p class="warning" id="noCells" hidden>${text.noCells}</p>
+		`)}
 		<div class="settings"><span class="bar"><button class="action" id="start">${text.start}</button></span></div>
 		<div class="small status missing" id="startProblem"></div>
 `,

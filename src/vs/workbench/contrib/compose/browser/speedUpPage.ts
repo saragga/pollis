@@ -27,7 +27,7 @@ import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
 import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnvironments.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { SPEEDUP_METADATA } from '../../model/browser/webviews/speedUp.data.js';
-import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
@@ -424,11 +424,13 @@ function pageHtml(): string {
 				id: 'step-function',
 				title: text.function,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row">
 			<span class="small">${text.functionName}</span> <input type="text" id="function" spellcheck="false">
 			<span class="small">${text.arguments}</span> <input type="text" id="arguments" spellcheck="false" placeholder="${text.argumentsPlaceholder}">
 		</div>
 		<p class="hint" id="functionHint"></p>
+		`)}
 		${codeBlock('defineCode', runButton('defineCode'))}
 `,
 			},
@@ -437,8 +439,8 @@ function pageHtml(): string {
 				title: text.diagnose,
 				bodyHtml: `
 		<p class="hint">${text.diagnoseIntro}</p>
-		<div class="row choices">${diagnosisRadios}</div>
-		<p class="hint" id="diagnosisHint"></p>
+		${settingsBoxHtml(`<div class="row choices">${diagnosisRadios}</div>
+		<p class="hint" id="diagnosisHint"></p>`)}
 		${codeBlock('diagnoseCode', runButton('diagnoseCode'))}
 `,
 			},
@@ -448,8 +450,8 @@ function pageHtml(): string {
 				bodyHtml: `
 		<p class="hint">${text.changeIntro}</p>
 		<ul class="fixes hint">${text.fixes.map(fix => `<li>${fix}</li>`).join('')}</ul>
-		<div class="row"><span class="small">${text.faster}</span> <input type="text" id="faster" spellcheck="false"></div>
-		<p class="hint" id="changeHint"></p>
+		${settingsBoxHtml(`<div class="row"><span class="small">${text.faster}</span> <input type="text" id="faster" spellcheck="false"></div>
+		<p class="hint" id="changeHint"></p>`)}
 		<p class="hint">${text.agentHint} <span id="agentExampleHint">${text.agentExampleHint}</span></p>
 		${codeBlock('changeCode', `${runButton('changeCode')}<button class="action" id="agent">${text.agent}</button>`)}
 `,

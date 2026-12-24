@@ -22,7 +22,7 @@ import { IPathService } from '../../../../services/path/common/pathService.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { registerScaffoldPageHandlers } from '../../../model/browser/handlers/scaffoldPage.handler.js';
 import { HOSTGAME_METADATA } from '../../../model/browser/webviews/hostgame.data.js';
-import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from '../../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../../notebook/common/notebookKernelService.js';
 import { WebviewInput } from '../../../webviewPanel/browser/webviewEditorInput.js';
@@ -273,6 +273,9 @@ function pageHtml(): string {
 		extraCss: `
 		${compareCss}
 		.missing { color: var(--vscode-errorForeground); }
+		/* The organisation and the rounds in their box, which shows only once a case gives them */
+		#teamSettings:not(:has(#structureBox:not([hidden]), #roundsBox:not([hidden]))) { display: none; }
+		#teamSettings .part:first-child { margin-top: 0; }
 		input[type=text] { font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-focusBorder); border-radius: 2px; padding: 3px 6px; min-width: 18em; }
 		input[type=text]:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
 		input::placeholder { color: var(--vscode-input-placeholderForeground); }
@@ -316,8 +319,8 @@ function pageHtml(): string {
 				bodyHtml: `
 		<p class="hint">${text.teamsIntro}</p>
 		<p class="hint" id="chooseCaseFirst">${text.chooseCaseFirst}</p>
-		<div id="structureBox" hidden><h3 class="part">${text.organisation}</h3><div id="structures"></div></div>
-		<div id="roundsBox" hidden><h3 class="part">${text.rounds}</h3><div id="rounds"></div></div>
+		${settingsBoxHtml(`<div id="structureBox" hidden><h3 class="part">${text.organisation}</h3><div id="structures"></div></div>
+		<div id="roundsBox" hidden><h3 class="part">${text.rounds}</h3><div id="rounds"></div></div>`, { boxAttributes: 'id="teamSettings"' })}
 `,
 			},
 			{
@@ -326,7 +329,7 @@ function pageHtml(): string {
 				headHtml: '<span class="small" id="hostHead"></span>',
 				bodyHtml: `
 		<p class="hint">${text.hostIntro}</p>
-		<div class="row"><span class="small">${text.name}</span> <input type="text" id="name" maxlength="40" placeholder="${text.namePlaceholder}"></div>
+		${settingsBoxHtml(`<div class="row"><span class="small">${text.name}</span> <input type="text" id="name" maxlength="40" placeholder="${text.namePlaceholder}"></div>`)}
 		<div class="settings"><span class="bar">
 			<button class="action current" id="host">${text.host}</button>
 		</span></div>

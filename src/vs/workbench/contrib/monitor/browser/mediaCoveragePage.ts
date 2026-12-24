@@ -17,7 +17,7 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { MEDIACOVERAGE_METADATA } from '../../model/browser/webviews/mediaCoverage.data.js';
-import { buildWebviewHtml, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
@@ -290,6 +290,9 @@ function pageHtml(): string {
 		.mediaCoveragePage [hidden] { display: none !important; }
 		.mediaCoveragePage .sectionHeader { display: flex; align-items: baseline; gap: 16px; margin: 24px 0 8px 0; }
 		.mediaCoveragePage .sectionHeader h2 { flex: 1; }
+		/* The search's settings under the bar of their box, Search under it, which stays when they are minimised */
+		.mediaCoveragePage .formPane .settings-body { padding: 16px; }
+		.mediaCoveragePage .formBar { margin: 0 0 8px 0; }
 		.mediaCoveragePage .pane { padding: 16px; border-radius: 4px; background: var(--vscode-welcomePage-tileBackground, var(--vscode-editorWidget-background)); }
 		.mediaCoveragePage .formGrid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 16px; align-items: baseline; }
 		.mediaCoveragePage .hint { font-size: 12px; color: var(--vscode-descriptionForeground); margin-top: 4px; line-height: 1.4; }
@@ -331,7 +334,8 @@ function pageHtml(): string {
 `,
 		bodyHtml: `
 		<div class="mediaCoveragePage">
-	<div class="pane">
+	<div class="formPane">
+		${settingsBoxHtml(`
 		<div class="formGrid">
 			<label for="words">${text.words}</label>
 			<div><input type="text" id="words" spellcheck="false" autocomplete="off"><div class="hint">${text.wordsHint}</div></div>
@@ -363,9 +367,9 @@ function pageHtml(): string {
 				</div>
 				<div class="hint">${text.marksHint}</div>
 			</div>
-			<span></span>
-			<div class="bar"><button class="action current" id="search" disabled>${text.search}</button></div>
 		</div>
+		`)}
+		<div class="bar formBar"><button class="action current" id="search" disabled>${text.search}</button></div>
 		<div class="status" id="status" hidden></div>
 	</div>
 

@@ -20,7 +20,7 @@ import { AlertCondition, AlertSeverity, ChartRange, describeCondition, describeF
 import { ECONOMIC_SOURCES, EconomicSource, seriesExample, seriesPage, SERIES_PAGES, sourceName } from './economicSeries.js';
 import { IEventStudiesService, SHOW_EVENT_STUDIES_COMMAND_ID } from './eventStudiesService.js';
 import { OPEN_LINK_COMMAND_ID } from './openLink.js';
-import { buildWebviewHtml, IScaffoldSqlStep, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, IScaffoldSqlStep, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { ALERTS_METADATA } from '../../model/browser/webviews/alerts.data.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
@@ -771,7 +771,11 @@ function pageHtml(kind: PageKind): string {
 		.alertsPage [hidden] { display: none !important; }
 		.alertsPage .sectionHeader { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 0 8px 0; }
 		.alertsPage #alertsSection { margin-top: 0; }
-		.alertsPage .form { padding: 16px; border-radius: 4px; background: var(--vscode-welcomePage-tileBackground, var(--vscode-editorWidget-background)); flex: 0 1 1000px; min-width: 0; container-type: inline-size; }
+		/* The alert's settings under the bar of their box, Add and what was added under it, which stay when the settings are minimised */
+		.alertsPage .form { flex: 0 1 1000px; min-width: 0; container-type: inline-size; }
+		.alertsPage .form .settings-body { padding: 16px; }
+		.alertsPage .form .addBar { margin-top: 0; }
+		.alertsPage .form .added { margin-top: 8px; }
 		.alertsPage .formGrid { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 12px 16px; align-items: baseline; }
 		.alertsPage .formGrid > .c1 { grid-column: 1; }
 		.alertsPage .formGrid > .c2 { grid-column: 2; }
@@ -782,11 +786,9 @@ function pageHtml(kind: PageKind): string {
 		.alertsPage .formGrid > .r3 { grid-row: 3; }
 		.alertsPage .formGrid > .r4 { grid-row: 4; }
 		.alertsPage .formGrid > .r5 { grid-row: 5; }
-		.alertsPage .form .formGrid > .added { grid-column: 3 / -1; grid-row: 5; margin-left: 16px; }
 		@container (max-width: 720px) {
 		.alertsPage .formGrid { grid-template-columns: max-content minmax(0, 1fr); }
 		.alertsPage .form .formGrid > * { grid-row: auto; grid-column: auto; margin-left: 0; }
-		.alertsPage .form .formGrid > .added { grid-column: 1 / -1; }
 		}
 		.alertsPage .addLayout { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 		.alertsPage .chartPane { flex: 1 1 360px; min-width: 0; padding: 16px; border-radius: 4px; background: var(--vscode-welcomePage-tileBackground, var(--vscode-editorWidget-background)); }
@@ -897,6 +899,7 @@ function pageHtml(kind: PageKind): string {
 		</div>
 	</div>
 	<div class="form" id="form"${kind === 'add' ? '' : ' hidden'}>
+		${settingsBoxHtml(`
 		<div class="row sourceRow">
 			<span class="field">${text.watch}</span>
 			<label class="choice"><input type="radio" name="source" value="quote" checked>${text.sourceQuote}</label>
@@ -982,10 +985,10 @@ function pageHtml(kind: PageKind): string {
 			<label class="choice" title="${text.autoStudyHint}"><input type="checkbox" id="eventStudy">${text.autoStudy}</label>
 			<div class="hint">${text.autoStudyHint}</div>
 		</div>
-		<span class="c3 r4"></span>
-		<div class="c4 r4 bar"><button class="action current" id="add" disabled>${text.add}</button></div>
-		<div class="added" id="added" hidden><span id="addedText"></span> <button class="link" id="seeAlerts">${text.seeAlerts}</button></div>
 		</div>
+		`)}
+		<div class="row bar addBar"><button class="action current" id="add" disabled>${text.add}</button></div>
+		<div class="added" id="added" hidden><span id="addedText"></span> <button class="link" id="seeAlerts">${text.seeAlerts}</button></div>
 	</div>
 	<div class="chartPane" id="chartPane" hidden>
 		<div class="chartHeader">

@@ -18,8 +18,9 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { trainingCorpora } from '../../compose/common/trainingCorpora.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueCell, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueCell, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { htmlEsc } from '../../model/browser/webviews/scaffoldParts.js';
 import { TRANSCRIPTION_METADATA } from '../../model/browser/webviews/transcription.data.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
@@ -147,7 +148,13 @@ async function openTrainingCorporaPage(accessor: ServicesAccessor, kind: Corpora
 		disposables.dispose();
 	}));
 
-	const send = (state: ICatalogueState) => webviewInput.webview.postMessage(state);
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return webviewInput.webview.postMessage(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, kind === 'scores' ? 'scoreTrainingCorpora' : 'trainingCorpora', title, TRANSCRIPTION_METADATA.transcription, () => pageOptions(kind, storedRows(storageService, rowsKey, 40)), () => shownState));
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: CatalogueMessage }) => {
 		const message = e.message;
 		try {
@@ -165,7 +172,7 @@ async function openTrainingCorporaPage(accessor: ServicesAccessor, kind: Corpora
 }
 
 /** The page of `kind`, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(kind: CorporaKind, rows: number): string {
+function pageOptions(kind: CorporaKind, rows: number): ICataloguePage {
 	const scores = kind === 'scores';
 	const intro = scores
 		? localize('scoreCorpora.intro', "Corpora of scores, each stave or system an image with its encoding, on which models of music recognition are trained and tested: scores engraved by computer, printed and handwritten, in modern stave notation and in mensural notation. A corpus's name opens its source, from which it is downloaded.")
@@ -195,7 +202,7 @@ function pageHtml(kind: CorporaKind, rows: number): string {
 		{ id: 'transcription', label: localize('trainingCorpora.transcription', "Transcription"), hint: localize('trainingCorpora.transcriptionHint', "How its lines are transcribed: graphematic, abbreviations as written; semi-diplomatic, abbreviations expanded; diplomatic, letter forms as printed; synthetic, a text rendered as lines, whose text is exact; or the layout alone, without text. Expand says it in full"), filter: true },
 		...last,
 	];
-	return buildCatalogueHtml({
+	return {
 		title: pageTitle(kind),
 		omitPoweredBy: true,
 		introHtml: `${htmlEsc(intro)} ${htmlEsc(hint)}`,
@@ -215,7 +222,12 @@ function pageHtml(kind: CorporaKind, rows: number): string {
 			loading: localize('trainingCorpora.loading', "Reading the corpora..."),
 			unreadable: localize('trainingCorpora.unreadable', "The corpora could not be read: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(kind: CorporaKind, rows: number): string {
+	return buildCatalogueHtml(pageOptions(kind, rows));
 }
 
 registerAction2(class extends Action2 {

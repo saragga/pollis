@@ -12,7 +12,6 @@ import { codeHeadHtml } from './webviewScaffold.js';
  * Pluto send with the code of the steps before it, as `before` (see `withStepsFirst` in model.handler.ts).
  */
 export const stepCodeCss = `
-		.step-pane .scaffold-inputs { border-radius: 6px; }
 		.step-code { margin-top: 12px; }
 		/* The buttons of a step, under its introduction, that run a command of Pollis */
 		.step-buttons { margin: 8px 0 4px; }
@@ -91,17 +90,26 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
  * same), `optional` (not run by the flowchart's Run when its step is not chosen, unless `always`, as later steps
  * need it), `runWhen` (conditions, one of which must hold for it to run first or with Run; none, always), `with` (the
  * choice it needs, a switch under its step in the flowchart, or empty) and `code`, a function that gives its lines as
- * the scaffold's `codeLine` does.
+ * the scaffold's `codeLine` does. An entry whose box is not on the page, as the code of a card of a Wild panel, which
+ * its pane shows, runs first all the same. With `named`, the notes name the steps by their labels, the titles of a
+ * Wild panel's sections and cards, not by numbers.
  */
-export function stepCodeJs(): string {
+export function stepCodeJs(named = false): string {
 	// `</` cannot end the script element from inside a JSON text
 	const text = JSON.stringify({
 		restore: localize('scaffoldSteps.restore', "Restore Default"),
 		confirm: localize('scaffoldSteps.confirm', "Confirm Restore"),
-		oneRuns: localize('scaffoldSteps.oneRuns', "Running Step {0} first, so that this code can use its results."),
-		manyRun: localize('scaffoldSteps.manyRun', "Running Steps {0} to {1} first, so that this code can use their results."),
-		oneFirst: localize('scaffoldSteps.oneFirst', "Step {0} comes first, so that this code can use its results."),
-		manyFirst: localize('scaffoldSteps.manyFirst', "Steps {0} to {1} come first, so that this code can use their results."),
+		...(named ? {
+			oneRuns: localize('scaffoldSteps.namedOneRuns', "Running the code of \u201c{0}\u201d first, so that this code can use its results."),
+			manyRun: localize('scaffoldSteps.namedManyRun', "Running the code from \u201c{0}\u201d to \u201c{1}\u201d first, so that this code can use its results."),
+			oneFirst: localize('scaffoldSteps.namedOneFirst', "The code of \u201c{0}\u201d comes first, so that this code can use its results."),
+			manyFirst: localize('scaffoldSteps.namedManyFirst', "The code from \u201c{0}\u201d to \u201c{1}\u201d comes first, so that this code can use its results."),
+		} : {
+			oneRuns: localize('scaffoldSteps.oneRuns', "Running Step {0} first, so that this code can use its results."),
+			manyRun: localize('scaffoldSteps.manyRun', "Running Steps {0} to {1} first, so that this code can use their results."),
+			oneFirst: localize('scaffoldSteps.oneFirst', "Step {0} comes first, so that this code can use its results."),
+			manyFirst: localize('scaffoldSteps.manyFirst', "Steps {0} to {1} come first, so that this code can use their results."),
+		}),
 	}).replace(/</g, '\\u003c');
 	return `
 		var STEP_TEXT = ${text};
@@ -109,7 +117,7 @@ export function stepCodeJs(): string {
 			var root = document.querySelector('.step-code[data-step-code="' + entry.key + '"]');
 			var title = root && root.querySelector('.code-title-text');
 			return { entry: entry, root: root, wrapper: root && root.querySelector('.code-preview-wrapper'), title: title ? title.textContent : '', shown: null, original: '', editing: false, timer: null };
-		});
+		}).filter(function(box) { return box.root; });
 		// The code of a step's box, as its triangle sends it, for the mark of code run
 		codeBoxSources.push(function(wrapper) {
 			var box = stepBoxes.find(function(b) { return b.wrapper === wrapper; });

@@ -37,7 +37,7 @@ import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { NEWMETHOD_METADATA } from '../../model/browser/webviews/newMethod.data.js';
-import { buildWebviewHtml } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { appendToml, ARTICLE_DATA_SCRIPT, ARTICLE_DATA_STYLE, ArticleDataMessage, articleDataHtml, articleDataText, createArticleData, draftName, IArticleDataKind, IArticleDataRecord, IArticleDataServices, inputBlock, isArticleDataMessage, IStudyInput, makesFolder, readTables, setTomlValue, table, text, tomlString, withPaths } from './articleAndData.js';
@@ -827,6 +827,7 @@ function pageHtml(): string {
 				title: text.stepPackage,
 				bodyHtml: `
 		<p class="intro">${text.packageIntro}</p>
+		${settingsBoxHtml(`
 		<div class="field">
 			<label>${text.owner}<input id="owner" spellcheck="false"></label>
 			<p class="small hint">${text.ownerHint}</p>
@@ -835,6 +836,7 @@ function pageHtml(): string {
 			<label><input type="checkbox" id="publishVignette"> ${text.publishVignette}</label>
 			<p class="small hint">${withPaths(text.publishVignetteHint)}</p>
 		</div>
+		`)}
 		<div class="publish">
 			<div class="row"><button class="action current" data-publish="test">${text.packageTest}</button><span class="small">${text.packageTestDetail}</span></div>
 			<div class="row"><button class="action" data-publish="push">${text.packagePush}</button><span class="small">${text.packagePushDetail}</span></div>

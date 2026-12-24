@@ -31,7 +31,7 @@ import { createOwnJuliaEnvironment } from '../../model/browser/handlers/juliaEnv
 import { folderUri } from '../../model/browser/handlers/scaffold.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { WEBASSEMBLY_METADATA } from '../../model/browser/webviews/webAssembly.data.js';
-import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs, nextStepIcon, openPageStepJs } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, colorizeBracketsJs, lineNumbersJs, nextStepIcon, openPageStepJs, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { findPollisCabinet, pollisCabinetFolderPath } from '../../pollisCabinet/browser/pollisCabinet.contribution.js';
@@ -717,6 +717,7 @@ function pageHtml(): string {
 				id: 'step-function',
 				title: text.function,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row choices"><span class="small">${text.example}</span> ${radios('example', ['mandelbrot', 'julia'] as const, text.examples)}</div>
 		<div class="row">
 			<span class="small">${text.width}</span> <input type="text" id="width" spellcheck="false">
@@ -725,6 +726,7 @@ function pageHtml(): string {
 			<span class="small">${text.cim}</span> <input type="text" id="cim" spellcheck="false"></span>
 		</div>
 		<p class="hint">${text.functionHint}</p>
+		`)}
 		${codeBlock('defineCode', text.code, runButton('defineCode'))}
 `,
 			},
@@ -732,9 +734,11 @@ function pageHtml(): string {
 				id: 'step-compile',
 				title: text.compile,
 				bodyHtml: `
+		${settingsBoxHtml(`
 		<div class="row choices"><span class="small">${text.way}</span> ${radios('way', WAYS, text.ways)}</div>
 		<p class="hint" id="compileHint"></p>
 		<div class="row"><span class="small" title="${text.folderTooltip}">${text.folder}</span> <input type="text" id="folder" spellcheck="false"> <button class="action" id="chooseFolder">${text.choose}</button></div>
+		`)}
 		<div id="rustSources">
 			${codeBlock('cargoCode', text.cargo, '')}
 			${codeBlock('rustCode', text.rustSource, '')}
@@ -763,7 +767,9 @@ function pageHtml(): string {
 				title: text.live,
 				bodyHtml: `
 		<p class="hint">${text.liveIntro}</p>
+		${settingsBoxHtml(`
 		<div class="row choices"><span class="small">${text.way}</span> ${radios('liveWay', WAYS, text.ways)}</div>
+		`)}
 		<div class="settings"><span class="bar"><button class="action current" id="draw">${text.draw}</button> <button class="action" id="resetView">${text.reset}</button></span></div>
 		<canvas id="liveCanvas" width="800" height="640" hidden></canvas>
 		<div class="small status" id="liveStatus"></div>

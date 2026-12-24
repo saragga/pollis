@@ -22,9 +22,10 @@ import { IModelPaper } from '../../model/browser/common/model.types.js';
 import { citedAuthors, ReferenceLibrary, referencePaper } from '../../model/browser/common/referenceLibrary.js';
 import { parseToml, TomlValue } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
+import { registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { MODELZOO_METADATA } from '../../model/browser/webviews/modelZoo.data.js';
-import { buildCatalogueHtml, CatalogueMessage, ICatalogueDetailSection, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
+import { buildCatalogueHtml, CatalogueMessage, ICatalogueDetailSection, ICataloguePage, ICatalogueRow, ICatalogueState } from '../../model/browser/webviews/scaffoldCatalogue.js';
 import { storedRows, storeRows } from '../../model/browser/webviews/webviewPager.js';
 import { INotebookEditorModelResolverService } from '../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
@@ -282,7 +283,13 @@ async function openModelZooPage(accessor: ServicesAccessor): Promise<void> {
 	/** The works of PollisReferences, as a panel lists them, by their keys. */
 	const library = new ReferenceLibrary(fileService, pathService.userHome({ preferLocal: true }));
 
-	const send = (state: ICatalogueState) => post(state);
+	/** The state shown last, which Save Panel As saves. */
+	let shownState: ICatalogueState | undefined;
+	const send = (state: ICatalogueState) => {
+		shownState = state;
+		return post(state);
+	};
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'modelZoo', title, MODELZOO_METADATA.modelZoo, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
 	const sendState = async () => {
 		const folder = await juliaPackageFolder(fileService, pathService, 'PollisCompetitions');
 		if (!folder) {
@@ -327,8 +334,8 @@ async function openModelZooPage(accessor: ServicesAccessor): Promise<void> {
 }
 
 /** The page, showing `rows` rows at a time at first: its texts and columns come from here, its rows from the `state` message. */
-function pageHtml(rows: number): string {
-	return buildCatalogueHtml({
+function pageOptions(rows: number): ICataloguePage {
+	return {
 		title: localize('modelZoo.title', "Model Zoo"),
 		omitPoweredBy: !MODELZOO_METADATA.modelZoo.packages.length,
 		introHtml: localize('modelZoo.intro', "Model Zoo lists the models that the benchmarks and competitions of PollisCompetitions.jl scored, from its Model Catalog: each model's family and method, the benchmarks and competitions that scored it, the number of datasets it was scored on, and the package and language it was run in. In Julia names the registered Julia package that has the model's estimator, in Julia or bound to the library the original runs, and Checked says whether that package, run on the benchmark's splits, gives the published scores. Search finds a model by its name; Filter by shows the values of a column, to tick those to keep, and a value in a cell filters by it when clicked; a column heading sorts the rows. Expand shows the model's papers and the datasets it was scored on."),
@@ -354,7 +361,12 @@ function pageHtml(rows: number): string {
 			loading: localize('modelZoo.loading', "Reading the Model Catalog of PollisCompetitions.jl..."),
 			unreadable: localize('modelZoo.unreadable', "The Model Catalog could not be read: {0}"),
 		},
-	});
+	};
+}
+
+/** The page, as pageOptions draws it. */
+function pageHtml(rows: number): string {
+	return buildCatalogueHtml(pageOptions(rows));
 }
 
 registerAction2(class extends Action2 {

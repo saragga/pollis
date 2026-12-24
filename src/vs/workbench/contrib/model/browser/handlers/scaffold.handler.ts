@@ -18,7 +18,7 @@ import { ICommandService } from '../../../../../platform/commands/common/command
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
 import { panelCitedKeys, panelSteps } from '../common/tomlPanelData.js';
-import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quickinput/common/quickInput.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { IWebviewService } from '../../../webview/browser/webview.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
@@ -49,7 +49,7 @@ import { IRequestService } from '../../../../../platform/request/common/request.
 import { createStepFilesWiring, StepFilesMessage } from './scaffoldViews.js';
 import { ITimeArrowShownStep, timeArrowNotebookCells } from './timeArrowNotebook.js';
 import { ITimeArrowShownAction, MAKE_PANEL_SLIDES_COMMAND_ID, timeArrowSlidesDeck } from './timeArrowSlides.js';
-import { classicalNotebookCells, IClassicalShownAction, readNotebookTutorials } from './classicalNotebook.js';
+import { CLASSICAL_NOTEBOOK_FORMAT, classicalNotebookCells, classicalPanelNotebookCells, IClassicalNotebookMetadata, IClassicalShownAction, IClassicalShownTab, readNotebookTutorials } from './classicalNotebook.js';
 import { IMinimalShownRow, minimalNotebookCells } from './minimalNotebook.js';
 
 /** The folder a path written in a folder input names: `~` is the home folder, as Julia's expanduser reads it. */
@@ -84,8 +84,12 @@ function rememberedInputs(storageService: IStorageService, panelId: string): Rec
 	}
 }
 
+/** The command Save Panel As..., which the icon of the bar on the right edge of a panel runs: savePanel.ts. */
+export const SAVE_PANEL_AS_COMMAND_ID = 'pollis.panel.saveAs';
+
 /** Messages a scaffold panel sends that are not handled by the shared wirings of model.handler.ts. */
 type ScaffoldWebviewMessage =
+	| { command: 'savePanelAs' }
 	| { command: 'openNotebook'; target: string }
 	| { command: 'openWiki'; target: string }
 	| { command: 'openUrl'; url: string }
@@ -94,6 +98,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'openDataset'; id: string }
 	| { command: 'runCode'; target: 'newFile' | 'juliaRepl' | 'notebook' | 'pluto' | 'duckdbRepl'; code: string; setup?: string; language?: 'sql'; before?: IStepsRunMessage['before']; stepCode?: boolean; name?: string; box?: string }
 	| { command: 'colorize'; code: string; target?: string; language?: 'sql' }
+	| { command: 'typesetMath'; formulas?: { tex?: unknown; display?: unknown }[] }
 	| { command: 'installPackages' }
 	| { command: 'addAlert'; symbol: string; kind: 'quote' | 'filings' | 'fred' | 'ecb' | 'imf' | 'worldBank' }
 	| { command: 'chooseModelFile'; input: string; kind: 'chat' | 'embedding'; value: string }
@@ -112,7 +117,7 @@ type ScaffoldWebviewMessage =
 	| { command: 'restartJuliaEnvironment' }
 	| { command: 'openAsNotebook'; steps: ITimeArrowShownStep[]; values?: Record<string, string> }
 	| { command: 'openAsSlides'; steps: ITimeArrowShownStep[]; actions?: ITimeArrowShownAction[] }
-	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string>; decisionHeaders?: string[]; decisionIntro?: string; decisionFootnote?: string }
+	| { command: 'openClassicalAsNotebook'; model: string; code: string; actions?: IClassicalShownAction[]; values?: Record<string, string>; tabs?: { model?: string; code?: string; values?: Record<string, string>; actions?: IClassicalShownAction[] }[]; decisionHeaders?: string[]; decisionIntro?: string; decisionFootnote?: string; meta?: { defaultModel?: string; decisionFirstColumn?: string } }
 	| { command: 'openMinimalAsNotebook'; rows?: IMinimalShownRow[]; actions?: IClassicalShownAction[]; values?: Record<string, string> }
 	| StepFilesMessage;
 
@@ -129,6 +134,13 @@ function juliaActionCode(actions: readonly IClassicalShownAction[]): string[] {
 /** The inputs' values a page sends, as the page has them: those that are strings. */
 function inputValues(values: Record<string, string> | undefined): Map<string, string> {
 	return new Map(Object.entries(typeof values === 'object' && values !== null ? values : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+}
+
+/** Every tab a Classical page sends for Whole Panel, as the page would show it when chosen: those whose id and code are strings. */
+function shownTabs(tabs: { model?: string; code?: string; values?: Record<string, string>; actions?: IClassicalShownAction[] }[] | undefined): IClassicalShownTab[] {
+	return (Array.isArray(tabs) ? tabs : []).flatMap(tab => typeof tab?.model === 'string' && typeof tab.code === 'string'
+		? [{ model: tab.model, code: tab.code, values: inputValues(tab.values), actions: shownActions(tab.actions) }]
+		: []);
 }
 
 /** When Clear Timings was last clicked on each panel, by its id, while Pollis runs: its flowchart shows only later times. */
@@ -296,6 +308,8 @@ export function registerScaffoldWebviewHandlers(
 		webviewInput.webview.postMessage({ command: 'voiceLanguage', value: getVoiceLanguage(storageService) });
 		webviewInput.webview.postMessage({ command: 'voiceWriteIn', value: getVoiceWriteIn(storageService) });
 		webviewInput.webview.postMessage({ command: 'codeWrap', value: storageService.getBoolean(CODE_WRAP_KEY, StorageScope.PROFILE, false) });
+		// Every panel of the scaffold can be saved, as a folder: the icon of Save Panel As... on the bar on the right edge
+		webviewInput.webview.postMessage({ command: 'floatBarSavable' });
 		juliaEnvironment.post();
 		void pkgStatus.postStatus();
 		void apiKey?.postStatus();
@@ -334,6 +348,9 @@ export function registerScaffoldWebviewHandlers(
 				break;
 			case 'openNotebook':
 				await openNotebookByFile(msg.target, data.notebooks, openerService, editorService, notebookKernelService, notebookEditorModelResolverService);
+				break;
+			case 'savePanelAs':
+				await commandService.executeCommand(SAVE_PANEL_AS_COMMAND_ID);
 				break;
 			case 'openWiki':
 				await openWikiByFile(msg.target, data.wikis, openerService, editorService, commandService);
@@ -386,12 +403,25 @@ export function registerScaffoldWebviewHandlers(
 				break;
 			}
 			case 'openClassicalAsNotebook': {
-				// Open as Notebook of a Classical panel: the tab chosen, its Example Code and the Next Steps it offers, each with its code as its box shows it
+				// Open as Notebook of a Classical panel: the tab chosen, its Example Code and the Next Steps it offers, each with its code as its box shows it, or every tab so (Whole Panel)
 				if (typeof msg.model !== 'string' || typeof msg.code !== 'string') {
 					break;
 				}
 				const actions = shownActions(msg.actions);
-				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', [msg.code, ...juliaActionCode(actions)].join('\n'));
+				// This Tab, or Whole Panel: every tab, each with the Next Steps it offers, asked when the panel has more than one
+				const tabs = shownTabs(msg.tabs);
+				let whole = false;
+				if (tabs.length > 1) {
+					const tabItem: IQuickPickItem = { label: localize('scaffold.notebookThisTab', "This Tab"), description: localize('scaffold.notebookThisTabDesc', "Its Example Code with the inputs chosen, and the Next Steps it offers") };
+					const wholeItem: IQuickPickItem = { label: localize('scaffold.notebookWholePanel', "Whole Panel"), description: localize('scaffold.notebookWholePanelDesc', "Every tab, {0} in all, each with its Example Code and the Next Steps it offers", tabs.length) };
+					const picked = await quickInputService.pick([tabItem, wholeItem], { placeHolder: localize('scaffold.notebookWhich', "Open as Notebook: this tab or every tab of the panel?") });
+					if (!picked) {
+						break;
+					}
+					whole = picked === wholeItem;
+				}
+				const allCode = whole ? tabs.flatMap(tab => [tab.code, ...juliaActionCode(tab.actions)]) : [msg.code, ...juliaActionCode(actions)];
+				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', allCode.join('\n'));
 				const decision = {
 					headers: (Array.isArray(msg.decisionHeaders) ? msg.decisionHeaders : []).filter((header): header is string => typeof header === 'string'),
 					intro: typeof msg.decisionIntro === 'string' ? msg.decisionIntro : '',
@@ -399,7 +429,23 @@ export function registerScaffoldWebviewHandlers(
 				};
 				// The Notebook tutorials of Learn More, the user's own versions where there are
 				const tutorials = await readNotebookTutorials(data, fileService, pathService);
-				await openCellsInJuliaNotebook(classicalNotebookCells(panelTitle, data, msg.model, msg.code, actions, packageCheck, inputValues(msg.values), { decision, tutorials }), notebookEditorModelResolverService, editorService, notebookKernelService);
+				// What Open as Panel needs to make the same panel again: its id, title, data and [meta]
+				const meta = typeof msg.meta === 'object' && msg.meta !== null ? msg.meta : {};
+				const cells = whole
+					? classicalPanelNotebookCells(panelTitle, data, tabs, packageCheck, { decision, tutorials })
+					: classicalNotebookCells(panelTitle, data, msg.model, msg.code, actions, packageCheck, inputValues(msg.values), { decision, tutorials });
+				const pollis: IClassicalNotebookMetadata = {
+					format: CLASSICAL_NOTEBOOK_FORMAT,
+					style: 'classical',
+					panel: panelId,
+					title: panelTitle,
+					...(typeof meta.defaultModel === 'string' && meta.defaultModel ? { defaultModel: meta.defaultModel } : {}),
+					...(typeof meta.decisionFirstColumn === 'string' && meta.decisionFirstColumn ? { decisionFirstColumn: meta.decisionFirstColumn } : {}),
+					tab: msg.model,
+					exported: [...new Set(cells.flatMap(cell => cell.part ? [cell.part] : []))],
+					data,
+				};
+				await openCellsInJuliaNotebook(cells, notebookEditorModelResolverService, editorService, notebookKernelService, { ...pollis });
 				break;
 			}
 			case 'openMinimalAsNotebook': {
@@ -411,6 +457,27 @@ export function registerScaffoldWebviewHandlers(
 				const actions = shownActions(msg.actions);
 				const packageCheck = pkgStatus.withPackageCheck('', 'notebook', [...rows.flatMap(row => row.code.map(box => box.code)), ...juliaActionCode(actions)].join('\n'));
 				await openCellsInJuliaNotebook(minimalNotebookCells(panelTitle, data, rows, actions, packageCheck, inputValues(msg.values)), notebookEditorModelResolverService, editorService, notebookKernelService);
+				break;
+			}
+			case 'typesetMath': {
+				// The formulas of a Wild panel's text, typeset by Tectonic in the Julia extension (math/): at once those typeset
+				// before, then the others once typeset; one that cannot be stays as its source
+				const formulas = (Array.isArray(msg.formulas) ? msg.formulas : []).map(formula => ({ tex: typeof formula?.tex === 'string' ? formula.tex : '', display: formula?.display === true }));
+				const post = (svgs: unknown) => {
+					const results = (Array.isArray(svgs) ? svgs : []).flatMap((svg, id) => typeof svg === 'string' ? [{ id, svg }] : []);
+					if (results.length) {
+						webviewInput.webview.postMessage({ command: 'typesetMath', results });
+					}
+					return Array.isArray(svgs) ? svgs : [];
+				};
+				try {
+					const cached = post(await commandService.executeCommand('language-julia.pollisTypesetMath', formulas, true));
+					if (formulas.some((_, index) => typeof cached[index] !== 'string')) {
+						post(await commandService.executeCommand('language-julia.pollisTypesetMath', formulas, false));
+					}
+				} catch {
+					// The Julia extension is not running: the formulas stay as their source
+				}
 				break;
 			}
 			case 'colorize':

@@ -25,7 +25,7 @@ import { IViewsService } from '../../../../services/views/common/viewsService.js
 import { parseToml } from '../../../model/browser/common/tomlPanelData.js';
 import { registerScaffoldPageHandlers } from '../../../model/browser/handlers/scaffoldPage.handler.js';
 import { CREATEGAME_METADATA } from '../../../model/browser/webviews/creategame.data.js';
-import { buildWebviewHtml, ONE_BLUE_BUTTON_JS } from '../../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../../model/browser/webviews/webviewScaffold.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookKernelService } from '../../../notebook/common/notebookKernelService.js';
 import { findPollisCabinet, pollisCabinetFolder } from '../../../pollisCabinet/browser/pollisCabinet.contribution.js';
@@ -611,8 +611,8 @@ function pageHtml(): string {
 		<p class="hint">${text.startIntro}</p>
 		<div class="cases" id="sources"></div>
 		<div class="small status missing" id="sourceFailures"></div>
-		<div class="row"><span class="small">${text.caseTitle}</span> <input type="text" id="caseTitle" maxlength="80" placeholder="${text.caseTitlePlaceholder}"></div>
-		<div class="small">${text.casesFolder} <span class="yellow path" id="casesPath"></span></div>
+		${settingsBoxHtml(`<div class="row"><span class="small">${text.caseTitle}</span> <input type="text" id="caseTitle" maxlength="80" placeholder="${text.caseTitlePlaceholder}"></div>
+		<div class="small">${text.casesFolder} <span class="yellow path" id="casesPath"></span></div>`)}
 		<div class="settings"><span class="bar">
 			<button class="action current" id="create">${text.create}</button>
 			<button class="action" id="getMoreCases">${text.getMoreCases}</button>

@@ -25,7 +25,7 @@ import { findCatalogueFeed, JULIA_TOPIC, PUBMED_SEARCH, rssCatalogueTopics, yout
 import { DISPLAY_DAYS, EMAIL_ALERT_PREFIX, IRssFeed, IRssFeedsService } from './rssFeedsService.js';
 import { describeJournal, IJournalScoresService } from './journalScores.js';
 import { OPEN_LINK_COMMAND_ID } from './openLink.js';
-import { buildWebviewHtml, IScaffoldSqlStep, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS } from '../../model/browser/webviews/webviewScaffold.js';
+import { buildWebviewHtml, IScaffoldSqlStep, ONE_BLUE_BUTTON_CSS, ONE_BLUE_BUTTON_JS, settingsBoxHtml } from '../../model/browser/webviews/webviewScaffold.js';
 import { registerScaffoldPageHandlers } from '../../model/browser/handlers/scaffoldPage.handler.js';
 import { RSSFEEDS_METADATA } from '../../model/browser/webviews/rssFeeds.data.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
@@ -520,6 +520,10 @@ function pageHtml(rows: number): string {
 		/* The choices of the page above its two panes, where the title row had them */
 		.rssFeedsPage .rssToolbar { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
 		.rssFeedsPage .rssToolbar .actions { margin-left: auto; }
+		/* The period and the journals shown, under the bar of their settings, the actions beside them */
+		.rssFeedsPage .rssToolbar > .settings-box { flex: 1 1 auto; margin: 0; }
+		.rssFeedsPage .rssToolbar .settings-body { padding: 8px 12px; }
+		.rssFeedsPage .rssSettings { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
 		${rowsChoiceCss}
 		.rssFeedsPage button.action { font: inherit; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); border: none; box-shadow: inset 0 0 0 1px var(--vscode-button-background); border-radius: 2px; padding: 4px 12px; cursor: pointer; margin-bottom: 8px; font-size: 11px; opacity: 0.7; }
 		/* As the code buttons below a panel's Example Code: dimmed until pointed at, the blue one not */
@@ -607,8 +611,10 @@ function pageHtml(rows: number): string {
 		bodyHtml: `
 	<div class="rssFeedsPage">
 	<div class="rssToolbar">
+		${settingsBoxHtml(`<div class="rssSettings">
 		<label class="period">${text.period}<select id="days">${DISPLAY_DAYS.map(days => `<option value="${days}">${text.days[days]}</option>`).join('')}<option value="day">${text.onDay}</option></select></label><span class="dayPicker"><button id="day" class="dayButton" hidden></button><div class="calendar" id="calendar" hidden></div></span>
 		<label class="period">${text.journals}<select id="journals"></select></label><span class="infoWrap"><button class="infoButton" id="journalMetrics" aria-label="${text.journalMetrics}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 1a6 6 0 1 0 0 12A6 6 0 0 0 8 2Zm0 5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0v-4A.5.5 0 0 1 8 7Zm0-2.25a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Z"/></svg></button><span class="infoHover" role="tooltip">${text.journalMetrics}</span></span>
+		</div>`)}
 		<span class="actions bar">
 			<button class="action current" id="add">${text.addFeed}</button>
 			<button class="action" id="refresh">${text.refresh}</button>
