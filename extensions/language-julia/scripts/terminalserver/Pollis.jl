@@ -363,7 +363,7 @@ end
 """
     Pollis.remote_computing()
 
-The functions of Explore > Remote Computing (`remote_computing.jl`), which run a Julia job on another computer, your own
+The functions of Explore > Remote Computing and of Tune GPU Settings (`remote_computing.jl`), which run a Julia job on another computer, your own
 by SSH, Kaggle's or Google Colab's, and bring back its results, loaded into `Main` as the module `RemoteComputing` the
 first time, after HTTP.jl and JSON3.jl, which it installs when this Julia does not have them; gives the module.
 

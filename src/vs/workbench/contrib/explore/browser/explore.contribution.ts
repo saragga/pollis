@@ -79,6 +79,7 @@ import { FAMOUS_DOCUMENTS_PAGE_COMMAND_ID } from './famousDocumentsPage.js';
 import { openTranscription, TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
 import { FINE_TUNE_COMMAND_ID, openFineTune } from '../../model/browser/commands/fineTune.command.js';
 import { COMPARE_ATR_SYSTEMS_COMMAND_ID, COMPARE_ATR_SYSTEMS_PANEL } from '../../model/browser/commands/compareAtrSystems.command.js';
+import { GPU_SETTINGS_COMMAND_ID, GPUSETTINGS_PANEL } from '../../model/browser/commands/gpuSettings.command.js';
 import { PROFILING_COMMAND_ID, PROFILING_PANEL } from '../../model/browser/commands/profiling.command.js';
 import { FINE_TUNE_LAYOUT_COMMAND_ID, openFineTuneLayout } from '../../model/browser/commands/fineTuneLayout.command.js';
 import { FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, openFineTuneLayoutAnalysis } from '../../model/browser/commands/fineTuneLayoutAnalysis.command.js';
@@ -162,6 +163,7 @@ CommandsRegistry.registerCommand(DSTATS_ID, (accessor: ServicesAccessor) => open
 CommandsRegistry.registerCommand(OA_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, OA_PANEL));
 CommandsRegistry.registerCommand(TRANSCRIPTION_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openTranscription(accessor, inputs));
 CommandsRegistry.registerCommand(COMPARE_ATR_SYSTEMS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, COMPARE_ATR_SYSTEMS_PANEL));
+CommandsRegistry.registerCommand(GPU_SETTINGS_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, GPUSETTINGS_PANEL));
 CommandsRegistry.registerCommand(PROFILING_COMMAND_ID, (accessor: ServicesAccessor) => openScaffoldWebview(accessor, PROFILING_PANEL));
 CommandsRegistry.registerCommand(FINE_TUNE_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTune(accessor, inputs));
 CommandsRegistry.registerCommand(FINE_TUNE_LAYOUT_ANALYSIS_COMMAND_ID, (accessor: ServicesAccessor, inputs?: Readonly<Record<string, string>>) => openFineTuneLayoutAnalysis(accessor, inputs));
@@ -1122,7 +1124,7 @@ MenuRegistry.appendMenuItem(ScoreTranscriptionSubmenuId, {
 });
 
 // Four groups: transcribing a document, parsing one into Markdown and comparing other systems on it; training its models further, the layout analysis model
-// first, then the line detection model, in the order the Transcribe a Document panel runs them; Seshat.jl's benchmark run on this computer; and the catalogues, the models first, then the corpora and benchmarks they are
+// first, then the line detection model, in the order the Transcribe a Document panel runs them; Seshat.jl's settings for a GPU, timed on another computer, and its benchmark run on this computer; and the catalogues, the models first, then the corpora and benchmarks they are
 // trained and scored on
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '1_transcribe',
@@ -1168,6 +1170,12 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 
 MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 	group: '3_profiling',
+	command: { id: GPU_SETTINGS_COMMAND_ID, title: localize('showExplore.gpuSettings', "Tune GPU Settings...") },
+	order: 0,
+});
+
+MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
+	group: '3_profiling',
 	command: { id: PROFILING_COMMAND_ID, title: localize('showExplore.profiling', "Profiling...") },
 	order: 1,
 });
@@ -1197,9 +1205,9 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 });
 
 // Explore > Access Databases, below Access Data Files, in a place of its own, as Pollis keeps its own databases (the
-// Databases view): the connection form opened on each database engine, or filled in for Azure SQL Database, in
-// alphabetical order, then on ODBC, which reaches the others, then the Connections of the Databases view and the SQL
-// Databases panel
+// Databases view): the connection form opened on each database engine, in alphabetical order; then on Microsoft's,
+// Azure SQL Database (the SQL Server form filled in for it) and SQL Server, and on ODBC, which reaches the others; then
+// the Connections of the Databases view and the SQL Databases panel
 const ADBSubmenuId = new MenuId('menubarADBSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
@@ -1218,9 +1226,9 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 });
 
 MenuRegistry.appendMenuItem(ADBSubmenuId, {
-	group: '1_connect',
+	group: '2_odbc',
 	command: { id: NEW_AZURE_SQL_CONNECTION_COMMAND_ID, title: localize('showExplore.connectAzureSql', "Connect to Azure SQL Database...") },
-	order: 0,
+	order: -2,
 });
 
 MenuRegistry.appendMenuItem(ADBSubmenuId, {
@@ -1238,13 +1246,13 @@ MenuRegistry.appendMenuItem(ADBSubmenuId, {
 MenuRegistry.appendMenuItem(ADBSubmenuId, {
 	group: '1_connect',
 	command: { id: `${NEW_CONNECTION_COMMAND_ID}.sqlite`, title: localize('showExplore.connectSQLite', "Connect to SQLite...") },
-	order: 4,
+	order: 3,
 });
 
 MenuRegistry.appendMenuItem(ADBSubmenuId, {
-	group: '1_connect',
+	group: '2_odbc',
 	command: { id: `${NEW_CONNECTION_COMMAND_ID}.sqlserver`, title: localize('showExplore.connectSqlServer', "Connect to SQL Server...") },
-	order: 3,
+	order: -1,
 });
 
 MenuRegistry.appendMenuItem(ADBSubmenuId, {

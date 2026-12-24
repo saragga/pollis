@@ -4705,6 +4705,20 @@
 			]
 		},
 		{
+			"id": "gpuSettings",
+			"source": "pollis",
+			"commands": [
+				{
+					"id": "pollis.gpuSettings",
+					"menuTitles": [
+						"Tune GPU Settings..."
+					]
+				}
+			],
+			"portable": false,
+			"reason": "the panel gpuSettings asks for an API key (apiKey in src/vs/workbench/contrib/model/browser/commands/gpuSettings.command.ts), which a data-only extension cannot ask for"
+		},
+		{
 			"id": "graphppl",
 			"title": "Probabilistic Programming with RxInfer.jl",
 			"source": "pollis",

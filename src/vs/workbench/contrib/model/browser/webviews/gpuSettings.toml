@@ -1,0 +1,265 @@
+# Tune GPU Settings Webview Configuration
+# A Time Arrow panel of Explore > Automatic Text Transcription, above Profiling, in five steps that time the model families
+# of Seshat.jl on a GPU of another computer under each of Seshat's settings for that kind of GPU: choose a service, connect,
+# choose the families, run, and bring back the results. The functions are those of the module RemoteComputing
+# (extensions/language-julia/scripts/terminalserver/remote_computing.jl), shared with Explore > Remote Computing; the job is
+# remote_seshat_settings.jl beside it. `pageCommand` is the command that opens it. The build script generates:
+# - src/vs/workbench/contrib/model/browser/webviews/gpuSettings.data.ts
+# Run: npm run gulp compile-toml
+
+[meta]
+title = "Tune GPU Settings"
+viewType = "pollis.gpuSettings"
+pageCommand = "pollis.gpuSettings"
+style = "timeArrow"
+intro = "Which settings make `Seshat.jl` read fastest on a GPU: each of its model families is timed there under the defaults and under each other choice of one setting, and each reading is checked against the CPU's. The GPU is that of another computer: Google Colab's, Kaggle's, a cloud GPU rented by the hour, or your own machine's by SSH. The timings come back into the Pollis Cabinet as a table, with the call that keeps the faster settings. A step first runs the steps before it that have not run in the Julia REPL as they are now; Run starts the timings only when it is run itself."
+
+[[packages]]
+name = "Seshat.jl"
+github = "https://github.com/Trumpingtons/Seshat.jl"
+
+[[packages]]
+name = "HTTP.jl"
+github = "https://github.com/JuliaWeb/HTTP.jl"
+
+[[packages]]
+name = "JSON3.jl"
+github = "https://github.com/quinnj/JSON3.jl"
+
+[[wikis]]
+name = "Overview"
+file = "gpuSettings/overview.md"
+bundled = true
+description = "What Tune GPU Settings does, step by step, on which GPUs, and how to keep the settings it finds"
+
+[[wikis]]
+name = "Factsheet"
+file = "gpuSettings/factsheet.md"
+bundled = true
+description = "The steps, the functions, the twelve model families and the files of a run at a glance"
+
+[[wikis]]
+name = "Seshat's GPU Settings"
+file = "gpuSettings/seshat-gpu-settings.md"
+bundled = true
+description = "What is timed, the settings tried, how to read the table, and how each setting is judged"
+
+[[wikis]]
+name = "Authentication"
+file = "remoteComputing/authentication.md"
+bundled = true
+description = "Signing in to a machine by an SSH key, and to Kaggle by its API key, kept in the Secret Storage of Pollis"
+
+[[steps]]
+id = "service"
+title = "Choose a Service"
+intro = "Google Colab offers no way to start a notebook from another program: the timings come as a notebook of Julia to upload there and run in Colab's Julia runtime, and its results come back by your Google Drive or by download, as Step 2 shows. Kaggle runs them as a private notebook on a GPU T4 ×2, free within a weekly quota of GPU hours. Other Cloud GPUs are machines rented by the hour, as at RunPod, Lambda or Vast.ai, reached by SSH once started with your key. Your Own Machine by SSH runs them on a computer you can sign in to with an SSH key, a workstation or a server, where they go on when the connection ends."
+code = '''
+Pollis.remote_computing(); using .RemoteComputing  # installs HTTP.jl and JSON3.jl if this Julia lacks them
+'''
+
+[[steps.inputs]]
+id = "service"
+label = "Service"
+kind = "radio"
+tooltip = "Where the timings run: a Google Colab notebook you upload; a Kaggle notebook; a computer rented from another cloud, reached by SSH; or your own computer reached by SSH."
+default = "colab"
+
+[[steps.inputs.options]]
+value = "colab"
+label = "Google Colab"
+
+[[steps.inputs.options]]
+value = "kaggle"
+label = "Kaggle"
+
+[[steps.inputs.options]]
+value = "cloud"
+label = "Other Cloud GPUs"
+
+[[steps.inputs.options]]
+value = "ssh"
+label = "Your Own Machine by SSH"
+
+[[steps]]
+id = "connect"
+title = "Connect"
+intro = "By SSH, the machine must take your key without a password, as Pollis never types one: `ssh-copy-id` puts the key there. Its system, its GPUs and its Julia are printed; without Julia, Install Julia on the Machine installs it by juliaup. A rented machine is charged from its start to its end at the provider, whether anything runs there or not. Kaggle takes the username and API key set on the Credentials line, below Powered by; its GPUs and the internet the timings need are given only to an account whose phone number is verified. For Colab, choose how its results come back: by your Google Drive, which needs Google Drive for desktop on this computer, or by download."
+code = '''
+{{?service=ssh|cloud}}settings_machine = ssh_machine("{{host}}"; julia = "{{julia}}")
+{{?service=kaggle}}settings_machine = kaggle_account()  # the Kaggle credentials of the Credentials line
+{{?service=colab}}settings_machine = colab(; results = "{{comesBack}}")
+'''
+
+[[steps.sections]]
+heading = "By Google Drive, with Google Drive for Desktop"
+when = "service=colab"
+flow = ["Colab ends the timings", "results.tar in your Google Drive, in Pollis", "Google Drive for desktop, on this computer", "Step 5 finds it, brings it back and tells you"]
+arrows = ["writes", "syncs", "watches"]
+text = "Before Run All, the notebook mounts your Google Drive under Python, as its first cell says. Google Drive for desktop brings the file once it notices it in your Drive, after a delay of its own; Step 5 looks for it every 10 seconds."
+
+[[steps.sections]]
+heading = "By Download"
+when = "service=colab"
+flow = ["Colab ends the timings", "<run>.tar in Colab's Files pane", "Downloads, on this computer", "Step 5 finds it, brings it back and tells you"]
+arrows = ["packs", "you download", "watches"]
+text = "When the notebook's last cell has ended, download the file from Colab's Files pane, on the left, to Downloads. Without Google Drive mounted in Colab, the results come this way too."
+
+[[steps.inputs]]
+id = "comesBack"
+label = "Results Come Back"
+kind = "radio"
+tooltip = "By Google Drive: the notebook writes its results to your Google Drive, and Google Drive for desktop brings them here by itself. By Download: you download them from Colab's Files pane."
+default = "drive"
+when = "service=colab"
+
+[[steps.inputs.options]]
+value = "drive"
+label = "By Google Drive"
+
+[[steps.inputs.options]]
+value = "download"
+label = "By Download"
+
+[[steps.inputs]]
+id = "host"
+label = "Machine"
+tooltip = "The machine as ssh takes it: user@address, or a name of ~/.ssh/config. For a rented GPU, the address the provider gives once the machine has started."
+default = ""
+when = "service=ssh|cloud"
+
+[[steps.inputs]]
+id = "julia"
+label = "Julia There"
+tooltip = "The Julia of the machine: julia on its path, else that of juliaup in ~/.juliaup/bin is tried."
+default = "julia"
+when = "service=ssh|cloud"
+
+[[steps.actions]]
+id = "installJulia"
+label = "Install Julia on the Machine"
+desc = "Installs Julia by juliaup in the home folder of your user there, on Linux or macOS."
+when = "service=ssh|cloud"
+code = '''
+settings_machine = install_julia(settings_machine)
+'''
+
+[[steps]]
+id = "families"
+title = "Choose the Families"
+intro = "Installs `Seshat.jl` from GitHub on the other computer, with the package of the GPU it finds there (`CUDA.jl` and `cuDNN.jl`, `AMDGPU.jl` or `Metal.jl`), then times each model family on the CPU and on the GPU, the GPU under its defaults and under each other choice of one setting. Most of the time goes to installing and compiling: one family alone is the quicker first try."
+code = '''
+settings_job = seshat_settings_job(; rounds = {{rounds}}, families = "{{families}}")
+'''
+
+[[steps.inputs]]
+id = "rounds"
+label = "Rounds"
+tooltip = "The rounds of timed runs, after a first run of each setting that compiles: each round runs every setting once, starting from the next one, and the median is kept. One round alone where a run takes over 30 seconds."
+default = "5"
+
+[[steps.inputs]]
+id = "families"
+label = "Families"
+kind = "select"
+tooltip = "The model families of Seshat.jl to time: all twelve, or one alone."
+default = "All"
+
+[[steps.inputs.options]]
+value = "All"
+label = "All Twelve Families"
+
+[[steps.inputs.options]]
+value = "BLLA"
+label = "BLLA"
+
+[[steps.inputs.options]]
+value = "Kraken (Old Cyrillic)"
+label = "Kraken (Old Cyrillic)"
+
+[[steps.inputs.options]]
+value = "PyLaia (Himanis)"
+label = "PyLaia (Himanis)"
+
+[[steps.inputs.options]]
+value = "TrOCR (TRIDIS v2)"
+label = "TrOCR (TRIDIS v2)"
+
+[[steps.inputs.options]]
+value = "PaddleOCR-VL (Bangla)"
+label = "PaddleOCR-VL (Bangla)"
+
+[[steps.inputs.options]]
+value = "PP-OCRv6 detection"
+label = "PP-OCRv6 detection"
+
+[[steps.inputs.options]]
+value = "PP-OCRv6 recognition"
+label = "PP-OCRv6 recognition"
+
+[[steps.inputs.options]]
+value = "PP-OCRv5 (Greek)"
+label = "PP-OCRv5 (Greek)"
+
+[[steps.inputs.options]]
+value = "PARSeq (NDLOCR-Lite)"
+label = "PARSeq (NDLOCR-Lite)"
+
+[[steps.inputs.options]]
+value = "RTMDet (NDLkotenOCR-Lite)"
+label = "RTMDet (NDLkotenOCR-Lite)"
+
+[[steps.inputs.options]]
+value = "PARSeq (NDLkotenOCR-Lite)"
+label = "PARSeq (NDLkotenOCR-Lite)"
+
+[[steps.inputs.options]]
+value = "PP-DocLayoutV4"
+label = "PP-DocLayoutV4"
+
+[[steps]]
+id = "run"
+title = "Run"
+intro = "Starts the timings. By SSH, Julia runs on the machine in `~/pollis-remote`, its output in `log.txt` there; on Kaggle, a private notebook named after them runs on the GPU chosen; for Colab, a notebook of Julia is written, with what to do in Colab. Step 5 waits for them to end and brings back its results. The files of each run are kept in a folder of its own in `remote` of the Pollis Cabinet."
+runFirst = false
+code = '''
+{{?service=kaggle}}settings_run = start(settings_machine, settings_job; accelerator = "{{accelerator}}")
+{{?service!=kaggle}}settings_run = start(settings_machine, settings_job)
+'''
+
+[[steps.inputs]]
+id = "accelerator"
+label = "Kaggle GPU"
+kind = "radio"
+tooltip = "The GPU of the Kaggle notebook: T4 ×2, Kaggle's default, or L4 where your account has it."
+default = "NvidiaTeslaT4"
+when = "service=kaggle"
+
+[[steps.inputs.options]]
+value = "NvidiaTeslaT4"
+label = "GPU T4 ×2"
+
+[[steps.inputs.options]]
+value = "NvidiaL4"
+label = "GPU L4"
+
+[[steps.actions]]
+id = "stopRun"
+label = "Stop the Run"
+desc = "Stops Julia on the machine, and with it the timings."
+when = "service=ssh|cloud"
+code = '''
+settings_run = @isdefined(settings_run) ? settings_run : open_run(; job = "seshat-settings")
+stop(settings_run)
+'''
+
+[[steps]]
+id = "results"
+title = "Bring Back the Results"
+intro = "Waits for the latest run of these timings to end, saying how it goes every minute, then brings its results into its folder in `remote` of the Pollis Cabinet, with a notification. Ctrl-C in the Julia REPL stops the waiting, not the timings, and Step 5 run again waits on. A table follows: each family's seconds on the CPU and on the GPU under each setting, how many times as fast, and whether it read as the CPU did; then each setting judged family by family against the defaults, which are timed twice to show how far two timings of the same settings differ. Last comes the call of `Seshat.set_device_tuning!` that keeps the settings faster beyond that, to run on the computer with that GPU."
+needs = ["service"]
+code = '''
+settings_run = @isdefined(settings_run) ? settings_run : open_run(; job = "seshat-settings")  # the latest run
+results = wait_for(settings_run)  # Ctrl-C stops the waiting, not the timings
+show_results(results)
+'''

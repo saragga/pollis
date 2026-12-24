@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Antonio Saragga Seabra
 # SPDX-License-Identifier: MIT
 
-# The functions of Explore > Remote Computing, loaded into Main as the module RemoteComputing by Pollis.remote_computing():
+# The functions of Explore > Remote Computing and of Explore > Automatic Text Transcription > Tune GPU Settings, loaded into Main as the module RemoteComputing by Pollis.remote_computing():
 # a Julia job sent to another computer, your own by SSH (a rented cloud GPU among them), Kaggle's by its API, or Google
 # Colab's as a notebook of Julia you upload, run there, and its results brought back to the folder remote of the Pollis Cabinet.
 # A job is a Julia file that writes its results to the folder POLLIS_RESULTS names, results.toml among them.
@@ -378,15 +378,15 @@ function start(colab::ColabNotebook, job::Job)
 		Dict("POLLIS_RESULTS" => "/content/results"))))), "\n")
 	by_drive = colab.results == "drive"
 	introduction = by_drive ?
-		"# $(job.title)\n\nWritten by Pollis, Explore > Remote Computing, for Colab's Julia runtime. Its results come back to Pollis " *
+		"# $(job.title)\n\nWritten by Pollis for Colab's Julia runtime. Its results come back to Pollis " *
 		"by your Google Drive, which this notebook mounts first:\n\n1. Runtime, Change Runtime Type: Python 3 and a GPU.\n" *
 		"2. Run the next cell alone, and allow Colab to reach your Google Drive.\n3. Runtime, Change Runtime Type: Julia, " *
 		"the same GPU.\n4. Runtime, Run All.\n\nThe last cell writes `results.tar` to `Pollis/$run_name` in your Google Drive, " *
-		"which Google Drive for desktop brings to your computer, where Step 5 of Remote Computing finds it. Without Google " *
+		"which Google Drive for desktop brings to your computer, where Step 5 of its page in Pollis finds it. Without Google " *
 		"Drive mounted, it packs `/content/$run_name.tar`, to download from the Files pane, on the left.\n" :
-		"# $(job.title)\n\nWritten by Pollis, Explore > Remote Computing, for Colab's Julia runtime: Runtime, Change Runtime " *
+		"# $(job.title)\n\nWritten by Pollis for Colab's Julia runtime: Runtime, Change Runtime " *
 		"Type, Julia and a GPU; then Runtime, Run All. The last cell packs the results in `/content/$run_name.tar`: download " *
-		"it from the Files pane, on the left, to Downloads, where Step 5 of Remote Computing finds it.\n"
+		"it from the Files pane, on the left, to Downloads, where Step 5 of its page in Pollis finds it.\n"
 	notebook = Dict("nbformat" => 4, "nbformat_minor" => 5,
 		"metadata" => Dict("accelerator" => "GPU", "colab" => Dict("gpuType" => "T4"),
 			"kernelspec" => Dict("name" => "julia", "display_name" => "Julia", "language" => "julia"),
@@ -498,11 +498,13 @@ function saved(run::Run)
 end
 
 """
-    open_run(folder = latest)
+    open_run(folder = latest; job = "")
 
-The run whose files are in `folder`, as start saved it in run.toml: the latest run when no folder is given.
+The run whose files are in `folder`, as start saved it in run.toml: when no folder is given, the latest run, or the latest
+of the job named `job`.
 """
-function open_run(folder::AbstractString = latest_run())
+function open_run(folder::AbstractString = ""; job::AbstractString = "")
+	folder = isempty(folder) ? latest_run(job) : folder
 	record = TOML.parsefile(joinpath(folder, "run.toml"))
 	about = record["service"]
 	service = about["kind"] == "ssh" ? SSHMachine(about["host"], about["julia"]) :
@@ -510,8 +512,10 @@ function open_run(folder::AbstractString = latest_run())
 	Run(service, record["job"], folder, record["remote"], record["process"], record["url"], DateTime(record["started"]))
 end
 
-function latest_run()
-	folders = isdir(runs_folder()) ? filter(f -> isfile(joinpath(f, "run.toml")), readdir(runs_folder(); join = true)) : String[]
+function latest_run(job::AbstractString = "")
+	recorded(folder) = isfile(joinpath(folder, "run.toml")) &&
+		(isempty(job) || TOML.parsefile(joinpath(folder, "run.toml"))["job"] == job)
+	folders = isdir(runs_folder()) ? filter(recorded, readdir(runs_folder(); join = true)) : String[]
 	isempty(folders) && error("No run yet in $(runs_folder()): start one with Step 4.")
 	last(sort(folders))
 end
@@ -592,7 +596,7 @@ function wait_for(run::Run; every::Real = 60)
 			said = news
 			if latest.state === :complete
 				results = fetch_results(run)
-				notify_pollis("Remote Computing: $(run.job) has ended, and its results are back.")
+				notify_pollis("The run of $(run.job) has ended, and its results are back.")
 				return results
 			end
 			if latest.state === :error
@@ -600,7 +604,7 @@ function wait_for(run::Run; every::Real = 60)
 					fetch_files(run, run.service)
 				catch
 				end
-				notify_pollis("Remote Computing: $(run.job) ended in an error.")
+				notify_pollis("The run of $(run.job) ended in an error.")
 				error("The run ended in an error: its log is $(joinpath(run.folder, "log.txt")).")
 			end
 			sleep(every)
@@ -633,7 +637,7 @@ function wait_for_colab(run::Run; every::Real = 60)
 					sleep(10)
 					unpack_results(source, run.folder)
 				end
-				notify_pollis("Remote Computing: $(run.job) has ended in Colab, and its results are back.")
+				notify_pollis("The run of $(run.job) has ended in Colab, and its results are back.")
 				return read_results(run.folder)
 			end
 			waited = (now() - began).value / 1000
@@ -710,7 +714,7 @@ function show_results(results::AbstractDict)
 		" % on the geometric mean: a setting is suggested when it is faster than the defaults by 3 % more than that.")
 	chosen = [s for s in settings if s != "default, again" && !isnan(means[s]) && means[s] < 1 - spread - 0.03]
 	isempty(chosen) ? println("\nNo setting is faster than the defaults beyond the spread of the timings on this GPU.") :
-		println("\nTo keep them, on this computer:\n  Seshat.set_device_tuning!(:", machine["device"], "; save = true, ",
+		println("\nTo keep them, run in Julia on the computer with this GPU:\n  Seshat.set_device_tuning!(:", machine["device"], "; save = true, ",
 			join(chosen, ", "), ")\nTwo settings faster alone may not be faster together: run the job again with them set.")
 	nothing
 end

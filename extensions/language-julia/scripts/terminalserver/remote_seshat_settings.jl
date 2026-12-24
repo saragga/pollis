@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Antonio Saragga Seabra
 # SPDX-License-Identifier: MIT
 
-# Seshat's GPU Settings, the job of Explore > Remote Computing that times every model family of Seshat.jl on the CPU and
+# Seshat's GPU Settings, the job of Explore > Automatic Text Transcription > Tune GPU Settings that times every model family of Seshat.jl on the CPU and
 # on the GPU of the computer it runs on, the GPU with its default settings (Seshat's DeviceTuning) and with each other
 # choice of one setting, checks that each reads as the CPU does, and writes it all to results.toml in the folder that
 # POLLIS_RESULTS names. Runs in an environment of its own, results/environment, into which it installs Seshat.jl from

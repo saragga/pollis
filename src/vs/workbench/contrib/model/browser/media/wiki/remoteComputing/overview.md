@@ -31,4 +31,3 @@ Each run has a folder of its own in `remote` of the Pollis Cabinet, named by the
 
 - Factsheet: the steps, functions and files at a glance.
 - Authentication: SSH keys and Kaggle's API key.
-- Seshat's GPU Settings: the first job of Remote Computing.
