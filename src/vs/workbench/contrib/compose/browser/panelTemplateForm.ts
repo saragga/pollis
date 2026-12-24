@@ -143,7 +143,7 @@ export function templateFormJs(): string {
 
 		const aboutSkin = () => { field('formSkinAbout').textContent = SKIN_ABOUT[field('formSkin').value]; };
 
-		function openForm(template, drawing) {
+		function fillForm(template, drawing) {
 			formId = template.id;
 			field('formTitle').textContent = formId ? FORM_TEXT.editTitle : FORM_TEXT.newTitle;
 			field('formName').value = template.name;
@@ -160,6 +160,9 @@ export function templateFormJs(): string {
 			field('formShow').hidden = field('formDelete').hidden = !formId;
 			field('formDrawing').src = drawing;
 			say('');
+		}
+		function openForm(template, drawing) {
+			fillForm(template, drawing);
 			form.hidden = false;
 			form.scrollIntoView({ block: 'nearest' });
 			field('formName').focus();
@@ -182,6 +185,7 @@ export function templateFormJs(): string {
 			const message = event.data;
 			switch (message.command) {
 				case 'templateForm': openForm(message.template, message.drawing); break;
+				case 'templateChanged': if (!form.hidden && formId === message.template.id) { fillForm(message.template, message.drawing); } break;
 				case 'templateDrawing': field('formDrawing').src = message.drawing; break;
 				case 'templateProblem': say(message.text); break;
 				case 'templateSaved': form.hidden = true; break;

@@ -36,7 +36,7 @@ import { asWebviewUri } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { compareCss } from './compareShared.js';
-import { deleteOwnTemplate, onDidChangeOwnTemplates, ownTemplateFile, readPanelTemplates, saveOwnTemplate, templateServices } from './ownTemplateFiles.js';
+import { deleteOwnTemplate, onDidChangeOwnTemplates, ownTemplateFile, readPanelTemplates, saveOwnTemplate, templateServices, watchOwnTemplates } from './ownTemplateFiles.js';
 import { templateFormCss, templateFormHtml, templateFormJs } from './panelTemplateForm.js';
 
 // Compose > New Panels > Panel Templates..., in the Catalogue style of the scaffold (scaffoldCatalogue.ts): the templates a
@@ -171,9 +171,16 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 	const toldProblems = new Set<string>();
 	const sendTemplates = async () => {
 		const read = await readPanelTemplates(templateFiles);
+		const before = new Map(templates.map(({ id, own }) => [id, JSON.stringify(own)]));
 		templates = read.templates;
 		state = { command: 'state', rows: templates.map(templateRow) };
 		webviewInput.webview.postMessage(state);
+		// A template whose file was changed by hand: its form, when it is open, says what the file says
+		for (const { own } of templates) {
+			if (own && before.has(own.id) && before.get(own.id) !== JSON.stringify(own)) {
+				webviewInput.webview.postMessage({ command: 'templateChanged', template: own, drawing: svgAddress(templateDrawing(own)) });
+			}
+		}
 		for (const problem of read.problems.filter(problem => !toldProblems.has(problem))) {
 			toldProblems.add(problem);
 			notificationService.warn(problem);
@@ -189,6 +196,7 @@ export function openPanelTemplatesPage(accessor: ServicesAccessor, actions: INot
 	};
 	openPage = { input: webviewInput, setNotebook, edit };
 	disposables.add(onDidChangeOwnTemplates(() => sendTemplates()));
+	disposables.add(watchOwnTemplates(templateFiles));
 	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'panelTemplates', title, data, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => state));
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: PageMessage }) => {
 		const message = e.message;

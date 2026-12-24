@@ -8,9 +8,11 @@
 // makes, changes and deletes them, and lists them after those of Pollis, as Course from Notebooks does
 // (notebookCoursePage.ts); a file put in the folder by hand is a template too.
 
+import { RunOnceScheduler } from '../../../../base/common/async.js';
 import { VSBuffer } from '../../../../base/common/buffer.js';
 import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
+import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
 import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
@@ -44,7 +46,7 @@ export function templateServices(accessor: ServicesAccessor): ITemplateServices 
 
 const didChange = new Emitter<void>();
 
-/** A template of the user's was saved or deleted in Panel Templates. */
+/** A template of the user's was saved or deleted in Panel Templates, or, while a page follows the folder (watchOwnTemplates), by hand. */
 export const onDidChangeOwnTemplates: Event<void> = didChange.event;
 
 /** The folder of the templates: that of the Pollis Cabinet, else the one in ~/.pollis; made when `make` is. */
@@ -53,6 +55,21 @@ async function templatesFolder(services: ITemplateServices, make: boolean): Prom
 	return cabinet
 		? (make ? pollisCabinetFolder : pollisCabinetFolderPath)(services.fileService, cabinet, 'templates')
 		: joinPath(await services.pathService.userHome(), '.pollis', 'templates');
+}
+
+/** Follows the folder of the templates until disposed, so that a file changed, added or removed there by hand is a change too. */
+export function watchOwnTemplates(services: ITemplateServices): IDisposable {
+	const store = new DisposableStore();
+	// Several events of one change are told once
+	const changed = store.add(new RunOnceScheduler(() => didChange.fire(), 200));
+	const watch = async () => {
+		const folder = await templatesFolder(services, false);
+		if (!store.isDisposed) {
+			store.add(store.add(services.fileService.createWatcher(folder, { recursive: false, excludes: [] })).onDidChange(() => changed.schedule()));
+		}
+	};
+	watch();
+	return store;
 }
 
 /** The file of the template `id` of the user's; undefined for a template of Pollis. */

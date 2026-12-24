@@ -69,5 +69,5 @@ export function theoremsInWords(text: string): string {
 			const name = written && latexDashes(written);
 			return kind ? `${name ? kind.key === 'proof' ? name : `${kind.name} (${name})` : kind.name}. ` : all;
 		})
-		.replace(/^[ \t]*\\end\{(?<environment>[A-Za-z]+\*?)\}[ \t]*$/gm, (all: string, environment: string) => theoremKind(environment) ? '' : all);
+		.replace(/[ \t]*\\end\{(?<environment>[A-Za-z]+\*?)\}[ \t]*$/gm, (all: string, environment: string) => theoremKind(environment) ? '' : all);
 }

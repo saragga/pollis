@@ -34,6 +34,7 @@
         "onLanguage:julia",
         "onLanguage:juliamarkdown",
         "onNotebook:jupyter-notebook",
+        "onCommand:language-julia.pollisTypesetMath",
         "onView:REPLVariables",
         "onView:julia-plot-navigator",
         "onView:julia-packages",

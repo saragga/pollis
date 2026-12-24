@@ -48,7 +48,7 @@ import { compareCss, pageHelpersScript } from './compareShared.js';
 import { COURSE_FILE, courseFromToml, courseNotebookId, coursePart, courseSlug, courseToml, courseVsix, ICourse, ICourseNotebook, ICoursePanel, isCourseVersion, nextCourseVersion } from './notebookCourse.js';
 import { jupyterFile, notebookFilters, notebookWithImages, readNotebook, registryLinks } from './notebookFiles.js';
 import { PANEL_TEMPLATES_COMMAND_ID } from './notebookPanels.js';
-import { ITemplateServices, onDidChangeOwnTemplates, readPanelTemplates } from './ownTemplateFiles.js';
+import { ITemplateServices, onDidChangeOwnTemplates, readPanelTemplates, watchOwnTemplates } from './ownTemplateFiles.js';
 
 // Compose > New Panels > Course from Notebooks...: a set of notebooks made into a toolbox, a course whose panels are the
 // notebooks', under a menu of its own at the end of Extend. One page of the scaffold in the Time Arrow style, in four
@@ -327,6 +327,7 @@ function openCoursePage(accessor: ServicesAccessor): void {
 	};
 
 	disposables.add(onDidChangeOwnTemplates(() => postState()));
+	disposables.add(watchOwnTemplates(templateFiles));
 	disposables.add(webviewInput.webview.onMessage(async (e: { message: PageMessage }) => {
 		const message = e.message;
 		const open = current();

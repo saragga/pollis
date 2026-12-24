@@ -572,7 +572,7 @@ const DOCUMENT_TITLES: Readonly<Record<string, string>> = {
 	'pollis-drilldown-localisation.pdf': localize('openDrillDownLocalisation', "Drill-down: Localisation"),
 	'pollis-drilldown-transcription.pdf': localize('openDrillDownTranscription', "Drill-down: Automatic Transcription"),
 	'pollis-drilldown-pollistex.pdf': localize('openDrillDownPollisTeX', "Drill-down: PollisTeX and Tectonic"),
-	'pollis-drilldown-notebooks.pdf': localize('openDrillDownNotebooks', "Drill-down: Notebooks"),
+	'pollis-drilldown-notebooks.pdf': localize('openDrillDownNotebooks', "Drill-down: Panels and Notebooks"),
 	'pollis-drilldown-riemannian-geometry.pdf': localize('openDrillDownRiemannianGeometry', "Drill-down: Riemannian Geometry"),
 	'pollis-companion-riemann.pdf': localize('openCompanionRiemann', "The Shape of Space: A Companion to Bernhard Riemann"),
 	'pollis-companion-cambridge1893.pdf': localize('openCompanionCambridge1893', "The Number of the Muses: A Companion to the Cambridge Jubilee of 1893"),
@@ -939,8 +939,8 @@ registerAction2(class extends Action2 {
 		super({
 			id: 'pollis.action.openDrillDownNotebooks',
 			title: {
-				...localize2('openDrillDownNotebooks', "Drill-down: Notebooks"),
-				mnemonicTitle: localize({ key: 'miDrillDownNotebooks', comment: ['&& denotes a mnemonic'] }, "&&Notebooks"),
+				...localize2('openDrillDownNotebooks', "Drill-down: Panels and Notebooks"),
+				mnemonicTitle: localize({ key: 'miDrillDownNotebooks', comment: ['&& denotes a mnemonic'] }, "Panels and &&Notebooks"),
 			},
 			category: Categories.Help,
 			...documentPlacement('pollis-drilldown-notebooks.pdf', { id: MenubarHelpDrillDownsMenu, group: '1_drilldowns', order: 15 })

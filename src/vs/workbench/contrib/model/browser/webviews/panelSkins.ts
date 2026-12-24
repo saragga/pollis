@@ -24,8 +24,8 @@ function fontFace(family: string, file: string, weight: string, style = 'normal'
 	return `@font-face { font-family: '${family}'; src: url("${address}") format('woff2'); font-weight: ${weight}; font-style: ${style}; font-display: swap; }`;
 }
 
-/** What is read on a page: the text of a Wild panel, and the introductions, texts and lists of the steps of a Time Arrow one. */
-const TEXT = '.wild-text, .subtitle, .step-pane .section-body > .hint, .step-pane .section-body > p, .step-pane .section-body > ul, .step-section > p, .step-section > ul';
+/** What is read on a page: the text of a Wild panel, and the introductions, texts, lists and fold-out boxes of the steps of a Time Arrow one. */
+const TEXT = '.wild-text, .subtitle, .step-pane .section-body > .hint, .step-pane .section-body > p, .step-pane .section-body > ul, .step-section > p, .step-section > ul, .step-pane .fold-out';
 /** Its titles, but for that of the page. */
 const HEADINGS = '.section-toggle, .step-part, .step-pane h4, .wild-text h4, .wild-text h5, .wild-text h6';
 /** The titles of the panes that are neither sections nor steps, as Learn More. */
@@ -39,6 +39,8 @@ const CELLS = '.wild-text th, .wild-text td, table.matrix th, table.matrix td, t
 const HEAD_CELLS = '.wild-text thead th, table.matrix thead th, table.step-table thead th';
 /** The links in the text, and the lines of the groups and cards that are closed. */
 const LINKS = '.wild-text a, .wild-group-toggle:not(.panel-active)';
+/** The lines of the groups and cards that are open. */
+const OPEN_GROUP = '.wild-group-toggle.panel-active';
 
 /** Classic: a textbook. New Computer Modern, whose letters are those of the formulas, tables and code between rules, step numbers as those of chapters. */
 function classicCss(): string {
@@ -96,7 +98,7 @@ function discreetCss(): string {
 		.wild-text h6 { color: var(--skin-soft); }
 		${NUMBER} { color: var(--skin-soft); background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--skin-soft) 60%, transparent); }
 		${OPTIONAL_NUMBER} { color: var(--skin-soft); border: 1px dashed color-mix(in srgb, var(--skin-soft) 60%, transparent); box-shadow: none; }
-		${LINKS} { color: var(--skin-accent); }
+		${LINKS}, ${OPEN_GROUP} { color: var(--skin-accent); }
 		.wild-text pre, .wild-text code { font-size: 0.8em; }
 		.wild-text pre code { font-size: inherit; }
 		${TABLE} { width: 100%; margin: 12px 0 18px 0; }
@@ -114,7 +116,7 @@ function lectureHallCss(): string {
 		body.vscode-dark { --vscode-foreground: #ffffff; --vscode-descriptionForeground: #d0d0d0; --vscode-widget-border: #6a6a6a; --skin-accent: #6cb8ff; }
 		body.vscode-light { --vscode-foreground: #000000; --vscode-descriptionForeground: #333333; --vscode-widget-border: #8a8a8a; --skin-accent: #0050a0; }
 		.container { max-width: 1160px; }
-		.wild-text, .hint { max-width: none; }
+		.wild-text, .hint, .live-markdown, details.fold-out, .wild-text details, .live-markdown details { max-width: none; }
 		${TEXT}, ${TABLE}, .wild-group-toggle { font-size: 21px; line-height: 1.5; color: var(--vscode-foreground); }
 		h1 { font-size: 46px; font-weight: 600; }
 		.section-toggle { font-size: 28px; font-weight: 600; }
@@ -138,6 +140,8 @@ function lectureHallCss(): string {
 		.code-head, .code-preview, .code-preview-wrapper.minimised .code-head { border-width: 2px; }
 		.code-head-title, .settings-head-title, .settings-summary { font-size: 16px; }
 		.slider-value { font-size: 18px; }
+		.live-head, .live-table-count { font-size: 16px; }
+		.live-body pre, .live-table-scroll table, .live-markdown { font-size: 18px; }
 		.code-preview, .code-edit { font-size: 20px; line-height: 1.5; }
 		.code-btn-bar .code-action-btn { font-size: 15px; }`;
 }
