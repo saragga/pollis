@@ -308,7 +308,10 @@
             {
                 "command": "language-julia.packagesShowInUse",
                 "title": "Show Only Packages in Use",
-                "icon": "$(circle-filled)"
+                "icon": {
+                    "light": "images/package-in-use.svg",
+                    "dark": "images/package-in-use.svg"
+                }
             },
             {
                 "command": "language-julia.packagesShowAll",
@@ -1356,7 +1359,7 @@
                 {
                     "type": "tree",
                     "id": "REPLVariables",
-                    "name": "Julia REPL Workspace",
+                    "name": "Julia Workspace",
                     "when": "julia.isActive"
                 },
                 {
