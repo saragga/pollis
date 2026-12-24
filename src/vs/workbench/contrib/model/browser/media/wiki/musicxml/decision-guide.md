@@ -14,7 +14,7 @@ The three tabs of the MusicXML Files panel answer three different needs: the not
 
 ## Should the Fields of a Score Be Read with DuckDB or with EzXML?
 
-The Read tab reads each field with an XPath in DuckDB's webbed extension ([Sterling (2026)](#ref-Ste2026a)), so a new question about a score is one more line of SQL, which runs as it is in the DuckDB REPL too. webbed evaluates each XPath at every element of the bars, so the time grows with the length of the score and the number of fields read. For many long scores, or for fields read again and again, a walk over the document with EzXML.jl ([Sato (2026)](#ref-Sat2026a)), which parses the file once and reads each element's children directly, is faster, at the cost of Julia code for each new field.
+The Read tab reads each field with an XPath in DuckDB's webbed extension ([Sterling (2026)](#ref-Ste2026a)), so a new question about a score is one more line of SQL, which runs as it is in the SQL REPL too. webbed evaluates each XPath at every element of the bars, so the time grows with the length of the score and the number of fields read. For many long scores, or for fields read again and again, a walk over the document with EzXML.jl ([Sato (2026)](#ref-Sat2026a)), which parses the file once and reads each element's children directly, is faster, at the cost of Julia code for each new field.
 
 ## What Does the MusicXML Schema Not Check?
 

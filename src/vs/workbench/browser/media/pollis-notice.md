@@ -24,11 +24,11 @@ julia-vscode bundles a number of Julia packages (under `scripts/packages/`); eac
 
 Parts of Compose > Collaboration (the peer-to-peer connection and the chat) are adapted from p2p-live-share. Collaboration also bundles Trystero with @noble/secp256k1 (MIT) and mqtt (MIT, with its own dependencies under MIT, ISC or BSD licenses); their full license texts are distributed with the bundles in `trystero.license.txt`.
 
-Pollis ships the official DuckDB library (libduckdb), with the DuckDB Node API (`@duckdb/node-api` and `@duckdb/node-bindings`) for its DuckDB terminal, and installs a fork of DuckDB.jl that loads that library into its Julia environment. DuckDB includes third-party libraries under their own licenses (MIT, BSD, Apache-2.0 and others), listed with their license texts in the `third_party` folder of its source.
+Pollis ships the official DuckDB library (libduckdb), with the DuckDB Node API (`@duckdb/node-api` and `@duckdb/node-bindings`) for its SQL REPL, and installs a fork of DuckDB.jl that loads that library into its Julia environment. DuckDB includes third-party libraries under their own licenses (MIT, BSD, Apache-2.0 and others), listed with their license texts in the `third_party` folder of its source.
 
 Pollis also ships the fts extension for DuckDB, full-text search, built by DuckDB from duckdb-fts. It includes the Snowball stemmers (libstemmer, BSD-3-Clause, Copyright Martin Porter and Richard Boulton).
 
-Pollis ships the quack extension for DuckDB, its client and server, with which it serves the database of the Shared Session to its DuckDB terminal and notebooks, on this computer only, and the httpfs extension, on which quack runs; both are built by DuckDB, from duckdb-quack and duckdb-httpfs. httpfs includes OpenSSL 3.6.0 (Apache-2.0) and libcurl 8.17.0 (curl license).
+Pollis ships the quack extension for DuckDB, its client and server, with which it serves the database of the Shared Session to its SQL REPL and notebooks, on this computer only, and the httpfs extension, on which quack runs; both are built by DuckDB, from duckdb-quack and duckdb-httpfs. httpfs includes OpenSSL 3.6.0 (Apache-2.0) and libcurl 8.17.0 (curl license).
 
 Pollis installs Poppler_jll, the build of Poppler 25.10.0 by the Julia BinaryBuilder project, into its Julia environment: Ask Pollis reads the text of PDF documents with its `pdftotext`. Pollis runs this tool as a separate program and does not link to the Poppler libraries.
 

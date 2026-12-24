@@ -13,7 +13,7 @@ The Parquet Files panel has four tabs. Three use DuckDB, the analytical database
 
 ## Why Does the Parquet Files Panel Use DuckDB First?
 
-DuckDB reads Parquet natively: it uses the statistics in the file to skip data, runs the query on several threads, and works on files larger than memory. Pollis uses DuckDB for its own work with files too, in the Table Viewer and the DuckDB REPL, so a query that works in one place works in the other. Parquet2.jl is the choice when a whole table is wanted in Julia without SQL.
+DuckDB reads Parquet natively: it uses the statistics in the file to skip data, runs the query on several threads, and works on files larger than memory. Pollis uses DuckDB for its own work with files too, in the Table Viewer and the SQL REPL, so a query that works in one place works in the other. Parquet2.jl is the choice when a whole table is wanted in Julia without SQL.
 
 ## What Does a Typical Parquet Workflow Look Like?
 

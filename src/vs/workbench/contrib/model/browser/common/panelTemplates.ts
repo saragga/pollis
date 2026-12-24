@@ -54,7 +54,7 @@ export function panelTemplates(): readonly IPanelTemplate[] {
 	const code = localize('panelTemplates.code', "Code");
 	// What every template does alike
 	const shared = [
-		{ id: 'languages', label: localize('panelTemplates.languages', "Languages"), text: localize('panelTemplates.languagesText', "Julia code runs in the Julia REPL, and SQL in the DuckDB REPL; code in R, Python, Rust, C, C++ or JavaScript is kept as it is written, to copy, or to open in a file or a notebook of its language") },
+		{ id: 'languages', label: localize('panelTemplates.languages', "Languages"), text: localize('panelTemplates.languagesText', "Julia code runs in the Julia REPL, and SQL in the SQL REPL; code in R, Python, Rust, C, C++ or JavaScript is kept as it is written, to copy, or to open in a file or a notebook of its language") },
 		{ id: 'widgets', label: localize('panelTemplates.widgets', "Widgets"), text: localize('panelTemplates.widgetsText', "Pluto's @bind widgets and Google Colab's form fields become inputs of the panel, beside the code that uses them") },
 		{ id: 'packages', label: localize('panelTemplates.packages', "Packages"), text: localize('panelTemplates.packagesText', "The packages the Julia code loads are the panel's, listed in Powered by with their repositories, beside DuckDB when the notebook has SQL") },
 		{ id: 'references', label: localize('panelTemplates.references', "References"), text: localize('panelTemplates.referencesText', "The works listed under a heading References are the panel's references, in Learn More") },

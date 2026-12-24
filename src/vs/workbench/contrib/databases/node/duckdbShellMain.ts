@@ -32,8 +32,8 @@ const ochre = (text: string) => `\x1b[1;38;5;179m${text}\x1b[0m`;
 const yellow = (text: string) => `\x1b[1;33m${text}\x1b[0m`;
 const bold = (text: string) => `\x1b[1m${text}\x1b[0m`;
 
-const PROMPT = `${ochre('duckdb>')} `;
-const CONTINUATION = `${ochre('   ...>')} `;
+const PROMPT = `${ochre('SQL>')} `;
+const CONTINUATION = `${ochre('...>')} `;
 /** The prompt of help mode, which `?` at the start of an empty line enters, as at julia>. */
 const HELP_PROMPT = `${yellow('help?>')} `;
 /** The names of the kinds of function of duckdb_functions(). */
@@ -118,7 +118,7 @@ const HELP = `.databases          The attached databases
 
 A query ends with ";"; until then, Enter starts a new line. Ctrl+C stops a running query.
 ? at the start of an empty line turns the prompt into help?>, where the name of a DuckDB function shows its forms,
-its description and its examples; the prompt is duckdb> again after it, and Backspace on an empty line goes back.
+its description and its examples; the prompt is SQL> again after it, and Backspace on an empty line goes back.
 The built-in databases are attached read-only as PollisDatasets, PollisRSS, PollisJournals, PollisReferences,
 PollisBenchmarks, PollisCompetitions and PollisDocuments. While the Julia REPL of this window runs, its Shared Session is attached as
 SharedSession: SELECT * FROM SharedSession.stock_returns reads the table @share stock_returns = ... made in Julia.`;

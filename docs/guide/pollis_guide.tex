@@ -754,7 +754,7 @@ The environments of panels are for panels. For a project of your own, make an en
 \topic{Data and Databases}{Databases view · Explore > Access Data Files · Explore > Access Databases}{The datasets that come with Pollis, your own databases, and the Databases view.}
 
 Pollis comes with a collection of real datasets, PollisDatasets, that its examples use, and connects to
-DuckDB, SQLite and PostgreSQL databases. All the work with data is done in Julia: the Databases view shows
+DuckDB, SQLite, PostgreSQL and SQL Server databases, Azure SQL Database among them. All the work with data is done in Julia: the Databases view shows
 what is there and writes the code to reach it.
 
 \subhead{PollisDatasets}
@@ -784,9 +784,11 @@ Then query it in the Julia REPL with SQL:
 
 \subhead{The Databases view}
 \begin{itemize}
-  \item It has four sections: \ui{Pollis Built-In}, the databases that come with Pollis; \ui{Pollis Activity},
-    those Pollis records as you work; \ui{User}, your own databases and those shown from the Julia REPL
-    (Pollis Databases, \pg{Pollis Databases}); and \ui{History}, the queries you have run. \ui{New}, \ui{Refresh Schemas},
+  \item It has six sections: \ui{SQL REPL Workspace}, the tables, variables and macros of each \texttt{SQL>} terminal;
+    \ui{SQL History}, the queries you have run; \ui{Pollis Built-In}, the databases that come with Pollis;
+    \ui{Pollis Activity}, those Pollis records as you work; \ui{User}, your own databases and those shown from the
+    Julia REPL (Pollis Databases, \pg{Pollis Databases}); and \ui{DuckDB Extensions}, the extensions of DuckDB
+    installed, those each \texttt{SQL>} terminal has loaded first. \ui{New}, \ui{Refresh Schemas},
     \ui{Learn More} and \ui{New DuckDB Terminal} are at the top of the view.
   \item Click a connection to connect it in the Julia REPL; \ui{Disconnect} closes it.
   \item A database whose data package Pollis has updated from GitHub shows \ui{Updated} and the date after its
@@ -797,7 +799,7 @@ Then query it in the Julia REPL with SQL:
     \ui{Refresh Schemas}, at the top of the view, shows tables you have just created.
   \item Right-click a connection for \ui{Copy Name}, \ui{Copy Connection Code}, \ui{Edit Connection} and
     \ui{Delete Connection}, which removes only the saved connection, never the database.
-  \item \ui{History} lists the queries of the \texttt{duckdb>} and Pollis REPL terminals and of the notebooks' SQL
+  \item \ui{SQL History} lists the queries of the \texttt{SQL>} and Pollis REPL terminals and of the notebooks' SQL
     cells, with their rows, how long they took and any error, the newest first; click
     one to \ui{Run Again}, \ui{Copy SQL} or \ui{Open in Editor}.
 \end{itemize}
@@ -854,22 +856,30 @@ attach it as \texttt{SharedSession}: \texttt{SELECT * FROM SharedSession.stock\_
 \newpage
 \subhead{Connect to your own database}
 \begin{enumerate}[label=\arabic*.]
-  \item In the Databases view, choose \ui{New}, then \ui{DuckDB}, \ui{PostgreSQL} or \ui{SQLite}.
+  \item In the Databases view, choose \ui{New}, then \ui{DuckDB}, \ui{PostgreSQL}, \ui{SQL Server} or \ui{SQLite}.
+    For Azure SQL Database, \ui{Explore > Access Databases > Connect to Azure SQL Database...} opens the SQL Server
+    form filled in for it.
   \item Give a \ui{Connection Name} and the \ui{Julia Variable} that will hold the connection, and choose
     whether to keep it for all your work (\ui{Global}) or for this folder only (\ui{Current Workspace}).
   \item For DuckDB or SQLite, choose the database file (\ui{Choose File}). A DuckDB connection with no file
     is an empty database in memory: it can read CSV and Parquet files in place, and is lost when you
     disconnect. \ui{Read Only} protects a file from changes.
   \item For PostgreSQL, give the \ui{Host}, \ui{Port}, \ui{Database} and \ui{Username}.
+  \item For SQL Server, give the \ui{Server} (\texttt{myserver.database.windows.net} on Azure), \ui{Port} and
+    \ui{Database}, and choose how to \ui{Sign In With}: a \ui{SQL Server Login} with its \ui{Username}, Microsoft
+    Entra ID in the browser, where you enter the code the REPL shows at \texttt{microsoft.com/devicelogin}, Microsoft
+    Entra ID from the Azure CLI, or Kerberos. \ui{Tenant} names an organisation's Entra ID. Pollis reaches the server
+    through DuckDB's \texttt{mssql} extension, which it installs the first time.
   \item Check the \ui{Generated Code}, then \ui{Save Connection}, or \ui{Connect} to save it and connect.
 \end{enumerate}
 A connection opened by your own code can be shown in the view as well:
 \begin{center}\texttt{con = PollisDB.show(DBInterface.connect(DuckDB.DB, "sales.duckdb"); name = "Sales")}\end{center}
 
-\begin{caution}{PostgreSQL passwords}
+\begin{caution}{Passwords}
 With \ui{Ask for Password in the REPL} (the default), you type the password in the Julia REPL when you
-connect: it is never written in the code, in the REPL history or in a file. Without it, the password comes
-from \texttt{PGPASSWORD} or \texttt{\textasciitilde/.pgpass}.
+connect: it is never written in the code, in the REPL history or in a file. Without it, a PostgreSQL password comes
+from \texttt{PGPASSWORD} or \texttt{\textasciitilde/.pgpass}. The password of a SQL Server login is always typed in the
+REPL, and kept in memory only.
 \end{caution}
 
 \subhead{Panels for data}

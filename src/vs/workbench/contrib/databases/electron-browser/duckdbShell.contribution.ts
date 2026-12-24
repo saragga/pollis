@@ -39,7 +39,7 @@ async function openDuckDBTerminal(terminalService: ITerminalService, environment
 	const nonce = generateUuid();
 	const instance = await terminalService.createTerminal({
 		config: {
-			name: localize('databases.duckdbRepl', "DuckDB REPL"),
+			name: localize('databases.duckdbRepl', "SQL REPL"),
 			executable: environmentService.execPath,
 			args: [FileAccess.asFileUri('bootstrap-fork.js').fsPath, ...(file ? [file] : [])],
 			env: { ELECTRON_RUN_AS_NODE: '1', VSCODE_ESM_ENTRYPOINT: DUCKDB_SHELL_ENTRYPOINT, VSCODE_NONCE: nonce, ...(window ? { POLLIS_WINDOW: window } : {}) },
@@ -88,11 +88,11 @@ function databaseFileOf(instance: ITerminalInstance): string | undefined {
 }
 
 // The REPLs of Pollis in the terminal's + menu, after its profiles: Julia REPL starts or shows the window's Julia REPL,
-// of the Julia extension, DuckDB REPL opens a duckdb> terminal, and Pollis REPL a pollis> terminal on its Julia.
+// of the Julia extension, SQL REPL opens an SQL> terminal, and Pollis REPL a pollis> terminal on its Julia.
 MenuRegistry.appendMenuItems([
 	{ id: MenuId.TerminalNewDropdownContext, item: { command: { id: 'language-julia.startREPL', title: localize('databases.terminalMenu.julia', "Julia REPL") }, group: '2_pollis', order: 1 } },
 	{ id: MenuId.TerminalNewDropdownContext, item: { command: { id: 'language-julia.startPollisREPL', title: localize('databases.terminalMenu.pollis', "Pollis REPL") }, group: '2_pollis', order: 3 } },
-	{ id: MenuId.TerminalNewDropdownContext, item: { command: { id: 'pollis.databases.newDuckDBTerminal', title: localize('databases.terminalMenu.duckdb', "DuckDB REPL") }, group: '2_pollis', order: 2 } },
+	{ id: MenuId.TerminalNewDropdownContext, item: { command: { id: 'pollis.databases.newDuckDBTerminal', title: localize('databases.terminalMenu.duckdb', "SQL REPL") }, group: '2_pollis', order: 2 } },
 ]);
 
 registerAction2(class extends Action2 {
@@ -114,7 +114,7 @@ registerAction2(class extends Action2 {
 });
 
 /**
- * The DuckDB REPL item of the status bar, between Julia REPL and Pollis REPL: it starts the duckdb> shell when none
+ * The SQL REPL item of the status bar, between Julia REPL and Pollis REPL: it starts the SQL> shell when none
  * is open, and otherwise names in its tooltip the database of the shell used last and offers to show, restart or stop it.
  */
 class DuckDBReplStatus extends Disposable implements IWorkbenchContribution {
@@ -181,18 +181,18 @@ class DuckDBReplStatus extends Disposable implements IWorkbenchContribution {
 	}
 
 	private entryOf(): IStatusbarEntry {
-		const name = localize('databases.duckdbRepl.status.name', "DuckDB REPL");
+		const name = localize('databases.duckdbRepl.status.name', "SQL REPL");
 		const shell = this.current;
 		if (!shell) {
-			const text = localize('databases.duckdbRepl.status.idle', "DuckDB REPL");
-			return { name, text: `$(circle-outline) ${text}`, ariaLabel: text, tooltip: localize('databases.duckdbRepl.status.start', "Start the DuckDB REPL"), command: DUCKDB_REPL_ACTIONS_COMMAND_ID };
+			const text = localize('databases.duckdbRepl.status.idle', "SQL REPL");
+			return { name, text: `$(circle-outline) ${text}`, ariaLabel: text, tooltip: localize('databases.duckdbRepl.status.start', "Start the SQL REPL"), command: DUCKDB_REPL_ACTIONS_COMMAND_ID };
 		}
 		// The database is in the tooltip, as the Julia REPL's threads are, so that the REPLs' items stay short.
 		const file = databaseFileOf(shell);
 		const text = name;
 		const tooltip = file
-			? localize('databases.duckdbRepl.status.runningFileTooltip', "DuckDB REPL running on {0}: click for actions (show / restart / stop)", file)
-			: localize('databases.duckdbRepl.status.runningTooltip', "DuckDB REPL running on an in-memory database: click for actions (show / restart / stop)");
+			? localize('databases.duckdbRepl.status.runningFileTooltip', "SQL REPL running on {0}: click for actions (show / restart / stop)", file)
+			: localize('databases.duckdbRepl.status.runningTooltip', "SQL REPL running on an in-memory database: click for actions (show / restart / stop)");
 		return { name, text: `$(circle-filled) ${text}`, ariaLabel: text, tooltip, command: DUCKDB_REPL_ACTIONS_COMMAND_ID };
 	}
 
@@ -224,7 +224,7 @@ class DuckDBReplStatus extends Disposable implements IWorkbenchContribution {
 			{ label: `$(debug-restart) ${localize('databases.duckdbRepl.restart', "Restart REPL")}`, action: 'restart' },
 			{ label: `$(debug-stop) ${localize('databases.duckdbRepl.stop', "Stop REPL")}`, action: 'stop' },
 		];
-		const pick = await this.quickInputService.pick(items, { placeHolder: localize('databases.duckdbRepl.placeholder', "DuckDB REPL") });
+		const pick = await this.quickInputService.pick(items, { placeHolder: localize('databases.duckdbRepl.placeholder', "SQL REPL") });
 		if (!pick || shell.isDisposed) {
 			return;
 		}

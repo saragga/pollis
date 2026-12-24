@@ -13,12 +13,12 @@
 // menu opens it.
 
 import { localize, localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { LAROUSSE_METADATA } from '../../model/browser/webviews/larousse.data.js';
 import { IScaffoldSqlStep } from '../../model/browser/webviews/webviewScaffold.js';
-import { LAROUSSE_DATABASE_ID } from '../common/databaseDrivers.js';
+import { LAROUSSE_DATABASE_ID, toolboxDatabaseContextKey } from '../common/databaseDrivers.js';
 import { ILarousseService, LAROUSSE_COMMAND_ID, LAROUSSE_TEXTS_COMMAND_ID } from '../common/larousse.js';
 import { DatabaseConnectionContextMenu, DatabaseItemId, DatabaseItemKind } from './connectionsView.js';
 import { openEncyclopediaPage } from './encyclopediaPage.js';
@@ -113,8 +113,11 @@ registerAction2(class extends Action2 {
 			id: LAROUSSE_COMMAND_ID,
 			title: localize2('larousse.action', "Larousse Through the Editions"),
 			category: localize2('databases.category', "Databases"),
-			f1: true,
-			menu: [{ id: DatabaseConnectionContextMenu, when: ContextKeyExpr.and(DatabaseItemKind.isEqualTo('connection'), DatabaseItemId.isEqualTo(LAROUSSE_DATABASE_ID)), group: '4_import', order: 0 }],
+			menu: [
+				// In the Command Palette while a toolbox brings PollisLarousse: the Historical Geography Toolbox, whose menu opens the page
+				{ id: MenuId.CommandPalette, when: ContextKeyExpr.has(toolboxDatabaseContextKey('PollisLarousse')) },
+				{ id: DatabaseConnectionContextMenu, when: ContextKeyExpr.and(DatabaseItemKind.isEqualTo('connection'), DatabaseItemId.isEqualTo(LAROUSSE_DATABASE_ID)), group: '4_import', order: 0 },
+			],
 		});
 	}
 	run(accessor: ServicesAccessor): Promise<void> {

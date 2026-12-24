@@ -32,7 +32,7 @@ Pollis makes panels of notebooks whose code is in Julia, SQL, R, Python, Rust, C
 
 ## Does the Code of SQL, R or Python Notebooks Run in a Panel?
 
-Julia and SQL run from the panel. The triangle of a box of SQL sends its query to the DuckDB REPL, the `duckdb>` terminal, after the panel's queries before it that have not run there, so that a table made by one query is there for the next. Code in R, Python, Rust, C, C++ or JavaScript does not run from the panel: it is kept as it is written, never translated into Julia, and its box says its language. **Copy** copies it, **Editor** opens it in a file of its language, and **Jupyter** opens it in a notebook of its language, both after the code of that language before it. Running that notebook needs a Jupyter kernel of the language on the computer.
+Julia and SQL run from the panel. The triangle of a box of SQL sends its query to the SQL REPL, the `SQL>` terminal, after the panel's queries before it that have not run there, so that a table made by one query is there for the next. Code in R, Python, Rust, C, C++ or JavaScript does not run from the panel: it is kept as it is written, never translated into Julia, and its box says its language. **Copy** copies it, **Editor** opens it in a file of its language, and **Jupyter** opens it in a notebook of its language, both after the code of that language before it. Running that notebook needs a Jupyter kernel of the language on the computer.
 
 A notebook can mix languages. Each box then runs, or opens, after the code before it in its own language alone. A query whose cell starts with `name :=` gives its result to Julia, which only an SQL cell of a Julia notebook does, and Pollis says which queries to change.
 

@@ -13,6 +13,7 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
+import { IToolboxPanelsService } from '../../compose/common/toolboxPanels.js';
 import { IDatabaseConnectionsService, IDatabaseSession } from '../common/databaseConnections.js';
 import { ATR_DATABASE_ID, BENCHMARKS_DATABASE_ID, BRITANNICA_DATABASE_ID, BUILTIN_DATABASE_ID, COMPETITIONS_DATABASE_ID, DatabaseConnectionTarget, DOCUMENTS_DATABASE_ID, IDatabaseConnectionProfile, JOURNALS_DATABASE_ID, LAROUSSE_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
 import { JULIA_POLLIS_WINDOW_KEY } from '../common/duckdbSql.js';
@@ -46,8 +47,11 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 		@IPathService pathService: IPathService,
 		@ILogService private readonly logService: ILogService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IToolboxPanelsService private readonly toolboxPanelsService: IToolboxPanelsService,
 	) {
 		super();
+		// PollisBritannica and PollisLarousse come with a toolbox: listed while one that names them is installed
+		this._register(this.toolboxPanelsService.onDidChange(() => this._onDidChangeConnections.fire()));
 		// Profile storage is shared between windows, so pick up profiles saved in another window.
 		const listeners = this._register(new DisposableStore());
 		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, STORAGE_KEY, listeners)(() => this._onDidChangeConnections.fire()));
@@ -59,10 +63,10 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 		// And PollisRSS: views that PollisDB.build_rss makes over the archive of the RSS feeds, which Pollis adds to.
 		// And PollisJournals: the journals of OpenAlex, which PollisDB.build_journals copies from PollisJournals.jl, and views
 		// over the journal metrics imported, which Pollis adds to.
-		// And PollisBritannica: the articles of the Encyclopaedia Britannica from 1771 to 1929, which
-		// PollisDB.build_britannica copies from PollisBritannica.jl.
-		// And PollisLarousse: the articles of the Larousses from 1866 to 1930, which PollisDB.build_larousse copies from
-		// PollisLarousse.jl.
+		// And, while a toolbox that brings them is installed (the Historical Geography Toolbox), PollisBritannica: the
+		// articles of the Encyclopaedia Britannica from 1771 to 1929, which PollisDB.build_britannica copies from
+		// PollisBritannica.jl; and PollisLarousse: the articles of the Larousses from 1866 to 1930, which
+		// PollisDB.build_larousse copies from PollisLarousse.jl.
 		// And PollisReferences: the references of Pollis, which PollisDB.build_references copies, and views over those the
 		// user added, which Pollis adds to.
 		// And PollisBenchmarks: the catalogue of the benchmarks and the questions of those built in, which
@@ -109,6 +113,7 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 			variable: 'britannica',
 			options: { path: joinPath(pollisFolder, 'databases', 'PollisBritannica.duckdb').fsPath, readonly: true },
 			builtin: true,
+			toolbox: true,
 		}, {
 			id: LAROUSSE_DATABASE_ID,
 			name: 'PollisLarousse',
@@ -117,6 +122,7 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 			variable: 'larousse',
 			options: { path: joinPath(pollisFolder, 'databases', 'PollisLarousse.duckdb').fsPath, readonly: true },
 			builtin: true,
+			toolbox: true,
 		}, {
 			id: REFERENCES_DATABASE_ID,
 			name: 'PollisReferences',
@@ -173,7 +179,9 @@ export class DatabaseConnectionsService extends Disposable implements IDatabaseC
 
 	getConnections(): readonly IDatabaseConnectionProfile[] {
 		const byName = (a: IDatabaseConnectionProfile, b: IDatabaseConnectionProfile) => a.name.localeCompare(b.name);
-		return [...this.builtins, ...this.read('global').sort(byName), ...this.read('workspace').sort(byName)];
+		const brought = new Set(this.toolboxPanelsService.getToolboxes().flatMap(toolbox => toolbox.databases));
+		const builtins = this.builtins.filter(builtin => !builtin.toolbox || brought.has(builtin.name));
+		return [...builtins, ...this.read('global').sort(byName), ...this.read('workspace').sort(byName)];
 	}
 
 	getConnection(id: string): IDatabaseConnectionProfile | undefined {

@@ -142,6 +142,8 @@ export interface IToolboxInfo {
 	readonly games: readonly URI[];
 	/** Its forecasting datasets file, which Manage Challenge Datasets lists, if it has one. */
 	readonly forecastingDatasets: URI | undefined;
+	/** The databases of Pollis that come with it, such as PollisBritannica: Pollis makes and lists them only while a toolbox that names them is installed. */
+	readonly databases: readonly string[];
 	/** The default places: the toolbox's menu at the end of Extend, with every panel in. */
 	readonly defaultPlacement: IToolboxPlacement;
 	/** The places the toolbox is in: the ones the user published, else the default ones. */
@@ -163,6 +165,9 @@ export interface IToolboxPanelsService {
 
 	/** The toolboxes of an extension, or of every installed extension. */
 	getToolboxes(extensionId?: string): readonly IToolboxInfo[];
+
+	/** Resolves once the installed toolboxes have been read; until then, {@link getToolboxes} has none. */
+	whenLoaded(): Promise<void>;
 
 	/** Puts a toolbox's menu and panels in the given places; its other panels leave the menus. */
 	publish(extensionId: string, toolboxId: string, placement: IToolboxPlacement): void;

@@ -19,7 +19,7 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 import { sendToJuliaRepl } from '../../model/browser/handlers/model.handler.js';
 import { lineNumbersCss, lineNumbersJs } from '../../model/browser/webviews/webviewScaffold.js';
 import { IDatabaseConnectionsService } from '../common/databaseConnections.js';
-import { DATABASE_DRIVERS, DatabaseDriverId, generateConnectionCode, generateSessionConnectCode, getDatabaseDriver, IDatabaseConnectionPreset, IDatabaseConnectionProfile, validateConnectionProfile, WRDS_PRESET } from '../common/databaseDrivers.js';
+import { DATABASE_DRIVERS, DatabaseDriverId, generateConnectionCode, generateSessionConnectCode, getDatabaseDriver, IDatabaseConnectionPreset, IDatabaseConnectionProfile, validateConnectionProfile, WRDS_PRESET, AZURE_SQL_PRESET } from '../common/databaseDrivers.js';
 
 /** Messages the connection form sends. Each carries the profile as currently filled in. */
 type ConnectionEditorMessage =
@@ -93,7 +93,10 @@ export function openConnectionEditor(accessor: ServicesAccessor, profile?: IData
 			case 'ready': {
 				const drivers = DATABASE_DRIVERS.map(d => ({ ...d, blank: newProfile(d.id).options }));
 				// The services reached through an engine, each a button on its engine's tab that fills in the form
-				const presets = [{ ...WRDS_PRESET, label: localize('form.fillWrds', "Fill In for WRDS") }];
+				const presets = [
+					{ ...WRDS_PRESET, label: localize('form.fillWrds', "Fill In for WRDS") },
+					{ ...AZURE_SQL_PRESET, label: localize('form.fillAzureSql', "Fill In for Azure SQL Database") },
+				];
 				webview.postMessage({ command: 'init', drivers, presets, profile: lastProfile, editing: !!profile });
 				await postCode();
 				break;
@@ -294,7 +297,7 @@ function connectionEditorHtml(): string {
 					input.addEventListener('change', () => set(input.checked));
 					field = el('div', { className: 'field checkbox' }, [input, el('label', { textContent: f.label, htmlFor: input.id })]);
 				} else if (f.kind === 'select') {
-					const select = el('select', { id: 'f-' + f.id }, f.options.map(o => el('option', { value: o, textContent: o, selected: profile.options[f.id] === o })));
+					const select = el('select', { id: 'f-' + f.id }, f.options.map((o, i) => el('option', { value: o, textContent: (f.optionLabels && f.optionLabels[i]) || o, selected: profile.options[f.id] === o })));
 					select.addEventListener('change', () => set(select.value));
 					field = el('div', { className: 'field' }, [el('label', { textContent: f.label, htmlFor: select.id }), select]);
 				} else {

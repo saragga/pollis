@@ -397,7 +397,7 @@ export function codeRunTitle(): string {
 
 /** The tooltip of the triangle of a box of a query, which runs it in the DuckDB REPL. */
 export function queryRunTitle(): string {
-	return localize('scaffold.runQueryTip', "Run the query in the DuckDB REPL, the duckdb> terminal at the bottom of the window, where Pollis's databases are attached by their names").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+	return localize('scaffold.runQueryTip', "Run the query in the SQL REPL, the SQL> terminal at the bottom of the window, where Pollis's databases are attached by their names").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 /**
@@ -3265,14 +3265,14 @@ ${parts.omitNextSteps ? '' : (parts.nextStepsWiringJs ?? (noExampleCode ? (sqlSt
 				untracked: localize('scaffold.codeUntracked', "Sent to the Julia REPL at {0}; turn on the setting Terminal > Integrated > Shell Integration: Enabled to see whether it ran without an error"),
 			},
 			duckdb: {
-				notRun: localize('scaffold.queryNotRun', "Not yet sent to the DuckDB REPL in this session"),
-				running: localize('scaffold.queryRunning', "Running in the DuckDB REPL since {0}"),
-				ran: localize('scaffold.queryRanWell', "Ran without an error in the DuckDB REPL at {0}"),
-				failed: localize('scaffold.queryFailed', "Stopped with an error in the DuckDB REPL at {0}"),
-				skipped: localize('scaffold.querySkipped', "Not run in the DuckDB REPL: the query before it stopped with an error"),
-				stopped: localize('scaffold.queryStopped', "Not finished: the DuckDB REPL was closed while it ran"),
-				unknown: localize('scaffold.queryUnknown', "Sent to the DuckDB REPL at {0}; how it ended was not followed"),
-				untracked: localize('scaffold.queryUntracked', "Sent to the DuckDB REPL at {0}; turn on the setting Terminal > Integrated > Shell Integration: Enabled to see whether it ran without an error"),
+				notRun: localize('scaffold.queryNotRun', "Not yet sent to the SQL REPL in this session"),
+				running: localize('scaffold.queryRunning', "Running in the SQL REPL since {0}"),
+				ran: localize('scaffold.queryRanWell', "Ran without an error in the SQL REPL at {0}"),
+				failed: localize('scaffold.queryFailed', "Stopped with an error in the SQL REPL at {0}"),
+				skipped: localize('scaffold.querySkipped', "Not run in the SQL REPL: the query before it stopped with an error"),
+				stopped: localize('scaffold.queryStopped', "Not finished: the SQL REPL was closed while it ran"),
+				unknown: localize('scaffold.queryUnknown', "Sent to the SQL REPL at {0}; how it ended was not followed"),
+				untracked: localize('scaffold.queryUntracked', "Sent to the SQL REPL at {0}; turn on the setting Terminal > Integrated > Shell Integration: Enabled to see whether it ran without an error"),
 			},
 		}).replace(/</g, '\\u003c')};
 		function codeOfBox(wrapper) {

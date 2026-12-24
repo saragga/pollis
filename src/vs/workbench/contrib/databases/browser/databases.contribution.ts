@@ -33,13 +33,14 @@ import { NotebookViewModel } from '../../notebook/browser/viewModel/notebookView
 import { CellKind } from '../../notebook/common/notebookCommon.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { IDatabaseConnectionsService } from '../common/databaseConnections.js';
-import { DatabaseExportFormat, DatabaseTaskTarget, generateBrowseCode, generateConnectionCode, generateExportTaskCode, generateImportTaskCode, generatePreviewCode, generateQueryTaskCode, generateSaveTaskCode, generateSessionConnectCode, generateSessionDisconnectCode, generateOpenSchemaCode, generateSessionRefreshCode, getDatabaseDriver, IDatabaseConnectionProfile, isValidJuliaIdentifier, JOURNALS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, NEW_WRDS_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, sqlName, WRDS_PRESET } from '../common/databaseDrivers.js';
+import { DatabaseExportFormat, DatabaseTaskTarget, generateBrowseCode, generateConnectionCode, generateExportTaskCode, generateImportTaskCode, generatePreviewCode, generateQueryTaskCode, generateSaveTaskCode, generateSessionConnectCode, generateSessionDisconnectCode, generateOpenSchemaCode, generateSessionRefreshCode, getDatabaseDriver, IDatabaseConnectionProfile, isValidJuliaIdentifier, JOURNALS_DATABASE_ID, NEW_AZURE_SQL_CONNECTION_COMMAND_ID, NEW_CONNECTION_COMMAND_ID, NEW_WRDS_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, runsOnDuckDB, sqlName, WRDS_PRESET, AZURE_SQL_PRESET } from '../common/databaseDrivers.js';
 import { openConnectionEditor } from './connectionEditor.js';
 import { DatabaseConnectionsService } from './databaseConnectionsService.js';
 import { JournalMetricsReader, readCsv, readXlsx, yearOfFileName } from './journalMetrics.js';
 import './journalMetricsPage.js';
 import './britannicaPage.js';
 import './laroussePage.js';
+import './toolboxDatabases.js';
 import { DuckDBExtensionsView, DuckDBReplView } from './duckdbReplView.js';
 import { QueryHistoryView } from './queryHistoryView.js';
 import { ActivityDatabasesView, BuiltinDatabasesView, CONNECT_DATABASE_COMMAND_ID, DATABASES_VIEW_CONTAINER_ID, DatabaseConnectionContextMenu, DatabaseConnectionsView, DatabasesViewPaneContainer, databasesViewIdOf, UserDatabasesView, DatabaseItemConnected, DatabaseItemExpanded, DatabaseItemId, DatabaseItemInlineMenu, DatabaseItemBuiltin, DatabaseItemKind, DatabaseItemSaved, DatabaseItemWritable, DatabasesNewConnectionMenu, DISCONNECT_DATABASE_COMMAND_ID, IDatabaseItemArg, BROWSE_TABLE_COMMAND_ID, PREVIEW_TABLE_COMMAND_ID, REFRESH_DATABASE_COMMAND_ID } from './connectionsView.js';
@@ -65,7 +66,7 @@ const viewsRegistry = Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry);
 // All always shown, so the container has no Views menu to hide them
 viewsRegistry.registerViews([{
 	id: DuckDBReplView.ID,
-	name: localize2('databases.duckdbRepl', "DuckDB REPL"),
+	name: localize2('databases.duckdbRepl', "SQL REPL Workspace"),
 	containerIcon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(DuckDBReplView),
 	canToggleVisibility: false,
@@ -78,7 +79,7 @@ viewsRegistry.registerViews([{
 	ctorDescriptor: new SyncDescriptor(BuiltinDatabasesView),
 	canToggleVisibility: false,
 	canMoveView: true,
-	order: 1,
+	order: 2,
 }, {
 	id: ActivityDatabasesView.ID,
 	name: localize2('databases.activity', "Pollis Activity"),
@@ -86,7 +87,7 @@ viewsRegistry.registerViews([{
 	ctorDescriptor: new SyncDescriptor(ActivityDatabasesView),
 	canToggleVisibility: false,
 	canMoveView: true,
-	order: 2,
+	order: 3,
 }, {
 	id: UserDatabasesView.ID,
 	name: localize2('databases.user', "User"),
@@ -94,23 +95,23 @@ viewsRegistry.registerViews([{
 	ctorDescriptor: new SyncDescriptor(UserDatabasesView),
 	canToggleVisibility: false,
 	canMoveView: true,
-	order: 3,
+	order: 4,
 }, {
 	id: DuckDBExtensionsView.ID,
-	name: localize2('databases.duckdbExtensions', "Extensions"),
+	name: localize2('databases.duckdbExtensions', "DuckDB Extensions"),
 	containerIcon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(DuckDBExtensionsView),
 	canToggleVisibility: false,
 	canMoveView: true,
-	order: 4,
+	order: 5,
 }, {
 	id: QueryHistoryView.ID,
-	name: localize2('databases.history', "History"),
+	name: localize2('databases.history', "SQL History"),
 	containerIcon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(QueryHistoryView),
 	canToggleVisibility: false,
 	canMoveView: true,
-	order: 5,
+	order: 1,
 }], databasesViewContainer);
 
 // --- New SQL Script: an untitled editor in SQL, offered the .sql suffix when first saved; its menu items are in the
@@ -231,6 +232,20 @@ registerAction2(class extends Action2 {
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
+			id: NEW_AZURE_SQL_CONNECTION_COMMAND_ID,
+			title: localize2('databases.newAzureSqlConnection', "New Azure SQL Database Connection"),
+			category: localize2('databases.category', "Databases"),
+			f1: true,
+		});
+	}
+	run(accessor: ServicesAccessor): void {
+		openConnectionEditor(accessor, undefined, AZURE_SQL_PRESET);
+	}
+});
+
+registerAction2(class extends Action2 {
+	constructor() {
+		super({
 			id: SHOW_CONNECTIONS_COMMAND_ID,
 			title: localize2('databases.showConnections', "Show Connections"),
 			category: localize2('databases.category', "Databases"),
@@ -242,7 +257,7 @@ registerAction2(class extends Action2 {
 	}
 });
 
-for (const [order, driver] of (['duckdb', 'odbc', 'postgres', 'sqlite'] as const).entries()) {
+for (const [order, driver] of (['duckdb', 'odbc', 'postgres', 'sqlserver', 'sqlite'] as const).entries()) {
 	const label = getDatabaseDriver(driver).label;
 	registerAction2(class extends Action2 {
 		constructor() {
@@ -632,7 +647,7 @@ registerAction2(class extends Action2 {
 		const fileDialogService = accessor.get(IFileDialogService);
 		const task = databaseTask(accessor);
 		// DuckDB writes Parquet, CSV and JSON itself; from the other engines, CSV.jl writes CSV.
-		const duckdb = profile.driver === 'duckdb';
+		const duckdb = runsOnDuckDB(profile);
 		const file = await fileDialogService.showSaveDialog({
 			title: localize('databases.export.title', "Export {0}", table),
 			defaultUri: joinPath(await fileDialogService.defaultFilePath(), `${tableNameOf(table)}.${duckdb ? 'parquet' : 'csv'}`),

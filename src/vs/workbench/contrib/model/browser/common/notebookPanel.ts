@@ -1224,8 +1224,8 @@ export function codeNotes(blocks: readonly NotebookBlock[], unwritable: number):
 	const names = [...new Set(blocks.flatMap(block => block.kind === 'code' && block.language === 'sql' ? sqlAssignedName(block.code) ?? [] : []))].map(name => `\`${name} :=\``);
 	if (names.length) {
 		notes.push(names.length === 1
-			? localize('notebookPanel.sqlName', "The query that starts with {0} gives its result to Julia, which only an SQL cell of a Julia notebook does: in the DuckDB REPL, write CREATE TABLE ... AS in its place.", names[0])
-			: localize('notebookPanel.sqlNames', "The queries that start with {0} and {1} give their results to Julia, which only an SQL cell of a Julia notebook does: in the DuckDB REPL, write CREATE TABLE ... AS in their place.", names.slice(0, -1).join(', '), names[names.length - 1]));
+			? localize('notebookPanel.sqlName', "The query that starts with {0} gives its result to Julia, which only an SQL cell of a Julia notebook does: in the SQL REPL, write CREATE TABLE ... AS in its place.", names[0])
+			: localize('notebookPanel.sqlNames', "The queries that start with {0} and {1} give their results to Julia, which only an SQL cell of a Julia notebook does: in the SQL REPL, write CREATE TABLE ... AS in their place.", names.slice(0, -1).join(', '), names[names.length - 1]));
 	}
 	return notes;
 }

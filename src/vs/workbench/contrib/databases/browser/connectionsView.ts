@@ -175,8 +175,8 @@ function describeAttached(clients: readonly IAttachedClient[] | undefined): stri
 		return localize('connection.shared.none', "Nothing of this window is attached to it now.");
 	}
 	const lines = [clients.length === 1
-		? localize('connection.shared.one', "Attached by 1 client: the duckdb> terminal or a notebook.")
-		: localize('connection.shared.many', "Attached by {0} clients: the duckdb> terminal and notebooks.", clients.length)];
+		? localize('connection.shared.one', "Attached by 1 client: the SQL> terminal or a notebook.")
+		: localize('connection.shared.many', "Attached by {0} clients: the SQL> terminal and notebooks.", clients.length)];
 	for (const client of clients.filter(client => client.running)) {
 		const query = client.query.replace(/\s+/g, ' ').trim();
 		lines.push(localize('connection.shared.running', "Running for {0} s: {1}", client.seconds, query.length > 80 ? `${query.slice(0, 79)}…` : query));
@@ -293,7 +293,7 @@ class ItemRenderer implements ITreeRenderer<DatabaseItem, void, IItemTemplate> {
 						? localize('connection.hover.connected', "{0} ({1})\n{2}\nConnected in the Julia REPL as {3}. Click to browse its tables.", name, driver, describeConnection(profile), profile.variable)
 						: localize('connection.hover', "{0} ({1})\n{2}\nNot connected. Click to connect in the Julia REPL as {3}.", name, driver, describeConnection(profile), profile.variable);
 				} else if (session?.shared) {
-					hover = localize('connection.shared.hover', "{0} (DuckDB)\nThe database of the Julia REPL, in memory: the Pollis REPL terminal, sql and @share use it, and the duckdb> terminal and the notebooks of this window attach it as SharedSession. Its tables are lost when the Julia REPL restarts. Click to browse them.", name);
+					hover = localize('connection.shared.hover', "{0} (DuckDB)\nThe database of the Julia REPL, in memory: the Pollis REPL terminal, sql and @share use it, and the SQL> terminal and the notebooks of this window attach it as SharedSession. Its tables are lost when the Julia REPL restarts. Click to browse them.", name);
 				} else if (session) {
 					hover = localize('connection.hover.shown', "{0} ({1})\nShown with PollisDB.show in the Julia REPL. Click to browse its tables.", name, engineLabel(session.engine));
 				}

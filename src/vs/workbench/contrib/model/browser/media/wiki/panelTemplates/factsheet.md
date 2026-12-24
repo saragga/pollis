@@ -79,7 +79,7 @@ The size of a matrix input is fixed by the panel.
 | Language | Where its triangle runs it | What the buttons of its box open |
 |---|---|---|
 | Julia | The Julia REPL | A Julia file, a Jupyter notebook, a Pluto notebook |
-| SQL | The DuckDB REPL | An SQL file, a notebook run by DuckDB SQL (Pollis) |
+| SQL | The SQL REPL | An SQL file, a notebook run by DuckDB SQL (Pollis) |
 | R, Python, Rust, C, C++, JavaScript | It has no triangle | A file or a Jupyter notebook in its language; Copy copies it |
 
 ## What Can Live Show Under a Code Box?

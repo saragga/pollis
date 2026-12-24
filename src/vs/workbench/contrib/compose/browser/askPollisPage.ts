@@ -817,7 +817,7 @@ class AskPollisModelStatus extends Disposable implements IWorkbenchContribution 
 /** The prompts of the REPLs set apart in the code of the answers: julia> in Julia code, duckdb> in SQL. */
 const REPL_PROMPTS: { readonly [language: string]: { readonly pattern: RegExp; readonly html: string } } = {
 	julia: { pattern: /^julia> ?/, html: '<span class="repl-prompt julia">julia&gt;</span>' },
-	sql: { pattern: /^duckdb> ?/, html: '<span class="repl-prompt duckdb">duckdb&gt;</span>' },
+	sql: { pattern: /^(?:duckdb|SQL)> ?/, html: '<span class="repl-prompt duckdb">SQL&gt;</span>' },
 };
 
 /**

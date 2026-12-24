@@ -70,7 +70,7 @@ function columnsText(columns: number): string {
 
 /** The name of a shell: duckdb>, and the file it opened or that its database is in memory. */
 function shellLabel(state: IShellState): { label: string; description: string } {
-	return { label: 'duckdb>', description: state.file ? basename(URI.file(state.file)) : localize('duckdbRepl.inMemory', "in memory") };
+	return { label: 'SQL>', description: state.file ? basename(URI.file(state.file)) : localize('duckdbRepl.inMemory', "in memory") };
 }
 
 interface IShellTemplate {
@@ -93,6 +93,9 @@ class ShellDelegate implements IListVirtualDelegate<ShellItem> {
 		return ShellRenderer.TEMPLATE_ID;
 	}
 }
+
+/** The prompt of the SQL> terminal, set apart in its colour in the messages of the views. */
+const SQL_PROMPT = 'SQL>';
 
 class ShellRenderer implements ITreeRenderer<ShellItem, void, IShellTemplate> {
 
@@ -124,7 +127,7 @@ class ShellRenderer implements ITreeRenderer<ShellItem, void, IShellTemplate> {
 			case 'shell': {
 				icon = Codicon.terminal;
 				({ label: name, description } = shellLabel(item.state));
-				hover = item.state.file || localize('duckdbRepl.inMemoryHover', "A duckdb> terminal on an in-memory database");
+				hover = item.state.file || localize('duckdbRepl.inMemoryHover', "An SQL> terminal on an in-memory database");
 				break;
 			}
 			case 'object': {
@@ -191,7 +194,12 @@ class ShellRenderer implements ITreeRenderer<ShellItem, void, IShellTemplate> {
 		template.row.classList.toggle('made', changed === 'new');
 		template.row.classList.toggle('changed', changed === 'changed');
 		template.icon.className = `icon ${ThemeIcon.asClassName(icon)}`;
-		template.name.textContent = name;
+		if (item.kind === 'message') {
+			// SQL> in the ochre of the prompt of the SQL> terminal
+			dom.reset(template.name, ...name.split(SQL_PROMPT).flatMap((part, i) => i ? [dom.$('span.sql-prompt', undefined, SQL_PROMPT), part] : [part]));
+		} else {
+			template.name.textContent = name;
+		}
 		template.description.textContent = description;
 		if (hover) {
 			template.disposables.add(this.hoverService.setupDelayedHover(template.row, { content: hover }));
@@ -382,7 +390,7 @@ abstract class DuckDBShellsView extends ViewPane {
 	private showAction(item: ShellItem & { kind: 'object' }): IAction {
 		return toAction({
 			id: 'pollis.duckdbRepl.show',
-			label: localize('duckdbRepl.show', "Show in the DuckDB REPL"),
+			label: localize('duckdbRepl.show', "Show in the SQL REPL"),
 			class: ThemeIcon.asClassName(Codicon.terminal),
 			run: () => this.runInShell(item.pid, `FROM ${item.name};`),
 		});
@@ -391,7 +399,7 @@ abstract class DuckDBShellsView extends ViewPane {
 	private loadAction(item: ShellItem & { kind: 'extension' }): IAction {
 		return toAction({
 			id: 'pollis.duckdbRepl.load',
-			label: localize('duckdbRepl.load', "Load in the DuckDB REPL"),
+			label: localize('duckdbRepl.load', "Load in the SQL REPL"),
 			class: ThemeIcon.asClassName(Codicon.play),
 			run: () => this.runInShell(item.pid, `LOAD ${quoted(item.extension.name)};`),
 		});
@@ -443,7 +451,7 @@ export class DuckDBReplView extends DuckDBShellsView {
 	static readonly ID = 'pollis.databases.duckdbRepl';
 
 	protected override emptyMessage(): string {
-		return localize('duckdbRepl.empty', "No duckdb> terminal is open. Open one with DuckDB REPL in the + menu of the terminal; its tables, variables and macros are listed here.");
+		return localize('duckdbRepl.empty', "No SQL> terminal is open. Open one with SQL REPL in the + menu of the terminal; its tables, variables and macros are listed here.");
 	}
 
 	protected override elements(states: readonly IShellState[]): IObjectTreeElement<ShellItem>[] {
@@ -489,7 +497,7 @@ export class DuckDBReplView extends DuckDBShellsView {
 			));
 		}
 		if (!elements.length) {
-			elements.push({ element: { kind: 'message', id: `${prefix}none`, text: localize('duckdbRepl.nothing', "Nothing yet: the tables, views, variables and macros made in duckdb> are listed here.") } });
+			elements.push({ element: { kind: 'message', id: `${prefix}none`, text: localize('duckdbRepl.nothing', "Nothing yet: the tables, views, variables and macros made in SQL> are listed here.") } });
 		}
 		return elements;
 	}
@@ -501,7 +509,7 @@ export class DuckDBExtensionsView extends DuckDBShellsView {
 	static readonly ID = 'pollis.databases.duckdbExtensions';
 
 	protected override emptyMessage(): string {
-		return localize('duckdbExtensions.empty', "No duckdb> terminal is open. Open one with DuckDB REPL in the + menu of the terminal; the extensions it has loaded and installed are listed here.");
+		return localize('duckdbExtensions.empty', "No SQL> terminal is open. Open one with SQL REPL in the + menu of the terminal; the extensions it has loaded and installed are listed here.");
 	}
 
 	protected override elements(states: readonly IShellState[]): IObjectTreeElement<ShellItem>[] {

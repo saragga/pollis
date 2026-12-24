@@ -74,7 +74,7 @@ class QueryDelegate implements IListVirtualDelegate<IQueryHistoryEntry> {
 /** Where a query was run: the prompt it was typed at, or a notebook. */
 function sourceLabel(entry: IQueryHistoryEntry): string {
 	switch (entry.source) {
-		case 'duckdb': return 'duckdb>';
+		case 'duckdb': return 'SQL>';
 		case 'notebook': return localize('queryHistory.notebook', "notebook");
 		case 'pollis': return 'pollis>';
 	}
@@ -83,7 +83,7 @@ function sourceLabel(entry: IQueryHistoryEntry): string {
 /** Where a query was run, as the hover says it. */
 function sourceSentence(entry: IQueryHistoryEntry): string {
 	switch (entry.source) {
-		case 'duckdb': return localize('queryHistory.fromDuckDB', "Run in the DuckDB terminal, on {0}", entry.database ?? localize('queryHistory.memory', "an in-memory database"));
+		case 'duckdb': return localize('queryHistory.fromDuckDB', "Run in the SQL REPL, on {0}", entry.database ?? localize('queryHistory.memory', "an in-memory database"));
 		case 'notebook': return entry.database
 			? localize('queryHistory.fromNotebook', "Run in the notebook {0}", entry.database)
 			: localize('queryHistory.fromUnsavedNotebook', "Run in an unsaved notebook");
@@ -284,7 +284,7 @@ export class QueryHistoryView extends ViewPane {
 		if (this.emptyText) {
 			this.emptyText.textContent = logged.length
 				? localize('queryHistory.hidden', "No queries to show. Restore lists every query again, of every source.")
-				: localize('queryHistory.empty', "No queries yet. The queries you run in the DuckDB terminal, in the Pollis REPL terminal and in the SQL cells of notebooks show here.");
+				: localize('queryHistory.empty', "No queries yet. The queries you run in the SQL REPL, in the Pollis REPL terminal and in the SQL cells of notebooks show here.");
 		}
 		if (this.size) {
 			this.layoutBody(this.size.height, this.size.width);
@@ -312,7 +312,7 @@ export class QueryHistoryView extends ViewPane {
 		const item = (source: QuerySource, label: string, description: string): IQuickPickItem & { readonly source: QuerySource } =>
 			({ label, description, source, picked: shown.includes(source) });
 		const items = [
-			item('duckdb', 'duckdb>', localize('queryHistory.source.duckdb', "DuckDB REPL")),
+			item('duckdb', 'SQL>', localize('queryHistory.source.duckdb', "SQL REPL")),
 			item('pollis', 'pollis>', localize('queryHistory.source.pollis', "Pollis REPL")),
 			item('notebook', localize('queryHistory.notebook', "notebook"), localize('queryHistory.source.notebook', "SQL cells of notebooks")),
 		];
@@ -355,7 +355,7 @@ export class QueryHistoryView extends ViewPane {
 	private async pickAction(entry: IQueryHistoryEntry): Promise<void> {
 		type Action = 'run' | 'copy' | 'open';
 		const items: (IQuickPickItem & { readonly action: Action })[] = [
-			{ label: `$(play) ${localize('queryHistory.runAgain', "Run Again")}`, description: localize('queryHistory.runAgain.description', "in the DuckDB terminal"), action: 'run' },
+			{ label: `$(play) ${localize('queryHistory.runAgain', "Run Again")}`, description: localize('queryHistory.runAgain.description', "in the SQL REPL"), action: 'run' },
 			{ label: `$(copy) ${localize('queryHistory.copy', "Copy SQL")}`, action: 'copy' },
 			{ label: `$(go-to-file) ${localize('queryHistory.open', "Open in Editor")}`, action: 'open' },
 		];

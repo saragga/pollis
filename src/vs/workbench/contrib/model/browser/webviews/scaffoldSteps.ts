@@ -62,7 +62,7 @@ function codeBoxActions(language: string | undefined): ICodeBoxActions {
 	}
 	if (language === 'sql') {
 		return {
-			run: { act: 'duckdbRepl', tip: localize('scaffoldSteps.duckdbTip', "Run the query in the DuckDB REPL, after the queries before it that have not run there as they are now") },
+			run: { act: 'duckdbRepl', tip: localize('scaffoldSteps.duckdbTip', "Run the query in the SQL REPL, after the queries before it that have not run there as they are now") },
 			buttons: [
 				{ act: 'newFile', label: editor, tip: localize('scaffoldSteps.sqlEditorTip', "Open the query in a new SQL file, after the queries before it") },
 				{ act: 'notebook', label: notebook, tip: localize('scaffoldSteps.sqlNotebookTip', "Open the query in a notebook run by DuckDB SQL (Pollis), after the queries before it") },

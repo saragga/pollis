@@ -29,7 +29,7 @@ The wrapper runs the loop inside `try`. An error thrown by the Julia function, o
 
 ## How Long Does a Julia Function Registered in DuckDB Live?
 
-The function belongs to the database object it was registered in, `db`, which keeps a reference to it, and lives as long as that object and the Julia session. Registering the same name again in the same database throws an `ArgumentError`, which is why the tab opens a new database each time it runs. The function is not stored in a database file: a database saved to disk and opened again, by Julia or by another program, knows nothing of it, and a query that calls it fails there. The DuckDB command line, Python or the DuckDB terminal of Pollis cannot call a function registered from Julia; a function they should call needs to be an extension, as in the Rust Extension tab.
+The function belongs to the database object it was registered in, `db`, which keeps a reference to it, and lives as long as that object and the Julia session. Registering the same name again in the same database throws an `ArgumentError`, which is why the tab opens a new database each time it runs. The function is not stored in a database file: a database saved to disk and opened again, by Julia or by another program, knows nothing of it, and a query that calls it fails there. The DuckDB command line, Python or the SQL REPL of Pollis cannot call a function registered from Julia; a function they should call needs to be an extension, as in the Rust Extension tab.
 
 ## References
 

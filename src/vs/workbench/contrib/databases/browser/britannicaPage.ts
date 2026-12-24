@@ -10,13 +10,13 @@
 // Archaeology Toolbox's menu opens it.
 
 import { localize, localize2 } from '../../../../nls.js';
-import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
+import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { BRITANNICA_METADATA } from '../../model/browser/webviews/britannica.data.js';
 import { IScaffoldSqlStep } from '../../model/browser/webviews/webviewScaffold.js';
 import { BRITANNICA_COMMAND_ID, BRITANNICA_TEXTS_COMMAND_ID, IBritannicaService } from '../common/britannica.js';
-import { BRITANNICA_DATABASE_ID } from '../common/databaseDrivers.js';
+import { BRITANNICA_DATABASE_ID, toolboxDatabaseContextKey } from '../common/databaseDrivers.js';
 import { DatabaseConnectionContextMenu, DatabaseItemId, DatabaseItemKind } from './connectionsView.js';
 import { openEncyclopediaPage } from './encyclopediaPage.js';
 
@@ -108,8 +108,11 @@ registerAction2(class extends Action2 {
 			id: BRITANNICA_COMMAND_ID,
 			title: localize2('britannica.action', "Britannica Through the Editions"),
 			category: localize2('databases.category', "Databases"),
-			f1: true,
-			menu: [{ id: DatabaseConnectionContextMenu, when: ContextKeyExpr.and(DatabaseItemKind.isEqualTo('connection'), DatabaseItemId.isEqualTo(BRITANNICA_DATABASE_ID)), group: '4_import', order: 0 }],
+			menu: [
+				// In the Command Palette while a toolbox brings PollisBritannica: the Historical Geography Toolbox, whose menu opens the page
+				{ id: MenuId.CommandPalette, when: ContextKeyExpr.has(toolboxDatabaseContextKey('PollisBritannica')) },
+				{ id: DatabaseConnectionContextMenu, when: ContextKeyExpr.and(DatabaseItemKind.isEqualTo('connection'), DatabaseItemId.isEqualTo(BRITANNICA_DATABASE_ID)), group: '4_import', order: 0 },
+			],
 		});
 	}
 	run(accessor: ServicesAccessor): Promise<void> {

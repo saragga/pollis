@@ -7,9 +7,10 @@ import { localize } from '../../../../nls.js';
 
 /**
  * The database engines a connection can target. Each one connects through DBInterface.jl; `odbc` reaches any database
- * with an ODBC driver the user installed (SQL Server, Oracle, Db2, Snowflake, ...).
+ * with an ODBC driver the user installed (Oracle, Db2, Snowflake, ...), and `sqlserver` SQL Server and Azure SQL Database
+ * through DuckDB's mssql extension, attached to a DuckDB database in memory.
  */
-export type DatabaseDriverId = 'duckdb' | 'odbc' | 'sqlite' | 'postgres';
+export type DatabaseDriverId = 'duckdb' | 'odbc' | 'sqlite' | 'sqlserver' | 'postgres';
 
 /** Where a connection profile is stored: for every workspace, or for the current one only. */
 export type DatabaseConnectionTarget = 'global' | 'workspace';
@@ -35,6 +36,23 @@ export interface IDatabaseConnectionProfile {
 	 * rebuilt, so it is the one to back up; you read it, read-only, while Pollis adds to it.
 	 */
 	readonly activity?: boolean;
+	/**
+	 * Whether this database of Pollis comes with a toolbox, as PollisBritannica with the Historical Geography Toolbox:
+	 * listed only while a toolbox that names it in its `databases` is installed.
+	 */
+	readonly toolbox?: boolean;
+}
+
+/**
+ * The file in ~/.pollis/databases that lists the databases of Pollis that the installed toolboxes bring, one name to a
+ * line, which the workbench writes: PollisDB (Julia) installs and makes only those, and the SQL> terminal and the
+ * notebooks attach only those of the databases that come with a toolbox.
+ */
+export const TOOLBOX_DATABASES_FILE = 'toolbox-databases.txt';
+
+/** The context key set while an installed toolbox brings the database `name`, such as PollisBritannica. */
+export function toolboxDatabaseContextKey(name: string): string {
+	return `pollis.toolboxDatabase.${name}`;
 }
 
 /** The three groups of databases of the Databases view: those built into Pollis, those of its activity, and the user's. */
@@ -120,6 +138,20 @@ export const WRDS_PRESET: IDatabaseConnectionPreset = {
 	options: { host: WRDS_HOST, port: '9737', dbname: 'wrds', sslmode: 'require', connectTimeout: '120' },
 };
 
+/** The command that opens the connection form filled in for Azure SQL Database ({@link AZURE_SQL_PRESET}). */
+export const NEW_AZURE_SQL_CONNECTION_COMMAND_ID = 'pollis.databases.newConnection.azureSql';
+
+/**
+ * Azure SQL Database: a SQL Server in Microsoft's cloud, signed in to with Microsoft Entra ID in the browser. The user
+ * adds the server, as myserver.database.windows.net, and the database.
+ */
+export const AZURE_SQL_PRESET: IDatabaseConnectionPreset = {
+	driver: 'sqlserver',
+	name: 'Azure SQL Database',
+	variable: 'azure',
+	options: { port: '1433', authentication: 'entra', trustServerCertificate: false },
+};
+
 /** Whether a connection is to the PostgreSQL server of WRDS. */
 export function isWrdsConnection(profile: IDatabaseConnectionProfile): boolean {
 	return profile.driver === 'postgres' && stringValue(profile, 'host').toLowerCase() === WRDS_HOST;
@@ -142,6 +174,8 @@ export interface IDatabaseDriverField {
 	readonly required?: boolean;
 	/** The choices of a `select` field. */
 	readonly options?: readonly string[];
+	/** The names shown for the choices of a `select` field, in the order of `options`, when they are not the choices themselves. */
+	readonly optionLabels?: readonly string[];
 }
 
 /** A database engine and the Julia package that talks to it. */
@@ -169,7 +203,7 @@ export const DATABASE_DRIVERS: readonly IDatabaseDriver[] = [
 	{
 		id: 'odbc',
 		label: 'ODBC',
-		description: localize('odbc.description', "Any database with an ODBC driver, such as SQL Server, Oracle, Db2 or Snowflake. Install the database's ODBC driver first; on macOS and Linux, ODBC.jl keeps its own list of drivers, which ODBC.adddriver adds to."),
+		description: localize('odbc.description', "Any database with an ODBC driver, such as Oracle, Db2 or Snowflake. Install the database's ODBC driver first; on macOS and Linux, ODBC.jl keeps its own list of drivers, which ODBC.adddriver adds to."),
 		packages: ['ODBC', 'DBInterface'],
 		fields: [
 			{ id: 'source', label: localize('odbc.source', "Data Source"), kind: 'text', defaultValue: '', placeholder: localize('odbc.source.placeholder', "A data source name, or a connection string such as Driver={{0}};Server=host;Database=db", 'ODBC Driver 18 for SQL Server'), required: true, description: localize('odbc.source.description', "Leave the password out: it is asked for in the REPL") },
@@ -191,6 +225,31 @@ export const DATABASE_DRIVERS: readonly IDatabaseDriver[] = [
 			{ id: 'promptPassword', label: localize('postgres.promptPassword', "Ask for Password in the REPL"), kind: 'checkbox', defaultValue: true, description: localize('postgres.promptPassword.description', "Otherwise libpq uses PGPASSWORD or ~/.pgpass") },
 			{ id: 'sslmode', label: localize('postgres.sslmode', "SSL Mode"), kind: 'select', defaultValue: 'prefer', options: ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'] },
 			{ id: 'connectTimeout', label: localize('postgres.connectTimeout', "Connection Timeout (s)"), kind: 'number', defaultValue: '10' },
+		],
+	},
+	{
+		id: 'sqlserver',
+		label: 'SQL Server',
+		description: localize('sqlserver.description', "Microsoft SQL Server 2019 or later, Azure SQL Database, Azure SQL Managed Instance or a SQL endpoint of Microsoft Fabric, reached through DuckDB's mssql extension, which Pollis installs the first time. Its tables are queried in DuckDB's SQL, which the extension passes on to the server."),
+		packages: ['DuckDB', 'DBInterface'],
+		fields: [
+			{ id: 'host', label: localize('sqlserver.host', "Server"), kind: 'text', defaultValue: '', placeholder: localize('sqlserver.host.placeholder', "sql.example.com, or myserver.database.windows.net on Azure"), required: true },
+			{ id: 'port', label: localize('sqlserver.port', "Port"), kind: 'number', defaultValue: '1433' },
+			{ id: 'database', label: localize('sqlserver.database', "Database"), kind: 'text', defaultValue: '', required: true },
+			{
+				id: 'authentication', label: localize('sqlserver.authentication', "Sign In With"), kind: 'select', defaultValue: 'login',
+				options: ['login', 'entra', 'cli', 'kerberos'],
+				optionLabels: [
+					localize('sqlserver.authentication.login', "SQL Server Login"),
+					localize('sqlserver.authentication.entra', "Microsoft Entra ID, in the Browser"),
+					localize('sqlserver.authentication.cli', "Microsoft Entra ID, from the Azure CLI"),
+					localize('sqlserver.authentication.kerberos', "Kerberos"),
+				],
+				description: localize('sqlserver.authentication.description', "A login asks for its password in the REPL. In the browser, the REPL shows a code to enter at microsoft.com/devicelogin. The Azure CLI uses the account of az login, and Kerberos the ticket of kinit."),
+			},
+			{ id: 'user', label: localize('sqlserver.user', "Username"), kind: 'text', defaultValue: '', description: localize('sqlserver.user.description', "For a SQL Server login") },
+			{ id: 'tenant', label: localize('sqlserver.tenant', "Tenant"), kind: 'text', defaultValue: '', placeholder: 'contoso.onmicrosoft.com', description: localize('sqlserver.tenant.description', "For Microsoft Entra ID in an organisation; empty for a personal account") },
+			{ id: 'trustServerCertificate', label: localize('sqlserver.trustServerCertificate', "Trust the Server Certificate"), kind: 'checkbox', defaultValue: false, description: localize('sqlserver.trustServerCertificate.description', "For a server with a certificate of its own, such as SQL Server in Docker: the connection stays encrypted, but the server is not verified") },
 		],
 	},
 	{
@@ -241,6 +300,11 @@ export function isValidJuliaIdentifier(name: string): boolean {
 	return /^[A-Za-z_][A-Za-z0-9_!]*$/.test(name);
 }
 
+/** Whether a connection's Julia object is a DuckDB database: DuckDB's own, or SQL Server attached to one in memory. */
+export function runsOnDuckDB(profile: IDatabaseConnectionProfile): boolean {
+	return profile.driver === 'duckdb' || profile.driver === 'sqlserver';
+}
+
 /** Whether a connection is an in-memory DuckDB database, whose data is lost when it is closed. */
 export function isInMemoryConnection(profile: IDatabaseConnectionProfile): boolean {
 	const path = stringValue(profile, 'path');
@@ -267,6 +331,11 @@ export function describeConnection(profile: IDatabaseConnectionProfile): string 
 		}
 		case 'sqlite':
 			return stringValue(profile, 'path');
+		case 'sqlserver': {
+			const user = stringValue(profile, 'authentication') === 'login' ? stringValue(profile, 'user') : '';
+			const port = stringValue(profile, 'port');
+			return `${user ? user + '@' : ''}${stringValue(profile, 'host')}${port && port !== '1433' ? ':' + port : ''}/${stringValue(profile, 'database')}`;
+		}
 		case 'postgres': {
 			const user = stringValue(profile, 'user');
 			const port = stringValue(profile, 'port');
@@ -292,6 +361,9 @@ export function validateConnectionProfile(profile: IDatabaseConnectionProfile): 
 		} else if (field.kind === 'number' && typeof value === 'string' && value && !/^\d+$/.test(value)) {
 			problems.push(localize('validate.number', "{0} must be a whole number.", field.label));
 		}
+	}
+	if (profile.driver === 'sqlserver' && stringValue(profile, 'authentication') === 'login' && !stringValue(profile, 'user')) {
+		problems.push(localize('validate.sqlserverUser', "Enter the username of the SQL Server login."));
 	}
 	if (isWrdsConnection(profile) && !stringValue(profile, 'user')) {
 		problems.push(localize('validate.wrdsUser', "Enter your WRDS username."));
@@ -335,6 +407,9 @@ export function generateConnectionCode(profile: IDatabaseConnectionProfile): str
 		case 'sqlite':
 			lines.push(`${variable} = DBInterface.connect(SQLite.DB, ${juliaString(stringValue(profile, 'path'))})`);
 			break;
+		case 'sqlserver':
+			lines.push(...sqlServerLines(profile));
+			break;
 		case 'postgres': {
 			const parts = [
 				['host', stringValue(profile, 'host')],
@@ -368,6 +443,63 @@ export function generateConnectionCode(profile: IDatabaseConnectionProfile): str
 	return lines.join('\n');
 }
 
+/** A SQL string literal holding `value`. */
+function sqlString(value: string): string {
+	return `'${value.replace(/'/g, '\'\'')}'`;
+}
+
+/**
+ * The lines that open a SQL Server connection: a DuckDB database in memory, with the mssql extension, a secret holding
+ * where the server is and how to sign in, and the database attached under its own name and made the current one, so
+ * that its schemas are those of the connection. The password of a login is typed into the REPL, put in the secret,
+ * which lives in memory only, and never in the code, the history or a file.
+ */
+function sqlServerLines(profile: IDatabaseConnectionProfile): string[] {
+	const variable = profile.variable;
+	const execute = (sql: string) => `DBInterface.execute(${variable}, ${juliaString(sql)})`;
+	const authentication = stringValue(profile, 'authentication');
+	const database = stringValue(profile, 'database');
+	const tenant = stringValue(profile, 'tenant');
+	const settings = [
+		`host ${sqlString(stringValue(profile, 'host'))}`,
+		`port ${stringValue(profile, 'port') || '1433'}`,
+		`database ${sqlString(database)}`,
+		...(fieldValue(profile, 'trustServerCertificate') === true ? ['trust_server_certificate true'] : []),
+		...(authentication === 'entra' || authentication === 'cli' ? ['azure_secret \'pollis_azure\'', ...(tenant ? [`azure_tenant_id ${sqlString(tenant)}`] : [])] : []),
+		...(authentication === 'kerberos' ? ['authenticator \'krb5\''] : []),
+	];
+	const lines = [
+		`${variable} = DBInterface.connect(DuckDB.DB, ":memory:")`,
+		execute('INSTALL mssql FROM community'),
+		execute('LOAD mssql'),
+	];
+	if (authentication === 'entra' || authentication === 'cli') {
+		lines.push(
+			execute('INSTALL azure'),
+			execute('LOAD azure'),
+			execute(`CREATE SECRET pollis_azure (TYPE azure, PROVIDER credential_chain, CHAIN ${authentication === 'entra' ? '\'interactive\'' : '\'cli\''})`),
+		);
+	}
+	if (authentication === 'login') {
+		const secret = `CREATE SECRET pollis_mssql (TYPE mssql, ${settings.join(', ')}, user ${sqlString(stringValue(profile, 'user'))}, password '`;
+		lines.push(
+			`password = Base.getpass(${juliaString(`Password for ${describeConnection(profile)}`)})`,
+			`DBInterface.execute(${variable}, ${juliaString(secret)} * replace(read(password, String), "'" => "''") * "')")`,
+			'Base.shred!(password)',
+		);
+	} else {
+		lines.push(
+			...(authentication === 'entra' ? ['println("Microsoft Entra ID: open the address below in the browser and enter its code to connect")'] : []),
+			execute(`CREATE SECRET pollis_mssql (TYPE mssql, ${settings.join(', ')})`),
+		);
+	}
+	lines.push(
+		execute(`ATTACH '' AS ${quoteSqlName(database)} (TYPE mssql, SECRET pollis_mssql)`),
+		execute(`USE ${quoteSqlName(database)}`),
+	);
+	return lines;
+}
+
 /**
  * The code that connects `profile` in the Julia REPL and shows it in the Databases view, through
  * the PollisDB module the REPL loads at startup. A connection the REPL already holds is closed
@@ -383,7 +515,7 @@ export function generateSessionConnectCode(profile: IDatabaseConnectionProfile, 
 	const id = juliaString(profile.id);
 	return [
 		...(connected ? [`PollisDB.disconnect(${id})`] : []),
-		...(profile.driver === 'duckdb' ? ['PollisDB.install()'] : []),
+		...(runsOnDuckDB(profile) ? ['PollisDB.install()'] : []),
 		...(profile.builtin && profile.id === MODEL_EVALUATIONS_DATABASE_ID ? [`isfile(${juliaString(stringValue(profile, 'path'))}) || error(${juliaString(localize('modelEvaluations.noCopy', "ModelEvaluations has no runs yet: Pollis makes it when an Evaluate or Benchmark page first opens."))})`] : []),
 		...(profile.builtin && profile.id === ATR_DATABASE_ID ? [`isfile(${juliaString(stringValue(profile, 'path'))}) || error(${juliaString(localize('pollisAtr.noCopy', "PollisATR has no models yet: Pollis makes it when Explore > Automatic Text Transcription first loads the weights of a model."))})`] : []),
 		...(profile.builtin && profile.id !== DOCUMENTS_DATABASE_ID && profile.id !== MODEL_EVALUATIONS_DATABASE_ID && profile.id !== ATR_DATABASE_ID ? [profile.id === RSS_DATABASE_ID ? 'PollisDB.build_rss()' : profile.id === JOURNALS_DATABASE_ID ? 'PollisDB.build_journals()' : profile.id === BRITANNICA_DATABASE_ID ? 'PollisDB.build_britannica()' : profile.id === LAROUSSE_DATABASE_ID ? 'PollisDB.build_larousse()' : profile.id === REFERENCES_DATABASE_ID ? 'PollisDB.build_references()' : profile.id === BENCHMARKS_DATABASE_ID ? 'PollisDB.build_benchmarks()' : profile.id === COMPETITIONS_DATABASE_ID ? 'PollisDB.build_competitions()' : 'PollisDB.build()'] : []),
@@ -447,7 +579,7 @@ function taskCode(profile: IDatabaseConnectionProfile, target: DatabaseTaskTarge
 	}
 	const [using, ...connect] = generateConnectionCode(profile).split('\n');
 	return [
-		...(profile.driver === 'duckdb' ? ['isdefined(Main, :PollisDB) && PollisDB.install()  # DuckDB is built into Pollis'] : []),
+		...(runsOnDuckDB(profile) ? ['isdefined(Main, :PollisDB) && PollisDB.install()  # DuckDB is built into Pollis'] : []),
 		`${using}, Tables`,
 		'',
 		`if !isdefined(Main, :${profile.variable})  # connect once, as the Databases view does`,
@@ -495,7 +627,9 @@ export function generateQueryTaskCode(profile: IDatabaseConnectionProfile, targe
 			? `SELECT * FROM ${sqlName(schema)}.${sqlName(table)} LIMIT 10`
 			: profile.driver === 'sqlite'
 				? `SELECT type, name FROM sqlite_master WHERE type IN ('table', 'view') ORDER BY name`
-				: `SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('information_schema', 'pg_catalog') ORDER BY 1, 2`;
+				: profile.driver === 'sqlserver'
+					? `SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_catalog = current_database() ORDER BY 1, 2`
+					: `SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('information_schema', 'pg_catalog') ORDER BY 1, 2`;
 	return taskCode(profile, target, connected, [
 		// No row limit is written in every database's SQL alike
 		...(odbc ? ['# The first rows only: LIMIT 10 at the end (MySQL, Snowflake), TOP 10 after SELECT (SQL Server) or FETCH FIRST 10 ROWS ONLY at the end (Oracle, Db2)'] : []),
@@ -542,7 +676,7 @@ export function generateSaveTaskCode(profile: IDatabaseConnectionProfile, target
 export function generateExportTaskCode(profile: IDatabaseConnectionProfile, target: DatabaseTaskTarget, connected: boolean, schema: string, table: string, file: string, format: DatabaseExportFormat): string {
 	const select = `SELECT * FROM ${sqlName(schema)}.${sqlName(table)}`;
 	return taskCode(profile, target, connected, [
-		...(profile.driver === 'duckdb'
+		...(runsOnDuckDB(profile)
 			? [
 				`file = ${juliaString(file)}`,
 				`DBInterface.execute(${profile.variable}, ${sqlWithFile(`COPY (${select}) TO '${FILE_MARK}' (FORMAT ${format})`, file)})`,

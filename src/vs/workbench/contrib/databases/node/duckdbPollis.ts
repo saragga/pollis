@@ -10,7 +10,7 @@
 import { DuckDBConnection, DuckDBResult, DuckDBValue, StatementType } from '@duckdb/node-api';
 import * as fs from 'fs';
 import * as os from 'os';
-import { join } from '../../../../base/common/path.js';
+import { basename, join } from '../../../../base/common/path.js';
 import { DUCKDB_QUERY_LOG, IDuckDBQueryLogLine } from '../common/duckdbSql.js';
 
 export const POLLIS_HOME = join(os.homedir(), '.pollis');
@@ -26,6 +26,19 @@ const SERVED = join(POLLIS_HOME, 'duckdb', 'served');
 export const SHARED_DATABASE = 'SharedSession';
 /** The databases of Pollis, built in and of its activity, attached read-only under their own names; ModelEvaluations and PollisATR are the copies Pollis makes of the files it writes. */
 const BUILTINS = [join(POLLIS_HOME, 'databases', 'PollisDatasets.duckdb'), join(POLLIS_HOME, 'databases', 'PollisRSS.duckdb'), join(POLLIS_HOME, 'databases', 'PollisJournals.duckdb'), join(POLLIS_HOME, 'databases', 'PollisBritannica.duckdb'), join(POLLIS_HOME, 'databases', 'PollisLarousse.duckdb'), join(POLLIS_HOME, 'databases', 'PollisReferences.duckdb'), join(POLLIS_HOME, 'databases', 'PollisBenchmarks.duckdb'), join(POLLIS_HOME, 'databases', 'PollisCompetitions.duckdb'), join(POLLIS_HOME, 'documents', 'PollisDocuments.duckdb'), join(POLLIS_HOME, 'databases', 'ModelEvaluations.duckdb'), join(POLLIS_HOME, 'databases', 'PollisATR.duckdb')];
+/** The databases of BUILTINS that come with a toolbox: attached only while ~/.pollis/databases/toolbox-databases.txt lists them, as the workbench writes it while a toolbox brings them. */
+const TOOLBOX_DATABASES = new Set(['PollisBritannica', 'PollisLarousse']);
+const TOOLBOX_DATABASES_LIST = join(POLLIS_HOME, 'databases', 'toolbox-databases.txt');
+
+/** The names of the databases that the installed toolboxes bring, as the workbench last wrote them. */
+function toolboxDatabases(): Set<string> {
+	try {
+		return new Set(fs.readFileSync(TOOLBOX_DATABASES_LIST, 'utf8').split(/\r?\n/).map(line => line.trim()).filter(line => !!line));
+	} catch {
+		return new Set();
+	}
+}
+
 /** The queries the History view lists, with how each went; trimmed to LOG_SIZE when it has grown past twice as many. */
 const LOG = join(POLLIS_HOME, 'duckdb', DUCKDB_QUERY_LOG);
 const LOG_SIZE = 1000;
@@ -60,8 +73,10 @@ export function withHint(message: string): string {
 /** Attach the databases of Pollis and load fts; returns what went wrong, if anything. */
 export async function preparePollisConnection(connection: DuckDBConnection): Promise<string[]> {
 	const problems: string[] = [];
+	const brought = toolboxDatabases();
 	for (const file of BUILTINS) {
-		if (fs.existsSync(file)) {
+		const name = basename(file, '.duckdb');
+		if (fs.existsSync(file) && (!TOOLBOX_DATABASES.has(name) || brought.has(name))) {
 			try {
 				await connection.run(`ATTACH IF NOT EXISTS ${sqlString(file)} (READ_ONLY)`);
 			} catch (err) {

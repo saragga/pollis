@@ -54,6 +54,17 @@
 	line-height: 16px;
 }
 
+/* SQL> in a message, in the bold ochre of the prompt of the SQL> terminal (duckdbShellMain.ts), darker in light themes */
+.database-item.message .sql-prompt {
+	color: #d7af5f;
+	font-weight: bold;
+}
+
+.monaco-workbench.vs .database-item.message .sql-prompt,
+.monaco-workbench.hc-light .database-item.message .sql-prompt {
+	color: #875f00;
+}
+
 .database-item .description {
 	opacity: 0.7;
 	overflow: hidden;

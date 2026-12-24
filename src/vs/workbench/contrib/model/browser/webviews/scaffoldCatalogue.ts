@@ -37,7 +37,7 @@ function catalogueJuliaCode(database: string, file: string, sql: string): string
 	const session = database.toLowerCase();
 	return `using DuckDB
 
-if !isdefined(Main, :${session})  # connect once: a session of DuckDB with ${database} attached, read-only, as the duckdb> terminal has it
+if !isdefined(Main, :${session})  # connect once: a session of DuckDB with ${database} attached, read-only, as the SQL> terminal has it
 	${session} = DBInterface.connect(DuckDB.DB, ":memory:")
 	DBInterface.execute(${session}, "ATTACH '$(expanduser("${file}"))' AS ${database} (READ_ONLY)")
 end
@@ -62,9 +62,9 @@ function catalogueQueriesParts(queries: ICatalogueQueries | undefined): { readon
 	}
 	const text = {
 		heading: localize('catalogue.queryTable', "Query the Table"),
-		intro: localize('catalogue.queryTableIntro', "The table is the table {0} of {1}, which these queries search and filter: in SQL, run in the duckdb> terminal, where {1} is attached by its name, or in Julia, through DuckDB.jl, in the Julia REPL. A tab picks a query; Editor opens it in a new file, to change it before running it.", '{0}', queries.database),
+		intro: localize('catalogue.queryTableIntro', "The table is the table {0} of {1}, which these queries search and filter: in SQL, run in the SQL> terminal, where {1} is attached by its name, or in Julia, through DuckDB.jl, in the Julia REPL. A tab picks a query; Editor opens it in a new file, to change it before running it.", '{0}', queries.database),
 		language: localize('catalogue.queryLanguage', "Language of the Query"),
-		sqlHint: localize('catalogue.querySqlHint', "The query in SQL, for the duckdb> terminal"),
+		sqlHint: localize('catalogue.querySqlHint', "The query in SQL, for the SQL> terminal"),
 		juliaHint: localize('catalogue.queryJuliaHint', "The query in Julia, through DuckDB.jl, for the Julia REPL"),
 		editor: localize('catalogue.queryEditor', "Editor"),
 		editorHint: localize('catalogue.queryEditorHint', "Open the code in a new file of the editor, to change it before running it"),

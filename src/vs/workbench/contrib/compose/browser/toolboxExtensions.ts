@@ -118,6 +118,8 @@ interface IToolboxContribution {
 	readonly planned?: IToolboxPlannedContribution[];
 	/** The pages built into Pollis that its menu opens. */
 	readonly pages?: IToolboxPageContribution[];
+	/** The databases of Pollis that come with it, such as PollisBritannica, which Pollis makes and lists only while a toolbox names them. */
+	readonly databases?: string[];
 	/** Its vignettes, in Help > Documentation > Toolbox Vignettes. */
 	readonly documents?: IToolboxDocumentContribution[];
 	/** The texts it adds to the Knowledge Base. */
@@ -284,6 +286,11 @@ const toolboxesExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IToolb
 						},
 					},
 				},
+				databases: {
+					type: 'array',
+					description: localize('pollisToolboxes.databases', "The databases of Pollis that come with the toolbox, such as PollisBritannica and PollisLarousse: Pollis installs their data, makes them and lists them under Pollis Built-In in the Databases view only while a toolbox that names them is installed."),
+					items: { type: 'string', enum: ['PollisBritannica', 'PollisLarousse'] },
+				},
 				documents: {
 					type: 'array',
 					description: localize('pollisToolboxes.documents', "The toolbox's vignettes, listed in Help > Documentation > Toolbox Vignettes. Pollis compiles each vignette from its LaTeX sources the first time it is opened."),
@@ -396,6 +403,8 @@ interface ILoadedToolbox {
 	readonly planned: readonly IToolboxPlannedContribution[];
 	/** The pages of Pollis its menu opens, those whose submenu, if they name one, the toolbox has. */
 	readonly pages: readonly IToolboxPageContribution[];
+	/** The databases of Pollis that come with it. */
+	readonly databases: readonly string[];
 }
 
 /**
@@ -502,6 +511,10 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 		}));
 	}
 
+	async whenLoaded(): Promise<void> {
+		await this.loadedBarrier.wait();
+	}
+
 	getToolboxes(extensionId?: string): readonly IToolboxInfo[] {
 		const published = this.getPublished();
 		return this.loaded
@@ -519,6 +532,7 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 					courses: loaded.courses,
 					games: loaded.games,
 					forecastingDatasets: loaded.forecastingDatasets,
+					databases: loaded.databases,
 					panels: inMenuOrder(loaded.toolbox, loaded.panels).map(({ contribution, panel, faq, tabs }) => ({
 						id: contribution.id,
 						command: contribution.command,
@@ -684,7 +698,8 @@ class ToolboxPanelsService extends Disposable implements IToolboxPanelsService {
 						extension.collector.error(localize('pollisToolboxes.forecastingDatasetsFile', "The forecasting datasets file {0} must be inside the extension folder.", String(toolbox.forecastingDatasets)));
 					}
 				}
-				loaded.push({ extensionId: ExtensionIdentifier.toKey(extension.description.identifier), extensionName: extension.description.displayName ?? extension.description.name, toolbox, location, version: extension.description.version, panels, documents, texts, courses, games, forecastingDatasets, planned, pages });
+				const databases = Array.isArray(toolbox.databases) ? toolbox.databases.filter((name): name is string => typeof name === 'string' && !!name) : [];
+				loaded.push({ extensionId: ExtensionIdentifier.toKey(extension.description.identifier), extensionName: extension.description.displayName ?? extension.description.name, toolbox, location, version: extension.description.version, panels, documents, texts, courses, games, forecastingDatasets, planned, pages, databases });
 			}
 		}
 		if (generation !== this.generation) {

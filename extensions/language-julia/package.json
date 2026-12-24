@@ -1356,7 +1356,7 @@
                 {
                     "type": "tree",
                     "id": "REPLVariables",
-                    "name": "Workspace",
+                    "name": "Julia REPL Workspace",
                     "when": "julia.isActive"
                 },
                 {

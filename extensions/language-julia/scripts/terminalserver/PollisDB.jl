@@ -184,6 +184,15 @@ const LAROUSSE_COMMIT = joinpath(ENVIRONMENT, "PollisLarousse.commit")
 const LAROUSSE_DB = joinpath(homedir(), ".pollis", "databases", "PollisLarousse.duckdb")
 """The PollisLarousse.jl folder and the SQL that `LAROUSSE_DB` was made with."""
 const LAROUSSE_STAMP = LAROUSSE_DB * ".stamp"
+"""
+The file, written by the workbench, that lists the databases of Pollis that the installed toolboxes bring, one name to
+a line: PollisBritannica and PollisLarousse come with the Historical Geography Toolbox, and are installed, made and
+attached only while it lists them.
+"""
+const TOOLBOX_DATABASES = joinpath(homedir(), ".pollis", "databases", "toolbox-databases.txt")
+
+"""Whether an installed toolbox brings the database `name`, such as PollisBritannica, as `TOOLBOX_DATABASES` lists it."""
+brought(name::AbstractString) = isfile(TOOLBOX_DATABASES) && any(line -> strip(line) == name, readlines(TOOLBOX_DATABASES))
 """The PollisBenchmarks database: the catalogue of PollisBenchmarks.jl and the questions of the benchmarks built in, made by `build_benchmarks`."""
 const BENCHMARKS_DB = joinpath(homedir(), ".pollis", "databases", "PollisBenchmarks.duckdb")
 """The PollisBenchmarks.jl folder, its artifact and the SQL that `BENCHMARKS_DB` was made with."""
@@ -569,7 +578,7 @@ excel, which the Julia extension installs where DuckDB keeps its extensions, are
 const DUCKDB_CONFIG = ["autoinstall_known_extensions" => "false", "autoload_known_extensions" => "true"]
 
 """The databases of Pollis, built in and of its activity, that `connect` attaches, read-only, under their own names."""
-builtins() = filter(isfile, [DATASETS_DB, RSS_DB, JOURNALS_DB, BRITANNICA_DB, LAROUSSE_DB, REFERENCES_DB, BENCHMARKS_DB, COMPETITIONS_DB, DOCUMENTS_DB, MODEL_EVALUATIONS_DB, ATR_DB])
+builtins() = filter(isfile, [DATASETS_DB, RSS_DB, JOURNALS_DB, (brought("PollisBritannica") ? [BRITANNICA_DB] : [])..., (brought("PollisLarousse") ? [LAROUSSE_DB] : [])..., REFERENCES_DB, BENCHMARKS_DB, COMPETITIONS_DB, DOCUMENTS_DB, MODEL_EVALUATIONS_DB, ATR_DB])
 
 """
     connect(path = ":memory:"; name = "DuckDB", builtins = true, fts = true, show = true)
@@ -2016,8 +2025,12 @@ encyclopedia(name, pkg, artifact, db, stamp, sql) = (; name, pkg, artifact, db, 
 
 encyclopedia_stamp(e, source) = source.root * "\n" * join(e.sql(source.folder), ";\n")
 
-"""Whether the database of the encyclopedia `e` is missing or older than its installed package or its SQL; `false` when the package is not installed."""
+"""
+Whether the database of the encyclopedia `e` is missing or older than its installed package or its SQL; `false` when
+the package is not installed, or no installed toolbox brings it (`brought`).
+"""
 function encyclopedia_outdated(e)
+    brought(e.name) || return false
     source = encyclopedia_source(e.pkg, e.artifact)
     source === nothing && return false
     return !isfile(e.db) || !isfile(e.stamp) || read(e.stamp, String) != encyclopedia_stamp(e, source)
@@ -2600,14 +2613,22 @@ end
 """The packages of Pollis installed from GitHub, the data of the built-in databases, PollisBenchmarks.jl and PollisKnowledge.jl, with the file of the commit installed."""
 const DATA_PACKAGES = [(pkg = DATASETS, url = DATASETS_URL, commit = DATASETS_COMMIT), (pkg = JOURNALS, url = JOURNALS_URL, commit = JOURNALS_COMMIT),
     (pkg = REFERENCES, url = REFERENCES_URL, commit = REFERENCES_COMMIT), (pkg = RSS, url = RSS_URL, commit = RSS_COMMIT),
-    (pkg = BENCHMARKS, url = BENCHMARKS_URL, commit = BENCHMARKS_COMMIT), (pkg = KNOWLEDGE, url = KNOWLEDGE_URL, commit = KNOWLEDGE_COMMIT),
-    (pkg = BRITANNICA, url = BRITANNICA_URL, commit = BRITANNICA_COMMIT), (pkg = LAROUSSE, url = LAROUSSE_URL, commit = LAROUSSE_COMMIT)]
+    (pkg = BENCHMARKS, url = BENCHMARKS_URL, commit = BENCHMARKS_COMMIT), (pkg = KNOWLEDGE, url = KNOWLEDGE_URL, commit = KNOWLEDGE_COMMIT)]
+
+"""
+The packages of the databases that come with a toolbox (`TOOLBOX_DATABASES`), installed and kept up to date only while
+an installed toolbox brings them; afterwards they are left installed, so that the toolbox needs no download again.
+"""
+const TOOLBOX_DATA_PACKAGES = [(pkg = BRITANNICA, url = BRITANNICA_URL, commit = BRITANNICA_COMMIT), (pkg = LAROUSSE, url = LAROUSSE_URL, commit = LAROUSSE_COMMIT)]
+
+"""`DATA_PACKAGES`, and those of `TOOLBOX_DATA_PACKAGES` whose database an installed toolbox brings."""
+data_packages() = [DATA_PACKAGES; filter(d -> brought(d.pkg.name), TOOLBOX_DATA_PACKAGES)]
 
 """
     pending()
 
 What `install()` has to do: the packages built into Pollis that no environment on the load path provides
-yet, and, for each of `DATA_PACKAGES`, whether it is missing, and whether GitHub has a newer commit of it
+yet, and, for each of `data_packages()`, whether it is missing, and whether GitHub has a newer commit of it
 than the one installed (`latest`; `nothing` offline, or when the package is the user's own).
 """
 function pending()
@@ -2615,7 +2636,7 @@ function pending()
     manifest = joinpath(ENVIRONMENT, "Manifest.toml")
     # A DuckDB that Pollis installed from the registry, before the fork: replaced by the fork.
     registry_duckdb = !(DUCKDB.name in missing_packages) && from_registry(manifest)
-    data = map(DATA_PACKAGES) do (; pkg, url, commit)
+    data = map(data_packages()) do (; pkg, url, commit)
         missing = Base.locate_package(pkg) === nothing
         # Installed by Pollis, so ours to update; a copy in the user's own environment is left alone.
         ours = missing || (isfile(manifest) && occursin(string(pkg.uuid), read(manifest, String)))

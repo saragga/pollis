@@ -65,7 +65,7 @@ import { ADD_FEED_COMMAND_ID, RSS_FEEDS_COMMAND_ID } from '../../monitor/browser
 import { ADD_ALERT_COMMAND_ID, SHOW_ALERTS_COMMAND_ID } from '../../monitor/browser/alertsPage.js';
 import { SHOW_MEDIA_COVERAGE_COMMAND_ID } from '../../monitor/browser/mediaCoveragePage.js';
 import { SHOW_EVENT_STUDIES_COMMAND_ID } from '../../monitor/browser/eventStudiesService.js';
-import { JOURNAL_METRICS_COMMAND_ID, NEW_CONNECTION_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, WRDS_PAGE_COMMAND_ID } from '../../databases/common/databaseDrivers.js';
+import { JOURNAL_METRICS_COMMAND_ID, NEW_AZURE_SQL_CONNECTION_COMMAND_ID, NEW_CONNECTION_COMMAND_ID, SHOW_CONNECTIONS_COMMAND_ID, WRDS_PAGE_COMMAND_ID } from '../../databases/common/databaseDrivers.js';
 import { ASK_POLLIS_OPEN_PDF_COMMAND_ID } from '../../compose/common/askPollis.js';
 import { PDF_VIEWER_OPEN_COMMAND_ID } from '../../../common/pdfViewer.js';
 import { ATR_MODELS_PAGE_COMMAND_ID } from './atrModelsPage.js';
@@ -1197,8 +1197,9 @@ MenuRegistry.appendMenuItem(TranscriptionSubmenuId, {
 });
 
 // Explore > Access Databases, below Access Data Files, in a place of its own, as Pollis keeps its own databases (the
-// Databases view): the connection form opened on each database engine, in alphabetical order, then on ODBC, which
-// reaches the others, then the Connections of the Databases view and the SQL Databases panel
+// Databases view): the connection form opened on each database engine, or filled in for Azure SQL Database, in
+// alphabetical order, then on ODBC, which reaches the others, then the Connections of the Databases view and the SQL
+// Databases panel
 const ADBSubmenuId = new MenuId('menubarADBSubmenu');
 
 MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
@@ -1218,6 +1219,12 @@ MenuRegistry.appendMenuItem(MenuId.MenubarExploreMenu, {
 
 MenuRegistry.appendMenuItem(ADBSubmenuId, {
 	group: '1_connect',
+	command: { id: NEW_AZURE_SQL_CONNECTION_COMMAND_ID, title: localize('showExplore.connectAzureSql', "Connect to Azure SQL Database...") },
+	order: 0,
+});
+
+MenuRegistry.appendMenuItem(ADBSubmenuId, {
+	group: '1_connect',
 	command: { id: `${NEW_CONNECTION_COMMAND_ID}.duckdb`, title: localize('showExplore.connectDuckDB', "Connect to DuckDB...") },
 	order: 1,
 });
@@ -1231,6 +1238,12 @@ MenuRegistry.appendMenuItem(ADBSubmenuId, {
 MenuRegistry.appendMenuItem(ADBSubmenuId, {
 	group: '1_connect',
 	command: { id: `${NEW_CONNECTION_COMMAND_ID}.sqlite`, title: localize('showExplore.connectSQLite', "Connect to SQLite...") },
+	order: 4,
+});
+
+MenuRegistry.appendMenuItem(ADBSubmenuId, {
+	group: '1_connect',
+	command: { id: `${NEW_CONNECTION_COMMAND_ID}.sqlserver`, title: localize('showExplore.connectSqlServer', "Connect to SQL Server...") },
 	order: 3,
 });
 
