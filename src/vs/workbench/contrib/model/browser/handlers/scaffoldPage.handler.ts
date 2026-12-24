@@ -97,7 +97,7 @@ export function registerScaffoldPageHandlers(
 			case 'pickDatabase':
 			case 'openPdf':
 				// Answered in Ask Pollis beside the page, from its wikis and its packages' vignettes first
-				await handlePanelAskMessage(msg, webviewInput.webview, commandService, { title: panelTitle, packages: data.packages.map(pkg => pkg.name), references: panelCitedKeys(data) });
+				await handlePanelAskMessage(msg, webviewInput.webview, commandService, { title: panelTitle, packages: [...data.packages.map(pkg => pkg.name), ...(data.requires ?? [])], references: panelCitedKeys(data) });
 				break;
 			case 'voiceLanguage':
 				setVoiceLanguage(storageService, msg.value);

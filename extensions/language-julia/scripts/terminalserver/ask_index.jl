@@ -26,9 +26,10 @@
 # the last sentence of the one before, when it is short. The passages of a document that has not changed since the last
 # index (its kind, title, menu, toolbox and the size and date of its file) are copied from it. The embeddings come from
 # ~/.pollis/documents/embeddings.duckdb, by the model and the text it was given, so that no text is embedded twice; each
-# collection is listed with its number of passages (collections). The index is written to
-# PollisDocuments.duckdb.partial, its full-text index (fts, BM25) built, and renamed over the last; on Windows a session
-# that has it attached keeps the old one, and the next start tries again. When passages have no embedding yet and the
+# collection is listed with its number of passages (collections). The index is written to a file of this run's own, its
+# full-text index (fts, BM25) built, and renamed over the last; on Windows a session
+# that has it attached keeps the old one, and the next start tries again. One run at a time makes an index: it holds
+# PollisDocuments.duckdb.lock, and a run started meanwhile, by another window of Pollis, leaves the index to it. When passages have no embedding yet and the
 # model is on this computer, the index is published first without them, for the search by words; the script then writes
 # {"embed": n} and reads from stdin the address of an embedding server of llama.cpp (pollisLlamaServer.ts), or an empty
 # line; it embeds the passages into embeddings.duckdb, which keeps what is done if it is stopped, and publishes the
@@ -36,7 +37,8 @@
 # one built into Pollis. It writes a line of JSON on stdout as it goes: {"status": "installing"} while it installs
 # Poppler_jll, {"total"} when it starts, {"done", "total"} as each document is read, {"embedding", "total"} as passages
 # are embedded, {"passages", "embedded"} when an index is published, {"error"} when it cannot be made: "noDuckDB" when
-# the packages of the built-in databases are not installed yet, at Pollis' first start. Nothing is written when nothing
+# the packages of the built-in databases are not installed yet, at Pollis' first start, "busy" when another run is
+# making it, or a session keeps the last one open. Nothing is written when nothing
 # has changed.
 import Pkg
 
@@ -65,7 +67,8 @@ const OUTPUT = joinpath(homedir(), ".pollis", "documents")
 const DUCKDB_DOCS = joinpath(OUTPUT, "duckdb")
 """The index made: PollisDocuments, or that of a collection."""
 const DATABASE = length(ARGS) >= 6 ? abspath(ARGS[6]) : joinpath(OUTPUT, "PollisDocuments.duckdb")
-const PARTIAL = DATABASE * ".partial"
+"""The index while it is made: a file of this run's own, so that no other run can remove it or put it in place of the index."""
+const PARTIAL = "$DATABASE.$(getpid()).partial"
 const ENVIRONMENT = joinpath(OUTPUT, "julia", "v$(VERSION.major).$(VERSION.minor)")
 """The environment of the packages built into Pollis, where DuckDB is."""
 const BUILTIN = joinpath(homedir(), ".pollis", "julia", "environments", "v$(VERSION.major).$(VERSION.minor)")
@@ -107,6 +110,32 @@ using Poppler_jll, DuckDB, DBInterface, Tables, SHA, Downloads
 if !isfile(FTS)
 	say("{\"error\":\"noFts\"}")
 	exit(1)
+end
+
+"""
+Takes the lock of the index, held until this process ends, or answers nothing when another run holds it: DuckDB opens a
+database to write in one process alone, and the system lets go of it however the process ends.
+"""
+function take_lock()
+	try
+		return DuckDB.DB(DATABASE * ".lock"; config = CONFIG)
+	catch error
+		# On Windows: the file is being used by another process
+		occursin(r"lock on file|being used by another process"i, sprint(showerror, error)) || rethrow()
+		return nothing
+	end
+end
+
+mkpath(dirname(DATABASE))
+const LOCK = take_lock()
+if LOCK === nothing
+	say("{\"error\":\"busy\"}")
+	exit(1)
+end
+# What runs stopped before they had finished left behind: no other run is under way
+for file in readdir(dirname(DATABASE); join = true)
+	name = basename(file)
+	startswith(name, basename(DATABASE) * ".") && occursin(r"\.\d+\.partial(?:\.wal)?$", name) && rm(file; force = true)
 end
 
 """What the passages are cut by: this script, so that a change to how it cuts them reads every document again."""
@@ -802,7 +831,7 @@ end
 # ---------------------------------------------------------------- the index
 
 """
-Writes the index of `found` to PollisDocuments.duckdb.partial and publishes it over the last: the passages of the
+Writes the index of `found` to a file of this run's own (`PARTIAL`) and publishes it over the last: the passages of the
 documents not changed since `previous` copied from it, the others read; their embeddings, those embeddings.duckdb has;
 the full-text index. Returns the texts that have no embedding yet, (key, input), and exits when it cannot publish.
 """

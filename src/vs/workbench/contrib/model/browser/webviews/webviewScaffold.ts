@@ -173,7 +173,7 @@ function panelFloatBarHtml(): string {
 			var saveButton = document.createElement('button');
 			saveButton.className = 'panel-float-button';
 			saveButton.hidden = true;
-			saveButton.title = TEXT.saveAs + '\n' + TEXT.saveAsTip;
+			saveButton.title = TEXT.saveAs + '\\n' + TEXT.saveAsTip;
 			saveButton.setAttribute('aria-label', TEXT.saveAs);
 			saveButton.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.85 2.65l-1.5-1.5L13 1H4.48l-.5.5V4H1.5l-.5.5v10l.5.5h10l.5-.5V12h2.5l.5-.5V3l-.15-.35zM11 14H2V5h1v3.07h6V5h.79L11 6.21V14zM6 7V5h2v2H6zm8 4h-2V6l-.15-.35-1.5-1.5L10 4H5V2h7.81l1.21 1.21V11h-.02z"/></svg>');
 			saveButton.addEventListener('click', function() { vscode.postMessage({ command: 'savePanelAs' }); });
@@ -2283,9 +2283,8 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 				+ '<button class="panel-back" id="btn-panel-back">&#x2190; ' + esc(title) + '</button>'
 				+ '<button class="panel-close" id="btn-panel-close">&#xd7;</button>'
 				+ '</div>'
-				// A card of a Wild panel brings its text as HTML, sanitised when the page was made
-				+ '<div class="panel-code-desc">' + (typeof action.descHtml === 'string' ? action.descHtml : esc(action.desc)) + '</div>'
-				+ '<div class="code-preview-wrapper"' + (action.textOnly ? ' style="display: none"' : '') + '>'
+				+ '<div class="panel-code-desc">' + esc(action.desc) + '</div>'
+				+ '<div class="code-preview-wrapper">'
 				+ '<div class="code-head">' + (sql ? ${JSON.stringify(codeHeadRunHtml('data-act="duckdbRepl"', queryRunTitle()) + codeRunStateHtml())} : ${JSON.stringify(codeHeadRunHtml('data-act="juliaRepl"', codeRunTitle()) + codeRunStateHtml())}) + '<span class="code-head-title">' + ${JSON.stringify(codeHeadKindHtml())} + '<span class="code-title-text">' + esc(panelTitle(action)) + '</span>' + ${JSON.stringify(codeTitleEditHtml())} + '<span class="code-custom-tag" title="Your saved version of this example. Restore Default brings back the original.">Customised</span></span>'
 				+ ${JSON.stringify(codeHeadActionsHtml())} + '</div>'
 				+ '<div class="code-preview" id="panel-code">' + action.code() + '</div>'
@@ -2328,8 +2327,6 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 			vscode.postMessage({ command: 'colorize', code: currentPanelPlainCode, target: 'panel', language: sql ? 'sql' : undefined });
 			document.getElementById('btn-panel-back').addEventListener('click', function() { renderRightList(actions, title); });
 			document.getElementById('btn-panel-close').addEventListener('click', hideRightPanel);
-			// A page that fills in what the pane shows, as a Wild panel its formulas
-			if (typeof rightPanelDrawn === 'function') { rightPanelDrawn(); }
 			wireCodeEdit(document.getElementById('panel-edit'));
 			setCodeWrap(wrapCode);
 			document.getElementById('btn-panel-wrap').addEventListener('click', function() { setCodeWrap(!wrapCode, true); });

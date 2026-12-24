@@ -7,7 +7,7 @@
 // by File > Save Panel As... or by Cmd+Shift+S while a panel is the active tab. The folder holds the panel's TOML, with the
 // user's own Example Code, tabs and Next Steps in it (the Julia files of ~/.pollis/examples/<id>), and its wikis and
 // notebooks, the user's own versions where there are, in wiki/ and notebooks/ beside it, which the TOML names by paths
-// relative to it: the folder can be moved or shared, and Open a Panel File... opens it with its Learn More. A Classical
+// relative to it: the folder can be moved or shared, and Open Panel from File... opens it with its Learn More. A Classical
 // panel is written from its data (classicalPanelToml), built in or not; a panel of another style from the TOML it was
 // made from (a notebook's, or a file's), or, built into Pollis, from its data (panelDataToml), with the user's code of
 // its steps in it.
@@ -19,9 +19,10 @@ import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { basename, dirname, extname, joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
+import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
+import { IDialogService, IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
@@ -42,7 +43,7 @@ import { parseToml, TomlValue } from '../common/tomlPanelData.js';
 import { ISavedCatalogue, savedCatalogueImages, savedCatalogueWithImages } from '../webviews/scaffoldCatalogue.js';
 import { scaffoldPageOptions } from '../webviews/scaffoldParts.js';
 import { webviewRootResourceAuthority } from '../../../webview/common/webview.js';
-import { SAVE_PANEL_AS_COMMAND_ID } from './scaffold.handler.js';
+import { OPEN_PANEL_FILE_COMMAND_ID, SAVE_PANEL_AS_COMMAND_ID } from './scaffold.handler.js';
 
 /** Whether the active tab is a panel of the scaffold, which Save Panel As saves. */
 const SCAFFOLD_PANEL_ACTIVE = new RawContextKey<boolean>('pollisScaffoldPanelActive', false, localize('savePanel.activeKey', "Whether the active tab is a panel that Save Panel As can save"));
@@ -209,7 +210,19 @@ async function savedToml(fileService: IFileService, panel: IScaffoldPanel, folde
 	});
 }
 
-/** Saves the panel of the active tab as a folder the user chooses, by default panels/<id> of the Pollis Cabinet. */
+/**
+ * The TOML a panel saved as `chosen` is written to: in a folder of the panel's own, named as the file, which is made
+ * beside where the file was to go, so that its images, wikis and notebooks are not left loose among other files; or
+ * `chosen` itself, when it is already in the folder of that name or replaces a file there is.
+ */
+async function panelTomlFile(fileService: IFileService, chosen: URI): Promise<URI> {
+	const name = basename(chosen).replace(/\.toml$/i, '');
+	return basename(dirname(chosen)) === name || await fileService.exists(chosen)
+		? chosen
+		: joinPath(dirname(chosen), name, `${name}.toml`);
+}
+
+/** Saves the panel of the active tab as a folder where the user chooses, by default in panels of the Pollis Cabinet. */
 async function savePanelAs(accessor: ServicesAccessor): Promise<void> {
 	const editorService = accessor.get(IEditorService);
 	const fileService = accessor.get(IFileService);
@@ -219,6 +232,8 @@ async function savePanelAs(accessor: ServicesAccessor): Promise<void> {
 	const contextService = accessor.get(IWorkspaceContextService);
 	const configurationService = accessor.get(IConfigurationService);
 	const storageService = accessor.get(IStorageService);
+	const commandService = accessor.get(ICommandService);
+	const dialogService = accessor.get(IDialogService);
 	const input = editorService.activeEditor;
 	const panel = scaffoldPanelOf(input);
 	if (!panel || !(input instanceof WebviewInput)) {
@@ -226,16 +241,29 @@ async function savePanelAs(accessor: ServicesAccessor): Promise<void> {
 		return;
 	}
 	const workspace = await findPollisCabinet(contextService, fileService, configurationService);
-	const defaultUri = panel.file ?? (workspace ? joinPath(await pollisCabinetFolder(fileService, workspace, 'panels'), panel.id, `${panel.id}.toml`) : undefined);
-	const file = await fileDialogService.showSaveDialog({
+	const defaultFolder = workspace ? await pollisCabinetFolder(fileService, workspace, 'panels') : await fileDialogService.defaultFilePath();
+	const defaultUri = panel.file ?? joinPath(defaultFolder, `${panel.id}.toml`);
+	const chosen = await fileDialogService.showSaveDialog({
 		title: localize('savePanel.dialogTitle', "Save Panel As"),
 		defaultUri,
 		filters: [{ name: localize('savePanel.tomlFiles', "Panel TOML"), extensions: ['toml'] }],
 	});
-	if (!file) {
+	if (!chosen) {
 		return;
 	}
+	const file = await panelTomlFile(fileService, chosen);
 	const folder = dirname(file);
+	// The save dialog has asked about replacing the file chosen, not one in the panel's own folder
+	if (file !== chosen && await fileService.exists(file)) {
+		const { confirmed } = await dialogService.confirm({
+			message: localize('savePanel.replace', "The folder {0} already holds a panel. Replace it?", basename(folder)),
+			detail: folder.fsPath,
+			primaryButton: localize({ key: 'savePanel.replaceButton', comment: ['&& denotes a mnemonic'] }, "&&Replace"),
+		});
+		if (!confirmed) {
+			return;
+		}
+	}
 	const code = await userCode(fileService, pathService, panel.id);
 	const used = new Set<string>();
 	const missing: string[] = [];
@@ -255,6 +283,9 @@ async function savePanelAs(accessor: ServicesAccessor): Promise<void> {
 	];
 	const saved = localize('savePanel.saved', "Saved the panel {0} in the folder {1}.", panel.title, basename(folder));
 	notificationService.prompt(notes.length ? Severity.Warning : Severity.Info, notes.length ? `${saved} ${notes.join(' ')}` : saved, [{
+		label: localize('savePanel.openPanel', "Open the Panel"),
+		run: () => commandService.executeCommand(OPEN_PANEL_FILE_COMMAND_ID, file),
+	}, {
 		label: localize('savePanel.openToml', "Open Its TOML"),
 		run: () => editorService.openEditor({ resource: file }),
 	}]);

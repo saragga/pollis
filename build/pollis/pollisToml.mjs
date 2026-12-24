@@ -769,9 +769,7 @@ function wildData(data           )                                              
 					id: asName(card.id) || `s${index + 1}g${groupIndex + 1}c${cardIndex + 1}`,
 					title: asText(card.title),
 					blocks: wildBlocks(card.blocks),
-					...(typeof card.codeTitle === 'string' ? { codeTitle: card.codeTitle } : {}),
 				})),
-				...(typeof group.codeTitle === 'string' ? { codeTitle: group.codeTitle } : {}),
 			})),
 		})),
 	};

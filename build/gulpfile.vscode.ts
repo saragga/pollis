@@ -127,6 +127,8 @@ const vscodeResourceIncludes = [
 	'out-build/vs/workbench/contrib/compose/browser/media/forecastingCatalogue.toml',
 	'out-build/vs/workbench/contrib/compose/browser/media/methods/**/*.{ipynb,jl,toml,csv,md,tex,bib,png,jpg}',
 	'out-build/vs/workbench/contrib/explore/browser/media/famousDocuments/*.jpg',
+	// The drawings of Panel Templates
+	'out-build/vs/workbench/contrib/compose/browser/media/panelTemplates/*.svg',
 	'out-build/vs/workbench/contrib/compose/browser/media/correctness/**/*.{ipynb,jl,dat}',
 	'out-build/vs/workbench/contrib/compose/browser/media/reports/*.{md,jl}',
 	// The pictures of the cards of Style and Citation Style of Export Notebook as LaTeX and Make Slides from a Notebook

@@ -204,6 +204,7 @@ import './contrib/databases/electron-browser/duckdbNotebook.contribution.js';
 import './contrib/compose/electron-browser/snowballDatabaseService.js';
 import './contrib/compose/electron-browser/askPollisService.js';
 import './contrib/compose/electron-browser/articleDownloadService.js';
+import './contrib/explore/electron-browser/fileLinksService.js';
 import './contrib/compose/electron-browser/forecastingDatasetsService.js';
 import './contrib/databases/electron-browser/britannicaService.js';
 import './contrib/databases/electron-browser/larousseService.js';

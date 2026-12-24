@@ -128,48 +128,28 @@ function isCodeBlock(block: TomlValue): boolean {
 	return typeof block.code === 'string' && !!block.code.trim();
 }
 
-/**
- * The blocks of a group or card of a Wild panel with the user's code of its box in the pane, `key`: the pane shows the
- * code of its blocks as one, so the user's takes the place of the first block of code, the others left out, their
- * inputs going with it; its title goes to the group or card, under `codeTitle`.
- */
-function paneCardWithUserCode(card: TomlValue, key: string, code: IUserCode, used: Set<string>): TomlValue {
-	const text = code.boxes.get(key);
-	const blocks = tables(card.blocks);
-	const first = blocks.findIndex(isCodeBlock);
-	if (text === undefined || first < 0) {
-		return card;
-	}
-	used.add(key);
-	const { title, code: own } = titled(text);
-	const inputs = blocks.filter(isCodeBlock).flatMap(block => tables(block.inputs));
-	return {
-		...card,
-		...(own.trim() ? {
-			blocks: blocks.flatMap((block, index) => index === first
-				? [{ ...block, code: own, ...(inputs.length ? { inputs } : {}) }]
-				: isCodeBlock(block) ? [] : [block]),
-		} : {}),
-		...(title !== undefined ? { codeTitle: title } : {}),
-	};
+/** A section, group or card of a Wild panel's TOML with the user's code of its boxes in it: its n-th block of code has the key `<id>-code<n>`. */
+function blocksWithUserCode(part: TomlValue, id: string, code: IUserCode, used: Set<string>): TomlValue {
+	let codeIndex = 0;
+	return Array.isArray(part.blocks)
+		? { ...part, blocks: tables(part.blocks).map(block => isCodeBlock(block) ? withBoxCode(block, `${id}-code${++codeIndex}`, code, used) : block) }
+		: part;
 }
 
 /**
- * The sections of a Wild panel's TOML with the user's code of their boxes in them: the n-th block of code of a section
- * has the key `<section>-code<n>`, the code of a group or card in the pane its id.
+ * The sections of a Wild panel's TOML with the user's code of their boxes in them, those of their groups and
+ * cards too.
  */
 function sectionsWithUserCode(sections: unknown, code: IUserCode, used: Set<string>): TomlValue[] {
 	const idOf = (table: TomlValue, fallback: string) => typeof table.id === 'string' && /^[\w-]+$/.test(table.id) ? table.id : fallback;
 	return tables(sections).map((section, index) => {
 		const id = idOf(section, `s${index + 1}`);
-		let codeIndex = 0;
-		const blocks = tables(section.blocks).map(block => isCodeBlock(block) ? withBoxCode(block, `${id}-code${++codeIndex}`, code, used) : block);
 		const groups = tables(section.groups).map((group, groupIndex) => {
 			const groupId = idOf(group, `s${index + 1}g${groupIndex + 1}`);
-			const cards = tables(group.cards).map((card, cardIndex) => paneCardWithUserCode(card, idOf(card, `s${index + 1}g${groupIndex + 1}c${cardIndex + 1}`), code, used));
-			return { ...paneCardWithUserCode(group, groupId, code, used), ...(Array.isArray(group.cards) ? { cards } : {}) };
+			const cards = tables(group.cards).map((card, cardIndex) => blocksWithUserCode(card, idOf(card, `s${index + 1}g${groupIndex + 1}c${cardIndex + 1}`), code, used));
+			return { ...blocksWithUserCode(group, groupId, code, used), ...(Array.isArray(group.cards) ? { cards } : {}) };
 		});
-		return { ...section, ...(Array.isArray(section.blocks) ? { blocks } : {}), ...(Array.isArray(section.groups) ? { groups } : {}) };
+		return { ...blocksWithUserCode(section, id, code, used), ...(Array.isArray(section.groups) ? { groups } : {}) };
 	});
 }
 

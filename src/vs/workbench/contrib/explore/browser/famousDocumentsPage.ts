@@ -9,27 +9,30 @@ import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { hashAsync } from '../../../../base/common/hash.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { FileAccess } from '../../../../base/common/network.js';
-import { basename, joinPath } from '../../../../base/common/resources.js';
+import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { hasKey } from '../../../../base/common/types.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { IFileLinksService } from '../../../../platform/fileLinks/common/fileLinks.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IProgressService, ProgressLocation } from '../../../../platform/progress/common/progress.js';
-import { IRequestService, isSuccess } from '../../../../platform/request/common/request.js';
+import { isSuccess } from '../../../../platform/request/common/request.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { compareCss } from '../../compose/browser/compareShared.js';
 import { gunzip, untar } from '../../compose/browser/latexSource.js';
-import { FAMOUS_DOCUMENT_PAGES, FAMOUS_DOCUMENTS_COMMAND_ID, IDocumentReading, IFamousDocument, IFamousDocumentTables, IReadingModel } from '../../compose/common/famousDocuments.js';
+import { IArticleDownloadService } from '../../compose/common/articleDownload.js';
+import { FAMOUS_DOCUMENT_PAGES, SMALL_IMAGE_ELSEWHERE, FAMOUS_DOCUMENTS_COMMAND_ID, IDocumentReading, IExamplePage, IFamousDocument, IFamousDocumentTables, IReadingModel } from '../../compose/common/famousDocuments.js';
 import { TRANSCRIPTION_COMMAND_ID } from '../../model/browser/commands/transcription.command.js';
+import { IScaffoldPanelData } from '../../model/browser/common/model.types.js';
 import { panelSteps } from '../../model/browser/common/tomlPanelData.js';
 import { openInBrowser } from '../../model/browser/handlers/model.handler.js';
 import { allowCatalogueCommand, catalogueActionArguments, registerSavableCataloguePage } from '../../model/browser/handlers/savedCatalogue.handler.js';
@@ -50,12 +53,13 @@ import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWork
 // scaffold in the Catalogue style, as Text Recognition Benchmarks (atrBenchmarksPage.ts): famous documents to transcribe, from the
 // Guodian Laozi to Newton's Principia, with where they are, what they are written on, their scripts and languages, where
 // their images and an authoritative transcription are, and what the models Seshat.jl ports read on them; Transcribe a
-// Document copies the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
-// data/examples of the Pollis Cabinet, from the artifact of the famous documents' pages (FAMOUS_DOCUMENT_PAGES), installed
-// in the Julia depot the first time (the small image of each of those documents is shipped with Pollis, in
-// media/famousDocuments), each checked by its SHA-1 checksum, and opens the Transcribe a Document page on them, its
-// Step 1 filled in: which documents open, and from which images, is Pollis's, not Seshat.jl's. A click on a document's
-// name or small image copies its pages there too and shows them in the page viewer (famousDocumentViewer.ts). Everything it shows comes from the tables famous_documents and document_readings of PollisATR (the command
+// Document links the pages of a document ticked that has them (example_pages) into the folder of its Step 1, in
+// data/examples of the Pollis Cabinet, where its results are written; the pages themselves, each checked by its SHA-1
+// checksum, are kept once, in ~/.pollis/famousDocuments, from the archive of the famous documents' pages
+// (FAMOUS_DOCUMENT_PAGES), downloaded the first time (the small image of each of those documents is shipped with Pollis, in
+// media/famousDocuments). It then opens the Transcribe a Document page on them, its Step 1 filled in: which documents open, and from which images, is Pollis's, not Seshat.jl's. A click on a document's
+// name or small image shows its pages in the page viewer (famousDocumentViewer.ts), from
+// where they are kept, adding nothing to the Pollis Cabinet. Everything it shows comes from the tables famous_documents and document_readings of PollisATR (the command
 // FAMOUS_DOCUMENTS_COMMAND_ID), which famousDocuments.ts writes. It shares the Learn More of the Transcribe a Document page
 // (transcription.toml), whose Famous Documents wiki describes it.
 
@@ -75,23 +79,23 @@ const MINIMUM_LETTERS = 50;
 const MINIMUM_SHARE = 0.5;
 
 /**
- * The folder of the small images shipped with Pollis: for each document whose pages are in the artifact
- * (FAMOUS_DOCUMENT_PAGES), its page of `shown_page` made 200 pixels high or wide, as `<id>.jpg`, and, of a document
+ * The folder of the small images shipped with Pollis: for each document with pages, but those of
+ * SMALL_IMAGE_ELSEWHERE, its page of `shown_page` made 200 pixels high or wide, as `<id>.jpg`, and, of a document
  * of several pages, each other page as `<id>-<n>.jpg`, `n` its number from 1.
  */
 const SMALL_IMAGES = 'vs/workbench/contrib/explore/browser/media/famousDocuments';
 
-/** The small image of a document: Pollis's own, made from its page of `shown_page`, when its pages are in the artifact; else its thumbnail. */
+/** The small image of a document: Pollis's own, made from its page of `shown_page`, or, for those of SMALL_IMAGE_ELSEWHERE, its thumbnail. */
 function smallImage(document: IFamousDocument): string | null {
-	return FAMOUS_DOCUMENT_PAGES.documents.includes(document.id)
+	return document.example_pages?.length && !SMALL_IMAGE_ELSEWHERE.includes(document.id)
 		? asWebviewUri(FileAccess.asFileUri(`${SMALL_IMAGES}/${document.id}.jpg`)).toString(true)
 		: document.thumbnail;
 }
 
-/** The small images of each page of a document of several pages whose pages are in the artifact, in their order; else none. */
+/** The small images of each page of a document of several pages, in their order; else none, and none for those of SMALL_IMAGE_ELSEWHERE. */
 function smallImages(document: IFamousDocument): string[] | undefined {
 	const pages = document.example_pages ?? [];
-	if (pages.length < 2 || !FAMOUS_DOCUMENT_PAGES.documents.includes(document.id)) {
+	if (pages.length < 2 || SMALL_IMAGE_ELSEWHERE.includes(document.id)) {
 		return undefined;
 	}
 	const shown = document.shown_page ?? 0;
@@ -115,10 +119,11 @@ function rowTexts() {
 		modelReading: localize('famousDocuments.modelReading', "{0}: {1} readings, {2} letters, character error rate {3}, read in {4} s"),
 		modelReadingNoRate: localize('famousDocuments.modelReadingNoRate', "{0}: {1} readings, {2} letters, read in {3} s"),
 		detection: localize('famousDocuments.detection', "lines found in {0} s"),
-		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open its pages at full size"),
+		page: localize('famousDocuments.pageImage', "A page Seshat.jl read; click to open its pages in the page viewer, with a magnifying glass"),
+		noWorkDate: localize('famousDocuments.noWorkDate', "The work is of the date of the document, or its date is not known"),
 		noComplete: localize('famousDocuments.noComplete', "No copy of the whole document was found online"),
 		pageElsewhere: localize('famousDocuments.pageImageElsewhere', "A page Seshat.jl read; click to open where its images are"),
-		exampleHint: localize('famousDocuments.exampleHint', "Transcribe a Document downloads its pages into {0}, in data/examples of the Pollis Cabinet, and opens them on the Transcribe a Document page"),
+		exampleHint: localize('famousDocuments.exampleHint', "Transcribe a Document opens its pages on the Transcribe a Document page, and keeps the results in {0}, in data/examples of the Pollis Cabinet"),
 		reading: localize('famousDocuments.readingLine', "{0}, read by {1}: {2} lines found; at most {3} readings of 8 letters or more, with {4} letters; character error rate {5}"),
 		linesOnly: localize('famousDocuments.linesOnly', "{0}: {1} lines found, which no model Seshat.jl ports can read"),
 		readingLabel: localize('famousDocuments.readingLabel', "{0}, lines found by {1}"),
@@ -210,6 +215,9 @@ function documentRow(document: IFamousDocument, readings: readonly IDocumentRead
 				? { text: document.name, action: 'showPage', hint: opens ? `${text.page}. ${text.exampleHint.replace('{0}', document.example_inputs?.page ?? '')}` : text.page }
 				: { text: document.name, url: document.url },
 			date: { ...textCell(document.date, note('date')), sort: document.year },
+			workDate: document.work_date === null
+				? { text: DASH, muted: true, hint: note('work_date') ?? text.noWorkDate }
+				: { ...textCell(document.work_date, note('work_date')), ...(document.work_year === null ? {} : { sort: document.work_year }) },
 			heldBy: textCell(document.held_by, note('held_by')),
 			material: document.material === null ? textCell(null, note('material')) : { tags: [{ value: document.material }], ...(note('material') ? { hint: note('material') } : {}) },
 			writing: tagsCell(document.writing, note('writing')),
@@ -245,8 +253,10 @@ interface IDocumentServices {
 	readonly commandService: ICommandService;
 	readonly notificationService: INotificationService;
 	readonly fileService: IFileService;
+	readonly fileLinksService: IFileLinksService;
 	readonly pathService: IPathService;
-	readonly requestService: IRequestService;
+	/** Outside the window: GitHub, where the pages are, lets no page of another origin read its files. */
+	readonly downloadService: IArticleDownloadService;
 	readonly progressService: IProgressService;
 	readonly workspaceContextService: IWorkspaceContextService;
 	readonly configurationService: IConfigurationService;
@@ -259,8 +269,9 @@ function documentServices(accessor: ServicesAccessor): IDocumentServices {
 		commandService: accessor.get(ICommandService),
 		notificationService: accessor.get(INotificationService),
 		fileService: accessor.get(IFileService),
+		fileLinksService: accessor.get(IFileLinksService),
 		pathService: accessor.get(IPathService),
-		requestService: accessor.get(IRequestService),
+		downloadService: accessor.get(IArticleDownloadService),
 		progressService: accessor.get(IProgressService),
 		workspaceContextService: accessor.get(IWorkspaceContextService),
 		configurationService: accessor.get(IConfigurationService),
@@ -273,19 +284,19 @@ function documentServices(accessor: ServicesAccessor): IDocumentServices {
  * the first time.
  */
 function documentActions(services: IDocumentServices, documents: () => ReadonlyMap<string, IFamousDocument>) {
-	const { webviewWorkbenchService, commandService, notificationService, fileService, pathService, requestService, progressService, workspaceContextService, configurationService } = services;
+	const { webviewWorkbenchService, commandService, notificationService, fileService, fileLinksService, pathService, downloadService, progressService, workspaceContextService, configurationService } = services;
 	const userHome = pathService.userHome({ preferLocal: true });
 	/** The folder in which the Transcribe a Document page's Page Image finds a name alone: data/examples of the Pollis Cabinet. */
 	const pageFolder = panelSteps(TRANSCRIPTION_METADATA.transcription).flatMap(step => step.inputs).find(input => input.id === 'page')?.defaultFolder ?? 'data/examples';
-	/** The artifacts folder of the Julia depot, where Seshat.jl's models are installed too. */
-	const depotArtifacts = joinPath(userHome, '.julia', 'artifacts');
-	/** The folder of the artifact of the famous documents' pages: downloaded, checked by its SHA-256 checksum and unpacked the first time. */
-	const pagesArtifact = async (): Promise<URI> => {
-		const folder = joinPath(depotArtifacts, FAMOUS_DOCUMENT_PAGES.treeSha1);
+	/** Where the pages are kept, once for all: a folder of Pollis's, as Pkg deletes from the Julia depot any artifact no package names. */
+	const pagesHome = joinPath(userHome, '.pollis', 'famousDocuments');
+	/** The folder of the archive of the famous documents' pages: downloaded, checked by its SHA-256 checksum and unpacked the first time. */
+	const pagesArchive = async (): Promise<URI> => {
+		const folder = joinPath(pagesHome, FAMOUS_DOCUMENT_PAGES.treeSha1);
 		if (await fileService.exists(folder)) {
 			return folder;
 		}
-		const context = await requestService.request({ type: 'GET', url: FAMOUS_DOCUMENT_PAGES.url, callSite: 'famousDocuments.artifact' }, CancellationToken.None);
+		const context = await downloadService.request({ type: 'GET', url: FAMOUS_DOCUMENT_PAGES.url, callSite: 'famousDocuments.artifact' }, CancellationToken.None);
 		if (!isSuccess(context)) {
 			throw new Error(localize('famousDocuments.artifactStatus', "The pages of the famous documents could not be downloaded from {0}: the server returned {1}.", FAMOUS_DOCUMENT_PAGES.url, context.res.statusCode ?? '?'));
 		}
@@ -295,7 +306,7 @@ function documentActions(services: IDocumentServices, documents: () => ReadonlyM
 			throw new Error(localize('famousDocuments.artifactChecksum', "The archive of the famous documents' pages is not the one Pollis expects (SHA-256 {0}, not {1}): it has changed at {2}.", checksum, FAMOUS_DOCUMENT_PAGES.sha256, FAMOUS_DOCUMENT_PAGES.url));
 		}
 		// Unpacked beside its folder, then moved there, so that an unpacking stopped halfway leaves no folder that seems installed
-		const partial = joinPath(depotArtifacts, `${FAMOUS_DOCUMENT_PAGES.treeSha1}.partial`);
+		const partial = joinPath(pagesHome, `${FAMOUS_DOCUMENT_PAGES.treeSha1}.partial`);
 		if (await fileService.exists(partial)) {
 			await fileService.del(partial, { recursive: true });
 		}
@@ -305,51 +316,74 @@ function documentActions(services: IDocumentServices, documents: () => ReadonlyM
 		await fileService.move(partial, folder, true);
 		return folder;
 	};
+	/** The folder of `document` among those of the pages: the one Transcribe a Document opens, or, for a document that does not open there, one named by its id. */
+	const folderName = (document: IFamousDocument) => document.example_inputs?.page ?? document.id;
+	/** The bytes of `page`, once they are checked against its SHA-1 checksum. */
+	const checkedPage = async (page: IExamplePage, content: VSBuffer): Promise<VSBuffer> => {
+		const checksum = await hashAsync(content);
+		if (checksum !== page.sha1) {
+			throw new Error(localize('famousDocuments.checksum', "{0} is not the image Pollis expects (SHA-1 {1}, not {2}): it has changed at {3}.", page.file, checksum, page.sha1, page.url));
+		}
+		return content;
+	};
 	/**
-	 * The pages of `document` missing from `folder`, checked by their SHA-1 checksums before they are saved: copied from the
-	 * artifact of the famous documents' pages, or, for a document it does not hold, downloaded from where each was published.
+	 * The folder that holds the pages of `document` as they were published: in the archive of the famous documents' pages, or,
+	 * for a document it does not hold, in a folder beside it, downloaded the first time from where each was published.
 	 */
-	const downloadPages = async (document: IFamousDocument, folder: URI) => {
-		const inArtifact = FAMOUS_DOCUMENT_PAGES.documents.includes(document.id);
+	const publishedPages = async (document: IFamousDocument): Promise<URI> => {
+		if (FAMOUS_DOCUMENT_PAGES.documents.includes(document.id)) {
+			return joinPath(await pagesArchive(), folderName(document));
+		}
+		const folder = joinPath(pagesHome, folderName(document));
 		for (const page of document.example_pages ?? []) {
 			const file = joinPath(folder, page.file);
 			if (await fileService.exists(file)) {
 				continue;
 			}
-			let content: VSBuffer;
-			if (inArtifact) {
-				content = (await fileService.readFile(joinPath(await pagesArtifact(), basename(folder), page.file))).value;
-			} else {
-				const context = await requestService.request({ type: 'GET', url: page.url, callSite: 'famousDocuments.pages' }, CancellationToken.None);
-				if (!isSuccess(context)) {
-					throw new Error(localize('famousDocuments.downloadStatus', "{0} could not be downloaded: the server returned {1}.", page.file, context.res.statusCode ?? '?'));
-				}
-				content = await streamToBuffer(context.stream);
+			const context = await downloadService.request({ type: 'GET', url: page.url, callSite: 'famousDocuments.pages' }, CancellationToken.None);
+			if (!isSuccess(context)) {
+				throw new Error(localize('famousDocuments.downloadStatus', "{0} could not be downloaded: the server returned {1}.", page.file, context.res.statusCode ?? '?'));
 			}
-			const checksum = await hashAsync(content);
-			if (checksum !== page.sha1) {
-				throw new Error(localize('famousDocuments.checksum', "{0} is not the image Pollis expects (SHA-1 {1}, not {2}): it has changed at {3}.", page.file, checksum, page.sha1, page.url));
-			}
-			await fileService.writeFile(file, content);
+			await fileService.writeFile(file, await checkedPage(page, await streamToBuffer(context.stream)));
 		}
-	};
-	/** The folder `name` of data/examples in the Pollis Cabinet, with the pages of `document`, copied there the first time. */
-	const documentPages = async (document: IFamousDocument, name: string): Promise<URI> => {
-		const folder = joinPath(await pollisNamedFolder(pageFolder, fileService, pathService, workspaceContextService, configurationService), name);
-		await progressService.withProgress(
-			{ location: ProgressLocation.Notification, title: localize('famousDocuments.downloading', "Getting the pages of {0}...", document.name) },
-			() => downloadPages(document, folder));
 		return folder;
 	};
-	/** The pages of `id` at full size in the page viewer, on the page `index`, or the one its small image shows first. */
+	/** What `task` gives, with a notification that says the pages of `document` are being fetched. */
+	const gettingPages = (document: IFamousDocument, task: () => Promise<URI>): Promise<URI> => progressService.withProgress(
+		{ location: ProgressLocation.Notification, title: localize('famousDocuments.downloading', "Getting the pages of {0}...", document.name) }, task);
+	/**
+	 * The folder of `document` in data/examples of the Pollis Cabinet, where Transcribe a Document writes its lines, its
+	 * description and its transcription, with links to its pages, which stay where publishedPages keeps them; copies of them
+	 * only where links are not allowed. A page that is there as a file is kept.
+	 */
+	const transcriptionFolder = async (document: IFamousDocument): Promise<URI> => {
+		const folder = joinPath(await pollisNamedFolder(pageFolder, fileService, pathService, workspaceContextService, configurationService), folderName(document));
+		let published: URI | undefined;
+		for (const page of document.example_pages ?? []) {
+			const file = joinPath(folder, page.file);
+			const there = await fileService.stat(file).catch(() => undefined);
+			if (there && !there.isSymbolicLink) {
+				continue;
+			}
+			published ??= await publishedPages(document);
+			const original = joinPath(published, page.file);
+			const content = await checkedPage(page, (await fileService.readFile(original)).value);
+			try {
+				await fileLinksService.linkFile(original, file);
+			} catch {
+				await fileService.writeFile(file, content);
+			}
+		}
+		return folder;
+	};
+	/** The pages of `id` at full size in the page viewer, as they were published, on the page `index`, or the one its small image shows first. */
 	const showPage = async (id: string | undefined, index?: number) => {
 		const document = id ? documents().get(id) : undefined;
 		if (!document?.example_pages?.length) {
 			return;
 		}
-		// The folder Transcribe a Document opens, or, for a document that does not open there, one named by its id
-		const folder = await documentPages(document, document.example_inputs?.page ?? document.id);
-		openPageViewer(webviewWorkbenchService, document.name, folder, document.example_pages.map(page => page.file), index ?? document.shown_page ?? 0);
+		const folder = await gettingPages(document, () => publishedPages(document));
+		openPageViewer(webviewWorkbenchService, document.name, folder, document.example_pages.map(page => page.file), index ?? document.shown_page ?? 0, document.caption);
 	};
 	/** The Transcribe a Document page opened on the first document of `ids` with pages to open, downloaded the first time, its Step 1 filled in. */
 	const openInTranscription = async (ids: readonly string[]) => {
@@ -360,7 +394,7 @@ function documentActions(services: IDocumentServices, documents: () => ReadonlyM
 			notificationService.info(localize('famousDocuments.noExample', "Tick a document that opens in Transcribe a Document: {0}.", examples.join(', ')));
 			return;
 		}
-		const folder = await documentPages(document, document.example_inputs.page);
+		const folder = await gettingPages(document, () => transcriptionFolder(document));
 		// The folder by its full path, as OK writes it in Page Image, so that Step 1's code reads it wherever Julia runs
 		await commandService.executeCommand(TRANSCRIPTION_COMMAND_ID, { ...document.example_inputs, page: folder.fsPath });
 	};
@@ -398,6 +432,16 @@ allowCatalogueCommand(SHOW_PAGE_COMMAND_ID);
 /** The open page, so a second request shows it again. */
 let openPage: WebviewInput | undefined;
 
+/**
+ * The page's Powered by and Learn More: DuckDB, which keeps its tables and answers its queries, and the wikis and references of
+ * Transcribe a Document; Seshat.jl, whose readings it shows, stays among the packages Ask Pollis looks up first.
+ */
+const PAGE_DATA: IScaffoldPanelData = {
+	...TRANSCRIPTION_METADATA.transcription,
+	packages: [{ name: 'DuckDB', github: 'https://github.com/duckdb/duckdb', papers: [] }],
+	requires: TRANSCRIPTION_METADATA.transcription.packages.map(pkg => pkg.name),
+};
+
 /** Opens Famous Documents, or shows it again when it is open. */
 async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void> {
 	const webviewWorkbenchService = accessor.get(IWebviewWorkbenchService);
@@ -432,7 +476,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 	openPage = webviewInput;
 	webviewInput.webview.setHtml(pageHtml(storedRows(storageService, ROWS_PAGE, 40)));
 	const disposables = new DisposableStore();
-	disposables.add(registerScaffoldPageHandlers(webviewInput, 'transcription', title, TRANSCRIPTION_METADATA.transcription, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
+	disposables.add(registerScaffoldPageHandlers(webviewInput, 'transcription', title, PAGE_DATA, openerService, editorService, commandService, notificationService, notebookEditorModelResolverService, notebookKernelService, fileService, pathService, storageService));
 	disposables.add(webviewInput.webview.onDidDispose(() => {
 		openPage = undefined;
 		disposables.dispose();
@@ -445,7 +489,7 @@ async function openFamousDocumentsPage(accessor: ServicesAccessor): Promise<void
 		shownState = state;
 		return webviewInput.webview.postMessage(state);
 	};
-	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'famousDocuments', title, TRANSCRIPTION_METADATA.transcription, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
+	disposables.add(registerSavableCataloguePage(webviewInput, commandService, 'famousDocuments', title, PAGE_DATA, () => pageOptions(storedRows(storageService, ROWS_PAGE, 40)), () => shownState));
 	/** The documents as last read, by their ids, for Transcribe a Document. */
 	let documents = new Map<string, IFamousDocument>();
 	const sendState = async () => {
@@ -488,7 +532,6 @@ function pageOptions(rows: number): ICataloguePage {
 	const intro = localize('famousDocuments.intro', "Famous documents to transcribe, carved, handwritten or printed, from the Guodian Laozi to Newton's Principia, with where their images and an authoritative transcription are, and what the models Seshat.jl ports read on them. A name opens its page; Expand shows its details and readings; Transcribe a Document opens a document ticked on the Transcribe a Document page.");
 	return {
 		title: localize('famousDocuments.title', "Famous Documents"),
-		omitPoweredBy: true,
 		// The small images of the pages read, from Wikimedia Commons and the libraries' image servers
 		imgSrc: 'https:',
 		introHtml: htmlEsc(intro),
@@ -501,9 +544,10 @@ function pageOptions(rows: number): ICataloguePage {
 		rows,
 		sortColumn: 'date',
 		columns: [
-			{ id: 'page', label: localize('famousDocuments.page', "Page"), hint: localize('famousDocuments.pageHint', "A page Seshat.jl read, small; a click opens it at full size") },
-			{ id: 'name', label: localize('famousDocuments.name', "Document"), hint: localize('famousDocuments.nameHint', "The document's name; a click opens the page Seshat.jl read at full size, as Page does"), kind: 'title' },
-			{ id: 'date', label: localize('famousDocuments.date', "Date"), hint: localize('famousDocuments.dateHint', "When it was written or printed; the pointer on it says how the date is known, where it is disputed") },
+			{ id: 'page', label: localize('famousDocuments.page', "Page"), hint: localize('famousDocuments.pageHint', "A page Seshat.jl read, small; a click opens it in the page viewer, with a magnifying glass") },
+			{ id: 'name', label: localize('famousDocuments.name', "Document"), hint: localize('famousDocuments.nameHint', "The document's name; a click opens the page Seshat.jl read in the page viewer, as Page does"), kind: 'title' },
+			{ id: 'date', label: localize('famousDocuments.date', "Document Date"), hint: localize('famousDocuments.dateHint', "When the document itself was written or printed; the pointer on it says how the date is known, where it is disputed") },
+			{ id: 'workDate', label: localize('famousDocuments.workDate', "Work Date"), hint: localize('famousDocuments.workDateHint', "When the work the document holds was written, where the work is older than the document, a copy, translation or printing of it; for a document of several works, the work of the page shown; a dash where the work is of the document's date or its date is not known") },
 			{ id: 'heldBy', label: localize('famousDocuments.heldBy', "Held By"), hint: localize('famousDocuments.heldByHint', "The library, museum or archive that holds it; Expand gives its shelfmark") },
 			{ id: 'material', label: localize('famousDocuments.material', "Material"), hint: localize('famousDocuments.materialHint', "What it is written on"), filter: true },
 			{ id: 'writing', label: localize('famousDocuments.writing', "Writing"), hint: localize('famousDocuments.writingHint', "Carved, Handwritten or Printed"), filter: true },
@@ -525,7 +569,7 @@ function pageOptions(rows: number): ICataloguePage {
 			{ id: 'time', label: localize('famousDocuments.readingTime', "Reading Time"), hint: localize('famousDocuments.readingTimeHint', "The fewest and most seconds a recognition model took to read the lines found on the page read, and their models; Expand shows each model's time") },
 		],
 		actions: [
-			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Transcribe a Document"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcribe a Document page on the document ticked, its pages and what is known of them filled in Step 1, downloaded into data/examples of the Pollis Cabinet the first time: the pointer on a document's name says whether it opens there") },
+			{ id: 'transcribe', label: localize('famousDocuments.openInTranscription', "Transcribe a Document"), hint: localize('famousDocuments.openInTranscriptionHint', "Open the Transcribe a Document page on the document ticked, its pages, downloaded the first time, and what is known of them filled in Step 1, its results kept in data/examples of the Pollis Cabinet: the pointer on a document's name says whether it opens there") },
 		],
 		// What a copy saved by Save Panel As runs for the button and for a small image clicked
 		commands: { transcribe: TRANSCRIBE_COMMAND_ID, showPage: SHOW_PAGE_COMMAND_ID },

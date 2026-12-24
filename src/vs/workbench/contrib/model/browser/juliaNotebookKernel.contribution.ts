@@ -17,7 +17,9 @@ import { ILanguageService } from '../../../../editor/common/languages/language.j
 /**
  * Makes Julia the default kernel for Jupyter notebooks in Pollis: whenever a notebook opens
  * with no kernel already selected, auto-select the Julia kernel (same helper used by the
- * webview "Notebook" action). An explicit prior selection is left untouched.
+ * webview "Notebook" action). An explicit prior selection is left untouched. The code cells of an untitled notebook
+ * become Julia with a kernel that runs Julia, but those in SQL, which such a kernel runs too; with any other kernel, as
+ * DuckDB SQL (Pollis), they stay as they are.
  */
 class JuliaDefaultNotebookKernel extends Disposable implements IWorkbenchContribution {
 
@@ -33,10 +35,12 @@ class JuliaDefaultNotebookKernel extends Disposable implements IWorkbenchContrib
 
 		const setCellsToJulia = (notebook: NotebookTextModel) => {
 			if (notebook.uri.scheme !== Schemas.untitled) { return; }
+			const kernel = notebookKernelService.getMatchingKernel(notebook).selected;
+			if (!kernel?.supportedLanguages.includes('julia')) { return; }
 			const juliaLanguageSelection = languageService.createById('julia');
 			const edits: ICellEditOperation[] = [];
 			notebook.cells.forEach((cell, index) => {
-				if (cell.cellKind === CellKind.Code && cell.language !== 'julia') {
+				if (cell.cellKind === CellKind.Code && cell.language !== 'julia' && cell.language !== 'sql') {
 					edits.push({ editType: CellEditType.CellLanguage, index, language: 'julia' });
 					// Also update the open text model so the editor reflects the change immediately.
 					const textModel = modelService.getModel(cell.uri);

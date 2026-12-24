@@ -483,26 +483,22 @@ export interface IWildBlock {
 	readonly codeTitle?: string;
 }
 
-/** A card of a group of a Wild panel: a heading two levels below the sections', its text and code under it. */
+/** A card of a group of a Wild panel: a heading two levels below the sections', a line of its group that opens its text and code under it. */
 export interface IWildCard {
 	readonly id: string;
 	readonly title: string;
 	readonly blocks: IWildBlock[];
-	/** The title of its code's box in the pane on the right; empty, the box has none. Default: its title. */
-	readonly codeTitle?: string;
 }
 
 /**
- * A group of a section of a Wild panel: a heading a level below the sections', a blue icon in its section that opens
- * the pane on the right, as Next Steps do; its own text and code under it, and its cards.
+ * A group of a section of a Wild panel: a heading a level below the sections', a line of its section, with a blue
+ * icon, that opens its own text and code, and its cards, under it.
  */
 export interface IWildGroup {
 	readonly id: string;
 	readonly title: string;
 	readonly blocks: IWildBlock[];
 	readonly cards: IWildCard[];
-	/** The title of the box of its own code in the pane on the right; empty, the box has none. Default: its title. */
-	readonly codeTitle?: string;
 }
 
 /** A section of a Wild panel: a heading a level below the title, its text and code under it, and its groups. */

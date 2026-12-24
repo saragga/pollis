@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
+	<rect x="16" y="14" width="120" height="9" rx="4.5" fill="#8a8a8a" opacity="1"/>
+	<rect x="16" y="31" width="280" height="5" rx="2.5" fill="#8a8a8a" opacity="0.75"/>
+	<rect x="16" y="40" width="220" height="5" rx="2.5" fill="#8a8a8a" opacity="0.75"/>
+	<path d="M16 58 l4 4 l4 -4" fill="none" stroke="#8a8a8a" stroke-width="1.8"/>
+	<rect x="30" y="57" width="92" height="7" rx="3.5" fill="#8a8a8a" opacity="1"/>
+	<rect x="30" y="72" width="266" height="5" rx="2.5" fill="#8a8a8a" opacity="0.75"/>
+	<rect x="30" y="81" width="120" height="5" rx="2.5" fill="#8a8a8a" opacity="0.75"/>
+	<text x="163" y="105" font-family="Georgia, Times, serif" font-style="italic" font-size="15" text-anchor="middle" fill="#8a8a8a">y = Xβ + ε</text>
+	<rect x="30" y="114" width="266" height="26" rx="3" fill="#8a8a8a" fill-opacity="0.14" stroke="#8a8a8a" stroke-opacity="0.55"/><path d="M283 119 l6 4 l-6 4 z" fill="#3b8eea"/><rect x="38" y="121" width="110" height="4" rx="2.0" fill="#8a8a8a" opacity="0.6"/><rect x="38" y="130" width="72" height="4" rx="2.0" fill="#8a8a8a" opacity="0.6"/>
+	<circle cx="37" cy="154" r="5" fill="#3b8eea"/>
+	<rect x="48" y="151" width="84" height="6" rx="3.0" fill="#8a8a8a" opacity="0.9"/>
+	<rect x="48" y="164" width="236" height="5" rx="2.5" fill="#8a8a8a" opacity="0.75"/>
+	<rect x="48" y="173" width="150" height="5" rx="2.5" fill="#8a8a8a" opacity="0.75"/>
+	<circle cx="37" cy="189" r="5" fill="#3b8eea"/>
+	<rect x="48" y="186" width="104" height="6" rx="3.0" fill="#8a8a8a" opacity="0.9"/>
+	<path d="M18 204 l4 4 l-4 4" fill="none" stroke="#8a8a8a" stroke-width="1.8"/>
+	<rect x="30" y="204" width="76" height="7" rx="3.5" fill="#8a8a8a" opacity="1"/>
+</svg>

@@ -90,8 +90,7 @@ export const stepSetupJs = `before: stepsBefore(Infinity), box: 'panel', name: '
  * same), `optional` (not run by the flowchart's Run when its step is not chosen, unless `always`, as later steps
  * need it), `runWhen` (conditions, one of which must hold for it to run first or with Run; none, always), `with` (the
  * choice it needs, a switch under its step in the flowchart, or empty) and `code`, a function that gives its lines as
- * the scaffold's `codeLine` does. An entry whose box is not on the page, as the code of a card of a Wild panel, which
- * its pane shows, runs first all the same. With `named`, the notes name the steps by their labels, the titles of a
+ * the scaffold's `codeLine` does. With `named`, the notes name the steps by their labels, the titles of a
  * Wild panel's sections and cards, not by numbers.
  */
 export function stepCodeJs(named = false): string {

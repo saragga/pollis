@@ -240,8 +240,7 @@ function styleTables(data: IScaffoldPanelData): TomlValue {
 						id: group.id,
 						title: group.title,
 						blocks: group.blocks as unknown as TomlValue[],
-						cards: group.cards.map(card => withoutEmpty({ id: card.id, title: card.title, blocks: card.blocks as unknown as TomlValue[], codeTitle: card.codeTitle })),
-						codeTitle: group.codeTitle,
+						cards: group.cards.map(card => withoutEmpty({ id: card.id, title: card.title, blocks: card.blocks as unknown as TomlValue[] })),
 					})),
 				})),
 			};

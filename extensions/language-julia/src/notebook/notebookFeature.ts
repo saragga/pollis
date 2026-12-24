@@ -167,6 +167,8 @@ export class JuliaNotebookFeature {
                     e.notebook
                         .getCells()
                         .filter((cell) => cell.kind === vscode.NotebookCellKind.Code)
+                        // POLLIS: SQL cells stay SQL, which this kernel runs too
+                        .filter((cell) => cell.document.languageId !== 'sql')
                         .map((cell) => vscode.languages.setTextDocumentLanguage(cell.document, 'julia'))
                 }
             })

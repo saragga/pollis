@@ -73,6 +73,8 @@ import { IRequestService } from '../../platform/request/common/request.js';
 import { RequestChannel } from '../../platform/request/common/requestIpc.js';
 import { ALERTS_MAILBOX_CHANNEL } from '../../platform/alertsMailbox/common/alertsMailbox.js';
 import { AlertsMailboxService } from '../../platform/alertsMailbox/node/alertsMailboxService.js';
+import { FILE_LINKS_CHANNEL } from '../../platform/fileLinks/common/fileLinks.js';
+import { FileLinksService } from '../../platform/fileLinks/node/fileLinksService.js';
 import { MEMORY_MONITOR_CHANNEL } from '../../platform/memoryMonitor/common/memoryMonitor.js';
 import { MemoryMonitorService } from '../../platform/memoryMonitor/node/memoryMonitorService.js';
 import { IProductService } from '../../platform/product/common/productService.js';
@@ -1299,6 +1301,8 @@ export class CodeApplication extends Disposable {
 		mainProcessElectronServer.registerChannel(ALERTS_MAILBOX_CHANNEL, ProxyChannel.fromService(new AlertsMailboxService(), disposables));
 		// Pollis: the memory of the computer and the apps that use it, for the status bar
 		mainProcessElectronServer.registerChannel(MEMORY_MONITOR_CHANNEL, ProxyChannel.fromService(new MemoryMonitorService(), disposables));
+		// Pollis: links to files, for the pages of Famous Documents
+		mainProcessElectronServer.registerChannel(FILE_LINKS_CHANNEL, ProxyChannel.fromService(new FileLinksService(), disposables));
 
 		// Process
 		const processChannel = ProxyChannel.fromService(new ProcessMainService(this.logService, accessor.get(IDiagnosticsService), accessor.get(IDiagnosticsMainService)), disposables);

@@ -6,10 +6,10 @@
 // Import a Notebook as a Panel, in the Standard Wild template: a notebook from anywhere made into the TOML of a Wild
 // panel, which keeps its structure as its Markdown headings give it. Its first heading is the panel's title, and the
 // text under it the introduction. Of the headings below the title, those of the first level are sections, panes opened
-// and closed by their titles; those of the next level are groups, blue icons in their section that open the pane on
-// the right, as Next Steps do; and those of the level after that are the cards of a group, in that pane. Deeper
+// and closed by their titles; those of the next level are groups, each a line of its section, with a blue icon, that
+// opens under it; and those of the level after that are the cards of a group, which open in it the same way. Deeper
 // headings stay in the text. Text keeps its Markdown, formulas among it, which the panel typesets; code keeps its
-// order, Colab's form fields and Pluto's widgets in a section's code becoming its inputs. A heading References ends the
+// order, Colab's form fields and Pluto's widgets becoming its inputs. A heading References ends the
 // sections: the works listed under it are the panel's references. The panel loads the packages the notebook loads.
 
 import { localize } from '../../../../../nls.js';
@@ -41,7 +41,7 @@ function writable(value: string): boolean {
 	return !(lines.includes(`'''`) && lines.includes('"""'));
 }
 
-/** An input of a section's code as a table of the TOML. */
+/** An input of a piece of code as a table of the TOML. */
 function inputTable(input: IPanelInput): TomlValue {
 	return {
 		id: input.id,
@@ -147,28 +147,21 @@ export function wildNotebookPanel(notebook: IJupyterNotebook, fileName: string, 
 	from.packages?.forEach(name => packages.add(name));
 	const unbound: string[] = [];
 	const triggers: string[] = [];
-	let paneInputs = 0;
 	let unwritable = 0;
 	const addCode = (code: string) => {
 		if (!section) {
 			startSection(localize('wildNotebook.setUp', "Set Up"));
 		}
-		const inPane = !!group;
 		const inputs: IPanelInput[] = [];
 		const made = panelCode(code, ids, packages, from.labels ?? new Map(), inputs, unbound, triggers);
-		// The pane on the right has no inputs: code of a group or card keeps its form fields and widgets as they are
-		if (inPane && inputs.length) {
-			paneInputs++;
-		}
-		const kept = inPane && inputs.length ? code.replace(/^\s*\n|\s+$/g, '') : made;
-		if (!kept) {
+		if (!made) {
 			return;
 		}
-		if (!writable(kept)) {
+		if (!writable(made)) {
 			unwritable++;
 			return;
 		}
-		(card ?? group ?? section!).pieces.push({ kind: 'code', code: kept, inputs: inPane ? [] : inputs });
+		(card ?? group ?? section!).pieces.push({ kind: 'code', code: made, inputs });
 	};
 	const addText = (text: string) => {
 		if (!text.trim()) {
@@ -238,11 +231,6 @@ export function wildNotebookPanel(notebook: IJupyterNotebook, fileName: string, 
 		notes.push(names.length === 1
 			? localize('wildNotebook.trigger', "{0}, a button or a clock in the notebook, is given its first value: in the panel, Run runs the code again.", names[0])
 			: localize('wildNotebook.triggers', "{0} and {1}, buttons or clocks in the notebook, are given their first values: in the panel, Run runs the code again.", names.slice(0, -1).join(', '), names[names.length - 1]));
-	}
-	if (paneInputs) {
-		notes.push(paneInputs === 1
-			? localize('wildNotebook.paneInputs', "The form fields or widgets of one code cell under a heading of a group or card stay in its code: the pane on the right has no inputs.")
-			: localize('wildNotebook.paneInputsMany', "The form fields or widgets of {0} code cells under headings of groups or cards stay in their code: the pane on the right has no inputs.", paneInputs));
 	}
 	if (unwritable) {
 		notes.push(unwritable === 1

@@ -8,7 +8,8 @@ import { IRequestContext, IRequestOptions } from '../../../../base/parts/request
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 
 // The downloads of Article and Data (../browser/articleAndData.ts): an article's PDF, a saved copy of it, the input
-// tables at their links and the PollisDatasets catalogue, from the main process, where no server's CORS rules apply.
+// tables at their links and the PollisDatasets catalogue; and of the pages of Famous Documents
+// (explore/browser/famousDocumentsPage.ts); from the main process, where no server's CORS rules apply.
 
 export const IArticleDownloadService = createDecorator<IArticleDownloadService>('articleDownloadService');
 

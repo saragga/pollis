@@ -87,6 +87,9 @@ function rememberedInputs(storageService: IStorageService, panelId: string): Rec
 /** The command Save Panel As..., which the icon of the bar on the right edge of a panel runs: savePanel.ts. */
 export const SAVE_PANEL_AS_COMMAND_ID = 'pollis.panel.saveAs';
 
+/** The command Open Panel from File..., of the file it is given or of one the user chooses: compose/browser/notebookPanels.ts. */
+export const OPEN_PANEL_FILE_COMMAND_ID = 'pollis.panels.openFile';
+
 /** Messages a scaffold panel sends that are not handled by the shared wirings of model.handler.ts. */
 type ScaffoldWebviewMessage =
 	| { command: 'savePanelAs' }
