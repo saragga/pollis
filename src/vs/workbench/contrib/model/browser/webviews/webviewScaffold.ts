@@ -8,6 +8,7 @@ import { askAddHtml, askAttachCss, askAttachmentsHtml, askAttachScript } from '.
 import { composerVoiceCss, composerVoiceHtml, composerVoiceScript } from '../../../compose/browser/composerVoice.js';
 import { customTagCss, escJs, learnMoreCss, learnMoreMessagesJs, learnMorePanelsJs, learnMoreSectionHtml, learnMoreStateJs, learnMoreWiringJs, nextStepsSectionHtml, packageLinksMessageJs, pageBaseCss, poweredByCss, sectionCss, sectionDotsCss, sectionToggleJs, stepsCss, stepsHtml, IScaffoldStep } from './scaffoldShared.js';
 import { codeHoverCss, codeHoverJs } from './scaffoldCodeHover.js';
+import { MAP_SERVERS, mapInputCss, mapInputJs } from './mapInput.js';
 import { MATRIX_NUMBER } from '../common/tomlPanelData.js';
 
 /** Codicon SVGs used by Next Steps groups, keyed by codicon name (16px, theme-coloured via currentColor). */
@@ -1206,6 +1207,9 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 	const noExampleCode = parts.steps !== undefined || parts.bodyHtml !== undefined;
 	// Query in SQL takes the place of the item saying Next Steps are not written yet
 	const sqlSteps = parts.sqlSteps?.length ? parts.sqlSteps : undefined;
+	// A map of an input: its library, its worker and the server of its base map, which no other page may use
+	const hasMap = [parts.inputsHtml, parts.bodyHtml, parts.beforeStepsHtml, ...(parts.steps ?? []).map(step => step.bodyHtml)].some(html => html?.includes('data-map-shape='));
+	const connectSrc = [parts.connectSrc, hasMap ? MAP_SERVERS : ''].filter(Boolean).join(' ');
 	// A paragraph cannot hold a fold-out box
 	const introTag = parts.introHtml?.includes('<details') ? 'div' : 'p';
 	return `<!DOCTYPE html>
@@ -1213,7 +1217,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'${parts.allowWebAssembly ? ` 'wasm-unsafe-eval'` : ''} https://*.vscode-resource.vscode-cdn.net; img-src data: https://*.vscode-resource.vscode-cdn.net${parts.imgSrc ? ` ${parts.imgSrc}` : ''}; font-src data: https://*.vscode-resource.vscode-cdn.net;${parts.connectSrc ? ` connect-src ${parts.connectSrc};` : ''}">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'${hasMap ? ' https://*.vscode-resource.vscode-cdn.net' : ''}; script-src 'unsafe-inline'${parts.allowWebAssembly ? ` 'wasm-unsafe-eval'` : ''} https://*.vscode-resource.vscode-cdn.net; img-src data: https://*.vscode-resource.vscode-cdn.net${hasMap ? ' https://tile.openstreetmap.org' : ''}${parts.imgSrc ? ` ${parts.imgSrc}` : ''}; font-src data: https://*.vscode-resource.vscode-cdn.net;${connectSrc ? ` connect-src ${connectSrc};` : ''}${hasMap ? ' worker-src blob:;' : ''}">
 	<title>${parts.title}</title>
 	<style>
 		${pageBaseCss}
@@ -1473,7 +1477,7 @@ export function buildWebviewHtml(parts: WebviewParts): string {
 		.slider-input input[type=range]:focus:not(:focus-visible) { outline: none; }
 		.slider-value { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
 		.form-input.number-input { max-width: 140px; }
-		/* A slider with two ends: two sliders, one on the other, of which only the handles show and take the pointer, over a
+${hasMap ? mapInputCss : ''}		/* A slider with two ends: two sliders, one on the other, of which only the handles show and take the pointer, over a
 		   track as that of a slider with one, filled between them */
 		.range-input { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 		.range-track { position: relative; flex: 1; min-width: 120px; height: 18px; cursor: pointer; touch-action: none; }
@@ -1879,7 +1883,8 @@ ${parts.headScriptJs ?? ''}
 			document.querySelectorAll('.range-input').forEach(drawRange);
 			document.querySelectorAll('.tags-input').forEach(drawTags);
 			document.querySelectorAll('.matrix-input').forEach(drawMatrix);
-			// Second-level tabs mirror their hidden select: the available choices, and the chosen one
+${hasMap ? `			document.querySelectorAll('.map-input').forEach(refreshMapInput);
+` : ''}			// Second-level tabs mirror their hidden select: the available choices, and the chosen one
 			document.querySelectorAll('.scaffold-subtabs').forEach(function(strip) {
 				var select = strip.querySelector('select');
 				strip.querySelectorAll('.subtab-btn').forEach(function(b, i) {
@@ -2567,6 +2572,7 @@ ${parts.inputsChangedJs ?? ''}			if (panelAction && !panelEditing && document.ge
 		window.addEventListener('resize', function() { closeDropdown(false); });
 		document.addEventListener('scroll', function(e) { if (dropdownSelect && e.target !== dropdown) { followField(dropdown, dropdownSelect, Infinity, function() { closeDropdown(false); }); } }, true);
 
+${hasMap ? mapInputJs() : ''}
 		// ── Tags ─────────────────────────────────────────────────────────────
 		// An input whose choices are found by typing: its hidden field holds the values picked, joined by commas, in the
 		// order picked, and each is a tag before the field. The list stays open, so that several are picked one after

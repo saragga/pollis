@@ -570,6 +570,9 @@ function stepInputs(value         )                {
 			...(kind === 'column' && asText(input.columnTypes) ? { columnTypes: asText(input.columnTypes) } : {}),
 			...(asText(input.folder) ? { folder: asText(input.folder) } : {}),
 			...(input.chooseFolder === false ? { chooseFolder: false } : {}),
+			// Map beside the input: what is chosen on it, and the inputs that hold its numbers when they are not this one
+			...(input.map === 'place' || input.map === 'area' ? { map: input.map } : {}),
+			...(input.map && asTexts(input.mapInputs).filter(asName).length ? { mapInputs: asTexts(input.mapInputs).filter(asName) } : {}),
 			// A file input: its extensions, the folder of its default, where Choose... opens, and its preview
 			...(asTexts(input.fileTypes).length ? { fileTypes: asTexts(input.fileTypes).map(type => type.replace(/^\./, '').toLowerCase()) } : {}),
 			...(asText(input.defaultFolder) ? { defaultFolder: asText(input.defaultFolder) } : {}),

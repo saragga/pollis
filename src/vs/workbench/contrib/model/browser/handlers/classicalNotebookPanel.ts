@@ -5,7 +5,8 @@
 
 // Open as Panel of a notebook that Open as Notebook made from a Classical panel: the same Classical panel again, from
 // the panel's data, which the notebook keeps in its metadata (classicalNotebook.ts), and each cell's label, the part of
-// the panel it is. A cell the user has not changed gives its part as the panel has it; one changed gives the panel its
+// the panel it is. It opens with the values chosen in its inputs when the notebook was made, or changed since in the code
+// of its cells. A cell the user has not changed gives its part as the panel has it; one changed gives the panel its
 // new text or code: the Key Points and the title, the Decision Table, a tab's Example Code, the label of a group of
 // Next Steps, and a Next Step's label, description and code. A Next Step whose cells are all deleted is left out of the
 // panel. In a notebook of every tab (Whole Panel), where a Next Step is under each tab that offers it, the panel takes
@@ -16,8 +17,10 @@ import { localize } from '../../../../../nls.js';
 import { IModelAction, IModelActionGroup, IModelBullet, IModelCodeBranch, IModelDecisionRow, IScaffoldPanelData } from '../common/model.types.js';
 import { IJupyterCell, IJupyterNotebook, INotebookPanel } from '../common/notebookPanel.js';
 import { classicalPanelToml } from '../common/panelToml.js';
+import { treeWithChosenInputs } from '../common/panelUserCode.js';
+import { TomlValue } from '../common/tomlPanelData.js';
 import { CLASSICAL_NOTEBOOK_FORMAT, IClassicalNotebookMetadata } from './classicalNotebook.js';
-import { INotebookCellLabel, notebookCellHash, withoutFormFields } from './timeArrowNotebook.js';
+import { changedInputValues, INotebookCellLabel, notebookCellHash, withoutFormFields } from './timeArrowNotebook.js';
 
 /** Whether `value`, read from a notebook's metadata, is what Open as Notebook of a Classical panel writes there. */
 function isClassicalMetadata(value: unknown): value is IClassicalNotebookMetadata {
@@ -74,6 +77,36 @@ interface IPanelEdits {
 	readonly left: string[];
 	/** The parts whose Julia code shows only some of the lines of the panel's, for the inputs chosen. */
 	readonly guarded: string[];
+	/** The values chosen when the notebook was made, by the inputs' ids, null for a field left empty (an input not among them had its default), and those changed in its code. */
+	readonly values: ReadonlyMap<string, string | null>;
+	readonly changedValues: Map<string, string>;
+}
+
+/** The values chosen when the notebook was made, as its metadata has them. */
+function notebookInputValues(pollis: IClassicalNotebookMetadata): Map<string, string | null> {
+	return new Map(Object.entries(pollis.values ?? {}).filter(([, value]) => typeof value === 'string' || value === null));
+}
+
+/**
+ * Takes the values of inputs changed in the code cell `part`, written from the panel's code: false when more than values
+ * was changed in it, or a value otherwise than in an earlier cell.
+ */
+function editInputValues(edits: IPanelEdits, part: string, source: string, hash: number): boolean {
+	const [area, group, item] = part.split('.');
+	const branches = edits.data.codeBranches ?? [];
+	const template = area === 'ExampleCode' ? (branches.find(branch => branch.model === group) ?? branches.find(branch => branch.model === '*'))?.code
+		: area === 'NextSteps' ? edits.data.actionGroups?.find(found => found.id === group)?.actions.find(action => action.id === item)?.code : undefined;
+	if (!template) {
+		return false;
+	}
+	const inputs = new Map((edits.data.inputs ?? []).map(input => [input.id, input]));
+	const values = new Map([...inputs].map(([id, input]) => [id, edits.values.get(id) ?? input.default ?? '']));
+	const changed = changedInputValues(template, source, hash, inputs, values);
+	if (!changed || [...changed].some(([id, value]) => (edits.changedValues.get(id) ?? value) !== value)) {
+		return false;
+	}
+	changed.forEach((value, id) => edits.changedValues.set(id, value));
+	return true;
 }
 
 /** The Key Points and the title, from the first cell: `# title`, Powered by, then the Key Points as a list. */
@@ -202,7 +235,7 @@ export function classicalNotebookPanel(notebook: IJupyterNotebook, fileName: str
 	if (!isClassicalMetadata(pollis)) {
 		return undefined;
 	}
-	const edits: IPanelEdits = { data: pollis.data, title: pollis.title, decisionFirstColumn: pollis.decisionFirstColumn, taken: [], left: [], guarded: [] };
+	const edits: IPanelEdits = { data: pollis.data, title: pollis.title, decisionFirstColumn: pollis.decisionFirstColumn, taken: [], left: [], guarded: [], values: notebookInputValues(pollis), changedValues: new Map() };
 	const cells = notebook.cells ?? [];
 	let added = 0;
 	const present = new Set<string>();
@@ -228,6 +261,9 @@ export function classicalNotebookPanel(notebook: IJupyterNotebook, fileName: str
 			}
 			continue;
 		}
+		if (cell.cell_type === 'code' && editInputValues(edits, label.part, source, label.hash)) {
+			continue;
+		}
 		if (editPart(edits, label.part, cell, source)) {
 			edits.taken.push(label.part);
 			takenCells.set(key, source);
@@ -246,6 +282,10 @@ export function classicalNotebookPanel(notebook: IJupyterNotebook, fileName: str
 	}
 
 	const notes: string[] = [];
+	if (edits.changedValues.size) {
+		const labels = [...edits.changedValues].map(([id, value]) => `${edits.data.inputs?.find(input => input.id === id)?.label ?? id} = ${value}`);
+		notes.push(localize('classicalNotebookPanel.values', "The inputs open with the values changed in the notebook: {0}.", labels.join(', ')));
+	}
 	if (edits.taken.length) {
 		notes.push(localize('classicalNotebookPanel.taken', "Taken from the notebook as changed there: {0}.", partNames(edits.taken)));
 	}
@@ -266,7 +306,8 @@ export function classicalNotebookPanel(notebook: IJupyterNotebook, fileName: str
 			? localize('classicalNotebookPanel.added', "A cell added in the notebook is not in the panel.")
 			: localize('classicalNotebookPanel.addedMany', "{0} cells added in the notebook are not in the panel.", added));
 	}
-	const toml = classicalPanelToml(edits.data, {
+	const data = treeWithChosenInputs(edits.data as unknown as TomlValue, new Map([...edits.values, ...edits.changedValues])) as unknown as IScaffoldPanelData;
+	const toml = classicalPanelToml(data, {
 		title: edits.title,
 		viewType: `pollis.${pollis.panel}`,
 		...(pollis.defaultModel ? { defaultModel: pollis.defaultModel } : {}),

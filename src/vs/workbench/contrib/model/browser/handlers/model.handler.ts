@@ -16,7 +16,7 @@ import { Schemas } from '../../../../../base/common/network.js';
 import { basename, joinPath } from '../../../../../base/common/resources.js';
 import { isMacintosh, isWindows } from '../../../../../base/common/platform.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { disposableTimeout, IntervalTimer } from '../../../../../base/common/async.js';
+import { DeferredPromise, disposableTimeout, IntervalTimer, timeout } from '../../../../../base/common/async.js';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { Event } from '../../../../../base/common/event.js';
 import { CellEditType, CellKind, NotebookCellMetadata, NotebookDocumentMetadata } from '../../../notebook/common/notebookCommon.js';
@@ -400,8 +400,10 @@ async function readWorkspaceProject(
 
 /**
  * Start the Julia REPL and send `code` to it. When Julia is not installed, the Julia extension offers to
- * install it instead, and nothing is sent, so the code never runs in another terminal. Resolves whether
- * the code was sent.
+ * install it instead, and nothing is sent, so the code never runs in another terminal. While Julia runs
+ * other code, the code waits here until Julia has finished, after the code that waits already: a terminal
+ * keeps only the first 1024 bytes or so of what is sent to a busy program. A REPL stopped or restarted
+ * meanwhile does not get it. Resolves, once it is sent, whether the code was sent.
  */
 export async function sendToJuliaRepl(code: string, commandService: ICommandService, environment?: IJuliaEnvironmentRequest): Promise<boolean> {
 	// A panel's code runs in the Julia environment chosen on the panel: a REPL running in another restarts, when the user agrees
@@ -412,21 +414,105 @@ export async function sendToJuliaRepl(code: string, commandService: ICommandServ
 	// it runs is not taken for the code of a box sent after it
 	const terminal = await commandService.executeCommand<IReplTerminal>(REPL_TERMINAL_COMMAND_ID);
 	const sent = plainText(code);
-	const batch = pendingBatches.find(b => b.repl === 'julia' && b.text === undefined && sent.includes(b.expected)) ?? newBatch('julia', [], sent);
-	batch.text = sent;
+	const batch = pendingBatches.find(b => b.repl === 'julia' && b.text === undefined && !b.queued && sent.includes(b.expected)) ?? newBatch('julia', [], sent);
+	batch.queued = true;
 	batch.terminal = terminal?.id;
+	const session = await commandService.executeCommand<number>('language-julia.replSession');
+	const before = lastSent;
+	const sending = new DeferredPromise<void>();
+	lastSent = sending.p;
+	try {
+		await before;
+		if (!await whenJuliaIsFree(batch, session, commandService)) {
+			await followReplSession(commandService);
+			return false;
+		}
+		await sendBatch(batch, code, terminal, commandService);
+		return true;
+	} finally {
+		if (terminal?.reports) {
+			sending.complete();
+		} else {
+			// Nothing says when this code ends but Julia itself, once it has started it
+			disposableTimeout(() => sending.complete(), 500);
+		}
+	}
+}
+
+/** The end of the sending of the code sent last to the Julia REPL, so that code is sent in the order asked for. */
+let lastSent: Promise<void> = Promise.resolve();
+
+/** How long Julia may be at rest while the code before is not known to have ended, or its prompt to be shown, before code is sent all the same. */
+const JULIA_AT_REST = 5000;
+
+/**
+ * Resolves when the Julia REPL can take the code of `batch`: it evaluates nothing, its prompt is shown, and the code sent
+ * to it before is over. The boxes whose code waits say so. When the end of the code before was missed, as after the
+ * terminal was cleared, Julia at rest for a few seconds is enough. False when the REPL's `session` ended meanwhile.
+ */
+async function whenJuliaIsFree(batch: IReplBatch, session: number | undefined, commandService: ICommandService): Promise<boolean> {
+	let waited = false;
+	let free = false;
+	let rest: number | undefined;
+	while (true) {
+		if (session && await commandService.executeCommand<number>('language-julia.replSession') !== session) {
+			return false;
+		}
+		const terminal = await commandService.executeCommand<IReplTerminal>(REPL_TERMINAL_COMMAND_ID, batch.terminal);
+		const wasFree = free;
+		// The terminal's word counts as much as Julia's, which may come late while Julia compiles
+		const busy = !!terminal?.evaluating || !!terminal?.running;
+		free = !busy && terminal?.atPrompt !== false && !pendingBatches.some(b => b.repl === 'julia' && b.text !== undefined && b.terminal !== LIVE_RUN);
+		// After a wait, twice in a row: between two lines of the same code Julia is free for a moment
+		if (free && (!waited || wasFree)) {
+			return true;
+		}
+		rest = busy ? undefined : rest ?? Date.now();
+		if (rest !== undefined && Date.now() - rest >= JULIA_AT_REST) {
+			return true;
+		}
+		if (!waited) {
+			waited = true;
+			markBatch(batch, 'waiting');
+		}
+		await timeout(100);
+	}
+}
+
+/** Marks the code of `batch`, in the boxes of the pages, as waiting to be sent, or, code sent alone, as running now. */
+function markBatch(batch: IReplBatch, state: 'waiting' | 'running'): void {
+	const time = Date.now();
+	for (const code of batch.codes) {
+		const key = trimmedCode(code);
+		const run = replExamples.ran.get(key);
+		if (run?.batch === batch.id && run.state !== state) {
+			replExamples.ran.set(key, { ...run, time, state, started: state === 'running' ? time : undefined });
+		}
+	}
+	runsChanged();
+}
+
+/** Sends `code`, that of `batch`, to the terminal of the Julia REPL, which is free. */
+async function sendBatch(batch: IReplBatch, code: string, terminal: IReplTerminal | undefined, commandService: ICommandService): Promise<void> {
+	batch.text = plainText(code);
 	batch.time = Date.now();
+	if (batch.codes.length === 1) {
+		markBatch(batch, 'running');
+	}
 	if (!terminal?.reports) {
 		finishBatch(batch, 'untracked');
 	}
-	// As a paste, so the REPL reads all of it before running any: typed, what is sent while a slow line runs can be lost.
+	// As a paste, so the REPL reads all of it before running any: typed, what comes while a slow line runs can be lost.
 	// Before it, the keys by which PollisDB (PollisDB.jl, TO_JULIA) takes the REPL from another mode, pkg> say, to
 	// julia>, where the paste runs; a Julia without PollisDB ignores them.
 	const toJulia = '\u001b[69~';
 	const text = isWindows ? toJulia + code + '\n' : `${toJulia}\u001b[200~${code}\n\u001b[201~`;
-	await commandService.executeCommand('workbench.action.terminal.sendSequence', { text });
-	return true;
+	// To the terminal the code was meant for: after a wait, another may be the active one
+	await commandService.executeCommand(SEND_TO_TERMINAL_COMMAND_ID, batch.terminal, text);
 }
+
+/** The command that sends a text, as it is, to the terminal of an id (replRuns.contribution.ts). */
+export const SEND_TO_TERMINAL_COMMAND_ID = '_pollis.model.sendToTerminal';
 
 /**
  * The command that gives a terminal, by its id, or else the active one, to which code sent to the Julia REPL goes, and
@@ -434,10 +520,13 @@ export async function sendToJuliaRepl(code: string, commandService: ICommandServ
  */
 export const REPL_TERMINAL_COMMAND_ID = '_pollis.model.replTerminal';
 
-/** A terminal code is sent to, and whether it says how its commands end. */
+/** A terminal code is sent to, whether it says how its commands end, whether Julia says it runs code, whether the terminal shows a command still running, and, for one that says it, whether its prompt is shown. */
 export interface IReplTerminal {
 	readonly id: number | undefined;
 	readonly reports: boolean;
+	readonly evaluating?: boolean;
+	readonly running?: boolean;
+	readonly atPrompt?: boolean;
 }
 
 /**
@@ -474,6 +563,8 @@ interface IReplBatch {
 	readonly expected: string;
 	/** The text sent, once sent. */
 	text: string | undefined;
+	/** Whether it is on its way to the Julia REPL, where it may wait for the code before it. */
+	queued?: boolean;
 	/** The terminal it went to; undefined, any. */
 	terminal: number | undefined;
 	time: number;
@@ -662,13 +753,13 @@ export function noteRunPart(part: number, total: number): void {
 }
 
 /**
- * Batches never sent within a few seconds, as when the Julia REPL did not start: forgotten. A batch sent runs for as
- * long as it takes.
+ * Batches never sent within a few seconds, as when the Julia REPL did not start: forgotten. A batch waits, and runs, for
+ * as long as it takes.
  */
 function settleBatches(): void {
 	const now = Date.now();
 	for (const batch of [...pendingBatches]) {
-		if (batch.text === undefined && now - batch.time >= 5000) {
+		if (batch.text === undefined && !batch.queued && now - batch.time >= 5000) {
 			pendingBatches = pendingBatches.filter(b => b !== batch);
 			const runs = batch.repl === 'julia' ? replExamples.ran : duckdbRuns;
 			for (const code of batch.codes) {

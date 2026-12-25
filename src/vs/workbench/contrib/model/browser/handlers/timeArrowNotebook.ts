@@ -8,6 +8,7 @@
 // user's own version where there is one; the panel's title and introduction first, its references last.
 
 import { stringHash } from '../../../../../base/common/hash.js';
+import { escapeRegExpCharacters } from '../../../../../base/common/strings.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { localize } from '../../../../../nls.js';
 import { foldTitle } from '../common/foldOuts.js';
@@ -222,6 +223,75 @@ export function withoutFormFields(template: string, code: string, inputs: Readon
 		}
 	}
 	return out.join('\n');
+}
+
+/** The parts of a line of TOML code, after its guards: its text, and the inputs whose values it has, `whole` when one is a whole string of Julia, whose backslashes, quotes and dollar signs are escaped. */
+function lineParts(line: string): readonly (string | { readonly id: string; readonly whole: boolean })[] {
+	const unguarded = line.replace(/^(?:\{\{\?[\w-]+!?=[^}]*\}\} ?)+/, '').trimEnd();
+	const parts: (string | { readonly id: string; readonly whole: boolean })[] = [];
+	let at = 0;
+	for (const found of unguarded.matchAll(/\{\{(?<id>[\w-]+)\}\}/g)) {
+		const [before, after] = [unguarded.slice(0, found.index), unguarded.slice(found.index + found[0].length)];
+		parts.push(unguarded.slice(at, found.index), { id: found.groups!.id, whole: /(?:^|[^\w"])"$/.test(before) && /^"(?!")/.test(after) });
+		at = found.index + found[0].length;
+	}
+	return [...parts, unguarded.slice(at)];
+}
+
+/**
+ * The values of the inputs that the user changed in a cell of a notebook, `code`, when they changed nothing else in it:
+ * `style = "positron"` made `style = "dark"`, where `template`, the cell's TOML code, has `style = "{{style}}"`. The
+ * cell was written with `values`, and `hash` is that of its text then: the cell with the old values put back has the
+ * same hash, or else more was changed, and nothing is returned. A choice takes only one of its options.
+ */
+export function changedInputValues(template: string, code: string, hash: number, inputs: ReadonlyMap<string, IModelInput>, values: ReadonlyMap<string, string>): ReadonlyMap<string, string> | undefined {
+	const changed = new Map<string, string>();
+	const escaped = (value: string, whole: boolean) => whole ? value.replace(/[\\"$]/g, '\\$&') : value;
+	// The lines of the template that read inputs, each as the cell had it, and as a pattern of what it may have become
+	const lines = template.split('\n').flatMap(line => {
+		const ticked = inputLine(line);
+		if (ticked?.ticked) {
+			const value = values.get(ticked.id);
+			const start = `${ticked.indent}${ticked.name} = `;
+			return value === undefined ? [] : [{ ids: [{ id: ticked.id, whole: false }], ticked: true, was: `${start}${value === 'yes'}`, pattern: new RegExp(`^${escapeRegExpCharacters(start)}(true|false)$`) }];
+		}
+		const parts = lineParts(line);
+		const ids = parts.filter(part => typeof part !== 'string');
+		// Not the path of a file, which the page completes, nor a value of several lines
+		if (!ids.length || ids.some(({ id }) => !inputs.has(id) || inputs.get(id)!.fileTypes || (values.get(id) ?? '\n').includes('\n')) || !parts.some(part => typeof part === 'string' && part.trim())) {
+			return [];
+		}
+		return [{
+			ids, ticked: false,
+			was: parts.map(part => typeof part === 'string' ? part : escaped(values.get(part.id)!, part.whole)).join(''),
+			pattern: new RegExp(`^${parts.map(part => typeof part === 'string' ? escapeRegExpCharacters(part) : '(.*?)').join('')}$`),
+		}];
+	});
+	const before = code.split('\n').map(line => {
+		const field = / #@param\b.*$/.exec(line)?.[0] ?? '';
+		const body = field ? line.slice(0, -field.length) : line;
+		if (lines.some(({ was }) => was === body)) {
+			return line;
+		}
+		for (const { ids, ticked, was, pattern } of lines) {
+			const found = pattern.exec(body)?.slice(1).map((value, index) => ticked ? (value === 'true' ? 'yes' : 'no') : ids[index].whole ? value.replace(/\\(?<sign>[\\"$])/g, '$<sign>') : value);
+			const taken = found && ids.every(({ id }, index) => {
+				const { options, kind } = inputs.get(id) ?? {};
+				const known = changed.get(id) ?? found[index];
+				return known === found[index] && (ticked || kind === 'multiple' || kind === 'tags' || !options?.length || options.some(option => option.value === found[index] && !option.disabled));
+			});
+			if (taken) {
+				ids.forEach(({ id }, index) => {
+					if (found[index] !== values.get(id)) {
+						changed.set(id, found[index]);
+					}
+				});
+				return was + field;
+			}
+		}
+		return line;
+	});
+	return changed.size && notebookCellHash(before.join('\n')) === hash ? changed : undefined;
 }
 
 /**

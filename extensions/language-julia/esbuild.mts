@@ -76,7 +76,7 @@ async function main() {
     })
     // Pollis: a notebook's page loads files only from the folder of a renderer's entry point, so the libraries the map
     // and chart renderers load, with their licences, are copied beside them, into dist/libs
-    for (const lib of ['maplibre', 'mapillary', 'echarts', 'echarts-gl', 'echarts-wordcloud']) {
+    for (const lib of ['maplibre', 'leaflet', 'mapillary', 'echarts', 'echarts-gl', 'echarts-wordcloud']) {
         cpSync(`libs/${lib}`, `dist/libs/${lib}`, { recursive: true })
     }
     for (const context of [ctx, rendererCtx, pageCtx]) {

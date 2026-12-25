@@ -12,6 +12,7 @@ import { buildWebviewHtml, nextStepIcon, ONE_BLUE_BUTTON_JS, settingsBoxHtml, We
 import { codeLinesJs, htmlEsc, jsEscape, stepChevronHtml, stepNumberHtml, writtenLinesJs } from './scaffoldShared.js';
 import { buildWildHtml, startsClosed } from './scaffoldWild.js';
 import { panelSkinCss } from './panelSkins.js';
+import { mapButtonHtml, mapPaneHtml } from './mapInput.js';
 import { sliderPlayHtml } from './liveResults.js';
 import { stepsFlowchartCss, stepsFlowchartHtml, stepsFlowchartJs, substepNumbers } from './stepsFlowchart.js';
 import { IModelInput, IModelInputOption, IModelMatrix, IModelRow, IModelStep, IModelStepTable, IModelStepView, IModelToggle, IPanelLayout, IScaffoldPanelData } from '../common/model.types.js';
@@ -315,6 +316,8 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 		? `<div class="input-with-action">${field}<button class="input-action-btn choose-model-btn" data-input="${input.id}" data-model-kind="${input.modelFile}" title="${modelTitle}">Choose...</button></div>`
 		: input.folder && !input.kind && input.chooseFolder !== false
 		? `<div class="input-with-action">${field}<button class="input-action-btn choose-folder-btn" data-input="${input.id}" title="Choose the folder">Choose...</button></div>`
+		: hasMapPane(input) && withLabel
+		? `<div class="input-with-action">${field}${mapButtonHtml(input)}</div>`
 		: field;
 	if (!withLabel) {
 		return `<div class="form-group scaffold-input radio-option-input"${modelsAttr(input.models, input.when)}${input.tooltip ? ` title="${htmlEsc(input.tooltip)}"` : ''}>
@@ -326,6 +329,11 @@ function buildInputHtml(input: IModelInput, inputs: readonly IModelInput[], prev
 				</label>
 				${fieldWithAction}
 			</div>`;
+}
+
+/** Whether the input has Map beside its field, and the map under its row: a field to type in, of text or a number. */
+function hasMapPane(input: IModelInput): boolean {
+	return input.map !== undefined && (!input.kind || input.kind === 'text' || input.kind === 'number');
 }
 
 function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false, after?: { readonly input: string; readonly html: string }): string {
@@ -341,6 +349,7 @@ function buildInputsHtml(inputs: readonly IModelInput[], previewBeside = false, 
 	// A row whose first input asks for a separator has a line above it
 	// What is shown after the row of the input `after.input`, as the table of a step
 	return rows.map(r => `\t\t<div class="form-row${r[0].separator ? ' separated' : ''}">\n${r.map(input => buildInputHtml(input, inputs, previewBeside)).join('\n')}\n\t\t</div>`
+		+ r.filter(hasMapPane).map(input => `\n${mapPaneHtml(input)}`).join('')
 		+ (after && r.some(input => input.id === after.input) ? `\n${after.html}` : '')).join('\n');
 }
 

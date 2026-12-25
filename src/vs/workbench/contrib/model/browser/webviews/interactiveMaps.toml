@@ -1,5 +1,6 @@
-# Interactive Maps, in Explore: a place, or the features of a file, on an OpenStreetMap base map drawn by MapLibre GL JS
-# on a page in Pollis's browser, from OpenFreeMap's vector tiles; the features are read through DuckDB's spatial extension
+# Interactive Maps, in Explore: a place, or the features of a file, on a base map, OpenStreetMap's own or one of
+# OpenFreeMap's styles, drawn by MapLibre GL JS or Leaflet on a page in Pollis's browser; the features are read through
+# DuckDB's spatial extension
 
 [meta]
 title = "Interactive Maps"
@@ -19,19 +20,25 @@ github = "https://github.com/JuliaData/Tables.jl"
 name = "Factsheet"
 file = "interactiveMaps/factsheet.md"
 bundled = true
-description = "One-page reference: the three tabs, the five styles, Pollis.webmap and the Next Steps"
+description = "One-page reference: the three tabs, the base maps, the two map libraries, Pollis.webmap and the Next Steps"
 
 [[wikis]]
 name = "Overview"
 file = "interactiveMaps/overview.md"
 bundled = true
-description = "OpenStreetMap, base maps, and how Pollis draws them with MapLibre GL JS on OpenFreeMap's tiles"
+description = "OpenStreetMap, base maps, where their tiles come from, and how Pollis draws them"
 
 [[wikis]]
 name = "Base Map Styles"
 file = "interactiveMaps/base-map-styles.md"
 bundled = true
-description = "Positron, Bright, Liberty, Dark and Fiord: what each shows and when to use it"
+description = "OpenStreetMap's own map, and Positron, Bright, Liberty, Dark and Fiord of OpenFreeMap: what each shows and when to use it"
+
+[[wikis]]
+name = "MapLibre and Leaflet"
+file = "interactiveMaps/maplibre-and-leaflet.md"
+bundled = true
+description = "The two libraries that draw the maps, the plugins of Leaflet that come with Pollis, and how to use any other"
 
 [[wikis]]
 name = "Vector Tiles and Raster Tiles"
@@ -43,7 +50,7 @@ description = "Tiles, zoom levels, the vector tile format and the OpenMapTiles s
 name = "Tile Usage and Attribution"
 file = "interactiveMaps/tile-usage-and-attribution.md"
 bundled = true
-description = "Who serves the tiles, on what terms, and the attribution every map must show"
+description = "Who serves the tiles, on what terms, what happens when OpenStreetMap does not answer, and the attribution every map must show"
 
 [[wikis]]
 name = "Web Mercator"
@@ -145,18 +152,18 @@ wiki = "Features"
 [[faq]]
 question = "Do I need an API key or an account to show a base map?"
 answer = '''
-No. The base maps come from OpenFreeMap's public instance, which needs no registration, no API key and no cookies, and sets no limit on map views or requests. Commercial use is allowed.
+No. OpenStreetMap's own map comes from the servers of the OpenStreetMap Foundation, which ask each application to say who it is, as Pollis does, and nothing of its user. OpenFreeMap's maps come from its public instance, which needs no registration, no API key and no cookies, and sets no limit on map views or requests.
 
-The map must show the attribution OpenFreeMap © OpenMapTiles Data from OpenStreetMap, which MapLibre GL JS adds at the bottom right of every map.
+The map must credit OpenStreetMap, and OpenFreeMap and OpenMapTiles where their tiles are drawn. Pollis adds the credit at the bottom right of every map.
 '''
 wiki = "Tile Usage and Attribution"
 
 [[faq]]
 question = "Which base map style should I choose?"
 answer = '''
-Positron, light grey with few colours, keeps the eye on the features drawn on it, and suits colour scales. Dark does the same on a dark ground. Bright and Liberty show roads, parks, water and buildings in their usual colours, for a map read as a map. Fiord is a dark blue-grey style.
+OpenStreetMap, the default, is the map of openstreetmap.org, with the most detail. The other five are of OpenFreeMap, made from the same data. Positron, light grey with few colours, keeps the eye on the features drawn on it, and suits colour scales. Dark does the same on a dark ground. Bright and Liberty show roads, parks, water and buildings in their usual colours, for a map read as a map. Fiord is a dark blue-grey style.
 
-Every Style shows the same map in all five, each on its own page.
+The Base Map list on every map changes it there. Every Base Map shows the same map on all six, each on its own page.
 '''
 wiki = "Base Map Styles"
 
@@ -183,7 +190,7 @@ question = "Can I use tile.openstreetmap.org for my maps?"
 answer = '''
 The tile servers of the OpenStreetMap Foundation serve the map on openstreetmap.org, on a best-effort basis, with no guarantee. Their Tile Usage Policy forbids offline use, bulk downloading and prefetching, and says access may be blocked without notice when usage degrades the service.
 
-The policy points to other tile providers, self-hosting, and vector tiles. Pollis uses OpenFreeMap's vector tiles.
+Looking at maps, as Pollis does, is within the policy: Pollis names itself in each request, keeps the tiles it was sent as long as the servers say, and credits OpenStreetMap. When the servers do not answer, the map is drawn on OpenFreeMap's tiles, with a notice that says so.
 '''
 wiki = "Tile Usage and Attribution"
 
@@ -255,30 +262,49 @@ purpose = "See how a number or a category varies across the features, over stree
 
 [[inputs]]
 id = "style"
-label = "Style"
-tooltip = "The base map's style, from OpenFreeMap: Positron is light grey, for data on top; Bright and Liberty show roads, water, parks and buildings in colour; Dark and Fiord are dark."
+label = "Base Map"
+tooltip = "OpenStreetMap is the map of openstreetmap.org. The others are OpenFreeMap's, of the same data: Positron is light grey, for data on top; Bright and Liberty show roads, water, parks and buildings in colour; Dark and Fiord are dark. A list on the map changes it there too. When OpenStreetMap does not answer, the map is drawn on OpenFreeMap's, and says so."
 kind = "select"
-default = "positron"
+default = "openstreetmap"
+
+[[inputs.options]]
+value = "openstreetmap"
+label = "OpenStreetMap"
 
 [[inputs.options]]
 value = "positron"
-label = "Positron"
+label = "Positron (OpenFreeMap)"
 
 [[inputs.options]]
 value = "bright"
-label = "Bright"
+label = "Bright (OpenFreeMap)"
 
 [[inputs.options]]
 value = "liberty"
-label = "Liberty"
+label = "Liberty (OpenFreeMap)"
 
 [[inputs.options]]
 value = "dark"
-label = "Dark"
+label = "Dark (OpenFreeMap)"
 
 [[inputs.options]]
 value = "fiord"
-label = "Fiord"
+label = "Fiord (OpenFreeMap)"
+
+[[inputs]]
+id = "library"
+label = "Map Library"
+tooltip = "What draws the map: MapLibre, on the graphics processor, or Leaflet, which has many plugins. Both draw every base map, and a list on the map changes it there too."
+kind = "select"
+default = "maplibre"
+
+[[inputs.options]]
+value = "maplibre"
+label = "MapLibre"
+
+[[inputs.options]]
+value = "leaflet"
+label = "Leaflet"
 
 [[inputs]]
 id = "folder"
@@ -312,9 +338,11 @@ models = ["place"]
 [[inputs]]
 id = "zoom"
 label = "Zoom"
-tooltip = "From 0, the whole world, to about 18, a few streets: each level up shows half the width. 12 shows a city, 15 a neighbourhood."
+tooltip = "From 0, the whole world, to about 18, a few streets: each level up shows half the width. 12 shows a city, 15 a neighbourhood. Map opens a map to choose the place on: a click gives its longitude and latitude, and the map's zoom is the one written here."
 default = "12"
 models = ["place"]
+map = "place"
+mapInputs = ["lon", "lat", "zoom"]
 
 [[inputs]]
 id = "featuresFile"
@@ -390,7 +418,7 @@ DBInterface.execute(con, "COPY (SELECT * FROM features WHERE geom IS NOT NULL) T
 {{?model=place}} shown = Pollis.layer(layer; name = "{{placeName}}")
 {{?model=features}} shown = Pollis.layer(layer; name = "Features")
 {{?model=column}} shown = Pollis.layer(layer; name = "{{column}}", column = "{{column}}", opacity = {{opacity}})  # a colour scale for a number, a colour per value for text
-display(Pollis.webmap(shown; style = "{{style}}", center = center, zoom = zoom))  # drawn on a page in Pollis's browser by MapLibre GL JS, on OpenFreeMap's tiles
+display(Pollis.webmap(shown; style = "{{style}}", library = "{{library}}", center = center, zoom = zoom))  # on a page in Pollis's browser, where two lists change the base map and the library
 '''
 
 # Next Steps action groups
@@ -400,11 +428,11 @@ label = "Visualise"
 
 [[actionGroups.actions]]
 id = "every-style"
-label = "Every Style"
-desc = "The same map in the five styles, each on its own page in Pollis's browser, named after the style"
+label = "Every Base Map"
+desc = "The same map on OpenStreetMap's own map and in the five styles of OpenFreeMap, each on its own page in Pollis's browser"
 code = '''
-for style in ["positron", "bright", "liberty", "dark", "fiord"]
-	display(Pollis.webmap(shown; style = style, center = center, zoom = zoom, title = titlecase(style)))
+for (style, title) in ["openstreetmap" => "OpenStreetMap", "positron" => "Positron", "bright" => "Bright", "liberty" => "Liberty", "dark" => "Dark", "fiord" => "Fiord"]
+	display(Pollis.webmap(shown; style = style, library = "{{library}}", center = center, zoom = zoom, title = title))
 end
 '''
 
@@ -416,7 +444,69 @@ models = ["features", "column"]
 code = '''
 box = joinpath(mktempdir(), "box.geojson")
 DBInterface.execute(con, "COPY (SELECT 'Bounding box' AS name, ST_Envelope_Agg(geom) AS geom FROM features) TO '$(box)' (FORMAT GDAL, DRIVER 'GeoJSON')")
-display(Pollis.webmap(Pollis.layer(box; name = "Bounding Box", color = "#e15759", opacity = 0.08), shown; style = "{{style}}"))
+display(Pollis.webmap(Pollis.layer(box; name = "Bounding Box", color = "#e15759", opacity = 0.08), shown; style = "{{style}}", library = "{{library}}"))
+'''
+
+[[actionGroups.actions]]
+id = "route-profile"
+label = "Route With Its Heights"
+desc = "The Via Francigena from the Great St Bernard Pass to Rome, moving along its line, with its profile under the map: plugins Ant Path and Elevation of Leaflet"
+code = '''
+# Stages of the Via Francigena: longitude, latitude and approximate height in metres. Between two stages the line and the profile are straight. Replace them with your own route.
+stages = [("Great St Bernard Pass", 7.170, 45.869, 2469), ("Aosta", 7.320, 45.737, 583), ("Ivrea", 7.875, 45.467, 253), ("Vercelli", 8.418, 45.322, 130), ("Pavia", 9.158, 45.185, 77), ("Piacenza", 9.693, 45.052, 61), ("Fidenza", 10.061, 44.866, 75), ("Cisa Pass", 9.929, 44.471, 1041), ("Pontremoli", 9.879, 44.376, 236), ("Lucca", 10.503, 43.843, 19), ("San Gimignano", 11.043, 43.468, 324), ("Siena", 11.331, 43.318, 322), ("Radicofani", 11.768, 42.897, 814), ("Viterbo", 12.106, 42.417, 326), ("Rome", 12.454, 41.902, 21)]
+route = Pollis.layer([[(lon, lat, height) for (_, lon, lat, height) in stages]]; name = "Via Francigena", names = ["Via Francigena"], color = "#c2410c")
+stops = Pollis.layer([(lon, lat) for (_, lon, lat, _) in stages]; name = "Stages", names = [string(name, ", ", height, " m") for (name, _, _, height) in stages], color = "#1f4e79")
+display(Pollis.leaflet(route, stops; plugins = ["ant-path", "elevation"], style = "{{style}}", title = "The Via Francigena"))
+'''
+
+[[actionGroups.actions]]
+id = "wind-now"
+label = "Wind Around the Place"
+desc = "The wind now, 10 m above the ground, for some hundreds of km around the place, from Open-Meteo's free service, as moving lines: plugin Velocity of Leaflet"
+models = ["place"]
+code = '''
+DBInterface.execute(con, "INSTALL httpfs")  # DuckDB's extension that reads the web
+DBInterface.execute(con, "LOAD httpfs")
+longitudes = range({{lon}} - 6, {{lon}} + 6; length = 9)
+latitudes = range({{lat}} - 4, {{lat}} + 4; length = 7)
+points = vec([(x, y) for x in longitudes, y in latitudes])
+url = string("https://api.open-meteo.com/v1/forecast?latitude=", join(round.(last.(points), digits = 3), ","), "&longitude=", join(round.(first.(points), digits = 3), ","), "&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms")
+wind = Tables.columntable(DBInterface.execute(con, "SELECT r.current.wind_speed_10m::DOUBLE AS speed, r.current.wind_direction_10m::DOUBLE AS bearing FROM read_json('$(url)') r"))
+towards(part) = reshape([-speed * part(bearing) for (speed, bearing) in zip(wind.speed, wind.bearing)], length(longitudes), length(latitudes))  # the bearing is where the wind comes from
+println("Wind of ", round(minimum(wind.speed), digits = 1), " to ", round(maximum(wind.speed), digits = 1), " m/s at ", length(points), " points")
+display(Pollis.leaflet(shown, Pollis.flow(longitudes, latitudes, towards(sind), towards(cosd); name = "Wind"); style = "{{style}}", title = "Wind Around {{placeName}}, Open-Meteo"))
+'''
+
+[[actionGroups.actions]]
+id = "old-plan"
+label = "Old Plan Pulled by Its Corners"
+desc = "A plan of Amsterdam printed in 1888, which has no coordinates, laid on today's map: pull its corners until it fits, and copy them into the code: plugin DistortableImage of Leaflet"
+code = '''
+# The image is an address, or a file of yours. Without corners it opens in the middle of the map; with them, where they were pulled to.
+plan = Pollis.scan("https://upload.wikimedia.org/wikipedia/commons/7/7d/Karte_Amsterdam_MKL1888.png"; name = "Amsterdam, 1888", attribution = "Meyers Konversations-Lexikon, Wikimedia Commons", opacity = 0.6,
+	corners = [(4.849, 52.4034), (4.9917, 52.4034), (4.9917, 52.3464), (4.849, 52.3464)])
+display(Pollis.leaflet(plan; style = "{{style}}", title = "Amsterdam in 1888"))
+'''
+
+[[actionGroups.actions]]
+id = "deep-zoom"
+label = "Deep Zoom of a Scan"
+desc = "The world map of Martin Waldseemüller, 1507, down to its finest lines, from the Library of Congress by IIIF, which many libraries offer: plugin IIIF of Leaflet"
+code = '''
+# The address is that of the image's info.json, which the library gives with the image
+scan = Pollis.iiif("https://tile.loc.gov/image-services/iiif/service:gmd:gmd3:g3200:g3200:ct000725C/info.json"; name = "Waldseemüller, 1507", attribution = "Library of Congress, Geography and Map Division")
+display(Pollis.leaflet(scan; title = "Waldseemüller, 1507"))
+'''
+
+[[actionGroups.actions]]
+id = "national-grid"
+label = "National Grid"
+desc = "The features on the map of the Netherlands' Kadaster, in the Dutch national grid rather than Web Mercator, so that a km is as long everywhere: plugin Proj4Leaflet of Leaflet"
+code = '''
+# The grid as PROJ writes it, the metres of a pixel at each level, and the corner its tiles are counted from, all given by the map's service
+dutch = Pollis.grid("EPSG:28992", "+proj=sterea +lat_0=52.1561605555556 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +towgs84=565.4171,50.3319,465.5524,-0.398957388243134,0.343987817378283,-1.87740163998045,4.0725 +units=m +no_defs"; resolutions = [3440.64 / 2^level for level in 0:14], origin = (-285401.92, 903401.92))
+kadaster = Pollis.tiles("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:28992/{z}/{x}/{y}.png"; name = "Kadaster", attribution = "Kadaster, PDOK, CC BY 4.0")
+display(Pollis.leaflet(kadaster, shown; grid = dutch, center = (5.3, 52.2), zoom = 3, title = "The Dutch National Grid"))
 '''
 
 [[actionGroups]]
@@ -460,13 +550,23 @@ id = "compare"
 label = "Compare"
 
 [[actionGroups.actions]]
+id = "both-libraries"
+label = "MapLibre and Leaflet"
+desc = "The same map drawn by each library, on its own page: zoom with the wheel, and turn the one of MapLibre with the right mouse button"
+code = '''
+for (library, title) in ["maplibre" => "Drawn by MapLibre", "leaflet" => "Drawn by Leaflet"]
+	display(Pollis.webmap(shown; style = "{{style}}", library = library, center = center, zoom = zoom, title = title))
+end
+'''
+
+[[actionGroups.actions]]
 id = "zoom-levels"
 label = "Three Zoom Levels"
 desc = "The place three zoom levels out, at the zoom given, and three levels in: each level shows half the width of the one before"
 models = ["place"]
 code = '''
 for z in (max({{zoom}} - 3, 0), {{zoom}}, {{zoom}} + 3)
-	display(Pollis.webmap(shown; style = "{{style}}", center = center, zoom = z, title = "Zoom $(z)"))
+	display(Pollis.webmap(shown; style = "{{style}}", library = "{{library}}", center = center, zoom = z, title = "Zoom $(z)"))
 end
 '''
 
@@ -483,7 +583,7 @@ DBInterface.execute(con, "COPY (SELECT * FROM everything WHERE geom IS NOT NULL)
 n_all = only(Tables.columntable(DBInterface.execute(con, "SELECT count(*) AS n FROM everything")).n)
 n_kept = only(Tables.columntable(DBInterface.execute(con, "SELECT count(*) AS n FROM features")).n)
 println(n_kept, " of ", n_all, " features kept by the filter ", raw"{{filter}}")
-display(Pollis.webmap(Pollis.layer(everything; name = "All Features", color = "#9e9e9e"), shown; style = "{{style}}"))
+display(Pollis.webmap(Pollis.layer(everything; name = "All Features", color = "#9e9e9e"), shown; style = "{{style}}", library = "{{library}}"))
 '''
 
 [[actionGroups.actions]]
@@ -500,7 +600,7 @@ v = Tables.columntable(DBInterface.execute(con, "SELECT sum(ST_NPoints(geom))::B
 println("Tolerance ", round(tolerance, sigdigits = 3), " degrees")
 println(rpad("Original", 12), rpad(string(coalesce(v.original[1], 0), " vertices"), 18), round(filesize(layer) / 1024, digits = 1), " KB")
 println(rpad("Simplified", 12), rpad(string(coalesce(v.simplified[1], 0), " vertices"), 18), round(filesize(simple) / 1024, digits = 1), " KB")
-display(Pollis.webmap(Pollis.layer(layer; name = "Original", color = "#9e9e9e", opacity = 0.3), Pollis.layer(simple; name = "Simplified", color = "#e15759", opacity = 0.3); style = "{{style}}"))
+display(Pollis.webmap(Pollis.layer(layer; name = "Original", color = "#9e9e9e", opacity = 0.3), Pollis.layer(simple; name = "Simplified", color = "#e15759", opacity = 0.3); style = "{{style}}", library = "{{library}}"))
 '''
 
 [[actionGroups]]
@@ -513,7 +613,7 @@ label = "Map Scale"
 desc = "The ground a pixel covers at the place's latitude and zoom, on Web Mercator, and the width of 1,000 pixels"
 models = ["place"]
 code = '''
-metres_per_pixel = 2 * pi * 6378137 * cosd({{lat}}) / (512 * 2^{{zoom}})  # MapLibre draws the world 512 pixels wide at zoom 0, on a sphere of radius 6,378,137 m
+metres_per_pixel = 2 * pi * 6378137 * cosd({{lat}}) / (512 * 2^{{zoom}})  # the world is 512 pixels wide at zoom 0, on a sphere of radius 6,378,137 m
 println("At latitude {{lat}} and zoom {{zoom}}: ", round(metres_per_pixel, sigdigits = 3), " metres a pixel; 1,000 pixels cover ", round(metres_per_pixel, sigdigits = 3), " km")
 '''
 

@@ -10,12 +10,13 @@
 
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { FileAccess } from '../../../../../base/common/network.js';
-import { dirname, joinPath } from '../../../../../base/common/resources.js';
+import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { asWebviewUri } from '../../../webview/common/webview.js';
 import { IScaffoldPanelData } from '../common/model.types.js';
+import { extensionLibraries, hasMapInput, mapLibraryFolders } from '../webviews/mapInput.js';
 import { PANEL_FONTS } from '../webviews/panelSkins.js';
 import { WildTexts } from '../webviews/wildLatex.js';
 import { wildMarkdownHtml } from '../webviews/wildMarkdown.js';
@@ -48,23 +49,18 @@ function isLiveAnswer(value: unknown): value is ILiveAnswer {
 		&& typeof answer.failed === 'number' && typeof answer.milliseconds === 'number';
 }
 
-/** The folder of the Julia extension's own copies of ECharts, ECharts GL and echarts-wordcloud, which draw the charts of PollisECharts. */
-function chartsFolder(): URI {
-	return joinPath(dirname(FileAccess.asFileUri('')), 'extensions', 'language-julia', 'libs');
-}
-
 /** The scripts a chart of PollisECharts needs, by what its JSON says of it. */
 function chartScripts(json: string): string[] {
 	const spec: { readonly gl?: unknown; readonly wordcloud?: unknown } = JSON.parse(json);
 	return ['echarts', ...(spec.gl ? ['echarts-gl'] : []), ...(spec.wordcloud ? ['echarts-wordcloud'] : [])]
-		.map(name => asWebviewUri(joinPath(chartsFolder(), name, `${name}.min.js`)).toString(true));
+		.map(name => asWebviewUri(joinPath(extensionLibraries(), name, `${name}.min.js`)).toString(true));
 }
 
-/** The folders of Pollis that the page of a panel may load files from: the fonts of its skin, and, where its code can be live, the scripts of its charts. */
+/** The folders of Pollis that the page of a panel may load files from: the fonts of its skin, and, where its code can be live, the scripts of its charts, or, where an input has a map, MapLibre GL JS. */
 export function pollisResourceRoots(data: IScaffoldPanelData): URI[] {
 	return [
 		...(data.layout?.skin || data.layout?.ownSkin ? [FileAccess.asFileUri(PANEL_FONTS)] : []),
-		...(data.style === 'wild' || data.style === 'timeArrow' ? [chartsFolder()] : []),
+		...(data.style === 'wild' || data.style === 'timeArrow' ? [extensionLibraries()] : hasMapInput(data) ? mapLibraryFolders() : []),
 	];
 }
 

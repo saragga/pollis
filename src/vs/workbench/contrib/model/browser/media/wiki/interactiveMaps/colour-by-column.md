@@ -2,7 +2,7 @@
 
 ## What the Colour by Column Tab of the Interactive Maps Panel Shows
 
-The Colour by Column tab of the Interactive Maps panel reads a file as the Features tab does, and colours each feature by the value of one of its columns, named by the Column input, with a legend at the bottom right. It is a map of how a value varies over an area: a count, a rate or a measurement for each district, sensor or road, or a category such as a land use or a type of facility. `Pollis.layer(file; column = "...")` does the colouring, and MapLibre GL JS draws it with an expression of its style language that computes each feature's colour from the feature's own properties ([MapLibre Contributors (2026)](#ref-MLC2026a)). The Opacity input sets how much of the base map shows through the polygons.
+The Colour by Column tab of the Interactive Maps panel reads a file as the Features tab does, and colours each feature by the value of one of its columns, named by the Column input, with a legend at the bottom right. It is a map of how a value varies over an area: a count, a rate or a measurement for each district, sensor or road, or a category such as a land use or a type of facility. `Pollis.layer(file; column = "...")` does the colouring, which is the same in both map libraries; MapLibre GL JS draws it with an expression of its style language that computes each feature's colour from the feature's own properties ([MapLibre Contributors (2026)](#ref-MLC2026a)). The Opacity input sets how much of the base map shows through the polygons.
 
 ## How a Numeric Column Is Coloured
 

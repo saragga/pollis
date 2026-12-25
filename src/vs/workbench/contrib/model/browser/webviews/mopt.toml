@@ -405,6 +405,44 @@ d = [distance(M, q, p_opt) for q in res.iterates]
 plot(max.(d, 1e-16), yscale=:log10, xlabel="iteration", ylabel="distance to solution", legend=false)
 '''
 
+[[actionGroups.actions]]
+id = "mean-of-places"
+label = "Mean of Places on a Globe"
+desc = "The Riemannian mean of six cities round the Pacific, the point of the sphere with the least sum of squared geodesic distances to them, found by Riemannian gradient descent, on a globe that can be turned"
+code = '''
+# The mean of points of a manifold is the point with the least sum of squared geodesic distances to them. An average of
+# longitudes and latitudes depends on the meridian the longitudes are counted from: for cities on both sides of the
+# 180th meridian, as these, it falls on the other side of the Earth
+places = ["Tokyo" => (139.69, 35.68), "Sydney" => (151.21, -33.87), "Auckland" => (174.76, -36.85),
+    "Honolulu" => (-157.86, 21.31), "Los Angeles" => (-118.24, 34.05), "Lima" => (-77.04, -12.05)]  # longitude, latitude
+earth = Sphere(2)
+on_sphere((lon, lat)) = [cosd(lat) * cosd(lon), cosd(lat) * sind(lon), sind(lat)]
+on_map(p) = (atand(p[2], p[1]), asind(clamp(p[3], -1, 1)))
+points = on_sphere.(last.(places))
+
+spread(M, p) = sum(distance(M, p, q)^2 for q in points) / (2 * length(points))
+grad_spread(M, p) = -sum(log(M, p, q) for q in points) / length(points)  # the mean direction to the points, reversed
+descent = gradient_descent(earth, spread, grad_spread, points[1]; record=[:Iterate], return_state=true)
+centre = get_solver_result(descent)
+steps = [[points[1]]; get_record(descent)]
+
+km = 6371  # the radius of the Earth
+rms(p) = round(Int, km * sqrt(2 * spread(earth, p)))
+averaged = on_sphere((sum(first.(last.(places))), sum(last.(last.(places)))) ./ length(places))
+println("Riemannian mean, longitude and latitude: ", round.(on_map(centre), digits=2), ", ", rms(centre), " km from the cities (root mean square)")
+println("Average of the longitudes and latitudes: ", round.(on_map(averaged), digits=2), ", ", rms(averaged), " km")
+
+arc(p, q) = on_map.([shortest_geodesic(earth, p, q, t) for t in range(0, 1; length=100)])
+path = reduce(vcat, [arc(p, q) for (p, q) in zip(steps[1:end-1], steps[2:end]) if distance(earth, p, q) > 1e-6])
+display(Pollis.webmap(
+    Pollis.layer([arc(centre, q) for q in points]; name="Geodesics from the mean", names=first.(places), color="#4e79a7"),
+    Pollis.layer([path]; name="Path of gradient descent", color="#59a14f"),
+    Pollis.layer(on_map.(points); name="Cities", names=first.(places), color="#e15759"),
+    Pollis.layer([on_map(centre)]; name="Riemannian mean", names=["Riemannian mean"], color="#59a14f"),
+    Pollis.layer([on_map(averaged)]; name="Average of longitudes and latitudes", names=["Average"], color="#9c755f");
+    globe=true, center=on_map(centre), zoom=2, title="Mean of Places on a Globe"))
+'''
+
 [[actionGroups]]
 id = "diagnose"
 label = "Diagnose"

@@ -271,6 +271,17 @@ export interface IModelInput {
 	 */
 	readonly modelFile?: 'chat' | 'embedding';
 	/**
+	 * A text or number input with Map beside it, which opens a map under the row of inputs: a `place`, chosen by a click or
+	 * by dragging its marker, or an `area`, a rectangle drawn on it. The input holds the place as `longitude, latitude`, or
+	 * the area as `west, south, east, north`, in degrees, unless `mapInputs` names the inputs that hold each number.
+	 */
+	readonly map?: 'place' | 'area';
+	/**
+	 * Of an input with a `map`: the ids of the inputs that hold its numbers, one each: longitude and latitude, and the zoom
+	 * of the map if there is an input for it; or west, south, east and north.
+	 */
+	readonly mapInputs?: readonly string[];
+	/**
 	 * A text input for a folder, with Choose... beside it, which opens the folder picker. When a Pollis Cabinet is
 	 * open, its default is this path in the Pollis Cabinet, whose first part is the kind of folder, as `programs/executables`;
 	 * otherwise it is `default`. The code reads it as `expanduser(raw"{{id}}")`.

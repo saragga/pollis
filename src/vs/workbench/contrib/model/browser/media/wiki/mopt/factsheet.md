@@ -71,6 +71,7 @@ The gradient norm is measured in the metric of the manifold, through `norm(M, p,
 | Visualise | **Convergence Trace** | Cost at each iteration |
 | Visualise | **Gradient Norm** | Gradient norm per iteration, log scale, with `tol` marked |
 | Visualise | **Iterate Path** | Geodesic distance to the solution per iteration, log scale |
+| Visualise | **Mean of Places on a Globe** | The Riemannian mean of places on the Earth, found by gradient descent on the sphere, with the geodesics to them |
 | Diagnose | **Gradient Check** | `finite_difference`, `gradient`, `relative_error` along five geodesics |
 | Diagnose | **Debug Output** | Iteration, cost and gradient norm every 10 iterations |
 | Diagnose | **Stopping Criterion** | `reason`, `final_gradient_norm`, `converged` |

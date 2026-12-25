@@ -49,7 +49,8 @@ export const CLASSICAL_NOTEBOOK_FORMAT = 1;
  * make the same panel again: the panel's id, title and data, the tab it opens on and the Decision Table's first
  * heading, as the panel's [meta] gives them, the tab the page showed, whose Example Code the notebook has unless it has
  * every tab's (Whole Panel), and the parts of the panel
- * its cells were written with (`exported`), by which Open as Panel knows the cells deleted.
+ * its cells were written with (`exported`), by which Open as Panel knows the cells deleted; and the values chosen in its
+ * inputs (`values`), null for a field left empty, with which the panel opens again.
  */
 export interface IClassicalNotebookMetadata {
 	readonly format: number;
@@ -60,6 +61,7 @@ export interface IClassicalNotebookMetadata {
 	readonly decisionFirstColumn?: string;
 	readonly tab: string;
 	readonly exported: readonly string[];
+	readonly values?: Readonly<Record<string, string | null>>;
 	readonly data: IScaffoldPanelData;
 }
 

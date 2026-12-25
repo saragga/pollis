@@ -6,15 +6,15 @@ OpenStreetMap is a map of the world that volunteers make together, following the
 
 ## What Is a Base Map?
 
-A base map is the background of a map: streets, place names, water, parks, borders and land, on which the data of interest is drawn. It gives the data a place: a point becomes a corner of a known street, a polygon a part of a known town. A base map for data is drawn quietly, so the data stands out on it; a base map for finding the way is drawn in full colour, with every road class and label. The Interactive Maps panel offers five styles of base map, from the light grey Positron to the full-colour Bright and Liberty, all made from the same OpenStreetMap data ([Ero (2026)](#ref-Ero2026a)).
+A base map is the background of a map: streets, place names, water, parks, borders and land, on which the data of interest is drawn. It gives the data a place: a point becomes a corner of a known street, a polygon a part of a known town. A base map for data is drawn quietly, so the data stands out on it; a base map for finding the way is drawn in full colour, with every road class and label. The Interactive Maps panel offers OpenStreetMap's own map, full of detail, and five styles of OpenFreeMap, from the light grey Positron to the full-colour Bright and Liberty, all made from the same OpenStreetMap data ([Ero (2026)](#ref-Ero2026a)).
 
-## How Pollis Draws Base Maps With MapLibre GL JS
+## How Pollis Draws Base Maps With MapLibre GL JS and Leaflet
 
-MapLibre GL JS is an open-source JavaScript library that draws interactive maps in web pages and webviews from vector tiles, using the graphics processor ([MapLibre Contributors (2026)](#ref-MLC2026a)). Pollis bundles it: `Pollis.webmap` writes a map's layers and style, as JSON, into a page that opens in Pollis's browser, or into the output of a notebook cell, and MapLibre GL JS fetches the tiles of the base map, draws them following the style, and draws the layers on top. The map can be zoomed with the mouse wheel or the buttons, panned by dragging, and turned with the right mouse button; a click on a feature shows its attributes. Polygon fills sit under the names of the base map, so places stay readable.
+MapLibre GL JS and [Leaflet](https://leafletjs.com) are open-source JavaScript libraries that draw interactive maps in web pages: the first on the graphics processor, from vector tiles as from pictures ([MapLibre Contributors (2026)](#ref-MLC2026a)), the second a small library with many plugins. Pollis bundles both. `Pollis.webmap` writes a map's layers and options, as JSON, into a page that opens in Pollis's browser, or into the output of a notebook cell, where the library chosen, MapLibre GL JS unless another is asked for, fetches the tiles of the base map and draws the layers on top. The map can be zoomed with the mouse wheel or the buttons and panned by dragging, and, with MapLibre GL JS, turned with the right mouse button; a click on a feature shows its attributes.
 
-## Where the Tiles Come From: OpenFreeMap and OpenMapTiles
+## Where the Tiles Come From: OpenStreetMap, OpenFreeMap and OpenMapTiles
 
-The base maps of the Interactive Maps panel come from OpenFreeMap, an open-source project that serves vector tiles of OpenStreetMap data from a public instance, free and without registration or API keys ([Ero (2026)](#ref-Ero2026a)). Its tiles follow the OpenMapTiles schema, which sorts OpenStreetMap data into layers such as water, transportation, building, place, landuse and boundary, each with its own attributes and the zoom levels at which it appears ([OpenMapTiles Contributors (2026)](#ref-OMTC2026a)). A style says how to draw each of those layers, so OpenFreeMap's five styles share one set of tiles. The whole of OpenFreeMap, including its production setup, is open source, so the tiles can also be served from one's own server.
+The OpenStreetMap base map of the Interactive Maps panel comes, as pictures, from the servers of the OpenStreetMap Foundation, which are run on donations and promise no service ([OpenStreetMap Foundation (2026)](#ref-OSMF2026a)). When they do not answer, Pollis draws the map on OpenFreeMap's tiles instead and says so. The other base maps come from OpenFreeMap, an open-source project that serves vector tiles of OpenStreetMap data from a public instance, free and without registration or API keys ([Ero (2026)](#ref-Ero2026a)). Its tiles follow the OpenMapTiles schema, which sorts OpenStreetMap data into layers such as water, transportation, building, place, landuse and boundary, each with its own attributes and the zoom levels at which it appears ([OpenMapTiles Contributors (2026)](#ref-OMTC2026a)). A style says how to draw each of those layers, so OpenFreeMap's five styles share one set of tiles. The whole of OpenFreeMap is open source, so its tiles can also be served from one's own server.
 
 ## Features From Files on a Base Map
 
@@ -34,5 +34,7 @@ The Features and Colour by Column tabs of the Interactive Maps panel read a file
 
 <a id="ref-OMTC2026a"></a>OpenMapTiles Contributors (2026). OpenMapTiles: vector tile schema implementation. [github.com/openmaptiles/openmaptiles](https://github.com/openmaptiles/openmaptiles)
 
+<a id="ref-OSMF2026a"></a>OpenStreetMap Foundation (2026). Tile usage policy. [operations.osmfoundation.org/policies/tiles](https://operations.osmfoundation.org/policies/tiles/)
+
 ## See Also
-- [Factsheet](factsheet.md) · [Base Map Styles](base-map-styles.md) · [Vector Tiles and Raster Tiles](vector-and-raster-tiles.md) · [Tile Usage and Attribution](tile-usage-and-attribution.md) · [Web Mercator](web-mercator.md) · [Decision Guide](decision-guide.md)
+- [Factsheet](factsheet.md) · [Base Map Styles](base-map-styles.md) · [MapLibre and Leaflet](maplibre-and-leaflet.md) · [Vector Tiles and Raster Tiles](vector-and-raster-tiles.md) · [Tile Usage and Attribution](tile-usage-and-attribution.md) · [Web Mercator](web-mercator.md) · [Decision Guide](decision-guide.md)

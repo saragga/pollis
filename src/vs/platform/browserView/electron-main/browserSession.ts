@@ -7,6 +7,8 @@ import { app, session } from 'electron';
 import { joinPath } from '../../../base/common/resources.js';
 import { URI } from '../../../base/common/uri.js';
 import { IApplicationStorageMainService } from '../../storage/electron-main/storageMainService.js';
+import { identifiedTileHeaders, isRefusedTile, OPEN_STREET_MAP_TILES } from '../../request/electron-main/openStreetMapTiles.js';
+import product from '../../product/common/product.js';
 import { BrowserViewStorageScope } from '../common/browserView.js';
 import { BrowserSessionTrust, IBrowserSessionTrust } from './browserSessionTrust.js';
 import { FileAccess } from '../../../base/common/network.js';
@@ -252,7 +254,11 @@ export class BrowserSession {
 
 		// POLLIS: the views do not show PDFs (Chromium's PDF viewer needs plugins, which are off). A page that is a PDF
 		// comes as a download instead, with the session's cookies, and the view stays on the page it was on
-		this.electronSession.webRequest.onHeadersReceived((details, callback) => callback(this.pdfAsDownload(details)));
+		this.electronSession.webRequest.onHeadersReceived((details, callback) => callback(
+			isRefusedTile(details.url, details.responseHeaders) ? { cancel: true } : this.pdfAsDownload(details)));
+		// POLLIS: the maps of Pollis are pages of these views too, and OpenStreetMap asks which application shows its tiles
+		this.electronSession.webRequest.onBeforeSendHeaders({ urls: [OPEN_STREET_MAP_TILES] }, (details, callback) => callback(
+			{ requestHeaders: identifiedTileHeaders(details.requestHeaders, product.pollisVersion ?? product.version) }));
 		this.electronSession.on('will-download', (_event, item, contents) => {
 			if (!isPdfDownload(item)) {
 				return;

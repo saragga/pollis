@@ -6,7 +6,7 @@ import * as vscode from 'vscode'
 import { onEvent, registerCommand, setContext } from '../utils'
 import { JuliaKernel } from '../notebook/notebookKernel'
 import { displayTable, shareActiveTable } from './tables'
-import { drawPollisMap, MAP_CSS, MAP_STYLES } from './pollisMap'
+import { mapFiles } from './pollisMapDraw'
 import { drawPollisEChart } from './pollisECharts'
 import { MessageConnection, NotificationType } from 'vscode-jsonrpc/node'
 import { browse } from '../pollisBrowse'
@@ -438,32 +438,30 @@ function echartsHtml(lib: LibUri, payload: string) {
         </html>`
 }
 
-// Pollis: a map of Pollis.webmap (application/vnd.pollis.map+json), drawn with MapLibre GL JS by drawPollisMap, whose
-// source goes into the page, as in a notebook output. A map of Pollis.streetview loads MapillaryJS too.
+// Pollis: a map of Pollis.webmap (application/vnd.pollis.map+json), drawn by the script of the page of a map in Pollis'
+// browser, with the libraries that map needs.
 function mapHtml(lib: LibUri, payload: string) {
     // the map's JSON goes into a script: a </script> in a value must not end it
     const spec = payload.replace(/<\//g, '<\\/')
-    const street = payload.includes('"streetview":{')
-        ? `<link rel="stylesheet" href="${lib('mapillary', 'mapillary.css')}">
-            <script src="${lib('mapillary', 'mapillary.js')}"></script>`
-        : ''
+    const files = mapFiles(JSON.parse(payload))
+    const address = (file: string) => lib(path.dirname(file), path.basename(file))
     return `<html lang="en">
         <head>
             <meta charset="UTF-8">
-            <link rel="stylesheet" href="${lib('maplibre', 'maplibre-gl.css')}">
-            <script src="${lib('maplibre', 'maplibre-gl.js')}"></script>
-            ${street}
+            ${files.styles.map(file => `<link rel="stylesheet" href="${address(file)}">`).join('\n            ')}
+            ${files.scripts.map(file => `<script src="${address(file)}"></script>`).join('\n            ')}
+            <script src="${lib(path.join('..', 'dist'), 'pollisMapPage.js')}"></script>
             <style>
                 html, body { margin: 0; padding: 0; height: 100%; }
                 #plot-element { position: absolute; inset: 0; }
-                ${MAP_CSS}
+                #plot-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
             </style>
         </head>
         <body>
             <div id="plot-element" class="pollis-map"></div>
+            <section id="plot-text" aria-label="What the map shows"></section>
             <script>
-                (${drawPollisMap.toString()})(maplibregl, document.getElementById('plot-element'), ${spec}, ${JSON.stringify(MAP_STYLES)},
-                    typeof mapillary === 'undefined' ? undefined : mapillary)
+                PollisMap.output(document.getElementById('plot-element'), document.getElementById('plot-text'), ${spec})
             </script>
         </body>
         </html>`

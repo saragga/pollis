@@ -6,6 +6,7 @@
 module Pollis
 
 const PKG = Base.PkgId(Base.UUID("44cfe95a-1eb2-52ea-b672-e2afdf69b78f"), "Pkg")
+const BASE64 = Base.PkgId(Base.UUID("2a0f44e3-6c83-55bd-87e4-b1978d98bd5f"), "Base64")
 
 """The Julia environment of the packages built into Pollis (PollisDatasets, DuckDB), one per Julia minor version: PollisDB installs into it."""
 const ENVIRONMENT = joinpath(homedir(), ".pollis", "julia", "environments", "v$(VERSION.major).$(VERSION.minor)")
@@ -536,7 +537,10 @@ escape_link(value::AbstractString) = join(occursin(r"^[A-Za-z0-9._~-]$", string(
 """A map of [`Pollis.webmap`](@ref) or [`Pollis.streetview`](@ref): its JSON, which a page in Pollis' browser and notebook outputs draw."""
 struct WebMap
 	json::String
+	"""The plugins of Leaflet it uses, by the names of their folders in `libs/leaflet/plugins`."""
+	use::Vector{String}
 end
+WebMap(json::AbstractString) = WebMap(String(json), String[])
 
 const MAP_MIME = "application/vnd.pollis.map+json"
 Base.show(io::IO, ::MIME{Symbol(MAP_MIME)}, map::WebMap) = print(io, map.json)
@@ -557,10 +561,21 @@ function file_url(path::AbstractString)
 end
 
 """
+The stylesheets and scripts a map needs, without their endings and in the order they load: MapLibre GL JS and Leaflet,
+as its reader can choose either, the plugins of Leaflet it uses, first that which draws OpenFreeMap's tiles, and
+MapillaryJS for a street-level viewer.
+"""
+function map_files(map::WebMap, street::Bool)
+	libs(parts...) = joinpath(EXTENSION_DIR, "libs", parts...)
+	return [libs("maplibre", "maplibre-gl"); libs("leaflet", "leaflet"); [libs("leaflet", "plugins", name, "plugin") for name in ["maplibre"; map.use]];
+		street ? [libs("mapillary", "mapillary")] : String[]]
+end
+
+"""
     Pollis.mappage(map; open = true)
 
-Writes the page of a map of [`Pollis.webmap`](@ref) or [`Pollis.streetview`](@ref), which draws it with MapLibre GL JS
-and MapillaryJS and says in text what it shows, and opens it in Pollis' browser with [`Pollis.browse`](@ref). The
+Writes the page of a map of [`Pollis.webmap`](@ref), [`Pollis.leaflet`](@ref) or [`Pollis.streetview`](@ref), which draws
+it with MapLibre GL JS, Leaflet or MapillaryJS and says in text what it shows, and opens it in Pollis' browser with [`Pollis.browse`](@ref). The
 REPL shows every map this way, or in the Plots tab, as the setting Plots: Show Maps In says; a notebook draws it in
 the cell's output instead. The page is named after the map's
 title, so a map shown again with the same title replaces it in its tab, while maps of other titles open beside it.
@@ -575,10 +590,8 @@ function mappage(map::WebMap; open::Bool = true)
 	street = occursin("\"streetview\":{", map.json)
 	beside = street && occursin(r"\"streetview\":\{.*\"map\":true"s, map.json)
 	name = first(isempty(slug) ? (street ? "viewer" : "map") : slug, 80) * (street ? (beside ? "-viewer-and-map" : "-viewer") : "")
-	lib(parts...) = file_url(joinpath(EXTENSION_DIR, parts...))
-	mapillary = street ? """
-<link rel="stylesheet" href="$(lib("libs", "mapillary", "mapillary.css"))">
-<script src="$(lib("libs", "mapillary", "mapillary.js"))"></script>""" : ""
+	files = map_files(map, street)
+	links = join([["<link rel=\"stylesheet\" href=\"$(file_url(file * ".css"))\">" for file in files]; ["<script src=\"$(file_url(file * ".js"))\"></script>" for file in files]], "\n")
 	page = joinpath(MAP_PAGES[], name * ".html")
 	# the map's JSON goes into a script: a </script> in a value must not end it
 	write(page, """
@@ -588,8 +601,7 @@ function mappage(map::WebMap; open::Bool = true)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Map</title>
-<link rel="stylesheet" href="$(lib("libs", "maplibre", "maplibre-gl.css"))">
-<script src="$(lib("libs", "maplibre", "maplibre-gl.js"))"></script>$(mapillary)
+$(links)
 <script src="$(file_url(script))"></script>
 <style>
 html, body { margin: 0; height: 100%; background: #ffffff; }
@@ -627,27 +639,32 @@ if isdefined(Main, :VSCodeServer) && isdefined(Main.VSCodeServer, :InlineDisplay
 	@eval Base.display(::Main.VSCodeServer.InlineDisplay, map::WebMap) = showmap(map)
 end
 
-"""The versions of MapLibre GL JS and MapillaryJS in the extension's `libs`, which a Pluto notebook loads from jsDelivr."""
+"""The versions of MapLibre GL JS, MapillaryJS and Leaflet in the extension's `libs`, which a Pluto notebook loads from jsDelivr."""
 const MAPLIBRE_VERSION = "5.24.0"
 const MAPILLARY_VERSION = "4.1.2"
+const LEAFLET_VERSION = "1.9.4"
 
 """
 The HTML of a map of [`Pollis.webmap`](@ref) or [`Pollis.streetview`](@ref) in the output of a cell of a Pluto notebook,
 drawn as on its page, with the text of what it shows. A Pluto notebook's page cannot read the extension's files, so it
-loads MapLibre GL JS and MapillaryJS from jsDelivr, at the versions the extension bundles, as Pluto loads its own page.
+loads MapLibre GL JS, Leaflet and MapillaryJS from jsDelivr, at the versions the extension bundles, as Pluto loads its own
+page, and the plugins of Leaflet are written into the output.
 """
 function plutomap(map::WebMap)
 	script = joinpath(EXTENSION_DIR, "dist", "pollisMapPage.js")
 	isfile(script) || error("Pollis: $(script) is missing: the Julia extension has not been built")
 	cdn(package, version, file) = "https://cdn.jsdelivr.net/npm/$(package)@$(version)/dist/$(file)"
 	street = occursin("\"streetview\":{", map.json)
-	scripts = [cdn("maplibre-gl", MAPLIBRE_VERSION, "maplibre-gl.js"); street ? [cdn("mapillary-js", MAPILLARY_VERSION, "mapillary.js")] : String[]]
-	styles = [cdn("maplibre-gl", MAPLIBRE_VERSION, "maplibre-gl.css"); street ? [cdn("mapillary-js", MAPILLARY_VERSION, "mapillary.css")] : String[]]
+	scripts = [cdn("maplibre-gl", MAPLIBRE_VERSION, "maplibre-gl.js"); cdn("leaflet", LEAFLET_VERSION, "leaflet.js"); street ? [cdn("mapillary-js", MAPILLARY_VERSION, "mapillary.js")] : String[]]
+	styles = [cdn("maplibre-gl", MAPLIBRE_VERSION, "maplibre-gl.css"); cdn("leaflet", LEAFLET_VERSION, "leaflet.css"); street ? [cdn("mapillary-js", MAPILLARY_VERSION, "mapillary.css")] : String[]]
 	id = "pollis-map-" * string(rand(UInt64); base = 16)
 	# a </script> in the script or in a value of the map must not end the script it is in
 	safe(text) = replace(text, "</" => "<\\/")
+	plugin(name, file) = read(joinpath(EXTENSION_DIR, "libs", "leaflet", "plugins", name, file), String)
+	plugins = ["maplibre"; map.use]
 	return """
 $(join(("<link rel=\"stylesheet\" href=\"$(s)\">" for s in styles), "\n"))
+<style>$(join((plugin(name, "plugin.css") for name in plugins), "\n"))</style>
 <div id="$(id)" style="position: relative; height: 480px;">
 <div class="pollis-map" style="position: absolute; inset: 0;"></div>
 <section aria-label="What the map shows" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;"></section>
@@ -666,6 +683,13 @@ $(join(("<link rel=\"stylesheet\" href=\"$(s)\">" for s in styles), "\n"))
 	try {
 		for (const src of [$(join(json_text.(scripts), ", "))]) {
 			await load(src)
+		}
+		// the plugins of Leaflet run once it is there, each once in the notebook
+		for (const [name, text] of [$(join(("[$(json_text(name)), $(safe(json_text(plugin(name, "plugin.js"))))]" for name in plugins), ", "))]) {
+			if (!(window.pollisPlugins ??= {})[name]) {
+				window.pollisPlugins[name] = true
+				document.head.append(Object.assign(document.createElement("script"), { textContent: text }))
+			}
 		}
 		const map = window.PollisMap.output(output.firstElementChild, output.lastElementChild, $(safe(map.json)))
 		if (typeof invalidation !== "undefined") {
@@ -719,11 +743,54 @@ function layer(geojson::AbstractString; name::AbstractString = "", color::Union{
 end
 
 """
+    Pollis.layer(points; names = nothing, options...)
+    Pollis.layer(curves; names = nothing, closed = false, options...)
+
+A layer of [`Pollis.webmap`](@ref) of places computed in Julia, with no GeoJSON to write: `points` is a vector of
+`(longitude, latitude)`, in degrees, and `curves` a vector of such vectors, each drawn as a line through its points, or,
+with `closed = true`, as the polygon they go round. `names` has a name for each point or curve, shown on a click, and
+`column = "name"` colours them by it. A third number of a point is its height in metres, for the profile of a route that
+[`Pollis.leaflet`](@ref) draws. A curve that crosses the 180th meridian stays in one piece. The other options are
+those of a layer of GeoJSON. A line is straight on the map between two of its points: a great circle, or any other
+curve of the sphere, is given by enough of them.
+
+```julia
+Pollis.webmap(Pollis.layer([(11.34, 44.49), (-74.01, 40.71)]; names = ["Bologna", "New York"]); globe = true)
+```
+"""
+function layer(shapes::AbstractVector; names::Union{AbstractVector{<:AbstractString}, Nothing} = nothing, closed::Bool = false, options...)
+	names === nothing || length(names) == length(shapes) || error("Pollis.layer: $(length(names)) names for $(length(shapes)) points or curves.")
+	features = map(enumerate(shapes)) do (index, shape)
+		properties = names === nothing ? "" : string("\"name\":", json_text(names[index]))
+		string("{\"type\":\"Feature\",\"properties\":{", properties, "},\"geometry\":", geometry_json(shape, closed), "}")
+	end
+	return layer(string("{\"type\":\"FeatureCollection\",\"features\":[", join(features, ","), "]}"); options...)
+end
+
+"""The GeoJSON geometry of a point, `(longitude, latitude)`, or of a curve, a vector of them."""
+const Position = Union{Tuple{Real, Real}, Tuple{Real, Real, Real}}
+geometry_json(point::Position, ::Bool) = string("{\"type\":\"Point\",\"coordinates\":", position_json(point), "}")
+function geometry_json(curve::AbstractVector{<:Position}, closed::Bool)
+	length(curve) >= (closed ? 3 : 2) || error("Pollis.layer: a curve has at least two points, and a closed one three.")
+	# each longitude the one nearest that before it, so that no line goes round the world at the 180th meridian
+	path = Tuple[Float64.(first(curve))]
+	for point in Iterators.drop(curve, 1)
+		push!(path, (point[1] + 360 * round((path[end][1] - point[1]) / 360), Float64.(Base.tail(point))...))
+	end
+	closed && path[end] != path[1] && push!(path, path[1])
+	line = string("[", join(position_json.(path), ","), "]")
+	return closed ? string("{\"type\":\"Polygon\",\"coordinates\":[", line, "]}") : string("{\"type\":\"LineString\",\"coordinates\":", line, "}")
+end
+
+position_json(point) = string("[", join(json_text.(point), ","), "]")
+
+"""
     Pollis.tiles(url; name = "", opacity = 1.0, attribution = "", legend = nothing, tilesize = 256, maxzoom = 22, side = nothing, visible = true)
 
 A layer of raster tiles for [`Pollis.webmap`](@ref): imagery, or a map that a tile server draws. `url` is the
 address of one tile, with `{z}`, `{x}` and `{y}` in it (an XYZ service, or WMTS in its REST form), or a WMS
-GetMap request in EPSG:3857 whose box is `{bbox-epsg-3857}`. The tiles are drawn under the base map's labels,
+GetMap request in EPSG:3857 whose box is `{bbox-epsg-3857}`, or, on a map of [`Pollis.leaflet`](@ref) in a national
+grid, one in that grid whose box is `{bbox}`. The tiles are drawn under the base map's labels,
 at `opacity` from 0 to 1, and `attribution` is shown in the corner of the map, as the service asks. `legend`
 is the address of an image the legend shows under the layer's name, such as a WMS GetLegendGraphic request.
 `tilesize` is the width of a tile in pixels, and `maxzoom` the highest zoom the service has tiles for: the
@@ -739,8 +806,8 @@ Pollis.webmap(Pollis.tiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png"; nam
 function tiles(url::AbstractString; name::AbstractString = "", opacity::Real = 1.0, attribution::AbstractString = "",
 		legend::Union{AbstractString, Nothing} = nothing, tilesize::Integer = 256, maxzoom::Integer = 22, side::Union{AbstractString, Nothing} = nothing,
 		visible::Bool = true)
-	occursin(r"\{bbox-epsg-3857\}|\{z\}.*\{[xy]\}"s, url) ||
-		error("Pollis.tiles: the address has neither {z}, {x} and {y} nor {bbox-epsg-3857} in it: $(first(url, 120))")
+	occursin(r"\{bbox(-epsg-3857)?\}|\{z\}.*\{[xy]\}"s, url) ||
+		error("Pollis.tiles: the address has neither {z}, {x} and {y} nor {bbox-epsg-3857} or {bbox} in it: $(first(url, 120))")
 	return (tiles = String(url), name = String(name), opacity = Float64(opacity), attribution = String(attribution),
 		legend = legend === nothing ? nothing : String(legend), tilesize = Int(tilesize), maxzoom = Int(maxzoom), side = map_side(side),
 		visible = visible)
@@ -772,19 +839,26 @@ function picture(url::AbstractString; name::AbstractString = "", attribution::Ab
 end
 
 """
-    Pollis.webmap(layers...; style = "positron", center = nothing, zoom = nothing, title = "", year = nothing, labels = true, beside = nothing)
+    Pollis.webmap(layers...; style = nothing, center = nothing, zoom = nothing, title = "", year = nothing, labels = true, beside = nothing, globe = false, library = "maplibre")
 
-A web map drawn with MapLibre GL JS, on a page in Pollis' browser or in the Plots tab from the REPL (see
-[`Pollis.mappage`](@ref)), or in a notebook output: an OpenStreetMap base map, from
-OpenFreeMap's vector tiles, with layers on it, drawn in the order given. Each layer is a [`Pollis.layer`](@ref) of
-GeoJSON features, a [`Pollis.tiles`](@ref) of raster tiles, or a GeoJSON text or file drawn with the defaults.
-`style` is `"positron"` (light grey), `"bright"`, `"liberty"`, `"dark"` or `"fiord"`, or the address of a MapLibre
-style. Without `center` (longitude, latitude) the map fits the GeoJSON layers; `zoom` runs from 0 (the world) to
-about 18 (a street). Clicking a feature shows its attributes, with the picture of an attribute `image` that is
+A web map, on a page in Pollis' browser or in the Plots tab from the REPL (see [`Pollis.mappage`](@ref)), or in a notebook
+output: OpenStreetMap's own map, with layers on it, drawn in the order given. Two lists on the map let its reader choose
+another base map, one of OpenFreeMap's, and the library that draws it, MapLibre GL JS or Leaflet, whatever it opens with;
+the options that keep the choice in the code are then shown under them. Each layer is a [`Pollis.layer`](@ref) of GeoJSON
+features, or of points and curves computed in Julia, a [`Pollis.tiles`](@ref) of raster tiles, or a GeoJSON text or file
+drawn with the defaults.
+`style` is `"openstreetmap"`, or a style of OpenFreeMap, drawn from OpenStreetMap's data: `"positron"` (light grey),
+`"bright"`, `"liberty"`, `"dark"` or `"fiord"`, or the address of a MapLibre style. OpenStreetMap's servers are run on
+donations and promise no service: when they do not answer, the map is drawn on OpenFreeMap's, with a notice that says so.
+`library` is `"maplibre"` or `"leaflet"`: [`Pollis.leaflet`](@ref) has what only Leaflet and its plugins draw. Without
+`center` (longitude, latitude) the map fits the GeoJSON layers; `zoom` runs from 0 (the world) to about 18 (a street), the
+same in both libraries. Clicking a feature shows its attributes, with the picture of an attribute `image` that is
 the address of one (`https://...`), such as a painting of a stage of a journey, above them.
 
 When a layer has `years`, a slider under the map moves through them, with Play, and opens on `year`, by
-default the first. `labels = false` takes the names and borders of today off the base map.
+default the first. `labels = false` takes the names and borders of today off the base map, which is then OpenFreeMap's
+`"positron"`, as OpenStreetMap's pictures hold them. `globe = true` draws the
+map on a globe, which a drag turns, rather than flat.
 
 When a layer has `side = "left"` or `"right"`, a line divides the map, which the reader drags, or moves with the
 arrow keys: the layers of each side show on that side of it, and the others on both, so an old map can be swiped
@@ -797,14 +871,18 @@ Pollis.webmap(Pollis.tiles(old_map_tiles; name = "1830", side = "left"), Pollis.
 	center = (2.35, 48.86), zoom = 13)
 ```
 """
-function webmap(layers::Union{AbstractString, NamedTuple}...; style::AbstractString = "positron",
+function webmap(layers::Union{AbstractString, NamedTuple}...; style::Union{AbstractString, Nothing} = nothing,
 		center::Union{Tuple{Real, Real}, AbstractVector{<:Real}, Nothing} = nothing, zoom::Union{Real, Nothing} = nothing,
-		title::AbstractString = "", year::Union{Real, Nothing} = nothing, labels::Bool = true, beside::Union{NamedTuple, Nothing} = nothing)
+		title::AbstractString = "", year::Union{Real, Nothing} = nothing, labels::Bool = true, beside::Union{NamedTuple, Nothing} = nothing,
+		globe::Bool = false, library::AbstractString = "maplibre")
 	beside === nothing || haskey(beside, :picture) || error("Pollis.webmap: beside is a Pollis.picture")
+	style = something(style, labels ? "openstreetmap" : "positron")
+	labels || style != "openstreetmap" || error("Pollis.webmap: the names are part of OpenStreetMap's pictures, so labels = false needs another style, such as \"positron\".")
+	library in ("maplibre", "leaflet") || error("Pollis.webmap: library is \"maplibre\" or \"leaflet\", not \"$(library)\"")
 	parts = [layer isa NamedTuple ? layer : Pollis.layer(layer) for layer in layers]
 	side_json(part) = (get(part, :side, nothing) === nothing ? "" : ",\"side\":" * json_text(part.side)) *
 		(get(part, :visible, true) ? "" : ",\"visible\":false")
-	layer_json(part, index) = haskey(part, :tiles) ?
+	layer_json(part, index) = haskey(part, :leaflet) ? leaflet_layer_json(part, index) : haskey(part, :tiles) ?
 		string("{\"name\":", json_text(isempty(part.name) ? "Layer $(index)" : part.name), ",\"tiles\":", json_text(part.tiles),
 			",\"opacity\":", json_text(part.opacity), ",\"attribution\":", json_text(part.attribution),
 			",\"legendImage\":", json_text(part.legend), ",\"tileSize\":", json_text(part.tilesize), ",\"maxzoom\":", json_text(part.maxzoom), side_json(part), "}") :
@@ -813,16 +891,172 @@ function webmap(layers::Union{AbstractString, NamedTuple}...; style::AbstractStr
 			",\"opacity\":", json_text(part.opacity),
 			part.years === nothing ? "" : ",\"years\":[$(join(json_text.(part.years), ","))]", side_json(part), ",\"data\":", part.geojson, "}")
 	json_layers = join([layer_json(part, index) for (index, part) in enumerate(parts)], ",")
-	return WebMap(string("{\"style\":", json_text(style), ",\"center\":", json_text(center === nothing ? nothing : collect(Float64, center)),
+	use = unique(String[part.leaflet for part in parts if haskey(part, :leaflet)])
+	isempty(use) || library == "leaflet" || error("Pollis.webmap: a layer of Pollis.flow, Pollis.scan or Pollis.iiif is drawn by a plugin of Leaflet: use Pollis.leaflet")
+	return WebMap(string("{\"style\":", json_text(style), library == "leaflet" ? ",\"library\":\"leaflet\"" : "", ",\"center\":", json_text(center === nothing ? nothing : collect(Float64, center)),
 		",\"zoom\":", json_text(zoom), ",\"title\":", json_text(title),
-		year === nothing ? "" : string(",\"year\":", json_text(year)), labels ? "" : ",\"labels\":false",
+		year === nothing ? "" : string(",\"year\":", json_text(year)), labels ? "" : ",\"labels\":false", globe ? ",\"globe\":true" : "",
 		beside === nothing ? "" : string(",\"picture\":{\"url\":", json_text(beside.picture), ",\"name\":", json_text(beside.name),
 			",\"attribution\":", json_text(beside.attribution), "}"),
-		",\"layers\":[", json_layers, "]}"))
+		",\"layers\":[", json_layers, "]}"), use)
 end
 
 """
-    Pollis.streetview(image, layers...; token = ENV["MAPILLARY_ACCESS_TOKEN"], map = false, style = "positron",
+    Pollis.leaflet(layers...; plugins = String[], start = "", grid = nothing, options...)
+
+A map of [`Pollis.webmap`](@ref) that opens drawn by Leaflet, with the same layers and options, for what the plugins of
+Leaflet add. Its reader can choose MapLibre GL JS on the map when the map uses none of them.
+
+`plugins` names those that come with Pollis and change how lines are drawn, `"ant-path"`, whose lines move from their
+first point to their last, as journeys and trade routes do, and `"elevation"`, which draws under the map the height
+profile of the first line whose points have a height; and the paths of the files, `.js` and `.css`, of any other plugin
+of Leaflet 1.9, which `start`, a few lines of JavaScript, then sets going: it is given `map`, `L` and `layers`, the layers
+as Leaflet holds them.
+
+Other plugins come with a layer or an option: [`Pollis.flow`](@ref) draws wind and currents, [`Pollis.scan`](@ref) lays an
+image on the map, to be pulled by its corners until it fits, [`Pollis.iiif`](@ref) opens a library's scan to its finest
+detail, and `grid`, a [`Pollis.grid`](@ref), draws the map in a national grid, whose tiles or WMS are then its base map.
+
+A year slider, layers on either side of a line, an image beside the map and a globe are MapLibre's.
+
+```julia
+route = [(11.34, 44.49, 54), (11.25, 44.42, 180), (11.13, 44.33, 640)]
+Pollis.leaflet(Pollis.layer([route]; name = "Route"); plugins = ["ant-path", "elevation"])
+```
+"""
+function leaflet(layers::Union{AbstractString, NamedTuple}...; plugins::AbstractVector{<:AbstractString} = String[], start::AbstractString = "",
+		grid::Union{NamedTuple, Nothing} = nothing, options...)
+	for (option, what) in (:globe => "a globe", :beside => "an image beside the map", :year => "the slider of the years")
+		get(options, option, nothing) in (nothing, false) || error("Pollis.leaflet: Leaflet does not draw $(what): use Pollis.webmap")
+	end
+	for part in layers
+		part isa NamedTuple || continue
+		get(part, :years, nothing) === nothing || error("Pollis.leaflet: Leaflet does not draw the slider of the years: use Pollis.webmap")
+		get(part, :side, nothing) === nothing || error("Pollis.leaflet: Leaflet does not draw layers on either side of a line: use Pollis.webmap")
+	end
+	any(part -> part isa NamedTuple && haskey(part, :iiif), layers) && length(layers) > 1 && error("Pollis.leaflet: a Pollis.iiif is shown alone, as it has no place on a map")
+	base = webmap(layers...; options..., library = "leaflet")
+	named = ("ant-path", "elevation")
+	files = filter(!in(named), plugins)
+	texts(ending) = [read(file, String) for file in files if endswith(lowercase(file), ending)]
+	for file in files
+		occursin(r"\.(js|css)$"i, file) || error("Pollis.leaflet: $(file) is neither $(join(named, " nor ")), nor the .js or .css file of a plugin")
+		isfile(file) || error("Pollis.leaflet: there is no file $(file)")
+	end
+	use = unique([base.use; grid === nothing ? String[] : ["proj4"]; filter(in(named), plugins)])
+	own = isempty(files) && isempty(start) ? "" : string(",\"own\":{\"scripts\":[", join(json_text.(texts(".js")), ","), "],\"styles\":[", join(json_text.(texts(".css")), ","),
+		"],\"start\":", json_text(start), "}")
+	return WebMap(string(chop(base.json), ",\"use\":[", join(json_text.(use), ","), "]", grid === nothing ? "" : ",\"grid\":" * grid.json, own, "}"), use)
+end
+
+"""The JSON of a layer that a plugin of Leaflet draws."""
+leaflet_layer_json(part, index) = string("{\"name\":", json_text(isempty(part.name) ? "Layer $(index)" : part.name), ",", part.json, "}")
+
+"""
+    Pollis.flow(longitudes, latitudes, east, north; name = "Wind")
+
+A layer of wind or of a current for [`Pollis.leaflet`](@ref), drawn as moving lines coloured by speed. `longitudes` and
+`latitudes` are the evenly spaced coordinates of a grid, and `east[i, j]` and `north[i, j]` the speeds towards the east
+and the north, in metres per second, at `longitudes[i]` and `latitudes[j]`. Pointing at the map gives the speed there,
+and the direction it blows or flows towards.
+
+```julia
+longitudes, latitudes = 0:10, 40:50
+Pollis.leaflet(Pollis.flow(longitudes, latitudes, [-(y - 45) for x in longitudes, y in latitudes], [x - 5 for x in longitudes, y in latitudes]))
+```
+"""
+function flow(longitudes::AbstractVector{<:Real}, latitudes::AbstractVector{<:Real}, east::AbstractMatrix, north::AbstractMatrix; name::AbstractString = "Wind")
+	size(east) == size(north) == (length(longitudes), length(latitudes)) ||
+		error("Pollis.flow: $(length(longitudes)) longitudes and $(length(latitudes)) latitudes need matrices of that size, not $(size(east)) and $(size(north))")
+	evenly(values) = length(values) > 1 && all(step -> isapprox(step, values[2] - values[1]; rtol = 1e-3), diff(values))
+	evenly(longitudes) && evenly(latitudes) || error("Pollis.flow: the longitudes and the latitudes are each evenly spaced, two or more")
+	# the plugin reads the values row by row, from the north west
+	across = longitudes[1] < longitudes[end] ? (1:length(longitudes)) : (length(longitudes):-1:1)
+	down = latitudes[1] > latitudes[end] ? (1:length(latitudes)) : (length(latitudes):-1:1)
+	west, east_end = extrema(longitudes)
+	south, north_end = extrema(latitudes)
+	missing_at(value) = ismissing(value) || !isfinite(value)
+	part(values, number) = string("{\"header\":{\"parameterCategory\":2,\"parameterNumber\":", number, ",\"refTime\":\"\",\"lo1\":", json_text(Float64(west)), ",\"la1\":", json_text(Float64(north_end)),
+		",\"lo2\":", json_text(Float64(east_end)), ",\"la2\":", json_text(Float64(south)), ",\"dx\":", json_text((east_end - west) / (length(longitudes) - 1)), ",\"dy\":", json_text((north_end - south) / (length(latitudes) - 1)),
+		",\"nx\":", length(longitudes), ",\"ny\":", length(latitudes), "},\"data\":[",
+		join((missing_at(values[i, j]) ? "null" : json_text(Float64(values[i, j])) for j in down for i in across), ","), "]}")
+	speeds = [hypot(u, v) for (u, v) in zip(east, north) if !missing_at(u) && !missing_at(v)]
+	isempty(speeds) && error("Pollis.flow: no point of the grid has a speed")
+	return (leaflet = "velocity", name = String(name), json = string("\"flow\":[", part(east, 2), ",", part(north, 3), "],\"maximum\":", json_text(Float64(max(maximum(speeds), eps()))),
+		",\"box\":", json_text(Float64[west, south, east_end, north_end])))
+end
+
+"""
+    Pollis.scan(image; corners = nothing, opacity = 0.7, name = "", attribution = "")
+
+An image, such as an old map without coordinates, laid on a map of [`Pollis.leaflet`](@ref), where its corners are pulled
+until it fits the map under it. `image` is the address of a JPEG or PNG image, or a file. A box on the map gives the
+corners where they are, as `corners = [...]`, to be copied into the code, so that the image opens there: four
+`(longitude, latitude)`, clockwise from the top left. Without `corners` the image opens in the middle of the map.
+
+```julia
+Pollis.leaflet(Pollis.scan("plan.jpg"; name = "Plan of 1890"); center = (11.34, 44.49), zoom = 13)
+```
+"""
+function scan(image::AbstractString; corners::Union{AbstractVector{<:Tuple{Real, Real}}, Nothing} = nothing, opacity::Real = 0.7, name::AbstractString = "", attribution::AbstractString = "")
+	corners === nothing || length(corners) == 4 || error("Pollis.scan: an image has four corners, not $(length(corners))")
+	return (leaflet = "distortable-image", name = isempty(name) ? "Image" : String(name), json = string("\"scan\":", json_text(image_address(image)), ",\"opacity\":", json_text(Float64(opacity)), ",\"attribution\":", json_text(attribution),
+		corners === nothing ? "" : string(",\"corners\":[", join(position_json.(corners), ","), "]")))
+end
+
+"""The address of an image as it is, or the image of a file, written as an address that holds it."""
+function image_address(image::AbstractString)
+	occursin(r"^https?://"i, image) && return String(image)
+	path = expanduser(image)
+	isfile(path) || error("Pollis.scan: $(image) is neither the address of an image nor a file")
+	kind = get(Dict(".jpg" => "jpeg", ".jpeg" => "jpeg", ".png" => "png", ".webp" => "webp", ".gif" => "gif"), lowercase(splitext(path)[2]), nothing)
+	kind === nothing && error("Pollis.scan: $(image) is not a JPEG, PNG, WebP or GIF image")
+	filesize(path) <= 30_000_000 || error("Pollis.scan: $(image) has $(round(Int, filesize(path) / 1e6)) MB, and a map takes images of at most 30 MB")
+	return string("data:image/", kind, ";base64,", invokelatest(Base.require(BASE64).base64encode, read(path)))
+end
+
+"""
+    Pollis.iiif(address; name = "", attribution = "")
+
+A scan of a library, archive or museum that serves its images by IIIF, for [`Pollis.leaflet`](@ref): the parts in view are
+loaded as they are enlarged, to the finest detail of the scan. `address` is that of the image's `info.json`, or of the
+image without it. The scan is shown alone, on no map.
+
+```julia
+Pollis.leaflet(Pollis.iiif("https://example.org/iiif/map/info.json"; name = "A map of 1569"))
+```
+"""
+function iiif(address::AbstractString; name::AbstractString = "", attribution::AbstractString = "")
+	startswith(address, r"https?://"i) || error("Pollis.iiif: the address is not of a web page: $(first(address, 120))")
+	info = endswith(address, "info.json") ? String(address) : rstrip(address, '/') * "/info.json"
+	return (leaflet = "iiif", iiif = true, name = isempty(name) ? "Scan" : String(name), json = string("\"iiif\":", json_text(info), ",\"attribution\":", json_text(attribution)))
+end
+
+"""
+    Pollis.grid(code, definition; resolutions, origin = nothing)
+
+A national grid, or any other projection, in which [`Pollis.leaflet`](@ref) draws a map, as its `grid`. `code` is its name,
+such as `"EPSG:27700"`, `definition` its parameters as PROJ writes them (`+proj=...`), without a grid of shifts,
+`resolutions` the metres of a pixel at each level, from the widest, and `origin` the corner from which its tiles are
+counted, when the service has tiles. The map has no base map but the [`Pollis.tiles`](@ref) it is given, in the same grid;
+its zoom is the number of a level, from 0.
+
+```julia
+british = Pollis.grid("EPSG:27700", "+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +towgs84=446.448,-125.157,542.06,0.15,0.247,0.842,-20.489 +units=m +no_defs";
+	resolutions = [1000, 500, 200, 100, 50, 20, 10, 5])
+Pollis.leaflet(Pollis.layer([(-0.1276, 51.5072)]; names = ["London"]); grid = british, center = (-2, 54), zoom = 0)
+```
+"""
+function grid(code::AbstractString, definition::AbstractString; resolutions::AbstractVector{<:Real}, origin::Union{Tuple{Real, Real}, Nothing} = nothing)
+	occursin("+proj=", definition) || error("Pollis.grid: the definition has no +proj= in it: $(first(definition, 120))")
+	isempty(resolutions) && error("Pollis.grid: a grid has at least one resolution")
+	issorted(resolutions; rev = true) && last(resolutions) > 0 || error("Pollis.grid: the resolutions are positive, from the widest to the finest")
+	return (json = string("{\"code\":", json_text(code), ",\"definition\":", json_text(definition), ",\"resolutions\":", json_text(collect(Float64, resolutions)),
+		origin === nothing ? "" : ",\"origin\":" * json_text(collect(Float64, origin)), "}"),)
+end
+
+"""
+    Pollis.streetview(image, layers...; token = ENV["MAPILLARY_ACCESS_TOKEN"], map = false, style = nothing,
         center = nothing, zoom = 17, title = "")
 
 A street-level viewer of Mapillary's images, drawn with MapillaryJS on a page in Pollis' browser or in the Plots tab
@@ -841,7 +1075,7 @@ Pollis.streetview("<image id>"; map = true)
 ```
 """
 function streetview(image::Union{AbstractString, Integer}, layers::Union{AbstractString, NamedTuple}...;
-		token::AbstractString = get(ENV, "MAPILLARY_ACCESS_TOKEN", ""), map::Bool = false, style::AbstractString = "positron",
+		token::AbstractString = get(ENV, "MAPILLARY_ACCESS_TOKEN", ""), map::Bool = false, style::Union{AbstractString, Nothing} = nothing,
 		center::Union{Tuple{Real, Real}, AbstractVector{<:Real}, Nothing} = nothing, zoom::Union{Real, Nothing} = 17,
 		title::AbstractString = "")
 	id = strip(string(image))

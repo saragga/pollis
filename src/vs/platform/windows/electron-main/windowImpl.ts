@@ -27,6 +27,7 @@ import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMa
 import { ILogService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import { IIPCObjectUrl, IProtocolMainService } from '../../protocol/electron-main/protocol.js';
+import { identifiedTileHeaders, isOpenStreetMapTile, OPEN_STREET_MAP_TILES } from '../../request/electron-main/openStreetMapTiles.js';
 import { resolveMarketplaceHeaders } from '../../externalServices/common/marketplace.js';
 import { IApplicationStorageMainService, IStorageMainService } from '../../storage/electron-main/storageMainService.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
@@ -858,12 +859,18 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		this._register(this.workspacesManagementMainService.onDidDeleteUntitledWorkspace(e => this.onDidDeleteUntitledWorkspace(e)));
 
 		// Inject headers when requests are incoming
-		const urls = ['https://*.vsassets.io/*'];
+		const urls = ['https://*.vsassets.io/*', OPEN_STREET_MAP_TILES];
 		if (this.productService.extensionsGallery?.serviceUrl) {
 			const serviceUrl = URI.parse(this.productService.extensionsGallery.serviceUrl);
 			urls.push(`${serviceUrl.scheme}://${serviceUrl.authority}/*`);
 		}
 		this._win.webContents.session.webRequest.onBeforeSendHeaders({ urls }, async (details, cb) => {
+			// POLLIS: the tiles of the maps of panels, plots and notebooks
+			if (isOpenStreetMapTile(details.url)) {
+				cb({ cancel: false, requestHeaders: identifiedTileHeaders(details.requestHeaders, this.productService.pollisVersion ?? this.productService.version) });
+				return;
+			}
+
 			const headers = await this.getMarketplaceHeaders();
 
 			cb({ cancel: false, requestHeaders: Object.assign(details.requestHeaders, headers) });

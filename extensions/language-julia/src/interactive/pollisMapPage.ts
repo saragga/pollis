@@ -1,13 +1,15 @@
 /// <reference lib="dom" />
 // Pollis: a map of Pollis.webmap, or a viewer of Pollis.streetview, on a page of its own, which Pollis.jl writes and
-// opens in Pollis' browser, or in the output of a cell of a Pluto notebook. The page loads MapLibre GL JS (and
-// MapillaryJS for a viewer), and this script, which draws the map with drawPollisMap, as notebook outputs do, and writes
-// what the map shows as text, for screen readers and for agents that read the page.
-import { drawPollisMap, MAP_CSS, MAP_STYLES } from './pollisMap'
+// opens in Pollis' browser, in the Plots tab, or in the output of a cell of a Pluto notebook. The page loads MapLibre GL
+// JS and Leaflet, with the plugins the map uses (and MapillaryJS for a viewer), and this script, which draws the map with
+// drawMap, as notebook outputs do, and writes what the map shows as text, for screen readers and for agents that read the page.
+import { OPEN_STREET_MAP, styleName } from './pollisBaseMap'
+import { drawMap, MAP_CSS } from './pollisMapDraw'
 
 declare global {
     interface Window {
         maplibregl?: unknown
+        L?: unknown
         mapillary?: unknown
         PollisMap?: {
             draw(holder: HTMLElement, text: HTMLElement, spec: unknown): { remove(): void }
@@ -20,6 +22,10 @@ declare global {
 interface LayerSpec {
     readonly name?: string
     readonly tiles?: string
+    readonly flow?: unknown
+    readonly maximum?: number
+    readonly scan?: string
+    readonly iiif?: string
     readonly attribution?: string
     readonly opacity?: number
     readonly side?: 'left' | 'right' | null
@@ -32,10 +38,14 @@ interface LayerSpec {
 interface MapSpec {
     readonly title?: string
     readonly style?: string
+    readonly library?: string
+    readonly use?: readonly string[]
+    readonly grid?: { readonly code: string }
     readonly center?: readonly number[] | null
     readonly zoom?: number | null
     readonly year?: number
     readonly labels?: boolean
+    readonly globe?: boolean
     readonly layers?: readonly LayerSpec[]
     readonly streetview?: { readonly image?: string, readonly map?: boolean }
     readonly picture?: { readonly url?: string, readonly name?: string, readonly attribution?: string }
@@ -56,12 +66,31 @@ function describe(spec: MapSpec): string[] {
     if (!spec.streetview && (spec.layers || []).some(layer => layer.side === 'left' || layer.side === 'right')) {
         lines.push('A line that can be dragged across the map, or moved with the arrow keys, divides it: the layers marked left show on its left, those marked right on its right, and the others on both sides.')
     }
-    lines.push(`Base map: OpenStreetMap data, style ${spec.style || 'positron'}${spec.labels === false ? ', without its names and borders' : ''}.`)
+    const style = styleName(spec)
+    const library = spec.library === 'leaflet' ? 'Leaflet' : 'MapLibre'
+    if (spec.grid) {
+        lines.push(`No base map of the web: the map is in the grid ${spec.grid.code}, drawn by ${library}.`)
+    } else if (!(spec.layers || []).some(layer => layer.iiif)) {
+        lines.push((style === OPEN_STREET_MAP ? 'Base map: OpenStreetMap' : `Base map: OpenFreeMap, of OpenStreetMap data, style ${style}${spec.labels === false ? ', without its names and borders' : ''}`)
+            + `${spec.globe ? ', on a globe that can be turned' : ''}, drawn by ${library}. Two lists on the map choose another base map and library.`)
+    }
     lines.push(spec.center ? `Centre: longitude ${spec.center[0]}, latitude ${spec.center[1]}, zoom ${spec.zoom ?? 'not given'}.`
         : spec.streetview ? 'The map is centred on the image the viewer shows, and follows it.'
             : spec.layers && spec.layers.length ? 'The view fits the layers.' : 'The view shows the whole world.')
     ;(spec.layers || []).forEach((layer, index) => {
         const name = (layer.name || `Layer ${index + 1}`) + (layer.side === 'left' ? ' (left of the line)' : layer.side === 'right' ? ' (right of the line)' : '')
+        if (layer.flow) {
+            lines.push(`Layer ${name}: wind or a current, as moving lines coloured by speed, up to ${layer.maximum} m/s.`)
+            return
+        }
+        if (layer.scan) {
+            lines.push(`Layer ${name}: an image laid over the map, whose corners can be pulled; their longitudes and latitudes are in a box on the map.`)
+            return
+        }
+        if (layer.iiif) {
+            lines.push(`${name}: a scan that can be enlarged to its finest detail, from ${layer.iiif}` + (layer.attribution ? `; ${layer.attribution}.` : '.'))
+            return
+        }
         if (layer.tiles) {
             let host = layer.tiles
             try {
@@ -117,15 +146,15 @@ function output(holder: HTMLElement, text: HTMLElement, spec: MapSpec): { remove
         document.head.append(style)
     }
     const list = document.createElement('ul')
-    for (const line of describe(spec)) {
+    const tell = (drawn: { style: string, library: string }) => list.replaceChildren(...describe({ ...spec, ...drawn }).map(line => {
         const item = document.createElement('li')
         item.textContent = line
-        list.append(item)
-    }
+        return item
+    }))
     const heading = document.createElement('h1')
     heading.textContent = spec.title || (spec.streetview ? 'Street-Level Viewer' : 'Map')
     text.replaceChildren(heading, list)
-    return drawPollisMap(window.maplibregl, holder, spec, MAP_STYLES, window.mapillary)
+    return drawMap(holder, spec, { maplibregl: window.maplibregl, L: window.L, mapillary: window.mapillary }, true, tell)
 }
 
 /** Draws the map of `spec` on a page of its own, which takes the map's title. */

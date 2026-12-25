@@ -1,20 +1,14 @@
 // Pollis: maps of Pollis.webmap (application/vnd.pollis.map+json), drawn with MapLibre GL JS in the plot pane and in
-// notebook outputs: a base map, and on it GeoJSON layers, each in one colour or coloured by a column, and layers of
+// notebook outputs: a base map, OpenStreetMap's own unless the map asks for another, and on it GeoJSON layers, each in one colour or coloured by a column, and layers of
 // raster tiles (Pollis.tiles), with a legend, in which the layers of a map of several are shown or hidden, and the
 // attributes of a feature on a click. Layers with years get a slider
-// under the map, with Play, which shows the features of one year. Layers on the left or right of a line that the
+// under the map, with Play, which shows the features of one year. A map can be drawn on a globe. Layers on the left or right of a line that the
 // reader drags (a swipe) are drawn on two maps that move together, and an image without coordinates, such as an old map,
 // can stand on the left of the map. A map of Pollis.streetview
 // is a viewer of Mapillary's street-level images, drawn with MapillaryJS, alone or beside a map of Mapillary's coverage.
 
-/** The base maps: OpenStreetMap data as vector tiles of OpenFreeMap, which asks for no key. */
-export const MAP_STYLES: Record<string, string> = {
-    positron: 'https://tiles.openfreemap.org/styles/positron',
-    bright: 'https://tiles.openfreemap.org/styles/bright',
-    liberty: 'https://tiles.openfreemap.org/styles/liberty',
-    dark: 'https://tiles.openfreemap.org/styles/dark',
-    fiord: 'https://tiles.openfreemap.org/styles/fiord',
-}
+import { DrawnMap, hideNames, MAP_STYLES, MapHost, NOTICE_CSS, OPEN_STREET_MAP, showSpareNotice, watchTiles } from './pollisBaseMap'
+import { attributesHtml, escapeHtml, legendHtml, readLayers, wireLegend } from './pollisMapLayers'
 
 /** The look of a map's title, legend and popups, inside the element of class pollis-map that holds the map. */
 export const MAP_CSS = `
@@ -65,7 +59,7 @@ export const MAP_CSS = `
 .pollis-map .pollis-map-picture { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; overflow: hidden; background: #f4f1ea; }
 .pollis-map .pollis-map-beside { position: absolute; top: 0; bottom: 0; right: 0; width: 50%; overflow: hidden; border-left: 2px solid #ffffff; }
 .pollis-map .pollis-map-caption { bottom: 10px; left: 10px; max-width: 80%; }
-`
+${NOTICE_CSS}`
 
 /** The element that holds a map, of class pollis-map: only what the drawing uses of it. */
 interface MapHolder {
@@ -75,69 +69,15 @@ interface MapHolder {
 }
 
 /**
- * Draws a map of Pollis.webmap in `holder`, with the MapLibre GL JS of the page (`maplibregl`, which has no types
- * here), and returns what removes it. A map of Pollis.streetview is drawn with the MapillaryJS of the page
- * (`mapillary`). The function refers to nothing outside itself, as the plot pane puts its source in the page it shows.
+ * Draws a map of Pollis.webmap in `holder` with the MapLibre GL JS of the page, on the base map the host has chosen. A map
+ * of Pollis.streetview is drawn with the MapillaryJS of the page.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, styles: Record<string, string>, mapillary?: any): { remove(): void } {
-    const palette = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac', '#b6992d', '#d37295']
-    const ramp = ['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725']
+export function drawPollisMap(holder: MapHolder, spec: any, host: MapHost): DrawnMap {
+    const { maplibregl, mapillary } = host
     const yearText = (y: number) => y < 0 ? -y + ' BCE' : String(y)
-    // the hue of a value comes from its text alone, so that a name keeps its colour from one map to another
-    const colourOf = (value: string) => {
-        let hash = 2166136261
-        for (let i = 0; i < value.length; i++) {
-            hash = Math.imul(hash ^ value.charCodeAt(i), 16777619) >>> 0
-        }
-        return 'hsl(' + hash % 360 + ',55%,' + (54 + (hash >>> 12) % 3 * 8) + '%)'
-    }
-    const escape = (text: unknown) => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-    const layers = (spec.layers || []).map((layer, index) => {
-        const features = (layer.data && layer.data.features) || []
-        // a layer on one side of the swipe says which in the legend
-        const name = (layer.name || 'Layer ' + (index + 1)) + (layer.side === 'left' ? ' (left)' : layer.side === 'right' ? ' (right)' : '')
-        if (layer.tiles) {
-            // a layer of raster tiles: its name, and the image of its legend when the service gives one
-            return { ...layer, name, head: escape(name),
-                body: layer.legendImage ? '<img class="pollis-map-legend-image" alt="" src="' + escape(layer.legendImage) + '">' : '' }
-        }
-        const fixed = layer.color || palette[index % palette.length]
-        if (!layer.column) {
-            return { ...layer, name, colour: fixed, head: '<span class="pollis-map-swatch" style="background:' + fixed + '"></span>' + escape(name), body: '', plain: true }
-        }
-        const heading = name.toLowerCase() === String(layer.column).toLowerCase() ? name : name + ': ' + layer.column
-        const values = features.map(f => f.properties && f.properties[layer.column]).filter(v => v !== null && v !== undefined)
-        if (values.length && values.every(v => typeof v === 'number')) {
-            const low = Math.min(...values), high = Math.max(...values)
-            // a feature without a number in the column is grey, not the colour of 0
-            const colour = ['case', ['==', ['typeof', ['get', layer.column]], 'number'],
-                low === high ? ramp[2] : ['interpolate', ['linear'], ['get', layer.column], ...ramp.flatMap((c, i) => [low + (high - low) * i / (ramp.length - 1), c])],
-                '#999999']
-            const format = (v: number) => Number(v.toPrecision(4)).toLocaleString()
-            return { ...layer, name, colour, head: escape(heading),
-                body: '<div class="pollis-map-ramp" style="background:linear-gradient(to right,' + ramp.join(',') + ')"></div>'
-                + '<div class="pollis-map-range"><span>' + format(low) + '</span><span>' + format(high) + '</span></div>' }
-        }
-        // the values in the order of their text, numbers within it as numbers (Day 2 before Day 10), when each gets a
-        // colour; else the most common first, the first twelve with a colour each and the rest one grey
-        const counts = new Map<string, number>()
-        values.forEach(v => counts.set(String(v), (counts.get(String(v)) || 0) + 1))
-        const categories = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a))
-        if (categories.length <= palette.length) {
-            categories.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-        }
-        if (layer.years && categories.length > palette.length) {
-            // a layer with years can hold hundreds of names, few of them in any one year: each gets a colour
-            return { ...layer, name, colour: ['match', ['to-string', ['get', layer.column]], ...categories.flatMap(c => [c, colourOf(c)]), '#999999'],
-                head: escape(heading), body: '<div>' + categories.length + ' values: point at one to read it</div>' }
-        }
-        const shown = categories.slice(0, palette.length)
-        const colour = shown.length ? ['match', ['to-string', ['get', layer.column]], ...shown.flatMap((c, i) => [c, palette[i]]), '#999999'] : '#999999'
-        const items = shown.map((c, i) => '<div><span class="pollis-map-swatch" style="background:' + palette[i] + '"></span>' + escape(c) + '</div>').join('')
-            + (categories.length > shown.length ? '<div><span class="pollis-map-swatch" style="background:#999999"></span>' + (categories.length - shown.length) + ' more</div>' : '')
-        return { ...layer, name, colour, head: escape(heading), body: items }
-    })
+    const escape = escapeHtml
+    const layers = readLayers(spec)
     // the layers shown: all, but those that Pollis.layer gives visible = false, until the reader ticks them in the legend
     const showing = layers.map(l => l.visible !== false)
     // the MapLibre layers drawn for each layer, with the map that draws them, which its box in the legend shows or hides
@@ -168,7 +108,7 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
             if (spec.title) {
                 holder.insertAdjacentHTML('beforeend', '<div class="pollis-map-box pollis-map-title">' + escape(spec.title) + '</div>')
             }
-            return { remove() { viewer?.remove() } }
+            return { remove() { viewer?.remove() }, state: () => ({}) }
         }
         holder.insertAdjacentHTML('beforeend', '<div class="pollis-streetview-map"></div>')
         area = holder.lastElementChild
@@ -264,12 +204,15 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
     }
     area.insertAdjacentHTML('beforeend', '<div class="pollis-map-canvas"></div>')
     const options = {
-        style: styles[spec.style] || spec.style || styles.positron,
+        style: MAP_STYLES[host.base] || host.base,
         center: spec.center || [0, 20],
         zoom: spec.zoom ?? 1,
         canvasContextAttributes: { preserveDrawingBuffer: true },
     }
     const map = new maplibregl.Map({ container: area.lastElementChild, ...options })
+    if (spec.globe) {
+        map.on('style.load', () => map.setProjection({ type: 'globe' }))
+    }
     map.addControl(new maplibregl.NavigationControl(), 'top-right')
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
     // layers on either side of a line that the reader drags: a second map over the first, shown right of the line,
@@ -280,6 +223,9 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
         area.insertAdjacentHTML('beforeend', '<div class="pollis-map-canvas pollis-map-right"></div>')
         const over = area.lastElementChild
         right = new maplibregl.Map({ container: over, ...options })
+        if (spec.globe) {
+            right.on('style.load', () => right.setProjection({ type: 'globe' }))
+        }
         right.addControl(new maplibregl.NavigationControl(), 'top-right')
         right.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
         let moving = false
@@ -324,28 +270,36 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
             }
         }
     }
+    // OpenStreetMap's servers may not answer: the host then draws the map again on the spare
+    let settled = false
+    const watch = host.base === OPEN_STREET_MAP ? watchTiles(host.lost) : null
+    if (watch) {
+        map.on('dataloading', e => { if (e.sourceId === OPEN_STREET_MAP && e.tile) { watch.asked() } })
+        map.on('data', e => { if (e.sourceId === OPEN_STREET_MAP && e.tile) { watch.came() } })
+        map.on('error', e => { if (e.sourceId === OPEN_STREET_MAP) { watch.failed() } })
+    } else if (host.spare) {
+        const none = showSpareNotice(area, host.again)
+        // with no base map at all, the layers are drawn on blank paper
+        let blank = false
+        map.on('error', () => {
+            if (!blank && !map.isStyleLoaded() && !settled) {
+                blank = true
+                none()
+                const paper = { version: 8, sources: {}, layers: [{ id: 'paper', type: 'background', paint: { 'background-color': '#f4f1ea' } }] }
+                map.setStyle(paper, { diff: false })
+                right?.setStyle(paper, { diff: false })
+            }
+        })
+    }
     if (spec.title) {
         area.insertAdjacentHTML('beforeend', '<div class="pollis-map-box pollis-map-title">' + escape(spec.title) + '</div>')
     }
-    if (layers.length === 1) {
-        const l = layers[0]
-        area.insertAdjacentHTML('beforeend', '<div class="pollis-map-box pollis-map-legend"><div>'
-            + (l.plain ? l.head : '<div class="pollis-map-legend-layer">' + l.head + '</div>') + l.body + '</div></div>')
-    } else if (layers.length > 1) {
-        // a map of several layers: a box ticked for each layer shown, whose colours show under it
-        area.insertAdjacentHTML('beforeend', '<div class="pollis-map-box pollis-map-legend">' + layers.map((l, i) =>
-            '<div><label class="pollis-map-legend-layer"><input type="checkbox"' + (showing[i] ? ' checked' : '') + '>' + l.head + '</label>'
-            + '<div' + (showing[i] ? '' : ' hidden') + '>' + l.body + '</div></div>').join('') + '</div>')
-        const entries = area.lastElementChild.children
-        layers.forEach((l, i) => {
-            const entry = entries[i]
-            entry.querySelector('input').onchange = e => {
-                showing[i] = e.target.checked
-                entry.lastElementChild.hidden = !showing[i]
-                drawn[i].forEach(([target, id]) => target.setLayoutProperty(id, 'visibility', showing[i] ? 'visible' : 'none'))
-                if (!showing[i]) {
-                    hover.remove()
-                }
+    if (layers.length) {
+        area.insertAdjacentHTML('beforeend', legendHtml(layers, showing))
+        wireLegend(area.lastElementChild, layers, showing, i => {
+            drawn[i].forEach(([target, id]) => target.setLayoutProperty(id, 'visibility', showing[i] ? 'visible' : 'none'))
+            if (!showing[i]) {
+                hover.remove()
             }
         })
     }
@@ -451,7 +405,7 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
         const labels = (base.find(layer => layer.type === 'symbol') || {}).id
         if (spec.labels === false) {
             // without the names and borders of today, as a map of the past asks
-            base.forEach(layer => (layer.type === 'symbol' || layer['source-layer'] === 'boundary') && target.setLayoutProperty(layer.id, 'visibility', 'none'))
+            hideNames(target)
         }
         layers.forEach((l, i) => {
             if (!keep(l)) {
@@ -508,19 +462,13 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
         })
         clickable.forEach(id => {
             target.on('click', id, e => {
-                const properties = e.features[0].properties || {}
-                // an attribute image that is the address of a picture, such as a painting of the place, is drawn above the others
-                const image = typeof properties.image === 'string' && /^https:\/\//.test(properties.image) ? properties.image : null
-                // an attribute without a value is left out
-                const rows = Object.keys(properties).filter(k => !(k === 'image' && image) && properties[k] !== null && properties[k] !== undefined && properties[k] !== '')
-                    .map(k => '<tr><td>' + escape(k) + '</td><td>' + escape(properties[k]) + '</td></tr>').join('')
                 hover.remove()
                 // two layers shown at one place open one popup, that of the last
                 if (pinned) {
                     pinned.remove()
                 }
                 pinned = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat)
-                    .setHTML((image ? '<img class="pollis-map-popup-image" alt="" src="' + escape(image) + '">' : '') + '<table>' + (rows || '<tr><td>No attributes</td></tr>') + '</table>').addTo(target)
+                    .setHTML(attributesHtml(e.features[0].properties || {})).addTo(target)
                 // once the picture has loaded, the popup is placed again for its height
                 const picture = pinned.getElement().querySelector('img')
                 if (picture) {
@@ -537,6 +485,7 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
         if (!spec.center && bounds && !viewer) {
             fitWhenShown(map, bounds, 40, 15)
         }
+        settled = true
         if (viewer) {
             // Mapillary's vector tiles: its sequences as lines, and its images as dots from zoom 14
             map.addSource('mapillary', { type: 'vector', tiles: ['https://tiles.mapillary.com/maps/vtp/mly1_computed_public/2/{z}/{x}/{y}?access_token=' + encodeURIComponent(street.token)],
@@ -583,5 +532,12 @@ export function drawPollisMap(maplibregl: any, holder: MapHolder, spec: any, sty
     if (right) {
         right.on('load', () => drawLayers(right, l => l.side !== 'left'))
     }
-    return { remove() { clearInterval(timer); viewer?.remove(); picture?.remove(); right?.remove(); map.remove() } }
+    return {
+        remove() { watch?.stop(); clearInterval(timer); viewer?.remove(); picture?.remove(); right?.remove(); map.remove() },
+        state() {
+            const at = map.getCenter()
+            return { layers: (spec.layers || []).map((layer, i) => ({ ...layer, visible: showing[i] })), ...(bar ? { year } : {}),
+                ...(settled && !viewer ? { center: [at.lng, at.lat], zoom: map.getZoom() } : {}) }
+        },
+    }
 }

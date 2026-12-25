@@ -48,6 +48,7 @@ The tabs, layers, inputs, names and actions of Spherical Networks at a glance.
 | Visualise | **Loss by Epoch** | All | The loss of each epoch, on a log scale when every loss is above zero |
 | Visualise | **Cosines to the Species** | Cosine Classifier | For each test penguin, the cosine to its own species against the largest cosine to another |
 | Visualise | **Places Found on the Map** | Cities on the Globe | The points found, turned onto the real places, beside them by longitude and latitude |
+| Visualise | **Geodesics on a Globe** | Cities on the Globe | The shortest paths from the first city to the others, and a geodesic triangle with its angles and area |
 | Visualise | **Prototypes of the Styles** | Portfolio Compositions | The prototype weights of each style in the eight asset classes, as a heatmap |
 | Diagnose | **Weights on the Sphere** | Cosine Classifier, Portfolio Compositions | The length of each column of `CosineDense`'s weight |
 | Diagnose | **Distance Errors by City** | Cities on the Globe | For each city, how far the distances of its point to the others are from those given, in km |

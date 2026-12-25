@@ -404,6 +404,45 @@ figure
 '''
 
 [[actionGroups.actions]]
+id = "geodesics"
+label = "Geodesics on a Globe"
+desc = "The shortest paths on the sphere from the first city to every other, and a triangle of three of them, whose angles sum to more than 180 degrees, on a globe that can be turned"
+models = ["cities"]
+code = '''
+# A geodesic of the sphere is an arc of a great circle: at the share t of the way from p to q, d radians apart, it is at
+# (sin((1 - t) d) p + sin(t d) q) / sin(d)
+function geodesic(p, q; steps = 100)
+    d = acos(clamp(dot(p, q), -1, 1))
+    return [(sin((1 - t) * d) .* p .+ sin(t * d) .* q) ./ sin(d) for t in range(0, 1; length = steps)]
+end
+on_map(p) = (rad2deg(atan(p[2], p[1])), rad2deg(asin(clamp(p[3], -1, 1))))  # longitude and latitude, in degrees
+paths = [on_map.(geodesic(real_points[:, 1], real_points[:, i])) for i in 2:n]
+
+# A triangle of geodesics between the first city, the last and one halfway down the list. The angle at a corner is that
+# of the directions in which the two geodesics leave it, both in the plane that touches the sphere there
+corners = [1, n ÷ 2 + 1, n]
+A, B, C = [real_points[:, i] for i in corners]
+direction(p, q) = normalize(q .- dot(p, q) .* p)
+corner_angle(p, q, r) = acos(clamp(dot(direction(p, q), direction(p, r)), -1, 1))
+angles = [corner_angle(A, B, C), corner_angle(B, C, A), corner_angle(C, A, B)]
+for (i, angle) in zip(corners, angles)
+    println(rpad(names[i], 16), lpad(round(rad2deg(angle), digits = 1), 6), " degrees")
+end
+
+# In the plane the angles would sum to 180 degrees. On a sphere of radius 1, whose curvature is 1, what they sum to
+# beyond that, in radians, is the area of the triangle
+excess = sum(angles) - pi
+println("Sum of the angles: ", round(rad2deg(sum(angles)), digits = 1), " degrees, ", round(rad2deg(excess), digits = 1), " more than in the plane")
+println("Area of the triangle: ", round(excess * earth^2 / 1e6, digits = 1), " million square km, ", round(100 * excess / (4 * pi), digits = 1), "% of the sphere")
+triangle = [geodesic(A, B); geodesic(B, C); geodesic(C, A)]
+display(Pollis.webmap(
+    Pollis.layer([on_map.(triangle)]; name = "Geodesic triangle", closed = true, color = "#f28e2b", opacity = 0.35),
+    Pollis.layer(paths; name = "Geodesics from " * names[1], names = names[2:end], color = "#4e79a7"),
+    Pollis.layer(on_map.(eachcol(real_points)); name = "Cities", names = names, color = "#e15759");
+    globe = true, center = on_map(normalize(A .+ B .+ C)), zoom = 2, title = "Geodesics on a Globe"))
+'''
+
+[[actionGroups.actions]]
 id = "prototypemap"
 label = "Prototypes of the Styles"
 desc = "The prototype weights of each style in the eight asset classes, as a heatmap"

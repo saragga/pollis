@@ -70,6 +70,7 @@ import { METERED_CONNECTION_CHANNEL } from '../../platform/meteredConnection/com
 import { MeteredConnectionChannel } from '../../platform/meteredConnection/electron-main/meteredConnectionChannel.js';
 import { MeteredConnectionMainService } from '../../platform/meteredConnection/electron-main/meteredConnectionMainService.js';
 import { IRequestService } from '../../platform/request/common/request.js';
+import { isRefusedTile } from '../../platform/request/electron-main/openStreetMapTiles.js';
 import { RequestChannel } from '../../platform/request/common/requestIpc.js';
 import { ALERTS_MAILBOX_CHANNEL } from '../../platform/alertsMailbox/common/alertsMailbox.js';
 import { AlertsMailboxService } from '../../platform/alertsMailbox/node/alertsMailboxService.js';
@@ -368,7 +369,8 @@ export class CodeApplication extends Disposable {
 				}
 			}
 
-			return callback({ cancel: false });
+			// POLLIS: a tile that OpenStreetMap refuses fails, rather than show the picture that says so
+			return callback({ cancel: isRefusedTile(details.url, details.responseHeaders) });
 		});
 
 		//#endregion

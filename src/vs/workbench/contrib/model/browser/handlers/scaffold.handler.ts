@@ -32,7 +32,7 @@ import { IUntitledTextResourceEditorInput } from '../../../../common/editor.js';
 import { openWikiByFile, openNotebookByFile, openInBrowser, createPackageStatusWiring, createExampleCodeWiring, createReplRunsWiring, createCustomCopyWiring, createSqlStepsWiring, createReferenceWiring, createVideoWiring, createApiKeyWiring, IApiKeyProvider, sendToJuliaRepl, withExampleFirst, withStepsFirst, IStepsRunMessage, openInJuliaNotebook, openCellsInJuliaNotebook, openCellsInTheirNotebook } from './model.handler.js';
 import { createCodeHoverWiring } from './codeHover.js';
 import { createJuliaEnvironmentWiring, IPanelEnvironments } from './juliaEnvironments.js';
-import { IChosenInputsMessage, keepChosenInputs } from './chosenInputs.js';
+import { chosenInputsOf, IChosenInputsMessage, keepChosenInputs } from './chosenInputs.js';
 import { createLiveResultsWiring, LiveMessage } from './liveResults.js';
 import { createFloatBarWiring } from './floatBar.js';
 import { hasKey } from '../../../../../base/common/types.js';
@@ -472,6 +472,7 @@ export function registerScaffoldWebviewHandlers(
 					...(typeof meta.decisionFirstColumn === 'string' && meta.decisionFirstColumn ? { decisionFirstColumn: meta.decisionFirstColumn } : {}),
 					tab: msg.model,
 					exported: [...new Set(cells.flatMap(cell => cell.part ? [cell.part] : []))],
+					values: Object.fromEntries(chosenInputsOf(webviewInput)?.values ?? []),
 					data,
 				};
 				await openCellsInJuliaNotebook(cells, notebookEditorModelResolverService, editorService, notebookKernelService, { ...pollis });
