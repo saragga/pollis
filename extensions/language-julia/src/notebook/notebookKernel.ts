@@ -33,6 +33,8 @@ const notifyTypeStreamoutput = new NotificationType<{
     name: string
     data: string
 }>('streamoutput')
+// POLLIS: what the DuckDB of the notebook's Julia holds, as JSON, after a cell that ran SQL (PollisDB.notebook_state)
+const notifyTypeSqlState = new NotificationType<{ state: string }>('pollis/sqlState')
 const requestTypeRunCell = new RequestType<
     // POLLIS: language, so that an SQL cell runs through PollisDB; notebook, the file its queries are logged with.
     { filename: string; line: number; column: number; code: string; language: string; notebook: string },
@@ -56,6 +58,8 @@ export class JuliaKernel {
     private _kernelProcess: ChildProcess
     public _msgConnection: MessageConnection
     private _current_request_id: number = 0
+    // POLLIS: the URI under which the Databases pane lists the notebook's DuckDB
+    private _sqlStateNotebook: string | undefined
 
     private _onCellRunFinished = new vscode.EventEmitter<void>()
     public onCellRunFinished = this._onCellRunFinished.event
@@ -322,6 +326,8 @@ export class JuliaKernel {
                     }
                 })
 
+                this._msgConnection.onNotification(notifyTypeSqlState, ({ state }) => this.showSqlState(state))
+
                 answerLlamaServerRequests(this._msgConnection)
                 answerBrowseRequests(this._msgConnection)
                 answerAgentRequests(this._msgConnection)
@@ -417,6 +423,7 @@ export class JuliaKernel {
 
                 this._onCellRunFinished.fire()
                 this._onStopped.fire(undefined)
+                this.showSqlState()
                 outputChannel.appendLine(`Kernel closed with ${code}.`)
                 this._kernelProcess = undefined
 
@@ -435,6 +442,24 @@ export class JuliaKernel {
         } catch (err) {
             handleNewCrashReportFromException(err, 'Extension')
             throw err
+        }
+    }
+
+    /** POLLIS: lists what the notebook's DuckDB holds in the Databases pane; without `state`, no longer. */
+    private showSqlState(state?: string) {
+        const show = (notebook: string, state?: string) =>
+            vscode.commands
+                .executeCommand('_pollis.databases.juliaNotebookState', notebook, state)
+                .then(undefined, () => undefined)
+        const notebook = this.notebook.uri.toString()
+        // A notebook saved under another name is listed under that name only
+        if (this._sqlStateNotebook && (!state || this._sqlStateNotebook !== notebook)) {
+            show(this._sqlStateNotebook)
+            this._sqlStateNotebook = undefined
+        }
+        if (state) {
+            this._sqlStateNotebook = notebook
+            show(notebook, state)
         }
     }
 

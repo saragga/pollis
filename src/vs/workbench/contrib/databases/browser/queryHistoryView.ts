@@ -41,7 +41,7 @@ const SHOWN_QUERIES = 500;
 /** When the view was last cleared, in milliseconds since 1970: it lists only the queries run after. */
 const CLEARED_KEY = 'pollis.databases.history.cleared';
 
-/** The sources the view lists, as a JSON array; unset, all of them. */
+/** The sources the view lists, as a JSON array; unset or empty, all of them. */
 const SOURCES_KEY = 'pollis.databases.history.sources';
 
 /** Whether the view lists only some sources, so that its filter shows filled. */
@@ -195,11 +195,12 @@ export class QueryHistoryView extends ViewPane {
 		this.filtered.set(this.shownSources().length < QUERY_SOURCES.length);
 	}
 
-	/** The sources the view lists: those ticked in Filter by Source, none if none is, or all of them before any choice. */
+	/** The sources the view lists: those ticked in Filter by Source, or all of them when none is, so that the view is never left empty by its filter. */
 	private shownSources(): readonly QuerySource[] {
 		try {
 			const value: unknown = JSON.parse(this.storageService.get(SOURCES_KEY, StorageScope.APPLICATION) ?? 'null');
-			return Array.isArray(value) ? QUERY_SOURCES.filter(source => value.includes(source)) : QUERY_SOURCES;
+			const ticked = Array.isArray(value) ? QUERY_SOURCES.filter(source => value.includes(source)) : [];
+			return ticked.length ? ticked : QUERY_SOURCES;
 		} catch {
 			return QUERY_SOURCES;
 		}
@@ -304,7 +305,7 @@ export class QueryHistoryView extends ViewPane {
 	}
 
 	/**
-	 * Chooses the sources the view lists, each tick at once: all ticked is no filter, none ticked lists no query.
+	 * Chooses the sources the view lists, each tick at once: all ticked, or none, is no filter.
 	 * OK keeps the choice; Escape lists again the sources listed before.
 	 */
 	async filterBySource(): Promise<void> {
@@ -339,9 +340,9 @@ export class QueryHistoryView extends ViewPane {
 		}
 	}
 
-	/** Lists the queries of `sources` only; all of them is no filter. */
+	/** Lists the queries of `sources` only; all of them, or none, is no filter. */
 	private async showSources(sources: readonly QuerySource[]): Promise<void> {
-		const filtered = sources.length < QUERY_SOURCES.length;
+		const filtered = sources.length > 0 && sources.length < QUERY_SOURCES.length;
 		if (filtered) {
 			this.storageService.store(SOURCES_KEY, JSON.stringify(sources), StorageScope.APPLICATION, StorageTarget.MACHINE);
 		} else {

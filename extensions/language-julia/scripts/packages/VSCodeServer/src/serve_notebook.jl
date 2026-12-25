@@ -105,6 +105,22 @@ function notebook_sql_cell(params::NotebookRunCellArguments)
     return (success = true, error = (message = "", name = "", stack = ""))
 end
 
+# POLLIS: runs a cell, then gives the Databases pane what the notebook's DuckDB holds, when the cell ran SQL: an SQL cell,
+# or a Julia cell with `sql("...")` or `@share`.
+function notebook_runcell_and_state_request(conn, params::NotebookRunCellArguments, token)
+    result = notebook_runcell_request(conn, params, token)
+    try
+        if isdefined(Main, :PollisDB)
+            state = Base.invokelatest(() -> Main.PollisDB.notebook_state())
+            state === nothing || JSONRPC.send_notification(conn_endpoint[], "pollis/sqlState", Dict{String,Any}("state" => state))
+        end
+    catch err
+        # The pane keeps what it was last given
+        @debug "Pollis: the state of the notebook's SQL was not sent" exception = err
+    end
+    return result
+end
+
 function io_send_callback(name, data)
     JSONRPC.send_notification(conn_endpoint[], "streamoutput", Dict{String,Any}("name" => name, "data" => data))
 end
@@ -165,7 +181,7 @@ function serve_notebook(pipename, debugger_pipename, outputchannel_logger; error
         end
 
         msg_dispatcher = JSONRPC.MsgDispatcher()
-        msg_dispatcher[notebook_runcell_request_type] = notebook_runcell_request
+        msg_dispatcher[notebook_runcell_request_type] = notebook_runcell_and_state_request
         msg_dispatcher[repl_getvariables_request_type] = repl_getvariables_request
         msg_dispatcher[repl_getlazy_request_type] = repl_getlazy_request
         msg_dispatcher[repl_getinfo_request_type] = repl_getinfo_request

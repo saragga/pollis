@@ -1075,6 +1075,7 @@ function sql(query::AbstractString; con = nothing)
         con = sql_connection()
         # In a notebook, the REPL's tables are read and written as SharedSession.name.
         NOTEBOOK[] && attach_session(con)
+        QUERIED[] = true
     end
     DBInterface, Tables = loaded(DBINTERFACE), loaded(TABLES)
     DuckDB = get(() -> Base.require(DUCKDB), Base.loaded_modules, DUCKDB)
@@ -1555,6 +1556,88 @@ function cell(code::AbstractString; file::AbstractString = "")
     end
     log_cell(join(logged, ";\n") * ";", begun, time() - started, rows, nothing, file)
     return nothing
+end
+
+"""Whether a query has run through `sql` since `notebook_state` last read what the connection holds."""
+const QUERIED = Ref(false)
+
+"""The tables and views `notebook_state` last read, by schema, name and whether temporary, with their rows and columns."""
+const LAST_OBJECTS = Ref(Dict{Any,Any}())
+
+"""The longest value of a variable that `notebook_state` gives."""
+const VALUE_LENGTH = 200
+
+"""
+    notebook_state()
+
+What the connection of this notebook holds, as JSON, for the SQL Workspace of the Databases pane, or `nothing`
+while no query of `sql` has run since the last call. It is the state that Pollis reads of each SQL> terminal and DuckDB
+SQL notebook (`IShellState` and `ShellState.read`, in duckdbShellState.ts), with the same queries: tables and views,
+those made or changed since the last call marked, variables, macros and the databases the user attached. Its extensions
+are left empty, as the pane lists only those of the terminals. The databases of Pollis and the Shared Session, which
+the pane lists elsewhere, are left out.
+"""
+function notebook_state()
+    con = SQL_CONNECTION[]
+    (con === nothing || !QUERIED[]) && return nothing
+    QUERIED[] = false
+    DBInterface, Tables = loaded(DBINTERFACE), loaded(TABLES)
+    # The rows of `query`, none should it fail
+    read(query) = try
+        columns = Base.invokelatest(() -> Tables.columntable(DBInterface.execute(con, query)))
+        [map(column -> column[i], columns) for i in 1:nrows(columns)]
+    catch err
+        err isa InterruptException && rethrow()
+        NamedTuple[]
+    end
+    quoted(s) = "'" * replace(s, "'" => "''") * "'"
+    given(x) = x === missing || x === nothing ? nothing : x
+    word(x) = given(x) === nothing ? nothing : string(x)
+    # The fields that are there, as IShellState leaves out the others
+    fields(pairs...) = Dict{String,Any}(name => value for (name, value) in pairs if value !== nothing)
+    return lock(SQL_LOCK) do
+        own = "database_name IN (current_database(), 'temp')"
+        tables = read("SELECT database_name, schema_name, table_name AS name, 'table' AS kind, estimated_size FROM duckdb_tables() WHERE $own ORDER BY table_name")
+        views = read("SELECT database_name, schema_name, view_name AS name, 'view' AS kind, NULL::BIGINT AS estimated_size FROM duckdb_views() WHERE $own AND NOT internal ORDER BY view_name")
+        columns = read("SELECT database_name, schema_name, table_name, column_name, data_type FROM duckdb_columns() WHERE $own ORDER BY column_index")
+        variables = read("SELECT name, CAST(type AS VARCHAR) AS type, CAST(value AS VARCHAR) AS value FROM duckdb_variables() ORDER BY name")
+        macros = read("SELECT DISTINCT schema_name, function_name, function_type, parameters FROM duckdb_functions() WHERE $own AND function_type IN ('macro', 'table_macro') AND NOT internal ORDER BY function_name")
+        databases = read("SELECT database_name, path, readonly FROM duckdb_databases() WHERE NOT internal AND database_name NOT IN (current_database(), 'temp', $(quoted(SHARED_DATABASE))) ORDER BY database_name")
+        filter!(database -> !startswith(something(word(database.path), ""), joinpath(homedir(), ".pollis")), databases)
+        attached = isempty(databases) ? NamedTuple[] : let list = join((quoted(database.database_name) for database in databases), ", ")
+            read("SELECT database_name, schema_name, table_name AS name, 'table' AS kind, estimated_size FROM duckdb_tables() WHERE database_name IN ($list) UNION ALL SELECT database_name, schema_name, view_name, 'view', NULL FROM duckdb_views() WHERE database_name IN ($list) AND NOT internal ORDER BY ALL")
+        end
+
+        before = LAST_OBJECTS[]
+        now_there = Dict{Any,Any}()
+        objects = map([tables; views]) do object
+            its = [fields("name" => column.column_name, "type" => column.data_type) for column in columns
+                   if (column.database_name, column.schema_name, column.table_name) == (object.database_name, object.schema_name, object.name)]
+            temporary = object.database_name == "temp"
+            key, value = (object.schema_name, object.name, temporary), (given(object.estimated_size), its)
+            now_there[key] = value
+            changed = !haskey(before, key) ? "new" : before[key] != value ? "changed" : nothing
+            fields("schema" => object.schema_name, "name" => object.name, "kind" => object.kind, "temporary" => temporary,
+                "rows" => given(object.estimated_size), "columns" => its, "changed" => changed)
+        end
+        LAST_OBJECTS[] = now_there
+
+        state = fields(
+            "pid" => getpid(),
+            "file" => "",
+            "updated" => string(now(UTC)) * "Z",
+            "objects" => objects,
+            "variables" => [fields("name" => variable.name, "type" => variable.type,
+                "value" => (value = something(word(variable.value), "NULL"); length(value) > VALUE_LENGTH ? first(value, VALUE_LENGTH) * "…" : value)) for variable in variables],
+            "macros" => [fields("schema" => macro_.schema_name, "name" => macro_.function_name,
+                "parameters" => given(macro_.parameters) === nothing ? String[] : [string(parameter) for parameter in macro_.parameters],
+                "table" => macro_.function_type == "table_macro") for macro_ in macros],
+            "databases" => [fields("name" => database.database_name, "path" => word(database.path), "readonly" => database.readonly === true,
+                "objects" => [fields("schema" => object.schema_name, "name" => object.name, "kind" => object.kind, "rows" => given(object.estimated_size))
+                              for object in attached if object.database_name == database.database_name]) for database in databases],
+            "extensions" => String[])
+        sprint(json, state)
+    end
 end
 
 """The name under which `publish` hands a Julia table to DuckDB, while it copies it."""

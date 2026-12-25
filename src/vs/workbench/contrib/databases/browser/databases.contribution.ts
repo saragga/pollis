@@ -66,7 +66,7 @@ const viewsRegistry = Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry);
 // All always shown, so the container has no Views menu to hide them
 viewsRegistry.registerViews([{
 	id: DuckDBReplView.ID,
-	name: localize2('databases.duckdbRepl', "SQL REPL Workspace"),
+	name: localize2('databases.duckdbRepl', "SQL Workspace"),
 	containerIcon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(DuckDBReplView),
 	canToggleVisibility: false,

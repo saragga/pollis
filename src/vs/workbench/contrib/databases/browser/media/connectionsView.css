@@ -37,6 +37,11 @@
 	white-space: nowrap;
 }
 
+/* The run button of an SQL file, green as the debugger's start is */
+.monaco-workbench .codicon.codicon-databases-run-sql {
+	color: var(--vscode-debugIcon-startForeground);
+}
+
 /* Messages wrap in full; the row grows to fit (the delegate gives them a dynamic height). */
 .database-item.message {
 	align-items: flex-start;

@@ -30,7 +30,9 @@ import { IOutputDto } from '../../notebook/common/notebookCommon.js';
 import { NOTEBOOK_KERNEL } from '../../notebook/common/notebookContextKeys.js';
 import { INotebookKernel, INotebookKernelChangeEvent, INotebookKernelService, VariablesResult } from '../../notebook/common/notebookKernelService.js';
 import { INotebookService } from '../../notebook/common/notebookService.js';
+import { IDuckDBNotebookStatesService } from '../browser/duckdbNotebookStates.js';
 import { DUCKDB_NOTEBOOK_CHANNEL, DuckDBNotebookResult, IDuckDBNotebookEngine, IDuckDBNotebookRun } from '../common/duckdbNotebook.js';
+import { IShellObject } from '../common/duckdbShellState.js';
 import { JULIA_POLLIS_WINDOW_KEY, sqlAssignedName } from '../common/duckdbSql.js';
 
 /** The kernel's id, which the notebook toolbar's Restart is shown for. */
@@ -62,6 +64,7 @@ class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookE
 
 	constructor(
 		@IUtilityProcessWorkerWorkbenchService private readonly utilityProcessWorkerWorkbenchService: IUtilityProcessWorkerWorkbenchService,
+		@IDuckDBNotebookStatesService private readonly notebookStatesService: IDuckDBNotebookStatesService,
 	) {
 		super();
 	}
@@ -77,14 +80,19 @@ class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookE
 				type: 'duckdbNotebook',
 				name: 'duckdb-notebook',
 			}));
-			worker.onDidTerminate.then(() => this.engine = undefined);
+			worker.onDidTerminate.then(() => {
+				this.engine = undefined;
+				this.notebookStatesService.clear('duckdb');
+			});
 			return { proxy: ProxyChannel.toService<IDuckDBNotebookEngine>(worker.client.getChannel(DUCKDB_NOTEBOOK_CHANNEL)) };
 		})();
 		return this.engine;
 	}
 
 	async run(notebook: string, sql: string, file: string | undefined, window: string | undefined): Promise<IDuckDBNotebookRun> {
-		return (await this.get()).proxy.run(notebook, sql, file, window);
+		const run = await (await this.get()).proxy.run(notebook, sql, file, window);
+		this.notebookStatesService.set('duckdb', notebook, run.state);
+		return run;
 	}
 
 	async interrupt(notebook: string): Promise<void> {
@@ -97,6 +105,7 @@ class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookE
 		if (this.engine) {
 			await (await this.engine).proxy.close(notebook);
 		}
+		this.notebookStatesService.set('duckdb', notebook, undefined);
 	}
 
 	nextExecutionOrder(notebook: string): number {
@@ -158,7 +167,25 @@ function rowsPlainText(result: DuckDBNotebookResult & { kind: 'rows' }): string 
 		+ `\n${rowsText(result.count)} · ${secondsText(result.ms)}`;
 }
 
-/** The outputs of a cell: a table for each result with rows, a line for each that changed rows, the error last. */
+/** A table or view a cell made, on one line: best_sellers: 2 rows, 4 columns. */
+function madeText(object: IShellObject): string {
+	const name = [object.temporary ? 'temp' : undefined, object.schema !== 'main' ? object.schema : undefined, object.name].filter(part => part).join('.');
+	const count = object.columns?.length ?? 0;
+	const columns = count === 1 ? localize('duckdbNotebook.oneColumn', "1 column") : localize('duckdbNotebook.columns', "{0} columns", count);
+	return object.kind === 'view'
+		? localize('duckdbNotebook.madeView', "View {0} created: {1}", name, columns)
+		: localize('duckdbNotebook.madeTable', "Table {0} created: {1}, {2}", name, rowsText(object.rows ?? 0), columns);
+}
+
+/** A line of text as an output. */
+function lineOutput(text: string): IOutputDto {
+	return { outputId: generateUuid(), outputs: [{ mime: 'application/vnd.code.notebook.stdout', data: VSBuffer.fromString(text + '\n') }] };
+}
+
+/**
+ * The outputs of a cell: a table for each result with rows, a line for each that changed rows, a line for each table
+ * and view made, or, when the cell has nothing else to show, that it is done; the error last.
+ */
 function outputsOf(run: IDuckDBNotebookRun): IOutputDto[] {
 	const outputs: IOutputDto[] = [];
 	if (run.problems?.length) {
@@ -172,11 +199,21 @@ function outputsOf(run: IDuckDBNotebookRun): IOutputDto[] {
 					{ mime: 'text/plain', data: VSBuffer.fromString(rowsPlainText(result)) },
 				]
 			});
-		} else {
+		} else if (result.kind === 'changed') {
 			const text = result.rows === 1
 				? localize('duckdbNotebook.oneRowChanged', "1 row changed · {0}", secondsText(result.ms))
 				: localize('duckdbNotebook.rowsChanged', "{0} rows changed · {1}", result.rows, secondsText(result.ms));
-			outputs.push({ outputId: generateUuid(), outputs: [{ mime: 'application/vnd.code.notebook.stdout', data: VSBuffer.fromString(text + '\n') }] });
+			outputs.push(lineOutput(text));
+		}
+	}
+	const done = run.results.filter(result => result.kind === 'done');
+	if (done.length) {
+		const time = secondsText(done.reduce((ms, result) => ms + result.ms, 0));
+		const made = (run.state?.objects ?? []).filter(object => object.changed === 'new').map(madeText);
+		if (made.length) {
+			outputs.push(lineOutput([...made.slice(0, -1), `${made[made.length - 1]} · ${time}`].join('\n')));
+		} else if (done.length === run.results.length && !run.error) {
+			outputs.push(lineOutput(localize('duckdbNotebook.done', "Done · {0}", time)));
 		}
 	}
 	if (run.error) {

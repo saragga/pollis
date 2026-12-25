@@ -50,6 +50,9 @@ export class JuliaNotebookFeature {
         private workspaceFeature: WorkspaceFeature,
         private compiledProvider: DebugConfigTreeProvider
     ) {
+        // POLLIS: the Databases pane forgets the DuckDBs of the kernels of the extension's last run, gone with it
+        vscode.commands.executeCommand('_pollis.databases.juliaNotebookState').then(undefined, () => undefined)
+
         onEvent(
             vscode.workspace.onDidOpenNotebookDocument,
             this.onDidOpenNotebookDocument.bind(this),

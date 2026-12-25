@@ -35,7 +35,7 @@ function count(value: unknown): number | undefined {
 	return value === null || value === undefined ? undefined : Number(value);
 }
 
-/** The state of one duckdb> shell, written after each of its commands. */
+/** The state of one duckdb> shell, written after each of its commands, or of the DuckDB of one notebook, read after each of its cells. */
 export class ShellState {
 
 	private readonly path = join(os.homedir(), ...DUCKDB_SHELLS_FOLDER, `${process.pid}.json`);
@@ -44,6 +44,7 @@ export class ShellState {
 	constructor(
 		private readonly connection: DuckDBConnection,
 		private readonly file: string,
+		private readonly notebook?: string,
 	) { }
 
 	/** Reads what the shell holds and writes it. Never throws. */
@@ -54,7 +55,6 @@ export class ShellState {
 			const temporary = `${this.path}.tmp`;
 			fs.writeFileSync(temporary, JSON.stringify(state));
 			fs.renameSync(temporary, this.path);
-			this.last = state;
 		} catch {
 			// The pane keeps what it was last given
 		}
@@ -69,7 +69,8 @@ export class ShellState {
 		}
 	}
 
-	private async read(): Promise<IShellState> {
+	/** Reads what the shell holds, what changed since the last time marked. */
+	async read(): Promise<IShellState> {
 		const own = `database_name IN (current_database(), 'temp')`;
 		// One after another, as a connection runs one query at a time
 		const tables = await rows(this.connection, `SELECT database_name, schema_name, table_name AS name, estimated_size FROM duckdb_tables() WHERE ${own} ORDER BY table_name`);
@@ -80,7 +81,7 @@ export class ShellState {
 		// The databases the user attached: not Pollis' own, in ~/.pollis, nor the Shared Session
 		const databases = (await rows(this.connection, `SELECT database_name, path, readonly FROM duckdb_databases() WHERE NOT internal AND database_name NOT IN (current_database(), 'temp', ${sqlString(SHARED_DATABASE)}) ORDER BY database_name`))
 			.filter(database => !String(database.path ?? '').startsWith(POLLIS_HOME));
-		const extensions = await rows(this.connection, `SELECT extension_name, loaded, extension_version, description, install_path FROM duckdb_extensions() WHERE loaded OR installed ORDER BY NOT loaded, extension_name`);
+		const extensions = this.notebook ? [] : await rows(this.connection, `SELECT extension_name, loaded, extension_version, description, install_path FROM duckdb_extensions() WHERE loaded OR installed ORDER BY NOT loaded, extension_name`);
 
 		const columnsOf = (database: unknown, schema: unknown, name: unknown): IShellColumn[] => columns
 			.filter(column => column.database_name === database && column.schema_name === schema && column.table_name === name)
@@ -99,8 +100,9 @@ export class ShellState {
 			};
 			return { ...object, changed: this.changeOf(object) };
 		});
-		return {
+		return this.last = {
 			pid: process.pid,
+			notebook: this.notebook,
 			file: this.file,
 			updated: new Date().toISOString(),
 			objects,

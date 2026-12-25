@@ -47,9 +47,13 @@ export interface IShellExtension {
 	readonly path?: string;
 }
 
-/** What a shell holds. */
+/** What a shell, or the DuckDB of a notebook, holds. */
 export interface IShellState {
 	readonly pid: number;
+	/** The URI of the notebook whose SQL cells use this database; none for an SQL> terminal. */
+	readonly notebook?: string;
+	/** The kernel of `notebook`: DuckDB SQL (Pollis), or a Julia, whose process holds the database. */
+	readonly kernel?: 'duckdb' | 'julia';
 	/** The database file the shell opened; empty for an in-memory database. */
 	readonly file: string;
 	readonly updated: string;
@@ -57,5 +61,6 @@ export interface IShellState {
 	readonly variables: readonly { readonly name: string; readonly type: string; readonly value: string }[];
 	readonly macros: readonly { readonly schema: string; readonly name: string; readonly parameters: readonly string[]; readonly table: boolean }[];
 	readonly databases: readonly IShellDatabase[];
+	/** Those of an SQL> terminal; empty for a notebook, which the DuckDB Extensions view does not list. */
 	readonly extensions: readonly IShellExtension[];
 }

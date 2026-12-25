@@ -16,6 +16,7 @@ import { ContextKeyExpr, IContextKeyService } from '../../../../platform/context
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
@@ -255,9 +256,12 @@ MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 	when: onSqlEditor,
 });
 
+/** The run button's icon, one of its own so that it can be green, as the debugger's start is (../browser/media/connectionsView.css). */
+const runSqlIcon = registerIcon('databases-run-sql', Codicon.play, localize('databases.runSqlIcon', "Icon for the Run in SQL REPL action."));
+
 // The run button of an SQL file, as Julia files have theirs
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in SQL REPL"), icon: Codicon.play },
+	command: { id: RUN_IN_DUCKDB_TERMINAL_COMMAND_ID, title: localize2('databases.runInDuckDBTerminal', "Run in SQL REPL"), icon: runSqlIcon },
 	when: onSqlEditor,
 	group: 'navigation',
 	order: 1,

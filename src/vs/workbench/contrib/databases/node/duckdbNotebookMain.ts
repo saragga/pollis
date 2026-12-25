@@ -12,7 +12,9 @@ import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { Server as ChildProcessServer } from '../../../../base/parts/ipc/node/ipc.cp.js';
 import { Server as UtilityProcessServer } from '../../../../base/parts/ipc/node/ipc.mp.js';
 import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTypes.js';
+import { IShellState } from '../common/duckdbShellState.js';
 import { DUCKDB_NOTEBOOK_CHANNEL, DUCKDB_NOTEBOOK_SHOWN_ROWS, DuckDBNotebookResult, IDuckDBNotebookEngine, IDuckDBNotebookRun } from '../common/duckdbNotebook.js';
+import { ShellState } from './duckdbShellState.js';
 import { CHANGES, DUCKDB_OPTIONS, SharedSessionAttachment, logQuery, preparePollisConnection, QUIET, readShownRows, trimQueryLog, withHint } from './duckdbPollis.js';
 
 interface INotebookConnection {
@@ -21,6 +23,8 @@ interface INotebookConnection {
 	readonly problems: string[];
 	/** The Shared Session of the window, made with the connection, for the window of its first cell. */
 	readonly shared: SharedSessionAttachment;
+	/** What the notebook's database holds, for the SQL Workspace. */
+	readonly state: ShellState;
 }
 
 class DuckDBNotebookEngine implements IDuckDBNotebookEngine {
@@ -36,7 +40,11 @@ class DuckDBNotebookEngine implements IDuckDBNotebookEngine {
 		const opened = (async () => {
 			const instance = await DuckDBInstance.create(':memory:', DUCKDB_OPTIONS);
 			const connection = await instance.connect();
-			return { instance, connection, problems: await preparePollisConnection(connection), shared: new SharedSessionAttachment(connection, window) };
+			const problems = await preparePollisConnection(connection);
+			const state = new ShellState(connection, '', notebook);
+			// Read before the first cell, so that what the cell makes is told apart
+			await state.read();
+			return { instance, connection, problems, shared: new SharedSessionAttachment(connection, window), state };
 		})();
 		this.connections.set(notebook, opened);
 		// A connection that could not be made is tried again at the next cell
@@ -65,6 +73,7 @@ class DuckDBNotebookEngine implements IDuckDBNotebookEngine {
 				try {
 					const result = await prepared.stream();
 					if (QUIET.has(result.statementType)) {
+						results.push({ kind: 'done', ms: Date.now() - started });
 						continue;
 					}
 					if (CHANGES.has(result.statementType)) {
@@ -80,9 +89,18 @@ class DuckDBNotebookEngine implements IDuckDBNotebookEngine {
 		} catch (err) {
 			error = withHint((err as Error).message);
 		}
-		const last = results.at(-1);
-		logQuery({ sql: sql.trim(), time: new Date(begun).toISOString(), ms: Date.now() - begun, rows: last?.kind === 'rows' ? last.count : last?.rows, error, database: file, source: 'notebook' });
-		return { results, error, problems };
+		const last = results.findLast(result => result.kind !== 'done');
+		logQuery({ sql: sql.trim(), time: new Date(begun).toISOString(), ms: Date.now() - begun, rows: last?.kind === 'rows' ? last.count : last?.kind === 'changed' ? last.rows : undefined, error, database: file, source: 'notebook' });
+		return { results, error, problems, state: await this.stateOf(notebook) };
+	}
+
+	/** What the database of `notebook` holds; undefined when it could not be opened or was closed meanwhile. */
+	private async stateOf(notebook: string): Promise<IShellState | undefined> {
+		try {
+			return await (await this.connections.get(notebook))?.state.read();
+		} catch {
+			return undefined;
+		}
 	}
 
 	async interrupt(notebook: string): Promise<void> {

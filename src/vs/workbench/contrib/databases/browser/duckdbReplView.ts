@@ -7,7 +7,8 @@
 // duckdb> terminal of this window holds, as its shell writes it after each command (node/duckdbShellState.ts). The
 // DuckDB REPL lists its tables and views, opening into their columns, those the last command made in green and those
 // it changed in amber; its variables (SET VARIABLE); its macros; and the databases the user attached. Extensions lists
-// the extensions installed, those loaded first. A shell's file counts only while a terminal of this window runs it.
+// the extensions installed, those loaded first. A shell's file counts only while a terminal of this window runs it. The
+// DuckDB REPL lists beside the terminals the notebooks whose SQL cells run on DuckDB (duckdbNotebookStates.ts).
 
 import * as dom from '../../../../base/browser/dom.js';
 import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
@@ -38,19 +39,21 @@ import { IViewDescriptorService } from '../../../common/views.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { ITerminalService } from '../../terminal/browser/terminal.js';
+import { IDuckDBNotebookStatesService } from './duckdbNotebookStates.js';
 import { DUCKDB_SHELLS_FOLDER, IShellColumn, IShellDatabase, IShellExtension, IShellObject, IShellState } from '../common/duckdbShellState.js';
 import './media/connectionsView.css';
 
 /** An item of the views. */
 type ShellItem =
 	| { readonly kind: 'shell'; readonly id: string; readonly state: IShellState }
-	| { readonly kind: 'object'; readonly id: string; readonly object: IShellObject; readonly name: string; readonly label: string; readonly pid: number }
+	| { readonly kind: 'object'; readonly id: string; readonly object: IShellObject; readonly name: string; readonly label: string; readonly state: IShellState }
 	| { readonly kind: 'column'; readonly id: string; readonly column: IShellColumn; readonly name: string }
 	| { readonly kind: 'variable'; readonly id: string; readonly variable: IShellState['variables'][number]; readonly name: string }
 	| { readonly kind: 'group'; readonly id: string; readonly title: string; readonly icon: ThemeIcon; readonly count: number; readonly hover: string }
 	| { readonly kind: 'macro'; readonly id: string; readonly macro: IShellState['macros'][number]; readonly name: string }
 	| { readonly kind: 'database'; readonly id: string; readonly database: IShellDatabase; readonly name: string }
-	| { readonly kind: 'extension'; readonly id: string; readonly extension: IShellExtension; readonly pid: number }
+	| { readonly kind: 'extension'; readonly id: string; readonly extension: IShellExtension; readonly state: IShellState }
+	| { readonly kind: 'none'; readonly id: string; readonly label: string; readonly icon: ThemeIcon; readonly hover: string }
 	| { readonly kind: 'message'; readonly id: string; readonly text: string };
 
 /** A name as SQL writes it: in double quotes unless it is a plain lower-case word. */
@@ -68,9 +71,21 @@ function columnsText(columns: number): string {
 	return columns === 1 ? localize('duckdbRepl.column', "1 column") : localize('duckdbRepl.columns', "{0} columns", columns);
 }
 
-/** The name of a shell: duckdb>, and the file it opened or that its database is in memory. */
+/** What tells a shell apart: the notebook it belongs to and its kernel, or the process of its terminal. */
+function shellKey(state: IShellState): string {
+	return state.notebook ? `${state.kernel}:${state.notebook}` : String(state.pid);
+}
+
+const SQL_REPL = localize('duckdbRepl.repl', "SQL REPL");
+const SQL_NOTEBOOK_KERNEL = localize('duckdbRepl.kernel', "SQL Notebook Kernel");
+
+/** The name of a shell: SQL REPL, and the file it opened or that its database is in memory; or SQL Notebook Kernel, and the notebook, with Julia when its SQL cells run there. */
 function shellLabel(state: IShellState): { label: string; description: string } {
-	return { label: 'SQL>', description: state.file ? basename(URI.file(state.file)) : localize('duckdbRepl.inMemory', "in memory") };
+	if (state.notebook) {
+		const name = basename(URI.parse(state.notebook));
+		return { label: SQL_NOTEBOOK_KERNEL, description: state.kernel === 'julia' ? localize('duckdbRepl.inJulia', "{0}, in Julia", name) : name };
+	}
+	return { label: SQL_REPL, description: state.file ? basename(URI.file(state.file)) : localize('duckdbRepl.inMemory', "in memory") };
 }
 
 interface IShellTemplate {
@@ -125,9 +140,11 @@ class ShellRenderer implements ITreeRenderer<ShellItem, void, IShellTemplate> {
 		let changed: 'new' | 'changed' | undefined;
 		switch (item.kind) {
 			case 'shell': {
-				icon = Codicon.terminal;
+				icon = item.state.notebook ? Codicon.notebook : Codicon.terminal;
 				({ label: name, description } = shellLabel(item.state));
-				hover = item.state.file || localize('duckdbRepl.inMemoryHover', "An SQL> terminal on an in-memory database");
+				hover = item.state.kernel === 'julia' ? localize('duckdbRepl.juliaNotebookHover', "The in-memory database of this notebook's Julia, which its SQL cells and sql(\"...\") in its Julia cells use")
+					: item.state.notebook ? localize('duckdbRepl.notebookHover', "The in-memory database of the SQL cells of this notebook")
+						: item.state.file || localize('duckdbRepl.inMemoryHover', "An SQL> terminal on an in-memory database");
 				break;
 			}
 			case 'object': {
@@ -184,6 +201,12 @@ class ShellRenderer implements ITreeRenderer<ShellItem, void, IShellTemplate> {
 					item.extension.loaded ? localize('duckdbRepl.loaded', "Loaded") : localize('duckdbRepl.installed', "Installed, not loaded: DuckDB loads it when a query needs it"),
 					item.extension.path,
 				].filter(line => line).join('\n');
+				break;
+			case 'none':
+				icon = item.icon;
+				name = item.label;
+				description = localize('duckdbRepl.noneRunning', "none running");
+				hover = item.hover;
 				break;
 			case 'message':
 				icon = Codicon.info;
@@ -245,17 +268,16 @@ abstract class DuckDBShellsView extends ViewPane {
 		@ITerminalService private readonly terminalService: ITerminalService,
 		@IClipboardService private readonly clipboardService: IClipboardService,
 		@IEditorService private readonly editorService: IEditorService,
+		@IDuckDBNotebookStatesService private readonly notebookStatesService: IDuckDBNotebookStatesService,
 	) {
 		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
 		this._register(this.terminalService.onDidCreateInstance(() => this.refreshScheduler.schedule(1000)));
 		this._register(this.terminalService.onDidDisposeInstance(() => this.refreshScheduler.schedule()));
+		this._register(this.notebookStatesService.onDidChange(() => this.refreshScheduler.schedule()));
 	}
 
 	/** The items the view lists, from the shells' states. */
 	protected abstract elements(states: readonly IShellState[]): IObjectTreeElement<ShellItem>[];
-
-	/** The item that says why the view lists nothing. */
-	protected abstract emptyMessage(): string;
 
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
@@ -346,8 +368,7 @@ abstract class DuckDBShellsView extends ViewPane {
 		} catch {
 			// No shell has written yet
 		}
-		const elements = this.elements(states.sort((a, b) => a.pid - b.pid));
-		this.tree.setChildren(null, elements.length ? elements : [{ element: { kind: 'message', id: 'empty', text: this.emptyMessage() } }]);
+		this.tree.setChildren(null, this.elements([...states.sort((a, b) => a.pid - b.pid), ...this.notebookStatesService.states]));
 	}
 
 	/** An item that opens into `children`: open while the user keeps it open, and, when `open`, at first. */
@@ -392,7 +413,7 @@ abstract class DuckDBShellsView extends ViewPane {
 			id: 'pollis.duckdbRepl.show',
 			label: localize('duckdbRepl.show', "Show in the SQL REPL"),
 			class: ThemeIcon.asClassName(Codicon.terminal),
-			run: () => this.runInShell(item.pid, `FROM ${item.name};`),
+			run: () => this.runInShell(item.state.pid, `FROM ${item.name};`),
 		});
 	}
 
@@ -401,12 +422,12 @@ abstract class DuckDBShellsView extends ViewPane {
 			id: 'pollis.duckdbRepl.load',
 			label: localize('duckdbRepl.load', "Load in the SQL REPL"),
 			class: ThemeIcon.asClassName(Codicon.play),
-			run: () => this.runInShell(item.pid, `LOAD ${quoted(item.extension.name)};`),
+			run: () => this.runInShell(item.state.pid, `LOAD ${quoted(item.extension.name)};`),
 		});
 	}
 
 	private inlineActions(item: ShellItem): IAction[] {
-		if (item.kind === 'object') {
+		if (item.kind === 'object' && !item.state.notebook) {
 			return [this.showAction(item)];
 		}
 		if (item.kind === 'extension' && !item.extension.loaded) {
@@ -422,11 +443,7 @@ abstract class DuckDBShellsView extends ViewPane {
 			return;
 		}
 		const actions: IAction[] = [];
-		if (item.kind === 'object') {
-			actions.push(this.showAction(item));
-		} else if (item.kind === 'extension' && !item.extension.loaded) {
-			actions.push(this.loadAction(item));
-		}
+		actions.push(...this.inlineActions(item));
 		actions.push(toAction({ id: 'pollis.duckdbRepl.copyName', label: localize('duckdbRepl.copyName', "Copy Name"), run: () => this.clipboardService.writeText(name) }));
 		if (item.kind !== 'extension') {
 			actions.push(toAction({ id: 'pollis.duckdbRepl.insert', label: localize('duckdbRepl.insertAtCursor', "Insert at Cursor"), run: () => this.insertAtCursor(name) }));
@@ -445,30 +462,36 @@ abstract class DuckDBShellsView extends ViewPane {
 	}
 }
 
-/** The DuckDB REPL: what each duckdb> terminal of this window holds. */
+/** The SQL Workspace: what each SQL> terminal and each SQL notebook of this window holds. */
 export class DuckDBReplView extends DuckDBShellsView {
 
 	static readonly ID = 'pollis.databases.duckdbRepl';
 
-	protected override emptyMessage(): string {
-		return localize('duckdbRepl.empty', "No SQL> terminal is open. Open one with SQL REPL in the + menu of the terminal; its tables, variables and macros are listed here.");
-	}
-
+	/** An entry for each SQL> terminal and each notebook, or, as in the Julia pane, one that says that none runs. */
 	protected override elements(states: readonly IShellState[]): IObjectTreeElement<ShellItem>[] {
-		// One shell's contents at the top; several, each under its own name
-		return states.length === 1
-			? this.contents(states[0])
-			: states.map(state => this.openable({ kind: 'shell', id: `shell:${state.pid}`, state }, this.contents(state), true));
+		const entries = (shells: readonly IShellState[], none: ShellItem & { kind: 'none' }): IObjectTreeElement<ShellItem>[] => shells.length
+			? shells.map(state => this.openable({ kind: 'shell', id: `shell:${shellKey(state)}`, state }, this.contents(state), true))
+			: [{ element: none }];
+		return [
+			...entries(states.filter(state => !state.notebook), {
+				kind: 'none', id: 'none:repl', label: SQL_REPL, icon: Codicon.terminal,
+				hover: localize('duckdbRepl.noRepl', "Open an SQL> terminal with SQL REPL in the + menu of the terminal to see its tables, variables and macros here."),
+			}),
+			...entries(states.filter(state => state.notebook), {
+				kind: 'none', id: 'none:kernel', label: SQL_NOTEBOOK_KERNEL, icon: Codicon.notebook,
+				hover: localize('duckdbRepl.noKernel', "Run an SQL cell of a notebook, with the kernel DuckDB SQL (Pollis) or a Julia kernel, to see its tables, variables and macros here."),
+			}),
+		];
 	}
 
 	private contents(state: IShellState): IObjectTreeElement<ShellItem>[] {
-		const prefix = `${state.pid}:`;
+		const prefix = `${shellKey(state)}:`;
 		const objectElement = (object: IShellObject, database?: string): IObjectTreeElement<ShellItem> => {
 			// As a query names it: temp.x for a TEMP table, the database first for one attached, the schema unless main
 			const label = [object.temporary ? 'temp' : undefined, object.schema !== 'main' ? object.schema : undefined, object.name].filter((part): part is string => !!part);
 			const parts = database ? [database, ...label] : label;
 			const item: ShellItem = {
-				kind: 'object', id: `${prefix}${parts.join('.')}`, object, pid: state.pid,
+				kind: 'object', id: `${prefix}${parts.join('.')}`, object, state,
 				name: parts.map(quoted).join('.'),
 				label: label.join('.'),
 			};
@@ -497,7 +520,7 @@ export class DuckDBReplView extends DuckDBShellsView {
 			));
 		}
 		if (!elements.length) {
-			elements.push({ element: { kind: 'message', id: `${prefix}none`, text: localize('duckdbRepl.nothing', "Nothing yet: the tables, views, variables and macros made in SQL> are listed here.") } });
+			elements.push({ element: { kind: 'message', id: `${prefix}none`, text: localize('duckdbRepl.nothing', "Nothing yet: the tables, views, variables and macros made here are listed. The result of a query, and the tables its WITH names, are not kept: CREATE TABLE name AS before the query keeps its result.") } });
 		}
 		return elements;
 	}
@@ -508,16 +531,16 @@ export class DuckDBExtensionsView extends DuckDBShellsView {
 
 	static readonly ID = 'pollis.databases.duckdbExtensions';
 
-	protected override emptyMessage(): string {
-		return localize('duckdbExtensions.empty', "No SQL> terminal is open. Open one with SQL REPL in the + menu of the terminal; the extensions it has loaded and installed are listed here.");
-	}
-
 	protected override elements(states: readonly IShellState[]): IObjectTreeElement<ShellItem>[] {
+		const terminals = states.filter(state => !state.notebook);
+		if (!terminals.length) {
+			return [{ element: { kind: 'message', id: 'empty', text: localize('duckdbExtensions.empty', "No SQL> terminal is open. Open one with SQL REPL in the + menu of the terminal; the extensions it has loaded and installed are listed here.") } }];
+		}
 		const extensions = (state: IShellState) => state.extensions.map((extension): IObjectTreeElement<ShellItem> => ({
-			element: { kind: 'extension', id: `${state.pid}:extension:${extension.name}`, extension, pid: state.pid },
+			element: { kind: 'extension', id: `${shellKey(state)}:extension:${extension.name}`, extension, state },
 		}));
-		return states.length === 1
-			? extensions(states[0])
-			: states.map(state => this.openable({ kind: 'shell', id: `shell:${state.pid}`, state }, extensions(state), true));
+		return terminals.length === 1
+			? extensions(terminals[0])
+			: terminals.map(state => this.openable({ kind: 'shell', id: `shell:${shellKey(state)}`, state }, extensions(state), true));
 	}
 }

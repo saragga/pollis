@@ -3,16 +3,19 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IShellState } from './duckdbShellState.js';
+
 /** The channel of the DuckDB process of the DuckDB SQL (Pollis) notebook kernel. */
 export const DUCKDB_NOTEBOOK_CHANNEL = 'duckdbNotebook';
 
 /** The rows shown of a result in a notebook, as in the duckdb> terminal: the first and the last half, when there are more. */
 export const DUCKDB_NOTEBOOK_SHOWN_ROWS = 40;
 
-/** The result of one statement of a cell: its rows, or the number of rows it changed; statements such as CREATE have none. */
+/** The result of one statement of a cell: its rows, the number of rows it changed, or, for a statement such as CREATE, only that it is done. */
 export type DuckDBNotebookResult =
 	| { readonly kind: 'rows'; readonly names: string[]; readonly types: string[]; readonly first: string[][]; readonly last: string[][]; readonly count: number; readonly ms: number }
-	| { readonly kind: 'changed'; readonly rows: number; readonly ms: number };
+	| { readonly kind: 'changed'; readonly rows: number; readonly ms: number }
+	| { readonly kind: 'done'; readonly ms: number };
 
 /** How the statements of a cell went: the results of those that ran, and the error that stopped them. */
 export interface IDuckDBNotebookRun {
@@ -20,6 +23,8 @@ export interface IDuckDBNotebookRun {
 	readonly error?: string;
 	/** What went wrong while the notebook's connection was opened: a database of Pollis not attached, fts not loaded. */
 	readonly problems?: string[];
+	/** What the notebook's database holds after the cell, what the cell made or changed marked. */
+	readonly state?: IShellState;
 }
 
 /**
