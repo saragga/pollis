@@ -74,8 +74,9 @@ export const REPORTS_AGENT_COMMAND_SETTING = 'pollis.reports.agentCommand';
 
 const SCRIPT = 'vs/workbench/contrib/compose/browser/media/reports/reports.jl';
 // The oldest PollisTeX with every style and citation style that the pages offer (STYLES, CITATION_STYLES), its
-// documents' and its slides': an older one in the environment is upgraded before a report or slides are written
-const POLLISTEX_MINIMUM = '"PollisTeX" => "0.4.9"';
+// documents' and its slides', and with the chapters of LaTeX Tools' templates (kind=report, book and thesis): an older
+// one in the environment is upgraded before a report or slides are written, or a .tex file compiled
+const POLLISTEX_MINIMUM = '"PollisTeX" => "0.4.10"';
 // The folder of pollis.bib, every reference in Pollis, which Tectonic searches for \bibliography{pollis}
 const LIBRARY = 'vs/workbench/contrib/model/browser/media/references';
 const WORKFLOWS = 'vs/workbench/contrib/compose/browser/media/workflows';
