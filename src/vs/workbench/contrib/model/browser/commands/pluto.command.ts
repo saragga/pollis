@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
+import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
@@ -18,6 +19,9 @@ import { sendToJuliaRepl } from '../handlers/model.handler.js';
 /** Base URL + secret of the Pluto server we started this session (lets repeat clicks reuse it). */
 let plutoBase: string | undefined;
 let plutoSecret: string | undefined;
+
+/** The context key of the Julia extension that says whether the Julia REPL runs. */
+const HAS_REPL_KEY = 'julia.hasREPL';
 
 /** The open notebooks of the Pluto server, a line each: id, a tab, the notebook's path. */
 const NOTEBOOKS_FILE = 'notebooks.tsv';
@@ -122,6 +126,8 @@ _session.options.server.launch_browser = false
 _session.options.server.auto_reload_from_file = true
 # Pollis.jl of this REPL, which the notebooks' processes, started from this one, load as Pollis
 isdefined(Main, :Pollis) && (ENV["POLLIS_JL"] = joinpath(Main.Pollis.EXTENSION_DIR, "scripts", "terminalserver", "Pollis.jl"))
+# The Julia Workspace lists the variables of the open notebooks
+isdefined(Main, :VSCodeServer) && isdefined(Main.VSCodeServer, :follow_pluto) && Main.VSCodeServer.follow_pluto(_session)
 open(raw"${portFile}", "w") do io
 	print(io, _port)
 end
@@ -190,6 +196,7 @@ async function ensurePlutoServer(
 	commandService: ICommandService,
 	notificationService: INotificationService,
 	progressService: IProgressService,
+	contextKeyService: IContextKeyService,
 ): Promise<{ base: string; secret: string | undefined } | undefined> {
 	if (plutoBase) { return { base: plutoBase, secret: plutoSecret }; }
 
@@ -222,6 +229,15 @@ async function ensurePlutoServer(
 
 	plutoBase = `http://localhost:${port}`;
 	plutoSecret = secret;
+	// The server runs in the Julia REPL and ends with it: the next notebook starts another
+	const replKeys = new Set([HAS_REPL_KEY]);
+	const replListener = contextKeyService.onDidChangeContext(e => {
+		if (e.affectsSome(replKeys) && !contextKeyService.getContextKeyValue<boolean>(HAS_REPL_KEY)) {
+			plutoBase = undefined;
+			plutoSecret = undefined;
+			replListener.dispose();
+		}
+	});
 	return { base: plutoBase, secret: plutoSecret };
 }
 
@@ -248,6 +264,7 @@ export function registerPlutoCommands(): void {
 		const notificationService = accessor.get(INotificationService);
 		const environmentService = accessor.get(IEnvironmentService);
 		const progressService = accessor.get(IProgressService);
+		const contextKeyService = accessor.get(IContextKeyService);
 
 		const nbUri = URI.joinPath(environmentService.cacheHome, 'pollis-pluto', `pollis-pluto-${Date.now()}.jl`);
 		try {
@@ -257,7 +274,7 @@ export function registerPlutoCommands(): void {
 			return;
 		}
 
-		const server = await ensurePlutoServer(fileService, environmentService, commandService, notificationService, progressService);
+		const server = await ensurePlutoServer(fileService, environmentService, commandService, notificationService, progressService, contextKeyService);
 		if (!server) { return; }
 		// The notebook is Pollis's own, written from the user's click: run, not opened in Pluto's Safe preview
 		await openInPlutoBrowser(commandService, server.base, server.secret, `/open?path=${encodeURIComponent(nbUri.fsPath)}&execution_allowed=true`);
@@ -269,8 +286,9 @@ export function registerPlutoCommands(): void {
 		const notificationService = accessor.get(INotificationService);
 		const environmentService = accessor.get(IEnvironmentService);
 		const progressService = accessor.get(IProgressService);
+		const contextKeyService = accessor.get(IContextKeyService);
 
-		const server = await ensurePlutoServer(fileService, environmentService, commandService, notificationService, progressService);
+		const server = await ensurePlutoServer(fileService, environmentService, commandService, notificationService, progressService, contextKeyService);
 		if (!server) { return; }
 		await openInPlutoBrowser(commandService, server.base, server.secret, '/new');
 	});

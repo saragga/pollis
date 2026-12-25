@@ -413,6 +413,9 @@ function is_table_like(x)
     return false
 end
 
+# POLLIS: what VSCodeServer puts in Main, which the Workspace leaves out
+is_own(x) = x === vscodedisplay || x === VSCodeServer
+
 function can_display(x)
     for mime in DISPLAYABLE_MIMES
         if showable(mime, x)

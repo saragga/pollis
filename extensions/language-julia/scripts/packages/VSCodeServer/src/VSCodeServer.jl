@@ -97,6 +97,7 @@ include("repl.jl")
 include("./tables/tableviewer.jl")
 include("display.jl")
 include("live.jl")
+include("pluto.jl")
 include("profiler.jl")
 include("debugger.jl")
 include("notebookdisplay.jl")
@@ -182,6 +183,11 @@ function serve(conn_pipename, debug_pipename; is_dev=false, error_handler=nothin
         msg_dispatcher[repl_getinfo_request_type] = repl_getinfo_request
         msg_dispatcher[repl_getvalue_request_type] = repl_getvalue_request
         msg_dispatcher[repl_getpackages_request_type] = repl_getpackages_request
+        msg_dispatcher[pollis_plutonotebooks_request_type] = pollis_plutonotebooks_request
+        msg_dispatcher[pollis_plutovariables_request_type] = pollis_plutovariables_request
+        msg_dispatcher[pollis_plutolazy_request_type] = pollis_plutolazy_request
+        msg_dispatcher[pollis_plutoinfo_request_type] = pollis_plutoinfo_request
+        msg_dispatcher[pollis_plutovalue_request_type] = pollis_plutovalue_request
         msg_dispatcher[repl_showingrid_notification_type] = repl_showingrid_notification
         msg_dispatcher[repl_loadedModules_request_type] = repl_loadedModules_request
         msg_dispatcher[repl_isModuleLoaded_request_type] = repl_isModuleLoaded_request
@@ -208,7 +214,9 @@ function serve(conn_pipename, debug_pipename; is_dev=false, error_handler=nothin
             msg = JSONRPC.get_next_message(conn_endpoint[])
             @debug "message: $(msg.method)" time=round(Int, time()*10)
 
-            if msg.method == repl_runcode_request_type.method || msg.method == pollis_runlive_request_type.method
+            # POLLIS: a question to a Pluto notebook waits for the notebook's process, which may be computing
+            if msg.method == repl_runcode_request_type.method || msg.method == pollis_runlive_request_type.method ||
+               startswith(msg.method, PLUTO_METHODS)
                 @async try
                     dispatch_msg(conn_endpoint, msg_dispatcher, msg, is_dev)
                 catch err

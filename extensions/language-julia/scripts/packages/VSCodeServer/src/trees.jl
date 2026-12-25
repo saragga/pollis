@@ -379,8 +379,8 @@ const FINGERPRINTS = Ref{Union{Nothing,Dict{String,Any}}}(nothing)
 # POLLIS: the Workspace lists the functions of the top level of the REPL in a Functions group, each opening into its
 # methods, the types in a Types group, each opening into its fields or subtypes, and then the variables that hold
 # values, which open into their parts; not the modules, which the Packages section of the Julia pane lists
-function getvariables(show_modules)
-    M = Main
+# POLLIS: of the module `M`, which is the module of its cells in the process of a Pluto notebook
+function getvariables(show_modules, M::Module = Main)
     variables = ReplWorkspaceItem[]
     functions = Pair{String,Function}[]
     types = Pair{String,Type}[]
@@ -394,11 +394,10 @@ function getvariables(show_modules)
 
         x = getfield(M, n)
 
-        if x === vscodedisplay ||
-           x === VSCodeServer ||
-           x === Main ||
-           x === Main.include ||
-           x === Main.eval
+        if is_own(x) ||
+           x === M ||
+           x === getfield_safe(M, :include) ||
+           x === getfield_safe(M, :eval)
            continue
         end
 
@@ -457,10 +456,10 @@ function repl_getinfo_request(conn, params::NamedTuple{(:name,),Tuple{String}}, 
     return Base.invokelatest(getinfo, params.name)
 end
 
-function getinfo(name::String)
+function getinfo(name::String, M::Module = Main)
     s = Symbol(name)
-    isdefined(Main, s) || return ReplVariableInfo("", "")
-    x = getfield(Main, s)
+    isdefined(M, s) || return ReplVariableInfo("", "")
+    x = getfield(M, s)
     size = try
         Base.format_bytes(Base.summarysize(x))
     catch
@@ -477,10 +476,10 @@ function repl_getvalue_request(conn, params::NamedTuple{(:name,),Tuple{String}},
     return Base.invokelatest(getvalue, params.name)
 end
 
-function getvalue(name::String)
+function getvalue(name::String, M::Module = Main)
     s = Symbol(name)
-    isdefined(Main, s) || return ReplVariableValue("", "")
-    x = getfield(Main, s)
+    isdefined(M, s) || return ReplVariableValue("", "")
+    x = getfield(M, s)
     bytes = try
         Base.summarysize(x)
     catch
