@@ -1516,11 +1516,66 @@ function log_cell(query::AbstractString, begun, seconds::Real, rows, failure, fi
     return nothing
 end
 
+"""The tables and views of the connection of `sql` in its own database and its temporary one, as (database, schema, name, kind)."""
+function own_objects()
+    own = "database_name IN (current_database(), 'temp')"
+    columns = sql("SELECT database_name, schema_name, table_name AS name, 'table' AS kind FROM duckdb_tables() WHERE $own " *
+                  "UNION ALL SELECT database_name, schema_name, view_name, 'view' FROM duckdb_views() WHERE $own AND NOT internal"; con = sql_connection()).columns
+    return [(columns.database_name[i], columns.schema_name[i], columns.name[i], columns.kind[i]) for i in 1:nrows(columns)]
+end
+
+"""
+The rows of a table an SQL cell made, shown under the line that says it was made, the count alone under them: its
+first rows, its last when there are more than `SHOWN_ROWS`, and their number. Drawn when shown, in the latest world, as
+the text of a value, a DECIMAL's say, may need a package loaded while the cell ran.
+"""
+struct MadeRows
+    head::NamedTuple
+    tail::Union{NamedTuple,Nothing}
+    count::Int
+end
+
+function Base.show(io::IO, ::MIME"text/plain", made::MadeRows)
+    g = grid(made.head, made.tail, made.count)
+    return draw(io, g, string("(", g.note, ")"))
+end
+Base.show(io::IO, ::MIME"text/html", made::MadeRows) = html(io, grid(made.head, made.tail, made.count))
+
+"""
+Show what a statement of an SQL cell made, `made` from `own_objects`, as a DuckDB SQL (Pollis) cell does: a line for
+each table and view, the statement's `seconds` on the last, and under each table its rows, the first and the last
+when there are many. Return the rows of the last table, for the History.
+"""
+function show_made(made, seconds::Real)
+    con = sql_connection()
+    quoted(identifier) = "\"" * replace(identifier, "\"" => "\"\"") * "\""
+    rows = nothing
+    for (i, (database, schema, name, kind)) in enumerate(made)
+        shown = join(filter(!isnothing, [database == "temp" ? "temp" : nothing, schema == "main" ? nothing : schema, name]), ".")
+        from = join(quoted.([database == "temp" ? ["temp"] : String[]; schema; name]), ".")
+        time = i == length(made) ? string(" · ", seconds_text(seconds)) : ""
+        if kind == "view"
+            n = length(keys(sql("SELECT * FROM $from LIMIT 0"; con).columns))
+            println("View ", shown, " created: ", n == 1 ? "1 column" : "$n columns", time)
+            continue
+        end
+        count = Int(Base.first(sql("SELECT count(*) AS n FROM $from"; con).columns.n))
+        head = sql("SELECT * FROM $from LIMIT $(count <= SHOWN_ROWS ? SHOWN_ROWS : SHOWN_ROWS ÷ 2)"; con).columns
+        tail = count <= SHOWN_ROWS ? nothing : sql("SELECT * FROM $from OFFSET $(count - SHOWN_ROWS ÷ 2)"; con).columns
+        n = length(keys(head))
+        println("Table ", shown, " created: ", rows_text(count), ", ", n == 1 ? "1 column" : "$n columns", time)
+        Base.invokelatest(display, MadeRows(head, tail, count))
+        rows = count
+    end
+    return rows
+end
+
 """
     cell(code; file = "")
 
 Run `code`, an SQL cell of a Julia notebook, on the connection of `sql`: each statement in turn, its table shown under
-the cell. A statement that starts with `name :=`, such as `feeds := SELECT * FROM PollisRSS.feeds`, makes the
+the cell, or, for a statement that makes tables or views, a line for each and under each table its rows. A statement
+that starts with `name :=`, such as `feeds := SELECT * FROM PollisRSS.feeds`, makes the
 table `feeds`, as `sql("feeds", query)` does, and binds the Julia variable `feeds` to it, a `Table`. While the
 window's Julia REPL runs, its Shared Session is attached as `SharedSession`: `SELECT * FROM SharedSession.stock_returns`
 reads a table made in the REPL, and `CREATE TABLE SharedSession.results AS ...` makes one there. The cell's
@@ -1536,7 +1591,14 @@ function cell(code::AbstractString; file::AbstractString = "")
             m = match(ASSIGNMENT, statement)
             if m === nothing
                 push!(logged, strip(statement))
+                before = own_objects()
                 result = sql(statement)
+                # A table or view made: said so, with the table's rows, in place of DuckDB's count of the rows put in it
+                made = filter(!in(before), own_objects())
+                if !isempty(made)
+                    rows = something(show_made(made, result.seconds), rows)
+                    continue
+                end
                 isempty(result.columns) && continue
                 rows = nrows(result.columns)
                 Base.invokelatest(display, result)
