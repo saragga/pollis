@@ -7,6 +7,7 @@
 	"view.references": "References",
 	"view.symbols": "Symbols",
 	"command.newDocument": "New LaTeX Document...",
+	"command.referenceStyles": "Reference Styles...",
 	"command.newArticle": "New LaTeX Article...",
 	"command.newReport": "New LaTeX Report...",
 	"command.newBook": "New LaTeX Book...",

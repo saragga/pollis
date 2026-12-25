@@ -28,6 +28,7 @@ import { UTF8 } from '../../textfile/common/encoding.js';
 import { bufferToReadable, bufferToStream, VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../../base/common/buffer.js';
 import { ILanguageDetectionService } from '../../languageDetection/common/languageDetectionWorkerService.js';
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
+import { LATEX_LANGUAGE_ID, LATEX_TITLE_LINES, latexTitle } from './latexTitle.js';
 
 export interface IUntitledTextEditorModel extends ITextEditorModel, ILanguageSupport, IEncodingSupport, IWorkingCopy {
 
@@ -122,7 +123,7 @@ export class UntitledTextEditorModel extends BaseTextEditorModel implements IUnt
 	private cachedModelFirstLineWords: string | undefined = undefined;
 	get name(): string {
 
-		// Take name from first line if present and only if
+		// Take name from first line (of a LaTeX document, from its title) if present and only if
 		// we have no associated file path. In that case we
 		// prefer the file name as title.
 		if (this.configuredLabelFormat === 'content' && !this.hasAssociatedFilePath && this.cachedModelFirstLineWords) {
@@ -368,7 +369,7 @@ export class UntitledTextEditorModel extends BaseTextEditorModel implements IUnt
 
 			// Name
 			if (hasBackup || this.initialValue) {
-				this.updateNameFromFirstLine(textEditorModel);
+				this.updateNameFromContent(textEditorModel);
 			}
 
 			// Untitled associated to file path are dirty right away as well as untitled with content
@@ -390,7 +391,10 @@ export class UntitledTextEditorModel extends BaseTextEditorModel implements IUnt
 
 	protected override installModelListeners(model: ITextModel): void {
 		this._register(model.onDidChangeContent(e => this.onModelContentChanged(model, e)));
-		this._register(model.onDidChangeLanguage(() => this.onConfigurationChange(undefined, true))); // language change can have impact on config
+		this._register(model.onDidChangeLanguage(() => {
+			this.onConfigurationChange(undefined, true); // language change can have impact on config
+			this.updateNameFromContent(model); // a LaTeX document is named after its title
+		}));
 
 		super.installModelListeners(model);
 	}
@@ -410,9 +414,14 @@ export class UntitledTextEditorModel extends BaseTextEditorModel implements IUnt
 			}
 		}
 
-		// Check for name change if first line changed in the range of 0-FIRST_LINE_NAME_CANDIDATE_MAX_LENGTH columns
-		if (e.changes.some(change => (change.range.startLineNumber === 1 || change.range.endLineNumber === 1) && change.range.startColumn <= UntitledTextEditorModel.FIRST_LINE_NAME_CANDIDATE_MAX_LENGTH)) {
-			this.updateNameFromFirstLine(textEditorModel);
+		// Check for name change if first line changed in the range of 0-FIRST_LINE_NAME_CANDIDATE_MAX_LENGTH columns,
+		// or, in a LaTeX document, one of the lines that can have its title
+		if (textEditorModel.getLanguageId() === LATEX_LANGUAGE_ID) {
+			if (e.changes.some(change => change.range.startLineNumber <= LATEX_TITLE_LINES)) {
+				this.updateNameFromContent(textEditorModel);
+			}
+		} else if (e.changes.some(change => (change.range.startLineNumber === 1 || change.range.endLineNumber === 1) && change.range.startColumn <= UntitledTextEditorModel.FIRST_LINE_NAME_CANDIDATE_MAX_LENGTH)) {
+			this.updateNameFromContent(textEditorModel);
 		}
 
 		// Emit as general content change event
@@ -422,10 +431,22 @@ export class UntitledTextEditorModel extends BaseTextEditorModel implements IUnt
 		this.autoDetectLanguage();
 	}
 
-	private updateNameFromFirstLine(textEditorModel: ITextModel): void {
+	private updateNameFromContent(textEditorModel: ITextModel): void {
 		if (this.hasAssociatedFilePath) {
 			return; // not in case of an associated file path
 		}
+
+		const candidate = textEditorModel.getLanguageId() === LATEX_LANGUAGE_ID
+			? latexTitle(textEditorModel.getValueInRange(textEditorModel.validateRange({ startLineNumber: 1, startColumn: 1, endLineNumber: LATEX_TITLE_LINES + 1, endColumn: 1 })))
+			: this.getFirstLineWords(textEditorModel);
+
+		if (candidate !== this.cachedModelFirstLineWords) {
+			this.cachedModelFirstLineWords = candidate;
+			this._onDidChangeName.fire();
+		}
+	}
+
+	private getFirstLineWords(textEditorModel: ITextModel): string | undefined {
 
 		// Determine the first words of the model following these rules:
 		// - cannot be only whitespace (so we trim())
@@ -453,10 +474,7 @@ export class UntitledTextEditorModel extends BaseTextEditorModel implements IUnt
 			modelFirstWordsCandidate = firstLineText;
 		}
 
-		if (modelFirstWordsCandidate !== this.cachedModelFirstLineWords) {
-			this.cachedModelFirstLineWords = modelFirstWordsCandidate;
-			this._onDidChangeName.fire();
-		}
+		return modelFirstWordsCandidate;
 	}
 
 	//#endregion

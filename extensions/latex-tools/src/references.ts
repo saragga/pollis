@@ -15,6 +15,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { mutedRow } from './mutedRow';
 import { documentFiles, ReadText, withoutComment } from './structure';
+import { isUnsaved, openFile, uriOf } from './target';
 
 /** A work of the library, as Pollis' command pollis.references.library gives it. */
 interface ILibraryWork {
@@ -368,7 +369,7 @@ export class References implements vscode.TreeDataProvider<ReferenceNode>, vscod
 			byFile.set(citation.file, [...byFile.get(citation.file) ?? [], diagnostic]);
 		}
 		for (const [file, list] of byFile) {
-			this.diagnostics.set(vscode.Uri.file(file), list);
+			this.diagnostics.set(uriOf(file), list);
 		}
 	}
 
@@ -525,7 +526,7 @@ export class References implements vscode.TreeDataProvider<ReferenceNode>, vscod
 			citation,
 		})), { title: vscode.l10n.t("The Citations of {0}", key ?? ''), matchOnDetail: true }))?.citation;
 		if (chosen) {
-			const document = await vscode.workspace.openTextDocument(vscode.Uri.file(chosen.file));
+			const document = await openFile(chosen.file);
 			const editor = await vscode.window.showTextDocument(document);
 			const range = new vscode.Range(chosen.line, chosen.start, chosen.line, chosen.end);
 			editor.selection = new vscode.Selection(range.start, range.end);
@@ -545,7 +546,7 @@ export class References implements vscode.TreeDataProvider<ReferenceNode>, vscod
 		if (answer !== remove) {
 			return;
 		}
-		const document = await vscode.workspace.openTextDocument(vscode.Uri.file(entry.file));
+		const document = await openFile(entry.file);
 		const text = document.getText();
 		// The entry and the empty line after it
 		let end = entry.end;
@@ -618,11 +619,14 @@ export class References implements vscode.TreeDataProvider<ReferenceNode>, vscod
 			return false;
 		}
 		const named = state.bibliographies.find(bib => !bib.library);
+		if (isUnsaved(state.root) && !named?.exists) {
+			return this.saveThenAdd(state.root, key);
+		}
 		const file = named?.file ?? path.join(path.dirname(state.root), `${path.basename(state.root, path.extname(state.root))}.bib`);
 		if (!fs.existsSync(file)) {
 			await fs.promises.writeFile(file, '', 'utf8');
 		}
-		const document = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+		const document = await openFile(file);
 		const text = document.getText();
 		const separator = !text.length ? '' : text.endsWith('\n\n') ? '' : text.endsWith('\n') ? '\n' : '\n\n';
 		const edit = new vscode.WorkspaceEdit();
@@ -643,9 +647,20 @@ export class References implements vscode.TreeDataProvider<ReferenceNode>, vscod
 		return true;
 	}
 
+	/** Adds a work to a document not saved yet, whose .bib goes beside it: once the user saves it. */
+	private async saveThenAdd(root: string, key: string): Promise<boolean> {
+		const save = vscode.l10n.t("Save...");
+		const answer = await vscode.window.showInformationMessage(vscode.l10n.t("Save the document to add {0}: its entry goes in a .bib file beside it.", key), save);
+		if (answer !== save || !await vscode.workspace.save(uriOf(root))) {
+			return false;
+		}
+		this.refresh();
+		return this.state && !isUnsaved(this.state.root) ? this.addWork(key) : false;
+	}
+
 	/** Puts \bibliography{name} before \end{document} in the root file. */
 	private async addBibliography(root: string, name: string): Promise<void> {
-		const document = await vscode.workspace.openTextDocument(vscode.Uri.file(root));
+		const document = await openFile(root);
 		const index = document.getText().lastIndexOf('\\end{document}');
 		if (index < 0) {
 			return;

@@ -11,7 +11,8 @@
 
 import * as vscode from 'vscode';
 import { COVERAGE_FONTS, ICoverageFont } from './fontCoverage';
-import { addToPreamble, readPreamble, rootTextOf } from './insert';
+import { addToPreamble, readPreamble } from './insert';
+import { BARE_DOCUMENT, bareTarget, ILatexTarget, openTarget, readText } from './target';
 
 /** The kind of a font of the table, by which the fonts like the document's text are listed first. */
 type FontKind = 'serif' | 'sans' | 'phonetic' | 'medieval' | 'math' | 'emoji';
@@ -150,35 +151,81 @@ export function myCharacters(rootText: string | undefined): IMyCharacter[] {
 	return characters;
 }
 
+/** Asks for the character: the box, left open so that the keyboard stays with what is asked next, and the code point; undefined when it is closed. */
+function askCharacter(): Promise<{ box: vscode.InputBox; code: number } | undefined> {
+	const box = vscode.window.createInputBox();
+	box.title = vscode.l10n.t("Character Foundry");
+	box.prompt = vscode.l10n.t("The character the document's font lacks, or its Unicode code point, such as U+A751");
+	box.placeholder = 'U+A751';
+	box.ignoreFocusOut = true;
+	return new Promise(resolve => {
+		box.onDidChangeValue(value => {
+			box.validationMessage = !value.trim() || codePointOf(value) !== undefined ? undefined
+				: vscode.l10n.t("One character, or a code point such as U+A751, A751 or 0xA751");
+		});
+		box.onDidAccept(() => {
+			const code = codePointOf(box.value);
+			if (code !== undefined) {
+				resolve({ box, code });
+			}
+		});
+		box.onDidHide(() => {
+			resolve(undefined);
+			box.dispose();
+		});
+		box.show();
+	});
+}
+
+/** Asks for one of `fonts`, the first the one proposed; undefined when the list is closed. */
+function askFont<T extends ICoverageFont>(fonts: readonly T[], character: string, name: string): Promise<T | undefined> {
+	const list = vscode.window.createQuickPick<vscode.QuickPickItem & { font: T }>();
+	list.title = vscode.l10n.t("Character Foundry: the Font of {0} {1}", name, character);
+	list.placeholder = vscode.l10n.t("{0} fonts of Tectonic draw {1}: choose the one it is set in", fonts.length, name);
+	list.matchOnDescription = true;
+	list.ignoreFocusOut = true;
+	list.items = fonts.map(font => ({ label: font.family, description: font.file, detail: fontDetail(font), font }));
+	return new Promise(resolve => {
+		list.onDidAccept(() => {
+			resolve(list.activeItems[0]?.font);
+			list.hide();
+		});
+		list.onDidHide(() => {
+			resolve(undefined);
+			list.dispose();
+		});
+		list.show();
+	});
+}
+
 /**
  * The Character Foundry: asks for a character, the font to set it in among those that draw it, and adds them to the
- * preamble of `root`, the root file of the document of `editor`; then puts the character at the cursor.
+ * preamble of the LaTeX document in use; then puts the character at its cursor. With no document open, or an empty one,
+ * they go in a new document, made once the font is chosen.
  */
-export async function characterFoundry(editor: vscode.TextEditor, root: string): Promise<boolean> {
-	const input = await vscode.window.showInputBox({
-		title: vscode.l10n.t("Character Foundry"),
-		prompt: vscode.l10n.t("The character the document's font lacks, or its Unicode code point, such as U+A751"),
-		placeHolder: 'U+A751',
-		ignoreFocusOut: true,
-		validateInput: value => !value.trim() || codePointOf(value) !== undefined ? undefined
-			: vscode.l10n.t("One character, or a code point such as U+A751, A751 or 0xA751"),
-	});
-	const code = input === undefined ? undefined : codePointOf(input);
-	if (code === undefined) {
+export async function characterFoundry(): Promise<boolean> {
+	const target = await openTarget();
+	const bare = !target || !target.editor.document.getText().trim();
+	const place = async (): Promise<ILatexTarget> => bare ? bareTarget(target?.editor) : target;
+	const asked = await askCharacter();
+	if (!asked) {
 		return false;
 	}
+	const { box, code } = asked;
 	const character = String.fromCodePoint(code);
 	const name = codePointName(code);
-	const rootText = rootTextOf(editor, root);
+	const rootText = bare ? BARE_DOCUMENT : readText(target.root);
 	const preamble = rootText === undefined ? undefined : readPreamble(rootText);
 	if (preamble && myCharacters(rootText).some(c => c.code === code)) {
+		box.hide();
 		void vscode.window.showInformationMessage(vscode.l10n.t("The document already sets {0} in a font of its own: type it as it is.", name));
-		await editor.insertSnippet(new vscode.SnippetString().appendText(character));
+		await (await place()).editor.insertSnippet(new vscode.SnippetString().appendText(character));
 		return false;
 	}
 
 	const candidates = fonts().filter(font => draws(font, code));
 	if (!candidates.length) {
+		box.hide();
 		void vscode.window.showInformationMessage(vscode.l10n.t("None of the {0} fonts of Tectonic that the Character Foundry knows draws {1}.", COVERAGE_FONTS.length, name));
 		return false;
 	}
@@ -190,24 +237,20 @@ export async function characterFoundry(editor: vscode.TextEditor, root: string):
 	const ownMainFont = !!preamble && /\\setmainfont/.test(preamble.text);
 	const textFont = (style && TEXT_FONTS[style]) || DEFAULT_TEXT_FONT;
 	if (!ownMainFont && candidates.some(font => font.file === textFont)) {
+		box.hide();
 		void vscode.window.showInformationMessage(vscode.l10n.t("The font of the document's text draws {0}: type it as it is.", name));
-		await editor.insertSnippet(new vscode.SnippetString().appendText(character));
+		await (await place()).editor.insertSnippet(new vscode.SnippetString().appendText(character));
 		return false;
 	}
 	const kind = KINDS[textFont];
 	const rank = (font: IReadFont) => font.file === textFont ? 0 : KINDS[font.file] === kind ? 1 : 2;
 	const ordered = [...candidates].sort((a, b) => rank(a) - rank(b));
-	const picked = await vscode.window.showQuickPick(ordered.map(font => ({ label: font.family, description: font.file, detail: fontDetail(font), font })), {
-		title: vscode.l10n.t("Character Foundry: the Font of {0} {1}", name, character),
-		placeHolder: vscode.l10n.t("{0} fonts of Tectonic draw {1}: choose the one it is set in", candidates.length, name),
-		matchOnDescription: true,
-		ignoreFocusOut: true,
-	});
+	const picked = await askFont(ordered, character, name);
 	if (!picked) {
 		return false;
 	}
 
-	const command = familyCommand(picked.font);
+	const command = familyCommand(picked);
 	const lines: string[] = [];
 	if (!preamble?.loaded.has('newunicodechar')) {
 		lines.push('\\usepackage{newunicodechar}');
@@ -216,9 +259,10 @@ export async function characterFoundry(editor: vscode.TextEditor, root: string):
 		lines.push('\\usepackage{fontspec}');
 	}
 	if (!preamble || !new RegExp(`\\\\newfontfamily\\s*\\${command}(?![A-Za-z])`).test(preamble.text)) {
-		lines.push(`\\newfontfamily${command}{${picked.font.file}}`);
+		lines.push(`\\newfontfamily${command}{${picked.file}}`);
 	}
 	lines.push(`\\newunicodechar{${character}}{{${command}\\symbol{"${code.toString(16).toUpperCase()}}}}`);
+	const { editor, root } = await place();
 	await addToPreamble(editor, root, preamble, lines);
 	await editor.insertSnippet(new vscode.SnippetString().appendText(character), editor.selections, { undoStopBefore: false, undoStopAfter: true });
 	return true;

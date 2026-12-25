@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // LaTeX Tools of Pollis: the LaTeX view of the secondary side bar, with Commands (Templates, a new document from one
-// of PollisTeX; Build LaTeX Project, which compiles with PollisTeX, Tectonic, as Pollis' Compile LaTeX does; View LaTeX
+// of PollisTeX, chosen by its picture; Build LaTeX Project, which compiles with PollisTeX, Tectonic, as Pollis' Compile LaTeX does; View LaTeX
 // PDF, in Pollis' PDF Viewer; and SyncTeX from Cursor, which shows in the PDF the place of the line of the cursor),
 // Structure (the parts, chapters, sections, figures and tables of the document open, a click going to its line) and
 // Symbols (Character Foundry, mathematics, historical and modern scripts, accents and phonetic symbols, music); the same structure in
@@ -14,13 +14,14 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { characterFoundry } from './characterFoundry';
-import { newDocument, newDocumentChoices } from './newDocument';
 import { mutedRow } from './mutedRow';
 import { References } from './references';
 import { DOCUMENT_KINDS } from './templates';
+import { TemplatesPage } from './templatesPage';
 import { documentStructure, IStructureEntry, rootFile, StructureKind } from './structure';
-import { focusedLatexEditor, SYMBOLS_VIEW_ID, SymbolsViewProvider } from './symbolsView';
+import { SYMBOLS_VIEW_ID, SymbolsViewProvider } from './symbolsView';
 import { IPdfPlace, lineAndColumn, synctexFileOf, toPdf, toSource } from './synctex';
+import { isUnsaved, openFile, readText, rootOf, uriOf } from './target';
 
 /** Pollis' Compile LaTeX (compose/browser/reports.ts), which saves a .tex file and compiles it with PollisTeX. */
 const COMPILE_LATEX_COMMAND = 'pollis.reports.compileLatex';
@@ -41,28 +42,21 @@ const SYMBOL_KINDS: Readonly<Record<StructureKind, vscode.SymbolKind>> = {
 	figure: vscode.SymbolKind.Object, table: vscode.SymbolKind.Array,
 };
 
-/** A file's text: from its open editor when it is open, so that the structure follows unsaved edits; else from the disk. */
-function readText(file: string): string | undefined {
-	const open = vscode.workspace.textDocuments.find(d => d.uri.scheme === 'file' && d.uri.fsPath === file);
-	if (open) {
-		return open.getText();
-	}
-	try {
-		return fs.readFileSync(file, 'utf8');
-	} catch {
-		return undefined;
-	}
-}
-
-/** The .tex file the commands and the structure work on: the root of the active LaTeX editor's document, or of the last one. */
+/** The document the commands and the structure work on, saved or not: the root of the active LaTeX editor's, or of the last one. */
 class CurrentDocument {
 	private last: string | undefined;
+	/** Whether it was not saved yet when last active. */
+	private unsaved = false;
 
-	/** The root file, or undefined when no LaTeX file has been active. */
+	/** The root file, or undefined when no LaTeX document has been active. */
 	root(): string | undefined {
-		const editor = vscode.window.activeTextEditor;
-		if (editor && editor.document.languageId === 'latex' && editor.document.uri.scheme === 'file') {
-			this.last = rootFile(editor.document.uri.fsPath, editor.document.getText());
+		const document = vscode.window.activeTextEditor?.document;
+		if (document?.languageId === 'latex' && (document.uri.scheme === 'file' || document.isUntitled)) {
+			this.last = rootOf(document);
+			this.unsaved = isUnsaved(this.last);
+		} else if (this.last && this.unsaved && !isUnsaved(this.last)) {
+			// Closed without being saved: nothing is left of it
+			this.last = undefined;
 		}
 		return this.last;
 	}
@@ -79,7 +73,7 @@ function entryLabel(entry: IStructureEntry): string {
 	return entry.number ? `${entry.number} ${entry.title}` : entry.title;
 }
 
-/** The Commands view: Templates, opening into the kinds of document of File > New LaTeX Document, Build LaTeX Project, View LaTeX PDF and SyncTeX from Cursor. */
+/** The Commands view: Templates, opening into an empty document, the templates and the styles of references, Build LaTeX Project, View LaTeX PDF and SyncTeX from Cursor. */
 class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 	private readonly templates = new vscode.TreeItem(vscode.l10n.t("Templates"), vscode.TreeItemCollapsibleState.Collapsed);
 
@@ -89,19 +83,24 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 
 	getChildren(element?: vscode.TreeItem): vscode.TreeItem[] {
 		if (element === this.templates) {
-			return newDocumentChoices().map(choice => {
-				const item = new vscode.TreeItem(choice.label);
-				item.tooltip = choice.detail;
-				item.command = { command: choice.command, title: choice.label };
+			const row = (label: string, tooltip: string, command: string) => {
+				const item = new vscode.TreeItem(label);
+				item.tooltip = tooltip;
+				item.command = { command, title: label };
 				return item;
-			});
+			};
+			return [
+				row(vscode.l10n.t("Empty Document"), vscode.l10n.t("An untitled editor in LaTeX, with nothing in it"), 'pollis.action.newTexFile'),
+				row(vscode.l10n.t("Document Templates..."), vscode.l10n.t("Choose an article, a report, a book, a thesis or slides by its picture, in one of three styles"), 'pollis.latex.newDocument'),
+				row(vscode.l10n.t("Reference Styles..."), vscode.l10n.t("Choose by its picture how a new document, or the one open, cites and lists its references"), 'pollis.latex.referenceStyles'),
+			];
 		}
 		if (element) {
 			return [];
 		}
 		const templates = this.templates;
 		templates.iconPath = new vscode.ThemeIcon('new-file');
-		templates.tooltip = vscode.l10n.t("Start an empty document, or an article, report, book, thesis or slides from a template of PollisTeX, in the style and citation style you choose");
+		templates.tooltip = vscode.l10n.t("Start an empty document, or an article, report, book, thesis or slides from a template of PollisTeX, or choose how a document cites");
 		const build = new vscode.TreeItem(vscode.l10n.t("Build LaTeX Project"));
 		// The green of the run triangles, as the editor's Run and Debug start buttons draw them
 		build.iconPath = new vscode.ThemeIcon('play', new vscode.ThemeColor('debugIcon.startForeground'));
@@ -248,6 +247,9 @@ async function synctexToSource(mark: vscode.TextEditorDecorationType, pdfUri: vs
 	setTimeout(() => editor.setDecorations(mark, []), 500);
 }
 
+/** LaTeX documents, saved and not saved yet. */
+const LATEX_DOCUMENTS: vscode.DocumentSelector = [{ language: 'latex', scheme: 'file' }, { language: 'latex', scheme: 'untitled' }];
+
 export function activate(context: vscode.ExtensionContext): void {
 	// The view opens the extension too, with no LaTeX document open yet
 	const activeWith = (document: vscode.TextDocument) => {
@@ -266,9 +268,9 @@ export function activate(context: vscode.ExtensionContext): void {
 	const references = new References(() => current.root(), readText);
 	context.subscriptions.push(references);
 	context.subscriptions.push(vscode.window.registerTreeDataProvider('pollis.latex.references', references));
-	context.subscriptions.push(vscode.languages.registerCompletionItemProvider({ language: 'latex', scheme: 'file' }, references, '{', ','));
-	context.subscriptions.push(vscode.languages.registerHoverProvider({ language: 'latex', scheme: 'file' }, references));
-	context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ language: 'latex', scheme: 'file' }, references, { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }));
+	context.subscriptions.push(vscode.languages.registerCompletionItemProvider(LATEX_DOCUMENTS, references, '{', ','));
+	context.subscriptions.push(vscode.languages.registerHoverProvider(LATEX_DOCUMENTS, references));
+	context.subscriptions.push(vscode.languages.registerCodeActionsProvider(LATEX_DOCUMENTS, references, { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }));
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.addFromLibrary', () => references.addFromLibrary()));
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.addLibraryWork', (argument: unknown) => references.addWork(argument)));
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.refreshReferences', () => references.refresh(true)));
@@ -277,22 +279,24 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.copyKey', (argument: unknown) => references.copyKey(argument)));
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.goToCitations', (argument: unknown) => references.goToCitations(argument)));
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.removeFromBib', (argument: unknown) => references.removeFromBib(argument)));
-	context.subscriptions.push(vscode.languages.registerDocumentSymbolProvider({ language: 'latex', scheme: 'file' }, new LatexSymbolProvider()));
+	context.subscriptions.push(vscode.languages.registerDocumentSymbolProvider(LATEX_DOCUMENTS, new LatexSymbolProvider()));
 	const symbols = new SymbolsViewProvider(context.extensionUri);
 	context.subscriptions.push(vscode.window.registerWebviewViewProvider(SYMBOLS_VIEW_ID, symbols));
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.characterFoundry', async () => {
-		const target = await focusedLatexEditor();
-		if (target && await characterFoundry(target.editor, target.root)) {
+		if (await characterFoundry()) {
 			symbols.refresh();
 		}
 	}));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.searchSymbols', () => symbols.search()));
 
-	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.newDocument', () => newDocument()));
+	const templates = new TemplatesPage(context);
+	context.subscriptions.push(templates);
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.newDocument', () => templates.open({})));
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.referenceStyles', () => templates.open({ references: true })));
 	// New LaTeX Document's kinds, each a command of its own for File > New LaTeX Document: pollis.latex.newArticle...
 	for (const kind of DOCUMENT_KINDS) {
-		context.subscriptions.push(vscode.commands.registerCommand(`pollis.latex.new${kind[0].toUpperCase()}${kind.slice(1)}`, () => newDocument(kind)));
+		context.subscriptions.push(vscode.commands.registerCommand(`pollis.latex.new${kind[0].toUpperCase()}${kind.slice(1)}`, () => templates.open({ kind })));
 	}
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.synctexFromCursor', () => synctexFromCursor()));
 	const mark = vscode.window.createTextEditorDecorationType({
@@ -308,8 +312,13 @@ export function activate(context: vscode.ExtensionContext): void {
 			void vscode.window.showInformationMessage(vscode.l10n.t("Open a LaTeX file (.tex) to build it."));
 			return;
 		}
+		// A document not saved yet is saved first, where the user says
+		const file = isUnsaved(root) ? await vscode.workspace.save(uriOf(root)) : vscode.Uri.file(root);
+		if (!file) {
+			return;
+		}
 		await vscode.workspace.saveAll(false);
-		await vscode.commands.executeCommand(COMPILE_LATEX_COMMAND, vscode.Uri.file(root));
+		await vscode.commands.executeCommand(COMPILE_LATEX_COMMAND, file);
 	}));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.viewPdf', async () => {
@@ -329,7 +338,7 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.refreshStructure', () => structure.refresh()));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.reveal', async (file: string, line: number) => {
-		const document = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+		const document = await openFile(file);
 		const editor = await vscode.window.showTextDocument(document, { preserveFocus: false });
 		const position = new vscode.Position(line, 0);
 		editor.selection = new vscode.Selection(position, position);
@@ -359,6 +368,11 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(event => {
 		if ((event.document.languageId === 'latex' || event.document.languageId === 'bibtex') && event.contentChanges.length) {
 			later();
+		}
+	}));
+	context.subscriptions.push(vscode.workspace.onDidCloseTextDocument(document => {
+		if (document.languageId === 'latex' && document.isUntitled) {
+			refresh();
 		}
 	}));
 	context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(document => {

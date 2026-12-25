@@ -305,3 +305,25 @@ export function templateFiles(choice: ITemplateChoice): ITemplateFile[] {
 		{ path: 'figures/curve.tex', text: CURVE },
 	];
 }
+
+/** The \\documentclass line of a document of PollisTeX, not in a comment. */
+const POLLIS_CLASS = /^(?<start>[ \t]*\\documentclass\s*)(?:\[(?<options>[^\]]*)\])?(?<end>\s*\{pollis(?:slides)?\})/m;
+
+/** The citation style of a document of PollisTeX; undefined for a document of another class. */
+export function citationsOf(text: string): string | undefined {
+	const groups = POLLIS_CLASS.exec(text)?.groups;
+	return groups && (/(?:^|,)\s*citations\s*=\s*(?<name>[A-Za-z]+)/.exec(groups.options ?? '')?.groups?.name ?? 'pollis');
+}
+
+/** The change that gives a document of PollisTeX the citation style `citations`: `text` in place of `length` characters from `offset`. */
+export function citationsEdit(text: string, citations: string): { offset: number; length: number; text: string } | undefined {
+	const match = POLLIS_CLASS.exec(text);
+	if (!match?.groups) {
+		return undefined;
+	}
+	const { start, options, end } = match.groups;
+	const given = /(?<before>(?:^|,)\s*citations\s*=\s*)[A-Za-z]+/;
+	const changed = options && given.test(options) ? options.replace(given, `$<before>${citations}`)
+		: options?.trim() ? `${options}, citations=${citations}` : `citations=${citations}`;
+	return { offset: match.index, length: match[0].length, text: `${start}[${changed}]${end}` };
+}

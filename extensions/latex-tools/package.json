@@ -64,6 +64,11 @@
         "icon": "$(new-file)"
       },
       {
+        "command": "pollis.latex.referenceStyles",
+        "title": "%command.referenceStyles%",
+        "category": "LaTeX"
+      },
+      {
         "command": "pollis.latex.newArticle",
         "title": "%command.newArticle%",
         "category": "LaTeX"
@@ -216,10 +221,6 @@
         },
         {
           "command": "pollis.latex.synctexFromCursor",
-          "when": "editorLangId == latex"
-        },
-        {
-          "command": "pollis.latex.characterFoundry",
           "when": "editorLangId == latex"
         },
         {

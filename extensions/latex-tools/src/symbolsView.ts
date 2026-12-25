@@ -13,10 +13,10 @@
 import * as crypto from 'node:crypto';
 import * as vscode from 'vscode';
 import { codePointName, myCharacters } from './characterFoundry';
-import { insertSymbol, rootTextOf } from './insert';
-import { rootFile } from './structure';
+import { insertSymbol } from './insert';
 import { MATH_SYMBOLS_FILES } from './mathSymbols';
 import { ISymbolGroup, ISymbolSection, symbolGroups } from './symbols';
+import { bareTarget, latexDocument, openTarget, readText, rootOf } from './target';
 
 /** The id of the view, as package.json declares it. */
 export const SYMBOLS_VIEW_ID = 'pollis.latex.symbols';
@@ -44,35 +44,6 @@ interface ITile {
 /** A snippet's text without its places of the cursor: ${1:text} becomes text, $1 and the text selected nothing. */
 function plainOf(snippet: string): string {
 	return snippet.replace(/\$\{TM_SELECTED_TEXT\}/g, '').replace(/\$\{\d+:(?<text>[^}]*)\}/g, '$<text>').replace(/\$\d+/g, '');
-}
-
-/** The LaTeX editor a symbol goes in: the active editor when it is one, else the first LaTeX editor visible. */
-function targetEditor(): vscode.TextEditor | undefined {
-	const active = vscode.window.activeTextEditor;
-	if (active?.document.languageId === 'latex') {
-		return active;
-	}
-	return vscode.window.visibleTextEditors.find(editor => editor.document.languageId === 'latex');
-}
-
-/** The root file of the document of `editor`; the editor's own name for a document not saved yet. */
-function rootOf(editor: vscode.TextEditor): string {
-	const file = editor.document.uri.fsPath;
-	return editor.document.uri.scheme === 'file' ? rootFile(file, editor.document.getText()) : file;
-}
-
-/**
- * The LaTeX editor the Symbols view and the Character Foundry work in, given the focus, with the root file of its
- * document; undefined, with a message, when no LaTeX file is open.
- */
-export async function focusedLatexEditor(): Promise<{ editor: vscode.TextEditor; root: string } | undefined> {
-	const target = targetEditor();
-	if (!target) {
-		void vscode.window.showInformationMessage(vscode.l10n.t("Open a LaTeX file (.tex) to put symbols in it."));
-		return undefined;
-	}
-	const editor = await vscode.window.showTextDocument(target.document, { viewColumn: target.viewColumn, preserveFocus: false });
-	return { editor, root: rootOf(editor) };
 }
 
 /** The Symbols view. */
@@ -142,8 +113,8 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 
 	/** The section of My Characters: the characters the document's preamble sets in fonts of their own. */
 	private myCharacters(): ISymbolSection {
-		const editor = targetEditor();
-		const characters = editor ? myCharacters(rootTextOf(editor, rootOf(editor))) : [];
+		const document = latexDocument();
+		const characters = document ? myCharacters(readText(rootOf(document))) : [];
 		return {
 			id: MY_CHARACTERS,
 			title: vscode.l10n.t("This Document"),
@@ -186,17 +157,15 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		};
 	}
 
-	/** Puts the symbol `index` of section `id` in the LaTeX editor, and gives the editor the focus back. */
+	/** Puts the symbol `index` of section `id` in the LaTeX editor, or in a new document when none is open, and gives it the focus. */
 	private async insert(id: string, index: number): Promise<void> {
 		const section = [...this.fixedGroups(), this.myCharactersGroup()].flatMap(group => group.sections).find(s => s.id === id);
 		const symbol = section?.symbols[index];
 		if (!section || !symbol) {
 			return;
 		}
-		const target = await focusedLatexEditor();
-		if (target) {
-			await insertSymbol(target.editor, target.root, section, symbol);
-		}
+		const target = await openTarget() ?? await bareTarget();
+		await insertSymbol(target.editor, target.root, section, symbol);
 	}
 
 	private html(webview: vscode.Webview, media: vscode.Uri): string {

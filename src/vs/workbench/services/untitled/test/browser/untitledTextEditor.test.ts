@@ -559,6 +559,29 @@ suite('Untitled text editors', () => {
 		assert.strictEqual(inputWithContents.getName(), 'Foo');
 	});
 
+	test('a LaTeX document is named after its title', async function () {
+		disposables.add(accessor.languageService.registerLanguage({ id: 'latex' }));
+		const service = accessor.untitledTextEditorService;
+		const input = disposables.add(instantiationService.createInstance(UntitledTextEditorInput, service.create({ languageId: 'latex' })));
+		const model = disposables.add(await input.resolve());
+
+		let changes = 0;
+		disposables.add(model.onDidChangeName(() => changes++));
+
+		const names: string[] = [];
+		const nameAfter = (change: () => void) => {
+			change();
+			names.push(input.getName());
+		};
+		nameAfter(() => model.textEditorModel?.setValue('\\documentclass{article}\n\\title{}\n\\begin{document}'));
+		nameAfter(() => model.textEditorModel?.applyEdits([{ range: new Range(2, 8, 2, 8), text: 'Notes' }]));
+		nameAfter(() => model.textEditorModel?.applyEdits([{ range: new Range(1, 16, 1, 23), text: 'report' }]));
+		nameAfter(() => model.setLanguageId(PLAINTEXT_LANGUAGE_ID));
+		nameAfter(() => model.setLanguageId('latex'));
+
+		assert.deepStrictEqual({ names, changes }, { names: ['Untitled-1', 'Notes', 'Notes', '\\documentclass{report}', 'Notes'], changes: 3 });
+	});
+
 	test('model#onDidChangeDirty', async function () {
 		const service = accessor.untitledTextEditorService;
 		const input = disposables.add(instantiationService.createInstance(UntitledTextEditorInput, service.create()));

@@ -8,9 +8,9 @@
 // unicode-math has when the document loads it; and adds to the preamble of the root file the packages and the fonts
 // it needs, after the packages already there.
 
-import * as fs from 'node:fs';
 import * as vscode from 'vscode';
 import { ISymbol, ISymbolSection } from './symbols';
+import { fileOf, readText, uriOf } from './target';
 
 /** The packages the classes of PollisTeX (pollis and pollisslides) load, in every style. */
 const POLLIS_CLASS_PACKAGES = ['amsmath', 'fontspec', 'graphicx', 'xcolor', 'tikz', 'booktabs', 'hyperref', 'natbib'];
@@ -112,24 +112,6 @@ function snippetOf(text: string): string {
 	return text.replace(/\\/g, '\\\\');
 }
 
-/** The text of a file: from its open editor, else from the disk. */
-function textOf(file: string): string | undefined {
-	const open = vscode.workspace.textDocuments.find(d => d.uri.scheme === 'file' && d.uri.fsPath === file);
-	if (open) {
-		return open.getText();
-	}
-	try {
-		return fs.readFileSync(file, 'utf8');
-	} catch {
-		return undefined;
-	}
-}
-
-/** The text of `root`, the root file of the document of `editor`: the editor's own when it is the root, which may not be saved yet. */
-export function rootTextOf(editor: vscode.TextEditor, root: string): string | undefined {
-	return editor.document.uri.fsPath === root ? editor.document.getText() : textOf(root);
-}
-
 /**
  * Adds `lines` to the preamble of `root` after its packages, in `editor` when it is the root, and says so in the status
  * bar; when there is no preamble, asks for them in a message.
@@ -144,11 +126,11 @@ export async function addToPreamble(editor: vscode.TextEditor, root: string, pre
 	}
 	const at = new vscode.Position(preamble.lastLine + 1, 0);
 	const text = lines.join('\n') + '\n';
-	if (editor.document.uri.fsPath === root) {
+	if (fileOf(editor.document) === root) {
 		await editor.edit(builder => builder.insert(at, text), { undoStopBefore: true, undoStopAfter: false });
 	} else {
 		const edit = new vscode.WorkspaceEdit();
-		edit.insert(vscode.Uri.file(root), at, text);
+		edit.insert(uriOf(root), at, text);
 		await vscode.workspace.applyEdit(edit);
 	}
 	const added = lines.filter(line => !line.startsWith('%')).join(', ');
@@ -160,7 +142,7 @@ export async function addToPreamble(editor: vscode.TextEditor, root: string, pre
  * document.
  */
 export async function insertSymbol(editor: vscode.TextEditor, root: string, section: ISymbolSection, symbol: ISymbol): Promise<void> {
-	const rootText = rootTextOf(editor, root);
+	const rootText = readText(root);
 	const preamble = rootText === undefined ? undefined : readPreamble(rootText);
 	if (preamble?.unicodeMath && symbol.unicodeMath === null) {
 		void vscode.window.showInformationMessage(vscode.l10n.t("unicode-math, which this document's style loads, has no {0}.", symbol.insert));

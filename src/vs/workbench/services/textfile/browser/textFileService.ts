@@ -14,6 +14,7 @@ import { extname as pathExtname } from '../../../../base/common/path.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IUntitledTextEditorService, IUntitledTextEditorModelManager } from '../../untitled/common/untitledTextEditorService.js';
 import { IResolvedUntitledTextEditorModel, UntitledTextEditorModel } from '../../untitled/common/untitledTextEditorModel.js';
+import { LATEX_LANGUAGE_ID, latexFileName } from '../../untitled/common/latexTitle.js';
 import { TextFileEditorModelManager } from '../common/textFileEditorModelManager.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { Schemas } from '../../../../base/common/network.js';
@@ -672,14 +673,16 @@ export abstract class AbstractTextFileService extends Disposable implements ITex
 				// of untitled model if it is a valid path name and
 				// figure out the file extension from the mode if any.
 
+				const languageId = model.getLanguageId();
+				const name = languageId === LATEX_LANGUAGE_ID ? latexFileName(model.name) : model.name;
+
 				let nameCandidate: string;
-				if (await this.pathService.hasValidBasename(joinPath(defaultFilePath, model.name), model.name)) {
-					nameCandidate = model.name;
+				if (await this.pathService.hasValidBasename(joinPath(defaultFilePath, name), name)) {
+					nameCandidate = name;
 				} else {
 					nameCandidate = basename(resource);
 				}
 
-				const languageId = model.getLanguageId();
 				if (languageId && languageId !== PLAINTEXT_LANGUAGE_ID) {
 					suggestedFilename = this.suggestFilename(languageId, nameCandidate);
 				} else {

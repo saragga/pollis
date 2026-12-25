@@ -3,65 +3,47 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// New LaTeX Document: asks for the kind of document (unless File > New LaTeX Document or the Commands view gave it),
-// its style and citation style, the folder and the name of its files, writes the template (templates.ts) there, never
-// over a file, and opens it. An empty document is an untitled editor in LaTeX.
+// What the Templates page offers and does (templatesPage.ts): the kinds of document, the styles and the citation styles
+// with their names; the template chosen written in a folder, never over a file, and opened; and the citation style of
+// the document in use changed.
 
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { CITATION_STYLES, DOCUMENT_KINDS, DocumentKind, STYLES, templateFiles } from './templates';
+import { latexDocument, openFile, rootOf } from './target';
+import { CITATION_STYLES, citationsEdit, citationsOf, DOCUMENT_KINDS, DocumentKind, ITemplateChoice, STYLES, templateFiles } from './templates';
 
-/** An item of a picker with the value it stands for. */
-interface IValueItem<T> extends vscode.QuickPickItem {
-	readonly value: T;
+/** A choice of the page: its name in PollisTeX, and its label and what it is for the reader. */
+export interface INamed<T extends string = string> {
+	readonly id: T;
+	readonly label: string;
+	readonly detail: string;
 }
 
-/** The command of Pollis that opens an empty document, an untitled editor in LaTeX. */
-const EMPTY_DOCUMENT_COMMAND = 'pollis.action.newTexFile';
-
-/** The kinds of document, as the picker shows them: an empty document, then the templates. */
-function kindItems(): IValueItem<DocumentKind | 'empty'>[] {
-	const details: Record<DocumentKind, string> = {
-		article: vscode.l10n.t("Sections, mathematics, a figure, a table, a citation and the list of references"),
-		report: vscode.l10n.t("An article's parts in chapters, with a Contents of its own page"),
-		book: vscode.l10n.t("Front matter numbered i, ii, parts, chapters, an appendix and the references"),
-		thesis: vscode.l10n.t("A title page with the degree and the supervisor, a declaration, an abstract, acknowledgements and chapters"),
-		slides: vscode.l10n.t("A title slide, slides of text, mathematics and a figure, and the references"),
+/** The kinds of document, in the order of DOCUMENT_KINDS. */
+export function documentKinds(): INamed<DocumentKind>[] {
+	const kinds: Record<DocumentKind, [string, string]> = {
+		article: [vscode.l10n.t("Article"), vscode.l10n.t("Sections, mathematics, a figure, a table, a citation and the list of references")],
+		report: [vscode.l10n.t("Report"), vscode.l10n.t("An article's parts in chapters, with a Contents of its own page")],
+		book: [vscode.l10n.t("Book"), vscode.l10n.t("Front matter numbered i, ii, parts, chapters, an appendix and the references")],
+		thesis: [vscode.l10n.t("Thesis"), vscode.l10n.t("A title page with the degree and the supervisor, a declaration, an abstract, acknowledgements and chapters")],
+		slides: [vscode.l10n.t("Slides"), vscode.l10n.t("A title slide, slides of text, mathematics and a figure, and the references")],
 	};
-	const labels: Record<DocumentKind, string> = {
-		article: vscode.l10n.t("Article"),
-		report: vscode.l10n.t("Report"),
-		book: vscode.l10n.t("Book"),
-		thesis: vscode.l10n.t("Thesis"),
-		slides: vscode.l10n.t("Slides"),
-	};
-	return [
-		{ value: 'empty', label: vscode.l10n.t("Empty Document"), detail: vscode.l10n.t("An untitled editor in LaTeX, with nothing in it") },
-		...DOCUMENT_KINDS.map(value => ({ value, label: labels[value], detail: details[value] })),
-	];
-}
-
-/** The kinds of document as File > New LaTeX Document lists them, each with its command: Empty Document, Article... */
-export function newDocumentChoices(): { label: string; detail: string; command: string }[] {
-	return kindItems().map(item => item.value === 'empty'
-		? { label: item.label, detail: item.detail ?? '', command: EMPTY_DOCUMENT_COMMAND }
-		: { label: `${item.label}...`, detail: item.detail ?? '', command: `pollis.latex.new${item.value[0].toUpperCase()}${item.value.slice(1)}` });
+	return DOCUMENT_KINDS.map(id => ({ id, label: kinds[id][0], detail: kinds[id][1] }));
 }
 
 /** The styles of PollisTeX, as styles/styles.toml describes them. */
-function styleItems(): IValueItem<string>[] {
+export function documentStyles(): INamed[] {
 	const descriptions: Record<string, [string, string]> = {
 		pollis: [vscode.l10n.t("Pollis"), vscode.l10n.t("The look of the Pollis vignettes: Source Sans Pro on one column, headings in navy with amber numbers")],
 		classic: [vscode.l10n.t("Classic"), vscode.l10n.t("The classic LaTeX textbook: Latin Modern on one centred column, numbered headings in bold")],
 		discreet: [vscode.l10n.t("Discreet"), vscode.l10n.t("A quiet, modern look: Libertinus, wide margins, headings in Source Sans Pro")],
 	};
-	return STYLES.map(value => ({ value, label: descriptions[value][0], detail: descriptions[value][1] }));
+	return STYLES.map(id => ({ id, label: descriptions[id][0], detail: descriptions[id][1] }));
 }
 
 /** The citation styles of PollisTeX, as styles/citations.toml describes them. */
-function citationItems(): IValueItem<string>[] {
+export function citationStyles(): INamed[] {
 	const descriptions: Record<string, [string, string]> = {
 		pollis: [vscode.l10n.t("Pollis"), vscode.l10n.t("Author and year, as the Pollis vignettes cite")],
 		aer: [vscode.l10n.t("American Economic Review"), vscode.l10n.t("Author and year")],
@@ -72,140 +54,68 @@ function citationItems(): IValueItem<string>[] {
 		jf: [vscode.l10n.t("The Journal of Finance"), vscode.l10n.t("Author and year")],
 		jfe: [vscode.l10n.t("Journal of Financial Economics"), vscode.l10n.t("Author and year")],
 	};
-	return CITATION_STYLES.map(value => ({ value, label: descriptions[value][0], description: value, detail: descriptions[value][1] }));
+	return CITATION_STYLES.map(id => ({ id, label: descriptions[id][0], detail: descriptions[id][1] }));
 }
 
-/**
- * The example of a style that PollisTeX's vignette typesets (vignette/resources/gallery/example-NAME.pdf, or
- * slides-NAME.pdf), in the newest copy of PollisTeX in the Julia depot; undefined when there is none.
- */
-function exampleOf(style: string, kind: DocumentKind): string | undefined {
-	const depot = (process.env.JULIA_DEPOT_PATH ?? '').split(path.delimiter).find(folder => folder) ?? path.join(os.homedir(), '.julia');
-	const packages = path.join(depot, 'packages', 'PollisTeX');
-	const name = `${kind === 'slides' ? 'slides' : 'example'}-${style}.pdf`;
-	let best: { file: string; time: number } | undefined;
-	try {
-		for (const copy of fs.readdirSync(packages)) {
-			const file = path.join(packages, copy, 'vignette', 'resources', 'gallery', name);
-			if (fs.existsSync(file)) {
-				const time = fs.statSync(path.join(packages, copy)).mtimeMs;
-				if (!best || time > best.time) {
-					best = { file, time };
-				}
-			}
-		}
-	} catch {
-		return undefined;
-	}
-	return best?.file;
+/** Why `name` cannot name the files of a document; undefined when it can. */
+export function nameProblem(name: string): string | undefined {
+	return /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(name) ? undefined : vscode.l10n.t("The name of the files takes letters, digits, - and _ only, without spaces.");
 }
 
-/** The kind of document as the titles of the pickers name it: LaTeX Article, LaTeX Report... */
-function kindTitle(kind: DocumentKind): string {
-	const titles: Record<DocumentKind, string> = {
-		article: vscode.l10n.t("LaTeX Article"),
-		report: vscode.l10n.t("LaTeX Report"),
-		book: vscode.l10n.t("LaTeX Book"),
-		thesis: vscode.l10n.t("LaTeX Thesis"),
-		slides: vscode.l10n.t("LaTeX Slides"),
-	};
-	return titles[kind];
-}
-
-/** Asks for one of `items`; undefined when the picker is closed. A style's item may show its example beside. */
-function pick<T>(items: IValueItem<T>[], title: string, step: number, steps: number, example?: (value: T) => string | undefined): Promise<T | undefined> {
-	return new Promise(resolve => {
-		const picker = vscode.window.createQuickPick<IValueItem<T>>();
-		const show: vscode.QuickInputButton = { iconPath: new vscode.ThemeIcon('eye'), tooltip: vscode.l10n.t("Show an Example") };
-		picker.title = title;
-		picker.step = step;
-		picker.totalSteps = steps;
-		picker.matchOnDetail = true;
-		picker.ignoreFocusOut = !!example;
-		picker.items = items.map(item => example?.(item.value) ? { ...item, buttons: [show] } : item);
-		let done = false;
-		const finish = (value: T | undefined) => {
-			if (!done) {
-				done = true;
-				resolve(value);
-				picker.dispose();
-			}
-		};
-		picker.onDidAccept(() => finish(picker.selectedItems[0]?.value));
-		picker.onDidHide(() => finish(undefined));
-		picker.onDidTriggerItemButton(event => {
-			const file = example?.(event.item.value);
-			if (file) {
-				void vscode.commands.executeCommand('pollis.pdfViewer.open', vscode.Uri.file(file), { toSide: true });
-			}
-		});
-		picker.show();
-	});
-}
-
-/** The folder a new document goes in by default: the first folder of the workspace, else Documents, else the home folder. */
-function defaultFolder(): vscode.Uri {
-	const workspace = vscode.workspace.workspaceFolders?.[0]?.uri;
-	if (workspace?.scheme === 'file') {
-		return workspace;
-	}
-	const documents = path.join(os.homedir(), 'Documents');
-	return vscode.Uri.file(fs.existsSync(documents) ? documents : os.homedir());
-}
-
-/** New LaTeX Document: the template of `given`, or of the kind asked for, written in the folder chosen and opened. */
-export async function newDocument(given?: DocumentKind): Promise<void> {
-	const steps = given ? 3 : 4;
-	const first = given ?? await pick(kindItems(), vscode.l10n.t("New LaTeX Document: the Kind of Document"), 1, steps);
-	if (!first) {
-		return;
-	}
-	if (first === 'empty') {
-		await vscode.commands.executeCommand(EMPTY_DOCUMENT_COMMAND);
-		return;
-	}
-	const kind = first;
-	const step = given ? 0 : 1;
-	const style = await pick(styleItems(), vscode.l10n.t("New {0}: the Style", kindTitle(kind)), step + 1, steps, value => exampleOf(value, kind));
-	if (!style) {
-		return;
-	}
-	const citations = await pick(citationItems(), vscode.l10n.t("New {0}: the Citation Style", kindTitle(kind)), step + 2, steps);
-	if (!citations) {
-		return;
-	}
-	const folders = await vscode.window.showOpenDialog({
-		title: vscode.l10n.t("The Folder of the New Document"),
-		canSelectFiles: false,
-		canSelectFolders: true,
-		canSelectMany: false,
-		openLabel: vscode.l10n.t("Create Here"),
-		defaultUri: defaultFolder(),
-	});
-	const folder = folders?.[0];
-	if (!folder) {
-		return;
-	}
-	const name = await vscode.window.showInputBox({
-		title: vscode.l10n.t("New {0}: the Name of Its Files", kindTitle(kind)),
-		prompt: vscode.l10n.t("The document is NAME.tex and its bibliography NAME.bib"),
-		value: 'main',
-		validateInput: value => /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(value) ? undefined : vscode.l10n.t("Letters, digits, - and _ only, without spaces"),
-	});
-	if (!name) {
-		return;
-	}
-	const files = templateFiles({ kind, style, citations, name });
-	const taken = files.filter(file => fs.existsSync(path.join(folder.fsPath, file.path))).map(file => file.path);
+/** Writes the template of `choice` in `folder` and opens it; gives what stopped it, when a file of its is there already. */
+export async function createDocument(choice: ITemplateChoice, folder: string): Promise<string | undefined> {
+	const files = templateFiles(choice);
+	const taken = files.filter(file => fs.existsSync(path.join(folder, file.path))).map(file => file.path);
 	if (taken.length) {
-		void vscode.window.showErrorMessage(vscode.l10n.t("{0} already has {1}: choose another folder or name.", folder.fsPath, taken.join(', ')));
-		return;
+		return vscode.l10n.t("{0} already has {1}: choose another folder or name.", folder, taken.join(', '));
 	}
 	for (const file of files) {
-		const target = path.join(folder.fsPath, file.path);
+		const target = path.join(folder, file.path);
 		await fs.promises.mkdir(path.dirname(target), { recursive: true });
 		await fs.promises.writeFile(target, file.text, 'utf8');
 	}
-	const document = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder.fsPath, files[0].path)));
-	await vscode.window.showTextDocument(document);
+	await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder, files[0].path))));
+	return undefined;
+}
+
+/** The document in use, as the page names it, and its citation style: undefined when its class is not PollisTeX's. */
+export interface IDocumentInUse {
+	readonly name: string;
+	readonly citations?: string;
+}
+
+/** The root file of the document in use, opened; undefined when no LaTeX document is open. */
+async function rootDocument(): Promise<vscode.TextDocument | undefined> {
+	const document = latexDocument();
+	if (!document) {
+		return undefined;
+	}
+	try {
+		return await openFile(rootOf(document));
+	} catch {
+		// It names a root that is not there
+		return document;
+	}
+}
+
+/** The document in use; undefined when none is open. */
+export async function documentInUse(): Promise<IDocumentInUse | undefined> {
+	const document = await rootDocument();
+	return document && { name: path.basename(document.uri.fsPath), citations: citationsOf(document.getText()) };
+}
+
+/** Gives the document in use the citation style `citations`, an edit that Undo takes back; gives what stopped it. */
+export async function setCitations(citations: string): Promise<string | undefined> {
+	const document = await rootDocument();
+	if (!document) {
+		return vscode.l10n.t("No LaTeX document is open.");
+	}
+	const change = citationsEdit(document.getText(), citations);
+	if (!change) {
+		return vscode.l10n.t("{0} is not a document of PollisTeX: its class is not pollis or pollisslides, which have the citation styles.", path.basename(document.uri.fsPath));
+	}
+	const edit = new vscode.WorkspaceEdit();
+	edit.replace(document.uri, new vscode.Range(document.positionAt(change.offset), document.positionAt(change.offset + change.length)), change.text);
+	await vscode.workspace.applyEdit(edit);
+	return undefined;
 }
