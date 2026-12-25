@@ -28,12 +28,14 @@ import { IPathService } from '../../../services/path/common/pathService.js';
 import { ARXIV_TOPIC, defaultFeeds, findCatalogueFeed, MOVED_FEEDS, PUBMED_SEARCH, RENAMED_TOPICS, requestSpacing, setRssCatalogue, youtubeFeedUrl } from './rssCatalogue.js';
 import { findOxfordFeeds } from './oxfordJournals.js';
 import { articlesFileOf, FetchText, IArticleRecord, lookUpArticle, SCHOLARLY_USER_AGENT } from './articleLookup.js';
+import { keepRssArchive, RssArchiveKept } from './rssArchive.js';
 
 // Explore > RSS > RSS Feeds: the feeds the user follows, by topic, kept in ~/.pollis/rss/feeds.jsonl, read by Pollis itself (RSS 2.0 and Atom, and
 // PubMed searches, YouTube channels and podcasts), with the items kept between sessions and which of them have been
 // read. A feed unsubscribed is no longer read, but its items stay. The welcome page shows the newest unread ones of
-// the feeds shown there. Every item received is also added to
-// the archive, JSON Lines files in ~/.pollis/rss/items that the PollisRSS database of the Databases view reads, and
+// the feeds shown there. Every item received is also added, once, to
+// the archive, JSON Lines files in ~/.pollis/rss/items, one for each month, and one compressed for each closed year
+// when it is kept by years, kept as the settings pollis.rss.archiveKeptBy, archiveDays and archiveYears say (rssArchive.ts), that the PollisRSS database of the Databases view reads, and
 // every item added to Zotero to ~/.pollis/rss/zotero.jsonl, its zotero view. Podcast episodes downloaded go to
 // ~/.pollis/rss/episodes, and are listed in ~/.pollis/rss/episodes.jsonl, its episodes view.
 
@@ -46,6 +48,9 @@ const HIDDEN_FEEDS_SETTING = 'pollis.rss.hiddenFeeds';
 const UNSUBSCRIBED_FEEDS_SETTING = 'pollis.rss.unsubscribedFeeds';
 const REMOVED_FEEDS_SETTING = 'pollis.rss.removedFeeds';
 const DISPLAY_DAYS_SETTING = 'pollis.rss.displayDays';
+const ARCHIVE_KEPT_BY_SETTING = 'pollis.rss.archiveKeptBy';
+const ARCHIVE_DAYS_SETTING = 'pollis.rss.archiveDays';
+const ARCHIVE_YEARS_SETTING = 'pollis.rss.archiveYears';
 const ALERTS_MAILBOX_SETTING = 'pollis.rss.alertsMailbox';
 /** The display periods offered, in days; 0 shows every item kept. */
 export const DISPLAY_DAYS = [7, 30, 90, 0] as const;
@@ -61,6 +66,9 @@ const ZOTERO_KEY = 'pollis.rss.zotero';
 const EPISODES_KEY = 'pollis.rss.episodes';
 // Set once the items kept before the archive existed have been added to it.
 const ARCHIVED_KEY = 'pollis.rss.archived';
+// The ids of the items each feed listed when last read, all of them, also those beyond the items kept: an item is added
+// to the archive only when its feed lists it for the first time.
+const LISTED_KEY = 'pollis.rss.listed';
 // Set once the feeds followed have been moved to the topics renamed, the catalogue's arXiv feeds to their subjects, and
 // the catalogue's feeds moved to their new topics.
 const TOPICS_MOVED_KEY = 'pollis.rss.topicsMoved4';
@@ -168,6 +176,32 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: 30,
 			scope: ConfigurationScope.APPLICATION,
 			markdownDescription: localize('rss.displayDaysSetting', "How far back **Explore > RSS > RSS Feeds** and the welcome page show items, in days; 0 shows every item kept. Items without a date are always shown."),
+		},
+		[ARCHIVE_KEPT_BY_SETTING]: {
+			type: 'string',
+			enum: ['days', 'years'],
+			enumItemLabels: [localize('rss.keptByDays', "Days"), localize('rss.keptByYears', "Calendar Years")],
+			enumDescriptions: [
+				localize('rss.keptByDaysDescription', "The items received in the last days, as many as Archive Days says."),
+				localize('rss.keptByYearsDescription', "Whole calendar years, as many as Archive Years says: on 1 January, the year just closed is kept in one compressed file."),
+			],
+			default: 'days',
+			scope: ConfigurationScope.APPLICATION,
+			markdownDescription: localize('rss.archiveKeptBySetting', "How the archive of **Explore > RSS > RSS Feeds**, which the PollisRSS database reads, in `~/.pollis/rss/items`, is kept: by the days since an item was received, or by calendar years, a compressed file for each year closed, for historical research."),
+		},
+		[ARCHIVE_DAYS_SETTING]: {
+			type: 'integer',
+			minimum: 0,
+			default: 365,
+			scope: ConfigurationScope.APPLICATION,
+			markdownDescription: localize('rss.archiveDaysSetting', "When **Archive Kept By** is Days: how many days the archive of **Explore > RSS > RSS Feeds** keeps an item, in days, counted from the day it was received: 365 keeps the items of the last year, 7 those of the last week. Older items are deleted. 0 keeps every item."),
+		},
+		[ARCHIVE_YEARS_SETTING]: {
+			type: 'integer',
+			minimum: 0,
+			default: 0,
+			scope: ConfigurationScope.APPLICATION,
+			markdownDescription: localize('rss.archiveYearsSetting', "When **Archive Kept By** is Calendar Years: how many calendar years the archive of **Explore > RSS > RSS Feeds** keeps, in years, this year included: 1 keeps this year alone, from 1 January; 5 this year and the four before it. The years before are deleted. 0 keeps every year."),
 		},
 	},
 });
@@ -366,6 +400,8 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 	// The ISSN of the journal of each email alert's article found, by item id, and of the user's own feeds, by address
 	private readonly articleIssns = new Map<string, string>();
 	private journalFeeds: Record<string, string | null>;
+	private listed: Record<string, string[]>;
+	private keeping: Promise<void> = Promise.resolve();
 
 	constructor(
 		@IRequestService private readonly requestService: IRequestService,
@@ -388,6 +424,7 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 		this.episodes = this.readStorage<Record<string, string>>(EPISODES_KEY, {});
 		this.alerts = this.readStorage<Record<string, IStoredAlert>>(EMAIL_ALERTS_KEY, {});
 		this.journalFeeds = this.readStorage<Record<string, string | null>>(JOURNAL_FEEDS_KEY, {});
+		this.listed = this.readStorage<Record<string, string[]>>(LISTED_KEY, {});
 		this.readArticleIssns();
 
 		// After the constructor, so that a subclass can read the feeds its own way
@@ -407,6 +444,8 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 				this.refreshAfterCurrent();
 			} else if (e.affectsConfiguration(WELCOME_HIDDEN_FEEDS_SETTING) || e.affectsConfiguration(HIDDEN_FEEDS_SETTING) || e.affectsConfiguration(DISPLAY_DAYS_SETTING)) {
 				this._onDidChange.fire();
+			} else if (e.affectsConfiguration(ARCHIVE_KEPT_BY_SETTING) || e.affectsConfiguration(ARCHIVE_DAYS_SETTING) || e.affectsConfiguration(ARCHIVE_YEARS_SETTING)) {
+				this.keepArchive();
 			}
 		}));
 	}
@@ -1016,7 +1055,13 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 			const stored = new Map(this.stored[url]?.items.map(item => [item.id, item]));
 			// An item without a date takes the time it was first read, so that it is shown with the new ones
 			const dated = feed.items.map(item => item.date ? item : { ...item, date: stored.get(item.id)?.date ?? Date.now() });
-			const fresh = dated.filter(item => !stored.has(item.id));
+			// New to the archive: an item its feed did not list before. A feed read before its listed items were kept lists
+			// as new only those that are not older than the items kept, when they are as many as are kept.
+			const listed = this.listed[url] ? new Set(this.listed[url]) : undefined;
+			const keptItems = this.stored[url]?.items ?? [];
+			const oldestKept = keptItems.length >= MAX_ITEMS ? Math.min(...keptItems.map(item => item.date)) : -Infinity;
+			const fresh = dated.filter(item => !stored.has(item.id) && (listed ? !listed.has(item.id) : item.date >= oldestKept));
+			this.listed[url] = feed.items.map(item => item.id);
 			if (fresh.length) {
 				received.set(url, [...(received.get(url) ?? []), ...fresh]);
 			}
@@ -1047,6 +1092,8 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 		]);
 		// Feeds no longer followed are forgotten, and so are the read marks of items no longer kept.
 		this.stored = Object.fromEntries(urls.filter(url => this.stored[url]).map(url => [url, this.stored[url]]));
+		this.listed = Object.fromEntries(urls.filter(url => this.listed[url]).map(url => [url, this.listed[url]]));
+		this.storageService.store(LISTED_KEY, JSON.stringify(this.listed), StorageScope.APPLICATION, StorageTarget.MACHINE);
 		const kept = new Set(Object.values(this.stored).flatMap(feed => feed.items.map(item => item.id)));
 		this.read = new Set([...this.read].filter(id => kept.has(id)));
 		this.zotero = new Set([...this.zotero].filter(id => kept.has(id)));
@@ -1060,6 +1107,7 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 		if (await this.archive(received)) {
 			this.storageService.store(ARCHIVED_KEY, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		}
+		await this.keepArchive();
 		this.lookUpArticles([...received].filter(([url]) => url.startsWith(EMAIL_ALERT_PREFIX)).flatMap(([, items]) => items));
 		this.lookUpJournalFeeds();
 	}
@@ -1146,8 +1194,9 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 
 	/**
 	 * Adds the items `received`, by feed address, to the archive: a line of JSON per item in the file of the month they
-	 * were received in, ~/.pollis/rss/items/YYYY-MM.jsonl. The files are only ever added to; an item received again,
-	 * as by two windows, is added again, and the PollisRSS database keeps its first line. True when written.
+	 * were received in, ~/.pollis/rss/items/YYYY-MM.jsonl, when its feed lists it for the first time. The files are only
+	 * ever added to; an item received again, as by two windows, is added again, and the PollisRSS database keeps its first
+	 * line. True when written.
 	 */
 	private async archive(received: ReadonlyMap<string, readonly IRssItem[]>): Promise<boolean> {
 		const feeds = new Map(this.getFeeds().map(feed => [feed.url, feed]));
@@ -1176,6 +1225,25 @@ export class RssFeedsService extends Disposable implements IRssFeedsService {
 		} catch {
 			return false;
 		}
+	}
+
+	/** Keeps of the archive what the settings say, by days or by calendar years; one keeping at a time. */
+	private keepArchive(): Promise<void> {
+		const count = (setting: string, fallback: number) => {
+			const value = this.configurationService.getValue<unknown>(setting);
+			return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : fallback;
+		};
+		this.keeping = this.keeping.then(async () => {
+			const kept: RssArchiveKept = this.configurationService.getValue<unknown>(ARCHIVE_KEPT_BY_SETTING) === 'years'
+				? { by: 'years', years: count(ARCHIVE_YEARS_SETTING, 0) }
+				: { by: 'days', days: count(ARCHIVE_DAYS_SETTING, 365) };
+			try {
+				await keepRssArchive(this.fileService, this.archiveFolder, kept);
+			} catch {
+				// No archive yet, or a file another window was writing: the next refresh keeps it
+			}
+		});
+		return this.keeping;
 	}
 
 	private async readFeed(url: string): Promise<IStoredFeed | undefined> {

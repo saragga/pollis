@@ -46,7 +46,7 @@ import { IDatabaseColumn, IDatabaseConnectionsService, IDatabaseSchema, IDatabas
 import './media/connectionsView.css';
 import { ATR_DATABASE_ID, BENCHMARKS_DATABASE_ID, COMPETITIONS_DATABASE_ID, databaseGroupOf, DatabaseGroup, describeConnection, DOCUMENTS_DATABASE_ID, getDatabaseDriver, IDatabaseConnectionProfile, isInMemoryConnection, isWritableConnection, JOURNALS_DATABASE_ID, MODEL_EVALUATIONS_DATABASE_ID, NEW_CONNECTION_COMMAND_ID, OPEN_SCHEMA_COMMAND_ID, REFERENCES_DATABASE_ID, RSS_DATABASE_ID } from '../common/databaseDrivers.js';
 
-/** The Databases container of the secondary side bar, with its Pollis Built-In and User views. */
+/** The Databases container of the secondary side bar, with its Built-In Databases, Pollis Activity Databases and User views. */
 export const DATABASES_VIEW_CONTAINER_ID = 'workbench.view.pollis.databases';
 
 /** The context menu of an item in the Connections view. Its commands receive an {@link IDatabaseItemArg}. */
@@ -785,7 +785,7 @@ export class UserDatabasesView extends DatabaseConnectionsView {
 	}
 }
 
-/** The view that lists the connection of `profile`: Pollis Built-In, Pollis Activity or User. */
+/** The view that lists the connection of `profile`: Built-In Databases, Pollis Activity Databases or User. */
 export function databasesViewIdOf(profile: IDatabaseConnectionProfile | undefined): string {
 	const group = databaseGroupOf(profile);
 	return group === 'builtin' ? BuiltinDatabasesView.ID : group === 'activity' ? ActivityDatabasesView.ID : UserDatabasesView.ID;

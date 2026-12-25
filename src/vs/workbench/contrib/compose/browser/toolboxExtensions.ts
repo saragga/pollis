@@ -288,7 +288,7 @@ const toolboxesExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IToolb
 				},
 				databases: {
 					type: 'array',
-					description: localize('pollisToolboxes.databases', "The databases of Pollis that come with the toolbox, such as PollisBritannica and PollisLarousse: Pollis installs their data, makes them and lists them under Pollis Built-In in the Databases view only while a toolbox that names them is installed."),
+					description: localize('pollisToolboxes.databases', "The databases of Pollis that come with the toolbox, such as PollisBritannica and PollisLarousse: Pollis installs their data, makes them and lists them under Built-In Databases in the Databases view only while a toolbox that names them is installed."),
 					items: { type: 'string', enum: ['PollisBritannica', 'PollisLarousse'] },
 				},
 				documents: {

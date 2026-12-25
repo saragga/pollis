@@ -1842,11 +1842,12 @@ end
 
 """
 The SQL statements of the PollisRSS views. `items` has each item once, as first received (two windows may both add
-it to the archive); `feeds` has one row per feed; `zotero` has the items added to Zotero; `episodes` the podcast
-episodes downloaded. The times are in UTC.
+it to the archive), from the file of each month, `YYYY-MM.jsonl`, and the compressed file of each year closed,
+`YYYY.jsonl.gz`, when the archive is kept by calendar years; `feeds` has one row per feed; `zotero` has the items
+added to Zotero; `episodes` the podcast episodes downloaded. The times are in UTC.
 """
 function rss_sql()
-    files = replace(joinpath(RSS_ITEMS, "*.jsonl"), "\\" => "/", "'" => "''")
+    files = replace(joinpath(RSS_ITEMS, "*.jsonl*"), "\\" => "/", "'" => "''")
     zotero = replace(RSS_ZOTERO, "\\" => "/", "'" => "''")
     episodes = replace(RSS_EPISODES, "\\" => "/", "'" => "''")
     return ["""
@@ -1892,7 +1893,7 @@ function build_rss()
     isfile(RSS_DB) && isfile(RSS_STAMP) && read(RSS_STAMP, String) == sql && return nothing
     # The views need a file to read: the month's, which Pollis then adds to
     mkpath(RSS_ITEMS)
-    any(endswith(".jsonl"), readdir(RSS_ITEMS)) || touch(joinpath(RSS_ITEMS, string(now())[1:7] * ".jsonl"))
+    any(name -> endswith(name, ".jsonl") || endswith(name, ".jsonl.gz"), readdir(RSS_ITEMS)) || touch(joinpath(RSS_ITEMS, string(now())[1:7] * ".jsonl"))
     isfile(RSS_ZOTERO) || touch(RSS_ZOTERO)
     isfile(RSS_EPISODES) || touch(RSS_EPISODES)
     DuckDB = get(() -> Base.require(DUCKDB), Base.loaded_modules, DUCKDB)

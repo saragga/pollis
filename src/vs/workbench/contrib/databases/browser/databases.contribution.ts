@@ -47,7 +47,7 @@ import { ActivityDatabasesView, BuiltinDatabasesView, CONNECT_DATABASE_COMMAND_I
 
 registerSingleton(IDatabaseConnectionsService, DatabaseConnectionsService, InstantiationType.Delayed);
 
-// --- Databases container (secondary side bar) and its DuckDB REPL, Pollis Built-In, Pollis Activity, User, Extensions
+// --- Databases container (secondary side bar) and its DuckDB REPL, Built-In Databases, Pollis Activity Databases, User, Extensions
 // and History views
 
 const databasesViewIcon = registerIcon('databases-view-icon', Codicon.database, localize('databasesViewIcon', "View icon of the Databases view."));
@@ -74,7 +74,7 @@ viewsRegistry.registerViews([{
 	order: 0,
 }, {
 	id: BuiltinDatabasesView.ID,
-	name: localize2('databases.builtin', "Pollis Built-In"),
+	name: localize2('databases.builtin', "Built-In Databases"),
 	containerIcon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(BuiltinDatabasesView),
 	canToggleVisibility: false,
@@ -82,7 +82,7 @@ viewsRegistry.registerViews([{
 	order: 2,
 }, {
 	id: ActivityDatabasesView.ID,
-	name: localize2('databases.activity', "Pollis Activity"),
+	name: localize2('databases.activity', "Pollis Activity Databases"),
 	containerIcon: databasesViewIcon,
 	ctorDescriptor: new SyncDescriptor(ActivityDatabasesView),
 	canToggleVisibility: false,
