@@ -664,8 +664,10 @@ export abstract class DatabaseConnectionsView extends ViewPane {
 		if (this.group() !== 'user') {
 			return listed;
 		}
-		const saved = new Set(profiles.map(p => p.id));
-		const shown = this.databaseConnectionsService.getSessions().filter(s => !saved.has(s.id)).sort((a, b) => a.name.localeCompare(b.name));
+		// A connection of the REPL that is not a profile's: the snapshot of a built-in database browsed in its own view,
+		// or of one of the user's saved profiles, is not listed again
+		const profiled = new Set(this.databaseConnectionsService.getConnections().map(p => p.id));
+		const shown = this.databaseConnectionsService.getSessions().filter(s => !profiled.has(s.id)).sort((a, b) => a.name.localeCompare(b.name));
 		return [...listed, ...shown.map(s => s.id)];
 	}
 

@@ -102,13 +102,13 @@
 }
 
 /*
- * Pollis: Run All in the green of running; a kernel's Restart, which empties what the kernel holds, in orange, not in
- * the green the Debug toolbar gives its Restart
+ * Pollis: Run All in the green of running; a kernel's Restart, which empties what the kernel holds, in the colour of
+ * the text, not in the green the Debug toolbar gives its Restart, and grey when it is disabled, as the text is
  */
 .monaco-workbench .notebookOverlay .notebook-toolbar-container .codicon.codicon-notebook-execute-all {
 	color: var(--vscode-debugIcon-startForeground);
 }
 
 .monaco-workbench .notebookOverlay .notebook-toolbar-container .codicon.codicon-debug-restart {
-	color: var(--vscode-charts-orange);
+	color: inherit;
 }

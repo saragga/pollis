@@ -16,7 +16,7 @@ import { generateUuid } from '../../../../base/common/uuid.js';
 import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { createDecorator, IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
@@ -53,6 +53,9 @@ interface IDuckDBNotebookEngineService extends IDuckDBNotebookEngine {
 	restart(notebook: string): Promise<void>;
 }
 
+/** The notebooks whose DuckDB SQL (Pollis) holds an in-memory database, by URI: Restart is enabled for them alone. */
+const NOTEBOOKS_WITH_DATABASE = new RawContextKey<string[]>('pollis.duckdbNotebook.withDatabase', []);
+
 class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookEngineService {
 
 	declare readonly _serviceBrand: undefined;
@@ -61,12 +64,28 @@ class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookE
 	private engine: Promise<{ readonly proxy: IDuckDBNotebookEngine }> | undefined;
 	/** The execution order of each notebook, by its URI. */
 	private readonly order = new Map<string, number>();
+	/** The notebooks with an in-memory database, by URI, from their first cell until Restart, closing or the end of the process. */
+	private readonly withDatabase = new Set<string>();
+	private readonly withDatabaseKey: IContextKey<string[]>;
 
 	constructor(
 		@IUtilityProcessWorkerWorkbenchService private readonly utilityProcessWorkerWorkbenchService: IUtilityProcessWorkerWorkbenchService,
 		@IDuckDBNotebookStatesService private readonly notebookStatesService: IDuckDBNotebookStatesService,
+		@IContextKeyService contextKeyService: IContextKeyService,
 	) {
 		super();
+		this.withDatabaseKey = NOTEBOOKS_WITH_DATABASE.bindTo(contextKeyService);
+	}
+
+	private setWithDatabase(notebook: string | undefined, has: boolean): void {
+		if (notebook === undefined) {
+			this.withDatabase.clear();
+		} else if (has) {
+			this.withDatabase.add(notebook);
+		} else {
+			this.withDatabase.delete(notebook);
+		}
+		this.withDatabaseKey.set([...this.withDatabase]);
 	}
 
 	get started(): boolean {
@@ -83,6 +102,7 @@ class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookE
 			worker.onDidTerminate.then(() => {
 				this.engine = undefined;
 				this.notebookStatesService.clear('duckdb');
+				this.setWithDatabase(undefined, false);
 			});
 			return { proxy: ProxyChannel.toService<IDuckDBNotebookEngine>(worker.client.getChannel(DUCKDB_NOTEBOOK_CHANNEL)) };
 		})();
@@ -92,6 +112,7 @@ class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookE
 	async run(notebook: string, sql: string, file: string | undefined, window: string | undefined): Promise<IDuckDBNotebookRun> {
 		const run = await (await this.get()).proxy.run(notebook, sql, file, window);
 		this.notebookStatesService.set('duckdb', notebook, run.state);
+		this.setWithDatabase(notebook, !!run.state);
 		return run;
 	}
 
@@ -106,6 +127,7 @@ class DuckDBNotebookEngineService extends Disposable implements IDuckDBNotebookE
 			await (await this.engine).proxy.close(notebook);
 		}
 		this.notebookStatesService.set('duckdb', notebook, undefined);
+		this.setWithDatabase(notebook, false);
 	}
 
 	nextExecutionOrder(notebook: string): number {
@@ -357,6 +379,8 @@ registerAction2(class extends Action2 {
 			title: localize2('duckdbNotebook.restart', "Restart"),
 			tooltip: localize('duckdbNotebook.restartTooltip', "Restart DuckDB SQL (Pollis): a new, empty in-memory database for this notebook"),
 			icon: Codicon.debugRestart,
+			// Grey until a cell has made the notebook's in-memory database, and again after Restart
+			precondition: ContextKeyExpr.in('resource', NOTEBOOKS_WITH_DATABASE.key),
 			menu: { id: MenuId.NotebookToolbar, group: 'navigation/execute', order: 2, when: ContextKeyExpr.equals(NOTEBOOK_KERNEL.key, DUCKDB_KERNEL_ID) },
 		});
 	}

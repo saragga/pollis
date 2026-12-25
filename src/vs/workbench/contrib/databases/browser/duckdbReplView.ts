@@ -80,11 +80,12 @@ function shellKey(state: IShellState): string {
 const SQL_REPL = localize('duckdbRepl.repl', "SQL REPL");
 const SQL_NOTEBOOK_KERNEL = localize('duckdbRepl.kernel', "SQL Notebook Kernel");
 
-/** The name of a shell: SQL REPL, and the file it opened or that its database is in memory; or SQL Notebook Kernel, and the notebook, with Julia when its SQL cells run there. */
+/** The name of a shell: SQL REPL, and the file it opened or that its database is in memory; or SQL Notebook Kernel, in memory, and the notebook, with Julia when its SQL cells run there. */
 function shellLabel(state: IShellState): { label: string; description: string } {
 	if (state.notebook) {
 		const name = basename(URI.parse(state.notebook));
-		return { label: SQL_NOTEBOOK_KERNEL, description: state.kernel === 'julia' ? localize('duckdbRepl.inJulia', "{0}, in Julia", name) : name };
+		// In memory first, where a narrow pane does not cut it off
+		return { label: SQL_NOTEBOOK_KERNEL, description: state.kernel === 'julia' ? localize('duckdbRepl.inMemoryInJulia', "in memory, in Julia · {0}", name) : localize('duckdbRepl.inMemoryOf', "in memory · {0}", name) };
 	}
 	return { label: SQL_REPL, description: state.file ? basename(URI.file(state.file)) : localize('duckdbRepl.inMemory', "in memory") };
 }
