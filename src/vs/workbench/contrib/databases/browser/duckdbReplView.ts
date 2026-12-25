@@ -32,6 +32,7 @@ import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { WorkbenchObjectTree } from '../../../../platform/list/browser/listService.js';
+import { alignTreeIndentToIcons } from '../../../browser/parts/views/iconAlignedTreeIndent.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IViewPaneOptions, ViewPane } from '../../../browser/parts/views/viewPane.js';
@@ -298,6 +299,7 @@ abstract class DuckDBShellsView extends ViewPane {
 				},
 			},
 		));
+		this._register(alignTreeIndentToIcons(this.tree, this.configurationService));
 		this._register(this.tree.onDidChangeCollapseState(e => {
 			if (e.node.element) {
 				if (e.node.collapsed) {

@@ -37,6 +37,7 @@ import { createActionViewItem, getContextMenuActions } from '../../../../platfor
 import { Action2, IMenuService, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { alignTreeIndentToIcons, ICON_ALIGNED_TREE_VIEWS } from './iconAlignedTreeIndent.js';
 import { ContextKeyExpr, ContextKeyExpression, IContextKey, IContextKeyChangeEvent, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { FileKind } from '../../../../platform/files/common/files.js';
@@ -757,6 +758,9 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
 		this.treeDisposables.add(renderer.onDidChangeMenuContext(e => e.forEach(e => this.tree?.rerender(e))));
 
 		this.treeDisposables.add(this.tree);
+		if (ICON_ALIGNED_TREE_VIEWS.has(this.id)) {
+			this.treeDisposables.add(alignTreeIndentToIcons(this.tree, this.configurationService));
+		}
 		treeMenus.setContextKeyService(this.tree.contextKeyService);
 		aligner.tree = this.tree;
 		const actionRunner = this.treeDisposables.add(new MultipleSelectionActionRunner(this.notificationService, () => this.tree!.getSelection()));
