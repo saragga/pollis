@@ -3,11 +3,11 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// LaTeX Tools of Pollis: the LaTeX view of the secondary side bar, with Commands (New LaTeX Document, from a template
+// LaTeX Tools of Pollis: the LaTeX view of the secondary side bar, with Commands (Templates, a new document from one
 // of PollisTeX; Build LaTeX Project, which compiles with PollisTeX, Tectonic, as Pollis' Compile LaTeX does; View LaTeX
 // PDF, in Pollis' PDF Viewer; and SyncTeX from Cursor, which shows in the PDF the place of the line of the cursor),
 // Structure (the parts, chapters, sections, figures and tables of the document open, a click going to its line) and
-// Symbols (mathematics, historical and modern scripts, accents and phonetic symbols, music); the same structure in
+// Symbols (Character Foundry, mathematics, historical and modern scripts, accents and phonetic symbols, music); the same structure in
 // VS Code's Outline view and breadcrumbs; and, from a Cmd or Ctrl click in the PDF, the line of its source.
 
 import * as fs from 'node:fs';
@@ -15,6 +15,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { characterFoundry } from './characterFoundry';
 import { newDocument, newDocumentChoices } from './newDocument';
+import { mutedRow } from './mutedRow';
 import { References } from './references';
 import { DOCUMENT_KINDS } from './templates';
 import { documentStructure, IStructureEntry, rootFile, StructureKind } from './structure';
@@ -24,7 +25,7 @@ import { IPdfPlace, lineAndColumn, synctexFileOf, toPdf, toSource } from './sync
 /** Pollis' Compile LaTeX (compose/browser/reports.ts), which saves a .tex file and compiles it with PollisTeX. */
 const COMPILE_LATEX_COMMAND = 'pollis.reports.compileLatex';
 
-/** The context key that shows the LaTeX view, set once a LaTeX document has been opened. */
+/** The context key of the commands that need a LaTeX document, set once one has been opened. */
 const ACTIVE_CONTEXT = 'pollis.latex.active';
 
 /** The icon of each kind of entry of the structure. */
@@ -78,16 +79,16 @@ function entryLabel(entry: IStructureEntry): string {
 	return entry.number ? `${entry.number} ${entry.title}` : entry.title;
 }
 
-/** The Commands view: New LaTeX Document, opening into its kinds, as File > New LaTeX Document has them, Build LaTeX Project, View LaTeX PDF, SyncTeX from Cursor and Character Foundry. */
+/** The Commands view: Templates, opening into the kinds of document of File > New LaTeX Document, Build LaTeX Project, View LaTeX PDF and SyncTeX from Cursor. */
 class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
-	private readonly create = new vscode.TreeItem(vscode.l10n.t("New LaTeX Document"), vscode.TreeItemCollapsibleState.Collapsed);
+	private readonly templates = new vscode.TreeItem(vscode.l10n.t("Templates"), vscode.TreeItemCollapsibleState.Collapsed);
 
 	getTreeItem(item: vscode.TreeItem): vscode.TreeItem {
 		return item;
 	}
 
 	getChildren(element?: vscode.TreeItem): vscode.TreeItem[] {
-		if (element === this.create) {
+		if (element === this.templates) {
 			return newDocumentChoices().map(choice => {
 				const item = new vscode.TreeItem(choice.label);
 				item.tooltip = choice.detail;
@@ -98,9 +99,9 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 		if (element) {
 			return [];
 		}
-		const create = this.create;
-		create.iconPath = new vscode.ThemeIcon('new-file');
-		create.tooltip = vscode.l10n.t("Start an empty document, or an article, report, book, thesis or slides from a template of PollisTeX, in the style and citation style you choose");
+		const templates = this.templates;
+		templates.iconPath = new vscode.ThemeIcon('new-file');
+		templates.tooltip = vscode.l10n.t("Start an empty document, or an article, report, book, thesis or slides from a template of PollisTeX, in the style and citation style you choose");
 		const build = new vscode.TreeItem(vscode.l10n.t("Build LaTeX Project"));
 		// The green of the run triangles, as the editor's Run and Debug start buttons draw them
 		build.iconPath = new vscode.ThemeIcon('play', new vscode.ThemeColor('debugIcon.startForeground'));
@@ -114,16 +115,12 @@ class CommandsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 		sync.iconPath = new vscode.ThemeIcon('target');
 		sync.tooltip = vscode.l10n.t("Show in the PDF the place of the line of the cursor. A Cmd or Ctrl click in the PDF goes back to its line in the source.");
 		sync.command = { command: 'pollis.latex.synctexFromCursor', title: vscode.l10n.t("SyncTeX from Cursor") };
-		const foundry = new vscode.TreeItem(vscode.l10n.t("Character Foundry..."));
-		foundry.iconPath = new vscode.ThemeIcon('symbol-key');
-		foundry.tooltip = vscode.l10n.t("Set a character the document's font lacks, given as itself or by its Unicode code point, in a font of Tectonic that draws it");
-		foundry.command = { command: 'pollis.latex.characterFoundry', title: vscode.l10n.t("Character Foundry...") };
-		return [create, build, view, sync, foundry];
+		return [templates, build, view, sync];
 	}
 }
 
-/** The Structure view: the parts, chapters, sections, figures and tables of the current document. */
-class StructureProvider implements vscode.TreeDataProvider<IStructureEntry>, vscode.Disposable {
+/** The Structure view: the parts, chapters, sections, figures and tables of the current document, or a row that says there are none. */
+class StructureProvider implements vscode.TreeDataProvider<IStructureEntry | vscode.TreeItem>, vscode.Disposable {
 	private readonly changed = new vscode.EventEmitter<void>();
 	readonly onDidChangeTreeData = this.changed.event;
 	private entries: IStructureEntry[] = [];
@@ -136,7 +133,10 @@ class StructureProvider implements vscode.TreeDataProvider<IStructureEntry>, vsc
 		this.changed.fire();
 	}
 
-	getTreeItem(entry: IStructureEntry): vscode.TreeItem {
+	getTreeItem(entry: IStructureEntry | vscode.TreeItem): vscode.TreeItem {
+		if (entry instanceof vscode.TreeItem) {
+			return entry;
+		}
 		const divisions: StructureKind[] = ['part', 'chapter', 'section'];
 		const state = entry.children.length === 0 ? vscode.TreeItemCollapsibleState.None
 			: divisions.includes(entry.kind) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
@@ -148,8 +148,11 @@ class StructureProvider implements vscode.TreeDataProvider<IStructureEntry>, vsc
 		return item;
 	}
 
-	getChildren(entry?: IStructureEntry): IStructureEntry[] {
-		return entry ? entry.children : this.entries;
+	getChildren(entry?: IStructureEntry | vscode.TreeItem): (IStructureEntry | vscode.TreeItem)[] {
+		if (entry) {
+			return entry instanceof vscode.TreeItem ? [] : entry.children;
+		}
+		return this.entries.length ? this.entries : [mutedRow(this.current.root() ? vscode.l10n.t("No sections yet") : vscode.l10n.t("No LaTeX file open"))];
 	}
 
 	dispose(): void {
@@ -246,7 +249,14 @@ async function synctexToSource(mark: vscode.TextEditorDecorationType, pdfUri: vs
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-	void vscode.commands.executeCommand('setContext', ACTIVE_CONTEXT, true);
+	// The view opens the extension too, with no LaTeX document open yet
+	const activeWith = (document: vscode.TextDocument) => {
+		if (document.languageId === 'latex') {
+			void vscode.commands.executeCommand('setContext', ACTIVE_CONTEXT, true);
+		}
+	};
+	vscode.workspace.textDocuments.forEach(activeWith);
+	context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(activeWith));
 	const current = new CurrentDocument();
 	const structure = new StructureProvider(current);
 	context.subscriptions.push(structure);
@@ -276,6 +286,8 @@ export function activate(context: vscode.ExtensionContext): void {
 			symbols.refresh();
 		}
 	}));
+
+	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.searchSymbols', () => symbols.search()));
 
 	context.subscriptions.push(vscode.commands.registerCommand('pollis.latex.newDocument', () => newDocument()));
 	// New LaTeX Document's kinds, each a command of its own for File > New LaTeX Document: pollis.latex.newArticle...

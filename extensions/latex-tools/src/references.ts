@@ -13,6 +13,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { mutedRow } from './mutedRow';
 import { documentFiles, ReadText, withoutComment } from './structure';
 
 /** A work of the library, as Pollis' command pollis.references.library gives it. */
@@ -277,7 +278,8 @@ function workLine(authors: string, year: string | number | undefined, title: str
 type ReferenceNode =
 	| { readonly kind: 'group'; readonly group: 'missing' | 'cited' | 'notCited' | 'files'; readonly count: number }
 	| { readonly kind: 'work'; readonly group: 'missing' | 'cited' | 'notCited'; readonly key: string }
-	| { readonly kind: 'file'; readonly bibliography: IBibliography };
+	| { readonly kind: 'file'; readonly bibliography: IBibliography }
+	| { readonly kind: 'none' };
 
 /** The References: the view, the completions, the hovers, the warnings of missing keys and Add from Library. */
 export class References implements vscode.TreeDataProvider<ReferenceNode>, vscode.CompletionItemProvider, vscode.HoverProvider, vscode.CodeActionProvider, vscode.Disposable {
@@ -374,7 +376,7 @@ export class References implements vscode.TreeDataProvider<ReferenceNode>, vscod
 
 	getChildren(node?: ReferenceNode): ReferenceNode[] {
 		if (!this.state) {
-			return [];
+			return node ? [] : [{ kind: 'none' }];
 		}
 		const groups = this.groups();
 		if (!node) {
@@ -395,6 +397,9 @@ export class References implements vscode.TreeDataProvider<ReferenceNode>, vscod
 	}
 
 	getTreeItem(node: ReferenceNode): vscode.TreeItem {
+		if (node.kind === 'none') {
+			return mutedRow(vscode.l10n.t("No LaTeX file open"));
+		}
 		if (node.kind === 'group') {
 			const titles = {
 				missing: vscode.l10n.t("Missing"),

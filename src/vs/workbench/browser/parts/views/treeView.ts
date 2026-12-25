@@ -37,6 +37,7 @@ import { createActionViewItem, getContextMenuActions } from '../../../../platfor
 import { Action2, IMenuService, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { CONTENT_SIZED_TREE_VIEWS, fitPaneToContent } from './contentSizedTreeViews.js';
 import { alignTreeIndentToIcons, ICON_ALIGNED_TREE_VIEWS } from './iconAlignedTreeIndent.js';
 import { ContextKeyExpr, ContextKeyExpression, IContextKey, IContextKeyChangeEvent, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
@@ -112,6 +113,10 @@ export class TreeViewPane extends ViewPane {
 		}));
 		this._register(this.onDidChangeBodyVisibility(() => this.updateTreeVisibility()));
 		this._register(this.treeView.onDidChangeWelcomeState(() => this._onDidChangeViewWelcomeState.fire()));
+		if (CONTENT_SIZED_TREE_VIEWS.has(this.id)) {
+			fitPaneToContent(this, this.treeView.contentHeight ?? 0);
+			this._register(this.treeView.onDidChangeContentHeight(height => fitPaneToContent(this, height)));
+		}
 		if (options.title !== this.treeView.title) {
 			this.updateTitle(this.treeView.title);
 		}
@@ -264,6 +269,10 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
 
 	private readonly _onDidChangeCheckboxState: Emitter<readonly ITreeItem[]> = this._register(new Emitter<readonly ITreeItem[]>());
 	get onDidChangeCheckboxState(): Event<readonly ITreeItem[]> { return this._onDidChangeCheckboxState.event; }
+
+	private readonly _onDidChangeContentHeight: Emitter<number> = this._register(new Emitter<number>());
+	get onDidChangeContentHeight(): Event<number> { return this._onDidChangeContentHeight.event; }
+	get contentHeight(): number | undefined { return this.tree?.contentHeight; }
 
 	private readonly _onDidCompleteRefresh: Emitter<void> = this._register(new Emitter<void>());
 
@@ -761,6 +770,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
 		if (ICON_ALIGNED_TREE_VIEWS.has(this.id)) {
 			this.treeDisposables.add(alignTreeIndentToIcons(this.tree, this.configurationService));
 		}
+		this.treeDisposables.add(this.tree.onDidChangeContentHeight(height => this._onDidChangeContentHeight.fire(height)));
 		treeMenus.setContextKeyService(this.tree.contextKeyService);
 		aligner.tree = this.tree;
 		const actionRunner = this.treeDisposables.add(new MultipleSelectionActionRunner(this.notificationService, () => this.tree!.getSelection()));

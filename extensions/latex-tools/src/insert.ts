@@ -163,7 +163,7 @@ export async function insertSymbol(editor: vscode.TextEditor, root: string, sect
 	const rootText = rootTextOf(editor, root);
 	const preamble = rootText === undefined ? undefined : readPreamble(rootText);
 	if (preamble?.unicodeMath && symbol.unicodeMath === null) {
-		void vscode.window.showInformationMessage(vscode.l10n.t("{0} does not work with unicode-math, which this document's style loads: use \\mathscr or \\mathcal.", symbol.insert.replace(/\{.*$/, '')));
+		void vscode.window.showInformationMessage(vscode.l10n.t("unicode-math, which this document's style loads, has no {0}.", symbol.insert));
 		return;
 	}
 	const body = preamble?.unicodeMath && symbol.unicodeMath ? symbol.unicodeMath : symbol.insert;
@@ -179,6 +179,9 @@ export async function insertSymbol(editor: vscode.TextEditor, root: string, sect
 		}
 	} else if (section.math && !inMath(editor.document, position)) {
 		snippet = `\\$${snippet}\\$`;
+	} else if (section.math) {
+		// A space after it, as LaTeX Workshop puts, so that a letter typed next does not join its command
+		snippet += ' ';
 	}
 
 	// The packages and fonts it needs, which the preamble lacks

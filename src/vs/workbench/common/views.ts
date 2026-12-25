@@ -692,6 +692,11 @@ export interface ITreeView extends IDisposable {
 
 	readonly onDidChangeCheckboxState: Event<readonly ITreeItem[]>;
 
+	/** The height of the rows of the tree, open ones' included; undefined before the tree is drawn. */
+	readonly contentHeight: number | undefined;
+
+	readonly onDidChangeContentHeight: Event<number>;
+
 	readonly container: unknown /* HTMLElement */ | undefined;
 
 	// checkboxesChanged is a subset of treeItems

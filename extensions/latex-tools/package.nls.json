@@ -24,6 +24,7 @@
 	"command.viewPdf": "View LaTeX PDF",
 	"command.synctexFromCursor": "SyncTeX from Cursor",
 	"command.characterFoundry": "Character Foundry...",
+	"command.searchSymbols": "Search Symbols",
 	"command.refreshStructure": "Refresh the Structure",
 	"command.reveal": "Go to This Place in the Source",
 	"command.synctexToSource": "Go to the Source of This Place of the PDF"

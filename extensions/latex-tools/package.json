@@ -39,24 +39,20 @@
       "pollis-latex": [
         {
           "id": "pollis.latex.commands",
-          "name": "%view.commands%",
-          "when": "pollis.latex.active"
+          "name": "%view.commands%"
         },
         {
           "id": "pollis.latex.structure",
-          "name": "%view.structure%",
-          "when": "pollis.latex.active"
+          "name": "%view.structure%"
         },
         {
           "id": "pollis.latex.references",
-          "name": "%view.references%",
-          "when": "pollis.latex.active"
+          "name": "%view.references%"
         },
         {
           "type": "webview",
           "id": "pollis.latex.symbols",
-          "name": "%view.symbols%",
-          "when": "pollis.latex.active"
+          "name": "%view.symbols%"
         }
       ]
     },
@@ -162,6 +158,12 @@
         "icon": "$(symbol-key)"
       },
       {
+        "command": "pollis.latex.searchSymbols",
+        "title": "%command.searchSymbols%",
+        "category": "LaTeX",
+        "icon": "$(search)"
+      },
+      {
         "command": "pollis.latex.refreshStructure",
         "title": "%command.refreshStructure%",
         "category": "LaTeX",
@@ -244,6 +246,11 @@
           "command": "pollis.latex.refreshReferences",
           "when": "view == pollis.latex.references",
           "group": "navigation@2"
+        },
+        {
+          "command": "pollis.latex.searchSymbols",
+          "when": "view == pollis.latex.symbols",
+          "group": "navigation"
         }
       ],
       "view/item/context": [

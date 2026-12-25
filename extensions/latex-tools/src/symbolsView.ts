@@ -3,22 +3,25 @@
  *  Licensed under the GNU Affero General Public License v3.0. See LICENSE.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// The Symbols view of the LaTeX view: the groups of symbols.ts, each with a search box and a list of its sections,
-// as LaTeX Workshop draws its Math Symbols, and the tiles of the section chosen; a click on a tile puts its
-// symbol in the LaTeX editor, with what it needs in the preamble (insert.ts). The historical scripts are drawn with
-// the fonts of their own packages (media/fonts, made by scripts/historical_scripts.py).
+// The Symbols view of the LaTeX view: Character Foundry, then the groups of symbols.ts, rows that open and close as
+// those of the trees above them. An open group has the list of its sections and their symbols, as LaTeX Workshop draws
+// its Math Symbols; a click on one puts it in the LaTeX editor, with what it needs in the preamble (insert.ts). Search
+// Symbols, in the view's title bar, looks in every group. The view's script reads the drawings of Math Symbols, LaTeX
+// Workshop's and those of More Maths, from their files; the historical scripts are drawn with the fonts of their own
+// packages (media/fonts, made by scripts/historical_scripts.py).
 
 import * as crypto from 'node:crypto';
 import * as vscode from 'vscode';
 import { codePointName, myCharacters } from './characterFoundry';
 import { insertSymbol, rootTextOf } from './insert';
 import { rootFile } from './structure';
+import { MATH_SYMBOLS_FILES } from './mathSymbols';
 import { ISymbolGroup, ISymbolSection, symbolGroups } from './symbols';
 
 /** The id of the view, as package.json declares it. */
 export const SYMBOLS_VIEW_ID = 'pollis.latex.symbols';
 
-/** The Character Foundry's command, which the first tile of My Characters runs. */
+/** The Character Foundry's command, which the view's first row runs. */
 const CHARACTER_FOUNDRY_COMMAND = 'pollis.latex.characterFoundry';
 
 /** The section of My Characters. */
@@ -38,9 +41,9 @@ interface ITile {
 	readonly command: string;
 }
 
-/** A snippet's text without its places of the cursor: ${1:text} becomes text, $1 nothing. */
+/** A snippet's text without its places of the cursor: ${1:text} becomes text, $1 and the text selected nothing. */
 function plainOf(snippet: string): string {
-	return snippet.replace(/\$\{\d+:(?<text>[^}]*)\}/g, '$<text>').replace(/\$\d+/g, '');
+	return snippet.replace(/\$\{TM_SELECTED_TEXT\}/g, '').replace(/\$\{\d+:(?<text>[^}]*)\}/g, '$<text>').replace(/\$\d+/g, '');
 }
 
 /** The LaTeX editor a symbol goes in: the active editor when it is one, else the first LaTeX editor visible. */
@@ -76,6 +79,11 @@ export async function focusedLatexEditor(): Promise<{ editor: vscode.TextEditor;
 export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 	private groups: ISymbolGroup[] | undefined;
 	private view: vscode.WebviewView | undefined;
+	/** The My Characters the view shows, to draw them again only when they change. */
+	private characters: string | undefined;
+	/** Whether the view's script listens, and whether it is to show the search as soon as it does. */
+	private ready = false;
+	private searchWhenReady = false;
 
 	constructor(private readonly extensionUri: vscode.Uri) { }
 
@@ -86,22 +94,50 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		this.view = view;
 		const listener = view.webview.onDidReceiveMessage((message: SymbolsMessage) => {
 			if (message.command === 'ready') {
+				this.ready = true;
+				this.characters = undefined;
+				void view.webview.postMessage({ command: 'groups', groups: this.fixedGroups().map(group => this.drawn(group)) });
 				this.refresh();
+				if (this.searchWhenReady) {
+					this.searchWhenReady = false;
+					void view.webview.postMessage({ command: 'search' });
+				}
 			} else if (message.command === 'insert') {
 				void this.insert(message.section, message.index);
 			} else if (message.command === 'foundry') {
 				void vscode.commands.executeCommand(CHARACTER_FOUNDRY_COMMAND);
 			}
 		});
+		// Its page is not kept while it is hidden, and its script sends ready again when it shows
+		const visibility = view.onDidChangeVisibility(() => {
+			this.ready &&= view.visible;
+		});
 		view.onDidDispose(() => {
 			listener.dispose();
+			visibility.dispose();
 			this.view = undefined;
+			this.ready = false;
 		});
 	}
 
-	/** Draws the groups again, with the My Characters of the document open now. */
+	/** Draws My Characters again when those of the document open now are others; with none, the group is left out. */
 	refresh(): void {
-		void this.view?.webview.postMessage({ command: 'groups', groups: this.tiles() });
+		const group = this.myCharactersGroup();
+		const characters = JSON.stringify(group);
+		if (this.view && characters !== this.characters) {
+			this.characters = characters;
+			void this.view.webview.postMessage({ command: 'characters', group: group.sections[0].symbols.length ? this.drawn(group) : undefined });
+		}
+	}
+
+	/** Shows the search field of the view, or hides it when it shows; the view is opened first when it is closed. */
+	async search(): Promise<void> {
+		const ready = this.ready;
+		this.searchWhenReady = !ready;
+		await vscode.commands.executeCommand(`${SYMBOLS_VIEW_ID}.focus`);
+		if (ready) {
+			void this.view?.webview.postMessage({ command: 'search' });
+		}
 	}
 
 	/** The section of My Characters: the characters the document's preamble sets in fonts of their own. */
@@ -120,35 +156,39 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		};
 	}
 
-	/** Every group: those of symbols.ts, then My Characters. */
-	private symbolGroups(): ISymbolGroup[] {
-		this.groups ??= symbolGroups();
-		return [...this.groups, { id: 'mine', title: vscode.l10n.t("My Characters"), sections: [this.myCharacters()] }];
+	/** The group of My Characters. */
+	private myCharactersGroup(): ISymbolGroup {
+		return { id: 'mine', title: vscode.l10n.t("My Characters"), icon: 'account', sections: [this.myCharacters()] };
 	}
 
-	/** The groups as the view's script draws them. */
-	private tiles() {
-		return this.symbolGroups().map(group => ({
+	/** The groups of symbols.ts, the same for every document. */
+	private fixedGroups(): ISymbolGroup[] {
+		return this.groups ??= symbolGroups(this.extensionUri.fsPath);
+	}
+
+	/** A group as the view's script draws it. */
+	private drawn(group: ISymbolGroup) {
+		return {
 			id: group.id,
 			title: group.title,
+			icon: group.icon,
 			sections: group.sections.map(section => ({
 				id: section.id,
 				title: section.title,
 				font: section.font,
 				packages: section.packages ?? [],
-				foundry: section.id === MY_CHARACTERS,
 				symbols: section.symbols.map((symbol): ITile => ({
 					glyph: symbol.glyph,
 					name: symbol.name,
 					command: plainOf(symbol.insert),
 				})),
 			})),
-		}));
+		};
 	}
 
 	/** Puts the symbol `index` of section `id` in the LaTeX editor, and gives the editor the focus back. */
 	private async insert(id: string, index: number): Promise<void> {
-		const section = this.symbolGroups().flatMap(group => group.sections).find(s => s.id === id);
+		const section = [...this.fixedGroups(), this.myCharactersGroup()].flatMap(group => group.sections).find(s => s.id === id);
 		const symbol = section?.symbols[index];
 		if (!section || !symbol) {
 			return;
@@ -166,11 +206,16 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 		const text = {
 			search: vscode.l10n.t("Search Symbols"),
 			none: vscode.l10n.t("No symbol matches."),
+			all: vscode.l10n.t("All"),
 			sections: vscode.l10n.t("Sections"),
 			needs: vscode.l10n.t("Needs {0}"),
-			foundry: vscode.l10n.t("Character Foundry: a character the document's font lacks, set in a font that draws it"),
+			foundry: vscode.l10n.t("Character Foundry..."),
+			foundryHint: vscode.l10n.t("Set a character the document's font lacks, given as itself or by its Unicode code point, in a font of Tectonic that draws it"),
+			// The files with the drawings of Math Symbols
+			drawings: MATH_SYMBOLS_FILES.map(file => webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, ...file)).toString()),
 		};
-		const csp = `default-src 'none'; font-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';`;
+		// The drawings of LaTeX Workshop have styles of their own, for their place on the line
+		const csp = `default-src 'none'; connect-src ${webview.cspSource}; font-src ${webview.cspSource}; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';`;
 		return `<!DOCTYPE html>
 <html lang="${vscode.env.language}">
 <head>
@@ -180,7 +225,8 @@ export class SymbolsViewProvider implements vscode.WebviewViewProvider {
 <link rel="stylesheet" href="${style}">
 </head>
 <body>
-<div id="groups"></div>
+<div id="search" hidden></div>
+<div id="symbols"></div>
 <script nonce="${nonce}">const TEXT = ${JSON.stringify(text).replace(/</g, '\\u003c')};</script>
 <script nonce="${nonce}" src="${script}"></script>
 </body>
