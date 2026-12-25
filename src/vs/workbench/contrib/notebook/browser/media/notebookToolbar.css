@@ -100,3 +100,15 @@
 .monaco-workbench .notebookOverlay .notebook-toolbar-container .monaco-action-bar .action-item .codicon-notebook-state-error {
 	color: var(--vscode-notebookStatusErrorIcon-foreground);
 }
+
+/*
+ * Pollis: Run All in the green of running; a kernel's Restart, which empties what the kernel holds, in orange, not in
+ * the green the Debug toolbar gives its Restart
+ */
+.monaco-workbench .notebookOverlay .notebook-toolbar-container .codicon.codicon-notebook-execute-all {
+	color: var(--vscode-debugIcon-startForeground);
+}
+
+.monaco-workbench .notebookOverlay .notebook-toolbar-container .codicon.codicon-debug-restart {
+	color: var(--vscode-charts-orange);
+}

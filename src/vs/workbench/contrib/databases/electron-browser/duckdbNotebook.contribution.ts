@@ -148,16 +148,20 @@ const TABLE_STYLE = `<style>
 /** Types whose values are aligned right, as numbers are. */
 const NUMBER_TYPE = /^(TINYINT|SMALLINT|INTEGER|BIGINT|HUGEINT|UTINYINT|USMALLINT|UINTEGER|UBIGINT|UHUGEINT|FLOAT|DOUBLE|DECIMAL)/;
 
-/** A result's rows as a table, with each column's type under its name, and the count and time under the table. */
-function rowsHtml(result: DuckDBNotebookResult & { kind: 'rows' }): string {
+/**
+ * A result's rows as a table, with each column's type under its name, and the count under the table, with the time
+ * unless `timed` is false, as for a table a cell made, whose time is on the line above.
+ */
+function rowsHtml(result: DuckDBNotebookResult & { kind: 'rows' }, timed = true): string {
 	const numeric = result.types.map(type => NUMBER_TYPE.test(type));
 	const row = (values: readonly string[]) => `<tr>${values.map((value, j) => `<td class="${value === 'NULL' ? 'null' : numeric[j] ? 'number' : ''}">${escape(value)}</td>`).join('')}</tr>`;
 	const head = `<tr>${result.names.map((name, j) => `<th>${escape(name)}<span class="type">${escape(result.types[j])}</span></th>`).join('')}</tr>`;
 	const gap = result.last.length ? `<tr class="gap">${result.names.map(() => '<td>&#8942;</td>').join('')}</tr>` : '';
 	const shown = result.first.length + result.last.length;
-	const note = shown < result.count
-		? localize('duckdbNotebook.shown', "{0}, the first {1} and the last {2} shown · {3}", rowsText(result.count), result.first.length, result.last.length, secondsText(result.ms))
-		: `${rowsText(result.count)} · ${secondsText(result.ms)}`;
+	const count = shown < result.count
+		? localize('duckdbNotebook.shownRows', "{0}, the first {1} and the last {2} shown", rowsText(result.count), result.first.length, result.last.length)
+		: rowsText(result.count);
+	const note = timed ? `${count} · ${secondsText(result.ms)}` : count;
 	return `<div class="pollis-duckdb">${TABLE_STYLE}<div class="scroll"><table><thead>${head}</thead><tbody>${result.first.map(row).join('')}${gap}${result.last.map(row).join('')}</tbody></table></div><div class="note">${escape(note)}</div></div>`;
 }
 
@@ -167,14 +171,14 @@ function rowsPlainText(result: DuckDBNotebookResult & { kind: 'rows' }): string 
 		+ `\n${rowsText(result.count)} · ${secondsText(result.ms)}`;
 }
 
-/** A table or view a cell made, on one line: best_sellers: 2 rows, 4 columns. */
-function madeText(object: IShellObject): string {
+/** A table or view a cell made, on one line, with the rows read of a table, else DuckDB's estimate: best_sellers: 2 rows, 4 columns. */
+function madeText(object: IShellObject, rows?: number): string {
 	const name = [object.temporary ? 'temp' : undefined, object.schema !== 'main' ? object.schema : undefined, object.name].filter(part => part).join('.');
 	const count = object.columns?.length ?? 0;
 	const columns = count === 1 ? localize('duckdbNotebook.oneColumn', "1 column") : localize('duckdbNotebook.columns', "{0} columns", count);
 	return object.kind === 'view'
 		? localize('duckdbNotebook.madeView', "View {0} created: {1}", name, columns)
-		: localize('duckdbNotebook.madeTable', "Table {0} created: {1}, {2}", name, rowsText(object.rows ?? 0), columns);
+		: localize('duckdbNotebook.madeTable', "Table {0} created: {1}, {2}", name, rowsText(rows ?? object.rows ?? 0), columns);
 }
 
 /** A line of text as an output. */
@@ -182,9 +186,20 @@ function lineOutput(text: string): IOutputDto {
 	return { outputId: generateUuid(), outputs: [{ mime: 'application/vnd.code.notebook.stdout', data: VSBuffer.fromString(text + '\n') }] };
 }
 
+/** A result's rows as an output: a table, and the same rows as text for a renderer that does not show HTML. */
+function rowsOutput(result: DuckDBNotebookResult & { kind: 'rows' }, timed = true): IOutputDto {
+	return {
+		outputId: generateUuid(), outputs: [
+			{ mime: 'text/html', data: VSBuffer.fromString(rowsHtml(result, timed)) },
+			{ mime: 'text/plain', data: VSBuffer.fromString(rowsPlainText(result)) },
+		]
+	};
+}
+
 /**
  * The outputs of a cell: a table for each result with rows, a line for each that changed rows, a line for each table
- * and view made, or, when the cell has nothing else to show, that it is done; the error last.
+ * and view made, under each table made its rows, or, when the cell has nothing else to show, that it is done; the
+ * error last.
  */
 function outputsOf(run: IDuckDBNotebookRun): IOutputDto[] {
 	const outputs: IOutputDto[] = [];
@@ -193,12 +208,7 @@ function outputsOf(run: IDuckDBNotebookRun): IOutputDto[] {
 	}
 	for (const result of run.results) {
 		if (result.kind === 'rows') {
-			outputs.push({
-				outputId: generateUuid(), outputs: [
-					{ mime: 'text/html', data: VSBuffer.fromString(rowsHtml(result)) },
-					{ mime: 'text/plain', data: VSBuffer.fromString(rowsPlainText(result)) },
-				]
-			});
+			outputs.push(rowsOutput(result));
 		} else if (result.kind === 'changed') {
 			const text = result.rows === 1
 				? localize('duckdbNotebook.oneRowChanged', "1 row changed · {0}", secondsText(result.ms))
@@ -209,9 +219,22 @@ function outputsOf(run: IDuckDBNotebookRun): IOutputDto[] {
 	const done = run.results.filter(result => result.kind === 'done');
 	if (done.length) {
 		const time = secondsText(done.reduce((ms, result) => ms + result.ms, 0));
-		const made = (run.state?.objects ?? []).filter(object => object.changed === 'new').map(madeText);
+		const made = (run.state?.objects ?? []).filter(object => object.changed === 'new');
 		if (made.length) {
-			outputs.push(lineOutput([...made.slice(0, -1), `${made[made.length - 1]} · ${time}`].join('\n')));
+			// The lines of the tables and views made, the time on the last, each table's rows under its line
+			let lines: string[] = [];
+			made.forEach((object, index) => {
+				const table = run.madeTables?.find(table => table.schema === object.schema && table.name === object.name && !table.temporary === !object.temporary);
+				const text = madeText(object, table?.rows.count);
+				lines.push(index === made.length - 1 ? `${text} · ${time}` : text);
+				if (table) {
+					outputs.push(lineOutput(lines.join('\n')), rowsOutput(table.rows, false));
+					lines = [];
+				}
+			});
+			if (lines.length) {
+				outputs.push(lineOutput(lines.join('\n')));
+			}
 		} else if (done.length === run.results.length && !run.error) {
 			outputs.push(lineOutput(localize('duckdbNotebook.done', "Done · {0}", time)));
 		}

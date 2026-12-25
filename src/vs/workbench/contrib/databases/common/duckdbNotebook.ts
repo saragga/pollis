@@ -17,6 +17,14 @@ export type DuckDBNotebookResult =
 	| { readonly kind: 'changed'; readonly rows: number; readonly ms: number }
 	| { readonly kind: 'done'; readonly ms: number };
 
+/** The rows of a table a cell made, shown under the line that says it was made. */
+export interface IDuckDBNotebookMadeTable {
+	readonly schema: string;
+	readonly name: string;
+	readonly temporary?: boolean;
+	readonly rows: DuckDBNotebookResult & { readonly kind: 'rows' };
+}
+
 /** How the statements of a cell went: the results of those that ran, and the error that stopped them. */
 export interface IDuckDBNotebookRun {
 	readonly results: DuckDBNotebookResult[];
@@ -25,6 +33,8 @@ export interface IDuckDBNotebookRun {
 	readonly problems?: string[];
 	/** What the notebook's database holds after the cell, what the cell made or changed marked. */
 	readonly state?: IShellState;
+	/** The rows of the tables the cell made, in the order of the state's objects. */
+	readonly madeTables?: readonly IDuckDBNotebookMadeTable[];
 }
 
 /**

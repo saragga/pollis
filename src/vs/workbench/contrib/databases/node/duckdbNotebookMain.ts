@@ -13,7 +13,7 @@ import { Server as ChildProcessServer } from '../../../../base/parts/ipc/node/ip
 import { Server as UtilityProcessServer } from '../../../../base/parts/ipc/node/ipc.mp.js';
 import { isUtilityProcess } from '../../../../base/parts/sandbox/node/electronTypes.js';
 import { IShellState } from '../common/duckdbShellState.js';
-import { DUCKDB_NOTEBOOK_CHANNEL, DUCKDB_NOTEBOOK_SHOWN_ROWS, DuckDBNotebookResult, IDuckDBNotebookEngine, IDuckDBNotebookRun } from '../common/duckdbNotebook.js';
+import { DUCKDB_NOTEBOOK_CHANNEL, DUCKDB_NOTEBOOK_SHOWN_ROWS, DuckDBNotebookResult, IDuckDBNotebookEngine, IDuckDBNotebookMadeTable, IDuckDBNotebookRun } from '../common/duckdbNotebook.js';
 import { ShellState } from './duckdbShellState.js';
 import { CHANGES, DUCKDB_OPTIONS, SharedSessionAttachment, logQuery, preparePollisConnection, QUIET, readShownRows, trimQueryLog, withHint } from './duckdbPollis.js';
 
@@ -91,7 +91,30 @@ class DuckDBNotebookEngine implements IDuckDBNotebookEngine {
 		}
 		const last = results.findLast(result => result.kind !== 'done');
 		logQuery({ sql: sql.trim(), time: new Date(begun).toISOString(), ms: Date.now() - begun, rows: last?.kind === 'rows' ? last.count : last?.kind === 'changed' ? last.rows : undefined, error, database: file, source: 'notebook' });
-		return { results, error, problems, state: await this.stateOf(notebook) };
+		const state = await this.stateOf(notebook);
+		return { results, error, problems, state, madeTables: await this.madeTables(notebook, state) };
+	}
+
+	/** The rows of the tables the cell made, read from the notebook's database; a view is a query, left unread. */
+	private async madeTables(notebook: string, state: IShellState | undefined): Promise<IDuckDBNotebookMadeTable[]> {
+		const made = state?.objects.filter(object => object.changed === 'new' && object.kind === 'table') ?? [];
+		const opened = this.connections.get(notebook);
+		if (!made.length || !opened) {
+			return [];
+		}
+		const { connection } = await opened;
+		const quote = (identifier: string) => `"${identifier.replace(/"/g, '""')}"`;
+		const tables: IDuckDBNotebookMadeTable[] = [];
+		for (const { schema, name, temporary } of made) {
+			const started = Date.now();
+			try {
+				const result = await connection.stream(`SELECT * FROM ${[...(temporary ? ['temp'] : []), schema, name].map(quote).join('.')}`);
+				tables.push({ schema, name, temporary, rows: { kind: 'rows', ...await readShownRows(result, DUCKDB_NOTEBOOK_SHOWN_ROWS), ms: Date.now() - started } });
+			} catch {
+				// Dropped again by a later statement of the cell
+			}
+		}
+		return tables;
 	}
 
 	/** What the database of `notebook` holds; undefined when it could not be opened or was closed meanwhile. */
